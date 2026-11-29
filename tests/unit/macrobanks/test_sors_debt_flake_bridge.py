@@ -55,8 +55,11 @@ def test_sors_rejects_partial_edited_and_wrong_date_flakes():
     with pytest.raises(ValueError, match="incomplete"):
         regional_traditional_from_flake(partial, "2019-02-01", RoundingPolicy())
     _, complete = _parse()
-    with pytest.raises(ValueError, match="differs"):
+    with pytest.raises(ValueError) as wrong_date:
         regional_traditional_from_flake(complete, "2019-03-01", RoundingPolicy())
+    assert wrong_date.value.code == 'sors.source_regional_date'
+    assert dict(wrong_date.value.context) == {
+        'actual_date': '2019-02-01', 'expected_date': '2019-03-01'}
     changed = replace(complete, df_stream=complete.df_stream.copy())
     changed.df_stream.loc[0, "value"] = 999.0
     with pytest.raises(ValueError, match="identity_mismatch"):

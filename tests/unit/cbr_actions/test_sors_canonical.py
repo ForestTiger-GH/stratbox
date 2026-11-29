@@ -85,7 +85,7 @@ def test_missing_solver_keeps_full_nonaccepted_problem_and_blocks_product(bounde
     checks=[]
     original=stages.model_feasibility
     def unavailable():
-        raise highs.SorsSolverDependencyError('Controlled missing official HiGHS backend')
+        raise highs.SorsSolverDependencyError()
     def capture(inputs,settings,context):
         output=original(inputs,settings,context)
         checks.append(output['feasibility'])
