@@ -1,0 +1,34 @@
+{
+  "schema": "stratbox.qualification-publication/1",
+  "repository": "ForestTiger-GH/stratbox",
+  "branch": "main",
+  "qualified_commit": "c57d39617bcb49834b973cfa789909087dca15a5",
+  "qualified_source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497",
+  "qualified_test_tree": "8dac6df99bb48eda7baf0edafdf6067b4c17aea0",
+  "qualified_script_tree": "829e494645ee95e3ab3208bc494025e99fdd0b22",
+  "implementation_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+  "published_checkpoints": [
+    {
+      "commit": "0690bb2b6056d3dda351f8de3a6f1601ef08e876",
+      "tree": "03358f378214f804bd77dfb00aaae62eee9c83ec",
+      "purpose": "Foundational Wave I contracts, diagnostics and selected-snapshot execution."
+    },
+    {
+      "commit": "d201c6274b3a700006068d3c2ac30f9498fa4d3e",
+      "tree": "e1e3023769e58b8c9286e0551bf6c47c3947eb42",
+      "purpose": "Precise expected domain and serialization refusals; reproducible qualification tooling."
+    },
+    {
+      "commit": "c57d39617bcb49834b973cfa789909087dca15a5",
+      "tree": "83db4e2bb94e501484ac309c0816f61f2b488576",
+      "purpose": "Scientific fixtures aligned to canonical typed exceptions; final complete qualification checkpoint."
+    }
+  ],
+  "publication_contract": {
+    "tree_verification": "Every published Git tree is required to equal the corresponding committed local tree before the main reference is advanced.",
+    "reference_update": "Fast-forward update with an expected previous SHA; no force update, branch or pull request.",
+    "evidence_commits": "Following qualification, changes are limited to README navigation and maintained qualification evidence. The source, test and script tree identities above remain exact."
+  },
+  "verification": "All gates executed locally. Publication commit messages include [skip ci].",
+  "history_scope": "Baseline plan comparison uses 29ba9aecba1a5a7e0328e6102fdfb86823cabecb; performance comparison uses 6493b2ded117bf5e3fe35ecdb7ace6fc6ae25db8."
+}

@@ -1,0 +1,242 @@
+{
+  "catalog_identity": "a4778a67a94fa600064dfb66ba55e711e7cca551f3d29dffa662abb586c18c97",
+  "environment": {
+    "clock_resolution_seconds": 1e-09,
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "python_implementation": "CPython",
+    "python_version": "3.12.14"
+  },
+  "fixed_fixture_build": "baseline-build",
+  "measured_at": "2026-11-29T20:50:01.693891+00:00",
+  "methodology": {
+    "cold_assembly_includes": "First catalog assembly, including error catalog imports and initialization.",
+    "comparison": "This report measures the current checkout only; compare archived baseline samples separately.",
+    "execution_session_started": false,
+    "fresh_preparation_includes": "Catalog assembly, request normalization, graph validation and sealing.",
+    "handlers_executed": false,
+    "reused_preparation_includes": "Request normalization, graph validation and sealing using one immutable snapshot.",
+    "source_hashing_in_timed_work": false,
+    "verify_plan_includes": "Structural validation and verification of the submitted and normalized plan seals."
+  },
+  "package_version": "0.28.0",
+  "results": [
+    {
+      "action_id": "command.baseline.echo",
+      "equivalent_preparation_plans": true,
+      "fixture": "direct",
+      "plan_identity": "7ebab926c07bcfa37ec4209573716ab8ac1b22b0cd74e1b78b820595ba39e2fc",
+      "preparation": {
+        "fresh_snapshot": {
+          "maximum_seconds": 0.020983005999823945,
+          "mean_seconds": 0.01836447719979333,
+          "median_seconds": 0.0184528329996283,
+          "minimum_seconds": 0.01675799599979655,
+          "samples_seconds": [
+            0.020983005999823945,
+            0.0184528329996283,
+            0.01675799599979655,
+            0.01714801699972668,
+            0.018480533999991167
+          ]
+        },
+        "reused_snapshot": {
+          "maximum_seconds": 0.0004935560000376427,
+          "mean_seconds": 0.00042540020003798416,
+          "median_seconds": 0.0004272569999557163,
+          "minimum_seconds": 0.00038137799992910004,
+          "samples_seconds": [
+            0.0004935560000376427,
+            0.00043580000010479125,
+            0.0003890100001626706,
+            0.00038137799992910004,
+            0.0004272569999557163
+          ]
+        },
+        "sdk_reused_snapshot": {
+          "maximum_seconds": 0.000502880000112782,
+          "mean_seconds": 0.00044154659990454094,
+          "median_seconds": 0.000432744999670831,
+          "minimum_seconds": 0.0004112639999220846,
+          "samples_seconds": [
+            0.00041440799986958154,
+            0.00044643599994742544,
+            0.000502880000112782,
+            0.000432744999670831,
+            0.0004112639999220846
+          ]
+        }
+      },
+      "root_task_count": 1,
+      "selected_items": null,
+      "verify_plan": {
+        "maximum_seconds": 0.0004174619998593698,
+        "mean_seconds": 0.00040775200013740685,
+        "median_seconds": 0.0004118740002923005,
+        "minimum_seconds": 0.00039741199998388765,
+        "samples_seconds": [
+          0.00039987700029087136,
+          0.00039741199998388765,
+          0.0004118740002923005,
+          0.0004174619998593698,
+          0.000412135000260605
+        ]
+      }
+    },
+    {
+      "action_id": "operation.baseline.chain",
+      "equivalent_preparation_plans": true,
+      "fixture": "chain",
+      "plan_identity": "9412ec837c13e2de295675c2526140284cc0ca431d70a787c02e3e79b63a8c94",
+      "preparation": {
+        "fresh_snapshot": {
+          "maximum_seconds": 0.024715882999771566,
+          "mean_seconds": 0.02210128619990428,
+          "median_seconds": 0.0223346309999215,
+          "minimum_seconds": 0.018900089999988268,
+          "samples_seconds": [
+            0.018900089999988268,
+            0.0223346309999215,
+            0.022367988000041805,
+            0.024715882999771566,
+            0.02218783899979826
+          ]
+        },
+        "reused_snapshot": {
+          "maximum_seconds": 0.0014875880001454789,
+          "mean_seconds": 0.0013707878000786878,
+          "median_seconds": 0.0014366520003932237,
+          "minimum_seconds": 0.0012220119997436996,
+          "samples_seconds": [
+            0.0012542600002234394,
+            0.001453426999887597,
+            0.0014875880001454789,
+            0.0014366520003932237,
+            0.0012220119997436996
+          ]
+        },
+        "sdk_reused_snapshot": {
+          "maximum_seconds": 0.001305786000102671,
+          "mean_seconds": 0.0011942420000195853,
+          "median_seconds": 0.0012069590002283803,
+          "minimum_seconds": 0.001016795999930764,
+          "samples_seconds": [
+            0.0012069590002283803,
+            0.0012594869999702496,
+            0.001305786000102671,
+            0.0011821819998658611,
+            0.001016795999930764
+          ]
+        }
+      },
+      "root_task_count": 2,
+      "selected_items": null,
+      "verify_plan": {
+        "maximum_seconds": 0.001204795999910857,
+        "mean_seconds": 0.001048238799921819,
+        "median_seconds": 0.0010295649999534362,
+        "minimum_seconds": 0.0009324600000581995,
+        "samples_seconds": [
+          0.0009324600000581995,
+          0.001204795999910857,
+          0.0010295649999534362,
+          0.0009888839999803167,
+          0.0010854889997062855
+        ]
+      }
+    },
+    {
+      "action_id": "operation.baseline.map",
+      "equivalent_preparation_plans": true,
+      "fixture": "map1000",
+      "plan_identity": "83bb34b85ed2bdfa54f0e9aef863cd3b118ce0c8c67a6f04c017850ff4e499c2",
+      "preparation": {
+        "fresh_snapshot": {
+          "maximum_seconds": 0.045898419999957696,
+          "mean_seconds": 0.02946559800011528,
+          "median_seconds": 0.02554573600036747,
+          "minimum_seconds": 0.02383147000000463,
+          "samples_seconds": [
+            0.045898419999957696,
+            0.02554573600036747,
+            0.024985089999972843,
+            0.02383147000000463,
+            0.027067274000273756
+          ]
+        },
+        "reused_snapshot": {
+          "maximum_seconds": 0.004544554999938555,
+          "mean_seconds": 0.004111591399941971,
+          "median_seconds": 0.004090387999895029,
+          "minimum_seconds": 0.0037974009997014946,
+          "samples_seconds": [
+            0.004544554999938555,
+            0.004319879999911791,
+            0.0038057330002629897,
+            0.0037974009997014946,
+            0.004090387999895029
+          ]
+        },
+        "sdk_reused_snapshot": {
+          "maximum_seconds": 0.00486491300034686,
+          "mean_seconds": 0.004212686400023813,
+          "median_seconds": 0.004200862999823585,
+          "minimum_seconds": 0.0038394240000343416,
+          "samples_seconds": [
+            0.00486491300034686,
+            0.004200862999823585,
+            0.0038394240000343416,
+            0.003944020000290038,
+            0.00421421199962424
+          ]
+        }
+      },
+      "root_task_count": 1,
+      "selected_items": 1000,
+      "verify_plan": {
+        "maximum_seconds": 0.0013695419997930003,
+        "mean_seconds": 0.0012614349999239493,
+        "median_seconds": 0.0013102139996590267,
+        "minimum_seconds": 0.0011037459998988197,
+        "samples_seconds": [
+          0.0011735699999917415,
+          0.0011037459998988197,
+          0.0013695419997930003,
+          0.0013501030002771586,
+          0.0013102139996590267
+        ]
+      }
+    }
+  ],
+  "sample_count": 5,
+  "schema": "stratbox.fundamental-contracts-benchmark/1",
+  "snapshot": {
+    "action_count": 3,
+    "cold_assembly_seconds": 0.18206119499973283,
+    "domain_count": 0,
+    "fresh_assembly_after_imports": {
+      "maximum_seconds": 0.027459402000204136,
+      "mean_seconds": 0.018740254000022105,
+      "median_seconds": 0.016772117000073195,
+      "minimum_seconds": 0.01610845799996241,
+      "samples_seconds": [
+        0.016772117000073195,
+        0.027459402000204136,
+        0.017144172999906004,
+        0.01610845799996241,
+        0.01621711999996478
+      ]
+    }
+  },
+  "source_after": {
+    "build_identity": "stratbox:0.28.0:36888d43f8d4e7e7270068450e762ddf37572d11d064415afb4bfb5cafb6b9e6",
+    "git_commit": "6493b2ded117bf5e3fe35ecdb7ace6fc6ae25db8",
+    "git_source_dirty": false
+  },
+  "source_before": {
+    "build_identity": "stratbox:0.28.0:36888d43f8d4e7e7270068450e762ddf37572d11d064415afb4bfb5cafb6b9e6",
+    "git_commit": "6493b2ded117bf5e3fe35ecdb7ace6fc6ae25db8",
+    "git_source_dirty": false
+  },
+  "source_unchanged": true,
+  "valid": true
+}

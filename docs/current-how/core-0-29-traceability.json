@@ -1,0 +1,2161 @@
+{
+  "schema": "stratbox.qualification.traceability/1",
+  "release": "0.29.0",
+  "status": "passed_with_explicit_qualification_limits",
+  "scope": "Canonical Wave I implementation and closure criteria mapped to concrete executable checks.",
+  "criterion_sets": [
+    {
+      "id": "T",
+      "first": "T01",
+      "last": "T24",
+      "count": 24
+    },
+    {
+      "id": "RT",
+      "first": "RT01",
+      "last": "RT25",
+      "count": 25
+    }
+  ],
+  "execution": {
+    "working_directory": "repository root",
+    "environment": {
+      "PYTHONPATH": "src"
+    },
+    "nodeid_matching": "A prefix matches that exact collected pytest node ID or its parametrized variants beginning with '['; similarly named unrelated tests do not match.",
+    "evidence_ref_base": "Directory containing this JSON document",
+    "parameters": {
+      "PLAN_BASELINE_CHECKOUT": "Verified extracted source checkout used by the prepared-plan comparison.",
+      "PLAN_BASELINE_REF": "Existing Git object identifying the prepared-plan baseline.",
+      "BENCHMARK_BASELINE_CHECKOUT": "Verified baseline source checkout used for the repeated closure benchmark."
+    },
+    "qualified_source_commit": "c57d39617bcb49834b973cfa789909087dca15a5",
+    "qualified_build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64"
+  },
+  "qualification_policy": {
+    "criterion_pass_requires": "Every mapped test must be present in collection and its required cases must pass, together with each referenced tool gate. Skips and environment-dependent exclusions must be explicitly dispositioned.",
+    "source_identity": "Read the qualified source commit and implementation identity from core-0-29-evidence/pytest-summary.json and reconcile with the release, inventory, plan and benchmark reports.",
+    "limits": "This mapping establishes executable traceability. External-data availability and scientific scope limits remain those recorded in the qualification evidence.",
+    "executed_evidence": "Statuses below are reconciled against the final JUnit cases and completed tool reports; no collection-only result establishes a passing criterion."
+  },
+  "collection_verification": {
+    "status": "verified",
+    "method": "python -m pytest --collect-only -q over all unique mapped node ID prefixes; no tests executed",
+    "mapped_prefix_count": 194,
+    "collected_case_count": 571,
+    "missing_prefixes": [],
+    "exit_code": 0
+  },
+  "tool_gates": [
+    {
+      "id": "pytest_full",
+      "purpose": "Full local test collection and execution with explicit pass/fail/skip counts and qualified source identity.",
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "-ra",
+          "-n",
+          "4",
+          "--dist",
+          "load",
+          "--maxschedchunk=1",
+          "--junitxml=docs/current-how/core-0-29-evidence/pytest.xml"
+        ]
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest.xml",
+        "core-0-29-evidence/pytest-summary.json"
+      ],
+      "status": "passed_with_explicit_skips",
+      "qualified_source_commit": "c57d39617bcb49834b973cfa789909087dca15a5",
+      "result_counts": {
+        "collected": 2295,
+        "passed": 2288,
+        "skipped": 7,
+        "warnings": 10
+      },
+      "skipped_case_refs": [
+        "tests/cbr_sors_restoration/test_real_20260701_multiscope.py::test_real_20260701_sme_constraints_restore_corporate_udmurtia_47_overdue_fx",
+        "tests/integration/cbr_sors_restoration/test_real_snapshot.py::test_real_2026_06_snapshot",
+        "tests/integration/cbr_sors_restoration/test_real_snapshot.py::test_real_2026_07_snapshot",
+        "tests/performance/cbr_sors_restoration/test_real_performance.py::test_strict_target_budget[100-1800]",
+        "tests/performance/cbr_sors_restoration/test_real_performance.py::test_strict_target_budget[1000-10800]",
+        "tests/performance/cbr_sors_restoration/test_real_performance.py::test_crosswalk_feasibility_gate",
+        "tests/performance/cbr_sors_restoration/test_real_performance.py::test_full_structural_pass_and_workbook"
+      ]
+    },
+    {
+      "id": "inventory",
+      "purpose": "Complete action, domain, error-site, context, portable-type and locator inventory; all executable locators and signatures resolved.",
+      "commands": [
+        [
+          "python",
+          "scripts/qualification_inventory.py",
+          "--qualify-locators",
+          "--check",
+          "--output",
+          "docs/current-how/core-0-29-evidence/inventory.json"
+        ]
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/inventory.json"
+      ],
+      "status": "passed",
+      "qualified_source_commit": "c57d39617bcb49834b973cfa789909087dca15a5"
+    },
+    {
+      "id": "plan_comparison",
+      "purpose": "Compare concrete prepared plans against an extracted baseline verified against a Git object; disposition every semantic change.",
+      "commands": [
+        [
+          "python",
+          "scripts/compare_prepared_plans.py",
+          "--baseline",
+          "${PLAN_BASELINE_CHECKOUT}",
+          "--baseline-ref",
+          "${PLAN_BASELINE_REF}",
+          "--output",
+          "docs/current-how/core-0-29-evidence/prepared-plans.json"
+        ]
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/prepared-plans.json"
+      ],
+      "status": "passed",
+      "qualified_source_commit": "c57d39617bcb49834b973cfa789909087dca15a5"
+    },
+    {
+      "id": "release",
+      "purpose": "Run release/import/navigation integrity checks; build and inspect wheel and sdist; verify installed and ZIP metadata, reference resources, callable locators and offline SDK routes.",
+      "commands": [
+        [
+          "python",
+          "scripts/local_release_check.py",
+          "--skip-pytest",
+          "--report",
+          "docs/current-how/core-0-29-evidence/release.json"
+        ]
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/release.json"
+      ],
+      "notes": [
+        "The separate pytest_full gate supplies the full test sweep; --skip-pytest avoids a duplicate sweep.",
+        "local_release_check invokes installed_contract_smoke.py with an isolated interpreter and a freshly installed wheel outside the source checkout."
+      ],
+      "status": "passed",
+      "qualified_source_commit": "c57d39617bcb49834b973cfa789909087dca15a5"
+    },
+    {
+      "id": "benchmark_fundamental",
+      "purpose": "Compare repeated fixed-fixture catalog preparation and sealed-plan verification measurements across baseline and current source.",
+      "commands": [
+        [
+          "python",
+          "scripts/benchmark_fundamental_contracts.py",
+          "--samples",
+          "5",
+          "--output",
+          "docs/current-how/core-0-29-evidence/benchmark-fundamental-current.json"
+        ]
+      ],
+      "baseline_reproduction": "Run the same fixed-fixture benchmark in the verified benchmark baseline checkout and write benchmark-fundamental-baseline.json; compare the recorded source identities, sample distributions and validity fields.",
+      "evidence_refs": [
+        "core-0-29-evidence/benchmark-fundamental-baseline.json",
+        "core-0-29-evidence/benchmark-fundamental-current.json"
+      ],
+      "status": "passed",
+      "qualified_source_commit": "c57d39617bcb49834b973cfa789909087dca15a5"
+    },
+    {
+      "id": "benchmark_closure",
+      "purpose": "Measure metadata, selected snapshots, scope contracts, diagnostics and bounded projections with repeated timing and allocation samples.",
+      "commands": [
+        [
+          "python",
+          "scripts/benchmark_wave_i_closure.py",
+          "--repository",
+          "${BENCHMARK_BASELINE_CHECKOUT}",
+          "--samples",
+          "5",
+          "--output",
+          "docs/current-how/core-0-29-evidence/benchmark-closure-baseline.json"
+        ],
+        [
+          "python",
+          "scripts/benchmark_wave_i_closure.py",
+          "--samples",
+          "5",
+          "--output",
+          "docs/current-how/core-0-29-evidence/benchmark-closure-current.json"
+        ]
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/benchmark-closure-baseline.json",
+        "core-0-29-evidence/benchmark-closure-current.json"
+      ],
+      "status": "passed",
+      "qualified_source_commit": "c57d39617bcb49834b973cfa789909087dca15a5"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "T01",
+      "criterion": "One authored definition per action file, exact registered action ownership",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_catalog_contracts.py::test_standard_manifest_owns_exactly_one_definition_per_action_module"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_catalog_contracts.py::test_standard_manifest_owns_exactly_one_definition_per_action_module"
+        ]
+      ],
+      "tool_gate_ids": [
+        "inventory"
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml",
+        "core-0-29-evidence/inventory.json"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 1,
+      "executed_case_count": 1,
+      "executed_case_statuses": {
+        "passed": 1
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T02",
+      "criterion": "Retired API owners, fields and imports are absent from production",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/architecture_target/test_final_owners.py::test_retired_runtime_owners_are_removed",
+        "tests/architecture_target/test_final_owners.py::test_internal_import_and_owner_rules"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/architecture_target/test_final_owners.py::test_retired_runtime_owners_are_removed",
+          "tests/architecture_target/test_final_owners.py::test_internal_import_and_owner_rules"
+        ]
+      ],
+      "tool_gate_ids": [
+        "inventory",
+        "release"
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml",
+        "core-0-29-evidence/inventory.json",
+        "core-0-29-evidence/release.json"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 2,
+      "executed_case_count": 2,
+      "executed_case_statuses": {
+        "passed": 2
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T03",
+      "criterion": "Catalog metadata imports remain independent of optional numerical backends and runtime",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/architecture_target/test_final_owners.py::test_metadata_imports_do_not_require_optional_numerical_backends",
+        "tests/unit/shared/test_error_catalog.py::test_catalog_import_does_not_load_runtime_or_optional_backends",
+        "tests/sdk_target/test_typed_discovery_and_intents.py::test_action_description_is_complete_without_handlers_or_sensitive_options"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/architecture_target/test_final_owners.py::test_metadata_imports_do_not_require_optional_numerical_backends",
+          "tests/unit/shared/test_error_catalog.py::test_catalog_import_does_not_load_runtime_or_optional_backends",
+          "tests/sdk_target/test_typed_discovery_and_intents.py::test_action_description_is_complete_without_handlers_or_sensitive_options"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 3,
+      "executed_case_count": 3,
+      "executed_case_statuses": {
+        "passed": 3
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T04",
+      "criterion": "Explicit portable type admission, complete standard roundtrips and rejection of foreign schemas and session carriers",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/unit/shared/test_portable_catalog_matrix.py::test_fixture_matrix_exactly_matches_the_standard_portable_registry",
+        "tests/unit/shared/test_portable_catalog_matrix.py::test_every_standard_portable_type_preserves_constructor_semantics_and_exact_identity",
+        "tests/unit/shared/test_portable_domain_matrix.py::test_fixture_matrix_exactly_matches_the_real_domain_admission_registry",
+        "tests/unit/shared/test_portable_domain_matrix.py::test_every_real_domain_extension_roundtrips_with_exact_identity_and_valid_evidence",
+        "tests/unit/shared/test_portable_type_registry.py::test_explicit_value_and_type_epochs_reject_foreign_data",
+        "tests/unit/shared/test_portable_type_registry.py::test_registry_rejects_collisions_mutable_classes_and_session_carriers",
+        "tests/core_target/test_portable_decode_diagnostics.py::test_constructor_failures_keep_typed_causes_and_bounded_context",
+        "tests/core_target/test_portable_decode_diagnostics.py::test_wire_parse_failures_have_precise_codes_without_echoing_input",
+        "tests/core_target/test_portable_decode_diagnostics.py::test_valid_portable_value_keeps_exact_identity",
+        "tests/actions_target/test_late_error_applicability.py::test_actual_snapshot_decoder_preserves_expected_constructor_failures",
+        "tests/actions_target/test_late_error_applicability.py::test_cbr_shared_decoder_retains_actual_portable_failure"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/unit/shared/test_portable_catalog_matrix.py::test_fixture_matrix_exactly_matches_the_standard_portable_registry",
+          "tests/unit/shared/test_portable_catalog_matrix.py::test_every_standard_portable_type_preserves_constructor_semantics_and_exact_identity",
+          "tests/unit/shared/test_portable_domain_matrix.py::test_fixture_matrix_exactly_matches_the_real_domain_admission_registry",
+          "tests/unit/shared/test_portable_domain_matrix.py::test_every_real_domain_extension_roundtrips_with_exact_identity_and_valid_evidence",
+          "tests/unit/shared/test_portable_type_registry.py::test_explicit_value_and_type_epochs_reject_foreign_data",
+          "tests/unit/shared/test_portable_type_registry.py::test_registry_rejects_collisions_mutable_classes_and_session_carriers",
+          "tests/core_target/test_portable_decode_diagnostics.py::test_constructor_failures_keep_typed_causes_and_bounded_context",
+          "tests/core_target/test_portable_decode_diagnostics.py::test_wire_parse_failures_have_precise_codes_without_echoing_input",
+          "tests/core_target/test_portable_decode_diagnostics.py::test_valid_portable_value_keeps_exact_identity",
+          "tests/actions_target/test_late_error_applicability.py::test_actual_snapshot_decoder_preserves_expected_constructor_failures",
+          "tests/actions_target/test_late_error_applicability.py::test_cbr_shared_decoder_retains_actual_portable_failure"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 145,
+      "executed_case_count": 145,
+      "executed_case_statuses": {
+        "passed": 145
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T05",
+      "criterion": "Semantic identities survive Python module moves and bind exact values, build resources and plan semantics",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/unit/shared/test_portable_type_registry.py::test_trusted_extension_retains_identity_when_its_python_module_moves",
+        "tests/unit/shared/test_portable_type_registry.py::test_exact_streaming_and_canonical_trees_keep_float_bits_and_scientific_types",
+        "tests/actions_target/test_build_identity.py::test_rule_content_changes_the_basis_without_component_versions",
+        "tests/actions_target/test_intent_and_plan_seal.py::test_scope_acceptance_and_output_changes_require_a_new_seal"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/unit/shared/test_portable_type_registry.py::test_trusted_extension_retains_identity_when_its_python_module_moves",
+          "tests/unit/shared/test_portable_type_registry.py::test_exact_streaming_and_canonical_trees_keep_float_bits_and_scientific_types",
+          "tests/actions_target/test_build_identity.py::test_rule_content_changes_the_basis_without_component_versions",
+          "tests/actions_target/test_intent_and_plan_seal.py::test_scope_acceptance_and_output_changes_require_a_new_seal"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 4,
+      "executed_case_count": 4,
+      "executed_case_statuses": {
+        "passed": 4
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T06",
+      "criterion": "RAM, staged and retained material routes preserve accepted values, provenance and physical identity",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_carrier_format_matrix.py::test_real_sdk_decode_agrees_for_ram_staged_and_confirmed_retention",
+        "tests/unit/shared/test_material_semantic_carriers.py::test_decoded_evidence_cannot_substitute_another_physical_identity",
+        "tests/unit/shared/test_material_semantic_carriers.py::test_wrong_source_issue_and_unqualified_attribution_still_reject"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_carrier_format_matrix.py::test_real_sdk_decode_agrees_for_ram_staged_and_confirmed_retention",
+          "tests/unit/shared/test_material_semantic_carriers.py::test_decoded_evidence_cannot_substitute_another_physical_identity",
+          "tests/unit/shared/test_material_semantic_carriers.py::test_wrong_source_issue_and_unqualified_attribution_still_reject"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 8,
+      "executed_case_count": 8,
+      "executed_case_statuses": {
+        "passed": 8
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T07",
+      "criterion": "Error catalogs have unique stable references, strict schemas, deterministic definitions and explicit domain extensions",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/unit/shared/test_error_catalog.py::test_common_catalog_and_explicit_domain_extensions_are_unique",
+        "tests/unit/shared/test_error_catalog.py::test_context_schema_rejects_unknown_fields_bool_as_int_and_unbounded_trees",
+        "tests/unit/shared/test_error_catalog.py::test_conflicting_overlays_and_dynamic_error_identifiers_are_rejected",
+        "tests/actions_target/test_late_error_applicability.py::test_new_failure_refs_resolve_and_keep_shared_system_profiles_narrow",
+        "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_model_failure_retains_its_semantic_identity_and_admitted_context"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/unit/shared/test_error_catalog.py::test_common_catalog_and_explicit_domain_extensions_are_unique",
+          "tests/unit/shared/test_error_catalog.py::test_context_schema_rejects_unknown_fields_bool_as_int_and_unbounded_trees",
+          "tests/unit/shared/test_error_catalog.py::test_conflicting_overlays_and_dynamic_error_identifiers_are_rejected",
+          "tests/actions_target/test_late_error_applicability.py::test_new_failure_refs_resolve_and_keep_shared_system_profiles_narrow",
+          "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_model_failure_retains_its_semantic_identity_and_admitted_context"
+        ]
+      ],
+      "tool_gate_ids": [
+        "inventory"
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml",
+        "core-0-29-evidence/inventory.json"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 12,
+      "executed_case_count": 12,
+      "executed_case_statuses": {
+        "passed": 12
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T08",
+      "criterion": "Independent diagnostic occurrences retain causal identity, safe context and undeclared failures",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_typed_diagnostics.py::test_fifteen_independent_failures_keep_fifteen_occurrences_and_locations",
+        "tests/core_target/test_typed_diagnostics.py::test_safe_cause_chain_does_not_publish_exception_messages_or_locals",
+        "tests/core_target/test_typed_diagnostics.py::test_undeclared_error_is_retained_with_a_causal_contract_violation",
+        "tests/core_target/test_typed_diagnostics.py::test_oversized_admitted_context_keeps_primary_code_and_reports_omitted_fields",
+        "tests/core_target/test_portable_decode_diagnostics.py::test_constructor_failures_keep_typed_causes_and_bounded_context",
+        "tests/core_target/test_portable_decode_diagnostics.py::test_wire_parse_failures_have_precise_codes_without_echoing_input",
+        "tests/actions_target/test_late_error_applicability.py::test_actual_snapshot_decoder_preserves_expected_constructor_failures",
+        "tests/actions_target/test_late_error_applicability.py::test_cbr_shared_decoder_retains_actual_portable_failure",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_source_validation_retains_counts_and_check_ids_without_the_table",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_interval_conflicts_keep_bounded_quantities_without_the_table",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_publication_conflict_establishes_the_actual_quantity_and_values",
+        "tests/core_target/test_optional_dependency_diagnostics.py::test_selected_document_backend_failure_is_typed_before_format_parsing",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_solver_dependency_has_an_importerror_compatible_typed_reason",
+        "tests/core_target/test_storage_receipt_diagnostics.py::test_byte_write_preserves_typed_receipt_and_effect_uncertainty"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_typed_diagnostics.py::test_fifteen_independent_failures_keep_fifteen_occurrences_and_locations",
+          "tests/core_target/test_typed_diagnostics.py::test_safe_cause_chain_does_not_publish_exception_messages_or_locals",
+          "tests/core_target/test_typed_diagnostics.py::test_undeclared_error_is_retained_with_a_causal_contract_violation",
+          "tests/core_target/test_typed_diagnostics.py::test_oversized_admitted_context_keeps_primary_code_and_reports_omitted_fields",
+          "tests/core_target/test_portable_decode_diagnostics.py::test_constructor_failures_keep_typed_causes_and_bounded_context",
+          "tests/core_target/test_portable_decode_diagnostics.py::test_wire_parse_failures_have_precise_codes_without_echoing_input",
+          "tests/actions_target/test_late_error_applicability.py::test_actual_snapshot_decoder_preserves_expected_constructor_failures",
+          "tests/actions_target/test_late_error_applicability.py::test_cbr_shared_decoder_retains_actual_portable_failure",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_source_validation_retains_counts_and_check_ids_without_the_table",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_interval_conflicts_keep_bounded_quantities_without_the_table",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_publication_conflict_establishes_the_actual_quantity_and_values",
+          "tests/core_target/test_optional_dependency_diagnostics.py::test_selected_document_backend_failure_is_typed_before_format_parsing",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_solver_dependency_has_an_importerror_compatible_typed_reason",
+          "tests/core_target/test_storage_receipt_diagnostics.py::test_byte_write_preserves_typed_receipt_and_effect_uncertainty"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 23,
+      "executed_case_count": 23,
+      "executed_case_statuses": {
+        "passed": 23
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T09",
+      "criterion": "Buffered and streamed HTTP failures retain their exact failure semantics and status",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_http_failure_diagnostics.py::test_http_failure_cannot_become_a_successful_http_response",
+        "tests/core_target/test_http_failure_diagnostics.py::test_status_failure_retains_exact_status_without_dynamic_code",
+        "tests/core_target/test_http_failure_diagnostics.py::test_unsolicited_304_retries_once_then_reports_missing_retained_body"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_http_failure_diagnostics.py::test_http_failure_cannot_become_a_successful_http_response",
+          "tests/core_target/test_http_failure_diagnostics.py::test_status_failure_retains_exact_status_without_dynamic_code",
+          "tests/core_target/test_http_failure_diagnostics.py::test_unsolicited_304_retries_once_then_reports_missing_retained_body"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 23,
+      "executed_case_count": 23,
+      "executed_case_statuses": {
+        "passed": 23
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T10",
+      "criterion": "Mandatory journal failure preserves its cause and external effect truth through bounded emergency handling",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_journal_diagnostic_failure.py::test_journal_failure_preserves_primary_size_limit_in_emergency_diagnostics",
+        "tests/core_target/test_journal_diagnostic_failure.py::test_journal_failure_does_not_replace_a_confirmed_external_effect_with_unknown",
+        "tests/core_target/test_service_failure_drain.py::test_emergency_drain_settles_input_preparation_when_required_publication_is_unavailable"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_journal_diagnostic_failure.py::test_journal_failure_preserves_primary_size_limit_in_emergency_diagnostics",
+          "tests/core_target/test_journal_diagnostic_failure.py::test_journal_failure_does_not_replace_a_confirmed_external_effect_with_unknown",
+          "tests/core_target/test_service_failure_drain.py::test_emergency_drain_settles_input_preparation_when_required_publication_is_unavailable"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 3,
+      "executed_case_count": 3,
+      "executed_case_statuses": {
+        "passed": 3
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T11",
+      "criterion": "Derived contracts distinguish direct, transitive and system errors and bound dynamic recipe calls",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_catalog_contracts.py::test_closure_separates_direct_transitive_and_system_errors",
+        "tests/actions_target/test_catalog_contracts.py::test_recipe_cannot_expand_its_declared_envelope",
+        "tests/actions_target/test_wave_i_contract_closure.py::test_selected_cut_drops_unused_transitive_errors_and_preserves_own_errors",
+        "tests/actions_target/test_late_error_applicability.py::test_selected_reference_contracts_do_not_spill_into_unrelated_methods",
+        "tests/actions_target/test_late_error_applicability.py::test_new_failure_refs_resolve_and_keep_shared_system_profiles_narrow",
+        "tests/actions_target/test_late_error_applicability.py::test_scientific_failures_follow_selected_stage_mechanisms",
+        "tests/actions_target/test_late_error_applicability.py::test_source_and_product_guards_stay_with_the_actual_selected_method",
+        "tests/actions_target/test_late_error_applicability.py::test_portable_decoder_errors_apply_only_to_the_cbr_shared_codec_caller"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_catalog_contracts.py::test_closure_separates_direct_transitive_and_system_errors",
+          "tests/actions_target/test_catalog_contracts.py::test_recipe_cannot_expand_its_declared_envelope",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_selected_cut_drops_unused_transitive_errors_and_preserves_own_errors",
+          "tests/actions_target/test_late_error_applicability.py::test_selected_reference_contracts_do_not_spill_into_unrelated_methods",
+          "tests/actions_target/test_late_error_applicability.py::test_new_failure_refs_resolve_and_keep_shared_system_profiles_narrow",
+          "tests/actions_target/test_late_error_applicability.py::test_scientific_failures_follow_selected_stage_mechanisms",
+          "tests/actions_target/test_late_error_applicability.py::test_source_and_product_guards_stay_with_the_actual_selected_method",
+          "tests/actions_target/test_late_error_applicability.py::test_portable_decoder_errors_apply_only_to_the_cbr_shared_codec_caller"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 18,
+      "executed_case_count": 18,
+      "executed_case_statuses": {
+        "passed": 18
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T12",
+      "criterion": "Generic binding preserves source, issue, format and placement restrictions and proves selected cuts",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_catalog_contracts.py::test_source_binding_preserves_every_existing_restriction",
+        "tests/actions_target/test_catalog_contracts.py::test_source_relation_exceptions_cannot_weaken_an_existing_bound_port",
+        "tests/actions_target/test_recipe_contract_preservation.py::test_recipe_retains_action_acceptance_and_owned_binding_stage_policies",
+        "tests/actions_target/test_preparation.py::test_supplied_physical_cut_eliminates_material_and_decoder_requirements"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_catalog_contracts.py::test_source_binding_preserves_every_existing_restriction",
+          "tests/actions_target/test_catalog_contracts.py::test_source_relation_exceptions_cannot_weaken_an_existing_bound_port",
+          "tests/actions_target/test_recipe_contract_preservation.py::test_recipe_retains_action_acceptance_and_owned_binding_stage_policies",
+          "tests/actions_target/test_preparation.py::test_supplied_physical_cut_eliminates_material_and_decoder_requirements"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 4,
+      "executed_case_count": 4,
+      "executed_case_statuses": {
+        "passed": 4
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T13",
+      "criterion": "Representative recipe graphs preserve calls, guards, obligations and target meaning against the verified baseline",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_declared_recipes.py::test_external_operation_recipe_executes_for_unregistered_standard_id",
+        "tests/actions_target/test_recipe_contract_preservation.py::test_recipe_cannot_add_an_entrance_that_cuts_a_required_check",
+        "tests/architecture_target/test_qualification_inventory.py::test_plan_normalization_preserves_changed_effects_obligations_targets_and_guards"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_declared_recipes.py::test_external_operation_recipe_executes_for_unregistered_standard_id",
+          "tests/actions_target/test_recipe_contract_preservation.py::test_recipe_cannot_add_an_entrance_that_cuts_a_required_check",
+          "tests/architecture_target/test_qualification_inventory.py::test_plan_normalization_preserves_changed_effects_obligations_targets_and_guards"
+        ]
+      ],
+      "tool_gate_ids": [
+        "plan_comparison"
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml",
+        "core-0-29-evidence/prepared-plans.json"
+      ],
+      "qualification_limits": [
+        "The concrete baseline/current comparison is authoritative for graph equivalence; successful unit tests alone do not establish it."
+      ],
+      "collected_case_count": 3,
+      "executed_case_count": 3,
+      "executed_case_statuses": {
+        "passed": 3
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T14",
+      "criterion": "Parameter contracts distinguish absence, explicit null, defaults and selected branch requirements",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_catalog_contracts.py::test_parameters_distinguish_absence_none_false_and_zero",
+        "tests/actions_target/test_catalog_contracts.py::test_parameter_composition_intersects_constraints_and_sensitivity",
+        "tests/actions_target/test_catalog_contracts.py::test_explicit_call_parameter_typo_is_not_silently_dropped",
+        "tests/actions_target/test_wave_i_contract_closure.py::test_mutually_exclusive_parameter_defaults_and_requirements_remain_branch_local"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_catalog_contracts.py::test_parameters_distinguish_absence_none_false_and_zero",
+          "tests/actions_target/test_catalog_contracts.py::test_parameter_composition_intersects_constraints_and_sensitivity",
+          "tests/actions_target/test_catalog_contracts.py::test_explicit_call_parameter_typo_is_not_silently_dropped",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_mutually_exclusive_parameter_defaults_and_requirements_remain_branch_local"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 4,
+      "executed_case_count": 4,
+      "executed_case_statuses": {
+        "passed": 4
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T15",
+      "criterion": "Intent identities freeze anchors, defaults, outputs and effect constraints while runs remain independent",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_intent_and_plan_seal.py::test_effective_defaults_produce_same_goal_and_independent_runs",
+        "tests/actions_target/test_intent_and_plan_seal.py::test_relative_selection_anchor_is_frozen_per_intent_without_discovery",
+        "tests/actions_target/test_intent_and_plan_seal.py::test_omitted_and_empty_outputs_and_effect_constraints_have_distinct_intents"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_intent_and_plan_seal.py::test_effective_defaults_produce_same_goal_and_independent_runs",
+          "tests/actions_target/test_intent_and_plan_seal.py::test_relative_selection_anchor_is_frozen_per_intent_without_discovery",
+          "tests/actions_target/test_intent_and_plan_seal.py::test_omitted_and_empty_outputs_and_effect_constraints_have_distinct_intents"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 3,
+      "executed_case_count": 3,
+      "executed_case_statuses": {
+        "passed": 3
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T16",
+      "criterion": "Sealed plans bind validated scope contracts, guards and scientific inputs and reject foreign snapshots",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_diagnostic_contract_seals.py::test_changed_contract_cannot_reuse_root_or_template_seal",
+        "tests/actions_target/test_intent_and_plan_seal.py::test_mutated_scientific_input_cannot_reuse_an_old_plan_identity",
+        "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_foreign_and_tampered_plan_descriptions_reject_before_session_creation",
+        "tests/actions_target/test_wave_i_contract_closure.py::test_scope_partition_changes_the_seal_and_resealed_changes_fail_catalog_binding"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_diagnostic_contract_seals.py::test_changed_contract_cannot_reuse_root_or_template_seal",
+          "tests/actions_target/test_intent_and_plan_seal.py::test_mutated_scientific_input_cannot_reuse_an_old_plan_identity",
+          "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_foreign_and_tampered_plan_descriptions_reject_before_session_creation",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_scope_partition_changes_the_seal_and_resealed_changes_fail_catalog_binding"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 29,
+      "executed_case_count": 29,
+      "executed_case_statuses": {
+        "passed": 29
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T17",
+      "criterion": "Execution bindings retain selected providers and destinations through deferred resolution and reject foreign builds",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_binding_admission.py::test_dynamic_effect_observes_instance_binding_and_late_provider_refinement",
+        "tests/core_target/test_binding_admission.py::test_resolved_destination_is_checked_even_after_preflight",
+        "tests/actions_target/test_intent_and_plan_seal.py::test_foreign_build_is_rejected_before_journal_admission"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_binding_admission.py::test_dynamic_effect_observes_instance_binding_and_late_provider_refinement",
+          "tests/core_target/test_binding_admission.py::test_resolved_destination_is_checked_even_after_preflight",
+          "tests/actions_target/test_intent_and_plan_seal.py::test_foreign_build_is_rejected_before_journal_admission"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 3,
+      "executed_case_count": 3,
+      "executed_case_statuses": {
+        "passed": 3
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T18",
+      "criterion": "Plan, dynamic instance and effect admission reject mismatched constraints atomically",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_binding_admission.py::test_guard_sees_bound_root_and_each_member_before_registration",
+        "tests/core_target/test_binding_admission.py::test_rejected_effect_performs_no_mutation_and_creates_no_unknown_receipt",
+        "tests/core_target/test_binding_admission.py::test_provider_changed_while_guard_runs_is_rejected_atomically",
+        "tests/core_target/test_effect_claims_and_recovery.py::test_rejected_retry_has_a_new_claim_but_cannot_rebind_its_intent"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_binding_admission.py::test_guard_sees_bound_root_and_each_member_before_registration",
+          "tests/core_target/test_binding_admission.py::test_rejected_effect_performs_no_mutation_and_creates_no_unknown_receipt",
+          "tests/core_target/test_binding_admission.py::test_provider_changed_while_guard_runs_is_rejected_atomically",
+          "tests/core_target/test_effect_claims_and_recovery.py::test_rejected_retry_has_a_new_claim_but_cannot_rebind_its_intent"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 4,
+      "executed_case_count": 4,
+      "executed_case_statuses": {
+        "passed": 4
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T19",
+      "criterion": "Machine requests use explicit control fields and bounded, safe paginated action and plan descriptions",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/sdk_target/test_machine_projection.py::test_machine_request_rejects_unrecognized_control_fields",
+        "tests/sdk_target/test_typed_discovery_and_intents.py::test_action_description_is_complete_without_handlers_or_sensitive_options",
+        "tests/sdk_target/test_resolved_machine_contracts.py::test_nested_details_have_independent_continuations_and_never_expose_inputs",
+        "tests/sdk_target/test_resolved_machine_contracts.py::test_projection_byte_bound_includes_nested_strings_keys_and_json_escaping"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/sdk_target/test_machine_projection.py::test_machine_request_rejects_unrecognized_control_fields",
+          "tests/sdk_target/test_typed_discovery_and_intents.py::test_action_description_is_complete_without_handlers_or_sensitive_options",
+          "tests/sdk_target/test_resolved_machine_contracts.py::test_nested_details_have_independent_continuations_and_never_expose_inputs",
+          "tests/sdk_target/test_resolved_machine_contracts.py::test_projection_byte_bound_includes_nested_strings_keys_and_json_escaping"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 4,
+      "executed_case_count": 4,
+      "executed_case_statuses": {
+        "passed": 4
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T20",
+      "criterion": "Storage epochs reject incompatible owners before writes and preserve unknown effects for reconciliation",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_storage_schema_cutover.py::test_unmarked_sqlite_is_rejected_before_writes_or_sidecars",
+        "tests/core_target/test_storage_schema_cutover.py::test_unmarked_directory_retains_all_bytes",
+        "tests/core_target/test_storage_schema_cutover.py::test_profile_refuses_old_state_before_creating_artifact_roots",
+        "tests/core_target/test_recovery_notification_review.py::test_uncertain_post_cut_delivery_retains_pending_intent_and_uses_lookup_only",
+        "tests/core_target/test_storage_receipt_diagnostics.py::test_byte_write_preserves_typed_receipt_and_effect_uncertainty",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_anchor_kind_failure_is_typed_and_remains_an_oserror",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_replaced_anchor_keeps_its_precise_causal_code"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_storage_schema_cutover.py::test_unmarked_sqlite_is_rejected_before_writes_or_sidecars",
+          "tests/core_target/test_storage_schema_cutover.py::test_unmarked_directory_retains_all_bytes",
+          "tests/core_target/test_storage_schema_cutover.py::test_profile_refuses_old_state_before_creating_artifact_roots",
+          "tests/core_target/test_recovery_notification_review.py::test_uncertain_post_cut_delivery_retains_pending_intent_and_uses_lookup_only",
+          "tests/core_target/test_storage_receipt_diagnostics.py::test_byte_write_preserves_typed_receipt_and_effect_uncertainty",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_anchor_kind_failure_is_typed_and_remains_an_oserror",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_replaced_anchor_keeps_its_precise_causal_code"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 11,
+      "executed_case_count": 11,
+      "executed_case_statuses": {
+        "passed": 11
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T21",
+      "criterion": "All five domains retain commissioned source records and resolve applicable command specializations",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/architecture_target/test_final_owners.py::test_each_commissioned_source_has_a_final_domain_record",
+        "tests/architecture_target/test_qualification_inventory.py::test_shared_method_bindings_keep_every_domain_path"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/architecture_target/test_final_owners.py::test_each_commissioned_source_has_a_final_domain_record",
+          "tests/architecture_target/test_qualification_inventory.py::test_shared_method_bindings_keep_every_domain_path"
+        ]
+      ],
+      "tool_gate_ids": [
+        "inventory",
+        "release"
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml",
+        "core-0-29-evidence/inventory.json",
+        "core-0-29-evidence/release.json"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 2,
+      "executed_case_count": 2,
+      "executed_case_statuses": {
+        "passed": 2
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T22",
+      "criterion": "Built and installed distributions contain required packages, methods, resources and the same implementation basis",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/unit/architecture/test_domain_distributions.py::test_omitted_domain_root_is_rejected",
+        "tests/unit/architecture/test_domain_distributions.py::test_every_crosswalk_csv_and_every_financial_model_are_individually_required",
+        "tests/unit/architecture/test_implementation_distributions.py::test_executable_mutation_is_rejected"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/unit/architecture/test_domain_distributions.py::test_omitted_domain_root_is_rejected",
+          "tests/unit/architecture/test_domain_distributions.py::test_every_crosswalk_csv_and_every_financial_model_are_individually_required",
+          "tests/unit/architecture/test_implementation_distributions.py::test_executable_mutation_is_rejected"
+        ]
+      ],
+      "tool_gate_ids": [
+        "release"
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml",
+        "core-0-29-evidence/release.json"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 10,
+      "executed_case_count": 10,
+      "executed_case_statuses": {
+        "passed": 10
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T23",
+      "criterion": "Concurrent logical consumers share physical work while retaining independent context, cancellation and value ownership",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_scheduling.py::test_shared_http_has_one_physical_transfer_and_budget_charge_with_distinct_consumer_context",
+        "tests/core_target/test_scheduling.py::test_cancelled_producer_consumer_preserves_shared_follower_and_spare_worker",
+        "tests/core_target/test_reused_boundaries.py::test_cancelled_producer_releases_its_pins_after_surviving_consumer_accepts_stage",
+        "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_concurrent_overlays_cannot_share_physical_failure_metadata"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_scheduling.py::test_shared_http_has_one_physical_transfer_and_budget_charge_with_distinct_consumer_context",
+          "tests/core_target/test_scheduling.py::test_cancelled_producer_consumer_preserves_shared_follower_and_spare_worker",
+          "tests/core_target/test_reused_boundaries.py::test_cancelled_producer_releases_its_pins_after_surviving_consumer_accepts_stage",
+          "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_concurrent_overlays_cannot_share_physical_failure_metadata"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 4,
+      "executed_case_count": 4,
+      "executed_case_statuses": {
+        "passed": 4
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "T24",
+      "criterion": "Diagnostic payloads, dynamic windows and public projections have explicit finite retention and truncation",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_diagnostic_registration.py::test_discarded_task_findings_keep_only_references_outside_run_payload_budget",
+        "tests/sdk_target/test_resolved_machine_contracts.py::test_projection_byte_bound_includes_nested_strings_keys_and_json_escaping",
+        "tests/core_target/test_scheduling.py::test_map_window_bounds_live_chains_and_keeps_input_order_with_one_worker",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_interval_conflicts_keep_bounded_quantities_without_the_table"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_diagnostic_registration.py::test_discarded_task_findings_keep_only_references_outside_run_payload_budget",
+          "tests/sdk_target/test_resolved_machine_contracts.py::test_projection_byte_bound_includes_nested_strings_keys_and_json_escaping",
+          "tests/core_target/test_scheduling.py::test_map_window_bounds_live_chains_and_keeps_input_order_with_one_worker",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_interval_conflicts_keep_bounded_quantities_without_the_table"
+        ]
+      ],
+      "tool_gate_ids": [
+        "benchmark_fundamental",
+        "benchmark_closure"
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml",
+        "core-0-29-evidence/benchmark-fundamental-baseline.json",
+        "core-0-29-evidence/benchmark-fundamental-current.json",
+        "core-0-29-evidence/benchmark-closure-baseline.json",
+        "core-0-29-evidence/benchmark-closure-current.json"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 4,
+      "executed_case_count": 4,
+      "executed_case_statuses": {
+        "passed": 4
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT01",
+      "criterion": "Inventory every error site and stable reference with explicit classifications and coverage",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/architecture_target/test_qualification_inventory.py::test_every_raise_is_retained_and_exception_text_is_not_a_typed_emitter",
+        "tests/architecture_target/test_qualification_inventory.py::test_helper_code_position_and_unknown_predicate_reference_are_preserved",
+        "tests/architecture_target/test_qualification_inventory.py::test_repository_inventory_raise_count_is_complete",
+        "tests/actions_target/test_late_error_applicability.py::test_new_failure_refs_resolve_and_keep_shared_system_profiles_narrow",
+        "tests/unit/shared/test_reference_error_contracts.py::test_manifest_cross_asset_and_encoding_conditions_are_not_untyped",
+        "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_model_failure_retains_its_semantic_identity_and_admitted_context"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/architecture_target/test_qualification_inventory.py::test_every_raise_is_retained_and_exception_text_is_not_a_typed_emitter",
+          "tests/architecture_target/test_qualification_inventory.py::test_helper_code_position_and_unknown_predicate_reference_are_preserved",
+          "tests/architecture_target/test_qualification_inventory.py::test_repository_inventory_raise_count_is_complete",
+          "tests/actions_target/test_late_error_applicability.py::test_new_failure_refs_resolve_and_keep_shared_system_profiles_narrow",
+          "tests/unit/shared/test_reference_error_contracts.py::test_manifest_cross_asset_and_encoding_conditions_are_not_untyped",
+          "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_model_failure_retains_its_semantic_identity_and_admitted_context"
+        ]
+      ],
+      "tool_gate_ids": [
+        "inventory"
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml",
+        "core-0-29-evidence/inventory.json"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 19,
+      "executed_case_count": 19,
+      "executed_case_statuses": {
+        "passed": 19
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT02",
+      "criterion": "Diagnostics carry meaningful evidence, form, layout, acceptance, quota and HTTP values",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/unit/shared/test_operational_error_contexts.py::test_missing_material_evidence_identifies_the_required_basis",
+        "tests/unit/shared/test_operational_error_contexts.py::test_source_identity_conflict_is_bounded_and_preserves_expected_basis",
+        "tests/unit/shared/test_operational_error_contexts.py::test_form102_requires_explicit_flow_interval_and_reports_issue",
+        "tests/domains_target/fns/test_error_contracts.py::test_conflicting_indicator_number_is_context_not_a_dynamic_code",
+        "tests/core_target/test_scope_diagnostics.py::test_scope_predicate_failure_records_the_exact_scope_action_and_stage",
+        "tests/core_target/test_source_state_quota_diagnostics.py::test_source_state_count_and_byte_limits_are_distinct",
+        "tests/core_target/test_http_failure_diagnostics.py::test_status_failure_retains_exact_status_without_dynamic_code",
+        "tests/unit/shared/test_reference_error_contracts.py::test_manifest_document_conditions_have_explicit_finite_context",
+        "tests/unit/shared/test_reference_error_contracts.py::test_manifest_asset_conditions_have_explicit_finite_context",
+        "tests/unit/shared/test_reference_error_contracts.py::test_manifest_cross_asset_and_encoding_conditions_are_not_untyped",
+        "tests/unit/shared/test_reference_error_contracts.py::test_unowned_reference_package_is_rejected_without_disclosing_its_locator",
+        "tests/unit/shared/test_reference_error_contracts.py::test_missing_manifest_and_asset_retain_their_distinct_reference_boundary",
+        "tests/unit/shared/test_reference_error_contracts.py::test_reference_integrity_exposes_exact_expected_and_actual_bytes",
+        "tests/unit/shared/test_reference_error_contracts.py::test_undeclared_role_never_stringifies_an_arbitrary_object",
+        "tests/unit/shared/test_reference_error_contracts.py::test_reference_receipt_cardinality_reports_the_actual_count",
+        "tests/unit/shared/test_reference_error_contracts.py::test_unqualified_receipt_names_the_mismatched_evidence_field",
+        "tests/unit/shared/test_reference_error_contracts.py::test_bank_alias_conditions_preserve_the_actual_rule_and_row",
+        "tests/unit/shared/test_reference_error_contracts.py::test_bank_selection_and_legacy_guards_remain_specific",
+        "tests/unit/shared/test_reference_error_contracts.py::test_official_bank_and_okved_missing_columns_report_exact_requirements",
+        "tests/unit/shared/test_reference_error_contracts.py::test_supplied_geography_rules_retain_the_violated_contract",
+        "tests/unit/shared/test_reference_error_contracts.py::test_packaged_geography_rows_report_schema_date_or_kind_before_resolution",
+        "tests/unit/shared/test_reference_error_contracts.py::test_geography_matching_context_guards_are_typed",
+        "tests/unit/shared/test_reference_error_contracts.py::test_bank_lexical_option_guard_identifies_the_field",
+        "tests/unit/shared/test_reference_error_contracts.py::test_reference_name_type_guards_keep_typeerror_semantics",
+        "tests/unit/shared/test_reference_error_contracts.py::test_registration_input_guard_is_typed_without_opening_the_reference",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_anchor_kind_failure_is_typed_and_remains_an_oserror",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_replaced_anchor_keeps_its_precise_causal_code",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_source_validation_retains_counts_and_check_ids_without_the_table",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_interval_conflicts_keep_bounded_quantities_without_the_table",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_publication_conflict_establishes_the_actual_quantity_and_values",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_config_limit_and_calendar_refusals_are_specific",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_mixed_known_and_unknown_portfolios_reach_the_semantic_guard",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_solver_dependency_has_an_importerror_compatible_typed_reason",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_ambiguous_bank_office_data_row_has_a_stable_code_and_physical_context",
+        "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_model_failure_retains_its_semantic_identity_and_admitted_context",
+        "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_malformed_expression_reports_a_reference_without_copying_secret_text",
+        "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_schema_failure_preserves_required_order_without_dumping_unknown_columns",
+        "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_form_product_refusals_preserve_code_without_disclosing_observations",
+        "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_hierarchical_product_guards_retain_finite_evidence",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_escrow_source_conditions",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_industry_numeric_conditions_preserve_exact_physical_coordinate",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_complete_industry_layout_rejections",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_geography_count_label_and_cross_release_identity_are_distinct_conditions",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_selection_conditions_match_the_rejected_operator_requirement",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_corporate_table_dates_and_byte_identity_are_typed",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_publication_date_boundaries",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_competing_source_urls_keep_distinct_safe_references",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_workbook_presentation_conditions",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_sors_product_conditions",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_actual_escrow_sdk_interpretation_preserves_exact_failure_and_no_output",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_actual_industry_sdk_interpretation_preserves_source_failure",
+        "tests/cbr_sors_restoration/test_mapping_diagnostics.py::test_class_selection_errors_are_admitted_with_their_original_context",
+        "tests/cbr_sors_restoration/test_mapping_diagnostics.py::test_unknown_atom_membership_reports_a_count_without_raw_rows",
+        "tests/cbr_sors_restoration/test_mapping_diagnostics.py::test_duplicate_membership_retains_exact_failure_count",
+        "tests/core_target/test_optional_dependency_diagnostics.py::test_missing_extra_retains_importerror_and_exact_requested_dependency",
+        "tests/core_target/test_optional_dependency_diagnostics.py::test_document_and_image_helpers_report_dependency_before_storage",
+        "tests/core_target/test_optional_dependency_diagnostics.py::test_selected_document_backend_failure_is_typed_before_format_parsing",
+        "tests/core_target/test_portable_decode_diagnostics.py::test_constructor_failures_keep_typed_causes_and_bounded_context",
+        "tests/core_target/test_portable_decode_diagnostics.py::test_wire_parse_failures_have_precise_codes_without_echoing_input",
+        "tests/actions_target/test_late_error_applicability.py::test_actual_snapshot_decoder_preserves_expected_constructor_failures",
+        "tests/actions_target/test_late_error_applicability.py::test_cbr_shared_decoder_retains_actual_portable_failure"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/unit/shared/test_operational_error_contexts.py::test_missing_material_evidence_identifies_the_required_basis",
+          "tests/unit/shared/test_operational_error_contexts.py::test_source_identity_conflict_is_bounded_and_preserves_expected_basis",
+          "tests/unit/shared/test_operational_error_contexts.py::test_form102_requires_explicit_flow_interval_and_reports_issue",
+          "tests/domains_target/fns/test_error_contracts.py::test_conflicting_indicator_number_is_context_not_a_dynamic_code",
+          "tests/core_target/test_scope_diagnostics.py::test_scope_predicate_failure_records_the_exact_scope_action_and_stage",
+          "tests/core_target/test_source_state_quota_diagnostics.py::test_source_state_count_and_byte_limits_are_distinct",
+          "tests/core_target/test_http_failure_diagnostics.py::test_status_failure_retains_exact_status_without_dynamic_code",
+          "tests/unit/shared/test_reference_error_contracts.py::test_manifest_document_conditions_have_explicit_finite_context",
+          "tests/unit/shared/test_reference_error_contracts.py::test_manifest_asset_conditions_have_explicit_finite_context",
+          "tests/unit/shared/test_reference_error_contracts.py::test_manifest_cross_asset_and_encoding_conditions_are_not_untyped",
+          "tests/unit/shared/test_reference_error_contracts.py::test_unowned_reference_package_is_rejected_without_disclosing_its_locator",
+          "tests/unit/shared/test_reference_error_contracts.py::test_missing_manifest_and_asset_retain_their_distinct_reference_boundary",
+          "tests/unit/shared/test_reference_error_contracts.py::test_reference_integrity_exposes_exact_expected_and_actual_bytes",
+          "tests/unit/shared/test_reference_error_contracts.py::test_undeclared_role_never_stringifies_an_arbitrary_object",
+          "tests/unit/shared/test_reference_error_contracts.py::test_reference_receipt_cardinality_reports_the_actual_count",
+          "tests/unit/shared/test_reference_error_contracts.py::test_unqualified_receipt_names_the_mismatched_evidence_field",
+          "tests/unit/shared/test_reference_error_contracts.py::test_bank_alias_conditions_preserve_the_actual_rule_and_row",
+          "tests/unit/shared/test_reference_error_contracts.py::test_bank_selection_and_legacy_guards_remain_specific",
+          "tests/unit/shared/test_reference_error_contracts.py::test_official_bank_and_okved_missing_columns_report_exact_requirements",
+          "tests/unit/shared/test_reference_error_contracts.py::test_supplied_geography_rules_retain_the_violated_contract",
+          "tests/unit/shared/test_reference_error_contracts.py::test_packaged_geography_rows_report_schema_date_or_kind_before_resolution",
+          "tests/unit/shared/test_reference_error_contracts.py::test_geography_matching_context_guards_are_typed",
+          "tests/unit/shared/test_reference_error_contracts.py::test_bank_lexical_option_guard_identifies_the_field",
+          "tests/unit/shared/test_reference_error_contracts.py::test_reference_name_type_guards_keep_typeerror_semantics",
+          "tests/unit/shared/test_reference_error_contracts.py::test_registration_input_guard_is_typed_without_opening_the_reference",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_anchor_kind_failure_is_typed_and_remains_an_oserror",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_replaced_anchor_keeps_its_precise_causal_code",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_source_validation_retains_counts_and_check_ids_without_the_table",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_interval_conflicts_keep_bounded_quantities_without_the_table",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_publication_conflict_establishes_the_actual_quantity_and_values",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_config_limit_and_calendar_refusals_are_specific",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_mixed_known_and_unknown_portfolios_reach_the_semantic_guard",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_solver_dependency_has_an_importerror_compatible_typed_reason",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_ambiguous_bank_office_data_row_has_a_stable_code_and_physical_context",
+          "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_model_failure_retains_its_semantic_identity_and_admitted_context",
+          "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_malformed_expression_reports_a_reference_without_copying_secret_text",
+          "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_schema_failure_preserves_required_order_without_dumping_unknown_columns",
+          "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_form_product_refusals_preserve_code_without_disclosing_observations",
+          "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_hierarchical_product_guards_retain_finite_evidence",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_escrow_source_conditions",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_industry_numeric_conditions_preserve_exact_physical_coordinate",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_complete_industry_layout_rejections",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_geography_count_label_and_cross_release_identity_are_distinct_conditions",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_selection_conditions_match_the_rejected_operator_requirement",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_corporate_table_dates_and_byte_identity_are_typed",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_publication_date_boundaries",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_competing_source_urls_keep_distinct_safe_references",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_workbook_presentation_conditions",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_sors_product_conditions",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_actual_escrow_sdk_interpretation_preserves_exact_failure_and_no_output",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_actual_industry_sdk_interpretation_preserves_source_failure",
+          "tests/cbr_sors_restoration/test_mapping_diagnostics.py::test_class_selection_errors_are_admitted_with_their_original_context",
+          "tests/cbr_sors_restoration/test_mapping_diagnostics.py::test_unknown_atom_membership_reports_a_count_without_raw_rows",
+          "tests/cbr_sors_restoration/test_mapping_diagnostics.py::test_duplicate_membership_retains_exact_failure_count",
+          "tests/core_target/test_optional_dependency_diagnostics.py::test_missing_extra_retains_importerror_and_exact_requested_dependency",
+          "tests/core_target/test_optional_dependency_diagnostics.py::test_document_and_image_helpers_report_dependency_before_storage",
+          "tests/core_target/test_optional_dependency_diagnostics.py::test_selected_document_backend_failure_is_typed_before_format_parsing",
+          "tests/core_target/test_portable_decode_diagnostics.py::test_constructor_failures_keep_typed_causes_and_bounded_context",
+          "tests/core_target/test_portable_decode_diagnostics.py::test_wire_parse_failures_have_precise_codes_without_echoing_input",
+          "tests/actions_target/test_late_error_applicability.py::test_actual_snapshot_decoder_preserves_expected_constructor_failures",
+          "tests/actions_target/test_late_error_applicability.py::test_cbr_shared_decoder_retains_actual_portable_failure"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 206,
+      "executed_case_count": 206,
+      "executed_case_statuses": {
+        "passed": 206
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT03",
+      "criterion": "Strict context schemas enforce presence, type, enum, disclosure and size without replacing the primary failure",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/unit/shared/test_error_catalog.py::test_context_schema_rejects_unknown_fields_bool_as_int_and_unbounded_trees",
+        "tests/unit/shared/test_operational_error_contexts.py::test_http_status_is_required_and_exact_for_its_code",
+        "tests/unit/shared/test_operational_error_contexts.py::test_public_reference_does_not_disclose_locator_or_traverse_objects",
+        "tests/core_target/test_typed_diagnostics.py::test_oversized_admitted_context_keeps_primary_code_and_reports_omitted_fields",
+        "tests/core_target/test_diagnostic_registration.py::test_recovered_completion_keeps_success_and_original_fact_when_retention_is_full",
+        "tests/core_target/test_portable_decode_diagnostics.py::test_constructor_failures_keep_typed_causes_and_bounded_context",
+        "tests/core_target/test_portable_decode_diagnostics.py::test_wire_parse_failures_have_precise_codes_without_echoing_input",
+        "tests/unit/shared/test_reference_error_contracts.py::test_unowned_reference_package_is_rejected_without_disclosing_its_locator",
+        "tests/unit/shared/test_reference_error_contracts.py::test_undeclared_role_never_stringifies_an_arbitrary_object",
+        "tests/unit/shared/test_reference_error_contracts.py::test_reference_integrity_exposes_exact_expected_and_actual_bytes",
+        "tests/unit/shared/test_reference_error_contracts.py::test_unqualified_receipt_names_the_mismatched_evidence_field",
+        "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_malformed_expression_reports_a_reference_without_copying_secret_text",
+        "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_schema_failure_preserves_required_order_without_dumping_unknown_columns",
+        "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_form_product_refusals_preserve_code_without_disclosing_observations",
+        "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_hierarchical_product_guards_retain_finite_evidence",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_source_validation_retains_counts_and_check_ids_without_the_table",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_interval_conflicts_keep_bounded_quantities_without_the_table",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_publication_conflict_establishes_the_actual_quantity_and_values",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_competing_source_urls_keep_distinct_safe_references",
+        "tests/core_target/test_optional_dependency_diagnostics.py::test_missing_extra_discloses_only_a_bounded_logical_reference"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/unit/shared/test_error_catalog.py::test_context_schema_rejects_unknown_fields_bool_as_int_and_unbounded_trees",
+          "tests/unit/shared/test_operational_error_contexts.py::test_http_status_is_required_and_exact_for_its_code",
+          "tests/unit/shared/test_operational_error_contexts.py::test_public_reference_does_not_disclose_locator_or_traverse_objects",
+          "tests/core_target/test_typed_diagnostics.py::test_oversized_admitted_context_keeps_primary_code_and_reports_omitted_fields",
+          "tests/core_target/test_diagnostic_registration.py::test_recovered_completion_keeps_success_and_original_fact_when_retention_is_full",
+          "tests/core_target/test_portable_decode_diagnostics.py::test_constructor_failures_keep_typed_causes_and_bounded_context",
+          "tests/core_target/test_portable_decode_diagnostics.py::test_wire_parse_failures_have_precise_codes_without_echoing_input",
+          "tests/unit/shared/test_reference_error_contracts.py::test_unowned_reference_package_is_rejected_without_disclosing_its_locator",
+          "tests/unit/shared/test_reference_error_contracts.py::test_undeclared_role_never_stringifies_an_arbitrary_object",
+          "tests/unit/shared/test_reference_error_contracts.py::test_reference_integrity_exposes_exact_expected_and_actual_bytes",
+          "tests/unit/shared/test_reference_error_contracts.py::test_unqualified_receipt_names_the_mismatched_evidence_field",
+          "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_malformed_expression_reports_a_reference_without_copying_secret_text",
+          "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_schema_failure_preserves_required_order_without_dumping_unknown_columns",
+          "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_form_product_refusals_preserve_code_without_disclosing_observations",
+          "tests/unit/macrobanks/cbr_forms/test_model_failure_contracts.py::test_hierarchical_product_guards_retain_finite_evidence",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_source_validation_retains_counts_and_check_ids_without_the_table",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_interval_conflicts_keep_bounded_quantities_without_the_table",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_publication_conflict_establishes_the_actual_quantity_and_values",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_competing_source_urls_keep_distinct_safe_references",
+          "tests/core_target/test_optional_dependency_diagnostics.py::test_missing_extra_discloses_only_a_bounded_logical_reference"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 39,
+      "executed_case_count": 39,
+      "executed_case_statuses": {
+        "passed": 39
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT04",
+      "criterion": "System errors are limited to applicable execution mechanisms and cannot mask undeclared own failures",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_wave_i_contract_closure.py::test_simple_command_admits_only_its_execution_mechanisms",
+        "tests/core_target/test_typed_diagnostics.py::test_undeclared_error_is_retained_with_a_causal_contract_violation",
+        "tests/actions_target/test_late_error_applicability.py::test_selected_reference_contracts_do_not_spill_into_unrelated_methods",
+        "tests/actions_target/test_late_error_applicability.py::test_new_failure_refs_resolve_and_keep_shared_system_profiles_narrow",
+        "tests/actions_target/test_late_error_applicability.py::test_scientific_failures_follow_selected_stage_mechanisms",
+        "tests/actions_target/test_late_error_applicability.py::test_source_and_product_guards_stay_with_the_actual_selected_method",
+        "tests/actions_target/test_late_error_applicability.py::test_portable_decoder_errors_apply_only_to_the_cbr_shared_codec_caller"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_simple_command_admits_only_its_execution_mechanisms",
+          "tests/core_target/test_typed_diagnostics.py::test_undeclared_error_is_retained_with_a_causal_contract_violation",
+          "tests/actions_target/test_late_error_applicability.py::test_selected_reference_contracts_do_not_spill_into_unrelated_methods",
+          "tests/actions_target/test_late_error_applicability.py::test_new_failure_refs_resolve_and_keep_shared_system_profiles_narrow",
+          "tests/actions_target/test_late_error_applicability.py::test_scientific_failures_follow_selected_stage_mechanisms",
+          "tests/actions_target/test_late_error_applicability.py::test_source_and_product_guards_stay_with_the_actual_selected_method",
+          "tests/actions_target/test_late_error_applicability.py::test_portable_decoder_errors_apply_only_to_the_cbr_shared_codec_caller"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 16,
+      "executed_case_count": 16,
+      "executed_case_statuses": {
+        "passed": 16
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT05",
+      "criterion": "All action kinds own resolved scope contracts with distinct own and inherited failures",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_wave_i_contract_closure.py::test_all_four_kinds_have_sealed_resolved_scope_contracts",
+        "tests/actions_target/test_wave_i_contract_closure.py::test_selected_cut_drops_unused_transitive_errors_and_preserves_own_errors",
+        "tests/core_target/test_scope_diagnostics.py::test_blocked_guard_reuses_the_original_scope_diagnostic_without_relocation"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_all_four_kinds_have_sealed_resolved_scope_contracts",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_selected_cut_drops_unused_transitive_errors_and_preserves_own_errors",
+          "tests/core_target/test_scope_diagnostics.py::test_blocked_guard_reuses_the_original_scope_diagnostic_without_relocation"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 3,
+      "executed_case_count": 3,
+      "executed_case_statuses": {
+        "passed": 3
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT06",
+      "criterion": "Prepared contracts expose the selected domain specification and exclude unused potential branches",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_wave_i_contract_closure.py::test_domain_specification_is_visible_only_in_selected_task_and_parent_contracts",
+        "tests/actions_target/test_wave_i_contract_closure.py::test_selected_cut_drops_unused_transitive_errors_and_preserves_own_errors",
+        "tests/actions_target/test_late_error_applicability.py::test_selected_reference_contracts_do_not_spill_into_unrelated_methods",
+        "tests/actions_target/test_late_error_applicability.py::test_new_failure_refs_resolve_and_keep_shared_system_profiles_narrow",
+        "tests/actions_target/test_late_error_applicability.py::test_scientific_failures_follow_selected_stage_mechanisms",
+        "tests/actions_target/test_late_error_applicability.py::test_source_and_product_guards_stay_with_the_actual_selected_method",
+        "tests/actions_target/test_late_error_applicability.py::test_portable_decoder_errors_apply_only_to_the_cbr_shared_codec_caller"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_domain_specification_is_visible_only_in_selected_task_and_parent_contracts",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_selected_cut_drops_unused_transitive_errors_and_preserves_own_errors",
+          "tests/actions_target/test_late_error_applicability.py::test_selected_reference_contracts_do_not_spill_into_unrelated_methods",
+          "tests/actions_target/test_late_error_applicability.py::test_new_failure_refs_resolve_and_keep_shared_system_profiles_narrow",
+          "tests/actions_target/test_late_error_applicability.py::test_scientific_failures_follow_selected_stage_mechanisms",
+          "tests/actions_target/test_late_error_applicability.py::test_source_and_product_guards_stay_with_the_actual_selected_method",
+          "tests/actions_target/test_late_error_applicability.py::test_portable_decoder_errors_apply_only_to_the_cbr_shared_codec_caller"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 16,
+      "executed_case_count": 16,
+      "executed_case_statuses": {
+        "passed": 16
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT07",
+      "criterion": "Root and dynamic template seals bind diagnostic partitions and required obligations",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_diagnostic_contract_seals.py::test_changed_contract_cannot_reuse_root_or_template_seal",
+        "tests/actions_target/test_wave_i_contract_closure.py::test_scope_partition_changes_the_seal_and_resealed_changes_fail_catalog_binding",
+        "tests/actions_target/test_wave_i_contract_closure.py::test_resealed_scope_cannot_remove_required_work",
+        "tests/actions_target/test_wave_i_contract_closure.py::test_resealed_map_template_preserves_its_placeholder_and_explicit_parameter"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_diagnostic_contract_seals.py::test_changed_contract_cannot_reuse_root_or_template_seal",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_scope_partition_changes_the_seal_and_resealed_changes_fail_catalog_binding",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_resealed_scope_cannot_remove_required_work",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_resealed_map_template_preserves_its_placeholder_and_explicit_parameter"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 32,
+      "executed_case_count": 32,
+      "executed_case_statuses": {
+        "passed": 32
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT08",
+      "criterion": "Repeated assessment preserves one occurrence identity while independent failures remain separate",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_diagnostic_registration.py::test_repeated_scope_assessment_publishes_one_original_occurrence_and_notification",
+        "tests/core_target/test_typed_diagnostics.py::test_fifteen_independent_failures_keep_fifteen_occurrences_and_locations",
+        "tests/core_target/test_diagnostic_registration.py::test_recent_discarded_occurrence_is_counted_once_with_bounded_bookkeeping"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_diagnostic_registration.py::test_repeated_scope_assessment_publishes_one_original_occurrence_and_notification",
+          "tests/core_target/test_typed_diagnostics.py::test_fifteen_independent_failures_keep_fifteen_occurrences_and_locations",
+          "tests/core_target/test_diagnostic_registration.py::test_recent_discarded_occurrence_is_counted_once_with_bounded_bookkeeping"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 3,
+      "executed_case_count": 3,
+      "executed_case_statuses": {
+        "passed": 3
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT09",
+      "criterion": "Result.require selects required root failure instead of unrelated optional diagnostics and preserves causes",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_diagnostic_registration.py::test_require_selects_required_scope_failure_after_optional_error",
+        "tests/core_target/test_typed_diagnostics.py::test_safe_cause_chain_does_not_publish_exception_messages_or_locals",
+        "tests/core_target/test_portable_decode_diagnostics.py::test_constructor_failures_keep_typed_causes_and_bounded_context",
+        "tests/core_target/test_portable_decode_diagnostics.py::test_wire_parse_failures_have_precise_codes_without_echoing_input"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_diagnostic_registration.py::test_require_selects_required_scope_failure_after_optional_error",
+          "tests/core_target/test_typed_diagnostics.py::test_safe_cause_chain_does_not_publish_exception_messages_or_locals",
+          "tests/core_target/test_portable_decode_diagnostics.py::test_constructor_failures_keep_typed_causes_and_bounded_context",
+          "tests/core_target/test_portable_decode_diagnostics.py::test_wire_parse_failures_have_precise_codes_without_echoing_input"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 8,
+      "executed_case_count": 8,
+      "executed_case_statuses": {
+        "passed": 8
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT10",
+      "criterion": "Normal diagnostics flow through journal facts into notifications and emergency handling remains independent",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_diagnostic_registration.py::test_repeated_scope_assessment_publishes_one_original_occurrence_and_notification",
+        "tests/core_target/test_diagnostic_registration.py::test_contract_violation_is_a_normal_diagnostic_fact_with_original_cause",
+        "tests/core_target/test_service_failure_drain.py::test_emergency_drain_settles_input_preparation_when_required_publication_is_unavailable"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_diagnostic_registration.py::test_repeated_scope_assessment_publishes_one_original_occurrence_and_notification",
+          "tests/core_target/test_diagnostic_registration.py::test_contract_violation_is_a_normal_diagnostic_fact_with_original_cause",
+          "tests/core_target/test_service_failure_drain.py::test_emergency_drain_settles_input_preparation_when_required_publication_is_unavailable"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 3,
+      "executed_case_count": 3,
+      "executed_case_statuses": {
+        "passed": 3
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT11",
+      "criterion": "Multiple admission rejection reasons retain phase, binding and causal summary",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_diagnostic_registration.py::test_multiple_plan_admission_reasons_retain_decision_and_causal_summary",
+        "tests/core_target/test_binding_admission.py::test_guard_sees_bound_root_and_each_member_before_registration"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_diagnostic_registration.py::test_multiple_plan_admission_reasons_retain_decision_and_causal_summary",
+          "tests/core_target/test_binding_admission.py::test_guard_sees_bound_root_and_each_member_before_registration"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 2,
+      "executed_case_count": 2,
+      "executed_case_statuses": {
+        "passed": 2
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT12",
+      "criterion": "Invalid unselected static edges, ports and parameter names fail catalog assembly",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_wave_i_contract_closure.py::test_unselected_incompatible_static_connection_is_rejected_at_assembly",
+        "tests/actions_target/test_wave_i_contract_closure.py::test_unselected_dispatch_parameter_typo_is_rejected_at_assembly",
+        "tests/actions_target/test_catalog_contracts.py::test_catalog_rejects_unknown_input_reference_in_unselected_graph"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_unselected_incompatible_static_connection_is_rejected_at_assembly",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_unselected_dispatch_parameter_typo_is_rejected_at_assembly",
+          "tests/actions_target/test_catalog_contracts.py::test_catalog_rejects_unknown_input_reference_in_unselected_graph"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 3,
+      "executed_case_count": 3,
+      "executed_case_statuses": {
+        "passed": 3
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT13",
+      "criterion": "Recipes preserve required inputs, checks, effects and entrance proofs while allowing valid narrowed routes",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_wave_i_contract_closure.py::test_recipe_cannot_remove_a_required_input",
+        "tests/actions_target/test_wave_i_contract_closure.py::test_recipe_cannot_erase_an_authored_obligation",
+        "tests/actions_target/test_recipe_contract_preservation.py::test_recipe_cannot_add_an_entrance_that_cuts_a_required_check",
+        "tests/actions_target/test_recipe_contract_preservation.py::test_recipe_can_narrow_representation_without_removing_source_restrictions"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_recipe_cannot_remove_a_required_input",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_recipe_cannot_erase_an_authored_obligation",
+          "tests/actions_target/test_recipe_contract_preservation.py::test_recipe_cannot_add_an_entrance_that_cuts_a_required_check",
+          "tests/actions_target/test_recipe_contract_preservation.py::test_recipe_can_narrow_representation_without_removing_source_restrictions"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 6,
+      "executed_case_count": 6,
+      "executed_case_statuses": {
+        "passed": 6
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT14",
+      "criterion": "Mutually exclusive parameter schemas remain branch-local and selected routes receive applicable parameters",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/actions_target/test_wave_i_contract_closure.py::test_mutually_exclusive_parameter_defaults_and_requirements_remain_branch_local",
+        "tests/actions_target/test_catalog_contracts.py::test_parameters_distinguish_absence_none_false_and_zero"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/actions_target/test_wave_i_contract_closure.py::test_mutually_exclusive_parameter_defaults_and_requirements_remain_branch_local",
+          "tests/actions_target/test_catalog_contracts.py::test_parameters_distinguish_absence_none_false_and_zero"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 2,
+      "executed_case_count": 2,
+      "executed_case_statuses": {
+        "passed": 2
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT15",
+      "criterion": "All admitted method and recipe locators resolve with applicable dependencies while metadata imports remain lazy",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/architecture_target/test_final_owners.py::test_metadata_imports_do_not_require_optional_numerical_backends",
+        "tests/architecture_target/test_qualification_inventory.py::test_shared_method_bindings_keep_every_domain_path",
+        "tests/core_target/test_optional_dependency_diagnostics.py::test_selected_document_backend_failure_is_typed_before_format_parsing",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_solver_dependency_has_an_importerror_compatible_typed_reason"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/architecture_target/test_final_owners.py::test_metadata_imports_do_not_require_optional_numerical_backends",
+          "tests/architecture_target/test_qualification_inventory.py::test_shared_method_bindings_keep_every_domain_path",
+          "tests/core_target/test_optional_dependency_diagnostics.py::test_selected_document_backend_failure_is_typed_before_format_parsing",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_solver_dependency_has_an_importerror_compatible_typed_reason"
+        ]
+      ],
+      "tool_gate_ids": [
+        "inventory",
+        "release"
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml",
+        "core-0-29-evidence/inventory.json",
+        "core-0-29-evidence/release.json"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 5,
+      "executed_case_count": 5,
+      "executed_case_statuses": {
+        "passed": 5
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT16",
+      "criterion": "Selected action and error overlays retain their own metadata through concurrent execution",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_joint_overlay_selects_custom_error_for_all_sdk_consumers",
+        "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_concurrent_overlays_cannot_share_physical_failure_metadata"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_joint_overlay_selects_custom_error_for_all_sdk_consumers",
+          "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_concurrent_overlays_cannot_share_physical_failure_metadata"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 2,
+      "executed_case_count": 2,
+      "executed_case_statuses": {
+        "passed": 2
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT17",
+      "criterion": "Live artifacts retain exact bounded snapshots and foreign or altered plans reject before execution",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_live_intent_plan_and_preflight_retain_exact_snapshot_then_release_it",
+        "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_many_temporary_overlays_are_bounded_without_evicting_live_plan",
+        "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_snapshot_and_owner_capacity_are_explicit_and_do_not_evict_active_artifacts",
+        "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_preflight_rejects_resealed_foreign_method_before_resolving_its_locator"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_live_intent_plan_and_preflight_retain_exact_snapshot_then_release_it",
+          "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_many_temporary_overlays_are_bounded_without_evicting_live_plan",
+          "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_snapshot_and_owner_capacity_are_explicit_and_do_not_evict_active_artifacts",
+          "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_preflight_rejects_resealed_foreign_method_before_resolving_its_locator"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 4,
+      "executed_case_count": 4,
+      "executed_case_statuses": {
+        "passed": 4
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT18",
+      "criterion": "Authored stages determine accepted facts and replay uses the original fact stage",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_stage_facts.py::test_authored_stage_distinguishes_function_from_family_and_data",
+        "tests/core_target/test_stage_facts.py::test_custom_bound_stage_is_written_on_command_and_scope_facts",
+        "tests/core_target/test_stage_facts.py::test_replay_uses_fact_stage_without_consulting_another_catalog"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_stage_facts.py::test_authored_stage_distinguishes_function_from_family_and_data",
+          "tests/core_target/test_stage_facts.py::test_custom_bound_stage_is_written_on_command_and_scope_facts",
+          "tests/core_target/test_stage_facts.py::test_replay_uses_fact_stage_without_consulting_another_catalog"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 3,
+      "executed_case_count": 3,
+      "executed_case_statuses": {
+        "passed": 3
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT19",
+      "criterion": "Machine descriptions expose selected specifications, resolved contracts, resource bounds and independently paged safe details",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/sdk_target/test_resolved_machine_contracts.py::test_selected_target_view_exposes_specification_rules_without_private_settings",
+        "tests/sdk_target/test_resolved_machine_contracts.py::test_composite_resource_view_distinguishes_task_claim_and_dynamic_cardinality",
+        "tests/sdk_target/test_resolved_machine_contracts.py::test_prepared_target_errors_are_discoverable_in_task_and_scope_partitions",
+        "tests/sdk_target/test_resolved_machine_contracts.py::test_nested_details_have_independent_continuations_and_never_expose_inputs",
+        "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_foreign_and_tampered_plan_descriptions_reject_before_session_creation"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/sdk_target/test_resolved_machine_contracts.py::test_selected_target_view_exposes_specification_rules_without_private_settings",
+          "tests/sdk_target/test_resolved_machine_contracts.py::test_composite_resource_view_distinguishes_task_claim_and_dynamic_cardinality",
+          "tests/sdk_target/test_resolved_machine_contracts.py::test_prepared_target_errors_are_discoverable_in_task_and_scope_partitions",
+          "tests/sdk_target/test_resolved_machine_contracts.py::test_nested_details_have_independent_continuations_and_never_expose_inputs",
+          "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_foreign_and_tampered_plan_descriptions_reject_before_session_creation"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 5,
+      "executed_case_count": 5,
+      "executed_case_statuses": {
+        "passed": 5
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT20",
+      "criterion": "Map, overlay, diagnostic and projection growth is bounded and measured",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_scheduling.py::test_map_window_bounds_live_chains_and_keeps_input_order_with_one_worker",
+        "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_many_temporary_overlays_are_bounded_without_evicting_live_plan",
+        "tests/core_target/test_diagnostic_registration.py::test_discarded_task_findings_keep_only_references_outside_run_payload_budget",
+        "tests/sdk_target/test_resolved_machine_contracts.py::test_preflight_text_and_byte_capacity_are_independent",
+        "tests/performance/test_observability_bounds.py::test_filtered_history_has_a_real_scan_budget"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_scheduling.py::test_map_window_bounds_live_chains_and_keeps_input_order_with_one_worker",
+          "tests/sdk_target/test_selected_snapshot_lifecycle.py::test_many_temporary_overlays_are_bounded_without_evicting_live_plan",
+          "tests/core_target/test_diagnostic_registration.py::test_discarded_task_findings_keep_only_references_outside_run_payload_budget",
+          "tests/sdk_target/test_resolved_machine_contracts.py::test_preflight_text_and_byte_capacity_are_independent",
+          "tests/performance/test_observability_bounds.py::test_filtered_history_has_a_real_scan_budget"
+        ]
+      ],
+      "tool_gate_ids": [
+        "benchmark_fundamental",
+        "benchmark_closure"
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml",
+        "core-0-29-evidence/benchmark-fundamental-baseline.json",
+        "core-0-29-evidence/benchmark-fundamental-current.json",
+        "core-0-29-evidence/benchmark-closure-baseline.json",
+        "core-0-29-evidence/benchmark-closure-current.json"
+      ],
+      "qualification_limits": [
+        "Benchmark observations report repeated local samples and allocation peaks; they are not a universal runtime SLA."
+      ],
+      "collected_case_count": 6,
+      "executed_case_count": 6,
+      "executed_case_statuses": {
+        "passed": 6
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT21",
+      "criterion": "Every supported physical carrier route and admitted portable class preserves exact content and provenance",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_carrier_format_matrix.py::test_real_sdk_decode_agrees_for_ram_staged_and_confirmed_retention",
+        "tests/unit/shared/test_portable_catalog_matrix.py::test_fixture_matrix_exactly_matches_the_standard_portable_registry",
+        "tests/unit/shared/test_portable_catalog_matrix.py::test_every_standard_portable_type_preserves_constructor_semantics_and_exact_identity",
+        "tests/unit/shared/test_portable_domain_matrix.py::test_fixture_matrix_exactly_matches_the_real_domain_admission_registry",
+        "tests/unit/shared/test_portable_domain_matrix.py::test_every_real_domain_extension_roundtrips_with_exact_identity_and_valid_evidence",
+        "tests/unit/shared/test_portable_domain_matrix.py::test_real_domain_types_require_explicit_extension_admission",
+        "tests/unit/shared/test_portable_domain_matrix.py::test_domain_native_values_preserve_their_neutral_dataset_wrapper_and_lineage",
+        "tests/unit/shared/test_portable_type_registry.py::test_derived_physical_identity_is_recomputed_and_forgery_rejected",
+        "tests/core_target/test_portable_decode_diagnostics.py::test_valid_portable_value_keeps_exact_identity"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_carrier_format_matrix.py::test_real_sdk_decode_agrees_for_ram_staged_and_confirmed_retention",
+          "tests/unit/shared/test_portable_catalog_matrix.py::test_fixture_matrix_exactly_matches_the_standard_portable_registry",
+          "tests/unit/shared/test_portable_catalog_matrix.py::test_every_standard_portable_type_preserves_constructor_semantics_and_exact_identity",
+          "tests/unit/shared/test_portable_domain_matrix.py::test_fixture_matrix_exactly_matches_the_real_domain_admission_registry",
+          "tests/unit/shared/test_portable_domain_matrix.py::test_every_real_domain_extension_roundtrips_with_exact_identity_and_valid_evidence",
+          "tests/unit/shared/test_portable_domain_matrix.py::test_real_domain_types_require_explicit_extension_admission",
+          "tests/unit/shared/test_portable_domain_matrix.py::test_domain_native_values_preserve_their_neutral_dataset_wrapper_and_lineage",
+          "tests/unit/shared/test_portable_type_registry.py::test_derived_physical_identity_is_recomputed_and_forgery_rejected",
+          "tests/core_target/test_portable_decode_diagnostics.py::test_valid_portable_value_keeps_exact_identity"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 165,
+      "executed_case_count": 165,
+      "executed_case_statuses": {
+        "passed": 165
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT22",
+      "criterion": "Concrete representative baseline/current plans retain equivalent meaning or explicitly disposition each semantic difference",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/architecture_target/test_qualification_inventory.py::test_plan_normalization_preserves_changed_effects_obligations_targets_and_guards"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/architecture_target/test_qualification_inventory.py::test_plan_normalization_preserves_changed_effects_obligations_targets_and_guards"
+        ]
+      ],
+      "tool_gate_ids": [
+        "plan_comparison"
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml",
+        "core-0-29-evidence/prepared-plans.json"
+      ],
+      "qualification_limits": [
+        "Baseline source verification and the complete comparison report are required; test references alone do not certify cross-version equivalence."
+      ],
+      "collected_case_count": 1,
+      "executed_case_count": 1,
+      "executed_case_statuses": {
+        "passed": 1
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT23",
+      "criterion": "Five domain routes preserve scientific values, selected source scope and meaningful offline execution",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/domains_target/cbr/test_routes.py::test_statistical_interpretation_reuses_physical_decode_and_checks_source",
+        "tests/domains_target/fns/test_static_domain.py::test_standard_archive_recipe_selects_part_one_after_decoding_workbook_collection",
+        "tests/domains_target/minfin/test_static_domain.py::test_every_declared_workbook_series_uses_a_real_type_correct_semantic_route",
+        "tests/domains_target/frank_rg/test_runtime_routes.py::test_standard_refresh_lists_selects_reads_and_interprets_delivered_original",
+        "tests/domains_target/rosstat/test_runtime.py::test_source_dataset_acceptance_precedes_notification_and_unknown_delivery_never_reparses",
+        "tests/domains_target/rosstat/test_tables.py::test_kep2_semantics_preserve_all_frequencies_raw_tokens_and_row_decisions",
+        "tests/integration/standard_routes/test_numerical_grain.py::test_ratio_and_formula_reject_economically_different_operands",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_actual_escrow_sdk_interpretation_preserves_exact_failure_and_no_output",
+        "tests/unit/macrobanks/test_publication_error_contracts.py::test_actual_industry_sdk_interpretation_preserves_source_failure"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/domains_target/cbr/test_routes.py::test_statistical_interpretation_reuses_physical_decode_and_checks_source",
+          "tests/domains_target/fns/test_static_domain.py::test_standard_archive_recipe_selects_part_one_after_decoding_workbook_collection",
+          "tests/domains_target/minfin/test_static_domain.py::test_every_declared_workbook_series_uses_a_real_type_correct_semantic_route",
+          "tests/domains_target/frank_rg/test_runtime_routes.py::test_standard_refresh_lists_selects_reads_and_interprets_delivered_original",
+          "tests/domains_target/rosstat/test_runtime.py::test_source_dataset_acceptance_precedes_notification_and_unknown_delivery_never_reparses",
+          "tests/domains_target/rosstat/test_tables.py::test_kep2_semantics_preserve_all_frequencies_raw_tokens_and_row_decisions",
+          "tests/integration/standard_routes/test_numerical_grain.py::test_ratio_and_formula_reject_economically_different_operands",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_actual_escrow_sdk_interpretation_preserves_exact_failure_and_no_output",
+          "tests/unit/macrobanks/test_publication_error_contracts.py::test_actual_industry_sdk_interpretation_preserves_source_failure"
+        ]
+      ],
+      "tool_gate_ids": [
+        "pytest_full"
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [
+        "Recorded skipped external-data cases remain separate from completed synthetic or bundled-fixture qualification."
+      ],
+      "collected_case_count": 21,
+      "executed_case_count": 21,
+      "executed_case_statuses": {
+        "passed": 21
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT24",
+      "criterion": "Storage cutover preserves old bytes, unknown deliveries remain unresolved and recovery prevents duplicate writer authority",
+      "status": "passed",
+      "test_nodeid_prefixes": [
+        "tests/core_target/test_storage_schema_cutover.py::test_unmarked_sqlite_is_rejected_before_writes_or_sidecars",
+        "tests/core_target/test_storage_schema_cutover.py::test_unmarked_directory_retains_all_bytes",
+        "tests/core_target/test_recovery_adversarial.py::test_one_package_cannot_transfer_the_same_journal_namespace_to_two_live_owners",
+        "tests/core_target/test_recovery_notification_review.py::test_uncertain_post_cut_delivery_retains_pending_intent_and_uses_lookup_only",
+        "tests/core_target/test_recovery_notification_review.py::test_restore_keeps_post_cut_acknowledgement_without_replaying_transport",
+        "tests/core_target/test_storage_receipt_diagnostics.py::test_byte_write_preserves_typed_receipt_and_effect_uncertainty",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_anchor_kind_failure_is_typed_and_remains_an_oserror",
+        "tests/unit/shared/test_semantic_failure_bridges.py::test_replaced_anchor_keeps_its_precise_causal_code"
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/core_target/test_storage_schema_cutover.py::test_unmarked_sqlite_is_rejected_before_writes_or_sidecars",
+          "tests/core_target/test_storage_schema_cutover.py::test_unmarked_directory_retains_all_bytes",
+          "tests/core_target/test_recovery_adversarial.py::test_one_package_cannot_transfer_the_same_journal_namespace_to_two_live_owners",
+          "tests/core_target/test_recovery_notification_review.py::test_uncertain_post_cut_delivery_retains_pending_intent_and_uses_lookup_only",
+          "tests/core_target/test_recovery_notification_review.py::test_restore_keeps_post_cut_acknowledgement_without_replaying_transport",
+          "tests/core_target/test_storage_receipt_diagnostics.py::test_byte_write_preserves_typed_receipt_and_effect_uncertainty",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_anchor_kind_failure_is_typed_and_remains_an_oserror",
+          "tests/unit/shared/test_semantic_failure_bridges.py::test_replaced_anchor_keeps_its_precise_causal_code"
+        ]
+      ],
+      "tool_gate_ids": [],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 12,
+      "executed_case_count": 12,
+      "executed_case_statuses": {
+        "passed": 12
+      },
+      "executed_skip_refs": []
+    },
+    {
+      "id": "RT25",
+      "criterion": "Complete local qualification records collected, passed and skipped tests plus built and installed distributions",
+      "status": "passed",
+      "test_nodeid_prefixes": [],
+      "commands": [],
+      "tool_gate_ids": [
+        "pytest_full",
+        "release",
+        "inventory"
+      ],
+      "evidence_refs": [
+        "core-0-29-evidence/pytest-summary.json",
+        "core-0-29-evidence/pytest.xml",
+        "core-0-29-evidence/release.json",
+        "core-0-29-evidence/inventory.json"
+      ],
+      "qualification_limits": [],
+      "collected_case_count": 0,
+      "executed_case_count": 0,
+      "executed_case_statuses": {},
+      "executed_skip_refs": []
+    }
+  ],
+  "executed_mapping_verification": {
+    "status": "passed",
+    "unique_prefix_count": 194,
+    "executed_case_count": 571,
+    "case_statuses": {
+      "passed": 571
+    },
+    "missing_prefixes": []
+  }
+}

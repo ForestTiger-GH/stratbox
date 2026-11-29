@@ -1,0 +1,64 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+.................................................................s...... [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+.............ss......................................................... [ 56%]
+....sss........................................s........................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+...............................................................          [100%]
+=============================== warnings summary ===============================
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/unit/shared/test_bank_names.py::test_bank_registry_preserves_expected_columns_and_four_inputs
+tests/unit/shared/test_bank_names.py::test_bank_registry_preserves_expected_columns_and_four_inputs
+tests/unit/shared/test_bank_names.py::test_registered_bank_entity_is_distinct_from_display_name_policy
+tests/unit/shared/test_bank_names.py::test_registered_bank_entity_is_distinct_from_display_name_policy
+tests/unit/shared/test_bank_names.py::test_registered_bank_entity_is_distinct_from_display_name_policy
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+    warn("Workbook contains no default style, apply openpyxl's default")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/cbr_sors_restoration/test_real_20260701_multiscope.py:26: real 01.07.2026 fixture directory is opt-in
+SKIPPED [1] tests/integration/cbr_sors_restoration/test_real_snapshot.py:62: real SORS files are not configured
+SKIPPED [1] tests/integration/cbr_sors_restoration/test_real_snapshot.py:91: real SORS files are not configured
+SKIPPED [2] tests/performance/cbr_sors_restoration/test_real_performance.py:73: set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates
+SKIPPED [1] tests/performance/cbr_sors_restoration/test_real_performance.py:97: set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates
+SKIPPED [1] tests/performance/cbr_sors_restoration/test_real_performance.py:55: set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates
+2288 passed, 7 skipped, 10 warnings in 327.44s (0:05:27)

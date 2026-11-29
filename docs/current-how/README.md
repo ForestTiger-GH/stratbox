@@ -17,3 +17,9 @@ The dated public application and deployment analyses retain their explicit exter
 [Core 0.28 qualification](core-0-28-qualification.md) records the Actions and
 fundamental-contract implementation, current local gates, measured costs and
 remaining real-data/deployment qualification.
+
+[Core 0.29 Wave I closure](core-0-29-qualification.md) records the resolved
+diagnostic and scope contracts, catalog-bound execution, strict preparation,
+portable and carrier matrices, complete local qualification and repeated
+measurements. Its [traceability matrix](core-0-29-traceability.json) connects the
+original and closure criteria to executable evidence.
