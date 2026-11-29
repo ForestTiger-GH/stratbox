@@ -19,3 +19,7 @@ LCD adds actual pre-code constructions where useful: designed classes and typed 
 - [Activation and package-binding conformance](integration/activation-contract-verification.md) — pinned Windows/AppDock local integration defects and proposed release/fault tests, without creating a new manifest.
 
 LDD provides reproducible states, checks and failure vectors only where a real engineering consumer needs them. Unresolved durable Job, ACL, multi-user authority and hosted API semantics cannot be certified until their actual scope and product policies are admitted.
+
+[Implemented action contracts and admission boundaries](action-contracts-and-admission.md)
+connect core 0.28 definitions, catalog/recipe ownership, typed errors and actual
+execution binding to their local negative vectors.

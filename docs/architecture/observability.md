@@ -7,3 +7,11 @@ The execution service journals accepted outputs, scope outcomes, physical work a
 A failed optional observer does not change a business result. Missing required journal coverage remains visible and prevents claims that depend on those facts. Byte bodies and credentials do not belong in event summaries.
 
 Each journal has a stream identity. A persistent journal restores it after restart. Notification cursors bind to that identity and reject a fresh stream with overlapping sequence numbers. File reads bound both returned records and scanned records; missing or corrupt segments remain explicit failures.
+
+Core 0.28 records typed `Diagnostic` occurrences with stable catalog codes, bounded
+public context, occurrence IDs and causal references. Direct/transitive/system
+error contracts are checked against actual reporting. Journal failures retain
+an emergency diagnostic path and existing effect truth. Source-state quota
+failures expose their dimension and measured current/required/projected/limit
+facts. [The diagnostic guide](../current-how/typed-errors-and-diagnostics.md)
+contains the precise reporting and truncation rules.

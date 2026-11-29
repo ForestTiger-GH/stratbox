@@ -174,6 +174,15 @@ A declaration violation does not itself rewrite the real command outcome.
 A command that recovered and completed successfully keeps that outcome while
 its diagnostics remain visible.
 
+An exact immutable `DiagnosticContract` exposes a computed `fingerprint` over
+all four fields, including `dynamic_actions`. Plan sealing uses that content
+identity instead of expanding hundreds of reference records into a temporary
+tree for each command. The full refs remain available in the contract, portable
+codec and SDK pages. Field partitions, counts, order and contents participate in
+the digest; it is recomputed on access. Subclasses, mutable values and unexpected
+fields fall back to complete structural canonicalization. This identity is a
+contract-content fact, not a diagnostic occurrence ID or proof of run authority.
+
 ## 4. Typed exceptions become located occurrences
 
 `StratboxError` carries an `ErrorRef`, bounded scalar context, optional cause

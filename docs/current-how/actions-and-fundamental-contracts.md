@@ -179,7 +179,9 @@ An admission guard receives `AdmissionContext` and returns an
 phase, the actual binding, immutable plan facts and finite claims. Rejections
 carry typed reason refs. Dynamic maps, repeats and dispatch instances reuse this
 boundary, and an effect is checked against its concrete resource/operation and
-expected state before a provider call.
+caller constraints before a provider call. The admission facts include its
+expected-state identity for a guard to inspect; the provider performs the actual
+physical comparison.
 
 Caller constraints can restrict effect kinds, destination subtrees,
 replacement and deletion. A logical destination restriction does not replace

@@ -13,3 +13,7 @@ Use [shared contracts](shared-semantic-contracts.md), [portable data](logical-da
 [Core 0.27 qualification](core-0-27-qualification.md) defines the tested operating scope, workload measurements and remaining platform and scientific qualifications.
 
 The dated public application and deployment analyses retain their explicit external baselines: [Windows application](windows-application.md), [activation boundary](appdock-activation-host-attachment-boundary.md), and [problem reporting](appdock-public-problem-contracts.md). They establish their own bounded evidence and do not substitute for validation of an installed host.
+
+[Core 0.28 qualification](core-0-28-qualification.md) records the Actions and
+fundamental-contract implementation, current local gates, measured costs and
+remaining real-data/deployment qualification.

@@ -50,3 +50,7 @@ The pending record is authoritative for a subscribed handoff. Supplied content a
 The channel scope is explicitly supplied by a provider binding or adapter and identifies its account and recipient boundary. That stable scope and the route qualify the physical effect resource. Missing scope prevents handoff, and a confirmation from another scope cannot qualify the current action.
 
 Preparation resumes the current pending queue even without new source facts. Cached effect confirmation is not treated as a current queue snapshot. Default selection excludes notification-origin facts, including wrappers whose work is purely notification work; explicit origin selection can observe that activity without broadening ordinary subscriptions into feedback loops.
+
+Notification execution consumes the same typed diagnostic and effect contracts.
+Its SQLite owner carries the explicit storage epoch; unknown deliveries retain
+receipt reconciliation rather than being treated as fresh work during cutover.

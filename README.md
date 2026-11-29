@@ -25,6 +25,7 @@ with StrategyBox() as box:
 
 - [Actions, catalogs, typed parameters and sealed plans](docs/current-how/actions-and-fundamental-contracts.md)
 - [Storage format cutover](docs/current-how/wave-i-storage-cutover.md)
+- [Core 0.28 qualification and measured costs](docs/current-how/core-0-28-qualification.md)
 - [Standard definitions and execution ownership](docs/architecture/action-execution.md)
 - [Direct calls, prepared plans and result lifetime](docs/current-how/action-session.md)
 - [Independent typed processing stages](docs/current-how/standard-data-stages.md)

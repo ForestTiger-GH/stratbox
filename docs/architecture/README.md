@@ -22,3 +22,8 @@ Architecture determines which implementation role owns product meaning, interfac
 **Downstream design depth:** [LCD — Low Code Design](../lcd/README.md) resolves material implementation decisions for authorized bounded scopes while relying on Architecture as the owner of cross-component allocation. Detailed LDD mechanisms and negative vectors remain separate inputs, not automatic LCD readiness.
 
 **Important:** documenting a candidate does not create a package, service, remote host, Android/Web release, adopted API or new AppDock manifest. Confirmed current behavior belongs to Current HOW, and Product Decisions belong to their actual authority.
+
+[Implemented Actions and fundamental contracts](../current-how/actions-and-fundamental-contracts.md)
+and the [action/admission LDD](../ldd/action-contracts-and-admission.md) describe
+the core 0.28 path. [Local qualification](../current-how/core-0-28-qualification.md)
+separates executed checks from external deployment qualifications.
