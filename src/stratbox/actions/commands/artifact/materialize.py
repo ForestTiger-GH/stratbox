@@ -41,7 +41,7 @@ DEFINITION = C(
     ),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'receipt': 'delivery'},
-    action_stage='artifact',
+    action_stage='release',
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

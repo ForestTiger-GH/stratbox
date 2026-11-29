@@ -20,7 +20,7 @@ DEFINITION = C(
         specialization_inputs=('dataset', 'view'),
     ),
     data_stages={},
-    action_stage='observations',
+    action_stage='align',
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

@@ -29,7 +29,7 @@ DEFINITION = C(
     parameters=parameter_contracts(('format', 'issue_id', 'max_materialized_bytes', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={},
-    action_stage='value',
+    action_stage='decode',
     direct_errors=(
         ErrorRef('codec.conflicting_type'),
         ErrorRef('codec.cyclic_value'),

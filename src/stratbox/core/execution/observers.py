@@ -54,11 +54,12 @@ class ObserverDispatcher:
         self._thread = Thread(target=self._dispatch,name="stratbox-observer",daemon=True)
         self._thread.start()
 
-    def _miss(self, fact, code, error=None):
+    def _miss(self, fact, code, error=None, *, catalog=None):
         if self._first_missed is None: self._first_missed = (fact.stream_id,fact.sequence)
         location = DiagnosticLocation(run_id=fact.run_id,stage='observation')
-        causes = normalize_exception(error,catalog=self._error_catalog,location=location) if error else ()
-        occurrence = diagnostic_for(code,catalog=self._error_catalog,location=location,
+        selected = catalog if catalog is not None else self._error_catalog
+        causes = normalize_exception(error,catalog=selected,location=location) if error else ()
+        occurrence = diagnostic_for(code,catalog=selected,location=location,
             context={'stream_id':fact.stream_id,'sequence':fact.sequence},
             cause_refs=tuple(item.diagnostic_id for item in causes[-1:]))
         for item in (*causes,occurrence):
@@ -67,14 +68,15 @@ class ObserverDispatcher:
                 self._diagnostics_omitted_count += 1
             self._diagnostics.append(item)
 
-    def offer(self, fact):
+    def offer(self, fact, *, error_catalog=None):
         size = _size(fact)
         with self._condition:
             if self._closed or len(self._queue) >= self._capacity or self._bytes+self._active_bytes+size > self._byte_capacity:
                 self._dropped += 1
-                self._miss(fact,"observation.optional_sink_closed" if self._closed else "observation.optional_sink_overflow")
+                self._miss(fact,"observation.optional_sink_closed" if self._closed else "observation.optional_sink_overflow",
+                    catalog=error_catalog)
                 return False
-            self._queue.append((fact,size)); self._bytes += size
+            self._queue.append((fact,size,error_catalog)); self._bytes += size
             self._condition.notify()
             return True
 
@@ -83,14 +85,14 @@ class ObserverDispatcher:
             with self._condition:
                 self._condition.wait_for(lambda:self._queue or self._closed)
                 if self._closed: return
-                fact,size = self._queue.popleft(); self._bytes -= size; self._active = True; self._active_bytes = size
+                fact,size,catalog = self._queue.popleft(); self._bytes -= size; self._active = True; self._active_bytes = size
                 self._active_coordinate = (fact.stream_id,fact.sequence)
             try:
                 self._callback(fact)
             except Exception as error:
                 with self._condition:
                     self._failed += 1
-                    self._miss(fact,"observation.optional_sink_failed",error)
+                    self._miss(fact,"observation.optional_sink_failed",error,catalog=catalog)
             else:
                 with self._condition: self._delivered += 1
             finally:
@@ -100,6 +102,7 @@ class ObserverDispatcher:
                     self._active_coordinate = None
                     self._condition.notify_all()
                 fact = None
+                catalog = None
 
     def status(self):
         with self._condition:
@@ -112,7 +115,7 @@ class ObserverDispatcher:
         with self._condition:
             self._closed = True
             while self._queue:
-                fact,_ = self._queue.popleft(); self._dropped += 1
-                self._miss(fact,"observation.optional_sink_closed")
+                fact,_,catalog = self._queue.popleft(); self._dropped += 1
+                self._miss(fact,"observation.optional_sink_closed",catalog=catalog)
             self._bytes = 0
             self._condition.notify_all()

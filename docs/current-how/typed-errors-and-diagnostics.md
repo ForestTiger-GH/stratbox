@@ -105,6 +105,8 @@ values, bound string length and item count, or bound numeric values.
 
 Validation distinguishes `bool` from `int`, including numeric enumerations.
 Dates normalize to ISO calendar dates. Numeric integers are bounded to 256 bits.
+An already normalized ISO date is admitted only when its exact canonical
+calendar representation round-trips; re-normalization preserves the value.
 Reference fields admit a restricted opaque-name grammar; URLs, path separators
 and query strings cannot pass as generic references. A text field is an explicit
 authoring decision, not permission to copy an arbitrary exception message.
@@ -161,6 +163,21 @@ permitted nested actions, including recipe alternatives. A prepared
 The executor reads this prepared contract. It does not rebuild a catalog call
 graph for each task. Dynamic instances use the ordinary preparation,
 instantiation and admission boundaries.
+
+System applicability is composed from explicit execution responsibilities:
+lifecycle and mandatory publication, value ports, selected provider capabilities,
+budgets, effects, acceptance, Map and Repeat. A namespace prefix never admits
+every error in that namespace. Own emissions are checked against the direct and
+applicable system partitions. A propagated child occurrence retains its ID and
+is represented by the transitive closure; transitive membership cannot authorize
+an unrelated new failure emitted by the parent.
+
+Each resolved scope includes the selected domain `CommandSpec`, actual nested
+commands and dynamic template contracts. Its contract, target, action stage,
+selected output data stages and required obligations participate in plan sealing.
+SDK execution also rebinds the submitted declarations against the selected
+snapshot before admission, so recalculating a seal cannot authorize a different
+method or the removal of a required check or effect.
 
 An undeclared typed failure is retained under its original code and ID. The
 executor also retains `diagnostic.contract_violation` with the offending code,
@@ -261,10 +278,13 @@ code is `http.forbidden`. Grouping by code is a reporting operation: retain the
 count and the underlying IDs. Repeating one retained ID does not create another
 occurrence.
 
-`result.require()` raises `ExecutionFailure` for an unsuccessful result. It
-prefers a retained primary finding of a failed, unknown or cancelled task and
-preserves that occurrence's ID. Closing a result releases owned outputs; its
-immutable diagnostics and identity metadata remain ordinary inspectable values.
+`result.require()` raises `ExecutionFailure` for an unsuccessful result. It uses
+the root acceptance and required-obligation `failure_refs`, preserving a retained
+primary occurrence's ID and causes. An earlier optional failure does not displace
+the actual reason the requested result failed. If all primary payloads were
+omitted, a bounded unsuccessful-result summary retains the available causal IDs.
+Closing a result releases owned outputs; its immutable diagnostics, selected
+`error_catalog` and identity metadata remain ordinary inspectable values.
 
 A command can return `CommandCompletion(outputs, outcome, findings)`.
 `findings` is a bounded tuple of `ErrorRef` or `Diagnostic`, with a maximum of
@@ -277,6 +297,19 @@ the outcome is `succeeded`.
 exception at the current execution location. A command can return that same
 occurrence in its completion when it should also appear among task findings.
 Outcome selection remains the command's acceptance/effect responsibility.
+
+`box.describe_diagnostic(result, occurrence_id)` and `format_diagnostic()` use
+that result's exact immutable error catalog. The catalog can differ from the
+current default session catalog. Error metadata is never silently replaced by
+a newer overlay when formatting a completed run.
+
+Scope failures use the same registration path as command failures. A permanently
+failed predicate or obligation is registered once for that scope constraint;
+later readiness checks reuse its occurrence. Independently instantiated scopes
+and attempts retain independent IDs. Normal registration publishes
+`diagnostic.emitted`, including contract-violation occurrences, for journal and
+notification consumers. Emergency registration explicitly avoids the failed
+mandatory publisher.
 
 ## 6. Retention and emergency diagnostics have finite bounds
 
@@ -300,6 +333,14 @@ Rejected retention increments `omitted_count`; `RunResult` exposes it as
 `diagnostics_omitted_count` and sets `diagnostics_truncated`. Public context and
 cause-chain limits apply before retention. The emergency path does not create
 an independent error database or an unbounded retry queue.
+
+Task findings and scope caches keep a compact ID/code reference when the run
+buffer omits the payload. They cannot bypass its byte bound by retaining another
+copy of the full diagnostic. Scope caches are bounded by admitted graph
+constraints and are released on completion. Duplicate retained IDs and recently
+omitted IDs are deduplicated; the omitted-ID window is explicitly bounded by
+ordinary plus emergency occurrence capacity. It is not a permanent global
+ledger of every historical ID.
 
 A cause reference can identify an occurrence outside the retained result view.
 Applications must report that limit and use actually available journal facts
@@ -338,6 +379,12 @@ exact integer status. A numeric `Retry-After` is bounded to 86,400 seconds.
 Response-limit diagnostics preserve observed and allowed bytes where those
 values are available. Provider capability, destination, redirect and staging
 failures have separate codes.
+
+Status definitions enforce their actual status ranges (for example, 403 for
+`http.forbidden` and 500–599 for `http.server_error`). When available, request,
+source and issue references connect the occurrence to its input. Unsafe logical
+identifiers are represented by an exact-string SHA-256 reference; full request
+URLs, credentials and arbitrary object representations never enter the context.
 
 A lightweight functional acquisition provider may explicitly return `bytes`
 or `Material`; the adapter marks its synthetic response as provider-reported.
@@ -439,6 +486,13 @@ cover repeated independent errors, undeclared errors, safe causal chains,
 recovered success, strict context schemas, response statuses, buffered/staged
 failure preservation, the bounded 304 retry, real journal size rejection and
 independent external-effect certainty.
+
+An admission rejection has one `admission.rejected` occurrence containing the
+phase, binding reference, bounded reason codes/count, and claims/obligations
+identities. Its cause references preserve every admitted independent reason
+(at most 32). The raised exception exposes both the full bounded diagnostic
+sequence and the structured admission decision. A pre-admission rejection emits
+no admitted-work facts and reserves no execution resources.
 
 Related current guides: [execution and admission](core-execution-and-admission.md),
 [action notifications](action-notifications.md), and

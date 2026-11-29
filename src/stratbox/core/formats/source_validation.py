@@ -1,6 +1,7 @@
 """Report bounded source validation facts without copying source values into events."""
 
 from stratbox.shared.errors import StratboxError
+from stratbox.shared.errors.context import reference_context
 
 from stratbox.shared.evidence import SourcePayload, UsedInputReceipt
 
@@ -13,7 +14,8 @@ def use_payload(
     if not isinstance(payload, SourcePayload):
         raise OperationFailure("input.payload_required")
     if not 0 < payload.identity.size <= limit:
-        raise OperationFailure("source.size_limit")
+        raise OperationFailure("source.size_limit", context={"current":payload.identity.size, "limit":limit,
+            **reference_context(source_ref=getattr(payload, "source_id", None))})
     if hasattr(invocation, "budget"):
         invocation.budget.charge("input_bytes", payload.identity.size)
     invocation.use(UsedInputReceipt.for_payload(payload, role))

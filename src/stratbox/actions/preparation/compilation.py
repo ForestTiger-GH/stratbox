@@ -121,13 +121,15 @@ class Compiler:
         return value
 
     def bind(self, definition, target, parameters, values=None):
-        from stratbox.shared.errors import DiagnosticContract
+        from ..catalog.diagnostics import diagnostic_contract
         record = _record(self.domains, target)
         specification, _ = resolve_specialization(definition, record)
         contract = self.snapshot.contract_for(definition.id).diagnostic_contract
         if specification is not None:
             contract = replace(contract, direct_errors=(*contract.direct_errors, *specification.direct_errors))
-        return bind_command(definition, record, target, parameters, values or {}, diagnostic_contract=contract)
+        bound = bind_command(definition, record, target, parameters, values or {}, diagnostic_contract=contract)
+        return replace(bound, diagnostic_contract=diagnostic_contract(bound, self.snapshot.errors,
+            direct_errors=contract.direct_errors))
 
     def validate_inputs(self, contracts, values):
         unknown=set(values)-contracts.keys()
@@ -154,6 +156,9 @@ class Compiler:
                 raise StratboxValueError('recipe.bound_exceeded')
         from .recipes import resolve_recipe
         record=_record(self.domains,target)
+        missing = {name for name, port in definition.inputs.items() if port.required} - values.keys()
+        if missing:
+            raise StratboxValueError('invocation.input_required', context={'subject': sorted(missing)[0]})
         parameter_contracts = self.snapshot.parameters_for(identifier, target)
         parameters = dict(normalize_parameters(parameter_contracts, parameters, reject_unknown=False))
         definition=resolve_recipe(definition,_unwrap(values),_unwrap(parameters),record,self.catalog)
@@ -173,7 +178,9 @@ class Compiler:
             self.tasks.append(task)
             for name,port in bound.outputs.items(): self.ports[(prefix,name)]=port
             outputs={name:ValueRef(prefix,name) for name in selected}
-            self.scopes.append(PreparedScope(prefix,identifier,'command',parent,outputs,{name:bound.outputs[name] for name in selected},bound.acceptance,(prefix,),required=required))
+            self.scopes.append(PreparedScope(prefix,identifier,'command',parent,outputs,{name:bound.outputs[name] for name in selected},bound.acceptance,(prefix,),required=required,
+                diagnostic_contract=bound.diagnostic_contract, action_stage=bound.action_stage,
+                data_stages={name: stage for name, stage in bound.data_stages.items() if name in selected}, target=target))
             return {name:outputs[name] for name in requested}
         unknown=set(values)-set(definition.inputs)-set(definition.entrances)
         if unknown: raise StratboxValueError('invocation.unknown_input', context={"subject": sorted(unknown)[0]})
@@ -182,6 +189,23 @@ class Compiler:
         specification, _ = resolve_specialization(definition, record)
         contracts, _, _ = bind_ports(definition, record, parameters, inputs=contracts,
                                      specification=specification)
+        # Supplied entrances must fulfill the actual output being substituted,
+        # including its source and acceptance evidence, before cutting a step.
+        from .binding import preserve_port_contract
+        steps = {step.step_id: step for step in definition.body.steps}
+        for name, reference in definition.entrances.items():
+            if name not in values:
+                continue
+            step = steps.get(reference.step)
+            if not isinstance(step, Call) or reference.path:
+                raise StratboxValueError('recipe.undeclared_port')
+            child = self.catalog.get(step.action_id)
+            child_specification, _ = resolve_specialization(child, record)
+            _, child_outputs, _ = bind_ports(child, record, parameters,
+                specification=child_specification)
+            expected = child_outputs[reference.port]
+            contracts[name] = preserve_port_contract(contracts[name], expected) if name in contracts else expected
+            supplied[name] = values[name]
         self.validate_inputs(contracts,_unwrap(supplied))
         input_guards=tuple(InputGuard(_unwrap(value),contracts[name]) for name,value in supplied.items())
         first_task=len(self.tasks)
@@ -352,9 +376,15 @@ class Compiler:
         children=tuple(local_scopes)
         def roots_tasks(names):
             return tuple(sorted(set().union(*(_refs(v) for name in names for v in results.get(name,{}).values()))))
+        from ..plan.contracts import scope_contract
+        output_contracts = {name:definition.outputs[name] for name in selected}
+        diagnostic = scope_contract(definition, prefix, self.tasks[initial_tasks:],
+            self.scopes[initial_scopes:], output_contracts, self.snapshot.errors)
         self.scopes.append(PreparedScope(prefix,definition.id,definition.kind,parent,_unwrap(outputs),
-            {name:definition.outputs[name] for name in selected},definition.acceptance,tasks,children,required,
-            roots_tasks(checks),roots_tasks(effects)))
+            output_contracts,definition.acceptance,tasks,children,required,
+            roots_tasks(checks),roots_tasks(effects), diagnostic_contract=diagnostic,
+            action_stage=definition.action_stage,
+            data_stages={name: stage for name, stage in definition.data_stages.items() if name in selected}, target=target))
         return outputs
 
     def finish(self, identifier, outputs, target):

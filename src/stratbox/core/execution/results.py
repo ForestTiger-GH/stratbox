@@ -27,6 +27,8 @@ class RunResult:
         self.plan_identity = run.binding.plan_identity
         self.catalog_identity = run.binding.catalog_identity
         self.binding_id = run.binding.binding_id
+        self.error_catalog = run.error_catalog
+        self.failure_refs = run.failure_refs
         self._outputs, self.scopes = dict(outputs), MappingProxyType(dict(scopes))
         self.outputs = _OutputView(self)
         self._closed = False
@@ -37,8 +39,8 @@ class RunResult:
             except Exception as error:
                 receipt=service._effects.get(key)
                 cause=service._record_failure(run,error,stage='effect_lookup',emergency=True,emit=False)
-                run.diagnostics.append(service._diagnostic(run,'effect.lookup_unavailable',
-                    stage='effect_lookup',cause_refs=(cause.diagnostic_id,)),emergency=True)
+                service._retain_diagnostic(run, service._diagnostic(run,'effect.lookup_unavailable',
+                    stage='effect_lookup',cause_refs=(cause.diagnostic_id,)), emergency=True, emit=False)
             if receipt is None: unresolved.append(key)
             else: effects[key]=receipt
         self.effect_ids=tuple(run.effect_ids)
@@ -68,12 +70,10 @@ class RunResult:
         """Require successful completion while retaining the original occurrence."""
         if self.outcome != 'succeeded':
             retained = {item.diagnostic_id:item for item in self.diagnostics}
-            diagnostic = next((retained[item.diagnostic_id]
-                for task in self._run.tasks.values() if task.state in {'failed','unknown','cancelled'}
-                for item in task.findings if getattr(item,'diagnostic_id',None) in retained),
-                next(iter(self.diagnostics),None))
+            diagnostic = next((retained[ref] for ref in self.failure_refs if ref in retained), None)
             if diagnostic is None:
-                diagnostic = self._service._diagnostic(self._run,'execution.result_unsuccessful',outcome=self.outcome)
+                diagnostic = self._service._diagnostic(self._run,'execution.result_unsuccessful',
+                    outcome=self.outcome, cause_refs=self.failure_refs)
             raise ExecutionFailure(diagnostic,outcome=self.outcome if self.outcome in {'failed','unknown','cancelled','partial'} else 'failed')
         return self
 
@@ -98,6 +98,7 @@ class RunResult:
                 self._closed = True
                 self._accepted_keys.clear()
                 self._service._runs.pop(self.run_id, None)
+                self._run.catalog_snapshot = None
                 self._service._release_admission(self._run)
                 try: self._service._order.remove(self.run_id)
                 except ValueError: pass

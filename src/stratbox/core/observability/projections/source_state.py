@@ -14,13 +14,6 @@ from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.identity import fingerprint
 
 
-def output_stage(action_id, output_name=None):
-    """Resolve the authored data stage; execution stages are separate metadata."""
-    from stratbox.actions.catalog import standard_action_catalog
-    definition = standard_action_catalog().definitions.get(action_id)
-    return definition.data_stages.get(output_name) if definition is not None else None
-
-
 def _observation(data, fact):
     if isinstance(data, SourceObservation):
         return replace(data, sequence=fact.sequence)
@@ -61,7 +54,9 @@ def project_page(page):
         persistent = data.get('persistent') is True and isinstance(reference, (ImmutableMaterialRef, SnapshotRef))
         if persistent and getattr(reference, 'accepted_value_id', None):
             links.append((reference.accepted_value_id, reference, fact.sequence))
-        stage = data.get('data_stage') or output_stage(action_id, fact.output_name or data.get('output_name'))
+        # The fact records the contract selected when the output was accepted.
+        # Replaying history must never reinterpret it through today's catalog.
+        stage = data.get('data_stage')
         if stage is None:
             continue
         uses = tuple(use for use in data.get('source_uses', ()) if isinstance(use, SourceUse))

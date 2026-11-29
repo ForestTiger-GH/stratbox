@@ -2,8 +2,8 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
-    ErrorDefinition('ratio.ambiguous_denominator', ErrorCategory.CALCULATION, 'Ambiguous denominator', 'The ratio contract rejected the operation: ambiguous denominator.', 'stratbox.shared.ratio'),
-    ErrorDefinition('ratio.incompatible_inputs', ErrorCategory.CALCULATION, 'Incompatible inputs', 'The ratio contract rejected the operation: incompatible inputs.', 'stratbox.shared.ratio'),
-    ErrorDefinition('ratio.measure_kind_mismatch', ErrorCategory.CALCULATION, 'Measure kind mismatch', 'The ratio contract rejected the operation: measure kind mismatch.', 'stratbox.shared.ratio'),
-    ErrorDefinition('ratio.semantic_mismatch', ErrorCategory.CALCULATION, 'Semantic mismatch', 'The ratio contract rejected the operation: semantic mismatch.', 'stratbox.shared.ratio'),
+    ErrorDefinition('ratio.ambiguous_denominator', ErrorCategory.CALCULATION, 'Ambiguous denominator', 'The ambiguous denominator condition is established by calculate_ratio when key in right.', 'stratbox.core.commands.calculations'),
+    ErrorDefinition('ratio.incompatible_inputs', ErrorCategory.CALCULATION, 'Incompatible inputs', "The incompatible inputs condition is established by calculate_ratio when matching is None or row.get('unit') != matching.get('unit') or row.get('scale', 1) != matching.get('scale', 1).", 'stratbox.core.commands.calculations'),
+    ErrorDefinition('ratio.measure_kind_mismatch', ErrorCategory.CALCULATION, 'Measure kind mismatch', "The measure kind mismatch condition is established by calculate_ratio when required_kind and any((row.get('measure_kind') != required_kind for item in (numerator, denominator) for row in item.rows)).", 'stratbox.core.commands.calculations'),
+    ErrorDefinition('ratio.semantic_mismatch', ErrorCategory.CALCULATION, 'Semantic mismatch', "The semantic mismatch condition is established by calculate_ratio when any((row.get(key) != matching.get(key) for key in OBSERVATION_GRAIN if key not in {'metric', 'unit', 'scale'})).", 'stratbox.core.commands.calculations'),
 )

@@ -1,0 +1,307 @@
+"""Verify prepared bindings against their selected immutable catalog snapshot.
+
+A seal establishes content integrity. This additional boundary re-resolves
+declarative ownership before execution accepts methods, settings or error refs.
+It does not import a handler or treat a hash as an execution permission.
+"""
+from dataclasses import replace
+from collections.abc import Mapping
+
+from stratbox.shared.errors import StratboxValueError
+from ..model import (CommandDefinition, OperationDefinition, GraphBody, Call,
+    MapCall, OutputRef, InputRef, ParameterRef, TargetRef, RepeatUntil,
+    DispatchCall, CollectCall)
+from ..model.immutable import fingerprint
+from ..preparation.binding import bind_command, preserve_port_contract
+from ..preparation.resolution import target_record, resolve_specialization
+from ..catalog.diagnostics import diagnostic_contract
+from ..catalog.closure import graph_calls, graph_bounds
+from .contracts import scope_contract
+from .models import ValueRef, TemplateInput
+
+
+_UNKNOWN = object()
+
+
+def _expression(value, scope, scopes, tasks, inputs=None, parameters=None):
+    """Resolve declarative constants and retained edges without running code."""
+    if isinstance(value, (InputRef, ParameterRef)):
+        context = inputs if isinstance(value, InputRef) else parameters
+        selected = (context or {}).get(value.name, _UNKNOWN)
+        if value.path and selected is not _UNKNOWN:
+            if isinstance(selected, ValueRef):
+                return replace(selected, path='.'.join(filter(None, (selected.path, value.path))))
+            from ..model.contracts import field
+            return field(selected, value.path)
+        return selected
+    if isinstance(value, TargetRef):
+        return scope.target
+    if isinstance(value, OutputRef):
+        name = scope.scope_id + '/' + value.step
+        child = scopes.get(name)
+        selected = child.outputs.get(value.port, _UNKNOWN) if child else (
+            ValueRef(name, value.port) if name in tasks else _UNKNOWN)
+        if value.path:
+            if not isinstance(selected, ValueRef):
+                return _UNKNOWN
+            return replace(selected, path='.'.join(filter(None, (selected.path, value.path))))
+        return selected
+    if isinstance(value, Mapping):
+        return {key: _expression(item, scope, scopes, tasks, inputs, parameters) for key, item in value.items()}
+    if isinstance(value, tuple):
+        return tuple(_expression(item, scope, scopes, tasks, inputs, parameters) for item in value)
+    return value
+
+
+def _matches(expected, actual):
+    if expected is _UNKNOWN:
+        return True
+    if isinstance(expected, Mapping):
+        return isinstance(actual, Mapping) and all(key in actual and _matches(value, actual[key])
+            for key, value in expected.items() if value is not _UNKNOWN)
+    if isinstance(expected, tuple):
+        return isinstance(actual, tuple) and len(expected) == len(actual) and all(
+            _matches(left, right) for left, right in zip(expected, actual))
+    return fingerprint(expected) == fingerprint(actual)
+
+
+def _template_arguments(template, inputs, parameters, target, snapshot, *, root=None):
+    root = root or next(scope for scope in template.scopes if scope.parent_id is None)
+    if not _matches(target, root.target):
+        raise StratboxValueError('plan.catalog_mismatch')
+    if root.kind == 'command':
+        command = next(task for task in template.tasks if task.task_id == root.scope_id)
+        admitted = {key: value for key, value in parameters.items() if key in command.command.parameter_contracts}
+        if not _matches(inputs, command.inputs) or not _matches(admitted, command.command.parameters):
+            raise StratboxValueError('plan.catalog_mismatch')
+    else:
+        definition = snapshot.actions.get(root.action_id)
+        if definition.recipe is not None:
+            return
+        scopes = {scope.scope_id: scope for scope in template.scopes}
+        tasks = {task.task_id: task for task in template.tasks}
+        resolve = lambda value: _expression(value, root, scopes, tasks, inputs, parameters)
+        for source in definition.body.steps:
+            child = scopes.get(root.scope_id + '/' + source.step_id)
+            if isinstance(source, Call) and child is not None:
+                _template_arguments(template, resolve(source.inputs),
+                    {**parameters, **resolve(source.parameters)}, resolve(source.target), snapshot, root=child)
+
+
+def _control_bindings(scope, definition, tasks, scopes, snapshot):
+    """Sealing never authorizes widening a declared structural control."""
+    body = definition.body
+    authored = {step.step_id: step for step in body.steps}
+    bounds = {**graph_bounds(body), **definition.recipe_bounds}
+    allowed = graph_calls(body) | definition.possible_calls
+    for task in tasks.values():
+        if task.scope_id != scope.scope_id or hasattr(task, 'command'):
+            continue
+        name = task.task_id.removeprefix(scope.scope_id + '/')
+        source = authored.get(name)
+        kinds = {'map': MapCall, 'repeat': RepeatUntil, 'dispatch': DispatchCall, 'collect': CollectCall}
+        if definition.recipe is None and not isinstance(source, kinds[task.kind]):
+            raise StratboxValueError('plan.catalog_mismatch')
+        # Recipes may replace their graph within an explicit finite envelope.
+        # Static graphs retain each individual step's tighter declaration.
+        exact = source if definition.recipe is None else None
+        resolve = lambda value: _expression(value, scope, scopes, tasks)
+        if exact is not None and task.required != (scope.required and exact.required):
+            raise StratboxValueError('plan.catalog_mismatch')
+        if task.kind == 'map':
+            ceiling = exact.max_items if exact else bounds.get('map_items', -1)
+            window = exact.window if exact else bounds.get('map_window', 0)
+            if task.max_items > ceiling or task.window > window or task.template.action_id not in allowed:
+                raise StratboxValueError('plan.catalog_mismatch')
+            child = snapshot.actions.get(task.template.action_id)
+            if task.item_input not in {*child.inputs, *child.entrances} or task.item_output not in task.template.outputs:
+                raise StratboxValueError('plan.catalog_mismatch')
+            if exact is not None:
+                if (task.template.action_id != exact.action_id or task.item_input != exact.item_input
+                        or task.item_output != exact.output_port or not _matches(resolve(exact.items), task.items)):
+                    raise StratboxValueError('plan.catalog_mismatch')
+                _template_arguments(task.template,
+                    {**resolve(exact.inputs), task.item_input: TemplateInput(task.item_input)},
+                    resolve(exact.parameters), resolve(exact.target), snapshot)
+        elif task.kind == 'repeat':
+            if task.max_passes > (exact.max_passes if exact else bounds.get('repeat_passes', 0)):
+                raise StratboxValueError('plan.catalog_mismatch')
+            if exact is not None and (task.state_input != exact.state_input or task.state_output != exact.state_output
+                    or not _matches(exact.stop, task.stop) or not _matches(resolve(exact.initial), task.initial)):
+                raise StratboxValueError('plan.catalog_mismatch')
+        elif task.kind == 'dispatch':
+            if len(task.alternatives) > (len(exact.alternatives) if exact else bounds.get('dispatch_alternatives', 0)):
+                raise StratboxValueError('plan.catalog_mismatch')
+            if exact is not None and (task.input_name != exact.input_name or task.output_port != exact.output_port
+                    or task.selector_kind != exact.selector_kind or not _matches(resolve(exact.selector), task.selector)
+                    or not _matches(resolve(exact.forwarded), task.forwarded)):
+                raise StratboxValueError('plan.catalog_mismatch')
+            for key, template in task.alternatives.items():
+                if template.action_id not in allowed or task.output_port not in template.outputs:
+                    raise StratboxValueError('plan.catalog_mismatch')
+                if exact is not None:
+                    if exact.alternatives.get(key) != template.action_id:
+                        raise StratboxValueError('plan.catalog_mismatch')
+                    inputs = {**resolve(exact.inputs), task.input_name: TemplateInput(task.input_name)}
+                    for omitted in exact.omitted_inputs.get(key, ()):
+                        inputs.pop(omitted, None)
+                    _template_arguments(template, inputs,
+                        {**resolve(exact.parameters), **resolve(exact.alternative_parameters.get(key, {}))},
+                        resolve(exact.target), snapshot)
+        elif exact is not None and (task.min_items != exact.min_items or task.optional_items != exact.optional_items
+                or task.completion != exact.completion or not _matches(resolve(exact.items), task.items)):
+            raise StratboxValueError('plan.catalog_mismatch')
+
+
+def _required_members(scope, definition, tasks, scopes, snapshot):
+    """A re-sealed plan cannot erase retained membership or authored duties."""
+    children = [child for child in scopes.values() if child.parent_id == scope.scope_id]
+    if scope.parent_id is None and not scope.required:
+        raise StratboxValueError('plan.catalog_mismatch')
+    if scope.required:
+        for child in children:
+            if child.required:
+                members = scope.required_tasks if child.kind == 'command' else scope.required_scopes
+                if child.scope_id not in members:
+                    raise StratboxValueError('plan.catalog_mismatch')
+        if any(task.required and task.task_id not in scope.required_tasks for task in tasks.values()
+               if task.scope_id == scope.scope_id and not hasattr(task, 'command')):
+            raise StratboxValueError('plan.catalog_mismatch')
+    body = getattr(definition, 'body', None)
+    if body is None:
+        return
+    authored = {step.step_id: step for step in body.steps}
+    allowed_calls = graph_calls(body) | definition.possible_calls
+    for child in children:
+        if child.action_id not in allowed_calls:
+            raise StratboxValueError('plan.catalog_mismatch')
+        if definition.recipe is None and definition.id != 'operation.internal.iteration':
+            name = child.scope_id.removeprefix(scope.scope_id + '/')
+            source = authored.get(name)
+            if not isinstance(source, Call) or source.action_id != child.action_id:
+                raise StratboxValueError('plan.catalog_mismatch')
+            if source.required:
+                members = scope.required_tasks if child.kind == 'command' else scope.required_scopes
+                if child.scope_id not in members:
+                    raise StratboxValueError('plan.catalog_mismatch')
+    for field in ('required_checks', 'required_effects', 'required_completions'):
+        for name in getattr(body, field):
+            step = authored[name]
+            if isinstance(step, Call):
+                candidates = [child for child in children if child.action_id == step.action_id]
+                exact = [child for child in candidates if child.scope_id == scope.scope_id + '/' + name]
+                candidates = exact or (candidates if definition.recipe is not None else [])
+                if field == 'required_completions':
+                    allowed = {*scope.required_tasks, *scope.required_scopes}
+                    if any(child.scope_id in allowed for child in candidates):
+                        continue
+                else:
+                    allowed = set(getattr(scope, field))
+                    if any(child.scope_id in allowed or child.scope_id in scope.required_scopes
+                           for child in candidates):
+                        continue
+                # A qualified retained output can be the original declared
+                # entrance of a recipe that resumes beyond this obligation.
+                proven = False
+                for entrance in definition.entrances.values():
+                    if not isinstance(entrance, OutputRef) or entrance.step != name or entrance.path:
+                        continue
+                    output_names = [key for key, ref in body.outputs.items() if ref == entrance]
+                    expected = snapshot.actions.get(step.action_id).outputs[entrance.port]
+                    for key in output_names:
+                        value = scope.outputs.get(key)
+                        if value is not None and not isinstance(value, (ValueRef, TemplateInput)):
+                            expected.validate(value)
+                            proven = True
+                if proven:
+                    continue
+            elif isinstance(step, MapCall):
+                if any(task.task_id in scope.required_tasks and task.scope_id == scope.scope_id
+                        and getattr(getattr(task, 'template', None), 'action_id', None) == step.action_id
+                        for task in tasks.values()):
+                    continue
+            elif scope.scope_id + '/' + name in scope.required_tasks:
+                continue
+            raise StratboxValueError('plan.catalog_mismatch')
+
+
+def validate_catalog_binding(plan, snapshot, *, _iteration=None):
+    if plan.catalog_identity != snapshot.identity:
+        raise StratboxValueError('plan.catalog_mismatch')
+    tasks = {task.task_id: task for task in plan.tasks}
+    scopes = {scope.scope_id: scope for scope in plan.scopes}
+    for task in plan.tasks:
+        if hasattr(task, 'command'):
+            actual = task.command
+            definition = snapshot.actions.get(actual.id)
+            if not isinstance(definition, CommandDefinition):
+                raise StratboxValueError('plan.catalog_mismatch')
+            record = target_record(snapshot.domains, actual.target)
+            specification, _ = resolve_specialization(definition, record)
+            direct = (*definition.direct_errors, *(specification.direct_errors if specification else ()))
+            expected = bind_command(definition, record, actual.target, actual.parameters, task.inputs)
+            expected = replace(expected, diagnostic_contract=diagnostic_contract(expected,
+                snapshot.errors, direct_errors=direct))
+            if fingerprint(expected) != fingerprint(actual):
+                raise StratboxValueError('plan.catalog_mismatch')
+        for template in ((task.template,) if hasattr(task, 'template') else ()):
+            iteration = None
+            if task.kind == 'repeat':
+                parent = scopes[task.scope_id]
+                parent_definition = _iteration if parent.action_id == 'operation.internal.iteration' else snapshot.actions.get(parent.action_id)
+                name = task.task_id.removeprefix(task.scope_id + '/')
+                source = next((step for step in parent_definition.body.steps if step.step_id == name
+                    and isinstance(step, RepeatUntil)), None)
+                iteration = OperationDefinition('operation.internal.iteration',
+                    outputs=next(scope.output_contracts for scope in template.scopes if scope.parent_id is None),
+                    body=source.body if source else GraphBody(()),
+                    possible_calls=parent_definition.possible_calls if source is None else frozenset())
+            validate_catalog_binding(template, snapshot, _iteration=iteration)
+        for template in getattr(task, 'alternatives', {}).values():
+            validate_catalog_binding(template, snapshot)
+    for scope in plan.scopes:
+        if scope.parent_id is None and not scope.required:
+            raise StratboxValueError('plan.catalog_mismatch')
+        if scope.action_id == 'operation.internal.iteration':
+            if plan.action_id != scope.action_id or scope.parent_id is not None or _iteration is None:
+                raise StratboxValueError('plan.catalog_mismatch')
+            definition = _iteration
+        else:
+            definition = snapshot.actions.get(scope.action_id)
+        if scope.kind != definition.kind or scope.acceptance != definition.acceptance:
+            raise StratboxValueError('plan.catalog_mismatch')
+        if scope.action_stage != definition.action_stage or scope.data_stages != {
+                name: stage for name, stage in definition.data_stages.items() if name in scope.outputs}:
+            raise StratboxValueError('plan.catalog_mismatch')
+        if scope.kind == 'command':
+            command = tasks.get(scope.scope_id)
+            if command is None or not hasattr(command, 'command') or command.command.id != scope.action_id:
+                raise StratboxValueError('plan.catalog_mismatch')
+            expected_contract = command.command.diagnostic_contract
+            expected_ports = command.command.outputs
+            if scope.target != command.command.target:
+                raise StratboxValueError('plan.catalog_mismatch')
+            if scope.required_tasks != (command.task_id,) or scope.required_scopes:
+                raise StratboxValueError('plan.catalog_mismatch')
+        else:
+            expected_ports = definition.outputs
+            _control_bindings(scope, definition, tasks, scopes, snapshot)
+            descendants = {scope.scope_id}
+            while True:
+                added = {child.scope_id for child in scopes.values() if child.parent_id in descendants}
+                if added <= descendants:
+                    break
+                descendants.update(added)
+            children = [child for child in plan.scopes if child.scope_id in descendants and child is not scope]
+            owned = [task for task in plan.tasks if task.scope_id in descendants]
+            expected_contract = scope_contract(definition, scope.scope_id, owned,
+                children, scope.output_contracts, snapshot.errors)
+            _required_members(scope, definition, tasks, scopes, snapshot)
+        if set(scope.output_contracts) - expected_ports.keys():
+            raise StratboxValueError('plan.catalog_mismatch')
+        for name, port in scope.output_contracts.items():
+            if preserve_port_contract(expected_ports[name], port) != port:
+                raise StratboxValueError('plan.catalog_mismatch')
+        if scope.diagnostic_contract != expected_contract:
+            raise StratboxValueError('plan.catalog_mismatch')
+    return plan

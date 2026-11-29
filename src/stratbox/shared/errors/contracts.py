@@ -123,7 +123,13 @@ class ContextField:
             valid = type(value) in (int, float) and (value.bit_length()<=256 if type(value) is int else isfinite(value))
         elif self.kind == "date":
             valid = isinstance(value, date) and not isinstance(value, datetime)
-            if valid: value = value.isoformat()
+            if valid:
+                value = value.isoformat()
+            elif isinstance(value, str):
+                try:
+                    valid = date.fromisoformat(value).isoformat() == value
+                except ValueError:
+                    valid = False
         elif self.kind == "enum" and self.allowed_values:
             valid = any(type(value) is type(candidate) and value==candidate for candidate in self.allowed_values)
         else:

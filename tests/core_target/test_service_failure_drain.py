@@ -307,3 +307,47 @@ def test_failure_drains_a_shared_physical_future_and_releases_its_claim_once(mon
         assert all(amount == 0 for amount in service._used.values())
     finally:
         stop(service)
+
+
+def test_emergency_drain_settles_input_preparation_when_required_publication_is_unavailable(monkeypatch):
+    class FailedDiagnosticJournal(MemoryJournal):
+        def append(self, **kwargs):
+            if kwargs['kind'] == 'diagnostic.emitted':
+                raise OSError('Injected diagnostic publication failure')
+            return super().append(**kwargs)
+
+    service = ExecutionService(settings=ExecutionSettings(max_workers=1), journal=FailedDiagnosticJournal())
+    ready = service._ready
+
+    def failed_preparation(run, task, inputs, parameters):
+        PROBE.entered.set()
+        assert PROBE.release.wait(2), 'test.release_timeout'
+        raise ValueError('Injected input preparation failure')
+
+    def failed_ready(run, task):
+        if task.spec.task_id == 'coordinator-fault':
+            raise RuntimeError('Injected coordinator readiness failure')
+        return ready(run, task)
+
+    # Exercise the real preparation worker lane before any physical command starts.
+    monkeypatch.setattr(service._values, 'described', lambda value: False)
+    monkeypatch.setattr(service, '_prepare_inputs', failed_preparation)
+    monkeypatch.setattr(service, '_ready', failed_ready)
+    try:
+        preparing = service.submit(one('preparing'))
+        assert PROBE.entered.wait(1)
+        failing = service.submit(one('coordinator-fault'))
+        with failing.result(2) as result:
+            assert result.outcome == 'failed'
+        assert not preparing.done()
+        PROBE.release.set()
+        with preparing.result(2) as result:
+            assert result.outcome == 'failed'
+            assert 'execution.coordinator_failed' in result.diagnostic_codes
+            assert any(item.location.stage == 'drain' for item in result.diagnostics)
+            assert not result.effects and not result.outputs
+        assert service.wait_closed(1) and service.state == 'failed'
+        assert all(amount == 0 for amount in service._used.values())
+        assert not PROBE.calls
+    finally:
+        stop(service)

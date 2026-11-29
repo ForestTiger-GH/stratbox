@@ -90,8 +90,10 @@ def test_explicit_readonly_goal_rejects_an_effectful_plan_before_admission():
         plan = box.prepare('command.test.bound', inputs={'value': 'safe/item'},
                            constraints=ExecutionConstraints(allowed_effects=frozenset()))
         assert not box.preflight(plan).admissible
-        with pytest.raises(ExecutionFailure, match='effect_constraint'):
+        with pytest.raises(ExecutionFailure, match='admission.rejected') as failure:
             box.run(plan)
+        assert tuple(reason.code for reason in failure.value.admission_decision.reasons) == ('admission.effect_constraint',)
+        assert failure.value.diagnostic.cause_refs == (failure.value.diagnostics[0].diagnostic_id,)
         assert not box.session.journal.read()
 
 

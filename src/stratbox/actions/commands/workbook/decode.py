@@ -17,7 +17,7 @@ DEFINITION = C(
     parameters=parameter_contracts(('format', 'issue_id', 'max_cells', 'max_materialized_bytes', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'physical': 'physical'},
-    action_stage='workbook',
+    action_stage='decode',
     direct_errors=(
         ErrorRef('archive.depth_limit'),
         ErrorRef('archive.directory_geometry_invalid'),

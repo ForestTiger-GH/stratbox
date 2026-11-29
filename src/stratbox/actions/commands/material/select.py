@@ -14,7 +14,7 @@ DEFINITION = C(
     parameters=parameter_contracts(('format', 'formats', 'issue_id', 'names', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={},
-    action_stage='material',
+    action_stage='acquire',
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

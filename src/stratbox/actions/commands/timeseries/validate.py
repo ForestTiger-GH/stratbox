@@ -16,7 +16,7 @@ DEFINITION = C(
     parameters=parameter_contracts(('format', 'issue_id', 'minimum_periods', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={},
-    action_stage='timeseries',
+    action_stage='validate',
     direct_errors=(
         ErrorRef('timeseries.insufficient_history'),
         ErrorRef('timeseries.missing_values'),

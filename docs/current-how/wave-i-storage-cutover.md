@@ -6,6 +6,29 @@ plans, caches and profile state have no compatibility decoder in the new runtime
 Original publication bytes and previously published user artifacts remain user
 data; this release does not delete or rewrite them.
 
+## 0.29 closure revision
+
+Version 0.29 extends the in-process prepared scopes, their diagnostic contracts,
+required-declaration evidence, selected catalog binding and stage metadata.
+Re-prepare all requests with the new build and selected snapshot. The build gate,
+catalog identity and plan seal reject a plan prepared by 0.28; recalculating a
+content seal does not replace validation against the selected declarations.
+
+This revision does not change the portable value envelope, semantic type field
+sets, storage owner formats, effect receipt envelope or recovery package format
+listed below. Those owners keep their existing epochs. A compatible 0.28 profile
+therefore remains subject to the same admission and fencing checks; the earlier
+format cutover procedure below applies to incompatible pre-0.28 state. Never
+reset an existing effect or delivery ledger merely because the package version
+changed.
+
+New output facts carry the bound `data_stage`; replay uses only the recorded
+stage. Historical facts without that field remain unclassified instead of
+being reinterpreted with current catalog metadata. Preserved material can be
+processed through a new admitted action when a current classified output is
+required. This rule does not rewrite an existing recorded projection or erase
+historical evidence.
+
 ## Format boundaries
 
 | Boundary | Current discriminator | Admission behavior |

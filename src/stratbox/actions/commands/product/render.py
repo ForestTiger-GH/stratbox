@@ -23,7 +23,7 @@ DEFINITION = C(
         specialization_inputs=('dataset', 'view'),
     ),
     data_stages={'product': 'representation'},
-    action_stage='product',
+    action_stage='render',
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

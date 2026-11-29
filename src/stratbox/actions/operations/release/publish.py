@@ -9,7 +9,7 @@ from stratbox.actions.commands.release.publish import DEFINITION as COMMAND_RELE
 
 DEFINITION = op(
     'operation.release.publish',
-    {'members': P('accepted_members', tuple), 'expected_token': P('state_token', required=False)},
+    {'members': COMMAND_RELEASE_ASSEMBLE.inputs['members'], 'expected_token': P('state_token', required=False)},
     (
         Call('assemble', 'command.release.assemble', {'members': InputRef('members')}),
         Call(

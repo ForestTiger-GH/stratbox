@@ -2,13 +2,13 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
-    ErrorDefinition('formula.dimension_mismatch', ErrorCategory.CALCULATION, 'Dimension mismatch', 'The formula contract rejected the operation: dimension mismatch.', 'stratbox.shared.formula'),
-    ErrorDefinition('formula.duplicate_operand', ErrorCategory.CALCULATION, 'Duplicate operand', 'The formula contract rejected the operation: duplicate operand.', 'stratbox.shared.formula'),
-    ErrorDefinition('formula.expression_not_admitted', ErrorCategory.CALCULATION, 'Expression not admitted', 'The formula contract rejected the operation: expression not admitted.', 'stratbox.shared.formula'),
-    ErrorDefinition('formula.incompatible_unit', ErrorCategory.CALCULATION, 'Incompatible unit', 'The formula contract rejected the operation: incompatible unit.', 'stratbox.shared.formula'),
-    ErrorDefinition('formula.no_eligible_group', ErrorCategory.CALCULATION, 'No eligible group', 'The formula contract rejected the operation: no eligible group.', 'stratbox.shared.formula'),
-    ErrorDefinition('formula.operand_missing', ErrorCategory.CALCULATION, 'Operand missing', 'The formula contract rejected the operation: operand missing.', 'stratbox.shared.formula'),
-    ErrorDefinition('formula.output_dimension_mismatch', ErrorCategory.CALCULATION, 'Output dimension mismatch', 'The formula contract rejected the operation: output dimension mismatch.', 'stratbox.shared.formula'),
-    ErrorDefinition('formula.semantic_mismatch', ErrorCategory.CALCULATION, 'Semantic mismatch', 'The formula contract rejected the operation: semantic mismatch.', 'stratbox.shared.formula'),
-    ErrorDefinition('formula.zero_denominator', ErrorCategory.CALCULATION, 'Zero denominator', 'The formula contract rejected the operation: zero denominator.', 'stratbox.shared.formula'),
+    ErrorDefinition('formula.dimension_mismatch', ErrorCategory.CALCULATION, 'Dimension mismatch', 'The dimension mismatch condition is established by calculate_formula.evaluate when au != bu.', 'stratbox.core.commands.calculations'),
+    ErrorDefinition('formula.duplicate_operand', ErrorCategory.CALCULATION, 'Duplicate operand', 'The duplicate operand condition is established by calculate_formula when name in bucket.', 'stratbox.core.commands.calculations'),
+    ErrorDefinition('formula.expression_not_admitted', ErrorCategory.CALCULATION, 'Expression not admitted', 'A formula contains an AST node outside the admitted named operands, numeric constants, unary signs and arithmetic addition, subtraction, multiplication or division.', 'stratbox.shared.formula'),
+    ErrorDefinition('formula.incompatible_unit', ErrorCategory.CALCULATION, 'Incompatible unit', "The incompatible unit condition is established by calculate_formula when len(units) != 1 or next(iter(units))[0] != _get(settings, 'unit').", 'stratbox.core.commands.calculations'),
+    ErrorDefinition('formula.no_eligible_group', ErrorCategory.CALCULATION, 'No eligible group', 'The no eligible group condition is established by calculate_formula when not result.', 'stratbox.core.commands.calculations'),
+    ErrorDefinition('formula.operand_missing', ErrorCategory.CALCULATION, 'Operand missing', 'The operand missing condition is established by calculate_formula when set(rows) != set(operands).', 'stratbox.core.commands.calculations'),
+    ErrorDefinition('formula.output_dimension_mismatch', ErrorCategory.CALCULATION, 'Output dimension mismatch', 'The output dimension mismatch condition is established by calculate_formula when dimensions != expected.', 'stratbox.core.commands.calculations'),
+    ErrorDefinition('formula.semantic_mismatch', ErrorCategory.CALCULATION, 'Semantic mismatch', 'The semantic mismatch condition is established by calculate_formula when len({_grain_key(row, semantic) for row in rows.values()}) != 1.', 'stratbox.core.commands.calculations'),
+    ErrorDefinition('formula.zero_denominator', ErrorCategory.CALCULATION, 'Zero denominator', 'The zero denominator condition is established by calculate_formula.evaluate when b == 0.', 'stratbox.core.commands.calculations'),
 )

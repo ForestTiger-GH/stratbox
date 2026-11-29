@@ -1,10 +1,10 @@
 """Static catalog checks without importing implementation methods or providers."""
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from collections.abc import Mapping
-from dataclasses import fields, is_dataclass
+from dataclasses import fields, is_dataclass, replace
 
 from stratbox.shared.errors import ErrorRef
-from ..model import Call, MapCall, DispatchCall, RepeatUntil, CollectCall, InputRef, OutputRef, ParameterRef, CommandDefinition
+from ..model import Call, MapCall, DispatchCall, RepeatUntil, CollectCall, InputRef, OutputRef, ParameterRef, CommandDefinition, PortContract, GraphBody
 from .closure import graph_calls, graph_bounds
 
 
@@ -22,14 +22,26 @@ def _expressions(value):
             yield from _expressions(getattr(value, item.name))
 
 
-def validate_catalog(actions, errors):
-    static_edges = {}
+def validate_catalog(actions, errors, domains=None):
+    static_edges, deferred = {}, {}
+    domain_parameters = {} if domains is not None else None
+    if domains is not None:
+        for domain in domains.domains.values():
+            records = (*domain.series.values(), *domain.calculations.values(), *domain.products.values(),
+                *domain.common.get('publications', {}).values())
+            for record in records:
+                for owner in (record, getattr(record, 'publication', None)):
+                    for identifier, specification in getattr(owner, 'commands', {}).items():
+                        domain_parameters.setdefault(identifier, set()).update(specification.parameters)
     for definition in actions.list():
         if not definition.id.startswith(definition.kind + '.'):
             raise StratboxValueError('definition.kind_namespace')
         if any(not isinstance(ref, ErrorRef) for ref in definition.direct_errors):
             raise StratboxTypeError('definition.error_ref_required')
         errors.validate_refs(definition.direct_errors)
+        errors.validate_refs(ErrorRef(predicate.code) for port in (*definition.inputs.values(), *definition.outputs.values())
+            for predicate in port.predicates)
+        errors.validate_refs(ErrorRef(predicate.code) for predicate in definition.acceptance.predicates)
         body = getattr(definition, 'body', None)
         static_edges[definition.id] = graph_calls(body)
         allowed = {'command': set(), 'operation': {'command', 'operation'},
@@ -43,7 +55,8 @@ def validate_catalog(actions, errors):
                 raise StratboxValueError('definition.command_composition')
             continue
         if body is not None:
-            _validate_body(body, actions, definition, errors)
+            deferred[definition.id] = _validate_body(body, actions, definition, errors,
+                domain_parameters=domain_parameters)
     # A normal authoring graph cannot recursively invoke itself. Recipes may
     # unroll a finite representation recursion whose explicit depth bound is
     # checked again when the recipe is instantiated.
@@ -77,9 +90,10 @@ def validate_catalog(actions, errors):
     for identifier in potential:
         if identifier not in verified:
             envelope(identifier, ())
+    return deferred
 
 
-def _parameter_names(actions, definition):
+def _parameter_names(actions, definition, domain_parameters=None):
     result, seen, pending = set(), set(), [definition.id]
     while pending:
         identifier = pending.pop()
@@ -88,6 +102,7 @@ def _parameter_names(actions, definition):
         seen.add(identifier)
         selected = actions.get(identifier)
         result.update(selected.parameters)
+        result.update((domain_parameters or {}).get(identifier, ()))
         bounds = graph_bounds(getattr(selected, 'body', None))
         if 'map_items' in bounds:
             result.update(('window', 'max_items', 'completion'))
@@ -109,10 +124,34 @@ def _step_ports(step, actions):
     raise StratboxTypeError('graph.unsupported_node')
 
 
-def _validate_body(body, actions, definition, errors, *, input_names=None, parameter_names=None):
+def _types(port):
+    return port.value_type if isinstance(port.value_type, tuple) else (port.value_type,)
+
+
+def _possible_types(consumer, producer):
+    return any((issubclass(a, b) or issubclass(b, a)) and
+        not (a in (bool, int, float) and b in (bool, int, float) and a is not b)
+        for a in _types(consumer) for b in _types(producer))
+
+
+def _validate_body(body, actions, definition, errors, *, input_names=None, parameter_names=None,
+                   input_contracts=None, resolved=False, domain_parameters=None):
+    if not isinstance(body, GraphBody):
+        raise StratboxTypeError('recipe.graph_required')
     input_names = set(definition.inputs) | set(definition.entrances) if input_names is None else set(input_names)
-    parameter_names = _parameter_names(actions, definition) if parameter_names is None else parameter_names
+    input_contracts = definition.inputs if input_contracts is None else input_contracts
+    parameter_names = _parameter_names(actions, definition, domain_parameters) if parameter_names is None else parameter_names
+    if any(not isinstance(step, (Call, MapCall, DispatchCall, RepeatUntil, CollectCall)) for step in body.steps):
+        raise StratboxTypeError('graph.unsupported_node')
     steps = {step.step_id: step for step in body.steps}
+    deferred = []
+    if set(body.outputs) - definition.outputs.keys():
+        raise StratboxValueError('graph.unknown_output')
+    if (resolved or definition.recipe is None) and {
+            name for name, port in definition.outputs.items() if port.required} - body.outputs.keys():
+        raise StratboxValueError('definition.output_contract_required')
+    if (set(definition.acceptance.required_checks) | set(definition.acceptance.required_effects)) - steps.keys():
+        raise StratboxValueError('graph.unknown_obligation')
     dependencies = {name: set(getattr(step, 'depends_on', ())) for name, step in steps.items()}
     def validate_reference(reference):
         if isinstance(reference, InputRef) and reference.name not in input_names:
@@ -124,15 +163,82 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
                 raise StratboxValueError('graph.unknown_step', context={'subject': reference.step})
             if reference.port not in _step_ports(steps[reference.step], actions):
                 raise StratboxValueError('graph.unknown_output', context={'subject': reference.port})
+
+    def producers(value):
+        if isinstance(value, InputRef) and not value.path:
+            return (input_contracts[value.name],) if value.name in input_contracts else ()
+        if not isinstance(value, OutputRef) or value.path or value.step not in steps:
+            return ()
+        step = steps[value.step]
+        if isinstance(step, Call):
+            return (actions.get(step.action_id).outputs[value.port],)
+        if isinstance(step, DispatchCall):
+            return tuple(actions.get(identifier).outputs[value.port] for identifier in step.alternatives.values())
+        if isinstance(step, (MapCall, CollectCall)):
+            return (PortContract('result_collection' if value.port == 'items' else 'unit_outcomes', tuple),)
+        return ()
+
+    def connection(value, consumer, owner, *, semantic_edge=True):
+        if isinstance(value, (InputRef, OutputRef, ParameterRef)):
+            validate_reference(value)
+        upstream = producers(value)
+        if not upstream:
+            # Paths, dynamic items and target-specialized ports are checked
+            # against their concrete port contract before their task executes.
+            if tuple(_expressions(value)) or type(value).__name__ in {'TemplateInput', 'ValueRef'}:
+                deferred.append((owner, 'runtime_value'))
+            elif value is not None:
+                try:
+                    replace(consumer, source=None, predicates=(), expected_coverage=frozenset(),
+                        qualifications=frozenset(), expected_coordinates=()).validate(value)
+                except (TypeError, ValueError) as error:
+                    raise StratboxTypeError('graph.port_mismatch', context={'subject': owner}) from error
+            return
+        for producer in upstream:
+            if not _possible_types(consumer, producer):
+                raise StratboxTypeError('graph.port_mismatch', context={'subject': owner})
+            if semantic_edge and isinstance(value, OutputRef) and not ({consumer.type_id, *consumer.alternatives} &
+                    {producer.type_id, *producer.alternatives}):
+                raise StratboxTypeError('graph.port_mismatch', context={'subject': owner})
+            if consumer.role and producer.role and consumer.role != producer.role:
+                raise StratboxTypeError('graph.port_mismatch', context={'subject': owner})
+            selected = replace(consumer, source=None) if consumer.source and producer.source is None else consumer
+            if not selected.compatible_with(producer):
+                deferred.append((owner, 'selected_port'))
+
+    def parameters(child, supplied, owner):
+        unknown = set(supplied) - _parameter_names(actions, child, domain_parameters)
+        if unknown and (domain_parameters is not None or not getattr(child, 'specification_required', False)):
+            raise StratboxValueError('parameter.unknown', context={'subject': sorted(unknown)[0]})
+        if unknown:
+            deferred.extend((owner + '.' + name, 'target_parameter') for name in sorted(unknown))
+        for name, value in supplied.items():
+            if name in child.parameters and not tuple(_expressions(value)):
+                if type(value).__name__ not in {'ValueRef', 'TemplateInput', 'TargetRef'}:
+                    child.parameters[name].validate(value)
+
+    def call(child, supplied, owner, *, item_input=None):
+        names = set(supplied) | ({item_input} if item_input else set())
+        if names - (child.inputs.keys() | child.entrances.keys()):
+            raise StratboxValueError('graph.unknown_input')
+        missing = {name for name, port in child.inputs.items() if port.required} - names
+        if missing and isinstance(child, CommandDefinition):
+            raise StratboxValueError('invocation.input_required', context={'subject': sorted(missing)[0]})
+        for name, value in supplied.items():
+            if name in child.inputs:
+                connection(value, child.inputs[name], owner + '.' + name)
+
     for name, step in steps.items():
         if isinstance(step, RepeatUntil):
-            _validate_body(step.body, actions, definition, errors,
-                input_names=input_names | set(step.inputs) | {step.state_input}, parameter_names=parameter_names)
+            nested_definition = replace(definition, outputs={step.state_output: PortContract('inference_state')},
+                acceptance=type(definition.acceptance)(), data_stages={})
+            deferred.extend(_validate_body(step.body, actions, nested_definition, errors,
+                input_names=input_names | set(step.inputs) | {step.state_input}, parameter_names=parameter_names,
+                input_contracts=input_contracts, resolved=True, domain_parameters=domain_parameters))
         if isinstance(step, (Call, MapCall)):
             child = actions.get(step.action_id)
-            supplied = set(step.inputs) | ({step.item_input} if isinstance(step, MapCall) else set())
-            if supplied - (child.inputs.keys() | child.entrances.keys()):
-                raise StratboxValueError('graph.unknown_input')
+            call(child, step.inputs, name, item_input=step.item_input if isinstance(step, MapCall) else None)
+            parameters(child, step.parameters, name)
             if isinstance(step, MapCall) and step.output_port not in child.outputs:
                 raise StratboxValueError('graph.unknown_output')
         if isinstance(step, DispatchCall):
@@ -143,6 +249,10 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
                     raise StratboxValueError('graph.unknown_input')
                 if step.output_port not in child.outputs:
                     raise StratboxValueError('graph.unknown_output')
+                actual = {name: value for name, value in step.inputs.items() if name in supplied}
+                call(child, actual, name + '.' + key,
+                    item_input=step.input_name if step.input_name in supplied else None)
+                parameters(child, {**step.parameters, **step.alternative_parameters.get(key, {})}, name + '.' + key)
         values = tuple(getattr(step, key, None) for key in ('inputs', 'parameters', 'alternative_parameters', 'condition', 'items', 'initial', 'selector', 'forwarded', 'target'))
         for reference in _expressions(values):
             validate_reference(reference)
@@ -158,6 +268,20 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
         ordered.update(ready)
     for reference in _expressions(body.outputs):
         validate_reference(reference)
+    for name, value in body.outputs.items():
+        connection(value, definition.outputs[name], 'output.' + name, semantic_edge=False)
+    for name, reference in definition.entrances.items():
+        if not isinstance(reference, OutputRef):
+            raise StratboxValueError('recipe.undeclared_port')
+        if definition.recipe is not None and not body.steps and not resolved:
+            deferred.append(('entrance.' + name, 'resolved_entrance'))
+            continue
+        validate_reference(reference)
+        if name in definition.inputs:
+            for producer in producers(reference):
+                if not _possible_types(producer, definition.inputs[name]):
+                    raise StratboxTypeError('graph.port_mismatch', context={'subject': name})
+    return tuple(sorted(set(deferred)))
 
 
 def validate_domains(actions, domains, errors):
@@ -168,6 +292,13 @@ def validate_domains(actions, domains, errors):
             owners = (record, getattr(record, 'publication', None))
             for owner in owners:
                 for identifier, specification in getattr(owner, 'commands', {}).items():
-                    if actions.get(identifier).kind != 'command':
+                    definition = actions.get(identifier)
+                    if definition.kind != 'command':
                         raise StratboxValueError('domain.command_required')
+                    if any(not isinstance(ref, ErrorRef) for ref in specification.direct_errors):
+                        raise StratboxTypeError('definition.error_ref_required')
                     errors.validate_refs(specification.direct_errors)
+                    from ..model.parameters import merge_parameter_contracts
+                    for name, contract in specification.parameters.items():
+                        if name in definition.parameters:
+                            merge_parameter_contracts(definition.parameters[name], contract)

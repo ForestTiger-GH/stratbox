@@ -1,10 +1,17 @@
 """Normalize typed failures at execution boundaries without parsing messages."""
 from __future__ import annotations
 import json
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from stratbox.shared.errors import (Diagnostic, DiagnosticLocation, ErrorRef,
     ContextField, RetryAdvice, SafeCauseSnapshot, Severity, StratboxError, standard_error_catalog)
+
+
+@dataclass(frozen=True, slots=True)
+class DiagnosticReference:
+    """Internal causal pointer after the occurrence payload was discarded."""
+    diagnostic_id: str
+    code: str
 
 
 class OperationFailure(StratboxError, RuntimeError):
@@ -12,6 +19,9 @@ class OperationFailure(StratboxError, RuntimeError):
         if isinstance(diagnostic, Diagnostic):
             super().__init__(ErrorRef(diagnostic.code), context=diagnostic.context,
                 outcome=outcome, diagnostic=diagnostic, cause_refs=diagnostic.cause_refs)
+        elif isinstance(diagnostic, DiagnosticReference):
+            super().__init__(ErrorRef(diagnostic.code), outcome=outcome,
+                cause_refs=(diagnostic.diagnostic_id,))
         else:
             super().__init__(diagnostic, context=context, outcome=outcome, cause_refs=cause_refs)
 
@@ -100,6 +110,12 @@ def normalize_exception(error, *, catalog=None, location=None, max_causes=8):
         seen.add(id(current))
         cause = current.__cause__ or (None if current.__suppress_context__ else current.__context__)
         chain = visit(cause, remaining-1) if isinstance(cause,Exception) else []
+        if isinstance(current, ExecutionFailure):
+            # Admission has several independent reasons, not one exception cause.
+            # Its decision boundary admits at most 32 reason occurrences.
+            chain.extend(admit_diagnostic(item, catalog=catalog)
+                for item in getattr(current, 'diagnostics', ())[:32]
+                if isinstance(item, Diagnostic) and item is not existing)
         if isinstance(existing,Diagnostic):
             return [*chain,admit_diagnostic(existing,catalog=catalog,outcome=getattr(current,'outcome','failed'))]
         refs = (*getattr(current,"cause_refs",()), *(item.diagnostic_id for item in chain[-1:]))

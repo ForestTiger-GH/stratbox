@@ -32,3 +32,25 @@ def test_nested_archive_member_selection_is_bounded_by_the_same_depth():
     assert nested.body.steps[2].parameters['archive_depth'] == 1
     terminal = resolved('operation.series.extract_archive', {'archive_depth': 2, 'max_archive_depth': 2})
     assert not {'zip', 'rar'} & set(terminal.body.steps[1].parameters['formats'])
+
+
+def test_generic_archive_members_do_not_inherit_the_container_format():
+    from stratbox.actions.catalog import DomainCatalog
+    from stratbox.actions.model.domains import CommandSpec, DomainSpec, PublicationSpec, SeriesSpec, ObservationSemantics
+    from stratbox.actions.model import MethodRef
+    from stratbox.actions.preparation import prepare
+    from stratbox.shared.data.materials.carriers import Material
+    method = MethodRef('stratbox.core.commands.serialization:value_encode')
+    series = SeriesSpec('fixture.zip', PublicationSpec('fixture.zip', formats=frozenset({'zip'})),
+        ObservationSemantics(), {'command.table.extract': CommandSpec(method),
+            'command.table.interpret': CommandSpec(method)})
+    domains = DomainCatalog({'fixture': DomainSpec('fixture', {}, {series.id: series})})
+    plan = prepare('operation.series.extract_archive', inputs={'material': Material(b'archive', source_id=series.id)},
+        target=series.id, domains=domains, build_identity='test')
+    member = next(task for task in plan.tasks if task.kind == 'map').template
+    dispatch = next(task for task in member.tasks if task.kind == 'dispatch')
+    assert 'xlsx' in dispatch.alternatives and 'csv' in dispatch.alternatives
+    assert not {'zip', 'rar'} & dispatch.alternatives.keys()
+    from stratbox.actions.catalog import catalog_snapshot
+    from stratbox.actions.plan.binding import validate_catalog_binding
+    validate_catalog_binding(plan, catalog_snapshot(domains=domains))

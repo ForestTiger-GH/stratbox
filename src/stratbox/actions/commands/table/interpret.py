@@ -21,6 +21,6 @@ DEFINITION = C(
         specialization_inputs=('dataset', 'view'),
     ),
     data_stages={'dataset': 'observations'},
-    action_stage='table',
+    action_stage='extract',
     direct_errors=(ErrorRef('table.semantic_specification_required'),),
 )

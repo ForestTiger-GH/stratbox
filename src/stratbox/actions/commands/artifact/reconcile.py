@@ -18,7 +18,7 @@ DEFINITION = C(
     parameters=parameter_contracts(('format', 'issue_id', 'retry_missing', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={},
-    action_stage='artifact',
+    action_stage='retain',
     direct_errors=(
         ErrorRef('archive.depth_limit'),
         ErrorRef('archive.directory_geometry_invalid'),

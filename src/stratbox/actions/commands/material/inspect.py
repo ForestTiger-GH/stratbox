@@ -16,7 +16,7 @@ DEFINITION = C(
     parameters=parameter_contracts(('format', 'issue_id', 'max_entries', 'max_inspection_bytes', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'inspection': 'inspection'},
-    action_stage='material',
+    action_stage='inspect',
     direct_errors=(
         ErrorRef('archive.directory_geometry_invalid'),
         ErrorRef('archive.invalid_zip'),

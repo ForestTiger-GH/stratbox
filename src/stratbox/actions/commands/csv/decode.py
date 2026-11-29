@@ -17,7 +17,7 @@ DEFINITION = C(
     parameters=parameter_contracts(('delimiter', 'encoding', 'format', 'issue_id', 'max_rows', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'physical': 'physical'},
-    action_stage='csv',
+    action_stage='decode',
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

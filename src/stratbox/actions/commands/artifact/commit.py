@@ -28,7 +28,7 @@ DEFINITION = C(
     parameters=parameter_contracts(('destination', 'format', 'issue_id', 'max_bytes', 'repair_id', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'reference': 'retained'},
-    action_stage='artifact',
+    action_stage='retain',
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

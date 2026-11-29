@@ -132,6 +132,8 @@ class AdmissionDecision:
         if type(self.admitted) is not bool or self.phase not in {'plan', 'instance', 'effect'}:
             raise StratboxValueError('admission.decision_invalid')
         object.__setattr__(self, 'reasons', error_refs(self.reasons))
+        if len(self.reasons) > 32:
+            raise StratboxValueError('admission.decision_invalid')
         object.__setattr__(self, 'claims', MappingProxyType(dict(self.claims)))
         object.__setattr__(self, 'obligations', tuple(self.obligations))
         if not self.admitted and not self.reasons:

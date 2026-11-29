@@ -4,7 +4,7 @@ References and acceptance guards are scheduling edges, including inside a
 template. Branch-local namespaces remain separate. This owner performs no
 provider access and never publishes a partially validated graph.
 """
-from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors import DiagnosticContract, StratboxValueError
 from collections.abc import Mapping
 from dataclasses import fields
 from graphlib import CycleError, TopologicalSorter
@@ -136,6 +136,10 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
 
     scope_edges = {}
     for scope in scopes.values():
+        if not isinstance(scope.diagnostic_contract, DiagnosticContract):
+            raise StratboxValueError('diagnostic.invalid_contract', context={'contract_role': 'scope'})
+        if set(scope.data_stages) - scope.outputs.keys():
+            raise StratboxValueError('definition.unknown_stage_output')
         if set(scope.outputs) != set(scope.output_contracts):
             raise StratboxValueError('plan.scope_output_contracts')
         dependencies(scope.outputs)
@@ -166,6 +170,8 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
         for name in ('inputs', 'items', 'initial', 'selector', 'forwarded', 'condition'):
             deps.update(dependencies(getattr(task, name, None)))
         if hasattr(task, 'command'):
+            if not isinstance(task.command.diagnostic_contract, DiagnosticContract):
+                raise StratboxValueError('diagnostic.invalid_contract', context={'contract_role': 'command'})
             deps.update(dependencies(task.command.parameters))
             claims = {**dict(task.command.resources), 'worker': 1}
             if any(type(amount) is not int or amount < 0 for amount in claims.values()):

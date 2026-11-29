@@ -42,6 +42,12 @@ class ActionDefinition:
             raise StratboxTypeError('binding.invalid_carrier_policy')
         if set(self.data_stages) - self.outputs.keys():
             raise StratboxValueError('definition.unknown_stage_output')
+        from .stages import ACTION_STAGES
+        from stratbox.shared.data.processing.stages import STAGES as DATA_STAGES
+        if self.action_stage is not None and self.action_stage not in ACTION_STAGES:
+            raise StratboxValueError('definition.invalid_action_stage')
+        if any(stage not in DATA_STAGES for stage in self.data_stages.values()):
+            raise StratboxValueError('definition.invalid_data_stage')
         object.__setattr__(self, 'direct_errors', tuple(self.direct_errors))
         object.__setattr__(self, 'possible_calls', frozenset(self.possible_calls))
         for name in ('data_stages', 'recipe_bounds'):

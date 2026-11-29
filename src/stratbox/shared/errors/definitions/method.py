@@ -2,6 +2,6 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
-    ErrorDefinition('method.invalid_locator', ErrorCategory.CATALOG, 'Invalid locator', 'The method contract rejected the operation: invalid locator.', 'stratbox.shared.method'),
-    ErrorDefinition('method.not_callable', ErrorCategory.CATALOG, 'Not callable', 'The method contract rejected the operation: not callable.', 'stratbox.shared.method'),
+    ErrorDefinition('method.invalid_locator', ErrorCategory.CATALOG, 'Invalid locator', "The invalid locator condition is established by MethodRef.__post_init__ when not sep or not all((p.isidentifier() and (not p.startswith('__')) for p in module.split('.'))) or (not name.isidentifier()) or name.startswith('_').", 'stratbox.actions.model.methods'),
+    ErrorDefinition('method.not_callable', ErrorCategory.CATALOG, 'Not callable', 'The not callable condition is established by MethodRef.resolve when not callable(result).', 'stratbox.actions.model.methods'),
 )

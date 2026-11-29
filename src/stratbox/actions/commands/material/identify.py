@@ -32,7 +32,7 @@ DEFINITION = C(
     parameters=parameter_contracts(('asset_id', 'format', 'issue_id', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'material': 'original'},
-    action_stage='material',
+    action_stage='inspect',
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

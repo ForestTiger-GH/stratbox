@@ -17,6 +17,11 @@ def declared_format(values, parameters, record):
         media = (getattr(material, 'media_type', '') or '').split(';', 1)[0].strip().lower()
         if media in _MIME:
             return _MIME[media]
+    # A child representation explicitly clears its container's format. Its
+    # future member must be inspected; the publication describes the enclosing
+    # archive and cannot supply the member's format.
+    if 'format' in parameters and parameters['format'] is None:
+        return None
     publication = getattr(record, 'publication', record)
     formats = getattr(publication, 'formats', ())
     if len(formats) == 1:

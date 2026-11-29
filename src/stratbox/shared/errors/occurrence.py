@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from collections import OrderedDict
 from dataclasses import dataclass, field
 import json
 from types import MappingProxyType
@@ -115,6 +116,8 @@ class DiagnosticBuffer(Sequence):
         self.capacity,self.max_bytes,self.emergency_capacity = capacity,max_bytes,emergency_capacity
         self.max_emergency_bytes = max_emergency_bytes
         self._values,self._emergency,self._ids = [],[],set()
+        self._by_id = {}
+        self._recent_omissions = OrderedDict()
         self._bytes,self.omitted_count,self._factory = 0,0,factory
         self._emergency_bytes = 0
 
@@ -125,11 +128,18 @@ class DiagnosticBuffer(Sequence):
     def contains_id(self, diagnostic_id):
         return diagnostic_id in self._ids
 
+    def get(self, diagnostic_id):
+        return self._by_id.get(diagnostic_id)
+
+    def seen_id(self, diagnostic_id):
+        """Deduplicate retained IDs and a bounded window of discarded offers."""
+        return diagnostic_id in self._ids or diagnostic_id in self._recent_omissions
+
     def append(self, occurrence, *, emergency=False):
         if not isinstance(occurrence,Diagnostic):
             if self._factory is None: raise TypeError("Diagnostic buffers require typed occurrences")
             occurrence = self._factory(occurrence)
-        if occurrence.diagnostic_id in self._ids: return occurrence
+        if self.seen_id(occurrence.diagnostic_id): return occurrence
         from .projection import diagnostic_view
         size = len(json.dumps(diagnostic_view(occurrence),ensure_ascii=True).encode())
         destination = self._emergency if emergency else self._values
@@ -138,9 +148,13 @@ class DiagnosticBuffer(Sequence):
         retained_bytes = self._emergency_bytes if emergency else self._bytes
         if len(destination)>=limit or retained_bytes+size>byte_limit:
             self.omitted_count += 1
+            self._recent_omissions[occurrence.diagnostic_id] = None
+            if len(self._recent_omissions) > self.capacity + self.emergency_capacity:
+                self._recent_omissions.popitem(last=False)
             return occurrence
         destination.append(occurrence)
         self._ids.add(occurrence.diagnostic_id)
+        self._by_id[occurrence.diagnostic_id] = occurrence
         if emergency: self._emergency_bytes += size
         else: self._bytes += size
         return occurrence

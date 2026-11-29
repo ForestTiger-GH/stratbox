@@ -3,6 +3,7 @@ from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
 from .immutable import freeze
+from stratbox.shared.errors.context import reference_context, safe_reference
 
 
 def field(value, path):
@@ -90,11 +91,23 @@ class SourceRequirement:
         related = any(physical_source == feed and asset == member and series in self.series_ids
                       for feed, member, series in self.declared_relations)
         uses = semantic.source_uses if semantic is not None else tuple(getattr(value, 'source_uses', ()))
+        def evidence_context(**extra):
+            return {
+                **reference_context(carrier_kind=type(value).__name__, source_ref=source,
+                    physical_source_ref=physical_source, issue_ref=issue,
+                    claim_issue_ref=claim.issue_id if claim is not None else None,
+                    expected_issue_ref=self.issue_id, input_role=self.input_role),
+                'expected_series': tuple(safe_reference(item) for item in sorted(self.series_ids)[:16]),
+                'required_qualifications': tuple(safe_reference(item) for item in sorted(self.qualifications)[:16]),
+                'qualification_count': len(self.qualifications), 'source_use_count': len(uses),
+                **extra,
+            }
+
         if claim is not None:
             if source is not None and source != claim.source_id and not related:
-                raise StratboxValueError('source.context_conflict')
+                raise StratboxValueError('source.context_conflict', context=evidence_context())
             if issue and claim.issue_id and issue != claim.issue_id:
-                raise StratboxValueError('source.issue_conflict')
+                raise StratboxValueError('source.issue_conflict', context=evidence_context())
             source, issue = claim.source_id, claim.issue_id
         elif source is None and semantic is not None:
             source = semantic.source_id
@@ -102,15 +115,15 @@ class SourceRequirement:
             issue = metadata.get('issue_id')
         if material is not None:
             if self.series_ids and physical_source is not None and physical_source not in self.series_ids and not related:
-                raise StratboxValueError('source.context_conflict')
+                raise StratboxValueError('source.context_conflict', context=evidence_context())
             if claim is not None and physical_source is not None and physical_source != claim.source_id and not related:
-                raise StratboxValueError('source.context_conflict')
+                raise StratboxValueError('source.context_conflict', context=evidence_context())
         if self.series_ids and source is not None and source not in self.series_ids and not related:
-            raise StratboxValueError('source.context_conflict')
+            raise StratboxValueError('source.context_conflict', context=evidence_context())
         if self.series_ids and source is None and self.attribution == 'identified' and not uses:
-            raise StratboxValueError('source.attribution_required')
+            raise StratboxValueError('source.attribution_required', context=evidence_context())
         if self.issue_id and issue != self.issue_id and (issue or not uses):
-            raise StratboxValueError('source.issue_conflict')
+            raise StratboxValueError('source.issue_conflict', context=evidence_context())
         # Physical wrappers and semantic datasets use the same actual source
         # relations. An asserted label alone cannot establish qualified origin.
         if uses or semantic is None and hasattr(value, 'source_uses'):
@@ -121,18 +134,19 @@ class SourceRequirement:
                 return value
             matches = [use for use in uses if self._matches(use)]
             if not matches:
-                raise StratboxValueError('source.qualified_use_required')
+                raise StratboxValueError('source.qualified_use_required', context=evidence_context())
             if not self.allow_additional_sources and any(not self._matches(use) for use in uses):
-                raise StratboxValueError('source.undeclared_use')
+                raise StratboxValueError('source.undeclared_use', context=evidence_context())
             return value
         if claim is not None and self.attribution == 'identified' and claim.attribution not in {'recognized', 'verified', 'identified'}:
-            raise StratboxValueError('source.identified_attribution_required')
+            raise StratboxValueError('source.identified_attribution_required', context=evidence_context())
         if self.require_evidence and semantic is None:
-            raise StratboxValueError('source.evidence_required')
+            raise StratboxValueError('source.evidence_required',
+                context=evidence_context(missing_basis='typed_material_semantics'))
         if any((self.family_ids, self.source_group_ids, self.input_role,
                 self.qualifications, self.material_identity, self.layout_identity,
                 self.semantic_identity, self.evidence_ref, self.asset_id)):
-            raise StratboxValueError('source.qualified_use_required')
+            raise StratboxValueError('source.qualified_use_required', context=evidence_context())
         return value
 
     def _matches(self, use):
@@ -265,7 +279,8 @@ class AcceptanceContract:
 
     def validate(self, outputs):
         if not set(self.coherent_outputs) <= outputs.keys():
-            raise StratboxValueError('acceptance.coherent_outputs_missing')
+            raise StratboxValueError('acceptance.coherent_outputs_missing',
+                context={'outputs': tuple(safe_reference(name) for name in self.coherent_outputs[:64])})
         for predicate in self.predicates:
             if not predicate.accepts(outputs): raise StratboxValueError(predicate.code)
         return outputs

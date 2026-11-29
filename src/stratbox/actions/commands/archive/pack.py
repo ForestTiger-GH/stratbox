@@ -34,7 +34,7 @@ DEFINITION = C(
     ),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'material': 'archive'},
-    action_stage='archive',
+    action_stage='render',
     direct_errors=(
         ErrorRef('archive.compression_invalid'),
         ErrorRef('archive.depth_limit'),

@@ -5,7 +5,8 @@ import pytest
 
 from stratbox.core.network.contracts import HttpFailure, HttpResponse, HttpStreamResponse
 from stratbox.shared.identity import ByteIdentity
-from stratbox.shared.data.materials.acquisition import RequestSpec
+from stratbox.shared.data.materials.acquisition import RequestSpec, request_identity
+from stratbox.shared.errors.context import safe_reference
 from stratbox.sdk import StrategyBox
 
 
@@ -33,7 +34,8 @@ def test_http_failure_cannot_become_a_successful_http_response(placement,reason,
                 parameters={'placement':placement}) as result:
             assert result.outcome=='failed' and not result.outputs
             occurrence=next(item for item in result.diagnostics if item.code==code)
-            assert dict(occurrence.context)=={'reason':reason,'stage':'body'}
+            assert dict(occurrence.context)=={'reason':reason,'stage':'body',
+                'request_ref':safe_reference(request_identity(RequestSpec('https://publisher.example/report')))}
             assert 'http.response_failed' not in result.diagnostic_codes
     assert provider.calls==1
 

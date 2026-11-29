@@ -5,6 +5,7 @@ from types import MappingProxyType
 
 from stratbox.shared.errors import DiagnosticContract, StratboxValueError
 from ..model import Call, MapCall, DispatchCall, RepeatUntil, CommandDefinition
+from .diagnostics import diagnostic_contract, graph_kinds
 
 
 def graph_calls(body):
@@ -72,13 +73,11 @@ def derive_contracts(catalog, errors):
     """Each reachable action is visited once per root, never per dynamic item."""
     edges = {item.id: graph_calls(getattr(item, 'body', None)) | item.possible_calls
              for item in catalog.list()}
-    system = tuple(definition.ref for definition in errors.values() if definition.owner.startswith((
-        'stratbox.core.execution', 'stratbox.core.runtime', 'stratbox.shared.errors')) or
-        definition.code.startswith(('execution.', 'admission.', 'binding.', 'diagnostic.', 'internal.',
-            'journal.', 'resource.', 'provider.', 'plan.', 'result.', 'effect.', 'source.',
-            'acceptance.', 'invocation.', 'parameter.', 'recipe.', 'graph.', 'intent.',
-            'budget.', 'stage.', 'value.', 'input.', 'output.', 'completion.', 'observation.',
-            'codec.', 'identity.', 'dataframe.')))
+    own = {}
+    for item in catalog.list():
+        body = getattr(item, 'body', None)
+        own[item.id] = diagnostic_contract(item, errors,
+            structural_kinds=graph_kinds(body), obligations=bool(getattr(body, 'steps', ())))
     result = {}
     for root in catalog.list():
         visited, pending = set(), list(edges[root.id])
@@ -100,9 +99,11 @@ def derive_contracts(catalog, errors):
                     resources[resource] = max(resources.get(resource, 0), amount)
             for key, value in {**graph_bounds(getattr(item, 'body', None)), **item.recipe_bounds}.items():
                 bounds[key] = max(bounds.get(key, 0), value)
-        transitive = tuple(ref for child in children for ref in child.direct_errors)
-        diagnostic = DiagnosticContract(root.direct_errors, transitive, system,
-            tuple(sorted(root.possible_calls)))
+        diagnostic = diagnostic_contract(root, errors,
+            children=tuple(own[child.id] for child in children),
+            dynamic_actions=tuple(sorted(root.possible_calls)),
+            structural_kinds=graph_kinds(getattr(root, 'body', None)),
+            obligations=bool(getattr(getattr(root, 'body', None), 'steps', ())))
         result[root.id] = DerivedActionContract(root.id, tuple(sorted(graph_calls(getattr(root, 'body', None)))),
             tuple(sorted(visited)), diagnostic, frozenset(effects), frozenset(providers),
             frozenset(optional - providers), resources, bounds)

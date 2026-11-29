@@ -19,7 +19,7 @@ DEFINITION = C(
     ),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'physical': 'physical'},
-    action_stage='dbf',
+    action_stage='decode',
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

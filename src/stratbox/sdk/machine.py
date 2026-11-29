@@ -9,65 +9,94 @@ from decimal import Decimal
 from enum import Enum
 from hashlib import sha256
 from math import isfinite
+import json
 
 
-def project(value, *, max_items=100, max_depth=10, max_text=2048):
+def project(value, *, max_items=100, max_depth=10, max_text=2048, max_bytes=65536):
+    """Project finite public values with independent item, depth, text and wire bounds.
+
+    The byte bound covers the UTF-8 JSON representation with ASCII escapes.
+    A capacity marker is explicit; raw bytes and method locators never appear.
+    """
     if (type(max_items) is not int or max_items < 1 or type(max_depth) is not int or max_depth < 1
-            or type(max_text) is not int or max_text < 1):
+            or type(max_text) is not int or max_text < 1
+            or type(max_bytes) is not int or max_bytes < 128):
         raise StratboxValueError('machine.invalid_projection_limit')
-    budget = [max_items]
+    budget, remaining = [max_items], [max_bytes - 64]
+    def wire_size(item):
+        return len(json.dumps(item, ensure_ascii=True, separators=(',', ':'), allow_nan=False).encode())
+    def leaf(item):
+        size = wire_size(item)
+        if size > remaining[0]:
+            remaining[0] = 0
+            return {'truncated': 'bytes'}
+        remaining[0] -= size
+        return item
     def convert(item, depth):
         if depth > max_depth:
-            return {'truncated': 'depth', 'type': type(item).__name__}
+            return leaf({'truncated': 'depth', 'type': type(item).__name__})
         if isinstance(item, Enum):
             return convert(item.value, depth)
         if type(item) is str:
-            if len(item) <= max_text:
-                return item
-            return {'text': item[:max_text], 'truncated': 'text', 'length': len(item)}
+            bound = min(max_text, max_bytes)
+            if len(item) <= bound:
+                return leaf(item)
+            return leaf({'text': item[:bound], 'truncated': 'text', 'length': len(item)})
+        if type(item) is int and item.bit_length() > min(max_bytes, 4096):
+            return leaf({'truncated': 'integer', 'bits': item.bit_length()})
         if item is None or type(item) in (int, bool):
-            return item
+            return leaf(item)
         if isinstance(item, float):
             if not isfinite(item):
                 raise StratboxValueError('machine.nonfinite')
-            return item
+            return leaf(item)
         if isinstance(item, Decimal):
             if not item.is_finite():
                 raise StratboxValueError('machine.nonfinite')
-            return {'decimal': str(item)}
+            return leaf({'decimal': str(item)})
         if isinstance(item, bytes):
-            return {'sha256': sha256(item).hexdigest(), 'size': len(item)}
+            return leaf({'sha256': sha256(item).hexdigest(), 'size': len(item)})
         if isinstance(item, (date, datetime)):
-            return item.isoformat()
+            return leaf(item.isoformat())
         if isinstance(item, type):
-            return {'python_type': item.__module__ + ':' + item.__qualname__}
+            return leaf({'python_type': item.__module__ + ':' + item.__qualname__})
         if type(item).__name__ == 'MethodRef' and type(item).__module__.startswith('stratbox.actions.'):
-            return {'kind': 'method_reference'}
+            return leaf({'kind': 'method_reference'})
         if is_dataclass(item):
             item = {field.name: getattr(item, field.name) for field in fields(item) if not field.name.startswith('_')}
         if isinstance(item, Mapping):
             result = {}
+            remaining[0] -= 2
             for key, member in item.items():
-                if budget[0] <= 0:
-                    result['__truncated__'] = True
+                if budget[0] <= 0 or remaining[0] < 32:
+                    result['__truncated__'] = 'items' if budget[0] <= 0 else 'bytes'
                     break
                 if not isinstance(key, str):
                     raise StratboxTypeError('machine.string_keys_required')
+                if len(key) > max_text or wire_size(key) + 2 > remaining[0]:
+                    result['__truncated__'] = 'text' if len(key) > max_text else 'bytes'
+                    break
+                remaining[0] -= wire_size(key) + 2
                 budget[0] -= 1
                 result[key] = convert(member, depth + 1)
             return result
         if isinstance(item, (tuple, list, set, frozenset)):
             source = sorted(item, key=repr) if isinstance(item, (set, frozenset)) else item
             result = []
+            remaining[0] -= 2
             for member in source:
-                if budget[0] <= 0:
-                    result.append({'truncated': 'items'})
+                if budget[0] <= 0 or remaining[0] < 32:
+                    result.append({'truncated': 'items' if budget[0] <= 0 else 'bytes'})
                     break
                 budget[0] -= 1
+                remaining[0] -= 1
                 result.append(convert(member, depth + 1))
             return result
-        raise StratboxTypeError('machine.unsupported_projection', context={"subject": type(item).__name__})
-    return convert(value, 0)
+        raise StratboxTypeError('machine.unsupported_projection', context={'subject': type(item).__name__})
+    result = convert(value, 0)
+    if wire_size(result) > max_bytes:
+        return {'truncated': 'bytes', 'limit': max_bytes}
+    return result
 
 
 def invoke(box, request):
@@ -90,10 +119,11 @@ def invoke(box, request):
         anchor=request.get('anchor'), timeout=request.get('timeout'))
 
 
-def _entries(values, *, offset=0, limit=100):
+def _entries(values, *, offset=0, limit=100, transform=None):
     values = tuple(values)
     stop = min(offset + limit, len(values))
-    return {'entries': list(values[offset:stop]), 'offset': offset, 'total': len(values),
+    selected = values[offset:stop]
+    return {'entries': [transform(value) for value in selected] if transform else list(selected), 'offset': offset, 'total': len(values),
             'truncated': stop < len(values), 'next_offset': stop if stop < len(values) else None}
 
 
@@ -130,39 +160,62 @@ def _parameter_view(contract):
     return result
 
 
-def action_view(definition, *, snapshot, offset=0, limit=100):
-    """A deliberate public schema; no handler locator or arbitrary object walk."""
+def _page_arguments(offset, limit):
     if type(offset) is not int or offset < 0 or type(limit) is not int or not 1 <= limit <= 200:
         raise StratboxValueError('sdk.page_invalid')
-    parameters = snapshot.parameters_for(definition.id, None)
+
+
+def _contract_view(contract, *, offset=0, limit=25):
+    return {'identity': contract.fingerprint,
+        **{name: _entries((ref.code for ref in getattr(contract, name)), offset=offset, limit=limit)
+           for name in ('direct_errors', 'transitive_errors', 'system_errors')},
+        'dynamic_actions': _entries(contract.dynamic_actions, offset=offset, limit=limit)}
+
+
+def _bounded_view(value, max_bytes):
+    return project(value, max_items=20000, max_depth=24, max_text=2048, max_bytes=max_bytes)
+
+
+def action_view(definition, *, snapshot, target=None, offset=0, limit=100, max_bytes=262144):
+    """A deliberate public schema; no handler locator or arbitrary object walk."""
+    _page_arguments(offset, limit)
+    parameters = snapshot.parameters_for(definition.id, target)
     def members(values):
         return tuple(sorted(values.items()))[offset:offset + limit]
     def page(values):
         return _entries(values, offset=offset, limit=limit)
     result = {'id': definition.id, 'kind': definition.kind, 'summary': definition.summary,
         'description': definition.description, 'identity': definition.fingerprint,
+        'catalog_identity': snapshot.identity, 'contract_scope': 'static_potential',
         'inputs': {name: _port_view(port) for name, port in members(definition.inputs)},
         'outputs': {name: _port_view(port) for name, port in members(definition.outputs)},
         'parameters': {name: _parameter_view(contract) for name, contract in members(parameters)},
         'acceptance': project(definition.acceptance, max_items=1000),
         'entrances': project(definition.entrances, max_items=1000),
-        'action_stage': definition.action_stage, 'data_stages': dict(definition.data_stages),
+        'action_stage': definition.action_stage, 'data_stages': dict(members(definition.data_stages)),
+        'source_binding': project(definition.source_binding, max_items=1000),
         'recipe': {'declared': definition.recipe is not None, 'bounds': dict(definition.recipe_bounds)},
+        'deferred_constraints': _entries(snapshot.deferred_constraints.get(definition.id, ()),
+            offset=offset, limit=limit, transform=lambda item: {'location': item[0], 'reason': item[1]}),
         'possible_calls': page(sorted(definition.possible_calls)),
         'direct_errors': page(sorted(getattr(ref, 'code', ref) for ref in definition.direct_errors))}
     if definition.kind == 'command':
-        result.update(resources=dict(definition.resources), effects=sorted(definition.effects),
-            required_providers=sorted(definition.required_providers),
-            optional_providers=sorted(definition.optional_providers),
+        result.update(resources=dict(definition.resources), effects=page(sorted(definition.effects)),
+            required_providers=page(sorted(definition.required_providers)),
+            optional_providers=page(sorted(definition.optional_providers)),
             domain_binding_required=definition.specification_required,
             reuse=project(definition.reuse, max_items=1000))
     derived = snapshot.contract_for(definition.id)
     result['contract'] = {
+        'identity': derived.diagnostic_contract.fingerprint,
         'direct_calls': page(derived.direct_calls),
         'possible_calls': page(derived.possible_calls),
-        'effects': sorted(derived.effects),
-        'required_providers': sorted(derived.required_providers),
-        'optional_providers': sorted(derived.optional_providers),
+        'effects': page(sorted(derived.effects)),
+        'required_providers': page(sorted(derived.required_providers)),
+        'optional_providers': page(sorted(derived.optional_providers)),
+        'per_task_resources': dict(derived.per_task_resources),
+        'total_resource_claim': None,
+        'total_resource_status': 'requires_selected_cardinality_and_concurrency',
         'dynamic_bounds': dict(derived.dynamic_bounds),
         'transitive_errors': page(ref.code for ref in derived.diagnostic_contract.transitive_errors),
         'system_errors': page(ref.code for ref in derived.diagnostic_contract.system_errors),
@@ -172,54 +225,172 @@ def action_view(definition, *, snapshot, offset=0, limit=100):
         'possible_calls': len(definition.possible_calls), 'direct_calls': len(derived.direct_calls),
         'derived_possible_calls': len(derived.possible_calls),
         'transitive_errors': len(derived.diagnostic_contract.transitive_errors),
-        'system_errors': len(derived.diagnostic_contract.system_errors)}
+        'system_errors': len(derived.diagnostic_contract.system_errors),
+        'data_stages': len(definition.data_stages),
+        'deferred_constraints': len(snapshot.deferred_constraints.get(definition.id, ())),
+        'effects': len(derived.effects), 'required_providers': len(derived.required_providers),
+        'optional_providers': len(derived.optional_providers)}
+    if target is not None:
+        from stratbox.actions.preparation.resolution import target_record, resolve_specialization
+        from stratbox.actions.preparation.binding import bind_ports
+        record = target_record(snapshot.domains, target)
+        identifiers = tuple(identifier for identifier in (definition.id, *derived.possible_calls)
+            if snapshot.actions.get(identifier).kind == 'command')
+        # A command has one selected binding. Its nested detail pages must stay
+        # addressable when the parameter/error offset exceeds that single entry.
+        target_offset = 0 if definition.kind == 'command' else offset
+        selected = []
+        for identifier in identifiers[target_offset:target_offset + limit]:
+            child = snapshot.actions.get(identifier)
+            specification, owner = resolve_specialization(child, record)
+            required = child.specification_required
+            entry = {'action_id': identifier, 'binding_owner': getattr(owner, 'id', None),
+                'status': 'selected' if specification is not None else 'missing' if required else 'generic',
+                'compatible': specification is not None or not required}
+            if specification is not None:
+                inputs, outputs, source_requirements = bind_ports(child, record, {}, specification=specification)
+                entry.update(applicability=project(specification.applicability, max_items=1000),
+                    parameters={name: _parameter_view(contract) for name, contract in members(specification.parameters)},
+                    direct_errors=page(sorted(getattr(ref, 'code', ref) for ref in specification.direct_errors)),
+                    source_requirements=project(source_requirements, max_items=1000),
+                    inputs={name: _port_view(port) for name, port in members(inputs)},
+                    outputs={name: _port_view(port) for name, port in members(outputs)})
+            selected.append(entry)
+        result['selected_target'] = {'target_id': record.id,
+            'compatibility': 'potential_branches_require_preparation' if definition.kind != 'command'
+                else 'compatible' if selected[0]['compatible'] else 'missing_specialization',
+            'specializations': {**_entries(identifiers, offset=target_offset, limit=limit), 'entries': selected},
+            'contract_scope': 'selected_target_potential', 'method_resolution': 'deferred'}
+        counts['specializations'] = len(identifiers)
+        counts['selected_errors'] = max((len(resolve_specialization(snapshot.actions.get(identifier), record)[0].direct_errors)
+            for identifier in identifiers if resolve_specialization(snapshot.actions.get(identifier), record)[0] is not None), default=0)
     total = max(counts.values(), default=0)
     result['detail_page'] = {'offset': offset, 'limit': limit, 'counts': counts,
         'next_offset': offset + limit if offset + limit < total else None,
         'truncated': offset + limit < total}
-    return result
+    return _bounded_view(result, max_bytes)
 
 
-def plan_view(plan, *, offset=0, limit=100):
+def select_template(plan, identity):
+    """Resolve an immutable nested template by content identity within one root."""
+    pending, seen = [plan], set()
+    while pending:
+        current = pending.pop()
+        if id(current) in seen:
+            continue
+        seen.add(id(current))
+        if current.fingerprint == identity:
+            return current
+        for task in current.tasks:
+            template = getattr(task, 'template', None)
+            if template is not None:
+                pending.append(template)
+            pending.extend(getattr(task, 'alternatives', {}).values())
+    # A lookup miss remains explicit; the supplied string need not be public.
+    raise StratboxValueError('sdk.template_unknown')
+
+
+def _plan_effects(plan):
+    selected, possible, seen, pending = set(), set(), set(), [(plan, False)]
+    while pending:
+        current, deferred = pending.pop()
+        key = (id(current), deferred)
+        if key in seen:
+            continue
+        seen.add(key)
+        for task in current.tasks:
+            command = getattr(task, 'command', None)
+            if command is not None:
+                (possible if deferred or task.condition is not None else selected).update(command.effects)
+            if getattr(task, 'template', None) is not None:
+                pending.append((task.template, True))
+            pending.extend((branch, True) for branch in getattr(task, 'alternatives', {}).values())
+    return selected, possible
+
+
+def plan_view(plan, *, offset=0, limit=100, detail_offset=0, detail_limit=25,
+              max_bytes=262144, trust=None, root_plan_identity=None):
     from stratbox.actions.plan.models import PreparedPlan
     if not isinstance(plan, PreparedPlan):
         raise StratboxTypeError('plan.prepared_plan_required')
-    if type(offset) is not int or offset < 0 or type(limit) is not int or not 1 <= limit <= 200:
-        raise StratboxValueError('sdk.page_invalid')
+    _page_arguments(offset, limit)
+    _page_arguments(detail_offset, detail_limit)
+    def detail(values, transform=None):
+        return _entries(values, offset=detail_offset, limit=detail_limit, transform=transform)
+    def members(values):
+        return tuple(sorted(values.items()))[detail_offset:detail_offset + detail_limit]
     tasks = []
     for task in plan.tasks[offset:offset + limit]:
         command = getattr(task, 'command', None)
         entry = {'task_id': task.task_id, 'scope_id': task.scope_id, 'kind': task.kind,
-            'required': task.required, 'dependencies': list(task.deps),
-            'conditional': task.condition is not None}
+            'required': task.required, 'dependencies': detail(task.deps),
+            'conditional': task.condition is not None,
+            'output_guards': detail(task.guards, lambda guard: {'scope_id': guard.scope_id, 'port': guard.port}),
+            'input_guards': detail(task.input_guards, lambda guard: _port_view(guard.contract))}
         if command is not None:
-            entry.update(action_id=command.id, inputs=list(command.inputs), outputs=list(command.outputs),
-                effects=sorted(command.effects), required_providers=sorted(command.required_providers),
-                optional_providers=sorted(command.optional_providers), resources=dict(command.resources))
+            entry.update(action_id=command.id,
+                target=getattr(command.target, 'id', command.target) if command.target is not None else None,
+                inputs={name: _port_view(port) for name, port in members(command.inputs)},
+                outputs={name: _port_view(port) for name, port in members(command.outputs)},
+                input_count=len(command.inputs), output_count=len(command.outputs),
+                parameters={name: _parameter_view(contract) for name, contract in members(command.parameter_contracts)},
+                parameter_count=len(command.parameter_contracts),
+                effects=detail(sorted(command.effects)),
+                required_providers=detail(sorted(command.required_providers)),
+                optional_providers=detail(sorted(command.optional_providers)), resources=dict(command.resources),
+                diagnostic_contract=_contract_view(command.diagnostic_contract,
+                    offset=detail_offset, limit=detail_limit),
+                source_requirements=detail(command.source_requirements, lambda value: project(value, max_items=1000)),
+                applicability=project(command.applicability, max_items=1000),
+                action_stage=command.action_stage, data_stages=dict(members(command.data_stages)),
+                binding='selected', execution='not_observed')
         if getattr(task, 'template', None) is not None:
             entry.update(template_identity=task.template.fingerprint,
-                         template_action_id=task.template.action_id,
-                         selection='deferred')
+                         template_action_id=task.template.action_id, selection='deferred',
+                         dynamic_bounds={name: getattr(task, name) for name in
+                            ('window', 'max_items', 'max_passes', 'completion') if hasattr(task, name)})
         if getattr(task, 'alternatives', None) is not None:
-            entry.update(alternatives={name: {'action_id': branch.action_id, 'identity': branch.fingerprint}
-                         for name, branch in task.alternatives.items()}, selection='deferred')
+            entry.update(alternatives=detail(sorted(task.alternatives.items()), lambda item: {'name': item[0],
+                'action_id': item[1].action_id, 'identity': item[1].fingerprint}),
+                selection='deferred')
         tasks.append(entry)
-    stop = min(offset + limit, len(plan.tasks))
     scopes = [{'scope_id': scope.scope_id, 'action_id': scope.action_id, 'kind': scope.kind,
-        'parent_id': scope.parent_id, 'outputs': list(scope.outputs), 'required': scope.required,
-        'checks': list(scope.required_checks), 'effects': list(scope.required_effects),
-        'required_tasks': list(scope.required_tasks), 'required_scopes': list(scope.required_scopes)}
+        'parent_id': scope.parent_id, 'outputs': detail(scope.outputs), 'required': scope.required,
+        'target': scope.target if isinstance(scope.target, str) else getattr(scope.target, 'id', None),
+        'action_stage': scope.action_stage, 'data_stages': dict(members(scope.data_stages)),
+        'output_contracts': {name: _port_view(port) for name, port in members(scope.output_contracts)},
+        'checks': detail(scope.required_checks), 'effects': detail(scope.required_effects),
+        'required_tasks': detail(scope.required_tasks), 'required_scopes': detail(scope.required_scopes),
+        'acceptance': project(scope.acceptance, max_items=1000),
+        'diagnostic_contract': _contract_view(scope.diagnostic_contract,
+            offset=detail_offset, limit=detail_limit)}
         for scope in plan.scopes[offset:offset + limit]]
-    return {'action_id': plan.action_id, 'intent_id': plan.intent_id,
+    selected_effects, possible_effects = _plan_effects(plan)
+    result = {'action_id': plan.action_id, 'intent_id': plan.intent_id,
         'plan_identity': plan.fingerprint, 'catalog_identity': plan.catalog_identity,
+        'root_plan_identity': root_plan_identity or plan.fingerprint,
         'build_identity': plan.build_identity, 'schema_epoch': plan.schema_epoch,
+        'trust': trust or {'integrity': 'unverified', 'catalog': 'unverified',
+                          'admission': 'pending', 'execution': 'not_observed'},
+        'contract_scope': 'prepared',
+        'effects': {'selected': detail(sorted(selected_effects)),
+            'possible': detail(sorted(possible_effects)), 'actual': 'not_observed'},
         'target': plan.target if isinstance(plan.target, str) else getattr(plan.target, 'id', None),
-        'outputs': list(plan.outputs), 'constraints': project(plan.effect_constraints),
+        'outputs': detail(plan.outputs), 'constraints': project(plan.effect_constraints),
         'input_persistence': plan.input_persistence,
         'selection_anchor': plan.selection_anchor, 'deferred_selection': plan.deferred_selection,
-        'tasks': {'entries': tasks, 'offset': offset, 'total': len(plan.tasks),
-                  'next_offset': stop if stop < len(plan.tasks) else None,
-                  'truncated': stop < len(plan.tasks)},
-        'scopes': {'entries': scopes, 'offset': offset, 'total': len(plan.scopes),
-                   'next_offset': offset + limit if offset + limit < len(plan.scopes) else None,
-                   'truncated': offset + limit < len(plan.scopes)}}
+        'detail_page': {'offset': detail_offset, 'limit': detail_limit},
+        'tasks': {**_entries(plan.tasks, offset=offset, limit=limit), 'entries': tasks},
+        'scopes': {**_entries(plan.scopes, offset=offset, limit=limit), 'entries': scopes}}
+    return _bounded_view(result, max_bytes)
+
+
+def diagnostic_view(value, *, catalog, outcome=None, omitted_count=0, max_bytes=32768):
+    """Join one retained occurrence to its selected catalog metadata."""
+    from stratbox.shared.errors.projection import diagnostic_view as occurrence_view
+    definition = catalog.resolve(value.code)
+    result = occurrence_view(value)
+    result.update(category=definition.category.value, title=definition.title,
+        description=definition.description, outcome=outcome,
+        omitted_count=omitted_count, truncated=bool(omitted_count))
+    return _bounded_view(result, max_bytes)

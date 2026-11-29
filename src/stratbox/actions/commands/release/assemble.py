@@ -2,11 +2,11 @@
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
-from stratbox.actions.commands._contracts import C, P
+from stratbox.actions.commands._contracts import C, P, PortContract
 
 DEFINITION = C(
     'command.release.assemble',
-    {'members': P('accepted_members', tuple)},
+    {'members': PortContract('accepted_members', tuple, alternatives=frozenset({'result_collection'}))},
     {'manifest': P('release_manifest')},
     providers=('filestore',),
     observes_mutable_state=True,

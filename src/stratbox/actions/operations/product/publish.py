@@ -29,7 +29,8 @@ DEFINITION = op(
     ),
     {'product': OutputRef('render', 'product'), 'reference': OutputRef('save', 'reference')},
     effects=('save',),
-    entrances={**{'view': OutputRef('view', 'view')}, 'product': OutputRef('render', 'product')},
+    entrances={'view': OutputRef('view', 'view'), 'product': OutputRef('render', 'product'),
+        'reference': OutputRef('save', 'reference')},
     recipe=MethodRef('stratbox.actions.operations.product._recipe:product'),
     contracts={
         **{

@@ -24,6 +24,6 @@ DEFINITION = C(
     parameters=parameter_contracts(('format', 'issue_id', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={},
-    action_stage='publication',
+    action_stage='inspect',
     direct_errors=(ErrorRef('publication.source_specification_required'),),
 )

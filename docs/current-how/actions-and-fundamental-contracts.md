@@ -1,12 +1,22 @@
 # Actions and fundamental contracts
 
-Stratbox 0.28 exposes one action language and one execution path. The authored
+Stratbox exposes one action language and one execution path. The authored
 catalog contains 68 commands, 32 operations, three scenarios and two cascades.
 Publisher specializations come from the five explicit domain catalogs. Error
 meaning comes from the shared and domain error definitions. A `CatalogSnapshot`
 validates and identifies this complete selection before preparation.
 
-## Ownership and public entry points
+Contents:
+
+1. Ownership and public entry points — locate the implementation responsibility.
+2. Authoring an action — declare ports, parameters, composition and finite recipes.
+3. One coherent catalog selection — assemble explicit extensions and retain their lifetime.
+4. Request, intent, plan and binding — distinguish content identity from admission.
+5. Admission and actual effects — assess live providers and concrete destinations.
+6. Bounded descriptions and diagnostic presentation — inspect metadata without exposing operands.
+7. Diagnostics, exact values and storage cutover — preserve typed causes and persistent data.
+
+## 1. Ownership and public entry points
 
 | Owner | Public responsibility |
 | --- | --- |
@@ -23,7 +33,7 @@ The callable package is `stratbox.actions`. Retired callable package paths and
 raw default dictionaries have no compatibility aliases. Technical provider
 capabilities retain their own meaning in `core.runtime.capabilities`.
 
-## Authoring an action
+## 2. Authoring an action
 
 A command declares its method, inputs, outputs, caller parameter contracts,
 resource claims, effects, required/optional providers, acceptance, reuse and
@@ -53,21 +63,29 @@ these entries supply exact methods/settings rather than manufacturing new
 commands from publisher functions. The callable method protocol remains
 `method(inputs, settings, context) -> named outputs`.
 
-### Parameters, settings and restrictions
+### 2.1. Parameters, settings and restrictions
 
 `ParameterContract` separates an absent value (`ABSENT`), a supplied `None`,
 `False`, and numeric zero. It declares accepted Python types, a default,
 requiredness, nullability, enum choices, numeric bounds, sensitivity, role and
 an explanatory description. Booleans do not satisfy integer contracts; a
 nonfinite scalar does not satisfy a finite numerical parameter. Unknown caller
-parameters and misspelled explicit child-call parameters fail preparation.
+parameters fail normalization. Misspelled explicit child-call parameters that can be
+resolved from authored metadata fail catalog assembly, including unselected branches.
 
 Common schema fragments declare types and constraints without injecting defaults
 that would override a domain's settings. Explicit action defaults are normalized
-before intent identity is calculated. Composite parameter restrictions intersect:
-types become narrower, lower bounds rise, upper bounds fall, choice sets
-intersect and the strongest disclosure classification survives. Conflicting
-contracts fail instead of choosing whichever declaration was visited last.
+before intent identity is calculated. A selected action and its domain
+specialization intersect their restrictions: accepted types narrow, lower bounds
+rise, upper bounds fall, choice sets intersect and the strongest disclosure
+classification survives. An incompatible intersection fails explicitly.
+
+Potential child branches contribute a conditional discovery envelope. Their
+parameters have no global requiredness or injected defaults, and their possible
+types/choices can form a union. This permits mutually exclusive branches to have
+different defaults and required parameters. Preparation validates each actual
+selected child against its own exact schema; a broad discovery envelope grants
+no permission to bypass that check.
 
 Scientific configuration parameters can carry typed domain-owned values. Their
 method-specific structural validation remains part of the selected domain
@@ -82,12 +100,22 @@ and keeps the stronger attribution/evidence policy. It cannot widen a previously
 restricted port. Physical carrier resolution handles RAM, staged and retained
 representations through one bounded semantic resolver.
 
-### Composition and local recipes
+### 2.2. Composition and local recipes
 
 Operations compose commands/operations; scenarios compose operations/scenarios;
 cascades compose scenarios. `Call`, `CollectCall`, `MapCall`, `DispatchCall` and
 `RepeatUntil` retain their own explicit roles. Ordinary dependency and static
-definition cycles fail catalog admission.
+definition cycles fail catalog admission. Assembly checks all authored branches,
+including branches absent from a particular request. It checks producer/consumer
+port compatibility, explicit parameter names and literal values, required inputs,
+known outputs and declared obligations wherever those facts are statically known.
+
+Facts that require a selected target, value path or dynamic input are recorded in
+`CatalogSnapshot.deferred_constraints`. Each entry identifies its authored
+location and reason. Preparation and bound input/output guards perform the
+remaining check with concrete information. A deferred constraint is an explicit
+qualification of catalog validation, rather than an assertion that a dynamic
+value was already inspected.
 
 A local `recipe` can select a finite graph variant from supplied inputs,
 normalized parameters and an immutable target record. It belongs beside its
@@ -103,14 +131,17 @@ selects its exact output subset. Requesting an output absent from that particula
 variant fails preparation. A material handoff can omit acquisition, supplied
 physical evidence can omit decoding, and an accepted dataset can begin at
 validation or product work. Required checks and effects remain logical roots
-when other work is pruned.
+when other work is pruned. Recipe validation preserves required input and output
+contracts, acceptance, required checks/effects/completions and declared entrance
+proofs. A recipe cannot erase an obligation merely by returning a different
+finite graph.
 
 `DispatchCall.alternative_parameters` and `omitted_inputs` declare branch-specific
 adaptation in the graph. All expression-bearing fields contribute dependencies.
 A map or repeat uses finite bounds; caller values can tighten authored limits.
 Unrolled cascade members are checked against their bound before graph creation.
 
-## One coherent catalog selection
+## 3. One coherent catalog selection
 
 `catalog_snapshot(actions, domains, errors)` constructs an immutable coherent
 selection. It validates action namespaces, referenced children, kind composition,
@@ -125,12 +156,58 @@ A maximum per-task claim is not a claim about total parallel resource use.
 Conditional branches contribute to discovery's conservative envelope; actual
 prepared work determines admission.
 
-A standard snapshot is reused. An inline custom action creates a new immutable
-overlay and keeps the original snapshot unchanged. `StrategyBox` retains the
-selected overlay and rejects foreign plans/intents rather than interpreting
-them against its current base catalog.
+A standard snapshot is reused. `StrategyBox.overlay()` jointly assembles action,
+error and domain additions, validates conflicts and returns an immutable
+`CatalogSnapshot`. Definitions with the same identifier must agree exactly.
+Independent overlays can give a new error code different meanings because they
+are separate selections; neither changes the base snapshot.
 
-## Request, intent, plan and binding
+```python
+with StrategyBox() as box:
+    selected = box.overlay(DEFINITION, errors=(ERROR_DEFINITION,))
+    intent = box.intent(DEFINITION.id, inputs={"value": 3}, snapshot=selected)
+    plan = box.prepare(intent)
+    metadata = box.describe(DEFINITION.id, snapshot=selected)
+    error_metadata = box.describe_error(ERROR_DEFINITION.code, snapshot=selected)
+```
+
+Supply `domains=(DOMAIN_SPEC,)` to the same overlay call when a new immutable
+domain is required. Domain-owned error definitions join the same catalog.
+`intent`, `prepare`, `invoke`, `submit`, `preflight`, discovery, error descriptions
+and source selection accept the explicit `snapshot` argument. An inline
+`ActionDefinition` remains a convenient action-only extension of the chosen
+scope. `LocalProfile` also accepts a complete snapshot or explicit catalogs.
+
+`StrategyBox` keeps one executor. Each admitted run retains its exact selected
+snapshot and error catalog. Normalization, contract checks, journal facts and
+result descriptions use that catalog. Physical work sharing includes catalog
+identity, preventing runs with different error meanings from sharing a failure
+under one interpretation. `RunResult.error_catalog` and
+`PreflightReport.error_catalog` preserve the selected error metadata.
+
+### 3.1. Bounded snapshot ownership
+
+An explicit overlay handle, a live intent, a live prepared plan, a preflight
+report or an admitted run/result keeps the selected snapshot available. Temporary
+intent/plan ownership uses weak references; releasing those artifacts releases
+their snapshot lease. Preparing a request transfers its temporary normalization
+lease to the returned plan. The registry retains no abandoned overlay merely
+because it was used earlier.
+
+`StrategyBox(snapshot_limit=64, snapshot_owner_limit=4096)` bounds distinct live
+registered snapshots (including the base) and SDK intent/plan leases. A capacity
+refusal raises `sdk.snapshot_capacity_exhausted` with its dimension, current
+count and limit. Active artifacts are preserved. Release unused handles and
+artifacts, or explicitly configure a larger justified limit. Keeping many live
+results also remains subject to execution result/resource limits.
+
+A foreign or released selection fails before SDK execution creates a session or
+starts effects. Supplying an explicit validated snapshot is a deliberate way to
+select it; a catalog identity string alone is insufficient. Closing the box
+releases its registry, while independently held immutable metadata remains
+ordinary caller-owned data.
+
+## 4. Request, intent, plan and binding
 
 These objects answer different questions:
 
@@ -166,18 +243,36 @@ Changing a plan's tasks, scopes, nested template, acceptance, constraints or
 identity-bearing values invalidates its seal. Execution checks the seal, schema,
 build and expected catalog; it never repairs an externally supplied fingerprint.
 
+Every `BoundCommand` and `PreparedScope` has a resolved `DiagnosticContract`.
+Commands include selected `CommandSpec` errors. Composite scopes include their
+own errors and the actual selected children and dynamic templates, rather than
+repeating the entire potential authored call graph. Direct, transitive and system
+partitions participate in the content seal. A child's system failure is a
+transitive cause for its parent; it grants no permission for the parent to emit
+that code as an independent own failure.
+
+The selected-snapshot execution route also calls `validate_catalog_binding`.
+It re-resolves the bound command, method/settings/parameters, ports, target,
+acceptance, stages and diagnostics against the immutable catalog before effects.
+Scope contracts and selected output restrictions are checked as well. A caller
+recomputing a seal after altering a method or contract therefore does not establish
+catalog correspondence. Trusted Python authoring remains an in-process capability;
+these checks establish functional contracts, not a security sandbox.
+
 Relative publication selection records one UTC anchor in the intent. A supported
 date-axis criterion receives the anchor as an upper date bound. Opaque issue
 ordering remains explicitly deferred discovery. Anchoring does not claim that
 remote contents were frozen, and a portable candidate is not automatically a
 durable, restartable job. Current ordinary in-process intents remain ephemeral.
 
-## Admission and actual effects
+## 5. Admission and actual effects
 
 An admission guard receives `AdmissionContext` and returns an
 `AdmissionDecision`. The context identifies a `plan`, `instance` or `effect`
 phase, the actual binding, immutable plan facts and finite claims. Rejections
-carry typed reason refs. Dynamic maps, repeats and dispatch instances reuse this
+retain all bounded typed reasons, the decision phase and the binding reference.
+The summary occurrence links the reason occurrences instead of dropping all but
+the first reason. Dynamic maps, repeats and dispatch instances reuse this
 boundary, and an effect is checked against its concrete resource/operation and
 caller constraints before a provider call. The admission facts include its
 expected-state identity for a guard to inspect; the provider performs the actual
@@ -194,7 +289,63 @@ which checks remain deferred. It creates no execution session and performs no
 network requests or external effects. Actual input evidence, provider state,
 effect acknowledgement and scientific acceptance still belong to execution.
 
-## Diagnostics, exact values and storage cutover
+Readiness assessment has independent command, check, diagnostic, text and byte
+budgets. Defaults are `max_commands=1000`, `max_checks=2000`,
+`max_diagnostics=256`, `max_text=2048` and `max_bytes=262144`.
+A reserved terminal finding reports the exhausted dimension and limit. An
+incomplete assessment is `blocked`, sets `truncated`, and identifies the reason
+in `truncation_reason`; it cannot advertise an incompletely checked plan as ready.
+A bounded report is a qualification of the attempted assessment, not a forecast
+of scientific success.
+
+## 6. Bounded descriptions and diagnostic presentation
+
+The public descriptions distinguish potential definitions, selected target
+constraints, prepared facts and observed execution results:
+
+| Interface | What it establishes |
+| --- | --- |
+| `describe(action_id)` | Authored ports, parameter envelopes, acceptance, calls, error partitions, provider/effect requirements, per-task resource maxima and dynamic bounds. |
+| `describe(action_id, target=..., snapshot=...)` | Applicable target bindings, exact domain parameter schemas and errors, selected source restrictions, and any missing required specialization. Composite branches remain potential until preparation. |
+| `describe_plan(plan)` | The selected outputs, task/scope obligations, bound input/output guards, diagnostic contract identities and partitions, deferred templates, stage/target metadata and explicit trust status. |
+| `describe_plan(plan, template_identity=...)` | Details of one immutable nested map/repeat/dispatch template within the verified root. An identity outside that root is rejected. |
+| `describe_diagnostic(result, diagnostic_id)` | One retained occurrence joined to its selected ErrorDefinition, safe context, causes, location, outcome and omitted-history count. A missing retained ID is an ordinary `KeyError`. |
+
+For action descriptions, `offset` and `limit` page ports, parameters and error
+refs; `detail_page` supplies counts and continuation. Composite resources report
+`per_task_resources` and an explicitly unresolved total-resource claim: concurrency
+and selected cardinality determine admission. This avoids inventing a precise
+aggregate from a conservative static graph.
+
+For prepared descriptions, `offset`/`limit` page tasks and scopes.
+`detail_offset`/`detail_limit` independently page their dependency lists, error
+partitions, parameters, guards, alternatives and obligations. Large scientific
+inputs and settings are absent. Handler locators, raw source URLs and secret
+parameter defaults are excluded. Each response additionally obeys `max_bytes`;
+item/depth/text/byte truncation is explicit and requires a smaller page or a
+continuation, rather than pretending that omitted detail was returned.
+
+`StrategyBox.describe_plan()` verifies the content seal, build and selected
+catalog. Its trust block labels `integrity="verified"`, `catalog="selected"`,
+`admission="pending"` and `execution="not_observed"`. The standalone
+`machine.plan_view()` performs safe projection and labels integrity/catalog as
+unverified. Neither description claims that a provider or an execution outcome
+has already been admitted.
+
+The text renderers `format_diagnostic(occurrence, catalog=...)` and
+`format_result(result)` provide one neutral presentation for notebooks and
+terminals. They retain occurrence IDs and cause refs, avoid output-data traversal,
+and report omitted detail. For a complete offline example, run:
+
+```sh
+PYTHONPATH=src python examples/typed_overlay.py
+```
+
+The example creates a custom action and error definition, prepares and executes
+both a valid input and a handled invalid input, then retrieves the detailed
+failure by its occurrence ID. It opens no network connection.
+
+## 7. Diagnostics, exact values and storage cutover
 
 `RunResult.diagnostics` contains typed occurrences. `diagnostic_codes` is a
 convenient code projection. Distinct occurrences of the same code remain distinct,
@@ -206,7 +357,8 @@ Scientific values use stable semantic type tokens, explicit wire schemas and
 exact scalar/array/dataframe encodings. Identity and serialization have separate
 responsibilities. See [portable value identity](../ldd/portable-value-identity.md).
 
-This release intentionally cuts over persisted formats. Use the
-[storage cutover procedure](wave-i-storage-cutover.md) before opening an existing
-operating profile with 0.28. Local source and effect state are never silently
-reinterpreted as empty state.
+The 0.28 format cutover and the 0.29 prepared-plan revision have distinct
+boundaries. Follow the [storage cutover procedure](wave-i-storage-cutover.md)
+for incompatible older profiles; prepare new plans for the 0.29 build. Unchanged
+storage and portable value formats retain their existing epochs. Local source
+and effect state are never silently reinterpreted as empty state.

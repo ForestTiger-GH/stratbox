@@ -27,7 +27,7 @@ DEFINITION = C(
     ),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={},
-    action_stage='archive',
+    action_stage='inspect',
     direct_errors=(
         ErrorRef('archive.depth_limit'),
         ErrorRef('archive.directory_geometry_invalid'),

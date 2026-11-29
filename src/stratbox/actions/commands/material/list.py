@@ -17,6 +17,6 @@ DEFINITION = C(
     parameters=parameter_contracts(('format', 'issue_id', 'max_items', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={},
-    action_stage='material',
+    action_stage='locate',
     direct_errors=(ErrorRef('storage.inventory_limit'), ErrorRef('storage.list_protocol')),
 )

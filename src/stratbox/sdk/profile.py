@@ -37,7 +37,8 @@ class LocalProfile:
     unrelated writers or guarantee survival of hardware/power failure.
     """
     def __init__(self, directory, *, artifact_root, dataset_root=None, limits=None,
-                 settings=None, providers=None, catalog=None, domains=None, observer=None):
+                 settings=None, providers=None, catalog=None, domains=None, observer=None,
+                 errors=None, snapshot=None):
         from stratbox.core.storage.ownership_lock import held_anchor
         from stratbox.core.storage.source_state import SQLiteSourceState
         from stratbox.core.storage.filestore import LocalFileStore
@@ -71,7 +72,7 @@ class LocalProfile:
                 raise StratboxValueError('profile.owned_provider_override')
             self.providers, self.journal = {**owned, **extra}, journal
             self.box = StrategyBox(settings=settings, providers=self.providers, journal=journal, observer=observer,
-                catalog=catalog, domains=domains, admission_guard=self._admit)
+                catalog=catalog, domains=domains, errors=errors, snapshot=snapshot, admission_guard=self._admit)
             # This registration is durable before work can consume journal space.
             checkpoint = state.checkpoint(journal.stream_id)
             applied = checkpoint.applied_through if checkpoint else 0

@@ -101,9 +101,8 @@ def test_explicit_call_parameter_typo_is_not_silently_dropped():
     leaf = command()
     operation = OperationDefinition('operation.test.invalid', inputs={'value': NUMBER}, outputs={'value': NUMBER},
         body=GraphBody((Call('copy', leaf.id, {'value': InputRef('value')}, {'typo': 1}),), {'value': OutputRef('copy')}))
-    selected = snapshot(leaf, operation)
     with pytest.raises(ValueError, match='parameter.unknown'):
-        prepare(operation.id, inputs={'value': 1}, snapshot=selected, build_identity='test')
+        snapshot(leaf, operation)
 
 
 def hidden_call(definition, values, parameters, record, catalog):

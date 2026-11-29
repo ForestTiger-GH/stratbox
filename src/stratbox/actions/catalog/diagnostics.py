@@ -1,0 +1,142 @@
+"""Diagnostic applicability from actual execution boundaries and contracts.
+
+These profiles name failures of shared mechanisms. Functional handlers declare
+their own failures in ``direct_errors``; a namespace never grants applicability.
+Resolved ports and providers refine the same profiles during preparation.
+"""
+from stratbox.shared.errors import DiagnosticContract, ErrorRef
+
+
+LIFECYCLE = frozenset({
+    'internal.error', 'diagnostic.contract_violation', 'execution.cancelled',
+    'execution.coordinator_failed', 'execution.dependency_failed',
+    'journal.publication_failed', 'input.condition_unavailable',
+    'journal.record_limit', 'journal.data_nesting_limit', 'journal.data_cycle',
+    'journal.capacity_exhausted', 'journal.byte_capacity_exhausted',
+    'journal.closed', 'journal.writer_namespace_closed',
+    'journal.writer_already_owned', 'journal.writer_state_stale_reopen_required',
+    'acceptance.condition_not_satisfied', 'acceptance.output_unavailable',
+    'acceptance.output_outcome_not_admitted', 'value.retention_capacity_exhausted',
+    'value.acceptance_metadata_capacity_exhausted', 'value.field_projection_required',
+    'admission.rejected', 'admission.decision_required', 'admission.decision_mismatch',
+})
+COMMAND = frozenset({
+    'completion.invalid_outcome', 'completion.partial_not_allowed',
+    'completion.typed_findings_required', 'output.mapping_required',
+    'output.unknown', 'output.required', 'input.required',
+    'resource.invalid_claim', 'resource.impossible_claim',
+})
+PROVIDERS = frozenset({'provider.missing', 'provider.unavailable',
+    'binding.provider_changed'})
+EFFECTS = frozenset({
+    'effect.identity_conflict', 'effect.state_capacity_exhausted',
+    'effect.authority_changed', 'effect.authority_disappeared',
+    'effect.acknowledgement_persistence_failed', 'effect.unknown',
+    'effect.rejected', 'admission.effect_constraint',
+    'admission.destination_constraint', 'admission.deletion_constraint',
+    'admission.replacement_constraint',
+})
+SOURCE = frozenset({
+    'source.context_conflict', 'source.issue_conflict',
+    'source.attribution_required', 'source.typed_uses_required',
+    'source.qualified_use_required', 'source.undeclared_use',
+    'source.identified_attribution_required', 'source.evidence_required',
+})
+PARAMETERS = frozenset({'parameter.type_mismatch', 'parameter.nonfinite',
+    'parameter.choice', 'parameter.minimum', 'parameter.maximum',
+    'parameter.required', 'parameter.unknown'})
+STRUCTURAL = {
+    'map': frozenset({'map.item_limit', 'map.membership_unavailable',
+        'acceptance.dynamic_scope_rejected'}),
+    'dispatch': frozenset({'format.unsupported', 'acceptance.dynamic_scope_rejected'}),
+    'repeat': frozenset({'iteration.limit_without_convergence',
+        'acceptance.dynamic_scope_rejected'}),
+    'collect': frozenset({'collection.minimum_members_not_met'}),
+}
+
+
+def system_error_codes(definition, *, inputs=None, outputs=None,
+                       structural_kinds=(), obligations=False):
+    """Return exact shared failure codes justified by the supplied contract."""
+    codes = set(LIFECYCLE)
+    inputs = definition.inputs if inputs is None else inputs
+    outputs = definition.outputs if outputs is None else outputs
+    ports = (*inputs.values(), *outputs.values())
+    if hasattr(definition, 'method'):
+        codes.update(COMMAND)
+    if getattr(definition, 'parameters', None):
+        codes.update(PARAMETERS)
+    if getattr(definition, 'required_providers', ()) or getattr(definition, 'optional_providers', ()):
+        codes.update(PROVIDERS)
+    if getattr(definition, 'effects', ()):
+        codes.update(EFFECTS)
+    if getattr(definition, 'scientific_limitations', ()):
+        codes.add('scientific.binding_unavailable')
+    applicability = getattr(definition, 'applicability', None)
+    if applicability is not None:
+        if applicability.formats:
+            codes.add('applicability.format')
+        if applicability.source_ids:
+            codes.add('applicability.source_id')
+        if applicability.date_from or applicability.date_until:
+            codes.add('applicability.date')
+        if applicability.predicates:
+            codes.add('applicability.predicate')
+    if ports:
+        codes.add('acceptance.value_type_mismatch')
+    for port in ports:
+        if port.source:
+            codes.update(SOURCE)
+        if port.element_types:
+            codes.add('acceptance.collection_element_type_mismatch')
+        if port.expected_coverage or port.qualifications or port.expected_coordinates:
+            codes.add('acceptance.assessment_required')
+        if port.expected_coverage:
+            codes.add('acceptance.coverage_missing')
+        if port.expected_coordinates:
+            codes.add('acceptance.coordinate_coverage_missing')
+        if port.qualifications:
+            codes.add('acceptance.qualification_missing')
+    policy = getattr(definition, 'source_binding', None)
+    if policy and (set(policy.asserted_inputs + policy.identified_inputs + policy.specialization_inputs) & inputs.keys()
+                   or set(policy.identified_outputs) & outputs.keys()):
+        codes.update(SOURCE)
+    acceptance = definition.acceptance
+    if acceptance.coherent_outputs:
+        codes.add('acceptance.coherent_outputs_missing')
+    if obligations or acceptance.required_checks or acceptance.required_effects:
+        codes.update(('acceptance.unknown_obligation', 'acceptance.required_obligation_failed'))
+    for kind in structural_kinds:
+        codes.update(STRUCTURAL.get(kind, ()))
+    return frozenset(codes)
+
+
+def diagnostic_contract(definition, errors, *, direct_errors=None, children=(),
+                        dynamic_actions=(), inputs=None, outputs=None,
+                        structural_kinds=(), obligations=False):
+    """Compose one immutable contract without importing runtime implementations."""
+    direct = tuple(definition.direct_errors if direct_errors is None else direct_errors)
+    # An authored predicate is itself an explicit declaration of its own
+    # failure, rather than authorization for an unrelated shared mechanism.
+    ports = (*(definition.inputs if inputs is None else inputs).values(),
+             *(definition.outputs if outputs is None else outputs).values())
+    direct += tuple(ErrorRef(predicate.code) for predicate in (
+        *definition.acceptance.predicates, *(p for port in ports for p in port.predicates)))
+    direct_codes = {ref.code for ref in direct}
+    applicable = system_error_codes(definition, inputs=inputs, outputs=outputs,
+        structural_kinds=structural_kinds, obligations=obligations)
+    system = tuple(ErrorRef(code) for code in sorted(applicable - direct_codes)
+                   if code in errors.definitions)
+    transitive = tuple(ref for child in children
+        for ref in (*child.direct_errors, *child.transitive_errors, *child.system_errors))
+    return DiagnosticContract(direct, transitive, system, tuple(dynamic_actions))
+
+
+def graph_kinds(body):
+    from ..model import MapCall, DispatchCall, RepeatUntil, CollectCall
+    names = {MapCall: 'map', DispatchCall: 'dispatch', RepeatUntil: 'repeat', CollectCall: 'collect'}
+    result = {names[type(step)] for step in getattr(body, 'steps', ()) if type(step) in names}
+    for step in getattr(body, 'steps', ()):
+        if isinstance(step, RepeatUntil):
+            result.update(graph_kinds(step.body))
+    return frozenset(result)

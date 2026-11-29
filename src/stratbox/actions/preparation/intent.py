@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from types import MappingProxyType
 
 from .requests import InvocationRequest
-from ..model.immutable import fingerprint, freeze
+from ..model.immutable import fingerprint, freeze, WeaklyReferencable
 from stratbox.shared.data.codecs.identity import fingerprint as input_identity
 
 
@@ -61,7 +61,7 @@ def _anchored_query(query, anchor):
 
 
 @dataclass(frozen=True, slots=True)
-class ActionIntent:
+class ActionIntent(WeaklyReferencable):
     """A content-addressed goal, distinct from a request token and a run ID."""
     intent_id: str
     action_id: str

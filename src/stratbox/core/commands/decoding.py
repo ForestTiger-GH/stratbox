@@ -18,8 +18,15 @@ from ._physical import bounded_material_bytes, material_properties, open_materia
 
 
 def _evidence_original(value):
-    material = physical_material(value)
-    return _material(value) if isinstance(material, Material) else value
+    from stratbox.shared.data.materials.attribution import IdentifiedMaterial, resolve_material_semantics
+    semantics = resolve_material_semantics(value)
+    if not isinstance(semantics.carrier, Material):
+        return value
+    material = _material(value)
+    if semantics.attribution is not None:
+        return IdentifiedMaterial(material, semantics.attribution,
+            getattr(value, 'assessment', Assessment()), semantics.source_uses)
+    return material
 
 
 def workbook_decode(inputs, settings, context):
@@ -103,7 +110,9 @@ def csv_decode(inputs, settings, context):
         for row in reader:
             context.checkpoint()
             if len(rows) == limit:
-                raise ExecutionFailure("csv.row_limit")
+                raise ExecutionFailure("csv.row_limit", context={'format':'csv',
+                    'material_ref':material.identity.sha256, 'current':len(rows),
+                    'required':len(rows) + 1, 'limit':limit})
             if getattr(context, "budget", None):
                 context.budget.charge("cells", len(row))
             rows.append(tuple(row))

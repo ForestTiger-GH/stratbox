@@ -22,6 +22,6 @@ DEFINITION = C(
         specialization_inputs=('dataset', 'view'),
     ),
     data_stages={'tables': 'tables'},
-    action_stage='table',
+    action_stage='extract',
     direct_errors=(ErrorRef('table.source_specification_required'),),
 )

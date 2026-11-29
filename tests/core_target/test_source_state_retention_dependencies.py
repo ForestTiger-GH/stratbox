@@ -12,8 +12,10 @@ from stratbox.shared.data.datasets.models import SnapshotRef
 
 def accepted(journal, capability, accepted_id, *, source="s", basis="validator", certificate_ids=(),
              dependencies=(), reference=None, output="dataset"):
+    from stratbox.actions.catalog import standard_action_catalog
+    stage = standard_action_catalog().get(capability).data_stages.get(output)
     return journal.append(kind="output.accepted", run_id="fixture", command_id=capability, output_name=output,
-        data={"accepted_value_id": accepted_id, "value_identity": accepted_id + "-content",
+        data={"accepted_value_id": accepted_id, "value_identity": accepted_id + "-content", 'data_stage': stage,
             "source_id": source, "issue_id": "issue", "processing_basis": (basis,),
             "output_disposition": "accepted", "output_role": "data", "assessment": Assessment(),
             "certificate_ids": certificate_ids, "certificate_dependencies": dependencies,

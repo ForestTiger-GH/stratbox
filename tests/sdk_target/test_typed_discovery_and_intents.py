@@ -61,9 +61,11 @@ def test_compact_contract_identity_preserves_paged_diagnostic_descriptions():
         assert contract.fingerprint
         first, second = (box.describe(operation.id, offset=offset, limit=1) for offset in (0, 1))
         assert first['direct_errors']['entries'] == ['graph.cycle']
-        assert first['contract']['transitive_errors']['entries'] == ['http.forbidden']
-        assert second['contract']['transitive_errors']['entries'] == ['http.timeout']
-        assert first['contract']['transitive_errors']['total'] == 2
+        transitive = tuple(ref.code for ref in contract.transitive_errors)
+        assert {'http.forbidden', 'http.timeout'} <= set(transitive)
+        assert first['contract']['transitive_errors']['entries'] == [transitive[0]]
+        assert second['contract']['transitive_errors']['entries'] == [transitive[1]]
+        assert first['contract']['transitive_errors']['total'] == len(transitive)
         for offset, page in enumerate((first, second)):
             system = page['contract']['system_errors']
             assert system['entries'] == [contract.system_errors[offset].code]

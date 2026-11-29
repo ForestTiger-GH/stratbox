@@ -17,6 +17,6 @@ DEFINITION = C(
     parameters=parameter_contracts(('format', 'issue_id', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={},
-    action_stage='dataset',
+    action_stage='acquire',
     direct_errors=(ErrorRef('dataset.required'),),
 )

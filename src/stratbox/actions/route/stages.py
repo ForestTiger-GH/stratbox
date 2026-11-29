@@ -1,30 +1,7 @@
-"""The reference route classifies actions without prescribing a mandatory ladder."""
+"""Derived reference-route index of the individual authored command stages."""
+from ..commands._manifest import DEFINITIONS
 from ..model import freeze
+from ..model.stages import ACTION_STAGES
 
-STAGES = freeze({
-    'locate': ('command.request.prepare', 'command.issue.select', 'command.material.list','command.source.state.read'),
-    'inspect': ('command.publication.scan', 'command.source.assess', 'command.material.identify',
-                'command.observations.compare','command.material.inspect','command.archive.inspect','command.processing.assess'),
-    'acquire': ('command.material.fetch', 'command.material.receive', 'command.material.read', 'command.material.select',
-                'command.dataset.query'),
-    'decode': ('command.workbook.decode', 'command.document.decode', 'command.json.decode',
-               'command.csv.decode', 'command.dbf.decode', 'command.archive.unpack',
-               'command.document.convert', 'command.value.decode'),
-    'readable': ('command.publication.transcribe',),
-    'extract': ('command.table.extract', 'command.table.interpret', 'command.observations.validate','command.observations.select'),
-    'align': ('command.observations.align', 'command.observations.merge','command.observations.resolve_revisions'),
-    'calculate': ('command.calculate.change', 'command.calculate.ratio', 'command.calculate.formula',
-                  'command.calculate.index', 'command.calculate.flow', 'command.timeseries.partition',
-                  'command.timeseries.prepare', 'command.timeseries.validate', 'command.timeseries.adjust',
-                  'command.timeseries.diagnose', 'command.model.inputs', 'command.constraints.build',
-                  'command.bounds.propagate', 'command.facts.inherit', 'command.facts.reconcile',
-                  'command.model.compile', 'command.model.feasibility', 'command.bounds.optimize',
-                  'command.values.certify', 'command.observations.assemble'),
-    'prepare': ('command.view.prepare',),
-    'render': ('command.product.render', 'command.archive.pack','command.dbf.export_csv'),
-    'retain': ('command.value.encode', 'command.artifact.commit', 'command.artifact.reconcile',
-               'command.dataset.ingest'),
-    'release': ('command.release.assemble', 'command.release.publish','command.artifact.materialize'),
-    'maintain': ('command.material.maintenance_plan', 'command.material.maintenance_apply'),
-    'notify': ('command.notification.prepare', 'command.notification.deliver', 'command.notification.reconcile'),
-})
+STAGES = freeze({stage: tuple(definition.id for definition in DEFINITIONS
+    if definition.action_stage == stage) for stage in sorted(ACTION_STAGES)})

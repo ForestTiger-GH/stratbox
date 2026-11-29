@@ -384,6 +384,7 @@ def test_full_journal_fails_boundedly_and_does_not_leak_a_worker_reservation():
         assert [fact.kind for fact in journal.read(limit=2)] == ["run.admitted", "run.started"]
         assert ORDER == []
         assert all(amount == 0 for amount in service._used.values())
+        assert service.value_statistics()['working_bytes'] == 0
 
 
 def test_full_journal_rejects_admission_without_adding_an_unreported_run():

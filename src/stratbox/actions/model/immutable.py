@@ -10,6 +10,11 @@ import json
 from types import MappingProxyType
 
 
+class WeaklyReferencable:
+    """Slot-only metadata ownership that supports weak leases on Python 3.10."""
+    __slots__ = ('__weakref__',)
+
+
 def freeze(value, *, _typed=False, _memo=None):
     memo = {} if _memo is None else _memo
     key = (id(value), _typed)

@@ -8,6 +8,27 @@ Physical evidence, source interpretation, integration, calculation, presentation
 and external retention remain separate responsibilities. Existing suitable
 values permit entry at the corresponding stage.
 
+## Stage ownership and replay
+
+Three independent labels describe a declaration and its values:
+
+| Label | Meaning | Owner and consumer |
+| --- | --- | --- |
+| Action stage | The function performed, such as `acquire`, `decode`, `validate`, `calculate`, `render` or `retain`. | Authored once in `ActionDefinition.action_stage`; validated against `actions.model.stages.ACTION_STAGES`; retained in bound commands, prepared scopes and execution facts. |
+| Data stage | The role of one output, such as `original`, `physical`, `observations`, `representation` or `retained`. | Authored in `ActionDefinition.data_stages`; keys must name outputs and values must belong to the shared processing vocabulary. Selected scopes retain only selected outputs. |
+| Action family | The functional namespace, such as workbook, material or observations. | The action identity and catalog organization; it does not determine either stage. |
+
+`actions.route.stages.STAGES` is derived from the standard command definitions.
+There is no independently maintained table that can disagree with an authored
+command. Composite actions may leave their functional stage unspecified.
+
+The accepted-output fact carries the bound output's `data_stage`. Source-state
+replay uses this recorded value, including stages on custom actions. It never
+infers historical stages from the currently installed standard catalog. An old
+or external fact without a data stage remains unclassified. This preserves the
+meaning recorded by the actual selected snapshot and prevents an updated catalog
+from silently reinterpreting a previous run.
+
 ## Contents
 
 1. Material — requests, acquisition and physical decoding.

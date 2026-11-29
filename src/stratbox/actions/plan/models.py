@@ -3,7 +3,7 @@ from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
 from ..model import PortContract, AcceptanceContract, SourceRequirement, MethodRef, ReuseContract
-from ..model.immutable import freeze, freeze_bindings
+from ..model.immutable import freeze, freeze_bindings, WeaklyReferencable
 from ..model.invocation import ExecutionConstraints
 from stratbox.shared.errors import DiagnosticContract
 
@@ -188,16 +188,21 @@ class PreparedScope:
     required_checks: tuple[str, ...] = ()
     required_effects: tuple[str, ...] = ()
     condition: object = None
+    diagnostic_contract: DiagnosticContract = field(default_factory=DiagnosticContract, kw_only=True)
+    action_stage: str | None = field(default=None, kw_only=True)
+    data_stages: Mapping[str, str] = field(default_factory=dict, kw_only=True)
+    target: object = field(default=None, kw_only=True)
 
     def __post_init__(self):
         object.__setattr__(self, 'outputs', freeze_bindings(self.outputs))
         object.__setattr__(self, 'output_contracts', freeze(self.output_contracts))
+        object.__setattr__(self, 'data_stages', freeze(self.data_stages))
         for name in ('required_tasks', 'required_scopes', 'required_checks', 'required_effects'):
             object.__setattr__(self, name, tuple(getattr(self, name)))
         object.__setattr__(self, 'condition', freeze(self.condition, _typed=True))
 
 @dataclass(frozen=True, slots=True)
-class PreparedPlan:
+class PreparedPlan(WeaklyReferencable):
     action_id: str
     tasks: tuple[object, ...]
     scopes: tuple[PreparedScope, ...]

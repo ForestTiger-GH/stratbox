@@ -1,9 +1,9 @@
 """Composite output promises gate consumers before their commands execute."""
-from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors import StratboxValueError, ErrorDefinition, ErrorCategory, standard_error_catalog
 from threading import Event
 import pytest
 
-from stratbox.actions.catalog import ActionCatalog
+from stratbox.actions.catalog import ActionCatalog, DomainCatalog, catalog_snapshot
 from stratbox.actions.model import (
     PortContract, MethodRef, CommandDefinition, OperationDefinition,
     GraphBody, Call, InputRef, OutputRef, AcceptanceContract, SemanticPredicate,
@@ -58,7 +58,10 @@ def graph(*, coherent=False, wait=False, check=False):
         body=GraphBody((Call('child',child.id,{'value':InputRef('value')}),
             Call('consume',consumer.id,{'value':OutputRef('child','good' if wait or check else 'bad')})),
             {'value':OutputRef('consume')}))
-    return parent,ActionCatalog({d.id:d for d in (good,bad,consumer,validator,child,parent)})
+    errors = standard_error_catalog().with_definitions((ErrorDefinition('bad.negative',
+        ErrorCategory.VALIDATION, 'Negative result', 'The bad output must be nonnegative.', __name__),))
+    return parent,catalog_snapshot(ActionCatalog({d.id:d for d in (good,bad,consumer,validator,child,parent)}),
+        DomainCatalog({}), errors)
 
 
 @pytest.fixture(autouse=True)
@@ -70,7 +73,7 @@ def clear_events():
 
 def test_rejected_composite_output_never_reaches_outer_consumer():
     definition,catalog=graph()
-    plan=prepare(definition.id,inputs={'value':2},catalog=catalog)
+    plan=prepare(definition.id,inputs={'value':2},snapshot=catalog)
     with ExecutionService() as service:
         result=service.run(plan,timeout=4)
     assert result.outcome=='failed' and not CALLS
@@ -79,7 +82,7 @@ def test_rejected_composite_output_never_reaches_outer_consumer():
 
 def test_independent_output_can_be_consumed_while_unrelated_output_is_pending():
     definition,catalog=graph(wait=True)
-    plan=prepare(definition.id,inputs={'value':2},catalog=catalog)
+    plan=prepare(definition.id,inputs={'value':2},snapshot=catalog)
     with ExecutionService(settings=ExecutionSettings(max_workers=2)) as service:
         handle=service.submit(plan,timeout=4)
         assert STARTED.wait(2)
@@ -93,7 +96,7 @@ def test_independent_output_can_be_consumed_while_unrelated_output_is_pending():
 
 def test_coherent_outputs_wait_together_and_reject_together():
     definition,catalog=graph(wait=True,coherent=True)
-    plan=prepare(definition.id,inputs={'value':2},catalog=catalog)
+    plan=prepare(definition.id,inputs={'value':2},snapshot=catalog)
     assert {task.task_id for task in plan.tasks}>={'root/child/good','root/child/bad'}
     with ExecutionService(settings=ExecutionSettings(max_workers=2)) as service:
         handle=service.submit(plan,timeout=4)
@@ -106,7 +109,7 @@ def test_coherent_outputs_wait_together_and_reject_together():
 
 def test_required_scope_check_gates_exported_output():
     definition,catalog=graph(check=True)
-    plan=prepare(definition.id,inputs={'value':2},catalog=catalog)
+    plan=prepare(definition.id,inputs={'value':2},snapshot=catalog)
     with ExecutionService() as service:
         result=service.run(plan,timeout=4)
     assert result.outcome=='failed' and not CALLS
@@ -114,11 +117,12 @@ def test_required_scope_check_gates_exported_output():
 
 def test_global_predicate_waits_for_all_named_outputs_before_releasing_any():
     definition,catalog=graph(wait=True)
-    child=catalog.get('operation.test.child')
+    child=catalog.actions.get('operation.test.child')
     from dataclasses import replace
     child=replace(child,acceptance=AcceptanceContract(predicates=(SemanticPredicate('', 'equals', {'good':2}),)))
-    catalog=ActionCatalog({**dict(catalog.definitions),child.id:child})
-    plan=prepare(definition.id,inputs={'value':2},catalog=catalog)
+    catalog=catalog_snapshot(ActionCatalog({**dict(catalog.actions.definitions),child.id:child}),
+        catalog.domains, catalog.errors)
+    plan=prepare(definition.id,inputs={'value':2},snapshot=catalog)
     with ExecutionService(settings=ExecutionSettings(max_workers=2)) as service:
         handle=service.submit(plan,timeout=4)
         assert STARTED.wait(2)

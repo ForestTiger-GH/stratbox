@@ -8,6 +8,7 @@ from hashlib import sha256
 from urllib.parse import urlsplit
 
 from stratbox.core.execution.errors import ExecutionFailure
+from stratbox.shared.errors.context import reference_context
 from stratbox.core.network.contracts import HttpFailure, HttpResponse, HttpStreamResponse
 from stratbox.shared.data.materials.acquisition import RetainedRepresentation, representation_identity
 from stratbox.shared.data.materials.acquisition import FetchEvidence, request_identity
@@ -132,19 +133,26 @@ _TRANSPORT_FAILURES = {
 }
 
 
-def _transport_failure(response):
+def _request_context(request):
+    if request is None:
+        return {}
+    return reference_context(request_ref=request_identity(request), source_ref=request.source_id,
+        issue_ref=request.metadata.get('issue_id'))
+
+
+def _transport_failure(response, request=None):
     if isinstance(response,HttpFailure):
         code = _TRANSPORT_FAILURES.get(response.reason,'http.invalid_response')
-        raise ExecutionFailure(code,context={'reason':response.reason,'stage':response.stage},
+        raise ExecutionFailure(code,context={**_request_context(request), 'reason':response.reason,'stage':response.stage},
             outcome='cancelled' if response.reason == 'cancelled' else 'failed')
 
 
-def _status_failure(response):
+def _status_failure(response, request=None):
     status = response.status_code
     if not 200 <= status < 300:
         code = {401:'http.unauthorized',403:'http.forbidden',404:'http.not_found',
                 429:'http.rate_limited'}.get(status,'http.server_error' if status>=500 else 'http.response_failed')
-        context = {'status_code':status,'stage':'response'}
+        context = {**_request_context(request), 'status_code':status,'stage':'response'}
         retry_after = _headers(response.headers).get('retry-after')
         if retry_after and retry_after.isascii() and retry_after.isdigit() and len(retry_after)<=5:
             context['retry_after'] = min(int(retry_after),86400)
@@ -152,7 +160,7 @@ def _status_failure(response):
 
 
 def _buffered_response(response, request):
-    _transport_failure(response)
+    _transport_failure(response, request)
     if isinstance(response,HttpResponse): return response
     # Lightweight functional providers explicitly return bytes or a Material.
     # Their evidence is provider-reported and contains no inferred HTTP status.
@@ -161,7 +169,7 @@ def _buffered_response(response, request):
         headers = {} if isinstance(response,bytes) else {'content-type':response.media_type}
         return HttpResponse(200,body,headers,datetime.now(timezone.utc),
             'https://' + urlsplit(request.url).hostname)
-    raise ExecutionFailure('http.invalid_response',context={'response_kind':type(response).__name__})
+    raise ExecutionFailure('http.invalid_response',context={**_request_context(request), 'response_kind':type(response).__name__})
 
 
 def _attempt(request, placement, context):
@@ -181,7 +189,8 @@ def _attempt(request, placement, context):
             class Sink:
                 def write(self,data):
                     if stage.tell() + len(data) > request.max_bytes:
-                        raise ExecutionFailure('http.response_limit')
+                        raise ExecutionFailure('http.response_limit', context={**_request_context(request),
+                            'received_bytes':stage.tell() + len(data), 'limit_bytes':request.max_bytes})
                     return stage.write(data)
                 def seek(self,*args): return stage.seek(*args)
                 def tell(self): return stage.tell()
@@ -191,23 +200,24 @@ def _attempt(request, placement, context):
                 context.checkpoint()
                 return False
             response = send(_exchange(request,context),Sink(),cancelled=cancelled)
-            _transport_failure(response)
+            _transport_failure(response, request)
             if not isinstance(response,HttpStreamResponse):
-                raise ExecutionFailure('http.invalid_response',context={'response_kind':type(response).__name__})
+                raise ExecutionFailure('http.invalid_response',context={**_request_context(request), 'response_kind':type(response).__name__})
             observed, identity = response.response, response.identity
             if observed.status_code == 304:
                 if identity.size or stage.tell():
-                    raise ExecutionFailure('http.304_body_forbidden')
+                    raise ExecutionFailure('http.304_body_forbidden', context={**_request_context(request),
+                        'status_code':304, 'received_bytes':max(identity.size, stage.tell())})
                 _account(context,observed,0,before)
                 return None,observed
-            _status_failure(observed)
+            _status_failure(observed, request)
             if identity.size > request.max_bytes:
-                raise ExecutionFailure('http.response_limit',context={'received_bytes':identity.size,'limit_bytes':request.max_bytes})
+                raise ExecutionFailure('http.response_limit',context={**_request_context(request), 'received_bytes':identity.size,'limit_bytes':request.max_bytes})
             evidence = _evidence(request,observed,identity)
             stage.properties['media_type'] = _headers(observed.headers).get('content-type','application/octet-stream').split(';')[0]
             material = stage.seal(lineage=(evidence,))
             if material.identity != identity:
-                raise ExecutionFailure('http.stream_identity_mismatch')
+                raise ExecutionFailure('http.stream_identity_mismatch', context=_request_context(request))
             _account(context,observed,identity.size,before)
             return material,observed
     if hasattr(provider,'fetch'):
@@ -223,12 +233,13 @@ def _attempt(request, placement, context):
     status,body = response.status_code,response.body
     if status == 304:
         if body:
-            raise ExecutionFailure('http.304_body_forbidden')
+            raise ExecutionFailure('http.304_body_forbidden', context={**_request_context(request),
+                'status_code':304, 'received_bytes':len(body)})
         _account(context,response,0,before)
         return None,response
-    _status_failure(response)
+    _status_failure(response, request)
     if len(body) > request.max_bytes:
-        raise ExecutionFailure('http.response_limit',context={'received_bytes':len(body),'limit_bytes':request.max_bytes})
+        raise ExecutionFailure('http.response_limit',context={**_request_context(request), 'received_bytes':len(body),'limit_bytes':request.max_bytes})
     media = _headers(getattr(response,'headers',{})).get('content-type',getattr(response,'media_type','application/octet-stream')).split(';')[0]
     material = Material(body,media,request.source_id,metadata=metadata)
     evidence = _evidence(request,response,material.identity)
@@ -266,7 +277,7 @@ def material_fetch(inputs, settings, context):
         effective = _conditional(request,None)
         material,response = _attempt(effective,placement,context)
         if getattr(response,'status_code',200) == 304:
-            raise ExecutionFailure('http.retained_body_required')
+            raise ExecutionFailure('http.retained_body_required', context=_request_context(effective))
     evidence = material.lineage[-1]
     return {'material':material,'evidence':evidence,'request':effective}
 

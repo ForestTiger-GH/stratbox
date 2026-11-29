@@ -13,14 +13,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def check(report_path: Path, *, full_pytest=True):
+    from stratbox.shared.build import implementation_identity
+    source_build = implementation_identity()
     report={'started_at':datetime.now(timezone.utc).isoformat(),'steps':[],'result':'incomplete'}
+    report['source_build_identity'] = source_build
+    report['source_commit'] = subprocess.run(['git','rev-parse','HEAD'],cwd=ROOT,
+        capture_output=True,text=True,check=True).stdout.strip()
     def run(name,args,cwd=ROOT):
         process=subprocess.run(args,cwd=cwd,check=False)
         report['steps'].append({'name':name,'exit_code':process.returncode})
         if process.returncode:
             raise RuntimeError(name+' failed')
     try:
-        for name in ('check_release_integrity','check_internal_imports','check_readme_links'):
+        for name in ('check_release_integrity','check_internal_imports','check_readme_links',
+                     'check_pinned_source_links'):
             run(name,[sys.executable,'-B','scripts/'+name+'.py'])
         if full_pytest:
             run('pytest',[sys.executable,'-B','-m','pytest','-q'])
@@ -42,6 +48,8 @@ from stratbox.actions.catalog import standard_action_catalog
 from stratbox.actions.catalog.domains import load_domains
 from stratbox.sdk import StrategyBox
 from stratbox.shared.reference.assets import load_reference
+from stratbox.shared.build import implementation_identity
+assert implementation_identity() == sys.argv[2]
 assert standard_action_catalog().definitions
 assert len(load_domains().domains)==5
 for family in ('banks','geography','okved2'):
@@ -49,8 +57,13 @@ for family in ('banks','geography','okved2'):
 with StrategyBox() as box:
     assert box.discover(kind='command',limit=1).entries
 '''
-            run('installed_metadata',[sys.executable,'-I','-S','-B','-c',code,str(installed)],directory)
-            run('zip_metadata',[sys.executable,'-I','-S','-B','-c',code,str(wheels[0])],directory)
+            run('installed_metadata',[sys.executable,'-I','-S','-B','-c',code,str(installed),source_build],directory)
+            run('zip_metadata',[sys.executable,'-I','-S','-B','-c',code,str(wheels[0]),source_build],directory)
+            run('installed_contract_smoke',[sys.executable,'-I','-B',
+                str(ROOT/'scripts/installed_contract_smoke.py'),str(installed)],directory)
+        report['source_unchanged'] = implementation_identity() == source_build
+        if not report['source_unchanged']:
+            raise RuntimeError('Source build changed during release qualification')
         report['result']='passed'
     except Exception as error:
         report['result']='failed';report['error']=str(error)

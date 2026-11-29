@@ -46,7 +46,6 @@ def dependency_members(run, item):
 
 
 def outcome(value, ordinal, status, children=(), result=None, *, effect_state=None, identity=None):
-    from stratbox.core.observability.projections.source_state import output_stage
     references, stages, diagnostics = [], [], []
     def retain(item):
         if isinstance(item,(ImmutableMaterialRef,SnapshotRef,StagedMaterialRef)):
@@ -62,11 +61,12 @@ def outcome(value, ordinal, status, children=(), result=None, *, effect_state=No
     if result is not None:
         retain(result)
     for child in children:
-        diagnostics.extend(value.diagnostic_id for value in child.findings if isinstance(value,Diagnostic))
+        diagnostics.extend(value.diagnostic_id for value in child.findings
+            if getattr(value, 'diagnostic_id', None))
         command = getattr(child.spec,'command',None)
         if command:
             for name, output in child.outputs.items():
-                stage = output_stage(command.id,name)
+                stage = command.data_stages.get(name)
                 use = child.output_uses.get(name)
                 if stage and use is not None and use.disposition == 'accepted' and use.role != 'diagnostic':
                     stages.append(stage)

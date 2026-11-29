@@ -1,8 +1,34 @@
 """Resolve the pure graph strategy declared by a action definition."""
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import replace
-from stratbox.actions.model import GraphBody
+from stratbox.actions.model import GraphBody, Call, MapCall, OutputRef
 from stratbox.actions.catalog.closure import graph_calls, graph_bounds, validate_graph_size
+
+
+def _preserve_obligations(definition, resolved, values, catalog):
+    """Keep an obligation's action or a declared, typed entrance at its output."""
+    original = {step.step_id: step for step in definition.body.steps}
+    selected = {step.step_id: step for step in resolved.body.steps}
+    for field in ('required_checks', 'required_effects', 'required_completions'):
+        for name in getattr(definition.body, field):
+            prior = original[name]
+            retained = [selected[item] for item in getattr(resolved.body, field)]
+            matches = [step for step in retained if type(step) is type(prior) and
+                getattr(step, 'action_id', None) == getattr(prior, 'action_id', None)]
+            if any(step.condition == prior.condition and step.required == prior.required
+                   for step in matches):
+                continue
+            entrances = [(key, reference) for key, reference in definition.entrances.items()
+                if key in values and isinstance(reference, OutputRef) and reference.step == name]
+            if not entrances or not isinstance(prior, Call):
+                raise StratboxValueError('recipe.contract_conflict')
+            child = catalog.get(prior.action_id)
+            for key, reference in entrances:
+                value = values[key]
+                if reference.path or reference.port not in child.outputs:
+                    raise StratboxValueError('recipe.contract_conflict')
+                if type(value).__name__ not in {'ValueRef', 'TemplateInput', 'GuardedValue'}:
+                    child.outputs[reference.port].validate(value)
 
 
 def resolve_recipe(definition, values, parameters, record, catalog=None):
@@ -22,6 +48,10 @@ def resolve_recipe(definition, values, parameters, record, catalog=None):
         raise StratboxValueError('recipe.undeclared_call')
     if set(resolved.inputs) - definition.inputs.keys() or set(resolved.body.outputs) - definition.outputs.keys():
         raise StratboxValueError('recipe.undeclared_port')
+    if {name for name, port in definition.inputs.items() if port.required} - resolved.inputs.keys():
+        raise StratboxValueError('recipe.contract_conflict')
+    if set(resolved.body.outputs) - resolved.outputs.keys():
+        raise StratboxValueError('recipe.undeclared_port')
     if {name for name, port in definition.outputs.items() if port.required} - resolved.body.outputs.keys():
         raise StratboxValueError('recipe.contract_conflict')
     if any(name not in definition.entrances or reference != definition.entrances[name]
@@ -30,10 +60,10 @@ def resolve_recipe(definition, values, parameters, record, catalog=None):
     for name, value in graph_bounds(resolved.body).items():
         if name not in bounds or value > bounds[name]:
             raise StratboxValueError('recipe.bound_exceeded')
+    _preserve_obligations(definition, resolved, values, catalog)
     from stratbox.actions.catalog.validation import _validate_body
-    _validate_body(resolved.body, catalog, resolved, None)
     from .binding import preserve_port_contract
-    return replace(resolved,
+    checked = replace(resolved,
         inputs={name: preserve_port_contract(definition.inputs[name], port) for name, port in resolved.inputs.items()},
         outputs={name: preserve_port_contract(definition.outputs[name], resolved.outputs[name]) for name in resolved.body.outputs},
         parameters=definition.parameters, direct_errors=definition.direct_errors,
@@ -42,3 +72,5 @@ def resolve_recipe(definition, values, parameters, record, catalog=None):
         action_stage=definition.action_stage,
         data_stages={name: stage for name, stage in definition.data_stages.items() if name in resolved.body.outputs},
         recipe_bounds=definition.recipe_bounds, summary=definition.summary, description=definition.description)
+    _validate_body(checked.body, catalog, checked, None, resolved=True)
+    return checked

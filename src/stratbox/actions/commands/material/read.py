@@ -21,7 +21,7 @@ DEFINITION = C(
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     carrier_output=CarrierOutputPolicy(buffered_value_types=(Material, IdentifiedMaterial)),
     data_stages={'material': 'raw'},
-    action_stage='material',
+    action_stage='acquire',
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

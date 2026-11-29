@@ -153,7 +153,12 @@ class DBFReader:
             raise DBFDecodeError("dbf.header_geometry_invalid")
         fields_count = (header_length - 33) // 32
         if count > max_records or count * fields_count > max_cells:
-            raise DBFDecodeError("dbf.cell_limit")
+            raise DBFDecodeError("dbf.cell_limit", context={'format':'dbf',
+                'material_ref':source_identity.sha256,
+                'dimension':'records' if count > max_records else 'cells',
+                'required':count if count > max_records else count * fields_count,
+                'limit':max_records if count > max_records else max_cells,
+                'record_count':count, 'field_count':fields_count})
         if budget is not None:
             budget.check("cells", count * fields_count)
         expected = header_length + count * record_length

@@ -73,7 +73,8 @@ def mapped(values, *, completion='all_selected', retain=False):
         commit = BoundCommand('command.artifact.commit', MethodRef('stratbox.core.commands.artifacts:artifact_commit'), {},
             {'material': PortContract('material', Material), 'destination': PortContract('destination', str)},
             {'reference': PortContract('artifact', ImmutableMaterialRef), 'receipt': PortContract('receipt')},
-            effects=frozenset({'storage.write'}), required_providers=frozenset({'filestore'}))
+            effects=frozenset({'storage.write'}), required_providers=frozenset({'filestore'}),
+            action_stage='retain', data_stages={'reference': 'retained'})
         tasks.append(CommandTask('save', commit, {'material': Material(b'original'), 'destination': 'originals'}))
     tasks.append(CommandTask('work', command, {'value': TemplateInput('item'),
         **({'reference': ValueRef('save', 'reference')} if retain else {})}, deps=('save',) if retain else ()))

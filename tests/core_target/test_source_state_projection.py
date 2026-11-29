@@ -21,8 +21,10 @@ def use(source='s', body=b'original'):
 
 def accepted(journal, *, command='command.observations.validate', accepted_id='accepted', value_id='value',
              output='dataset', uses=None, reference=None, **data):
+    from stratbox.actions.catalog import standard_action_catalog
+    stage = standard_action_catalog().get(command).data_stages.get(output)
     return journal.append(kind='output.accepted', run_id='run', command_id=command, output_name=output,
-        data={'action_id': command, 'accepted_value_id': accepted_id, 'value_identity': value_id,
+        data={'action_id': command, 'data_stage': stage, 'accepted_value_id': accepted_id, 'value_identity': value_id,
               'processing_basis': ('inputs', 'rules', 'build'), 'source_uses': uses or (use(),),
               'assessment': Assessment(), 'persistent': reference is not None, 'retained_reference': reference, **data})
 

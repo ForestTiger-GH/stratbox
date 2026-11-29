@@ -2,7 +2,7 @@
 from argparse import ArgumentParser
 from pathlib import Path
 from stratbox.actions.preparation import InvocationRequest
-from stratbox.sdk import StrategyBox
+from stratbox.sdk import StrategyBox, format_result
 from stratbox.shared.data.materials.carriers import Material
 
 
@@ -19,7 +19,10 @@ def main():
         handle=box.submit(plan)
         result=handle.result(timeout=60)
         print(handle.snapshot())
-        print(result.outcome,result.diagnostics)
+        print(format_result(result))
+        if result.diagnostics:
+            occurrence = result.diagnostics[0]
+            print(box.describe_diagnostic(result, occurrence.diagnostic_id))
         if result.outcome=='succeeded':
             print([len(value.rows) for value in result.output('results')])
         result.close()

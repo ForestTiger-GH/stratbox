@@ -27,6 +27,6 @@ DEFINITION = C(
     ),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={},
-    action_stage='source',
+    action_stage='locate',
     direct_errors=(ErrorRef('source_state.explicit_keys_and_stream_required'),),
 )

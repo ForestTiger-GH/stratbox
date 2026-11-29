@@ -19,7 +19,7 @@ DEFINITION = C(
     parameters=parameter_contracts(('format', 'issue_id', 'query', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={},
-    action_stage='issue',
+    action_stage='locate',
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

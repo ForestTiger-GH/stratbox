@@ -141,7 +141,8 @@ class CommandContext:
     def diagnostic(self, error, *, stage='command'):
         """Retain a caught command failure before continuing a qualified result."""
         with self.service._condition:
-            return self.service._record_failure(self.run,error,self.task,stage=stage)
+            return self.service._record_failure(self.run,error,self.task,stage=stage,
+                return_occurrence=True)
 
     def stage(self, **properties):
         """Create complete temporary bytes under this physical producer."""

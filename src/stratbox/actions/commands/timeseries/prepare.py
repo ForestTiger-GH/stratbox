@@ -15,7 +15,7 @@ DEFINITION = C(
     parameters=parameter_contracts(('format', 'issue_id', 'selection', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'series': 'calculation'},
-    action_stage='timeseries',
+    action_stage='calculate',
     direct_errors=(
         ErrorRef('assessment.coordinate_invalid'),
         ErrorRef('assessment.coordinate_period_invalid'),

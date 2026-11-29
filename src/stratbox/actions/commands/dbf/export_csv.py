@@ -33,7 +33,7 @@ DEFINITION = C(
     ),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'csv': 'representation', 'evidence': 'representation'},
-    action_stage='dbf',
+    action_stage='render',
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

@@ -2,6 +2,6 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
-    ErrorDefinition('resource.impossible_claim', ErrorCategory.RESOURCE, 'Impossible claim', 'The resource contract rejected the operation: impossible claim.', 'stratbox.shared.resource', context_schema={'subject':ContextField('reference')}),
-    ErrorDefinition('resource.invalid_claim', ErrorCategory.RESOURCE, 'Invalid claim', 'The resource contract rejected the operation: invalid claim.', 'stratbox.shared.resource', context_schema={'subject':ContextField('reference')}),
+    ErrorDefinition('resource.impossible_claim', ErrorCategory.RESOURCE, 'Impossible claim', 'The impossible claim condition is established by ExecutionService.submit when amount > self._capacity(resource).', 'stratbox.core.execution.service', context_schema={'subject': ContextField('reference')}),
+    ErrorDefinition('resource.invalid_claim', ErrorCategory.RESOURCE, 'Invalid claim', 'The invalid claim condition is established by validate_plan when any((type(amount) is not int or amount < 0 for amount in claims.values())).', 'stratbox.actions.plan.validation', context_schema={'subject': ContextField('reference')}),
 )

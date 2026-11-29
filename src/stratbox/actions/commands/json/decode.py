@@ -17,7 +17,7 @@ DEFINITION = C(
     parameters=parameter_contracts(('format', 'issue_id', 'max_bytes', 'max_materialized_bytes', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'physical': 'physical'},
-    action_stage='json',
+    action_stage='decode',
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

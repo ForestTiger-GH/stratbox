@@ -1,0 +1,243 @@
+"""Every admitted neutral value has an authored, nonempty portable witness.
+
+The fixtures describe one small source observation and its evidence, processing,
+history, physical formats and diagnostics. New registry entries require an
+explicit fixture decision; constructor inference never manufactures witnesses.
+"""
+from datetime import date, datetime, timezone
+from decimal import Decimal
+from io import BytesIO
+import json
+import struct
+from zipfile import ZIP_DEFLATED, ZipFile
+
+import pytest
+
+from stratbox.shared.data.archives import ArchiveMemberSelection, ArchiveInventoryMember, ArchiveInventory
+from stratbox.shared.data.assessment import ProcessingFinding, CoverageCoordinate, CoverageAssessment, Assessment, UpdateAssessment
+from stratbox.shared.data.calculations import FormulaSpec
+from stratbox.shared.data.coverage import SelectedScopeCoverage, CoverageDimension, SnapshotCoverage
+from stratbox.shared.data.datasets.models import SourceDataset, IntegratedDataset, DerivedDataset, SnapshotRef
+from stratbox.shared.data.dbf import DBFHeaderEvidence, DBFEncodingOverride, DBFPreservationPolicy, DbfEvidence, DBFField, DBFRecord
+from stratbox.shared.data.history.membership import HISTORY_SCHEMA, HistoryMembership
+from stratbox.shared.data.history.models import ValidationCertificate, PublicationRevision, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision, dataset_content_identity
+from stratbox.shared.data.history.policy import RevisionPolicy
+from stratbox.shared.data.journal import JournalFact, JournalPage, JournalCheckpoint
+from stratbox.shared.data.materials.acquisition import RequestSpec, FetchEvidence, ReadEvidence, RetainedRepresentation, request_identity, representation_identity
+from stratbox.shared.data.materials.attribution import SourceClaim, IdentifiedMaterial
+from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
+from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
+from stratbox.shared.data.materials.inspection import MaterialInspection
+from stratbox.shared.data.observations import SubjectRef, MetricRef, PeriodRef, Observation
+from stratbox.shared.data.physical import WorkbookEvidence, JsonEvidence, DocumentEvidence, TableEvidenceSet, DocumentBlock, DocumentStructure, ConvertedMaterial
+from stratbox.shared.data.processing.contracts import ProcessingRequirement, ProcessingGoal, ProcessingBasis, ReferenceAvailability, ProcessingPolicy, ProcessingDecision, ProcessingAssessment
+from stratbox.shared.data.processing.state import SourceStateKey, SourceObservation, RetainedOutput, StateProjectionCheckpoint, SourceStateSnapshot
+from stratbox.shared.data.products import View, EncodedProduct
+from stratbox.shared.data.publications import PublicationAsset, PublicationListing, AssetSelection
+from stratbox.shared.data.selection import SourceQuery, SourceSelection, IssueQuery, SelectionReport, SubjectChoice, ObservationQuery, MemberOutcome, observation_key
+from stratbox.shared.data.source_context import SourceCoordinate, SourceUse, ValueContext
+from stratbox.shared.data.timeseries import TimeSeries, AdjustmentDiagnostics, TimeSeriesAdjustment
+from stratbox.shared.data.workbook_cells import WorkbookCell, SheetCells, WorkbookCells, validate_sheet_cells
+from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.evidence import SourcePayload, AcquisitionReceipt, AcquiredSource, UsedInputReceipt, StoredBytesReceipt, MaterialReference, PublicationReceipt
+from stratbox.shared.errors.contracts import ErrorRef, ContextField, ErrorDefinition, ErrorCategory, DiagnosticContract
+from stratbox.shared.errors.occurrence import Diagnostic, DiagnosticLocation, SafeCauseSnapshot
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.identity import exact_fingerprint, fingerprint
+from stratbox.shared.data.codecs.portable import restore_tree, validate_portable_tree
+from stratbox.shared.data.codecs.registry import standard_type_registry
+
+
+NOW = datetime(2026, 11, 29, 9, 30, tzinfo=timezone.utc)
+DAY = date(2026, 11, 29)
+SOURCE = 'fixture.statistics'
+ISSUE = '2026-11-29'
+
+
+def physical_fixtures():
+    """Real XLSX/DBF bytes support the small authored physical evidence."""
+    from openpyxl import Workbook
+    workbook = Workbook()
+    workbook.active.title = 'Values'
+    workbook.active['A1'] = 12.5
+    sink = BytesIO()
+    workbook.save(sink)
+    workbook.close()
+    material = Material(sink.getvalue(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', SOURCE)
+    cell = WorkbookCell(1, 1, 'A1', Decimal('12.5'), '12.5', 'n')
+    sheet = SheetCells('Values', 0, 1, 1, (cell,))
+    validate_sheet_cells(sheet)
+    cells = WorkbookCells((sheet,), material.identity)
+    # A dBASE III table: one numeric field, one non-deleted lexical record.
+    raw = bytearray(72)
+    raw[0:4] = bytes((3, 126, 11, 29))
+    struct.pack_into('<IHH', raw, 4, 1, 65, 6)
+    raw[29] = 0x65
+    raw[32:38] = b'AMOUNT'
+    raw[43] = ord('N')
+    raw[48:50] = bytes((5, 2))
+    raw[64:] = b'\r 12.50\x1a'
+    dbf_material = Material(bytes(raw), 'application/x-dbf', SOURCE)
+    header = DBFHeaderEvidence(dbf_material.identity, 3, bytes((126, 11, 29)), 65, 6, 1,
+                               0x65, 'cp866', 'declared_driver', True)
+    field = DBFField('AMOUNT', 'N', 5, 2, 1)
+    record = DBFRecord(0, False, ('12.50',))
+    evidence = DbfEvidence(dbf_material, (field,), (record,), header=header,
+        decoded_identity=fingerprint((dbf_material.identity, (field,), (record,), 'cp866', header)))
+    return material, cell, sheet, cells, header, field, record, evidence
+
+
+def standard_fixtures():
+    material = Material(b'{"value":12.50}', 'application/json', SOURCE, charset='utf-8')
+    identity = material.identity
+    payload = SourcePayload(material.data, material.media_type, SOURCE, expected_sha256=identity.sha256, charset='utf-8')
+    receipt = AcquisitionReceipt(SOURCE, identity, NOW, material.media_type, 200,
+                                 'https://example.invalid/statistics.json', wire_size=identity.size)
+    used = UsedInputReceipt.for_payload(payload, 'observations')
+    material_ref = ImmutableMaterialRef('objects/statistics.json', identity, provider_scope='fixture-store')
+    request = RequestSpec('https://example.invalid/statistics.json', source_id=SOURCE, observation_id='observation-1')
+    fetch = FetchEvidence(request_identity(request), NOW, 200, identity, {'etag': 'fixture-1'}, observation_id='observation-1')
+    read = ReadEvidence(material_ref.location, identity, NOW, 'fixture-store')
+    coordinate = SourceCoordinate(SOURCE, family_id='fixture.family', issue_id=ISSUE, asset_id='main', material_identity=identity)
+    use = SourceUse(coordinate, 'observations', 'identified', 'evidence.fixture')
+    claim = SourceClaim(SOURCE, ISSUE, 'main', 'identified')
+    subject = SubjectRef('fixture.region', '01')
+    metric = MetricRef('balance', 'RUB', 'stock', scale=Decimal('1'))
+    period = PeriodRef('as_of', as_of=DAY)
+    observation = Observation(subject, metric, period, (('currency', 'RUB'),), 'resident',
+                              Decimal('12.50'), 'reported', 'evidence.fixture', raw_token='12.50')
+    grain = CoverageCoordinate(subject.namespace, subject.id, metric.id, 'as_of', ISSUE, 'resident', observation.dimensions)
+    coverage = CoverageAssessment('fixture.scope', (grain.identity,), True, ('RUB',), ('RUB',),
+                                   source_identity=identity, expected_coordinates=(grain,))
+    assessment = Assessment('complete', expected=('numeric',), observed=('numeric',),
+                            qualifications={'identified'}, coverage=coverage)
+    rows = ({'subject': '01', 'metric': 'balance', 'period': DAY, 'perimeter': 'resident', 'value': Decimal('12.50')},)
+    dataset = SourceDataset(SOURCE, rows, {'unit': 'RUB'}, ISSUE, lineage=(identity,), assessment=assessment, source_uses=(use,))
+    row = HistoryRow(rows[0])
+    row_coordinate = observation_key(row.value)
+    certificate = ValidationCertificate(dataset_content_identity(dataset), 'fixture.rule', 'fixture.method',
+        'fixture.build', SOURCE, ISSUE, (identity,), (row_coordinate,), assessment,
+        row_identities=((row_coordinate, row.identity),), semantics_identity=fingerprint(dataset.semantics))
+    revision = PublicationRevision(SOURCE, ISSUE, 'revision-1', 'main', 'observation-1')
+    member = HistoryMember(dataset.identity, SOURCE, ISSUE, (row_coordinate,), (certificate.identity,),
+                            ('main',), revision, assessment)
+    candidate = HistoryCandidate(member.identity, row_coordinate, row.identity, 0)
+    decision = RevisionDecision(row_coordinate, (candidate.identity,), representative=candidate.identity)
+    expectation = HistoryExpectation(SOURCE, ISSUE, 'main', 'revision-1', (row_coordinate,))
+    limits = HistoryLimits(max_members=10, max_candidates=100, max_payload_bytes=65536,
+                            max_witnesses=100, max_coordinates=100, max_encoded_bytes=131072)
+    membership = HistoryMembership(HISTORY_SCHEMA, (member,), (row,), (candidate,), (row_coordinate,),
+        (decision,), fingerprint(dataset.semantics), expectations=(expectation,),
+        eligible_candidates=(candidate.identity,), limits=limits)
+    checkpoint = StateProjectionCheckpoint('fixture-stream', 1, observed_tail=1)
+    key = SourceStateKey(SOURCE, ISSUE, 'main')
+    state_observation = SourceObservation(key, 'observation-1', NOW, 'fixture-observation-scope',
+        fingerprint(fetch), identity, retained_reference=material_ref, sequence=1, acquisition_evidence=fetch)
+    output = RetainedOutput(key, 'accepted-value-1', dataset.identity, 'observations', 'command.fixture.interpret',
+        ('fixture-method',), NOW, 1, retained_reference=material_ref, persistent=True,
+        assessment=assessment, source_uses=(use,), certificate_ids=(certificate.identity,))
+    requirement = ProcessingRequirement('observations', basis_identity=output.basis_identity, persistent=True)
+    goal = ProcessingGoal(key, (requirement,))
+    availability = ReferenceAvailability(fingerprint(material_ref), NOW, 'available')
+    process = ProcessingDecision(key, 'observations', 'reuse', ('retained_output_matches',),
+                                  output.basis_identity, material_ref)
+    fact = JournalFact(1, 'output.accepted', 'run-1', 'root', 'command.fixture.interpret', 'dataset',
+        'physical-1', 'attempt-1', {'accepted_value_id': 'accepted-value-1', 'data_stage': 'observations'}, NOW, 'fixture-stream')
+    source_query = SourceQuery(includes=(SOURCE,))
+    source_selection = SourceSelection(source_query, 'catalog-fixture', (SOURCE,))
+    selection = SelectionReport('query-fixture', 'catalog-fixture', requested=(ISSUE,), observed=(ISSUE,),
+                                  selected=(ISSUE,), membership_closed=True, assessment=assessment)
+    choice = SubjectChoice(subject.namespace, subject.id, 'Selected region')
+    asset = PublicationAsset(SOURCE, ISSUE, 'main', request.url, 'json')
+    dimension = CoverageDimension('subject', ('01',), ('01',), ('01',), ('01',), ('01',))
+    snapshot_coverage = SnapshotCoverage('complete', 'One selected source member.', (dimension,))
+    selected_coverage = SelectedScopeCoverage(dataset.identity, fingerprint(source_query), ('01',), ('01',), (), assessment)
+    time_series = TimeSeries({'subject': '01', 'metric': 'balance'}, (DAY,), (Decimal('12.50'),),
+                             'RUB', 'daily', 'stock', lineage=(identity,), assessment=assessment, source_uses=(use,))
+    adjustment = AdjustmentDiagnostics(fingerprint(time_series), {'periods_preserved': True}, assessment=assessment)
+    xlsx, cell, sheet, cells, dbf_header, dbf_field, dbf_record, dbf = physical_fixtures()
+    block = DocumentBlock(0, 'paragraph', text='Balance: 12.50 RUB', page=1, locator='page:1')
+    document_material = Material(b'Balance: 12.50 RUB', 'text/plain', SOURCE)
+    document = DocumentStructure('text', (block,), document_material.identity)
+    context_field = ContextField('int', required=True, minimum=0)
+    error_ref = ErrorRef('fixture.validation')
+    error_definition = ErrorDefinition(error_ref.code, ErrorCategory.VALIDATION, 'Validation failed',
+        'The source observation count is outside the admitted range.', 'fixture.validation', {'count': context_field})
+    location = DiagnosticLocation(action_id='command.fixture.interpret', run_id='run-1', scope_id='root',
+                                  task_id='root', attempt_id='attempt-1', physical_work_id='physical-1', stage='validation')
+    safe_cause = SafeCauseSnapshot('ValueError', 'stratbox.sdk.readiness:preflight')
+    diagnostic = Diagnostic(error_ref.code, location, context={'count': 1},
+        safe_message=error_definition.description, diagnostic_id='fixture-diagnostic-1', safe_cause=safe_cause)
+    dbf_override = DBFEncodingOverride(SOURCE, ISSUE, 'values.dbf', 'cp866', 'reviewed publication encoding')
+    inventory_member = ArchiveInventoryMember('values.json', identity.size, kind='file', identity=identity)
+    archive_buffer = BytesIO()
+    with ZipFile(archive_buffer, 'w', ZIP_DEFLATED) as archive:
+        archive.writestr('values.json', material.data)
+    values = (
+        error_ref, context_field, error_definition, DiagnosticContract((error_ref,), dynamic_actions=('command.fixture.interpret',)),
+        diagnostic, location, safe_cause,
+        ArchiveMemberSelection(names=('values.json',), allow_empty=False), inventory_member,
+        ArchiveInventory(ByteIdentity.of(archive_buffer.getvalue()), 'zip', (inventory_member,)),
+        ProcessingFinding('source_numeric_checked', 'information', 1, 'One exact numeric observation was checked.', ('12.50',)),
+        grain, coverage, assessment, UpdateAssessment('unchanged', 'exact_content_identity', predecessor=identity.sha256, candidate=identity.sha256),
+        FormulaSpec('balance * factor', {'balance': 'balance', 'factor': 'conversion_factor'}, 'converted_balance', 'RUB'),
+        selected_coverage, dimension, snapshot_coverage,
+        dataset, IntegratedDataset(SOURCE, rows, {'unit': 'RUB'}, ISSUE, source_uses=(use,)),
+        DerivedDataset(SOURCE, ({**rows[0], 'value': Decimal('25.00')},), {'unit': 'RUB'}, ISSUE, lineage=(dataset.identity,)),
+        SnapshotRef('snapshot-1', 'datasets', dataset.identity, 'fixture-store'),
+        dbf_header, dbf_override, DBFPreservationPolicy(overrides=(dbf_override,)), dbf, dbf_field, dbf_record,
+        membership, certificate, revision, limits, member, row, candidate, expectation, decision,
+        RevisionPolicy(expected_members=(expectation,), limits=limits),
+        fact, JournalPage('fixture-stream', 0, 1, (fact,), 1), JournalCheckpoint('fixture-stream', 0, 0, 1, {'source-state': 1}),
+        request, fetch, read, RetainedRepresentation(material_ref, representation_identity(request), {'etag': 'fixture-1'}, NOW,
+            request_identity=request_identity(request), evidence=fetch),
+        claim, IdentifiedMaterial(material, claim, assessment=assessment, source_uses=(use,)), material, material_ref,
+        NamedEffectIntent('copy', 'fixture-store', 'exports/value.json', identity, source=material_ref.location),
+        NamedMaterialReceipt('exports/value.json', identity, 'fixture-store'),
+        MaterialInspection(identity, 'json', material.media_type, qualifications={'identified'}),
+        subject, metric, period, observation,
+        WorkbookEvidence(xlsx, cells), JsonEvidence(material, {'value': Decimal('12.50')}, tokens={('value',): '12.50'}),
+        DocumentEvidence(document_material, document), TableEvidenceSet((sheet,), xlsx, SOURCE, ISSUE),
+        block, document, ConvertedMaterial(Material(b'value\n12.50\n', 'text/csv', SOURCE), xlsx.identity, 'fixture-converter'),
+        requirement, goal, ProcessingBasis({'observations': output.basis_identity}, input_identity=identity.sha256),
+        availability, ProcessingPolicy(max_observation_age_seconds=60, availability=(availability,)), process,
+        ProcessingAssessment(goal.identity, NOW, (process,), checkpoint),
+        key, state_observation, output, checkpoint, SourceStateSnapshot((key,), checkpoint, (output,), (state_observation,)),
+        View(dataset, {'columns': ('subject', 'value')}, source_uses=(use,), assessment=assessment),
+        EncodedProduct(b'value\n12.50\n', 'text/csv', lineage=(identity,), source_uses=(use,), assessment=assessment),
+        asset, PublicationListing('fixture', (asset,), assessment), AssetSelection((asset,), assessment),
+        source_query, source_selection, IssueQuery(mode='exact', issues=(ISSUE,), source_ids=(SOURCE,)), selection,
+        choice, ObservationQuery(subjects=(choice,), metrics=('balance',)),
+        MemberOutcome(SOURCE + ':' + ISSUE, 0, 'succeeded', available_stages=('observations',), references=(material_ref,)),
+        coordinate, use, ValueContext((use,)), time_series, adjustment,
+        TimeSeriesAdjustment(fingerprint(time_series), time_series, time_series, 'identity_check', adjustment, assessment),
+        cell, sheet, cells, identity, payload, receipt, AcquiredSource(payload, receipt), used,
+        StoredBytesReceipt(material_ref.location, identity, 'stored', 'atomic_create', 'filestore', store_scope='fixture-store'),
+        MaterialReference(material_ref.location, 'filestore', identity, material.media_type, SOURCE, store_scope='fixture-store'),
+        PublicationReceipt('fixture-owner', 'fixture-destination', 'release-1', 'transition-1', identity, 'confirmed'),
+    )
+    return {type(value).__semantic_type_id__: value for value in values}
+
+
+SAMPLES = standard_fixtures()
+
+
+def test_fixture_matrix_exactly_matches_the_standard_portable_registry():
+    registry = standard_type_registry()
+    assert set(SAMPLES) == set(registry.by_id)
+    assert {type(value) for value in SAMPLES.values()} == set(registry.by_class)
+
+
+@pytest.mark.parametrize('type_id', tuple(sorted(SAMPLES)))
+def test_every_standard_portable_type_preserves_constructor_semantics_and_exact_identity(type_id):
+    value = SAMPLES[type_id]
+    registry = standard_type_registry()
+    assert type(value) is registry.by_id[type_id].cls
+    encoded = canonical_tree(value)
+    validated = validate_portable_tree(encoded)
+    wire = json.dumps(validated, ensure_ascii=True, separators=(',', ':'), allow_nan=False)
+    decoded = json.loads(wire)
+    restored = restore_tree(validate_portable_tree(decoded))
+    assert type(restored) is type(value)
+    assert exact_fingerprint(restored) == exact_fingerprint(value)
+    assert canonical_tree(restored) == encoded
