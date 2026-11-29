@@ -210,9 +210,12 @@ def test_embedded_sections_keep_independent_stock_and_month_axes():
     assert items[2].period.start == date(2019, 1, 1)
     assert items[0].metric.id != items[2].metric.id
     assert all(item.metric.unit == "count" for item in items)
-    with pytest.raises(ValueError, match="period_binding_scope_ambiguous"):
+    with pytest.raises(ValueError, match="no_admitted_observations") as failure:
         align_statistics((value,), period_bindings=(ColumnPeriodBinding(
             series, "Данные", 2, PeriodRef("as_of", as_of=date(2019, 2, 1))),))
+    assert failure.value.context["reason_codes"] == ("cbr.statistics.period_binding_scope_ambiguous",)
+    assert failure.value.context["reason_count"] == 1
+    assert failure.value.context["reasons_omitted_count"] == 0
 
 
 def test_explicit_bindings_resolve_only_the_axes_they_cover():
@@ -220,13 +223,77 @@ def test_explicit_bindings_resolve_only_the_axes_they_cover():
         ["Amount, млн руб."], [None, date(2026, 1, 1), date(2026, 2, 1)],
         [None, date(2025, 12, 31), date(2026, 1, 31)], ["Total", 10, 20],
     ])])
-    with pytest.raises(ValueError, match="period_axis_ambiguous"):
+    with pytest.raises(ValueError, match="no_admitted_observations") as failure:
         align_statistics((value,))
+    assert failure.value.context["reason_codes"] == ("cbr.statistics.period_axis_ambiguous",)
     bindings = tuple(ColumnPeriodBinding(MONETARY, "Денежные агрегаты", column,
         PeriodRef("as_of", as_of=day)) for column, day in ((2, date(2026, 1, 1)), (3, date(2026, 2, 1))))
-    with pytest.raises(ValueError, match="period_axis_ambiguous"):
+    with pytest.raises(ValueError, match="no_admitted_observations") as failure:
         align_statistics((value,), period_bindings=bindings[:1])
+    assert failure.value.context["reason_codes"] == ("cbr.statistics.period_axis_ambiguous",)
     assert [item.value for item in observations(align_statistics((value,), period_bindings=bindings, strict=True))] == [10, 20]
+
+
+def test_aggregate_bounds_repeated_reasons_without_merging_occurrences():
+    from stratbox.shared.errors import Diagnostic, DiagnosticLocation, StratboxValueError
+
+    value = flake(MONETARY, [("Денежные агрегаты", [
+        ["Amount, млн руб."], [None, date(2026, 1, 1), date(2026, 2, 1)],
+        [None, date(2025, 12, 31), date(2026, 1, 31)], ["Total", 10, 20],
+    ])])
+    settings = DOMAIN.series[MONETARY].commands["command.table.interpret"].settings
+    recorded = []
+
+    def record(error, *, stage):
+        occurrence = Diagnostic(error.code, DiagnosticLocation(stage=stage))
+        recorded.append(occurrence)
+        return occurrence
+
+    with pytest.raises(StratboxValueError, match="no_admitted_observations") as failure:
+        _interpret((replace(value, sheets=value.sheets * 40),), settings, diagnostic=record)
+
+    assert len(recorded) == len({item.diagnostic_id for item in recorded}) == 40
+    assert all(item.location.stage == "interpretation" for item in recorded)
+    assert failure.value.cause_refs == tuple(item.diagnostic_id for item in recorded[-32:])
+    assert dict(failure.value.context) == {
+        "reason_codes": ("cbr.statistics.period_axis_ambiguous",) * 32,
+        "reason_count": 40,
+        "reasons_omitted_count": 8,
+    }
+
+
+def test_interpretation_run_retains_actual_independent_axis_causes():
+    from stratbox.sdk import StrategyBox
+
+    book = Workbook()
+    book.remove(book.active)
+    for name in ("Денежные агрегаты", "Денежные агрегаты_Сектора"):
+        sheet = book.create_sheet(name)
+        for row in (["Amount, млн руб."], [None, date(2026, 1, 1), date(2026, 2, 1)],
+                    [None, date(2025, 12, 31), date(2026, 1, 31)], ["Total", 10, 20]):
+            sheet.append(row)
+    stream = BytesIO()
+    book.save(stream)
+    material = Material(stream.getvalue(), XLSX, MONETARY)
+    settings = DOMAIN.series[MONETARY].commands["command.table.extract"].settings
+    tables = extract({"physical": WorkbookEvidence(material, read_workbook_cells(material.data))},
+        settings, SimpleNamespace(parameters={"issue_id": "capture-1"}, checkpoint=lambda: None))["tables"]
+
+    with StrategyBox() as box:
+        result = box.invoke("command.table.interpret", target=MONETARY, inputs={"tables": tables})
+
+    assert result.outcome == "failed" and not result.outputs
+    causes = tuple(item for item in result.diagnostics if item.code == "cbr.statistics.period_axis_ambiguous")
+    aggregate, = (item for item in result.diagnostics if item.code == "cbr.statistics.no_admitted_observations")
+    assert len(causes) == len({item.diagnostic_id for item in causes}) == 2
+    assert aggregate.cause_refs == tuple(item.diagnostic_id for item in causes)
+    assert all(item.location.stage == "interpretation" for item in causes)
+    assert dict(aggregate.context) == {
+        "reason_codes": ("cbr.statistics.period_axis_ambiguous",) * 2,
+        "reason_count": 2,
+        "reasons_omitted_count": 0,
+    }
+    assert "diagnostic.contract_violation" not in result.diagnostic_codes
 
 
 def test_qualified_all_blank_metric_rows_remain_distinct_from_footnotes():

@@ -86,7 +86,7 @@ def test_changed_retained_dtype_descriptor_cannot_reuse_original_content_identit
     frame=pd.DataFrame({"a":[1.0]})
     encoded=value_encode({"value":frame},None,_context())["representation"]
     tree=json.loads(encoded.data)
-    tree["dataframe"]["dtypes"][0]={"kind":"scalar","dtype":"float32"}
+    tree["value"]["dataframe"]["dtypes"][0]={"kind":"scalar","dtype":"float32"}
     altered=replace(encoded,data=json.dumps(tree).encode())
     with pytest.raises((ValueError,ExecutionFailure),match="identity|descriptor|dataframe"):
         value_decode({"representation":altered},None,_context())
@@ -108,7 +108,7 @@ def test_unsupported_objects_fail_and_real_cell_budget_is_enforced():
 ])
 def test_malformed_frame_shape_and_unknown_descriptor_fields_fail(alter):
     tree=deepcopy(canonical_tree(pd.DataFrame({"a":[1.0]})))
-    alter(tree["dataframe"])
+    alter(tree["value"]["dataframe"])
     with pytest.raises(ValueError,match="dataframe|descriptor"):
         restore_tree(tree)
 
@@ -122,7 +122,7 @@ def test_hostile_or_noncanonical_scalar_descriptors_fail(payload):
 def test_dtype_and_axis_descriptors_do_not_select_arbitrary_code():
     with pytest.raises(ValueError,match="dtype_unsupported"):
         _dtype_from({"kind":"scalar","dtype":"caller.module:Arbitrary"})
-    axis=deepcopy(canonical_tree(pd.DataFrame({"a":[1.0]}))["dataframe"]["columns"])
+    axis=deepcopy(canonical_tree(pd.DataFrame({"a":[1.0]}))["value"]["dataframe"]["columns"])
     axis["factory"]="caller.module:callable"
     with pytest.raises(ValueError,match="axis_invalid"):
         _axis_from(axis)

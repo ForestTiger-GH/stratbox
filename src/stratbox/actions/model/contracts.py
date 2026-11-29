@@ -267,7 +267,7 @@ class AcceptanceContract:
         if not set(self.coherent_outputs) <= outputs.keys():
             raise StratboxValueError('acceptance.coherent_outputs_missing')
         for predicate in self.predicates:
-            if not predicate.accepts(outputs): raise ValueError(predicate.code)
+            if not predicate.accepts(outputs): raise StratboxValueError(predicate.code)
         return outputs
 
     def assess_outputs(self, outputs, *, names=None, settled=()):

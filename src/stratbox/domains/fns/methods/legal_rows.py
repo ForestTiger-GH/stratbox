@@ -99,7 +99,7 @@ def _kind_control(book, geography, kinds, mappings_by_kind, expected):
             if col >= sheet.ncols:
                 raise HistoryError('fns.source.control_measure_column_missing')
             found[kind][meaning] = modern.integer(
-                sheet.cell_value(row, col), "CONTROL_VALUE_NOT_INTEGER"
+                    sheet.cell_value(row, col), 'fns.source.control_value_not_integer'
             )
     # The transposed region view can itself omit publisher categories.
     # Such omissions are recorded as source inconsistencies. They do not
@@ -217,12 +217,8 @@ def project_book(book, reference_date, *, checkpoint=None):
                     if sheet.ncols <= col or modern.code(
                         sheet.cell_value(header_row, col), 2
                     ) != str(number).zfill(2):
-                        raise HistoryError(
-                            'fns.source.indicator_code_differs_between_kinds:'
-                            + kind
-                            + ":"
-                            + meaning
-                        )
+                        raise HistoryError('fns.source.indicator_code_differs_between_kinds',
+                            context={'kind':kind,'meaning':meaning})
         mappings_by_kind[kind] = mapping
         order = []
         for row in range(header_row + 1, sheet.nrows):
@@ -231,7 +227,7 @@ def project_book(book, reference_date, *, checkpoint=None):
                 continue
             counts = {
                 meaning: modern.integer(
-                    sheet.cell_value(row, col), "SOURCE_COUNT_NOT_INTEGER"
+                    sheet.cell_value(row, col), 'fns.source.source_count_not_integer'
                 )
                 for meaning, (col, _, _) in mapping.items()
             }

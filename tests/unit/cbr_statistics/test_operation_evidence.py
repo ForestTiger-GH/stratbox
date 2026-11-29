@@ -66,13 +66,23 @@ def test_identical_bytes_under_distinct_asset_contexts_have_different_semantic_w
 
 
 def test_interpretation_request_parameters_remain_in_prepared_command_identity(materials):
+    from datetime import date
+    from stratbox.domains.cbr.common.semantics import ColumnPeriodBinding
+    from stratbox.shared.data.observations import PeriodRef
     _,inputs,_=materials["interpret"]
+    period_binding=ColumnPeriodBinding(SERIES,"Денежные агрегаты",2,
+        PeriodRef("as_of",as_of=date(2026,1,1)))
     with StrategyBox() as box:
         first=box.prepare("command.table.interpret",target=SERIES,inputs=inputs,parameters={"row_bindings":()})
-        second=box.prepare("command.table.interpret",target=SERIES,inputs=inputs,parameters={"row_bindings":(),"audit_label":"reviewed"})
+        second=box.prepare("command.table.interpret",target=SERIES,inputs=inputs,
+            parameters={"row_bindings":(),"period_bindings":(period_binding,)})
         assert first.tasks[0].command.parameters["row_bindings"]==()
-        assert second.tasks[0].command.parameters["audit_label"]=="reviewed"
+        assert second.tasks[0].command.parameters["period_bindings"]==(period_binding,)
+        assert first.intent_id!=second.intent_id and first.fingerprint!=second.fingerprint
         assert fingerprint(first.tasks[0].command.parameters)!=fingerprint(second.tasks[0].command.parameters)
+        with pytest.raises(ValueError,match="parameter.unknown"):
+            box.prepare("command.table.interpret",target=SERIES,inputs=inputs,
+                parameters={"row_bindings":(),"audit_label":"reviewed"})
 
 
 def test_renderer_reads_only_prepared_view_and_retention_bound_is_enforced(materials,monkeypatch):

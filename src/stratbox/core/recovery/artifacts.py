@@ -100,7 +100,7 @@ def restore_recovery_artifacts(directory, *, providers, state_directory, occurre
                 dataset_provider.query(reference, None)
             admitted = admit_evidence(claim, action_reference, source='action')
             if admitted.outcome != 'confirmed':
-                raise ValueError(admitted.finding or 'recovery.receipt_not_admitted')
+                raise StratboxValueError(admitted.finding or 'recovery.receipt_not_admitted')
             ledger.put(replace(claim, status='confirmed', value=admitted.value,
                                evidence=evidence_summary(admitted.evidence)))
             ledger.archive((effect_id,))

@@ -92,7 +92,7 @@ def test_escrow_acquire_accepts_official_collection_workbook():
         mismatch = box.invoke("operation.material.acquire",
             inputs={"locator": replace(asset, issue_id="2026-08-01")}, target=SeriesTarget(SERIES))
         assert mismatch.outcome == "failed"
-        assert "cbr.material_issue_mismatch" in mismatch.diagnostics
+        assert "cbr.material_issue_mismatch" in mismatch.diagnostic_codes
 
 
 def test_prepared_escrow_data_freezes_source_geography_and_preserves_identity():

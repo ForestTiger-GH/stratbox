@@ -1,5 +1,5 @@
 """Fixed domain manifest and direct record lookup without contribution assembly."""
-from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors import ErrorRef, StratboxValueError
 from dataclasses import dataclass
 from collections.abc import Mapping
 from importlib import import_module
@@ -43,7 +43,9 @@ class DomainCatalog:
             publications = domain.common.get('publications', {})
             if isinstance(publications, Mapping) and identifier in publications and kind in {None, 'feed'}:
                 matches.append(publications[identifier])
-        if len(matches) != 1: raise ValueError('catalog.target_' + ('unknown' if not matches else 'ambiguous') + ':' + identifier)
+        if len(matches) != 1:
+            raise StratboxValueError(ErrorRef('catalog.target_unknown') if not matches
+                else ErrorRef('catalog.target_ambiguous'),context={'subject':identifier})
         return matches[0]
 
 

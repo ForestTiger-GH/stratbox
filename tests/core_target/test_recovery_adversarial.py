@@ -209,6 +209,22 @@ def test_malformed_restore_commit_acknowledgement_stays_unknown(tmp_path):
     assert ledger.get(summary['effect_id']).status == 'unknown'
 
 
+def test_restore_preserves_a_typed_evidence_rejection(tmp_path, monkeypatch):
+    from stratbox.core.execution import effect_evidence
+    from stratbox.shared.errors import StratboxError
+    with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files') as profile:
+        reference, _ = _retention(profile)
+        providers = {'filestore':profile.providers['filestore']}
+        profile.export_recovery(tmp_path / 'backup')
+    (tmp_path / 'files' / reference.location).unlink()
+    monkeypatch.setattr(effect_evidence,'admit_evidence',lambda *args,**kwargs:
+        effect_evidence.EvidenceAdmission('conflict',finding='effect.evidence_intent_conflict'))
+    with pytest.raises(StratboxError) as failure:
+        restore_recovery_artifacts(tmp_path / 'backup',providers=providers,
+            state_directory=tmp_path / 'repair-ledger',occurrence_id='repair-one')
+    assert failure.value.code=='effect.evidence_intent_conflict'
+
+
 def test_restore_preserves_exact_post_cut_tail_and_replays_projection(tmp_path):
     from stratbox.core.observability.projections.source_state import SourceStateIndex
     from stratbox.shared.data.processing import SourceStateKey

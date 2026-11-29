@@ -80,6 +80,7 @@ DEFINITIONS = (
     ErrorDefinition('recovery.projection_lag_limit', ErrorCategory.STORAGE, 'Projection lag limit', 'The recovery contract rejected the operation: projection lag limit.', 'stratbox.core.recovery'),
     ErrorDefinition('recovery.projection_owner_conflict', ErrorCategory.STORAGE, 'Projection owner conflict', 'The recovery contract rejected the operation: projection owner conflict.', 'stratbox.core.recovery'),
     ErrorDefinition('recovery.projection_replay_incomplete', ErrorCategory.STORAGE, 'Projection replay incomplete', 'The recovery contract rejected the operation: projection replay incomplete.', 'stratbox.core.recovery'),
+    ErrorDefinition('recovery.receipt_not_admitted', ErrorCategory.STORAGE, 'Receipt not admitted', 'The recovery contract rejected the operation: receipt not admitted.', 'stratbox.core.recovery'),
     ErrorDefinition('recovery.reference_invalid', ErrorCategory.STORAGE, 'Reference invalid', 'The recovery contract rejected the operation: reference invalid.', 'stratbox.core.recovery'),
     ErrorDefinition('recovery.regular_file_required', ErrorCategory.STORAGE, 'Regular file required', 'The recovery contract rejected the operation: regular file required.', 'stratbox.core.recovery'),
     ErrorDefinition('recovery.required_owner_missing', ErrorCategory.STORAGE, 'Required owner missing', 'The recovery contract rejected the operation: required owner missing.', 'stratbox.core.recovery'),

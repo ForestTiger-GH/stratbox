@@ -301,8 +301,9 @@ class ExecutionService:
             attempt_id=(task.physical_id+':1') if task and task.physical_id else None,
             stage=stage,intent_id=getattr(getattr(run,'binding',None),'intent_id',None))
         if isinstance(value,Diagnostic):
-            actual = value.location if (value.location.run_id,value.location.task_id,value.location.physical_work_id)==(
-                location.run_id,location.task_id,location.physical_work_id) else location
+            if run.diagnostics.contains_id(value.diagnostic_id):
+                return next(item for item in run.diagnostics if item.diagnostic_id==value.diagnostic_id)
+            actual = value.location if value.location.run_id==run.run_id else location
             return admit_diagnostic(value,catalog=self.error_catalog,location=actual,outcome=outcome)
         if isinstance(value,BaseException):
             return normalize_exception(value,catalog=self.error_catalog,location=location)[-1]
@@ -1330,7 +1331,9 @@ class ExecutionService:
         values, settled, invalid = {}, set(), {}
         try:
             if not self._condition_matches(run, getattr(scope, "condition", None)):
-                return {}, {name:("acceptance.condition_not_satisfied",) for name in scope.outputs}, frozenset()
+                occurrence = self._diagnostic(run,'acceptance.condition_not_satisfied',
+                    scope=scope,stage='acceptance')
+                return {}, {name:(occurrence,) for name in scope.outputs}, frozenset()
         except KeyError:
             return {}, {}, frozenset(scope.outputs)
         for name, reference in scope.outputs.items():
@@ -1358,6 +1361,8 @@ class ExecutionService:
             for name in scope.outputs: errors[name] = (*errors.get(name, ()), *findings)
         if waiting: pending = frozenset((*pending, *scope.outputs))
         pending = frozenset((*pending, *(name for name in scope.outputs if name not in settled)))
+        errors = {name:tuple(self._diagnostic(run,item,scope=scope,stage='acceptance')
+            for item in findings) for name,findings in errors.items()}
         return values, errors, pending
 
     def _publish_scope_output(self, run, scope, name):

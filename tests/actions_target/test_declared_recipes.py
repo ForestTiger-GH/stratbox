@@ -1,4 +1,4 @@
-"""A capability declares its pure graph recipe without a compiler ID dispatcher."""
+"""An action declares its pure graph recipe without a compiler ID dispatcher."""
 from stratbox.shared.errors import StratboxValueError
 from dataclasses import replace
 

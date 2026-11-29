@@ -5,7 +5,7 @@ A semantic binding identifies an existing measure; it never converts its value.
 Unknown periods, units and layout cells remain diagnostics backed by the flake.
 """
 from stratbox.shared.errors import StratboxValueError
-from collections import defaultdict
+from collections import defaultdict, deque
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
@@ -88,7 +88,8 @@ def interpret(inputs, settings, context):
         tables.tables, str(tables.metadata.get("asset_id", "main")), (receipt,))
     observations, diagnostics = _interpret((native,), settings,
         row_bindings=tuple(parameters.get("row_bindings", ())),
-        period_bindings=tuple(parameters.get("period_bindings", ())), strict=settings.strict)
+        period_bindings=tuple(parameters.get("period_bindings", ())), strict=settings.strict,
+        diagnostic=getattr(context, "diagnostic", None))
     context.checkpoint()
     findings = {item.code for item in diagnostics}
     model_input = None
@@ -490,7 +491,7 @@ def _validate_bindings(row_bindings, period_bindings):
     return row_map, period_map
 
 
-def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=False):
+def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=False, diagnostic=None):
     if not flakes or type(strict) is not bool:
         raise StratboxValueError("cbr.statistics.alignment_request_invalid")
     row_map, period_map = _validate_bindings(row_bindings, period_bindings)
@@ -500,6 +501,8 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
         if settings.series_id != flake.series_id:
             raise StratboxValueError("cbr.statistics.source_settings_mismatch")
         observations = []
+        finding_start = len(diagnostics)
+        cause_refs = deque(maxlen=32)
         for sheet in flake.sheets:
             variant = sheet_variant(settings, sheet.name)
             if variant is None:
@@ -512,6 +515,8 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                 axes = _period_axes(sheet, variant, explicit)
             except StratboxValueError as error:
                 diagnostics.append(TableDiagnostic(error.code, sheet.name))
+                if diagnostic is not None:
+                    cause_refs.append(diagnostic(error, stage="interpretation").diagnostic_id)
                 continue
             if not axes:
                 diagnostics.append(TableDiagnostic("cbr.statistics.period_axis_unresolved", sheet.name))
@@ -652,6 +657,8 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                             actual_period = period if (flake.series_id, sheet.name, column) in period_map else _period(period, semantic_label, variant)
                         except StratboxValueError as error:
                             diagnostics.append(TableDiagnostic(error.code, sheet.name, cell.coordinate if cell else None))
+                            if diagnostic is not None:
+                                cause_refs.append(diagnostic(error, stage="interpretation").diagnostic_id)
                             continue
                         cell_dimensions = dict(dimensions)
                         period_cell = grid.get((axis.header, column))
@@ -666,8 +673,15 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                             binding.perimeter if binding and binding.perimeter else descriptor.series_id,
                             value, status, flake.source_identity.sha256 + ":" + sheet.name + "!" + coordinate, token))
         if not observations:
-            codes = ", ".join(sorted({item.code for item in diagnostics}))
-            raise StratboxValueError("cbr.statistics.no_admitted_observations")
+            # Scientific findings stay deterministic; runtime occurrence IDs
+            # belong to the aggregate failure's causal links alone.
+            reason_count = len(diagnostics) - finding_start
+            reasons = diagnostics[max(finding_start, len(diagnostics) - 32):]
+            raise StratboxValueError("cbr.statistics.no_admitted_observations", context={
+                "reason_codes": tuple(item.code for item in reasons),
+                "reason_count": reason_count,
+                "reasons_omitted_count": max(0, reason_count - len(reasons)),
+            }, cause_refs=tuple(cause_refs))
         all_observations.extend(observations)
     if set(row_map) != used_rows or set(period_map) != used_periods:
         raise StratboxValueError("cbr.statistics.unused_semantic_binding")

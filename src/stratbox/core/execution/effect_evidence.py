@@ -217,7 +217,8 @@ def admit_evidence(expected, observed, *, source='action'):
         return EvidenceAdmission('conflict', finding='effect.evidence_status_conflict')
     if normalized and normalized[0] != 'confirmed':
         outcome = 'rejected' if source == 'action' and normalized[0] == 'rejected' else 'unknown'
-        return EvidenceAdmission(outcome, finding='effect.evidence_' + outcome)
+        return EvidenceAdmission(outcome, finding='effect.evidence_rejected' if outcome=='rejected'
+            else 'effect.evidence_unknown')
     if not statuses and (expected.kind == 'notification.deliver' or source == 'lookup'):
         if not isinstance(observed, (ImmutableMaterialRef, SnapshotRef)):
             return EvidenceAdmission('unknown', finding='effect.positive_evidence_required')

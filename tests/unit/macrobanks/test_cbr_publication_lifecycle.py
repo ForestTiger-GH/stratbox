@@ -79,7 +79,7 @@ def test_undated_fixed_asset_cannot_gain_an_arbitrary_publisher_issue():
         acquired = box.invoke("operation.material.acquire", inputs={"locator": listing.entries[0],
             "claim": SourceClaim(SERIES, "2026-11-01")}, target=target)
         assert acquired.outcome == "failed"
-        assert "cbr.material_asset_mismatch" in acquired.diagnostics
+        assert "cbr.material_asset_mismatch" in acquired.diagnostic_codes
 
 
 def test_selected_asset_context_cannot_be_replaced_by_another_series():
