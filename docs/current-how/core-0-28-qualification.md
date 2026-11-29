@@ -5,8 +5,9 @@ is core 0.27 at `29ba9aecba1a5a7e0328e6102fdfb86823cabecb`. The callable namespa
 transition is recorded in `77fe4cb6`; the integrated implementation is recorded
 in `db4b3c4b`; diagnostic fixes are recorded in `17eb5001`; exact compact
 diagnostic identity is recorded in `6554a5fb97d6e32e4c6375dd5540b5d0eaa18339`.
-The final full run and optimized preparation measurements use this last frozen
-source revision. The implementation preserves the existing single execution service
+These are the original local qualification revisions. The final full run and
+optimized preparation measurements use this last frozen source revision.
+The publication table below maps them to identical-content GitHub commits. The implementation preserves the existing single execution service
 and adapts its callers to the new fundamental contracts.
 
 Contents:
@@ -113,6 +114,28 @@ The seven opt-in real-data skips retain their original causes:
 They are not counted as passing qualifications. The six observed warnings come
 from one installed `anyio` pytest-plugin deprecation and five workbook fixtures
 without a default style. No test is disabled to accommodate the migration.
+
+### Published source provenance
+
+The published qualified source is [a8035be1d900abed11a83e15b2e88e56fc8111e9](https://github.com/ForestTiger-GH/stratbox/commit/a8035be1d900abed11a83e15b2e88e56fc8111e9).
+The tests and measurements ran on the original local revision
+`6554a5fb97d6e32e4c6375dd5540b5d0eaa18339`. Publication through the Git Data API
+assigns commit metadata, so the commit IDs differ. Each complete published tree
+was checked against its corresponding local tree before advancing `main`.
+
+| Original local revision | Published revision | Identical complete tree SHA |
+| --- | --- | --- |
+| `77fe4cb6` | [1a89a5c1](https://github.com/ForestTiger-GH/stratbox/commit/1a89a5c19aa2fd4ffc9c26dd35dc6f3482965d24) | `3b9cc5659a128caa1614424a0d7b1f46a1d7fb06` |
+| `db4b3c4b` | [4898662e](https://github.com/ForestTiger-GH/stratbox/commit/4898662e35ffcac8403a0bf85b0641454c391796) | `dfadd9310a5ba08fda4b031bdaddd176a3f6f95b` |
+| `17eb5001` | [8b6e539c](https://github.com/ForestTiger-GH/stratbox/commit/8b6e539c92ea435dba6405ea9cd8ceaca9075f4d) | `8364e0a1d693c6052d2b8c5f8ad5bc58016b0eef` |
+| `6554a5fb` | [a8035be1](https://github.com/ForestTiger-GH/stratbox/commit/a8035be1d900abed11a83e15b2e88e56fc8111e9) | `5026c2df7b1ba53f7d0c3f75818267a5dd2854b2` |
+| `c0d97cc6` | [6f676449](https://github.com/ForestTiger-GH/stratbox/commit/6f67644940d1022983b99b2b6a798213cfff2f21) | `b99705c1a2a934c86af6d98d73d1b230bb41f9c5` |
+
+The qualified `src` tree is `6e8a0d67f7699c1433fb4b0f472d31ec2adc4413`. Its build identity is
+`stratbox:0.28.0:36888d43f8d4e7e7270068450e762ddf37572d11d064415afb4bfb5cafb6b9e6`.
+The final follow-up only records this publication provenance in documentation;
+it changes neither the qualified source nor the test suite. The machine-readable
+`publication` section retains the full commit mapping and content verification.
 
 ## 3. Exactness and failure evidence
 

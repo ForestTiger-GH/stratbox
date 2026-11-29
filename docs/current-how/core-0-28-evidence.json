@@ -8131,6 +8131,54 @@
       }
     ]
   },
+  "publication": {
+    "base_commit": "29ba9aecba1a5a7e0328e6102fdfb86823cabecb",
+    "commit_identity_note": "The transport assigns commit metadata. Local qualification commit IDs remain the measurement provenance; published commits contain identical trees.",
+    "commits": [
+      {
+        "local_commit": "77fe4cb68ccb930ab59f60983601e92360968cf1",
+        "message": "Replace the callable capability API with Actions across the core [skip ci]",
+        "parent_commit": "29ba9aecba1a5a7e0328e6102fdfb86823cabecb",
+        "remote_commit": "1a89a5c19aa2fd4ffc9c26dd35dc6f3482965d24",
+        "tree_sha": "3b9cc5659a128caa1614424a0d7b1f46a1d7fb06"
+      },
+      {
+        "local_commit": "db4b3c4b8bdfdb7e87795895bdab0c2149338b89",
+        "message": "Implement Wave I catalogs, typed diagnostics, portable values and sealed admission [skip ci]",
+        "parent_commit": "1a89a5c19aa2fd4ffc9c26dd35dc6f3482965d24",
+        "remote_commit": "4898662e35ffcac8403a0bf85b0641454c391796",
+        "tree_sha": "dfadd9310a5ba08fda4b031bdaddd176a3f6f95b"
+      },
+      {
+        "local_commit": "17eb5001446399e437bca7b5d11ba8f82025a85b",
+        "message": "Preserve diagnostic causes and finish typed failure cutover [skip ci]",
+        "parent_commit": "4898662e35ffcac8403a0bf85b0641454c391796",
+        "remote_commit": "8b6e539c92ea435dba6405ea9cd8ceaca9075f4d",
+        "tree_sha": "8364e0a1d693c6052d2b8c5f8ad5bc58016b0eef"
+      },
+      {
+        "local_commit": "6554a5fb97d6e32e4c6375dd5540b5d0eaa18339",
+        "message": "Seal diagnostic contracts with exact compact content identities [skip ci]",
+        "parent_commit": "8b6e539c92ea435dba6405ea9cd8ceaca9075f4d",
+        "remote_commit": "a8035be1d900abed11a83e15b2e88e56fc8111e9",
+        "tree_sha": "5026c2df7b1ba53f7d0c3f75818267a5dd2854b2"
+      },
+      {
+        "local_commit": "c0d97cc6dd26904f51e2f55703dd8f5627140f20",
+        "message": "Document and qualify the complete Wave I migration [skip ci]",
+        "parent_commit": "a8035be1d900abed11a83e15b2e88e56fc8111e9",
+        "remote_commit": "6f67644940d1022983b99b2b6a798213cfff2f21",
+        "tree_sha": "b99705c1a2a934c86af6d98d73d1b230bb41f9c5"
+      }
+    ],
+    "content_verification": "Each created Git tree SHA exactly equals the corresponding local commit tree SHA.",
+    "final_followup_scope": "Documentation-only publication provenance; qualified source and test trees are unchanged.",
+    "method": "GitHub Git Data API; one fast-forward update of main",
+    "published_source_commit": "a8035be1d900abed11a83e15b2e88e56fc8111e9",
+    "qualified_local_source_commit": "6554a5fb97d6e32e4c6375dd5540b5d0eaa18339",
+    "qualified_root_tree_sha": "5026c2df7b1ba53f7d0c3f75818267a5dd2854b2",
+    "qualified_src_tree_sha": "6e8a0d67f7699c1433fb4b0f472d31ec2adc4413"
+  },
   "qualification_complete": true,
   "qualified_source": {
     "actions": {
@@ -8177,6 +8225,8 @@
     },
     "errors": 1897,
     "implementation_commit": "6554a5fb97d6e32e4c6375dd5540b5d0eaa18339",
+    "published_commit": "a8035be1d900abed11a83e15b2e88e56fc8111e9",
+    "root_tree_sha": "5026c2df7b1ba53f7d0c3f75818267a5dd2854b2",
     "source_owners": {
       "__init__.py": 1,
       "actions": 211,
@@ -8186,6 +8236,7 @@
       "shared": 171
     },
     "source_python_files": 819,
+    "src_tree_sha": "6e8a0d67f7699c1433fb4b0f472d31ec2adc4413",
     "standard_portable_types": 105,
     "unchanged_after_qualification": true
   },
@@ -8244,6 +8295,7 @@
     "Action inventory and body comparison were captured at 17eb5001; later compact diagnostic identity changes no authored action fields.",
     "Timing means and medians are both reported; five local samples do not establish a general speed guarantee.",
     "Seven real-data SORS cases remain opt-in and are explicitly skipped, not counted as passed.",
-    "The first integration sweep exposed eight stale contract assertions and two lost-cause assertions; their fixes and added regression cases are included in the final full run."
+    "The first integration sweep exposed eight stale contract assertions and two lost-cause assertions; their fixes and added regression cases are included in the final full run.",
+    "Published commit IDs are recorded separately from the actual local measurement revisions. Every translated commit has the exact same complete Git tree; the final provenance follow-up changes documentation only."
   ]
 }

@@ -4,6 +4,8 @@
 
 This report is static migration evidence for W14. [Core 0.28 qualification](core-0-28-qualification.md) records runtime qualification and the complete test result.
 
+The revision IDs in this comparison identify the original local measurements. The qualification report's published-source table maps them to GitHub commits with exactly the same complete Git trees.
+
 ## Scope and comparison method
 
 - Baseline revision: `29ba9aecba1a5a7e0328e6102fdfb86823cabecb`; catalog snapshot `baseline_actions.json`; SHA-256 `2176dbdd50d167a33e01f8200b86366abb40ee7a5020600088f10b64b1cdb8b3`.
