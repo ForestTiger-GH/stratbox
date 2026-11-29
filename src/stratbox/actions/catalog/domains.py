@@ -1,7 +1,9 @@
 """Fixed domain manifest and direct record lookup without contribution assembly."""
+from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass
 from collections.abc import Mapping
 from importlib import import_module
+from functools import lru_cache
 from ..model import DomainSpec, PublicationSpec, freeze
 
 DOMAINS = freeze({
@@ -19,16 +21,16 @@ class DomainCatalog:
     def __post_init__(self):
         object.__setattr__(self, 'domains', freeze(self.domains))
         if any(not isinstance(v, DomainSpec) or key != v.id for key, v in self.domains.items()):
-            raise ValueError('catalog.domain_identity')
+            raise StratboxValueError('catalog.domain_identity')
         seen = set()
         for domain in self.domains.values():
             publications = domain.common.get('publications', {})
             if (not isinstance(publications, Mapping) or any(not isinstance(value, PublicationSpec) or key != value.id
                     for key, value in publications.items())):
-                raise ValueError('catalog.feed_identity')
+                raise StratboxValueError('catalog.feed_identity')
             for group in (domain.series, domain.calculations, domain.products, publications):
                 for key in group:
-                    if key in seen: raise ValueError('catalog.duplicate_target:' + key)
+                    if key in seen: raise StratboxValueError('catalog.duplicate_target', context={"subject": key})
                     seen.add(key)
 
     def get(self, identifier, *, kind=None):
@@ -46,10 +48,14 @@ class DomainCatalog:
 
 
 def load_domains(ids=None):
-    selected = tuple(DOMAINS) if ids is None else tuple(ids)
+    return _load_domains(tuple(DOMAINS) if ids is None else tuple(ids))
+
+
+@lru_cache(maxsize=32)
+def _load_domains(selected):
     values = {}
     for name in selected:
-        if name not in DOMAINS: raise ValueError('catalog.unknown_domain:' + name)
+        if name not in DOMAINS: raise StratboxValueError('catalog.unknown_domain', context={"subject": name})
         module, attr = DOMAINS[name].split(':')
         values[name] = getattr(import_module(module), attr)
     return DomainCatalog(values)

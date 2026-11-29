@@ -92,7 +92,7 @@ Compute the desired work basis from the actual current inputs and bound command:
 
 ```python
 from stratbox.shared.data.processing import ProcessingGoal, ProcessingRequirement
-from stratbox.shared.data.values import fingerprint
+from stratbox.shared.data.codecs.identity import fingerprint
 
 desired = box.processing_basis(
     "command.observations.validate",

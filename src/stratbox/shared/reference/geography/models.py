@@ -9,6 +9,7 @@ GEOGRAPHY_KINDS = frozenset({'country', 'federal_district', 'subject', 'statisti
 
 @dataclass(frozen=True, slots=True)
 class RegionNameContext:
+    __semantic_type_id__ = 'reference.region_name_context'
     source_family: str | None = None
     as_of: date | None = None
     observed_kind: str | None = None
@@ -29,6 +30,7 @@ class RegionNameContext:
 
 @dataclass(frozen=True, slots=True)
 class RegionNameRule:
+    __semantic_type_id__ = 'reference.region_name_rule'
     rule_id: str
     alias: str
     canonical_name: str
@@ -43,6 +45,7 @@ class RegionNameRule:
 
 @dataclass(frozen=True, slots=True)
 class RegionNameMatch:
+    __semantic_type_id__ = 'reference.region_name_match'
     raw_name: str
     normalized_name: str
     status: Literal['exact', 'alias', 'unmatched', 'ambiguous', 'out_of_scope']

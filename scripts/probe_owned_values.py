@@ -34,22 +34,20 @@ sys.path[:0] = [str(args.repo / 'src'), str(args.repo / 'tests/unit/macrobanks')
                str(args.repo / 'tests/core_target')]
 
 from test_cbr_industries_0105a_debt_corp import _workbook_bytes
-from stratbox.actions.model import MethodRef, PortContract, ReuseContract
+from stratbox.actions.model import CommandDefinition, MethodRef, PortContract, ReuseContract
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material, SourceDataset, WorkbookEvidence, TableEvidenceSet
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.physical import WorkbookEvidence, TableEvidenceSet
 from stratbox.core.execution.service import ExecutionService
-import stratbox.shared.data.values as values
+import stratbox.shared.data.codecs.identity as identities
 import stratbox.core.execution.owned_values as ownership
 
 heavy = (SourceDataset, WorkbookEvidence, TableEvidenceSet)
 counts = Counter()
 timings = Counter()
-try:
-    import stratbox.shared.data.value_identity as identities
-except ImportError:
-    identities = None
 
 def observe(label, original):
     def measured(value, *arguments, **options):
@@ -64,10 +62,7 @@ def observe(label, original):
                 timings[key] += perf_counter() - start
     return measured
 
-if identities is not None:
-    identities.exact_fingerprint = observe('identity', identities.exact_fingerprint)
-else:
-    values.canonical_tree = observe('identity', values.canonical_tree)
+identities.exact_fingerprint = observe('identity', identities.exact_fingerprint)
 ownership._isolate = observe('copy', ownership._isolate)
 
 content = (args.fixture.read_bytes() if args.fixture is not None and args.fixture.exists()
@@ -84,13 +79,12 @@ def quick(inputs, settings, context):
 
 # The module is importable by MethodRef in either implementation snapshot.
 sys.modules['ownership_probe'] = sys.modules[__name__]
-command = BoundCommand('command.test.independent', MethodRef('ownership_probe:quick'), {},
-    {'value': PortContract('integer', int)}, {'value': PortContract('integer', int)},
+command = CommandDefinition('command.test.independent', method=MethodRef('ownership_probe:quick'),
+    inputs={'value': PortContract('integer', int)}, outputs={'value': PortContract('integer', int)},
     reuse=ReuseContract(shareable=False, completed=False))
-small = PreparedPlan('probe', (CommandTask('short', command, {'value': 7}),), (),
-    {'value': ValueRef('short')}, 'probe', 'probe')
 
 with StrategyBox() as box:
+    small = box.prepare(command, inputs={'value': 7})
     begin = perf_counter()
     plan = box.prepare('operation.series.extract_workbook', inputs={'material': material},
         parameters={'source_name': name}, target=SeriesTarget(source))
@@ -104,7 +98,7 @@ with StrategyBox() as box:
     while not handle.done():
         if perf_counter() >= next_check and len(latencies) < args.samples:
             clock = perf_counter()
-            with box.session.run(small) as independent:
+            with box.run(small) as independent:
                 assert independent.outcome == 'succeeded', independent.diagnostics
                 assert independent.output() == 7
             latencies.append(perf_counter() - clock)

@@ -8,7 +8,8 @@ from stratbox.actions.model import CommandDefinition, PortContract, MethodRef, R
 from stratbox.actions.preparation import prepare
 from stratbox.actions.model.immutable import fingerprint
 from stratbox.core.execution.service import ExecutionService, ExecutionSettings
-from stratbox.shared.data.values import EncodedProduct, SourceDataset
+from stratbox.shared.data.products import EncodedProduct
+from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
 from stratbox.shared.identity import ByteIdentity
 
@@ -114,7 +115,7 @@ def test_actual_reachable_helper_defaults_change_execution_reuse(monkeypatch):
     command=replace(definition(),method=MethodRef(__name__+':scientific'))
     catalog=ActionCatalog({command.id:command})
     plan=prepare(command.id,inputs={'value':3},catalog=catalog,build_identity='fixed-build')
-    with ExecutionService() as service:
+    with ExecutionService(build_identity='fixed-build') as service:
         assert service.run(plan,timeout=3).output()==6
         monkeypatch.setattr(scientific_helper,'__defaults__',(3,))
         assert service.run(plan,timeout=3).output()==9

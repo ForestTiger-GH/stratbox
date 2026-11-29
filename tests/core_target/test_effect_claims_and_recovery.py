@@ -175,11 +175,12 @@ def test_checkpoint_dependency_damage_is_rejected_before_opening_action_authorit
 
 @dataclass(frozen=True)
 class CustomAcknowledgement:
+    __semantic_type_id__ = "test.custom_acknowledgement"
     token: str
 
 
 def test_checkpoint_rejects_missing_admitted_codec_before_publishing_destination(tmp_path):
-    types = {__name__ + ':CustomAcknowledgement': CustomAcknowledgement}
+    types = {'test.custom_acknowledgement': CustomAcknowledgement}
     state = FileEffectState(tmp_path / 'live', admitted_types=types)
     current, _ = state.begin(proposed())
     state.put(replace(current, status='confirmed', value=CustomAcknowledgement('exact')))

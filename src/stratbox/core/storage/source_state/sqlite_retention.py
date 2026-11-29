@@ -1,5 +1,6 @@
 """Atomic hot/cold maintenance and physical accounting for SQLiteSourceState."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 
 from pathlib import Path
 from .maintenance import SourceStateRetention, SourceStateMaintenance, record_authority
@@ -43,7 +44,7 @@ class SQLiteRetention:
         """Resume an exact metadata-only index rebuild for an existing checkpoint."""
         from .sqlite import _decode
         if type(limit) is not int or not 1 <= limit <= 10000:
-            raise ValueError('source_state.page_invalid')
+            raise StratboxValueError('source_state.page_invalid')
         with self._lock:
             self._db.execute('BEGIN IMMEDIATE')
             try:
@@ -63,9 +64,12 @@ class SQLiteRetention:
         return row[0] if row else 0
 
     def _cold_reserve(self, count, size):
+        from .errors import SourceStateCapacityExceeded
         old_count, old_size = self._db.execute('SELECT count,bytes FROM cold_usage WHERE singleton=1').fetchone()
-        if old_count + count > self.max_archive_records or old_size + size > self.max_archive_bytes:
-            raise ValueError('source_state.archive_capacity_exhausted')
+        if old_count+count>self.max_archive_records:
+            raise SourceStateCapacityExceeded('archive_records',current=old_count,required=count,limit=self.max_archive_records)
+        if old_size+size>self.max_archive_bytes:
+            raise SourceStateCapacityExceeded('archive_bytes',current=old_size,required=size,limit=self.max_archive_bytes)
         self._db.execute('UPDATE cold_usage SET count=count+?,bytes=bytes+? WHERE singleton=1', (count, size))
 
     @staticmethod
@@ -98,11 +102,11 @@ class SQLiteRetention:
         outside the current projection and records a permanent history horizon.
         """
         if not isinstance(policy, SourceStateRetention):
-            raise TypeError('source_state.retention_policy_required')
+            raise StratboxTypeError('source_state.retention_policy_required')
         with self._lock:
             checkpoint = self.checkpoint(stream_id)
             if checkpoint is None or policy.through > checkpoint.applied_through:
-                raise ValueError('source_state.compaction_cursor_invalid')
+                raise StratboxValueError('source_state.compaction_cursor_invalid')
             self._db.execute('BEGIN IMMEDIATE')
             try:
                 result = self._maintain(stream_id, policy)
@@ -239,7 +243,7 @@ class SQLiteRetention:
         with self._lock:
             count = self._db.execute('SELECT count(*) FROM checkpoints').fetchone()[0]
             if count > 10000:
-                raise ValueError('source_state.recovery_stream_limit')
+                raise StratboxValueError('source_state.recovery_stream_limit')
             from .sqlite import _decode
             checkpoints = [_decode(row[0]) for row in self._db.execute('SELECT payload FROM checkpoints ORDER BY stream')]
             return {'provider_id': self.provider_id, 'checkpoints': tuple(checkpoints),
@@ -251,7 +255,7 @@ class SQLiteRetention:
         """Stream dependencies under a host-owned quiescent recovery cut."""
         from .sqlite import _decode
         if type(page_size) is not int or not 1 <= page_size <= 10000:
-            raise ValueError('source_state.page_invalid')
+            raise StratboxValueError('source_state.page_invalid')
         after = ('', '')
         while True:
             with self._lock:

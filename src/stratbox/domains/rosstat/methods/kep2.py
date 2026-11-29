@@ -5,6 +5,7 @@ cells remain a separate physical extract. No filename implies an observation
 period; no published index is converted into a growth rate here.
 """
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
@@ -16,7 +17,7 @@ from .types import Kep2Settings, SourceTable, RowDecision, SectionEvidence, Sour
 from ..common.kep2 import KEP2_INDICATORS, KEP2_MEASURES, KEP2_RULES_ID
 
 
-class Kep2Error(ValueError):
+class Kep2Error(StratboxValueError):
     pass
 
 

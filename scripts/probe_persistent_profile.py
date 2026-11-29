@@ -27,8 +27,9 @@ from stratbox.core.observability.journal.stream import FileJournal
 from stratbox.core.recovery import restore_recovery_package, validate_recovery_package
 from stratbox.core.storage.readable import scan_identity
 from stratbox.sdk import LocalProfile, PersistentLimits
-from stratbox.shared.data.materials import RetainedRepresentation
-from stratbox.shared.data.values import ByteIdentity, RequestSpec
+from stratbox.shared.data.materials.acquisition import RetainedRepresentation
+from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.data.materials.acquisition import RequestSpec
 
 
 SOURCE = "probe.rolling"

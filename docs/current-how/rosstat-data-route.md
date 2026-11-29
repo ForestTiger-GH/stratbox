@@ -32,7 +32,7 @@ cuts the preceding work from the prepared plan.
 ```python
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 original = Material(workbook_bytes, source_id="rosstat.short_term_indicators",
                     metadata={"issue_id": "2026-08", "asset_id": "main_workbook"})
@@ -101,4 +101,4 @@ commands. An unknown delivery remains in `RunResult.effects`; it does not
 invalidate an already accepted source dataset or authorize blind resend.
 
 See [publication evidence](rosstat-publications.md) and
-[catalog responsibilities](rosstat-capability-migration.md).
+[catalog responsibilities](rosstat-action-migration.md).

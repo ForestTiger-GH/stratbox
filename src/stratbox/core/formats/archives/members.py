@@ -1,6 +1,7 @@
 """Bounded archive inventory and selected member streams."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -17,7 +18,7 @@ from stratbox.core.limits import BudgetError, BudgetMeter
 from stratbox.core.storage.bytes import OutputBuffer
 
 
-class ArchiveError(ValueError):
+class ArchiveError(StratboxValueError):
     pass
 
 

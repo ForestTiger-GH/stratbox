@@ -45,7 +45,7 @@ or complete publication history.
 
 ```python
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 with StrategyBox() as box:
     result = box.invoke(
@@ -141,5 +141,5 @@ Synthetic historical XLS/XLSX fixtures exercise reviewed layout rules, sparse
 coverage, exact numbers and source invariants. They do not certify every
 publication ever issued. A newly observed layout needs actual source material,
 reviewed geometry and corresponding scientific assertions before expanding
-semantic coverage. See the [binding reference](fns-capability-migration.md) and
+semantic coverage. See the [binding reference](fns-action-migration.md) and
 the [common invocation lifecycle](action-session.md).

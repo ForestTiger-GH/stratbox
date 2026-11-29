@@ -1,4 +1,5 @@
 """Stable metadata and table identities for prepared SORS values."""
+from stratbox.shared.errors import StratboxValueError
 from dataclasses import asdict, fields, dataclass, replace
 from decimal import Decimal
 from stratbox.shared.identity import ByteIdentity
@@ -19,7 +20,7 @@ def source_uses(value):
         return value.source_bundle.source_uses if value.source_bundle is not None else ()
     if isinstance(value, SorsCrosswalkResult):
         return source_uses(value.strict_result) if value.strict_result is not None else ()
-    raise ValueError("sors.source_context_value_invalid")
+    raise StratboxValueError("sors.source_context_value_invalid")
 
 
 def parameters(value):
@@ -64,6 +65,7 @@ def retained_fingerprint(value):
 @dataclass(frozen=True, slots=True)
 class SorsContentEvidence:
     """Exact retained content and actual source receipts, with no release counters."""
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.identity.sors_content_evidence'
     output: ByteIdentity
     inputs: tuple[UsedInputReceipt, ...] = ()
 
@@ -81,6 +83,6 @@ def validate_content(value):
     from stratbox.shared.identity import ByteIdentity
     evidence = getattr(value, "evidence", None)
     if not isinstance(evidence, SorsContentEvidence):
-        raise ValueError("sors.content_evidence_required")
+        raise StratboxValueError("sors.content_evidence_required")
     if evidence.output != ByteIdentity.of(retained_fingerprint(value).encode("ascii")):
-        raise ValueError("sors.content_identity_mismatch")
+        raise StratboxValueError("sors.content_identity_mismatch")

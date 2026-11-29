@@ -6,7 +6,8 @@ from stratbox.core.storage.datasets.stores import FileDatasetStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.history import RevisionPolicy
 from stratbox.shared.data.selection import ObservationQuery
-from stratbox.shared.data.values import SourceDataset, fingerprint
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def original(issue, value, period="2026-01"):

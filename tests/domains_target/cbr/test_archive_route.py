@@ -3,7 +3,7 @@ import pytest
 
 from stratbox.core.formats.archives.members import zip_bytes
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 from tests.unit.macrobanks.cbr_forms.support import character_dbf
 
 SOURCE="cbr.reporting_forms.f802"

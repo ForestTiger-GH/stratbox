@@ -9,8 +9,11 @@ from stratbox.core.execution.effect_state import FileEffectState
 from stratbox.core.execution.service import ExecutionSettings
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.materials import NamedEffectIntent, NamedMaterialReceipt, StagedMaterialRef
-from stratbox.shared.data.values import Assessment, Material, SourceDataset
+from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
+from stratbox.shared.data.materials.carriers import StagedMaterialRef
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.identity import ByteIdentity
 
 
@@ -110,7 +113,7 @@ def test_read_pack_commit_release_and_reconcile_remain_bounded(tmp_path):
         assert output(inspected, "inventory").parent_identity == reference.identity
         forged = replace(reference, lineage=(*reference.lineage, "invented-derivation"))
         rejected = box.invoke("command.release.assemble", inputs={"members": (forged,)})
-        assert rejected.outcome == "failed" and "release.logical_lineage_conflict" in rejected.diagnostics
+        assert rejected.outcome == "failed" and "release.logical_lineage_conflict" in rejected.diagnostic_codes
 
 
 def test_named_create_and_compare_replace_preserve_conflicting_destinations(tmp_path):
@@ -294,7 +297,7 @@ def test_retained_representation_preserves_partial_assessment_without_relabeling
                     restored = output(decoded, "value")
                     assert restored.assessment == partial
                 with box.invoke("command.release.assemble", inputs={"members": (alias,)}) as rejected:
-                    assert rejected.outcome == "failed" and "release.assessment_conflict" in rejected.diagnostics
+                    assert rejected.outcome == "failed" and "release.assessment_conflict" in rejected.diagnostic_codes
                 changed = replace(product, assessment=Assessment())
                 with box.invoke("command.artifact.commit", inputs={"material": changed, "destination": "objects"}) as reused:
                     assert output(reused, "reference") == reference

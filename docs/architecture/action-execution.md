@@ -21,10 +21,10 @@ coverage of every historical publisher layout.
 
 | Owner | Responsibility |
 | --- | --- |
-| `capabilities/model` | Four kinds, semantic ports, graph constructs and static domain records. |
-| `capabilities/commands` | One authored standard command catalog. |
-| `capabilities/operations`, `scenarios`, `cascades` | Source-independent graphs and purpose contracts. |
-| `capabilities/preparation`, `plan` | Exact specialization, closure and prepared logical/physical work. |
+| `actions/model` | Four kinds, semantic ports, graph constructs and static domain records. |
+| `actions/commands` | Individual authored definitions and an explicit import manifest. |
+| `actions/operations`, `scenarios`, `cascades` | Source-independent graphs and purpose contracts. |
+| `actions/preparation`, `plan` | Exact specialization, closure and prepared logical/physical work. |
 | `domains/<publisher>` | Series facts, shared rules and scientific methods. |
 | `core` | Providers, direct execution, resources, values, effects and journals. |
 | `sdk` | One discovery and invocation facade. |
@@ -38,7 +38,8 @@ different promise requires a distinct standard action or composition.
 Each domain exports `DOMAIN` with immutable `common`, `series`, `calculations`
 and `products` mappings. A `SeriesSpec` describes a continuing logical table,
 its publication relationship, semantics and command entries. Each `CommandSpec`
-contains a `MethodRef`, narrow immutable settings and applicability conditions.
+contains a `MethodRef`, narrow immutable settings, typed caller parameters,
+owned expected error refs and applicability conditions.
 
 The outside preparer selects the target record and the entry for the requested
 action. Common constants and settings are referenced directly. There is no second
@@ -91,3 +92,19 @@ under `core/commands`; all use the same execution context and effect protocol.
 Only Stratbox has a release version. Rules, references and material are pinned
 by exact content/build identities and factual dates, not independent component
 release counters.
+
+## 5. Coherent fundamental contracts
+
+An immutable `CatalogSnapshot` combines actions, domains and error definitions,
+validates their references and caches derived call/error/effect/provider bounds.
+`InvocationRequest` is normalized into an `ActionIntent`; preparation constructs
+and validates the complete `PreparedPlan` before sealing its content identity.
+Actual provider/resource selection creates an `ExecutionBinding`. An
+`AdmissionContext` carries that binding through root, dynamic-instance and
+concrete-effect checks. All four callable kinds use this same path.
+
+Typed `Diagnostic` occurrences preserve safe context and causal references.
+Stable semantic type tokens and explicit wire/storage epochs replace dependence
+on Python module locations. The [implementation guide](../current-how/actions-and-fundamental-contracts.md)
+owns detailed APIs; the [cutover procedure](../current-how/wave-i-storage-cutover.md)
+owns transition of installed profiles.

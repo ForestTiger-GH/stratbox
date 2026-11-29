@@ -8,6 +8,7 @@ import numpy as np
 
 @dataclass(frozen=True, slots=True)
 class PublicationInterval:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.publication.rounding.publication_interval'
     lower: float
     upper: float
     lower_attained: bool = True
@@ -28,6 +29,7 @@ class PublicationInterval:
 
 @dataclass(frozen=True, slots=True)
 class RoundingPolicy:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.publication.rounding.rounding_policy'
     step: float = 1.0
     tolerance: float = 1e-8
 

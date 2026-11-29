@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 @dataclass(frozen=True)
 class IndustryApkCalculationResult:
     """Результат добавления расчетной отрасли ``АПК`` в поток."""
+    __semantic_type_id__ = 'domain.cbr.calculations.industry.contracts.industry_apk_calculation_result'
 
     industry: IndustrySpec
     source_industry_codes: tuple[str, ...]

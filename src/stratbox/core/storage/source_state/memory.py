@@ -1,12 +1,14 @@
 """Bounded transactional in-memory projection for finite application sessions."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 import json
 from threading import RLock
 
-from stratbox.shared.data.values import canonical_tree
+from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.processing import RetainedOutput, SourceObservation, SourceStateSnapshot, StateProjectionCheckpoint
 from .ports import normalize_keys, matches, validate_page, next_checkpoint, record_id, current_key, current_order, detached, linked_output
+from .errors import SourceStateCapacityExceeded
 
 
 class MemorySourceState:
@@ -14,7 +16,7 @@ class MemorySourceState:
 
     def __init__(self, *, max_records=100000, max_bytes=64 * 1024 * 1024):
         if type(max_records) is not int or max_records < 1 or type(max_bytes) is not int or max_bytes < 1:
-            raise ValueError('source_state.limits_invalid')
+            raise StratboxValueError('source_state.limits_invalid')
         self.max_records, self.max_bytes = max_records, max_bytes
         self._checkpoints, self._records, self._authority, self._links, self._current = {}, {}, {}, {}, {}
         self._lock = RLock()
@@ -32,7 +34,7 @@ class MemorySourceState:
                 if value.sequence <= applied:
                     continue
                 if not page.after < value.sequence <= page.scanned_through:
-                    raise ValueError('source_state.record_outside_page')
+                    raise StratboxValueError('source_state.record_outside_page')
                 rows[(page.stream_id, record_id(value))] = detached(value)
                 pointer = (page.stream_id, current_key(value))
                 previous_id = current.get(pointer)
@@ -41,16 +43,20 @@ class MemorySourceState:
             for kind, identity, sequence in authority:
                 if sequence > applied:
                     if not page.after < sequence <= page.scanned_through or kind not in {'certificate', 'source_use', 'acquisition'}:
-                        raise ValueError('source_state.authority_outside_page')
+                        raise StratboxValueError('source_state.authority_outside_page')
                     authorities[(page.stream_id, kind, identity)] = sequence
             for accepted_id, reference, sequence in retention_links:
                 if sequence > applied:
                     links[(page.stream_id, accepted_id)] = detached(reference)
-            if len(rows) + len(authorities) + len(links) > self.max_records:
-                raise ValueError('source_state.capacity_exhausted')
+            projected = len(rows)+len(authorities)+len(links)
+            if projected > self.max_records:
+                current = len(self._records)+len(self._authority)+len(self._links)
+                raise SourceStateCapacityExceeded('records',current=current,required=projected-current,limit=self.max_records)
             size = len(json.dumps(canonical_tree((tuple(rows.values()), tuple(authorities), tuple(links.values()))), separators=(',', ':')).encode())
             if size > self.max_bytes:
-                raise ValueError('source_state.byte_capacity_exhausted')
+                current = len(json.dumps(canonical_tree((tuple(self._records.values()),tuple(self._authority),
+                    tuple(self._links.values()))),separators=(',',':')).encode())
+                raise SourceStateCapacityExceeded('bytes',current=current,required=max(0,size-current),limit=self.max_bytes)
             self._records, self._authority, self._links, self._current = rows, authorities, links, current
             checkpoint = next_checkpoint(page, previous)
             self._checkpoints[page.stream_id] = checkpoint
@@ -59,7 +65,7 @@ class MemorySourceState:
     def read(self, keys, *, stream_id, minimum_applied_through=0, limit=1000, after=None, view='current'):
         keys = normalize_keys(keys)
         if type(limit) is not int or not 1 <= limit <= 10000 or view not in {'current', 'history'}:
-            raise ValueError('source_state.page_invalid')
+            raise StratboxValueError('source_state.page_invalid')
         with self._lock:
             checkpoint = self._checkpoints.get(stream_id) or StateProjectionCheckpoint(stream_id, 0, coverage_complete=False)
             selected_ids = {key for (stream, _), key in self._current.items() if stream == stream_id} if view == 'current' else None
@@ -109,7 +115,7 @@ class MemorySourceState:
         with self._lock:
             checkpoint = self._checkpoints.get(stream_id)
             if checkpoint is None or type(through) is not int or not 0 <= through <= checkpoint.applied_through:
-                raise ValueError('source_state.compaction_cursor_invalid')
+                raise StratboxValueError('source_state.compaction_cursor_invalid')
             removed = 0
             affected = set()
             represented_values = {value.represents_value_identity for (stream, _), value in self._records.items()

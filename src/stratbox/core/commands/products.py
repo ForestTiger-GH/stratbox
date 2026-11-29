@@ -3,7 +3,8 @@ from __future__ import annotations
 from io import StringIO
 import csv
 import json
-from stratbox.shared.data.values import EncodedProduct, SourceDataset, View
+from stratbox.shared.data.products import EncodedProduct, View
+from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.selection import ObservationQuery, select_observations
 from ._settings import _get, _option
 

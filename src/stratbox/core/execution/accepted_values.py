@@ -4,14 +4,18 @@ The journal contains identities and qualified references, never native tables,
 temporary tokens, request credentials, or complete input/output payloads.
 """
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import replace
 
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
-from stratbox.shared.data.values import (
-    Assessment, EncodedProduct, FetchEvidence, IdentifiedMaterial,
-    ImmutableMaterialRef, ReadEvidence, SnapshotRef, fingerprint,
-)
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.products import EncodedProduct
+from stratbox.shared.data.materials.acquisition import FetchEvidence, ReadEvidence
+from stratbox.shared.data.materials.attribution import IdentifiedMaterial
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.datasets.models import SnapshotRef
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def _unique(values):
@@ -77,9 +81,9 @@ def accepted_record(service, run, task, name, value, inputs, *, value_identity, 
             'observed'))
     uses, trusted = _unique(uses), _unique(trusted)
     if len(uses) > 10000 or len(trusted) > 10000:
-        raise ValueError('value.source_metadata_limit')
+        raise StratboxValueError('value.source_metadata_limit')
     certificates = tuple(getattr(value, 'validation_certificates', ()))
-    from stratbox.shared.data.values import SourceDataset
+    from stratbox.shared.data.datasets.models import SourceDataset
     if isinstance(value, SourceDataset):
         from stratbox.shared.data.history import history_certificate_dependencies
         dependencies.update(history_certificate_dependencies(value))
@@ -97,7 +101,7 @@ def accepted_record(service, run, task, name, value, inputs, *, value_identity, 
             checker = getattr(service.providers.get('source_state'), 'has_validation_certificate', None)
             return bool(checker and checker(certificate_id))
         if not all(authority(certificate) for certificate in certificates) or not verify_history_certificates(value, authority):
-            raise ValueError('validation.certificate_authority_or_binding_required')
+            raise StratboxValueError('validation.certificate_authority_or_binding_required')
     return {'id': fingerprint((run.run_id, task.spec.task_id, name, value_identity)),
             'value_identity': value_identity,
             'basis': basis, 'source_uses': uses, 'trusted_source_uses': trusted,

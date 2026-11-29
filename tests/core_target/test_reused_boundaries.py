@@ -1,4 +1,5 @@
 """Every shared or cached consumer retains its own logical byte obligations."""
+from plan_helpers import authored_plan
 from dataclasses import replace
 from threading import Event
 from time import monotonic, sleep
@@ -8,11 +9,12 @@ import pytest
 from stratbox.actions.model import MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
 from stratbox.core.execution.service import ExecutionService, ExecutionSettings
+from stratbox.core.execution.effect_state import FileEffectState
 from stratbox.core.limits import ExecutionBudget
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.materials import StagedMaterialRef
-from stratbox.shared.data.values import ImmutableMaterialRef, Material
+from stratbox.shared.data.materials.carriers import StagedMaterialRef
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, Material
 
 
 ENTERED, RELEASE = Event(), Event()
@@ -61,8 +63,8 @@ def command(kind, *, gated=False):
 
 
 def plan(tasks, outputs=None):
-    return PreparedPlan("reused.boundary", tuple(tasks), (),
-        outputs or {"value": ValueRef(tasks[-1].task_id)}, "reused.boundary", "test")
+    return authored_plan(PreparedPlan("reused.boundary", tuple(tasks), (),
+        outputs or {"value": ValueRef(tasks[-1].task_id)}, "reused.boundary", "test"))
 
 
 def prefix_task(resource):
@@ -107,8 +109,8 @@ def test_shared_stage_consumer_cannot_bypass_its_cumulative_boundary_limit(resou
         with first.result(3) as producer, second.result(3) as consumer:
             assert producer.outcome == "succeeded", producer.diagnostics
             assert consumer.outcome == "failed"
-            assert "budget." + resource in consumer.diagnostics
-            assert "execution.coordinator_failed" not in consumer.diagnostics
+            assert "budget." + resource in consumer.diagnostic_codes
+            assert "execution.coordinator_failed" not in consumer.diagnostic_codes
             assert not consumer.outputs
             assert consumer.resources.get("temporary_bytes", 0) == 0
         if original is not None:
@@ -127,7 +129,7 @@ def test_cached_boundary_is_charged_again_and_cannot_bypass_consumer_budget(reso
         with service.run(plan((prefix_task(resource),
                 CommandTask("work", work, inputs, deps=("prefix",))))) as reused:
             assert reused.outcome == "failed"
-            assert "budget." + resource in reused.diagnostics
+            assert "budget." + resource in reused.diagnostic_codes
             assert not reused.outputs
         assert CALLS == [kind]
         with service.run(plan((CommandTask("work", work, inputs),))) as fresh_run:
@@ -138,12 +140,14 @@ def test_cached_boundary_is_charged_again_and_cannot_bypass_consumer_budget(reso
 @pytest.mark.parametrize("reuse", ["producer", "shared", "cached"])
 def test_retained_body_size_counts_for_every_logical_input_boundary(tmp_path, reuse):
     settings = ExecutionSettings(run_limits=ExecutionBudget(input_bytes=80000))
-    with StrategyBox(providers={"filestore": LocalFileStore(tmp_path)}, settings=settings) as box:
+    store = LocalFileStore(tmp_path)
+    providers = {"filestore": store, "effect_state": FileEffectState(tmp_path / 'effects')}
+    with StrategyBox(providers=providers, settings=settings) as box, \
+            ExecutionService(providers=providers, settings=settings) as service:
         with box.invoke("command.artifact.commit", inputs={"material": Material(b"x" * PAYLOAD_SIZE),
                 "destination": "objects"}) as retained:
             assert retained.outcome == "succeeded", retained.diagnostics
             reference = retained.output("reference")
-        service = box.session
         work = command("retained_read", gated=reuse == "shared")
         inputs = {"material": reference}
         first = None
@@ -164,7 +168,7 @@ def test_retained_body_size_counts_for_every_logical_input_boundary(tmp_path, re
             RELEASE.set()
         with second.result(3) as rejected:
             assert rejected.outcome == "failed"
-            assert "budget.input_bytes" in rejected.diagnostics
+            assert "budget.input_bytes" in rejected.diagnostic_codes
             assert not rejected.outputs
         if reuse == "shared":
             with first.result(3) as result:
@@ -173,13 +177,15 @@ def test_retained_body_size_counts_for_every_logical_input_boundary(tmp_path, re
 
 
 def test_compact_aliases_of_one_retained_body_count_once_per_input_boundary(tmp_path):
-    with StrategyBox(providers={"filestore": LocalFileStore(tmp_path)}) as box:
+    store = LocalFileStore(tmp_path)
+    providers = {"filestore": store, "effect_state": FileEffectState(tmp_path / 'effects')}
+    with StrategyBox(providers=providers) as box, ExecutionService(providers=providers) as service:
         with box.invoke("command.artifact.commit", inputs={"material": Material(b"x" * PAYLOAD_SIZE,
                 metadata={"filename": "source.dat"}), "destination": "objects"}) as retained:
             assert retained.outcome == "succeeded", retained.diagnostics
             reference = retained.output("reference")
         alias = replace(reference, metadata={}, lineage=(), source_uses=())
-        with box.session.run(plan((CommandTask("work", command("retained_read"),
+        with service.run(plan((CommandTask("work", command("retained_read"),
                 {"material": reference, "alias": alias}),))) as result:
             assert result.outcome == "succeeded", result.diagnostics
             assert PAYLOAD_SIZE <= result.resources["input_bytes"] < 2 * PAYLOAD_SIZE

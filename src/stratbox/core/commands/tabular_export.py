@@ -1,12 +1,15 @@
 """Strict physical DBF-to-CSV export with streamed preservation evidence."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 import csv
 import json
 
 from stratbox.core.formats.dbf_lossless import DBFReader
 from stratbox.shared.data.dbf import DBFPreservationPolicy
-from stratbox.shared.data.values import Assessment, canonical_tree, fingerprint
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.identity import fingerprint
 from ._physical import material_properties, open_material, physical_material, representation_writer
 from ._settings import _option
 
@@ -41,11 +44,11 @@ def dbf_export_csv(inputs, settings, context):
     material, properties = physical_material(value), material_properties(value)
     policy = inputs.get("policy", _option(context, settings, "policy", None))
     if not isinstance(policy, DBFPreservationPolicy):
-        raise ValueError("dbf.explicit_preservation_policy_required")
+        raise StratboxValueError("dbf.explicit_preservation_policy_required")
     encoding, basis, scope = dbf_encoding(policy, value)
     placement = _option(context, settings, "placement", "staged")
     if placement not in {"buffered", "staged"}:
-        raise ValueError("material.placement_invalid")
+        raise StratboxValueError("material.placement_invalid")
     max_csv = _option(context, settings, "max_csv_bytes", 64 * 1024**3 if placement == "staged" else 32 * 1024**2)
     max_evidence = _option(context, settings, "max_evidence_bytes", 2 * 1024**3 if placement == "staged" else 8 * 1024**2)
     max_records = _option(context, settings, "max_records", 5_000_000)

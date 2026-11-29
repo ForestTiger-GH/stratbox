@@ -22,6 +22,7 @@ from stratbox.domains.cbr.calculations.sors.strict.reduction import assign_conne
 
 @dataclass(frozen=True)
 class StrictCompilation:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.strict.compiler.strict_compilation'
     problem: SorsLinearProblem
     target_catalog_grid: pd.DataFrame
 

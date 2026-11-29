@@ -8,6 +8,7 @@ from datetime import date
 
 @dataclass(frozen=True, slots=True)
 class Publication:
+    __semantic_type_id__ = 'domain.cbr.common.contracts.publication'
     series_id: str
     family_id: str
     title: str
@@ -34,6 +35,7 @@ class Publication:
 
 @dataclass(frozen=True, slots=True)
 class Semantics:
+    __semantic_type_id__ = 'domain.cbr.common.contracts.semantics'
     period_model: str
     grain: tuple[str, ...]
     scope: str
@@ -41,6 +43,7 @@ class Semantics:
 
 @dataclass(frozen=True, slots=True)
 class TableVariant:
+    __semantic_type_id__ = 'domain.cbr.common.contracts.table_variant'
     variant_id: str
     sheet_pattern: str
     role: str
@@ -54,6 +57,7 @@ class TableVariant:
 
 @dataclass(frozen=True, slots=True)
 class CorporateMeaning:
+    __semantic_type_id__ = 'domain.cbr.common.contracts.corporate_meaning'
     publisher_code: str
     layout: str
     row_dimension: str
@@ -63,6 +67,7 @@ class CorporateMeaning:
 
 @dataclass(frozen=True, slots=True)
 class StatisticalSettings:
+    __semantic_type_id__ = 'domain.cbr.common.contracts.statistical_settings'
     series_id: str
     variants: tuple[TableVariant, ...]
     source_kind: str = "workbook"
@@ -72,6 +77,7 @@ class StatisticalSettings:
 
 @dataclass(frozen=True, slots=True)
 class FormSettings:
+    __semantic_type_id__ = 'domain.cbr.common.contracts.form_settings'
     series_id: str
     code: str
     numeric_fields: tuple[str, ...] = ()
@@ -86,12 +92,14 @@ class FormSettings:
 
 @dataclass(frozen=True, slots=True)
 class FamilySettings:
+    __semantic_type_id__ = 'domain.cbr.common.contracts.family_settings'
     series_id: str
     kind: str
 
 
 @dataclass(frozen=True, slots=True)
 class SourceRequirement:
+    __semantic_type_id__ = 'domain.cbr.common.contracts.source_requirement'
     series_id: str
     formats: tuple[str, ...]
     issue_required: bool = False
@@ -104,6 +112,7 @@ class SourceRequirement:
 
 @dataclass(frozen=True, slots=True)
 class SourceContentEvidence:
+    __semantic_type_id__ = 'domain.cbr.common.contracts.source_content_evidence'
     output: object
     inputs: tuple[object, ...]
     context_identity: str | None = None
@@ -111,6 +120,7 @@ class SourceContentEvidence:
 
 @dataclass(frozen=True, slots=True)
 class SubjectBinding:
+    __semantic_type_id__ = 'domain.cbr.common.contracts.subject_binding'
     source_namespace: str
     source_id: str
     target_namespace: str
@@ -122,6 +132,7 @@ class SubjectBinding:
 
 @dataclass(frozen=True, slots=True)
 class MappingRules:
+    __semantic_type_id__ = 'domain.cbr.common.contracts.mapping_rules'
     series_id: str
     subjects: tuple[tuple[str, str, str], ...] = ()
     metrics: tuple[tuple[str, str], ...] = ()

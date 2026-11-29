@@ -22,6 +22,7 @@ from stratbox.domains.cbr.calculations.sors.strict.certification import certify_
 
 @dataclass(frozen=True)
 class _ScenarioExecution:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.crosswalk.analysis._scenario_execution'
     scenario_id: str
     status: str
     grid: pd.DataFrame

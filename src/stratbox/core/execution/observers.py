@@ -4,14 +4,8 @@ from dataclasses import dataclass
 from threading import Condition, Thread
 
 from .owned_values import _size
-
-
-@dataclass(frozen=True)
-class ObserverDiagnostic:
-    code: str
-    stream_id: str
-    sequence: int
-    run_id: str
+from .errors import diagnostic_for, normalize_exception
+from stratbox.shared.errors import Diagnostic, DiagnosticLocation
 
 
 @dataclass(frozen=True)
@@ -24,10 +18,11 @@ class ObserverStatus:
     failed: int
     dropped: int
     closed: bool
-    diagnostics: tuple[ObserverDiagnostic, ...]
+    diagnostics: tuple[Diagnostic, ...]
     history_truncated: bool
     first_missed: tuple[str,int] | None
     active_coordinate: tuple[str,int] | None
+    diagnostics_omitted_count: int = 0
 
     @property
     def replay_after(self):
@@ -37,28 +32,40 @@ class ObserverStatus:
             if coordinate is not None:
                 starts[coordinate[0]] = min(starts.get(coordinate[0],coordinate[1]-1),coordinate[1]-1)
         for item in self.diagnostics:
-            starts[item.stream_id] = min(starts.get(item.stream_id,item.sequence-1),item.sequence-1)
+            stream_id, sequence = item.context.get('stream_id'), item.context.get('sequence')
+            if stream_id is not None and sequence is not None:
+                starts[stream_id] = min(starts.get(stream_id,sequence-1),sequence-1)
         return tuple(sorted(starts.items()))
 
 
 class ObserverDispatcher:
     """One daemon callback lane; a stuck callback never spawns replacements."""
-    def __init__(self, callback, *, capacity, byte_capacity, diagnostic_capacity):
+    def __init__(self, callback, *, capacity, byte_capacity, diagnostic_capacity, error_catalog=None):
         self._callback = callback
+        self._error_catalog = error_catalog
         self._capacity, self._byte_capacity = capacity, byte_capacity
         self._condition = Condition()
         self._queue, self._diagnostics = deque(), deque(maxlen=diagnostic_capacity)
         self._bytes = self._delivered = self._failed = self._dropped = 0
         self._active_bytes = 0
+        self._diagnostics_omitted_count = 0
         self._first_missed = self._active_coordinate = None
         self._closed = self._active = self._truncated = False
         self._thread = Thread(target=self._dispatch,name="stratbox-observer",daemon=True)
         self._thread.start()
 
-    def _miss(self, fact, code):
+    def _miss(self, fact, code, error=None):
         if self._first_missed is None: self._first_missed = (fact.stream_id,fact.sequence)
-        if len(self._diagnostics) == self._diagnostics.maxlen: self._truncated = True
-        self._diagnostics.append(ObserverDiagnostic(code,fact.stream_id,fact.sequence,fact.run_id))
+        location = DiagnosticLocation(run_id=fact.run_id,stage='observation')
+        causes = normalize_exception(error,catalog=self._error_catalog,location=location) if error else ()
+        occurrence = diagnostic_for(code,catalog=self._error_catalog,location=location,
+            context={'stream_id':fact.stream_id,'sequence':fact.sequence},
+            cause_refs=tuple(item.diagnostic_id for item in causes[-1:]))
+        for item in (*causes,occurrence):
+            if len(self._diagnostics) == self._diagnostics.maxlen:
+                self._truncated = True
+                self._diagnostics_omitted_count += 1
+            self._diagnostics.append(item)
 
     def offer(self, fact):
         size = _size(fact)
@@ -80,10 +87,10 @@ class ObserverDispatcher:
                 self._active_coordinate = (fact.stream_id,fact.sequence)
             try:
                 self._callback(fact)
-            except BaseException:
+            except Exception as error:
                 with self._condition:
                     self._failed += 1
-                    self._miss(fact,"observation.optional_sink_failed")
+                    self._miss(fact,"observation.optional_sink_failed",error)
             else:
                 with self._condition: self._delivered += 1
             finally:
@@ -98,7 +105,7 @@ class ObserverDispatcher:
         with self._condition:
             return ObserverStatus(len(self._queue),self._bytes,self._active,self._active_bytes,self._delivered,
                 self._failed,self._dropped,self._closed,tuple(self._diagnostics),self._truncated,
-                self._first_missed,self._active_coordinate)
+                self._first_missed,self._active_coordinate,self._diagnostics_omitted_count)
 
     def close(self):
         """Detach queued facts immediately; an active optional callback is not joined."""

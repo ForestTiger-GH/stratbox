@@ -14,7 +14,9 @@ from stratbox.domains.cbr.products.specifications import ProductSettings
 from stratbox.domains.cbr.series.reporting_forms import F101_TABLE, F135_TABLE, F805_TABLE
 from stratbox.shared.data.selection import SubjectChoice
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
-from stratbox.shared.data.values import DBFField, DBFRecord, DbfEvidence, Material, SourceDataset
+from stratbox.shared.data.dbf import DBFField, DBFRecord, DbfEvidence
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.datasets.models import SourceDataset
 
 
 DAY = "2026-04-01"

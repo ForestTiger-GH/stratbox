@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, slots=True)
 class KepIndicator:
+    __semantic_type_id__ = 'domain.rosstat.common.kep2.kep_indicator'
     id: str
     label: str
     titles: tuple[str, ...]

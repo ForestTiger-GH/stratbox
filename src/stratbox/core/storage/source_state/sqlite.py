@@ -1,15 +1,19 @@
 """Transactional persistent projection with indexed keys and bounded pages."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 import json
 from pathlib import Path
 import sqlite3
 from threading import RLock
 
-from stratbox.shared.data.values import canonical_tree, restore_tree
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.data.processing import RetainedOutput, SourceObservation, SourceStateSnapshot, StateProjectionCheckpoint
 from .ports import normalize_keys, validate_page, next_checkpoint, record_id, current_key, current_order, linked_output
 from .sqlite_retention import SQLiteRetention
+from .errors import SourceStateCapacityExceeded
+from stratbox.core.storage.schema import validate_sqlite_schema, claim_sqlite_schema
 
 
 def _encode(value):
@@ -28,13 +32,15 @@ class SQLiteSourceState(SQLiteRetention):
                  max_archive_bytes=4 * 1024 * 1024 * 1024):
         if any(type(value) is not int or value < 1 for value in (max_records, max_bytes, max_record_bytes,
                                                               max_archive_records, max_archive_bytes)):
-            raise ValueError('source_state.limits_invalid')
+            raise StratboxValueError('source_state.limits_invalid')
         self.path = Path(path).resolve()
+        validate_sqlite_schema(self.path, 'source_state')
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.max_records, self.max_bytes, self.max_record_bytes = max_records, max_bytes, max_record_bytes
         self.max_archive_records, self.max_archive_bytes = max_archive_records, max_archive_bytes
         self._lock = RLock()
         self._db = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
+        claim_sqlite_schema(self._db, 'source_state')
         self._db.execute('PRAGMA journal_mode=WAL')
         self._db.execute('PRAGMA synchronous=FULL')
         self._db.executescript('''
@@ -63,10 +69,6 @@ class SQLiteSourceState(SQLiteRetention):
             CREATE TABLE IF NOT EXISTS usage(singleton INTEGER PRIMARY KEY CHECK(singleton=1), count INTEGER NOT NULL, bytes INTEGER NOT NULL);
             INSERT OR IGNORE INTO usage VALUES(1,0,0);
         ''')
-        if 'sequence' not in {row[1] for row in self._db.execute('PRAGMA table_info(retention_links)')}:
-            # An older checkpoint did not retain the link's acceptance position.
-            # Preserve it outside every finite retirement cut until rebuilt.
-            self._db.execute('ALTER TABLE retention_links ADD COLUMN sequence INTEGER NOT NULL DEFAULT 9223372036854775807')
         self._initialize_retention()
 
     def checkpoint(self, stream_id):
@@ -76,11 +78,13 @@ class SQLiteSourceState(SQLiteRetention):
 
     def _reserve(self, old_size, new_size, *, added=False):
         if new_size > self.max_record_bytes:
-            raise ValueError('source_state.record_limit')
+            raise SourceStateCapacityExceeded('record_bytes',current=0,required=new_size,limit=self.max_record_bytes)
         count, size = self._db.execute('SELECT count,bytes FROM usage WHERE singleton=1').fetchone()
+        if count+int(added)>self.max_records:
+            raise SourceStateCapacityExceeded('records',current=count,required=int(added),limit=self.max_records)
+        if size+new_size-old_size>self.max_bytes:
+            raise SourceStateCapacityExceeded('bytes',current=size,required=new_size-old_size,limit=self.max_bytes)
         count, size = count + int(added), size + new_size - old_size
-        if count > self.max_records or size > self.max_bytes:
-            raise ValueError('source_state.capacity_exhausted')
         self._db.execute('UPDATE usage SET count=?,bytes=? WHERE singleton=1', (count, size))
 
     def apply_page(self, page, records=(), authority=(), retention_links=()):
@@ -93,7 +97,7 @@ class SQLiteSourceState(SQLiteRetention):
                     if value.sequence <= applied:
                         continue
                     if not page.after < value.sequence <= page.scanned_through:
-                        raise ValueError('source_state.record_outside_page')
+                        raise StratboxValueError('source_state.record_outside_page')
                     encoded, key = _encode(value), record_id(value)
                     cold = self._db.execute('SELECT * FROM cold_records WHERE stream=? AND record_id=?', (page.stream_id, key)).fetchone()
                     if cold is not None:
@@ -117,7 +121,7 @@ class SQLiteSourceState(SQLiteRetention):
                     if sequence <= applied:
                         continue
                     if not page.after < sequence <= page.scanned_through or kind not in {'certificate', 'source_use', 'acquisition'}:
-                        raise ValueError('source_state.authority_outside_page')
+                        raise StratboxValueError('source_state.authority_outside_page')
                     row = self._db.execute('SELECT 1 FROM all_authority WHERE stream=? AND kind=? AND identity=?', (page.stream_id, kind, identity)).fetchone()
                     if row is None:
                         self._reserve(0, len(kind.encode()) + len(identity.encode()) + 16, added=True)
@@ -126,7 +130,7 @@ class SQLiteSourceState(SQLiteRetention):
                     if sequence <= applied:
                         continue
                     if not page.after < sequence <= page.scanned_through:
-                        raise ValueError('source_state.retention_outside_page')
+                        raise StratboxValueError('source_state.retention_outside_page')
                     encoded = _encode(reference)
                     cold = self._db.execute('SELECT * FROM cold_retention_links WHERE stream=? AND accepted_id=?', (page.stream_id, accepted_id)).fetchone()
                     if cold is not None:
@@ -145,7 +149,7 @@ class SQLiteSourceState(SQLiteRetention):
     def read(self, keys, *, stream_id, minimum_applied_through=0, limit=1000, after=None, view='current'):
         keys = normalize_keys(keys)
         if type(limit) is not int or not 1 <= limit <= 10000 or view not in {'current', 'history'}:
-            raise ValueError('source_state.page_invalid')
+            raise StratboxValueError('source_state.page_invalid')
         terms, arguments = [], [stream_id]
         for key in keys:
             clause = 'source_id=?'
@@ -162,7 +166,7 @@ class SQLiteSourceState(SQLiteRetention):
             where += ' AND EXISTS(SELECT 1 FROM current_records c WHERE c.stream=records.stream AND c.record_id=records.record_id)'
         if after is not None:
             if len(after) != 2 or type(after[0]) is not int or not isinstance(after[1], str):
-                raise ValueError('source_state.cursor_invalid')
+                raise StratboxValueError('source_state.cursor_invalid')
             where += ' AND (sequence>? OR (sequence=? AND record_id>?))'
             arguments.extend((after[0], after[0], after[1]))
         arguments.append(limit + 1)
@@ -238,7 +242,7 @@ class SQLiteSourceState(SQLiteRetention):
             checkpoint = self.checkpoint(stream_id)
             if (checkpoint is None or type(through) is not int or not 0 <= through <= checkpoint.applied_through
                     or type(limit) is not int or not 1 <= limit <= 10000):
-                raise ValueError('source_state.compaction_cursor_invalid')
+                raise StratboxValueError('source_state.compaction_cursor_invalid')
             self._db.execute('BEGIN IMMEDIATE')
             try:
                 where = '''stream=? AND sequence<=? AND record_kind='RetainedOutput' AND persistent=0
@@ -270,22 +274,22 @@ class SQLiteSourceState(SQLiteRetention):
     def export_checkpoint(self, destination, *, max_bytes=None):
         """Make a consistent SQLite checkpoint without a full in-memory dump."""
         if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 1):
-            raise ValueError('source_state.checkpoint_limit_invalid')
+            raise StratboxValueError('source_state.checkpoint_limit_invalid')
         destination = Path(destination).resolve()
         if destination == self.path or destination.exists():
-            raise ValueError('source_state.checkpoint_destination_exists')
+            raise StratboxValueError('source_state.checkpoint_destination_exists')
         destination.parent.mkdir(parents=True, exist_ok=True)
         with self._lock:
             page_size = self._db.execute('PRAGMA page_size').fetchone()[0]
             def check_size(_status, _remaining, total):
                 if max_bytes is not None and total * page_size > max_bytes:
-                    raise ValueError('source_state.checkpoint_size_limit')
+                    raise StratboxValueError('source_state.checkpoint_size_limit')
             check_size(None, None, self._db.execute('PRAGMA page_count').fetchone()[0])
             target = sqlite3.connect(destination)
             try:
                 self._db.backup(target, pages=64, progress=check_size)
                 if target.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
-                    raise ValueError('source_state.checkpoint_integrity')
+                    raise StratboxValueError('source_state.checkpoint_integrity')
             except BaseException:
                 target.close()
                 destination.unlink(missing_ok=True)

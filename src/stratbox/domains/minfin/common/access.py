@@ -5,6 +5,7 @@ from urllib.parse import unquote, urlsplit
 
 @dataclass(frozen=True)
 class AccessSettings:
+    __semantic_type_id__ = 'domain.minfin.common.access.access_settings'
     id: str = "minfin.public_statistics"
     hosts: frozenset[str] = frozenset({"minfin.gov.ru", "www.minfin.gov.ru"})
     index_bytes: int = 8 * 1024 * 1024

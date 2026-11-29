@@ -23,7 +23,7 @@ labels remain source evidence rather than permanent dataset addresses.
 ```python
 from stratbox.actions.model.targets import FeedTarget
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 target = FeedTarget("rosstat.short_term_indicators.publications")
 page = Material(html_bytes, "text/html",

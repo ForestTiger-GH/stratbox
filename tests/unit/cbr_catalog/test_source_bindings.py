@@ -6,7 +6,8 @@ from stratbox.actions.model.methods import MethodRef
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material, WorkbookEvidence
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.physical import WorkbookEvidence
 from stratbox.shared.data.workbook_cells import WorkbookCells
 
 
@@ -35,7 +36,7 @@ def test_source_table_meaning_is_owned_by_the_exact_series():
 
 def test_source_only_forms_expose_the_actual_remaining_model_obligation():
     from types import SimpleNamespace
-    from stratbox.shared.data.values import SourceDataset
+    from stratbox.shared.data.datasets.models import SourceDataset
     for code in ("134", "803"):
         identifier = "cbr.reporting_forms.f" + code
         record = DOMAIN.series[identifier]

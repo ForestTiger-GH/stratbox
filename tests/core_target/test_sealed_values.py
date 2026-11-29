@@ -1,4 +1,5 @@
 """Private payload identity, bounded copying and control-path independence."""
+from plan_helpers import authored_plan
 from array import array
 from dataclasses import dataclass
 from threading import current_thread
@@ -14,7 +15,8 @@ from stratbox.actions.plan.models import BoundCommand, CommandTask, CollectTask,
 from stratbox.core.execution import ExecutionService
 from stratbox.core.execution.owned_values import _isolate
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import SourceDataset, fingerprint
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def echo(inputs, settings, context):
@@ -102,10 +104,10 @@ def test_numpy_scalars_are_admitted_without_admitting_mutable_void_scalars():
 def test_unsupported_native_mutability_is_rejected_before_admission():
     bound = BoundCommand('command.test.native', MethodRef(__name__ + ':echo'), {},
         {'value': PortContract('value')}, {'value': PortContract('value')})
-    bad = PreparedPlan('test', (CommandTask('work', bound, {'value': array('i', [1, 2])}),), (),
-        {'value': ValueRef('work')}, 'test', 'test')
-    good = PreparedPlan('test', (CommandTask('work', bound, {'value': 7}),), (),
-        {'value': ValueRef('work')}, 'test', 'test')
+    bad = authored_plan(PreparedPlan('test', (CommandTask('work', bound, {'value': array('i', [1, 2])}),), (),
+        {'value': ValueRef('work')}, 'test', 'test'))
+    good = authored_plan(PreparedPlan('test', (CommandTask('work', bound, {'value': 7}),), (),
+        {'value': ValueRef('work')}, 'test', 'test'))
     with ExecutionService() as service:
         with pytest.raises(ValueError, match='native_container_not_admitted'):
             service.submit(bad)
@@ -125,7 +127,7 @@ def test_caller_digest_cannot_alias_distinct_content():
 
 
 def test_coordinator_never_hashes_or_copies_scientific_payloads(monkeypatch):
-    import stratbox.shared.data.value_identity as identities
+    import stratbox.shared.data.codecs.identity as identities
     import stratbox.core.execution.owned_values as owned
     seen = []
     exact, isolate = identities.exact_fingerprint, owned._isolate
@@ -152,15 +154,15 @@ def test_coordinator_never_hashes_or_copies_scientific_payloads(monkeypatch):
 
 
 def test_literal_collection_member_uses_its_sealed_identity(monkeypatch):
-    import stratbox.shared.data.value_identity as identities
+    import stratbox.shared.data.codecs.identity as identities
     seen = []
     original = identities.exact_fingerprint
     def hashed(value, **kwargs):
         if isinstance(value, SourceDataset): seen.append(current_thread().name)
         return original(value, **kwargs)
     monkeypatch.setattr(identities, 'exact_fingerprint', hashed)
-    prepared = PreparedPlan('test', (CollectTask('collect', (dataset(),)),), (),
-        {'value': ValueRef('collect', 'items')}, 'test', 'test')
+    prepared = authored_plan(PreparedPlan('test', (CollectTask('collect', (dataset(),)),), (),
+        {'value': ValueRef('collect', 'items')}, 'test', 'test'))
     with ExecutionService() as service:
         with service.run(prepared) as result:
             assert result.outcome == 'succeeded', result.diagnostics

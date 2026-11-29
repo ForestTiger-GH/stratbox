@@ -1,5 +1,6 @@
 """The complete static FNS catalog; no registration or assembly side effects."""
 from stratbox.actions.model.domains import DomainSpec
+from .errors import DEFINITIONS as _ERRORS
 from .common.access import ACCESS
 from .common.publications import SME_PUBLICATION, LEGAL_PUBLICATION
 from .series.sme import SME
@@ -14,4 +15,4 @@ DOMAIN = DomainSpec(
     series={SME.id: SME, LEGAL_ENTITIES.id: LEGAL_ENTITIES},
     calculations={STOCK_CHANGE.id: STOCK_CHANGE, STOCK_SHARE.id: STOCK_SHARE},
     products={SME_REGIONAL.id: SME_REGIONAL, LEGAL_ENTITIES_REGIONAL.id: LEGAL_ENTITIES_REGIONAL},
-)
+ errors=_ERRORS)

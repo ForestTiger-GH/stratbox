@@ -1,3 +1,4 @@
+from stratbox.actions.model import ParameterContract
 """Actual relational origin and coordinate coverage govern semantic admission."""
 from dataclasses import dataclass, replace
 from types import SimpleNamespace
@@ -6,7 +7,10 @@ import pytest
 from stratbox.actions.model import PortContract, SourceRequirement, AcceptanceContract, SemanticPredicate
 from stratbox.actions.model.immutable import freeze, fingerprint
 from stratbox.shared.identity import ByteIdentity
-from stratbox.shared.data.values import SourceDataset, Assessment, Material, JsonEvidence
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.physical import JsonEvidence
 from stratbox.shared.data.source_context import SourceUse, SourceCoordinate
 from stratbox.shared.data.assessment import CoverageCoordinate, CoverageAssessment
 
@@ -140,7 +144,6 @@ def test_runtime_payload_maps_keep_typed_keys_while_authored_controls_remain_fin
         restored=box.invoke('command.value.decode',inputs={'representation':encoded.output('representation')})
         assert restored.outcome=='succeeded',restored.diagnostics
         assert restored.output('value')==supplied
-    metadata=CommandDefinition('command.test.control',method=MethodRef('operator:neg'),
-        parameters={'limit':float('inf')})
-    with pytest.raises(ValueError,match='nonfinite'):
-        fingerprint(metadata)
+    with pytest.raises(ValueError, match='parameter.nonfinite'):
+        CommandDefinition('command.test.control', method=MethodRef('operator:neg'),
+            parameters={'limit': ParameterContract(float, default=float('inf'))})

@@ -1,16 +1,17 @@
 """Relational evidence for reviewed fiscal geometry and source-local semantics."""
+from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
-from stratbox.shared.data.values import fingerprint
+from stratbox.shared.data.codecs.identity import fingerprint
 from collections.abc import Mapping
 
 
 def issue_id(inputs, tables, context, source_id):
     supplied = inputs.get("issue")
     if supplied is not None and getattr(supplied, "source_id", source_id) != source_id:
-        raise ValueError("minfin.issue_source_mismatch")
+        raise StratboxValueError("minfin.issue_source_mismatch")
     if isinstance(supplied, Mapping):
         if supplied.get("source_id", source_id) != source_id:
-            raise ValueError("minfin.issue_source_mismatch")
+            raise StratboxValueError("minfin.issue_source_mismatch")
         candidate = supplied.get("issue_id", "")
     elif isinstance(supplied, str):
         candidate = supplied
@@ -18,7 +19,7 @@ def issue_id(inputs, tables, context, source_id):
         candidate = getattr(supplied, "issue_id", "")
     candidates = tuple(str(value) for value in (candidate, tables.issue_id, context.parameters.get("issue_id")) if value)
     if len(set(candidates)) > 1:
-        raise ValueError("minfin.issue_context_conflict")
+        raise StratboxValueError("minfin.issue_context_conflict")
     return candidates[0] if candidates else ""
 
 

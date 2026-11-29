@@ -1,4 +1,6 @@
 """Explicit continuing report declarations; business-layout gaps stay visible."""
+from stratbox.domains.frank_rg._error_contracts import METHODS_PUBLICATIONS_ASSESS, METHODS_PUBLICATIONS_IDENTIFY, METHODS_PUBLICATIONS_SCAN, METHODS_PUBLICATIONS_SELECT, METHODS_TABLES_ALIGN, METHODS_TABLES_EXTRACT, METHODS_TABLES_INTERPRET, METHODS_TABLES_VALIDATE
+from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, SeriesSpec
 from stratbox.actions.model.methods import MethodRef
 from ..common.delivery import DELIVERED_REPORTS
@@ -14,28 +16,28 @@ FRG_EXPRESS_ISSUANCE = SeriesSpec(id='frg.express.issuance', publication=DELIVER
     commands={
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:scan"),
-            FRG_EXPRESS_ISSUANCE_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance'}))),
+            FRG_EXPRESS_ISSUANCE_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance'})), parameters=parameter_contracts(('max_items',)), direct_errors=METHODS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:select"),
-            FRG_EXPRESS_ISSUANCE_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance'}))),
+            FRG_EXPRESS_ISSUANCE_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance'})), direct_errors=METHODS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:assess"),
-            FRG_EXPRESS_ISSUANCE_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance'}))),
+            FRG_EXPRESS_ISSUANCE_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance'})), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:identify"),
-            FRG_EXPRESS_ISSUANCE_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance'}))),
+            FRG_EXPRESS_ISSUANCE_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance'})), parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_PUBLICATIONS_IDENTIFY),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:extract"),
-            FRG_EXPRESS_ISSUANCE_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance'}))),
+            FRG_EXPRESS_ISSUANCE_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance'})), parameters=parameter_contracts(('issue_id', 'table_rules')), direct_errors=METHODS_TABLES_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:interpret"),
-            FRG_EXPRESS_ISSUANCE_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance'}))),
+            FRG_EXPRESS_ISSUANCE_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance'})), parameters=parameter_contracts(('issue_id', 'table_rules')), direct_errors=METHODS_TABLES_INTERPRET),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:validate"),
-            FRG_EXPRESS_ISSUANCE_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance'}))),
+            FRG_EXPRESS_ISSUANCE_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance'})), direct_errors=METHODS_TABLES_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:align"),
-            FRG_EXPRESS_ISSUANCE_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance'}))),
+            FRG_EXPRESS_ISSUANCE_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance'})), direct_errors=METHODS_TABLES_ALIGN),
     })
 
 FRG_EXPRESS_ISSUANCE_CARDS_DELIVERY = DeliverySettings('frg.express.issuance_cards')
@@ -47,28 +49,28 @@ FRG_EXPRESS_ISSUANCE_CARDS = SeriesSpec(id='frg.express.issuance_cards', publica
     commands={
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:scan"),
-            FRG_EXPRESS_ISSUANCE_CARDS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_cards'}))),
+            FRG_EXPRESS_ISSUANCE_CARDS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_cards'})), parameters=parameter_contracts(('max_items',)), direct_errors=METHODS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:select"),
-            FRG_EXPRESS_ISSUANCE_CARDS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_cards'}))),
+            FRG_EXPRESS_ISSUANCE_CARDS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_cards'})), direct_errors=METHODS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:assess"),
-            FRG_EXPRESS_ISSUANCE_CARDS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_cards'}))),
+            FRG_EXPRESS_ISSUANCE_CARDS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_cards'})), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:identify"),
-            FRG_EXPRESS_ISSUANCE_CARDS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_cards'}))),
+            FRG_EXPRESS_ISSUANCE_CARDS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_cards'})), parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_PUBLICATIONS_IDENTIFY),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:extract"),
-            FRG_EXPRESS_ISSUANCE_CARDS_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_cards'}))),
+            FRG_EXPRESS_ISSUANCE_CARDS_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_cards'})), parameters=parameter_contracts(('issue_id', 'table_rules')), direct_errors=METHODS_TABLES_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:interpret"),
-            FRG_EXPRESS_ISSUANCE_CARDS_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_cards'}))),
+            FRG_EXPRESS_ISSUANCE_CARDS_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_cards'})), parameters=parameter_contracts(('issue_id', 'table_rules')), direct_errors=METHODS_TABLES_INTERPRET),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:validate"),
-            FRG_EXPRESS_ISSUANCE_CARDS_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_cards'}))),
+            FRG_EXPRESS_ISSUANCE_CARDS_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_cards'})), direct_errors=METHODS_TABLES_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:align"),
-            FRG_EXPRESS_ISSUANCE_CARDS_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_cards'}))),
+            FRG_EXPRESS_ISSUANCE_CARDS_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_cards'})), direct_errors=METHODS_TABLES_ALIGN),
     })
 
 FRG_EXPRESS_ISSUANCE_WEEKLY_DELIVERY = DeliverySettings('frg.express.issuance_weekly')
@@ -80,28 +82,28 @@ FRG_EXPRESS_ISSUANCE_WEEKLY = SeriesSpec(id='frg.express.issuance_weekly', publi
     commands={
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:scan"),
-            FRG_EXPRESS_ISSUANCE_WEEKLY_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'}))),
+            FRG_EXPRESS_ISSUANCE_WEEKLY_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'})), parameters=parameter_contracts(('max_items',)), direct_errors=METHODS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:select"),
-            FRG_EXPRESS_ISSUANCE_WEEKLY_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'}))),
+            FRG_EXPRESS_ISSUANCE_WEEKLY_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'})), direct_errors=METHODS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:assess"),
-            FRG_EXPRESS_ISSUANCE_WEEKLY_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'}))),
+            FRG_EXPRESS_ISSUANCE_WEEKLY_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'})), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:identify"),
-            FRG_EXPRESS_ISSUANCE_WEEKLY_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'}))),
+            FRG_EXPRESS_ISSUANCE_WEEKLY_DELIVERY, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'})), parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_PUBLICATIONS_IDENTIFY),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:extract"),
-            FRG_EXPRESS_ISSUANCE_WEEKLY_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'}))),
+            FRG_EXPRESS_ISSUANCE_WEEKLY_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'})), parameters=parameter_contracts(('issue_id', 'table_rules')), direct_errors=METHODS_TABLES_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:interpret"),
-            FRG_EXPRESS_ISSUANCE_WEEKLY_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'}))),
+            FRG_EXPRESS_ISSUANCE_WEEKLY_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'})), parameters=parameter_contracts(('issue_id', 'table_rules')), direct_errors=METHODS_TABLES_INTERPRET),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:validate"),
-            FRG_EXPRESS_ISSUANCE_WEEKLY_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'}))),
+            FRG_EXPRESS_ISSUANCE_WEEKLY_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'})), direct_errors=METHODS_TABLES_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:align"),
-            FRG_EXPRESS_ISSUANCE_WEEKLY_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'}))),
+            FRG_EXPRESS_ISSUANCE_WEEKLY_TABLES, Applicability(source_ids=frozenset({'frg.express.issuance_weekly'})), direct_errors=METHODS_TABLES_ALIGN),
     })
 
 FRG_EXPRESS_PASSIVES_DELIVERY = DeliverySettings('frg.express.passives')
@@ -113,28 +115,28 @@ FRG_EXPRESS_PASSIVES = SeriesSpec(id='frg.express.passives', publication=DELIVER
     commands={
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:scan"),
-            FRG_EXPRESS_PASSIVES_DELIVERY, Applicability(source_ids=frozenset({'frg.express.passives'}))),
+            FRG_EXPRESS_PASSIVES_DELIVERY, Applicability(source_ids=frozenset({'frg.express.passives'})), parameters=parameter_contracts(('max_items',)), direct_errors=METHODS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:select"),
-            FRG_EXPRESS_PASSIVES_DELIVERY, Applicability(source_ids=frozenset({'frg.express.passives'}))),
+            FRG_EXPRESS_PASSIVES_DELIVERY, Applicability(source_ids=frozenset({'frg.express.passives'})), direct_errors=METHODS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:assess"),
-            FRG_EXPRESS_PASSIVES_DELIVERY, Applicability(source_ids=frozenset({'frg.express.passives'}))),
+            FRG_EXPRESS_PASSIVES_DELIVERY, Applicability(source_ids=frozenset({'frg.express.passives'})), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:identify"),
-            FRG_EXPRESS_PASSIVES_DELIVERY, Applicability(source_ids=frozenset({'frg.express.passives'}))),
+            FRG_EXPRESS_PASSIVES_DELIVERY, Applicability(source_ids=frozenset({'frg.express.passives'})), parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_PUBLICATIONS_IDENTIFY),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:extract"),
-            FRG_EXPRESS_PASSIVES_TABLES, Applicability(source_ids=frozenset({'frg.express.passives'}))),
+            FRG_EXPRESS_PASSIVES_TABLES, Applicability(source_ids=frozenset({'frg.express.passives'})), parameters=parameter_contracts(('issue_id', 'table_rules')), direct_errors=METHODS_TABLES_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:interpret"),
-            FRG_EXPRESS_PASSIVES_TABLES, Applicability(source_ids=frozenset({'frg.express.passives'}))),
+            FRG_EXPRESS_PASSIVES_TABLES, Applicability(source_ids=frozenset({'frg.express.passives'})), parameters=parameter_contracts(('issue_id', 'table_rules')), direct_errors=METHODS_TABLES_INTERPRET),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:validate"),
-            FRG_EXPRESS_PASSIVES_TABLES, Applicability(source_ids=frozenset({'frg.express.passives'}))),
+            FRG_EXPRESS_PASSIVES_TABLES, Applicability(source_ids=frozenset({'frg.express.passives'})), direct_errors=METHODS_TABLES_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:align"),
-            FRG_EXPRESS_PASSIVES_TABLES, Applicability(source_ids=frozenset({'frg.express.passives'}))),
+            FRG_EXPRESS_PASSIVES_TABLES, Applicability(source_ids=frozenset({'frg.express.passives'})), direct_errors=METHODS_TABLES_ALIGN),
     })
 
 FRG_EXPRESS_PORTFOLIOS_DELIVERY = DeliverySettings('frg.express.portfolios')
@@ -146,26 +148,26 @@ FRG_EXPRESS_PORTFOLIOS = SeriesSpec(id='frg.express.portfolios', publication=DEL
     commands={
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:scan"),
-            FRG_EXPRESS_PORTFOLIOS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.portfolios'}))),
+            FRG_EXPRESS_PORTFOLIOS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.portfolios'})), parameters=parameter_contracts(('max_items',)), direct_errors=METHODS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:select"),
-            FRG_EXPRESS_PORTFOLIOS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.portfolios'}))),
+            FRG_EXPRESS_PORTFOLIOS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.portfolios'})), direct_errors=METHODS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:assess"),
-            FRG_EXPRESS_PORTFOLIOS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.portfolios'}))),
+            FRG_EXPRESS_PORTFOLIOS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.portfolios'})), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.publications:identify"),
-            FRG_EXPRESS_PORTFOLIOS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.portfolios'}))),
+            FRG_EXPRESS_PORTFOLIOS_DELIVERY, Applicability(source_ids=frozenset({'frg.express.portfolios'})), parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_PUBLICATIONS_IDENTIFY),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:extract"),
-            FRG_EXPRESS_PORTFOLIOS_TABLES, Applicability(source_ids=frozenset({'frg.express.portfolios'}))),
+            FRG_EXPRESS_PORTFOLIOS_TABLES, Applicability(source_ids=frozenset({'frg.express.portfolios'})), parameters=parameter_contracts(('issue_id', 'table_rules')), direct_errors=METHODS_TABLES_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:interpret"),
-            FRG_EXPRESS_PORTFOLIOS_TABLES, Applicability(source_ids=frozenset({'frg.express.portfolios'}))),
+            FRG_EXPRESS_PORTFOLIOS_TABLES, Applicability(source_ids=frozenset({'frg.express.portfolios'})), parameters=parameter_contracts(('issue_id', 'table_rules')), direct_errors=METHODS_TABLES_INTERPRET),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:validate"),
-            FRG_EXPRESS_PORTFOLIOS_TABLES, Applicability(source_ids=frozenset({'frg.express.portfolios'}))),
+            FRG_EXPRESS_PORTFOLIOS_TABLES, Applicability(source_ids=frozenset({'frg.express.portfolios'})), direct_errors=METHODS_TABLES_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.frank_rg.methods.tables:align"),
-            FRG_EXPRESS_PORTFOLIOS_TABLES, Applicability(source_ids=frozenset({'frg.express.portfolios'}))),
+            FRG_EXPRESS_PORTFOLIOS_TABLES, Applicability(source_ids=frozenset({'frg.express.portfolios'})), direct_errors=METHODS_TABLES_ALIGN),
     })

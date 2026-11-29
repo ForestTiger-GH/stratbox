@@ -12,7 +12,10 @@ from stratbox.shared.data.observations import MetricRef, PeriodRef, SubjectRef
 from dataclasses import dataclass, asdict
 from types import SimpleNamespace
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-from stratbox.shared.data.values import Assessment, Material, SourceDataset, WorkbookEvidence
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.physical import WorkbookEvidence
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.domains.cbr.methods.actions.statistics import (
     _interpret, _unit, extract, SourceWorkbook, observation_row,

@@ -1,4 +1,5 @@
 """Reuse permission and exact dependency fingerprints."""
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass
 from .immutable import fingerprint
 
@@ -12,10 +13,10 @@ class ReuseContract:
 
     def __post_init__(self):
         if self.mutation not in {'immutable','isolated','exclusive'}:
-            raise ValueError('reuse.invalid_mutation')
+            raise StratboxValueError('reuse.invalid_mutation')
         if any(type(getattr(self,name)) is not bool for name in
                ('deterministic','shareable','completed','observation_scoped')):
-            raise TypeError('reuse.boolean_policy_required')
+            raise StratboxTypeError('reuse.boolean_policy_required')
 
     @property
     def inflight_eligible(self):

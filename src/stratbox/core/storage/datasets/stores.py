@@ -1,10 +1,14 @@
 """Dataset providers keep immutable snapshots independently of render artifacts."""
+from stratbox.shared.errors import StratboxValueError
 from dataclasses import replace
 from pathlib import Path
 from threading import RLock
 import json
 
-from stratbox.shared.data.values import SourceDataset, SnapshotRef, canonical_tree, restore_tree, fingerprint
+from stratbox.shared.data.datasets.models import SourceDataset, SnapshotRef
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.portable import restore_tree
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.selection import ObservationQuery, observation_query, select_observations
 from stratbox.shared.identity import ByteIdentity
 
@@ -23,12 +27,12 @@ class MemoryDatasetStore:
 
     def __init__(self, *, scope_id):
         if not scope_id:
-            raise ValueError("dataset.explicit_scope_required")
+            raise StratboxValueError("dataset.explicit_scope_required")
         self.scope_id, self._values, self._lock = scope_id, {}, RLock()
 
     def ingest(self, dataset, *, destination, identity):
         if not isinstance(dataset, SourceDataset) or fingerprint(dataset) != identity:
-            raise ValueError("dataset.identity_mismatch")
+            raise StratboxValueError("dataset.identity_mismatch")
         # Canonical round trip creates an independently owned retained value.
         retained = restore_tree(canonical_tree(dataset))
         key = str(destination).rstrip("/") + "/" + identity
@@ -40,7 +44,7 @@ class MemoryDatasetStore:
         with self._lock:
             value = self._values[reference.snapshot_id]
         if reference.provider_id != self.provider_id or reference.provider_scope != self.scope_id or fingerprint(value) != reference.identity:
-            raise ValueError("dataset.snapshot_conflict")
+            raise StratboxValueError("dataset.snapshot_conflict")
         return _select(restore_tree(canonical_tree(value)), query)
 
 
@@ -50,19 +54,20 @@ class FileDatasetStore:
     def __init__(self, directory, *, admitted_types=None, max_bytes=256 * 1024 * 1024):
         from stratbox.core.storage.filestore import LocalFileStore
         self.directory = Path(directory).resolve()
-        self.directory.mkdir(parents=True, exist_ok=True)
+        from stratbox.core.storage.schema import ensure_directory_schema
+        ensure_directory_schema(self.directory, 'datasets')
         self.scope_id, self.store = str(self.directory), LocalFileStore(str(self.directory))
         self.admitted_types, self.max_bytes = dict(admitted_types or {}), max_bytes
 
     def ingest(self, dataset, *, destination, identity):
         if not isinstance(dataset, SourceDataset) or fingerprint(dataset) != identity:
-            raise ValueError("dataset.identity_mismatch")
+            raise StratboxValueError("dataset.identity_mismatch")
         raw = json.dumps(canonical_tree(dataset), sort_keys=True, separators=(",", ":")).encode()
         if len(raw) > self.max_bytes:
-            raise ValueError("dataset.snapshot_size_limit")
+            raise StratboxValueError("dataset.snapshot_size_limit")
         # Fail unsupported replay before any effect.
         if fingerprint(restore_tree(json.loads(raw), admitted_types=self.admitted_types)) != identity:
-            raise ValueError("dataset.replay_identity_mismatch")
+            raise StratboxValueError("dataset.replay_identity_mismatch")
         namespace = fingerprint(str(destination))
         location = f"{namespace}/{ByteIdentity.of(raw).sha256}"
         self.store.create_immutable(location, raw)
@@ -70,12 +75,12 @@ class FileDatasetStore:
 
     def query(self, reference, query):
         if reference.provider_id != self.provider_id or reference.provider_scope != self.scope_id:
-            raise ValueError("dataset.provider_mismatch")
+            raise StratboxValueError("dataset.provider_mismatch")
         with self.store.open_read(reference.snapshot_id) as stream:
             raw = stream.read(self.max_bytes + 1)
         if len(raw) > self.max_bytes:
-            raise ValueError("dataset.snapshot_size_limit")
+            raise StratboxValueError("dataset.snapshot_size_limit")
         value = restore_tree(json.loads(raw), admitted_types=self.admitted_types)
         if not isinstance(value, SourceDataset) or fingerprint(value) != reference.identity:
-            raise ValueError("dataset.snapshot_conflict")
+            raise StratboxValueError("dataset.snapshot_conflict")
         return _select(value, query)

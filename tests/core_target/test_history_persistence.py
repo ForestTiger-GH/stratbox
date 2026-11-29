@@ -8,7 +8,10 @@ from stratbox.core.storage.datasets.stores import FileDatasetStore, MemoryDatase
 from stratbox.shared.data.history import (HistoryCandidate, HistoryRow, RevisionPolicy,
     make_validation_certificate, merge_histories, resolve_revisions, verify_history_certificates)
 from stratbox.shared.data.selection import ObservationQuery, select_observations
-from stratbox.shared.data.values import SourceDataset, canonical_tree, fingerprint, restore_tree
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.portable import restore_tree
 
 
 def history():
@@ -50,7 +53,7 @@ def test_portable_replay_rejects_a_view_that_disagrees_with_its_ledger():
 def test_old_membership_envelope_requires_explicit_cutover():
     original, _ = history()
     tree = canonical_tree(original)
-    del tree["fields"]["history_membership"]["fields"]["schema"]
+    del tree["value"]["fields"]["history_membership"]["fields"]["schema"]
     with pytest.raises(ValueError, match="unsupported_schema"):
         restore_tree(tree)
 
@@ -58,7 +61,7 @@ def test_old_membership_envelope_requires_explicit_cutover():
 def test_declared_unknown_history_schema_is_rejected():
     original, _ = history()
     tree = canonical_tree(original)
-    tree["fields"]["history_membership"]["fields"]["schema"] = "history.old.lossy"
+    tree["value"]["fields"]["history_membership"]["fields"]["schema"] = "history.old.lossy"
     with pytest.raises(ValueError, match="unsupported_schema"):
         restore_tree(tree)
 

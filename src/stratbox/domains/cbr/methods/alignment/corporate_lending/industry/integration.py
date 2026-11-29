@@ -1,4 +1,5 @@
 """Integrate validated source-local flakes without rereading source workbooks."""
+from stratbox.shared.errors import StratboxValueError
 from datetime import date
 
 from stratbox.core.execution import OperationFailure
@@ -8,7 +9,7 @@ from stratbox.core.execution import OperationFailure
 def reference_period(day):
     parsed = date.fromisoformat(day)
     if parsed.day != 1:
-        raise ValueError("industry.release_date_invalid")
+        raise StratboxValueError("industry.release_date_invalid")
     return f"{parsed.year - (parsed.month == 1):04d}-{parsed.month - 1 if parsed.month > 1 else 12:02d}"
 
 

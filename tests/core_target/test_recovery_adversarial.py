@@ -12,8 +12,11 @@ from stratbox.core.execution.effect_state import FileEffectState
 from stratbox.core.recovery import restore_recovery_artifacts, restore_recovery_package
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk.profile import LocalProfile, PersistentLimits
-from stratbox.shared.data.materials import NamedEffectIntent
-from stratbox.shared.data.values import ImmutableMaterialRef, SourceDataset, fingerprint, restore_tree
+from stratbox.shared.data.materials.effects import NamedEffectIntent
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.identity import ByteIdentity
 
 
@@ -274,7 +277,7 @@ def test_restore_rejects_unrecoverable_original_suffix_before_writer_transfer(tm
 @pytest.mark.parametrize('journal_acceptance', (False, True))
 def test_restore_imports_post_cut_retained_effect_authority_and_usable_bytes(tmp_path, journal_acceptance):
     from stratbox.sdk import StrategyBox
-    from stratbox.shared.data.values import Material
+    from stratbox.shared.data.materials.carriers import Material
     package = tmp_path / 'backup'
     with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files') as profile:
         profile.export_recovery(package)
@@ -302,7 +305,7 @@ def test_restore_imports_post_cut_retained_effect_authority_and_usable_bytes(tmp
 
 
 def test_restore_rejects_post_cut_retained_reference_without_receipt_authority(tmp_path):
-    from stratbox.shared.data.values import Material
+    from stratbox.shared.data.materials.carriers import Material
     package = tmp_path / 'backup'
     with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files') as profile:
         profile.export_recovery(package)

@@ -22,7 +22,7 @@ from typing import BinaryIO, Callable, ContextManager, Iterator, Literal, Protoc
 from stratbox.core.storage.filestore.paths import child_path
 from stratbox.core.storage.filestore.types import FileStat, FileVersion
 from stratbox.shared.identity import ByteIdentity
-from stratbox.shared.data.materials import NamedEffectIntent, NamedMaterialReceipt
+from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
 
 
 class FileStore(Protocol):

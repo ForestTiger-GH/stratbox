@@ -3,7 +3,9 @@ from __future__ import annotations
 from typing import Mapping
 import json
 from stratbox.core.execution.service import ExecutionFailure
-from stratbox.shared.data.values import ImmutableMaterialRef, canonical_tree, fingerprint
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.identity import fingerprint
 from ._settings import _get, _option
 from ._storage import _provider_scope, _read_identity, _verify_member
 from stratbox.shared.identity import ByteIdentity

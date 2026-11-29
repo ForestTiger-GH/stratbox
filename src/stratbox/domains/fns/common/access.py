@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class AccessSettings:
+    __semantic_type_id__ = 'domain.fns.common.access.access_settings'
     id: str
     hosts: frozenset[str]
     max_index_bytes: int = 3_000_000

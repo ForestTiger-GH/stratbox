@@ -6,10 +6,14 @@ import pytest
 
 from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.materials import StagedMaterialRef
+from stratbox.shared.data.materials.carriers import StagedMaterialRef
 from stratbox.shared.data.processing import processing_input_identity, processing_basis
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
-from stratbox.shared.data.values import Material, FetchEvidence, IdentifiedMaterial, SourceClaim, SourceDataset, fingerprint
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.acquisition import FetchEvidence
+from stratbox.shared.data.materials.attribution import IdentifiedMaterial, SourceClaim
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def material(observation='first'):

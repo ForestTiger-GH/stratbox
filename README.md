@@ -23,6 +23,8 @@ with StrategyBox() as box:
     escrow = box.sources.source("cbr.project_finance.escrow")
 ```
 
+- [Actions, catalogs, typed parameters and sealed plans](docs/current-how/actions-and-fundamental-contracts.md)
+- [Storage format cutover](docs/current-how/wave-i-storage-cutover.md)
 - [Standard definitions and execution ownership](docs/architecture/action-execution.md)
 - [Direct calls, prepared plans and result lifetime](docs/current-how/action-session.md)
 - [Independent typed processing stages](docs/current-how/standard-data-stages.md)

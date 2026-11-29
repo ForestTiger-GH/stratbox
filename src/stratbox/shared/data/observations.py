@@ -25,12 +25,14 @@ ValueStatus = Literal[
 
 @dataclass(frozen=True, slots=True)
 class SubjectRef:
+    __semantic_type_id__ = 'data.subject_ref'
     namespace: str
     id: str
 
 
 @dataclass(frozen=True, slots=True)
 class MetricRef:
+    __semantic_type_id__ = 'data.metric_ref'
     id: str
     unit: str
     quantity_kind: Literal["stock", "flow", "ratio", "index", "count"] | None = None
@@ -58,6 +60,7 @@ class MetricRef:
 
 @dataclass(frozen=True, slots=True)
 class PeriodRef:
+    __semantic_type_id__ = 'data.period_ref'
     kind: Literal["capture", "as_of", "interval"]
     as_of: date | None = None
     start: date | None = None
@@ -83,6 +86,7 @@ class PeriodRef:
 
 @dataclass(frozen=True, slots=True)
 class Observation:
+    __semantic_type_id__ = 'data.observation'
     subject: SubjectRef
     metric: MetricRef
     period: PeriodRef

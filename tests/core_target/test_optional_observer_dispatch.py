@@ -1,4 +1,5 @@
 """Optional callbacks cannot own coordinator progress, resources or shutdown."""
+from plan_helpers import authored_plan
 from threading import Event,Thread
 from time import monotonic,sleep
 from dataclasses import replace
@@ -15,8 +16,8 @@ def plan(value):
     command=BoundCommand('command.test.echo',MethodRef(__name__+':echo'),None,
         {'value':PortContract('integer',int)},{'value':PortContract('integer',int)},
         resources={'cpu':1},reuse=ReuseContract(shareable=False,completed=False))
-    return PreparedPlan('test.observer',(CommandTask('echo',command,{'value':value}),),(),
-        {'value':ValueRef('echo')},'plan','build')
+    return authored_plan(PreparedPlan('test.observer',(CommandTask('echo',command,{'value':value}),),(),
+        {'value':ValueRef('echo')},'plan','build'))
 
 
 def eventually(predicate):
@@ -96,7 +97,10 @@ def test_failure_and_overflow_preserve_authoritative_fact_replay_coordinates():
         assert called.wait(1)
         eventually(lambda:service.observer_status().failed>0)
         health=service.observer_status()
-        assert all(item.code=='observation.optional_sink_failed' for item in health.diagnostics)
+        failures = [item for item in health.diagnostics if item.code=='observation.optional_sink_failed']
+        assert failures and all(item.cause_refs for item in failures)
+        assert any(item.code=='internal.error' and item.safe_cause.exception_type=='RuntimeError'
+            for item in health.diagnostics)
         assert 'private observer failure' not in repr(health)
         stream,after=health.replay_after[0]
         facts=service.journal.read(after=after)

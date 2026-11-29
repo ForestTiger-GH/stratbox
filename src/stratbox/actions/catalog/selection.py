@@ -2,7 +2,7 @@
 from dataclasses import replace
 
 from stratbox.shared.data.selection import SourceSelection, SelectionError, source_query
-from stratbox.shared.data.values import fingerprint
+from stratbox.shared.data.codecs.identity import fingerprint
 from ..model.domains import PublicationDescriptor, PublicationSpec
 
 
@@ -25,7 +25,7 @@ def publication_descriptor(record, *, kind='series'):
     publication = record if isinstance(record, PublicationSpec) else record.publication
     descriptor = getattr(publication, 'descriptor', None)
     if not isinstance(descriptor, PublicationDescriptor):
-        raise SelectionError('selection.publication_descriptor_required:' + record.id)
+        raise SelectionError('selection.publication_descriptor_required', context={"subject": record.id})
     return replace(descriptor, source_id=record.id, target_kind=kind,
         stage_support=tuple(sorted(set(descriptor.stage_support) | set(record.commands))))
 
@@ -36,7 +36,7 @@ def resolve_sources(catalog, query):
     descriptors = {key: publication_descriptor(record, kind=kind) for key, (kind, record) in records.items()}
     explicit = set(query.includes) | set(query.excludes) | set(query.order)
     if explicit - descriptors.keys():
-        raise SelectionError('selection.unknown_source:' + sorted(explicit - descriptors.keys())[0])
+        raise SelectionError('selection.unknown_source', context={"subject": sorted(explicit - descriptors.keys())[0]})
     matches = set()
     if query.mode in {'predicate', 'all'}:
         for key, descriptor in descriptors.items():

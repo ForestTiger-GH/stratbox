@@ -23,6 +23,7 @@ if TYPE_CHECKING:
 @dataclass(frozen=True)
 class Cbr0105ADebtCorpStreamResult:
     """Канонический результат построения потока ``01_05_A_Debt_corp``."""
+    __semantic_type_id__ = 'domain.cbr.methods.alignment.corporate_lending.debt.contracts.cbr0105_a_debt_corp_stream_result'
 
     source_links: tuple[Cbr0105ADebtCorpSourceLink, ...]
     failures: tuple[Cbr0105ADebtCorpSourceFailure, ...]

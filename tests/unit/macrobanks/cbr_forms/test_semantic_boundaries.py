@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 from .support import DAY, calculate, command, dataset, reopen, series, view
 
 

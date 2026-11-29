@@ -8,7 +8,11 @@ from stratbox.core.observability.projections.source_state import SourceStateInde
 from stratbox.core.storage.source_state import MemorySourceState, SQLiteSourceState
 from stratbox.shared.data.processing import SourceStateKey
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
-from stratbox.shared.data.values import Assessment, ByteIdentity, FetchEvidence, ImmutableMaterialRef, fingerprint
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.data.materials.acquisition import FetchEvidence
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def use(source='s', body=b'original'):

@@ -12,6 +12,7 @@ from stratbox.domains.cbr.calculations.sors.publication.tokens import PublishedM
 
 @dataclass(frozen=True)
 class SorsInheritanceResult:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.publication.inheritance.sors_inheritance_result'
     promoted_quantity_ids: frozenset[str]
     events_grid: pd.DataFrame
     tokens_grid: pd.DataFrame

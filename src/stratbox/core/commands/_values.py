@@ -1,7 +1,12 @@
 """Checked material and observation carriers shared by technical actions."""
 from __future__ import annotations
 from stratbox.core.execution.service import ExecutionFailure
-from stratbox.shared.data.values import Assessment, ConvertedMaterial, DerivedDataset, IdentifiedMaterial, Material, SourceDataset, fingerprint
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.physical import ConvertedMaterial
+from stratbox.shared.data.datasets.models import DerivedDataset, SourceDataset
+from stratbox.shared.data.materials.attribution import IdentifiedMaterial
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 # Observation identity excludes the value, its reporting status and evidence.
@@ -15,40 +20,23 @@ OBSERVATION_GRAIN = (
 
 
 def _carrier(value):
-    """Unwrap a readable original without relabeling acquisition provenance."""
-    if isinstance(value, (IdentifiedMaterial, ConvertedMaterial)):
-        return value.material
-    if isinstance(value, bytes):
-        return Material(value)
-    from stratbox.shared.data.materials import StagedMaterialRef
-    from stratbox.shared.data.values import ImmutableMaterialRef, EncodedProduct
-    if not isinstance(value, (Material, StagedMaterialRef, ImmutableMaterialRef, EncodedProduct)):
-        raise ExecutionFailure("material.required")
-    return value
+    """Use the same bounded wrapper grammar as evidence and physical readers."""
+    from stratbox.shared.data.materials.attribution import resolve_material_semantics
+    return resolve_material_semantics(value).carrier
 
 
 def _material(value):
-    """An explicit buffered-only entrance for decoders that require inline bytes."""
-    if isinstance(value, IdentifiedMaterial):
-        original, claim = value.material, value.claim
-        if not isinstance(original, Material):
-            raise ExecutionFailure("material.buffered_required")
-        for key, expected in (("issue_id", claim.issue_id), ("asset_id", claim.asset_id)):
-            if expected and original.metadata.get(key) not in {None, "", expected}:
-                raise ExecutionFailure("source.context_conflict")
-        if original.source_id not in {None, claim.source_id}:
-            raise ExecutionFailure("source.context_conflict")
-        from dataclasses import replace
-        return replace(original, source_id=original.source_id or claim.source_id,
-            metadata={**dict(original.metadata), "issue_id": claim.issue_id, "asset_id": claim.asset_id},
-            source_uses=tuple(dict.fromkeys((*original.source_uses, *value.source_uses))))
-    if isinstance(value, ConvertedMaterial):
-        return value.material
-    if isinstance(value, bytes):
-        return Material(value)
-    if not isinstance(value, Material):
-        raise ExecutionFailure("material.required")
-    return value
+    """An explicit buffered entrance preserving all qualified logical uses."""
+    from dataclasses import replace
+    from stratbox.shared.data.materials.attribution import resolve_material_semantics
+    semantics = resolve_material_semantics(value)
+    carrier = semantics.carrier
+    if not isinstance(carrier, Material):
+        raise ExecutionFailure("material.buffered_required")
+    if semantics.attribution is not None and carrier.source_id not in (None, semantics.attribution.source_id):
+        raise ExecutionFailure("source.context_conflict")
+    return replace(carrier, source_id=semantics.source_id,
+                   metadata=semantics.metadata, source_uses=semantics.source_uses)
 
 
 def _rows(dataset):

@@ -1,8 +1,12 @@
 """Adversarial review of output origin and member completion boundaries."""
+from stratbox.shared.errors import ErrorRef
+from stratbox.shared.errors import StratboxValueError
+from plan_helpers import authored_plan
 from threading import Event, Lock
 
 import pytest
 
+from stratbox.actions.model import ParameterContract
 from stratbox.actions.catalog import ActionCatalog
 from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.actions.model import (
@@ -21,7 +25,7 @@ ALL_OUTCOMES = frozenset({'succeeded', 'partial', 'failed', 'unknown', 'cancelle
 
 def reported_value(inputs, settings, context):
     from stratbox.core.execution.service import CommandCompletion
-    return CommandCompletion({'value': inputs['item']}, context.parameters['outcome'], ('fixture.reported',))
+    return CommandCompletion({'value': inputs['item']}, context.parameters['outcome'], (ErrorRef('fixture.reported'),))
 
 
 def early_value(inputs, settings, context):
@@ -30,14 +34,14 @@ def early_value(inputs, settings, context):
 
 def late_completion(inputs, settings, context):
     if inputs['item'] < 0:
-        raise ValueError('fixture.required_completion_failed')
+        raise StratboxValueError('fixture.required_completion_failed')
     return {'value': inputs['item']}
 
 
 def report_definitions(outcome, role):
     report = PortContract('integer', int, role=role, outcomes=ALL_OUTCOMES)
     command = CommandDefinition('command.test.origin_report', inputs={'item': INT}, outputs={'value': report},
-        method=MethodRef(__name__ + ':reported_value'), parameters={'outcome': outcome}, reuse=NO_REUSE)
+        method=MethodRef(__name__ + ':reported_value'), parameters={'outcome': ParameterContract(str, default=outcome)}, reuse=NO_REUSE)
     wrapper = OperationDefinition('operation.test.origin_wrapper', inputs={'item': INT}, outputs={'value': report},
         body=GraphBody((Call('report', command.id, {'item': InputRef('item')}, required=False),),
                        {'value': OutputRef('report', 'value')}))
@@ -123,11 +127,11 @@ def test_prepared_map_assesses_selected_output_origin_in_addition_to_required_ta
     command = BoundCommand('command.test.origin_report', MethodRef(__name__ + ':reported_value'), {},
         {'item': INT}, {'value': PortContract('integer', int, outcomes=ALL_OUTCOMES)},
         parameters={'outcome': outcome}, reuse=NO_REUSE)
-    template = PreparedPlan('member', (CommandTask('report', command, {'item': TemplateInput('item')}, required=False),),
-        (), {'value': ValueRef('report')}, 'template', 'test')
+    template = authored_plan(PreparedPlan('member', (CommandTask('report', command, {'item': TemplateInput('item')}, required=False),),
+        (), {'value': ValueRef('report')}, 'template', 'test'))
     mapped = MapTask('map', template, (7,), item_output='value')
-    prepared = PreparedPlan('batch', (mapped,), (),
-        {'items': ValueRef('map', 'items'), 'outcomes': ValueRef('map', 'outcomes')}, 'batch', 'test')
+    prepared = authored_plan(PreparedPlan('batch', (mapped,), (),
+        {'items': ValueRef('map', 'items'), 'outcomes': ValueRef('map', 'outcomes')}, 'batch', 'test'))
     with ExecutionService() as service:
         with service.run(prepared, timeout=3) as result:
             assert result.output('outcomes')[0].outcome == outcome
@@ -180,8 +184,8 @@ def test_pending_cancelled_physical_generation_cannot_accept_new_demand():
     GENERATION_STARTED.clear(); GENERATION_RELEASE.clear(); GENERATION_CALLS.clear()
     command = BoundCommand('command.test.pending_cancel', MethodRef(__name__ + ':pending_cancel_generation'), {}, {},
         {'value': INT}, reuse=ReuseContract(shareable=True, completed=False))
-    prepared = PreparedPlan('generation', (CommandTask('work', command, {}),), (),
-        {'value': ValueRef('work')}, 'generation', 'test')
+    prepared = authored_plan(PreparedPlan('generation', (CommandTask('work', command, {}),), (),
+        {'value': ValueRef('work')}, 'generation', 'test'))
     with ExecutionService(settings=ExecutionSettings(max_workers=2)) as service:
         first = service.submit(prepared)
         try:

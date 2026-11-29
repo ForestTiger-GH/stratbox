@@ -9,7 +9,8 @@ from openpyxl import load_workbook
 
 from stratbox.domains.rosstat.methods import products
 from stratbox.shared.data.selection import ObservationQuery
-from stratbox.shared.data.values import Assessment, SourceDataset
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import SourceDataset
 
 
 def context(**parameters):

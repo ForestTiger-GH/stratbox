@@ -1,4 +1,5 @@
 """A physical key contains actual bound values, never unresolved graph syntax."""
+from plan_helpers import authored_plan
 from threading import Event, current_thread
 
 import pytest
@@ -6,7 +7,7 @@ import pytest
 from stratbox.actions.model import MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
 from stratbox.core.execution import ExecutionService
-from stratbox.shared.data.values import SourceDataset
+from stratbox.shared.data.datasets.models import SourceDataset
 
 
 ENTERED, RELEASE = Event(), Event()
@@ -36,8 +37,8 @@ def prepared(value):
         {'value': integer}, {'value': integer})
     consumer = BoundCommand('command.test.parameter_consumer', MethodRef(__name__ + ':consume_parameter'), {},
         {}, {'value': integer}, parameters={'selected': ValueRef('source')}, reuse=ReuseContract())
-    return PreparedPlan('test', (CommandTask('source', producer, {'value': value}),
-        CommandTask('consumer', consumer, {})), (), {'value': ValueRef('consumer')}, 'test', 'test')
+    return authored_plan(PreparedPlan('test', (CommandTask('source', producer, {'value': value}),
+        CommandTask('consumer', consumer, {})), (), {'value': ValueRef('consumer')}, 'test', 'test'))
 
 
 @pytest.mark.parametrize('completed', (False, True))
@@ -60,7 +61,7 @@ def test_changed_resolved_parameter_never_reuses_or_joins_the_previous_value(com
 
 
 def test_settings_parameters_and_fallback_target_keys_use_admitted_descriptors(monkeypatch):
-    import stratbox.shared.data.value_identity as identities
+    import stratbox.shared.data.codecs.identity as identities
     original = identities.exact_fingerprint
     seen = []
     def measured(value, **kwargs):
@@ -70,8 +71,8 @@ def test_settings_parameters_and_fallback_target_keys_use_admitted_descriptors(m
     payload = SourceDataset('fixture', tuple({'value': index} for index in range(128)))
     command = BoundCommand('command.test.parameter_identity', MethodRef(__name__ + ':constant'), payload,
         {}, {'value': PortContract('number', int)}, parameters={'literal': payload})
-    plan = PreparedPlan('test', (CommandTask('work', command, {}),), (),
-        {'value': ValueRef('work')}, 'test', 'test', target=payload)
+    plan = authored_plan(PreparedPlan('test', (CommandTask('work', command, {}),), (),
+        {'value': ValueRef('work')}, 'test', 'test', target=payload))
     with ExecutionService() as service:
         with service.run(plan) as result:
             assert result.outcome == 'succeeded', result.diagnostics

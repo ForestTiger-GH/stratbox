@@ -18,6 +18,7 @@ from stratbox.domains.cbr.calculations.sors.schema import TARGET_METRICS
 
 @dataclass(frozen=True, slots=True)
 class SorsTargetScope:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.contracts.sors_target_scope'
     region_codes: tuple[str, ...] = ()
     region_names: tuple[str, ...] = ()
     class_codes: tuple[str, ...] = ()
@@ -32,6 +33,7 @@ class SorsTargetScope:
 @dataclass(frozen=True, slots=True)
 class SorsDeterministicConfig:
     """Cheap publication fixed point executed before and after Solver waves."""
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.contracts.sors_deterministic_config'
 
     max_fixed_point_passes: int = 100
     interval_closure_max_passes: int = 100
@@ -53,6 +55,7 @@ class SorsSelectionPolicy:
     optional emergency guard; it is deliberately not the main criterion because
     rounding uncertainty can accumulate through several independent aggregates.
     """
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.contracts.sors_selection_policy'
 
     enabled: bool = True
     bucket_competition_enabled: bool = True
@@ -92,6 +95,7 @@ class SorsSelectionPolicy:
 @dataclass(frozen=True, slots=True)
 class SorsOptimizationConfig:
     """Optimization waves after deterministic publication closure is exhausted."""
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.contracts.sors_optimization_config'
 
     mode: str = 'none'
     scope: SorsTargetScope = field(default_factory=SorsTargetScope)
@@ -147,6 +151,7 @@ class SorsOptimizationConfig:
 
 @dataclass(frozen=True, slots=True)
 class SorsCrosswalkConfig:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.contracts.sors_crosswalk_config'
     mode: str = 'disabled'
     mapping_fingerprint: str | None = None
     scenario_ids: tuple[str, ...] = ('core',)
@@ -199,6 +204,7 @@ class SorsCrosswalkConfig:
 
 @dataclass(frozen=True, slots=True)
 class SorsRunConfig:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.contracts.sors_run_config'
     as_of_date: str
     publication_step: float = 1.0
     point_tolerance: float = 1e-6

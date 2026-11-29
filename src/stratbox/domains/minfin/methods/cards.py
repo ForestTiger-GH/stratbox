@@ -1,4 +1,5 @@
 """Publisher document-card parsing over supplied HTML; no network work."""
+from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -10,6 +11,7 @@ _DATE = re.compile(r"^(Опубликовано|Изменено):\s*([0-3]?\d\.
 
 @dataclass(frozen=True)
 class CardAttachment:
+    __semantic_type_id__ = 'domain.minfin.methods.cards.card_attachment'
     href: str
     label: str
     document_id: str | None
@@ -105,14 +107,14 @@ def document_attachments(html: str, *, maximum: int = 2000) -> tuple[CardAttachm
     no explicit 'Изменено' are returned with a nullable marker, never invented.
     """
     if not isinstance(html, str) or not 0 < maximum <= 5000:
-        raise ValueError("minfin.document_cards.invalid_request")
+        raise StratboxValueError("minfin.document_cards.invalid_request")
     reader = _DocumentCards(maximum)
     reader.feed(html)
     reader.close()
     if reader.overflow:
-        raise ValueError("minfin.document_cards.limit")
+        raise StratboxValueError("minfin.document_cards.limit")
     if reader.invalid_dates:
-        raise ValueError("minfin.document_cards.invalid_dates")
+        raise StratboxValueError("minfin.document_cards.invalid_dates")
     return tuple(reader.results)
 
 class _Anchors(HTMLParser):

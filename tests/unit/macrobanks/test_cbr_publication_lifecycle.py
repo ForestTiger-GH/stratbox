@@ -10,8 +10,10 @@ from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.materials import representation_identity
-from stratbox.shared.data.values import FetchEvidence, Material, SourceClaim, request_identity
+from stratbox.shared.data.materials.acquisition import representation_identity
+from stratbox.shared.data.materials.acquisition import FetchEvidence, request_identity
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.attribution import SourceClaim
 
 
 SERIES = "cbr.funding.funds_all"
@@ -81,7 +83,7 @@ def test_undated_fixed_asset_cannot_gain_an_arbitrary_publisher_issue():
 
 
 def test_selected_asset_context_cannot_be_replaced_by_another_series():
-    from stratbox.shared.data.values import PublicationAsset
+    from stratbox.shared.data.publications import PublicationAsset
     source = DOMAIN.series[SERIES].publication
     asset = PublicationAsset("cbr.funding.funds_clients", "2026-11-01", "main", source.locator, "xlsx")
     spec = DOMAIN.series[SERIES].commands["command.request.prepare"]
@@ -138,7 +140,7 @@ def test_index_comparison_never_certifies_unchanged_asset_material():
 
 def test_selected_original_archive_uses_generic_pack_and_immutable_commit(tmp_path):
     first = Material(workbook(), XLSX, SERIES, metadata={"member": "funds.xlsx"})
-    from stratbox.shared.data.values import canonical_tree
+    from stratbox.shared.data.codecs.canonical import canonical_tree
     import json
     dispositions = {"good": "completed", "bad": "failed", "later": "not_attempted"}
     manifest = Material(json.dumps(canonical_tree(dispositions)).encode(), "application/json",

@@ -6,7 +6,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font
 
 from stratbox.core.formats.spreadsheets.workbook_bytes import openpyxl_bytes
-from stratbox.shared.data.values import EncodedProduct
+from stratbox.shared.data.products import EncodedProduct
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 from stratbox.domains.cbr.products.corporate_lending.industry.rendering import _industry_table_dates
 from stratbox.domains.cbr.products.corporate_lending.industry.rendering import _write_cbr_industry_sheet

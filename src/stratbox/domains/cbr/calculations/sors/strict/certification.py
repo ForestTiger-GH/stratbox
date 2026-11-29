@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, slots=True)
 class IntervalCertification:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.strict.certification.interval_certification'
     identification_status: str
     exact_value: float | None
     published_value: float | None

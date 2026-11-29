@@ -1,6 +1,7 @@
 """Provider scope and retained-content checks shared by persistence actions."""
 from dataclasses import replace
-from stratbox.shared.data.values import ImmutableMaterialRef, fingerprint
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
 from stratbox.core.execution.service import ExecutionFailure
 from stratbox.core.storage.readable import open_provider, scan_identity

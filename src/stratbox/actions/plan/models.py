@@ -1,8 +1,11 @@
 """Pure physical plan and retained logical acceptance scopes."""
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
 from ..model import PortContract, AcceptanceContract, SourceRequirement, MethodRef, ReuseContract
 from ..model.immutable import freeze, freeze_bindings
+from ..model.invocation import ExecutionConstraints
+from stratbox.shared.errors import DiagnosticContract
 
 
 def _freeze_controls(task):
@@ -48,16 +51,21 @@ class BoundCommand:
     optional_providers: frozenset[str] = frozenset()
     target: object = None
     scientific_limitations: tuple[str, ...] = ()
+    diagnostic_contract: DiagnosticContract = field(default_factory=DiagnosticContract, kw_only=True)
+    parameter_contracts: Mapping[str, object] = field(default_factory=dict, kw_only=True)
+    action_stage: str | None = field(default=None, kw_only=True)
+    data_stages: Mapping[str, str] = field(default_factory=dict, kw_only=True)
+    applicability: object = field(default=None, kw_only=True)
 
     def __post_init__(self):
-        for name in ('settings','inputs','outputs','parameters','resources'):
+        for name in ('settings','inputs','outputs','parameters','resources','parameter_contracts','data_stages'):
             object.__setattr__(self, name, freeze(getattr(self, name)))
         for name in ('effects', 'required_providers', 'optional_providers'):
             object.__setattr__(self, name, frozenset(getattr(self, name)))
         object.__setattr__(self, 'source_requirements', tuple(self.source_requirements))
         object.__setattr__(self, 'scientific_limitations', tuple(self.scientific_limitations))
         if any(not isinstance(code, str) or not code for code in self.scientific_limitations):
-            raise ValueError('plan.invalid_scientific_limitation')
+            raise StratboxValueError('plan.invalid_scientific_limitation')
 
     @property
     def command_id(self): return self.id
@@ -103,7 +111,7 @@ class MapTask:
         if (type(self.window) is not int or self.window < 1
                 or type(self.max_items) is not int or self.max_items < 0
                 or self.completion not in {'all_selected', 'eligible_subset'}):
-            raise ValueError('plan.invalid_map_limits')
+            raise StratboxValueError('plan.invalid_map_limits')
         object.__setattr__(self, 'items', freeze(self.items, _typed=True))
         _freeze_controls(self)
     @property
@@ -128,7 +136,7 @@ class RepeatTask:
 
     def __post_init__(self):
         if type(self.max_passes) is not int or self.max_passes < 1:
-            raise ValueError('plan.invalid_repeat_limit')
+            raise StratboxValueError('plan.invalid_repeat_limit')
         object.__setattr__(self, 'initial', freeze(self.initial, _typed=True))
         _freeze_controls(self)
     @property
@@ -156,11 +164,11 @@ class CollectTask:
         # Index-keyed control metadata is intentionally not a string-keyed map.
         object.__setattr__(self, 'item_guards', freeze(self.item_guards, _typed=True))
         if type(self.min_items) is not int or not 0 <= self.min_items <= len(self.items):
-            raise ValueError('plan.invalid_collection_minimum')
+            raise StratboxValueError('plan.invalid_collection_minimum')
         if self.completion not in {'all_selected', 'eligible_subset', 'diagnostic'}:
-            raise ValueError('plan.invalid_collection_completion')
+            raise StratboxValueError('plan.invalid_collection_completion')
         if any(type(i) is not int or not 0 <= i < len(self.items) for i in self.optional_items):
-            raise ValueError('plan.invalid_optional_member')
+            raise StratboxValueError('plan.invalid_optional_member')
         _freeze_controls(self)
     @property
     def dependencies(self): return self.deps
@@ -197,8 +205,17 @@ class PreparedPlan:
     fingerprint: str
     build_identity: str
     target: object = None
+    intent_id: str | None = field(default=None, kw_only=True)
+    catalog_identity: str | None = field(default=None, kw_only=True)
+    schema_epoch: int = field(default=1, kw_only=True)
+    effect_constraints: ExecutionConstraints = field(default_factory=ExecutionConstraints, kw_only=True)
+    input_persistence: str = field(default='ephemeral', kw_only=True)
+    selection_anchor: str | None = field(default=None, kw_only=True)
+    deferred_selection: bool = field(default=False, kw_only=True)
 
     def __post_init__(self):
+        if not isinstance(self.effect_constraints, ExecutionConstraints):
+            raise StratboxTypeError('plan.effect_constraints_invalid')
         object.__setattr__(self, 'outputs', freeze_bindings(self.outputs))
         object.__setattr__(self, 'tasks', tuple(self.tasks))
         object.__setattr__(self, 'scopes', tuple(self.scopes))

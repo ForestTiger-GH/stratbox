@@ -8,7 +8,10 @@ from contextlib import contextmanager
 from uuid import uuid4
 from collections.abc import Mapping
 
-from stratbox.shared.data.values import canonical_tree, restore_tree, fingerprint, immutable
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.portable import restore_tree
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.immutable import immutable
 from .consumption import NotificationRejected, normalize, prepare_consumption
 
 
@@ -138,8 +141,13 @@ class FileNotificationState:
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True)
         self._lock = RLock()
+        from stratbox.core.storage.schema import validate_sqlite_schema, claim_sqlite_schema
         self._database = self.directory / 'dispatch.sqlite'
+        validate_sqlite_schema(self._database, 'notifications')
+        if not self._database.exists() and any(self.directory.iterdir()):
+            raise NotificationRejected('storage.schema_incompatible')
         with self._connect() as db:
+            claim_sqlite_schema(db, 'notifications')
             db.execute('CREATE TABLE IF NOT EXISTS state_identity (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
             db.execute("INSERT OR IGNORE INTO state_identity VALUES ('identity',?)", (uuid4().hex,))
             self.scope_id = db.execute("SELECT value FROM state_identity WHERE key='identity'").fetchone()[0]

@@ -1,4 +1,6 @@
 """Four actual publication channels and their direct standard-action methods."""
+from stratbox.domains.rosstat._error_contracts import METHODS_MATERIALS_IDENTIFY, METHODS_PUBLICATIONS_ASSESS, METHODS_PUBLICATIONS_REQUEST, METHODS_PUBLICATIONS_SCAN, METHODS_PUBLICATIONS_SELECT
+from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CommandSpec, PublicationSpec
 from stratbox.actions.model.methods import MethodRef
 from .publication_rules import FamilyRule
@@ -9,15 +11,15 @@ RUSSIA_RULES = PublicationRules('rosstat.socioeconomic_russia', 'https://rosstat
 RUSSIA = PublicationSpec(id='rosstat.socioeconomic_russia', title='Socioeconomic position of Russia', landing_url='https://rosstat.gov.ru/compendium/document/50801',
     formats=frozenset(('pdf',)), frequency='monthly', issue_model='dated', publisher_id='rosstat', artifact_category='document', settings=RUSSIA_RULES, commands={
         "command.material.identify": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.materials:identify"),
-            RUSSIA_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_russia'}))),
+            RUSSIA_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_russia'})), parameters=parameter_contracts(('format', 'issue_id')), direct_errors=METHODS_MATERIALS_IDENTIFY),
         "command.request.prepare": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:request"),
-            RUSSIA_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_russia'}))),
+            RUSSIA_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_russia'})), parameters=parameter_contracts(('max_bytes', 'role')), direct_errors=METHODS_PUBLICATIONS_REQUEST),
         "command.publication.scan": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:scan"),
-            RUSSIA_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_russia', 'rosstat.socioeconomic_russia.index'}))),
+            RUSSIA_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_russia', 'rosstat.socioeconomic_russia.index'})), direct_errors=METHODS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:select"),
-            RUSSIA_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_russia'}))),
+            RUSSIA_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_russia'})), direct_errors=METHODS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:assess"),
-            RUSSIA_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_russia'}))),
+            RUSSIA_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_russia'})), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
     })
 
 REGIONS_RULES = PublicationRules('rosstat.socioeconomic_regions', 'https://rosstat.gov.ru/folder/11109/document/13259', frozenset(('zip', 'rar')),
@@ -25,15 +27,15 @@ REGIONS_RULES = PublicationRules('rosstat.socioeconomic_regions', 'https://rosst
 REGIONS = PublicationSpec(id='rosstat.socioeconomic_regions', title='Socioeconomic position of Russian regions', landing_url='https://rosstat.gov.ru/folder/11109/document/13259',
     formats=frozenset(('zip', 'rar')), frequency='monthly', issue_model='dated', publisher_id='rosstat', artifact_category='archive', settings=REGIONS_RULES, commands={
         "command.material.identify": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.materials:identify"),
-            REGIONS_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_regions'}))),
+            REGIONS_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_regions'})), parameters=parameter_contracts(('format', 'issue_id')), direct_errors=METHODS_MATERIALS_IDENTIFY),
         "command.request.prepare": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:request"),
-            REGIONS_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_regions'}))),
+            REGIONS_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_regions'})), parameters=parameter_contracts(('max_bytes', 'role')), direct_errors=METHODS_PUBLICATIONS_REQUEST),
         "command.publication.scan": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:scan"),
-            REGIONS_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_regions', 'rosstat.socioeconomic_regions.index'}))),
+            REGIONS_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_regions', 'rosstat.socioeconomic_regions.index'})), direct_errors=METHODS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:select"),
-            REGIONS_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_regions'}))),
+            REGIONS_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_regions'})), direct_errors=METHODS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:assess"),
-            REGIONS_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_regions'}))),
+            REGIONS_RULES, Applicability(source_ids=frozenset({'rosstat.socioeconomic_regions'})), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
     })
 
 KEP2_PUBLICATION_RULES = PublicationRules('rosstat.short_term_indicators.publications', 'https://rosstat.gov.ru/compendium/document/50802', frozenset(('xlsx',)),
@@ -41,15 +43,15 @@ KEP2_PUBLICATION_RULES = PublicationRules('rosstat.short_term_indicators.publica
 KEP2_PUBLICATION = PublicationSpec(id='rosstat.short_term_indicators.publications', title='Short-term economic indicators', landing_url='https://rosstat.gov.ru/compendium/document/50802',
     formats=frozenset(('xlsx',)), frequency='monthly', issue_model='dated', publisher_id='rosstat', artifact_category='workbook', settings=KEP2_PUBLICATION_RULES, commands={
         "command.material.identify": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.materials:identify"),
-            KEP2_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators.publications'}))),
+            KEP2_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators.publications'})), parameters=parameter_contracts(('format', 'issue_id')), direct_errors=METHODS_MATERIALS_IDENTIFY),
         "command.request.prepare": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:request"),
-            KEP2_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators.publications'}))),
+            KEP2_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators.publications'})), parameters=parameter_contracts(('max_bytes', 'role')), direct_errors=METHODS_PUBLICATIONS_REQUEST),
         "command.publication.scan": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:scan"),
-            KEP2_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators.publications', 'rosstat.short_term_indicators.publications.index'}))),
+            KEP2_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators.publications', 'rosstat.short_term_indicators.publications.index'})), direct_errors=METHODS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:select"),
-            KEP2_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators.publications'}))),
+            KEP2_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators.publications'})), direct_errors=METHODS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:assess"),
-            KEP2_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators.publications'}))),
+            KEP2_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators.publications'})), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
     })
 
 POPULATION_PUBLICATION_RULES = PublicationRules('rosstat.population_municipalities.publications', 'https://rosstat.gov.ru/compendium/document/13282', frozenset(('xlsx',)),
@@ -57,14 +59,14 @@ POPULATION_PUBLICATION_RULES = PublicationRules('rosstat.population_municipaliti
 POPULATION_PUBLICATION = PublicationSpec(id='rosstat.population_municipalities.publications', title='Municipal population', landing_url='https://rosstat.gov.ru/compendium/document/13282',
     formats=frozenset(('xlsx',)), frequency='annual', issue_model='dated', publisher_id='rosstat', artifact_category='workbook', settings=POPULATION_PUBLICATION_RULES, commands={
         "command.material.identify": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.materials:identify"),
-            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications'}))),
+            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications'})), parameters=parameter_contracts(('format', 'issue_id')), direct_errors=METHODS_MATERIALS_IDENTIFY),
         "command.request.prepare": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:request"),
-            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications'}))),
+            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications'})), parameters=parameter_contracts(('max_bytes', 'role')), direct_errors=METHODS_PUBLICATIONS_REQUEST),
         "command.publication.scan": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:scan"),
-            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications', 'rosstat.population_municipalities.publications.index'}))),
+            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications', 'rosstat.population_municipalities.publications.index'})), direct_errors=METHODS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:select"),
-            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications'}))),
+            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications'})), direct_errors=METHODS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications:assess"),
-            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications'}))),
+            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications'})), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
     })
 

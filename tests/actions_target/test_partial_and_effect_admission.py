@@ -1,4 +1,5 @@
 """Completion outcomes never manufacture acceptance or erase physical effects."""
+from stratbox.shared.errors import ErrorRef
 from stratbox.actions.catalog import ActionCatalog
 from stratbox.actions.model import CommandDefinition, MethodRef, PortContract, AcceptanceContract
 from stratbox.actions.preparation import prepare
@@ -6,11 +7,11 @@ from stratbox.core.execution.service import ExecutionService, CommandCompletion
 
 
 def partial(inputs,settings,context):
-    return CommandCompletion({'data':7},'partial',('source.partial',))
+    return CommandCompletion({'data':7},'partial',(ErrorRef('source.partial'),))
 
 
 def unknown(inputs,settings,context):
-    return CommandCompletion({'data':7},'unknown',('source.unknown',))
+    return CommandCompletion({'data':7},'unknown',(ErrorRef('source.unknown'),))
 
 
 def rejected_after_write(inputs,settings,context):
@@ -30,7 +31,7 @@ def test_partial_completion_retains_only_ports_that_admit_partial():
     command=definition('partial')
     with ExecutionService() as service:
         result=service.run(prepare(command.id,catalog=ActionCatalog({command.id:command})),timeout=3)
-        assert result.outcome=='partial',result.diagnostics
+        assert result.outcome=='partial',result.diagnostic_codes
         assert result.output('data')==7 and 'preview' not in result.outputs
 
 

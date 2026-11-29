@@ -13,7 +13,7 @@ from stratbox.core.rendering.spreadsheet_view import spreadsheet_view
 from stratbox.core.formats.spreadsheets.workbook_input import WorkbookError, preview_workbook, workbook_profile
 from stratbox.core.limits import BudgetExceeded, BudgetMeter, ExecutionBudget
 from stratbox.shared.identity import ByteIdentity
-from stratbox.shared.data.values import EncodedProduct
+from stratbox.shared.data.products import EncodedProduct
 
 
 def _book():

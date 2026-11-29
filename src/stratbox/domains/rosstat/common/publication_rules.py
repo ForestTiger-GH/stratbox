@@ -9,6 +9,7 @@ from typing import Literal
 
 @dataclass(frozen=True, slots=True)
 class FamilyRule:
+    __semantic_type_id__ = 'domain.rosstat.common.publication_rules.family_rule'
     id: str
     issue_style: Literal["monthly", "annual"]
     primary_asset_id: str

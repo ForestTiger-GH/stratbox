@@ -1,4 +1,5 @@
 """Geography alignment of independently extracted regional source histories."""
+from stratbox.shared.errors import StratboxValueError
 from stratbox.domains.cbr.calculations.sors.schema import normalize_key
 from stratbox.domains.cbr.calculations.sors.inputs.common import canonicalize_observations, source_records
 
@@ -7,7 +8,7 @@ def align_regional_records(frame, geography_nodes):
     by_name = {normalize_key(row.geography_name): row for row in geography_nodes.itertuples(index=False)}
     nodes = [by_name.get(normalize_key(name)) for name in frame["geography_raw"]]
     if any(node is None for node in nodes):
-        raise ValueError("sors.source_geography_unmapped")
+        raise StratboxValueError("sors.source_geography_unmapped")
     out = frame.copy()
     out["classifier_id"] = "total_only"
     out["activity_code"] = "total"

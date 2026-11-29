@@ -1,2 +1,1 @@
-"""Standard command definitions."""
-from .standard import COMMANDS, BY_ID
+"""Individual commands and an explicit immutable manifest."""

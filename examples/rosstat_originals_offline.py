@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from stratbox.actions.model.targets import FeedTarget
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 
 class OfflineHTTP:

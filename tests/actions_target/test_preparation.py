@@ -6,13 +6,15 @@ from stratbox.actions.model import *
 from stratbox.actions.catalog import ActionCatalog, DomainCatalog, standard_action_catalog
 from stratbox.actions.preparation import prepare
 from stratbox.actions.plan import CommandTask, MapTask, RepeatTask
-from stratbox.shared.data.values import Material, SourceClaim, IdentifiedMaterial, TableEvidenceSet
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.attribution import SourceClaim, IdentifiedMaterial
+from stratbox.shared.data.physical import TableEvidenceSet
 
 INT=PortContract('integer',int)
 M=MethodRef('operator:neg')
 
 def retained_dataset(source):
-    from stratbox.shared.data.values import SourceDataset
+    from stratbox.shared.data.datasets.models import SourceDataset
     from stratbox.shared.data.source_context import SourceUse, SourceCoordinate
     from stratbox.shared.identity import ByteIdentity
     use=SourceUse(SourceCoordinate(source, material_identity=ByteIdentity.of(source.encode())),
@@ -84,7 +86,7 @@ def test_frozen_settings_recursively_detach_mutable_children():
 
 
 def test_supplied_physical_cut_eliminates_material_and_decoder_requirements():
-    from stratbox.shared.data.values import WorkbookEvidence
+    from stratbox.shared.data.physical import WorkbookEvidence
     spec=CommandSpec(M)
     series=SeriesSpec('A',PublicationSpec('A'),ObservationSemantics(),{
         'command.table.extract':spec,'command.table.interpret':spec})
@@ -148,7 +150,8 @@ def test_full_refresh_contains_source_assessment_acquisition_and_two_bounded_map
 
 
 def test_supplied_listing_and_retained_dataset_eliminate_network():
-    from stratbox.shared.data.values import PublicationListing, SourceDataset
+    from stratbox.shared.data.publications import PublicationListing
+    from stratbox.shared.data.datasets.models import SourceDataset
     listing=PublicationListing('demo',())
     check=prepare('operation.source.check',inputs={'listing':listing},target='A',domains=demo_domain())
     assert not any(t.command.id=='command.material.fetch' for t in check.tasks)
@@ -158,7 +161,7 @@ def test_supplied_listing_and_retained_dataset_eliminate_network():
 
 
 def test_retention_goal_survives_selecting_only_dataset():
-    from stratbox.shared.data.values import SourceDataset
+    from stratbox.shared.data.datasets.models import SourceDataset
     plan=prepare('scenario.series.refresh',inputs={'dataset':retained_dataset('A'),'destination':'saved.json'},
         target='A',domains=demo_domain(),outputs=('dataset',))
     assert {task.command.id for task in plan.tasks}=={'command.observations.validate','command.value.encode','command.artifact.commit'}
@@ -210,7 +213,7 @@ def test_unused_nested_output_does_not_keep_unrequested_backend():
 
 def test_retained_dataset_cannot_bypass_target_and_cascade_freezes_member_targets():
     from stratbox.actions.preparation import InvocationRequest
-    from stratbox.shared.data.values import SourceDataset
+    from stratbox.shared.data.datasets.models import SourceDataset
     domains=demo_domain()
     with pytest.raises(ValueError,match='context_conflict'):
         prepare('scenario.series.refresh',inputs={'dataset':SourceDataset('B',())},target='A',domains=domains)
@@ -258,7 +261,8 @@ def test_supplied_table_entrance_needs_no_transport_or_physical_decoder():
 
 
 def test_incomplete_selected_publication_cannot_be_acquired():
-    from stratbox.shared.data.values import AssetSelection, PublicationAsset, Assessment
+    from stratbox.shared.data.publications import AssetSelection, PublicationAsset
+    from stratbox.shared.data.assessment import Assessment
     asset=PublicationAsset('A','2026-11-01','main','https://example.org/table.xlsx','xlsx')
     selection=AssetSelection((asset,),Assessment('partial',('index.unresolved',)))
     with pytest.raises(ValueError,match='selection_incomplete'):
@@ -272,7 +276,7 @@ def test_map_parameter_limits_cannot_deadlock_or_remove_bounds():
             {'items':OutputRef('map','items')}))
     catalog=ActionCatalog({d.id:d for d in (command,operation)})
     for parameters in ({'window':0},{'max_items':-1},{'completion':'anything'}):
-        with pytest.raises(ValueError,match='invalid_map'):
+        with pytest.raises((ValueError,TypeError),match='parameter.'):
             prepare(operation.id,catalog=catalog,parameters=parameters)
 
 
@@ -290,7 +294,7 @@ def test_feed_and_series_targets_resolve_their_actual_record_kinds():
 
 def test_every_standard_command_has_one_reference_route_stage():
     from stratbox.actions.route.stages import STAGES
-    from stratbox.actions.commands.standard import COMMANDS
+    from stratbox.actions.commands._manifest import DEFINITIONS as COMMANDS
     classified=tuple(command for stage in STAGES.values() for command in stage)
     assert len(classified)==len(set(classified))
     assert set(classified)=={command.id for command in COMMANDS}

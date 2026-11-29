@@ -7,7 +7,8 @@ from stratbox.core.execution.service import ExecutionFailure, ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
 from stratbox.core.observability.journal.stream import MemoryJournal
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material, fingerprint
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.codecs.identity import fingerprint
 from .test_workbook_replay import SERIES, XLSX, action, context, flake, interpret, prepare, workbook
 
 

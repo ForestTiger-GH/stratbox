@@ -1,4 +1,6 @@
 """Explicit Bank of Russia banking_sector_structure source records and action settings."""
+from stratbox.domains.cbr._error_contracts import METHODS_ACTIONS_OBSERVATIONS_ALIGN, METHODS_ACTIONS_OBSERVATIONS_VALIDATE, METHODS_ACTIONS_PUBLICATIONS_ASSESS, METHODS_ACTIONS_PUBLICATIONS_IDENTIFY, METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST, METHODS_ACTIONS_PUBLICATIONS_SCAN, METHODS_ACTIONS_PUBLICATIONS_SELECT, METHODS_ACTIONS_SERIALIZATION_DECODE, METHODS_ACTIONS_SERIALIZATION_ENCODE, METHODS_ACTIONS_STATISTICS_EXTRACT, METHODS_ACTIONS_STATISTICS_INTERPRET
+from stratbox.actions.model.parameter_profiles import parameter_contracts
 from types import MappingProxyType
 from stratbox.actions.model.domains import SeriesSpec, CommandSpec, Applicability
 from stratbox.actions.model.methods import MethodRef
@@ -30,44 +32,44 @@ OBS_TABLE_20S = SeriesSpec(
     publication=OBS_TABLE_20S_PUBLICATION,
     semantics=Semantics('publisher_defined', ('publication', 'record', 'field'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             OBS_TABLE_20S_PUBLICATION, Applicability(source_ids=frozenset({OBS_TABLE_20S_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             OBS_TABLE_20S_PUBLICATION, Applicability(source_ids=frozenset({OBS_TABLE_20S_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             OBS_TABLE_20S_PUBLICATION, Applicability(source_ids=frozenset({OBS_TABLE_20S_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             OBS_TABLE_20S_PUBLICATION, Applicability(source_ids=frozenset({OBS_TABLE_20S_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(OBS_TABLE_20S_PUBLICATION.series_id, OBS_TABLE_20S_PUBLICATION.formats, issue_required=OBS_TABLE_20S_PUBLICATION.issue_model == 'dated', locator=OBS_TABLE_20S_PUBLICATION.locator, filename_pattern=OBS_TABLE_20S_PUBLICATION.filename_pattern, publication_kind=OBS_TABLE_20S_PUBLICATION.kind), Applicability(source_ids=frozenset({OBS_TABLE_20S_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(OBS_TABLE_20S_PUBLICATION.series_id, OBS_TABLE_20S_PUBLICATION.formats, issue_required=OBS_TABLE_20S_PUBLICATION.issue_model == 'dated', locator=OBS_TABLE_20S_PUBLICATION.locator, filename_pattern=OBS_TABLE_20S_PUBLICATION.filename_pattern, publication_kind=OBS_TABLE_20S_PUBLICATION.kind), Applicability(source_ids=frozenset({OBS_TABLE_20S_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(OBS_TABLE_20S_PUBLICATION.series_id), Applicability(source_ids=frozenset({OBS_TABLE_20S_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             OBS_TABLE_20S_TABLE, Applicability(source_ids=frozenset({OBS_TABLE_20S_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             OBS_TABLE_20S_TABLE, Applicability(source_ids=frozenset({OBS_TABLE_20S_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 

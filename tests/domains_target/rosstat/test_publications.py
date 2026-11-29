@@ -10,7 +10,9 @@ import pytest
 from stratbox.domains.rosstat.domain import DOMAIN
 from stratbox.domains.rosstat.methods import publications, materials, documents
 from stratbox.domains.rosstat.common.publication_rules import parse_issue
-from stratbox.shared.data.values import DocumentBlock, DocumentEvidence, DocumentStructure, Material, SourceClaim
+from stratbox.shared.data.physical import DocumentBlock, DocumentEvidence, DocumentStructure
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.attribution import SourceClaim
 
 
 def context(**parameters):
@@ -107,7 +109,7 @@ def test_named_periods_and_historical_issue_years_do_not_infer_observation_dates
 def test_accepted_http_bytes_do_not_certify_opaque_publication_membership():
     from datetime import datetime, timezone
     from hashlib import sha256
-    from stratbox.shared.data.values import FetchEvidence, request_identity
+    from stratbox.shared.data.materials.acquisition import FetchEvidence, request_identity
     sid = "rosstat.short_term_indicators.publications"
     settings = DOMAIN.common["publications"][sid].settings
     asset, = index(sid, '<a href="/storage/mediabank/2026-08.xlsx">August</a>').entries

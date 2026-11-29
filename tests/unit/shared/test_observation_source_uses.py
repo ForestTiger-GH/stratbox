@@ -2,7 +2,7 @@
 from dataclasses import replace
 import pytest
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse, ValueContext, source_use_value, source_use_from
-from stratbox.shared.data.values import fingerprint
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
 
 

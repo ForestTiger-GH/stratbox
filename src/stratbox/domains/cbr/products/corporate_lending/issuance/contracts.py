@@ -1,15 +1,17 @@
 """Typed corporate lending contracts owned by this processing boundary."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import dataclass
 
-from stratbox.shared.data.values import EncodedProduct
+from stratbox.shared.data.products import EncodedProduct
 from stratbox.shared.data.source_context import SourceUse
 from stratbox.domains.cbr.methods.tables.corporate_lending.industry.sources import merge_source_uses
 
 
 @dataclass(frozen=True)
 class IssuanceWorkbookResult:
+    __semantic_type_id__ = 'domain.cbr.products.corporate_lending.issuance.contracts.issuance_workbook_result'
     representation: EncodedProduct
     industry_code: str
     industry_name_ru: str
@@ -30,13 +32,14 @@ class IssuanceWorkbookResult:
 
 @dataclass(frozen=True)
 class IssuanceWorkbooksResult:
+    __semantic_type_id__ = 'domain.cbr.products.corporate_lending.issuance.contracts.issuance_workbooks_result'
     items: tuple[IssuanceWorkbookResult, ...]
     source_uses: tuple[SourceUse, ...] = ()
 
     def __post_init__(self):
         actual = merge_source_uses(*(item.source_uses for item in self.items))
         if self.source_uses and self.source_uses != actual:
-            raise ValueError("industry.workbook_sources_invalid")
+            raise StratboxValueError("industry.workbook_sources_invalid")
         object.__setattr__(self, "source_uses", actual)
 
     @property

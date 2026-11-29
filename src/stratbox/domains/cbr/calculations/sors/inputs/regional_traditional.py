@@ -1,4 +1,5 @@
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from math import isfinite
 
@@ -43,37 +44,37 @@ def regional_traditional_from_flake(
     never infers it from float spelling or from a retained file's location.
     """
     if not isinstance(parsed, ParsedCbr0105ADebtCorpFile) or parsed.evidence is None:
-        raise ValueError("sors.regional_flake_unqualified")
+        raise StratboxValueError("sors.regional_flake_unqualified")
     if table_identity((("stream", parsed.df_stream),)) != parsed.evidence.output:
-        raise ValueError("sors.regional_flake_identity_mismatch")
+        raise StratboxValueError("sors.regional_flake_identity_mismatch")
     if any(issue.severity == "error" for issue in parsed.validation_issues):
-        raise ValueError("sors.regional_flake_invalid")
+        raise StratboxValueError("sors.regional_flake_invalid")
     if (parsed.source_validation_scope != "full" or
             parsed.geography_reference != "cbr-industry-geography-2026-06-01"):
-        raise ValueError("sors.regional_flake_scope_unsupported")
+        raise StratboxValueError("sors.regional_flake_scope_unsupported")
     expected_industries = {spec.code for spec in CBR_0105A_DEBT_CORP_INDUSTRY_SPECS}
     if set(parsed.df_stream["industry_code"].astype(str)) != expected_industries:
-        raise ValueError("sors.regional_flake_incomplete")
+        raise StratboxValueError("sors.regional_flake_incomplete")
     dimensions = ["measure", "currency_scope", "region_code", "industry_code"]
     if (len(parsed.sheets) != 6 or parsed.rows_stream != len(parsed.df_stream)
             or len(parsed.df_stream) != 6 * len(parsed.regions) * len(expected_industries)
             or parsed.df_stream.duplicated(dimensions).any()):
-        raise ValueError("sors.regional_flake_incomplete")
+        raise StratboxValueError("sors.regional_flake_incomplete")
     if (parsed.source_sha256 is None or
             set(parsed.df_stream["source_sha256"].dropna().astype(str)) != {parsed.source_sha256}):
-        raise ValueError("sors.regional_flake_source_mismatch")
+        raise StratboxValueError("sors.regional_flake_source_mismatch")
     return _project_regional_traditional(parsed, as_of_date, policy, parsed.source_id)
 
 
 def _project_regional_traditional(parsed, as_of_date, policy, actual_name):
     if not isinstance(policy, RoundingPolicy) or not isfinite(policy.step) or not isfinite(policy.tolerance):
-        raise ValueError("sors.publication_policy_invalid")
+        raise StratboxValueError("sors.publication_policy_invalid")
     if parsed.report_date != as_of_date:
         raise ValueError(
             f'Regional workbook date {parsed.report_date} differs from {as_of_date}'
         )
     if set(parsed.df_stream["report_date"].dropna().astype(str)) != {as_of_date}:
-        raise ValueError("sors.regional_flake_date_mismatch")
+        raise StratboxValueError("sors.regional_flake_date_mismatch")
     logical_name = f'01_05_A_Debt_corp_{as_of_date.replace("-", "")}.xlsx'
     frame = parsed.df_stream.copy()
     frame['source_series'] = '01_05_A'

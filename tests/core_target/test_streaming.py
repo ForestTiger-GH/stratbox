@@ -7,7 +7,7 @@ from stratbox.core.limits import ExecutionBudget
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import RequestSpec
+from stratbox.shared.data.materials.acquisition import RequestSpec
 from stratbox.shared.identity import ByteIdentity
 from stratbox.core.execution.effect_state import FileEffectState
 from contextlib import contextmanager

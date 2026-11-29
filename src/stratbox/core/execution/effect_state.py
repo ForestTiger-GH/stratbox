@@ -1,4 +1,5 @@
 """Atomic effect claims and exact, archive-transparent idempotency evidence."""
+from stratbox.shared.errors import StratboxRuntimeError, StratboxValueError
 from collections.abc import Mapping
 from contextlib import contextmanager
 from dataclasses import replace
@@ -15,7 +16,8 @@ import shutil
 import sqlite3
 import tempfile
 
-from stratbox.shared.data.values import canonical_tree, restore_tree
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.core.storage.filestore import LocalFileStore
 from .effect_evidence import same_effect_intent, valid_intent_update
 
@@ -25,13 +27,13 @@ _STATUSES = frozenset({"unknown", "confirmed", "rejected"})
 
 def _positive(value, code, maximum=None):
     if type(value) is not int or value < 1 or maximum is not None and value > maximum:
-        raise ValueError(code)
+        raise StratboxValueError(code)
     return value
 
 
 def _identity(value):
     if not isinstance(value, str) or not value or len(value) > 1024:
-        raise ValueError("effect.identity_invalid")
+        raise StratboxValueError("effect.identity_invalid")
     return value
 
 
@@ -52,16 +54,20 @@ class FileEffectState:
         _positive(max_hot_bytes, "effect.hot_limit_invalid")
         self.directory = Path(directory).resolve()
         self.directory.mkdir(parents=True, exist_ok=True)
+        from stratbox.core.storage.schema import validate_sqlite_schema, claim_sqlite_schema
         database = self.directory / 'effects.sqlite'
+        validate_sqlite_schema(database, 'effects')
         if not database.exists():
             # Unindexed evidence must never look like an unseen external effect.
             for entry in self.directory.iterdir():
                 if (entry.is_dir() and len(entry.name) == 2
                         and all(character in '0123456789abcdef' for character in entry.name)):
-                    raise ValueError('effect.unindexed_evidence_requires_explicit_storage')
+                    raise StratboxValueError('effect.unindexed_evidence_requires_explicit_storage')
             cold = self.directory / 'archive'
             if archive_directory is None and cold.exists() and next(cold.iterdir(), None) is not None:
-                raise ValueError('effect.unindexed_evidence_requires_explicit_storage')
+                raise StratboxValueError('effect.unindexed_evidence_requires_explicit_storage')
+            if any(entry.name != 'archive' for entry in self.directory.iterdir()):
+                raise StratboxValueError('effect.unindexed_evidence_requires_explicit_storage')
         self.archive_directory = Path(archive_directory).resolve() if archive_directory is not None else self.directory / "archive"
         self.archive_directory.mkdir(parents=True, exist_ok=True)
         self.store = LocalFileStore(str(self.archive_directory))
@@ -72,30 +78,22 @@ class FileEffectState:
         with self._connect() as db:
             db.execute("PRAGMA auto_vacuum=INCREMENTAL")
             db.execute("BEGIN IMMEDIATE")
+            claim_sqlite_schema(db, 'effects')
             db.execute("CREATE TABLE IF NOT EXISTS state_identity (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
             db.execute("INSERT OR IGNORE INTO state_identity VALUES ('identity',?)", (uuid4().hex,))
             db.execute("INSERT OR IGNORE INTO state_identity VALUES ('archive_root',?)", (str(self.archive_directory),))
             db.execute("INSERT OR IGNORE INTO state_identity VALUES ('namespace_state','open')")
             db.execute("INSERT OR IGNORE INTO state_identity VALUES ('receipt_ceiling',?)", (str(max_receipt_bytes),))
             if db.execute("SELECT value FROM state_identity WHERE key='receipt_ceiling'").fetchone()[0] != str(max_receipt_bytes):
-                raise ValueError('effect.receipt_limit_scope_conflict')
+                raise StratboxValueError('effect.receipt_limit_scope_conflict')
             self.scope_id = db.execute("SELECT value FROM state_identity WHERE key='identity'").fetchone()[0]
             if db.execute("SELECT value FROM state_identity WHERE key='archive_root'").fetchone()[0] != str(self.archive_directory):
-                raise ValueError("effect.archive_scope_conflict")
+                raise StratboxValueError("effect.archive_scope_conflict")
             db.execute("""CREATE TABLE IF NOT EXISTS receipts (
                 effect_id TEXT PRIMARY KEY, kind TEXT NOT NULL, status TEXT NOT NULL,
                 resource TEXT, finding TEXT, body BLOB, archive_locator TEXT,
                 body_identity TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0,
                 CHECK ((body IS NULL) != (archive_locator IS NULL)))""")
-            if 'revision' not in {row[1] for row in db.execute('PRAGMA table_info(receipts)')}:
-                # Preserve prior unknown/terminal identity when adding the
-                # indexed cut revision. Migration visits bounded receipt pages.
-                db.execute('ALTER TABLE receipts ADD COLUMN revision INTEGER NOT NULL DEFAULT 0')
-                cursor = db.execute('SELECT * FROM receipts ORDER BY effect_id')
-                while rows := cursor.fetchmany(256):
-                    for row in rows:
-                        receipt = self._receipt(row)
-                        db.execute('UPDATE receipts SET revision=? WHERE effect_id=?', (receipt.revision, receipt.effect_id))
             db.execute("CREATE INDEX IF NOT EXISTS receipts_page ON receipts(status,effect_id)")
             db.execute("CREATE TABLE IF NOT EXISTS hot_usage (id INTEGER PRIMARY KEY CHECK(id=1), receipts INTEGER NOT NULL, bytes INTEGER NOT NULL)")
             if db.execute("SELECT 1 FROM hot_usage WHERE id=1").fetchone() is None:
@@ -118,21 +116,22 @@ class FileEffectState:
     def _encode(self, receipt):
         _identity(receipt.effect_id)
         if not isinstance(receipt.kind, str) or not receipt.kind or len(receipt.kind) > 256 or receipt.status not in _STATUSES:
-            raise ValueError("effect.receipt_invalid")
+            raise StratboxValueError("effect.receipt_invalid")
         if any(value is not None and (not isinstance(value, str) or len(value) > 4096)
                for value in (receipt.resource, receipt.finding)):
-            raise ValueError("effect.receipt_metadata_invalid")
+            raise StratboxValueError("effect.receipt_metadata_invalid")
         if type(receipt.revision) is not int or receipt.revision < 0 or (
                 receipt.claim_id is not None and (not isinstance(receipt.claim_id, str)
                 or not receipt.claim_id or len(receipt.claim_id) > 128)):
-            raise ValueError('effect.claim_invalid')
-        obj = dict(effect_id=receipt.effect_id, kind=receipt.kind, status=receipt.status,
+            raise StratboxValueError('effect.claim_invalid')
+        obj = dict(schema='stratbox.effect-receipt/2',effect_id=receipt.effect_id, kind=receipt.kind, status=receipt.status,
             value=canonical_tree(receipt.value), resource=receipt.resource,
             finding=receipt.finding, intent=canonical_tree(receipt.intent),
-            revision=receipt.revision, claim_id=receipt.claim_id, evidence=canonical_tree(receipt.evidence))
+            revision=receipt.revision, claim_id=receipt.claim_id, evidence=canonical_tree(receipt.evidence),
+            diagnostic_refs=receipt.diagnostic_refs)
         raw = json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
         if len(raw) > self.max_receipt_bytes:
-            raise ValueError("effect.receipt_size_limit")
+            raise StratboxValueError("effect.receipt_size_limit")
         # Reject an unreplayable acknowledgement before treating it as durable.
         self._decode(raw)
         return raw
@@ -140,13 +139,16 @@ class FileEffectState:
     def _decode(self, raw):
         from .service import EffectReceipt
         if len(raw) > self.max_receipt_bytes:
-            raise ValueError("effect.receipt_size_limit")
+            raise StratboxValueError("effect.receipt_size_limit")
         obj = json.loads(raw)
+        if obj.get('schema') != 'stratbox.effect-receipt/2':
+            raise StratboxValueError('effect.receipt_schema_incompatible')
         return EffectReceipt(obj["effect_id"], obj["kind"], obj["status"],
             restore_tree(obj["value"], admitted_types=self.admitted_types), obj["resource"],
             obj["finding"], restore_tree(obj["intent"], admitted_types=self.admitted_types),
-            revision=obj.get('revision', 0), claim_id=obj.get('claim_id'),
-            evidence=restore_tree(obj.get('evidence'), admitted_types=self.admitted_types))
+            revision=obj['revision'], claim_id=obj['claim_id'],
+            evidence=restore_tree(obj['evidence'], admitted_types=self.admitted_types),
+            diagnostic_refs=tuple(obj['diagnostic_refs']))
 
     def _receipt(self, row):
         if row is None:
@@ -156,11 +158,11 @@ class FileEffectState:
             with self.store.open_read(row["archive_locator"]) as stream:
                 raw = stream.read(self.max_receipt_bytes + 1)
         if sha256(raw).hexdigest() != row["body_identity"]:
-            raise ValueError("effect.receipt_identity_conflict")
+            raise StratboxValueError("effect.receipt_identity_conflict")
         receipt = self._decode(raw)
         if (receipt.effect_id, receipt.kind, receipt.status, receipt.resource, receipt.finding) != tuple(row[key]
                 for key in ("effect_id", "kind", "status", "resource", "finding")):
-            raise ValueError("effect.identity_conflict")
+            raise StratboxValueError("effect.identity_conflict")
         return receipt
 
     def _row(self, db, effect_id):
@@ -181,7 +183,7 @@ class FileEffectState:
         old_effective = usage['bytes'] + unknown['receipts'] * self.max_receipt_bytes - unknown['bytes']
         if (count > self.max_hot_receipts and count > usage['receipts']
                 or size + reserved > self.max_hot_bytes and size + reserved > old_effective):
-            raise RuntimeError("effect.hot_capacity_exhausted")
+            raise StratboxRuntimeError("effect.hot_capacity_exhausted")
         db.execute("UPDATE hot_usage SET receipts=?,bytes=? WHERE id=1", (count, size))
         db.execute('UPDATE unknown_usage SET receipts=?,bytes=? WHERE id=1', (unknown_count, unknown_bytes))
         db.execute("""INSERT INTO receipts(effect_id,kind,status,resource,finding,body,archive_locator,body_identity,revision)
@@ -195,7 +197,7 @@ class FileEffectState:
     @staticmethod
     def _same_identity(previous, receipt):
         if previous is not None and (previous.kind, previous.resource) != (receipt.kind, receipt.resource):
-            raise ValueError("effect.identity_conflict")
+            raise StratboxValueError("effect.identity_conflict")
 
     @staticmethod
     def _namespace_open(db):
@@ -209,7 +211,7 @@ class FileEffectState:
         this namespace cannot issue a fresh or rejected-action claim.
         """
         if not isinstance(reason, str) or not reason or len(reason) > 4096:
-            raise ValueError('effect.recovery_reason_invalid')
+            raise StratboxValueError('effect.recovery_reason_invalid')
         if recovery_manifest_id is not None:
             _identity(recovery_manifest_id)
         with self._lock, self._connect() as db:
@@ -252,7 +254,7 @@ class FileEffectState:
     def _cold_locator(locator, identity):
         if (not isinstance(identity, str) or re.fullmatch(r'[0-9a-f]{64}', identity) is None
                 or locator != f'{identity[:2]}/{identity[2:4]}/{identity}'):
-            raise ValueError('effect.archive_locator_invalid')
+            raise StratboxValueError('effect.archive_locator_invalid')
         return locator
 
     def export_checkpoint(self, destination, *, max_bytes=None, max_files=None, max_file_bytes=None):
@@ -267,7 +269,7 @@ class FileEffectState:
             if value is not None:
                 _positive(value, 'effect.checkpoint_limit_invalid')
         if max_files is not None and max_files < 3:
-            raise ValueError('effect.checkpoint_capacity_exhausted')
+            raise StratboxValueError('effect.checkpoint_capacity_exhausted')
         if destination.exists():
             raise FileExistsError(destination)
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -279,11 +281,11 @@ class FileEffectState:
                 def bounded_backup(status, remaining, total):
                     size = total * page_size
                     if max_bytes is not None and size > max_bytes or max_file_bytes is not None and size > max_file_bytes:
-                        raise ValueError('effect.checkpoint_capacity_exhausted')
+                        raise StratboxValueError('effect.checkpoint_capacity_exhausted')
                 bounded_backup(0, 0, source.execute('PRAGMA page_count').fetchone()[0])
                 source.backup(backup, pages=128, progress=bounded_backup)
                 if backup.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
-                    raise ValueError('effect.checkpoint_integrity_failed')
+                    raise StratboxValueError('effect.checkpoint_integrity_failed')
             count, total, index_size = 0, snapshot.stat().st_size, 0
             with sqlite3.connect(snapshot) as db, (temporary / 'cold-index.jsonl').open('wb') as index:
                 db.row_factory = sqlite3.Row
@@ -302,7 +304,7 @@ class FileEffectState:
                         if (max_files is not None and count + 4 > max_files
                                 or max_file_bytes is not None and size > max_file_bytes
                                 or max_bytes is not None and total + index_size + size > max_bytes):
-                            raise ValueError('effect.checkpoint_capacity_exhausted')
+                            raise StratboxValueError('effect.checkpoint_capacity_exhausted')
                         target.parent.mkdir(parents=True, exist_ok=True)
                         with source.open('rb') as incoming, target.open('xb') as outgoing:
                             shutil.copyfileobj(incoming, outgoing, 65536)
@@ -310,21 +312,21 @@ class FileEffectState:
                             os.fsync(outgoing.fileno())
                         identity, size = self._file_identity(target)
                         if identity != row['body_identity'] or size > self.max_receipt_bytes:
-                            raise ValueError('effect.checkpoint_dependency_conflict')
+                            raise StratboxValueError('effect.checkpoint_dependency_conflict')
                         line = (json.dumps({'effect_id': receipt.effect_id, 'locator': locator,
                             'sha256': identity, 'size': size}, sort_keys=True) + '\n').encode()
                         index_size += len(line)
                         total += size
                         if (max_file_bytes is not None and index_size > max_file_bytes
                                 or max_bytes is not None and total + index_size > max_bytes):
-                            raise ValueError('effect.checkpoint_capacity_exhausted')
+                            raise StratboxValueError('effect.checkpoint_capacity_exhausted')
                         index.write(line)
                         count += 1
                 index.flush()
                 os.fsync(index.fileno())
                 state = dict(db.execute('SELECT key,value FROM state_identity'))
             (temporary / 'archive').mkdir(exist_ok=True)
-            manifest = {'format': 'stratbox.effects.checkpoint.v1', 'scope_id': state['identity'],
+            manifest = {'format': 'stratbox.effects.checkpoint.v2', 'scope_id': state['identity'],
                 'namespace_state': state['namespace_state'], 'cold_count': count,
                 'database_sha256': self._file_identity(snapshot)[0],
                 'cold_index_sha256': self._file_identity(temporary / 'cold-index.jsonl')[0],
@@ -334,7 +336,7 @@ class FileEffectState:
                 encoded = json.dumps(manifest, sort_keys=True)
                 if (max_bytes is not None and total + index_size + len(encoded.encode()) > max_bytes
                         or max_file_bytes is not None and len(encoded.encode()) > max_file_bytes):
-                    raise ValueError('effect.checkpoint_capacity_exhausted')
+                    raise StratboxValueError('effect.checkpoint_capacity_exhausted')
                 stream.write(encoded)
                 stream.flush()
                 os.fsync(stream.fileno())
@@ -363,13 +365,13 @@ class FileEffectState:
         with (checkpoint / 'checkpoint.json').open('rb') as stream:
             raw = stream.read(65537)
         if len(raw) > 65536:
-            raise ValueError('effect.checkpoint_manifest_limit')
+            raise StratboxValueError('effect.checkpoint_manifest_limit')
         manifest = json.loads(raw)
-        if manifest.get('format') != 'stratbox.effects.checkpoint.v1':
-            raise ValueError('effect.checkpoint_format_invalid')
+        if manifest.get('format') != 'stratbox.effects.checkpoint.v2':
+            raise StratboxValueError('effect.checkpoint_format_invalid')
         if (cls._file_identity(checkpoint / 'effects.sqlite')[0] != manifest['database_sha256']
                 or cls._file_identity(checkpoint / 'cold-index.jsonl')[0] != manifest['cold_index_sha256']):
-            raise ValueError('effect.checkpoint_identity_conflict')
+            raise StratboxValueError('effect.checkpoint_identity_conflict')
         for key in ('max_receipt_bytes', 'max_hot_receipts', 'max_hot_bytes'):
             _positive(manifest[key], 'effect.checkpoint_limit_invalid')
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -380,27 +382,27 @@ class FileEffectState:
             archive.mkdir()
             with sqlite3.connect(temporary / 'effects.sqlite') as db, (checkpoint / 'cold-index.jsonl').open('rb') as index:
                 if db.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
-                    raise ValueError('effect.checkpoint_integrity_failed')
+                    raise StratboxValueError('effect.checkpoint_integrity_failed')
                 if db.execute("SELECT value FROM state_identity WHERE key='identity'").fetchone()[0] != manifest['scope_id']:
-                    raise ValueError('effect.checkpoint_scope_conflict')
+                    raise StratboxValueError('effect.checkpoint_scope_conflict')
                 count = 0
                 rows = db.execute('SELECT effect_id,archive_locator,body_identity FROM receipts WHERE body IS NULL ORDER BY effect_id')
                 for effect_id, locator, identity in rows:
                     raw = index.readline(16385)
                     if not raw or len(raw) > 16384:
-                        raise ValueError('effect.checkpoint_dependency_index_invalid')
+                        raise StratboxValueError('effect.checkpoint_dependency_index_invalid')
                     item = json.loads(raw)
                     cls._cold_locator(locator, identity)
                     if (item['effect_id'], item['locator'], item['sha256']) != (effect_id, locator, identity):
-                        raise ValueError('effect.checkpoint_dependency_conflict')
+                        raise StratboxValueError('effect.checkpoint_dependency_conflict')
                     incoming, outgoing = checkpoint / 'archive' / locator, archive / locator
                     if cls._file_identity(incoming) != (identity, item['size']) or item['size'] > manifest['max_receipt_bytes']:
-                        raise ValueError('effect.checkpoint_dependency_conflict')
+                        raise StratboxValueError('effect.checkpoint_dependency_conflict')
                     outgoing.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(incoming, outgoing)
                     count += 1
                 if index.read(1) or count != manifest['cold_count']:
-                    raise ValueError('effect.checkpoint_dependency_index_invalid')
+                    raise StratboxValueError('effect.checkpoint_dependency_index_invalid')
                 # Relocation is an explicit restore operation. Keep the scope
                 # identity and every occurrence, changing only local paths and
                 # the persisted fence before the directory can be opened.
@@ -438,18 +440,18 @@ class FileEffectState:
     def begin(self, receipt):
         """Atomically claim a fresh/rejected effect before calling its external action."""
         if receipt.status != "unknown":
-            raise ValueError("effect.unknown_claim_required")
+            raise StratboxValueError("effect.unknown_claim_required")
         self._encode(receipt)
         with self._lock, self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             previous = self._receipt(self._row(db, receipt.effect_id))
             self._same_identity(previous, receipt)
             if previous is not None and not same_effect_intent(previous.intent, receipt.intent):
-                raise ValueError('effect.intent_conflict')
+                raise StratboxValueError('effect.intent_conflict')
             if previous is not None and previous.status in {"unknown", "confirmed"}:
                 return previous, False
             if not self._namespace_open(db):
-                raise ValueError('effect.recovery_namespace_closed')
+                raise StratboxValueError('effect.recovery_namespace_closed')
             receipt = replace(receipt, revision=1 if previous is None else previous.revision + 1, claim_id=uuid4().hex)
             raw = self._encode(receipt)
             self._write(db, receipt, raw)
@@ -465,19 +467,19 @@ class FileEffectState:
             self._same_identity(previous, receipt)
             if previous is not None and previous.status == "confirmed":
                 if replace(receipt, revision=0, claim_id=None) != replace(previous, revision=0, claim_id=None):
-                    raise ValueError("effect.confirmed_conflict")
+                    raise StratboxValueError("effect.confirmed_conflict")
                 return previous
             if previous is not None and previous.status == "rejected" and receipt.status != "rejected":
-                raise ValueError("effect.atomic_begin_required")
+                raise StratboxValueError("effect.atomic_begin_required")
             if previous is not None:
                 if (receipt.revision, receipt.claim_id) != (previous.revision, previous.claim_id):
-                    raise ValueError('effect.stale_revision_or_claim')
+                    raise StratboxValueError('effect.stale_revision_or_claim')
                 if not valid_intent_update(previous.intent, receipt.intent):
-                    raise ValueError('effect.intent_conflict')
+                    raise StratboxValueError('effect.intent_conflict')
                 if receipt == previous:
                     return previous
             elif not self._namespace_open(db):
-                raise ValueError('effect.recovery_namespace_closed')
+                raise StratboxValueError('effect.recovery_namespace_closed')
             receipt = replace(receipt, revision=1 if previous is None else previous.revision + 1)
             raw = self._encode(receipt)
             self._write(db, receipt, raw)
@@ -497,7 +499,7 @@ class FileEffectState:
         """Read bounded identity summaries; retrieve complete bodies explicitly with get."""
         _positive(limit, "effect.page_limit_invalid", maximum=10000)
         if not isinstance(after, str) or status is not None and status not in _STATUSES or archived is not None and type(archived) is not bool:
-            raise ValueError("effect.page_invalid")
+            raise StratboxValueError("effect.page_invalid")
         where, args = ["effect_id > ?"], [after]
         if status is not None:
             where.append("status = ?"); args.append(status)
@@ -511,19 +513,19 @@ class FileEffectState:
     def archive(self, effect_ids):
         """Move an explicit bounded set of terminal bodies into immutable cold storage."""
         if isinstance(effect_ids, (str, bytes)):
-            raise ValueError("effect.archive_ids_invalid")
+            raise StratboxValueError("effect.archive_ids_invalid")
         identities = tuple(islice(effect_ids, 10001))
         if not identities or len(identities) > 10000 or len(set(identities)) != len(identities):
-            raise ValueError("effect.archive_ids_invalid")
+            raise StratboxValueError("effect.archive_ids_invalid")
         for identity in identities:
             _identity(identity)
         with self._lock, self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             rows = [db.execute("SELECT effect_id,status FROM receipts WHERE effect_id=?", (identity,)).fetchone() for identity in identities]
             if any(row is None for row in rows):
-                raise ValueError("effect.archive_identity_missing")
+                raise StratboxValueError("effect.archive_identity_missing")
             if any(row["status"] == "unknown" for row in rows):
-                raise ValueError("effect.unknown_retention_required")
+                raise StratboxValueError("effect.unknown_retention_required")
             archived = []
             for summary in rows:
                 row = self._row(db, summary["effect_id"])
@@ -556,12 +558,12 @@ class _EffectCheckpointView:
         with (self.directory / 'checkpoint.json').open('rb') as stream:
             raw = stream.read(65537)
         if len(raw) > 65536:
-            raise ValueError('effect.checkpoint_manifest_limit')
+            raise StratboxValueError('effect.checkpoint_manifest_limit')
         manifest = json.loads(raw)
-        if (manifest.get('format') != 'stratbox.effects.checkpoint.v1'
+        if (manifest.get('format') != 'stratbox.effects.checkpoint.v2'
                 or FileEffectState._file_identity(self._database)[0] != manifest['database_sha256']
                 or FileEffectState._file_identity(self.directory / 'cold-index.jsonl')[0] != manifest['cold_index_sha256']):
-            raise ValueError('effect.checkpoint_identity_conflict')
+            raise StratboxValueError('effect.checkpoint_identity_conflict')
         self.scope_id, self.max_receipt_bytes = manifest['scope_id'], manifest['max_receipt_bytes']
         _identity(self.scope_id)
         _positive(self.max_receipt_bytes, 'effect.checkpoint_limit_invalid')
@@ -570,7 +572,7 @@ class _EffectCheckpointView:
         self.store = LocalFileStore(self.archive_directory)
         with self._connect() as db:
             if db.execute("SELECT value FROM state_identity WHERE key='identity'").fetchone()[0] != self.scope_id:
-                raise ValueError('effect.checkpoint_scope_conflict')
+                raise StratboxValueError('effect.checkpoint_scope_conflict')
 
     @contextmanager
     def _connect(self):

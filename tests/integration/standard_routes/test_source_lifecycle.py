@@ -7,7 +7,8 @@ import pytest
 from stratbox.actions.preparation import InvocationRequest
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material, ByteIdentity
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.identity import ByteIdentity
 from tests.domains_target.fns.fixtures import encoded, fixture
 
 

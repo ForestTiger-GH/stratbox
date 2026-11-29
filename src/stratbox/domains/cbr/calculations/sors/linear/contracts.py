@@ -8,6 +8,7 @@ import pandas as pd
 
 @dataclass(frozen=True)
 class CsrMatrixData:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.linear.contracts.csr_matrix_data'
     shape: tuple[int, int]
     indptr: np.ndarray
     indices: np.ndarray
@@ -20,6 +21,7 @@ class CsrMatrixData:
 
 @dataclass(frozen=True, slots=True)
 class LinearTarget:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.linear.contracts.linear_target'
     target_id: str
     quantity_id: str
     region_code: str
@@ -33,6 +35,7 @@ class LinearTarget:
 
 @dataclass(frozen=True)
 class SorsLinearProblem:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.linear.contracts.sors_linear_problem'
     model_layer: str
     matrix: CsrMatrixData
     row_lower: np.ndarray

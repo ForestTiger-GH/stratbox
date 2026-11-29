@@ -8,7 +8,7 @@ The single catalog is [domain.py](../../src/stratbox/domains/frank_rg/domain.py)
 Its immutable maps contain fourteen continuing series, one shared delivered-file
 publication channel, shared naming rules, and explicit scientific obligations.
 Series records directly bind standard command IDs to a method, typed settings and
-applicability. Operations and scenarios remain in the shared capabilities layer.
+applicability. Operations and scenarios remain in the shared actions layer.
 
 | Boundary | Standard command | Accepted value and result |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ economic frequency and accumulation come from the table's semantic rules.
 ```python
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 # raw_bytes and reviewed_rules are supplied by the caller.
 material = Material(raw_bytes, source_id="frg.express.issuance",
@@ -86,6 +86,6 @@ accepted observations or time series. They receive no filenames or HTTP results.
 Generic views and CSV/JSON/JSONL products use `command.view.prepare` and
 `command.product.render`.
 
-See [catalog responsibilities](frank-capability-migration.md),
+See [catalog responsibilities](frank-action-migration.md),
 [archives](frg-streaming-archive.md), and
 [explicit maintenance](frg-cleanup-effects.md).

@@ -1,6 +1,7 @@
 """Stream a verified archive through caller-selected read and commit capabilities."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import dataclass
 from hashlib import sha256
@@ -31,7 +32,7 @@ class ArchiveWriteLimits:
     def __post_init__(self):
         if any(type(value) is not int or value < 1 for value in
                (self.members, self.input_bytes, self.extra_bytes)) or type(self.nested_paths) is not bool:
-            raise ValueError("archive.limits_invalid")
+            raise StratboxValueError("archive.limits_invalid")
 
 
 def validate_output_names(names: tuple[str, ...], *, nested_paths: bool = True) -> None:

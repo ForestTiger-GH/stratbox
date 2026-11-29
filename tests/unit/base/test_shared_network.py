@@ -11,7 +11,8 @@ import pytest
 from stratbox.core.network import HttpFailure,HttpRequest,HttpResponse,HttpsEndpoint,RequestsTransport,RetryPolicy,exchange,exchange_into
 from stratbox.core.observability import MemoryJournal
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material,RequestSpec,request_identity
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.acquisition import RequestSpec, request_identity
 from stratbox.shared.identity import ByteIdentity
 
 ENDPOINT=HttpsEndpoint("fixture.example","/",subtree=True,allow_query=True)

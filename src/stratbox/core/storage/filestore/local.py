@@ -1,6 +1,7 @@
 """Local file and directory commands."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from contextlib import contextmanager
 from errno import ENOTSUP, EXDEV
@@ -436,7 +437,7 @@ class LocalFileStore(FileStore):
         return anchor.parent / ".stratbox-transitions" / effect_id[:2] / effect_id[2:4] / (effect_id + ".json")
 
     def _named_intent_scope(self, intent):
-        from stratbox.shared.data.values import fingerprint
+        from stratbox.shared.data.codecs.identity import fingerprint
         scope = lambda path: fingerprint((str(self.provider_id), str(self.storage_scope(path))))
         return (intent.provider_scope == scope(intent.destination)
                 and (intent.source is None and intent.source_provider_scope is None
@@ -449,25 +450,25 @@ class LocalFileStore(FileStore):
         A crash in between remains unknown and cannot be inferred from bytes.
         """
         import json
-        from stratbox.shared.data.materials import NamedEffectIntent, NamedMaterialReceipt
-        from stratbox.shared.data.values import canonical_tree
+        from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
+        from stratbox.shared.data.codecs.canonical import canonical_tree
         if (not isinstance(intent, NamedEffectIntent) or intent.operation != 'copy'
                 or intent.policy != 'replace_if_matches' or not intent.expected_destination_revision
                 or not self._named_intent_scope(intent) or not isinstance(receipt, NamedMaterialReceipt)
                 or (receipt.operation, receipt.destination, receipt.identity, receipt.provider_scope,
                     receipt.status, receipt.guarantee) != ('copy', intent.destination, intent.identity,
                     intent.provider_scope, 'confirmed', 'compare_and_replace_under_directory_guard')):
-            raise ValueError('storage.transition_evidence_conflict')
+            raise StratboxValueError('storage.transition_evidence_conflict')
         path = self._named_transition_path(effect_id, intent)
         raw = json.dumps({'effect_id': effect_id, 'intent': canonical_tree(intent),
             'receipt': canonical_tree(receipt)}, sort_keys=True, separators=(',', ':')).encode()
         if len(raw) > 1024 * 1024:
-            raise ValueError('storage.transition_metadata_limit')
+            raise StratboxValueError('storage.transition_metadata_limit')
         path.parent.mkdir(parents=True, exist_ok=True)
         self.create_if_absent(str(path), raw)
         with path.open('rb') as stream:
             if stream.read(1024 * 1024 + 1) != raw:
-                raise ValueError('storage.transition_evidence_conflict')
+                raise StratboxValueError('storage.transition_evidence_conflict')
 
     def apply_named_mutation(self, effect_id, intent, *, checkpoint=lambda: None):
         """Conditionally move/delete and retain a bounded provider observation.
@@ -477,8 +478,8 @@ class LocalFileStore(FileStore):
         absence alone is deliberately insufficient for later confirmation.
         """
         import json
-        from stratbox.shared.data.materials import NamedEffectIntent, NamedMaterialReceipt
-        from stratbox.shared.data.values import canonical_tree
+        from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
+        from stratbox.shared.data.codecs.canonical import canonical_tree
         if (not isinstance(intent, NamedEffectIntent) or intent.operation not in {"move", "delete"}
                 or not intent.expected_source_revision or intent.policy != "create_only"
                 or not self._named_intent_scope(intent)):
@@ -521,8 +522,8 @@ class LocalFileStore(FileStore):
     def inspect_named_transition(self, effect_id, intent):
         """Read bounded provider evidence; the command verifies current paths."""
         import json
-        from stratbox.shared.data.materials import NamedMaterialReceipt
-        from stratbox.shared.data.values import restore_tree
+        from stratbox.shared.data.materials.effects import NamedMaterialReceipt
+        from stratbox.shared.data.codecs.portable import restore_tree
         if not self._named_intent_scope(intent):
             return None
         path = self._named_transition_path(effect_id, intent)
@@ -532,11 +533,11 @@ class LocalFileStore(FileStore):
         except FileNotFoundError:
             return None
         if len(raw) > 1024 * 1024:
-            raise ValueError("storage.transition_metadata_limit")
+            raise StratboxValueError("storage.transition_metadata_limit")
         data = json.loads(raw)
         if (set(data) != {"effect_id", "intent", "receipt"} or data["effect_id"] != effect_id
                 or restore_tree(data["intent"]) != intent):
-            raise ValueError("storage.transition_evidence_conflict")
+            raise StratboxValueError("storage.transition_evidence_conflict")
         receipt = restore_tree(data["receipt"])
         guarantee = ('compare_and_replace_under_directory_guard' if intent.operation == 'copy'
                      else 'guarded_conditional_transition')
@@ -544,7 +545,7 @@ class LocalFileStore(FileStore):
                 or receipt.destination != intent.destination or receipt.identity != intent.identity
                 or receipt.provider_scope != intent.provider_scope or receipt.status != "confirmed"
                 or receipt.guarantee != guarantee):
-            raise ValueError("storage.transition_evidence_conflict")
+            raise StratboxValueError("storage.transition_evidence_conflict")
         return receipt
 
 
@@ -553,7 +554,7 @@ class LocalFileStore(FileStore):
 
     def open(self, location, mode="rb"):
         if mode != "rb":
-            raise ValueError("storage.use_explicit_mutation")
+            raise StratboxValueError("storage.use_explicit_mutation")
         return self.open_read(location)
 
     def list(self, location):

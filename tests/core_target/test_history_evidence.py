@@ -13,7 +13,8 @@ from stratbox.shared.data.history import (
 )
 from stratbox.shared.data.selection import ObservationQuery, observation_key, select_observations
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
-from stratbox.shared.data.values import Assessment, SourceDataset
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import SourceDataset
 
 
 def part(issue, value=1, *, period="2026-01", source="source", provenance=False, asset=""):

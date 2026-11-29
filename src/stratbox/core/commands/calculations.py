@@ -5,7 +5,8 @@ from datetime import date
 from decimal import Decimal, localcontext
 import ast
 from stratbox.core.execution.service import ExecutionFailure
-from stratbox.shared.data.values import Assessment, SourceDataset
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import SourceDataset
 from ._settings import _get, _option
 from ._values import OBSERVATION_GRAIN, _derivation_assessment, _derived, _grain_key, _rows
 

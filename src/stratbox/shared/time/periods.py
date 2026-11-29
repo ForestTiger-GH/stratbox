@@ -16,6 +16,7 @@ _VALID_ANCHOR = frozenset({"start", "end"})
 
 @dataclass(frozen=True)
 class PeriodSpec:
+    __semantic_type_id__ = 'reference.period_spec'
     freq: Freq
     anchor: Anchor = "start"
     step: int = 1

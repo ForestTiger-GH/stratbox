@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, slots=True)
 class PublisherAccess:
+    __semantic_type_id__ = 'domain.cbr.common.access.publisher_access'
     hosts: tuple[str, ...]
     source_roots: tuple[str, ...]
     max_response_bytes: int

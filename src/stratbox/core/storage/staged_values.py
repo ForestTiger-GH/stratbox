@@ -1,5 +1,6 @@
 """Session-owned sealed bytes with explicit pins and fail-fast live quotas."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
@@ -12,11 +13,11 @@ import os
 import shutil
 
 from stratbox.shared.identity import ByteIdentity
-from stratbox.shared.data.materials import StagedMaterialRef, staged_references
-from stratbox.shared.data.values import fingerprint
+from stratbox.shared.data.materials.carriers import StagedMaterialRef, staged_references
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
-class StagingError(ValueError):
+class StagingError(StratboxValueError):
     def __init__(self, code):
         self.code = code
         super().__init__(code)
@@ -36,7 +37,7 @@ class StagedValueStore:
     def __init__(self, *, directory=None, max_bytes=16 * 1024**3,
                  max_objects=10000, max_readers=64):
         if any(type(x) is not int or x < 1 for x in (max_bytes, max_objects, max_readers)):
-            raise ValueError("stage.invalid_limits")
+            raise StratboxValueError("stage.invalid_limits")
         self.session_id = uuid4().hex
         self.directory = Path(mkdtemp(prefix="stratbox-stage-", dir=directory))
         from .staging_ownership import StagingOwnership
@@ -187,7 +188,7 @@ class StageBuilder:
     def write(self, data):
         self._writable()
         if not isinstance(data, (bytes, bytearray, memoryview)):
-            raise TypeError("stage.binary_write_required")
+            raise StratboxTypeError("stage.binary_write_required")
         if self.budget is not None:
             self.budget.charge("temporary_bytes", len(data))
         end = self._file.tell() + len(data)

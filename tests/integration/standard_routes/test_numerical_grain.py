@@ -7,7 +7,9 @@ import pytest
 from stratbox.core.commands.calculations import calculate_change, calculate_flow, calculate_formula, calculate_ratio
 from stratbox.core.commands.timeseries import timeseries_partition, timeseries_prepare
 from stratbox.core.execution.service import ExecutionFailure
-from stratbox.shared.data.values import Assessment, FormulaSpec, SourceDataset
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.calculations import FormulaSpec
+from stratbox.shared.data.datasets.models import SourceDataset
 
 CONTEXT = SimpleNamespace(parameters={})
 

@@ -1,21 +1,25 @@
 """Physical DBF preservation contracts, without publisher-specific rules."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 import codecs
 from dataclasses import dataclass
 
 from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def _encoding(value: str) -> str:
     try:
         return codecs.lookup(value).name
     except (LookupError, TypeError):
-        raise ValueError("dbf.encoding_invalid") from None
+        raise StratboxValueError("dbf.encoding_invalid") from None
 
 
 @dataclass(frozen=True, slots=True)
 class DBFHeaderEvidence:
+    __semantic_type_id__ = 'data.dbf_header_evidence'
     source_identity: ByteIdentity
     version: int
     header_date: bytes
@@ -36,15 +40,16 @@ class DBFHeaderEvidence:
                 or not isinstance(self.encoding_basis, str) or not self.encoding_basis
                 or any(type(value) is not int or value < lower for value, lower in (
                     (self.header_length, 33), (self.record_length, 1), (self.record_count, 0)))):
-            raise ValueError("dbf.header_evidence_invalid")
+            raise StratboxValueError("dbf.header_evidence_invalid")
         if self.header_length + self.record_length * self.record_count + int(self.eof_marker) != self.source_identity.size:
-            raise ValueError("dbf.file_geometry_invalid")
+            raise StratboxValueError("dbf.file_geometry_invalid")
         object.__setattr__(self, "encoding", _encoding(self.encoding))
 
 
 @dataclass(frozen=True, slots=True)
 class DBFEncodingOverride:
     """A reviewed encoding choice for one source, issue and exact member path."""
+    __semantic_type_id__ = 'data.dbf_encoding_override'
 
     source_id: str
     issue_id: str
@@ -56,9 +61,9 @@ class DBFEncodingOverride:
     def __post_init__(self):
         if any(not isinstance(value, str) or not value or len(value) > 4096
                for value in (self.source_id, self.issue_id, self.member, self.basis)):
-            raise ValueError("dbf.encoding_override_scope_required")
+            raise StratboxValueError("dbf.encoding_override_scope_required")
         if self.asset_id is not None and (not isinstance(self.asset_id, str) or not self.asset_id or len(self.asset_id) > 4096):
-            raise ValueError("dbf.encoding_override_scope_required")
+            raise StratboxValueError("dbf.encoding_override_scope_required")
         object.__setattr__(self, "encoding", _encoding(self.encoding))
 
 
@@ -70,6 +75,7 @@ class DBFPreservationPolicy:
     space/NUL padding at both ends. CSV uses UTF-8, comma, minimal double-quote
     quoting and LF. Binary and memo fields require separate admitted dialects.
     """
+    __semantic_type_id__ = 'data.dbf_preservation_policy'
 
     encoding: str = "cp866"
     encoding_basis: str = "caller"
@@ -82,12 +88,12 @@ class DBFPreservationPolicy:
         if (type(self.include_deleted) is not bool or not isinstance(self.encoding_basis, str)
                 or not self.encoding_basis or any(not isinstance(item, DBFEncodingOverride)
                                                 for item in self.overrides)):
-            raise ValueError("dbf.preservation_policy_invalid")
+            raise StratboxValueError("dbf.preservation_policy_invalid")
         scopes = {}
         for item in self.overrides:
             assets = scopes.setdefault((item.source_id, item.issue_id, item.member), set())
             if item.asset_id in assets or None in assets or item.asset_id is None and assets:
-                raise ValueError("dbf.encoding_override_ambiguous")
+                raise StratboxValueError("dbf.encoding_override_ambiguous")
             assets.add(item.asset_id)
 
     def resolve(self, *, source_id=None, issue_id=None, member=None, asset_id=None) -> tuple[str, str]:
@@ -99,3 +105,54 @@ class DBFPreservationPolicy:
 
 
 __all__ = ("DBFHeaderEvidence", "DBFEncodingOverride", "DBFPreservationPolicy")
+
+
+@dataclass(frozen=True)
+class DbfEvidence:
+    __semantic_type_id__ = 'data.dbf_evidence'
+    material: Material
+    fields: tuple[object, ...]
+    records: tuple[object, ...]
+    assessment: Assessment = Assessment()
+    decoded_identity: str | None = None
+    encoding: str = "cp866"
+    header: object | None = None
+
+    def __post_init__(self):
+        object.__setattr__(self, "fields", tuple(self.fields))
+        object.__setattr__(self, "records", tuple(self.records))
+        self.validate_integrity()
+
+    def validate_integrity(self):
+        basis = (self.material.identity, self.fields, self.records, self.encoding)
+        if self.header is not None:
+            from stratbox.shared.data.dbf import DBFHeaderEvidence
+            import codecs
+            if (not isinstance(self.header, DBFHeaderEvidence)
+                    or self.header.source_identity != self.material.identity
+                    or self.header.record_count != len(self.records)
+                    or self.header.header_length != 33 + 32 * len(self.fields)
+                    or self.header.record_length != 1 + sum(field.length for field in self.fields)
+                    or codecs.lookup(self.header.encoding).name != codecs.lookup(self.encoding).name):
+                raise StratboxValueError("dbf.header_evidence_mismatch")
+            basis = (*basis, self.header)
+        if self.decoded_identity is not None and self.decoded_identity != fingerprint(basis):
+            raise StratboxValueError("dbf.decoded_content_mismatch")
+
+
+@dataclass(frozen=True)
+class DBFField:
+    __semantic_type_id__ = 'data.dbf_field'
+    name: str
+    field_type: str
+    length: int
+    decimals: int
+    offset: int
+
+
+@dataclass(frozen=True)
+class DBFRecord:
+    __semantic_type_id__ = 'data.dbf_record'
+    ordinal: int
+    deleted: bool
+    values: tuple[str, ...]

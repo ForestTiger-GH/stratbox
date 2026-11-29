@@ -14,7 +14,7 @@ from time import perf_counter
 
 from stratbox import __version__
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 SOURCES = {'debt': ('cbr.corporate_lending.debt_0105a', '01_05_A_Debt_corp_*.xlsx'),
            'issuance': ('cbr.corporate_lending.issuance_0104a', '01_04_A_New_loans_corp_*.xlsx')}

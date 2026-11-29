@@ -2,7 +2,7 @@
 import pytest
 
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import TimeSeries
+from stratbox.shared.data.timeseries import TimeSeries
 
 
 @pytest.mark.parametrize("bad_result",["not an adjustment",None,{}, {"values":()}])

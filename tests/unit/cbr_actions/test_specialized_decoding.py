@@ -7,7 +7,7 @@ import pytest
 
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 _ROOT = Path(__file__).resolve().parents[3]
 
@@ -50,7 +50,8 @@ def test_specialized_interpretation_and_retention_share_one_decoder(family, monk
         physical = checked(box.invoke("command.workbook.decode", inputs={"material": Material(data, source_id=source)}), "physical")
         saved = checked(box.invoke("command.value.encode", inputs={"value": physical}, target=target), "representation")
         restored = checked(box.invoke("command.value.decode", inputs={"representation": saved}, target=target), "value")
-        dataset = checked(box.invoke("operation.series.extract_workbook", inputs={"physical": restored, "issue": "2019-02-01" if family != "escrow" else "2026-06-01"}, parameters={"source_name": filename}, target=target), "dataset")
+        parameters = {"source_name": filename} if family != "escrow" else {}
+        dataset = checked(box.invoke("operation.series.extract_workbook", inputs={"physical": restored, "issue": "2019-02-01" if family != "escrow" else "2026-06-01"}, parameters=parameters, target=target), "dataset")
         assert dataset.rows and dataset.source_uses[0].coordinate.material_identity == physical.material.identity
         assert physical.workbook == restored.workbook
         if family != "escrow":

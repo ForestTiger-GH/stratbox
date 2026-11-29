@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class AssetRule:
+    __semantic_type_id__ = 'domain.minfin.common.publications.asset_rule'
     source_id: str
     asset_id: str
     document_id: str
@@ -14,6 +15,7 @@ class AssetRule:
 
 @dataclass(frozen=True)
 class SourceRules:
+    __semantic_type_id__ = 'domain.minfin.common.publications.source_rules'
     source_id: str
     family_id: str
     index_url: str

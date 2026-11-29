@@ -1,1 +1,1 @@
-from .standard import OPERATIONS
+"""Individual operations and an explicit immutable manifest."""

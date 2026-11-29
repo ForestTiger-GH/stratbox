@@ -1,7 +1,8 @@
-"""A fixed scientific type vocabulary for versionless CBR value retention."""
+"""Explicit semantic codecs for CBR scientific values in the current value epoch."""
+from stratbox.shared.errors import StratboxValueError
 from types import MappingProxyType
 
-from stratbox.shared.data.values import SourceDataset
+from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.domains.cbr.common.contracts import SourceContentEvidence
 from stratbox.shared.data.coverage import SnapshotCoverage
 from stratbox.domains.cbr.methods.tables.corporate_lending.observations import CorporateSourceDataset, validate_source_dataset
@@ -20,11 +21,11 @@ _TYPES = (SnapshotCoverage, SourceContentEvidence, SourceWorkbook, EscrowTable, 
     IndustrySpec, IndustryRegionSpec, IndustryValidationIssue, Cbr0105ADebtCorpSourceLink,
     IssuanceSourceLink, CellChange, SheetLayout, SheetChange, WorkbookComparison,
     ScannedCell, ScannedTable, ScannedSource)
-ADMITTED_TYPES = MappingProxyType({item.__module__ + ":" + item.__qualname__: item for item in _TYPES})
+ADMITTED_TYPES = MappingProxyType({item.__semantic_type_id__: item for item in _TYPES})
 
 
 def _validate(value):
-    from stratbox.shared.data.values import TableEvidenceSet, WorkbookEvidence
+    from stratbox.shared.data.physical import TableEvidenceSet, WorkbookEvidence
     from stratbox.shared.data.workbook_cells import SheetCells
     if isinstance(value, WorkbookEvidence) or isinstance(value, TableEvidenceSet) and all(isinstance(sheet, SheetCells) for sheet in value.tables):
         from stratbox.domains.cbr.methods.actions.workbook_comparison import validate_workbook
@@ -33,14 +34,14 @@ def _validate(value):
     if isinstance(native, CorporateSourceDataset):
         validate_source_dataset(native)
         if isinstance(value, SourceDataset) and value.source_id != native.series_id:
-            raise ValueError("cbr.retained_source_identity_mismatch")
+            raise StratboxValueError("cbr.retained_source_identity_mismatch")
     elif isinstance(native, (ParsedCbr0105ADebtCorpFile, ParsedIssuanceFile)):
         from stratbox.shared.data.tables import table_identity
         seal = native.evidence
         if seal is None or seal.output != table_identity((("stream", native.df_stream),)):
-            raise ValueError("cbr.retained_source_content_mismatch")
+            raise StratboxValueError("cbr.retained_source_content_mismatch")
         if isinstance(value, SourceDataset) and not any(receipt.identity in value.lineage for receipt in seal.inputs):
-            raise ValueError("cbr.retained_source_lineage_mismatch")
+            raise StratboxValueError("cbr.retained_source_lineage_mismatch")
     return value
 
 

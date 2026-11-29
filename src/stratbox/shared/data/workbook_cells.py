@@ -1,5 +1,6 @@
 """Portable physical worksheet evidence, independent of decoder and publisher."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
@@ -8,12 +9,13 @@ import re
 
 from stratbox.shared.identity import ByteIdentity
 
-class WorkbookCellsError(ValueError):
+class WorkbookCellsError(StratboxValueError):
     """Invalid physical worksheet evidence."""
 
 
 @dataclass(frozen=True, slots=True)
 class WorkbookCell:
+    __semantic_type_id__ = 'data.workbook_cell'
     row: int
     column: int
     coordinate: str
@@ -29,6 +31,7 @@ class WorkbookCell:
 
 @dataclass(frozen=True, slots=True)
 class SheetCells:
+    __semantic_type_id__ = 'data.sheet_cells'
     name: str
     index: int
     rows: int
@@ -51,6 +54,7 @@ class SheetCells:
 
 @dataclass(frozen=True, slots=True)
 class WorkbookCells:
+    __semantic_type_id__ = 'data.workbook_cells'
     sheets: tuple[SheetCells, ...]
     identity: ByteIdentity
 

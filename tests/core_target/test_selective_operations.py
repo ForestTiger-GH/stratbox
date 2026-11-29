@@ -14,9 +14,13 @@ from stratbox.core.execution.effect_state import FileEffectState
 from stratbox.core.observability.journal import FileJournal
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.shared.data.dbf import DBFPreservationPolicy
-from stratbox.shared.data.materials import RetainedRepresentation, StagedMaterialRef
+from stratbox.shared.data.materials.acquisition import RetainedRepresentation
+from stratbox.shared.data.materials.carriers import StagedMaterialRef
 from stratbox.shared.data.processing import SourceStateKey
-from stratbox.shared.data.values import Material, RequestSpec, SourceDataset, ByteIdentity
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.acquisition import RequestSpec
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.data.history import RevisionPolicy
 
 
@@ -127,8 +131,8 @@ def test_access_scope_or_vary_change_prevents_conditional_reuse(tmp_path):
 
 
 def test_retained_bytes_do_not_authorize_caller_constructed_http_validators(tmp_path):
-    from stratbox.shared.data.materials import representation_identity
-    from stratbox.shared.data.values import FetchEvidence, request_identity
+    from stratbox.shared.data.materials.acquisition import representation_identity
+    from stratbox.shared.data.materials.acquisition import FetchEvidence, request_identity
     http = StreamingHTTP((200,b'fresh',{'ETag':'publisher'}))
     supplied = providers(tmp_path,http)
     request = RequestSpec('https://fixture.example/a.csv',source_id='demo.table')
@@ -172,7 +176,7 @@ def test_fixed_source_check_exposes_one_acquired_body_and_qualified_304(tmp_path
     from io import BytesIO
     from stratbox.actions.model.targets import SeriesTarget
     from stratbox.shared.data.selection import IssueQuery
-    from stratbox.shared.data.values import FetchEvidence
+    from stratbox.shared.data.materials.acquisition import FetchEvidence
     stream = BytesIO()
     with ZipFile(stream,'w') as workbook:
         workbook.writestr('[Content_Types].xml',b'<Types/>')

@@ -12,7 +12,8 @@ from stratbox.core.execution.service import EffectReceipt
 from stratbox.core.observability.journal.stream import FileJournal
 from stratbox.core.recovery import validate_recovery_package, restore_recovery_package, restore_recovery_artifacts
 from stratbox.sdk import StrategyBox, LocalProfile, PersistentLimits
-from stratbox.shared.data.values import Material, SourceDataset
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.datasets.models import SourceDataset
 
 
 NUMBER = PortContract('test.number', int)
@@ -32,7 +33,11 @@ def test_preflight_uses_actual_provider_binding_without_starting_a_session():
     with StrategyBox(catalog=ActionCatalog({command.id: command}), domains=DomainCatalog({})) as box:
         report = box.preflight(command.id, inputs={'value': 3})
         assert not report.admissible and report.status == 'blocked'
-        assert any(check.code == 'provider.missing:test.provider' for check in report.checks)
+        check = next(check for check in report.checks if check.code == 'provider.missing')
+        occurrence = report.diagnostic(check.diagnostic_id)
+        assert occurrence.context['subject'] == 'test.provider'
+        assert occurrence.location.action_id == command.id
+        assert occurrence.location.stage == 'preflight'
         assert box._session is None
     with StrategyBox(catalog=ActionCatalog({command.id: command}), domains=DomainCatalog({}),
                      providers={'test.provider': object()}) as box:

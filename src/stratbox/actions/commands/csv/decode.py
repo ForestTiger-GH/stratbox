@@ -1,0 +1,40 @@
+"""command.csv.decode: authored command contract."""
+from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model.parameter_profiles import parameter_contracts
+from stratbox.shared.errors import ErrorRef
+from stratbox.shared.data.physical import TableEvidenceSet
+from stratbox.actions.commands._contracts import C, P, READABLE
+
+DEFINITION = C(
+    'command.csv.decode',
+    {'material': READABLE},
+    {'physical': P('physical', TableEvidenceSet)},
+    resource='parse',
+    optional_providers=('filestore',),
+    handler='stratbox.core.commands.decoding:csv_decode',
+    summary='Decode a delimited table while preserving source text and coordinates.',
+    description='Decode a delimited table while preserving source text and coordinates.',
+    parameters=parameter_contracts(('delimiter', 'encoding', 'format', 'issue_id', 'max_rows', 'source_id')),
+    source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
+    data_stages={'physical': 'physical'},
+    action_stage='csv',
+    direct_errors=(
+        ErrorRef('codec.cyclic_value'),
+        ErrorRef('codec.invalid_limits'),
+        ErrorRef('codec.structure_limit'),
+        ErrorRef('csv.row_limit'),
+        ErrorRef('material.acquisition_evidence_required'),
+        ErrorRef('material.buffered_required'),
+        ErrorRef('material.byte_identity_required'),
+        ErrorRef('material.bytes_required'),
+        ErrorRef('material.decoded_identity_mismatch'),
+        ErrorRef('material.readable_carrier_required'),
+        ErrorRef('material.reader_context_required'),
+        ErrorRef('material.wrapper_cycle'),
+        ErrorRef('material.wrapper_depth_limit'),
+        ErrorRef('material.wrapper_limit_invalid'),
+        ErrorRef('source.claim_required'),
+        ErrorRef('source.context_conflict'),
+        ErrorRef('source.typed_uses_required'),
+    ),
+)

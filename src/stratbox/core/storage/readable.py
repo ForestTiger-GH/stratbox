@@ -1,17 +1,21 @@
 """Bounded verified readers shared by physical commands and persistence."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 
 from contextlib import contextmanager
 from hashlib import sha256
 from io import BytesIO
 
 from stratbox.shared.identity import ByteIdentity
-from stratbox.shared.data.materials import StagedMaterialRef
-from stratbox.shared.data.values import IdentifiedMaterial, Material, EncodedProduct, ImmutableMaterialRef
+from stratbox.shared.data.materials.carriers import StagedMaterialRef
+from stratbox.shared.data.materials.attribution import IdentifiedMaterial
+from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
+from stratbox.shared.data.products import EncodedProduct
 
 
 def carrier(value):
-    return value.material if isinstance(value, IdentifiedMaterial) else value
+    from stratbox.shared.data.materials.attribution import resolve_material_semantics
+    return resolve_material_semantics(value).carrier
 
 
 def scan_identity(stream, *, limit=None, checkpoint=lambda: None, budget=None,
@@ -24,7 +28,7 @@ def scan_identity(stream, *, limit=None, checkpoint=lambda: None, budget=None,
             break
         size += len(chunk)
         if limit is not None and size > limit:
-            raise ValueError("storage.read_limit")
+            raise StratboxValueError("storage.read_limit")
         if budget is not None and resource:
             budget.charge(resource, len(chunk))
         digest.update(chunk)
@@ -41,16 +45,16 @@ def copy_stream(source, destination, *, limit=None, expected=None,
             break
         size += len(chunk)
         if limit is not None and size > limit:
-            raise ValueError("storage.read_limit")
+            raise StratboxValueError("storage.read_limit")
         if budget is not None and resource:
             budget.charge(resource, len(chunk))
         written = destination.write(chunk)
         if written != len(chunk):
-            raise ValueError("storage.short_write")
+            raise StratboxValueError("storage.short_write")
         digest.update(chunk)
     identity = ByteIdentity(digest.hexdigest(), size)
     if expected is not None and expected != identity:
-        raise ValueError("storage.identity_mismatch")
+        raise StratboxValueError("storage.identity_mismatch")
     return identity
 
 
@@ -64,7 +68,7 @@ def open_provider(store, location):
         with store.open_read(str(location)) as stream:
             yield stream
     else:
-        raise ValueError("storage.streaming_read_required")
+        raise StratboxValueError("storage.streaming_read_required")
 
 
 @contextmanager
@@ -83,19 +87,19 @@ def open_material(value, context):
         from stratbox.core.commands._storage import _provider_scope, _same_physical_reference
         store = context.provider("filestore")
         if value.guarantee != "immutable_content" or not getattr(store, "immutable_content", False):
-            raise ValueError("storage.immutable_provider_required")
+            raise StratboxValueError("storage.immutable_provider_required")
         if not value.provider_scope or value.provider_scope != _provider_scope(store, value.location):
-            raise ValueError("storage.provider_scope_conflict")
+            raise StratboxValueError("storage.provider_scope_conflict")
         known = context.service.lookup_effect(value.effect_id) if value.effect_id else None
         if known is None or known.status != "confirmed" or not _same_physical_reference(known.value, value):
-            raise ValueError("storage.confirmed_retention_required")
+            raise StratboxValueError("storage.confirmed_retention_required")
         with open_provider(store, value.location) as stream:
             if not stream.seekable():
-                raise ValueError("storage.seekable_reader_required")
+                raise StratboxValueError("storage.seekable_reader_required")
             actual = scan_identity(stream, limit=value.identity.size, checkpoint=context.checkpoint)
             if actual != value.identity:
-                raise ValueError("storage.identity_mismatch")
+                raise StratboxValueError("storage.identity_mismatch")
             stream.seek(0)
             yield stream
     else:
-        raise TypeError("material.readable_carrier_required")
+        raise StratboxTypeError("material.readable_carrier_required")

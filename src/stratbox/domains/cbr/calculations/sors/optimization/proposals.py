@@ -13,6 +13,7 @@ from stratbox.domains.cbr.calculations.sors.publication import SorsPublicationLe
 
 @dataclass(frozen=True)
 class SorsOptimizationExecution:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.optimization.proposals.sors_optimization_execution'
     quantities_grid: pd.DataFrame
     facts_ledger_grid: pd.DataFrame
     current_facts_grid: pd.DataFrame

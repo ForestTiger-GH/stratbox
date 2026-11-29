@@ -1,4 +1,5 @@
 """Source-local exact numeric tokens with distinct missing-value meanings."""
+from stratbox.shared.errors import StratboxValueError
 from decimal import Decimal, InvalidOperation
 import re
 
@@ -13,12 +14,12 @@ def numeric_value(raw: str | None):
         return None, "dash"
     normalized = token.replace("\u00a0", "").replace("\u202f", "").replace(" ", "").replace(",", ".")
     if not re.fullmatch(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?", normalized):
-        raise ValueError("minfin.integration.numeric_value_invalid")
+        raise StratboxValueError("minfin.integration.numeric_value_invalid")
     try:
         value = Decimal(normalized)
     except InvalidOperation:
-        raise ValueError("minfin.integration.numeric_value_invalid") from None
+        raise StratboxValueError("minfin.integration.numeric_value_invalid") from None
     if not value.is_finite():
-        raise ValueError("minfin.integration.numeric_value_invalid")
+        raise StratboxValueError("minfin.integration.numeric_value_invalid")
     return value, "reported"
 

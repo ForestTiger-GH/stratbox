@@ -1,6 +1,7 @@
 """Dated source facts for legal categories; no component release lifecycle."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 import csv
 from datetime import date
@@ -147,7 +148,7 @@ MEASURE_ORDER = (
 KIND_ORDER = list(KINDS)
 
 
-class SchemaError(ValueError):
+class SchemaError(StratboxValueError):
     """Unreviewed source layout, ambiguous mapping, or non-faithful conversion."""
 
 
@@ -155,7 +156,7 @@ def epoch(d):
     if isinstance(d, str):
         d = date.fromisoformat(d)
     if d < FIRST:
-        raise SchemaError("DATE_BEFORE_REVIEWED_HISTORY")
+        raise SchemaError('fns.source.date_before_reviewed_history')
     if d <= A_END:
         return "A"
     if d <= B_END:
@@ -172,11 +173,11 @@ def mapping(d, original_column):
     e = epoch(d)
     m = SOURCE_PATTERN.fullmatch(original_column)
     if m is None:
-        raise SchemaError("UNEXPECTED_SOURCE_COLUMN:" + original_column)
+        raise SchemaError('fns.source.unexpected_source_column', context={"subject": original_column})
     indicator, kind = ("c" + m.group(1)), m.group(2)
     construct = PREFIXES[e].get(indicator)
     if construct is None:
-        raise SchemaError("UNREVIEWED_SOURCE_INDICATOR:" + original_column)
+        raise SchemaError('fns.source.unreviewed_source_indicator', context={"subject": original_column})
     aligned_kind = CATEGORY[e].get(kind)
     if aligned_kind is None:
         return None, "omitted_no_reported_modern_equivalent"

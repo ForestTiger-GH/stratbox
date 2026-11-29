@@ -1,4 +1,5 @@
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 import re
 from dataclasses import replace
@@ -41,7 +42,7 @@ def _render_industry(source, request):
     else:
         spec = next((x for x in source.industries if x.code == request.industry_code), None)
         if spec is None:
-            raise ValueError("request.industry_unresolved")
+            raise StratboxValueError("request.industry_unresolved")
         name = spec.canonical_name_ru
     selected = frame.loc[frame["industry_code"].astype(object).eq(request.industry_code)].copy()
     pivot = build_cbr_0105a_debt_corp_pivot_set(selected,
@@ -297,7 +298,8 @@ def test_region_names_are_normalized_to_current_local_layout() -> None:
 def test_parse_uses_exact_bytes_read_from_explicit_store(tmp_path: Path) -> None:
     from stratbox.domains.cbr.methods.actions.industries import extract, interpret
     from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-    from stratbox.shared.data.values import Material, WorkbookEvidence
+    from stratbox.shared.data.materials.carriers import Material
+    from stratbox.shared.data.physical import WorkbookEvidence
     from stratbox.domains.cbr.domain import DOMAIN
     from types import SimpleNamespace
     content = _workbook_bytes(report_date="01.06.2026", kemerovo_name="Кемеровская область - Кузбасс")
@@ -354,7 +356,7 @@ def test_pivot_requires_residual_dimensions_to_be_filtered() -> None:
             ),
             stream_result=result,
         )
-    assert exc_info.value.code == "PIVOT_RESIDUAL_DIMENSION_VARIATION"
+    assert exc_info.value.code == "cbr.industry.pivot_residual_dimension_variation"
     assert exc_info.value.details["dimension"] == "industry_code"
 
 
@@ -528,7 +530,7 @@ def test_pivot_partial_stream_policy_is_explicit() -> None:
             ),
             stream_result=partial,
         )
-    assert exc_info.value.code == "PIVOT_PARTIAL_STREAM"
+    assert exc_info.value.code == "cbr.industry.pivot_partial_stream"
 
     pivot_set = build_cbr_0105a_debt_corp_pivot_set(
         filtered,
@@ -602,7 +604,7 @@ def test_apk_calculation_rejects_incomplete_component_group() -> None:
 
     with pytest.raises(Cbr0105ADebtCorpDerivedIndustryError) as exc_info:
         calculate_cbr_0105a_debt_corp_apk_industry(stream)
-    assert exc_info.value.code == "APK_INCOMPLETE_COMPONENT_VALUES"
+    assert exc_info.value.code == "cbr.industry.apk_incomplete_component_values"
     assert exc_info.value.details["group_count"] == 1
 
 
@@ -729,7 +731,9 @@ def test_public_debt_chain_checks_tables_and_preserves_the_original_identity():
     from stratbox.domains.cbr.calculations.industry.actions import calculate
     from stratbox.domains.cbr.domain import DOMAIN
     from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-    from stratbox.shared.data.values import Material, WorkbookEvidence, fingerprint
+    from stratbox.shared.data.materials.carriers import Material
+    from stratbox.shared.data.physical import WorkbookEvidence
+    from stratbox.shared.data.codecs.identity import fingerprint
     from types import SimpleNamespace
     original = Material(_workbook_bytes(report_date="01.06.2026", kemerovo_name="Кемеровская область - Кузбасс"), source_id="cbr.corporate_lending.debt_0105a")
     series = DOMAIN.series[original.source_id]

@@ -8,7 +8,7 @@ import pytest
 
 from stratbox.core.commands.products import product_render, view_prepare
 from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 from .helpers import BANK, CAPTURED, HTML, OFFICIAL, bank_evidence, call, compare, context, roundtrip
 
@@ -113,5 +113,5 @@ def test_original_native_html_bytes_remain_available_without_conversion():
 
 def test_invalid_html_cannot_be_promoted_to_office_observations():
     physical = call(BANK, "command.document.decode", {"material": Material(b"invalid", "text/html", BANK)})["physical"]
-    with pytest.raises(Exception, match="SOURCE_"):
+    with pytest.raises(Exception, match="cbr.service_network.source_context_changed"):
         call(BANK, "command.table.extract", {"physical": physical})

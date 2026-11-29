@@ -18,6 +18,7 @@ class ReferenceError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class ReferenceAsset:
+    __semantic_type_id__ = 'reference.reference_asset'
     role: str
     package: str
     path: str
@@ -32,6 +33,7 @@ class ReferenceAsset:
 
 @dataclass(frozen=True, slots=True)
 class ReferenceDefinition:
+    __semantic_type_id__ = 'reference.reference_definition'
     reference_id: str
     assets: tuple[ReferenceAsset, ...]
     publisher: str | None = None
@@ -44,6 +46,7 @@ class ReferenceDefinition:
 
 @dataclass(frozen=True, slots=True)
 class LoadedReference:
+    __semantic_type_id__ = 'reference.loaded_reference'
     reference: ReferenceDefinition
     snapshot_identity: ByteIdentity
 
@@ -74,6 +77,7 @@ class LoadedReference:
 
 @dataclass(frozen=True, slots=True)
 class ReferenceUse:
+    __semantic_type_id__ = 'reference.reference_use'
     reference_id: str
     role: str
     identity: ByteIdentity

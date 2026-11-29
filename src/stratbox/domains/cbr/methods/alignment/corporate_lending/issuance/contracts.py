@@ -22,6 +22,7 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class IssuanceStreamResult:
+    __semantic_type_id__ = 'domain.cbr.methods.alignment.corporate_lending.issuance.contracts.issuance_stream_result'
     source_links: tuple[IssuanceSourceLink, ...]
     failures: tuple[IssuanceSourceFailure, ...]
     parsed_files: tuple[ParsedIssuanceFile, ...]

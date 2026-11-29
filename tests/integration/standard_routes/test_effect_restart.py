@@ -3,7 +3,7 @@ from contextlib import contextmanager
 from stratbox.core.execution.effect_state import FileEffectState
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 
 class LostAcknowledgement(LocalFileStore):

@@ -8,6 +8,7 @@ from time import monotonic
 from typing import Callable, Literal
 
 from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.errors import StratboxError
 
 Resource = Literal[
     "input_bytes", "wire_bytes", "decoded_bytes", "output_bytes",
@@ -15,22 +16,26 @@ Resource = Literal[
 ]
 
 
-class BudgetError(Exception):
+class BudgetError(StratboxError):
     """Base type for qualified budget violations and deadline clock faults."""
     code: str
 
 
 class BudgetExceeded(BudgetError):
-    def __init__(self, resource: str):
+    def __init__(self, resource: str, *, current=None, required=None, limit=None):
+        if resource not in {'input_bytes','wire_bytes','decoded_bytes','output_bytes','requests',
+                'objects','cells','temporary_bytes','archive_depth','deadline'}:
+            raise ValueError('Unknown budget dimension')
         self.resource = resource
-        self.code = f"budget.{resource}"
-        super().__init__(self.code)
+        context = {'dimension':resource}
+        context.update({name:value for name,value in (('current',current),('required',required),('limit',limit)) if value is not None})
+        if current is not None and required is not None: context['projected'] = current+required
+        super().__init__('budget.'+resource,context=context)
 
 
 class BudgetClockError(BudgetError):
     def __init__(self):
-        self.code = "budget.clock_unavailable"
-        super().__init__(self.code)
+        super().__init__('budget.clock_unavailable')
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,7 +136,8 @@ class BudgetMeter:
             self.checkpoint()
         remaining = self.remaining(resource)
         if remaining is not None and amount > remaining:
-            raise BudgetExceeded(resource)
+            raise BudgetExceeded(resource,current=self.used(resource),required=amount,
+                limit=getattr(self.limits,resource))
 
     def charge(self, resource: Resource, amount: int, *, completed: bool = False) -> None:
         self.check(resource, amount, completed=completed)

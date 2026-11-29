@@ -11,7 +11,9 @@ from stratbox.domains.fns.domain import DOMAIN
 from stratbox.domains.fns.common.publications import LEGAL_PUBLICATION, SME_PUBLICATION
 from stratbox.domains.fns.common.semantics import LEGAL_RULES, SME_RULES
 from stratbox.domains.fns.methods import legal_entities, publications, sme
-from stratbox.shared.data.values import AssetSelection, JsonEvidence, Material, PublicationAsset
+from stratbox.shared.data.publications import AssetSelection, PublicationAsset
+from stratbox.shared.data.physical import JsonEvidence
+from stratbox.shared.data.materials.carriers import Material
 from .fixtures import FORM_EPOCHS, encoded, fixture, form_workbook
 
 
@@ -116,8 +118,9 @@ def test_json_physical_source_conflict_does_not_change_requested_series():
 
 def test_legal_part_two_cannot_masquerade_as_part_one():
     assert legal_entities._selected_member(("release_I.xlsx", "release_II.xlsx")) == "release_I.xlsx"
-    with pytest.raises(ValueError, match="PART_II"):
+    with pytest.raises(ValueError) as failure:
         legal_entities._selected_member(("release_II.xlsx",))
+    assert failure.value.code=='fns.source.source_only_part_ii_present'
 
 
 def test_standard_archive_recipe_selects_part_one_after_decoding_workbook_collection():
@@ -182,7 +185,7 @@ def test_stock_change_never_promotes_unknown_event_accumulation_to_stock():
     from stratbox.core.commands.calculations import calculate_change
     from stratbox.core.execution.service import ExecutionFailure
     from stratbox.domains.fns.calculations.rules import STOCK_CHANGE
-    from stratbox.shared.data.values import SourceDataset
+    from stratbox.shared.data.datasets.models import SourceDataset
     before = sme_value(date(2026, 10, 10))
     after = sme_value(date(2026, 11, 10))
     history = SourceDataset("fns.sme", (*before.rows, *after.rows))

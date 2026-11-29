@@ -14,7 +14,9 @@ from stratbox.actions.model.contracts import PortContract
 from stratbox.actions.model.targets import SeriesTarget, CalculationTarget, ProductTarget
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material, SourceDataset, View, EncodedProduct
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.products import View, EncodedProduct
 
 SERIES="cbr.monetary_statistics.monetary_agg"
 
@@ -80,7 +82,7 @@ def test_lossless_dbf_keeps_deleted_records_leading_zeros_precision_and_blank():
         assert checked(box.invoke("command.value.decode",inputs={"representation":encoded}),"value")==physical
         # A physically readable arbitrary DBF does not establish reviewed Form134 semantics.
         rejected=box.invoke("operation.series.extract_structured.dbf",inputs={"physical":physical,"issue":"2014-04-01"},parameters={"period":"2014-04-01","unit":"RUB","scale":1000},target=SeriesTarget("cbr.reporting_forms.f134"))
-        assert rejected.outcome=="failed" and any("fields_unsupported" in str(item) for item in rejected.diagnostics)
+        assert rejected.outcome=="failed" and any("fields_unsupported" in code for code in rejected.diagnostic_codes)
 
 
 @pytest.mark.parametrize("code,columns,values,period,issue",(
@@ -100,13 +102,13 @@ def test_published_134_803_geometry_has_explicit_measurement_without_invented_fi
         assert checked(box.invoke("command.value.decode",inputs={"representation":encoded},target=SeriesTarget(source)),"value")==dataset
         result=box.invoke("command.calculate.formula",inputs={"dataset":dataset},target=CalculationTarget("cbr.forms.f"+code+".model"))
         assert result.outcome=="failed" and any(
-            "scientific.binding_unavailable:requires_publisher_financial_model" in str(item)
+            item.code == "scientific.binding_unavailable" and item.context["subject"] == "requires_publisher_financial_model"
             for item in result.diagnostics)
         assert not result.outputs
 
 
 def test_product_failure_keeps_accepted_source_dataset_and_prepared_view():
-    definition=OperationDefinition("fixture.cbr.product",inputs={"material":PortContract("material",Material)},
+    definition=OperationDefinition("operation.test.cbr.product",inputs={"material":PortContract("material",Material)},
         outputs={"dataset":PortContract("dataset",SourceDataset),"view":PortContract("view",View),"product":PortContract("product",EncodedProduct)},
         body=GraphBody((
             Call("extract","operation.series.extract_workbook",{"material":InputRef("material"),"issue":"2026-04-01"},target=SeriesTarget(SERIES)),

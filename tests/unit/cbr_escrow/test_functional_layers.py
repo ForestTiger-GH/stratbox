@@ -9,7 +9,7 @@ from openpyxl import load_workbook
 from stratbox.domains.cbr.common.contracts import MappingRules, SubjectBinding
 from stratbox.domains.cbr.methods.actions import observations, publications
 from stratbox.domains.cbr.products.specifications import ESCROW_CONTENT
-from stratbox.shared.data.values import Assessment
+from stratbox.shared.data.assessment import Assessment
 
 from .test_replay import SERIES, context, decoded, encoded, history, prepared, publication, rendered, source
 

@@ -1,11 +1,14 @@
 """Historical legal-entity interpretation, independent of transport and decoding."""
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from collections.abc import Mapping
 from decimal import Decimal
 from io import StringIO
 import csv
 import re
 
-from stratbox.shared.data.values import Assessment, IntegratedDataset, SourceDataset, TableEvidenceSet, WorkbookEvidence
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import IntegratedDataset, SourceDataset
+from stratbox.shared.data.physical import TableEvidenceSet, WorkbookEvidence
 from ..common.mappings import mapping
 from .legal_numbers import code
 from .legal_rows import HistoryError, _geography, _header_row, project_book
@@ -46,26 +49,26 @@ def _selected_member(names):
     if len(selected) == 1:
         return selected[0]
     if len(selected) > 1:
-        raise HistoryError("MULTIPLE_PART_I_WORKBOOKS")
+        raise HistoryError('fns.source.multiple_part_i_workbooks')
     if len(valid) == 1:
         if re.search(r"_II(?:_[^/\\]+)?\.xlsx?\Z", valid[0], re.I):
-            raise HistoryError("SOURCE_ONLY_PART_II_PRESENT")
+            raise HistoryError('fns.source.source_only_part_ii_present')
         return valid[0]
-    raise HistoryError("PART_I_WORKBOOK_UNRESOLVED")
+    raise HistoryError('fns.source.part_i_workbook_unresolved')
 
 
 def select_tables(inputs, settings, context):
     physical = inputs["physical"]
     evidence = (physical,) if isinstance(physical, WorkbookEvidence) else tuple(physical)
     if not evidence or any(not isinstance(item, WorkbookEvidence) for item in evidence):
-        raise TypeError("fns.1yur.workbook_evidence_required")
+        raise StratboxTypeError("fns.1yur.workbook_evidence_required")
     by_name = {}
     for index, item in enumerate(evidence):
         if item.material.source_id not in {None, settings.source_id}:
-            raise ValueError("fns.1yur.source_mismatch")
+            raise StratboxValueError("fns.1yur.source_mismatch")
         name = str(item.material.metadata.get("member", "main" if len(evidence) == 1 else f"member-{index}.xlsx"))
         if name in by_name:
-            raise ValueError("fns.1yur.member_duplicate")
+            raise StratboxValueError("fns.1yur.member_duplicate")
         by_name[name] = item
     member = "main" if tuple(by_name) == ("main",) else _selected_member(tuple(by_name))
     selected = by_name[member]
@@ -81,19 +84,19 @@ def select_tables(inputs, settings, context):
 def interpret(inputs, settings, context):
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.source_id or len(tables.tables) != 1:
-        raise ValueError("fns.1yur.source_mismatch")
+        raise StratboxValueError("fns.1yur.source_mismatch")
     issue = inputs.get("issue") or tables.issue_id or getattr(context, "parameters", {}).get("as_of")
     if isinstance(issue, Mapping):
         if issue.get("source_id", settings.source_id) != settings.source_id:
-            raise ValueError("fns.1yur.issue_source_mismatch")
+            raise StratboxValueError("fns.1yur.issue_source_mismatch")
         issue = issue.get("as_of", issue.get("issue_id"))
     elif issue is not None and hasattr(issue, "issue_id"):
         if getattr(issue, "source_id", settings.source_id) != settings.source_id:
-            raise ValueError("fns.1yur.issue_source_mismatch")
+            raise StratboxValueError("fns.1yur.issue_source_mismatch")
         issue = issue.issue_id
     day = parse_day(issue)
     if day.day != 1:
-        raise ValueError("fns.1yur.reporting_date_invalid")
+        raise StratboxValueError("fns.1yur.reporting_date_invalid")
     book = CellBook(tables.tables[0])
     raw, facts = project_book(book, day, checkpoint=context.checkpoint)
     source_rows = tuple(csv.reader(StringIO(raw.decode("utf-8"))))
@@ -106,13 +109,13 @@ def interpret(inputs, settings, context):
         columns = [column for column in range(2, sheet.ncols)
             if code(sheet.cell_value(number_row, column), 2) == indicator[1:]]
         if len(columns) != 1:
-            raise HistoryError("SOURCE_INDICATOR_COLUMN_AMBIGUOUS")
+            raise HistoryError('fns.source.source_indicator_column_ambiguous')
         geography = {}
         for row in range(number_row + 1, sheet.nrows):
             geo = _geography(sheet, row)
             if geo is not None:
                 if geo in geography:
-                    raise HistoryError("SOURCE_GEOGRAPHY_DUPLICATE")
+                    raise HistoryError('fns.source.source_geography_duplicate')
                 geography[geo] = row
         lookups[field] = sheet, columns[0], geography
     material_id = tables.material.identity.sha256 if tables.material else "unretained"
@@ -126,7 +129,7 @@ def interpret(inputs, settings, context):
             row = geography[(region, label)]
             cell = sheet.cell(row, column)
             if cell is None:
-                raise HistoryError("SOURCE_SELECTED_CELL_MISSING")
+                raise HistoryError('fns.source.source_selected_cell_missing')
             indicator, kind = field.split("_", 1)
             observations.append({"metric": field, "subject": region + ":" + label if region else label,
                 "subject_namespace": "fns.1yur.geography", "region_code": region,
@@ -156,7 +159,7 @@ def interpret(inputs, settings, context):
 def align(inputs, settings, context):
     dataset = inputs["dataset"]
     if dataset.source_id != settings.source_id:
-        raise ValueError("fns.1yur.source_mismatch")
+        raise StratboxValueError("fns.1yur.source_mismatch")
     day = parse_day(dataset.issue_id)
     rows, findings = [], list(dataset.assessment.findings)
     for row in dataset.rows:

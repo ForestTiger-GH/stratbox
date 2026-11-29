@@ -21,11 +21,12 @@ from stratbox.core.observability.journal import FileJournal
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.materials import RetainedRepresentation
+from stratbox.shared.data.materials.acquisition import RetainedRepresentation
 from stratbox.shared.data.processing import (ProcessingGoal, ProcessingRequirement,
     ProcessingPolicy, ReferenceAvailability, SourceStateKey, retained_reference_identity)
 from stratbox.shared.data.selection import IssueQuery, SourceQuery
-from stratbox.shared.data.values import ImmutableMaterialRef, fingerprint
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def _outputs(box, capability, *, ports, **arguments):

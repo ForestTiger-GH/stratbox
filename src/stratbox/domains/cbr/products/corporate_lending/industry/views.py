@@ -1,6 +1,7 @@
 """Универсальное построение двумерных таблиц из потока ``01_05_A_Debt_corp``."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 import re
 from typing import Iterable
@@ -80,11 +81,11 @@ _CURRENCY_SHEET_LABELS = {
 }
 
 
-class Cbr0105ADebtCorpPivotError(ValueError):
+class Cbr0105ADebtCorpPivotError(StratboxValueError):
     """Структурированная ошибка подготовки pivot-таблиц для Strategy Box."""
 
     def __init__(self, code: str, message: str, *, details: dict[str, object] | None = None):
-        super().__init__(message)
+        super().__init__(code)
         self.code = code
         self.details = details or {}
 
@@ -176,35 +177,35 @@ def _unique_sheet_name(candidate: str, used: set[str]) -> str:
 
 def _validate_request(df_stream: pd.DataFrame, request: Cbr0105ADebtCorpPivotRequest) -> None:
     if df_stream.empty:
-        _raise("PIVOT_EMPTY_INPUT", "Невозможно построить pivot: поток пуст.")
+        _raise('cbr.industry.pivot_empty_input', "Невозможно построить pivot: поток пуст.")
 
     dimensions = set(CBR_0105A_DEBT_CORP_PIVOT_DIMENSIONS)
     roles = [request.row_dimension, request.column_dimension, *request.sheet_dimensions]
     unknown = [value for value in roles if value not in dimensions]
     if unknown:
         _raise(
-            "PIVOT_INVALID_DIMENSION",
+            'cbr.industry.pivot_invalid_dimension',
             f"Неизвестные измерения pivot: {unknown}",
             dimensions=unknown,
         )
     duplicates = sorted({value for value in roles if roles.count(value) > 1})
     if duplicates:
         _raise(
-            "PIVOT_DUPLICATE_AXIS",
+            'cbr.industry.pivot_duplicate_axis',
             f"Измерение назначено одновременно на несколько ролей: {duplicates}",
             dimensions=duplicates,
         )
     if not request.value_columns:
-        _raise("PIVOT_EMPTY_VALUES", "Не выбрано ни одного числового поля.")
+        _raise('cbr.industry.pivot_empty_values', "Не выбрано ни одного числового поля.")
     if len(set(request.value_columns)) != len(request.value_columns):
         _raise(
-            "PIVOT_DUPLICATE_VALUE_COLUMN",
+            'cbr.industry.pivot_duplicate_value_column',
             "Список числовых полей содержит дубли.",
             value_columns=request.value_columns,
         )
     if request.max_sheet_count < 1:
         _raise(
-            "PIVOT_INVALID_MAX_SHEET_COUNT",
+            'cbr.industry.pivot_invalid_max_sheet_count',
             "max_sheet_count должен быть положительным.",
             max_sheet_count=request.max_sheet_count,
         )
@@ -213,7 +214,7 @@ def _validate_request(df_stream: pd.DataFrame, request: Cbr0105ADebtCorpPivotReq
     missing = sorted(required_columns - set(df_stream.columns))
     if missing:
         _raise(
-            "PIVOT_MISSING_COLUMNS",
+            'cbr.industry.pivot_missing_columns',
             f"В потоке отсутствуют обязательные поля: {missing}",
             columns=missing,
         )
@@ -221,13 +222,13 @@ def _validate_request(df_stream: pd.DataFrame, request: Cbr0105ADebtCorpPivotReq
     for column in request.value_columns:
         if column in _TECHNICAL_NUMERIC_COLUMNS or column in dimensions:
             _raise(
-                "PIVOT_INVALID_VALUE_COLUMN",
+                'cbr.industry.pivot_invalid_value_column',
                 f"Поле {column!r} является измерением или техническим полем, а не значением.",
                 column=column,
             )
         if not is_numeric_dtype(df_stream[column].dtype):
             _raise(
-                "PIVOT_INVALID_VALUE_COLUMN",
+                'cbr.industry.pivot_invalid_value_column',
                 f"Поле {column!r} не является числовым.",
                 column=column,
                 dtype=str(df_stream[column].dtype),
@@ -243,13 +244,13 @@ def _validate_stream_result(
     errors = [issue for issue in stream_result.validation_issues if issue.severity == "error"]
     if errors:
         _raise(
-            "PIVOT_INVALID_STREAM",
+            'cbr.industry.pivot_invalid_stream',
             "Pivot заблокирован: поток содержит ошибки валидации.",
             issue_codes=tuple(issue.code for issue in errors),
         )
     if request.require_complete_stream and stream_result.is_partial:
         _raise(
-            "PIVOT_PARTIAL_STREAM",
+            'cbr.industry.pivot_partial_stream',
             "Pivot требует полный поток, но часть источников не обработана.",
             failure_count=len(stream_result.failures),
         )
@@ -273,7 +274,7 @@ def _fixed_dimensions(
         if len(values) != 1:
             preview = tuple(values[:10])
             _raise(
-                "PIVOT_RESIDUAL_DIMENSION_VARIATION",
+                'cbr.industry.pivot_residual_dimension_variation',
                 (
                     f"Измерение {dimension!r} содержит {len(values)} значений. "
                     "Отфильтруйте поток до одного значения либо назначьте измерение "
@@ -328,7 +329,7 @@ def _validate_descriptor_dependencies(
         invalid = counts[counts > 1]
         if not invalid.empty:
             _raise(
-                "PIVOT_ROW_DESCRIPTOR_CONFLICT",
+                'cbr.industry.pivot_row_descriptor_conflict',
                 f"Поле {column!r} неоднозначно для измерения {row_dimension!r}.",
                 descriptor=column,
                 row_dimension=row_dimension,
@@ -367,7 +368,7 @@ def _pivot_matrix(
             ).sum()
         )
         _raise(
-            "PIVOT_DUPLICATE_CELL",
+            'cbr.industry.pivot_duplicate_cell',
             "Несколько строк исходного потока попадают в одну ячейку pivot.",
             row_dimension=row_dimension,
             row_value=sample[row_dimension],
@@ -415,7 +416,7 @@ def build_cbr_0105a_debt_corp_pivot_set(
     groups = _sheet_groups(df_stream, tuple(request.sheet_dimensions))
     if len(groups) > request.max_sheet_count:
         _raise(
-            "PIVOT_TOO_MANY_SHEETS",
+            'cbr.industry.pivot_too_many_sheets',
             (
                 f"Разбиение создаёт {len(groups)} листов, что превышает предел "
                 f"{request.max_sheet_count}."

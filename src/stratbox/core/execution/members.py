@@ -1,16 +1,20 @@
 """Stable collection outcomes independent of completion order."""
 from collections.abc import Mapping
-from stratbox.shared.data.materials import StagedMaterialRef
+from stratbox.shared.errors import Diagnostic
+from stratbox.shared.data.materials.carriers import StagedMaterialRef
 from stratbox.shared.data.selection import MemberOutcome
-from stratbox.shared.data.values import ImmutableMaterialRef, SnapshotRef, fingerprint
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.datasets.models import SnapshotRef
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def member_key(value, ordinal, identity=None):
     if identity is not None:
         return identity
-    from stratbox.core.storage.readable import carrier
-    physical = carrier(value)
-    metadata = getattr(physical,'metadata',{})
+    from stratbox.shared.data.materials.attribution import resolve_material_semantics
+    semantics = resolve_material_semantics(value, required=False)
+    physical = semantics.carrier if semantics is not None else value
+    metadata = semantics.metadata if semantics is not None else getattr(physical,'metadata',{})
     coordinate = (getattr(value,'source_id',None),getattr(value,'issue_id',None) or metadata.get('issue_id'),
         getattr(value,'asset_id',None) or metadata.get('asset_id'),
         getattr(value,'locator',None),getattr(physical,'identity',None),metadata.get('member'))
@@ -58,7 +62,7 @@ def outcome(value, ordinal, status, children=(), result=None, *, effect_state=No
     if result is not None:
         retain(result)
     for child in children:
-        diagnostics.extend(child.findings)
+        diagnostics.extend(value.diagnostic_id for value in child.findings if isinstance(value,Diagnostic))
         command = getattr(child.spec,'command',None)
         if command:
             for name, output in child.outputs.items():
@@ -69,5 +73,7 @@ def outcome(value, ordinal, status, children=(), result=None, *, effect_state=No
                 retain(output)
     unique = {fingerprint(reference):reference for reference in references}
     effect_state = 'unknown' if any(child.state == 'unknown' for child in children) else effect_state
+    diagnostic_refs = tuple(dict.fromkeys(diagnostics))
     return MemberOutcome(member_key(value,ordinal,identity),ordinal,status,
-        tuple(dict.fromkeys(stages)),tuple(unique.values()),tuple(dict.fromkeys(diagnostics)),effect_state)
+        tuple(dict.fromkeys(stages)),tuple(unique.values()),diagnostic_refs[:256],effect_state,
+        diagnostics_omitted_count=max(0,len(diagnostic_refs)-256))

@@ -1,6 +1,6 @@
 """Source-use facts established by successful source geometry and value checks."""
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
-from stratbox.shared.data.values import fingerprint
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def interpreted_use(tables, source_id, issue_id, layout, semantics):

@@ -1,4 +1,4 @@
-"""Versionless retained datasets preserve exact content, scope and effect outcomes."""
+"""Versioned retained datasets preserve exact content, scope and effect outcomes."""
 from dataclasses import replace
 from datetime import date,datetime,timedelta,timezone
 from decimal import Decimal
@@ -11,7 +11,12 @@ from stratbox.core.execution.service import ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
 from stratbox.core.storage.datasets import FileDatasetStore,MemoryDatasetStore
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Assessment,SourceDataset,canonical_tree,restore_tree,fingerprint
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.portable import restore_tree
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.schema import VALUE_SCHEMA
 from stratbox.shared.identity import ByteIdentity
 
 
@@ -49,9 +54,10 @@ def test_explicit_scalar_tags_do_not_collapse_boolean_integer_text_and_decimal()
     assert tuple(type(restore_tree(canonical_tree(value))) for value in values)==tuple(type(value) for value in values)
 
 
-@pytest.mark.parametrize("bad",({"decimal":"not-decimal"},{"type":"untrusted.module:Code","fields":{}},{"hidden_scalar":1},{"bytes":"nothex"}))
+@pytest.mark.parametrize("bad",({"decimal":"not-decimal"},{"type":"untrusted.module:Code","schema":1,"fields":{}},{"hidden_scalar":1},{"bytes":"nothex"}))
 def test_unknown_types_and_malformed_scalar_envelopes_are_rejected(bad):
-    with pytest.raises((TypeError,ValueError,ArithmeticError)):restore_tree(bad)
+    with pytest.raises((TypeError,ValueError,ArithmeticError)):
+        restore_tree({"schema":VALUE_SCHEMA,"value":bad})
 
 
 @pytest.mark.parametrize("adapter",("memory","files"))

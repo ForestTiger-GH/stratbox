@@ -1,6 +1,7 @@
 """Read acquisition must reject mutation-capable POST before invoking a provider."""
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material, RequestSpec
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.acquisition import RequestSpec
 
 
 class Provider:

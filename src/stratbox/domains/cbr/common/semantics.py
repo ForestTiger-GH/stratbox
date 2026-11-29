@@ -5,6 +5,7 @@ from stratbox.shared.data.observations import MetricRef, PeriodRef, SubjectRef
 
 @dataclass(frozen=True, slots=True)
 class RowBinding:
+    __semantic_type_id__ = 'domain.cbr.common.semantics.row_binding'
     series_id: str
     sheet: str
     source_row: int
@@ -16,6 +17,7 @@ class RowBinding:
 
 @dataclass(frozen=True, slots=True)
 class ColumnPeriodBinding:
+    __semantic_type_id__ = 'domain.cbr.common.semantics.column_period_binding'
     series_id: str
     sheet: str
     column: int
@@ -24,6 +26,7 @@ class ColumnPeriodBinding:
 
 @dataclass(frozen=True, slots=True)
 class TableDiagnostic:
+    __semantic_type_id__ = 'domain.cbr.common.semantics.table_diagnostic'
     code: str
     sheet: str
     coordinate: str | None = None

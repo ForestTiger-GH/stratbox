@@ -13,6 +13,10 @@ RETIRED = (
     'src/stratbox/operations', 'src/stratbox/composition',
     'src/stratbox/domains/registry', 'src/stratbox/core/operations',
     'src/stratbox/capabilities', 'src/stratbox/core/capabilities', 'src/stratbox/core/resources',
+    'src/stratbox/shared/data/values.py', 'src/stratbox/shared/data/frame_codec.py',
+    'src/stratbox/shared/data/value_identity.py',
+    'src/stratbox/actions/commands/standard.py', 'src/stratbox/actions/operations/standard.py',
+    'src/stratbox/actions/scenarios/standard.py', 'src/stratbox/actions/cascades/standard.py',
 )
 REQUIRED = (
     'README.md', 'pyproject.toml', 'src/stratbox/py.typed',
@@ -20,7 +24,9 @@ REQUIRED = (
     'src/stratbox/actions/model/methods.py',
     'src/stratbox/actions/preparation/__init__.py',
     'src/stratbox/core/execution/service.py',
-    'src/stratbox/shared/data/values.py', 'src/stratbox/sdk/client.py',
+    'src/stratbox/shared/data/codecs/registry.py', 'src/stratbox/shared/errors/catalog.py',
+    'src/stratbox/actions/catalog/assembly.py', 'src/stratbox/actions/plan/seal.py',
+    'src/stratbox/sdk/client.py',
 )
 COMPONENT_COUNTERS = {'schema_version', 'profile_version', 'method_version', 'rules_version', 'definition_revision', 'contract_version'}
 
@@ -48,8 +54,12 @@ def main() -> int:
         try:
             from stratbox.actions.catalog import standard_action_catalog
             from stratbox.actions.catalog.domains import load_domains
+            from stratbox.actions.catalog import catalog_snapshot
             catalog = standard_action_catalog()
             domains = load_domains()
+            snapshot = catalog_snapshot(catalog, domains)
+            if len(snapshot.contracts) != len(catalog.definitions):
+                errors.append('Incomplete derived action contracts')
             if not catalog.definitions or not domains.domains:
                 errors.append('Empty canonical declarations')
             for domain_id, domain in domains.domains.items():

@@ -4,7 +4,10 @@ from dataclasses import replace
 import pytest
 
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material,PublicationAsset,PublicationListing,Assessment,SourceClaim
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.publications import PublicationAsset, PublicationListing
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.materials.attribution import SourceClaim
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.shared.identity import ByteIdentity
 from stratbox.actions.model.targets import SeriesTarget
@@ -58,7 +61,7 @@ def test_observed_listing_changes_do_not_prove_asset_bytes_or_authoritative_abse
 
 
 def test_same_material_has_distinct_explicit_issue_and_asset_claims():
-    from stratbox.shared.data.values import IdentifiedMaterial
+    from stratbox.shared.data.materials.attribution import IdentifiedMaterial
     material=Material(b"identical publisher bytes",source_id=SOURCE)
     a=IdentifiedMaterial(material,SourceClaim(SOURCE,"2026-08-01","main"))
     b=IdentifiedMaterial(material,SourceClaim(SOURCE,"2026-09-01","main"))
@@ -75,7 +78,7 @@ def test_other_known_sources_cannot_become_a_comparable_baseline():
 
 
 def test_equal_bytes_under_distinct_publication_coordinates_do_not_mean_unchanged_issue():
-    from stratbox.shared.data.values import IdentifiedMaterial
+    from stratbox.shared.data.materials.attribution import IdentifiedMaterial
     material=Material(b"A",source_id=SOURCE)
     before=IdentifiedMaterial(material,SourceClaim(SOURCE,"2026-08-01","main"))
     after=IdentifiedMaterial(material,SourceClaim(SOURCE,"2026-09-01","main"))

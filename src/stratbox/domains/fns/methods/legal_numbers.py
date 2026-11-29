@@ -1,4 +1,5 @@
 """Exact integer and publisher-code rules for historical 1-YUR tables."""
+from stratbox.shared.errors import StratboxValueError
 
 from decimal import Decimal
 
@@ -10,11 +11,11 @@ REGION_RE = re.compile(r"[0-9]{2}\Z")
 
 def check(condition, code):
     if not condition:
-        raise ValueError(code)
+        raise StratboxValueError(code)
 
 def integer(value, what):
     if isinstance(value, bool):
-        raise ValueError(what)
+        raise StratboxValueError(what)
     if isinstance(value, (int, float, Decimal)):
         check(0 <= value <= 10**12 and value == int(value), what)
         return str(int(value))
@@ -24,11 +25,11 @@ def integer(value, what):
         and int(value) <= 10**12
     ):
         return str(int(value))
-    raise ValueError(what)
+    raise StratboxValueError(what)
 
 def code(value, n):
     try:
-        result = integer(value, "CODE_INVALID")
+        result = integer(value, 'fns.source.code_invalid')
     except ValueError:
         return None
     return result.zfill(n) if len(result) <= n else None

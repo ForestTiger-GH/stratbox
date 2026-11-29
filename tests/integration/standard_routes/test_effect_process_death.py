@@ -8,7 +8,7 @@ import pytest
 from stratbox.core.execution.effect_state import FileEffectState
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 
 CHILD = '''
@@ -19,7 +19,7 @@ from stratbox.core.execution.effect_state import FileEffectState
 from stratbox.core.observability.journal import MemoryJournal
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 directory, window = Path(sys.argv[1]), sys.argv[2]
 def hold():

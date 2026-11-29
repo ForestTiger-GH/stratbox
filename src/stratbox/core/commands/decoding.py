@@ -1,12 +1,17 @@
 """Bounded physical decoding, independent of source-table scientific meaning."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 from decimal import Decimal
 from io import BytesIO, StringIO, TextIOWrapper
 import csv
 import json
 import zipfile
 from stratbox.core.execution.service import ExecutionFailure
-from stratbox.shared.data.values import Assessment, ConvertedMaterial, DbfEvidence, DocumentBlock, DocumentEvidence, DocumentStructure, JsonEvidence, Material, TableEvidenceSet, WorkbookEvidence, fingerprint
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.physical import ConvertedMaterial, DocumentBlock, DocumentEvidence, DocumentStructure, JsonEvidence, TableEvidenceSet, WorkbookEvidence
+from stratbox.shared.data.dbf import DbfEvidence
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.codecs.identity import fingerprint
 from ._settings import _option
 from ._values import _material
 from ._physical import bounded_material_bytes, material_properties, open_material, physical_material
@@ -116,7 +121,7 @@ def dbf_decode(inputs, settings, context):
         policy = DBFPreservationPolicy(encoding=_option(context, settings, "encoding", "cp866"),
             encoding_basis=_option(context, settings, "encoding_basis", "caller"))
     if not isinstance(policy, DBFPreservationPolicy):
-        raise ValueError("dbf.preservation_policy_invalid")
+        raise StratboxValueError("dbf.preservation_policy_invalid")
     encoding, basis, _ = dbf_encoding(policy, original)
     with open_material(original, context) as stream:
         value = decode_dbf_stream(stream, material.identity, encoding=encoding, encoding_basis=basis,

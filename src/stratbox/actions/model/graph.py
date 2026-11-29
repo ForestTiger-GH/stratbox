@@ -1,4 +1,5 @@
 """Authoring graphs; control structures carry no publisher implementation."""
+from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
 from .immutable import freeze, freeze_bindings
@@ -65,7 +66,7 @@ class MapCall:
         if (type(self.max_items) is not int or self.max_items < 0
                 or type(self.window) is not int or self.window < 1
                 or self.completion not in {'all_selected', 'eligible_subset'}):
-            raise ValueError('graph.invalid_map')
+            raise StratboxValueError('graph.invalid_map')
         object.__setattr__(self, 'items', freeze(self.items, _typed=True))
         object.__setattr__(self, 'inputs', freeze_bindings(self.inputs))
         object.__setattr__(self, 'parameters', freeze(self.parameters))
@@ -85,7 +86,7 @@ class RepeatUntil:
 
     def __post_init__(self):
         if type(self.max_passes) is not int or self.max_passes < 1:
-            raise ValueError('graph.invalid_repeat_limit')
+            raise StratboxValueError('graph.invalid_repeat_limit')
         object.__setattr__(self, 'initial', freeze(self.initial, _typed=True))
         object.__setattr__(self, 'inputs', freeze_bindings(self.inputs))
 
@@ -103,11 +104,11 @@ class CollectCall:
         object.__setattr__(self, 'items', freeze(tuple(self.items), _typed=True))
         object.__setattr__(self, 'optional_items', frozenset(self.optional_items))
         if type(self.min_items) is not int or not 0<=self.min_items<=len(self.items):
-            raise ValueError('graph.invalid_collection_minimum')
+            raise StratboxValueError('graph.invalid_collection_minimum')
         if self.completion not in {'all_selected', 'eligible_subset', 'diagnostic'}:
-            raise ValueError('graph.invalid_collection_completion')
+            raise StratboxValueError('graph.invalid_collection_completion')
         if any(type(index) is not int or not 0<=index<len(self.items) for index in self.optional_items):
-            raise ValueError('graph.invalid_optional_member')
+            raise StratboxValueError('graph.invalid_optional_member')
 
 @dataclass(frozen=True, slots=True)
 class GraphBody:
@@ -123,9 +124,9 @@ class GraphBody:
         for name in ('required_checks', 'required_effects', 'required_completions'):
             object.__setattr__(self, name, tuple(getattr(self, name)))
         names = tuple(step.step_id for step in self.steps)
-        if len(names) != len(set(names)): raise ValueError('graph.duplicate_step')
+        if len(names) != len(set(names)): raise StratboxValueError('graph.duplicate_step')
         for roots in (self.required_checks, self.required_effects, self.required_completions):
-            if not set(roots) <= set(names): raise ValueError('graph.unknown_obligation')
+            if not set(roots) <= set(names): raise StratboxValueError('graph.unknown_obligation')
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,6 +143,8 @@ class DispatchCall:
     condition: Condition | None = None
     selector_kind: str = 'material_format'
     forwarded: object = None
+    alternative_parameters: Mapping[str, Mapping[str, object]] = field(default_factory=dict, kw_only=True)
+    omitted_inputs: Mapping[str, tuple[str, ...]] = field(default_factory=dict, kw_only=True)
 
     def __post_init__(self):
         object.__setattr__(self, 'selector', freeze(self.selector, _typed=True))
@@ -149,3 +152,7 @@ class DispatchCall:
         object.__setattr__(self, 'inputs', freeze_bindings(self.inputs))
         object.__setattr__(self, 'parameters', freeze(self.parameters))
         object.__setattr__(self, 'forwarded', freeze(self.forwarded, _typed=True))
+        if (set(self.alternative_parameters) | set(self.omitted_inputs)) - self.alternatives.keys():
+            raise StratboxValueError('graph.unknown_dispatch_alternative')
+        object.__setattr__(self, 'alternative_parameters', freeze(self.alternative_parameters))
+        object.__setattr__(self, 'omitted_inputs', freeze(self.omitted_inputs))

@@ -1,9 +1,12 @@
 """Static domain records with direct immutable command settings."""
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field, replace
 from datetime import date
 from collections.abc import Mapping
 from .immutable import freeze
 from .methods import MethodRef
+from .parameters import ParameterContract
+from .binding import SourceBindingPolicy
 
 @dataclass(frozen=True, slots=True)
 class Applicability:
@@ -20,18 +23,18 @@ class Applicability:
             object.__setattr__(self, name, frozenset(getattr(self, name)))
         object.__setattr__(self, 'predicates', tuple(self.predicates))
         if self.date_from and self.date_until and self.date_from > self.date_until:
-            raise ValueError('applicability.date_range')
+            raise StratboxValueError('applicability.date_range')
 
     def assess(self, facts):
         for key, accepted in (('format', self.formats), ('source_id', self.source_ids)):
             if accepted and facts.get(key) is not None and facts[key] not in accepted:
-                raise ValueError('applicability.' + key)
+                raise StratboxValueError('applicability.format' if key=='format' else 'applicability.source_id')
         period = facts.get('date')
         if period and (self.date_from and period < self.date_from or self.date_until and period > self.date_until):
-            raise ValueError('applicability.date')
+            raise StratboxValueError('applicability.date')
         for predicate in self.predicates:
             if hasattr(predicate, 'accepts') and not predicate.accepts(facts):
-                raise ValueError('applicability.predicate')
+                raise StratboxValueError('applicability.predicate')
         return self
 
 @dataclass(frozen=True, slots=True)
@@ -39,11 +42,20 @@ class CommandSpec:
     method: MethodRef
     settings: object = None
     applicability: Applicability = field(default_factory=Applicability)
+    parameters: Mapping[str, ParameterContract] = field(default_factory=dict, kw_only=True)
+    direct_errors: tuple = field(default=(), kw_only=True)
+    source_binding: SourceBindingPolicy | None = field(default=None, kw_only=True)
 
     def __post_init__(self):
         if not isinstance(self.method, MethodRef) or not isinstance(self.applicability, Applicability):
-            raise TypeError('domain.invalid_command_spec')
+            raise StratboxTypeError('domain.invalid_command_spec')
         object.__setattr__(self, 'settings', freeze(self.settings))
+        if any(not isinstance(value, ParameterContract) for value in self.parameters.values()):
+            raise StratboxTypeError('parameter.contract_required')
+        object.__setattr__(self, 'parameters', freeze(self.parameters))
+        object.__setattr__(self, 'direct_errors', tuple(self.direct_errors))
+        if self.source_binding is not None and not isinstance(self.source_binding, SourceBindingPolicy):
+            raise StratboxTypeError('binding.policy_required')
 
 @dataclass(frozen=True, slots=True)
 class PublicationDescriptor:
@@ -67,12 +79,12 @@ class PublicationDescriptor:
                 or self.delivery_mode not in {'fixed_url', 'index', 'api', 'delivered_inventory'}
                 or self.artifact_category not in {'workbook', 'archive', 'page', 'publication', 'structured_data', 'document'}
                 or self.target_kind not in {'series', 'feed'}):
-            raise ValueError('domain.invalid_publication_descriptor')
+            raise StratboxValueError('domain.invalid_publication_descriptor')
         object.__setattr__(self, 'formats', frozenset(self.formats))
         for name in ('family_ids', 'stage_support'):
             values = tuple(getattr(self, name))
             if len(values) != len(set(values)) or any(not isinstance(v, str) or not v for v in values):
-                raise ValueError('domain.invalid_publication_facets')
+                raise StratboxValueError('domain.invalid_publication_facets')
             object.__setattr__(self, name, values)
 
 
@@ -127,7 +139,7 @@ class ObservationSemantics:
 def _commands(record):
     commands = freeze(record.commands)
     if any(not key.startswith('command.') or not isinstance(value, CommandSpec) for key, value in commands.items()):
-        raise TypeError('domain.invalid_commands')
+        raise StratboxTypeError('domain.invalid_commands')
     object.__setattr__(record, 'commands', commands)
 
 @dataclass(frozen=True, slots=True)
@@ -139,7 +151,7 @@ class SeriesSpec:
 
     def __post_init__(self):
         if not self.id:
-            raise ValueError('domain.id_required')
+            raise StratboxValueError('domain.id_required')
         _commands(self)
         object.__setattr__(self, 'publication', freeze(self.publication))
         object.__setattr__(self, 'semantics', freeze(self.semantics))
@@ -156,7 +168,7 @@ class CalculationSpec:
     def __post_init__(self):
         _commands(self)
         if self.input_topology not in {'single_series', 'independent_series', 'coupled'}:
-            raise ValueError('calculation.input_topology')
+            raise StratboxValueError('calculation.input_topology')
         for name in ('inputs', 'semantics', 'settings'):
             object.__setattr__(self, name, freeze(getattr(self, name)))
 
@@ -180,13 +192,15 @@ class DomainSpec:
     series: Mapping[str, SeriesSpec]
     calculations: Mapping[str, CalculationSpec] = field(default_factory=dict)
     products: Mapping[str, ProductSpec] = field(default_factory=dict)
+    errors: tuple = field(default=(), kw_only=True)
 
     def __post_init__(self):
         if not self.id:
-            raise ValueError('domain.id_required')
+            raise StratboxValueError('domain.id_required')
         for name, cls in (('series', SeriesSpec), ('calculations', CalculationSpec), ('products', ProductSpec)):
             values = freeze(getattr(self, name))
             if any(not isinstance(value, cls) or key != value.id for key, value in values.items()):
-                raise ValueError('domain.record_identity:' + name)
+                raise StratboxValueError('domain.record_identity', context={"subject": name})
             object.__setattr__(self, name, values)
         object.__setattr__(self, 'common', freeze(self.common))
+        object.__setattr__(self, 'errors', tuple(self.errors))

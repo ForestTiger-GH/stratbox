@@ -8,10 +8,12 @@ from types import FunctionType, BuiltinFunctionType, MethodType, MemberDescripto
 from .owned_values import _isolate, copy_memo
 
 
-class AdmissionRejected(ValueError):
-    def __init__(self, code):
-        self.code = code
-        super().__init__(code)
+from stratbox.shared.errors import StratboxValueError
+from .binding import AdmissionContext, AdmissionDecision, ExecutionBinding, EffectAdmission
+
+
+class AdmissionRejected(StratboxValueError):
+    pass
 
 
 @dataclass(frozen=True)

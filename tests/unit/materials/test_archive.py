@@ -3,7 +3,7 @@ from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 
 import pytest
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 
 def checked(result, port):

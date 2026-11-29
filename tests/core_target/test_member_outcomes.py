@@ -1,4 +1,7 @@
 """Every selected member remains reviewable across failure and cancellation."""
+from stratbox.shared.errors import ErrorRef
+from stratbox.shared.errors import StratboxValueError
+from plan_helpers import authored_plan
 from threading import Event
 
 import pytest
@@ -10,7 +13,7 @@ from stratbox.actions.plan.models import BoundCommand, CommandTask, MapTask, Pre
 from stratbox.actions.preparation import prepare
 from stratbox.core.execution.service import CommandCompletion, ExecutionService, ExecutionSettings
 from stratbox.core.storage.filestore import LocalFileStore
-from stratbox.shared.data.values import Material, ImmutableMaterialRef
+from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
 
 
 INT = PortContract('integer', int)
@@ -33,11 +36,11 @@ def unit(inputs, settings, context):
             raise ConnectionError('fixture acknowledgement lost')
         context.effect('storage.write', 'member-unknown-effect', lost_acknowledgement)
         # A later local failure must not hide the uncertain external effect.
-        raise ValueError('fixture.after_unknown_effect')
+        raise StratboxValueError('fixture.after_unknown_effect')
     if value == -3:
-        return CommandCompletion({'value': value}, outcome='partial', findings=('fixture.partial_input_scope',))
+        return CommandCompletion({'value': value}, outcome='partial', findings=(ErrorRef('fixture.partial_input_scope'),))
     if value < 0:
-        raise ValueError('fixture.member_rejected')
+        raise StratboxValueError('fixture.member_rejected')
     return {'value': value}
 
 
@@ -74,10 +77,10 @@ def mapped(values, *, completion='all_selected', retain=False):
         tasks.append(CommandTask('save', commit, {'material': Material(b'original'), 'destination': 'originals'}))
     tasks.append(CommandTask('work', command, {'value': TemplateInput('item'),
         **({'reference': ValueRef('save', 'reference')} if retain else {})}, deps=('save',) if retain else ()))
-    template = PreparedPlan('operation.test.member', tuple(tasks), (), {'value': ValueRef('work', 'value')}, 'template', 'test')
+    template = authored_plan(PreparedPlan('operation.test.member', tuple(tasks), (), {'value': ValueRef('work', 'value')}, 'template', 'test'))
     task = MapTask('map', template, tuple(values), item_output='value', window=1, completion=completion, scope_id='batch')
-    return PreparedPlan('operation.test.map', (task,), (), {'values': ValueRef('map', 'items'),
-        'outcomes': ValueRef('map', 'outcomes')}, 'mapped', 'test')
+    return authored_plan(PreparedPlan('operation.test.map', (task,), (), {'values': ValueRef('map', 'items'),
+        'outcomes': ValueRef('map', 'outcomes')}, 'mapped', 'test'))
 
 
 @pytest.mark.parametrize('values,expected,effect_state', [((1, -1, 2), 'failed', None), ((1, -2, 2), 'unknown', 'unknown')])

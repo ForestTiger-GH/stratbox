@@ -6,3 +6,6 @@ from .methods import MethodRef
 from .graph import InputRef, ParameterRef, TargetRef, OutputRef, Condition, Call, MapCall, CollectCall, RepeatUntil, DispatchCall, GraphBody
 from .reuse import ReuseContract
 from .immutable import freeze, fingerprint
+
+from .parameters import ParameterContract, ABSENT
+from .binding import SourceBindingPolicy, CarrierOutputPolicy

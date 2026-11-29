@@ -1,5 +1,6 @@
 """Reporting-form interpretation consumes already decoded DBF evidence."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -7,7 +8,10 @@ from types import MappingProxyType
 
 from stratbox.domains.cbr.common.provenance import source_use
 from stratbox.domains.cbr.common.issues import issue_parameters
-from stratbox.shared.data.values import Assessment, DbfEvidence, SourceDataset, TableEvidenceSet
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.dbf import DbfEvidence
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.physical import TableEvidenceSet
 
 
 # Physical alternatives are source facts, not another catalog of executable work.
@@ -41,9 +45,9 @@ def _shape(physical, settings):
     if settings.code in {"134", "803"}:
         if any(name not in names or (names[name].field_type, names[name].length) != (kind, width)
                for name, kind, width in settings.required_fields):
-            raise ValueError("cbr.form_published_geometry_mismatch")
+            raise StratboxValueError("cbr.form_published_geometry_mismatch")
         if any(value is None for _, value in selected):
-            raise ValueError("cbr.form_published_field_missing")
+            raise StratboxValueError("cbr.form_published_field_missing")
     return subject, code_fields, tuple((key, value) for key, value in selected if value is not None), extras, dataset
 
 
@@ -51,7 +55,7 @@ def extract(inputs, settings, context):
     physical = inputs["physical"]
     values = (physical,) if isinstance(physical, DbfEvidence) else tuple(physical) if isinstance(physical, (tuple, list)) else ()
     if not values or any(not isinstance(item, DbfEvidence) for item in values):
-        raise ValueError("cbr.form_dbf_evidence_required")
+        raise StratboxValueError("cbr.form_dbf_evidence_required")
     issue_ids, retained_uses = set(), []
     for item in values:
         material = item.material
@@ -72,19 +76,19 @@ def extract(inputs, settings, context):
                 and use.coordinate.material_identity == expected_identity)
             if (container != expected_asset or not issue or expected_identity is None or not matched
                     or verify is None or not all(verify(use) for use in matched)):
-                raise ValueError("cbr.form_feed_relation_unqualified")
+                raise StratboxValueError("cbr.form_feed_relation_unqualified")
             retained_uses.extend(matched)
             retained_uses.append(SourceUse(SourceCoordinate(source_id=settings.series_id,
                 family_id=material.source_id, issue_id=issue,
                 asset_id=str(material.metadata.get("member", expected_asset)), material_identity=material.identity),
                 "source_dbf", "domain_validated", "sha256:" + material.identity.sha256))
         elif material.source_id not in {None, settings.series_id}:
-            raise ValueError("cbr.form_source_mismatch")
+            raise StratboxValueError("cbr.form_source_mismatch")
     if len(issue_ids) > 1 or issue_ids and context.parameters.get("issue_id") not in {None, "", next(iter(issue_ids))}:
-        raise ValueError("cbr.form_issue_conflict")
+        raise StratboxValueError("cbr.form_issue_conflict")
     admitted = tuple(item for item in values if _shape(item, settings) is not None)
     if not admitted:
-        raise ValueError("cbr.form_fields_unsupported")
+        raise StratboxValueError("cbr.form_fields_unsupported")
     metadata = {"form": settings.code, "all_members": tuple(item.material.identity for item in values),
         "source_uses": tuple(dict.fromkeys(retained_uses))}
     tables = TableEvidenceSet(admitted, admitted[0].material, settings.series_id,
@@ -113,7 +117,7 @@ def _period(settings, parameters, issue):
         if isinstance(supplied, tuple) and len(supplied) == 2:
             start, end = (date.fromisoformat(str(value)) for value in supplied)
             if start > end:
-                raise ValueError("cbr.form_period_invalid")
+                raise StratboxValueError("cbr.form_period_invalid")
             return (start.isoformat(), end.isoformat()), "interval"
         if hasattr(supplied, "kind"):
             if supplied.kind == "interval":
@@ -121,9 +125,9 @@ def _period(settings, parameters, issue):
             return supplied.as_of.isoformat(), "as_of"
         return date.fromisoformat(str(supplied)).isoformat(), "as_of"
     if settings.require_measurement:
-        raise ValueError("cbr.form_published_measurement_required")
+        raise StratboxValueError("cbr.form_published_measurement_required")
     if settings.code == "102":
-        raise ValueError("cbr.form_flow_period_required")
+        raise StratboxValueError("cbr.form_flow_period_required")
     observed = date.fromisoformat(issue)
     return observed.isoformat(), "as_of"
 
@@ -131,28 +135,28 @@ def _period(settings, parameters, issue):
 def interpret(inputs, settings, context):
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.series_id:
-        raise ValueError("cbr.form_tables_required")
+        raise StratboxValueError("cbr.form_tables_required")
     parameters = issue_parameters(inputs, context, tables.issue_id)
     issue = str(parameters.get("issue_id") or tables.issue_id)
     period, period_kind = _period(settings, parameters, issue)
     if settings.code == "102" and (period_kind != "interval" or period[1] >= issue):
-        raise ValueError("cbr.form_flow_period_invalid")
+        raise StratboxValueError("cbr.form_flow_period_invalid")
     if settings.code in {"101", "123", "135", "802", "805"} and (period_kind != "as_of" or str(period) != issue):
-        raise ValueError("cbr.form_stock_date_mismatch")
+        raise StratboxValueError("cbr.form_stock_date_mismatch")
     if settings.require_measurement and ("unit" not in parameters or "scale" not in parameters):
-        raise ValueError("cbr.form_published_measurement_required")
+        raise StratboxValueError("cbr.form_published_measurement_required")
     unit, scale = parameters.get("unit", settings.unit), Decimal(str(parameters.get("scale", settings.scale)))
     if not scale.is_finite() or scale <= 0:
-        raise ValueError("cbr.form_scale_invalid")
+        raise StratboxValueError("cbr.form_scale_invalid")
     if settings.code == "134" and (period_kind != "as_of" or str(period) != issue):
-        raise ValueError("cbr.form_stock_date_mismatch")
+        raise StratboxValueError("cbr.form_stock_date_mismatch")
     if settings.code == "803" and (period_kind != "interval" or issue and period[1] >= issue):
-        raise ValueError("cbr.form_flow_period_required")
+        raise StratboxValueError("cbr.form_flow_period_required")
     rows, findings, lineage = [], set(), []
     for physical in tables.tables:
         shape = _shape(physical, settings)
         if shape is None:
-            raise ValueError("cbr.form_fields_unsupported")
+            raise StratboxValueError("cbr.form_fields_unsupported")
         subject_field, code_fields, channels, extras, dataset = shape
         names = [field.name for field in physical.fields]
         lineage.append(physical.material.identity)
@@ -192,7 +196,7 @@ def interpret(inputs, settings, context):
                     "dimensions": tuple((key, str(values[key])) for key in extras if key in values)}
                 rows.append(row)
     if not rows:
-        raise ValueError("cbr.form_no_observations")
+        raise StratboxValueError("cbr.form_no_observations")
     assessment = Assessment("partial" if findings else "complete", tuple(sorted(findings)),
         qualifications=frozenset({"published_fields_only"}) if settings.code in {"134", "803"} else frozenset())
     uses = (*tuple(tables.metadata.get("source_uses", ())),

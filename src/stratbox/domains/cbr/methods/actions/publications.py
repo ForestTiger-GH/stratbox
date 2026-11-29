@@ -1,5 +1,6 @@
 """Pure publisher request preparation, inventory interpretation and attribution."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from datetime import date
 from collections.abc import Mapping
@@ -8,12 +9,14 @@ from pathlib import PurePosixPath
 import re
 from urllib.parse import urljoin, urlsplit
 
-from stratbox.shared.data.values import (
-    Assessment, AssetSelection, IdentifiedMaterial, Material, PublicationAsset,
-    PublicationListing, RequestSpec, SourceClaim, UpdateAssessment, fingerprint,
-    WorkbookEvidence, TableEvidenceSet, SourceDataset,
-    FetchEvidence, request_identity,
-)
+from stratbox.shared.data.assessment import Assessment, UpdateAssessment
+from stratbox.shared.data.publications import AssetSelection, PublicationAsset, PublicationListing
+from stratbox.shared.data.materials.attribution import IdentifiedMaterial, SourceClaim
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.acquisition import RequestSpec, FetchEvidence, request_identity
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.physical import WorkbookEvidence, TableEvidenceSet
+from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.domains.cbr.common.access import CBR_ACCESS
 
 
@@ -29,7 +32,7 @@ def _query(inputs, context):
     elif query is not None:
         from stratbox.shared.data.selection import IssueQuery
         if not isinstance(query, IssueQuery):
-            raise ValueError("cbr.publication_query_invalid")
+            raise StratboxValueError("cbr.publication_query_invalid")
         if len(query.issues) == 1:
             parameters["issue_id"] = query.issues[0]
         if query.formats:
@@ -70,7 +73,7 @@ def _allowed(url):
             or parts.username or parts.password or parts.fragment
             or parts.port not in (None, 443)
             or not parts.path.lower().startswith(CBR_ACCESS.source_roots)):
-        raise ValueError("cbr.source_url_invalid")
+        raise StratboxValueError("cbr.source_url_invalid")
     return url
 
 
@@ -80,10 +83,10 @@ def prepare_request(inputs, settings, context):
     role = query.get("role", "asset" if locator is not None or inputs.get("selection") is not None
         or query.get("issue_id") or settings.kind in {"fixed", "page"} else "index")
     if role not in {"index", "asset"}:
-        raise ValueError("cbr.request_role_invalid")
+        raise StratboxValueError("cbr.request_role_invalid")
     if role == "index":
         if isinstance(locator, PublicationAsset):
-            raise ValueError("cbr.index_asset_conflict")
+            raise StratboxValueError("cbr.index_asset_conflict")
         return {"request": RequestSpec(_allowed(settings.locator), max_bytes=CBR_ACCESS.max_response_bytes,
             timeout=CBR_ACCESS.deadline_seconds, source_id=settings.series_id + ".index",
             headers={"accept": "text/html,application/octet-stream,*/*"},
@@ -92,30 +95,30 @@ def prepare_request(inputs, settings, context):
     if selection is not None:
         if (not isinstance(selection, AssetSelection) or not selection.assessment.complete
                 or len(selection.entries) != 1):
-            raise ValueError("cbr.request_single_qualified_asset_required")
+            raise StratboxValueError("cbr.request_single_qualified_asset_required")
         if locator is not None and locator != selection.entries[0]:
-            raise ValueError("cbr.request_asset_mismatch")
+            raise StratboxValueError("cbr.request_asset_mismatch")
         locator = selection.entries[0]
     if "locator" in inputs and (locator is None or isinstance(locator, str) and not locator.strip()):
-        raise ValueError("cbr.source_url_invalid")
+        raise StratboxValueError("cbr.source_url_invalid")
     if isinstance(locator, PublicationAsset):
         if (not _asset_matches(locator, settings) or locator.format not in settings.formats
                 or query.get("issue_id") is not None and str(query["issue_id"]) != locator.issue_id):
-            raise ValueError("cbr.request_asset_mismatch")
+            raise StratboxValueError("cbr.request_asset_mismatch")
     url = locator.locator if isinstance(locator, PublicationAsset) else locator or settings.locator
     if settings.family_id == "cbr.reporting_forms" and query.get("issue_id") and locator is None:
         issued = _date(query["issue_id"])
         if issued is None:
-            raise ValueError("cbr.issue_date_invalid")
+            raise StratboxValueError("cbr.issue_date_invalid")
         if settings.kind == "forms_index":
             code = str(query.get("form_code", ""))
             if not re.fullmatch(r"\d{3}", code):
-                raise ValueError("cbr.explicit_form_code_required")
+                raise StratboxValueError("cbr.explicit_form_code_required")
         else:
             code = settings.series_id.rsplit(".f", 1)[1]
         fmt = query.get("format", "rar")
         if fmt not in settings.formats:
-            raise ValueError("cbr.source_format_unavailable")
+            raise StratboxValueError("cbr.source_format_unavailable")
         url = f"https://www.cbr.ru/vfs/credit/forms/{code}-{issued.replace('-', '')}.{fmt}"
     request = RequestSpec(_allowed(str(url)), max_bytes=CBR_ACCESS.max_response_bytes,
         timeout=CBR_ACCESS.deadline_seconds, source_id=locator.source_id if isinstance(locator, PublicationAsset) else settings.series_id,
@@ -154,12 +157,12 @@ def scan(inputs, settings, context):
     supplied = inputs.get("index")
     if isinstance(supplied, IdentifiedMaterial):
         if supplied.source_id not in {settings.series_id, settings.series_id + ".index"}:
-            raise ValueError("cbr.index_source_mismatch")
+            raise StratboxValueError("cbr.index_source_mismatch")
         supplied = supplied.material
     if not isinstance(supplied, Material):
-        raise ValueError("cbr.supplied_index_required")
+        raise StratboxValueError("cbr.supplied_index_required")
     if supplied.source_id not in {None, settings.series_id, settings.series_id + ".index"}:
-        raise ValueError("cbr.index_source_mismatch")
+        raise StratboxValueError("cbr.index_source_mismatch")
     if settings.kind in {"fixed", "page"}:
         entries = (PublicationAsset(settings.series_id, "", "main", settings.locator,
             "html" if settings.kind == "page" else PurePosixPath(urlsplit(settings.locator).path).suffix.lstrip(".")),)
@@ -170,9 +173,9 @@ def scan(inputs, settings, context):
         seen = set()
         limit = int(_parameters(context).get("max_links", 10000))
         if limit < 1:
-            raise ValueError("cbr.link_limit_invalid")
+            raise StratboxValueError("cbr.link_limit_invalid")
         if len(parser.links) > limit:
-            raise ValueError("cbr.index_link_limit")
+            raise StratboxValueError("cbr.index_link_limit")
         for href, label in parser.links:
             context.checkpoint()
             try:
@@ -231,27 +234,27 @@ def scan(inputs, settings, context):
 def select(inputs, settings, context):
     listing = inputs["listing"]
     if not isinstance(listing, PublicationListing) or listing.domain_id != "cbr":
-        raise ValueError("cbr.publication_listing_required")
+        raise StratboxValueError("cbr.publication_listing_required")
     from stratbox.shared.data.selection import IssueQuery, select_publication_assets
     keys = set(IssueQuery.__dataclass_fields__) | {"source_id", "asset_id", "issue_id", "issue", "as_of", "periods", "format", "locator", "url"}
     query = inputs.get("query", {key: value for key, value in _parameters(context).items() if key in keys})
     if settings.kind == "forms_index" and not query:
-        raise ValueError("cbr.explicit_form_selection_required")
+        raise StratboxValueError("cbr.explicit_form_selection_required")
     selection, report = select_publication_assets(listing, query, source_ids=(settings.series_id,))
     return {"selection": selection, "report": report}
 
 
 def assess(inputs, settings, context):
-    from stratbox.shared.data.materials import StagedMaterialRef
-    from stratbox.shared.data.values import ImmutableMaterialRef
+    from stratbox.shared.data.materials.carriers import StagedMaterialRef
+    from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
     materials = (Material, IdentifiedMaterial, ImmutableMaterialRef, StagedMaterialRef)
     evidence, baseline = inputs.get("evidence"), inputs.get("baseline")
     if isinstance(evidence, PublicationListing):
         if evidence.domain_id != "cbr" or isinstance(baseline, PublicationListing) and baseline.domain_id != "cbr":
-            raise ValueError("cbr.publication_listing_required")
+            raise StratboxValueError("cbr.publication_listing_required")
         scope = _parameters(context).get("comparison_scope", "selected")
         if scope not in {"selected", "feed"}:
-            raise ValueError("cbr.comparison_scope_invalid")
+            raise StratboxValueError("cbr.comparison_scope_invalid")
         def members(value):
             entries = value.entries
             assessment = value.assessment
@@ -282,7 +285,7 @@ def assess(inputs, settings, context):
                 and use.coordinate.material_identity == value.identity
                 and use.input_role == "publication_acquisition" and verify is not None and verify(use)), None)
             if relation is None:
-                raise ValueError("cbr.source_assessment_source_mismatch")
+                raise StratboxValueError("cbr.source_assessment_source_mismatch")
             return settings.series_id, relation.issue_id or "", relation.asset_id or "main"
         if isinstance(value, IdentifiedMaterial):
             return value.claim.source_id, value.claim.issue_id, value.claim.asset_id
@@ -291,7 +294,7 @@ def assess(inputs, settings, context):
         if isinstance(value, materials):
             coordinates(value)
         elif isinstance(value, (TableEvidenceSet, SourceDataset)) and value.source_id not in {None, settings.series_id}:
-            raise ValueError("cbr.source_assessment_source_mismatch")
+            raise StratboxValueError("cbr.source_assessment_source_mismatch")
         elif isinstance(value, WorkbookEvidence):
             coordinates(value.material)
     from stratbox.core.commands.publications import retained_validation_assessment
@@ -308,7 +311,7 @@ def assess(inputs, settings, context):
             (comparison.issue_change,), comparison.before.sha256, comparison.after.sha256, comparison)
     elif isinstance(evidence, SourceDataset) and isinstance(baseline, SourceDataset):
         if evidence.source_id != baseline.source_id:
-            raise ValueError("cbr.dataset_comparison_source_mismatch")
+            raise StratboxValueError("cbr.dataset_comparison_source_mismatch")
         def facts(value):
             return tuple({key: field for key, field in row.items() if key not in {"raw_token", "evidence_ref"}}
                 for row in value.rows)
@@ -338,12 +341,12 @@ def _inline_format(value):
         try:
             with ZipFile(BytesIO(data)) as archive:
                 if len(archive.infolist()) > 20000:
-                    raise ValueError("cbr.material_archive_member_limit")
+                    raise StratboxValueError("cbr.material_archive_member_limit")
                 names = set(archive.namelist())
                 if {"[Content_Types].xml", "xl/workbook.xml"} <= names:
                     content_types = archive.getinfo("[Content_Types].xml")
                     if content_types.file_size > 1_000_000:
-                        raise ValueError("cbr.material_content_types_limit")
+                        raise StratboxValueError("cbr.material_content_types_limit")
                     if ("xl/vbaProject.bin" in names
                             or b"macroenabled" in archive.read(content_types).lower()):
                         return "xlsm"
@@ -352,37 +355,37 @@ def _inline_format(value):
                     return "xlsb"
                 return "zip"
         except BadZipFile as error:
-            raise ValueError("cbr.material_archive_envelope_invalid") from error
+            raise StratboxValueError("cbr.material_archive_envelope_invalid") from error
     if data.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"):
         return "xls"
     if data.lstrip().lower().startswith((b"<!doctype html", b"<html", b"<head", b"<body")):
         return "html"
     if len(data) >= 32 and data[0] in {0x02, 0x03, 0x04, 0x05, 0x30, 0x31, 0x32, 0x43, 0x63, 0x83, 0x8B, 0xCB, 0xF5}:
         return "dbf"
-    raise ValueError("cbr.material_format_signature_required")
+    raise StratboxValueError("cbr.material_format_signature_required")
 
 
 def _inspected_format(value, inspection, context):
-    from stratbox.shared.data.materials import MaterialInspection
+    from stratbox.shared.data.materials.inspection import MaterialInspection
     if inspection is not None:
         if not isinstance(inspection, MaterialInspection) or inspection.material_identity != value.identity:
-            raise ValueError("cbr.material_inspection_mismatch")
+            raise StratboxValueError("cbr.material_inspection_mismatch")
         verify = getattr(context, "verify_material_inspection", None)
         if verify is not None and verify(inspection, value):
             return inspection.format
     if isinstance(value, Material):
         detected = _inline_format(value)
         if inspection is not None and inspection.format != detected:
-            raise ValueError("cbr.material_inspection_mismatch")
+            raise StratboxValueError("cbr.material_inspection_mismatch")
         return detected
-    raise ValueError("cbr.accepted_material_inspection_required")
+    raise StratboxValueError("cbr.accepted_material_inspection_required")
 
 
 def _form_coordinates(locator):
     match = re.fullmatch(r"(?P<form>\d{3})-(?P<date>\d{8})\.(?:rar|zip|dbf)",
         PurePosixPath(urlsplit(locator).path).name, re.I)
     if match is None or _date(match["date"]) is None:
-        raise ValueError("cbr.form_locator_unqualified")
+        raise StratboxValueError("cbr.form_locator_unqualified")
     return "form-0409" + match["form"], _date(match["date"])
 
 
@@ -401,58 +404,58 @@ def _observed_locator(fetch, request):
     if parts.path in {"", "/"}:
         if (parts.scheme != "https" or parts.hostname not in CBR_ACCESS.hosts
                 or parts.username or parts.password or parts.fragment or parts.query or parts.port not in {None, 443}):
-            raise ValueError("cbr.material_request_mismatch")
+            raise StratboxValueError("cbr.material_request_mismatch")
         return request.url if fetch.actual_target_identity == identity else None
     return _allowed(locator)
 
 
 def identify(inputs, settings, context):
-    from stratbox.shared.data.values import ImmutableMaterialRef
-    from stratbox.shared.data.materials import StagedMaterialRef
+    from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+    from stratbox.shared.data.materials.carriers import StagedMaterialRef
     from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
     supplied = inputs["material"]
     value = supplied.material if isinstance(supplied, IdentifiedMaterial) else supplied
     if not isinstance(value, (Material, ImmutableMaterialRef, StagedMaterialRef)):
-        raise ValueError("cbr.material_claim_required")
+        raise StratboxValueError("cbr.material_claim_required")
     asset, request, fetch = inputs.get("asset"), inputs.get("request"), inputs.get("evidence")
     if asset is not None and (not isinstance(asset, PublicationAsset) or not _asset_matches(asset, settings)
             or asset.format not in settings.formats):
-        raise ValueError("cbr.material_asset_mismatch")
+        raise StratboxValueError("cbr.material_asset_mismatch")
     origin = asset.source_id if asset is not None else value.source_id or settings.series_id
     relation = origin != settings.series_id
     if origin not in {settings.series_id, getattr(settings, "feed_id", None)}:
-        raise ValueError("cbr.material_source_mismatch")
+        raise StratboxValueError("cbr.material_source_mismatch")
     declared_claim = inputs.get("claim") or (supplied.claim if isinstance(supplied, IdentifiedMaterial) else None)
     issue = asset.issue_id if asset is not None else str(_parameters(context).get("issue_id",
         value.metadata.get("issue_id") or (declared_claim.issue_id if isinstance(declared_claim, SourceClaim) else "")))
     asset_id = asset.asset_id if asset is not None else str(value.metadata.get("asset_id")
         or (declared_claim.asset_id if isinstance(declared_claim, SourceClaim) else "main"))
     if relation and asset_id != settings.feed_asset_id:
-        raise ValueError("cbr.material_asset_mismatch")
+        raise StratboxValueError("cbr.material_asset_mismatch")
     if request is not None:
         if not isinstance(request, RequestSpec) or request.source_id != origin:
-            raise ValueError("cbr.material_request_mismatch")
+            raise StratboxValueError("cbr.material_request_mismatch")
         _allowed(request.url)
         if asset is not None and request.url != asset.locator:
-            raise ValueError("cbr.material_asset_mismatch")
+            raise StratboxValueError("cbr.material_asset_mismatch")
         if (settings.locator and settings.publication_kind in {"fixed", "page"}
                 and request.url != settings.locator):
-            raise ValueError("cbr.material_request_mismatch")
+            raise StratboxValueError("cbr.material_request_mismatch")
         path = urlsplit(request.url).path
         if settings.filename_pattern:
             match = re.search(settings.filename_pattern, path, re.I)
             if match is None:
-                raise ValueError("cbr.material_request_mismatch")
+                raise StratboxValueError("cbr.material_request_mismatch")
             token = match.groupdict().get("date")
             located_issue = _date(token)
             if located_issue is None and token and len(token) == 8:
                 located_issue = _date(token[4:] + token[2:4] + token[:2])
             if token and located_issue != issue:
-                raise ValueError("cbr.material_issue_mismatch")
+                raise StratboxValueError("cbr.material_issue_mismatch")
         if settings.publication_kind == "escrow_index":
             fmt = PurePosixPath(path).suffix.lstrip(".").lower()
             if _escrow_issue(path, fmt) != issue:
-                raise ValueError("cbr.material_issue_mismatch")
+                raise StratboxValueError("cbr.material_issue_mismatch")
     verified = (isinstance(request, RequestSpec) and isinstance(fetch, FetchEvidence)
         and fetch.request_identity == request_identity(request) and fetch.material_identity == value.identity
         and (200 <= fetch.status_code < 300 or fetch.status_code == 304
@@ -481,36 +484,36 @@ def identify(inputs, settings, context):
     claim = declared_claim or SourceClaim(origin, issue, asset_id,
         "verified" if verified else "recognized" if transport_verified else "asserted")
     if not isinstance(claim, SourceClaim) or claim.source_id != origin or value.source_id not in {None, origin}:
-        raise ValueError("cbr.material_source_mismatch")
+        raise StratboxValueError("cbr.material_source_mismatch")
     if claim.issue_id or settings.issue_required:
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", claim.issue_id) or _date(claim.issue_id) != claim.issue_id:
-            raise ValueError("cbr.issue_date_invalid")
+            raise StratboxValueError("cbr.issue_date_invalid")
     if claim.issue_id != issue or claim.asset_id != asset_id:
-        raise ValueError("cbr.material_asset_mismatch")
+        raise StratboxValueError("cbr.material_asset_mismatch")
     if value.metadata.get("issue_id") not in {None, "", issue} or value.metadata.get("asset_id") not in {None, "", asset_id}:
-        raise ValueError("cbr.material_asset_mismatch")
+        raise StratboxValueError("cbr.material_asset_mismatch")
     if claim.attribution == "verified" and not verified:
-        raise ValueError("cbr.verified_attribution_requires_evidence")
+        raise StratboxValueError("cbr.verified_attribution_requires_evidence")
     if origin == "cbr.reporting_forms.publications":
         locator = asset.locator if asset is not None else request.url if request is not None else None
         if locator is None or _form_coordinates(locator) != (asset_id, issue):
-            raise ValueError("cbr.form_locator_unqualified")
+            raise StratboxValueError("cbr.form_locator_unqualified")
         if observed_locator is not None and _form_coordinates(observed_locator) != (asset_id, issue):
-            raise ValueError("cbr.form_locator_unqualified")
+            raise StratboxValueError("cbr.form_locator_unqualified")
     if relation and not verified:
-        raise ValueError("cbr.feed_relation_verified_origin_required")
+        raise StratboxValueError("cbr.feed_relation_verified_origin_required")
     detected = _inspected_format(value, inputs.get("inspection"), context)
     if detected not in settings.formats:
-        raise ValueError("cbr.material_format_unavailable")
+        raise StratboxValueError("cbr.material_format_unavailable")
     if asset is not None and detected != asset.format:
-        raise ValueError("cbr.material_asset_format_mismatch")
+        raise StratboxValueError("cbr.material_asset_format_mismatch")
     media = value.media_type.partition(";")[0].strip().lower()
     declared = {"application/rar": "rar", "application/x-rar": "rar", "application/x-rar-compressed": "rar",
         "application/zip": "zip", "application/x-zip-compressed": "zip", "text/html": "html",
         "application/xhtml+xml": "html", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
         "application/vnd.ms-excel": "xls"}.get(media)
     if declared is not None and detected != declared and not (declared == "zip" and detected in {"xlsx", "xlsb"}):
-        raise ValueError("cbr.material_media_signature_mismatch")
+        raise StratboxValueError("cbr.material_media_signature_mismatch")
     uses = tuple(getattr(supplied, "source_uses", ())) or tuple(getattr(value, "source_uses", ()))
     if verified:
         uses += (SourceUse(SourceCoordinate(source_id=origin, issue_id=issue or None,

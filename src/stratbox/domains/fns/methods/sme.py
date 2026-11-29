@@ -1,10 +1,13 @@
 """Reviewed SME table semantics over already decoded JSON evidence."""
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from collections.abc import Mapping
 from dataclasses import replace
 from decimal import Decimal
 import re
 
-from stratbox.shared.data.values import Assessment, IntegratedDataset, JsonEvidence, SourceDataset, TableEvidenceSet
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import IntegratedDataset, SourceDataset
+from stratbox.shared.data.physical import JsonEvidence, TableEvidenceSet
 from ..common.semantics import IDENTIFIERS
 from ..common.evidence import interpreted_use
 from .publications import parse_day
@@ -13,13 +16,13 @@ from .publications import parse_day
 def select_records(inputs, settings, context):
     physical = inputs["physical"]
     if not isinstance(physical, JsonEvidence):
-        raise TypeError("fns.sme.json_evidence_required")
+        raise StratboxTypeError("fns.sme.json_evidence_required")
     if physical.material.source_id not in {None, settings.source_id}:
-        raise ValueError("fns.sme.source_mismatch")
+        raise StratboxValueError("fns.sme.source_mismatch")
     if not isinstance(physical.value, (tuple, list)) or not physical.value or len(physical.value) > settings.max_records:
-        raise ValueError("fns.sme.records_invalid")
+        raise StratboxValueError("fns.sme.records_invalid")
     if any(not isinstance(item, Mapping) for item in physical.value):
-        raise ValueError("fns.sme.record_not_object")
+        raise StratboxValueError("fns.sme.record_not_object")
     metadata = {"tokens": getattr(physical, "tokens", {}), **dict(physical.material.metadata)}
     tables = TableEvidenceSet(tuple(physical.value), physical.material, settings.source_id,
         str(metadata.get("issue_id", "")), physical.assessment, metadata)
@@ -31,21 +34,21 @@ def _integer(value):
         return value
     if isinstance(value, str) and re.fullmatch(r"0|[1-9][0-9]{0,17}", value):
         return int(value)
-    raise ValueError("fns.sme.nonnegative_integer_required")
+    raise StratboxValueError("fns.sme.nonnegative_integer_required")
 
 
 def interpret_counters(inputs, settings, context):
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.source_id:
-        raise ValueError("fns.sme.source_mismatch")
+        raise StratboxValueError("fns.sme.source_mismatch")
     issue = inputs.get("issue") or tables.issue_id or getattr(context, "parameters", {}).get("as_of")
     if isinstance(issue, Mapping):
         if issue.get("source_id", settings.source_id) != settings.source_id:
-            raise ValueError("fns.sme.issue_source_mismatch")
+            raise StratboxValueError("fns.sme.issue_source_mismatch")
         issue = issue.get("as_of", issue.get("issue_id"))
     elif issue is not None and hasattr(issue, "issue_id"):
         if getattr(issue, "source_id", settings.source_id) != settings.source_id:
-            raise ValueError("fns.sme.issue_source_mismatch")
+            raise StratboxValueError("fns.sme.issue_source_mismatch")
         issue = issue.issue_id
     expected_day = parse_day(issue) if issue else None
     rows, findings, seen, present, levels = [], [], set(), set(), set()
@@ -56,19 +59,19 @@ def interpret_counters(inputs, settings, context):
         context.checkpoint()
         source_day = record.get("stat_date")
         if not isinstance(source_day, str) or not re.fullmatch(r"\d{2}\.\d{2}\.20\d{2} 00:00:00", source_day):
-            raise ValueError("fns.sme.source_date_format_changed")
+            raise StratboxValueError("fns.sme.source_date_format_changed")
         day = parse_day(source_day[:10])
         observed_days.add(day)
         if expected_day is not None and day != expected_day:
-            raise ValueError("fns.sme.source_date_mismatch")
+            raise StratboxValueError("fns.sme.source_date_mismatch")
         level, label = record.get("cnt_level"), record.get("cnt_name")
         if type(level) is not int or level not in {0, 1, 2} or not isinstance(label, str) or not label.strip():
-            raise ValueError("fns.sme.geography_invalid")
+            raise StratboxValueError("fns.sme.geography_invalid")
         subject = record.get("ssrf") if level == 0 else label
         if not isinstance(subject, str) or not subject or level == 0 and not re.fullmatch(r"[0-9]{1,3}", subject):
-            raise ValueError("fns.sme.geography_code_invalid")
+            raise StratboxValueError("fns.sme.geography_code_invalid")
         if (level, subject) in seen:
-            raise ValueError("fns.sme.duplicate_geography")
+            raise StratboxValueError("fns.sme.duplicate_geography")
         seen.add((level, subject))
         levels.add(level)
         values = {field: _integer(record[field]) for field in settings.counters if field in record}
@@ -76,7 +79,7 @@ def interpret_counters(inputs, settings, context):
             ("cnt_ul_total", ("cnt_ul_micro", "cnt_ul_mini", "cnt_ul_normal")),
             ("cnt_ip_total", ("cnt_ip_micro", "cnt_ip_mini", "cnt_ip_normal"))):
             if total in values and all(part in values for part in parts) and values[total] != sum(values[part] for part in parts):
-                raise ValueError("fns.sme.counter_total_inconsistent")
+                raise StratboxValueError("fns.sme.counter_total_inconsistent")
         missing = set(settings.counters) - values.keys()
         findings.extend("fns.sme.counter_missing:" + field for field in sorted(missing))
         findings.extend("fns.sme.unmapped_field:" + field for field in sorted(set(record) - IDENTIFIERS - set(settings.counters)))
@@ -97,7 +100,7 @@ def interpret_counters(inputs, settings, context):
                 "perimeter": perimeter, "value": value, "value_status": "reported",
                 "raw_token": raw, "evidence_ref": f"sha256:{material_id}#json:{ordinal}:{field}"})
     if len(observed_days) != 1:
-        raise ValueError("fns.sme.mixed_observation_dates")
+        raise StratboxValueError("fns.sme.mixed_observation_dates")
     if levels != {0, 1, 2}:
         findings.append("fns.sme.geographic_levels_partial")
     assessment = Assessment("partial" if findings else "complete", tuple(dict.fromkeys(findings)),
@@ -116,12 +119,12 @@ def interpret_counters(inputs, settings, context):
 def align_observations(inputs, settings, context):
     dataset = inputs["dataset"]
     if dataset.source_id != settings.source_id:
-        raise ValueError("fns.sme.source_mismatch")
+        raise StratboxValueError("fns.sme.source_mismatch")
     aliases = dict(settings.aliases)
     rows = []
     for row in dataset.rows:
         if row["metric"] not in aliases or row["measure_kind"] != "stock" or row["unit"] != "count":
-            raise ValueError("fns.sme.unreviewed_metric")
+            raise StratboxValueError("fns.sme.unreviewed_metric")
         rows.append({**row, "metric": aliases[row["metric"]], "source_field": row["metric"]})
     value = IntegratedDataset(dataset.source_id, tuple(rows), dataset.semantics,
         dataset.issue_id, (*dataset.lineage, dataset.identity), dataset.assessment,

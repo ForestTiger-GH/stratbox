@@ -5,7 +5,7 @@ import pytest
 from stratbox.domains.minfin.domain import DOMAIN
 from stratbox.domains.minfin.common.access import allowed_url
 from stratbox.domains.minfin.methods import publications
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 from .page_fixtures import official_pages
 
 

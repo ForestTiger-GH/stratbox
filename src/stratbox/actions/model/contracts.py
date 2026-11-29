@@ -1,4 +1,5 @@
 """Strict semantic ports and factual source requirements, without schema releases."""
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
 from .immutable import freeze
@@ -18,9 +19,9 @@ class SemanticPredicate:
 
     def __post_init__(self):
         if self.operator not in {'nonempty', 'equals', 'one_of', 'minimum', 'maximum', 'contains'}:
-            raise ValueError('predicate.invalid_operator')
+            raise StratboxValueError('predicate.invalid_operator')
         if any(not p.isidentifier() or p.startswith('_') for p in self.path.split('.') if p):
-            raise ValueError('predicate.invalid_path')
+            raise StratboxValueError('predicate.invalid_path')
         object.__setattr__(self, 'expected', freeze(self.expected))
 
     def accepts(self, value):
@@ -57,82 +58,81 @@ class SourceRequirement:
         for name in ('series_ids', 'family_ids', 'source_group_ids', 'qualifications'):
             object.__setattr__(self, name, frozenset(getattr(self, name)))
             if any(not isinstance(item,str) or not item for item in getattr(self,name)):
-                raise TypeError('source.invalid_requirement')
+                raise StratboxTypeError('source.invalid_requirement')
         if self.attribution not in {'identified', 'asserted', 'optional'}:
-            raise ValueError('source.invalid_attribution')
+            raise StratboxValueError('source.invalid_attribution')
         if any(type(getattr(self,name)) is not bool for name in ('require_evidence','allow_additional_sources')):
-            raise TypeError('source.boolean_policy_required')
+            raise StratboxTypeError('source.boolean_policy_required')
         relations = tuple(tuple(item) for item in self.declared_relations)
         if any(len(item) != 3 or any(not isinstance(x, str) or not x for x in item) for item in relations):
-            raise ValueError('source.invalid_declared_relation')
+            raise StratboxValueError('source.invalid_declared_relation')
         object.__setattr__(self, 'declared_relations', relations)
 
     def validate(self, value):
-        if isinstance(value,tuple):
-            for item in value: self.validate(item)
+        if isinstance(value, tuple):
+            for item in value:
+                self.validate(item)
             return value
-        nested = getattr(value, 'value', None)
-        if hasattr(nested, 'source_uses'):
-            return self.validate(nested)
+        from stratbox.shared.data.products import View
+        if isinstance(value, View):
+            return self.validate(value.value)
+        from stratbox.shared.data.materials.attribution import (
+            IdentifiedMaterial, resolve_material_semantics,
+        )
+        semantic = resolve_material_semantics(value, required=False)
         source = getattr(value, 'source_id', getattr(value, 'series_id', None))
         issue = getattr(value, 'issue_id', None)
-        claim = getattr(value, 'claim', None)
-        material = getattr(value, 'material', None)
-        physical = material or value
-        physical_source = getattr(physical, 'source_id', None)
-        metadata = getattr(physical, 'metadata', {})
-        asset = metadata.get('container_asset_id') or getattr(claim, 'asset_id', None) or metadata.get('asset_id')
+        claim = semantic.attribution if semantic is not None else None
+        material = semantic.carrier if semantic is not None else None
+        physical_source = material.source_id if material is not None else None
+        metadata = semantic.metadata if semantic is not None else getattr(value, 'metadata', {})
+        asset = metadata.get('container_asset_id') or (claim.asset_id if claim is not None else None) or metadata.get('asset_id')
         related = any(physical_source == feed and asset == member and series in self.series_ids
                       for feed, member, series in self.declared_relations)
-        if source is None and hasattr(nested,'source_id'):
-            source=getattr(nested,'source_id');issue=getattr(nested,'issue_id',issue)
+        uses = semantic.source_uses if semantic is not None else tuple(getattr(value, 'source_uses', ()))
         if claim is not None:
+            if source is not None and source != claim.source_id and not related:
+                raise StratboxValueError('source.context_conflict')
+            if issue and claim.issue_id and issue != claim.issue_id:
+                raise StratboxValueError('source.issue_conflict')
             source, issue = claim.source_id, claim.issue_id
+        elif source is None and semantic is not None:
+            source = semantic.source_id
+        if not issue:
+            issue = metadata.get('issue_id')
         if material is not None:
-            material_source = getattr(material, 'source_id', None)
-            if self.series_ids and material_source is not None and material_source not in self.series_ids and not related:
-                raise ValueError('source.context_conflict')
-            if claim is not None and material_source is not None and material_source != claim.source_id:
-                raise ValueError('source.context_conflict')
-            if source is None: source = getattr(material, 'source_id', None)
-            if not issue: issue = getattr(material,'metadata',{}).get('issue_id')
-        if not issue: issue = getattr(value,'metadata',{}).get('issue_id')
+            if self.series_ids and physical_source is not None and physical_source not in self.series_ids and not related:
+                raise StratboxValueError('source.context_conflict')
+            if claim is not None and physical_source is not None and physical_source != claim.source_id and not related:
+                raise StratboxValueError('source.context_conflict')
         if self.series_ids and source is not None and source not in self.series_ids and not related:
-            raise ValueError('source.context_conflict')
-        if self.series_ids and source is None and self.attribution == 'identified' and not getattr(value, 'source_uses', ()):
-            raise ValueError('source.attribution_required')
-        if self.issue_id and issue != self.issue_id and (issue or not getattr(value, 'source_uses', ())):
-            raise ValueError('source.issue_conflict')
-        # Semantic values retain actual relational uses. A convenient source
-        # label or a lineage string cannot establish their qualified origin.
-        from stratbox.shared.data.values import Material, IdentifiedMaterial, ImmutableMaterialRef
-        from stratbox.shared.data.materials import StagedMaterialRef
-        readable = isinstance(value, (Material, IdentifiedMaterial, ImmutableMaterialRef, StagedMaterialRef))
-        uses = tuple(getattr(value, 'source_uses', ()))
-        if hasattr(value, 'source_uses') and (uses or not readable):
+            raise StratboxValueError('source.context_conflict')
+        if self.series_ids and source is None and self.attribution == 'identified' and not uses:
+            raise StratboxValueError('source.attribution_required')
+        if self.issue_id and issue != self.issue_id and (issue or not uses):
+            raise StratboxValueError('source.issue_conflict')
+        # Physical wrappers and semantic datasets use the same actual source
+        # relations. An asserted label alone cannot establish qualified origin.
+        if uses or semantic is None and hasattr(value, 'source_uses'):
             from stratbox.shared.data.source_context import SourceUse
             if any(not isinstance(use, SourceUse) for use in uses):
-                raise TypeError('source.typed_uses_required')
+                raise StratboxTypeError('source.typed_uses_required')
             if not uses and self.attribution == 'optional':
                 return value
             matches = [use for use in uses if self._matches(use)]
             if not matches:
-                raise ValueError('source.qualified_use_required')
+                raise StratboxValueError('source.qualified_use_required')
             if not self.allow_additional_sources and any(not self._matches(use) for use in uses):
-                raise ValueError('source.undeclared_use')
+                raise StratboxValueError('source.undeclared_use')
             return value
-        if claim is not None and self.attribution == 'identified' and getattr(claim, 'attribution', None) not in {'recognized', 'verified', 'identified'}:
-            raise ValueError('source.identified_attribution_required')
-        if self.require_evidence:
-            physical = value.material if isinstance(value, IdentifiedMaterial) else material or value
-            if not isinstance(physical, (Material, StagedMaterialRef, ImmutableMaterialRef)):
-                raise ValueError('source.evidence_required')
-        # Physical evidence is admitted provisionally for domain recognition;
-        # any explicitly requested relational constraints still need uses.
+        if claim is not None and self.attribution == 'identified' and claim.attribution not in {'recognized', 'verified', 'identified'}:
+            raise StratboxValueError('source.identified_attribution_required')
+        if self.require_evidence and semantic is None:
+            raise StratboxValueError('source.evidence_required')
         if any((self.family_ids, self.source_group_ids, self.input_role,
                 self.qualifications, self.material_identity, self.layout_identity,
                 self.semantic_identity, self.evidence_ref, self.asset_id)):
-            raise ValueError('source.qualified_use_required')
+            raise StratboxValueError('source.qualified_use_required')
         return value
 
     def _matches(self, use):
@@ -194,46 +194,46 @@ class PortContract:
 
     def __post_init__(self):
         if not self.type_id or not isinstance(self.value_type, (type, tuple)):
-            raise TypeError('port.invalid_type')
+            raise StratboxTypeError('port.invalid_type')
         if isinstance(self.value_type,tuple) and (not self.value_type or any(not isinstance(item,type) for item in self.value_type)):
-            raise TypeError('port.invalid_type')
+            raise StratboxTypeError('port.invalid_type')
         for name in ('outcomes', 'alternatives', 'qualifications', 'expected_coverage'):
             object.__setattr__(self, name, frozenset(getattr(self, name)))
         if not self.outcomes or not self.outcomes <= {'succeeded', 'partial', 'failed', 'unknown', 'cancelled'}:
-            raise ValueError('port.invalid_outcomes')
+            raise StratboxValueError('port.invalid_outcomes')
         object.__setattr__(self, 'predicates', tuple(self.predicates))
         object.__setattr__(self, 'element_types', tuple(self.element_types))
         object.__setattr__(self, 'expected_coordinates', tuple(self.expected_coordinates))
         if self.expected_coordinates:
             from stratbox.shared.data.assessment import CoverageCoordinate
             if any(not isinstance(item, CoverageCoordinate) for item in self.expected_coordinates):
-                raise TypeError('port.invalid_coverage_coordinate')
+                raise StratboxTypeError('port.invalid_coverage_coordinate')
             if len({item.identity for item in self.expected_coordinates}) != len(self.expected_coordinates):
-                raise ValueError('port.duplicate_coverage_coordinate')
+                raise StratboxValueError('port.duplicate_coverage_coordinate')
 
     def validate(self, value):
         if not isinstance(value, self.value_type) or self.value_type in (int, bool, float) and type(value) is not self.value_type:
-            raise TypeError('acceptance.value_type_mismatch:' + self.type_id)
+            raise StratboxTypeError('acceptance.value_type_mismatch', context={"subject": self.type_id})
         if isinstance(value,tuple) and self.element_types and any(not isinstance(item,self.element_types) for item in value):
-            raise TypeError('acceptance.collection_element_type_mismatch')
+            raise StratboxTypeError('acceptance.collection_element_type_mismatch')
         if self.source: self.source.validate(value)
         for predicate in self.predicates:
-            if not predicate.accepts(value): raise ValueError(predicate.code)
+            if not predicate.accepts(value): raise StratboxValueError(predicate.code)
         assessment = getattr(value, 'assessment', None)
         if (self.expected_coverage or self.qualifications or self.expected_coordinates) and assessment is None:
-            raise ValueError('acceptance.assessment_required')
+            raise StratboxValueError('acceptance.assessment_required')
         coverage = getattr(assessment, 'coverage', None)
         coverage_facts = set(getattr(coverage, 'facts', ()))
         # Reserved coverage facts come only from exact coverage assessment.
         observed = {item for item in getattr(assessment, 'observed', ())
                     if not item.startswith(('coverage.', 'axis_coverage.', 'membership.', 'source.selected'))}
         if self.expected_coverage and not self.expected_coverage <= observed | coverage_facts:
-            raise ValueError('acceptance.coverage_missing')
+            raise StratboxValueError('acceptance.coverage_missing')
         if self.expected_coordinates and (coverage is None or not coverage.membership_closed
                 or not {item.identity for item in self.expected_coordinates} <= set(coverage.members)):
-            raise ValueError('acceptance.coordinate_coverage_missing')
+            raise StratboxValueError('acceptance.coordinate_coverage_missing')
         if self.qualifications and not self.qualifications <= set(getattr(assessment, 'qualifications', ())):
-            raise ValueError('acceptance.qualification_missing')
+            raise StratboxValueError('acceptance.qualification_missing')
         return value
 
     def compatible_with(self, producer):
@@ -265,7 +265,7 @@ class AcceptanceContract:
 
     def validate(self, outputs):
         if not set(self.coherent_outputs) <= outputs.keys():
-            raise ValueError('acceptance.coherent_outputs_missing')
+            raise StratboxValueError('acceptance.coherent_outputs_missing')
         for predicate in self.predicates:
             if not predicate.accepts(outputs): raise ValueError(predicate.code)
         return outputs

@@ -6,5 +6,5 @@ The library provides bounded journal pages with exact scanned ranges, memory and
 file intent state, idempotent effect identities and reconciliation. Applications
 configure channel providers, explicit subscription starts and retention consumers.
 An observer callback is optional live delivery; subscriptions consume the journal
-through their own durable checkpoints. See [callable subscriptions](capability-notifications.md)
+through their own durable checkpoints. See [callable subscriptions](action-notifications.md)
 and [execution observation](core-execution-and-admission.md).

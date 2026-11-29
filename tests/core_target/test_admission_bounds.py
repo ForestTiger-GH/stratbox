@@ -1,4 +1,5 @@
 """Admission owns bounded immutable plans before publishing any accepted run."""
+from plan_helpers import authored_plan
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from threading import Event
@@ -34,7 +35,7 @@ def task(name='echo',value=1,*,task_id='work',resources=None):
 
 
 def plan(*tasks):
-    return PreparedPlan('test.admission',tasks,(),{'value':ValueRef(tasks[-1].task_id)},'plan','build')
+    return authored_plan(PreparedPlan('test.admission',tasks,(),{'value':ValueRef(tasks[-1].task_id)},'plan','build'))
 
 
 @pytest.fixture(autouse=True)
@@ -147,10 +148,10 @@ def test_dynamic_slice_limit_inserts_no_partial_children():
     template=plan(task(value=TemplateInput('item'),task_id='first'),task(value=1,task_id='second'))
     mapped=MapTask('map',template,(1,),item_output='value')
     with ExecutionService(settings=ExecutionSettings(max_plan_nodes=6)) as service:
-        prepared=replace(plan(mapped),outputs={'items':ValueRef('map','items')})
+        prepared=authored_plan(replace(plan(mapped),outputs={'items':ValueRef('map','items')}))
         handle=service.submit(prepared);result=handle.result(2)
         assert result.outcome=='failed'
-        assert any('admission.plan_nodes' in item for item in result.diagnostics)
+        assert 'admission.plan_nodes' in result.diagnostic_codes
         assert tuple(handle.snapshot()['tasks'])==('map',)
 
 

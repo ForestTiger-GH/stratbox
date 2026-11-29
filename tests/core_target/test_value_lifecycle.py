@@ -1,4 +1,6 @@
 """Actual ownership, acceptance and bounded consumers in the current service."""
+from stratbox.shared.errors import StratboxValueError
+from plan_helpers import authored_plan
 from dataclasses import dataclass, replace
 import gc
 from threading import Event
@@ -26,7 +28,7 @@ def command(name, inputs=None, outputs=None, *, reuse=NO_REUSE, acceptance=None)
 
 
 def plan(tasks, outputs=None):
-    return PreparedPlan('test.values',tuple(tasks),(),outputs or {'value':ValueRef(tasks[-1].task_id)},'values','build')
+    return authored_plan(PreparedPlan('test.values',tuple(tasks),(),outputs or {'value':ValueRef(tasks[-1].task_id)},'values','build'))
 
 
 def produce_pair(inputs,settings,context):
@@ -71,7 +73,7 @@ def sum_array(inputs,settings,context):
 
 def wait_number(inputs,settings,context):
     ENTERED.set()
-    if not RELEASE.wait(5): raise ValueError('test.wait_timeout')
+    if not RELEASE.wait(5): raise StratboxValueError('test.wait_timeout')
     return {'value':inputs['value']}
 
 
@@ -86,7 +88,7 @@ class FieldValue:
     @property
     def unsafe(self):
         CONSUMED.append('property evaluated')
-        raise ValueError('test.property_was_evaluated')
+        raise StratboxValueError('test.property_was_evaluated')
 
 
 def fields_value(inputs,settings,context):
@@ -225,7 +227,7 @@ def test_value_projection_uses_declared_fields_without_evaluating_properties():
         bad=service.run(plan((CommandTask('source',source,{}),
             CommandTask('read',consumer,{'value':ValueRef('source',path='unsafe')},('source',)))))
         assert bad.outcome=='failed' and not bad.outputs
-        assert any('field_projection_required' in code for code in bad.diagnostics)
+        assert any('field_projection_required' in code for code in bad.diagnostic_codes)
         assert CONSUMED==[]
 
 
@@ -234,7 +236,7 @@ def test_closed_runs_keep_provenance_metadata_bounded_and_live_result_pinned():
     work=command('echo',inputs={'value':PortContract('integer',int)},outputs={'value':PortContract('integer',int)})
     with ExecutionService(settings=settings) as service:
         live=service.run(plan((CommandTask('live',work,{'value':-1}),)))
-        from stratbox.shared.data.values import fingerprint
+        from stratbox.shared.data.codecs.identity import fingerprint
         pinned=fingerprint(-1)
         for number in range(30):
             current=service.run(plan((CommandTask('value',work,{'value':number}),)))

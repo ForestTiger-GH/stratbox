@@ -1,17 +1,19 @@
 """Exact delivered-report name conventions, separate from economic periods."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass
 from datetime import date
 import re
 
 @dataclass(frozen=True, order=True)
 class ReportPeriod:
+    __semantic_type_id__ = 'domain.frank_rg.common.naming.report_period'
     snapshot_date: date
     week_no: int | None = None
 
     def __post_init__(self):
         if self.week_no is not None and (type(self.week_no) is not int or not 1 <= self.week_no <= 6):
-            raise ValueError("frg.publication_week_invalid")
+            raise StratboxValueError("frg.publication_week_invalid")
 
     @property
     def text(self):
@@ -19,6 +21,7 @@ class ReportPeriod:
 
 @dataclass(frozen=True)
 class RecognitionRule:
+    __semantic_type_id__ = 'domain.frank_rg.common.naming.recognition_rule'
     source_id: str
     canonical_label: str
     periodicity: str
@@ -116,8 +119,8 @@ def _matches(name: str, rule: RecognitionRule) -> bool:
 
 def canonical_filename(period: ReportPeriod, rule: RecognitionRule, format: str):
     if format not in {"xlsx", "xlsm", "xls", "xlsb"}:
-        raise ValueError("frg.unsupported_format")
+        raise StratboxValueError("frg.unsupported_format")
     if (period.week_no is not None) != (rule.periodicity == "month_week"):
-        raise ValueError("frg.publication_period_mismatch")
+        raise StratboxValueError("frg.publication_period_mismatch")
     label = re.sub(r"[<>:\"/\\|?*\x00-\x1f]", " ", rule.canonical_label).strip(" .")
     return period.text + "_" + re.sub(r"\s+", " ", label) + "." + format

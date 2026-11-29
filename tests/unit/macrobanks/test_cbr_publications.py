@@ -10,7 +10,8 @@ from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material, SourceClaim
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.attribution import SourceClaim
 
 
 FIXED = "cbr.corporate_lending.corp_debt_a"

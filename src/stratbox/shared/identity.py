@@ -1,6 +1,7 @@
 """Immutable byte identities and deterministic canonical manifest encoding."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
@@ -14,6 +15,7 @@ _DIGEST = re.compile(r"[0-9a-f]{64}", re.ASCII)
 
 @dataclass(frozen=True, slots=True)
 class ByteIdentity:
+    __semantic_type_id__ = 'identity.byte_identity'
     sha256: str
     size: int
 
@@ -41,7 +43,7 @@ def _canonical(value: object) -> object:
         # token must not become a multi-gigabyte canonical manifest string.
         parts = value.as_tuple()
         if len(parts.digits) + abs(parts.exponent) > 100_000:
-            raise ValueError("identity.decimal_expansion_limit")
+            raise StratboxValueError("identity.decimal_expansion_limit")
         return format(value, "f")
     if isinstance(value, (list, tuple)):
         return [_canonical(item) for item in value]

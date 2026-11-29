@@ -7,6 +7,7 @@ preserve decoded lexemes after the declared fixed-width padding removal.
 """
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 import codecs
 from dataclasses import dataclass
@@ -16,7 +17,7 @@ from struct import unpack_from
 from typing import BinaryIO, Callable, Iterator
 
 from stratbox.shared.identity import ByteIdentity
-from stratbox.shared.data.values import DBFField, DBFRecord
+from stratbox.shared.data.dbf import DBFField, DBFRecord
 from stratbox.shared.data.dbf import DBFHeaderEvidence
 
 PROFILE = "dbf.classic-text.v1"
@@ -24,7 +25,7 @@ VERSIONS = frozenset({0x03, 0x83})
 FIELD_TYPES = frozenset({"C", "N", "F", "D", "L"})
 
 
-class DBFDecodeError(ValueError):
+class DBFDecodeError(StratboxValueError):
     """A stable format diagnostic; unsupported input never becomes guessed data."""
 
 

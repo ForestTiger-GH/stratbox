@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 
 def main():

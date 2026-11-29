@@ -19,6 +19,7 @@ class SorsPublicationFixedPointLimitError(RuntimeError):
 
 @dataclass(frozen=True)
 class SorsPublicationClosureExecution:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.publication.closure.sors_publication_closure_execution'
     quantities_grid: pd.DataFrame
     facts_ledger_grid: pd.DataFrame
     current_facts_grid: pd.DataFrame

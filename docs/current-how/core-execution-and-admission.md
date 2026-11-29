@@ -1,6 +1,6 @@
 # Admission and resource scheduling
 
-`StrategyBox.prepare()` resolves a capability and optional domain target into a
+`StrategyBox.prepare()` resolves an action and optional domain target into a
 prepared plan. The selected entrance determines its actual closure: supplied
 physical evidence prunes decoding and acquisition. One execution service admits
 that plan, schedules its commands and preserves the logical acceptance scopes.
@@ -33,10 +33,13 @@ separate; a nested template's captured parent references are rebound during its
 bounded expansion. The complete expanded slice is checked before publication.
 An invalid request rejects that submission and leaves the service usable.
 
-An optional `admission_guard(plan)` runs after validation and outside the
-coordinator lock. Its exception rejects that submission before `run.admitted`.
-The persistent local profile uses this boundary for its storage admission
-thresholds; already admitted work can still settle.
+An optional `admission_guard(context)` receives an immutable `AdmissionContext`
+and returns `AdmissionDecision`. It runs after validation, outside the
+coordinator lock, at root-plan, dynamic-instance and concrete-effect boundaries.
+A rejection retains typed reason refs. The persistent local profile uses the
+same boundary for storage thresholds; already admitted work can still settle.
+The service verifies the final plan seal, build and selected catalog before
+creating actual binding records.
 
 Plan-byte accounting estimates retained Python controls and supported payload
 storage; it is distinct from serialized input/output budgets and a process-wide

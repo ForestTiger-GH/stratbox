@@ -1,5 +1,6 @@
 """The thirteen fiscal series have one explicit static catalog."""
 from stratbox.actions.model.domains import DomainSpec
+from .errors import DEFINITIONS as _ERRORS
 from .common.access import ACCESS
 from .series.federal_budget import FED_MONTHLY, FED_QUARTERLY, FED_ANNUAL
 from .series.consolidated_budget import CON_MONTHLY, CON_QUARTERLY, CON_ANNUAL
@@ -34,4 +35,4 @@ DOMAIN = DomainSpec(
                   BUDGET_RATIOS.id: BUDGET_RATIOS, FUND_LIQUID_ASSETS.id: FUND_LIQUID_ASSETS,
                   FUND_CHANGES.id: FUND_CHANGES},
     products={BUDGET_OVERVIEW.id: BUDGET_OVERVIEW, FUND_OVERVIEW.id: FUND_OVERVIEW},
-)
+ errors=_ERRORS)

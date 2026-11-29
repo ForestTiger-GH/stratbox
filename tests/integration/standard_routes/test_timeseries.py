@@ -1,7 +1,9 @@
 """A database selection and whole-table application share the same series contract."""
 from decimal import Decimal
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import SourceDataset, TimeSeries, SnapshotRef, TimeSeriesAdjustment, AdjustmentDiagnostics, fingerprint
+from stratbox.shared.data.datasets.models import SourceDataset, SnapshotRef
+from stratbox.shared.data.timeseries import TimeSeries, TimeSeriesAdjustment, AdjustmentDiagnostics
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 class Backend:

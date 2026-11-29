@@ -3,7 +3,7 @@ from hashlib import sha256
 
 from stratbox.sdk import StrategyBox
 from stratbox.core.network import HttpResponse,HttpsRoute,RoutedTransport
-from stratbox.shared.data.values import RequestSpec
+from stratbox.shared.data.materials.acquisition import RequestSpec
 
 
 class PeerTransport:

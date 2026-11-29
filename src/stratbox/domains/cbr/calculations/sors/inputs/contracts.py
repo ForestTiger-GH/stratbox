@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, slots=True)
 class SorsSourceInputs:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.inputs.contracts.sors_source_inputs'
     regional_traditional: ParsedCbr0105ADebtCorpFile
     national_okved2: SourceWorkbook | CorporateSourceDataset
     federal_district_okved2: SourceWorkbook | CorporateSourceDataset
@@ -41,6 +42,7 @@ def _empty_frame():
 
 @dataclass(frozen=True)
 class SorsSourceBundle:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.inputs.contracts.sors_source_bundle'
     source_grid: pd.DataFrame
     regional_traditional_grid: pd.DataFrame
     national_traditional_grid: pd.DataFrame

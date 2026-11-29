@@ -5,6 +5,7 @@ are evidence, not authority to aggregate data or equate statistical perimeters.
 No complete official municipal directory is implied by the packaged aliases.
 """
 from __future__ import annotations
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass
 from datetime import date
 from stratbox.shared.data.coverage import SnapshotCoverage, coverage_value, coverage_from
@@ -17,6 +18,7 @@ from .models import GEOGRAPHY_KINDS
 
 @dataclass(frozen=True, slots=True)
 class TerritoryUnit:
+    __semantic_type_id__ = 'reference.territory_unit'
     namespace: str
     code: str
     name: str
@@ -30,13 +32,14 @@ class TerritoryUnit:
 
     def __post_init__(self):
         if any((type(v) is not str or not v for v in (self.namespace, self.code, self.name, self.perimeter_id, self.evidence_ref))) or self.kind not in GEOGRAPHY_KINDS or type(self.effective_from) is not date or (self.effective_to is not None and (type(self.effective_to) is not date or self.effective_to < self.effective_from)) or ((self.parent_namespace is None) != (self.parent_code is None)) or (self.parent_namespace is not None and (not self.parent_namespace or not self.parent_code)) or ((self.namespace, self.code) == (self.parent_namespace, self.parent_code)):
-            raise ValueError('geography.unit_invalid')
+            raise StratboxValueError('geography.unit_invalid')
 
     def covers(self, as_of):
         return self.effective_from <= as_of and (self.effective_to is None or as_of <= self.effective_to)
 
 @dataclass(frozen=True, slots=True)
 class TerritoryTransition:
+    __semantic_type_id__ = 'reference.territory_transition'
     predecessor_namespace: str
     predecessor_code: str
     successor_namespace: str
@@ -47,10 +50,11 @@ class TerritoryTransition:
 
     def __post_init__(self):
         if self.kind not in {'rename', 'recode', 'split', 'merge', 'boundary_change'} or type(self.effective_on) is not date or any((type(v) is not str or not v for v in (self.predecessor_namespace, self.predecessor_code, self.successor_namespace, self.successor_code, self.evidence_ref))):
-            raise ValueError('geography.transition_invalid')
+            raise StratboxValueError('geography.transition_invalid')
 
 @dataclass(frozen=True, slots=True)
 class TerritoryDataset:
+    __semantic_type_id__ = 'reference.territory_dataset'
     reference_id: str
     issue_id: str
     units: tuple[TerritoryUnit, ...]
@@ -60,18 +64,18 @@ class TerritoryDataset:
 
     def __post_init__(self):
         if not self.reference_id or not self.issue_id or (not isinstance(self.units, tuple)) or any((not isinstance(u, TerritoryUnit) for u in self.units)) or (not isinstance(self.transitions, tuple)) or any((not isinstance(t, TerritoryTransition) for t in self.transitions)) or (not isinstance(self.lineage, tuple)) or (not self.lineage) or any((not isinstance(i, UsedInputReceipt) for i in self.lineage)) or (not isinstance(self.coverage, SnapshotCoverage)):
-            raise ValueError('geography.dataset_invalid')
+            raise StratboxValueError('geography.dataset_invalid')
         groups = {}
         for unit in self.units:
             groups.setdefault((unit.namespace, unit.code), []).append(unit)
         for units in groups.values():
             ordered = sorted(units, key=lambda u: u.effective_from)
             if any((a.effective_to is None or a.effective_to >= b.effective_from for a, b in zip(ordered, ordered[1:]))):
-                raise ValueError('geography.overlapping_code_validity')
+                raise StratboxValueError('geography.overlapping_code_validity')
 
     def resolve(self, namespace: str, code: str, *, as_of: date):
         if type(as_of) is not date:
-            raise ValueError('geography.date_required')
+            raise StratboxValueError('geography.date_required')
         found = tuple((u for u in self.units if (u.namespace, u.code) == (namespace, code) and u.covers(as_of)))
         return found[0] if found else None
 
@@ -80,11 +84,11 @@ class TerritoryDataset:
         while True:
             key = (namespace, code)
             if key in seen:
-                raise ValueError('geography.hierarchy_cycle')
+                raise StratboxValueError('geography.hierarchy_cycle')
             seen.add(key)
             unit = self.resolve(namespace, code, as_of=as_of)
             if unit is None:
-                raise ValueError('geography.hierarchy_gap')
+                raise StratboxValueError('geography.hierarchy_gap')
             result.append(unit)
             if unit.parent_code is None:
                 return tuple(result)
@@ -96,6 +100,7 @@ class TerritoryDataset:
 
 @dataclass(frozen=True, slots=True)
 class TerritorySnapshot:
+    __semantic_type_id__ = 'reference.territory_snapshot'
     data: bytes
 
     @property
@@ -117,17 +122,17 @@ def territory_snapshot(value: TerritoryDataset):
 
 
 def territory_from_snapshot(snapshot):
-    if not isinstance(snapshot,TerritorySnapshot):raise TypeError('geography.snapshot_required')
+    if not isinstance(snapshot,TerritorySnapshot):raise StratboxTypeError('geography.snapshot_required')
     try:
         doc=json.loads(snapshot.data)
         if set(doc)!={'reference_id','issue_id','units','transitions','lineage','coverage'}:
-            raise ValueError('geography.snapshot_fields')
+            raise StratboxValueError('geography.snapshot_fields')
         units=tuple(TerritoryUnit(*row[:4],date.fromisoformat(row[4]),date.fromisoformat(row[5]) if row[5] else None,*row[6:]) for row in doc['units'])
         transitions=tuple(TerritoryTransition(*row[:5],date.fromisoformat(row[5]),row[6]) for row in doc['transitions'])
         value=TerritoryDataset(doc['reference_id'],doc['issue_id'],units,transitions,
             tuple(input_from(item) for item in doc['lineage']),coverage_from(doc['coverage']))
         if territory_snapshot(value).identity!=snapshot.identity:
-            raise ValueError('geography.snapshot_identity_mismatch')
+            raise StratboxValueError('geography.snapshot_identity_mismatch')
         return value
     except (KeyError,TypeError,IndexError,json.JSONDecodeError) as error:
-        raise ValueError('geography.snapshot_invalid') from error
+        raise StratboxValueError('geography.snapshot_invalid') from error

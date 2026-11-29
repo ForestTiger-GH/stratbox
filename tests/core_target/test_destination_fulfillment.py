@@ -11,8 +11,12 @@ from stratbox.core.execution.effect_state import FileEffectState
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.materials import RetainedRepresentation
-from stratbox.shared.data.values import Material, RequestSpec, SnapshotRef, SourceClaim, SourceDataset, fingerprint
+from stratbox.shared.data.materials.acquisition import RetainedRepresentation
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.acquisition import RequestSpec
+from stratbox.shared.data.datasets.models import SnapshotRef, SourceDataset
+from stratbox.shared.data.materials.attribution import SourceClaim
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
 
 

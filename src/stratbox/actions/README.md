@@ -1,8 +1,9 @@
 # Standard action language
 
 This package owns commands, operations, scenarios and cascades. A command declares
-an action's ports, acceptance, resource demands, providers, effects and reuse
-policy. The other callable kinds compose these actions into purposeful graphs.
+an action's ports, typed parameters, owned error refs, acceptance, resource demands,
+providers, effects and reuse policy. Individual modules own definitions; explicit
+manifests assemble the catalog. Local recipes declare their finite call envelopes. The other callable kinds compose these actions into purposeful graphs.
 
 Use the [model](model/) when authoring contracts, the [catalog](catalog/) to
 resolve standard definitions and domain records, and [preparation](preparation/)
@@ -14,4 +15,7 @@ facts and scientific methods come from [domains](../domains/); the
 [execution service](../core/execution/) runs an already prepared plan.
 
 See [composition](../../../docs/current-how/executable-composition.md) and
-[capability execution](../../../docs/architecture/action-execution.md).
+[action execution](../../../docs/architecture/action-execution.md).
+
+See [Actions and fundamental contracts](../../../docs/current-how/actions-and-fundamental-contracts.md)
+for coherent catalog snapshots, normalized intents, sealed plans and actual admission.

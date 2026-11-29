@@ -10,7 +10,8 @@ from pathlib import Path
 
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import canonical_tree, fingerprint
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
 
 

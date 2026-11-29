@@ -5,6 +5,7 @@ provider scopes. Restoration verifies immutable dependencies in those scopes;
 it never rewrites a past delivery receipt to describe a relocated destination.
 """
 from __future__ import annotations
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 
 from collections.abc import Mapping
 from contextlib import ExitStack, closing
@@ -19,7 +20,11 @@ import sqlite3
 import tempfile
 
 from stratbox.core.storage.readable import copy_stream, scan_identity, open_provider
-from stratbox.shared.data.values import ImmutableMaterialRef, SnapshotRef, canonical_tree, restore_tree, fingerprint
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.datasets.models import SnapshotRef
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.portable import restore_tree
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
 
 
@@ -33,7 +38,7 @@ class RecoveryLimits:
 
     def __post_init__(self):
         if any(type(getattr(self, field.name)) is not int or getattr(self, field.name) < 1 for field in fields(self)):
-            raise ValueError('recovery.limits_invalid')
+            raise StratboxValueError('recovery.limits_invalid')
 
 
 def _json(value):
@@ -49,18 +54,18 @@ def _metadata(value):
         return [_metadata(part) for part in value]
     if value is None or type(value) in (str, int, float, bool):
         return value
-    raise ValueError('recovery.metadata_type_invalid')
+    raise StratboxValueError('recovery.metadata_type_invalid')
 
 
 def _relative(root, name):
     if not isinstance(name, str) or not name or '\\' in name:
-        raise ValueError('recovery.path_invalid')
+        raise StratboxValueError('recovery.path_invalid')
     path = Path(name)
     if path.is_absolute() or any(part in {'', '.', '..'} for part in path.parts):
-        raise ValueError('recovery.path_invalid')
+        raise StratboxValueError('recovery.path_invalid')
     result = root / path
     if not result.resolve().is_relative_to(root.resolve()) or any(part.is_symlink() for part in (result, *result.parents) if part != root.parent):
-        raise ValueError('recovery.path_invalid')
+        raise StratboxValueError('recovery.path_invalid')
     return result
 
 
@@ -68,7 +73,7 @@ def _read_json(path, limit):
     with Path(path).open('rb') as stream:
         raw = stream.read(limit + 1)
     if len(raw) > limit:
-        raise ValueError('recovery.manifest_limit')
+        raise StratboxValueError('recovery.manifest_limit')
     return json.loads(raw)
 
 
@@ -88,7 +93,7 @@ def _copy_file(source, target, limit, expected=None):
 def _write_json(path, value, limit):
     raw = _json(value)
     if len(raw) > limit:
-        raise ValueError('recovery.manifest_limit')
+        raise StratboxValueError('recovery.manifest_limit')
     with path.open('xb') as stream:
         stream.write(raw); stream.flush(); os.fsync(stream.fileno())
 
@@ -104,13 +109,13 @@ def _index_files(root, limits):
                 if relative in {'manifest.json', 'files.jsonl'}:
                     continue
                 if path.is_symlink() or not path.is_file():
-                    raise ValueError('recovery.regular_file_required')
+                    raise StratboxValueError('recovery.regular_file_required')
                 identity = _file_identity(path, limits.max_file_bytes)
                 count += 1; size += identity.size
                 raw = _json({'path': relative, 'sha256': identity.sha256, 'size': identity.size}) + b'\n'
                 index_size += len(raw)
                 if count > limits.max_files or size > limits.max_bytes or index_size > limits.max_index_bytes:
-                    raise ValueError('recovery.package_limit')
+                    raise StratboxValueError('recovery.package_limit')
                 index.write(raw)
         index.flush(); os.fsync(index.fileno())
     return count, size, _file_identity(root / 'files.jsonl', limits.max_index_bytes)
@@ -123,18 +128,18 @@ def _export_remaining(root, limits):
         for name in files:
             path = Path(directory) / name
             if path.is_symlink() or not path.is_file():
-                raise ValueError('recovery.regular_file_required')
+                raise StratboxValueError('recovery.regular_file_required')
             file_size = path.stat().st_size
             count += 1; size += file_size
             if (file_size > limits.max_file_bytes or count >= limits.max_files
                     or size >= limits.max_bytes):
-                raise ValueError('recovery.package_limit')
+                raise StratboxValueError('recovery.package_limit')
     return limits.max_files - count, limits.max_bytes - size
 
 
 def _references(value, *, depth=0):
     if depth > 32:
-        raise ValueError('recovery.dependency_nesting_limit')
+        raise StratboxValueError('recovery.dependency_nesting_limit')
     if isinstance(value, (ImmutableMaterialRef, SnapshotRef)):
         yield value
     elif isinstance(value, Mapping):
@@ -189,22 +194,22 @@ def _export_dependencies(root, state, effects, providers, supplied, limits):
         with (root / 'dependencies.jsonl').open('xb') as index:
             for reference in _dependency_stream(state, effects, supplied):
                 if not isinstance(reference, (ImmutableMaterialRef, SnapshotRef)):
-                    raise TypeError('recovery.retained_reference_required')
+                    raise StratboxTypeError('recovery.retained_reference_required')
                 key = fingerprint(reference)
                 if not db.execute('INSERT OR IGNORE INTO seen VALUES(?)', (key,)).rowcount:
                     continue
                 if isinstance(reference, ImmutableMaterialRef):
                     provider = providers.get('filestore')
                     if provider is None or reference.provider_scope != _provider_scope(provider, reference.location):
-                        raise ValueError('recovery.artifact_scope_mismatch')
+                        raise StratboxValueError('recovery.artifact_scope_mismatch')
                     location, expected, kind = reference.location, reference.identity, 'material'
                 else:
                     provider = providers.get('datasets')
                     if (provider is None or reference.provider_id != getattr(provider, 'provider_id', None)
                             or reference.provider_scope != getattr(provider, 'scope_id', None)):
-                        raise ValueError('recovery.dataset_scope_mismatch')
+                        raise StratboxValueError('recovery.dataset_scope_mismatch')
                     if not hasattr(provider, 'store'):
-                        raise ValueError('recovery.dataset_export_unsupported')
+                        raise StratboxValueError('recovery.dataset_export_unsupported')
                     location, expected, kind = reference.snapshot_id, None, 'dataset'
                 physical_key = fingerprint((kind, reference.provider_id, reference.provider_scope, location,
                                             reference.identity))
@@ -226,10 +231,10 @@ def _export_dependencies(root, state, effects, providers, supplied, limits):
                         with open_provider(provider, location) as incoming:
                             identity = scan_identity(incoming, limit=expected.size)
                         if identity != expected:
-                            raise ValueError('recovery.artifact_identity_conflict')
+                            raise StratboxValueError('recovery.artifact_identity_conflict')
                     else:
                         if object_count + 2 > available_files:
-                            raise ValueError('recovery.dependency_limit')
+                            raise StratboxValueError('recovery.dependency_limit')
                         partial = root / 'objects' / ('.partial-' + key)
                         partial.parent.mkdir(exist_ok=True)
                         with open_provider(provider, location) as incoming, partial.open('xb') as outgoing:
@@ -248,14 +253,14 @@ def _export_dependencies(root, state, effects, providers, supplied, limits):
                 name = 'objects/' + identity.sha256
                 count += 1
                 if count > limits.max_files or total + index_bytes > available_bytes:
-                    raise ValueError('recovery.dependency_limit')
+                    raise StratboxValueError('recovery.dependency_limit')
                 raw = _json({'kind': kind, 'reference': canonical_tree(reference), 'path': name,
                              'sha256': identity.sha256, 'size': identity.size}) + b'\n'
                 index_bytes += len(raw)
                 if len(raw) > 1024**2 or index_bytes > limits.max_index_bytes:
-                    raise ValueError('recovery.dependency_index_limit')
+                    raise StratboxValueError('recovery.dependency_index_limit')
                 if total + index_bytes > available_bytes:
-                    raise ValueError('recovery.dependency_limit')
+                    raise StratboxValueError('recovery.dependency_limit')
                 index.write(raw)
             index.flush(); os.fsync(index.fileno())
     finally:
@@ -270,12 +275,12 @@ def _validate_cut(owners):
     checkpoints = owners['source_state']['checkpoints']
     selected = [item for item in checkpoints if item['stream_id'] == stream]
     if len(selected) != 1 or selected[0]['applied_through'] != tail or not selected[0]['coverage_complete']:
-        raise ValueError('recovery.projection_cut_incomplete')
+        raise StratboxValueError('recovery.projection_cut_incomplete')
     if any(item['stream_id'] != stream for item in checkpoints):
-        raise ValueError('recovery.foreign_projection_stream')
+        raise StratboxValueError('recovery.foreign_projection_stream')
     for item in owners.get('notification_state', {}).get('subscriptions', ()):
         if item['stream_id'] != stream or not floor <= item['sequence'] <= tail:
-            raise ValueError('recovery.notification_replay_gap')
+            raise StratboxValueError('recovery.notification_replay_gap')
 
 
 def export_recovery_package(box, destination, *, timeout=60, limits=None, retained_references=()):
@@ -296,17 +301,17 @@ def export_recovery_package(box, destination, *, timeout=60, limits=None, retain
     if (not isinstance(journal, FileJournal) or not isinstance(state, SQLiteSourceState)
             or not isinstance(effects, FileEffectState)
             or notifications is not None and not isinstance(notifications, FileNotificationState)):
-        raise ValueError('recovery.persistent_local_profile_required')
+        raise StratboxValueError('recovery.persistent_local_profile_required')
     source_roots = (journal.directory.resolve(), effects.directory.resolve(), state.path.parent.resolve())
     if any(destination.is_relative_to(root) for root in source_roots):
-        raise ValueError('recovery.destination_inside_live_state')
+        raise StratboxValueError('recovery.destination_inside_live_state')
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix='stratbox-recovery-', dir=destination.parent))
     try:
         with session.admission_pause(timeout=timeout):
             checkpoint = SourceStateIndex(state).advance(journal, max_pages=1000, page_limit=1000)
             if checkpoint.applied_through != journal.checkpoint().tail:
-                raise ValueError('recovery.projection_lag_limit')
+                raise StratboxValueError('recovery.projection_lag_limit')
             owners = {'journal': _metadata(journal.recovery_metadata()),
                       'source_state': _metadata(state.recovery_metadata()),
                       'effect_state': _metadata(effects.recovery_metadata())}
@@ -330,10 +335,10 @@ def export_recovery_package(box, destination, *, timeout=60, limits=None, retain
                     or _metadata(effects.recovery_metadata()) != owners['effect_state']
                     or _metadata(state.recovery_metadata()) != owners['source_state']
                     or notifications is not None and _metadata(notifications.recovery_metadata()) != owners['notification_state']):
-                raise ValueError('recovery.owner_changed_during_export')
+                raise StratboxValueError('recovery.owner_changed_during_export')
             count, total, index = _index_files(temporary, limits)
             from stratbox import __version__
-            manifest = {'format': 'stratbox.recovery.v1', 'core_version': __version__,
+            manifest = {'format': 'stratbox.recovery.v2', 'core_version': __version__,
                 'created_at': datetime.now(timezone.utc).isoformat(), 'profile': 'local_single_coordinator',
                 'owners': owners, 'files': count, 'bytes': total, 'index_sha256': index.sha256,
                 'index_bytes': index.size, 'dependencies': dependencies, 'dependency_bytes': dependency_bytes,
@@ -356,10 +361,10 @@ def _file_entries(root, limits):
         while raw := stream.readline(1024**2 + 1):
             total += len(raw)
             if len(raw) > 1024**2 or total > limits.max_index_bytes:
-                raise ValueError('recovery.index_limit')
+                raise StratboxValueError('recovery.index_limit')
             item = json.loads(raw)
             if set(item) != {'path', 'sha256', 'size'} or type(item['size']) is not int or not 0 <= item['size'] <= limits.max_file_bytes:
-                raise ValueError('recovery.file_entry_invalid')
+                raise StratboxValueError('recovery.file_entry_invalid')
             yield item
 
 
@@ -368,14 +373,14 @@ def validate_recovery_package(directory, *, limits=None):
     limits, root = limits or RecoveryLimits(), Path(directory).resolve()
     manifest = _read_json(root / 'manifest.json', limits.max_manifest_bytes)
     claimed = manifest.get('package_id')
-    if (manifest.get('format') != 'stratbox.recovery.v1'
+    if (manifest.get('format') != 'stratbox.recovery.v2'
             or manifest.get('restore_effect_policy') != 'close_prior_occurrence_namespace'
             or manifest.get('artifact_policy') != 'verify_original_provider_scopes'
             or claimed != sha256(_json({key: value for key, value in manifest.items() if key != 'package_id'})).hexdigest()):
-        raise ValueError('recovery.manifest_identity_invalid')
+        raise StratboxValueError('recovery.manifest_identity_invalid')
     index = _file_identity(root / 'files.jsonl', limits.max_index_bytes)
     if (index.sha256, index.size) != (manifest['index_sha256'], manifest['index_bytes']):
-        raise ValueError('recovery.index_identity_conflict')
+        raise StratboxValueError('recovery.index_identity_conflict')
     count = total = 0
     # Exact duplicate-path detection uses a temporary disk index, not a growing
     # Python set. This validator accepts packages larger than process memory.
@@ -384,54 +389,54 @@ def validate_recovery_package(directory, *, limits=None):
             db.execute('CREATE TABLE paths(path TEXT PRIMARY KEY, sha256 TEXT NOT NULL, size INTEGER NOT NULL)')
             for item in _file_entries(root, limits):
                 if item['path'] in {'manifest.json', 'files.jsonl'}:
-                    raise ValueError('recovery.file_entry_invalid')
+                    raise StratboxValueError('recovery.file_entry_invalid')
                 try:
                     db.execute('INSERT INTO paths VALUES(?,?,?)', (item['path'], item['sha256'], item['size']))
                 except sqlite3.IntegrityError:
-                    raise ValueError('recovery.duplicate_path') from None
+                    raise StratboxValueError('recovery.duplicate_path') from None
                 identity = _file_identity(_relative(root, item['path']), limits.max_file_bytes)
                 if (identity.sha256, identity.size) != (item['sha256'], item['size']):
-                    raise ValueError('recovery.file_identity_conflict')
+                    raise StratboxValueError('recovery.file_identity_conflict')
                 count += 1; total += identity.size
                 if count > limits.max_files or total > limits.max_bytes:
-                    raise ValueError('recovery.package_limit')
-            required = ['journal/stream-id', 'journal/retention.json', 'source-state.sqlite',
+                    raise StratboxValueError('recovery.package_limit')
+            required = ['journal/schema.json', 'journal/stream-id', 'journal/retention.json', 'source-state.sqlite',
                         'effects/effects.sqlite', 'effects/checkpoint.json', 'effects/cold-index.jsonl', 'dependencies.jsonl']
             if 'notification_state' in manifest['owners']:
                 required.append('notifications/dispatch.sqlite')
             if any(db.execute('SELECT 1 FROM paths WHERE path=?', (name,)).fetchone() is None for name in required):
-                raise ValueError('recovery.required_owner_missing')
+                raise StratboxValueError('recovery.required_owner_missing')
             dependency_count = dependency_bytes = index_bytes = 0
             db.execute('CREATE TABLE used_objects(path TEXT PRIMARY KEY)')
             with (root / 'dependencies.jsonl').open('rb') as dependencies:
                 while raw := dependencies.readline(1024**2 + 1):
                     index_bytes += len(raw)
                     if len(raw) > 1024**2 or index_bytes > limits.max_index_bytes:
-                        raise ValueError('recovery.dependency_index_limit')
+                        raise StratboxValueError('recovery.dependency_index_limit')
                     item = json.loads(raw)
                     if set(item) != {'kind', 'reference', 'path', 'sha256', 'size'}:
-                        raise ValueError('recovery.dependency_invalid')
+                        raise StratboxValueError('recovery.dependency_invalid')
                     stored = db.execute('SELECT sha256,size FROM paths WHERE path=?', (item['path'],)).fetchone()
                     if stored != (item['sha256'], item['size']) or not item['path'].startswith('objects/'):
-                        raise ValueError('recovery.dependency_not_in_inventory')
+                        raise StratboxValueError('recovery.dependency_not_in_inventory')
                     reference = restore_tree(item['reference'])
                     if (isinstance(reference, ImmutableMaterialRef) and
                             (item['kind'] != 'material' or reference.identity != ByteIdentity(item['sha256'], item['size']))
                             or isinstance(reference, SnapshotRef) and item['kind'] != 'dataset'
                             or not isinstance(reference, (ImmutableMaterialRef, SnapshotRef))):
-                        raise ValueError('recovery.dependency_binding_invalid')
+                        raise StratboxValueError('recovery.dependency_binding_invalid')
                     dependency_count += 1
                     if db.execute('INSERT OR IGNORE INTO used_objects VALUES(?)', (item['path'],)).rowcount:
                         dependency_bytes += item['size']
                     if dependency_count > limits.max_files or dependency_bytes > limits.max_bytes:
-                        raise ValueError('recovery.dependency_limit')
+                        raise StratboxValueError('recovery.dependency_limit')
             if (dependency_count, dependency_bytes) != (manifest['dependencies'], manifest['dependency_bytes']):
-                raise ValueError('recovery.dependency_inventory_conflict')
+                raise StratboxValueError('recovery.dependency_inventory_conflict')
     if (count, total) != (manifest['files'], manifest['bytes']):
-        raise ValueError('recovery.package_inventory_conflict')
+        raise StratboxValueError('recovery.package_inventory_conflict')
     _validate_cut(manifest['owners'])
     if (root / 'journal' / 'stream-id').read_text().strip() != manifest['owners']['journal']['checkpoint']['stream_id']:
-        raise ValueError('recovery.journal_identity_conflict')
+        raise StratboxValueError('recovery.journal_identity_conflict')
     return manifest
 
 
@@ -442,29 +447,29 @@ def _verify_dependencies(root, providers, limits):
         while raw := stream.readline(1024**2 + 1):
             count += 1; size += len(raw)
             if len(raw) > 1024**2 or count > limits.max_files or size > limits.max_index_bytes:
-                raise ValueError('recovery.dependency_index_limit')
+                raise StratboxValueError('recovery.dependency_index_limit')
             item = json.loads(raw)
             reference = restore_tree(item['reference'])
             packed = _relative(root, item['path'])
             expected = ByteIdentity(item['sha256'], item['size'])
             if _file_identity(packed, limits.max_file_bytes) != expected:
-                raise ValueError('recovery.dependency_identity_conflict')
+                raise StratboxValueError('recovery.dependency_identity_conflict')
             if isinstance(reference, ImmutableMaterialRef):
                 provider = providers.get('filestore')
                 if provider is None or reference.provider_scope != _provider_scope(provider, reference.location):
-                    raise ValueError('recovery.artifact_scope_mismatch')
+                    raise StratboxValueError('recovery.artifact_scope_mismatch')
                 # Restore never repairs a historical external action as a side
                 # effect. The caller must fulfil a new repair occurrence first.
                 with open_provider(provider, reference.location) as incoming:
                     if scan_identity(incoming, limit=reference.identity.size) != reference.identity or expected != reference.identity:
-                        raise ValueError('recovery.artifact_unavailable')
+                        raise StratboxValueError('recovery.artifact_unavailable')
             elif isinstance(reference, SnapshotRef):
                 provider = providers.get('datasets')
                 if provider is None:
-                    raise ValueError('recovery.dataset_provider_required')
+                    raise StratboxValueError('recovery.dataset_provider_required')
                 provider.query(reference, None)
             else:
-                raise ValueError('recovery.reference_invalid')
+                raise StratboxValueError('recovery.reference_invalid')
 
 
 def _restore_file(source, target, limits, expected=None):
@@ -490,7 +495,7 @@ def _same_journal_prefix(left, right, through):
         b = right.read_page(after=cursor, limit=limit, scan_limit=limit)
         if (a.scanned_through != b.scanned_through or a.scanned_through <= cursor
                 or fingerprint(a.facts) != fingerprint(b.facts)):
-            raise ValueError('recovery.authoritative_journal_diverged')
+            raise StratboxValueError('recovery.authoritative_journal_diverged')
         cursor = a.scanned_through
 
 
@@ -504,11 +509,11 @@ def _recover_journal_suffix(package, original, destination, manifest, limits):
             FileJournal(destination, segment_size=config['segment_size'], max_record_bytes=config['max_record_bytes']) as pending:
         current = live.checkpoint()
         if live.stream_id != saved.stream_id or pending.stream_id != saved.stream_id:
-            raise ValueError('recovery.original_owner_identity_conflict')
+            raise StratboxValueError('recovery.original_owner_identity_conflict')
         if current.tail < cutoff or current.tail < pending.checkpoint().tail:
-            raise ValueError('recovery.authoritative_tail_behind_checkpoint')
+            raise StratboxValueError('recovery.authoritative_tail_behind_checkpoint')
         if current.retained_after > cutoff:
-            raise ValueError('recovery.authoritative_suffix_expired')
+            raise StratboxValueError('recovery.authoritative_suffix_expired')
         _same_journal_prefix(saved, live, cutoff)
         _same_journal_prefix(pending, live, pending.checkpoint().tail)
         copied = total = 0
@@ -516,20 +521,20 @@ def _recover_journal_suffix(package, original, destination, manifest, limits):
             for segment in range(cutoff // live.segment_size, (current.tail - 1) // live.segment_size + 1):
                 source = live._segment(segment)
                 if source is None:
-                    raise ValueError('recovery.authoritative_suffix_missing')
+                    raise StratboxValueError('recovery.authoritative_suffix_missing')
                 copied += 1
                 if copied > limits.max_files:
-                    raise ValueError('recovery.authoritative_suffix_limit')
+                    raise StratboxValueError('recovery.authoritative_suffix_limit')
                 target = pending._active(segment)
                 cold = pending._cold(segment)
                 if cold.exists():
                     # A boundary segment containing a partial old tail is hot;
                     # an existing cold duplicate indicates an invalid geometry.
-                    raise ValueError('recovery.authoritative_segment_conflict')
+                    raise StratboxValueError('recovery.authoritative_segment_conflict')
                 copied_identity = _restore_file(source, target, limits)
                 total += copied_identity.size
                 if total > limits.max_bytes:
-                    raise ValueError('recovery.authoritative_suffix_limit')
+                    raise StratboxValueError('recovery.authoritative_suffix_limit')
         retention = _read_json(package / 'journal' / 'retention.json', limits.max_manifest_bytes)
         retention['tail'] = current.tail
         # Host-defined consumers, including registrations after the package cut,
@@ -540,7 +545,7 @@ def _recover_journal_suffix(package, original, destination, manifest, limits):
             if consumer == 'source-state':
                 continue
             if consumer in recovered_consumers and cursor < recovered_consumers[consumer]:
-                raise ValueError('recovery.authoritative_consumer_regressed')
+                raise StratboxValueError('recovery.authoritative_consumer_regressed')
             recovered_consumers[consumer] = cursor
         # This derivative owner's cursor must describe its actual restored
         # replay, never the independently advanced original projection.
@@ -562,20 +567,20 @@ def _verified_effect_checkpoint(package, manifest, cleanup, limits, *, admitted_
     if not database.is_file():
         return saved_path, False
     if database.name != 'effects.sqlite':
-        raise ValueError('recovery.effect_owner_location_invalid')
+        raise StratboxValueError('recovery.effect_owner_location_invalid')
     config = _read_json(saved_path / 'checkpoint.json', 65536)
     live = FileEffectState(database.parent, archive_directory=owner['archive_directory'],
         admitted_types=admitted_types, max_receipt_bytes=config['max_receipt_bytes'],
         max_hot_receipts=config['max_hot_receipts'], max_hot_bytes=config['max_hot_bytes'])
     if live.scope_id != saved.scope_id:
-        raise ValueError('recovery.effect_owner_scope_conflict')
+        raise StratboxValueError('recovery.effect_owner_scope_conflict')
     before = dict(live.recovery_metadata())
     temporary = Path(cleanup.enter_context(tempfile.TemporaryDirectory(prefix='stratbox-effect-authority-')))
     current_path = temporary / 'checkpoint'
     live.export_checkpoint(current_path, max_bytes=limits.max_bytes, max_files=limits.max_files,
         max_file_bytes=limits.max_file_bytes)
     if dict(live.recovery_metadata()) != before:
-        raise ValueError('recovery.effect_owner_changed_during_capture')
+        raise StratboxValueError('recovery.effect_owner_changed_during_capture')
     current = FileEffectState.checkpoint_view(current_path, admitted_types=admitted_types)
     after = ''
     while page := saved.page(after=after, limit=256):
@@ -584,15 +589,15 @@ def _verified_effect_checkpoint(package, manifest, cleanup, limits, *, admitted_
             latest = current.get(item['effect_id'])
             if (latest is None or (latest.kind, latest.resource) != (previous.kind, previous.resource)
                     or latest.revision < previous.revision):
-                raise ValueError('recovery.effect_authority_regressed')
+                raise StratboxValueError('recovery.effect_authority_regressed')
             if previous.status == 'confirmed':
                 if latest != previous:
-                    raise ValueError('recovery.confirmed_effect_conflict')
+                    raise StratboxValueError('recovery.confirmed_effect_conflict')
             elif previous.status == 'unknown':
                 if (latest.claim_id != previous.claim_id or not valid_intent_update(previous.intent, latest.intent)):
-                    raise ValueError('recovery.unknown_effect_conflict')
+                    raise StratboxValueError('recovery.unknown_effect_conflict')
             elif not same_effect_intent(previous.intent, latest.intent):
-                raise ValueError('recovery.effect_intent_conflict')
+                raise StratboxValueError('recovery.effect_intent_conflict')
         after = page[-1]['effect_id']
     return current_path, True
 
@@ -620,21 +625,21 @@ def _verified_notification_checkpoint(package, manifest, cleanup, limits, effect
         # notification transactions left the older outbox unchanged, even if
         # their effect ledger was lost too. Keep the older owner untransferred.
         if recovered_tail > manifest['owners']['journal']['checkpoint']['tail']:
-            raise ValueError('recovery.notification_owner_missing')
+            raise StratboxValueError('recovery.notification_owner_missing')
         after = ''
         while page := effects.page(after=after, limit=256):
             for item in page:
                 receipt = effects.get(item['effect_id'])
                 if (receipt.kind.startswith('notification.')
                         and receipt != saved_effects.get(receipt.effect_id)):
-                    raise ValueError('recovery.notification_owner_missing')
+                    raise StratboxValueError('recovery.notification_owner_missing')
             after = page[-1]['effect_id']
         return saved_path, False, _notification_metadata(config)
     if original.name != 'dispatch.sqlite':
-        raise ValueError('recovery.notification_owner_location_invalid')
+        raise StratboxValueError('recovery.notification_owner_location_invalid')
     live = FileNotificationState(original.parent, capacity=config['capacity'], history_limit=config['history_limit'])
     if live.scope_id != config['scope_id'] or live.provider_id != config['provider_id']:
-        raise ValueError('recovery.notification_owner_scope_conflict')
+        raise StratboxValueError('recovery.notification_owner_scope_conflict')
     temporary = Path(cleanup.enter_context(tempfile.TemporaryDirectory(prefix='stratbox-notification-authority-')))
     current_path = temporary / 'dispatch.sqlite'
     with closing(_readonly_database(original)) as monitor:
@@ -643,23 +648,23 @@ def _verified_notification_checkpoint(package, manifest, cleanup, limits, effect
         live.export_checkpoint(current_path, max_bytes=min(limits.max_bytes, limits.max_file_bytes))
         if (monitor.execute('PRAGMA data_version').fetchone()[0] != generation
                 or _notification_metadata(live.recovery_metadata()) != before):
-            raise ValueError('recovery.notification_owner_changed_during_capture')
+            raise StratboxValueError('recovery.notification_owner_changed_during_capture')
     stream_id = manifest['owners']['journal']['checkpoint']['stream_id']
     with closing(_readonly_database(saved_path)) as saved, closing(_readonly_database(current_path)) as current:
         if current.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
-            raise ValueError('recovery.notification_checkpoint_integrity')
+            raise StratboxValueError('recovery.notification_checkpoint_integrity')
         for subscription, policy, cursor, stream, initial in saved.execute(
                 'SELECT id,policy,cursor,stream,initial_after FROM subscriptions ORDER BY id'):
             latest = current.execute('SELECT policy,cursor,stream,initial_after FROM subscriptions WHERE id=?',
                                      (subscription,)).fetchone()
             if (latest is None or (latest[0], latest[2], latest[3]) != (policy, stream, initial)
                     or latest[1] < cursor):
-                raise ValueError('recovery.notification_subscription_regressed')
+                raise StratboxValueError('recovery.notification_subscription_regressed')
         for subscription, cursor, stream, initial in current.execute(
                 'SELECT id,cursor,stream,initial_after FROM subscriptions ORDER BY id'):
             if (stream != stream_id or type(cursor) is not int or type(initial) is not int
                     or not 0 <= initial <= cursor <= recovered_tail):
-                raise ValueError('recovery.notification_cursor_conflict')
+                raise StratboxValueError('recovery.notification_cursor_conflict')
         for subscription, sequence, identity, selected in saved.execute(
                 'SELECT subscription,sequence,identity,selected FROM consumed ORDER BY subscription,sequence'):
             latest = current.execute('SELECT identity,selected FROM consumed WHERE subscription=? AND sequence=?',
@@ -667,19 +672,19 @@ def _verified_notification_checkpoint(package, manifest, cleanup, limits, effect
             # Bounded consumed-position history may expire. A surviving overlap
             # still has to identify exactly the same consumed fact and choice.
             if latest is not None and latest != (identity, selected):
-                raise ValueError('recovery.notification_consumption_conflict')
+                raise StratboxValueError('recovery.notification_consumption_conflict')
         for intent_id, subscription, sequence, payload in saved.execute(
                 'SELECT id,subscription,sequence,payload FROM intents ORDER BY id'):
             latest = current.execute('SELECT subscription,sequence,payload FROM intents WHERE id=?',
                                      (intent_id,)).fetchone()
             if latest is not None:
                 if latest != (subscription, sequence, payload):
-                    raise ValueError('recovery.notification_intent_conflict')
+                    raise StratboxValueError('recovery.notification_intent_conflict')
             else:
                 receipt = effects.get(intent_id)
                 if (receipt is None or receipt.kind != 'notification.deliver' or receipt.status != 'confirmed'
                         or fingerprint(receipt.intent) != fingerprint(restore_tree(json.loads(payload)))):
-                    raise ValueError('recovery.notification_delivery_authority_missing')
+                    raise StratboxValueError('recovery.notification_delivery_authority_missing')
         for intent_id, subscription, sequence, payload in current.execute(
                 'SELECT id,subscription,sequence,payload FROM intents ORDER BY id'):
             intent = restore_tree(json.loads(payload))
@@ -691,11 +696,11 @@ def _verified_notification_checkpoint(package, manifest, cleanup, limits, effect
                     or fact.get('stream_id') != state[2] or not 0 < sequence <= state[1]
                     or intent_id != fingerprint((subscription, state[0], fact['stream_id'],
                                                  fact.get('run_id'), sequence, fingerprint(fact)))):
-                raise ValueError('recovery.notification_intent_conflict')
+                raise StratboxValueError('recovery.notification_intent_conflict')
             receipt = effects.get(intent_id)
             if receipt is not None and (receipt.kind != 'notification.deliver'
                     or fingerprint(receipt.intent) != fingerprint(intent)):
-                raise ValueError('recovery.notification_delivery_authority_conflict')
+                raise StratboxValueError('recovery.notification_delivery_authority_conflict')
         # A confirmed preparation/acknowledgement cannot coexist with an older
         # queue merely because both have the same number of rows.
         after = ''
@@ -710,11 +715,11 @@ def _verified_notification_checkpoint(package, manifest, cleanup, limits, effect
                                                          (receipt.resource,)).fetchone()
                     if (current_checkpoint is None or current_checkpoint[1] != checkpoint.get('stream_id')
                             or current_checkpoint[0] < checkpoint.get('sequence', recovered_tail + 1)):
-                        raise ValueError('recovery.notification_preparation_authority_conflict')
+                        raise StratboxValueError('recovery.notification_preparation_authority_conflict')
                 acknowledgement = receipt.value.get('acknowledgement')
                 if isinstance(acknowledgement, Mapping) and current.execute(
                         'SELECT 1 FROM intents WHERE id=?', (acknowledgement.get('intent_id'),)).fetchone():
-                    raise ValueError('recovery.notification_acknowledgement_authority_conflict')
+                    raise StratboxValueError('recovery.notification_acknowledgement_authority_conflict')
             after = page[-1]['effect_id']
     return current_path, True, before
 
@@ -740,12 +745,12 @@ def _verify_projected_references(state, effects, providers, limits):
                     receipt = effects.get(reference.effect_id) if reference.effect_id else None
                     if (receipt is None or receipt.status != 'confirmed'
                             or not _same_physical_reference(reference, receipt.value)):
-                        raise ValueError('recovery.retained_effect_authority_missing')
+                        raise StratboxValueError('recovery.retained_effect_authority_missing')
                 elif isinstance(reference, SnapshotRef):
                     if db.execute('SELECT 1 FROM snapshots WHERE identity=?', (fingerprint(reference),)).fetchone() is None:
-                        raise ValueError('recovery.retained_effect_authority_missing')
+                        raise StratboxValueError('recovery.retained_effect_authority_missing')
                 else:
-                    raise ValueError('recovery.reference_invalid')
+                    raise StratboxValueError('recovery.reference_invalid')
                 location = getattr(reference, 'location', getattr(reference, 'snapshot_id', None))
                 key = fingerprint((type(reference).__name__, reference.provider_id,
                     reference.provider_scope, location, reference.identity))
@@ -753,27 +758,27 @@ def _verify_projected_references(state, effects, providers, limits):
                     continue
                 count += 1
                 if count > limits.max_files:
-                    raise ValueError('recovery.projected_dependency_limit')
+                    raise StratboxValueError('recovery.projected_dependency_limit')
                 if isinstance(reference, ImmutableMaterialRef):
                     provider = providers.get('filestore')
                     if provider is None or reference.provider_scope != _provider_scope(provider, reference.location):
-                        raise ValueError('recovery.artifact_scope_mismatch')
+                        raise StratboxValueError('recovery.artifact_scope_mismatch')
                     if reference.identity.size > limits.max_file_bytes:
-                        raise ValueError('recovery.projected_dependency_limit')
+                        raise StratboxValueError('recovery.projected_dependency_limit')
                     with open_provider(provider, reference.location) as incoming:
                         if scan_identity(incoming, limit=reference.identity.size) != reference.identity:
-                            raise ValueError('recovery.artifact_unavailable')
+                            raise StratboxValueError('recovery.artifact_unavailable')
                     total += reference.identity.size
                 elif isinstance(reference, SnapshotRef):
                     provider = providers.get('datasets')
                     if (provider is None or reference.provider_id != getattr(provider, 'provider_id', None)
                             or reference.provider_scope != getattr(provider, 'scope_id', None)):
-                        raise ValueError('recovery.dataset_scope_mismatch')
+                        raise StratboxValueError('recovery.dataset_scope_mismatch')
                     provider.query(reference, None)
                     with open_provider(provider.store, reference.snapshot_id) as incoming:
                         total += scan_identity(incoming, limit=limits.max_file_bytes).size
                 if total > limits.max_bytes:
-                    raise ValueError('recovery.projected_dependency_limit')
+                    raise StratboxValueError('recovery.projected_dependency_limit')
 
 
 def restore_recovery_package(directory, destination, *, providers=None, limits=None, admitted_types=None):
@@ -793,7 +798,7 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
     root, destination, limits = Path(directory).resolve(), Path(destination).resolve(), limits or RecoveryLimits()
     manifest = validate_recovery_package(root, limits=limits)
     if destination.is_relative_to(root):
-        raise ValueError('recovery.destination_inside_package')
+        raise StratboxValueError('recovery.destination_inside_package')
     marker = destination / 'restore-in-progress.json'
     resuming = destination.exists()
     progress = _read_json(marker, limits.max_manifest_bytes) if resuming and marker.is_file() else {}
@@ -801,11 +806,11 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
         raise FileExistsError(destination)
     original = Path(manifest['owners']['journal']['directory'])
     if not original.is_dir() or not (original / 'stream-id').is_file():
-        raise ValueError('recovery.original_owner_exclusion_required')
+        raise StratboxValueError('recovery.original_owner_exclusion_required')
     if (original / 'stream-id').read_text().strip() != manifest['owners']['journal']['checkpoint']['stream_id']:
-        raise ValueError('recovery.original_owner_identity_conflict')
+        raise StratboxValueError('recovery.original_owner_identity_conflict')
     if destination.is_relative_to(original):
-        raise ValueError('recovery.destination_inside_live_owner')
+        raise StratboxValueError('recovery.destination_inside_live_owner')
     destination.parent.mkdir(parents=True, exist_ok=True)
     with held_anchor(original / 'writer.lock'):
         transfer_path = original / 'writer-closed.json'
@@ -814,9 +819,11 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
             if (not resuming or transfer.get('package_id') != manifest['package_id']
                     or transfer.get('transferred_to') != str(destination / 'journal')
                     or transfer.get('stream_id') != manifest['owners']['journal']['checkpoint']['stream_id']):
-                raise ValueError('recovery.writer_already_transferred')
+                raise StratboxValueError('recovery.writer_already_transferred')
         _verify_dependencies(root, dict(providers or {}), limits)
         destination.mkdir(exist_ok=resuming)
+        from stratbox.core.storage.schema import ensure_directory_schema
+        ensure_directory_schema(destination, 'profile', ignored=('profile.lock',))
         if not resuming:
             progress = {'package_id': manifest['package_id'], 'phase': 'copy'}
             _write_json(marker, progress, limits.max_manifest_bytes)
@@ -828,7 +835,7 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
                     if outgoing.exists():
                         replay_owner = name == 'source-state.sqlite' or name.startswith(('journal/', 'notifications/'))
                         if (not replay_owner or progress.get('phase', 'copy') == 'copy') and _file_identity(outgoing, limits.max_file_bytes) != expected:
-                            raise ValueError('recovery.partial_owner_changed')
+                            raise StratboxValueError('recovery.partial_owner_changed')
                     else:
                         _restore_file(_relative(root, name), outgoing, limits, expected)
             progress = {**progress, 'phase': 'journal_merging'}
@@ -845,7 +852,7 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
                     max_hot_bytes=config['max_hot_bytes'])
                 metadata = effects.recovery_metadata()
                 if metadata['namespace_state'] != 'closed' or metadata['recovery_manifest_id'] != manifest['package_id']:
-                    raise ValueError('recovery.partial_effect_owner_conflict')
+                    raise StratboxValueError('recovery.partial_effect_owner_conflict')
                 # A resumed restore must still represent this captured exact
                 # authority. Any intervening original settlement requires a
                 # fresh explicit restore instead of an unnoticed mixed cut.
@@ -855,12 +862,12 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
                 while page := current.page(after=after, limit=256):
                     for item in page:
                         if effects.get(item['effect_id']) != current.get(item['effect_id']):
-                            raise ValueError('recovery.partial_effect_authority_changed')
+                            raise StratboxValueError('recovery.partial_effect_authority_changed')
                         seen += 1
                     after = page[-1]['effect_id']
                 existing = effects.recovery_metadata()
                 if seen != sum(existing[name] for name in ('unknown_count', 'confirmed_count', 'rejected_count')):
-                    raise ValueError('recovery.partial_effect_authority_changed')
+                    raise StratboxValueError('recovery.partial_effect_authority_changed')
             else:
                 effects = FileEffectState.restore_checkpoint(authoritative_effects, destination / 'effects',
                     recovery_manifest_id=manifest['package_id'], admitted_types=admitted_types)
@@ -868,7 +875,7 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
             if 'datasets' in result:
                 for role in ('dataset_reader', 'dataset_writer'):
                     if role in result and result[role] is not result['datasets']:
-                        raise ValueError('recovery.dataset_owner_role_conflict')
+                        raise StratboxValueError('recovery.dataset_owner_role_conflict')
                     result[role] = result['datasets']
             result['effect_state'] = effects
             state = SQLiteSourceState(destination / 'source-state.sqlite',
@@ -881,7 +888,7 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
             if (len(restored_checkpoints) != 1 or restored_checkpoints[0]['stream_id'] != stream_id
                     or not cutoff <= restored_checkpoints[0]['applied_through'] <= recovered_tail
                     or not restored_checkpoints[0]['coverage_complete']):
-                raise ValueError('recovery.projection_owner_conflict')
+                raise StratboxValueError('recovery.projection_owner_conflict')
             if 'notification_state' in manifest['owners']:
                 config = manifest['owners']['notification_state']
                 notification_checkpoint, recovered_notifications, expected_notification = _verified_notification_checkpoint(
@@ -890,20 +897,20 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
                 result['notification_state'] = FileNotificationState(destination / 'notifications',
                     capacity=config['capacity'], history_limit=config['history_limit'])
                 if _notification_metadata(result['notification_state'].recovery_metadata()) != expected_notification:
-                    raise ValueError('recovery.notification_owner_conflict')
+                    raise StratboxValueError('recovery.notification_owner_conflict')
             journal = FileJournal(destination / 'journal',
                 max_record_bytes=manifest['owners']['journal']['max_record_bytes'])
             cleanup.callback(journal.close)
             if journal.stream_id != stream_id or journal.checkpoint().tail != recovered_tail:
-                raise ValueError('recovery.journal_owner_conflict')
+                raise StratboxValueError('recovery.journal_owner_conflict')
             checkpoint = state.checkpoint(stream_id)
             while checkpoint.applied_through < recovered_tail:
                 before = checkpoint.applied_through
                 checkpoint = SourceStateIndex(state).advance(journal, max_pages=1000, page_limit=1000)
                 if checkpoint.applied_through <= before:
-                    raise ValueError('recovery.projection_replay_incomplete')
+                    raise StratboxValueError('recovery.projection_replay_incomplete')
             if checkpoint.applied_through != recovered_tail:
-                raise ValueError('recovery.projection_replay_incomplete')
+                raise StratboxValueError('recovery.projection_replay_incomplete')
             # Acquire the transferred writer even for an empty/no-new-facts cut.
             journal._before_mutation()
             _verify_projected_references(state, effects, result, limits)

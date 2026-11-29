@@ -7,14 +7,19 @@ prove a conditional replacement, move, or deletion happened under its intended
 preconditions. This module admits evidence, not a global exactly-once promise.
 """
 from __future__ import annotations
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 
 from collections.abc import Mapping
 from dataclasses import dataclass, fields
 from datetime import datetime, timezone
 import json
 
-from stratbox.shared.data.materials import NamedEffectIntent, NamedMaterialReceipt
-from stratbox.shared.data.values import ImmutableMaterialRef, SnapshotRef, canonical_tree, fingerprint, immutable
+from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.datasets.models import SnapshotRef
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.immutable import immutable
 
 
 @dataclass(frozen=True)
@@ -44,7 +49,7 @@ def evidence_summary(evidence):
     if evidence is None:
         return None
     if not isinstance(evidence, EffectEvidence):
-        raise TypeError('effect.typed_evidence_required')
+        raise StratboxTypeError('effect.typed_evidence_required')
     return immutable({item.name: getattr(evidence, item.name)
                       for item in fields(evidence) if item.name != 'payload'})
 
@@ -178,7 +183,7 @@ def admit_evidence(expected, observed, *, source='action'):
     an earlier uncertain external mutation did not happen.
     """
     if source not in {'action', 'lookup'}:
-        raise ValueError('effect.evidence_source_invalid')
+        raise StratboxValueError('effect.evidence_source_invalid')
     statuses = []
     # A wrapper is evidence about its payload, never a way to hide a lower
     # confidence or contradictory status inside that payload. Inspect every

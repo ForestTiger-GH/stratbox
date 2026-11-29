@@ -1,18 +1,24 @@
 """Publication identification from explicit supplied index evidence."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 
 from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
-from stratbox.shared.data.values import (Assessment, AssetSelection, IdentifiedMaterial, Material,
-    PublicationAsset, PublicationListing, RequestSpec, UpdateAssessment, fingerprint)
+from stratbox.shared.data.assessment import Assessment, UpdateAssessment
+from stratbox.shared.data.publications import AssetSelection, PublicationAsset, PublicationListing
+from stratbox.shared.data.materials.attribution import IdentifiedMaterial
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.acquisition import RequestSpec
+from stratbox.shared.data.codecs.identity import fingerprint
 from ..common.publication_rules import FamilyRule, parse_issue
 from .links import parse_page_links
 
 
 @dataclass(frozen=True)
 class PublicationRules:
+    __semantic_type_id__ = 'domain.rosstat.methods.publications.publication_rules'
     source_id: str
     landing_url: str
     formats: frozenset[str]
@@ -25,9 +31,9 @@ def request(inputs, settings: PublicationRules, context):
     selection = inputs.get("selection")
     if selection is not None:
         if not isinstance(selection, AssetSelection) or not selection.assessment.complete or len(selection.entries) != 1:
-            raise ValueError("rosstat.request_single_qualified_asset_required")
+            raise StratboxValueError("rosstat.request_single_qualified_asset_required")
         if locator is not None and locator != selection.entries[0]:
-            raise ValueError("rosstat.asset_identity_conflict")
+            raise StratboxValueError("rosstat.asset_identity_conflict")
         locator = selection.entries[0]
     query = inputs.get("query")
     parameters = dict(context.parameters)
@@ -35,19 +41,19 @@ def request(inputs, settings: PublicationRules, context):
         parameters.update(query)
     role = parameters.get("role", "asset" if isinstance(locator, PublicationAsset) else "index")
     if role not in {"index", "asset"}:
-        raise ValueError("rosstat.request_role_invalid")
+        raise StratboxValueError("rosstat.request_role_invalid")
     if role == "index" and isinstance(locator, PublicationAsset):
-        raise ValueError("rosstat.index_asset_conflict")
+        raise StratboxValueError("rosstat.index_asset_conflict")
     if role == "asset" and not isinstance(locator, PublicationAsset):
-        raise ValueError("rosstat.request_asset_required")
+        raise StratboxValueError("rosstat.request_asset_required")
     if isinstance(locator, PublicationAsset):
         if locator.source_id != settings.source_id or locator.format not in settings.formats:
-            raise ValueError("rosstat.asset_source_conflict")
+            raise StratboxValueError("rosstat.asset_source_conflict")
         name = PurePosixPath(urlsplit(locator.locator).path).name
         parsed_issue, _, conflicts = parse_issue(settings.issue_rule, name, str(locator.metadata.get("label", "")))
         parsed_asset, _, _ = settings.issue_rule.asset_id(str(locator.metadata.get("label", "")), name)
         if conflicts or parsed_issue != locator.issue_id or parsed_asset != locator.asset_id:
-            raise ValueError("rosstat.asset_identity_conflict")
+            raise StratboxValueError("rosstat.asset_identity_conflict")
         url, issue, asset = locator.locator, locator.issue_id, locator.asset_id
         format = locator.format
     else:
@@ -55,7 +61,7 @@ def request(inputs, settings: PublicationRules, context):
         issue, asset = "", "index"
         format = "html"
     if not _official(url) or (asset != "index" and not _file_url(url)):
-        raise ValueError("rosstat.official_url_required")
+        raise StratboxValueError("rosstat.official_url_required")
     return {"request": RequestSpec(url, max_bytes=int(context.parameters.get("max_bytes", 100 * 1024 * 1024)),
         source_id=settings.source_id if role == "asset" else settings.source_id + ".index",
         metadata={"issue_id": issue, "asset_id": asset, "format": format, "role": role})}
@@ -76,11 +82,11 @@ def _file_url(url):
 def scan(inputs, settings: PublicationRules, context):
     material = inputs["index"]
     if not isinstance(material, Material):
-        raise TypeError("rosstat.index_material_required")
+        raise StratboxTypeError("rosstat.index_material_required")
     if material.source_id not in {None, settings.source_id, settings.source_id + ".index"}:
-        raise ValueError("rosstat.index_source_conflict")
+        raise StratboxValueError("rosstat.index_source_conflict")
     if material.media_type not in {"text/html", "application/xhtml+xml", "application/octet-stream"}:
-        raise ValueError("rosstat.index_media_type_invalid")
+        raise StratboxValueError("rosstat.index_media_type_invalid")
     links = parse_page_links(material.data.decode(material.charset or "utf-8"), settings.landing_url, _official)
     entries, findings = [], []
     for link in links:
@@ -117,7 +123,7 @@ def scan(inputs, settings: PublicationRules, context):
 def select(inputs, settings: PublicationRules, context):
     listing = inputs["listing"]
     if not isinstance(listing, PublicationListing) or listing.domain_id != "rosstat":
-        raise TypeError("rosstat.publication_listing_required")
+        raise StratboxTypeError("rosstat.publication_listing_required")
     from stratbox.shared.data.selection import IssueQuery, issue_query, select_publication_assets
     keys = set(IssueQuery.__dataclass_fields__) | {"source_id", "asset_id", "issue_id", "issue", "as_of", "periods", "format", "locator", "url"}
     query = issue_query(inputs.get("query", {key: value for key, value in context.parameters.items() if key in keys}))
@@ -128,13 +134,13 @@ def select(inputs, settings: PublicationRules, context):
 
 
 def assess(inputs, settings, context):
-    from stratbox.shared.data.materials import StagedMaterialRef
-    from stratbox.shared.data.values import ImmutableMaterialRef
+    from stratbox.shared.data.materials.carriers import StagedMaterialRef
+    from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
     materials = (Material, IdentifiedMaterial, ImmutableMaterialRef, StagedMaterialRef)
     evidence, baseline = inputs["evidence"], inputs.get("baseline")
     for value in (evidence, baseline):
         if isinstance(value, materials) and value.source_id not in {None, settings.source_id}:
-            raise ValueError("rosstat.source_comparison_conflict")
+            raise StratboxValueError("rosstat.source_comparison_conflict")
     from stratbox.core.commands.publications import retained_validation_assessment
     retained = retained_validation_assessment(inputs, context)
     if retained is not None:
@@ -158,12 +164,12 @@ def assess(inputs, settings, context):
         state = "first_seen" if baseline is None else "unknown" if previous is None else "unchanged" if previous == candidate else "changed"
         return {"assessment": UpdateAssessment(state, "exact_material_bytes", predecessor=previous, candidate=candidate)}
     if not isinstance(evidence, PublicationListing):
-        raise TypeError("rosstat.source_evidence_required")
+        raise StratboxTypeError("rosstat.source_evidence_required")
     if evidence.domain_id != "rosstat" or isinstance(baseline, PublicationListing) and baseline.domain_id != "rosstat":
-        raise ValueError("rosstat.publication_listing_required")
+        raise StratboxValueError("rosstat.publication_listing_required")
     scope = context.parameters.get("comparison_scope", "selected")
     if scope not in {"selected", "feed"}:
-        raise ValueError("rosstat.comparison_scope_invalid")
+        raise StratboxValueError("rosstat.comparison_scope_invalid")
     def members(value):
         entries = value.entries
         if scope == "selected":

@@ -4,7 +4,10 @@ from decimal import Decimal
 import pytest
 
 from stratbox.core.storage.datasets import FileDatasetStore
-from stratbox.shared.data.values import Assessment,SourceDataset,canonical_tree,restore_tree
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.identity import ByteIdentity
 
 
@@ -39,10 +42,10 @@ def test_retention_preserves_order_and_never_aggregates_duplicate_records():
 
 def test_retention_rejects_missing_required_components_and_hidden_scalar_channels():
     encoded=canonical_tree(batch())
-    del encoded["fields"]["rows"]
+    del encoded["value"]["fields"]["rows"]
     with pytest.raises((TypeError,ValueError)):restore_tree(encoded)
     encoded=canonical_tree(batch())
-    first=encoded["fields"]["rows"]["tuple"][0]["mapping"]
+    first=encoded["value"]["fields"]["rows"]["tuple"][0]["mapping"]
     scalar=next(value for key,value in first if key=="value")
     scalar["hidden_integer"]=1
     with pytest.raises(ValueError,match="envelope_not_admitted"):restore_tree(encoded)

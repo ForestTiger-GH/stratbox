@@ -11,7 +11,7 @@ Select extras for the actual work: `http` supplies Requests transport; `datafram
 ```python
 from pathlib import Path
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 original = Material(Path('statistics.json').read_bytes(), 'application/json', 'fns.sme')
 with StrategyBox() as box:

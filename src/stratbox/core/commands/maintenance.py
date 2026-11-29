@@ -12,8 +12,9 @@ from stratbox.core.formats.archives.members import ArchiveLimits, open_zip_strea
 from stratbox.core.formats.archives.store import validate_output_names
 from stratbox.core.storage.filestore import MutationRejected
 from stratbox.core.storage.readable import open_provider, scan_identity
-from stratbox.shared.data.materials import NamedEffectIntent, NamedMaterialReceipt
-from stratbox.shared.data.values import ImmutableMaterialRef, fingerprint
+from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
 from ._physical import open_material
 from ._settings import _get, _option
@@ -192,11 +193,12 @@ def _perform(intent, effect_id, context):
         operation=intent.operation, guarantee="guarded_conditional_transition")
 
 
-def _outcome(action, ordinal, outcome, *, receipt=None, findings=(), blocked_by=()):
+def _outcome(action, ordinal, outcome, *, receipt=None, findings=(), blocked_by=(), diagnostic_refs=()):
     return {"action_id": action["action_id"], "ordinal": ordinal, "operation": action["operation"],
         "source": action["source"], "destination": action["destination"], "depends_on": action["depends_on"],
         "outcome": outcome, "effect_id": getattr(receipt, "effect_id", None),
-        "effect_state": getattr(receipt, "status", None), "findings": tuple(findings), "blocked_by": tuple(blocked_by)}
+        "effect_state": getattr(receipt, "status", None), "findings": tuple(findings), "blocked_by": tuple(blocked_by),
+        "diagnostic_refs":tuple(dict.fromkeys((*getattr(receipt,'diagnostic_refs',()),*diagnostic_refs)))}
 
 
 def material_maintenance_apply(inputs, settings, context):
@@ -267,12 +269,15 @@ def material_maintenance_apply(inputs, settings, context):
                     report = _outcome(action, ordinal, "succeeded", receipt=receipt)
             except Exception as error:
                 cancelled = getattr(error, "outcome", None) == "cancelled"
+                occurrence = context.diagnostic(error,stage='maintenance')
                 report = _outcome(action, ordinal, "cancelled" if cancelled else "failed",
-                    receipt=receipt, findings=(error_code(error),))
+                    receipt=receipt, findings=(occurrence.code,),diagnostic_refs=(occurrence.diagnostic_id,))
         outcomes.append(report)
         completed[action["action_id"]] = report["outcome"]
     states = set(completed.values())
     outcome = "unknown" if "unknown" in states else "cancelled" if cancelled else (
         "succeeded" if states <= {"succeeded"} else "partial" if "succeeded" in states else "failed")
     findings = tuple(dict.fromkeys(finding for report in outcomes for finding in report["findings"]))
-    return CommandCompletion({"receipts": tuple(receipts), "outcomes": tuple(outcomes)}, outcome=outcome, findings=findings)
+    from stratbox.shared.errors import ErrorRef
+    return CommandCompletion({"receipts": tuple(receipts), "outcomes": tuple(outcomes)},
+        outcome=outcome, findings=tuple(ErrorRef(code) for code in findings))

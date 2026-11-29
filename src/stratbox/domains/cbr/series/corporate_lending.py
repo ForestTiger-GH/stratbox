@@ -1,4 +1,6 @@
 """Explicit Bank of Russia corporate_lending source records and action settings."""
+from stratbox.domains.cbr._error_contracts import METHODS_ACTIONS_INDUSTRIES_EXTRACT, METHODS_ACTIONS_INDUSTRIES_INTERPRET, METHODS_ACTIONS_INDUSTRIES_VALIDATE, METHODS_ACTIONS_OBSERVATIONS_ALIGN, METHODS_ACTIONS_OBSERVATIONS_VALIDATE, METHODS_ACTIONS_PUBLICATIONS_ASSESS, METHODS_ACTIONS_PUBLICATIONS_IDENTIFY, METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST, METHODS_ACTIONS_PUBLICATIONS_SCAN, METHODS_ACTIONS_PUBLICATIONS_SELECT, METHODS_ACTIONS_SERIALIZATION_DECODE, METHODS_ACTIONS_SERIALIZATION_ENCODE, METHODS_ACTIONS_STATISTICS_EXTRACT, METHODS_ACTIONS_STATISTICS_INTERPRET
+from stratbox.actions.model.parameter_profiles import parameter_contracts
 from types import MappingProxyType
 from stratbox.actions.model.domains import SeriesSpec, CommandSpec, Applicability
 from stratbox.actions.model.methods import MethodRef
@@ -26,44 +28,44 @@ CORP_DEBT_A = SeriesSpec(
     publication=CORP_DEBT_A_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             CORP_DEBT_A_PUBLICATION, Applicability(source_ids=frozenset({CORP_DEBT_A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             CORP_DEBT_A_PUBLICATION, Applicability(source_ids=frozenset({CORP_DEBT_A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             CORP_DEBT_A_PUBLICATION, Applicability(source_ids=frozenset({CORP_DEBT_A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             CORP_DEBT_A_PUBLICATION, Applicability(source_ids=frozenset({CORP_DEBT_A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(CORP_DEBT_A_PUBLICATION.series_id, CORP_DEBT_A_PUBLICATION.formats, issue_required=CORP_DEBT_A_PUBLICATION.issue_model == 'dated', locator=CORP_DEBT_A_PUBLICATION.locator, filename_pattern=CORP_DEBT_A_PUBLICATION.filename_pattern, publication_kind=CORP_DEBT_A_PUBLICATION.kind), Applicability(source_ids=frozenset({CORP_DEBT_A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(CORP_DEBT_A_PUBLICATION.series_id, CORP_DEBT_A_PUBLICATION.formats, issue_required=CORP_DEBT_A_PUBLICATION.issue_model == 'dated', locator=CORP_DEBT_A_PUBLICATION.locator, filename_pattern=CORP_DEBT_A_PUBLICATION.filename_pattern, publication_kind=CORP_DEBT_A_PUBLICATION.kind), Applicability(source_ids=frozenset({CORP_DEBT_A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(CORP_DEBT_A_PUBLICATION.series_id), Applicability(source_ids=frozenset({CORP_DEBT_A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             CORP_DEBT_A_TABLE, Applicability(source_ids=frozenset({CORP_DEBT_A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             CORP_DEBT_A_TABLE, Applicability(source_ids=frozenset({CORP_DEBT_A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -86,44 +88,44 @@ CORP_DEBT_C = SeriesSpec(
     publication=CORP_DEBT_C_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             CORP_DEBT_C_PUBLICATION, Applicability(source_ids=frozenset({CORP_DEBT_C_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             CORP_DEBT_C_PUBLICATION, Applicability(source_ids=frozenset({CORP_DEBT_C_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             CORP_DEBT_C_PUBLICATION, Applicability(source_ids=frozenset({CORP_DEBT_C_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             CORP_DEBT_C_PUBLICATION, Applicability(source_ids=frozenset({CORP_DEBT_C_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(CORP_DEBT_C_PUBLICATION.series_id, CORP_DEBT_C_PUBLICATION.formats, issue_required=CORP_DEBT_C_PUBLICATION.issue_model == 'dated', locator=CORP_DEBT_C_PUBLICATION.locator, filename_pattern=CORP_DEBT_C_PUBLICATION.filename_pattern, publication_kind=CORP_DEBT_C_PUBLICATION.kind), Applicability(source_ids=frozenset({CORP_DEBT_C_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(CORP_DEBT_C_PUBLICATION.series_id, CORP_DEBT_C_PUBLICATION.formats, issue_required=CORP_DEBT_C_PUBLICATION.issue_model == 'dated', locator=CORP_DEBT_C_PUBLICATION.locator, filename_pattern=CORP_DEBT_C_PUBLICATION.filename_pattern, publication_kind=CORP_DEBT_C_PUBLICATION.kind), Applicability(source_ids=frozenset({CORP_DEBT_C_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(CORP_DEBT_C_PUBLICATION.series_id), Applicability(source_ids=frozenset({CORP_DEBT_C_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             CORP_DEBT_C_TABLE, Applicability(source_ids=frozenset({CORP_DEBT_C_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             CORP_DEBT_C_TABLE, Applicability(source_ids=frozenset({CORP_DEBT_C_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -146,44 +148,44 @@ CORP_DEBT_SUBJ = SeriesSpec(
     publication=CORP_DEBT_SUBJ_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             CORP_DEBT_SUBJ_PUBLICATION, Applicability(source_ids=frozenset({CORP_DEBT_SUBJ_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             CORP_DEBT_SUBJ_PUBLICATION, Applicability(source_ids=frozenset({CORP_DEBT_SUBJ_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             CORP_DEBT_SUBJ_PUBLICATION, Applicability(source_ids=frozenset({CORP_DEBT_SUBJ_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             CORP_DEBT_SUBJ_PUBLICATION, Applicability(source_ids=frozenset({CORP_DEBT_SUBJ_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(CORP_DEBT_SUBJ_PUBLICATION.series_id, CORP_DEBT_SUBJ_PUBLICATION.formats, issue_required=CORP_DEBT_SUBJ_PUBLICATION.issue_model == 'dated', locator=CORP_DEBT_SUBJ_PUBLICATION.locator, filename_pattern=CORP_DEBT_SUBJ_PUBLICATION.filename_pattern, publication_kind=CORP_DEBT_SUBJ_PUBLICATION.kind), Applicability(source_ids=frozenset({CORP_DEBT_SUBJ_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(CORP_DEBT_SUBJ_PUBLICATION.series_id, CORP_DEBT_SUBJ_PUBLICATION.formats, issue_required=CORP_DEBT_SUBJ_PUBLICATION.issue_model == 'dated', locator=CORP_DEBT_SUBJ_PUBLICATION.locator, filename_pattern=CORP_DEBT_SUBJ_PUBLICATION.filename_pattern, publication_kind=CORP_DEBT_SUBJ_PUBLICATION.kind), Applicability(source_ids=frozenset({CORP_DEBT_SUBJ_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(CORP_DEBT_SUBJ_PUBLICATION.series_id), Applicability(source_ids=frozenset({CORP_DEBT_SUBJ_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             CORP_DEBT_SUBJ_TABLE, Applicability(source_ids=frozenset({CORP_DEBT_SUBJ_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             CORP_DEBT_SUBJ_TABLE, Applicability(source_ids=frozenset({CORP_DEBT_SUBJ_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -203,44 +205,44 @@ CORP_NEW_LOANS_A = SeriesSpec(
     publication=CORP_NEW_LOANS_A_PUBLICATION,
     semantics=Semantics('credit_issuance_flow', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             CORP_NEW_LOANS_A_PUBLICATION, Applicability(source_ids=frozenset({CORP_NEW_LOANS_A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             CORP_NEW_LOANS_A_PUBLICATION, Applicability(source_ids=frozenset({CORP_NEW_LOANS_A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             CORP_NEW_LOANS_A_PUBLICATION, Applicability(source_ids=frozenset({CORP_NEW_LOANS_A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             CORP_NEW_LOANS_A_PUBLICATION, Applicability(source_ids=frozenset({CORP_NEW_LOANS_A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(CORP_NEW_LOANS_A_PUBLICATION.series_id, CORP_NEW_LOANS_A_PUBLICATION.formats, issue_required=CORP_NEW_LOANS_A_PUBLICATION.issue_model == 'dated', locator=CORP_NEW_LOANS_A_PUBLICATION.locator, filename_pattern=CORP_NEW_LOANS_A_PUBLICATION.filename_pattern, publication_kind=CORP_NEW_LOANS_A_PUBLICATION.kind), Applicability(source_ids=frozenset({CORP_NEW_LOANS_A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(CORP_NEW_LOANS_A_PUBLICATION.series_id, CORP_NEW_LOANS_A_PUBLICATION.formats, issue_required=CORP_NEW_LOANS_A_PUBLICATION.issue_model == 'dated', locator=CORP_NEW_LOANS_A_PUBLICATION.locator, filename_pattern=CORP_NEW_LOANS_A_PUBLICATION.filename_pattern, publication_kind=CORP_NEW_LOANS_A_PUBLICATION.kind), Applicability(source_ids=frozenset({CORP_NEW_LOANS_A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(CORP_NEW_LOANS_A_PUBLICATION.series_id), Applicability(source_ids=frozenset({CORP_NEW_LOANS_A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             CORP_NEW_LOANS_A_TABLE, Applicability(source_ids=frozenset({CORP_NEW_LOANS_A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             CORP_NEW_LOANS_A_TABLE, Applicability(source_ids=frozenset({CORP_NEW_LOANS_A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -260,44 +262,44 @@ CORP_NEW_LOANS_C = SeriesSpec(
     publication=CORP_NEW_LOANS_C_PUBLICATION,
     semantics=Semantics('credit_issuance_flow', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             CORP_NEW_LOANS_C_PUBLICATION, Applicability(source_ids=frozenset({CORP_NEW_LOANS_C_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             CORP_NEW_LOANS_C_PUBLICATION, Applicability(source_ids=frozenset({CORP_NEW_LOANS_C_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             CORP_NEW_LOANS_C_PUBLICATION, Applicability(source_ids=frozenset({CORP_NEW_LOANS_C_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             CORP_NEW_LOANS_C_PUBLICATION, Applicability(source_ids=frozenset({CORP_NEW_LOANS_C_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(CORP_NEW_LOANS_C_PUBLICATION.series_id, CORP_NEW_LOANS_C_PUBLICATION.formats, issue_required=CORP_NEW_LOANS_C_PUBLICATION.issue_model == 'dated', locator=CORP_NEW_LOANS_C_PUBLICATION.locator, filename_pattern=CORP_NEW_LOANS_C_PUBLICATION.filename_pattern, publication_kind=CORP_NEW_LOANS_C_PUBLICATION.kind), Applicability(source_ids=frozenset({CORP_NEW_LOANS_C_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(CORP_NEW_LOANS_C_PUBLICATION.series_id, CORP_NEW_LOANS_C_PUBLICATION.formats, issue_required=CORP_NEW_LOANS_C_PUBLICATION.issue_model == 'dated', locator=CORP_NEW_LOANS_C_PUBLICATION.locator, filename_pattern=CORP_NEW_LOANS_C_PUBLICATION.filename_pattern, publication_kind=CORP_NEW_LOANS_C_PUBLICATION.kind), Applicability(source_ids=frozenset({CORP_NEW_LOANS_C_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(CORP_NEW_LOANS_C_PUBLICATION.series_id), Applicability(source_ids=frozenset({CORP_NEW_LOANS_C_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             CORP_NEW_LOANS_C_TABLE, Applicability(source_ids=frozenset({CORP_NEW_LOANS_C_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             CORP_NEW_LOANS_C_TABLE, Applicability(source_ids=frozenset({CORP_NEW_LOANS_C_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -311,44 +313,44 @@ DEBT_0105A = SeriesSpec(
     publication=DEBT_0105A_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             DEBT_0105A_PUBLICATION, Applicability(source_ids=frozenset({DEBT_0105A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             DEBT_0105A_PUBLICATION, Applicability(source_ids=frozenset({DEBT_0105A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             DEBT_0105A_PUBLICATION, Applicability(source_ids=frozenset({DEBT_0105A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             DEBT_0105A_PUBLICATION, Applicability(source_ids=frozenset({DEBT_0105A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(DEBT_0105A_PUBLICATION.series_id, DEBT_0105A_PUBLICATION.formats, issue_required=DEBT_0105A_PUBLICATION.issue_model == 'dated', locator=DEBT_0105A_PUBLICATION.locator, filename_pattern=DEBT_0105A_PUBLICATION.filename_pattern, publication_kind=DEBT_0105A_PUBLICATION.kind), Applicability(source_ids=frozenset({DEBT_0105A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.industries:validate"),
             SourceRequirement(DEBT_0105A_PUBLICATION.series_id, DEBT_0105A_PUBLICATION.formats, issue_required=DEBT_0105A_PUBLICATION.issue_model == 'dated', locator=DEBT_0105A_PUBLICATION.locator, filename_pattern=DEBT_0105A_PUBLICATION.filename_pattern, publication_kind=DEBT_0105A_PUBLICATION.kind), Applicability(source_ids=frozenset({DEBT_0105A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_INDUSTRIES_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(DEBT_0105A_PUBLICATION.series_id), Applicability(source_ids=frozenset({DEBT_0105A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.industries:extract"),
             DEBT_0105A_TABLE, Applicability(source_ids=frozenset({DEBT_0105A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_INDUSTRIES_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.industries:interpret"),
             DEBT_0105A_TABLE, Applicability(source_ids=frozenset({DEBT_0105A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'source_name')), direct_errors=METHODS_ACTIONS_INDUSTRIES_INTERPRET),
     }),
 )
 
@@ -366,44 +368,44 @@ FD_OKVED2 = SeriesSpec(
     publication=FD_OKVED2_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             FD_OKVED2_PUBLICATION, Applicability(source_ids=frozenset({FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             FD_OKVED2_PUBLICATION, Applicability(source_ids=frozenset({FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             FD_OKVED2_PUBLICATION, Applicability(source_ids=frozenset({FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             FD_OKVED2_PUBLICATION, Applicability(source_ids=frozenset({FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(FD_OKVED2_PUBLICATION.series_id, FD_OKVED2_PUBLICATION.formats, issue_required=FD_OKVED2_PUBLICATION.issue_model == 'dated', locator=FD_OKVED2_PUBLICATION.locator, filename_pattern=FD_OKVED2_PUBLICATION.filename_pattern, publication_kind=FD_OKVED2_PUBLICATION.kind), Applicability(source_ids=frozenset({FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(FD_OKVED2_PUBLICATION.series_id, FD_OKVED2_PUBLICATION.formats, issue_required=FD_OKVED2_PUBLICATION.issue_model == 'dated', locator=FD_OKVED2_PUBLICATION.locator, filename_pattern=FD_OKVED2_PUBLICATION.filename_pattern, publication_kind=FD_OKVED2_PUBLICATION.kind), Applicability(source_ids=frozenset({FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(FD_OKVED2_PUBLICATION.series_id), Applicability(source_ids=frozenset({FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             FD_OKVED2_TABLE, Applicability(source_ids=frozenset({FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             FD_OKVED2_TABLE, Applicability(source_ids=frozenset({FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -417,44 +419,44 @@ ISSUANCE_0104A = SeriesSpec(
     publication=ISSUANCE_0104A_PUBLICATION,
     semantics=Semantics('credit_issuance_flow', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             ISSUANCE_0104A_PUBLICATION, Applicability(source_ids=frozenset({ISSUANCE_0104A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             ISSUANCE_0104A_PUBLICATION, Applicability(source_ids=frozenset({ISSUANCE_0104A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             ISSUANCE_0104A_PUBLICATION, Applicability(source_ids=frozenset({ISSUANCE_0104A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             ISSUANCE_0104A_PUBLICATION, Applicability(source_ids=frozenset({ISSUANCE_0104A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(ISSUANCE_0104A_PUBLICATION.series_id, ISSUANCE_0104A_PUBLICATION.formats, issue_required=ISSUANCE_0104A_PUBLICATION.issue_model == 'dated', locator=ISSUANCE_0104A_PUBLICATION.locator, filename_pattern=ISSUANCE_0104A_PUBLICATION.filename_pattern, publication_kind=ISSUANCE_0104A_PUBLICATION.kind), Applicability(source_ids=frozenset({ISSUANCE_0104A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.industries:validate"),
             SourceRequirement(ISSUANCE_0104A_PUBLICATION.series_id, ISSUANCE_0104A_PUBLICATION.formats, issue_required=ISSUANCE_0104A_PUBLICATION.issue_model == 'dated', locator=ISSUANCE_0104A_PUBLICATION.locator, filename_pattern=ISSUANCE_0104A_PUBLICATION.filename_pattern, publication_kind=ISSUANCE_0104A_PUBLICATION.kind), Applicability(source_ids=frozenset({ISSUANCE_0104A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_INDUSTRIES_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(ISSUANCE_0104A_PUBLICATION.series_id), Applicability(source_ids=frozenset({ISSUANCE_0104A_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.industries:extract"),
             ISSUANCE_0104A_TABLE, Applicability(source_ids=frozenset({ISSUANCE_0104A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_INDUSTRIES_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.industries:interpret"),
             ISSUANCE_0104A_TABLE, Applicability(source_ids=frozenset({ISSUANCE_0104A_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'source_name')), direct_errors=METHODS_ACTIONS_INDUSTRIES_INTERPRET),
     }),
 )
 
@@ -472,44 +474,44 @@ SME_BORROWERS_INFO = SeriesSpec(
     publication=SME_BORROWERS_INFO_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             SME_BORROWERS_INFO_PUBLICATION, Applicability(source_ids=frozenset({SME_BORROWERS_INFO_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             SME_BORROWERS_INFO_PUBLICATION, Applicability(source_ids=frozenset({SME_BORROWERS_INFO_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             SME_BORROWERS_INFO_PUBLICATION, Applicability(source_ids=frozenset({SME_BORROWERS_INFO_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             SME_BORROWERS_INFO_PUBLICATION, Applicability(source_ids=frozenset({SME_BORROWERS_INFO_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(SME_BORROWERS_INFO_PUBLICATION.series_id, SME_BORROWERS_INFO_PUBLICATION.formats, issue_required=SME_BORROWERS_INFO_PUBLICATION.issue_model == 'dated', locator=SME_BORROWERS_INFO_PUBLICATION.locator, filename_pattern=SME_BORROWERS_INFO_PUBLICATION.filename_pattern, publication_kind=SME_BORROWERS_INFO_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_BORROWERS_INFO_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(SME_BORROWERS_INFO_PUBLICATION.series_id, SME_BORROWERS_INFO_PUBLICATION.formats, issue_required=SME_BORROWERS_INFO_PUBLICATION.issue_model == 'dated', locator=SME_BORROWERS_INFO_PUBLICATION.locator, filename_pattern=SME_BORROWERS_INFO_PUBLICATION.filename_pattern, publication_kind=SME_BORROWERS_INFO_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_BORROWERS_INFO_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(SME_BORROWERS_INFO_PUBLICATION.series_id), Applicability(source_ids=frozenset({SME_BORROWERS_INFO_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             SME_BORROWERS_INFO_TABLE, Applicability(source_ids=frozenset({SME_BORROWERS_INFO_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             SME_BORROWERS_INFO_TABLE, Applicability(source_ids=frozenset({SME_BORROWERS_INFO_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -529,44 +531,44 @@ SME_BY_ACTIVITY = SeriesSpec(
     publication=SME_BY_ACTIVITY_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             SME_BY_ACTIVITY_PUBLICATION, Applicability(source_ids=frozenset({SME_BY_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             SME_BY_ACTIVITY_PUBLICATION, Applicability(source_ids=frozenset({SME_BY_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             SME_BY_ACTIVITY_PUBLICATION, Applicability(source_ids=frozenset({SME_BY_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             SME_BY_ACTIVITY_PUBLICATION, Applicability(source_ids=frozenset({SME_BY_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(SME_BY_ACTIVITY_PUBLICATION.series_id, SME_BY_ACTIVITY_PUBLICATION.formats, issue_required=SME_BY_ACTIVITY_PUBLICATION.issue_model == 'dated', locator=SME_BY_ACTIVITY_PUBLICATION.locator, filename_pattern=SME_BY_ACTIVITY_PUBLICATION.filename_pattern, publication_kind=SME_BY_ACTIVITY_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_BY_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(SME_BY_ACTIVITY_PUBLICATION.series_id, SME_BY_ACTIVITY_PUBLICATION.formats, issue_required=SME_BY_ACTIVITY_PUBLICATION.issue_model == 'dated', locator=SME_BY_ACTIVITY_PUBLICATION.locator, filename_pattern=SME_BY_ACTIVITY_PUBLICATION.filename_pattern, publication_kind=SME_BY_ACTIVITY_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_BY_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(SME_BY_ACTIVITY_PUBLICATION.series_id), Applicability(source_ids=frozenset({SME_BY_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             SME_BY_ACTIVITY_TABLE, Applicability(source_ids=frozenset({SME_BY_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             SME_BY_ACTIVITY_TABLE, Applicability(source_ids=frozenset({SME_BY_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -589,44 +591,44 @@ SME_DEBT = SeriesSpec(
     publication=SME_DEBT_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             SME_DEBT_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             SME_DEBT_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             SME_DEBT_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             SME_DEBT_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(SME_DEBT_PUBLICATION.series_id, SME_DEBT_PUBLICATION.formats, issue_required=SME_DEBT_PUBLICATION.issue_model == 'dated', locator=SME_DEBT_PUBLICATION.locator, filename_pattern=SME_DEBT_PUBLICATION.filename_pattern, publication_kind=SME_DEBT_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_DEBT_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(SME_DEBT_PUBLICATION.series_id, SME_DEBT_PUBLICATION.formats, issue_required=SME_DEBT_PUBLICATION.issue_model == 'dated', locator=SME_DEBT_PUBLICATION.locator, filename_pattern=SME_DEBT_PUBLICATION.filename_pattern, publication_kind=SME_DEBT_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_DEBT_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(SME_DEBT_PUBLICATION.series_id), Applicability(source_ids=frozenset({SME_DEBT_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             SME_DEBT_TABLE, Applicability(source_ids=frozenset({SME_DEBT_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             SME_DEBT_TABLE, Applicability(source_ids=frozenset({SME_DEBT_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -649,44 +651,44 @@ SME_DEBT_ACTIVITY = SeriesSpec(
     publication=SME_DEBT_ACTIVITY_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             SME_DEBT_ACTIVITY_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             SME_DEBT_ACTIVITY_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             SME_DEBT_ACTIVITY_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             SME_DEBT_ACTIVITY_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(SME_DEBT_ACTIVITY_PUBLICATION.series_id, SME_DEBT_ACTIVITY_PUBLICATION.formats, issue_required=SME_DEBT_ACTIVITY_PUBLICATION.issue_model == 'dated', locator=SME_DEBT_ACTIVITY_PUBLICATION.locator, filename_pattern=SME_DEBT_ACTIVITY_PUBLICATION.filename_pattern, publication_kind=SME_DEBT_ACTIVITY_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(SME_DEBT_ACTIVITY_PUBLICATION.series_id, SME_DEBT_ACTIVITY_PUBLICATION.formats, issue_required=SME_DEBT_ACTIVITY_PUBLICATION.issue_model == 'dated', locator=SME_DEBT_ACTIVITY_PUBLICATION.locator, filename_pattern=SME_DEBT_ACTIVITY_PUBLICATION.filename_pattern, publication_kind=SME_DEBT_ACTIVITY_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(SME_DEBT_ACTIVITY_PUBLICATION.series_id), Applicability(source_ids=frozenset({SME_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             SME_DEBT_ACTIVITY_TABLE, Applicability(source_ids=frozenset({SME_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             SME_DEBT_ACTIVITY_TABLE, Applicability(source_ids=frozenset({SME_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -709,44 +711,44 @@ SME_DEBT_SUBJ_F = SeriesSpec(
     publication=SME_DEBT_SUBJ_F_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             SME_DEBT_SUBJ_F_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_SUBJ_F_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             SME_DEBT_SUBJ_F_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_SUBJ_F_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             SME_DEBT_SUBJ_F_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_SUBJ_F_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             SME_DEBT_SUBJ_F_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_SUBJ_F_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(SME_DEBT_SUBJ_F_PUBLICATION.series_id, SME_DEBT_SUBJ_F_PUBLICATION.formats, issue_required=SME_DEBT_SUBJ_F_PUBLICATION.issue_model == 'dated', locator=SME_DEBT_SUBJ_F_PUBLICATION.locator, filename_pattern=SME_DEBT_SUBJ_F_PUBLICATION.filename_pattern, publication_kind=SME_DEBT_SUBJ_F_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_DEBT_SUBJ_F_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(SME_DEBT_SUBJ_F_PUBLICATION.series_id, SME_DEBT_SUBJ_F_PUBLICATION.formats, issue_required=SME_DEBT_SUBJ_F_PUBLICATION.issue_model == 'dated', locator=SME_DEBT_SUBJ_F_PUBLICATION.locator, filename_pattern=SME_DEBT_SUBJ_F_PUBLICATION.filename_pattern, publication_kind=SME_DEBT_SUBJ_F_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_DEBT_SUBJ_F_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(SME_DEBT_SUBJ_F_PUBLICATION.series_id), Applicability(source_ids=frozenset({SME_DEBT_SUBJ_F_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             SME_DEBT_SUBJ_F_TABLE, Applicability(source_ids=frozenset({SME_DEBT_SUBJ_F_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             SME_DEBT_SUBJ_F_TABLE, Applicability(source_ids=frozenset({SME_DEBT_SUBJ_F_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -769,44 +771,44 @@ SME_DEBT_SUBJ_I = SeriesSpec(
     publication=SME_DEBT_SUBJ_I_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             SME_DEBT_SUBJ_I_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_SUBJ_I_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             SME_DEBT_SUBJ_I_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_SUBJ_I_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             SME_DEBT_SUBJ_I_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_SUBJ_I_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             SME_DEBT_SUBJ_I_PUBLICATION, Applicability(source_ids=frozenset({SME_DEBT_SUBJ_I_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(SME_DEBT_SUBJ_I_PUBLICATION.series_id, SME_DEBT_SUBJ_I_PUBLICATION.formats, issue_required=SME_DEBT_SUBJ_I_PUBLICATION.issue_model == 'dated', locator=SME_DEBT_SUBJ_I_PUBLICATION.locator, filename_pattern=SME_DEBT_SUBJ_I_PUBLICATION.filename_pattern, publication_kind=SME_DEBT_SUBJ_I_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_DEBT_SUBJ_I_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(SME_DEBT_SUBJ_I_PUBLICATION.series_id, SME_DEBT_SUBJ_I_PUBLICATION.formats, issue_required=SME_DEBT_SUBJ_I_PUBLICATION.issue_model == 'dated', locator=SME_DEBT_SUBJ_I_PUBLICATION.locator, filename_pattern=SME_DEBT_SUBJ_I_PUBLICATION.filename_pattern, publication_kind=SME_DEBT_SUBJ_I_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_DEBT_SUBJ_I_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(SME_DEBT_SUBJ_I_PUBLICATION.series_id), Applicability(source_ids=frozenset({SME_DEBT_SUBJ_I_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             SME_DEBT_SUBJ_I_TABLE, Applicability(source_ids=frozenset({SME_DEBT_SUBJ_I_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             SME_DEBT_SUBJ_I_TABLE, Applicability(source_ids=frozenset({SME_DEBT_SUBJ_I_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -824,44 +826,44 @@ SME_FD_OKVED2 = SeriesSpec(
     publication=SME_FD_OKVED2_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             SME_FD_OKVED2_PUBLICATION, Applicability(source_ids=frozenset({SME_FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             SME_FD_OKVED2_PUBLICATION, Applicability(source_ids=frozenset({SME_FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             SME_FD_OKVED2_PUBLICATION, Applicability(source_ids=frozenset({SME_FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             SME_FD_OKVED2_PUBLICATION, Applicability(source_ids=frozenset({SME_FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(SME_FD_OKVED2_PUBLICATION.series_id, SME_FD_OKVED2_PUBLICATION.formats, issue_required=SME_FD_OKVED2_PUBLICATION.issue_model == 'dated', locator=SME_FD_OKVED2_PUBLICATION.locator, filename_pattern=SME_FD_OKVED2_PUBLICATION.filename_pattern, publication_kind=SME_FD_OKVED2_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(SME_FD_OKVED2_PUBLICATION.series_id, SME_FD_OKVED2_PUBLICATION.formats, issue_required=SME_FD_OKVED2_PUBLICATION.issue_model == 'dated', locator=SME_FD_OKVED2_PUBLICATION.locator, filename_pattern=SME_FD_OKVED2_PUBLICATION.filename_pattern, publication_kind=SME_FD_OKVED2_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(SME_FD_OKVED2_PUBLICATION.series_id), Applicability(source_ids=frozenset({SME_FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             SME_FD_OKVED2_TABLE, Applicability(source_ids=frozenset({SME_FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             SME_FD_OKVED2_TABLE, Applicability(source_ids=frozenset({SME_FD_OKVED2_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -884,44 +886,44 @@ SME_IE_DEBT_ACTIVITY = SeriesSpec(
     publication=SME_IE_DEBT_ACTIVITY_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             SME_IE_DEBT_ACTIVITY_PUBLICATION, Applicability(source_ids=frozenset({SME_IE_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             SME_IE_DEBT_ACTIVITY_PUBLICATION, Applicability(source_ids=frozenset({SME_IE_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             SME_IE_DEBT_ACTIVITY_PUBLICATION, Applicability(source_ids=frozenset({SME_IE_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             SME_IE_DEBT_ACTIVITY_PUBLICATION, Applicability(source_ids=frozenset({SME_IE_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(SME_IE_DEBT_ACTIVITY_PUBLICATION.series_id, SME_IE_DEBT_ACTIVITY_PUBLICATION.formats, issue_required=SME_IE_DEBT_ACTIVITY_PUBLICATION.issue_model == 'dated', locator=SME_IE_DEBT_ACTIVITY_PUBLICATION.locator, filename_pattern=SME_IE_DEBT_ACTIVITY_PUBLICATION.filename_pattern, publication_kind=SME_IE_DEBT_ACTIVITY_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_IE_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(SME_IE_DEBT_ACTIVITY_PUBLICATION.series_id, SME_IE_DEBT_ACTIVITY_PUBLICATION.formats, issue_required=SME_IE_DEBT_ACTIVITY_PUBLICATION.issue_model == 'dated', locator=SME_IE_DEBT_ACTIVITY_PUBLICATION.locator, filename_pattern=SME_IE_DEBT_ACTIVITY_PUBLICATION.filename_pattern, publication_kind=SME_IE_DEBT_ACTIVITY_PUBLICATION.kind), Applicability(source_ids=frozenset({SME_IE_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(SME_IE_DEBT_ACTIVITY_PUBLICATION.series_id), Applicability(source_ids=frozenset({SME_IE_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             SME_IE_DEBT_ACTIVITY_TABLE, Applicability(source_ids=frozenset({SME_IE_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             SME_IE_DEBT_ACTIVITY_TABLE, Applicability(source_ids=frozenset({SME_IE_DEBT_ACTIVITY_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 
@@ -939,44 +941,44 @@ STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE = SeriesSpec(
     publication=STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION,
     semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION, Applicability(source_ids=frozenset({STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION, Applicability(source_ids=frozenset({STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION, Applicability(source_ids=frozenset({STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION, Applicability(source_ids=frozenset({STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.series_id, STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.formats, issue_required=STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.issue_model == 'dated', locator=STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.locator, filename_pattern=STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.filename_pattern, publication_kind=STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.kind), Applicability(source_ids=frozenset({STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.series_id, STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.formats, issue_required=STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.issue_model == 'dated', locator=STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.locator, filename_pattern=STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.filename_pattern, publication_kind=STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.kind), Applicability(source_ids=frozenset({STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.series_id), Applicability(source_ids=frozenset({STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_TABLE, Applicability(source_ids=frozenset({STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_TABLE, Applicability(source_ids=frozenset({STRUCTURE_BY_BENCHMARK_INTEREST_RATE_TYPE_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 

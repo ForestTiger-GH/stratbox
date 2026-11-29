@@ -2,7 +2,7 @@
 
 A subscription consumes one journal stream under an immutable selector and route. It advances only over confirmed contiguous coverage and atomically retains every selected dispatch intent before that coverage can be acknowledged to the journal. This makes omitted events, replay uncertainty and channel delivery separate facts.
 
-The implementation uses the common execution/effect service for notification actions. Scientific methods publish values and findings; they do not call delivery channels. [The operating procedure](../current-how/capability-notifications.md) specifies registration, page consumption and recovery.
+The implementation uses the common execution/effect service for notification actions. Scientific methods publish values and findings; they do not call delivery channels. [The operating procedure](../current-how/action-notifications.md) specifies registration, page consumption and recovery.
 
 ## Contents
 

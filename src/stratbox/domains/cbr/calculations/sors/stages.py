@@ -5,6 +5,7 @@ a notification. The standard operation owns the iteration and its admission.
 Mutable numerical helpers are private to one action and copied before use.
 """
 from __future__ import annotations
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from stratbox.domains.cbr.calculations.sors.fingerprints import implementation_fingerprint
 
 from copy import deepcopy
@@ -34,7 +35,7 @@ from stratbox.domains.cbr.calculations.sors.optimization.distortion import solve
 from stratbox.domains.cbr.calculations.sors.optimization.selection import run_controlled_selection
 from stratbox.domains.cbr.calculations.sors.optimization.proposals import _model_assumption_tier, _promote_rounding_optimal_buckets, _promote_selected
 from stratbox.shared.data.tables import table_identity
-from stratbox.shared.data.values import Assessment
+from stratbox.shared.data.assessment import Assessment
 
 
 def _hash(*parts):
@@ -93,15 +94,16 @@ def _config(settings, context, bundle=None):
         candidate = settings.get("config")
     if candidate is not None:
         if not isinstance(candidate, SorsRunConfig):
-            raise TypeError("sors.run_config_required")
+            raise StratboxTypeError("sors.run_config_required")
         return candidate
     if bundle is not None and bundle.as_of_date:
         return SorsRunConfig(bundle.as_of_date, publication_step=bundle.publication_step or 1.0)
-    raise ValueError("sors.run_config_required")
+    raise StratboxValueError("sors.run_config_required")
 
 
 @dataclass(frozen=True)
 class SorsModelInputs:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.stages.sors_model_inputs'
     bundle: SorsSourceBundle
     config: SorsRunConfig
     identities: tuple[str, str, str]
@@ -114,6 +116,7 @@ class SorsModelInputs:
 
 @dataclass(frozen=True)
 class SorsConstraintModel:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.stages.sors_constraint_model'
     inputs: SorsModelInputs
     quantity_graph: object = field(repr=False)
     publication_graph: object = field(repr=False)
@@ -127,6 +130,7 @@ class SorsConstraintModel:
 
 @dataclass(frozen=True)
 class SorsInferenceState:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.stages.sors_inference_state'
     model: SorsConstraintModel
     _closure: SorsIntervalClosureState = field(repr=False)
     _ledger: SorsPublicationLedger = field(repr=False)
@@ -164,6 +168,7 @@ class SorsInferenceState:
 
 @dataclass(frozen=True)
 class SorsCandidateFacts:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.stages.sors_candidate_facts'
     state_basis: str
     _ledger: SorsPublicationLedger = field(repr=False)
     events: object = field(default_factory=pd.DataFrame)
@@ -176,6 +181,7 @@ class SorsCandidateFacts:
 
 @dataclass(frozen=True)
 class SorsCompiledProblem:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.stages.sors_compiled_problem'
     state: SorsInferenceState
     compilation: object = field(repr=False)
 
@@ -187,6 +193,7 @@ class SorsCompiledProblem:
 
 @dataclass(frozen=True)
 class SorsFeasibilityAssessment:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.stages.sors_feasibility_assessment'
     problem_basis: str
     state_basis: str
     execution: object = field(repr=False)
@@ -209,6 +216,7 @@ class SorsFeasibilityAssessment:
 @dataclass(frozen=True)
 class SorsOptimizationRecord:
     """Compact proof history; accepted waves retain no duplicate inference engine."""
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.stages.sors_optimization_record'
     phase: str
     status: str
     changed: bool
@@ -229,6 +237,7 @@ class SorsOptimizationRecord:
 
 @dataclass(frozen=True)
 class SorsOptimizationProposal:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.stages.sors_optimization_proposal'
     state_basis: str
     problem_basis: str
     phase: str
@@ -255,6 +264,7 @@ class SorsOptimizationProposal:
 
 @dataclass(frozen=True)
 class SorsCertifiedValues:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.stages.sors_certified_values'
     result: object
     state_basis: str
     feasibility_basis: str
@@ -280,13 +290,13 @@ def model_inputs(inputs, settings, context):
         from stratbox.domains.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES, original_input
         known = {item.input_name for item in DEPENDENCIES}
         if set(value) - known:
-            raise ValueError("sors.unknown_input_role")
+            raise StratboxValueError("sors.unknown_input_role")
         roles = {}
         for dependency in DEPENDENCIES:
             supplied = value.get(dependency.input_name)
             if supplied is None:
                 if dependency.required:
-                    raise ValueError("sors.required_source_missing:" + dependency.input_name)
+                    raise StratboxValueError('sors.required_source_missing', context={"subject": dependency.input_name})
                 roles[dependency.input_name] = None
                 continue
             actual = getattr(supplied, "source_id", getattr(supplied, "series_id", None))
@@ -294,41 +304,41 @@ def model_inputs(inputs, settings, context):
             # of the native scientific schema retained for exact interpretation.
             if hasattr(supplied, "native"):
                 if actual != dependency.series_id:
-                    raise ValueError("sors.input_source_mismatch:" + dependency.input_name)
+                    raise StratboxValueError('sors.input_source_mismatch', context={"subject": dependency.input_name})
                 wrapper = supplied
                 supplied = supplied.native
                 for use in getattr(wrapper, "source_uses", ()):
                     if use.coordinate.source_id != dependency.series_id:
-                        raise ValueError("sors.input_origin_mismatch:" + dependency.input_name)
+                        raise StratboxValueError('sors.input_origin_mismatch', context={"subject": dependency.input_name})
                     if supplied is not None and use.coordinate.material_identity != original_input(supplied, dependency.source_series).identity:
-                        raise ValueError("sors.input_material_origin_mismatch:" + dependency.input_name)
+                        raise StratboxValueError('sors.input_material_origin_mismatch', context={"subject": dependency.input_name})
                     retained_uses.append(replace(use, input_role=dependency.input_name))
                 if supplied is None:
-                    raise ValueError("sors.source_numerical_schema_required:" + dependency.input_name)
+                    raise StratboxValueError('sors.source_numerical_schema_required', context={"subject": dependency.input_name})
             roles[dependency.input_name] = supplied
         value = SorsSourceInputs(**roles)
     if isinstance(value, SorsSourceInputs):
         from stratbox.shared.evidence import SourcePayload
         from dataclasses import fields
         if any(isinstance(getattr(value, item.name), SourcePayload) for item in fields(value)):
-            raise ValueError("sors.interpreted_inputs_required")
+            raise StratboxValueError("sors.interpreted_inputs_required")
         value = parse_source_inputs(value, config.as_of_date, config.publication_step)
     if not isinstance(value, SorsSourceBundle):
-        raise TypeError("sors.source_bundle_required")
+        raise StratboxTypeError("sors.source_bundle_required")
     if retained_uses:
         from stratbox.domains.cbr.calculations.sors.identity import seal_content
         roles_with_origin = {use.input_role for use in retained_uses}
         uses = (*retained_uses, *(use for use in value.source_uses if use.input_role not in roles_with_origin))
         value = seal_content(replace(value, source_uses=tuple(uses)))
     if value.as_of_date is not None and value.as_of_date != config.as_of_date:
-        raise ValueError("sors.report_date_mismatch")
+        raise StratboxValueError("sors.report_date_mismatch")
     if value.publication_step is not None and value.publication_step != config.publication_step:
-        raise ValueError("sors.publication_step_mismatch")
+        raise StratboxValueError("sors.publication_step_mismatch")
     from stratbox.domains.cbr.calculations.sors.admission import validate_bundle_context
     validate_bundle_context(value)
     validate_source_bundle(value, raise_on_error=True)
     if "portfolio_scope" not in value.source_grid or set(value.source_grid["portfolio_scope"]) != set(PORTFOLIO_SCOPES):
-        raise ValueError("sors.full_coupled_portfolio_inputs_required")
+        raise StratboxValueError("sors.full_coupled_portfolio_inputs_required")
     basis = _identities(value, config)
     if context is not None and hasattr(context, "use"):
         for receipt in value.lineage:
@@ -340,7 +350,7 @@ def constraints_build(inputs, settings, context):
     _checkpoint(context)
     bundle = inputs["bundle"]
     if not isinstance(bundle, SorsModelInputs):
-        raise TypeError("sors.model_inputs_required")
+        raise StratboxTypeError("sors.model_inputs_required")
     _check_build(bundle)
     quantities = build_quantity_graph(bundle.bundle)
     admitted = replace(bundle, bundle=attach_observation_bindings(bundle.bundle, quantities))
@@ -360,17 +370,17 @@ def constraints_build(inputs, settings, context):
 def _check_build(inputs):
     from .fingerprints import implementation_fingerprint
     if inputs.implementation != implementation_fingerprint():
-        raise ValueError("sors.retained_model_build_mismatch")
+        raise StratboxValueError("sors.retained_model_build_mismatch")
 
 
 def _state(inputs):
     state = inputs["state"]
     if not isinstance(state, SorsInferenceState):
-        raise TypeError("sors.inference_state_required")
+        raise StratboxTypeError("sors.inference_state_required")
     _check_build(state.model.inputs)
     model = inputs.get("graph", state.model)
     if model is not state.model and model.fingerprint != state.model.fingerprint:
-        raise ValueError("sors.constraint_graph_mismatch")
+        raise StratboxValueError("sors.constraint_graph_mismatch")
     return state
 
 
@@ -379,7 +389,7 @@ def bounds_propagate(inputs, settings, context):
     state = _state(inputs)
     config = state.model.inputs.config
     if state.closure_steps >= config.deterministic.max_fixed_point_passes:
-        raise ValueError("sors.deterministic_pass_limit")
+        raise StratboxValueError("sors.deterministic_pass_limit")
     closure, ledger = deepcopy(state._closure), deepcopy(state._ledger)
     before = len(ledger.current_quantity_ids)
     result = closure.run()
@@ -422,11 +432,11 @@ def facts_reconcile(inputs, settings, context):
     proposal = inputs.get("optimization")
     if proposal is not None:
         if not isinstance(proposal, SorsOptimizationProposal) or proposal.state_basis != state.fingerprint:
-            raise ValueError("sors.stale_optimization_basis")
+            raise StratboxValueError("sors.stale_optimization_basis")
         if proposal.status not in {"OPTIMAL", "NO_TARGETS", "DISABLED"}:
-            raise ValueError("sors.optimization_unresolved:" + proposal.status)
+            raise StratboxValueError('sors.optimization_unresolved', context={"subject": proposal.status})
         if state.optimization_round >= config.optimization.max_fixed_point_rounds and not proposal.complete:
-            raise ValueError("sors.optimization_round_limit")
+            raise StratboxValueError("sors.optimization_round_limit")
         closure, ledger = deepcopy(proposal._closure), deepcopy(proposal._ledger)
         if proposal.changed:
             ledger.confirm_feasibility(False)
@@ -443,7 +453,7 @@ def facts_reconcile(inputs, settings, context):
         return {"state": next_state, "assessment": Assessment("complete", qualifications=frozenset({"optimization_" + proposal.status.lower()}))}
     candidates = inputs.get("candidates")
     if not isinstance(candidates, SorsCandidateFacts) or candidates.state_basis != state.fingerprint:
-        raise ValueError("sors.stale_candidate_basis")
+        raise StratboxValueError("sors.stale_candidate_basis")
     closure, ledger = deepcopy(state._closure), deepcopy(candidates._ledger)
     before = len(state._ledger.current_quantity_ids)
     updated, changed = ledger.apply_current_facts_to_quantities(
@@ -469,7 +479,7 @@ def model_compile(inputs, settings, context):
     _checkpoint(context)
     state = _state(inputs)
     if not state.converged:
-        raise ValueError("sors.deterministic_closure_required")
+        raise StratboxValueError("sors.deterministic_closure_required")
     model = state.model
     compilation = compile_strict_problem(model.inputs.bundle, model.quantity_graph,
                                          state._closure.quantities_grid,
@@ -482,7 +492,7 @@ def model_feasibility(inputs, settings, context):
     _checkpoint(context)
     problem = inputs["problem"]
     if not isinstance(problem, SorsCompiledProblem):
-        raise TypeError("sors.compiled_problem_required")
+        raise StratboxTypeError("sors.compiled_problem_required")
     _check_build(problem.state.model.inputs)
     execution = run_strict_feasibility(problem.compilation.problem, problem.state.model.inputs.config.optimization)
     return {"feasibility": SorsFeasibilityAssessment(problem.fingerprint, problem.state.fingerprint, execution, problem)}
@@ -494,15 +504,15 @@ def bounds_optimize(inputs, settings, context):
     _checkpoint(context)
     problem, feasibility = inputs["problem"], inputs["feasibility"]
     if not isinstance(problem, SorsCompiledProblem) or not isinstance(feasibility, SorsFeasibilityAssessment):
-        raise TypeError("sors.feasible_problem_required")
+        raise StratboxTypeError("sors.feasible_problem_required")
     if feasibility.problem_basis != problem.fingerprint or feasibility.state_basis != problem.state.fingerprint:
-        raise ValueError("sors.stale_feasibility_basis")
+        raise StratboxValueError("sors.stale_feasibility_basis")
     if not feasibility.success:
-        raise ValueError("sors.global_feasibility_required:" + feasibility.status)
+        raise StratboxValueError('sors.global_feasibility_required', context={"subject": feasibility.status})
     state = problem.state
     _check_build(state.model.inputs)
     if "state" in inputs and inputs["state"].fingerprint != state.fingerprint:
-        raise ValueError("sors.optimization_state_mismatch")
+        raise StratboxValueError("sors.optimization_state_mismatch")
     closure, ledger = deepcopy(state._closure), deepcopy(state._ledger)
     config = state.model.inputs.config
     optimization = config.optimization
@@ -517,7 +527,7 @@ def bounds_optimize(inputs, settings, context):
         requested = frozenset(str(value) for value in requested)
         available = set(targets.get("quantity_id", ()))
         if requested - available:
-            raise ValueError("sors.optimization_target_unknown")
+            raise StratboxValueError("sors.optimization_target_unknown")
         if not targets.empty:
             targets = targets[targets["quantity_id"].astype(str).isin(requested)].copy()
     status, complete, next_phase = "OPTIMAL", False, phase
@@ -598,7 +608,7 @@ def bounds_optimize(inputs, settings, context):
         changed = before != _frames(closure.quantities_grid, ledger.facts_grid())
         next_phase, complete = "strict", not changed
     else:
-        raise ValueError("sors.optimization_phase_invalid")
+        raise StratboxValueError("sors.optimization_phase_invalid")
     changed = before != _frames(closure.quantities_grid, ledger.facts_grid())
     if not bounds.empty:
         bounds = bounds.assign(optimization_round=state.optimization_round + 1, phase=phase)
@@ -612,16 +622,16 @@ def values_certify(inputs, settings, context):
     _checkpoint(context)
     state, feasibility = _state(inputs), inputs["feasibility"]
     if not isinstance(feasibility, SorsFeasibilityAssessment) or feasibility.state_basis != state.fingerprint:
-        raise ValueError("sors.stale_certification_basis")
+        raise StratboxValueError("sors.stale_certification_basis")
     if not feasibility.success:
-        raise ValueError("sors.global_feasibility_required:" + feasibility.status)
+        raise StratboxValueError('sors.global_feasibility_required', context={"subject": feasibility.status})
     if not state.converged or not state.optimization_complete:
-        raise ValueError("sors.completed_fixed_point_required")
+        raise StratboxValueError("sors.completed_fixed_point_required")
     problem = feasibility.problem
     if not isinstance(problem, SorsCompiledProblem):
-        raise ValueError("sors.compiled_problem_evidence_required")
+        raise StratboxValueError("sors.compiled_problem_evidence_required")
     if problem.fingerprint != feasibility.problem_basis:
-        raise ValueError("sors.stale_feasibility_basis")
+        raise StratboxValueError("sors.stale_feasibility_basis")
     ledger = deepcopy(state._ledger)
     ledger.confirm_feasibility(feasibility.success)
     model, config = state.model, state.model.inputs.config
@@ -695,8 +705,9 @@ def observations_assemble(inputs, settings, context):
     _checkpoint(context)
     value = inputs["values"]
     if not isinstance(value, SorsCertifiedValues):
-        raise TypeError("sors.certified_values_required")
-    from stratbox.shared.data.values import DerivedDataset, Assessment
+        raise StratboxTypeError("sors.certified_values_required")
+    from stratbox.shared.data.datasets.models import DerivedDataset
+    from stratbox.shared.data.assessment import Assessment
     result = value.result
     rows = observation_rows(result.regional_okved2_grid)
     dataset = DerivedDataset(

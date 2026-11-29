@@ -1,6 +1,7 @@
 """CBR issuance XLSX parser: verified month, 26 industries and 96 geographic rows."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 import re
 import warnings
@@ -126,7 +127,7 @@ def parse_workbook(content: bytes | ByteIdentity, *, source_name: str, source_ur
     report_date = report_date_from_filename(source_name)
     period = reference_period(report_date)
     if isinstance(content, ByteIdentity) and decoded is None:
-        raise ValueError("cbr.industry_decoded_workbook_required")
+        raise StratboxValueError("cbr.industry_decoded_workbook_required")
     identity = content if isinstance(content, ByteIdentity) else ByteIdentity.of(content)
     digest = identity.sha256
     if source_sha256 is not None and source_sha256 != digest:

@@ -1,5 +1,6 @@
 """Publication coordinates carried by the admitted industry stream schema."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import replace
 
@@ -20,7 +21,7 @@ def merge_source_uses(*collections):
     for collection in collections:
         for use in collection:
             if not isinstance(use, SourceUse):
-                raise ValueError("industry.source_context_invalid")
+                raise StratboxValueError("industry.source_context_invalid")
             uses[canonical_manifest_bytes(source_use_value(use))] = use
     return tuple(uses[key] for key in sorted(uses))
 
@@ -81,7 +82,7 @@ def industry_source_uses(value, *, frame=None, carriers=(), source_uses=()):
         if existing is not None:
             if (existing.coordinate.material_identity is not None and digest is not None
                     and existing.coordinate.material_identity.sha256 != digest):
-                raise ValueError("industry.source_material_mismatch")
+                raise StratboxValueError("industry.source_material_mismatch")
             coordinate = replace(coordinate,
                 material_identity=coordinate.material_identity or existing.coordinate.material_identity,
                 layout_identity=existing.coordinate.layout_identity,

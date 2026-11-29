@@ -6,7 +6,9 @@ import pytest
 from stratbox.core.observability.journal.stream import MemoryJournal
 from stratbox.core.observability.projections.source_state import SourceStateIndex
 from stratbox.core.storage.source_state import SQLiteSourceState, SourceStateRetention
-from stratbox.shared.data.values import ByteIdentity, FetchEvidence, fingerprint
+from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.data.materials.acquisition import FetchEvidence
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def poll(journal, number):
@@ -86,8 +88,9 @@ def test_archive_capacity_failure_rolls_back_the_entire_maintenance_batch(tmp_pa
             poll(journal, number)
         SourceStateIndex(store).advance(journal)
         before = store.storage_usage()
-        with pytest.raises(ValueError, match='archive_capacity_exhausted'):
+        with pytest.raises(ValueError, match='source_state.capacity_exhausted') as failure:
             maintain(store, journal, 'archive', limit=10)
+        assert failure.value.context['dimension'].startswith('archive_')
         after = store.storage_usage()
         assert (before['hot_records'], before['archive_records']) == (after['hot_records'], after['archive_records'])
         assert len(store.read(('s',), stream_id=journal.stream_id, view='history').observations) == 2

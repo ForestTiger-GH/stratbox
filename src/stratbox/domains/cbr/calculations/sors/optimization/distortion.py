@@ -15,6 +15,7 @@ from stratbox.domains.cbr.calculations.sors.linear.highs import SorsSolverDepend
 
 @dataclass(frozen=True)
 class SorsRoundingProfile:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.optimization.distortion.sors_rounding_profile'
     problem: SorsLinearProblem
     tau_objective: np.ndarray
     l1_objective: np.ndarray
@@ -329,7 +330,7 @@ def solve_rounding_profile(
                 'solve_id': 'rounding:solver_unavailable',
                 'model_layer': 'ROUNDING_DISTORTION',
                 'status': 'SOLVER_UNAVAILABLE',
-                'raw_status': str(exc),
+                'raw_status': type(exc).__name__,
             }]),
             backend='highspy',
             version='unavailable',

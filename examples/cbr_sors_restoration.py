@@ -11,7 +11,7 @@ from pathlib import Path
 
 from stratbox.sdk import StrategyBox
 from stratbox.actions.model.targets import SeriesTarget, CalculationTarget, ProductTarget
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 from stratbox.domains.cbr.calculations.sors.catalog import SORS
 from stratbox.domains.cbr.calculations.sors.results import SorsRestorationResult
 from stratbox.domains.cbr.calculations.sors.contracts import (

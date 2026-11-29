@@ -18,6 +18,7 @@ from stratbox.domains.cbr.calculations.sors.strict.compiler import linear_target
 
 @dataclass(frozen=True)
 class SorsMinMaxExecution:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.optimization.targets.sors_min_max_execution'
     bounds_grid: pd.DataFrame
     solver_runs_grid: pd.DataFrame
     backend: str | None
@@ -224,7 +225,7 @@ def solve_target_minmax(
                     'solve_id': f'{model_layer.lower()}:solver_unavailable',
                     'model_layer': model_layer,
                     'status': 'SOLVER_UNAVAILABLE',
-                    'raw_status': str(exc),
+                    'raw_status': type(exc).__name__,
                 }
             ]),
             'highspy',

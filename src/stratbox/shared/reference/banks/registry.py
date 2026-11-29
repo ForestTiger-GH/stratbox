@@ -120,6 +120,7 @@ def read(*, inputs: list[UsedInputReceipt] | None=None):
 
 @dataclass(frozen=True, slots=True)
 class BankEntityResolution:
+    __semantic_type_id__ = 'reference.bank_entity_resolution'
     raw_registration: str
     status: Literal['matched', 'unmatched', 'ambiguous']
     subject: SubjectRef | None

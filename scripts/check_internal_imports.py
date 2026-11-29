@@ -13,6 +13,7 @@ PACKAGE = SRC / 'stratbox'
 FORBIDDEN = (
     'stratbox.operations', 'stratbox.composition', 'stratbox.domains.registry',
     'stratbox.capabilities', 'stratbox.core.operations', 'stratbox.core.capabilities', 'stratbox.core.resources',
+    'stratbox.shared.data.values', 'stratbox.shared.data.frame_codec', 'stratbox.shared.data.value_identity',
 )
 PURE_ACTIONS = ('model', 'route', 'commands', 'operations', 'scenarios', 'cascades', 'plan')
 METADATA_MODULES = (

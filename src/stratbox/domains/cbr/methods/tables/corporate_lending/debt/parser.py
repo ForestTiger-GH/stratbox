@@ -1,6 +1,7 @@
 """Семантический парсер книг Банка России ``01_05_A_Debt_corp``."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 import re
 import warnings
@@ -171,7 +172,7 @@ def parse_cbr_0105a_debt_corp_excel_bytes(
         f"{CBR_0105A_DEBT_CORP_SERIES_CODE}_{filename_date.replace('-', '')}"
     )
     if isinstance(file_bytes, ByteIdentity) and decoded is None:
-        raise ValueError("cbr.industry_decoded_workbook_required")
+        raise StratboxValueError("cbr.industry_decoded_workbook_required")
     identity = file_bytes if isinstance(file_bytes, ByteIdentity) else ByteIdentity.of(file_bytes)
     digest = identity.sha256
     if source_sha256 is not None and source_sha256 != digest:

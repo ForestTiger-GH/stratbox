@@ -3,7 +3,7 @@ import pytest
 from stratbox.sdk import StrategyBox
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.shared.identity import ByteIdentity
-from stratbox.shared.data.values import Material, ImmutableMaterialRef
+from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
 
 
 def good(result, port):
@@ -42,7 +42,7 @@ def test_changed_expected_content_is_rejected_before_handoff(tmp_path):
     with StrategyBox(providers={'filestore':store}) as box:
         result = box.invoke('command.material.read',inputs={'location':location})
         assert result.outcome == 'failed'
-        assert any('identity_mismatch' in item for item in result.diagnostics)
+        assert any('identity_mismatch' in item for item in result.diagnostic_codes)
         assert 'material' not in result.outputs
 
 
@@ -52,7 +52,7 @@ def test_unqualified_retained_reference_does_not_bypass_provider_scope(tmp_path)
     reference = ImmutableMaterialRef('report', ByteIdentity.of(b'exact bytes'))
     with StrategyBox(providers={'filestore': store}) as box:
         result = box.invoke('command.material.read', inputs={'location': reference})
-        assert result.outcome == 'failed' and 'storage.provider_scope_conflict' in result.diagnostics
+        assert result.outcome == 'failed' and 'storage.provider_scope_conflict' in result.diagnostic_codes
         assert not result.outputs
 
 

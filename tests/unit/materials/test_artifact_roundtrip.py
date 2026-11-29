@@ -3,7 +3,9 @@ from dataclasses import replace
 import pytest
 from stratbox.sdk import StrategyBox
 from stratbox.core.storage.filestore import LocalFileStore
-from stratbox.shared.data.values import Material, EncodedProduct, SourceDataset, View
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.products import EncodedProduct, View
+from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.evidence import UsedInputReceipt

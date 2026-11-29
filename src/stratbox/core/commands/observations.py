@@ -2,7 +2,9 @@
 from __future__ import annotations
 from collections.abc import Mapping
 from stratbox.core.execution.service import ExecutionFailure
-from stratbox.shared.data.values import Assessment, IntegratedDataset, SourceDataset, TableEvidenceSet
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import IntegratedDataset, SourceDataset
+from stratbox.shared.data.physical import TableEvidenceSet
 from stratbox.shared.data.selection import select_observations
 from stratbox.shared.data.history import (HistoryLimits, history_grain, merge_histories, resolve_revisions,
     set_history_expectations, validate_history_view, verify_history_certificates)
@@ -68,7 +70,7 @@ def observations_align(inputs, settings, context):
         converted = dict(row)
         for axis, mapping in mappings.items():
             if converted.get(axis) not in mapping:
-                raise ExecutionFailure("mapping.unresolved:" + axis)
+                raise ExecutionFailure('mapping.unresolved', context={"subject": axis})
             converted[axis] = mapping[converted[axis]]
         rows.append(converted)
     result = IntegratedDataset(dataset.source_id, tuple(rows), dataset.semantics, dataset.issue_id,

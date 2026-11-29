@@ -1,0 +1,30 @@
+"""Canonical maintenance failure definitions."""
+from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
+
+DEFINITIONS = (
+    ErrorDefinition('maintenance.action_id_required', ErrorCategory.STORAGE, 'Action id required', 'The maintenance contract rejected the operation: action id required.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.action_limit', ErrorCategory.STORAGE, 'Action limit', 'The maintenance contract rejected the operation: action limit.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.archive_member_mismatch', ErrorCategory.STORAGE, 'Archive member mismatch', 'The maintenance contract rejected the operation: archive member mismatch.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.archive_plan_mismatch', ErrorCategory.STORAGE, 'Archive plan mismatch', 'The maintenance contract rejected the operation: archive plan mismatch.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.archive_prerequisite_invalid', ErrorCategory.STORAGE, 'Archive prerequisite invalid', 'The maintenance contract rejected the operation: archive prerequisite invalid.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.archive_prerequisite_limit', ErrorCategory.STORAGE, 'Archive prerequisite limit', 'The maintenance contract rejected the operation: archive prerequisite limit.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.conditional_policy_required', ErrorCategory.STORAGE, 'Conditional policy required', 'The maintenance contract rejected the operation: conditional policy required.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.conditional_provider_required', ErrorCategory.STORAGE, 'Conditional provider required', 'The maintenance contract rejected the operation: conditional provider required.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.dependency_order_invalid', ErrorCategory.STORAGE, 'Dependency order invalid', 'The maintenance contract rejected the operation: dependency order invalid.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.destination_outside_scope', ErrorCategory.STORAGE, 'Destination outside scope', 'The maintenance contract rejected the operation: destination outside scope.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.destination_revision_invalid', ErrorCategory.STORAGE, 'Destination revision invalid', 'The maintenance contract rejected the operation: destination revision invalid.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.duplicate_action_id', ErrorCategory.STORAGE, 'Duplicate action id', 'The maintenance contract rejected the operation: duplicate action id.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.expected_identity_required', ErrorCategory.STORAGE, 'Expected identity required', 'The maintenance contract rejected the operation: expected identity required.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.explicit_scope_required', ErrorCategory.STORAGE, 'Explicit scope required', 'The maintenance contract rejected the operation: explicit scope required.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.inventory_mismatch', ErrorCategory.STORAGE, 'Inventory mismatch', 'The maintenance contract rejected the operation: inventory mismatch.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.operation_invalid', ErrorCategory.STORAGE, 'Operation invalid', 'The maintenance contract rejected the operation: operation invalid.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.prerequisite_limit', ErrorCategory.STORAGE, 'Prerequisite limit', 'The maintenance contract rejected the operation: prerequisite limit.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.preservation_prerequisite_required', ErrorCategory.STORAGE, 'Preservation prerequisite required', 'The maintenance contract rejected the operation: preservation prerequisite required.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.retained_ancestor_invalid', ErrorCategory.STORAGE, 'Retained ancestor invalid', 'The maintenance contract rejected the operation: retained ancestor invalid.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.retained_prerequisite_required', ErrorCategory.STORAGE, 'Retained prerequisite required', 'The maintenance contract rejected the operation: retained prerequisite required.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.same_directory_required', ErrorCategory.STORAGE, 'Same directory required', 'The maintenance contract rejected the operation: same directory required.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.scope_conflict', ErrorCategory.STORAGE, 'Scope conflict', 'The maintenance contract rejected the operation: scope conflict.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.source_destination_same', ErrorCategory.STORAGE, 'Source destination same', 'The maintenance contract rejected the operation: source destination same.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.source_not_preserved', ErrorCategory.STORAGE, 'Source not preserved', 'The maintenance contract rejected the operation: source not preserved.', 'stratbox.shared.maintenance'),
+    ErrorDefinition('maintenance.state_conflict', ErrorCategory.STORAGE, 'State conflict', 'The maintenance contract rejected the operation: state conflict.', 'stratbox.shared.maintenance'),
+)

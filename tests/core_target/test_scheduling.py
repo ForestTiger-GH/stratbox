@@ -1,4 +1,5 @@
 """Shared work, deadlines, fair admission and bounded retained state."""
+from plan_helpers import authored_plan
 from concurrent.futures import TimeoutError
 from dataclasses import dataclass, field, replace
 from threading import Event, Lock
@@ -11,7 +12,8 @@ from stratbox.actions.plan.models import BoundCommand, CommandTask, MapTask, Pre
 from stratbox.core.execution.service import ExecutionFailure, ExecutionService, ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
 from stratbox.core.observability.journal.stream import MemoryJournal
-from stratbox.shared.data.values import Material, RequestSpec
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.acquisition import RequestSpec
 
 
 @dataclass
@@ -83,8 +85,8 @@ def command(method="echo", *, settings=None, resources=None, reuse=None, outputs
 
 
 def plan(tasks, outputs=None):
-    return PreparedPlan("scheduler.regression", tuple(tasks), (), outputs or {"value": ValueRef(tasks[-1].task_id)},
-        "scheduler.regression", "test-build")
+    return authored_plan(PreparedPlan("scheduler.regression", tuple(tasks), (), outputs or {"value": ValueRef(tasks[-1].task_id)},
+        "scheduler.regression", "test-build"))
 
 
 def one(name, *, value=1, method="blocked", resources=None, cooperative=True, reusable=False):
@@ -266,9 +268,10 @@ def test_two_waiters_make_progress_in_ticket_order_after_capacity_frees():
 def test_fair_rounds_run_a_small_call_before_a_large_call_finishes():
     work = command(settings={"delay": .005})
     large_plan = plan(tuple(CommandTask("item" + str(i), work, {"value": i}) for i in range(30)))
+    small_plan = one("quick", value=100, method="echo")
     with ExecutionService(settings=ExecutionSettings(max_workers=1)) as service:
         large = service.submit(large_plan)
-        small = service.submit(one("quick", value=100, method="echo"))
+        small = service.submit(small_plan)
         assert small.result(2).output() == 100
         assert not large.done()
         assert large.result(3).outcome == "succeeded"
@@ -309,7 +312,7 @@ def test_run_budget_is_shared_by_sibling_work_and_a_new_run_has_its_own_budget()
     three = plan(tuple(CommandTask("item" + str(i), work, {"value": i}) for i in range(3)))
     with ExecutionService(settings=ExecutionSettings(max_workers=1, run_limits=ExecutionBudget(objects=2))) as service:
         first = service.run(three, timeout=3)
-        assert first.outcome == "failed" and "budget.objects" in first.diagnostics
+        assert first.outcome == "failed" and "budget.objects" in first.diagnostic_codes
         assert ORDER == [0, 1]
         second = service.run(plan((CommandTask("new", work, {"value": 9}),)), timeout=3)
         assert second.outcome == "succeeded" and second.output() == 9
@@ -326,7 +329,7 @@ def test_live_retained_output_fails_new_admission_promptly_then_close_releases_c
         assert first.outcome == "succeeded", first.diagnostics
         retained_value = first.output()
         second = service.run(task, timeout=2)
-        assert second.outcome == "failed" and "value.retention_capacity_exhausted" in second.diagnostics
+        assert second.outcome == "failed" and "value.retention_capacity_exhausted" in second.diagnostic_codes
         first.close()
         assert retained_value == b"x" * 600
         with pytest.raises(ExecutionFailure, match="result_closed"):
@@ -377,7 +380,7 @@ def test_full_journal_fails_boundedly_and_does_not_leak_a_worker_reservation():
         handle = service.submit(one("never_started", method="echo"))
         result=handle.result(2)
         assert result.outcome=='failed' and not result.outputs
-        assert 'execution.coordinator_failed' in result.diagnostics
+        assert 'execution.coordinator_failed' in result.diagnostic_codes
         assert [fact.kind for fact in journal.read(limit=2)] == ["run.admitted", "run.started"]
         assert ORDER == []
         assert all(amount == 0 for amount in service._used.values())
@@ -444,5 +447,5 @@ def test_response_over_byte_limit_is_never_admitted_as_partial_material():
     request = RequestSpec("https://fixture.example/data", max_bytes=3)
     with ExecutionService(providers={"http": provider}) as service:
         result = service.run(http_plan(request), timeout=2)
-        assert result.outcome == "failed" and "http.response_limit" in result.diagnostics
+        assert result.outcome == "failed" and "http.response_limit" in result.diagnostic_codes
         assert not result.outputs and provider.calls == 1

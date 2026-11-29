@@ -1,7 +1,9 @@
 """Published industry components form explicit same-period LPK and APK formulas."""
+from stratbox.shared.errors import StratboxValueError
 from collections import defaultdict
 from decimal import Decimal, localcontext
-from stratbox.shared.data.values import Assessment, DerivedDataset, SourceDataset
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import DerivedDataset, SourceDataset
 
 AGRICULTURE = "agriculture_hunting_services"
 FORESTRY_AGRICULTURE = "agriculture_hunting_forestry"
@@ -14,37 +16,37 @@ REQUIRED = frozenset({AGRICULTURE, FORESTRY_AGRICULTURE, FOOD, MACHINERY, WOOD})
 def calculate(inputs, settings, context):
     dataset = inputs["dataset"]
     if not isinstance(dataset, SourceDataset) or dataset.source_id != settings.series_id:
-        raise ValueError("cbr.apk_dataset_source_mismatch")
+        raise StratboxValueError("cbr.apk_dataset_source_mismatch")
     grouped = defaultdict(dict)
     templates = {}
     for row in dataset.rows:
         context.checkpoint()
         metric = row.get("metric")
         if metric in {"apk", "lpk"}:
-            raise ValueError("cbr.apk_already_calculated")
+            raise StratboxValueError("cbr.apk_already_calculated")
         if metric not in REQUIRED:
             continue
         key = (row.get("subject_namespace"), row.get("subject"), str(row.get("period")),
             row.get("period_kind"), row.get("measure_kind"), row.get("frequency"), row.get("perimeter"),
             row.get("unit"), row.get("scale"), row.get("dimensions", ()))
         if metric in grouped[key]:
-            raise ValueError("cbr.apk_duplicate_operand")
+            raise StratboxValueError("cbr.apk_duplicate_operand")
         grouped[key][metric] = row
         templates[key] = row
     if not grouped:
-        raise ValueError("cbr.apk_required_industries_missing")
+        raise StratboxValueError("cbr.apk_required_industries_missing")
     output, findings = [], set()
     for key, operands in grouped.items():
         if set(operands) != REQUIRED:
-            raise ValueError("cbr.apk_required_industries_missing")
+            raise StratboxValueError("cbr.apk_required_industries_missing")
         complete = all(row.get("value") is not None for row in operands.values())
         numbers = {name: Decimal(str(row["value"])) for name, row in operands.items()} if complete else {}
         if complete:
             if not all(value.is_finite() for value in numbers.values()):
-                raise ValueError("cbr.apk_finite_operands_required")
+                raise StratboxValueError("cbr.apk_finite_operands_required")
             span = max(value.adjusted() for value in numbers.values()) - min(value.as_tuple().exponent for value in numbers.values()) + 4
             if span > 100000:
-                raise ValueError("cbr.apk_precision_limit")
+                raise StratboxValueError("cbr.apk_precision_limit")
             with localcontext() as arithmetic:
                 arithmetic.prec = max(28, span)
                 lpk = numbers[WOOD] + numbers[FORESTRY_AGRICULTURE] - numbers[AGRICULTURE]

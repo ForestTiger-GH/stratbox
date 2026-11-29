@@ -1,4 +1,5 @@
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 import hashlib
 
@@ -20,19 +21,19 @@ def source_dataset(value, publisher_code, *, period=None):
                and getattr(series.commands["command.table.interpret"].settings, "corporate", None) is not None
                and series.commands["command.table.interpret"].settings.corporate.publisher_code == publisher_code]
     if len(records) != 1:
-        raise ValueError("sors.source_meaning_unsupported")
+        raise StratboxValueError("sors.source_meaning_unsupported")
     series_id, meaning = records[0]
     if isinstance(value, CorporateSourceDataset):
         result = value
     else:
         if not hasattr(value, "sheets"):
-            raise ValueError("sors.interpreted_workbook_required")
+            raise StratboxValueError("sors.interpreted_workbook_required")
         result = extract_observations(value, meaning, periods=(period,) if period is not None else None)
     validate_source_dataset(result)
     if result.series_id != series_id:
-        raise ValueError("sors.source_series_mismatch")
+        raise StratboxValueError("sors.source_series_mismatch")
     if result.asset_id != "main":
-        raise ValueError("sors.source_asset_unsupported")
+        raise StratboxValueError("sors.source_asset_unsupported")
     return result
 
 
@@ -41,9 +42,9 @@ def source_records(value, as_of_date, publisher_code):
     frame = dataset.observations.loc[dataset.observations["period"].eq(as_of_date)
         & dataset.observations["measure"].isin(("debt", "overdue"))].copy()
     if frame.empty:
-        raise ValueError("sors.source_period_missing")
+        raise StratboxValueError("sors.source_period_missing")
     if not frame["status"].isin(("numeric", "numeric_text", "formula_cached")).all():
-        raise ValueError("sors.source_observation_missing_or_unresolved")
+        raise StratboxValueError("sors.source_observation_missing_or_unresolved")
     actual_name = next((item.source_id for item in dataset.lineage if item.source_id), dataset.series_id)
     out = frame.rename(columns={"period": "as_of_date", "sheet": "source_sheet", "row": "source_row", "column": "source_column"})
     out["source_series"] = publisher_code

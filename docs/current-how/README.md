@@ -1,10 +1,10 @@
 # Current execution and scientific routes
 
-Start with [standard commands and composition](executable-composition.md), [SDK execution and lifetime](action-session.md), [typed processing stages](standard-data-stages.md), and [admission and shared resources](core-execution-and-admission.md).
+Start with [Actions and fundamental contracts](actions-and-fundamental-contracts.md), [typed diagnostics](typed-errors-and-diagnostics.md), the [storage cutover](wave-i-storage-cutover.md), [standard commands and composition](executable-composition.md), [SDK execution and lifetime](action-session.md), [typed processing stages](standard-data-stages.md), and [admission and shared resources](core-execution-and-admission.md).
 
 Source interpretation is documented by domain: [CBR](cbr-data-pipeline.md), [FNS](fns-data-pipeline.md), [Minfin](minfin-data-route.md), [Frank RG](frank-rg-data-route.md), and [Rosstat](rosstat-data-route.md). [Scientific coverage](independent-domain-data-routes.md) distinguishes implemented rules from missing reviewed material.
 
-Use [shared contracts](shared-semantic-contracts.md), [portable data](logical-dataset-snapshots.md), [reference contents](reference-snapshots-and-update.md), [effect recovery](effect-recovery-and-stage-events.md), and [journal subscriptions](capability-notifications.md) for cross-domain behavior. [SORS methodology](sors-restoration-evidence-and-inference.md) and [portable SORS state](cbr-sors-snapshots.md) explain coupled numerical inference.
+Use [shared contracts](shared-semantic-contracts.md), [portable data](logical-dataset-snapshots.md), [reference contents](reference-snapshots-and-update.md), [effect recovery](effect-recovery-and-stage-events.md), and [journal subscriptions](action-notifications.md) for cross-domain behavior. [SORS methodology](sors-restoration-evidence-and-inference.md) and [portable SORS state](cbr-sors-snapshots.md) explain coupled numerical inference.
 
 [Selective processing and restart](selective-processing-and-restart.md) covers external source membership, publication and observation selectors, portable histories, conditional original retention, bounded source-state projection and the finite collector example.
 

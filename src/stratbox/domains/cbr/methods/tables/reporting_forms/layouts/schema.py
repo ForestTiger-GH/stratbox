@@ -46,6 +46,7 @@ class DirectDatasetSpec:
     Required and optional measure channels are separate. Financial models use
     channel identities independently of the physical DBF field spelling.
     """
+    __semantic_type_id__ = 'domain.cbr.methods.tables.reporting_forms.layouts.schema.direct_dataset_spec'
 
     form: str
     dataset: str
@@ -98,6 +99,7 @@ def integer_account(value: object) -> str:
 
 @dataclass(frozen=True)
 class FormulaDatasetSpec:
+    __semantic_type_id__ = 'domain.cbr.methods.tables.reporting_forms.layouts.schema.formula_dataset_spec'
     form: str
     dataset: str
     fields: Mapping[str, tuple[str, ...]]

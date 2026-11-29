@@ -13,10 +13,13 @@ from stratbox.actions.catalog.selection import resolve_sources
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.domains.cbr.methods.actions import publications
 from stratbox.domains.cbr.series.reporting_forms import PUBLICATIONS, PUBLICATIONS_SETTINGS, F101
-from stratbox.shared.data.materials import MaterialInspection
+from stratbox.shared.data.materials.inspection import MaterialInspection
 from stratbox.shared.data.selection import IssueQuery, SourceQuery
-from stratbox.shared.data.values import (Assessment, FetchEvidence, ImmutableMaterialRef, Material,
-    PublicationAsset, PublicationListing, RequestSpec, SourceClaim, request_identity)
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.materials.acquisition import FetchEvidence, RequestSpec, request_identity
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, Material
+from stratbox.shared.data.publications import PublicationAsset, PublicationListing
+from stratbox.shared.data.materials.attribution import SourceClaim
 
 FEED = PUBLICATIONS.id
 ISSUE = "2026-04-01"

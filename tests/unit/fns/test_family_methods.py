@@ -7,7 +7,8 @@ from stratbox.actions.model.domains import CommandSpec, DomainSpec, SeriesSpec
 from stratbox.actions.model.methods import MethodRef
 from stratbox.domains.fns.common.semantics import SME_RULES
 from stratbox.domains.fns.series.sme import SME
-from stratbox.shared.data.values import JsonEvidence, Material
+from stratbox.shared.data.physical import JsonEvidence
+from stratbox.shared.data.materials.carriers import Material
 
 
 def test_explicit_future_family_reuses_a_command_method_without_a_builder():

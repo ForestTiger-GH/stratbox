@@ -6,7 +6,8 @@ import sys
 import pytest
 from stratbox.actions.model import OperationDefinition, GraphBody, Call, InputRef, OutputRef, ParameterRef, PortContract
 from stratbox.actions.model.targets import CalculationTarget, ProductTarget
-from stratbox.actions.operations.standard import RESTORE
+from stratbox.actions.model.parameters import ParameterContract
+from stratbox.actions.operations.constraints.restore import DEFINITION as RESTORE
 from stratbox.domains.cbr.calculations.sors import stages
 from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
 from stratbox.domains.cbr.calculations.sors.assembly import _identities
@@ -15,7 +16,7 @@ from stratbox.domains.cbr.calculations.sors.inputs.dependencies import DEPENDENC
 from stratbox.domains.cbr.products.corporate_lending.sors.contracts import SorsPivotRequest, SorsWorkbookRequest
 from stratbox.sdk import StrategyBox
 from stratbox.sdk.bootstrap import default_catalog
-from stratbox.shared.data.values import View
+from stratbox.shared.data.products import View
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'cbr_sors_restoration'))
 from test_snapshots import small_complete_bundle, source_inputs
@@ -45,6 +46,7 @@ def test_narrow_projection_keeps_ten_sources_and_both_auxiliary_cubes(bounded_mo
         return output
     monkeypatch.setattr(stages,'values_certify',capture)
     narrow = OperationDefinition('operation.test.sors.narrow',inputs={'bundle':PortContract('model_inputs')},
+        parameters={'request': ParameterContract(SorsWorkbookRequest, required=True)},
         outputs={'view':PortContract('view',View)},body=GraphBody((
             Call('restore',kernel.id,{'bundle':InputRef('bundle')},target=CalculationTarget('cbr.sors')),
             Call('view','command.view.prepare',{'dataset':OutputRef('restore','dataset')},

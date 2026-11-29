@@ -6,7 +6,7 @@ import pytest
 
 from stratbox.core.commands import archives as technical_archives
 from stratbox.core.formats.archives.members import zip_bytes
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 from .support import DAY, calculate, character_dbf, command, context, dataset, physical, series, view
 
 

@@ -1,19 +1,22 @@
 """Regional industry tables keep their published six-component semantics."""
+from stratbox.shared.errors import StratboxValueError
 from datetime import date
 from dataclasses import replace
 from decimal import Decimal
 
 from stratbox.domains.cbr.common.provenance import source_use
 from stratbox.domains.cbr.common.issues import issue_parameters
-from stratbox.shared.data.values import Assessment, SourceDataset, TableEvidenceSet, WorkbookEvidence
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.physical import TableEvidenceSet, WorkbookEvidence
 
 
 def extract(inputs, settings, context):
     evidence = inputs["physical"]
     if not isinstance(evidence, WorkbookEvidence) or evidence.material.source_id not in {None, settings.series_id}:
-        raise ValueError("cbr.industry_workbook_evidence_required")
+        raise StratboxValueError("cbr.industry_workbook_evidence_required")
     if evidence.workbook.identity != evidence.material.identity:
-        raise ValueError("cbr.industry_original_identity_mismatch")
+        raise StratboxValueError("cbr.industry_original_identity_mismatch")
     tables = TableEvidenceSet((evidence.workbook,), evidence.material, settings.series_id,
         str(context.parameters.get("issue_id", evidence.material.metadata.get("issue_id", ""))))
     return {"tables": tables, "coverage": tables.assessment}
@@ -22,13 +25,13 @@ def extract(inputs, settings, context):
 def interpret(inputs, settings, context):
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.series_id or tables.material is None:
-        raise ValueError("cbr.industry_table_evidence_required")
+        raise StratboxValueError("cbr.industry_table_evidence_required")
     workbook = tables.tables[0]
     parameters = issue_parameters(inputs, context, tables.issue_id)
     source_name = str(parameters.get("source_name") or tables.material.metadata.get("filename")
         or tables.material.metadata.get("name") or "")
     if not source_name:
-        raise ValueError("cbr.industry_source_name_required")
+        raise StratboxValueError("cbr.industry_source_name_required")
     if settings.kind == "industry_debt":
         from stratbox.domains.cbr.methods.tables.corporate_lending.debt.parser import parse_cbr_0105a_debt_corp_excel_bytes
         parsed = parse_cbr_0105a_debt_corp_excel_bytes(tables.material.identity, source_name=source_name,
@@ -38,7 +41,7 @@ def interpret(inputs, settings, context):
         parsed = parse_workbook(tables.material.identity, source_name=source_name,
             decoded=workbook, checkpoint=context.checkpoint)
     if parameters.get("issue_id") not in {None, "", parsed.report_date}:
-        raise ValueError("cbr.industry_issue_date_mismatch")
+        raise StratboxValueError("cbr.industry_issue_date_mismatch")
     frame = parsed.df_stream
     from stratbox.domains.cbr.common.contracts import SourceContentEvidence
     from stratbox.shared.data.tables import table_identity
@@ -93,7 +96,7 @@ def validate(inputs, settings, context):
     from collections.abc import Mapping
     from stratbox import __version__
     from stratbox.shared.data.history import make_validation_certificate, verify_history_certificates
-    from stratbox.shared.data.values import fingerprint
+    from stratbox.shared.data.codecs.identity import fingerprint
     from stratbox.domains.cbr.methods.actions.observations import validate as validate_observations
     result = validate_observations(inputs, settings, context)
     dataset = result["dataset"]
@@ -108,17 +111,17 @@ def validate(inputs, settings, context):
                 and certificate.build_identity == build and certificate.source_id == settings.series_id
                 and verifier is not None and verifier(certificate))
         if not verify_history_certificates(dataset, competent):
-            raise ValueError("cbr.industry_source_validation_evidence_required")
+            raise StratboxValueError("cbr.industry_source_validation_evidence_required")
         return {"dataset": replace(dataset, native=None), "assessment": dataset.assessment}
     issues = getattr(native, "validation_issues", ())
     if any(issue.severity == "error" for issue in issues):
-        raise ValueError("cbr.industry_source_validation_failed")
+        raise StratboxValueError("cbr.industry_source_validation_failed")
     accepted = getattr(context, "accepted_input", None)
     if accepted is not None:
         evidence = accepted("dataset")
         producer = evidence.get("produced_by") if isinstance(evidence, Mapping) else getattr(evidence, "produced_by", None)
         if producer != "command.table.interpret":
-            raise ValueError("cbr.industry_source_validation_evidence_required")
+            raise StratboxValueError("cbr.industry_source_validation_evidence_required")
     identities = tuple(dict.fromkeys(use.coordinate.material_identity for use in dataset.source_uses
         if use.coordinate.material_identity is not None))
     certificate = make_validation_certificate(dataset, rule_id=rule,

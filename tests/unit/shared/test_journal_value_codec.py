@@ -2,7 +2,9 @@
 import pytest
 
 from stratbox.core.observability.journal import MemoryJournal
-from stratbox.shared.data.values import canonical_tree, fingerprint, restore_tree, validate_portable_tree
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.portable import restore_tree, validate_portable_tree
 
 
 def test_page_and_checkpoint_roundtrip_with_exact_content_identity():

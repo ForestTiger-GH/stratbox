@@ -5,7 +5,7 @@ import pytest
 
 from stratbox.actions.catalog import ActionCatalog
 from stratbox.actions.model import (
-    Call, CollectCall, CommandDefinition, DispatchCall, GraphBody, InputRef,
+    ParameterContract, Call, CollectCall, CommandDefinition, DispatchCall, GraphBody, InputRef,
     MapCall, MethodRef, OperationDefinition, OutputRef, PortContract, RepeatUntil,
 )
 from stratbox.actions.plan.models import (
@@ -27,7 +27,8 @@ def add_parameter(inputs, settings, context):
 
 def leaf(name, method='echo'):
     return CommandDefinition(name, inputs={'value': INT}, outputs={'value': INT},
-        method=MethodRef(__name__ + ':' + method))
+        method=MethodRef(__name__ + ':' + method),
+        parameters={'offset':ParameterContract(int, required=True)} if method == 'add_parameter' else {})
 
 
 def test_parameters_pull_in_producer_and_prune_its_unread_outputs():
@@ -50,7 +51,7 @@ def test_parameters_pull_in_producer_and_prune_its_unread_outputs():
     assert [task.command.id for task in plan.tasks] == [source.id, add.id]
     assert plan.tasks[0].task_id in plan.tasks[1].deps
     with ExecutionService() as service, service.run(plan) as result:
-        assert result.outcome == 'succeeded', result.diagnostics
+        assert result.outcome == 'succeeded', result.diagnostic_codes
         assert result.output() == 17
 
 
@@ -87,7 +88,7 @@ def test_runtime_parameters_cannot_coerce_invalid_limits(name, value):
         outputs={'items': PortContract('items', tuple)}, body=GraphBody((
             MapCall('map', command.id, (1,), item_input='value', output_port='value'),
         ), {'items': OutputRef('map', 'items')}))
-    with pytest.raises(ValueError, match='invalid_map_limits'):
+    with pytest.raises((ValueError, TypeError), match='parameter.'):
         prepare(operation.id, parameters={name: value},
             catalog=ActionCatalog({d.id: d for d in (command, operation)}))
 

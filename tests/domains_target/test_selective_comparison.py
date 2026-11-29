@@ -14,9 +14,12 @@ from stratbox.domains.cbr.domain import DOMAIN as CBR
 from stratbox.domains.cbr.methods.actions import publications as cbr
 from stratbox.domains.rosstat.methods import publications as rosstat
 from stratbox.domains.rosstat.common.publications import KEP2_PUBLICATION as ROSSTAT_PUBLICATION
-from stratbox.shared.data.materials import StagedMaterialRef
+from stratbox.shared.data.materials.carriers import StagedMaterialRef
 from stratbox.shared.data.selection import IssueQuery
-from stratbox.shared.data.values import Assessment, Material, ImmutableMaterialRef, PublicationAsset, PublicationListing, request_identity
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
+from stratbox.shared.data.publications import PublicationAsset, PublicationListing
+from stratbox.shared.data.materials.acquisition import request_identity
 
 
 def context(**parameters):

@@ -4,6 +4,7 @@ The program declares ten required publications and one optional validation
 history. URLs and file locations belong to publication specifications and callers.
 """
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass
 from datetime import date
 from math import isfinite
@@ -13,6 +14,7 @@ from stratbox.shared.evidence import SourcePayload, UsedInputReceipt
 
 @dataclass(frozen=True, slots=True)
 class SorsDependency:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.inputs.dependencies.sors_dependency'
     input_name: str
     source_series: str
     series_id: str
@@ -85,10 +87,10 @@ def original_input(value, role):
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "reference_only", source_id)
     from stratbox.domains.cbr.methods.tables.corporate_lending.debt.contracts import ParsedCbr0105ADebtCorpFile
     if not isinstance(value, ParsedCbr0105ADebtCorpFile) or value.evidence is None:
-        raise ValueError("sors.input_original_identity_missing")
+        raise StratboxValueError("sors.input_original_identity_missing")
     matches = tuple(item for item in value.evidence.inputs if item.role == "source_workbook" and item.identity.sha256 == value.source_sha256)
     if len(matches) != 1:
-        raise ValueError("sors.input_original_identity_ambiguous")
+        raise StratboxValueError("sors.input_original_identity_ambiguous")
     receipt = matches[0]
     return UsedInputReceipt(role, receipt.identity, receipt.media_type, "reference_only", value.source_id,
                             receipt.container, receipt.member, receipt.content_basis)
@@ -98,12 +100,12 @@ def dependency_manifest(inputs, as_of_date, publication_step):
     import pandas as pd
     date.fromisoformat(as_of_date)
     if not isfinite(publication_step) or publication_step <= 0:
-        raise ValueError("sors.publication_policy_invalid")
+        raise StratboxValueError("sors.publication_policy_invalid")
     records = []
     for item in dependencies():
         value = getattr(inputs, item.input_name)
         if value is None and item.required:
-            raise ValueError("sors.required_source_missing")
+            raise StratboxValueError("sors.required_source_missing")
         receipt = original_input(value, item.source_series) if value is not None else None
         records.append({
             "input_name": item.input_name, "source_series": item.source_series, "series_id": item.series_id,

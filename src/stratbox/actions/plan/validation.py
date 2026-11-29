@@ -4,6 +4,7 @@ References and acceptance guards are scheduling edges, including inside a
 template. Branch-local namespaces remain separate. This owner performs no
 provider access and never publishes a partially validated graph.
 """
+from stratbox.shared.errors import StratboxValueError
 from collections.abc import Mapping
 from dataclasses import fields
 from graphlib import CycleError, TopologicalSorter
@@ -41,14 +42,14 @@ def output_names(task):
         return frozenset({'state'})
     if kind == 'dispatch':
         return frozenset({task.output_port})
-    raise ValueError('plan.unknown_task_kind')
+    raise StratboxValueError('plan.unknown_task_kind')
 
 
 def _acyclic(edges, code):
     try:
         tuple(TopologicalSorter(edges).static_order())
     except CycleError:
-        raise ValueError(code) from None
+        raise StratboxValueError(code) from None
 
 
 def validate_plan(plan, *, external_ports=None, external_scopes=None,
@@ -59,17 +60,17 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
     supplied by the atomic expansion owner. A public root has no such captures.
     """
     if not isinstance(plan, PreparedPlan):
-        raise ValueError('plan.prepared_plan_required')
+        raise StratboxValueError('plan.prepared_plan_required')
     if _depth > max_depth:
-        raise ValueError('plan.template_depth')
+        raise StratboxValueError('plan.template_depth')
     tasks = {task.task_id: task for task in plan.tasks}
     scopes = {scope.scope_id: scope for scope in plan.scopes}
     if len(tasks) != len(plan.tasks):
-        raise ValueError('plan.duplicate_task')
+        raise StratboxValueError('plan.duplicate_task')
     if len(scopes) != len(plan.scopes):
-        raise ValueError('plan.duplicate_scope')
+        raise StratboxValueError('plan.duplicate_scope')
     if any(not isinstance(name, str) or not name for name in (*tasks, *scopes)):
-        raise ValueError('plan.invalid_identity')
+        raise StratboxValueError('plan.invalid_identity')
     outer_ports = dict(external_ports or {})
     ports = {**outer_ports, **{name: output_names(task) for name, task in tasks.items()}}
     all_scopes = {**dict(external_scopes or {}), **scopes}
@@ -80,12 +81,12 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
         for reference in references(value):
             if isinstance(reference, TemplateInput):
                 if reference.name not in allowed_inputs:
-                    raise ValueError('plan.unknown_template_input:' + reference.name)
+                    raise StratboxValueError('plan.unknown_template_input', context={"subject": reference.name})
             else:
                 if reference.task_id not in ports:
-                    raise ValueError('plan.unknown_dependency:' + reference.task_id)
+                    raise StratboxValueError('plan.unknown_dependency', context={"subject": reference.task_id})
                 if reference.port not in ports[reference.task_id]:
-                    raise ValueError('plan.unknown_output:' + reference.port)
+                    raise StratboxValueError('plan.unknown_output', context={"subject": reference.port})
                 result.add(reference.task_id)
         return result
 
@@ -98,14 +99,14 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
         reference = scope.outputs.get(name)
         if isinstance(reference, ValueRef):
             return reference.task_id
-        raise ValueError('plan.unknown_obligation:' + name)
+        raise StratboxValueError('plan.unknown_obligation', context={"subject": name})
 
     def guarded(guard):
         if guard.scope_id not in all_scopes:
-            raise ValueError('plan.unknown_guard_scope')
+            raise StratboxValueError('plan.unknown_guard_scope')
         scope = all_scopes[guard.scope_id]
         if guard.port not in scope.outputs:
-            raise ValueError('plan.unknown_guard_output')
+            raise StratboxValueError('plan.unknown_guard_output')
         names = {guard.port}
         coherent = set(scope.acceptance.coherent_outputs)
         if names & coherent:
@@ -136,15 +137,15 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
     scope_edges = {}
     for scope in scopes.values():
         if set(scope.outputs) != set(scope.output_contracts):
-            raise ValueError('plan.scope_output_contracts')
+            raise StratboxValueError('plan.scope_output_contracts')
         dependencies(scope.outputs)
         dependencies(scope.condition)
         if scope.parent_id is not None and scope.parent_id not in all_scopes and scope.parent_id not in ports:
-            raise ValueError('plan.unknown_parent_scope')
+            raise StratboxValueError('plan.unknown_parent_scope')
         if set(scope.required_tasks) - ports.keys():
-            raise ValueError('plan.unknown_required_task')
+            raise StratboxValueError('plan.unknown_required_task')
         if set(scope.required_scopes) - all_scopes.keys():
-            raise ValueError('plan.unknown_required_scope')
+            raise StratboxValueError('plan.unknown_required_scope')
         for name in (*scope.required_checks, *scope.required_effects,
                      *scope.acceptance.required_checks, *scope.acceptance.required_effects):
             obligation(scope, name)
@@ -158,23 +159,23 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
         # A task may name a cancellation namespace without declaring an
         # acceptance scope. Guards always require an explicit PreparedScope.
         if not isinstance(task.scope_id, str):
-            raise ValueError('plan.invalid_task_scope')
+            raise StratboxValueError('plan.invalid_task_scope')
         deps = set(task.deps)
         if deps - ports.keys():
-            raise ValueError('plan.unknown_dependency')
+            raise StratboxValueError('plan.unknown_dependency')
         for name in ('inputs', 'items', 'initial', 'selector', 'forwarded', 'condition'):
             deps.update(dependencies(getattr(task, name, None)))
         if hasattr(task, 'command'):
             deps.update(dependencies(task.command.parameters))
             claims = {**dict(task.command.resources), 'worker': 1}
             if any(type(amount) is not int or amount < 0 for amount in claims.values()):
-                raise ValueError('resource.invalid_claim')
+                raise StratboxValueError('resource.invalid_claim')
             if capacities is not None:
                 for resource, amount in claims.items():
                     if amount > capacities.get(resource, 1):
-                        raise ValueError('resource.impossible_claim:' + resource)
+                        raise StratboxValueError('resource.impossible_claim', context={"subject": resource})
             if set(task.inputs) - task.command.inputs.keys():
-                raise ValueError('plan.unknown_input')
+                raise StratboxValueError('plan.unknown_input')
         for guard in task.guards:
             deps.update(guarded(guard))
         for guard in task.input_guards:

@@ -6,6 +6,7 @@ an OKTMO crosswalk. Regional industrial indices preserve monthly and cumulative
 comparison bases separately. Other layouts require explicit reviewed mappings.
 """
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from calendar import monthrange
 from datetime import date
@@ -46,35 +47,35 @@ def _lineage(workbook):
 def extract_population(workbook, *, selected_rows=(), checkpoint=None):
     """Read the three actual annual bulletin layouts under their native edition."""
     if workbook.series_id != "rosstat.population_municipalities":
-        raise ValueError("rosstat.population_series_mismatch")
+        raise StratboxValueError("rosstat.population_series_mismatch")
     title = next((sheet for sheet in workbook.sheets if sheet.name == "Титул"), None)
     if title is None:
-        raise ValueError("rosstat.population_title_missing")
+        raise StratboxValueError("rosstat.population_title_missing")
     label = _text(_cells(title).get((14, 2)))
     match = re.fullmatch(r"НА 1 ЯНВАРЯ\s+(\d{4}) года", label)
     if match is None or int(match[1]) not in POPULATION_EDITIONS:
-        raise ValueError("rosstat.population_layout_unsupported")
+        raise StratboxValueError("rosstat.population_layout_unsupported")
     year = int(match[1])
     if workbook.issue_id != str(year):
-        raise ValueError("rosstat.population_issue_date_mismatch")
+        raise StratboxValueError("rosstat.population_issue_date_mismatch")
     name, first_row, label_column, columns, code_column = POPULATION_EDITIONS[year]
     sheet = next((sheet for sheet in workbook.sheets if sheet.name == name), None)
     if sheet is None:
-        raise ValueError("rosstat.population_table_missing")
+        raise StratboxValueError("rosstat.population_table_missing")
     cells = _cells(sheet)
     title_row, title_column = (3, 2) if year == 2024 else (4, 1)
     if _text(cells.get((title_row, title_column))) != "ПО МУНИЦИПАЛЬНЫМ ОБРАЗОВАНИЯМ на 1 января " + str(year) + " года":
-        raise ValueError("rosstat.population_stock_date_unreviewed")
+        raise StratboxValueError("rosstat.population_stock_date_unreviewed")
     header = 6 if year == 2024 else 7
     if tuple(_text(cells.get((header, column))) for column in columns) != ("население", "городское", "сельское"):
-        raise ValueError("rosstat.population_columns_unreviewed")
+        raise StratboxValueError("rosstat.population_columns_unreviewed")
     if _text(cells.get((header + 1, columns[0]))) != "(человек)":
-        raise ValueError("rosstat.population_units_unreviewed")
+        raise StratboxValueError("rosstat.population_units_unreviewed")
     if year == 2024 and (_text(cells.get((6, 1))), _text(cells.get((7, 1)))) != ("Коды территорий", "ТЕРСОН-МО"):
-        raise ValueError("rosstat.population_code_system_unreviewed")
+        raise StratboxValueError("rosstat.population_code_system_unreviewed")
     if (not isinstance(selected_rows, tuple) or len(set(selected_rows)) != len(selected_rows)
             or any(type(row) is not int or not first_row <= row <= sheet.rows for row in selected_rows)):
-        raise ValueError("rosstat.population_selection_invalid")
+        raise StratboxValueError("rosstat.population_selection_invalid")
     rows = selected_rows or tuple(sorted({row for row, column in cells if column == label_column and row >= first_row}))
     if checkpoint is not None:
         checkpoint()
@@ -86,7 +87,7 @@ def extract_population(workbook, *, selected_rows=(), checkpoint=None):
         literal = _text(cells.get((row, label_column)))
         if not literal:
             if selected_rows:
-                raise ValueError("rosstat.population_selected_row_missing")
+                raise StratboxValueError("rosstat.population_selected_row_missing")
             continue
         source_cells = {str(column): _raw(cells.get((row, column))) for column in (label_column, *columns, *((code_column,) if code_column else ()))}
         code = _raw(cells.get((row, code_column))) if code_column else None
@@ -104,7 +105,7 @@ def extract_population(workbook, *, selected_rows=(), checkpoint=None):
             if status == "unparsed":
                 diagnostics.append("rosstat.population.unparsed:" + str(row) + ":" + str(column))
             if value is not None and (value < 0 or value != value.to_integral_value()):
-                raise ValueError("rosstat.population_count_invalid")
+                raise StratboxValueError("rosstat.population_count_invalid")
             values.append(SourceValue("population", "Permanent population", category, "annual",
                 date(year, 1, 1), date(year, 1, 1), date(year, 1, 1), value, status, raw,
                 "(человек)", "person", Decimal(1), "count", namespace, identifier,
@@ -115,9 +116,9 @@ def extract_population(workbook, *, selected_rows=(), checkpoint=None):
         decisions.append(RowDecision("population", "total_urban_rural", sheet.name, row, year, True,
             "explicit_source_rows" if selected_rows else "published_population_row", canonical_manifest_bytes(source_cells).decode()))
     if not values:
-        raise ValueError("rosstat.population_values_required")
+        raise StratboxValueError("rosstat.population_values_required")
     if selected_rows and len(decisions) != len(selected_rows):
-        raise ValueError("rosstat.population_selection_incomplete")
+        raise StratboxValueError("rosstat.population_selection_incomplete")
     coverage = "complete" if not diagnostics and (selected_rows or workbook.coverage.status == "complete") else "partial"
     publisher_notes = tuple(_text(cell) for source_sheet in workbook.sheets if source_sheet.name == "Предисловие"
         for cell in source_sheet.cells if cell.value is not None and cell.row >= 4)
@@ -134,23 +135,23 @@ def extract_population(workbook, *, selected_rows=(), checkpoint=None):
 def extract_regional_industrial_indices(workbook, *, selected_rows=(), selected_years=(), checkpoint=None):
     """Interpret the reviewed three-sheet regional industrial index workbook."""
     if workbook.series_id not in {"rosstat.socioeconomic_regions", "rosstat.socioeconomic_regions.industrial_production"}:
-        raise ValueError("rosstat.regional_series_mismatch")
+        raise StratboxValueError("rosstat.regional_series_mismatch")
     if not re.fullmatch(r"2026-(06|08)", workbook.issue_id):
-        raise ValueError("rosstat.regional_index_edition_unsupported")
+        raise StratboxValueError("rosstat.regional_index_edition_unsupported")
     if tuple(sheet.name for sheet in workbook.sheets) != tuple(item[0] for item in _INDEX_SHEETS):
-        raise ValueError("rosstat.regional_index_sheets_unreviewed")
+        raise StratboxValueError("rosstat.regional_index_sheets_unreviewed")
     for selection in (selected_rows, selected_years):
         if not isinstance(selection, tuple) or len(set(selection)) != len(selection) or any(type(value) is not int for value in selection):
-            raise ValueError("rosstat.regional_index_selection_invalid")
+            raise StratboxValueError("rosstat.regional_index_selection_invalid")
     values, sections, diagnostics = [], [], []
     for ordinal, (sheet, (name, basis, measure, frequency, comparison)) in enumerate(zip(workbook.sheets, _INDEX_SHEETS)):
         cells = _cells(sheet)
         title = _text(cells.get((1, 1)))
         if ((ordinal == 0 and title != "Индекс промышленного производства1")
                 or (ordinal > 0 and title != "продолжение")):
-            raise ValueError("rosstat.regional_index_title_unreviewed")
+            raise StratboxValueError("rosstat.regional_index_title_unreviewed")
         if _text(cells.get((2, 1))) != basis:
-            raise ValueError("rosstat.regional_index_basis_unreviewed")
+            raise StratboxValueError("rosstat.regional_index_basis_unreviewed")
         notes = tuple(_text(cell) for (row, column), cell in cells.items() if column == 1 and row > 100 and _text(cell))
         periods = []
         year = None
@@ -159,22 +160,22 @@ def extract_regional_industrial_indices(workbook, *, selected_rows=(), selected_
             if value:
                 match = re.fullmatch(r"(\d{4}) год", value)
                 if match is None:
-                    raise ValueError("rosstat.regional_index_year_unreviewed")
+                    raise StratboxValueError("rosstat.regional_index_year_unreviewed")
                 year = int(match[1])
             if year is None or not 2016 <= year <= 2026:
-                raise ValueError("rosstat.regional_index_year_unreviewed")
+                raise StratboxValueError("rosstat.regional_index_year_unreviewed")
             month = (column - 2) % 12 + 1
             literal = _text(cells.get((4, column)))
             expected = _MONTHS[month - 1] if frequency == "monthly" or month == 1 else "январь-" + _MONTHS[month - 1]
             if literal != expected:
-                raise ValueError("rosstat.regional_index_period_unreviewed")
+                raise StratboxValueError("rosstat.regional_index_period_unreviewed")
             if not selected_years or year in selected_years:
                 periods.append((column, year, month, literal))
         if selected_years and set(selected_years) - {year for _, year, _, _ in periods}:
-            raise ValueError("rosstat.regional_index_year_missing")
+            raise StratboxValueError("rosstat.regional_index_year_missing")
         rows = selected_rows or tuple(range(5, 101))
         if any(not 5 <= row <= 100 for row in rows):
-            raise ValueError("rosstat.regional_index_row_unreviewed")
+            raise StratboxValueError("rosstat.regional_index_row_unreviewed")
         if checkpoint is not None:
             checkpoint()
         for row in rows:
@@ -182,7 +183,7 @@ def extract_regional_industrial_indices(workbook, *, selected_rows=(), selected_
                 checkpoint()
             literal_label = _text(cells.get((row, 1)))
             if not literal_label:
-                raise ValueError("rosstat.regional_index_geography_missing")
+                raise StratboxValueError("rosstat.regional_index_geography_missing")
             label = re.sub(r"[12]$", "", literal_label).strip()
             for column, year, month, literal in periods:
                 cell = cells.get((row, column))
@@ -203,7 +204,7 @@ def extract_regional_industrial_indices(workbook, *, selected_rows=(), selected_
         sections.append(SectionEvidence("industrial_production", measure, sheet.name, 1, 2, 5, 100, title,
             tuple(period[3] for period in periods), basis, notes))
     if not values:
-        raise ValueError("rosstat.regional_index_values_required")
+        raise StratboxValueError("rosstat.regional_index_values_required")
     coverage = "complete" if not diagnostics and (workbook.coverage.status == "complete" or selected_rows and selected_years) else "partial"
     return SourceTable(workbook.series_id, workbook.issue_id, workbook.asset_id,
         workbook.source_identity, workbook.identity, "rosstat.regional.industrial_indices", tuple(values), tuple(sections), (),

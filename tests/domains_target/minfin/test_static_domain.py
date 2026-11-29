@@ -16,7 +16,7 @@ from stratbox.domains.minfin.common.periods import normalize_period
 from stratbox.domains.minfin.common.semantics import DocumentField, DocumentRules, RowRule
 from stratbox.domains.minfin.methods import budget, documents, publications
 from stratbox.domains.minfin.calculations.fund import FUND_LIQUID_ASSETS
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 
 def context(**parameters):
@@ -253,7 +253,7 @@ def test_explicit_issue_context_reaches_source_uses_and_conflicting_context_is_r
 ))
 def test_sdk_deaccumulation_returns_actual_period_intervals_resets_year_and_cannot_repeat(frequency, windows, expected):
     from stratbox.sdk import StrategyBox
-    from stratbox.shared.data.values import SourceDataset
+    from stratbox.shared.data.datasets.models import SourceDataset
     rows = tuple({"metric": "budget.revenue", "subject": "RU", "subject_namespace": "geography",
         "perimeter": "federal_budget", "unit": "RUB", "scale": Decimal(1), "frequency": frequency,
         "measure_kind": "flow", "value_basis": "ytd", "period_kind": "interval",

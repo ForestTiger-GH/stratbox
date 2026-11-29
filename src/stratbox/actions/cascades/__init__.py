@@ -1,1 +1,1 @@
-from .standard import CASCADES
+"""Individual cascades and an explicit immutable manifest."""

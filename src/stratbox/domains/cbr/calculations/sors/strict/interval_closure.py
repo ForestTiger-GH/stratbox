@@ -17,6 +17,7 @@ class SorsIntervalClosureConflictError(ValueError):
 
 @dataclass(frozen=True)
 class SorsIntervalClosureResult:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.strict.interval_closure.sors_interval_closure_result'
     quantities_grid: pd.DataFrame
     derivations_grid: pd.DataFrame
     conflicts_grid: pd.DataFrame
@@ -26,6 +27,7 @@ class SorsIntervalClosureResult:
 
 @dataclass(frozen=True)
 class _ClosureTopology:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.strict.interval_closure._closure_topology'
     quantity_ids: tuple[str, ...]
     positions: dict[str, int]
     relations: tuple[dict[str, object], ...]

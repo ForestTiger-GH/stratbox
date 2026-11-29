@@ -1,4 +1,5 @@
 """Completed byte ownership survives sharing, close and bounded failures."""
+from plan_helpers import authored_plan
 from dataclasses import replace
 from threading import Event
 
@@ -8,8 +9,9 @@ from stratbox.actions.model import MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
 from stratbox.core.execution.service import ExecutionService, ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
-from stratbox.shared.data.materials import StagedMaterialRef
-from stratbox.shared.data.values import canonical_tree, validate_portable_tree, restore_tree
+from stratbox.shared.data.materials.carriers import StagedMaterialRef
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.portable import validate_portable_tree, restore_tree
 
 ENTERED, RELEASE = Event(), Event()
 
@@ -35,8 +37,8 @@ def build(method, value=None, *, settings=None, reuse=False):
         {} if value is None else {"value": PortContract("staged", StagedMaterialRef)},
         {"value": PortContract("staged", StagedMaterialRef) if method == "create" else PortContract("number", int)},
         resources={"cpu": 1}, reuse=ReuseContract(shareable=reuse, completed=reuse))
-    return PreparedPlan("staged.test", (CommandTask("work", command, {} if value is None else {"value": value}),),
-                        (), {"value": ValueRef("work")}, "staged.test", "test")
+    return authored_plan(PreparedPlan("staged.test", (CommandTask("work", command, {} if value is None else {"value": value}),),
+                        (), {"value": ValueRef("work")}, "staged.test", "test"))
 
 
 def test_result_owns_completed_file_after_service_close_and_expires_on_close():
@@ -75,7 +77,7 @@ def test_stage_output_budget_uses_bytes_and_cleans_failed_acceptance():
     with ExecutionService(settings=settings) as service:
         with service.run(build("create", settings={"size": 8192})) as result:
             assert result.outcome == "failed"
-            assert "budget.output_bytes" in result.diagnostics
+            assert "budget.output_bytes" in result.diagnostic_codes
         assert service.staging.status()["objects"] == 0
 
 
@@ -84,7 +86,7 @@ def test_live_quota_fails_without_waiting_for_dependent_release():
         first = service.run(build("create"))
         with service.run(build("create")) as second:
             assert second.outcome == "failed"
-            assert "stage.byte_limit" in second.diagnostics
+            assert "stage.byte_limit" in second.diagnostic_codes
         assert service.staging.status()["live_bytes"] == 1024
         first.close()
         with service.run(build("create")) as third:
@@ -103,7 +105,7 @@ def test_no_completed_cache_leases_and_nested_codec_rejection():
             with pytest.raises(ValueError, match="session_local"):
                 fn(tree)
             with pytest.raises(ValueError, match="session_local"):
-                fn(tree, admitted_types={"stratbox.shared.data.materials:StagedMaterialRef": StagedMaterialRef})
+                fn(tree, admitted_types={"data.staged_material_ref": StagedMaterialRef})
         first.close()
         with pytest.raises(ValueError, match="expired"):
             service.submit(build("consume", reference))

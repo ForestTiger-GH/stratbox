@@ -14,7 +14,9 @@ from stratbox.domains.rosstat.methods.kep2 import extract_kep2, numeric_token
 from stratbox.domains.rosstat.methods.types import BoundWorkbook, Kep2Settings, as_dataset
 from stratbox.domains.rosstat.methods import tables, products
 from stratbox.domains.rosstat.series.kep2 import RULES
-from stratbox.shared.data.values import Assessment, Material, WorkbookEvidence
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.physical import WorkbookEvidence
 from stratbox.shared.data.workbook_cells import WorkbookCell, SheetCells
 from stratbox.shared.data.scalars import decode_scalar
 from stratbox.shared.data.coverage import SnapshotCoverage

@@ -4,6 +4,7 @@ The coordinator owns dependencies and waits. Workers execute a single bound
 command and never rebuild an operation definition or resolve a publisher.
 """
 from __future__ import annotations
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 
 from collections import deque, OrderedDict
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -16,18 +17,23 @@ from typing import Mapping
 from uuid import uuid4
 from contextlib import contextmanager
 
-from stratbox.shared.data.values import fingerprint
-from .errors import OperationFailure, ExecutionFailure, error_code
+from stratbox.shared.data.codecs.identity import fingerprint
+from .errors import (OperationFailure, ExecutionFailure, error_code, diagnostic_for,
+                     normalize_exception, contract_violation, admit_diagnostic)
+from stratbox.shared.errors import (Diagnostic, DiagnosticBuffer, DiagnosticLocation,
+    ErrorRef, standard_error_catalog, diagnostic_view)
 from .owned_values import _size, _isolate, _value_keys, OwnedValues, seal_plan_inputs
 from .boundary_accounting import account_inputs, account_outputs
 from .context import CommandContext
 from .results import RunHandle, RunResult
 from .admission import inspect_plan, snapshot_plan, replace_record, AdmissionRejected
+from .binding import (ExecutionBinding, AdmissionContext, AdmissionDecision, EffectAdmission,
+                      provider_reference, assess_constraints)
 from .observers import ObserverDispatcher
 from .output_uses import output_use, referenced_uses, member_assessment, unsuccessful
 from stratbox.core.observability.journal.stream import JournalFact, MemoryJournal
 from stratbox.core.limits import ExecutionBudget, BudgetMeter, BudgetError
-from stratbox.shared.data.materials import staged_references
+from stratbox.shared.data.materials.carriers import staged_references
 from stratbox.core.storage.staged_values import StagedValueStore
 
 
@@ -56,6 +62,8 @@ class ExecutionSettings:
     observer_queue_capacity: int = 256
     observer_queue_bytes: int = 4 * 1024 * 1024
     observer_diagnostic_capacity: int = 256
+    diagnostic_capacity: int = 1024
+    max_diagnostic_bytes: int = 1024 * 1024
     max_staged_bytes: int = 16 * 1024**3
     max_staged_objects: int = 10000
     max_staged_readers: int = 64
@@ -67,22 +75,29 @@ class ExecutionSettings:
                 self.max_open_runs,self.max_pending_runs,self.max_plan_nodes,self.max_plan_bytes,
                 self.max_admitted_nodes,self.max_admitted_plan_bytes,self.observer_queue_capacity,
                 self.observer_queue_bytes,self.observer_diagnostic_capacity,
+                self.diagnostic_capacity,self.max_diagnostic_bytes,
                 self.max_staged_bytes,self.max_staged_objects,self.max_staged_readers)):
-            raise ValueError("execution.invalid_settings")
+            raise StratboxValueError("execution.invalid_settings")
         if any(type(n) is not int or n < 1 for n in self.capacities.values()):
-            raise ValueError("execution.invalid_capacity")
+            raise StratboxValueError("execution.invalid_capacity")
         object.__setattr__(self, "capacities", MappingProxyType(dict(self.capacities)))
         if isinstance(self.run_limits, Mapping):
             object.__setattr__(self, "run_limits", ExecutionBudget(**self.run_limits))
         if not isinstance(self.run_limits, ExecutionBudget):
-            raise TypeError("execution.invalid_run_limits")
+            raise StratboxTypeError("execution.invalid_run_limits")
 
 
 @dataclass(frozen=True)
 class CommandCompletion:
     outputs: Mapping[str, object]
     outcome: str = "succeeded"
-    findings: tuple[str, ...] = ()
+    findings: tuple[Diagnostic | ErrorRef, ...] = ()
+
+    def __post_init__(self):
+        if not isinstance(self.findings,(tuple,list)) or len(self.findings)>1024 or any(
+                not isinstance(item,(Diagnostic,ErrorRef)) for item in self.findings):
+            raise StratboxTypeError('completion.typed_findings_required')
+        object.__setattr__(self,'findings',tuple(self.findings))
 
 
 @dataclass(frozen=True)
@@ -97,16 +112,20 @@ class EffectReceipt:
     revision: int = 0
     claim_id: str | None = None
     evidence: object = None
+    diagnostic_refs: tuple[str, ...] = ()
 
     def __post_init__(self):
-        from stratbox.shared.data.values import immutable
+        from stratbox.shared.data.codecs.immutable import immutable
         object.__setattr__(self, "value", immutable(_isolate(self.value)))
         object.__setattr__(self, "intent", immutable(_isolate(self.intent)))
         object.__setattr__(self, 'evidence', immutable(_isolate(self.evidence)))
+        if len(self.diagnostic_refs)>32 or any(not isinstance(ref,str) or len(ref)>128 for ref in self.diagnostic_refs):
+            raise StratboxValueError('effect.invalid_diagnostic_refs')
+        object.__setattr__(self,'diagnostic_refs',tuple(self.diagnostic_refs))
         if type(self.revision) is not int or self.revision < 0:
-            raise ValueError('effect.invalid_revision')
+            raise StratboxValueError('effect.invalid_revision')
         if self.claim_id is not None and (not isinstance(self.claim_id, str) or not self.claim_id):
-            raise ValueError('effect.invalid_claim')
+            raise StratboxValueError('effect.invalid_claim')
 
 
 def _identity(value):
@@ -170,6 +189,7 @@ class _Task:
     reused: bool = False
     output_records: dict = field(default_factory=dict)
     physical_outcome: str | None = None
+    binding: ExecutionBinding | None = None
 
 
 @dataclass
@@ -188,6 +208,7 @@ class _Run:
     run_id: str
     plan: object
     tasks: dict
+    action_id: str | None = None
     future: Future = field(default_factory=Future)
     cancel: Event = field(default_factory=Event)
     deadline: float | None = None
@@ -205,6 +226,8 @@ class _Run:
     started_work: bool = False
     admission_bytes: int = 0
     admission_nodes: int = 0
+    binding: ExecutionBinding | None = None
+    provider_references: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -227,14 +250,20 @@ class _TaskSummary:
 
 class ExecutionService:
     """A multicall session with one coordinator, shared resources and value owners."""
-    def __init__(self, *, providers=None, settings=None, journal=None, observer=None, admission_guard=None):
+    def __init__(self, *, providers=None, settings=None, journal=None, observer=None, admission_guard=None,
+                 build_identity=None, error_catalog=None, catalog_identity=None):
         self.providers, self.settings = dict(providers or {}), settings or ExecutionSettings()
+        self.error_catalog = error_catalog if error_catalog is not None else standard_error_catalog()
+        self.catalog_identity = catalog_identity
         from stratbox.core.notifications import MemoryNotificationState
         self.providers.setdefault("notification_state", MemoryNotificationState())
         self.journal, self.observer = journal or MemoryJournal(self.settings.event_capacity), observer
-        if observer is not None and not callable(observer): raise TypeError("observation.callback_required")
-        if admission_guard is not None and not callable(admission_guard): raise TypeError('admission.guard_callable_required')
+        if observer is not None and not callable(observer): raise StratboxTypeError("observation.callback_required")
+        if admission_guard is not None and not callable(admission_guard): raise StratboxTypeError('admission.guard_callable_required')
         self.admission_guard = admission_guard
+        from stratbox.shared.build import implementation_identity
+        self.build_identity = build_identity if build_identity is not None else implementation_identity()
+        self._binding_namespace = uuid4().hex
         self._condition = Condition(RLock())
         self._values = OwnedValues(max_bytes=self.settings.max_retained_bytes)
         self.staging = StagedValueStore(directory=self.settings.staging_directory,
@@ -255,19 +284,71 @@ class ExecutionService:
         self._retained_bytes, self._cache_bytes = 0, 0
         self._observer_dispatcher = None if observer is None else ObserverDispatcher(observer,
             capacity=self.settings.observer_queue_capacity,byte_capacity=self.settings.observer_queue_bytes,
-            diagnostic_capacity=self.settings.observer_diagnostic_capacity)
+            diagnostic_capacity=self.settings.observer_diagnostic_capacity,error_catalog=self.error_catalog)
         self._next_ticket = 0
         self._thread = Thread(target=self._coordinate, name="stratbox-coordinator", daemon=True)
         self._thread.start()
 
+    def _diagnostic(self, run, value, task=None, *, stage='execution', scope=None,
+                    context=None, cause_refs=(), outcome='failed'):
+        command = getattr(getattr(task,'spec',None),'command',None)
+        location = DiagnosticLocation(
+            action_id=getattr(command,'id',None) or getattr(scope,'action_id',None) or run.action_id,
+            run_id=run.run_id,
+            scope_id=getattr(scope,'scope_id',None) or getattr(getattr(task,'spec',None),'scope_id',None),
+            task_id=getattr(getattr(task,'spec',None),'task_id',None),
+            physical_work_id=getattr(task,'physical_id',None),
+            attempt_id=(task.physical_id+':1') if task and task.physical_id else None,
+            stage=stage,intent_id=getattr(getattr(run,'binding',None),'intent_id',None))
+        if isinstance(value,Diagnostic):
+            actual = value.location if (value.location.run_id,value.location.task_id,value.location.physical_work_id)==(
+                location.run_id,location.task_id,location.physical_work_id) else location
+            return admit_diagnostic(value,catalog=self.error_catalog,location=actual,outcome=outcome)
+        if isinstance(value,BaseException):
+            return normalize_exception(value,catalog=self.error_catalog,location=location)[-1]
+        return diagnostic_for(value,catalog=self.error_catalog,location=location,context=context,
+            cause_refs=cause_refs,outcome=outcome)
+
+    def _record_failure(self, run, error, task=None, *, stage='execution', scope=None,
+                        emergency=False, emit=True):
+        location = self._diagnostic(run,'internal.error',task,stage=stage,scope=scope).location
+        occurrences = normalize_exception(error,catalog=self.error_catalog,location=location)
+        for occurrence in occurrences:
+            self._retain_diagnostic(run,occurrence,task,scope=scope,emergency=emergency,emit=emit)
+        return occurrences[-1]
+
+    def _retain_diagnostic(self, run, occurrence, task=None, *, scope=None, emergency=False, emit=True):
+        if run.diagnostics.contains_id(occurrence.diagnostic_id):
+            return occurrence
+        command = getattr(getattr(task,'spec',None),'command',None)
+        contract = getattr(command,'diagnostic_contract',None) or getattr(scope,'diagnostic_contract',None)
+        run.diagnostics.append(occurrence,emergency=emergency)
+        if emit and not run.journal_failed:
+            self._fact(run,'diagnostic.emitted',task,scope_id=occurrence.location.scope_id,
+                diagnostic=diagnostic_view(occurrence))
+        if occurrence.code != 'diagnostic.contract_violation' and (
+                occurrence.code not in self.error_catalog or contract is not None and not contract.admits(occurrence.code)):
+            violation = contract_violation(occurrence,catalog=self.error_catalog,location=occurrence.location)
+            run.diagnostics.append(violation,emergency=emergency)
+        return occurrence
+
     def _fact(self, run, kind, task=None, output_name=None, scope_id=None, accepted_value=None, **data):
         if run.journal_failed: return None
+        if 'findings' in data:
+            data['findings'] = tuple(diagnostic_view(value) if isinstance(value,Diagnostic) else value
+                                     for value in data['findings'])
         if task is not None:
             if output_name in task.output_uses:
                 data.update(task.output_uses[output_name].fact())
             command = getattr(task.spec, "command", None)
             data.setdefault("action_id", getattr(command, "id", None))
             data.setdefault("action_kind", "command" if command else getattr(task.spec, "kind", "command"))
+            if task.binding is not None:
+                data.setdefault('binding_id', task.binding.binding_id)
+            if command is not None:
+                data.setdefault('action_stage', command.action_stage)
+                if output_name is not None:
+                    data.setdefault('data_stage', command.data_stages.get(output_name))
             data.setdefault("dependencies", tuple(getattr(task.spec, "deps", ())))
             data.setdefault("origin", self._task_origin(task))
             if kind == "output.accepted" and output_name in task.outputs:
@@ -290,11 +371,16 @@ class ExecutionService:
             attempt_id=(task.physical_id + ":1") if task and task.physical_id else None, data=data)
         try:
             fact = self.journal.append(**kwargs)
-        except Exception:
+        except Exception as error:
             active = any(item.state in {"running","waiting_shared"} for item in run.tasks.values())
             if not active and not run.effect_ids and not run.started_work: raise
             run.journal_failed = True
-            run.diagnostics.append("journal.publication_failed")
+            cause = self._record_failure(run,error,task,stage='journal',emergency=True,emit=False)
+            statuses = tuple(getattr(self._effects.get(key),'status','unknown') for key in run.effect_ids)
+            status = 'unknown' if 'unknown' in statuses else 'confirmed' if 'confirmed' in statuses else 'rejected' if statuses else 'none'
+            run.diagnostics.append(self._diagnostic(run,'journal.publication_failed',task,stage='journal',
+                context={'event_kind':kind,'stage':'append','effect_status':status},
+                cause_refs=(cause.diagnostic_id,),outcome='unknown' if status=='unknown' else 'failed'),emergency=True)
             return None
         if self._observer_dispatcher is not None: self._observer_dispatcher.offer(fact)
         return fact
@@ -376,7 +462,7 @@ class ExecutionService:
         """
         from math import isfinite
         if timeout is not None and (type(timeout) not in (int, float) or not isfinite(timeout) or timeout < 0):
-            raise ValueError('execution.invalid_timeout')
+            raise StratboxValueError('execution.invalid_timeout')
         if current_thread() is self._thread or getattr(self._worker_local, 'active', False):
             raise ExecutionFailure('execution.reentrant_wait')
         deadline = None if timeout is None else monotonic() + timeout
@@ -410,20 +496,121 @@ class ExecutionService:
         if run is not None:
             run.admission_nodes += nodes; run.admission_bytes += size
 
+    def _execution_binding(self, plan, *, parent=None):
+        references, deferred = {}, set()
+        def inspect(current, conditional=False):
+            for spec in current.tasks:
+                command = getattr(spec, 'command', None)
+                if command is not None:
+                    roles = command.required_providers | command.optional_providers
+                    for role in roles:
+                        if conditional or spec.condition is not None or role in command.optional_providers:
+                            deferred.add(role)
+                        else:
+                            self.resolve_provider(role)
+                            references[role] = provider_reference(role, self.providers[role],
+                                service_identity=self._binding_namespace)
+                if getattr(spec, 'template', None) is not None:
+                    inspect(spec.template, True)
+                for alternative in getattr(spec, 'alternatives', {}).values():
+                    inspect(alternative, True)
+        inspect(plan)
+        return ExecutionBinding.create(plan, references.values(),
+            {**dict(self.settings.capacities), 'worker': self.settings.max_workers},
+            reference_basis=plan.build_identity,
+            journal_identity=fingerprint((self._binding_namespace, id(self.journal))),
+            deferred=deferred - references.keys(), parent_binding_id=parent.binding_id if parent else None,
+            budgets={name: getattr(self.settings.run_limits, name)
+                     for name in self.settings.run_limits.__dataclass_fields__})
+
+    def _admit_bound(self, context):
+        decision = assess_constraints(context)
+        if decision.admitted and self.admission_guard is not None:
+            decision = self.admission_guard(context)
+            if not isinstance(decision, AdmissionDecision):
+                raise ExecutionFailure('admission.decision_required')
+            if decision.phase != context.phase or decision.binding_id != context.binding.binding_id:
+                raise ExecutionFailure('admission.decision_mismatch')
+            if decision.claims != context.claims or decision.obligations != context.obligations:
+                raise ExecutionFailure('admission.decision_mismatch')
+        if not decision.admitted:
+            raise ExecutionFailure(decision.reasons[0].code)
+        return decision
+
+    def _admission_claims(self, plan):
+        """Largest finite task claim; the scheduler owns simultaneous demand."""
+        claims = {}
+        for spec in plan.tasks:
+            for resource, amount in self._claims(_Task(spec)).items():
+                claims[resource] = max(claims.get(resource, 0), amount)
+            for nested in (getattr(spec, 'template', None), *getattr(spec, 'alternatives', {}).values()):
+                if nested is not None:
+                    for resource, amount in self._admission_claims(nested).items():
+                        claims[resource] = max(claims.get(resource, 0), amount)
+        return claims
+
+    @staticmethod
+    def _admission_obligations(plan):
+        return tuple(sorted({name for scope in plan.scopes for name in
+            (*scope.required_tasks, *scope.required_scopes, *scope.required_checks, *scope.required_effects)}))
+
+    def _verify_bound_providers(self, run, references=None):
+        for role, previous in (run.provider_references if references is None else references).items():
+            if role not in self.providers:
+                raise ExecutionFailure('binding.provider_changed')
+            current = provider_reference(role, self.providers[role], service_identity=self._binding_namespace)
+            if current != previous:
+                raise ExecutionFailure('binding.provider_changed')
+
+    @staticmethod
+    def _refined_binding(binding, references):
+        providers = tuple(sorted(references.values(), key=lambda item: item.role))
+        if binding.providers == providers:
+            return binding
+        return replace(binding, binding_id=fingerprint((binding.binding_id, providers)),
+            providers=providers,
+            deferred_providers=tuple(name for name in binding.deferred_providers if name not in references),
+            parent_binding_id=binding.binding_id)
+
+    def resolve_bound_provider(self, run, role, task=None):
+        with self._condition:
+            value = self.resolve_provider(role)
+            reference = provider_reference(role, self.providers[role], service_identity=self._binding_namespace)
+            previous = run.provider_references.get(role)
+            if previous is not None and previous != reference:
+                raise ExecutionFailure('binding.provider_changed')
+            run.provider_references[role] = reference
+            if previous is None:
+                original = run.binding
+                run.binding = self._refined_binding(original, run.provider_references)
+                self._fact(run, 'binding.resolved', binding_id=run.binding.binding_id,
+                    parent_binding_id=original.binding_id, provider_role=role,
+                    provider_instance_identity=reference.instance_identity)
+            if task is not None and task.binding is not None:
+                selected = {item.role: item for item in task.binding.providers}
+                selected[role] = reference
+                original = task.binding
+                task.binding = self._refined_binding(original, selected)
+                if task.binding is not original:
+                    self._fact(run, 'binding.resolved', task, binding_id=task.binding.binding_id,
+                        parent_binding_id=original.binding_id, provider_role=role,
+                        provider_instance_identity=reference.instance_identity)
+            return value
+
     def _release_admission(self,run):
         self._plan_nodes -= run.admission_nodes; self._plan_bytes -= run.admission_bytes
         run.admission_nodes = run.admission_bytes = 0
 
     def _compact_admission(self,run):
         nodes = min(run.admission_nodes,len(run.tasks)+len(run.scopes)+1)
-        size = min(run.admission_bytes,_size((run.tasks,run.scopes,run.diagnostics)))
+        size = min(run.admission_bytes,_size((run.tasks,run.scopes,tuple(run.diagnostics))))
         self._plan_nodes -= run.admission_nodes-nodes; self._plan_bytes -= run.admission_bytes-size
         run.admission_nodes,run.admission_bytes = nodes,size
 
-    def submit(self, plan, *, timeout=None):
+    def submit(self, plan, *, timeout=None, expected_catalog=None):
         from math import isfinite
         if timeout is not None and (type(timeout) not in (int,float) or not isfinite(timeout) or timeout < 0):
-            raise ValueError("execution.invalid_timeout")
+            raise StratboxValueError("execution.invalid_timeout")
         with self._condition:
             self._check_accepting()
             if len(self._runs)+self._admitting >= self.settings.max_open_runs: raise ExecutionFailure("admission.open_runs")
@@ -443,13 +630,17 @@ class ExecutionService:
             # No service lock is held while scientific literals are copied.
             owned = snapshot_plan(plan, max_bytes=self.settings.max_plan_bytes)
             actual = inspect_plan(owned,max_nodes=self.settings.max_plan_nodes,max_bytes=self.settings.max_plan_bytes)
-            from stratbox.actions.plan.validation import validate_plan
+            from stratbox.actions.plan.seal import verify_plan
             try:
-                owned = validate_plan(owned, capacities={**dict(self.settings.capacities), 'worker': self.settings.max_workers})
+                owned = verify_plan(owned, expected_build=self.build_identity,
+                    expected_catalog=expected_catalog if expected_catalog is not None else self.catalog_identity,
+                    capacities={**dict(self.settings.capacities), 'worker': self.settings.max_workers})
             except ValueError as error:
-                raise ExecutionFailure(str(error)) from None
-            if self.admission_guard is not None:
-                self.admission_guard(owned)
+                raise ExecutionFailure(normalize_exception(error,catalog=self.error_catalog,
+                    location=DiagnosticLocation(action_id=getattr(plan,'action_id',None),stage='admission'))[-1]) from error
+            binding = self._execution_binding(owned)
+            self._admit_bound(AdmissionContext('plan', owned, binding,
+                claims=self._admission_claims(owned), obligations=self._admission_obligations(owned)))
             seal_plan_inputs(self._values, owned, value_owner)
             owned_references = tuple(staged_references(owned))
             actual = inspect_plan(owned,max_nodes=self.settings.max_plan_nodes,max_bytes=self.settings.max_plan_bytes)
@@ -462,18 +653,25 @@ class ExecutionService:
                 ids = [task.task_id for task in owned.tasks]
                 if len(ids) != len(set(ids)): raise ExecutionFailure("plan.duplicate_task")
                 durations = [value for value in (timeout, self.settings.run_limits.seconds) if value is not None]
-                run = _Run(value_owner.split(':', 1)[1],owned,{task.task_id:_Task(task) for task in owned.tasks},
-                    deadline=monotonic()+min(durations) if durations else None)
+                run = _Run(value_owner.split(':', 1)[1],owned,{task.task_id:_Task(task, binding=binding) for task in owned.tasks},
+                    deadline=monotonic()+min(durations) if durations else None,
+                    binding=binding, provider_references={item.role: item for item in binding.providers})
+                run.diagnostics = DiagnosticBuffer(capacity=self.settings.diagnostic_capacity,
+                    max_bytes=self.settings.max_diagnostic_bytes,factory=lambda value:self._diagnostic(run,value))
+                run.action_id = owned.action_id
+                self._verify_bound_providers(run)
                 # Deadline belongs to active logical demand. A producer's run
                 # clock cannot terminate another consumer of its generation.
                 run.meter = BudgetMeter(replace(self.settings.run_limits, seconds=None))
                 for task in run.tasks.values():
                     if set(getattr(task.spec,"deps",()))-run.tasks.keys(): raise ExecutionFailure("plan.unknown_dependency")
                     for resource,amount in self._claims(task).items():
-                        if amount > self._capacity(resource): raise ExecutionFailure("resource.impossible_claim:"+resource)
+                        if amount > self._capacity(resource): raise ExecutionFailure('resource.impossible_claim', context={"subject":resource})
                 stage_owner = "admission:" + run.run_id
                 self.staging.pin(owned_references, stage_owner)
-                self._fact(run,"run.admitted")
+                self._fact(run,"run.admitted", intent_id=owned.intent_id,
+                    plan_identity=owned.fingerprint, binding_id=binding.binding_id,
+                    catalog_identity=owned.catalog_identity)
                 run.root_ids = tuple(ids)
                 run.plan = replace_record(owned,tasks=())
                 run.admission_nodes,run.admission_bytes = reservation.nodes,reservation.bytes
@@ -485,7 +683,7 @@ class ExecutionService:
                 self._condition.notify_all()
                 return RunHandle(self,run)
         except AdmissionRejected as error:
-            raise ExecutionFailure(error.code) from None
+            raise ExecutionFailure(normalize_exception(error,catalog=self.error_catalog,location=DiagnosticLocation(stage='admission'))[-1]) from error
         finally:
             with self._condition:
                 self._admitting -= 1
@@ -497,8 +695,8 @@ class ExecutionService:
                     self._values.release(value_owner)
                 self._condition.notify_all()
 
-    def run(self, plan, *, timeout=None):
-        return self.submit(plan, timeout=timeout).result()
+    def run(self, plan, *, timeout=None, expected_catalog=None):
+        return self.submit(plan, timeout=timeout, expected_catalog=expected_catalog).result()
 
     def status(self, run_id):
         return RunHandle(self, self._runs[run_id]).snapshot()
@@ -517,7 +715,7 @@ class ExecutionService:
                 if isinstance(value, ProviderBinding):
                     try: return select_provider(CapabilityRequirement(role), (value,)).provider
                     except ValueError as error: raise ExecutionFailure(error_code(error)) from error
-                if value is None: raise ExecutionFailure("provider.unavailable:"+role)
+                if value is None: raise ExecutionFailure('provider.unavailable', context={"subject":role})
                 return value
             if role in {"http", "filestore", "secrets"}:
                 from stratbox.core.runtime.providers import active_providers, local_providers
@@ -525,7 +723,7 @@ class ExecutionService:
                 for name in ("http", "filestore", "secrets"):
                     self.providers.setdefault(name, getattr(bundle, name))
                 return self.providers[role]
-            raise ExecutionFailure("provider.missing:" + role)
+            raise ExecutionFailure('provider.missing', context={"subject":role})
 
     def _effect_cache_slot(self,effect_id,*,required):
         if effect_id in self._effects or len(self._effects) < self.settings.effect_capacity: return True
@@ -774,10 +972,19 @@ class ExecutionService:
             self._worker_local.active = False
 
     def _execute_command(self, run, task, inputs):
+        if task.spec.command.parameter_contracts:
+            from stratbox.actions.model.parameters import normalize_parameters
+            task.bound_parameters = normalize_parameters(task.spec.command.parameter_contracts,
+                task.bound_parameters)
+        if task.spec.command.applicability is not None:
+            task.spec.command.applicability.assess({
+                'format': task.bound_parameters.get('format'),
+                'date': task.bound_parameters.get('date'),
+            })
         context = CommandContext(self, run, task, inputs)
         context.checkpoint()
         if task.spec.command.scientific_limitations:
-            raise ExecutionFailure('scientific.binding_unavailable:' + task.spec.command.scientific_limitations[0])
+            raise ExecutionFailure('scientific.binding_unavailable', context={"subject":task.spec.command.scientific_limitations[0]})
         cells_before = account_inputs(context.budget, inputs)
         method = task.spec.command.method
         method = method.resolve() if hasattr(method, "resolve") else method
@@ -787,7 +994,7 @@ class ExecutionService:
             if name in inputs:
                 _validate(port, inputs[name])
             elif getattr(port, "required", True):
-                raise ExecutionFailure("input.required:" + name)
+                raise ExecutionFailure('input.required', context={"subject":name})
         # Each source-qualified port validates its actual typed SourceUse facts.
         # Labels projected from an entire input bundle cannot replace that check.
         # Every method receives an independent owner for mutable scientific
@@ -804,13 +1011,16 @@ class ExecutionService:
             raise ExecutionFailure("output.mapping_required")
         if outcome not in {"succeeded", "partial", "failed", "unknown", "cancelled"}:
             raise ExecutionFailure("completion.invalid_outcome")
+        if not isinstance(findings,(tuple,list)) or len(findings)>1024 or any(
+                not isinstance(item,(Diagnostic,ErrorRef)) for item in findings):
+            raise ExecutionFailure('completion.typed_findings_required')
         if any(receipt.status == "unknown" for receipt in context.effect_receipts.values()):
             outcome = "unknown"
         # Even a rejected/unknown result consumes its real boundary byte budget.
         account_outputs(context.budget, outputs, cells_before=cells_before,
                         output_owner=(run.run_id, task.spec.task_id))
         sealed = self._values.seal(outputs, 'producer:' + task.physical_id, detach=True, as_bundle=True)
-        return sealed, outcome, tuple(findings)
+        return sealed, outcome, tuple(self._diagnostic(run,value,task,stage="command",outcome=outcome) for value in findings)
 
     def _accept_outputs(self, task, outputs, outcome):
         command = task.spec.command
@@ -823,7 +1033,7 @@ class ExecutionService:
             if name in outputs:
                 _validate(port, outputs[name]); selected[name] = outputs[name]
             elif port.required:
-                raise ExecutionFailure("output.required:" + name)
+                raise ExecutionFailure('output.required', context={"subject":name})
         if not selected and outcome not in {"succeeded", "partial"}:
             return selected
         command.acceptance.validate(selected)
@@ -861,7 +1071,7 @@ class ExecutionService:
                         method=command.method, settings=command.settings, parameters=task.bound_parameters,
                         build_identity=run.plan.build_identity, _input_identity=self._values.processing_identity)
                 except ValueError as error:
-                    if str(error) != 'value.unsealed_processing_input':
+                    if error_code(error) != 'value.unsealed_processing_input':
                         raise
                     # A safely owned native runtime value can execute without
                     # acquiring fabricated reusable or portable authority.
@@ -911,8 +1121,7 @@ class ExecutionService:
                         task.owned_inputs, task.bound_parameters = task.future.result()
                         task.state = 'pending'
                     except Exception as error:
-                        task.state, task.findings = 'failed', (error_code(error),)
-                        run.diagnostics.extend(task.findings)
+                        task.state, task.findings = 'failed', (self._record_failure(run,error,task),)
                         self._values.release('input:' + run.run_id + ':' + task.spec.task_id)
                     task.future = None
                     continue
@@ -930,8 +1139,7 @@ class ExecutionService:
                         completion = task.future.result()
                         task.physical_outcome = completion[1]
                     except Exception as error:
-                        task.state, task.findings = getattr(error, 'outcome', 'failed'), (error_code(error),)
-                        run.diagnostics.extend(task.findings)
+                        task.state, task.findings = getattr(error, 'outcome', 'failed'), (self._record_failure(run,error,task),)
                         self._settled_task(run, task)
                         continue
                     if self._used.get('worker', 0) >= self.settings.max_workers:
@@ -956,8 +1164,8 @@ class ExecutionService:
                             if effective_outcome in task.spec.command.outputs[name].outcomes}
                     task.outputs, task.state, task.findings = dict(selected), effective_outcome, findings
                     task.output_records = records
-                    if effective_outcome != 'succeeded':
-                        run.diagnostics.extend(findings)
+                    for occurrence in findings:
+                        self._retain_diagnostic(run,occurrence,task)
                     if run.journal_failed:
                         task.outputs, task.state = {}, 'failed'
                     else:
@@ -980,8 +1188,7 @@ class ExecutionService:
                     self.staging.release(owner)
                     self._values.release(owner)
                     task.state = 'unknown' if effective_outcome == 'unknown' or task.physical_outcome == 'unknown' else getattr(error, 'outcome', 'failed')
-                    task.outputs, task.findings = {}, (error_code(error),)
-                    run.diagnostics.extend(task.findings)
+                    task.outputs, task.findings = {}, (self._record_failure(run,error,task),)
                 self._settled_task(run, task)
 
     def _reserve_accepted(self,task,outputs):
@@ -1026,8 +1233,8 @@ class ExecutionService:
             request = self._resolve(run, task.spec.inputs)["request"]
             material = outputs.get("material")
             if material is not None:
-                from stratbox.shared.data.materials import StagedMaterialRef
-                from stratbox.shared.data.values import ImmutableMaterialRef
+                from stratbox.shared.data.materials.carriers import StagedMaterialRef
+                from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
                 if isinstance(material, (StagedMaterialRef, ImmutableMaterialRef)):
                     return dict(outputs)
                 return {**outputs, "material": replace(material, source_id=request.source_id,
@@ -1037,7 +1244,10 @@ class ExecutionService:
             return dict(outputs)
         if not task.spec.command.id.endswith(("workbook.decode", "json.decode", "document.decode", "dbf.decode")):
             return dict(outputs)
-        from stratbox.shared.data.values import Material, IdentifiedMaterial, WorkbookEvidence, JsonEvidence, DocumentEvidence, DbfEvidence
+        from stratbox.shared.data.materials.carriers import Material
+        from stratbox.shared.data.materials.attribution import IdentifiedMaterial
+        from stratbox.shared.data.physical import WorkbookEvidence, JsonEvidence, DocumentEvidence
+        from stratbox.shared.data.dbf import DbfEvidence
         original = self._resolve(run, task.spec.inputs).get("material")
         from stratbox.core.commands._values import _material
         if isinstance(original, IdentifiedMaterial) and isinstance(original.material, Material):
@@ -1051,29 +1261,34 @@ class ExecutionService:
         collection = getattr(task.spec, "kind", "command") == "collect"
         cancelled_structure = (run.cancel.is_set() or task.cancelled) and getattr(task.spec, 'kind', 'command') in {'collect', 'map'}
         if not collection and not cancelled_structure and any(dep.state in {"failed", "cancelled", "blocked", "unknown"} for dep in deps):
-            task.state = "blocked"; return False
+            causes = tuple(value.diagnostic_id for dep in deps for value in dep.findings if isinstance(value,Diagnostic))[-32:]
+            task.state,task.findings = 'blocked',(self._record_failure(run,
+                ExecutionFailure('execution.dependency_failed',cause_refs=causes),task,stage='dependency'),)
+            return False
         if any(dep.state in {"pending", "expanding", "running", "waiting_shared", "awaiting_acceptance", "accepting", "preparing_inputs"} for dep in deps): return False
         if cancelled_structure:
             return True
         try:
             if not self._condition_matches(run, getattr(task.spec, "condition", None)):
                 task.state = "skipped"; return False
-        except KeyError:
-            task.state, task.findings = "blocked", ("input.condition_unavailable",)
+        except KeyError as error:
+            task.state, task.findings = "blocked", (self._record_failure(run,
+                ExecutionFailure('input.condition_unavailable'),task,stage='condition'),)
             return False
         for guard in getattr(task.spec, "input_guards", ()):
             try:
                 guard.contract.validate(self._resolve(run, guard.value))
             except (KeyError, ValueError, TypeError, ExecutionFailure) as error:
-                task.state, task.findings = "blocked", (error_code(error),)
-                run.diagnostics.extend(task.findings); return False
+                task.state, task.findings = "blocked", (self._record_failure(run,error,task),)
+                return False
         scopes = {scope.scope_id: scope for scope in (*run.plan.scopes, *run.extra_scopes)}
         for guard in getattr(task.spec, "guards", ()):
             scope = scopes[guard.scope_id]
             values, errors, pending = self._scope_assessment(run, scope)
             if guard.port in pending: return False
             if guard.port in errors or guard.port not in values:
-                task.state, task.findings = "blocked", tuple(errors.get(guard.port, ("acceptance.output_unavailable",)))
+                task.state, task.findings = "blocked", tuple(self._diagnostic(run,value,task,stage='guard')
+                    for value in errors.get(guard.port, ("acceptance.output_unavailable",)))
                 run.diagnostics.extend(task.findings); return False
             self._publish_scope_output(run, scope, guard.port)
         return True
@@ -1095,11 +1310,14 @@ class ExecutionService:
                 reference = scope.outputs.get(name)
                 task = run.tasks.get(getattr(reference, "task_id", None))
             if task is None:
-                errors.append("acceptance.unknown_obligation:" + name)
+                errors.append(self._diagnostic(run,'acceptance.unknown_obligation',scope=scope,
+                    stage='acceptance',context={'subject':name}))
             elif task.state in {"pending", "expanding", "running", "waiting_shared", "awaiting_acceptance", "accepting", "preparing_inputs"}:
                 pending = True
             elif task.state != "succeeded":
-                errors.append("acceptance.required_obligation_failed:" + name)
+                causes = tuple(value.diagnostic_id for value in task.findings if isinstance(value,Diagnostic))[-32:]
+                errors.append(self._diagnostic(run,'acceptance.required_obligation_failed',scope=scope,
+                    stage='acceptance',context={'obligation':name,'outcome':task.state},cause_refs=causes))
         return pending, tuple(errors)
 
     def _reported_outcome(self, run, reference):
@@ -1119,7 +1337,7 @@ class ExecutionService:
             try:
                 reported = self._reported_outcome(run, reference)
                 if reported is not None and reported not in scope.output_contracts[name].outcomes:
-                    raise ExecutionFailure("acceptance.output_outcome_not_admitted:" + reported)
+                    raise ExecutionFailure('acceptance.output_outcome_not_admitted', context={"subject":reported})
                 value = self._resolve(run, reference)
                 _validate(scope.output_contracts[name], value)
                 values[name] = value
@@ -1130,7 +1348,7 @@ class ExecutionService:
                 if producer in run.tasks and run.tasks[producer].state in {"succeeded", "partial", "failed", "cancelled", "blocked", "unknown", "skipped"}:
                     settled.add(name)
             except (ValueError, TypeError, ExecutionFailure) as error:
-                invalid[name] = (error_code(error),)
+                invalid[name] = (self._record_failure(run,error,scope=scope,stage='acceptance'),)
                 settled.add(name)
         errors, pending = scope.acceptance.assess_outputs(values, names=tuple(scope.outputs), settled=settled)
         errors.update(invalid)
@@ -1180,6 +1398,8 @@ class ExecutionService:
     def _instantiate(self, run, template, bindings, prefix, parent_task):
         """Unroll a bounded member; its commands use the ordinary admission path."""
         from stratbox.actions.plan.models import TemplateInput, ValueRef
+        from stratbox.actions.plan.seal import verify_seal, seal_plan
+        verify_seal(template, runtime_descriptor=self._values.descriptor)
         local = {item.task_id for item in template.tasks}
         def substitute(value):
             if isinstance(value, TemplateInput): return bindings[value.name]
@@ -1265,7 +1485,7 @@ class ExecutionService:
                     for guard in guards) for index,guards in original.item_guards.items()}
             child = replace_record(original,**updates)
             for resource,amount in self._claims(_Task(child)).items():
-                if amount > self._capacity(resource): raise ExecutionFailure("resource.impossible_claim:"+resource)
+                if amount > self._capacity(resource): raise ExecutionFailure('resource.impossible_claim', context={"subject":resource})
             children.append(child)
         for scope in template.scopes:
             scopes.append(replace_record(scope,scope_id=prefix+scope.scope_id,
@@ -1277,13 +1497,15 @@ class ExecutionService:
                 required_checks=tuple(prefix+key if key in local else key for key in scope.required_checks),
                 required_effects=tuple(prefix+key if key in local else key for key in scope.required_effects),
                 condition=substitute(scope.condition)))
-        candidate = replace_record(template,tasks=tuple(children),scopes=tuple(scopes),outputs=substitute(template.outputs))
+        candidate = replace_record(template,tasks=tuple(children),scopes=tuple(scopes),outputs=substitute(template.outputs),
+            intent_id=run.binding.intent_id, catalog_identity=run.binding.catalog_identity,
+            effect_constraints=run.binding.constraints)
         try:
             owned = candidate
             footprint = inspect_plan(owned,max_nodes=self.settings.max_plan_nodes-run.admission_nodes,
                 max_bytes=self.settings.max_plan_bytes-run.admission_bytes,
                 owned_descriptor=self._values.descriptor)
-        except AdmissionRejected as error: raise ExecutionFailure(error.code) from None
+        except AdmissionRejected as error: raise ExecutionFailure(normalize_exception(error,catalog=self.error_catalog,location=DiagnosticLocation(stage='admission'))[-1]) from error
         ids = {child.task_id for child in owned.tasks}
         if len(ids) != len(owned.tasks) or ids & run.tasks.keys(): raise ExecutionFailure("plan.duplicate_task")
         if any(set(child.deps)-(run.tasks.keys()|ids) for child in owned.tasks): raise ExecutionFailure("plan.unknown_dependency")
@@ -1291,21 +1513,64 @@ class ExecutionService:
         external_ports = {key: output_names(task.spec) if not isinstance(task.spec, _TaskSummary)
             else frozenset(task.outputs) for key, task in run.tasks.items()}
         try:
-            owned = validate_plan(owned, external_ports=external_ports,
+            owned = seal_plan(owned, runtime_descriptor=self._values.descriptor, external_ports=external_ports,
                 external_scopes={scope.scope_id: scope for scope in (*run.plan.scopes, *run.extra_scopes)},
                 capacities={**dict(self.settings.capacities), 'worker': self.settings.max_workers})
         except ValueError as error:
-            raise ExecutionFailure(str(error)) from None
+            raise ExecutionFailure(self._record_failure(run,error,run.tasks.get(parent_task),stage='instance_admission')) from error
+        binding = self._execution_binding(owned, parent=run.binding)
+        admission_context = AdmissionContext('instance', owned, binding, run.run_id, parent_task,
+            claims=self._admission_claims(owned), obligations=self._admission_obligations(owned))
+        # The coordinator is the sole graph writer. A bounded trusted guard runs
+        # without its lock; cancellation and provider assumptions are rechecked
+        # before the validated graph slice becomes visible.
+        self._condition.release()
+        try:
+            self._admit_bound(admission_context)
+        finally:
+            self._condition.acquire()
+        if run.cancel.is_set() or run.tasks[parent_task].cancelled:
+            raise ExecutionFailure('execution.cancelled', outcome='cancelled')
+        if self._state == 'failed' or run.future.done():
+            raise ExecutionFailure('execution.service_failed')
+        references = {item.role: item for item in binding.providers}
+        self._verify_bound_providers(run)
+        self._verify_bound_providers(run, references)
+        if any(role in run.provider_references and run.provider_references[role] != value
+               for role, value in references.items()):
+            raise ExecutionFailure('binding.provider_changed')
         self._reserve_admission(footprint.nodes,footprint.bytes,run)
-        for child in owned.tasks:
-            for name in ('inputs', 'items', 'initial', 'selector', 'forwarded'):
-                value = getattr(child, name, None)
-                owner = 'plan-input:' + run.run_id + ':' + child.task_id
-                self._values.pin_graph(value, owner)
-                self.staging.pin(self._values.references(value), owner)
+        owners = set()
+        try:
+            for child in owned.tasks:
+                for name in ('inputs', 'items', 'initial', 'selector', 'forwarded'):
+                    value = getattr(child, name, None)
+                    owner = 'plan-input:' + run.run_id + ':' + child.task_id
+                    owners.add(owner)
+                    self._values.pin_graph(value, owner)
+                    self.staging.pin(self._values.references(value), owner)
+        except BaseException:
+            for owner in owners:
+                self._values.release(owner)
+                self.staging.release(owner)
+            self._plan_nodes -= footprint.nodes
+            self._plan_bytes -= footprint.bytes
+            run.admission_nodes -= footprint.nodes
+            run.admission_bytes -= footprint.bytes
+            raise
         # Publish the complete validated slice atomically under the coordinator.
-        run.tasks.update({child.task_id:_Task(child) for child in owned.tasks})
+        run.provider_references.update(references)
+        original_binding = run.binding
+        run.binding = self._refined_binding(original_binding, run.provider_references)
+        if run.binding is not original_binding:
+            self._fact(run, 'binding.resolved', binding_id=run.binding.binding_id,
+                parent_binding_id=original_binding.binding_id,
+                provider_roles=tuple(sorted(references)))
+        run.tasks.update({child.task_id:_Task(child, binding=binding) for child in owned.tasks})
         run.extra_scopes.extend(owned.scopes)
+        self._fact(run, 'instance.admitted', scope_id=parent_task,
+            instance_identity=owned.fingerprint, binding_id=binding.binding_id,
+            parent_binding_id=binding.parent_binding_id)
         return tuple(child.task_id for child in owned.tasks),owned.outputs
 
     def _member_effect_state(self, children):
@@ -1377,9 +1642,10 @@ class ExecutionService:
                 task.state = 'failed'
             else:
                 task.state = 'partial' if spec.completion != 'diagnostic' and any(value.outcome == 'partial' for value in outcomes) else 'succeeded'
-            task.findings = tuple(f'collection.member:{item.ordinal}:{item.outcome}' for item in outcomes if item.outcome != 'succeeded')
+            task.findings = ()  # MemberOutcome retains ordinal/status and causal occurrence references.
             if len(values) < spec.min_items:
-                run.diagnostics.append("collection.minimum_members_not_met")
+                task.findings = (self._diagnostic(run,'collection.minimum_members_not_met',task,stage='collection'),)
+                run.diagnostics.extend(task.findings)
             self._fact(run, 'collection.completed', units=len(spec.items), statuses={item.ordinal: item.outcome for item in outcomes})
             return
         if task.expansion is None:
@@ -1390,7 +1656,8 @@ class ExecutionService:
                     if not (run.cancel.is_set() or task.cancelled):
                         raise
                     task.outputs, task.state = {'items': (), 'outcomes': ()}, 'cancelled'
-                    task.findings = ('map.membership_unavailable',)
+                    task.findings = (self._diagnostic(run,'map.membership_unavailable',task,stage='map'),)
+                    run.diagnostics.extend(task.findings)
                     return
                 if len(items) > spec.max_items: raise ExecutionFailure("map.item_limit")
                 task.expansion = {"items": items, "next": 0, "active": {}, "results": {}, "statuses": {}, "outcomes": {}, "origins": {}}
@@ -1399,7 +1666,7 @@ class ExecutionService:
             elif kind == "dispatch":
                 selected = self._resolve(run, spec.selector)
                 if spec.selector_kind == "acquisition_kind":
-                    from stratbox.shared.data.values import RequestSpec
+                    from stratbox.shared.data.materials.acquisition import RequestSpec
                     locator = selected.url if isinstance(selected, RequestSpec) else getattr(selected, "locator", selected)
                     if isinstance(locator, Mapping): locator = locator.get("locator", locator.get("url"))
                     delivery = getattr(selected, "metadata", {}).get("delivery")
@@ -1408,12 +1675,12 @@ class ExecutionService:
                     elif isinstance(locator, str) and ("://" not in locator or locator.startswith("file://")): fmt = "file"
                     else: raise ExecutionFailure("acquisition.unsupported_locator")
                     template = spec.alternatives.get(fmt)
-                    if template is None: raise ExecutionFailure("acquisition.unsupported_delivery:" + fmt)
+                    if template is None: raise ExecutionFailure('acquisition.unsupported_delivery', context={"subject":fmt})
                     prefix = f"{spec.task_id}/{fmt}/"
                     task.expansion = {"active": self._instantiate(run, template, {spec.input_name: selected}, prefix, spec.task_id), "prefix":prefix}
                     task.state = "expanding"
                     return
-                from stratbox.shared.data.materials import MaterialInspection
+                from stratbox.shared.data.materials.inspection import MaterialInspection
                 from stratbox.core.storage.readable import carrier
                 forwarded = self._resolve(run, spec.forwarded)
                 if not isinstance(selected, MaterialInspection):
@@ -1422,7 +1689,7 @@ class ExecutionService:
                     raise ExecutionFailure("format.inspection_identity_mismatch")
                 fmt = selected.format
                 template = spec.alternatives.get(fmt)
-                if template is None: raise ExecutionFailure("format.unsupported:" + fmt)
+                if template is None: raise ExecutionFailure('format.unsupported', context={"subject":fmt})
                 prefix = f"{spec.task_id}/{fmt}/"
                 task.expansion = {"active": self._instantiate(run, template, {spec.input_name: forwarded}, prefix, spec.task_id), "prefix":prefix}
             else:
@@ -1485,7 +1752,7 @@ class ExecutionService:
                 task.state = ('unknown' if 'unknown' in state['statuses'].values()
                               else 'cancelled' if run.cancel.is_set() or task.cancelled
                               else ('partial' if 'partial' in state['statuses'].values() else 'succeeded') if accepted else 'failed')
-                task.findings = tuple(f"map.unit:{index}:{status}" for index, status in state["statuses"].items())
+                task.findings = ()  # MemberOutcome retains ordinal/status and causal occurrence references.
                 self._fact(run, "map.completed", units=len(state["items"]), statuses=state["statuses"])
         else:
             if state["active"] is not None:
@@ -1503,7 +1770,7 @@ class ExecutionService:
                 if converged:
                     task.outputs, task.state = {"state": state["state"]}, "succeeded"; return
                 if state["pass"] >= spec.max_passes:
-                    task.state, task.findings = "failed", ("iteration.limit_without_convergence",)
+                    task.state, task.findings = "failed", (self._diagnostic(run,'iteration.limit_without_convergence',task,stage='repeat'),)
                     run.diagnostics.extend(task.findings); return
             state["pass"] += 1
             state["active"] = self._instantiate(run, spec.template, {spec.state_input: state["state"]}, f"{spec.task_id}/pass{state['pass']}/", spec.task_id)
@@ -1641,8 +1908,7 @@ class ExecutionService:
                                     self.staging.pin(self._values.references((task.outputs, task.expansion)), owner)
                                     self._values.pin_graph((task.outputs, task.expansion), owner)
                                 except Exception as error:
-                                    task.state, task.findings = "failed", (error_code(error),)
-                                    run.diagnostics.append(error_code(error))
+                                    task.state, task.findings = "failed", (self._record_failure(run,error,task),)
                                 continue
                             if task.state != "pending":
                                 continue
@@ -1661,8 +1927,7 @@ class ExecutionService:
                                     self.staging.pin(self._values.references((task.outputs, task.expansion)), owner)
                                     self._values.pin_graph((task.outputs, task.expansion), owner)
                                 except Exception as error:
-                                    task.state, task.findings = "failed", (error_code(error),)
-                                    run.diagnostics.append(error_code(error))
+                                    task.state, task.findings = "failed", (self._record_failure(run,error,task),)
                                 continue
                             condition = getattr(task.spec, "condition", None)
                             if condition is not None:
@@ -1680,8 +1945,8 @@ class ExecutionService:
                                 # Competence belongs to this selected logical
                                 # use; an existing physical result cannot waive it.
                                 task.state = 'failed'
-                                task.findings = ('scientific.binding_unavailable:'
-                                    + task.spec.command.scientific_limitations[0],)
+                                task.findings = (self._diagnostic(run,'scientific.binding_unavailable',task,
+                                    stage='binding',context={'subject':task.spec.command.scientific_limitations[0]}),)
                                 run.diagnostics.extend(task.findings)
                                 continue
                             try:
@@ -1689,16 +1954,15 @@ class ExecutionService:
                                 task.bound_parameters = self._resolve(run, task.spec.command.parameters)
                                 for name, port in task.spec.command.inputs.items():
                                     if name in inputs: _validate(port, inputs[name])
-                                    elif port.required: raise ExecutionFailure("input.required:"+name)
+                                    elif port.required: raise ExecutionFailure('input.required', context={"subject":name})
                             except (KeyError, ValueError, TypeError, ExecutionFailure) as error:
-                                task.state, task.findings = "blocked", (error_code(error),)
-                                run.diagnostics.extend(task.findings); continue
+                                task.state, task.findings = "blocked", (self._record_failure(run,error,task),)
+                                continue
                             try:
                                 for role in getattr(task.spec.command, "required_providers", ()):
-                                    self.resolve_provider(role)
+                                    self.resolve_bound_provider(run, role, task)
                             except ExecutionFailure as error:
-                                task.state, task.findings = "failed", (error.code,)
-                                run.diagnostics.append(error.code)
+                                task.state, task.findings = "failed", (self._record_failure(run,error,task),)
                                 continue
                             if not self._values.described((inputs, task.bound_parameters)):
                                 if self._used.get('worker', 0) >= self.settings.max_workers:
@@ -1752,8 +2016,8 @@ class ExecutionService:
                                     + self._values.size(task.bound_parameters) + self._values.size(task.spec.command.target
                                         if task.spec.command.target is not None else run.plan.target))
                             except ValueError as error:
-                                task.state, task.findings = 'failed', (error_code(error),)
-                                run.diagnostics.extend(task.findings); continue
+                                task.state, task.findings = 'failed', (self._record_failure(run,error,task),)
+                                continue
                             self._fact(run, "work.started", task)
                             if run.journal_failed:
                                 self._values.release_working(task.physical_id)
@@ -1807,10 +2071,14 @@ class ExecutionService:
 
     def _begin_failure(self,error):
         with self._condition:
-            self._state,self._failure = "failed",error_code(error)
+            self._state = 'failed'
+            self._failure = normalize_exception(error,catalog=self.error_catalog,
+                location=DiagnosticLocation(stage='coordinator'))[-1]
             for run in self._runs.values():
                 if run.future.done(): continue
-                run.diagnostics.append("execution.coordinator_failed")
+                run.diagnostics.append(self._failure,emergency=True)
+                run.diagnostics.append(self._diagnostic(run,'execution.coordinator_failed',
+                    stage='coordinator',cause_refs=(self._failure.diagnostic_id,)),emergency=True)
                 for task in run.tasks.values():
                     if task.state in {"pending","expanding"}: task.state = "blocked"
             self._condition.notify_all()
@@ -1830,7 +2098,7 @@ class ExecutionService:
                         self._release_claims(task)
                         if future is not None:
                             try: future.result()
-                            except BaseException as error: run.diagnostics.append(error_code(error))
+                            except BaseException as error: self._record_failure(run,error,stage="drain",emergency=True)
                         self.staging.release("input:" + run.run_id + ":" + task.spec.task_id)
                         self._values.release("input:" + run.run_id + ":" + task.spec.task_id)
                         self._values.release("acceptance:" + run.run_id + ":" + task.spec.task_id)
@@ -1873,9 +2141,15 @@ class ExecutionService:
 
     def _effect(self,context,kind,effect_id,action,reconcile,resource,intent):
         from .effect_evidence import admit_evidence, same_effect_intent, evidence_summary
+        effect = EffectAdmission.create(effect_id, kind, resource, intent)
+        admission_context = AdmissionContext('effect', context.run.plan, context.binding,
+            context.run_id, context.task_id, effect, claims=self._claims(context.task),
+            obligations=(effect_id,))
+        self._admit_bound(admission_context)
         previous_unknown = None
         with self._condition:
             context.checkpoint()
+            self._verify_bound_providers(context.run)
             previous = self.lookup_effect(effect_id)
             if previous:
                 if (previous.kind != kind or previous.resource != resource
@@ -1915,12 +2189,17 @@ class ExecutionService:
         if previous_unknown is not None:
             return self._reconcile_observation(previous_unknown,lambda:reconcile(previous_unknown),context)
         try:
+            context.checkpoint()
+            with self._condition:
+                self._verify_bound_providers(context.run)
             value = action()
             action_error = None
         except Exception as error:
             from stratbox.core.storage.filestore import MutationRejected
             status = "rejected" if isinstance(error, MutationRejected) else "unknown"
-            action_error = (status, error_code(error))
+            with self._condition:
+                occurrence = self._record_failure(context.run,error,context.task,stage='effect',emergency=True)
+            action_error = (status, occurrence)
         with self._condition:
             latest = self.lookup_effect(effect_id)
             if latest is None:
@@ -1932,23 +2211,28 @@ class ExecutionService:
                 receipt = replace(latest, status=admitted.outcome if admitted.outcome in {'confirmed', 'rejected'} else 'unknown',
                     value=admitted.value, finding=admitted.finding, evidence=evidence_summary(admitted.evidence))
             else:
-                receipt = replace(latest, status=action_error[0], value=None, finding=action_error[1], evidence=None)
+                occurrence = action_error[1]
+                receipt = replace(latest, status=action_error[0], value=None, finding=occurrence.code,
+                    diagnostic_refs=(occurrence.diagnostic_id,),evidence=None)
             try:
                 receipt = self._save_effect(receipt)
             except Exception as error:
+                cause = self._record_failure(context.run,error,context.task,stage='effect_persistence',emergency=True)
+                occurrence = self._diagnostic(context.run,'effect.acknowledgement_persistence_failed',context.task,
+                    stage='effect_persistence',cause_refs=(cause.diagnostic_id,),outcome='unknown')
+                context.run.diagnostics.append(occurrence,emergency=True)
                 receipt = replace(latest, status="unknown", value=None,
-                    finding="effect.acknowledgement_persistence_failed:" + error_code(error), evidence=None)
+                    finding=occurrence.code,diagnostic_refs=(occurrence.diagnostic_id,),evidence=None)
                 try:
                     authoritative = self.providers['effect_state'].get(effect_id) if 'effect_state' in self.providers else None
                 except Exception:
                     authoritative = None
                 if authoritative is not None and authoritative.status == 'confirmed':
-                    context.run.diagnostics.append(receipt.finding)
                     receipt = authoritative
                 self._effects[effect_id] = receipt
             event = "effect.settled" if receipt.status == "confirmed" else "effect.rejected" if receipt.status == "rejected" else "effect.unknown"
             self._fact(context.run, event, context.task,
-                effect_id=effect_id, effect_kind=kind, outcome=receipt.status)
+                effect_id=effect_id, effect_kind=kind, outcome=receipt.status,diagnostic_refs=receipt.diagnostic_refs)
         return receipt
 
     def close(self, *, wait=True, cancel=False):

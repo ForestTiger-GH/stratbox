@@ -3,11 +3,14 @@
 Sharing saves physical work such as transport, decoding and temporary writes.
 It does not waive the input or returned-value limits of a consuming run.
 """
+from stratbox.shared.errors import StratboxValueError
 from collections.abc import Mapping
 from dataclasses import fields, is_dataclass
 
-from stratbox.shared.data.materials import StagedMaterialRef, staged_references
-from stratbox.shared.data.values import EncodedProduct, ImmutableMaterialRef, Material, fingerprint
+from stratbox.shared.data.materials.carriers import StagedMaterialRef, staged_references
+from stratbox.shared.data.products import EncodedProduct
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, Material
+from stratbox.shared.data.codecs.identity import fingerprint
 
 from .owned_values import _cells, _size
 
@@ -28,7 +31,7 @@ def _input_materials(value):
         if isinstance(item, StagedMaterialRef):
             key = ("staged", item.session_id, item.stage_id)
             if key in references and references[key] != item:
-                raise ValueError("stage.conflicting_descriptor")
+                raise StratboxValueError("stage.conflicting_descriptor")
             references[key] = item
         elif isinstance(item, ImmutableMaterialRef):
             key = ("retained", item.provider_id, item.provider_scope, item.location,

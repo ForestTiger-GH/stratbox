@@ -1,4 +1,5 @@
 """Opaque callable state can execute but cannot claim equivalent physical work."""
+from plan_helpers import authored_plan
 from functools import partial
 
 import pytest
@@ -36,8 +37,8 @@ def test_partial_methods_with_distinct_captured_settings_cannot_reuse():
     def plan(locator):
         command = BoundCommand('command.test.partial', MethodRef(__name__ + ':' + locator),
             None, {'value': port}, {'value': port})
-        return PreparedPlan('test', (CommandTask('work', command, {'value': 1}),), (),
-            {'value': ValueRef('work')}, 'test', 'build')
+        return authored_plan(PreparedPlan('test', (CommandTask('work', command, {'value': 1}),), (),
+            {'value': ValueRef('work')}, 'test', 'build'))
     with ExecutionService() as service:
         with service.run(plan('first')) as a, service.run(plan('second')) as b:
             assert a.output() == 11

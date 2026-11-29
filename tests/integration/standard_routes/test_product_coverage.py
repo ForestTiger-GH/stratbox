@@ -11,7 +11,8 @@ from stratbox.sdk import StrategyBox
 from stratbox.shared.data.processing import (ProcessingGoal, ProcessingRequirement, ProcessingPolicy,
     ReferenceAvailability, retained_reference_identity)
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
-from stratbox.shared.data.values import Assessment, SourceDataset
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import SourceDataset
 
 
 def test_partial_product_retention_requires_explicit_partial_acceptance(tmp_path):

@@ -165,7 +165,7 @@ def test_rejected_action_blocks_only_explicit_dependants(tmp_path):
         assert [item["outcome"] for item in outcomes] == ["failed", "blocked", "succeeded"]
         assert outcomes[1]["blocked_by"] == ("publish",) and outcomes[1]["effect_id"] is None
         assert [item.status for item in result.output("receipts")] == ["rejected", "confirmed"]
-        assert "storage.destination_conflict" in result.diagnostics
+        assert "storage.destination_conflict" in result.diagnostic_codes
     assert (tmp_path / "selected").read_bytes() == b"selected"
     assert (tmp_path / "canonical").read_bytes() == b"conflict"
     assert (tmp_path / "independent-copy").read_bytes() == b"independent"

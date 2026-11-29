@@ -1,27 +1,32 @@
 """Office tables consume existing physical HTML or workbook evidence."""
+from stratbox.shared.errors import StratboxValueError
 from datetime import date
 from xml.etree.ElementTree import Element, SubElement
 
 from stratbox.domains.cbr.common.provenance import source_use
 from stratbox.domains.cbr.common.issues import issue_parameters
-from stratbox.shared.data.values import Assessment, DocumentEvidence, Material, SourceDataset, TableEvidenceSet, WorkbookEvidence
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.physical import DocumentEvidence, TableEvidenceSet, WorkbookEvidence
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.datasets.models import SourceDataset
 
 
 def decode_document(inputs, settings, context):
     from stratbox.core.commands._physical import bounded_material_bytes, physical_material
     from stratbox.domains.cbr.methods.tables.service_network.bank_offices.parser import MAX_HTML, SourceScanner
-    from stratbox.shared.data.values import IdentifiedMaterial, ImmutableMaterialRef
-    from stratbox.shared.data.materials import StagedMaterialRef
+    from stratbox.shared.data.materials.attribution import IdentifiedMaterial
+    from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+    from stratbox.shared.data.materials.carriers import StagedMaterialRef
     original = inputs["material"]
     carrier = physical_material(original)
     material = original if isinstance(original, IdentifiedMaterial) else carrier
     if not isinstance(carrier, (Material, ImmutableMaterialRef, StagedMaterialRef)) or material.source_id not in {None, settings.series_id}:
-        raise ValueError("cbr.office_material_required")
+        raise StratboxValueError("cbr.office_material_required")
     limit = context.parameters.get("max_materialized_bytes", 32 * 1024 * 1024)
     if type(limit) is not int or limit < 1:
-        raise ValueError("cbr.office_html_limit")
+        raise StratboxValueError("cbr.office_html_limit")
     if material.identity.size > MAX_HTML:
-        raise ValueError("cbr.office_html_limit")
+        raise StratboxValueError("cbr.office_html_limit")
     data = bounded_material_bytes(original, context, max_bytes=min(limit, MAX_HTML))
     scanner = SourceScanner()
     scanner.feed(data.decode(material.charset or "utf-8"))
@@ -58,7 +63,7 @@ def extract(inputs, settings, context):
     if settings.kind == "bank_offices":
         from stratbox.domains.cbr.methods.tables.service_network.bank_offices.parser import extract_records
         if not isinstance(physical, DocumentEvidence):
-            raise ValueError("cbr.office_document_evidence_required")
+            raise StratboxValueError("cbr.office_document_evidence_required")
         records, count = extract_records(scanned=physical.document)
         selected = tuple(tuple(row) for row in records)
         metadata = {"data_rows": count}
@@ -66,13 +71,13 @@ def extract(inputs, settings, context):
         from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.parser import convert_xlsx
         from stratbox.domains.cbr.common.csv import csv_rows
         if not isinstance(physical, WorkbookEvidence):
-            raise ValueError("cbr.office_workbook_evidence_required")
+            raise StratboxValueError("cbr.office_workbook_evidence_required")
         if physical.workbook.identity != physical.material.identity:
-            raise ValueError("cbr.office_workbook_identity_mismatch")
+            raise StratboxValueError("cbr.office_workbook_identity_mismatch")
         metadata = {}
         observed = context.parameters.get("as_of") or context.parameters.get("issue_id")
         if observed is None:
-            raise ValueError("cbr.office_as_of_required")
+            raise StratboxValueError("cbr.office_as_of_required")
         decoded = _territorial_sheets(physical.workbook, context)
         csv, formula_lineage = convert_xlsx(None, return_formula_lineage=True, expected_date=date.fromisoformat(str(observed)),
             sheet_name=context.parameters.get("sheet"), national_row=context.parameters.get("national_row"),
@@ -83,7 +88,7 @@ def extract(inputs, settings, context):
         metadata["formula_lineage"] = formula_lineage
     material = physical.material
     if material.source_id not in {None, settings.series_id}:
-        raise ValueError("cbr.office_source_mismatch")
+        raise StratboxValueError("cbr.office_source_mismatch")
     tables = TableEvidenceSet(selected, material, settings.series_id,
         str(context.parameters.get("issue_id", "")), metadata=metadata)
     return {"tables": tables, "coverage": tables.assessment}
@@ -93,14 +98,14 @@ def interpret(inputs, settings, context):
     from stratbox.domains.cbr.methods.actions.statistics import observation_row
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.series_id or tables.material is None:
-        raise ValueError("cbr.office_table_evidence_required")
+        raise StratboxValueError("cbr.office_table_evidence_required")
     parameters = issue_parameters(inputs, context, tables.issue_id)
     if settings.kind == "bank_offices":
         from stratbox.domains.cbr.methods.tables.service_network.bank_offices.observations import _observations
         captured = parameters.get("captured_on")
         official = parameters.get("official_as_of")
         if captured is None:
-            raise ValueError("cbr.office_capture_date_required")
+            raise StratboxValueError("cbr.office_capture_date_required")
         captured = date.fromisoformat(str(captured))
         official = date.fromisoformat(str(official)) if official is not None else None
         observations = _observations(tables.tables, captured, official)
@@ -111,7 +116,7 @@ def interpret(inputs, settings, context):
         observations, excluded = _observations(tables.metadata["csv"], date.fromisoformat(str(observed)),
             unresolved=tuple(tables.metadata.get("unresolved_fields", ())))
         if observations is None:
-            raise ValueError("cbr.office_indicators_unresolved")
+            raise StratboxValueError("cbr.office_indicators_unresolved")
     rows = []
     for value in observations:
         row = observation_row(value)

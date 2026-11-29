@@ -20,6 +20,7 @@ from stratbox.domains.cbr.calculations.sors.strict.compiler import linear_target
 
 @dataclass(frozen=True)
 class SorsSelectionExecution:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.optimization.selection.sors_selection_execution'
     accepted_grid: pd.DataFrame
     attempts_grid: pd.DataFrame
     solver_runs_grid: pd.DataFrame
@@ -246,7 +247,7 @@ def _score_bucket(
     except SorsSolverDependencyError as exc:
         return {
             'status': 'SOLVER_UNAVAILABLE',
-            'raw_status': str(exc),
+            'raw_status': type(exc).__name__,
             'l1_cost_mln': None,
             'linf_cost_mln': None,
             'runtime_seconds': None,
@@ -454,7 +455,7 @@ def _validate_joint_batch(
     except SorsSolverDependencyError as exc:
         return False, {
             'status': 'SOLVER_UNAVAILABLE',
-            'raw_status': str(exc),
+            'raw_status': type(exc).__name__,
             'solver_backend': 'highspy',
             'solver_version': 'unavailable',
         }

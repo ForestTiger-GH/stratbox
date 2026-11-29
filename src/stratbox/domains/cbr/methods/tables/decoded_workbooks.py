@@ -1,4 +1,5 @@
 """Iterate validated physical workbook cells in a declared formula-value mode."""
+from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.data.workbook_cells import WorkbookCells, validate_sheet_cells
 from stratbox.shared.identity import ByteIdentity
 
@@ -14,14 +15,14 @@ def decoded_sheets(workbook, original, *, formulas=False, checkpoint=None):
     if (not isinstance(workbook, WorkbookCells) or workbook.identity != identity
             or not workbook.sheets or tuple(sheet.index for sheet in workbook.sheets) != tuple(range(len(workbook.sheets)))
             or len({sheet.name for sheet in workbook.sheets}) != len(workbook.sheets)):
-        raise ValueError('cbr.workbook.decoded_identity_mismatch')
+        raise StratboxValueError('cbr.workbook.decoded_identity_mismatch')
     def rows(sheet):
         occupied = tuple(cell for cell in sheet.cells
             if cell.value is not None or cell.raw_token is not None or cell.formula is not None)
         height = max((cell.row for cell in occupied), default=0)
         width = max((cell.column for cell in occupied), default=0)
         if height * width > 5_000_000:
-            raise ValueError('cbr.workbook.interpretation_extent_limit')
+            raise StratboxValueError('cbr.workbook.interpretation_extent_limit')
         cells = iter(sheet.cells)
         cell = next(cells, None)
         for number in range(1, height + 1):

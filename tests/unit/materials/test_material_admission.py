@@ -5,7 +5,9 @@ import json
 import pytest
 from stratbox.sdk import StrategyBox
 from stratbox.core.storage.filestore import LocalFileStore
-from stratbox.shared.data.values import Material, SourceClaim, ImmutableMaterialRef, EncodedProduct
+from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
+from stratbox.shared.data.materials.attribution import SourceClaim
+from stratbox.shared.data.products import EncodedProduct
 from stratbox.shared.identity import ByteIdentity
 
 
@@ -13,7 +15,7 @@ def test_raw_material_requires_an_explicit_publisher_claim():
     with StrategyBox() as box:
         result = box.invoke('command.material.identify',inputs={'material':Material(b'exact')})
     assert result.outcome == 'failed'
-    assert any('claim_required' in code for code in result.diagnostics)
+    assert any('claim_required' in code for code in result.diagnostic_codes)
 
 
 def test_conflicting_publisher_claim_is_rejected_before_handoff():

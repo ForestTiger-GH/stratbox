@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, slots=True)
 class IssuanceSheetSpec:
+    __semantic_type_id__ = 'domain.cbr.methods.tables.corporate_lending.issuance.contracts.issuance_sheet_spec'
     code: str
     currency_scope: str
     currency_scope_name_ru: str
@@ -29,6 +30,7 @@ class IssuanceSheetSpec:
 
 @dataclass(frozen=True, slots=True)
 class IssuanceSourceFailure:
+    __semantic_type_id__ = 'domain.cbr.methods.tables.corporate_lending.issuance.contracts.issuance_source_failure'
     stage: str
     source_id: str
     source_name: str
@@ -37,6 +39,7 @@ class IssuanceSourceFailure:
 
 @dataclass(frozen=True)
 class ParsedIssuanceFile:
+    __semantic_type_id__ = 'domain.cbr.methods.tables.corporate_lending.issuance.contracts.parsed_issuance_file'
     source_id: str
     source_name: str
     source_url: str | None

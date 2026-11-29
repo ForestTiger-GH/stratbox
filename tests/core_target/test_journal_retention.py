@@ -6,7 +6,7 @@ import json
 import pytest
 
 from stratbox.core.observability.journal import FileJournal, MemoryJournal, JournalPage
-from stratbox.shared.data.values import fingerprint
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def append(journal, count, *, start=0):

@@ -1,6 +1,7 @@
 """Source materials, acquisition evidence and effect receipts."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -14,6 +15,7 @@ InputAvailability = Literal["inline", "reference_only"]
 
 @dataclass(frozen=True, slots=True)
 class SourcePayload:
+    __semantic_type_id__ = 'evidence.source_payload'
     data: bytes
     media_type: str = "application/octet-stream"
     source_id: str | None = None
@@ -36,6 +38,7 @@ class SourcePayload:
 
 @dataclass(frozen=True, slots=True)
 class AcquisitionReceipt:
+    __semantic_type_id__ = 'evidence.acquisition_receipt'
     source_id: str
     identity: ByteIdentity
     observed_at_utc: datetime
@@ -58,6 +61,7 @@ class AcquisitionReceipt:
 
 @dataclass(frozen=True, slots=True)
 class AcquiredSource:
+    __semantic_type_id__ = 'evidence.acquired_source'
     payload: SourcePayload
     receipt: AcquisitionReceipt
 
@@ -72,6 +76,7 @@ class AcquiredSource:
 
 @dataclass(frozen=True, slots=True)
 class UsedInputReceipt:
+    __semantic_type_id__ = 'evidence.used_input_receipt'
     role: str
     identity: ByteIdentity
     media_type: str
@@ -86,12 +91,12 @@ class UsedInputReceipt:
                 or not isinstance(self.identity, ByteIdentity)
                 or not isinstance(self.media_type, str) or not _MEDIA.fullmatch(self.media_type)
                 or not isinstance(self.availability, str) or self.availability not in {"inline", "reference_only"}):
-            raise ValueError("input.receipt_invalid")
+            raise StratboxValueError("input.receipt_invalid")
         if any(value is not None and (not isinstance(value, str) or not value)
                for value in (self.source_id, self.member)):
-            raise ValueError("input.receipt_invalid")
+            raise StratboxValueError("input.receipt_invalid")
         if any(value is not None and not isinstance(value, ByteIdentity) for value in (self.container, self.content_basis)):
-            raise ValueError("input.receipt_invalid")
+            raise StratboxValueError("input.receipt_invalid")
         if (self.container is None) != (self.member is None):
             raise ValueError("Archive evidence requires a container and member")
 
@@ -119,6 +124,7 @@ class UsedInputReceipt:
 
 @dataclass(frozen=True, slots=True)
 class StoredBytesReceipt:
+    __semantic_type_id__ = 'evidence.stored_bytes_receipt'
     destination: str = field(repr=False)
     identity: ByteIdentity
     status: Literal["stored", "already_present", "failed", "unknown"]
@@ -136,6 +142,7 @@ class StoredBytesReceipt:
 @dataclass(frozen=True, slots=True)
 class MaterialReference:
     """A store-owned object identified by its observed revision and exact bytes."""
+    __semantic_type_id__ = 'evidence.material_reference'
 
     locator: str = field(repr=False)
     store_id: str
@@ -149,6 +156,7 @@ class MaterialReference:
 
 @dataclass(frozen=True, slots=True)
 class PublicationReceipt:
+    __semantic_type_id__ = 'evidence.publication_receipt'
     owner_id: str
     destination_id: str
     release_id: str

@@ -1,0 +1,22 @@
+"""Canonical execution failure definitions."""
+from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
+
+DEFINITIONS = (
+    ErrorDefinition('execution.admission_denied', ErrorCategory.EXECUTION, 'Admission denied', 'The execution contract rejected the operation: admission denied.', 'stratbox.core.execution'),
+    ErrorDefinition('execution.admission_paused', ErrorCategory.EXECUTION, 'Admission paused', 'The execution contract rejected the operation: admission paused.', 'stratbox.core.execution', context_schema={'subject':ContextField('reference')}),
+    ErrorDefinition('execution.binding_conflict', ErrorCategory.EXECUTION, 'Binding conflict', 'The execution contract rejected the operation: binding conflict.', 'stratbox.core.execution'),
+    ErrorDefinition('execution.cancelled', ErrorCategory.EXECUTION, 'Cancelled', 'The execution contract rejected the operation: cancelled.', 'stratbox.core.execution', context_schema={'subject':ContextField('reference')}),
+    ErrorDefinition('execution.coordinator_failed', ErrorCategory.EXECUTION, 'Coordinator failed', 'The execution contract rejected the operation: coordinator failed.', 'stratbox.core.execution', context_schema={'subject':ContextField('reference')}),
+    ErrorDefinition('execution.deadline', ErrorCategory.EXECUTION, 'Deadline', 'The execution contract rejected the operation: deadline.', 'stratbox.core.execution', context_schema={'subject':ContextField('reference')}),
+    ErrorDefinition('execution.deadline_exceeded', ErrorCategory.EXECUTION, 'Deadline exceeded', 'The execution contract rejected the operation: deadline exceeded.', 'stratbox.core.execution'),
+    ErrorDefinition('execution.dependency_failed', ErrorCategory.EXECUTION, 'Dependency failed', 'The execution contract rejected the operation: dependency failed.', 'stratbox.core.execution', context_schema={'subject':ContextField('reference'),'dependency':ContextField('text',max_length=256)}),
+    ErrorDefinition('execution.invalid_capacity', ErrorCategory.EXECUTION, 'Invalid capacity', 'The execution contract rejected the operation: invalid capacity.', 'stratbox.core.execution', context_schema={'dimension':ContextField('enum',allowed_values=('records','bytes','record_bytes','archive_records','archive_bytes','requests','objects','cells','input_bytes','wire_bytes','decoded_bytes','output_bytes','temporary_bytes','archive_depth','deadline')),'current':ContextField('int',minimum=0),'required':ContextField('int',minimum=0),'projected':ContextField('int',minimum=0),'limit':ContextField('int',minimum=0),'subject':ContextField('reference')}),
+    ErrorDefinition('execution.invalid_run_limits', ErrorCategory.EXECUTION, 'Invalid run limits', 'The execution contract rejected the operation: invalid run limits.', 'stratbox.core.execution', context_schema={'subject':ContextField('reference')}),
+    ErrorDefinition('execution.invalid_settings', ErrorCategory.EXECUTION, 'Invalid settings', 'The execution contract rejected the operation: invalid settings.', 'stratbox.core.execution', context_schema={'subject':ContextField('reference')}),
+    ErrorDefinition('execution.invalid_timeout', ErrorCategory.EXECUTION, 'Invalid timeout', 'The execution contract rejected the operation: invalid timeout.', 'stratbox.core.execution', context_schema={'subject':ContextField('reference')}),
+    ErrorDefinition('execution.quiescence_timeout', ErrorCategory.EXECUTION, 'Quiescence timeout', 'The execution contract rejected the operation: quiescence timeout.', 'stratbox.core.execution', context_schema={'subject':ContextField('reference')}),
+    ErrorDefinition('execution.reentrant_wait', ErrorCategory.EXECUTION, 'Reentrant wait', 'The execution contract rejected the operation: reentrant wait.', 'stratbox.core.execution', context_schema={'subject':ContextField('reference')}),
+    ErrorDefinition('execution.service_closed', ErrorCategory.EXECUTION, 'Service closed', 'The execution contract rejected the operation: service closed.', 'stratbox.core.execution', context_schema={'subject':ContextField('reference')}),
+    ErrorDefinition('execution.service_failed', ErrorCategory.EXECUTION, 'Service failed', 'The execution contract rejected the operation: service failed.', 'stratbox.core.execution', context_schema={'subject':ContextField('reference')}),
+    ErrorDefinition('execution.unknown_scope', ErrorCategory.EXECUTION, 'Unknown scope', 'The execution contract rejected the operation: unknown scope.', 'stratbox.core.execution'),
+)

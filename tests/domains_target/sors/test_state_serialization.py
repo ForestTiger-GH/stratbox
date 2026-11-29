@@ -12,7 +12,7 @@ from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
 from stratbox.domains.cbr.calculations.sors.inputs.contracts import SorsSourceBundle
 from stratbox.domains.cbr.calculations.sors.publication import SorsPublicationLedger, build_publication_graph
 from stratbox.domains.cbr.calculations.sors.strict.interval_closure import SorsIntervalClosureState
-from stratbox.domains.cbr.calculations.sors.serialization import encode, decode
+from stratbox.domains.cbr.calculations.sors.serialization import SNAPSHOT_SCHEMA, encode, decode
 
 
 def _state():
@@ -49,7 +49,7 @@ def test_snapshot_preserves_open_bounds_exact_scalars_and_nullable_dtypes():
 
 
 def test_snapshot_cannot_select_an_import_or_unknown_python_class():
-    payload = {"kind": "sors.value", "value": {"record": "os:system", "fields": {}}}
+    payload = {"schema": SNAPSHOT_SCHEMA, "value": {"type": "os:system", "schema": 1, "fields": {}}}
     with pytest.raises(ValueError, match="unadmitted_type"):
         decode(json.dumps(payload).encode())
 
@@ -64,4 +64,46 @@ def test_snapshot_limits_cover_frames_and_arrays():
 
 def test_duplicate_json_keys_are_rejected():
     with pytest.raises(ValueError, match="duplicate_key"):
-        decode(b'{"kind":"sors.value","kind":"sors.value","value":{}}')
+        decode(b'{"schema":"stratbox.sors.value/2","schema":"duplicate","value":{}}')
+
+
+def test_snapshot_epoch_and_record_tokens_are_explicit_and_relocation_stable(monkeypatch):
+    value = SorsRunConfig("2026-07-01")
+    encoded = encode(value)
+    tree = json.loads(encoded)
+    assert tree["schema"] == SNAPSHOT_SCHEMA == "stratbox.sors.value/2"
+    assert tree["value"]["type"] == SorsRunConfig.__semantic_type_id__
+    assert tree["value"]["schema"] == 1
+    monkeypatch.setattr(SorsRunConfig, "__module__", "relocated.scientific_owner")
+    original_name = SorsRunConfig.__name__
+    try:
+        SorsRunConfig.__name__ = "RelocatedConfiguration"
+        assert encode(value) == encoded
+        assert decode(encoded) == value
+    finally:
+        SorsRunConfig.__name__ = original_name
+    for invalid in ({"kind": "sors.value", "value": tree["value"]},
+                    {**tree, "schema": "stratbox.sors.value/1"},
+                    {**tree, "value": {**tree["value"], "schema": 2}}):
+        with pytest.raises(ValueError, match="unsupported.*schema"):
+            decode(json.dumps(invalid).encode())
+    with pytest.raises(ValueError, match="unadmitted_type"):
+        decode(json.dumps({**tree, "value": {**tree["value"], "type": "SorsRunConfig"}}).encode())
+
+
+def test_snapshot_arrays_preserve_endianness_shape_extended_precision_and_ieee_bits():
+    import numpy as np
+    arrays = [np.arange(24, dtype=">i4").reshape(4, 6)[:, ::2],
+              np.asarray(["1.0000000000000000001", "-0.0"], dtype=np.longdouble),
+              np.asarray([0x7f800042, 0xffc00042, 0x80000000], dtype="u4").view("f4")]
+    for original in arrays:
+        payload = encode(original)
+        restored = decode(payload)
+        assert restored.dtype == original.dtype and restored.shape == original.shape
+        assert restored.tobytes(order="C") == original.tobytes(order="C")
+        assert encode(restored) == payload
+        assert "values" not in json.loads(payload)["value"]["array"]
+    altered = json.loads(encode(arrays[0]))
+    altered["value"]["array"]["bytes"] = "00"
+    with pytest.raises(ValueError, match="snapshot_array_invalid"):
+        decode(json.dumps(altered).encode())

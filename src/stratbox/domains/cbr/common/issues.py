@@ -1,8 +1,10 @@
 """Explicit issue inputs qualify a series interpretation without a hidden lookup."""
+from stratbox.shared.errors import StratboxValueError
 from collections.abc import Mapping
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
-from stratbox.shared.data.values import PublicationAsset, SourceClaim
+from stratbox.shared.data.publications import PublicationAsset
+from stratbox.shared.data.materials.attribution import SourceClaim
 
 
 def issue_parameters(inputs, context, retained_issue=""):
@@ -19,13 +21,13 @@ def issue_parameters(inputs, context, retained_issue=""):
     elif supplied is None:
         details = {}
     else:
-        raise ValueError("cbr.issue_input_unqualified")
+        raise StratboxValueError("cbr.issue_input_unqualified")
     for key, value in details.items():
         if key in result and result[key] != value:
-            raise ValueError("cbr.issue_input_conflict")
+            raise StratboxValueError("cbr.issue_input_conflict")
         result[key] = value
     if "issue_id" not in result and retained_issue:
         result["issue_id"] = retained_issue
     if retained_issue and result.get("issue_id", retained_issue) != retained_issue:
-        raise ValueError("cbr.issue_input_conflict")
+        raise StratboxValueError("cbr.issue_input_conflict")
     return result

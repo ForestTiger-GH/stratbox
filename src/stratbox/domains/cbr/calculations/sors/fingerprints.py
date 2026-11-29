@@ -1,4 +1,5 @@
 """Content identity of numerical rules; no separately maintained rule release."""
+from stratbox.shared.errors import StratboxValueError
 from functools import lru_cache
 from hashlib import sha256
 from importlib.resources import files
@@ -9,7 +10,7 @@ def implementation_fingerprint(scope: str = "") -> str:
     root = files(__package__)
     if scope:
         if scope not in {"inputs", "publication", "strict", "optimization", "crosswalk"}:
-            raise ValueError("sors.fingerprint_scope_invalid")
+            raise StratboxValueError("sors.fingerprint_scope_invalid")
         root = root.joinpath(scope)
     digest = sha256()
 

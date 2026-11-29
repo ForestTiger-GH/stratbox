@@ -1,6 +1,7 @@
 """Расчетные отрасли для потока Банка России ``01_05_A_Debt_corp``."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 import pandas as pd
 
@@ -55,11 +56,11 @@ _OBSERVATION_KEY = (
 _REQUIRED_COLUMNS = set(STREAM_COLUMNS)
 
 
-class Cbr0105ADebtCorpDerivedIndustryError(ValueError):
+class Cbr0105ADebtCorpDerivedIndustryError(StratboxValueError):
     """Структурированная ошибка расчета производной отрасли."""
 
     def __init__(self, code: str, message: str, *, details: dict[str, object] | None = None):
-        super().__init__(message)
+        super().__init__(code)
         self.code = code
         self.details = details or {}
 
@@ -90,12 +91,12 @@ def calculate_cbr_0105a_debt_corp_apk_industry(
     техники для сельского и лесного хозяйства и рассчитанному ЛПК.
     """
     if df_stream.empty:
-        _raise("APK_EMPTY_INPUT", "Невозможно рассчитать АПК: поток пуст.")
+        _raise('cbr.industry.apk_empty_input', "Невозможно рассчитать АПК: поток пуст.")
 
     missing_columns = sorted(_REQUIRED_COLUMNS - set(df_stream.columns))
     if missing_columns:
         _raise(
-            "APK_MISSING_COLUMNS",
+            'cbr.industry.apk_missing_columns',
             f"В потоке отсутствуют обязательные поля: {missing_columns}",
             columns=tuple(missing_columns),
         )
@@ -103,7 +104,7 @@ def calculate_cbr_0105a_debt_corp_apk_industry(
     industry_values = df_stream["industry_code"].astype("object")
     if industry_values.eq(CBR_0105A_DEBT_CORP_APK_INDUSTRY_SPEC.code).any():
         _raise(
-            "APK_ALREADY_PRESENT",
+            'cbr.industry.apk_already_present',
             "Поток уже содержит расчетную отрасль АПК.",
             industry_code=CBR_0105A_DEBT_CORP_APK_INDUSTRY_SPEC.code,
         )
@@ -116,7 +117,7 @@ def calculate_cbr_0105a_debt_corp_apk_industry(
     )
     if missing_industries:
         _raise(
-            "APK_MISSING_SOURCE_INDUSTRIES",
+            'cbr.industry.apk_missing_source_industries',
             "Невозможно рассчитать АПК: отсутствуют исходные отрасли.",
             industry_codes=missing_industries,
         )
@@ -139,7 +140,7 @@ def calculate_cbr_0105a_debt_corp_apk_industry(
             [*_OBSERVATION_KEY, "industry_code"],
         ].head(10)
         _raise(
-            "APK_DUPLICATE_COMPONENT",
+            'cbr.industry.apk_duplicate_component',
             "Исходный поток содержит несколько наблюдений одного компонента АПК.",
             duplicate_rows=int(duplicate_mask.sum()),
             examples=tuple(preview.to_dict("records")),
@@ -169,7 +170,7 @@ def calculate_cbr_0105a_debt_corp_apk_industry(
             if int(missing_mask[column].sum()) > 0
         }
         _raise(
-            "APK_INCOMPLETE_COMPONENT_VALUES",
+            'cbr.industry.apk_incomplete_component_values',
             (
                 "Невозможно рассчитать АПК: для части комбинаций даты, региона, "
                 "показателя и валютного охвата отсутствуют компоненты или значения."
@@ -195,7 +196,7 @@ def calculate_cbr_0105a_debt_corp_apk_industry(
     if "reference_period" in df_stream.columns and any(
             group["reference_period"].nunique(dropna=False) != 1
             for _, group in df_stream.groupby(list(_OBSERVATION_KEY), observed=True)):
-        _raise("APK_REFERENCE_PERIOD_CONFLICT", "Industry components disagree on their reference period")
+        _raise('cbr.industry.apk_reference_period_conflict', "Industry components disagree on their reference period")
     template = df_stream.loc[
         industry_values.eq(_AGRICULTURE_CODE),
         list(output_columns),
@@ -205,7 +206,7 @@ def calculate_cbr_0105a_debt_corp_apk_industry(
     duplicate_template = template.duplicated(list(_OBSERVATION_KEY), keep=False)
     if duplicate_template.any():
         _raise(
-            "APK_DUPLICATE_TEMPLATE",
+            'cbr.industry.apk_duplicate_template',
             "Невозможно однозначно сформировать строки АПК из исходного потока.",
             duplicate_rows=int(duplicate_template.sum()),
         )
@@ -219,7 +220,7 @@ def calculate_cbr_0105a_debt_corp_apk_industry(
     )
     if len(derived) != len(expected_groups):
         _raise(
-            "APK_GROUP_COUNT_MISMATCH",
+            'cbr.industry.apk_group_count_mismatch',
             "Количество рассчитанных строк АПК не совпадает с числом наблюдений.",
             expected_groups=int(len(expected_groups)),
             actual_groups=int(len(derived)),

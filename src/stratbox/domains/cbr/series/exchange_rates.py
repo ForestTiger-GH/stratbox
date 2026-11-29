@@ -1,4 +1,6 @@
 """Explicit Bank of Russia exchange_rates source records and action settings."""
+from stratbox.domains.cbr._error_contracts import METHODS_ACTIONS_OBSERVATIONS_ALIGN, METHODS_ACTIONS_OBSERVATIONS_VALIDATE, METHODS_ACTIONS_PUBLICATIONS_ASSESS, METHODS_ACTIONS_PUBLICATIONS_IDENTIFY, METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST, METHODS_ACTIONS_PUBLICATIONS_SCAN, METHODS_ACTIONS_PUBLICATIONS_SELECT, METHODS_ACTIONS_SERIALIZATION_DECODE, METHODS_ACTIONS_SERIALIZATION_ENCODE, METHODS_ACTIONS_STATISTICS_EXTRACT, METHODS_ACTIONS_STATISTICS_INTERPRET
+from stratbox.actions.model.parameter_profiles import parameter_contracts
 from types import MappingProxyType
 from stratbox.actions.model.domains import SeriesSpec, CommandSpec, Applicability
 from stratbox.actions.model.methods import MethodRef
@@ -23,44 +25,44 @@ EXCHANGE_RATE = SeriesSpec(
     publication=EXCHANGE_RATE_PUBLICATION,
     semantics=Semantics('publisher_defined', ('publication', 'record', 'field'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode")),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:encode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.methods.actions.serialization:decode"), direct_errors=METHODS_ACTIONS_SERIALIZATION_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:prepare_request"),
             EXCHANGE_RATE_PUBLICATION, Applicability(source_ids=frozenset({EXCHANGE_RATE_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:scan"),
             EXCHANGE_RATE_PUBLICATION, Applicability(source_ids=frozenset({EXCHANGE_RATE_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:select"),
             EXCHANGE_RATE_PUBLICATION, Applicability(source_ids=frozenset({EXCHANGE_RATE_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:assess"),
             EXCHANGE_RATE_PUBLICATION, Applicability(source_ids=frozenset({EXCHANGE_RATE_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_ASSESS),
         "command.material.identify": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.publications:identify"),
             SourceRequirement(EXCHANGE_RATE_PUBLICATION.series_id, EXCHANGE_RATE_PUBLICATION.formats, issue_required=EXCHANGE_RATE_PUBLICATION.issue_model == 'dated', locator=EXCHANGE_RATE_PUBLICATION.locator, filename_pattern=EXCHANGE_RATE_PUBLICATION.filename_pattern, publication_kind=EXCHANGE_RATE_PUBLICATION.kind), Applicability(source_ids=frozenset({EXCHANGE_RATE_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_ACTIONS_PUBLICATIONS_IDENTIFY),
         "command.observations.validate": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:validate"),
             SourceRequirement(EXCHANGE_RATE_PUBLICATION.series_id, EXCHANGE_RATE_PUBLICATION.formats, issue_required=EXCHANGE_RATE_PUBLICATION.issue_model == 'dated', locator=EXCHANGE_RATE_PUBLICATION.locator, filename_pattern=EXCHANGE_RATE_PUBLICATION.filename_pattern, publication_kind=EXCHANGE_RATE_PUBLICATION.kind), Applicability(source_ids=frozenset({EXCHANGE_RATE_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.observations:align"),
             MappingRules(EXCHANGE_RATE_PUBLICATION.series_id), Applicability(source_ids=frozenset({EXCHANGE_RATE_PUBLICATION.series_id})),
-        ),
+         direct_errors=METHODS_ACTIONS_OBSERVATIONS_ALIGN),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:extract"),
             EXCHANGE_RATE_TABLE, Applicability(source_ids=frozenset({EXCHANGE_RATE_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('asset_id', 'issue_id')), direct_errors=METHODS_ACTIONS_STATISTICS_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.statistics:interpret"),
             EXCHANGE_RATE_TABLE, Applicability(source_ids=frozenset({EXCHANGE_RATE_PUBLICATION.series_id})),
-        ),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_ACTIONS_STATISTICS_INTERPRET),
     }),
 )
 

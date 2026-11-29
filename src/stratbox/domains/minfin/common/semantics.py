@@ -5,6 +5,7 @@ from decimal import Decimal
 
 @dataclass(frozen=True)
 class RowRule:
+    __semantic_type_id__ = 'domain.minfin.common.semantics.row_rule'
     code: str
     metric: str
     label: str
@@ -15,6 +16,7 @@ class RowRule:
 
 @dataclass(frozen=True)
 class TableRules:
+    __semantic_type_id__ = 'domain.minfin.common.semantics.table_rules'
     source_id: str
     family_id: str
     frequency: str
@@ -43,6 +45,7 @@ FUND_ROWS = (
 
 @dataclass(frozen=True)
 class DocumentField:
+    __semantic_type_id__ = 'domain.minfin.common.semantics.document_field'
     block: int
     row: int
     column: int
@@ -59,6 +62,7 @@ class DocumentField:
 
 @dataclass(frozen=True)
 class DocumentRules:
+    __semantic_type_id__ = 'domain.minfin.common.semantics.document_rules'
     source_id: str
     fields: tuple[DocumentField, ...] = ()
     required_text: tuple[str, ...] = ()

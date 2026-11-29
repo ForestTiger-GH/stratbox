@@ -1,4 +1,5 @@
 """Prepare complete product content before formatting or storage effects."""
+from stratbox.shared.errors import StratboxValueError
 from collections import defaultdict
 from collections.abc import Mapping
 from io import BytesIO, StringIO
@@ -6,7 +7,8 @@ import csv
 import json
 from decimal import Decimal
 
-from stratbox.shared.data.values import EncodedProduct, SourceDataset, View
+from stratbox.shared.data.products import EncodedProduct, View
+from stratbox.shared.data.datasets.models import SourceDataset
 
 
 def _form_presentation(rows, choices=None):
@@ -17,23 +19,23 @@ def _form_presentation(rows, choices=None):
     from stratbox.domains.cbr.products.reporting_forms.settings import FORM_VIEW_SETTINGS
     codes = {str(row.get("form", "")) for row in rows}
     if len(codes) != 1 or next(iter(codes)) not in FORM_VIEW_SETTINGS:
-        raise ValueError("cbr.product_form_model_required")
+        raise StratboxValueError("cbr.product_form_model_required")
     form = next(iter(codes))
     required = {"reporting_date", "source_code", "name", "measure", "section", "model_unit", "subject_label"}
     if any(not required <= row.keys() or row.get("value_status") not in {"derived", "missing"} for row in rows):
-        raise ValueError("cbr.product_form_model_required")
+        raise StratboxValueError("cbr.product_form_model_required")
     labels = {}
     for row in rows:
         key = row["subject_namespace"], row["subject"]
         if key in labels and labels[key] != row["subject_label"]:
-            raise ValueError("cbr.product_subject_label_conflict")
+            raise StratboxValueError("cbr.product_subject_label_conflict")
         labels[key] = row["subject_label"]
     if choices is not None:
         for choice in choices:
             labels[(choice.namespace, choice.subject_id)] = choice.label or labels.get(
                 (choice.namespace, choice.subject_id), choice.subject_id)
     if len(set(labels.values())) != len(labels):
-        raise ValueError("cbr.product_distinct_subject_labels_required")
+        raise StratboxValueError("cbr.product_distinct_subject_labels_required")
     long = pd.DataFrame([{"Дата": str(row["reporting_date"])[8:10] + "." + str(row["reporting_date"])[5:7] + "." + str(row["reporting_date"])[:4],
         "Банк": labels[(row["subject_namespace"], row["subject"])], "REGN": row.get("source_subject", row["subject"]), "Форма": row["form"],
         "IndicatorId": row["metric"], "Код": row["source_code"], "Показатель": row["name"],
@@ -56,7 +58,7 @@ def _form_presentation(rows, choices=None):
 def prepare(inputs, settings, context):
     dataset = inputs["dataset"]
     if not isinstance(dataset, SourceDataset):
-        raise ValueError("cbr.product_dataset_required")
+        raise StratboxValueError("cbr.product_dataset_required")
     from stratbox.domains.cbr.common.subjects import subject_choices, select_subject_rows
     from stratbox.shared.data.selection import ObservationQuery, observation_query, select_observations
     choices = subject_choices(dataset.rows, context.parameters)
@@ -70,7 +72,7 @@ def prepare(inputs, settings, context):
     selected_dataset = select_observations(dataset, query)
     rows, _ = select_subject_rows(selected_dataset.rows, choices)
     if not rows:
-        raise ValueError("cbr.product_selection_empty")
+        raise StratboxValueError("cbr.product_selection_empty")
     if settings.kind == "forms":
         return {"view": View(_form_presentation(rows, choices), {"kind": "forms", "coverage": selected_dataset.assessment},
             (*dataset.lineage, dataset.identity, selected_dataset.identity), source_uses=dataset.source_uses,
@@ -84,21 +86,21 @@ def prepare(inputs, settings, context):
     if settings.kind == "escrow":
         require_complete = context.parameters.get("require_complete_history", True)
         if type(require_complete) is not bool:
-            raise ValueError("cbr.product_history_requirement_boolean_required")
+            raise StratboxValueError("cbr.product_history_requirement_boolean_required")
         if require_complete:
             membership = getattr(dataset, "history_membership", None)
             if not selected_dataset.assessment.complete or (len({str(row["period"]) for row in rows}) > 1
                     and (membership is None or not membership.complete)):
-                raise ValueError("cbr.product_history_incomplete")
+                raise StratboxValueError("cbr.product_history_incomplete")
         latest = max(str(row["period"]) for row in rows)
         regions = tuple(dict.fromkeys(row["subject"] for row in rows if str(row["period"]) == latest))
         selected = tuple(context.parameters.get("regions", regions))
         if not selected or len(set(selected)) != len(selected) or not set(selected) <= {row["subject"] for row in rows}:
-            raise ValueError("cbr.product_region_selection_invalid")
+            raise StratboxValueError("cbr.product_region_selection_invalid")
         rows = tuple(row for row in rows if row["subject"] in selected)
     missing_display = context.parameters.get("missing_display", "source_token")
     if missing_display not in {"source_token", "blank"}:
-        raise ValueError("cbr.product_missing_display_invalid")
+        raise StratboxValueError("cbr.product_missing_display_invalid")
     # Source and calculation content is sealed independently of product styling.
     return {"view": View(rows, {"kind": settings.kind, "sheets": tuple(
         {"metric": sheet.metric, "title": sheet.title, "name": sheet.name, "number_format": sheet.number_format}
@@ -124,7 +126,7 @@ def _pivot(rows, *, region_order=(), missing_display="source_token"):
     for row in rows:
         key = str(row["subject"]), str(row["period"])
         if key in cells:
-            raise ValueError("cbr.product_pivot_duplicate")
+            raise StratboxValueError("cbr.product_pivot_duplicate")
         cells[key] = row.get("value") if row.get("value") is not None else row.get("raw_token") if missing_display == "source_token" and row.get("value_status") != "blank" else None
     return (tuple(["Subject", *periods]), *(
         tuple([subject, *(cells.get((subject, period)) for period in periods)]) for subject in subjects))
@@ -133,17 +135,17 @@ def _pivot(rows, *, region_order=(), missing_display="source_token"):
 def render(inputs, settings, context):
     view = inputs["view"]
     if not isinstance(view, View):
-        raise ValueError("cbr.prepared_view_required")
+        raise StratboxValueError("cbr.prepared_view_required")
     fmt = context.parameters.get("format", "xlsx")
     if isinstance(view.value, Mapping) and view.value.get("kind") == "prepared_industry":
         if fmt != "xlsx":
-            raise ValueError("cbr.product_industry_format_unsupported")
+            raise StratboxValueError("cbr.product_industry_format_unsupported")
         from .industry import render as render_industry
         data = render_industry(view.value, context.checkpoint)
         return {"product": EncodedProduct(data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", view.lineage, source_uses=view.source_uses, assessment=view.assessment)}
     if isinstance(view.value, Mapping) and view.value.get("kind") == "prepared_form":
         if fmt != "xlsx":
-            raise ValueError("cbr.product_form_format_unsupported")
+            raise StratboxValueError("cbr.product_form_format_unsupported")
         from stratbox.domains.cbr.products.reporting_forms.output import render_form_workbook
         import pandas as pd
         sheets = {name: pd.DataFrame(rows, columns=columns, dtype=object)
@@ -158,7 +160,7 @@ def render(inputs, settings, context):
             else json.dumps(rows, ensure_ascii=False, default=str)).encode()
         return {"product": EncodedProduct(data, "application/x-ndjson" if fmt == "jsonl" else "application/json", view.lineage, source_uses=view.source_uses, assessment=view.assessment)}
     if fmt != "xlsx":
-        raise ValueError("cbr.product_format_unsupported")
+        raise StratboxValueError("cbr.product_format_unsupported")
     if view.settings.get("kind") == "escrow":
         import pandas as pd
         from stratbox.domains.cbr.products.project_finance.workbook import build_escrow_workbook
@@ -214,7 +216,7 @@ def render(inputs, settings, context):
         context.checkpoint()
         name = "".join(c for c in name if c not in "[]:*?/\\")[:31] or "Table"
         if name.casefold() in used:
-            raise ValueError("cbr.product_sheet_duplicate")
+            raise StratboxValueError("cbr.product_sheet_duplicate")
         used.add(name.casefold())
         sheet = workbook.create_sheet(name)
         sheet.cell(2, 1, title)
@@ -236,7 +238,7 @@ def render(inputs, settings, context):
         sheet.freeze_panes = "B5"
         sheet.sheet_view.showGridLines = False
     if not workbook.worksheets:
-        raise ValueError("cbr.product_no_sheets")
+        raise StratboxValueError("cbr.product_no_sheets")
     from stratbox.core.formats.spreadsheets.workbook_bytes import openpyxl_bytes
     try:
         data = openpyxl_bytes(workbook, literal_text=True)

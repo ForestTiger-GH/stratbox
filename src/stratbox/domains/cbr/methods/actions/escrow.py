@@ -1,15 +1,19 @@
 """Separate escrow table geometry from source-local numerical interpretation."""
+from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
 from stratbox.domains.cbr.common.provenance import source_use
 from stratbox.domains.cbr.common.issues import issue_parameters
-from stratbox.shared.data.values import Assessment, DocumentEvidence, SourceDataset, TableEvidenceSet, WorkbookEvidence
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.physical import DocumentEvidence, TableEvidenceSet, WorkbookEvidence
+from stratbox.shared.data.datasets.models import SourceDataset
 
 
 @dataclass(frozen=True)
 class EscrowTable:
+    __semantic_type_id__ = 'domain.cbr.methods.actions.escrow.escrow_table'
     name: str
     header_row: int
     headers: tuple
@@ -31,9 +35,9 @@ def extract(inputs, settings, context):
         candidates = tuple((f"table-{index}", tuple(block.rows))
             for index, block in enumerate(blocks) if getattr(block, "kind", None) == "table")
     else:
-        raise ValueError("cbr.escrow_physical_evidence_required")
+        raise StratboxValueError("cbr.escrow_physical_evidence_required")
     if material.source_id not in {None, settings.series_id}:
-        raise ValueError("cbr.escrow_source_mismatch")
+        raise StratboxValueError("cbr.escrow_source_mismatch")
     selected = []
     for name, rows in candidates:
         context.checkpoint()
@@ -43,7 +47,7 @@ def extract(inputs, settings, context):
             continue
         selected.append(EscrowTable(name, header_row, tuple(headers), tuple(rows[header_row + 1:])))
     if len(selected) != 1:
-        raise ValueError("cbr.escrow_table_unresolved" if not selected else "cbr.escrow_table_ambiguous")
+        raise StratboxValueError("cbr.escrow_table_unresolved" if not selected else "cbr.escrow_table_ambiguous")
     tables = TableEvidenceSet(tuple(selected), material, settings.series_id,
         str(context.parameters.get("issue_id", material.metadata.get("issue_id", ""))))
     return {"tables": tables, "coverage": tables.assessment}
@@ -56,7 +60,7 @@ def interpret(inputs, settings, context):
     from stratbox.domains.cbr.methods.tables.project_finance.rows import parse_escrow_rows
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.series_id or tables.material is None:
-        raise ValueError("cbr.escrow_table_evidence_required")
+        raise StratboxValueError("cbr.escrow_table_evidence_required")
     parameters = issue_parameters(inputs, context, tables.issue_id)
     observed = str(parameters.get("as_of") or parameters.get("issue_id") or tables.issue_id)
     date.fromisoformat(observed)
@@ -85,7 +89,7 @@ def interpret(inputs, settings, context):
                         ("source_period_basis", "cumulative_start_unspecified" if spec.quantity_kind is None else "as_of")),
                     "evidence_ref": f"sha256:{tables.material.identity.sha256}#{table.name}!row={table.header_row + region.source_row_index + 2}&column={column.source_index + 1}"})
     if not output:
-        raise ValueError("cbr.escrow_no_observations")
+        raise StratboxValueError("cbr.escrow_no_observations")
     assessment = Assessment("partial" if findings else "complete", tuple(sorted(findings)))
     dataset = SourceDataset(settings.series_id, tuple(output), {"source": "escrow", "unmapped_headers": tuple(sorted(unmapped))}, observed,
         (tables.material.identity,), assessment, source_uses=(source_use(settings.series_id, observed, tables.material.identity),))

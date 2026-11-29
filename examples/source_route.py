@@ -7,7 +7,7 @@ from argparse import ArgumentParser
 import json
 from pathlib import Path
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 MEDIA = {'.json':'application/json', '.csv':'text/csv', '.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
          '.xls':'application/vnd.ms-excel', '.pdf':'application/pdf', '.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

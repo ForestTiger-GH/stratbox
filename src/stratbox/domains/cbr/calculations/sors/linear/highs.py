@@ -74,6 +74,7 @@ def normalize_highs_status(raw_status: object) -> str:
 
 @dataclass(frozen=True, slots=True)
 class SolveResult:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.linear.highs.solve_result'
     success: bool
     status: str
     raw_status: str

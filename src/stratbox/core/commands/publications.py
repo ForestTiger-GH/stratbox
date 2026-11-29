@@ -1,7 +1,9 @@
 """Neutral publication evidence selection and source-assessment fallbacks."""
 from __future__ import annotations
 from stratbox.core.execution.service import ExecutionFailure
-from stratbox.shared.data.values import AssetSelection, PublicationListing, UpdateAssessment, fingerprint
+from stratbox.shared.data.publications import AssetSelection, PublicationListing
+from stratbox.shared.data.assessment import UpdateAssessment
+from stratbox.shared.data.codecs.identity import fingerprint
 from ._settings import _get
 
 
@@ -41,7 +43,7 @@ def source_assess(inputs, settings, context):
 
 def retained_validation_assessment(inputs, context):
     """A 304 validates a stored representation, not fresh remote byte equality."""
-    from stratbox.shared.data.values import FetchEvidence
+    from stratbox.shared.data.materials.acquisition import FetchEvidence
     observed = inputs.get('acquisition_evidence')
     if not isinstance(observed,FetchEvidence) or observed.validation_kind != 'retained_validation':
         return None

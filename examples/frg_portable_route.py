@@ -10,7 +10,7 @@ from openpyxl import Workbook
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.domains.frank_rg.methods.tables import CellRule, TableRules
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 
 def required(result, output):

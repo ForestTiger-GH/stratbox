@@ -4,7 +4,7 @@ from io import BytesIO
 import pytest
 from stratbox.sdk import StrategyBox
 from stratbox.actions.model.targets import SeriesTarget, CalculationTarget, ProductTarget
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.source_context import ValueContext
 from stratbox.domains.cbr.methods.tables.corporate_lending.industry.sources import industry_source_uses
 from test_cbr_industries_0104a_issuance import _book as issuance_book
@@ -82,8 +82,8 @@ def test_decoded_industry_entrance_needs_identity_without_original_byte_buffer(p
     from stratbox.core.commands.decoding import workbook_decode
     from stratbox.domains.cbr.common.contracts import FamilySettings
     from stratbox.domains.cbr.methods.actions import industries
-    from stratbox.shared.data.materials import StagedMaterialRef
-    from stratbox.shared.data.values import ImmutableMaterialRef
+    from stratbox.shared.data.materials.carriers import StagedMaterialRef
+    from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
     from stratbox.shared.identity import ByteIdentity
     family, source_id, original, baseline = publication
     context = SimpleNamespace(parameters={}, checkpoint=lambda: None)

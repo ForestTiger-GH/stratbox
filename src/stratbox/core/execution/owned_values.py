@@ -1,4 +1,5 @@
 """Owned payload measurement, scientific cell counts and private reader copies."""
+from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass, fields, is_dataclass, replace
 from typing import Mapping
 import copy
@@ -9,7 +10,7 @@ from datetime import date,datetime,time,timedelta
 from decimal import Decimal
 from enum import Enum
 
-from stratbox.shared.data.values import fingerprint
+from stratbox.shared.data.codecs.identity import fingerprint
 
 _COPY_BUDGET = object()
 
@@ -21,7 +22,7 @@ class _CopyBudget:
     def reserve(self, value):
         self.nodes -= 1
         if self.nodes < 0:
-            raise ValueError('value.copy_object_limit')
+            raise StratboxValueError('value.copy_object_limit')
         if type(value).__module__.startswith('numpy') and hasattr(value, 'nbytes'):
             amount = int(value.nbytes) + 64
         elif type(value).__module__.startswith('pandas') and hasattr(value, 'memory_usage'):
@@ -35,7 +36,7 @@ class _CopyBudget:
             amount = sys.getsizeof(value) + 16
         self.remaining -= amount
         if self.remaining < 0:
-            raise ValueError('value.copy_bytes_limit')
+            raise StratboxValueError('value.copy_bytes_limit')
 
 
 def copy_memo(max_bytes):
@@ -92,7 +93,8 @@ def _size(value, seen=None):
 
 def _cells(value):
     """Count actual supplied semantic cells, without inferring Cartesian coverage."""
-    from stratbox.shared.data.values import SourceDataset, TableEvidenceSet, WorkbookEvidence
+    from stratbox.shared.data.datasets.models import SourceDataset
+    from stratbox.shared.data.physical import TableEvidenceSet, WorkbookEvidence
     from stratbox.shared.data.workbook_cells import WorkbookCells, WorkbookCell
     if isinstance(value, WorkbookCell): return 1
     if isinstance(value, SourceDataset): return sum(len(row) for row in value.rows)
@@ -117,7 +119,7 @@ def _isolate(value, memo=None, *, max_bytes=None):
         return value
     if isinstance(value, Enum):
         if type(value.value) not in {str, bytes, bool, int, float, type(None)}:
-            raise ValueError('value.mutable_enum_not_admitted')
+            raise StratboxValueError('value.mutable_enum_not_admitted')
         return value
     if type(value).__module__.startswith('numpy'):
         import numpy as np
@@ -136,7 +138,7 @@ def _isolate(value, memo=None, *, max_bytes=None):
     if isinstance(value, (array, deque)):
         # Unsupported native container semantics must not bypass recursive
         # ownership, staged-reference discovery or the portable value boundary.
-        raise ValueError('value.native_container_not_admitted:' + type(value).__name__)
+        raise StratboxValueError('value.native_container_not_admitted', context={"subject": type(value).__name__})
     if isinstance(value,bytearray):
         result = bytearray(value); memo[id(value)] = result; return result
     if isinstance(value,memoryview):
@@ -146,13 +148,13 @@ def _isolate(value, memo=None, *, max_bytes=None):
         # Pandas deep-copy owns numeric blocks and object cells below. Axis
         # labels must belong to its admitted scalar vocabulary; arbitrary
         # mutable hashable labels otherwise remain aliased inside Index.
-        from stratbox.shared.data.frame_codec import _axis_value
+        from stratbox.shared.data.codecs.frames import _axis_value
         try:
             _axis_value(value.index)
             if hasattr(value, 'columns'):
                 _axis_value(value.columns)
         except (TypeError, ValueError) as error:
-            raise ValueError('value.axis_not_admitted') from error
+            raise StratboxValueError('value.axis_not_admitted') from error
         result = value.copy(deep=True); memo[id(value)] = result
         if hasattr(result,"columns"):
             for position,dtype in enumerate(result.dtypes):
@@ -194,7 +196,7 @@ def _isolate(value, memo=None, *, max_bytes=None):
             if isinstance(descriptor,MemberDescriptorType) and name not in {"__dict__","__weakref__"}]
         if attributes or slots:
             try: result = object.__new__(type(value))
-            except TypeError: raise ValueError("value.opaque_owner_not_admitted") from None
+            except TypeError: raise StratboxValueError("value.opaque_owner_not_admitted") from None
             memo[id(value)] = result
             if attributes is not None:
                 for name,item in attributes.items(): object.__setattr__(result,name,_isolate(item,memo))
@@ -205,7 +207,7 @@ def _isolate(value, memo=None, *, max_bytes=None):
             return result
     if type(value).__module__ in {'zoneinfo', 'datetime'}:
         return value
-    raise ValueError('value.opaque_owner_not_admitted:' + type(value).__name__)
+    raise StratboxValueError('value.opaque_owner_not_admitted', context={"subject": type(value).__name__})
 
 
 
@@ -219,7 +221,7 @@ def input_values(values, *, max_nodes=100000):
             continue
         seen.add(id(value)); visited += 1
         if visited > max_nodes:
-            raise ValueError('value.input_metadata_limit')
+            raise StratboxValueError('value.input_metadata_limit')
         yield value
         if isinstance(value, Mapping):
             pending.extend(value.values())
@@ -246,6 +248,7 @@ class OwnedValueDescriptor:
     input_material_bytes: int
     expressions: bool = False
     physical_identity: object = None
+    canonical_leaf: object = None
 
 
 @dataclass
@@ -281,9 +284,9 @@ class OwnedValues:
     def reserve_working(self, owner, amount):
         with self._lock:
             if self.resident_bytes + self.working_bytes + amount > self.max_bytes:
-                raise ValueError('value.retention_capacity_exhausted')
+                raise StratboxValueError('value.retention_capacity_exhausted')
             if owner in self._working:
-                raise ValueError('value.duplicate_working_owner')
+                raise StratboxValueError('value.duplicate_working_owner')
             self._working[owner] = amount
             self.working_bytes += amount
 
@@ -298,7 +301,7 @@ class OwnedValues:
     def processing_identity(self, value):
         descriptor = self.descriptor(value)
         if descriptor is None or descriptor.processing_identity is None:
-            raise ValueError('value.unsealed_processing_input')
+            raise StratboxValueError('value.unsealed_processing_input')
         return descriptor.processing_identity
 
     def keys(self, values):
@@ -327,7 +330,7 @@ class OwnedValues:
             # Only bounded control literals may bypass a payload descriptor.
             if value is None or type(value) in {str, int, float, bool, bytes}:
                 return fingerprint(value)
-            raise ValueError('value.unsealed_work_input')
+            raise StratboxValueError('value.unsealed_work_input')
         return known
 
     def seal(self, value, owner, *, detach=False, as_bundle=False):
@@ -337,7 +340,7 @@ class OwnedValues:
         retain ownership and isolation but never acquire fabricated hash keys.
         """
         from uuid import uuid4
-        from stratbox.shared.data.materials import staged_references
+        from stratbox.shared.data.materials.carriers import staged_references
         from stratbox.shared.data.processing import processing_input_identity
         from .boundary_accounting import _input_materials
         if detach:
@@ -353,9 +356,9 @@ class OwnedValues:
             if key in candidates:
                 return candidates[key].descriptor
             if key in active:
-                raise ValueError('value.cyclic_owner')
+                raise StratboxValueError('value.cyclic_owner')
             if len(candidates) >= self.max_objects:
-                raise ValueError('value.owner_objects_exhausted')
+                raise StratboxValueError('value.owner_objects_exhausted')
             active.add(key)
             children = tuple(part for pair in item.items() for part in pair) if isinstance(item, Mapping) else tuple(item) if isinstance(item, (tuple, list)) else ()
             child_descriptors = tuple(visit(child) for child in children)
@@ -364,7 +367,7 @@ class OwnedValues:
             child_sizes = {id(child): descriptor.resident_bytes for child, descriptor in zip(children, child_descriptors)}
             size = _size(item) if not children else sys.getsizeof(item) + sum(child_sizes.values())
             if size > self.max_bytes:
-                raise ValueError('value.retention_capacity_exhausted')
+                raise StratboxValueError('value.retention_capacity_exhausted')
             try:
                 exact = None if bundle else fingerprint(item)
                 if not bundle:
@@ -375,16 +378,36 @@ class OwnedValues:
                 processing = None if bundle else processing_input_identity(item)
             except (ValueError, TypeError):
                 processing = exact
-            from stratbox.shared.data.values import Material, EncodedProduct, IdentifiedMaterial, ImmutableMaterialRef, RequestSpec, request_identity
-            from stratbox.shared.data.materials import StagedMaterialRef
+            from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
+            from stratbox.shared.data.products import EncodedProduct
+            from stratbox.shared.data.materials.attribution import IdentifiedMaterial
+            from stratbox.shared.data.materials.acquisition import RequestSpec, request_identity
+            from stratbox.shared.data.materials.carriers import StagedMaterialRef
             physical = item.material if isinstance(item, IdentifiedMaterial) else item
             physical_identity = (physical.identity if isinstance(physical, (Material, EncodedProduct, ImmutableMaterialRef, StagedMaterialRef))
                 else request_identity(item) if isinstance(item, RequestSpec) else None)
+            # Plan instances reuse the same compact identity representation as
+            # authoring. Compute property-backed scientific identities here,
+            # outside the coordinator, and retain them on the existing owner.
+            canonical_leaf = None
+            module = type(item).__module__
+            if isinstance(item, bytes):
+                from hashlib import sha256
+                canonical_leaf = {'bytes': sha256(item).hexdigest(), 'size': len(item)}
+            elif (module.startswith(('pandas.', 'numpy'))
+                    or is_dataclass(item) and module.startswith('stratbox.shared.data.')) and exact is not None:
+                canonical_leaf = {'runtime_value': module + ':' + type(item).__qualname__, 'content_identity': exact}
+            elif not isinstance(item, (Mapping, tuple, list, type)) and not getattr(type(item), '__authored_definition__', False):
+                declared = getattr(item, 'fingerprint', None)
+                if isinstance(declared, str) and declared:
+                    canonical_leaf = {'runtime_type': module + ':' + type(item).__qualname__, 'fingerprint': declared}
+            if canonical_leaf is not None:
+                canonical_leaf = MappingProxyType(canonical_leaf)
             descriptor = OwnedValueDescriptor(uuid4().hex, exact, processing, size,
                 _cells(item), tuple(staged_references(item)),
                 sum(reference.identity.size for reference in _input_materials(item)),
                 type(item).__module__ == 'stratbox.actions.plan.models' and type(item).__name__ in {'ValueRef', 'TemplateInput'}
-                    or any(descriptor.expressions for descriptor in child_descriptors), physical_identity)
+                    or any(descriptor.expressions for descriptor in child_descriptors), physical_identity, canonical_leaf)
             own = max(0, size - sum(child_sizes.values()))
             candidates[key] = _OwnedEntry(item, descriptor, tuple(id(child) for child in children), own, set())
             active.remove(key)
@@ -394,10 +417,10 @@ class OwnedValues:
         with self._lock:
             incoming = {key: entry for key, entry in candidates.items() if key not in self._entries}
             if len(self._entries) + len(incoming) > self.max_objects:
-                raise ValueError('value.owner_objects_exhausted')
+                raise StratboxValueError('value.owner_objects_exhausted')
             amount = sum(entry.own_bytes for entry in incoming.values())
             if self.resident_bytes + self.working_bytes + amount > self.max_bytes:
-                raise ValueError('value.retention_capacity_exhausted')
+                raise StratboxValueError('value.retention_capacity_exhausted')
             self._entries.update(incoming)
             self.resident_bytes += amount
             self.sealed_values += len(incoming)
@@ -413,7 +436,7 @@ class OwnedValues:
                 continue
             entry = self._entries.get(key)
             if entry is None:
-                raise ValueError('value.unsealed_owner')
+                raise StratboxValueError('value.unsealed_owner')
             owned.add(key)
             entry.owners.add(owner)
             pending.extend(entry.children)
@@ -453,7 +476,7 @@ class OwnedValues:
         from stratbox.shared.data.selection import MemberOutcome
         if isinstance(value, MemberOutcome):
             return _size(value)
-        raise ValueError('value.unsealed_owner')
+        raise StratboxValueError('value.unsealed_owner')
 
     def references(self, value):
         descriptor = self.descriptor(value)
@@ -461,7 +484,7 @@ class OwnedValues:
             return descriptor.staged_references
         from stratbox.shared.data.selection import MemberOutcome
         if isinstance(value, MemberOutcome):
-            from stratbox.shared.data.materials import staged_references
+            from stratbox.shared.data.materials.carriers import staged_references
             return tuple(staged_references(value.references))
         values = value.values() if isinstance(value, Mapping) else value if isinstance(value, (tuple, list)) else ()
         return tuple(reference for item in values for reference in self.references(item))

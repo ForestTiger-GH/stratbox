@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 
 @dataclass(frozen=True)
 class PublicationSupport:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.publication.tokens.publication_support'
     region_codes: frozenset[str]
     class_codes: frozenset[str]
     metric: str
@@ -29,6 +30,7 @@ class PublicationSupport:
 
 @dataclass(frozen=True)
 class PublishedMassToken:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.publication.tokens.published_mass_token'
     token_id: str
     root_fact_id: str
     root_quantity_id: str

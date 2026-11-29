@@ -12,7 +12,7 @@ from stratbox.core.formats.archives.members import (
 )
 from stratbox.core.formats.archives.store import ArchiveEntry, ArchiveWriteLimits, encode_zip
 from stratbox.shared.data.archives import ArchiveInventory, ArchiveInventoryMember, ArchiveMemberSelection
-from stratbox.shared.data.values import Assessment
+from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.identity import ByteIdentity
 from ._physical import material_properties, open_material, physical_material, representation_writer
 from ._settings import _option

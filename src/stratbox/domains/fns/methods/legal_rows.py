@@ -1,4 +1,5 @@
 """Reviewed historical 1-YUR table rules over already decoded cells."""
+from stratbox.shared.errors import StratboxValueError
 
 from datetime import date
 import csv
@@ -8,7 +9,7 @@ import hashlib
 import re
 from . import legal_numbers as modern
 
-class HistoryError(ValueError):
+class HistoryError(StratboxValueError):
     pass
 
 def _header_row(sheet):
@@ -21,7 +22,7 @@ def _header_row(sheet):
         and modern.code(sheet.cell_value(row, 2), 2) == "01"
     ]
     if len(matches) != 1:
-        raise HistoryError("INDICATOR_NUMBER_ROW_UNRESOLVED")
+        raise HistoryError('fns.source.indicator_number_row_unresolved')
     return matches[0]
 
 def indicator_plan(sheet):
@@ -45,7 +46,7 @@ def indicator_plan(sheet):
     ]
     ceased = [col for col, text in captions.items() if "в порядке банкротства" in text]
     if len(ceased) != 1 or len(proceedings) > 1:
-        raise HistoryError("BANKRUPTCY_CAPTION_AMBIGUOUS")
+        raise HistoryError('fns.source.bankruptcy_caption_ambiguous')
     loc = {"total": 2, "ceased_bankruptcy": ceased[0]}
     if proceedings:
         loc["in_bankruptcy_procedure"] = proceedings[0]
@@ -53,10 +54,10 @@ def indicator_plan(sheet):
     for meaning, col in loc.items():
         number = modern.code(sheet.cell_value(header_row, col), 2)
         if number is None:
-            raise HistoryError("SOURCE_INDICATOR_CODE_MISSING")
+            raise HistoryError('fns.source.source_indicator_code_missing')
         result[meaning] = (col, "c" + number, str(int(number)))
     if len({value[0] for value in result.values()}) != len(result):
-        raise HistoryError("SOURCE_SELECTED_COLUMNS_OVERLAP")
+        raise HistoryError('fns.source.source_selected_columns_overlap')
     return header_row, result
 
 def _geography(sheet, row):
@@ -68,7 +69,7 @@ def _geography(sheet, row):
     number = modern.code(sheet.cell_value(row, 0), 2)
     if name_lower == "российская федерация" or "федеральный округ" in name_lower:
         if number is not None:
-            raise HistoryError("AGGREGATE_HAS_UNEXPECTED_NUMERIC_CODE")
+            raise HistoryError('fns.source.aggregate_has_unexpected_numeric_code')
         return ("", name)
     if number is not None and modern.REGION_RE.fullmatch(number):
         return (number, name)
@@ -82,7 +83,7 @@ def _kind_control(book, geography, kinds, mappings_by_kind, expected):
     if sheet_name is None and not code:
         return 0, []
     if sheet_name is None:
-        raise HistoryError("REGION_CONTROL_SHEET_MISSING:" + code)
+        raise HistoryError('fns.source.region_control_sheet_missing', context={"subject": code})
     sheet = book.sheet_by_name(sheet_name)
     found = {}
     for row in range(sheet.nrows):
@@ -92,11 +93,11 @@ def _kind_control(book, geography, kinds, mappings_by_kind, expected):
         if kind not in kinds:
             continue
         if kind in found:
-            raise HistoryError("DUPLICATE_CONTROL_KIND:" + str(geography))
+            raise HistoryError('fns.source.duplicate_control_kind', context={"subject": str(geography)})
         found[kind] = {}
         for meaning, (col, _, _) in mappings_by_kind[kind].items():
             if col >= sheet.ncols:
-                raise HistoryError("CONTROL_MEASURE_COLUMN_MISSING")
+                raise HistoryError('fns.source.control_measure_column_missing')
             found[kind][meaning] = modern.integer(
                 sheet.cell_value(row, col), "CONTROL_VALUE_NOT_INTEGER"
             )
@@ -159,11 +160,11 @@ def project_book(book, reference_date, *, checkpoint=None):
             book.sheet_by_name("Российская Федерация").cell_value(0, 0)
         ).casefold()
         if "раздел 2" in national_title:
-            raise HistoryError("SOURCE_SECTION_ONE_NOT_PUBLISHED")
+            raise HistoryError('fns.source.source_section_one_not_published')
     if not (
         12 <= len(candidate_codes) <= 90 and "Российская Федерация" in sheet_names
     ):
-        raise HistoryError("LEGAL_KIND_SHEETS_UNEXPECTED")
+        raise HistoryError('fns.source.legal_kind_sheets_unexpected')
     nation = book.sheet_by_name("Российская Федерация")
     kind_labels_all = {}
     for row in range(nation.nrows):
@@ -173,12 +174,12 @@ def project_book(book, reference_date, *, checkpoint=None):
         if number in candidate_codes:
             label = nation.cell_value(row, 0)
             if not isinstance(label, str) or not label.strip():
-                raise HistoryError("SOURCE_KIND_DESCRIPTION_MISSING:" + number)
+                raise HistoryError('fns.source.source_kind_description_missing', context={"subject": number})
             if number in kind_labels_all and kind_labels_all[number] != label:
-                raise HistoryError("SOURCE_KIND_DESCRIPTION_CONFLICT:" + number)
+                raise HistoryError('fns.source.source_kind_description_conflict', context={"subject": number})
             kind_labels_all[number] = label
     if set(kind_labels_all) != set(candidate_codes):
-        raise HistoryError("SOURCE_NATIONAL_KIND_SUMMARY_INCOMPLETE")
+        raise HistoryError('fns.source.source_national_kind_summary_incomplete')
     excluded_non_entity_sheets = {
         code: label
         for code, label in kind_labels_all.items()
@@ -188,7 +189,7 @@ def project_book(book, reference_date, *, checkpoint=None):
         code for code in candidate_codes if code not in excluded_non_entity_sheets
     ]
     if not 12 <= len(kinds) <= 90:
-        raise HistoryError("LEGAL_ENTITY_KIND_COUNT_UNEXPECTED")
+        raise HistoryError('fns.source.legal_entity_kind_count_unexpected')
     kind_labels = {code: kind_labels_all[code] for code in kinds}
     master_order = None
     order_disagreements = []
@@ -204,7 +205,7 @@ def project_book(book, reference_date, *, checkpoint=None):
         if sheet.ncols == 3:
             # Publisher prints only indicator 1 for this legal-kind sheet.
             if modern.code(sheet.cell_value(header_row, 2), 2) != "01":
-                raise HistoryError("TOTAL_ONLY_SHEET_NUMBER_UNEXPECTED:" + kind)
+                raise HistoryError('fns.source.total_only_sheet_number_unexpected', context={"subject": kind})
             mapping = {"total": (2, "c01", "1")}
         else:
             if common_mapping is None:
@@ -217,7 +218,7 @@ def project_book(book, reference_date, *, checkpoint=None):
                         sheet.cell_value(header_row, col), 2
                     ) != str(number).zfill(2):
                         raise HistoryError(
-                            "INDICATOR_CODE_DIFFERS_BETWEEN_KINDS:"
+                            'fns.source.indicator_code_differs_between_kinds:'
                             + kind
                             + ":"
                             + meaning
@@ -235,7 +236,7 @@ def project_book(book, reference_date, *, checkpoint=None):
                 for meaning, (col, _, _) in mapping.items()
             }
             if geo in order:
-                raise HistoryError("DUPLICATE_GEOGRAPHY_ROW")
+                raise HistoryError('fns.source.duplicate_geography_row')
             order.append(geo)
             records.setdefault(geo, {})[kind] = counts
         if master_order is None:
@@ -289,10 +290,7 @@ def project_book(book, reference_date, *, checkpoint=None):
             len(excluded_incomplete_kind_sheets) > 8
             and not reviewed_2019_sparse_release
         ):
-            raise HistoryError(
-                "TOO_MANY_INCOMPLETE_SOURCE_KIND_SHEETS:"
-                + str(len(excluded_incomplete_kind_sheets))
-            )
+            raise HistoryError('fns.source.too_many_incomplete_source_kind_sheets', context={"subject": str(len(excluded_incomplete_kind_sheets))})
         kinds = retained
         kind_labels = {k: kind_labels[k] for k in kinds}
         for geo in list(records):
@@ -305,15 +303,15 @@ def project_book(book, reference_date, *, checkpoint=None):
         12 <= len(kinds) <= 90
         or (reference_date == date(2019, 6, 1) and kinds == ["1000"])
     ):
-        raise HistoryError("TOO_FEW_GEOGRAPHICALLY_COMPLETE_KINDS")
+        raise HistoryError('fns.source.too_few_geographically_complete_kinds')
     if common_mapping is None:
-        raise HistoryError("SOURCE_BANKRUPTCY_COLUMNS_NOT_PUBLISHED")
+        raise HistoryError('fns.source.source_bankruptcy_columns_not_published')
     if (
         not master_order
         or master_order[0][0] != ""
         or master_order[0][1].strip().casefold() != "российская федерация"
     ):
-        raise HistoryError("SOURCE_RUSSIA_ROW_NOT_FIRST")
+        raise HistoryError('fns.source.source_russia_row_not_first')
     districts = [
         x
         for x in master_order
@@ -325,14 +323,14 @@ def project_book(book, reference_date, *, checkpoint=None):
         or not 60 <= len(subjects) <= 110
         or len(master_order) != 1 + len(districts) + len(subjects)
     ):
-        raise HistoryError("SOURCE_GEOGRAPHY_PERIMETER_UNEXPECTED")
+        raise HistoryError('fns.source.source_geography_perimeter_unexpected')
     repeated = {
         code: [name for k, name in subjects if k == code]
         for code, _ in subjects
         if sum(1 for k, _ in subjects if k == code) > 1
     }
     if any(set(records[geo]) != set(kinds) for geo in master_order):
-        raise HistoryError("KIND_COVERAGE_INCOMPLETE")
+        raise HistoryError('fns.source.kind_coverage_incomplete')
     source_differences = []
     for kind in kinds:
         for meaning in mappings_by_kind[kind]:
@@ -362,7 +360,7 @@ def project_book(book, reference_date, *, checkpoint=None):
         crosschecked += cells
         orientation_differences.extend(disagreements)
         if len(orientation_differences) > 5000:
-            raise HistoryError("SOURCE_ORIENTATION_CONFLICT_TOO_BROAD")
+            raise HistoryError('fns.source.source_orientation_conflict_too_broad')
     result_columns = ["region_code", "region_name"]
     coverage = {}
     metric_order = ("total", "in_bankruptcy_procedure", "ceased_bankruptcy")
@@ -372,7 +370,7 @@ def project_book(book, reference_date, *, checkpoint=None):
             continue
         prefixes = {mappings_by_kind[kind][meaning][1] for kind in matching}
         if len(prefixes) != 1:
-            raise HistoryError("SOURCE_METRIC_CODE_INCONSISTENT")
+            raise HistoryError('fns.source.source_metric_code_inconsistent')
         prefix = next(iter(prefixes))
         result_columns.extend(prefix + "_" + kind for kind in matching)
         coverage[meaning] = matching

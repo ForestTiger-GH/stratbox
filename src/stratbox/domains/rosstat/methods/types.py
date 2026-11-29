@@ -1,10 +1,14 @@
 """Exact source values and evidence from reviewed Rosstat table layouts."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 from dataclasses import asdict, dataclass
 from datetime import date
 from decimal import Decimal
 from typing import Literal
-from stratbox.shared.data.values import Assessment, SourceDataset, TableEvidenceSet, WorkbookEvidence, fingerprint
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.physical import TableEvidenceSet, WorkbookEvidence
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
 from stratbox.shared.data.workbook_cells import SheetCells
 from stratbox.shared.identity import ByteIdentity, canonical_manifest_bytes
@@ -13,6 +17,7 @@ from stratbox.shared.data.coverage import SnapshotCoverage
 
 @dataclass(frozen=True, slots=True)
 class SourceValue:
+    __semantic_type_id__ = 'domain.rosstat.methods.types.source_value'
     indicator_id: str
     label: str
     measure: str
@@ -46,23 +51,23 @@ class SourceValue:
     def __post_init__(self):
         if not all((self.indicator_id, self.label, self.measure, self.frequency, self.source_locator,
                     self.geography_namespace, self.geography_id, self.perimeter)):
-            raise ValueError("rosstat.value_identity_required")
+            raise StratboxValueError("rosstat.value_identity_required")
         if self.period_start > self.period_end or self.period_kind not in {"interval", "as_of"}:
-            raise ValueError("rosstat.value_period_invalid")
+            raise StratboxValueError("rosstat.value_period_invalid")
         if self.period_kind == "as_of" and self.period_start != self.period_end:
-            raise ValueError("rosstat.value_period_invalid")
+            raise StratboxValueError("rosstat.value_period_invalid")
         if self.value_status not in {"reported", "blank", "dash", "missing", "not_applicable", "withheld", "unparsed"}:
-            raise ValueError("rosstat.value_status_invalid")
+            raise StratboxValueError("rosstat.value_status_invalid")
         if (self.value_status == "reported") != (self.value is not None):
-            raise ValueError("rosstat.value_status_mismatch")
+            raise StratboxValueError("rosstat.value_status_mismatch")
         if self.value is not None and (not isinstance(self.value, Decimal) or not self.value.is_finite()):
-            raise ValueError("rosstat.value_invalid")
+            raise StratboxValueError("rosstat.value_invalid")
         if not isinstance(self.scale, Decimal) or not self.scale.is_finite() or self.scale <= 0:
-            raise ValueError("rosstat.value_scale_invalid")
+            raise StratboxValueError("rosstat.value_scale_invalid")
         if self.quantity_kind not in {None, "stock", "flow", "ratio", "index", "count"}:
-            raise ValueError("rosstat.value_quantity_invalid")
+            raise StratboxValueError("rosstat.value_quantity_invalid")
         if len(dict(self.dimensions)) != len(self.dimensions):
-            raise ValueError("rosstat.value_dimensions_invalid")
+            raise StratboxValueError("rosstat.value_dimensions_invalid")
 
     @property
     def key(self) -> tuple:
@@ -74,6 +79,7 @@ class SourceValue:
 @dataclass(frozen=True, slots=True)
 class RowDecision:
     """Every candidate row remains traceable when the notebook's last-row policy applies."""
+    __semantic_type_id__ = 'domain.rosstat.methods.types.row_decision'
     indicator_id: str
     measure: str
     sheet: str
@@ -87,6 +93,7 @@ class RowDecision:
 
 @dataclass(frozen=True, slots=True)
 class SectionEvidence:
+    __semantic_type_id__ = 'domain.rosstat.methods.types.section_evidence'
     indicator_id: str
     measure: str
     sheet: str
@@ -103,6 +110,7 @@ class SectionEvidence:
 
 @dataclass(frozen=True, slots=True)
 class SourceTable:
+    __semantic_type_id__ = 'domain.rosstat.methods.types.source_table'
     series_id: str
     issue_id: str
     asset_id: str
@@ -118,11 +126,11 @@ class SourceTable:
 
     def __post_init__(self):
         if not self.series_id.startswith("rosstat.") or not self.issue_id or not self.asset_id or not self.rules_id:
-            raise ValueError("rosstat.table_identity_invalid")
+            raise StratboxValueError("rosstat.table_identity_invalid")
         if not self.values or len({item.key for item in self.values}) != len(self.values):
-            raise ValueError("rosstat.table_values_invalid")
+            raise StratboxValueError("rosstat.table_values_invalid")
         if not any(item.identity == self.source_identity for item in self.lineage):
-            raise ValueError("rosstat.table_source_evidence_required")
+            raise StratboxValueError("rosstat.table_source_evidence_required")
 
     @property
     def identity(self):
@@ -130,6 +138,7 @@ class SourceTable:
 
 @dataclass(frozen=True, slots=True)
 class Kep2Settings:
+    __semantic_type_id__ = 'domain.rosstat.methods.types.kep2_settings'
     workbook: object
     duplicate_year_policy: Literal["last_source_row", "reject"] = "last_source_row"
     required_indicators: tuple[str, ...] = ()
@@ -138,6 +147,7 @@ class Kep2Settings:
 
 @dataclass(frozen=True, slots=True)
 class TableRules:
+    __semantic_type_id__ = 'domain.rosstat.methods.types.table_rules'
     source_id: str
     publication_id: str
     kind: str
@@ -148,6 +158,7 @@ class TableRules:
 
 @dataclass(frozen=True, slots=True)
 class BoundWorkbook:
+    __semantic_type_id__ = 'domain.rosstat.methods.types.bound_workbook'
     series_id: str
     issue_id: str
     asset_id: str
@@ -161,23 +172,23 @@ class BoundWorkbook:
 
 def bind_workbook(tables, rules: TableRules, parameters=None):
     if not isinstance(tables, TableEvidenceSet) or len(tables.tables) != 1:
-        raise ValueError("rosstat.physical_workbook_required")
+        raise StratboxValueError("rosstat.physical_workbook_required")
     if tables.source_id not in {rules.source_id, rules.publication_id, None}:
-        raise ValueError("rosstat.source_context_conflict")
+        raise StratboxValueError("rosstat.source_context_conflict")
     physical = tables.tables[0]
     if isinstance(physical, WorkbookEvidence):
         material, workbook = physical.material, physical.workbook
     else:
         material, workbook = tables.material, physical
     if material is None or not hasattr(workbook, "sheets"):
-        raise ValueError("rosstat.material_evidence_required")
+        raise StratboxValueError("rosstat.material_evidence_required")
     if workbook.identity != material.identity:
-        raise ValueError("rosstat.physical_material_identity_conflict")
+        raise StratboxValueError("rosstat.physical_material_identity_conflict")
     if material.source_id not in {None, rules.source_id, rules.publication_id}:
-        raise ValueError("rosstat.source_context_conflict")
+        raise StratboxValueError("rosstat.source_context_conflict")
     issue = tables.issue_id or str((parameters or {}).get("issue_id", material.metadata.get("issue_id", "")))
     if not issue:
-        raise ValueError("rosstat.issue_required")
+        raise StratboxValueError("rosstat.issue_required")
     lineage = tuple(item for item in material.lineage if isinstance(item, UsedInputReceipt))
     if not any(item.identity == material.identity for item in lineage):
         lineage += (UsedInputReceipt("publisher_material", material.identity, material.media_type,

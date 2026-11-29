@@ -5,7 +5,7 @@ from stratbox.actions.model.targets import SeriesTarget
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.domains.cbr.methods.actions import publications
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 from .test_replay import SERIES, context, decoded, encoded, publication, source
 

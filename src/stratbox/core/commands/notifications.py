@@ -2,7 +2,9 @@
 from collections.abc import Mapping
 from dataclasses import replace
 
-from stratbox.shared.data.values import Assessment, fingerprint, immutable
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.immutable import immutable
 from stratbox.core.execution.service import ExecutionFailure
 from ._settings import _option
 from ._storage import _provider_scope
@@ -81,8 +83,8 @@ def notification_deliver(inputs, settings, context):
         reconcile=lambda previous: provider.lookup(previous.effect_id) if hasattr(provider, "lookup") else None,
         resource=channel_scope,intent=sealed)
     if receipt.status != "confirmed":
-        raise ExecutionFailure("notification.delivery_" + receipt.status,
-            outcome="unknown" if receipt.status == "unknown" else "failed")
+        raise ExecutionFailure('notification.delivery_unknown' if receipt.status=='unknown' else 'notification.delivery_rejected',
+            outcome="unknown" if receipt.status == "unknown" else "failed",cause_refs=receipt.diagnostic_refs)
     if subscription is not None:
         acknowledgement_id = fingerprint(("notification.acknowledge", _provider_scope(state, subscription),
             subscription, intent["id"]))

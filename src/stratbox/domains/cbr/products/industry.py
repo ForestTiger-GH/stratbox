@@ -1,4 +1,5 @@
 """Prepare complete region-by-date sheets before publication-style formatting."""
+from stratbox.shared.errors import StratboxValueError
 from collections import defaultdict
 from types import SimpleNamespace
 
@@ -16,20 +17,20 @@ def prepare(rows, parameters=None):
     parameters = parameters or {}
     policy = parameters.get("geography_policy", "strict")
     if policy not in {"strict", "latest", "as_of"}:
-        raise ValueError("cbr.product_geography_policy_invalid")
+        raise StratboxValueError("cbr.product_geography_policy_invalid")
     edition = parameters.get("geography_date")
     if policy == "as_of":
         from datetime import date
         edition = date.fromisoformat(str(edition)).isoformat()
     include_metadata = parameters.get("include_metadata", False)
     if type(include_metadata) is not bool:
-        raise ValueError("cbr.product_include_metadata_boolean_required")
+        raise StratboxValueError("cbr.product_include_metadata_boolean_required")
     geography = {}
     for row in rows:
         key = row["subject"], row["reporting_date"]
         descriptor = (row["subject_label"], row["subject_kind"], row["subject_parent"], row["subject_order"])
         if key in geography and geography[key] != descriptor:
-            raise ValueError("cbr.product_industry_geography_conflict")
+            raise StratboxValueError("cbr.product_industry_geography_conflict")
         geography[key] = descriptor
     display = {}
     by_subject = defaultdict(list)
@@ -38,19 +39,19 @@ def prepare(rows, parameters=None):
     for subject, descriptors in by_subject.items():
         observed = sorted(descriptors)
         if policy == "strict" and len({descriptor for _, descriptor in observed}) != 1:
-            raise ValueError("cbr.product_industry_geography_conflict")
+            raise StratboxValueError("cbr.product_industry_geography_conflict")
         eligible = [(day, descriptor) for day, descriptor in observed if policy != "as_of" or day <= edition]
         if not eligible:
-            raise ValueError("cbr.product_geography_edition_unavailable")
+            raise StratboxValueError("cbr.product_geography_edition_unavailable")
         display[subject] = eligible[-1][1]
     metrics = {row["metric"] for row in rows}
     if len(metrics) != 1:
-        raise ValueError("cbr.product_single_industry_required")
+        raise StratboxValueError("cbr.product_single_industry_required")
     metric = next(iter(metrics))
     dates = tuple(sorted({row["reporting_date"] for row in rows}))
     labels = {row["metric_label"] for row in rows}
     if len(labels) != 1:
-        raise ValueError("cbr.product_industry_label_conflict")
+        raise StratboxValueError("cbr.product_industry_label_conflict")
     name = next(iter(labels))
     groups = defaultdict(list)
     for row in rows:
@@ -61,7 +62,7 @@ def prepare(rows, parameters=None):
     expected = {(measure, currency) for measure, currency, _ in _ORDER
         if (measure == "new_loans") == flow}
     if set(groups) != expected:
-        raise ValueError("cbr.product_industry_sheet_set_incomplete")
+        raise StratboxValueError("cbr.product_industry_sheet_set_incomplete")
     sheets = []
     for measure, currency, sheet_name in _ORDER:
         if (measure, currency) not in groups:
@@ -74,7 +75,7 @@ def prepare(rows, parameters=None):
             subjects[subject] = display[subject]
             key = subject, row["reporting_date"]
             if key in values:
-                raise ValueError("cbr.product_industry_duplicate")
+                raise StratboxValueError("cbr.product_industry_duplicate")
             values[key] = row.get("value")
         ordered = sorted(subjects, key=lambda subject: (subjects[subject][3], subject))
         matrix = tuple((subject, *subjects[subject][:3], *(values.get((subject, day)) for day in dates)) for subject in ordered)

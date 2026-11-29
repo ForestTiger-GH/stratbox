@@ -1,15 +1,18 @@
 """Compare retained physical facts, formulas, lexical evidence and worksheet layout."""
+from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass
 from decimal import Decimal
 import re
 
-from stratbox.shared.data.values import TableEvidenceSet, WorkbookEvidence, fingerprint
+from stratbox.shared.data.physical import TableEvidenceSet, WorkbookEvidence
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.workbook_cells import WorkbookCell, validate_sheet_cells
 from stratbox.shared.identity import ByteIdentity
 
 
 @dataclass(frozen=True)
 class CellChange:
+    __semantic_type_id__ = 'domain.cbr.methods.actions.workbook_comparison.cell_change'
     sheet: str
     coordinate: str
     before: WorkbookCell | None
@@ -20,6 +23,7 @@ class CellChange:
 
 @dataclass(frozen=True)
 class SheetLayout:
+    __semantic_type_id__ = 'domain.cbr.methods.actions.workbook_comparison.sheet_layout'
     index: int
     rows: int
     columns: int
@@ -28,6 +32,7 @@ class SheetLayout:
 
 @dataclass(frozen=True)
 class SheetChange:
+    __semantic_type_id__ = 'domain.cbr.methods.actions.workbook_comparison.sheet_change'
     sheet: str
     before: SheetLayout | None
     after: SheetLayout | None
@@ -36,6 +41,7 @@ class SheetChange:
 
 @dataclass(frozen=True)
 class WorkbookComparison:
+    __semantic_type_id__ = 'domain.cbr.methods.actions.workbook_comparison.workbook_comparison'
     source_id: str | None
     source_change: str
     issue_change: str
@@ -63,7 +69,7 @@ def _admit(value, checkpoint=None):
     if isinstance(value, WorkbookEvidence):
         material, sheets = value.material, value.workbook.sheets
         if material.identity != value.workbook.identity:
-            raise ValueError("cbr.workbook.material_identity_mismatch")
+            raise StratboxValueError("cbr.workbook.material_identity_mismatch")
         source = material.source_id
         issue = material.metadata.get("issue_id", "")
         asset = material.metadata.get("asset_id", "main")
@@ -71,13 +77,13 @@ def _admit(value, checkpoint=None):
         material, sheets = value.material, value.tables
         source, issue, asset = value.source_id, value.issue_id, value.metadata.get("asset_id", "main")
         if material.source_id not in {None, source}:
-            raise ValueError("cbr.workbook.source_mismatch")
+            raise StratboxValueError("cbr.workbook.source_mismatch")
     else:
-        raise ValueError("cbr.workbook.physical_evidence_required")
+        raise StratboxValueError("cbr.workbook.physical_evidence_required")
     if not isinstance(asset, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", asset):
-        raise ValueError("source.identity_token_invalid")
+        raise StratboxValueError("source.identity_token_invalid")
     if len({sheet.name for sheet in sheets}) != len(sheets) or len({sheet.index for sheet in sheets}) != len(sheets):
-        raise ValueError("cbr.workbook.sheet_identity_duplicate")
+        raise StratboxValueError("cbr.workbook.sheet_identity_duplicate")
     for sheet in sheets:
         validate_sheet_cells(sheet, checkpoint=checkpoint)
     return source, issue, asset, material.identity, tuple(sheets)
@@ -123,9 +129,9 @@ def compare_workbooks(before, after, *, checkpoint=None):
     old_source, old_issue, old_asset, old_identity, old_sheets = _admit(before, checkpoint)
     new_source, new_issue, new_asset, new_identity, new_sheets = _admit(after, checkpoint)
     if old_source != new_source:
-        raise ValueError("cbr.workbook.comparison_series_mismatch")
+        raise StratboxValueError("cbr.workbook.comparison_series_mismatch")
     if old_asset != new_asset:
-        raise ValueError("cbr.workbook.comparison_asset_mismatch")
+        raise StratboxValueError("cbr.workbook.comparison_asset_mismatch")
     old = {(sheet.name, cell.coordinate): cell for sheet in old_sheets for cell in sheet.cells}
     new = {(sheet.name, cell.coordinate): cell for sheet in new_sheets for cell in sheet.cells}
     changes = []
@@ -149,7 +155,7 @@ def compare_workbooks(before, after, *, checkpoint=None):
                 "index", "rows", "columns", "merged_ranges") if getattr(left, field) != getattr(right, field))
             layouts.append(SheetChange(name, left, right, fields))
     if old_identity == new_identity and (changes or layouts):
-        raise ValueError("cbr.workbook.comparison_source_evidence_conflict")
+        raise StratboxValueError("cbr.workbook.comparison_source_evidence_conflict")
     state = ("unchanged" if old_identity == new_identity else "facts_changed" if any(
         "value" in item.changed_fields for item in changes) else "source_structure_changed" if changes or layouts else "bytes_revised")
     return WorkbookComparison(old_source, state, "same_issue" if old_issue == new_issue else "different_caller_issue",

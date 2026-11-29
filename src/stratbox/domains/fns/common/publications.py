@@ -6,6 +6,7 @@ from .access import SME_INDEX, SME_DATA, LEGAL_INDEX
 
 @dataclass(frozen=True)
 class PublicationRules:
+    __semantic_type_id__ = 'domain.fns.common.publications.publication_rules'
     source_id: str
     index_url: str
     data_url: str | None

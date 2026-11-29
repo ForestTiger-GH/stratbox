@@ -1,3 +1,4 @@
+from plan_helpers import authored_plan
 from dataclasses import replace
 from decimal import Decimal, localcontext
 from io import BytesIO
@@ -9,7 +10,11 @@ import pytest
 from stratbox.actions.model import MethodRef, PortContract, ReuseContract, SourceRequirement, SemanticPredicate
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef, MapTask, RepeatTask, TemplateInput
 from stratbox.core.execution.service import ExecutionService, ExecutionSettings, ExecutionFailure
-from stratbox.shared.data.values import Material, SourceDataset, FormulaSpec, fingerprint, RequestSpec, FetchEvidence
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.calculations import FormulaSpec
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.materials.acquisition import RequestSpec, FetchEvidence
 
 COUNTS = {}
 LOCK = Lock()
@@ -69,7 +74,7 @@ def command(name="echo", inputs=None, outputs=None, *, settings=None, resources=
 
 
 def plan(tasks, outputs=None):
-    return PreparedPlan("test", tuple(tasks), (), outputs or {"value": ValueRef(tasks[-1].task_id)}, "test", "build")
+    return authored_plan(PreparedPlan("test", tuple(tasks), (), outputs or {"value": ValueRef(tasks[-1].task_id)}, "test", "build"))
 
 
 def test_direct_dependencies_and_result_lifetime():
@@ -134,7 +139,7 @@ def test_iteration_converges_and_limit_never_claims_completion():
         assert result.outcome == "succeeded" and result.output("state") == 3
         limited = replace(repeat, max_passes=2)
         rejected = service.run(plan([limited], {"state": ValueRef("repeat", "state")}), timeout=3)
-        assert rejected.outcome == "failed" and "iteration.limit_without_convergence" in rejected.diagnostics
+        assert rejected.outcome == "failed" and "iteration.limit_without_convergence" in rejected.diagnostic_codes
 
 
 def test_effect_identity_prevents_blind_retry_after_lost_reply():

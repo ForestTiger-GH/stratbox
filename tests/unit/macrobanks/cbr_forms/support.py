@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from stratbox.core.commands import decoding as technical_decoding
 from stratbox.core.commands import serialization as technical_serialization
 from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 DAY = "2026-04-01"
 

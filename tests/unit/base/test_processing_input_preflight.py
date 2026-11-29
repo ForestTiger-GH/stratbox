@@ -7,7 +7,10 @@ from stratbox.core.execution.service import ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.workbook_cells import WorkbookCells,SheetCells,WorkbookCell
-from stratbox.shared.data.values import Assessment,Material,WorkbookEvidence,DocumentEvidence,DocumentStructure,DocumentBlock,SourceDataset
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.physical import WorkbookEvidence, DocumentEvidence, DocumentStructure, DocumentBlock
+from stratbox.shared.data.datasets.models import SourceDataset
 
 
 def workbook(count,text):

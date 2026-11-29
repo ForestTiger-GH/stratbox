@@ -22,9 +22,10 @@ from stratbox.core.storage.readable import open_material
 from stratbox.core.storage.staged_values import StagedValueStore
 from stratbox.shared.data.archives import ArchiveMemberSelection
 from stratbox.shared.data.dbf import DBFEncodingOverride, DBFPreservationPolicy
-from stratbox.shared.data.materials import StagedMaterialRef
+from stratbox.shared.data.materials.carriers import StagedMaterialRef
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
-from stratbox.shared.data.values import IdentifiedMaterial, Material, SourceClaim
+from stratbox.shared.data.materials.attribution import IdentifiedMaterial, SourceClaim
+from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.identity import ByteIdentity
 
 

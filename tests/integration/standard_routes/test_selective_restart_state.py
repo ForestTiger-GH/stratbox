@@ -11,7 +11,8 @@ from stratbox.sdk import StrategyBox
 from stratbox.shared.data.history import make_validation_certificate
 from stratbox.shared.data.processing import (ProcessingGoal, ProcessingRequirement, ProcessingPolicy,
     ReferenceAvailability, retained_reference_identity)
-from stratbox.shared.data.values import SourceDataset, fingerprint
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def test_sdk_retention_journal_lookup_and_pure_work_assessment(tmp_path):
@@ -55,4 +56,4 @@ def test_generic_validator_cannot_launder_a_constructed_domain_certificate():
     with StrategyBox(domains=DomainCatalog({})) as box:
         result = box.invoke('command.observations.validate', inputs={'dataset': supplied})
         assert result.outcome == 'failed'
-        assert any('validation.history_evidence_unverified' in finding for finding in result.diagnostics)
+        assert 'validation.history_evidence_unverified' in result.diagnostic_codes

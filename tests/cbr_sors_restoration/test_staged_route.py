@@ -72,7 +72,7 @@ def test_sdk_uses_standard_operation_for_crosswalk_and_product_commands():
 
 
 def test_sdk_executes_strict_kernel_with_actual_named_command_contracts():
-    from stratbox.actions.operations.standard import RESTORE
+    from stratbox.actions.operations.constraints.restore import DEFINITION as RESTORE
     from stratbox.actions.model import GraphBody, InputRef, PortContract
     bundle = small_complete_bundle()
     config = SorsRunConfig('2026-06-01')

@@ -32,6 +32,7 @@ Cbr0105ADebtCorpCurrencyScope = Literal[
 @dataclass(frozen=True, slots=True)
 class Cbr0105ADebtCorpSheetSpec:
     """Смысл одного из шести листов серии ``01_05_A_Debt_corp``."""
+    __semantic_type_id__ = 'domain.cbr.methods.tables.corporate_lending.debt.contracts.cbr0105_a_debt_corp_sheet_spec'
 
     code: str
     measure: Cbr0105ADebtCorpMeasure
@@ -47,6 +48,7 @@ class Cbr0105ADebtCorpSheetSpec:
 @dataclass(frozen=True, slots=True)
 class Cbr0105ADebtCorpSourceFailure:
     """Ошибка получения или разбора одной книги."""
+    __semantic_type_id__ = 'domain.cbr.methods.tables.corporate_lending.debt.contracts.cbr0105_a_debt_corp_source_failure'
 
     stage: Cbr0105ADebtCorpFailureStage
     source_id: str
@@ -63,6 +65,7 @@ class Cbr0105ADebtCorpSourceFailure:
 @dataclass(frozen=True)
 class ParsedCbr0105ADebtCorpFile:
     """Результат семантического разбора одной книги."""
+    __semantic_type_id__ = 'domain.cbr.methods.tables.corporate_lending.debt.contracts.parsed_cbr0105_a_debt_corp_file'
 
     source_id: str
     source_name: str

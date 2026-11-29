@@ -15,7 +15,7 @@ from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.domains.cbr.common.escrow import required_indicators
 from stratbox.domains.cbr.methods.actions.publications import scan
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.evidence import SourcePayload
 
 SERIES="cbr.project_finance.escrow"

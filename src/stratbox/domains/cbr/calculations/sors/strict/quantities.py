@@ -17,6 +17,7 @@ from stratbox.domains.cbr.calculations.sors.schema import TARGET_METRICS
 
 @dataclass(frozen=True)
 class SorsQuantityGraph:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.strict.quantities.sors_quantity_graph'
     quantities_grid: pd.DataFrame
     relations_grid: pd.DataFrame
     observation_bindings_grid: pd.DataFrame

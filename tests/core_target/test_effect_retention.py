@@ -1,4 +1,5 @@
 """Durable idempotency survives concurrent claims and terminal-body archiving."""
+from plan_helpers import authored_plan
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from hashlib import sha256
@@ -233,8 +234,8 @@ def test_two_execution_services_claim_one_external_action_and_reuse_archived_ack
     _ACTION.update(lock=Lock(), entered=Event(), release=Event(), calls=0)
     command = BoundCommand('command.test.atomic_effect', MethodRef(__name__ + ':atomic_external_action'), {},
         {}, {'status': PortContract('status', str)}, effects=frozenset({'store'}))
-    plan = PreparedPlan('atomic.claim.regression', (CommandTask('mutate', command, {}),), (),
-        {'status': ValueRef('mutate', 'status')}, 'atomic.claim.regression', 'test-build')
+    plan = authored_plan(PreparedPlan('atomic.claim.regression', (CommandTask('mutate', command, {}),), (),
+        {'status': ValueRef('mutate', 'status')}, 'atomic.claim.regression', 'test-build'))
     states = RacingState(tmp_path), RacingState(tmp_path)
     with ExecutionService(providers={'effect_state': states[0]}) as first, ExecutionService(providers={'effect_state': states[1]}) as second:
         handles = first.submit(plan), second.submit(plan)

@@ -28,6 +28,7 @@ class IndustryPivotRequest:
     Все смысловые измерения, которые не назначены строками, столбцами или листами,
     обязаны быть заранее отфильтрованы до одного значения.
     """
+    __semantic_type_id__ = 'domain.cbr.products.corporate_lending.industry.contracts.industry_pivot_request'
 
     row_dimension: IndustryPivotDimension
     column_dimension: IndustryPivotDimension
@@ -40,6 +41,7 @@ class IndustryPivotRequest:
 @dataclass(frozen=True)
 class IndustryPivotTable:
     """Одна двумерная таблица будущего листа workbook."""
+    __semantic_type_id__ = 'domain.cbr.products.corporate_lending.industry.contracts.industry_pivot_table'
 
     sheet_key: tuple[tuple[str, object], ...]
     suggested_sheet_name: str
@@ -56,6 +58,7 @@ class IndustryPivotTable:
 @dataclass(frozen=True)
 class IndustryPivotSetResult:
     """Набор таблиц, построенный одной универсальной pivot-операцией."""
+    __semantic_type_id__ = 'domain.cbr.products.corporate_lending.industry.contracts.industry_pivot_set_result'
 
     tables: tuple[IndustryPivotTable, ...]
     row_dimension: IndustryPivotDimension

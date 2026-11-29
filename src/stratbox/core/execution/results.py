@@ -21,6 +21,12 @@ class RunResult:
     def __init__(self, service, run, outcome, outputs, diagnostics, scopes, retention_charge):
         self._service, self._run = service, run
         self.run_id, self.outcome = run.run_id, outcome
+        self.action_id = run.action_id
+        self.binding = run.binding
+        self.intent_id = run.binding.intent_id
+        self.plan_identity = run.binding.plan_identity
+        self.catalog_identity = run.binding.catalog_identity
+        self.binding_id = run.binding.binding_id
         self._outputs, self.scopes = dict(outputs), MappingProxyType(dict(scopes))
         self.outputs = _OutputView(self)
         self._closed = False
@@ -28,19 +34,48 @@ class RunResult:
         effects,unresolved = {},[]
         for key in run.effect_ids:
             try: receipt=service.lookup_effect(key)
-            except Exception:
+            except Exception as error:
                 receipt=service._effects.get(key)
-                run.diagnostics.append('effect.lookup_unavailable')
+                cause=service._record_failure(run,error,stage='effect_lookup',emergency=True,emit=False)
+                run.diagnostics.append(service._diagnostic(run,'effect.lookup_unavailable',
+                    stage='effect_lookup',cause_refs=(cause.diagnostic_id,)),emergency=True)
             if receipt is None: unresolved.append(key)
             else: effects[key]=receipt
         self.effect_ids=tuple(run.effect_ids)
         self.unresolved_effect_ids=tuple(unresolved)
         self.effects=MappingProxyType(effects)
-        self.diagnostics=tuple(dict.fromkeys((*diagnostics,*run.diagnostics)))
+        self.diagnostics=tuple({value.diagnostic_id:value for value in (*diagnostics,*run.diagnostics)}.values())
+        self.diagnostics_omitted_count=getattr(run.diagnostics,'omitted_count',0)
+        self.diagnostics_truncated=bool(self.diagnostics_omitted_count)
         self.resources = MappingProxyType(dict(run.meter.usage()))
         self._accepted_keys = service._values.keys(outputs.values())
         service.staging.pin(service._values.references(self._outputs), "result:" + self.run_id)
         service._values.pin_graph(self._outputs, "result:" + self.run_id)
+
+    @property
+    def diagnostic_codes(self):
+        """A display projection; occurrence identities remain in diagnostics."""
+        return tuple(value.code for value in self.diagnostics)
+
+    def diagnostic(self, diagnostic_id):
+        """Resolve one retained occurrence; omitted history is never fabricated."""
+        for occurrence in self.diagnostics:
+            if occurrence.diagnostic_id == diagnostic_id:
+                return occurrence
+        raise KeyError(diagnostic_id)
+
+    def require(self):
+        """Require successful completion while retaining the original occurrence."""
+        if self.outcome != 'succeeded':
+            retained = {item.diagnostic_id:item for item in self.diagnostics}
+            diagnostic = next((retained[item.diagnostic_id]
+                for task in self._run.tasks.values() if task.state in {'failed','unknown','cancelled'}
+                for item in task.findings if getattr(item,'diagnostic_id',None) in retained),
+                next(iter(self.diagnostics),None))
+            if diagnostic is None:
+                diagnostic = self._service._diagnostic(self._run,'execution.result_unsuccessful',outcome=self.outcome)
+            raise ExecutionFailure(diagnostic,outcome=self.outcome if self.outcome in {'failed','unknown','cancelled','partial'} else 'failed')
+        return self
 
     def output(self, name="value"):
         if self._closed:
@@ -105,4 +140,8 @@ class RunHandle:
     def snapshot(self):
         with self.service._condition:
             return {"run_id": self.run_id, "tasks": {k: t.state for k, t in self._run.tasks.items()},
-                    "scopes": dict(self._run.scopes), "done": self.done()}
+                    "scopes": dict(self._run.scopes), "done": self.done(),
+                    "action_id": self._run.action_id, "intent_id": self._run.binding.intent_id,
+                    "plan_identity": self._run.binding.plan_identity,
+                    "catalog_identity": self._run.binding.catalog_identity,
+                    "binding_id": self._run.binding.binding_id}

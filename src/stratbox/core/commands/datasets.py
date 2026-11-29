@@ -1,7 +1,8 @@
 """Ingest and query logical datasets through explicit dataset providers."""
 from __future__ import annotations
 from stratbox.core.execution.service import ExecutionFailure
-from stratbox.shared.data.values import SnapshotRef, fingerprint
+from stratbox.shared.data.datasets.models import SnapshotRef
+from stratbox.shared.data.codecs.identity import fingerprint
 from ._settings import _get, _option
 from ._values import _rows
 from ._storage import _provider_scope

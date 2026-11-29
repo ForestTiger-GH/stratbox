@@ -1,6 +1,7 @@
 """Bounded XML decoding without DTDs or external resolution."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from io import BytesIO
 from typing import BinaryIO, Callable
@@ -17,7 +18,7 @@ _MAX_NODES = 2_000_000
 _MAX_DEPTH = 96
 
 
-class XmlError(ValueError):
+class XmlError(StratboxValueError):
     pass
 
 

@@ -8,6 +8,7 @@ from stratbox.domains.cbr.calculations.sors.schema import TARGET_METRICS
 
 @dataclass(frozen=True, slots=True)
 class SorsPivotRequest:
+    __semantic_type_id__ = 'domain.cbr.products.corporate_lending.sors.contracts.sors_pivot_request'
     region_code: str | None = None
     region_name: str | None = None
     class_code: str | None = None
@@ -31,6 +32,7 @@ class SorsPivotRequest:
 
 @dataclass(frozen=True, slots=True)
 class SorsWorkbookRequest:
+    __semantic_type_id__ = 'domain.cbr.products.corporate_lending.sors.contracts.sors_workbook_request'
     include_source_grid: bool = False
     include_primary_grid: bool = True
     include_restored_facts: bool = True

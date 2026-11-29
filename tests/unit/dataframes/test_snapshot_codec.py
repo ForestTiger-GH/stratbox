@@ -13,8 +13,9 @@ from stratbox.core.commands.serialization import value_decode, value_encode
 from stratbox.core.execution.service import ExecutionFailure, ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.frame_codec import _axis_from, _dtype_from, _unatom
-from stratbox.shared.data.values import canonical_tree, restore_tree
+from stratbox.shared.data.codecs.frames import _axis_from, _dtype_from, _unatom
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.portable import restore_tree
 
 
 def _context():

@@ -1,4 +1,5 @@
 """Service shutdown drains physical work before reporting its final effect truth."""
+from plan_helpers import authored_plan
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 import subprocess
@@ -72,8 +73,8 @@ def command(method="echo", *, effects=(), settings=None):
 
 
 def plan(*tasks):
-    return PreparedPlan("service.drain.regression", tuple(tasks), (),
-        {"value": ValueRef(tasks[-1].task_id)}, "service.drain.regression", "test-build")
+    return authored_plan(PreparedPlan("service.drain.regression", tuple(tasks), (),
+        {"value": ValueRef(tasks[-1].task_id)}, "service.drain.regression", "test-build"))
 
 
 def one(name="work", value=1):
@@ -236,7 +237,7 @@ def test_failure_before_dispatch_is_structured_and_admission_stays_closed():
         assert result.outcome == "failed" and not result.effects
         assert not PROBE.calls
         assert service.wait_closed(1) and service.state == "failed"
-        assert "execution.coordinator_failed" in result.diagnostics
+        assert "execution.coordinator_failed" in result.diagnostic_codes
         with pytest.raises(ExecutionFailure, match="service_failed"):
             service.submit(one("after-failure"))
     finally:

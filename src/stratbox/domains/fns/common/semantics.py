@@ -16,6 +16,7 @@ IDENTIFIERS = frozenset({"stat_date", "cnt_level", "cnt_name", "ssrf", "name"})
 
 @dataclass(frozen=True)
 class SmeRules:
+    __semantic_type_id__ = 'domain.fns.common.semantics.sme_rules'
     source_id: str = "fns.sme"
     counters: tuple[str, ...] = COUNTERS
     aliases: tuple[tuple[str, str], ...] = COUNTER_ALIASES
@@ -24,6 +25,7 @@ class SmeRules:
 
 @dataclass(frozen=True)
 class LegalRules:
+    __semantic_type_id__ = 'domain.fns.common.semantics.legal_rules'
     source_id: str = "fns.1yur"
     section: str = "I"
     fields: tuple[str, ...] = ("not_ceased", "bankruptcy_proceedings",

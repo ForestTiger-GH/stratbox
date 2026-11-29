@@ -17,6 +17,7 @@ class CrosswalkClosureConflictError(ValueError):
 
 @dataclass(frozen=True)
 class CrosswalkClosureResult:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.crosswalk.closure.crosswalk_closure_result'
     problem: SorsLinearProblem
     derivations_grid: pd.DataFrame
     passes: int

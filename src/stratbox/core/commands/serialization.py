@@ -2,7 +2,10 @@
 from __future__ import annotations
 import json
 from stratbox.core.execution.service import ExecutionFailure
-from stratbox.shared.data.values import EncodedProduct, canonical_tree, fingerprint, restore_tree, validate_portable_tree
+from stratbox.shared.data.products import EncodedProduct
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.portable import restore_tree, validate_portable_tree
 from ._settings import _option
 
 

@@ -1,6 +1,7 @@
 """Offline deterministic release, parser, history, derived and workbook gates for 01_04_A."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import replace
 from io import BytesIO
@@ -29,7 +30,7 @@ def _render(history, industry_code, *, include_metadata_sheet=False):
     else:
         spec = next((x for x in history.industries if x.code == industry_code), None)
         if spec is None:
-            raise ValueError("request.industry_unresolved")
+            raise StratboxValueError("request.industry_unresolved")
         name = spec.canonical_name_ru
     selected = frame.loc[frame.industry_code.astype(object).eq(industry_code)].copy()
     pivots = build_cbr_0105a_debt_corp_pivot_set(selected, IndustryPivotRequest("region_code", "report_date", sheet_dimensions=("measure", "currency_scope")), stream_result=history)
@@ -221,7 +222,8 @@ def test_public_issuance_chain_keeps_parents_and_accepts_layout_changes():
     from stratbox.domains.cbr.calculations.industry.actions import calculate
     from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
     from stratbox.domains.cbr.domain import DOMAIN
-    from stratbox.shared.data.values import Material, WorkbookEvidence
+    from stratbox.shared.data.materials.carriers import Material
+    from stratbox.shared.data.physical import WorkbookEvidence
     from types import SimpleNamespace
     original = _request()
     base = parse_workbook(original.payload.data, source_name=original.source_name)

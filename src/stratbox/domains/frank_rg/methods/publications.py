@@ -1,12 +1,16 @@
 """Pure recognition of caller-delivered files; no website acquisition."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 
 from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 from collections.abc import Mapping
 
-from stratbox.shared.data.values import (Assessment, AssetSelection, IdentifiedMaterial,
-    Material, PublicationAsset, PublicationListing, SourceClaim, UpdateAssessment, fingerprint)
+from stratbox.shared.data.assessment import Assessment, UpdateAssessment
+from stratbox.shared.data.publications import AssetSelection, PublicationAsset, PublicationListing
+from stratbox.shared.data.materials.attribution import IdentifiedMaterial, SourceClaim
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.codecs.identity import fingerprint
 from ..common.naming import (_canonical_period, _date_period, _matches, _supplier_name,
     _week_period, canonical_filename, normalize_file_name, normalize_label_text)
 from ..common.recognition import RULES
@@ -14,6 +18,7 @@ from ..common.recognition import RULES
 
 @dataclass(frozen=True)
 class DeliverySettings:
+    __semantic_type_id__ = 'domain.frank_rg.methods.publications.delivery_settings'
     source_id: str = ""
     formats: frozenset[str] = frozenset({"xlsx", "xlsm", "xls", "xlsb"})
 
@@ -54,10 +59,10 @@ def scan(inputs, settings: DeliverySettings, context):
     inventory = inputs["index"]
     entries = inventory.entries if hasattr(inventory, "entries") else inventory.get("entries", ()) if isinstance(inventory, Mapping) else inventory
     if not isinstance(entries, (tuple, list)):
-        raise TypeError("frg.material_inventory_required")
+        raise StratboxTypeError("frg.material_inventory_required")
     limit = context.parameters.get("max_items", 10000)
     if type(limit) is not int or limit < 1 or len(entries) > limit:
-        raise ValueError("frg.inventory_limit")
+        raise StratboxValueError("frg.inventory_limit")
     assets, findings = [], []
     observed_inventory = []
     seen = set()
@@ -74,7 +79,7 @@ def scan(inputs, settings: DeliverySettings, context):
             name = str(getattr(entry, "filename", PurePosixPath(path).name))
             size, mtime = getattr(entry, "size", None), getattr(entry, "mtime", None)
         if not path or path in seen:
-            raise ValueError("frg.inventory_path_invalid")
+            raise StratboxValueError("frg.inventory_path_invalid")
         seen.add(path)
         observed_inventory.append((path, name, size, mtime))
         rule, period, format, diagnostic = recognize(name)
@@ -103,13 +108,13 @@ def scan(inputs, settings: DeliverySettings, context):
 def select(inputs, settings: DeliverySettings, context):
     listing = inputs["listing"]
     if not isinstance(listing, PublicationListing) or listing.domain_id != "frank_rg":
-        raise TypeError("frg.publication_listing_required")
+        raise StratboxTypeError("frg.publication_listing_required")
     from stratbox.shared.data.selection import IssueQuery, issue_query, select_publication_assets
     keys = set(IssueQuery.__dataclass_fields__) | {"source_id", "asset_id", "issue_id", "issue", "as_of", "periods", "format", "locator", "url"}
     raw = inputs.get("query", {key: value for key, value in context.parameters.items() if key in keys})
     query = issue_query(raw)
     if not settings.source_id and not query.source_ids:
-        raise ValueError("frg.source_selection_required")
+        raise StratboxValueError("frg.source_selection_required")
     if query.mode == "latest" and query.date_axis == "issue_id":
         query = replace(query, date_axis="issue_order")
     selection, report = select_publication_assets(listing, query,
@@ -125,72 +130,74 @@ def _native_format(material):
     try:
         with ZipFile(BytesIO(material.data)) as archive:
             if len(archive.infolist()) > 20000:
-                raise ValueError("frg.workbook_member_limit")
+                raise StratboxValueError("frg.workbook_member_limit")
             names = set(archive.namelist())
             if "[Content_Types].xml" not in names:
-                raise ValueError("frg.workbook_envelope_required")
+                raise StratboxValueError("frg.workbook_envelope_required")
             if "xl/workbook.bin" in names:
                 return "xlsb"
             if "xl/workbook.xml" not in names:
-                raise ValueError("frg.workbook_envelope_required")
+                raise StratboxValueError("frg.workbook_envelope_required")
             content = archive.getinfo("[Content_Types].xml")
             if content.file_size > 1024 * 1024:
-                raise ValueError("frg.workbook_envelope_limit")
+                raise StratboxValueError("frg.workbook_envelope_limit")
             return "xlsm" if b"macroEnabled" in archive.read(content) else "xlsx"
     except BadZipFile as error:
-        raise ValueError("frg.workbook_envelope_required") from error
+        raise StratboxValueError("frg.workbook_envelope_required") from error
 
 
 def identify(inputs, settings: DeliverySettings, context):
-    from stratbox.shared.data.materials import MaterialInspection, StagedMaterialRef
-    from stratbox.shared.data.values import ImmutableMaterialRef, ReadEvidence
+    from stratbox.shared.data.materials.inspection import MaterialInspection
+    from stratbox.shared.data.materials.carriers import StagedMaterialRef
+    from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+    from stratbox.shared.data.materials.acquisition import ReadEvidence
     from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
     supplied = inputs["material"]
     material = supplied.material if isinstance(supplied, IdentifiedMaterial) else supplied
     if not isinstance(material, (Material, ImmutableMaterialRef, StagedMaterialRef)):
-        raise ValueError("frg.material_claim_required")
+        raise StratboxValueError("frg.material_claim_required")
     asset = inputs.get("asset")
     metadata = material.metadata
     claim = inputs.get("claim") or SourceClaim(settings.source_id,
         asset.issue_id if asset is not None else str(context.parameters.get("issue_id", metadata.get("issue_id", ""))))
     if not isinstance(claim, SourceClaim) or claim.source_id != settings.source_id:
-        raise ValueError("frg.material_claim_required")
+        raise StratboxValueError("frg.material_claim_required")
     if material.source_id not in {None, claim.source_id} or asset is not None and asset.source_id != claim.source_id:
-        raise ValueError("frg.material_source_conflict")
+        raise StratboxValueError("frg.material_source_conflict")
     if metadata.get("issue_id") not in {None, "", claim.issue_id} or asset is not None and asset.issue_id != claim.issue_id:
-        raise ValueError("frg.material_issue_conflict")
+        raise StratboxValueError("frg.material_issue_conflict")
     inspection = inputs.get("inspection")
     detected = None
     if inspection is not None:
         if not isinstance(inspection, MaterialInspection) or inspection.identity != material.identity:
-            raise ValueError("frg.material_inspection_conflict")
+            raise StratboxValueError("frg.material_inspection_conflict")
         verify = getattr(context, "verify_material_inspection", None)
         if verify is not None and verify(inspection, material):
             detected = inspection.format
     if detected is None and isinstance(material, Material):
         detected = _native_format(material)
     if detected not in settings.formats or inspection is not None and inspection.format != detected:
-        raise ValueError("frg.workbook_envelope_required")
+        raise StratboxValueError("frg.workbook_envelope_required")
     filename = metadata.get("filename") or (asset.metadata.get("filename") if asset is not None else None)
     qualifications = {"caller_asserted_source", "native_envelope_verified"}
     if filename:
         rule, period, format, diagnostic = recognize(str(filename))
         if rule is not None and rule.source_id != claim.source_id:
-            raise ValueError("frg.filename_source_conflict")
+            raise StratboxValueError("frg.filename_source_conflict")
         if format != detected:
-            raise ValueError("frg.filename_format_conflict")
+            raise StratboxValueError("frg.filename_format_conflict")
         if diagnostic is None:
             if claim.issue_id and claim.issue_id != period.text:
-                raise ValueError("frg.filename_issue_conflict")
+                raise StratboxValueError("frg.filename_issue_conflict")
             claim = SourceClaim(claim.source_id, period.text, claim.asset_id, "recognized")
             qualifications = {"filename_attribution", "native_envelope_verified", "economic_meaning_requires_table_rules"}
     if not claim.issue_id:
-        raise ValueError("frg.publication_issue_required")
+        raise StratboxValueError("frg.publication_issue_required")
     uses = tuple(getattr(supplied, "source_uses", ()))
     evidence = inputs.get("evidence")
     if isinstance(evidence, ReadEvidence):
         if evidence.material_identity != material.identity or asset is not None and evidence.location != asset.locator:
-            raise ValueError("frg.delivered_material_changed")
+            raise StratboxValueError("frg.delivered_material_changed")
         accepted = getattr(context, "accepted_input", None)
         record = accepted("evidence") if accepted is not None else None
         producer = record.get("produced_by") if isinstance(record, Mapping) else getattr(record, "produced_by", None)
@@ -204,13 +211,13 @@ def identify(inputs, settings: DeliverySettings, context):
 
 
 def assess(inputs, settings, context):
-    from stratbox.shared.data.materials import StagedMaterialRef
-    from stratbox.shared.data.values import ImmutableMaterialRef
+    from stratbox.shared.data.materials.carriers import StagedMaterialRef
+    from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
     materials = (Material, IdentifiedMaterial, ImmutableMaterialRef, StagedMaterialRef)
     evidence, baseline = inputs["evidence"], inputs.get("baseline")
     for value in (evidence, baseline):
         if isinstance(value, materials) and settings.source_id and value.source_id not in {None, settings.source_id}:
-            raise ValueError("frg.source_comparison_conflict")
+            raise StratboxValueError("frg.source_comparison_conflict")
     from stratbox.core.commands.publications import retained_validation_assessment
     retained = retained_validation_assessment(inputs, context)
     if retained is not None:
@@ -234,12 +241,12 @@ def assess(inputs, settings, context):
         status = "first_seen" if baseline is None else "unknown" if previous is None else "unchanged" if previous == candidate else "changed"
         return {"assessment": UpdateAssessment(status, "exact_material_bytes", predecessor=previous, candidate=candidate)}
     if not isinstance(evidence, PublicationListing):
-        raise TypeError("frg.source_evidence_required")
+        raise StratboxTypeError("frg.source_evidence_required")
     if evidence.domain_id != "frank_rg" or isinstance(baseline, PublicationListing) and baseline.domain_id != "frank_rg":
-        raise ValueError("frg.publication_listing_required")
+        raise StratboxValueError("frg.publication_listing_required")
     scope = context.parameters.get("comparison_scope", "selected" if settings.source_id else "feed")
     if scope not in {"selected", "feed"}:
-        raise ValueError("frg.comparison_scope_invalid")
+        raise StratboxValueError("frg.comparison_scope_invalid")
     def members(value):
         entries = value.entries
         assessment = value.assessment

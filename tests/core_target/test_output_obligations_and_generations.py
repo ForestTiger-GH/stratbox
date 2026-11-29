@@ -1,10 +1,13 @@
 """Output use, recursive admission and physical generation boundaries."""
+from stratbox.shared.errors import ErrorRef
+from plan_helpers import authored_plan
 from dataclasses import replace
 from math import isfinite, isinf
 from threading import Event, Thread
 
 import pytest
 
+from stratbox.actions.model import ParameterContract
 from stratbox.actions.catalog import ActionCatalog
 from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.actions.model import (
@@ -27,11 +30,11 @@ def remaining(inputs, settings, context):
 
 
 def report_failure(inputs, settings, context):
-    return CommandCompletion({'report': ('validation failed',)}, context.parameters['outcome'], ('fixture.invalid',))
+    return CommandCompletion({'report': ('validation failed',)}, context.parameters['outcome'], (ErrorRef('fixture.invalid'),))
 
 
 def plan(tasks, outputs=None):
-    return PreparedPlan('test', tuple(tasks), (), outputs or {'value': ValueRef(tasks[-1].task_id)}, 'test', 'test')
+    return authored_plan(PreparedPlan('test', tuple(tasks), (), outputs or {'value': ValueRef(tasks[-1].task_id)}, 'test', 'test'))
 
 
 @pytest.mark.parametrize('outcome', ('failed', 'unknown'))
@@ -39,7 +42,7 @@ def plan(tasks, outputs=None):
 def test_diagnostic_payload_cannot_fulfil_an_analytical_member(outcome, completion):
     report = PortContract('report', tuple, role='diagnostic', outcomes=frozenset({'succeeded', 'failed', 'unknown'}))
     command = CommandDefinition('command.test.report', outputs={'report': report},
-        method=MethodRef(__name__ + ':report_failure'), parameters={'outcome': outcome},
+        method=MethodRef(__name__ + ':report_failure'), parameters={'outcome': ParameterContract(str, default=outcome)},
         reuse=ReuseContract(shareable=False, completed=False))
     operation = OperationDefinition('operation.test.collect', outputs={
         'items': PortContract('reports' if completion == 'diagnostic' else 'result_collection', tuple,

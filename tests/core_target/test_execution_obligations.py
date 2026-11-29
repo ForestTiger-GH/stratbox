@@ -6,8 +6,9 @@ import pytest
 
 from stratbox.actions.catalog import ActionCatalog
 from stratbox.actions.catalog.domains import DomainCatalog
-from stratbox.actions.model import CommandDefinition, MethodRef, PortContract, ReuseContract
+from stratbox.actions.model import CommandDefinition, MethodRef, ParameterContract, PortContract, ReuseContract
 from stratbox.core.execution.service import ExecutionSettings
+from stratbox.core.execution.errors import ExecutionFailure
 from stratbox.core.limits import BudgetMeter, ExecutionBudget, BudgetClockError, BudgetExceeded
 from stratbox.sdk import StrategyBox
 
@@ -50,7 +51,8 @@ def provider_probe(inputs,settings,context):
 def direct(method,*,parameters=None,effects=('storage.write',),providers=()):
     return CommandDefinition('command.test.obligations',inputs={'value':PortContract('value')},
         outputs={'value':PortContract('value')},method=MethodRef(__name__+':'+method),
-        parameters=parameters or {},effects=frozenset(effects),required_providers=frozenset(providers),
+        parameters={name: ParameterContract(type(value), default=value)
+            for name, value in (parameters or {}).items()},effects=frozenset(effects),required_providers=frozenset(providers),
         reuse=ReuseContract(shareable=False))
 
 
@@ -84,7 +86,7 @@ def test_effect_capacity_is_reserved_before_each_distinct_mutation():
         assert result.outcome=='failed' and CALLS==[0]
         assert result.effects['effect-0'].status=='confirmed'
         assert tuple(result.effects)==('effect-0',)
-        assert any('capacity' in str(item) for item in result.diagnostics)
+        assert any('capacity' in str(item) for item in result.diagnostic_codes)
 
 
 @pytest.mark.parametrize('kind,resource',(('notification.deliver','file-0'),('storage.write','another-file')))
@@ -100,7 +102,7 @@ def test_rejected_foreign_unknown_effect_does_not_contaminate_this_run(tmp_path,
         result=client.invoke(command.id,inputs={'value':1})
         assert result.outcome=='failed' and not CALLS
         assert not result.effects and not result.effect_ids
-        assert 'effect.identity_conflict' in result.diagnostics
+        assert 'effect.identity_conflict' in result.diagnostic_codes
         assert state.get('effect-0')==original
 
 
@@ -140,8 +142,10 @@ def test_explicit_provider_bindings_are_per_service_and_not_cached_globally():
 def test_unavailable_explicit_provider_never_runs_handler(providers):
     command=direct('provider_probe',effects=(),providers=('selected',))
     with box(command,providers=providers) as client:
-        result=client.invoke(command.id,inputs={'value':1})
-        assert result.outcome=='failed' and not CALLS
+        with pytest.raises(ExecutionFailure, match='provider.missing|provider.unavailable'):
+            client.invoke(command.id,inputs={'value':1})
+        assert not CALLS and not client.session._runs
+        assert not client.session.journal.read()
 
 
 @pytest.mark.parametrize('ticks',((2.,1.),(2.,float('nan')),(2.,float('inf'))))
@@ -187,7 +191,7 @@ def test_optional_observer_failure_preserves_work_and_accepted_result():
         raise OSError('sink unavailable')
     command=direct('effect_then_return',effects=())
     # No side effect is attempted in this fixture.
-    command=replace(command,parameters={'count':0})
+    command=replace(command,parameters={'count':ParameterContract(int, default=0)})
     with box(command,observer=broken) as client:
         result=client.invoke(command.id,inputs={'value':12})
         assert result.outcome=='succeeded' and result.output()==12
@@ -240,4 +244,4 @@ def test_journal_exhaustion_during_mutation_returns_addressable_effect_truth():
         assert result.effects['slow-commit'].status=='confirmed'
         assert CALLS==['committed']
         assert all(value==0 for value in client.session._used.values())
-        assert any('journal' in str(item) for item in result.diagnostics)
+        assert any('journal' in str(item) for item in result.diagnostic_codes)

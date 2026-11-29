@@ -1,6 +1,7 @@
 """Workbook admission by actual format and limits shared across decoders."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
@@ -37,7 +38,7 @@ _ENGINES = {"xlsx": "openpyxl", "xlsm": "openpyxl", "xlsb": "pyxlsb", "xls": "xl
 _EXTRAS = {"openpyxl": "excel", "pyxlsb": "excel-binary", "xlrd": "excel-legacy"}
 
 
-class WorkbookError(ValueError):
+class WorkbookError(StratboxValueError):
     pass
 
 
@@ -361,7 +362,7 @@ def workbook_profile_stream(
                 budget.charge("temporary_bytes", binary_bytes)
             return WorkbookProfile(kind, active, external, cells, largest_extent, total_extent)
     except (XmlError, ArchiveError) as error:
-        raise WorkbookError(str(error)) from None
+        raise WorkbookError(error.ref, context=error.context) from error
 
 
 def read_workbook_df(

@@ -16,6 +16,7 @@ from zipfile import ZipFile
 from stratbox.core.formats.xml import parse_xml
 from stratbox.core.runtime.dependencies import require_extra
 from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.errors import StratboxError
 from .workbook_input import WorkbookError, workbook_profile_stream
 
 _NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
@@ -29,8 +30,8 @@ from stratbox.shared.data.workbook_cells import validate_sheet_cells as _validat
 def validate_sheet_cells(sheet, *, checkpoint=None):
     try:
         _validate_sheet_cells(sheet, checkpoint=checkpoint)
-    except ValueError as exc:
-        raise WorkbookError(str(exc)) from None
+    except StratboxError as exc:
+        raise WorkbookError(exc.ref, context=exc.context) from exc
 
 
 def _text(element):

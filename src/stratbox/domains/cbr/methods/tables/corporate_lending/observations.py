@@ -5,6 +5,7 @@ labels are preserved; shared identities and model constraints are assigned by
 the integration owner.
 """
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
@@ -29,6 +30,7 @@ _COLUMNS = ("series_id", "publisher_code", "issue_id", "period", "period_basis",
 
 @dataclass(frozen=True)
 class CorporateSourceDataset:
+    __semantic_type_id__ = 'domain.cbr.methods.tables.corporate_lending.observations.corporate_source_dataset'
     series_id: str
     issue_id: str
     source_identity: ByteIdentity
@@ -48,7 +50,7 @@ class CorporateSourceDataset:
 
 
 def _context_identity(value):
-    from stratbox.shared.data.values import fingerprint
+    from stratbox.shared.data.codecs.identity import fingerprint
     return fingerprint((value.series_id, value.issue_id, value.source_identity,
         value.asset_id, value.available_periods, value.selected_periods,
         value.diagnostics, value.coverage, value.lineage))
@@ -59,7 +61,7 @@ def validate_source_dataset(value):
     if (not isinstance(value, CorporateSourceDataset) or value.evidence is None
             or value.evidence.output != table_identity((("observations", value.observations),))
             or value.evidence.context_identity != _context_identity(value)):
-        raise ValueError("cbr.corporate.observation_identity_mismatch")
+        raise StratboxValueError("cbr.corporate.observation_identity_mismatch")
     return value
 
 
@@ -149,10 +151,10 @@ def cell_number(cell):
 def extract_observations(flake, settings, *, periods=None, checkpoint=None, budget=None):
     import pandas as pd
     if settings is None or not hasattr(flake, "sheets"):
-        raise ValueError("cbr.corporate.source_settings_required")
+        raise StratboxValueError("cbr.corporate.source_settings_required")
     if periods is not None and (not isinstance(periods, tuple) or not periods or len(set(periods)) != len(periods)
             or any(not valid_period(day, settings.quantity_kind) for day in periods)):
-        raise ValueError("cbr.corporate.period_selection_invalid")
+        raise StratboxValueError("cbr.corporate.period_selection_invalid")
     selected = set(periods) if periods else None
     records, diagnostics, available = [], [], set()
     for sheet in flake.sheets:
@@ -171,7 +173,7 @@ def extract_observations(flake, settings, *, periods=None, checkpoint=None, budg
                 diagnostics.append((sheet.name, "date_header_unrecognized"))
                 continue
             if len({day for _, day in date_columns}) != len(date_columns):
-                raise ValueError("cbr.corporate.duplicate_date_column")
+                raise StratboxValueError("cbr.corporate.duplicate_date_column")
             available.update(day for _, day in date_columns)
             row_stop = min(sheet.rows, 4) if settings.row_dimension == "portfolio" else sheet.rows
             for row in range(3, row_stop + 1):
@@ -220,9 +222,9 @@ def extract_observations(flake, settings, *, periods=None, checkpoint=None, budg
                 measure, currency, value, cell.raw_token if cell else None, cell.kind if cell else "blank", status,
                 cell.formula if cell else None, cell.number_format if cell else "General"))
     if selected is not None and not selected <= available:
-        raise ValueError("cbr.corporate.period_missing")
+        raise StratboxValueError("cbr.corporate.period_missing")
     if not records:
-        raise ValueError("cbr.corporate.observations_empty")
+        raise StratboxValueError("cbr.corporate.observations_empty")
     if budget is not None:
         budget.check("cells", len(records) * len(_COLUMNS))
     selected_periods = tuple(sorted(selected if selected is not None else available))

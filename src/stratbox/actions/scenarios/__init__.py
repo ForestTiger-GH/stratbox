@@ -1,1 +1,1 @@
-from .standard import SCENARIOS
+"""Individual scenarios and an explicit immutable manifest."""

@@ -5,7 +5,8 @@ from itertools import islice
 
 from stratbox.shared.data.journal import JournalFact, JournalPage
 from stratbox.core.storage.filestore.types import MutationRejected
-from stratbox.shared.data.values import fingerprint, immutable
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.immutable import immutable
 
 MAX_PAGE_POSITIONS = 10000
 

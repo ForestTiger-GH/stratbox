@@ -11,7 +11,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 from stratbox.core.formats.spreadsheets.workbook_bytes import openpyxl_bytes
-from stratbox.shared.data.values import EncodedProduct
+from stratbox.shared.data.products import EncodedProduct
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 from stratbox.domains.cbr.products.corporate_lending.industry.rendering import _excel_value
 from stratbox.domains.cbr.products.corporate_lending.industry.rendering import _format_report_date

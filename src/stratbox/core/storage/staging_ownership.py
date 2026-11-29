@@ -1,5 +1,6 @@
 """Cross-process ownership of private temporary directories, never caller files."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 import json
 import os
@@ -35,7 +36,7 @@ class StagingOwnership:
 def cleanup_abandoned_staging(directory, *, max_entries=1000):
     """Reclaim only marked, unlocked immediate private session directories."""
     if type(max_entries) is not int or not 1 <= max_entries <= 100000:
-        raise ValueError('stage.cleanup_limit_invalid')
+        raise StratboxValueError('stage.cleanup_limit_invalid')
     scanned = removed = busy = 0
     root = Path(directory)
     if not root.exists():

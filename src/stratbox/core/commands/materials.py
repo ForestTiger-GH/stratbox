@@ -4,7 +4,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Mapping
 from stratbox.core.execution.service import ExecutionFailure
-from stratbox.shared.data.values import Assessment, FetchEvidence, IdentifiedMaterial, ImmutableMaterialRef, Material, PublicationAsset, ReadEvidence, RequestSpec, SourceClaim, fingerprint, request_identity
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.materials.acquisition import FetchEvidence, ReadEvidence, RequestSpec, request_identity
+from stratbox.shared.data.materials.attribution import IdentifiedMaterial, SourceClaim
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, Material
+from stratbox.shared.data.publications import PublicationAsset
+from stratbox.shared.data.codecs.identity import fingerprint
 from ._settings import _get, _option
 from ._values import _material, _carrier
 from ._storage import _provider_scope, _read
@@ -162,7 +167,7 @@ def material_select(inputs, settings, context):
 
 def material_inspect(inputs, settings, context):
     """Recognize a physical envelope without materializing a complete file."""
-    from stratbox.shared.data.materials import MaterialInspection
+    from stratbox.shared.data.materials.inspection import MaterialInspection
     from zipfile import ZipFile
     import struct
     original = _carrier(inputs["material"])

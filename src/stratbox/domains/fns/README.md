@@ -10,4 +10,4 @@ the resulting observations. HTTP, physical decoding, execution and retention
 use common core actions.
 
 See [source interpretation and coverage](../../../../docs/current-how/fns-data-pipeline.md)
-and [standard command bindings](../../../../docs/current-how/fns-capability-migration.md).
+and [standard command bindings](../../../../docs/current-how/fns-action-migration.md).

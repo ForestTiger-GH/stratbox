@@ -11,4 +11,4 @@ scope in the [series](series/), [calculations](calculations/) and [products](pro
 declarations.
 
 See [fiscal data interpretation](../../../../docs/current-how/minfin-data-route.md)
-and [command bindings](../../../../docs/current-how/minfin-capability-migration.md).
+and [command bindings](../../../../docs/current-how/minfin-action-migration.md).

@@ -24,6 +24,7 @@ from stratbox.domains.cbr.calculations.sors.schema import COMPONENTS
 
 @dataclass(frozen=True)
 class CrosswalkCompilation:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.crosswalk.problem.crosswalk_compilation'
     problem: SorsLinearProblem
     target_catalog_grid: pd.DataFrame
     mapping_edges_grid: pd.DataFrame

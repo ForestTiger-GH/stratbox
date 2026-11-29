@@ -4,6 +4,7 @@ No conversion of cumulative budget values into monthly or quarterly flows takes
 place here. A header date's *day* is incidental for these monthly tables.
 """
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from datetime import date, datetime, timedelta
 import re
@@ -20,16 +21,16 @@ def _year(token: str) -> int:
     year = int(token)
     year = year + 2000 if year < 100 else year
     if not 1900 <= year <= 2100:
-        raise ValueError("minfin.period.year_out_of_range")
+        raise StratboxValueError("minfin.period.year_out_of_range")
     return year
 
 
 def normalize_period(header: str, frequency: str) -> str:
     """Return YYYY, YYYY-Qn or YYYY-MM; raise on ambiguous/unknown labels."""
     if frequency not in {"monthly", "quarterly", "annual"}:
-        raise ValueError("minfin.period.frequency_invalid")
+        raise StratboxValueError("minfin.period.frequency_invalid")
     if not isinstance(header, str) or len(header) > 128:
-        raise ValueError("minfin.period.invalid_header")
+        raise StratboxValueError("minfin.period.invalid_header")
     raw = header.strip().translate(_SUPERSCRIPTS)
     raw = re.sub(r"\s*\*+\s*$", "", raw).strip()
     if frequency == "annual":
@@ -63,14 +64,14 @@ def normalize_period(header: str, frequency: str) -> str:
             if 30_000 <= serial <= 90_000:
                 observed = date(1899, 12, 30) + timedelta(days=serial)
                 return f"{observed.year:04d}-{observed.month:02d}"
-    raise ValueError("minfin.period.unrecognized_header")
+    raise StratboxValueError("minfin.period.unrecognized_header")
 
 
 def _bad():
-    raise ValueError("minfin.period.unrecognized_header")
+    raise StratboxValueError("minfin.period.unrecognized_header")
 
 
 def preceding_year(period: str) -> str:
     if re.fullmatch(r"\d{4}(?:-Q[1-4]|-(?:0[1-9]|1[0-2]))?", period):
         return f"{int(period[:4]) - 1:04d}{period[4:]}"
-    raise ValueError("minfin.period.invalid_identity")
+    raise StratboxValueError("minfin.period.invalid_identity")

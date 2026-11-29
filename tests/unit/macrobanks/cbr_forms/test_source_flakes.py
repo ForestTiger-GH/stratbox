@@ -11,7 +11,7 @@ from stratbox.core.commands import decoding as technical_decoding
 from stratbox.core.commands import serialization as technical_serialization
 from stratbox.core.formats.archives.members import zip_bytes
 from stratbox.core.formats.dbf_lossless import DBFDecodeError, decode_dbf
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 from .support import DAY, calculate, command, context, dbf, physical, render, reopen, series, tables, view
 
 
@@ -128,12 +128,12 @@ def test_lossless_dbf_replay_keeps_schema_lexemes_deleted_flag_without_reparse(t
 
 
 def test_unknown_or_truncated_value_envelope_is_rejected(tmp_path):
-    from stratbox.shared.data.values import canonical_tree
+    from stratbox.shared.data.codecs.canonical import canonical_tree
     import json
     evidence=physical("803",dbf((("CODE","C",4,0),),((b" ",(b"0012",)),)))
     encoded=technical_serialization.value_encode({"value":evidence},None,context())["representation"]
     with pytest.raises((ValueError,TypeError)):
         technical_serialization.value_decode({"representation":encoded.data[:-1]},None,context())
-    forged=canonical_tree(evidence);forged["type"]="caller.supplied:Arbitrary"
+    forged=canonical_tree(evidence);forged["value"]["type"]="caller.supplied.arbitrary"
     with pytest.raises(ValueError,match="type_not_admitted"):
         technical_serialization.value_decode({"representation":json.dumps(forged).encode()},None,context())

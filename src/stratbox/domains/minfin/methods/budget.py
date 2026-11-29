@@ -1,11 +1,14 @@
 """Fiscal table interpretation over physical cells with explicit row semantics."""
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from calendar import monthrange
 from collections.abc import Mapping
 from datetime import date, datetime
 from decimal import Decimal
 import re
 
-from stratbox.shared.data.values import Assessment, IntegratedDataset, SourceDataset, TableEvidenceSet, WorkbookEvidence
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import IntegratedDataset, SourceDataset
+from stratbox.shared.data.physical import TableEvidenceSet, WorkbookEvidence
 from ..common.periods import normalize_period
 from ..common.numbers import numeric_value
 from ..common.evidence import interpreted_use
@@ -43,21 +46,21 @@ def _columns(sheet, settings):
     header_row, columns = max(options, key=lambda item: (len(item[1]), -item[0]))
     periods = tuple(column[2] for column in columns)
     if len(set(periods)) != len(periods) or tuple(sorted(periods)) != periods:
-        raise ValueError("minfin.table.periods_ambiguous")
+        raise StratboxValueError("minfin.table.periods_ambiguous")
     return header_row, columns
 
 
 def extract(inputs, settings, context):
     physical = inputs["physical"]
     if not isinstance(physical, WorkbookEvidence):
-        raise TypeError("minfin.table.workbook_evidence_required")
+        raise StratboxTypeError("minfin.table.workbook_evidence_required")
     if physical.material.source_id not in {None, settings.source_id}:
-        raise ValueError("minfin.table.source_mismatch")
+        raise StratboxValueError("minfin.table.source_mismatch")
     candidates = []
     for sheet in physical.workbook.sheets:
         context.checkpoint()
         if sheet.rows > settings.max_rows or sheet.columns > 20_000:
-            raise ValueError("minfin.table.geometry_unsupported")
+            raise StratboxValueError("minfin.table.geometry_unsupported")
         selected = _columns(sheet, settings)
         if selected is not None:
             candidates.append((sheet, selected))
@@ -65,7 +68,7 @@ def extract(inputs, settings, context):
     if choice is not None:
         candidates = [item for item in candidates if item[0].name == choice]
     if len(candidates) != 1:
-        raise ValueError("minfin.table.single_reviewed_sheet_required")
+        raise StratboxValueError("minfin.table.single_reviewed_sheet_required")
     sheet, (header_row, columns) = candidates[0]
     metadata = {**physical.material.metadata, "header_row": header_row,
                 "columns": columns, "selected_sheet": sheet.name,
@@ -96,9 +99,9 @@ def period_details(period_id, frequency, basis, original_header=""):
                 pass
         return {"period": end.isoformat(), "period_kind": "as_of", "measure_kind": "stock"}
     if basis not in {"ytd", "annual", "period_flow"}:
-        raise ValueError("minfin.table.period_basis_invalid")
+        raise StratboxValueError("minfin.table.period_basis_invalid")
     if basis == "annual" and frequency != "annual":
-        raise ValueError("minfin.table.period_basis_mismatch")
+        raise StratboxValueError("minfin.table.period_basis_mismatch")
     start = date(year, 1 if basis in {"ytd", "annual"} else first, 1)
     return {"period": (start.isoformat(), end.isoformat()), "period_kind": "interval",
             "period_start": start.isoformat(), "period_end": end.isoformat(), "measure_kind": "flow"}
@@ -107,7 +110,7 @@ def period_details(period_id, frequency, basis, original_header=""):
 def interpret(inputs, settings, context):
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.source_id or len(tables.tables) != 1:
-        raise ValueError("minfin.table.source_mismatch")
+        raise StratboxValueError("minfin.table.source_mismatch")
     tables = replace(tables, issue_id=issue_id(inputs, tables, context, settings.source_id))
     sheet = tables.tables[0]
     cells = {(cell.row, cell.column): cell for cell in sheet.cells}
@@ -119,20 +122,20 @@ def interpret(inputs, settings, context):
         if not code or not label or not re.fullmatch(r"\d+(?:\.\d+)*", code):
             continue
         if code in source_rows:
-            raise ValueError("minfin.table.duplicate_source_code")
+            raise StratboxValueError("minfin.table.duplicate_source_code")
         source_rows[code] = (row, label)
     observations, findings = [], []
     digest = tables.material.identity.sha256 if tables.material else "unretained"
     rules = tuple(getattr(context, "parameters", {}).get("row_rules", settings.rows))
     if not rules:
-        raise ValueError("minfin.table.row_semantics_required")
+        raise StratboxValueError("minfin.table.row_semantics_required")
     selected_codes = {rule.code.rstrip(".") for rule in rules}
     if len(selected_codes) != len(rules):
-        raise ValueError("minfin.table.duplicate_row_rules")
+        raise StratboxValueError("minfin.table.duplicate_row_rules")
     for rule in rules:
         found = source_rows.get(rule.code.rstrip("."))
         if found is None or not found[1].casefold().startswith(rule.label.casefold()):
-            raise ValueError("minfin.table.reviewed_layout_mismatch:" + rule.code)
+            raise StratboxValueError('minfin.table.reviewed_layout_mismatch', context={"subject": rule.code})
         row, label = found
         basis = settings.basis if rule.basis == "source" else rule.basis
         for column, header, period_id in tables.metadata["columns"]:
@@ -171,27 +174,27 @@ def interpret(inputs, settings, context):
 def validate(inputs, settings, context):
     dataset = inputs["dataset"]
     if dataset.source_id != settings.source_id:
-        raise ValueError("minfin.dataset.source_mismatch")
+        raise StratboxValueError("minfin.dataset.source_mismatch")
     seen, totals = set(), {}
     for row in dataset.rows:
         key = (row["metric"], row["subject"], row["period"], row["perimeter"])
         if key in seen:
-            raise ValueError("minfin.dataset.duplicate_semantic_grain")
+            raise StratboxValueError("minfin.dataset.duplicate_semantic_grain")
         seen.add(key)
         semantics = dataset.semantics.get("row_semantics", {}).get(row["metric"])
         if semantics is None or row["unit"] != semantics["unit"] or row["scale"] != semantics["scale"] or row["value_basis"] != semantics["basis"]:
-            raise ValueError("minfin.dataset.reviewed_unit_mismatch")
+            raise StratboxValueError("minfin.dataset.reviewed_unit_mismatch")
         if row["measure_kind"] == "stock" and row["period_kind"] != "as_of" or row["measure_kind"] == "flow" and row["period_kind"] != "interval":
-            raise ValueError("minfin.dataset.period_basis_mismatch")
+            raise StratboxValueError("minfin.dataset.period_basis_mismatch")
         totals.setdefault(row["period"], {})[row["metric"]] = row
     for period, metrics in totals.items():
         if all(name in metrics and metrics[name]["value_status"] == "reported" for name in ("budget.revenue", "budget.expenditure", "budget.balance")):
             if abs(metrics["budget.balance"]["value"] - (metrics["budget.revenue"]["value"] - metrics["budget.expenditure"]["value"])) > Decimal("0.05"):
-                raise ValueError("minfin.dataset.budget_balance_inconsistent")
+                raise StratboxValueError("minfin.dataset.budget_balance_inconsistent")
         if all(name in metrics and metrics[name]["value_status"] == "reported" for name in ("nwf.total", "nwf.other_assets")):
             total, other = (metrics[name]["value"] for name in ("nwf.total", "nwf.other_assets"))
             if total < 0 or other < 0 or other > total:
-                raise ValueError("minfin.dataset.fund_balance_invalid")
+                raise StratboxValueError("minfin.dataset.fund_balance_invalid")
     return {"dataset": dataset, "assessment": dataset.assessment}
 
 

@@ -4,12 +4,17 @@ Selectors carry caller intent. They never choose a publisher-specific workload
 or turn an incomplete observation into evidence of absent publications.
 """
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field, fields, replace
 from datetime import date, datetime
 
-from .values import Assessment, AssetSelection, PublicationListing, SourceDataset, fingerprint, immutable
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.publications import AssetSelection, PublicationListing
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.immutable import immutable
 from .coverage import SelectedScopeCoverage
 
 
@@ -18,25 +23,25 @@ SOURCE_FACETS = frozenset({"publisher_id", "issue_model", "delivery_mode", "arti
                           "formats", "family_ids", "stage_support", "target_kind"})
 
 
-class SelectionError(ValueError):
-    def __init__(self, code, *, report=None):
+class SelectionError(StratboxValueError):
+    def __init__(self, code, *, report=None, context=None):
         self.code, self.report = code, report
-        super().__init__(code)
+        super().__init__(code,context=context)
 
 
 def _tokens(values, name, *, allow_empty=False, maximum=MAX_SELECTION_ITEMS):
     if isinstance(values, (str, bytes)):
-        raise SelectionError("selection.invalid_" + name)
+        raise SelectionError('selection.invalid_tokens',context={'subject':name})
     result = tuple(values)
     if (len(result) > maximum or len(result) != len(set(result))
             or any(type(v) is not str or (not v and not allow_empty) or len(v) > 2048 for v in result)):
-        raise SelectionError("selection.invalid_" + name)
+        raise SelectionError('selection.invalid_tokens',context={'subject':name})
     return result
 
 
 def _limit(value, name="max_items", *, zero=False, maximum=MAX_SELECTION_ITEMS):
     if type(value) is not int or not (0 if zero else 1) <= value <= maximum:
-        raise SelectionError("selection.invalid_" + name)
+        raise SelectionError('selection.invalid_limit',context={'subject':name})
     return value
 
 
@@ -67,6 +72,7 @@ def _mapping(value, cls):
 
 @dataclass(frozen=True, slots=True)
 class SourceQuery:
+    __semantic_type_id__ = 'data.source_query'
     mode: str = "exact"
     includes: tuple[str, ...] = ()
     excludes: tuple[str, ...] = ()
@@ -101,6 +107,7 @@ def source_query(value):
 
 @dataclass(frozen=True, slots=True)
 class SourceSelection:
+    __semantic_type_id__ = 'data.source_selection'
     query: SourceQuery
     declaration_basis: str
     source_ids: tuple[str, ...]
@@ -122,6 +129,7 @@ class SourceSelection:
 
 @dataclass(frozen=True, slots=True)
 class IssueQuery:
+    __semantic_type_id__ = 'data.issue_query'
     mode: str = "observed"
     issues: tuple[str, ...] = ()
     source_ids: tuple[str, ...] = ()
@@ -202,6 +210,7 @@ def issue_query(value):
 
 @dataclass(frozen=True, slots=True)
 class SelectionReport:
+    __semantic_type_id__ = 'data.selection_report'
     query_identity: str
     basis_identity: str
     requested: tuple[str, ...] = ()
@@ -352,6 +361,7 @@ def _issue_order(value):
 
 @dataclass(frozen=True, slots=True)
 class SubjectChoice:
+    __semantic_type_id__ = 'data.subject_choice'
     namespace: str
     subject_id: str
     label: str | None = None
@@ -367,6 +377,7 @@ class SubjectChoice:
 
 @dataclass(frozen=True, slots=True)
 class ObservationQuery:
+    __semantic_type_id__ = 'data.observation_query'
     filters: Mapping[str, tuple[object, ...]] = field(default_factory=dict)
     periods: tuple[object, ...] | None = None
     date_from: date | None = None
@@ -495,19 +506,24 @@ def select_observations(dataset, query):
 
 @dataclass(frozen=True, slots=True)
 class MemberOutcome:
+    __semantic_type_id__ = 'data.member_outcome'
     member_key: str
     ordinal: int
     outcome: str
     available_stages: tuple[str, ...] = ()
     references: tuple[object, ...] = ()
-    diagnostics: tuple[str, ...] = ()
+    diagnostic_refs: tuple[str, ...] = ()
     effect_state: str | None = None
+    diagnostics_omitted_count: int = 0
 
     def __post_init__(self):
         if (not self.member_key or type(self.ordinal) is not int or self.ordinal < 0
                 or self.outcome not in {"succeeded", "partial", "failed", "cancelled", "unknown", "not_attempted", "excluded"}
                 or self.effect_state not in {None, "confirmed", "unknown", "rejected", "pending"}):
             raise SelectionError("selection.invalid_member_outcome")
-        for name in ("available_stages", "diagnostics"):
+        if (len(self.diagnostic_refs)>256 or type(self.diagnostics_omitted_count) is not int
+                or self.diagnostics_omitted_count<0):
+            raise SelectionError('selection.invalid_diagnostic_refs')
+        for name in ("available_stages", "diagnostic_refs"):
             object.__setattr__(self, name, _tokens(getattr(self, name), name))
         object.__setattr__(self, "references", immutable(tuple(self.references)))

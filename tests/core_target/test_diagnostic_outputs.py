@@ -1,4 +1,5 @@
 """Explicit unsuccessful outputs remain reports, with no execution authority."""
+from stratbox.shared.errors import ErrorRef
 from dataclasses import replace
 from threading import Event
 from time import monotonic, sleep
@@ -9,14 +10,15 @@ from stratbox.actions.catalog import ActionCatalog
 from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.actions.model import (
     AcceptanceContract, Call, CommandDefinition, GraphBody, MethodRef,
-    OperationDefinition, OutputRef, PortContract, ReuseContract, SemanticPredicate,
+    OperationDefinition, OutputRef, ParameterContract, PortContract, ReuseContract, SemanticPredicate,
 )
 from stratbox.core.execution.service import CommandCompletion
 from stratbox.core.observability.projections.source_state import SourceStateIndex
 from stratbox.core.storage.source_state import MemorySourceState
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.history import make_validation_certificate
-from stratbox.shared.data.values import SourceDataset, fingerprint
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 TERMINAL = frozenset({'succeeded', 'partial', 'failed', 'unknown', 'cancelled'})
@@ -41,7 +43,7 @@ def complete(inputs, settings, context):
     outputs = {'normal': 41, 'report': context.parameters.get('report', ('checked',))}
     if context.parameters.get('extra'):
         outputs['undeclared'] = 7
-    return CommandCompletion(outputs, context.parameters.get('outcome', 'failed'), ('fixture.work_incomplete',))
+    return CommandCompletion(outputs, context.parameters.get('outcome', 'failed'), (ErrorRef('fixture.work_incomplete'),))
 
 
 def consume(inputs, settings, context):
@@ -60,14 +62,15 @@ def staged_after_wait(inputs, settings, context):
 
 
 def failed_validation(inputs, settings, context):
-    return CommandCompletion({'dataset': inputs['dataset']}, 'failed', ('fixture.validation_rejected',))
+    return CommandCompletion({'dataset': inputs['dataset']}, 'failed', (ErrorRef('fixture.validation_rejected'),))
 
 
 def command(*, outcome='failed', handler='complete', acceptance=None, parameters=None):
     return CommandDefinition('command.test.diagnostic',
         outputs={'normal': PortContract('value'), 'report': REPORT},
         method=MethodRef(__name__ + ':' + handler),
-        parameters={'outcome': outcome, **(parameters or {})},
+        parameters={name: ParameterContract(type(value), default=value)
+            for name, value in {'outcome': outcome, **(parameters or {})}.items()},
         effects=frozenset({'storage.write'}) if (parameters or {}).get('uncertain') else frozenset(),
         acceptance=acceptance or AcceptanceContract(),
         reuse=ReuseContract())
@@ -99,7 +102,7 @@ def test_unsuccessful_reports_are_visible_and_dependencies_stay_blocked(outcome)
             assert all(fact.data['outcome'] == outcome for fact in reports)
             assert not any(fact.kind == 'output.accepted' for fact in facts)
             assert not box.session._accepted
-            assert 'fixture.work_incomplete' in result.diagnostics
+            assert 'fixture.work_incomplete' in result.diagnostic_codes
 
 
 def test_success_only_scope_cannot_export_an_unsuccessful_report():
@@ -110,7 +113,7 @@ def test_success_only_scope_cannot_export_an_unsuccessful_report():
     with client(work, operation) as box:
         with box.invoke(operation.id) as result:
             assert result.outcome == 'failed' and not result.outputs
-            assert 'acceptance.output_outcome_not_admitted:failed' in result.diagnostics
+            assert 'acceptance.output_outcome_not_admitted' in result.diagnostic_codes
 
 
 @pytest.mark.parametrize('parameters,acceptance', (
@@ -145,7 +148,7 @@ def test_invalid_diagnostic_never_turns_an_unknown_completion_into_a_known_failu
     with client(work) as box:
         with box.invoke(work.id) as result:
             assert result.outcome == 'unknown' and not result.outputs
-            assert any('value_type_mismatch' in value for value in result.diagnostics)
+            assert any('value_type_mismatch' in value for value in result.diagnostic_codes)
 
 
 def test_partial_completion_keeps_its_findings_with_the_declared_output():
@@ -153,7 +156,7 @@ def test_partial_completion_keeps_its_findings_with_the_declared_output():
     with client(work) as box:
         with box.invoke(work.id) as result:
             assert result.outcome == 'partial' and result.output('report') == ('checked',)
-            assert 'fixture.work_incomplete' in result.diagnostics
+            assert 'fixture.work_incomplete' in result.diagnostic_codes
 
 
 @pytest.mark.parametrize('shared', (False, True))

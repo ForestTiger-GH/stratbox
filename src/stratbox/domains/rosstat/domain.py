@@ -1,4 +1,7 @@
 """The sole static Rosstat catalog: publications, actual table series and gaps."""
+from .errors import DEFINITIONS as _ERRORS
+from stratbox.domains.rosstat._error_contracts import METHODS_PRODUCTS_MONTHLY, METHODS_PRODUCTS_RENDER_MONTHLY_WORKBOOK
+from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CalculationSpec, CommandSpec, DomainSpec, ProductSpec
 from stratbox.actions.model.methods import MethodRef
 from .common.publications import RUSSIA, REGIONS, KEP2_PUBLICATION, POPULATION_PUBLICATION
@@ -33,15 +36,15 @@ DOMAIN = DomainSpec(
         "rosstat.kep2.monthly": ProductSpec(id="rosstat.kep2.monthly", commands={
             "command.view.prepare": CommandSpec(
                 MethodRef("stratbox.domains.rosstat.methods.products:monthly"), None,
-                Applicability(source_ids=frozenset({"rosstat.short_term_indicators"})))},
+                Applicability(source_ids=frozenset({"rosstat.short_term_indicators"})), parameters=parameter_contracts(('observation_query', 'workbook_settings')), direct_errors=METHODS_PRODUCTS_MONTHLY)},
             settings={"format": "csv"}),
         "rosstat.kep2.monthly.xlsx": ProductSpec(id="rosstat.kep2.monthly.xlsx", commands={
             "command.view.prepare": CommandSpec(
                 MethodRef("stratbox.domains.rosstat.methods.products:monthly"), None,
-                Applicability(source_ids=frozenset({"rosstat.short_term_indicators"}))),
+                Applicability(source_ids=frozenset({"rosstat.short_term_indicators"})), parameters=parameter_contracts(('observation_query', 'workbook_settings')), direct_errors=METHODS_PRODUCTS_MONTHLY),
             "command.product.render": CommandSpec(
                 MethodRef("stratbox.domains.rosstat.methods.products:render_monthly_workbook"), None,
-                Applicability(required_providers=frozenset()))},
+                Applicability(required_providers=frozenset()), parameters=parameter_contracts(('decimal_places', 'display_name', 'footnote', 'highlight_end', 'highlight_start', 'include_comparisons', 'month_label', 'series_name', 'workbook_settings', 'year_label')), direct_errors=METHODS_PRODUCTS_RENDER_MONTHLY_WORKBOOK)},
             settings={"format": "xlsx"}),
     },
-)
+ errors=_ERRORS)

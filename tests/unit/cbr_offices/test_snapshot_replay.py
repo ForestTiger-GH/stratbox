@@ -14,7 +14,9 @@ from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.commands.serialization import value_decode
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material, SourceDataset
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.schema import VALUE_SCHEMA
 
 from .helpers import BANK, CAPTURED, OFFICIAL, TERRITORY, bank_evidence, call, compare, context, roundtrip, territorial_tables, workbook
 
@@ -105,12 +107,13 @@ def test_explicit_material_period_and_source_bindings_cannot_be_contradicted():
     tables = territorial_tables()
     with pytest.raises(ValueError, match="source|evidence_required"):
         call(BANK, "command.table.interpret", {"tables": tables}, captured_on=CAPTURED, official_as_of=OFFICIAL)
-    with pytest.raises(Exception, match="XLSX_REPORT_DATE_MISMATCH"):
+    with pytest.raises(Exception, match="cbr.service_network.xlsx_report_date_mismatch"):
         territorial_tables(as_of="2026-10-01")
 
 
 def test_codec_rejects_unadmitted_type_locators():
-    malformed = json.dumps({"type": "untrusted.module:release", "fields": {}}).encode()
+    malformed = json.dumps({"schema": VALUE_SCHEMA,
+        "value": {"type": "untrusted.module:release", "schema": 1, "fields": {}}}).encode()
     with pytest.raises(ValueError, match="type_not_admitted"):
         value_decode({"representation": malformed}, None, context())
 

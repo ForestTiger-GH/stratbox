@@ -1,4 +1,5 @@
 """Small explicit scalar vocabulary for source cells and retained views."""
+from stratbox.shared.errors import StratboxValueError
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
@@ -18,7 +19,7 @@ def encode_scalar(value):
         return type(value).__name__, value.isoformat()
     if type(value) is timedelta:
         return "duration", str((value.days * 86400 + value.seconds) * 1_000_000 + value.microseconds)
-    raise ValueError("cells.scalar_unsupported")
+    raise StratboxValueError("cells.scalar_unsupported")
 
 
 def decode_scalar(kind, text):
@@ -37,7 +38,7 @@ def decode_scalar(kind, text):
     elif kind == "duration":
         value = timedelta(microseconds=int(text))
     else:
-        raise ValueError("cells.scalar_invalid")
+        raise StratboxValueError("cells.scalar_invalid")
     if encode_scalar(value) != (kind, text):
-        raise ValueError("cells.scalar_noncanonical")
+        raise StratboxValueError("cells.scalar_noncanonical")
     return value

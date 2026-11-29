@@ -4,6 +4,7 @@ Source-label identities remain local to their series, sheet and source section.
 A semantic binding identifies an existing measure; it never converts its value.
 Unknown periods, units and layout cells remain diagnostics backed by the flake.
 """
+from stratbox.shared.errors import StratboxValueError
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -19,12 +20,15 @@ from stratbox.domains.cbr.common.semantics import ColumnPeriodBinding, RowBindin
 
 from stratbox.domains.cbr.common.provenance import source_use
 from stratbox.domains.cbr.common.issues import issue_parameters
-from stratbox.shared.data.values import Assessment, SourceDataset, TableEvidenceSet, WorkbookEvidence
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.physical import TableEvidenceSet, WorkbookEvidence
 from stratbox.shared.identity import ByteIdentity
 
 
 @dataclass(frozen=True)
 class SourceWorkbook:
+    __semantic_type_id__ = 'domain.cbr.methods.actions.statistics.source_workbook'
     series_id: str
     issue_id: str
     source_identity: ByteIdentity
@@ -36,18 +40,18 @@ class SourceWorkbook:
 def sheet_variant(settings, name):
     matches = tuple(item for item in settings.variants if re.fullmatch(item.sheet_pattern, name, re.I))
     if len(matches) > 1:
-        raise ValueError("cbr.statistics.sheet_variant_ambiguous")
+        raise StratboxValueError("cbr.statistics.sheet_variant_ambiguous")
     return matches[0] if matches else None
 
 
 def extract(inputs, settings, context):
     evidence = inputs["physical"]
     if not isinstance(evidence, WorkbookEvidence):
-        raise ValueError("cbr.workbook_physical_evidence_required")
+        raise StratboxValueError("cbr.workbook_physical_evidence_required")
     if evidence.material.source_id not in {None, settings.series_id}:
-        raise ValueError("cbr.workbook_source_mismatch")
+        raise StratboxValueError("cbr.workbook_source_mismatch")
     if evidence.workbook.identity != evidence.material.identity:
-        raise ValueError("cbr.workbook_material_identity_mismatch")
+        raise StratboxValueError("cbr.workbook_material_identity_mismatch")
     tables = TableEvidenceSet(tuple(evidence.workbook.sheets), evidence.material, settings.series_id,
         str(context.parameters.get("issue_id", evidence.material.metadata.get("issue_id", ""))),
         evidence.assessment, {"asset_id": context.parameters.get("asset_id", evidence.material.metadata.get("asset_id", "main"))})
@@ -74,7 +78,7 @@ def observation_row(value):
 def interpret(inputs, settings, context):
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.series_id or tables.material is None:
-        raise ValueError("cbr.table_source_evidence_required")
+        raise StratboxValueError("cbr.table_source_evidence_required")
     from stratbox.shared.evidence import UsedInputReceipt
     receipt = UsedInputReceipt("original", tables.material.identity, tables.material.media_type,
         "inline", settings.series_id)
@@ -92,10 +96,11 @@ def interpret(inputs, settings, context):
         from stratbox.domains.cbr.methods.tables.corporate_lending.observations import extract_observations
         try:
             model_input = extract_observations(native, settings.corporate, checkpoint=context.checkpoint)
-        except ValueError as error:
-            if not str(error).startswith("cbr.corporate."):
+        except StratboxValueError as error:
+            if not error.code.startswith("cbr.corporate."):
                 raise
-            findings.add(str(error))
+            context.diagnostic(error, stage="interpretation")
+            findings.add(error.code)
     assessment = Assessment("partial" if findings else "complete",
         tuple(sorted(findings)),
         qualifications=frozenset({"source_local_semantics"}))
@@ -248,9 +253,9 @@ def _cell_value(cell):
                 return numeric, "reported", value
         except InvalidOperation:
             pass
-        raise ValueError("cbr.statistics.non_numeric_token")
+        raise StratboxValueError("cbr.statistics.non_numeric_token")
     if type(value) not in {int, Decimal}:
-        raise ValueError("cbr.statistics.non_numeric_token")
+        raise StratboxValueError("cbr.statistics.non_numeric_token")
     return value, "reported", token
 
 
@@ -263,6 +268,7 @@ def _fact(cell):
 
 @dataclass
 class _Axis:
+    __semantic_type_id__ = 'domain.cbr.methods.actions.statistics._axis'
     start: int
     header: int
     periods: dict
@@ -318,7 +324,7 @@ def _period_axes(sheet, variant, explicit=()):
     ordered = sorted(axes.values(), key=lambda item: item.header)
     explicit_map = {item.column: item.period for item in explicit}
     if any(type(column) is not int or not 1 < column <= sheet.columns for column in explicit_map):
-        raise ValueError("cbr.statistics.period_binding_column_invalid")
+        raise StratboxValueError("cbr.statistics.period_binding_column_invalid")
     combined = []
     for axis in ordered:
         if combined:
@@ -332,7 +338,7 @@ def _period_axes(sheet, variant, explicit=()):
                 conflicts = {column for column in previous.periods.keys() & axis.periods.keys()
                              if previous.periods[column] != axis.periods[column]}
                 if conflicts - explicit_map.keys():
-                    raise ValueError("cbr.statistics.period_axis_ambiguous")
+                    raise StratboxValueError("cbr.statistics.period_axis_ambiguous")
                 combined[-1] = _Axis(previous.start, axis.header,
                                      {**previous.periods, **axis.periods}, previous.unresolved | axis.unresolved)
                 continue
@@ -343,7 +349,7 @@ def _period_axes(sheet, variant, explicit=()):
     for column in explicit_map:
         published = {axis.periods[column] for axis in combined if column in axis.periods}
         if len(published) > 1:
-            raise ValueError("cbr.statistics.period_binding_scope_ambiguous")
+            raise StratboxValueError("cbr.statistics.period_binding_scope_ambiguous")
     for axis in combined:
         axis.periods.update(explicit_map)
         axis.periods = dict(sorted(axis.periods.items()))
@@ -355,11 +361,11 @@ def period_axis(sheet, variant, explicit=()):
     """Expose a single axis; multi-section sheets require the full aligner."""
     axes = _period_axes(sheet, variant, explicit)
     if len(axes) > 1:
-        raise ValueError("cbr.statistics.period_axis_ambiguous")
+        raise StratboxValueError("cbr.statistics.period_axis_ambiguous")
     if not axes:
         return 0, {}
     if axes[0].unresolved:
-        raise ValueError("cbr.statistics.period_column_unresolved")
+        raise StratboxValueError("cbr.statistics.period_column_unresolved")
     return axes[0].header, axes[0].periods
 
 
@@ -416,7 +422,7 @@ def _period(period, label, variant):
     lower = _text(label)
     if period.kind == "as_of" and ("за месяц" in lower or "в течение месяца" in lower):
         if period.as_of.day != 1:
-            raise ValueError("cbr.statistics.month_reference_invalid")
+            raise StratboxValueError("cbr.statistics.month_reference_invalid")
         end = period.as_of - timedelta(days=1)
         return PeriodRef("interval", start=end.replace(day=1), end=end)
     if period.kind == "interval" and "на конец периода" in lower:
@@ -473,26 +479,26 @@ def _validate_bindings(row_bindings, period_bindings):
            or len(dict(item.dimensions)) != len(item.dimensions)
            or any(type(key) is not str or type(value) is not str or not key for key, value in item.dimensions)
            for item in row_bindings):
-        raise ValueError("cbr.statistics.row_bindings_invalid")
+        raise StratboxValueError("cbr.statistics.row_bindings_invalid")
     if any(not isinstance(item, ColumnPeriodBinding) or not isinstance(item.period, PeriodRef)
            for item in period_bindings):
-        raise ValueError("cbr.statistics.period_bindings_invalid")
+        raise StratboxValueError("cbr.statistics.period_bindings_invalid")
     row_map = {(item.series_id, item.sheet, item.source_row): item for item in row_bindings}
     period_map = {(item.series_id, item.sheet, item.column): item for item in period_bindings}
     if len(row_map) != len(row_bindings) or len(period_map) != len(period_bindings):
-        raise ValueError("cbr.statistics.duplicate_semantic_binding")
+        raise StratboxValueError("cbr.statistics.duplicate_semantic_binding")
     return row_map, period_map
 
 
 def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=False):
     if not flakes or type(strict) is not bool:
-        raise ValueError("cbr.statistics.alignment_request_invalid")
+        raise StratboxValueError("cbr.statistics.alignment_request_invalid")
     row_map, period_map = _validate_bindings(row_bindings, period_bindings)
     all_observations, diagnostics, used_rows, used_periods = [], [], set(), set()
     for flake in flakes:
         descriptor = flake
         if settings.series_id != flake.series_id:
-            raise ValueError("cbr.statistics.source_settings_mismatch")
+            raise StratboxValueError("cbr.statistics.source_settings_mismatch")
         observations = []
         for sheet in flake.sheets:
             variant = sheet_variant(settings, sheet.name)
@@ -504,8 +510,8 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
             explicit = tuple(item for key, item in period_map.items() if key[:2] == (flake.series_id, sheet.name))
             try:
                 axes = _period_axes(sheet, variant, explicit)
-            except ValueError as error:
-                diagnostics.append(TableDiagnostic(str(error), sheet.name))
+            except StratboxValueError as error:
+                diagnostics.append(TableDiagnostic(error.code, sheet.name))
                 continue
             if not axes:
                 diagnostics.append(TableDiagnostic("cbr.statistics.period_axis_unresolved", sheet.name))
@@ -618,7 +624,7 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                         unit, scale = "source_conflicting", None
                     if binding:
                         if unit not in {"source_unspecified", "source_conflicting"} and (binding.metric.unit != unit or binding.metric.scale != scale):
-                            raise ValueError("cbr.statistics.binding_measurement_mismatch")
+                            raise StratboxValueError("cbr.statistics.binding_measurement_mismatch")
                     elif unit == "source_unspecified":
                         code = "cbr.statistics.unit_ambiguous" if len(candidates) > 1 else "cbr.statistics.unit_unresolved"
                         diagnostics.append(TableDiagnostic(code, sheet.name, labels[-1].coordinate))
@@ -637,15 +643,15 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                         dimensions["source_aggregation"] = "weighted_average"
                     if binding:
                         if any(key in dimensions and dimensions[key] != value for key, value in binding.dimensions):
-                            raise ValueError("cbr.statistics.binding_source_dimension_conflict")
+                            raise StratboxValueError("cbr.statistics.binding_source_dimension_conflict")
                         dimensions.update(binding.dimensions)
                     for column, period in periods.items():
                         cell = grid.get((row, column))
                         try:
                             value, status, token = _cell_value(cell)
                             actual_period = period if (flake.series_id, sheet.name, column) in period_map else _period(period, semantic_label, variant)
-                        except ValueError as error:
-                            diagnostics.append(TableDiagnostic(str(error), sheet.name, cell.coordinate if cell else None))
+                        except StratboxValueError as error:
+                            diagnostics.append(TableDiagnostic(error.code, sheet.name, cell.coordinate if cell else None))
                             continue
                         cell_dimensions = dict(dimensions)
                         period_cell = grid.get((axis.header, column))
@@ -661,10 +667,10 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                             value, status, flake.source_identity.sha256 + ":" + sheet.name + "!" + coordinate, token))
         if not observations:
             codes = ", ".join(sorted({item.code for item in diagnostics}))
-            raise ValueError("cbr.statistics.no_admitted_observations: " + codes)
+            raise StratboxValueError("cbr.statistics.no_admitted_observations")
         all_observations.extend(observations)
     if set(row_map) != used_rows or set(period_map) != used_periods:
-        raise ValueError("cbr.statistics.unused_semantic_binding")
+        raise StratboxValueError("cbr.statistics.unused_semantic_binding")
     if strict and diagnostics:
-        raise ValueError("cbr.statistics.unresolved_semantics")
+        raise StratboxValueError("cbr.statistics.unresolved_semantics")
     return tuple(all_observations), tuple(diagnostics)

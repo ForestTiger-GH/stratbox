@@ -33,7 +33,8 @@ histories. `box.sources.list(domain_id="fns")` returns the selected source recor
 ## 2. Preparation and execution
 
 `box.prepare(action_id, inputs=..., parameters=..., target=..., outputs=...)`
-returns a prepared plan. `box.run(plan)` executes it. `box.invoke(...)` performs
+normalizes an `ActionIntent` and returns a validated, sealed plan.
+`box.intent(...)` exposes the normalized goal when it needs a separate lifetime. `box.run(plan)` executes it. `box.invoke(...)` performs
 the same preparation and run. `box.submit(...)` returns a handle with result,
 status and cancellation controls. A caller-authored root definition can be
 prepared against a catalog containing its dependencies.
@@ -52,7 +53,8 @@ are diagnosed; a parser does not silently substitute other material.
 
 `RunResult.outcome` describes the task result. `outputs` contains named available
 values, `scopes` preserves logical composition outcomes, and diagnostics retain
-failure or incomplete-work findings. `result.output(name)` reads a selected
+typed `Diagnostic` occurrences with safe context and causal references.
+`result.diagnostic_codes` projects their stable codes. `result.output(name)` reads a selected
 output; a single output can be read using the default name.
 
 An output port can explicitly retain a reported diagnostic from a failed,
@@ -80,3 +82,13 @@ HTTP access or workbook decoder.
 
 The library owns the common meaning and controls. A platform host owns actual
 schedules, protocol-server transport and its durable application lifecycle.
+
+## 5. Inspecting contracts
+
+`box.describe(action_id)` returns bounded explicit metadata for ports, parameter
+contracts, effects, providers, owned/transitive/system errors and finite recipe
+bounds. `box.describe_error(code)` and `box.discover_errors(...)` expose error
+definitions from the same snapshot. `box.describe_plan(plan, offset=0, limit=100)`
+pages prepared work without returning scientific payloads or provider handles.
+Sensitive parameter values are redacted by their declared contract.
+See [the fundamental contracts guide](actions-and-fundamental-contracts.md).

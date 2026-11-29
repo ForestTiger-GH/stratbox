@@ -13,7 +13,8 @@ from stratbox.domains.cbr.methods.actions.industries import validate
 from stratbox.domains.cbr.calculations.industry.actions import calculate, REQUIRED
 from stratbox.domains.cbr.products import industry
 from stratbox.shared.data.history import RevisionPolicy, resolve_revisions
-from stratbox.shared.data.values import Material, SourceDataset
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.datasets.models import SourceDataset
 
 SOURCE = "cbr.corporate_lending.debt_0105a"
 RULES = SourceRequirement(SOURCE, ("xlsx",), True)

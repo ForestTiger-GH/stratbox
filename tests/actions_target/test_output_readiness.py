@@ -1,4 +1,5 @@
 """Composite output promises gate consumers before their commands execute."""
+from stratbox.shared.errors import StratboxValueError
 from threading import Event
 import pytest
 
@@ -34,7 +35,7 @@ def consume(inputs, settings, context):
 
 
 def reject_check(inputs, settings, context):
-    raise ValueError('check.rejected')
+    raise StratboxValueError('check.rejected')
 
 
 def command(name, handler):
@@ -73,7 +74,7 @@ def test_rejected_composite_output_never_reaches_outer_consumer():
     with ExecutionService() as service:
         result=service.run(plan,timeout=4)
     assert result.outcome=='failed' and not CALLS
-    assert any('bad.negative' in item for item in result.diagnostics)
+    assert any('bad.negative' in item for item in result.diagnostic_codes)
 
 
 def test_independent_output_can_be_consumed_while_unrelated_output_is_pending():

@@ -10,11 +10,18 @@ from openpyxl import Workbook
 
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-from stratbox.shared.data.values import DbfEvidence, Material, SourceDataset, WorkbookEvidence
+from stratbox.shared.data.dbf import DbfEvidence
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.physical import WorkbookEvidence
+from stratbox.core.execution.errors import normalize_exception
+from stratbox.actions.catalog import catalog_snapshot
 
 
 def context(**parameters):
-    return SimpleNamespace(parameters=parameters, checkpoint=lambda: None)
+    def diagnostic(error, *, stage='command'):
+        return normalize_exception(error,catalog=catalog_snapshot().errors)[-1]
+    return SimpleNamespace(parameters=parameters, checkpoint=lambda: None,diagnostic=diagnostic)
 
 
 def call(series_id, command_id, inputs, **parameters):

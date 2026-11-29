@@ -1,4 +1,6 @@
 """Static coupled SORS model; standard definitions own all executable graphs."""
+from stratbox.domains.cbr._error_contracts import CALCULATIONS_SORS_CROSSWALK_STAGES_BOUNDS_OPTIMIZE, CALCULATIONS_SORS_CROSSWALK_STAGES_BOUNDS_PROPAGATE, CALCULATIONS_SORS_CROSSWALK_STAGES_CONSTRAINTS_BUILD, CALCULATIONS_SORS_CROSSWALK_STAGES_FACTS_INHERIT, CALCULATIONS_SORS_CROSSWALK_STAGES_FACTS_RECONCILE, CALCULATIONS_SORS_CROSSWALK_STAGES_MODEL_COMPILE, CALCULATIONS_SORS_CROSSWALK_STAGES_MODEL_FEASIBILITY, CALCULATIONS_SORS_CROSSWALK_STAGES_MODEL_INPUTS, CALCULATIONS_SORS_CROSSWALK_STAGES_OBSERVATIONS_ASSEMBLE, CALCULATIONS_SORS_CROSSWALK_STAGES_VALUES_CERTIFY, CALCULATIONS_SORS_PRODUCTS_PRODUCT_RENDER, CALCULATIONS_SORS_PRODUCTS_VIEW_PREPARE, CALCULATIONS_SORS_SERIALIZATION_VALUE_DECODE, CALCULATIONS_SORS_SERIALIZATION_VALUE_ENCODE, CALCULATIONS_SORS_STAGES_BOUNDS_OPTIMIZE, CALCULATIONS_SORS_STAGES_BOUNDS_PROPAGATE, CALCULATIONS_SORS_STAGES_CONSTRAINTS_BUILD, CALCULATIONS_SORS_STAGES_FACTS_INHERIT, CALCULATIONS_SORS_STAGES_FACTS_RECONCILE, CALCULATIONS_SORS_STAGES_MODEL_COMPILE, CALCULATIONS_SORS_STAGES_MODEL_FEASIBILITY, CALCULATIONS_SORS_STAGES_MODEL_INPUTS, CALCULATIONS_SORS_STAGES_OBSERVATIONS_ASSEMBLE, CALCULATIONS_SORS_STAGES_VALUES_CERTIFY
+from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import CalculationSpec, CommandSpec, Applicability, ProductSpec
 from stratbox.actions.model.methods import MethodRef
 from .inputs.dependencies import DEPENDENCIES
@@ -15,40 +17,40 @@ SORS = CalculationSpec(
     commands={
         "command.value.encode": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.serialization:value_encode"),
-            applicability=Applicability()),
+            applicability=Applicability(), parameters=parameter_contracts(('max_bytes', 'max_cells')), direct_errors=CALCULATIONS_SORS_SERIALIZATION_VALUE_ENCODE),
         "command.value.decode": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.serialization:value_decode"),
-            applicability=Applicability()),
+            applicability=Applicability(), parameters=parameter_contracts(('max_bytes', 'max_cells', 'max_materialized_bytes')), direct_errors=CALCULATIONS_SORS_SERIALIZATION_VALUE_DECODE),
         "command.model.inputs": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:model_inputs"),
-            applicability=Applicability()),
+            applicability=Applicability(), parameters=parameter_contracts(('config',)), direct_errors=CALCULATIONS_SORS_STAGES_MODEL_INPUTS),
         "command.constraints.build": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:constraints_build"),
-            applicability=Applicability()),
+            applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_CONSTRAINTS_BUILD),
         "command.bounds.propagate": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:bounds_propagate"),
-            applicability=Applicability()),
+            applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_BOUNDS_PROPAGATE),
         "command.facts.inherit": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:facts_inherit"),
-            applicability=Applicability()),
+            applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_FACTS_INHERIT),
         "command.facts.reconcile": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:facts_reconcile"),
-            applicability=Applicability()),
+            applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_FACTS_RECONCILE),
         "command.model.compile": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:model_compile"),
-            applicability=Applicability()),
+            applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_MODEL_COMPILE),
         "command.model.feasibility": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:model_feasibility"),
-            applicability=Applicability()),
+            applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_MODEL_FEASIBILITY),
         "command.bounds.optimize": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:bounds_optimize"),
-            applicability=Applicability()),
+            applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_BOUNDS_OPTIMIZE),
         "command.values.certify": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:values_certify"),
-            applicability=Applicability()),
+            applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_VALUES_CERTIFY),
         "command.observations.assemble": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:observations_assemble"),
-            applicability=Applicability()),
+            applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_OBSERVATIONS_ASSEMBLE),
     },
 )
 
@@ -58,13 +60,13 @@ SORS_WORKBOOK = ProductSpec(
     inputs={"dataset": {"calculation": "cbr.sors", "scope": "certified_full_result"}},
     commands={
         "command.view.prepare": CommandSpec(MethodRef(
-            "stratbox.domains.cbr.calculations.sors.products:view_prepare")),
+            "stratbox.domains.cbr.calculations.sors.products:view_prepare"), parameters=parameter_contracts(('request',)), direct_errors=CALCULATIONS_SORS_PRODUCTS_VIEW_PREPARE),
         "command.product.render": CommandSpec(MethodRef(
-            "stratbox.domains.cbr.calculations.sors.products:product_render")),
+            "stratbox.domains.cbr.calculations.sors.products:product_render"), direct_errors=CALCULATIONS_SORS_PRODUCTS_PRODUCT_RENDER),
         "command.value.encode": CommandSpec(MethodRef(
-            "stratbox.domains.cbr.calculations.sors.serialization:value_encode")),
+            "stratbox.domains.cbr.calculations.sors.serialization:value_encode"), parameters=parameter_contracts(('max_bytes', 'max_cells')), direct_errors=CALCULATIONS_SORS_SERIALIZATION_VALUE_ENCODE),
         "command.value.decode": CommandSpec(MethodRef(
-            "stratbox.domains.cbr.calculations.sors.serialization:value_decode")),
+            "stratbox.domains.cbr.calculations.sors.serialization:value_decode"), parameters=parameter_contracts(('max_bytes', 'max_cells', 'max_materialized_bytes')), direct_errors=CALCULATIONS_SORS_SERIALIZATION_VALUE_DECODE),
     },
 )
 
@@ -74,17 +76,17 @@ SORS_CROSSWALK = CalculationSpec(
     inputs={"strict_result": {"calculation": "cbr.sors", "required": True}},
     semantics={"evidence_layer": "conditional_crosswalk", "input_scope": "full_coupled_model"},
     commands={
-        "command.model.inputs": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:model_inputs")),
-        "command.constraints.build": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:constraints_build")),
-        "command.bounds.propagate": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:bounds_propagate")),
-        "command.facts.inherit": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:facts_inherit")),
-        "command.facts.reconcile": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:facts_reconcile")),
-        "command.model.compile": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:model_compile")),
-        "command.model.feasibility": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:model_feasibility")),
-        "command.bounds.optimize": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:bounds_optimize")),
-        "command.values.certify": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:values_certify")),
-        "command.observations.assemble": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:observations_assemble")),
-        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.serialization:value_encode")),
-        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.serialization:value_decode")),
+        "command.model.inputs": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:model_inputs"), parameters=parameter_contracts(('config',)), direct_errors=CALCULATIONS_SORS_CROSSWALK_STAGES_MODEL_INPUTS),
+        "command.constraints.build": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:constraints_build"), direct_errors=CALCULATIONS_SORS_CROSSWALK_STAGES_CONSTRAINTS_BUILD),
+        "command.bounds.propagate": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:bounds_propagate"), direct_errors=CALCULATIONS_SORS_CROSSWALK_STAGES_BOUNDS_PROPAGATE),
+        "command.facts.inherit": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:facts_inherit"), direct_errors=CALCULATIONS_SORS_CROSSWALK_STAGES_FACTS_INHERIT),
+        "command.facts.reconcile": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:facts_reconcile"), direct_errors=CALCULATIONS_SORS_CROSSWALK_STAGES_FACTS_RECONCILE),
+        "command.model.compile": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:model_compile"), direct_errors=CALCULATIONS_SORS_CROSSWALK_STAGES_MODEL_COMPILE),
+        "command.model.feasibility": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:model_feasibility"), direct_errors=CALCULATIONS_SORS_CROSSWALK_STAGES_MODEL_FEASIBILITY),
+        "command.bounds.optimize": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:bounds_optimize"), direct_errors=CALCULATIONS_SORS_CROSSWALK_STAGES_BOUNDS_OPTIMIZE),
+        "command.values.certify": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:values_certify"), direct_errors=CALCULATIONS_SORS_CROSSWALK_STAGES_VALUES_CERTIFY),
+        "command.observations.assemble": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.crosswalk.stages:observations_assemble"), direct_errors=CALCULATIONS_SORS_CROSSWALK_STAGES_OBSERVATIONS_ASSEMBLE),
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.serialization:value_encode"), parameters=parameter_contracts(('max_bytes', 'max_cells')), direct_errors=CALCULATIONS_SORS_SERIALIZATION_VALUE_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.calculations.sors.serialization:value_decode"), parameters=parameter_contracts(('max_bytes', 'max_cells', 'max_materialized_bytes')), direct_errors=CALCULATIONS_SORS_SERIALIZATION_VALUE_DECODE),
     },
 )

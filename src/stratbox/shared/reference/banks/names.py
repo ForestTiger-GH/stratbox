@@ -104,6 +104,7 @@ def normalize_bank_spelling(name, placement: str='omit', case_mode: str='upper',
 
 @dataclass(frozen=True, slots=True)
 class BankNameResolution:
+    __semantic_type_id__ = 'reference.bank_name_resolution'
     raw_name: str
     normalized_name: str | None
     display_name: str | None

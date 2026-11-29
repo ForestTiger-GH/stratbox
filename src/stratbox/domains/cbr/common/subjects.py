@@ -1,4 +1,5 @@
 """Explicit subject presentation choices over already admitted coordinates."""
+from stratbox.shared.errors import StratboxValueError
 from collections.abc import Mapping
 
 from stratbox.shared.data.selection import SubjectChoice
@@ -9,7 +10,7 @@ def subject_choices(rows, parameters):
     if supplied is None:
         return None
     if isinstance(supplied, (str, bytes)):
-        raise ValueError("cbr.subject_selection_invalid")
+        raise StratboxValueError("cbr.subject_selection_invalid")
     observed = {}
     for row in rows:
         observed.setdefault(str(row["subject"]), set()).add(str(row["subject_namespace"]))
@@ -22,11 +23,11 @@ def subject_choices(rows, parameters):
         elif isinstance(value, str) and len(observed.get(value, ())) == 1:
             choice = SubjectChoice(next(iter(observed[value])), value)
         else:
-            raise ValueError("cbr.subject_namespace_required")
+            raise StratboxValueError("cbr.subject_namespace_required")
         choices.append(choice)
     keys = [(choice.namespace, choice.subject_id) for choice in choices]
     if len(keys) != len(set(keys)):
-        raise ValueError("cbr.subject_selection_duplicate")
+        raise StratboxValueError("cbr.subject_selection_duplicate")
     return tuple(choices)
 
 

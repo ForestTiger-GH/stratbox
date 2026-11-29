@@ -21,7 +21,11 @@ from stratbox.domains.cbr.products import actions
 from stratbox.domains.cbr.products.specifications import ESCROW_CONTENT
 from stratbox.domains.cbr.methods.tables.project_finance.columns import resolve_indicator_spec_by_header
 from stratbox.domains.cbr.products.project_finance.pivots import build_escrow_pivot
-from stratbox.shared.data.values import Assessment, Material, SourceDataset, WorkbookEvidence, fingerprint
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.physical import WorkbookEvidence
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.evidence import SourcePayload
 
 SERIES = "cbr.project_finance.escrow"

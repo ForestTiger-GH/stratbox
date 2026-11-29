@@ -50,7 +50,7 @@ is separate from complete historical coverage and confirmed source absence.
 
 ```python
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 
 with StrategyBox() as box:
     result = box.invoke(
@@ -149,5 +149,5 @@ transport provenance; a supplied source label alone establishes neither.
 
 Implementation is identified by the repository revision. Content hashes identify
 actual evidence. Domain settings, source records and numerical rules carry no
-independent release counters. See the [binding reference](minfin-capability-migration.md)
+independent release counters. See the [binding reference](minfin-action-migration.md)
 and [common invocation lifecycle](action-session.md).

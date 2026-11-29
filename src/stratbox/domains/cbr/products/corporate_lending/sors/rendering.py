@@ -4,7 +4,7 @@ import math
 import re
 from dataclasses import asdict
 from stratbox.core.storage.bytes import OutputBuffer
-from stratbox.shared.data.values import EncodedProduct
+from stratbox.shared.data.products import EncodedProduct
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 from datetime import date, datetime
 from typing import Any

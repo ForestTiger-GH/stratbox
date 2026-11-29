@@ -9,6 +9,7 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, slots=True)
 class FormViews:
+    __semantic_type_id__ = 'domain.cbr.products.reporting_forms.contracts.form_views'
     form: str
     profile: str
     sheets: Mapping[str, DataFrame]

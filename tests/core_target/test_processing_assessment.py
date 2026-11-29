@@ -9,7 +9,9 @@ from stratbox.shared.data.processing import (SourceStateKey, SourceObservation, 
     StateProjectionCheckpoint, SourceStateSnapshot, ProcessingRequirement, ProcessingGoal, ProcessingBasis,
     ReferenceAvailability, ProcessingPolicy, retained_reference_identity)
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
-from stratbox.shared.data.values import Assessment, ByteIdentity, ImmutableMaterialRef
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 
 
 NOW = datetime(2026, 1, 10, tzinfo=timezone.utc)

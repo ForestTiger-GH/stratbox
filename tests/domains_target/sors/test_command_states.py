@@ -105,8 +105,9 @@ def test_only_repository_release_is_manually_versioned():
 def test_certification_requires_successful_global_feasibility_even_without_optimization(state):
     failed = stages.SorsFeasibilityAssessment("problem", state.fingerprint,
         SimpleNamespace(status="INFEASIBLE", feasibility=SimpleNamespace(success=False)))
-    with pytest.raises(ValueError, match="global_feasibility_required:INFEASIBLE"):
+    with pytest.raises(ValueError, match="sors.global_feasibility_required") as failure:
         stages.values_certify({"state": state, "feasibility": failed}, None, None)
+    assert failure.value.context == {"subject": "INFEASIBLE"}
 
 
 def test_continuation_fingerprint_covers_pending_updates_and_fuse_progress(state):

@@ -1,4 +1,5 @@
 """Output ownership accounts for buffer bodies and nested object-cell payloads."""
+from plan_helpers import authored_plan
 import numpy as np
 import pandas as pd
 import pytest
@@ -17,12 +18,12 @@ def large_buffer(inputs, settings, context):
 def test_output_buffer_cannot_bypass_the_boundary_budget():
     command = BoundCommand('command.test.buffer', MethodRef(__name__ + ':large_buffer'),
         None, {}, {'value': PortContract('buffer', memoryview)})
-    plan = PreparedPlan('test', (CommandTask('work', command, {}),), (),
-        {'value': ValueRef('work')}, 'test', 'build')
+    plan = authored_plan(PreparedPlan('test', (CommandTask('work', command, {}),), (),
+        {'value': ValueRef('work')}, 'test', 'build'))
     with ExecutionService(settings=ExecutionSettings(run_limits=ExecutionBudget(output_bytes=1024))) as service:
         result = service.run(plan)
         assert result.outcome == 'failed' and not result.outputs
-        assert 'budget.output_bytes' in result.diagnostics
+        assert 'budget.output_bytes' in result.diagnostic_codes
 
 
 @pytest.mark.parametrize('kind', ['numpy', 'dataframe', 'series'])

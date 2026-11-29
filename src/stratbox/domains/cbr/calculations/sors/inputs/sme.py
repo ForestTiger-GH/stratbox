@@ -1,4 +1,5 @@
 """Model projections of reusable national and regional SME source observations."""
+from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.evidence import SourcePayload
 import pandas as pd
 from stratbox.domains.cbr.calculations.sors.publication import RoundingPolicy
@@ -18,7 +19,7 @@ def parse_sme_national_totals(source, as_of_date, policy):
     out["geography_raw"] = "РОССИЙСКАЯ ФЕДЕРАЦИЯ"
     out["geography_kind"] = "country_total"
     if len(out) != 12 or set(out["portfolio_scope"]) != {"SME", "SME_IE"}:
-        raise ValueError("sors.sme_national_scope_invalid")
+        raise StratboxValueError("sors.sme_national_scope_invalid")
     return canonicalize_observations(out, policy, source_role="STRICT_NATIONAL_SME_TOTALS")
 
 
@@ -55,7 +56,7 @@ def parse_sme_national_okved2(
 
 def parse_sme_regional_totals(source, as_of_date, policy, geography_nodes, *, portfolio_scope, source_series):
     if portfolio_scope not in {"SME", "SME_IE"}:
-        raise ValueError("sors.sme_scope_invalid")
+        raise StratboxValueError("sors.sme_scope_invalid")
     from stratbox.domains.cbr.calculations.sors.inputs.regional_totals import align_regional_records
     out = align_regional_records(source_records(source, as_of_date, source_series), geography_nodes)
     out["portfolio_scope"] = portfolio_scope

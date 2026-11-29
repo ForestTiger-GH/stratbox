@@ -1,5 +1,6 @@
 """Replay accepted evidence into source-state storage without owning effects."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from collections.abc import Mapping
 from dataclasses import replace
@@ -7,44 +8,17 @@ from dataclasses import replace
 from stratbox.shared.data.journal import JournalPage
 from stratbox.shared.data.processing import SourceStateKey, SourceObservation, RetainedOutput
 from stratbox.shared.data.source_context import SourceUse
-from stratbox.shared.data.values import ImmutableMaterialRef, SnapshotRef, Assessment, fingerprint
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.datasets.models import SnapshotRef
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def output_stage(action_id, output_name=None):
-    direct = {
-        'command.material.fetch': {'material': 'raw'},
-        'command.material.read': {'material': 'raw'},
-        'command.material.receive': {'reference': 'raw'},
-        'command.material.inspect': {'inspection': 'inspection'},
-        'command.material.identify': {'material': 'original'},
-        'command.archive.unpack': {'members': 'raw'},
-        'command.table.extract': {'tables': 'tables'},
-        'command.table.interpret': {'dataset': 'observations'},
-        'command.observations.validate': {'dataset': 'observations'},
-        'command.observations.merge': {'dataset': 'observations'},
-        'command.observations.select': {'dataset': 'observations'},
-        'command.observations.resolve_revisions': {'dataset': 'observations'},
-        'command.observations.assemble': {'dataset': 'observations'},
-        'command.view.prepare': {'view': 'view'},
-        'command.product.render': {'product': 'representation'},
-        'command.value.encode': {'representation': 'representation'},
-        'command.dbf.export_csv': {'csv': 'representation', 'evidence': 'representation'},
-        'command.archive.pack': {'material': 'archive'},
-        'command.artifact.commit': {'reference': 'retained'},
-        'command.dataset.ingest': {'reference': 'retained'},
-        'command.artifact.materialize': {'receipt': 'delivery'},
-        'command.timeseries.partition': {'items': 'calculation'},
-        'command.timeseries.prepare': {'series': 'calculation'},
-        'command.timeseries.adjust': {'adjustment': 'calculation'},
-    }
-    if action_id in direct:
-        return direct[action_id].get(output_name)
-    if action_id in {'command.workbook.decode', 'command.dbf.decode', 'command.csv.decode',
-                         'command.json.decode', 'command.document.decode'}:
-        return 'physical' if output_name == 'physical' else None
-    if action_id.startswith(('command.calculate.', 'command.calculation.')):
-        return 'calculation' if output_name == 'dataset' else None
-    return None
+    """Resolve the authored data stage; execution stages are separate metadata."""
+    from stratbox.actions.catalog import standard_action_catalog
+    definition = standard_action_catalog().definitions.get(action_id)
+    return definition.data_stages.get(output_name) if definition is not None else None
 
 
 def _observation(data, fact):
@@ -60,7 +34,7 @@ def _observation(data, fact):
 
 def project_page(page):
     if not isinstance(page, JournalPage) or page.filters:
-        raise ValueError('source_state.unfiltered_page_required')
+        raise StratboxValueError('source_state.unfiltered_page_required')
     records, authority, links = [], [], []
     for fact in page.facts:
         data = fact.data
@@ -87,7 +61,7 @@ def project_page(page):
         persistent = data.get('persistent') is True and isinstance(reference, (ImmutableMaterialRef, SnapshotRef))
         if persistent and getattr(reference, 'accepted_value_id', None):
             links.append((reference.accepted_value_id, reference, fact.sequence))
-        stage = output_stage(action_id, fact.output_name or data.get('output_name'))
+        stage = data.get('data_stage') or output_stage(action_id, fact.output_name or data.get('output_name'))
         if stage is None:
             continue
         uses = tuple(use for use in data.get('source_uses', ()) if isinstance(use, SourceUse))
@@ -119,21 +93,21 @@ class SourceStateIndex:
     def advance(self, journal, *, max_pages=10, page_limit=1000):
         if (type(max_pages) is not int or not 1 <= max_pages <= 1000
                 or type(page_limit) is not int or not 1 <= page_limit <= 10000):
-            raise ValueError('source_state.advance_limit_invalid')
+            raise StratboxValueError('source_state.advance_limit_invalid')
         journal_checkpoint = journal.checkpoint()
         checkpoint = self.store.checkpoint(journal_checkpoint.stream_id)
         applied = checkpoint.applied_through if checkpoint else 0
         if checkpoint is None and journal_checkpoint.retained_after:
-            raise ValueError('source_state.history_missing')
+            raise StratboxValueError('source_state.history_missing')
         if applied < journal_checkpoint.retained_after:
-            raise ValueError('source_state.checkpoint_expired')
+            raise StratboxValueError('source_state.checkpoint_expired')
         registered = journal_checkpoint.consumers.get(self.consumer_id)
         if registered is None:
             cursor = journal.register_consumer(self.consumer_id, after=applied)
         else:
             cursor = journal.register_consumer(self.consumer_id, after=registered)
         if cursor > applied:
-            raise ValueError('source_state.acknowledgement_ahead')
+            raise StratboxValueError('source_state.acknowledgement_ahead')
         for _ in range(max_pages):
             page = journal.read_page(after=cursor, limit=page_limit, scan_limit=page_limit)
             records, authority, links = project_page(page)

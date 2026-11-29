@@ -11,7 +11,8 @@ import pytest
 
 from stratbox.shared.identity import ByteIdentity, canonical_manifest_bytes
 from stratbox.shared.evidence import SourcePayload, UsedInputReceipt, AcquiredSource, AcquisitionReceipt
-from stratbox.shared.data.values import SourceDataset, fingerprint
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.observations import SubjectRef, MetricRef, PeriodRef, Observation
 
 

@@ -3,7 +3,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 import pytest
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material, Assessment
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.coverage import SnapshotCoverage, CoverageDimension
 from stratbox.shared.identity import ByteIdentity
 

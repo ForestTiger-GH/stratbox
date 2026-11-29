@@ -1,10 +1,12 @@
 """Detached, immutable facts and certified contiguous journal scan values."""
+from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from types import MappingProxyType
 from typing import Mapping
-from stratbox.shared.data.values import canonical_tree, restore_tree
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.portable import restore_tree
 
 def _freeze(value):
     if value is None or type(value) in (str, int, bool, float, bytes) or isinstance(value, (Decimal, date, time, timedelta)):
@@ -17,24 +19,25 @@ def _freeze(value):
         return frozenset(_freeze(part) for part in value)
     if is_dataclass(value) and not isinstance(value, type) and getattr(type(value), "__dataclass_params__").frozen:
         return replace(value, **{item.name: _freeze(getattr(value, item.name)) for item in fields(value)})
-    raise ValueError("journal.data_immutable_metadata_required")
+    raise StratboxValueError("journal.data_immutable_metadata_required")
 
 
 def _snapshot(data):
     if not isinstance(data, Mapping) or any(not isinstance(key, str) for key in data):
-        raise ValueError("journal.data_mapping_required")
+        raise StratboxValueError("journal.data_mapping_required")
     # The portable decoder admits a fixed vocabulary; artifacts never import classes.
     return _freeze(restore_tree(canonical_tree(dict(data))))
 
 
 def _integer(value, code, *, minimum=0, maximum=None):
     if type(value) is not int or value < minimum or maximum is not None and value > maximum:
-        raise ValueError(code)
+        raise StratboxValueError(code)
     return value
 
 
 @dataclass(frozen=True)
 class JournalFact:
+    __semantic_type_id__ = 'data.journal_fact'
     sequence: int
     kind: str
     run_id: str
@@ -50,15 +53,16 @@ class JournalFact:
     def __post_init__(self):
         _integer(self.sequence, "journal.sequence_invalid", minimum=1)
         if not isinstance(self.kind, str) or not self.kind or not isinstance(self.run_id, str):
-            raise ValueError("journal.fact_identity_invalid")
+            raise StratboxValueError("journal.fact_identity_invalid")
         if not isinstance(self.occurred_at, datetime):
-            raise ValueError("journal.fact_time_invalid")
+            raise StratboxValueError("journal.fact_time_invalid")
         object.__setattr__(self, "data", _snapshot(self.data))
 
 
 @dataclass(frozen=True)
 class JournalPage:
     """A confirmed contiguous scan; filters may exclude facts inside its range."""
+    __semantic_type_id__ = 'data.journal_page'
     stream_id: str
     after: int
     scanned_through: int
@@ -69,22 +73,22 @@ class JournalPage:
 
     def __post_init__(self):
         if not isinstance(self.stream_id, str) or not self.stream_id:
-            raise ValueError("journal.page_stream_required")
+            raise StratboxValueError("journal.page_stream_required")
         if any(type(value) is not int for value in (self.after, self.scanned_through, self.tail, self.retained_after)) or not 0 <= self.retained_after <= self.after <= self.scanned_through <= self.tail:
-            raise ValueError("journal.invalid_page_range")
+            raise StratboxValueError("journal.invalid_page_range")
         facts = tuple(self.facts)
         if any(not isinstance(fact, JournalFact) or fact.stream_id != self.stream_id for fact in facts):
-            raise ValueError("journal.invalid_page_facts")
+            raise StratboxValueError("journal.invalid_page_facts")
         sequences = tuple(fact.sequence for fact in facts)
         if sequences != tuple(sorted(set(sequences))) or any(not self.after < sequence <= self.scanned_through for sequence in sequences):
-            raise ValueError("journal.invalid_page_facts")
+            raise StratboxValueError("journal.invalid_page_facts")
         filters = _snapshot(self.filters)
         if set(filters) - {"run_id"} or "run_id" in filters and (not isinstance(filters["run_id"], str) or not filters["run_id"]):
-            raise ValueError("journal.page_filter_invalid")
+            raise StratboxValueError("journal.page_filter_invalid")
         if filters and any(fact.run_id != filters["run_id"] for fact in facts):
-            raise ValueError("journal.page_filter_conflict")
+            raise StratboxValueError("journal.page_filter_conflict")
         if not filters and sequences != tuple(range(self.after + 1, self.scanned_through + 1)):
-            raise ValueError("journal.page_coverage_gap")
+            raise StratboxValueError("journal.page_coverage_gap")
         object.__setattr__(self, "facts", facts)
         object.__setattr__(self, "filters", filters)
 
@@ -95,6 +99,7 @@ class JournalPage:
 
 @dataclass(frozen=True)
 class JournalCheckpoint:
+    __semantic_type_id__ = 'data.journal_checkpoint'
     stream_id: str
     retained_after: int
     archived_through: int

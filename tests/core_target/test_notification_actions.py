@@ -58,7 +58,7 @@ def test_sequence_gap_is_a_rejected_state_transaction_not_an_unknown_write():
     with StrategyBox(providers={'notification_state':state}) as box:
         result=box.invoke('command.notification.prepare',inputs={'facts':source[1:]})
         assert result.outcome=='failed',result.diagnostics
-        assert any('state_rejected' in code for code in result.diagnostics)
+        assert any('state_rejected' in code for code in result.diagnostic_codes)
         assert state.checkpoint() is None and not state.pending()
 
 
@@ -107,7 +107,7 @@ def test_channel_scope_is_required_before_handoff():
     with StrategyBox(providers={'notification':channel}) as box:
         result=box.invoke('command.notification.deliver',inputs={'intent':{'id':'unscoped','payload':{}}})
         assert result.outcome=='failed' and not channel.calls
-        assert any('channel_scope_required' in code for code in result.diagnostics)
+        assert any('channel_scope_required' in code for code in result.diagnostic_codes)
 
 
 def test_binding_scope_survives_unwrapping_and_blocks_foreign_channel_reuse():

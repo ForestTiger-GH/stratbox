@@ -1,7 +1,8 @@
 """Content identities of trusted callable code and its reachable helpers."""
+from stratbox.shared.errors import StratboxTypeError
 from types import BuiltinFunctionType, CodeType, FunctionType, ModuleType
 
-from stratbox.shared.data.values import fingerprint
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def _code(code):
@@ -19,7 +20,7 @@ def code_identity(method):
         if (not isinstance(method, BuiltinFunctionType)
                 or getattr(method, '__self__', None) is not None
                 and not isinstance(method.__self__, ModuleType)):
-            raise TypeError('reuse.opaque_callable_state')
+            raise StratboxTypeError('reuse.opaque_callable_state')
     root = getattr(method, "__module__", "").split(".")[0]
     seen, records = set(), []
     def visit(function):

@@ -1,4 +1,5 @@
 """Physical sharing cannot substitute for a logical scientific competence gate."""
+from plan_helpers import authored_plan
 from dataclasses import replace
 from threading import Event
 
@@ -26,10 +27,10 @@ def test_declared_scientific_limit_blocks_both_completed_reuse_and_inflight_join
     command = BoundCommand('command.test.scientific', MethodRef(__name__ + ':evaluate'), {},
         {'value': PortContract('number', int)}, {'value': PortContract('number', int)},
         reuse=ReuseContract())
-    ready = PreparedPlan('test', (CommandTask('work', command, {'value': 7}),), (),
-        {'value': ValueRef('work')}, 'test', 'test')
-    blocked = replace(ready, tasks=(replace(ready.tasks[0], command=replace(command,
-        scientific_limitations=('required_scientific_model',))),))
+    ready = authored_plan(PreparedPlan('test', (CommandTask('work', command, {'value': 7}),), (),
+        {'value': ValueRef('work')}, 'test', 'test'))
+    blocked = authored_plan(replace(ready, tasks=(replace(ready.tasks[0], command=replace(command,
+        scientific_limitations=('required_scientific_model',))),)))
     with ExecutionService() as service:
         first = service.submit(ready)
         try:
@@ -39,7 +40,9 @@ def test_declared_scientific_limit_blocks_both_completed_reuse_and_inflight_join
                 assert first.result(2).outcome == 'succeeded'
             with service.submit(blocked).result(2) as result:
                 assert result.outcome == 'failed'
-                assert result.diagnostics == ('scientific.binding_unavailable:required_scientific_model',)
+                assert 'scientific.binding_unavailable' in result.diagnostic_codes
+                assert any(item.context.get('subject') == 'required_scientific_model'
+                    for item in result.diagnostics if item.code == 'scientific.binding_unavailable')
                 assert not result.outputs
             assert len(CALLS) == 1
         finally:

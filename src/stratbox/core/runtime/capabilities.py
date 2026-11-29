@@ -1,6 +1,7 @@
 """Metadata and explicit selection for capabilities of trusted adapters."""
 
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import dataclass, field
 import re
@@ -40,7 +41,7 @@ class ProviderSelection:
 
     def __post_init__(self) -> None:
         if self.provider_id is None and self.scope_id is None:
-            raise ValueError("provider.selection_required")
+            raise StratboxValueError("provider.selection_required")
         for value in (self.provider_id, self.scope_id):
             if value is not None:
                 _identifier(value)
@@ -66,10 +67,8 @@ class ProviderBinding:
             raise ValueError("Ready capability requires a provider")
 
 
-class BindingError(ValueError):
-    @property
-    def code(self) -> str:
-        return self.args[0]
+class BindingError(StratboxValueError):
+    """A typed provider selection failure."""
 
 
 def select_provider(
@@ -91,7 +90,7 @@ def select_provider(
         raise BindingError("provider.binding_conflict")
     binding = candidates[0]
     if binding.readiness not in {"ready", "degraded"}:
-        raise BindingError(f"provider.{binding.readiness}")
+        raise BindingError('provider.not_configured' if binding.readiness=='not_configured' else 'provider.unavailable')
     if not requirement.guarantees <= binding.capability.guarantees:
         raise BindingError("provider.guarantee_missing")
     return binding

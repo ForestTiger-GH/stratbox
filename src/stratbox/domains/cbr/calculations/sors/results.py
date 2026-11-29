@@ -22,6 +22,7 @@ def _empty_frame():
 
 @dataclass(frozen=True, slots=True)
 class SorsRunSummary:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.results.sors_run_summary'
     dataset_id: str
     strict_model_id: str
     execution_run_id: str
@@ -62,6 +63,7 @@ class SorsRunSummary:
 
 @dataclass(frozen=True)
 class SorsRestorationResult:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.results.sors_restoration_result'
     source_grid: pd.DataFrame
     source_manifest_grid: pd.DataFrame
     validation_grid: pd.DataFrame
@@ -98,6 +100,7 @@ class SorsRestorationResult:
 
 @dataclass(frozen=True)
 class SorsCrosswalkResult:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.results.sors_crosswalk_result'
     regional_okved2_grid: pd.DataFrame
     crosswalk_bounds_grid: pd.DataFrame
     crosswalk_facts_grid: pd.DataFrame

@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import pytest
 
-from stratbox.shared.data.values import fingerprint
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.domains.cbr.methods.actions.workbook_comparison import compare_workbooks
 from .test_workbook_replay import action, flake, interpret, prepare, replay, workbook
 

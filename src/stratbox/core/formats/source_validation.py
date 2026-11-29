@@ -1,6 +1,6 @@
 """Report bounded source validation facts without copying source values into events."""
 
-import re
+from stratbox.shared.errors import StratboxError
 
 from stratbox.shared.evidence import SourcePayload, UsedInputReceipt
 
@@ -30,16 +30,12 @@ def decode_html(payload: SourcePayload) -> str:
 
 
 def source_failure(error: Exception) -> OperationFailure:
-    # Source validators carry fixed uppercase reason codes. Their optional
-    # text after a colon can contain source data and stays out of diagnostics.
-    reason = str(error).split(":", 1)[0]
-    if re.fullmatch(r"[A-Z][A-Z0-9_]{0,90}", reason):
-        return OperationFailure(f"source.{reason.lower()}")
-    if re.fullmatch(r"archive\.[a-z_]{1,64}", reason):
-        if reason in {
-            "archive.rar_provider_missing",
-            "archive.rar_extractor_unavailable",
-        }:
-            return OperationFailure("provider.capability_missing")
-        return OperationFailure(reason)
-    return OperationFailure("source.content_invalid")
+    if isinstance(error,StratboxError):
+        if error.code in {'archive.rar_provider_missing','archive.rar_extractor_unavailable'}:
+            failure = OperationFailure('provider.capability_missing')
+        else:
+            failure = OperationFailure(error.ref,context=error.context)
+    else:
+        failure = OperationFailure('source.content_invalid')
+    failure.__cause__ = error
+    return failure

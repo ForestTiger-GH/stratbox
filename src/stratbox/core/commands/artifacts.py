@@ -8,8 +8,10 @@ from stratbox.core.execution.service import ExecutionFailure
 from stratbox.core.execution.errors import error_code
 from stratbox.core.storage.filestore import MutationRejected
 from stratbox.core.storage.readable import copy_stream
-from stratbox.shared.data.materials import NamedEffectIntent, NamedMaterialReceipt
-from stratbox.shared.data.values import Assessment, ImmutableMaterialRef, fingerprint
+from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
 from ._physical import material_properties, open_material, physical_material
 from ._settings import _option
@@ -32,10 +34,10 @@ def _destination(value):
     return str(value)
 
 
-def _settled(receipt, prefix="storage"):
+def _settled(receipt):
     if receipt.status != "confirmed":
-        raise ExecutionFailure(prefix + "." + receipt.status,
-                               outcome="unknown" if receipt.status == "unknown" else "failed")
+        raise ExecutionFailure('storage.outcome_unknown' if receipt.status == 'unknown' else 'storage.rejected',
+            outcome="unknown" if receipt.status == "unknown" else "failed",cause_refs=receipt.diagnostic_refs)
 
 
 def _copy_source(value, stream, context, identity):

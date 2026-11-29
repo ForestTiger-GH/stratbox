@@ -1,4 +1,5 @@
 """Explicit, bounded retention for the source projection's independent lifetime."""
+from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass
 
 
@@ -25,7 +26,7 @@ class SourceStateRetention:
                 or self.disposition not in {'archive', 'discard'}
                 or type(self.limit) is not int or not 1 <= self.limit <= 10000
                 or type(self.retire_persistent) is not bool):
-            raise ValueError('source_state.retention_invalid')
+            raise StratboxValueError('source_state.retention_invalid')
         ids = tuple(self.protected_accepted_ids)
         retired = tuple(self.retire_current_accepted_ids)
         authority = tuple(tuple(value) for value in self.protected_authority)
@@ -33,7 +34,7 @@ class SourceStateRetention:
                 or any(not isinstance(value, str) or not value for value in (*ids, *retired))
                 or any(len(value) != 2 or value[0] not in {'certificate', 'source_use', 'acquisition'}
                        or not isinstance(value[1], str) or not value[1] for value in authority)):
-            raise ValueError('source_state.retention_pins_invalid')
+            raise StratboxValueError('source_state.retention_pins_invalid')
         object.__setattr__(self, 'protected_accepted_ids', ids)
         object.__setattr__(self, 'protected_authority', authority)
         object.__setattr__(self, 'retire_current_accepted_ids', tuple(dict.fromkeys(retired)))
@@ -55,7 +56,7 @@ class SourceStateMaintenance:
 def record_authority(value):
     """Index the evidence reachable from a projected record once at ingress."""
     from stratbox.shared.data.processing import SourceObservation, RetainedOutput
-    from stratbox.shared.data.values import fingerprint
+    from stratbox.shared.data.codecs.identity import fingerprint
     if isinstance(value, SourceObservation):
         return (('acquisition', value.evidence_identity),)
     if isinstance(value, RetainedOutput):

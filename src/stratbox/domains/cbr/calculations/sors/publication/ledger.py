@@ -27,6 +27,7 @@ class SorsPublicationLedger:
     premise required for the fact, so feedback through interval closure can never
     upgrade source-preserving/optimized selections into apparently strict facts.
     """
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.publication.ledger.sors_publication_ledger'
 
     _records: list[dict[str, object]] = field(default_factory=list)
     _events: list[dict[str, object]] = field(default_factory=list)

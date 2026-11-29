@@ -1,11 +1,15 @@
 """Explicit immutable dependency restoration with its own durable occurrence."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import replace
 import json
 from pathlib import Path
 
-from stratbox.shared.data.values import ImmutableMaterialRef, SnapshotRef, restore_tree, fingerprint
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.datasets.models import SnapshotRef
+from stratbox.shared.data.codecs.portable import restore_tree
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
 from stratbox.core.storage.readable import open_provider, scan_identity, copy_stream
 from .packages import RecoveryLimits, validate_recovery_package, _relative, _file_identity
@@ -25,7 +29,7 @@ def restore_recovery_artifacts(directory, *, providers, state_directory, occurre
     from stratbox.core.execution.effect_evidence import admit_evidence, evidence_summary
     from stratbox.core.commands._storage import _provider_scope
     if not isinstance(occurrence_id, str) or not occurrence_id or len(occurrence_id) > 1024:
-        raise ValueError('recovery.occurrence_required')
+        raise StratboxValueError('recovery.occurrence_required')
     root, limits = Path(directory).resolve(), limits or RecoveryLimits()
     manifest = validate_recovery_package(root, limits=limits)
     ledger = FileEffectState(state_directory)
@@ -34,32 +38,32 @@ def restore_recovery_artifacts(directory, *, providers, state_directory, occurre
         while raw := index.readline(1024**2 + 1):
             count += 1; size += len(raw)
             if len(raw) > 1024**2 or count > limits.max_files or size > limits.max_index_bytes:
-                raise ValueError('recovery.dependency_index_limit')
+                raise StratboxValueError('recovery.dependency_index_limit')
             item = json.loads(raw)
             reference = restore_tree(item['reference'])
             expected = ByteIdentity(item['sha256'], item['size'])
             incoming = _relative(root, item['path'])
             if _file_identity(incoming, limits.max_file_bytes) != expected:
-                raise ValueError('recovery.dependency_identity_conflict')
+                raise StratboxValueError('recovery.dependency_identity_conflict')
             dataset_provider = None
             if isinstance(reference, ImmutableMaterialRef):
                 provider = providers.get('filestore')
                 if (provider is None or reference.provider_scope != _provider_scope(provider, reference.location)
                         or expected != reference.identity):
-                    raise ValueError('recovery.artifact_scope_mismatch')
+                    raise StratboxValueError('recovery.artifact_scope_mismatch')
                 location = reference.location
             elif isinstance(reference, SnapshotRef):
                 dataset_provider = providers.get('datasets')
                 if (dataset_provider is None or reference.provider_id != getattr(dataset_provider, 'provider_id', None)
                         or reference.provider_scope != getattr(dataset_provider, 'scope_id', None)):
-                    raise ValueError('recovery.dataset_scope_mismatch')
+                    raise StratboxValueError('recovery.dataset_scope_mismatch')
                 provider, location = getattr(dataset_provider, 'store', None), reference.snapshot_id
             else:
-                raise ValueError('recovery.reference_invalid')
+                raise StratboxValueError('recovery.reference_invalid')
             if (not getattr(provider, 'immutable_content', False)
                     or not callable(getattr(provider, 'stage_write', None))
                     or Path(location).name != expected.sha256):
-                raise ValueError('recovery.immutable_restore_provider_required')
+                raise StratboxValueError('recovery.immutable_restore_provider_required')
             effect_id = fingerprint(('recovery.immutable.restore', manifest['package_id'], occurrence_id,
                                      fingerprint(reference)))
             if isinstance(reference, ImmutableMaterialRef):
@@ -77,9 +81,9 @@ def restore_recovery_artifacts(directory, *, providers, state_directory, occurre
                     with open_provider(provider, location) as stream:
                         actual = scan_identity(stream, limit=expected.size)
                 except FileNotFoundError:
-                    raise ValueError('recovery.new_restore_occurrence_required') from None
+                    raise StratboxValueError('recovery.new_restore_occurrence_required') from None
                 if actual != expected:
-                    raise ValueError('recovery.new_restore_occurrence_required')
+                    raise StratboxValueError('recovery.new_restore_occurrence_required')
                 existing += 1
                 continue
             # Atomic immutable creation makes replay safe even if a process died
@@ -88,10 +92,10 @@ def restore_recovery_artifacts(directory, *, providers, state_directory, occurre
                 copy_stream(source, stage.stream, expected=expected, limit=expected.size)
                 created = stage.commit('immutable', None)
                 if type(created) is not bool:
-                    raise ValueError('recovery.commit_acknowledgement_invalid')
+                    raise StratboxValueError('recovery.commit_acknowledgement_invalid')
             with open_provider(provider, location) as stream:
                 if scan_identity(stream, limit=expected.size) != expected:
-                    raise ValueError('recovery.immutable_content_conflict')
+                    raise StratboxValueError('recovery.immutable_content_conflict')
             if dataset_provider is not None:
                 dataset_provider.query(reference, None)
             admitted = admit_evidence(claim, action_reference, source='action')

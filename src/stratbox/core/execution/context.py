@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import replace
 from time import monotonic
 
-from stratbox.shared.data.values import fingerprint
+from stratbox.shared.data.codecs.identity import fingerprint
 from .errors import ExecutionFailure
 from .owned_values import _isolate
 
@@ -51,6 +51,7 @@ class CommandContext:
     def __init__(self, service, run, task, inputs):
         self.service, self.run, self.task = service, run, task
         self.run_id, self.task_id = run.run_id, task.spec.task_id
+        self.action_id = task.spec.command.id
         self.parameters = _isolate(task.bound_parameters,
             max_bytes=service.settings.max_retained_bytes)
         self.target = _isolate(task.spec.command.target if task.spec.command.target is not None else getattr(run.plan, "target", None),
@@ -63,6 +64,10 @@ class CommandContext:
 
     def spend(self, resource, amount):
         self.budget.charge(resource, amount)
+
+    @property
+    def binding(self):
+        return self.task.binding or self.run.binding
 
     def remaining_seconds(self):
         self.checkpoint()
@@ -110,13 +115,17 @@ class CommandContext:
 
     def provider(self, role):
         declared = self.task.spec.command.required_providers | self.task.spec.command.optional_providers
-        if role not in declared: raise ExecutionFailure("provider.undeclared:" + role)
-        return self.service.resolve_provider(role)
+        if role not in declared: raise ExecutionFailure('provider.undeclared', context={"subject": role})
+        return self.service.resolve_bound_provider(self.run, role, self.task)
 
     def checkpoint(self):
         self.budget.checkpoint()
-        if self.service.state == "failed": raise ExecutionFailure("execution.coordinator_failed")
-        if self.run.journal_failed: raise ExecutionFailure("journal.publication_failed")
+        if self.service.state == "failed":
+            raise ExecutionFailure(self.service.failure or 'execution.coordinator_failed')
+        if self.run.journal_failed:
+            primary = next((item for item in self.run.diagnostics
+                if item.code == 'journal.publication_failed' and item.cause_refs),None)
+            raise ExecutionFailure(primary or 'journal.publication_failed')
         if self.run.deadline is not None and monotonic() >= self.run.deadline and not self.service._producer_needed(self.task):
             raise ExecutionFailure("execution.deadline", outcome="cancelled")
         # A shared producer is cancelled only when all its consumers detach.
@@ -128,6 +137,11 @@ class CommandContext:
 
     def use(self, evidence):
         self.evidence.append(evidence)
+
+    def diagnostic(self, error, *, stage='command'):
+        """Retain a caught command failure before continuing a qualified result."""
+        with self.service._condition:
+            return self.service._record_failure(self.run,error,self.task,stage=stage)
 
     def stage(self, **properties):
         """Create complete temporary bytes under this physical producer."""
@@ -159,7 +173,7 @@ class CommandContext:
 
     def effect(self, kind, effect_id, action, *, reconcile=None, resource=None, intent=None):
         if kind not in self.task.spec.command.effects:
-            raise ExecutionFailure("effect.undeclared:" + kind)
+            raise ExecutionFailure('effect.undeclared', context={"subject": kind})
         try:
             receipt = self.service._effect(self, kind, effect_id, action, reconcile, resource, intent)
         finally:

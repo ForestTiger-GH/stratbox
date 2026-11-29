@@ -1,11 +1,13 @@
 """Conditional crosswalk actions on the standard constrained-model route."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from stratbox.domains.cbr.calculations.sors.fingerprints import implementation_fingerprint
 from dataclasses import dataclass, field, replace
 from contextlib import nullcontext
 from copy import deepcopy
 import pandas as pd
-from stratbox.shared.data.values import Assessment, DerivedDataset
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import DerivedDataset
 from stratbox.domains.cbr.calculations.sors.contracts import SorsCrosswalkConfig
 from stratbox.domains.cbr.calculations.sors.results import SorsRestorationResult
 from stratbox.domains.cbr.calculations.sors.identity import seal_content, validate_content
@@ -28,6 +30,7 @@ def _compilation_fingerprint(compilation):
 
 @dataclass(frozen=True)
 class CrosswalkModel:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.crosswalk.stages.crosswalk_model'
     strict: SorsRestorationResult
     config: SorsCrosswalkConfig
     implementation: str = field(default_factory=implementation_fingerprint)
@@ -39,6 +42,7 @@ class CrosswalkModel:
 
 @dataclass(frozen=True)
 class CrosswalkState:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.crosswalk.stages.crosswalk_state'
     model: CrosswalkModel
     compilations: tuple
     derivations: tuple = ()
@@ -56,11 +60,13 @@ class CrosswalkState:
 
 @dataclass(frozen=True)
 class CrosswalkCandidates:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.crosswalk.stages.crosswalk_candidates'
     state_basis: str
 
 
 @dataclass(frozen=True)
 class CrosswalkProblem:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.crosswalk.stages.crosswalk_problem'
     state: CrosswalkState
 
     @property
@@ -70,6 +76,7 @@ class CrosswalkProblem:
 
 @dataclass(frozen=True)
 class CrosswalkFeasibility:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.crosswalk.stages.crosswalk_feasibility'
     problem_basis: str
     state_basis: str
     results: tuple
@@ -90,6 +97,7 @@ class CrosswalkFeasibility:
 
 @dataclass(frozen=True)
 class CrosswalkOptimization:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.crosswalk.stages.crosswalk_optimization'
     state_basis: str
     problem_basis: str
     executions: tuple
@@ -103,12 +111,12 @@ class CrosswalkOptimization:
 def _state(inputs):
     state = inputs['state']
     if not isinstance(state, CrosswalkState):
-        raise TypeError('sors.crosswalk_state_required')
+        raise StratboxTypeError('sors.crosswalk_state_required')
     if state.model.implementation != implementation_fingerprint():
-        raise ValueError('sors.crosswalk_retained_model_build_mismatch')
+        raise StratboxValueError('sors.crosswalk_retained_model_build_mismatch')
     graph = inputs.get('graph', state.model)
     if graph is not state.model and graph.fingerprint != state.model.fingerprint:
-        raise ValueError('sors.crosswalk_graph_mismatch')
+        raise StratboxValueError('sors.crosswalk_graph_mismatch')
     return state
 
 
@@ -119,19 +127,19 @@ def model_inputs(inputs, settings, context):
     if isinstance(value, CrosswalkModel):
         previous_config, value = value.config, value.strict
     if not isinstance(value, SorsRestorationResult) or value.source_bundle is None:
-        raise ValueError('sors.crosswalk_full_strict_result_required')
+        raise StratboxValueError('sors.crosswalk_full_strict_result_required')
     if value.summary.strict_status != 'OPTIMAL':
-        raise ValueError('sors.crosswalk_strict_feasibility_required')
+        raise StratboxValueError('sors.crosswalk_strict_feasibility_required')
     validate_content(value)
     validate_content(value.source_bundle)
     params = getattr(context, 'parameters', {}) if context is not None else {}
     config = params.get('config', previous_config or SorsCrosswalkConfig(mode='feasibility'))
     if not isinstance(config, SorsCrosswalkConfig) or config.mode == 'disabled':
-        raise ValueError('sors.crosswalk_config_required')
+        raise StratboxValueError('sors.crosswalk_config_required')
     with capture_mapping_inputs(context.use) if context is not None and hasattr(context, 'use') else nullcontext():
         known = set(read_crosswalk_scenarios(config.mapping_fingerprint))
         if set(config.scenario_ids) - known:
-            raise ValueError('sors.crosswalk_unknown_scenario')
+            raise StratboxValueError('sors.crosswalk_unknown_scenario')
         config = replace(config, mapping_fingerprint=mapping_content_fingerprint())
     if context is not None and hasattr(context, 'use'):
         for receipt in value.source_bundle.lineage:
@@ -142,9 +150,9 @@ def model_inputs(inputs, settings, context):
 def constraints_build(inputs, settings, context):
     model = inputs['bundle']
     if not isinstance(model, CrosswalkModel):
-        raise TypeError('sors.crosswalk_model_inputs_required')
+        raise StratboxTypeError('sors.crosswalk_model_inputs_required')
     if model.implementation != implementation_fingerprint():
-        raise ValueError('sors.crosswalk_retained_model_build_mismatch')
+        raise StratboxValueError('sors.crosswalk_retained_model_build_mismatch')
     compilations = []
     for scenario_id in model.config.scenario_ids:
         _checkpoint(context)
@@ -163,7 +171,7 @@ def bounds_propagate(inputs, settings, context):
                 tolerance=state.model.config.point_tolerance,
                 max_passes=state.model.config.closure_max_passes)
             if not closed.converged:
-                raise ValueError('sors.crosswalk_closure_pass_limit')
+                raise StratboxValueError('sors.crosswalk_closure_pass_limit')
             compilations.append(replace(compilation, problem=closed.problem))
             prior = state.derivations[len(compilations) - 1] if state.derivations else pd.DataFrame()
             combined = pd.concat([prior, closed.derivations_grid], ignore_index=True) if not closed.derivations_grid.empty else prior.copy(deep=True)
@@ -188,21 +196,21 @@ def facts_reconcile(inputs, settings, context):
     candidates, optimization = inputs.get('candidates'), inputs.get('optimization')
     if candidates is not None:
         if not isinstance(candidates, CrosswalkCandidates) or candidates.state_basis != state.fingerprint:
-            raise ValueError('sors.crosswalk_stale_candidate_basis')
+            raise StratboxValueError('sors.crosswalk_stale_candidate_basis')
         state = replace(state, converged=True)
     elif optimization is not None:
         if not isinstance(optimization, CrosswalkOptimization) or optimization.state_basis != state.fingerprint:
-            raise ValueError('sors.crosswalk_stale_optimization_basis')
+            raise StratboxValueError('sors.crosswalk_stale_optimization_basis')
         state = replace(state, executions=optimization.executions, optimization_complete=True)
     else:
-        raise ValueError('sors.crosswalk_reconciliation_input_required')
+        raise StratboxValueError('sors.crosswalk_reconciliation_input_required')
     return {'state': state, 'assessment': Assessment('complete')}
 
 
 def model_compile(inputs, settings, context):
     state = _state(inputs)
     if not isinstance(state, CrosswalkState) or not state.converged:
-        raise ValueError('sors.crosswalk_deterministic_closure_required')
+        raise StratboxValueError('sors.crosswalk_deterministic_closure_required')
     return {'problem': CrosswalkProblem(state)}
 
 
@@ -236,9 +244,9 @@ def bounds_optimize(inputs, settings, context):
     problem, feasible = inputs['problem'], inputs['feasibility']
     state = _state({"state": problem.state})
     if feasible.problem_basis != problem.fingerprint or feasible.state_basis != state.fingerprint:
-        raise ValueError('sors.crosswalk_stale_feasibility_basis')
+        raise StratboxValueError('sors.crosswalk_stale_feasibility_basis')
     if not feasible.success:
-        raise ValueError('sors.crosswalk_global_feasibility_required:' + feasible.status)
+        raise StratboxValueError('sors.crosswalk_global_feasibility_required', context={"subject": feasible.status})
     executions = []
     for index, scenario_id in enumerate(state.model.config.scenario_ids):
         _checkpoint(context)
@@ -252,9 +260,9 @@ def bounds_optimize(inputs, settings, context):
 def values_certify(inputs, settings, context):
     state, feasible = _state(inputs), inputs['feasibility']
     if feasible.state_basis != state.fingerprint or not feasible.success:
-        raise ValueError('sors.crosswalk_current_feasibility_required')
+        raise StratboxValueError('sors.crosswalk_current_feasibility_required')
     if not state.optimization_complete or not state.converged:
-        raise ValueError('sors.crosswalk_completed_bounds_required')
+        raise StratboxValueError('sors.crosswalk_completed_bounds_required')
     result = seal_content(analysis.assemble_crosswalk(state.model.strict, state.model.config, state.executions))
     return {'values': SorsCertifiedValues(result, state.fingerprint, feasible.fingerprint)}
 

@@ -4,6 +4,7 @@ from stratbox.domains.cbr.methods.tables.project_finance.contracts import Escrow
 
 @dataclass(frozen=True, slots=True)
 class EscrowColumnRule:
+    __semantic_type_id__ = 'domain.cbr.common.escrow.escrow_column_rule'
     indicator_code: str
     required_tokens: tuple[str, ...]
     forbidden_tokens: tuple[str, ...] = ()

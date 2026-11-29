@@ -1,7 +1,7 @@
 """Source identification validates official archive media and actual signatures."""
 import pytest
 
-from stratbox.shared.data.values import Material
+from stratbox.shared.data.materials.carriers import Material
 from .support import DAY, command
 
 

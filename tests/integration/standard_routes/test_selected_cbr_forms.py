@@ -14,7 +14,10 @@ from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.archives import ArchiveMemberSelection
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
-from stratbox.shared.data.values import ByteIdentity, PublicationAsset, RequestSpec, fingerprint
+from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.data.publications import PublicationAsset
+from stratbox.shared.data.materials.acquisition import RequestSpec
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 FEED = 'cbr.reporting_forms.publications'

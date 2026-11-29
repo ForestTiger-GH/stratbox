@@ -4,7 +4,10 @@ import pytest
 from stratbox.core.observability.journal.stream import MemoryJournal
 from stratbox.core.observability.projections.source_state import SourceStateIndex
 from stratbox.core.storage.source_state import SQLiteSourceState, SourceStateRetention
-from stratbox.shared.data.values import Assessment, ByteIdentity, ImmutableMaterialRef, SnapshotRef
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.datasets.models import SnapshotRef
 
 
 def accepted(journal, capability, accepted_id, *, source="s", basis="validator", certificate_ids=(),
@@ -144,8 +147,9 @@ def test_archive_failure_rolls_back_explicit_pointer_retirements(tmp_path):
     with SQLiteSourceState(tmp_path / "state.sqlite", max_archive_records=1) as store:
         SourceStateIndex(store).advance(journal)
         policy = SourceStateRetention(2, "archive", 4, retire_current_accepted_ids=("one", "two"))
-        with pytest.raises(ValueError, match="archive_capacity_exhausted"):
+        with pytest.raises(ValueError, match="source_state.capacity_exhausted") as failure:
             store.maintain(stream_id=journal.stream_id, policy=policy)
+        assert failure.value.context['dimension'].startswith('archive_')
         assert {value.accepted_value_id for value in store.read(("s",), stream_id=journal.stream_id).outputs} == {"one", "two"}
         assert store.storage_usage()["archive_records"] == 0
 

@@ -5,7 +5,10 @@ import pytest
 
 from stratbox.shared.data.selection import (IssueQuery, ObservationQuery, SubjectChoice,
     select_publication_assets, select_observations)
-from stratbox.shared.data.values import Assessment, PublicationAsset, PublicationListing, SourceDataset, fingerprint
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.publications import PublicationAsset, PublicationListing
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.core.storage.datasets.stores import MemoryDatasetStore
 
 

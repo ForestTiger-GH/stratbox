@@ -10,6 +10,7 @@ from stratbox.domains.cbr.calculations.sors.strict.quantities import SorsQuantit
 @dataclass(frozen=True)
 class SorsPublicationGraph:
     """Complete/disjoint publication partitions used by Published Mass Tokens."""
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.publication.partitions.sors_publication_graph'
 
     partitions_grid: pd.DataFrame
 

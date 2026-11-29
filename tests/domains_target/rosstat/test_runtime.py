@@ -4,7 +4,8 @@ from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
 from stratbox.domains.rosstat.domain import DOMAIN
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.values import Material, WorkbookEvidence
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.physical import WorkbookEvidence
 from .fixtures import synthetic_kep2_bytes
 
 

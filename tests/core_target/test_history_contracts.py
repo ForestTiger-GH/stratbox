@@ -5,7 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from stratbox.shared.data.values import SourceDataset, canonical_tree, restore_tree
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.data.history import (RevisionPolicy, resolve_revisions, make_validation_certificate,
     verify_history_certificates, dataset_content_identity)
 from stratbox.shared.data.selection import ObservationQuery, select_observations

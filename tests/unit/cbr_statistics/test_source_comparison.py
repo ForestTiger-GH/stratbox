@@ -5,7 +5,9 @@ from decimal import Decimal
 import pytest
 
 from stratbox.shared.data.workbook_cells import SheetCells, WorkbookCell
-from stratbox.shared.data.values import Material, TableEvidenceSet, fingerprint
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.physical import TableEvidenceSet
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.domains.cbr.methods.actions.workbook_comparison import compare_workbooks, validate_workbook
 
 

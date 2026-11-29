@@ -9,7 +9,7 @@ from stratbox.core.execution.service import EffectReceipt
 from stratbox.core.notifications import MemoryNotificationState
 from stratbox.core.observability.journal import MemoryJournal
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.materials import NamedEffectIntent, NamedMaterialReceipt
+from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
 from stratbox.shared.identity import ByteIdentity
 
 
@@ -112,7 +112,7 @@ def test_nested_acknowledgement_status_cannot_be_promoted_by_a_wrapper(source, w
         observed = replace(expected, status=outer, value=payload)
     else:
         admitted = admit_evidence(expected, {'status': 'confirmed', 'intent_id': 'one'})
-        from stratbox.shared.data.values import fingerprint
+        from stratbox.shared.data.codecs.identity import fingerprint
         observed = replace(admitted.evidence, outcome=outer, payload=payload,
             evidence_identity=fingerprint(payload), acknowledgement_level=None)
     result = admit_evidence(expected, observed, source=source)

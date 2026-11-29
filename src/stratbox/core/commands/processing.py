@@ -1,5 +1,6 @@
 """Explicit mutable lookup and a separate pure processing assessment."""
 from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
 
 from collections.abc import Mapping
 from dataclasses import fields
@@ -29,7 +30,7 @@ def _typed(value, cls):
         return value
     if isinstance(value, Mapping) and not set(value) - {field.name for field in fields(cls)}:
         return cls(**value)
-    raise ValueError('processing.typed_' + cls.__name__ + '_required')
+    raise StratboxValueError('processing.typed_input_required',context={'subject':cls.__name__})
 
 
 def _material_matches(output, identity):
@@ -57,22 +58,22 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
     """Return required finite actions; all clocks, evidence and policy are inputs."""
     goal, basis, policy = _typed(goal, ProcessingGoal), _typed(basis, ProcessingBasis), _typed(policy, ProcessingPolicy)
     if not isinstance(state, SourceStateSnapshot):
-        raise ValueError('processing.state_snapshot_required')
+        raise StratboxValueError('processing.state_snapshot_required')
     instant = utc_instant(evaluation_time)
     cutoff = utc_instant(observation_cutoff) if observation_cutoff is not None else instant
     if cutoff > instant:
-        raise ValueError('processing.future_observation_cutoff')
+        raise StratboxValueError('processing.future_observation_cutoff')
     if candidate is not None and not isinstance(candidate, SourceObservation):
-        raise ValueError('processing.source_observation_required')
+        raise StratboxValueError('processing.source_observation_required')
     if candidate is not None and (not matches(goal.key, candidate.key) or candidate.observed_at > cutoff):
-        raise ValueError('processing.observation_scope_conflict')
+        raise StratboxValueError('processing.observation_scope_conflict')
     if candidate is None:
         observed = [item for item in state.observations if matches(goal.key, item.key) and item.observed_at <= cutoff]
         candidate = max(observed, key=lambda item: (item.observed_at, item.observation_id)) if observed else None
     available = {}
     for value in policy.availability:
         if value.checked_at > instant:
-            raise ValueError('processing.future_availability')
+            raise StratboxValueError('processing.future_availability')
         previous = available.get(value.reference_identity)
         if previous is None or previous.checked_at < value.checked_at:
             available[value.reference_identity] = value
@@ -167,7 +168,7 @@ def source_state_read(inputs, settings, context):
     keys = inputs.get('keys', _option(context, settings, 'keys'))
     stream_id = inputs.get('stream_id', _option(context, settings, 'stream_id'))
     if keys is None or not stream_id:
-        raise ValueError('source_state.explicit_keys_and_stream_required')
+        raise StratboxValueError('source_state.explicit_keys_and_stream_required')
     state = store.read(keys, stream_id=stream_id,
         minimum_applied_through=inputs.get('minimum_applied_through', _option(context, settings, 'minimum_applied_through', 0)),
         limit=_option(context, settings, 'limit', 1000), after=inputs.get('after'), view=_option(context, settings, 'view', 'current'))
@@ -176,7 +177,7 @@ def source_state_read(inputs, settings, context):
 
 def processing_assess(inputs, settings, context):
     if 'evaluation_time' not in inputs:
-        raise ValueError('processing.evaluation_time_required')
+        raise StratboxValueError('processing.evaluation_time_required')
     result = assess_processing(inputs['goal'], inputs.get('candidate'), inputs['state'],
         inputs.get('basis', ProcessingBasis()), inputs.get('policy', ProcessingPolicy()),
         evaluation_time=inputs['evaluation_time'], observation_cutoff=inputs.get('observation_cutoff'))

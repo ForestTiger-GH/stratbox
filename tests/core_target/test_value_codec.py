@@ -13,7 +13,12 @@ import pytest
 from stratbox.sdk import StrategyBox
 from stratbox.core.execution.service import ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
-from stratbox.shared.data.values import SourceDataset, EncodedProduct, Material, Assessment, fingerprint
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.products import EncodedProduct
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.coverage import SnapshotCoverage, CoverageDimension
 from stratbox.shared.data.assessment import CoverageAssessment, CoverageCoordinate, ProcessingFinding
 from stratbox.shared.data.source_context import SourceUse, SourceCoordinate
@@ -122,10 +127,10 @@ def test_raw_original_and_encoded_product_preserve_charset_lineage_and_media_typ
 def test_descriptor_identity_rejects_changed_encoded_content():
     with StrategyBox() as box:
         value=encoded(box,7)
-        changed=replace(value,data=b'8')
+        changed=replace(value,data=json.dumps(canonical_tree(8)).encode())
         response=box.invoke('command.value.decode',inputs={'representation':changed})
         assert response.outcome=='failed' and 'value' not in response.outputs
-        assert any('identity_mismatch' in code for code in response.diagnostics)
+        assert any('identity_mismatch' in code for code in response.diagnostic_codes)
 
 
 def test_encoding_byte_limit_rejects_output_without_a_partial_representation():
@@ -144,7 +149,7 @@ def test_collection_of_frames_obeys_one_aggregate_cell_ceiling(command):
         inputs={'value':(frame,frame)} if command=='encode' else {'representation':representation}
         result=box.invoke('command.value.'+command,inputs=inputs)
     assert result.outcome=='failed' and not result.outputs
-    assert any('cells' in code for code in result.diagnostics)
+    assert any('cells' in code for code in result.diagnostic_codes)
 
 
 def test_pandas_scalar_nanoseconds_and_named_timestamp_zone_are_preserved():

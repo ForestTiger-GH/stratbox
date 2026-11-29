@@ -13,6 +13,7 @@ from stratbox.domains.cbr.calculations.sors.linear.highs import SorsSolverDepend
 
 @dataclass(frozen=True)
 class StrictFeasibilityExecution:
+    __semantic_type_id__ = 'domain.cbr.calculations.sors.strict.solver.strict_feasibility_execution'
     feasibility: SolveResult
     solver_runs_grid: pd.DataFrame
     backend: str
@@ -24,7 +25,7 @@ def _unavailable_result(exc: Exception) -> SolveResult:
     return SolveResult(
         success=False,
         status='SOLVER_UNAVAILABLE',
-        raw_status=str(exc),
+        raw_status=type(exc).__name__,
         objective_value=None,
         values=None,
         runtime_seconds=0.0,

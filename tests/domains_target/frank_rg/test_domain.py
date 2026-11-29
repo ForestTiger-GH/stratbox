@@ -11,7 +11,9 @@ from stratbox.domains.frank_rg.common.naming import canonical_filename
 from stratbox.domains.frank_rg.methods import publications, tables
 from stratbox.domains.frank_rg.methods.publications import DeliverySettings, recognize
 from stratbox.domains.frank_rg.methods.tables import CellAnchor, CellRule, TableRules
-from stratbox.shared.data.values import Material, SourceClaim, WorkbookEvidence
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.attribution import SourceClaim
+from stratbox.shared.data.physical import WorkbookEvidence
 from .names import SUPPLIER_NAMES
 
 

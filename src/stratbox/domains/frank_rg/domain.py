@@ -1,5 +1,6 @@
 """The single immutable Frank RG domain catalog; no operation generation."""
 from stratbox.actions.model.domains import DomainSpec
+from .errors import DEFINITIONS as _ERRORS
 from .common.delivery import DELIVERED_REPORTS
 from .common.recognition import RULES
 from .series.express import (FRG_EXPRESS_ISSUANCE, FRG_EXPRESS_ISSUANCE_CARDS, FRG_EXPRESS_ISSUANCE_WEEKLY, FRG_EXPRESS_PASSIVES, FRG_EXPRESS_PORTFOLIOS)
@@ -29,4 +30,4 @@ DOMAIN = DomainSpec(id="frank_rg",
         FRG_REGIONAL_PORTFOLIOS.id: FRG_REGIONAL_PORTFOLIOS,
         FRG_REGIONAL_PORTFOLIOS_MORTGAGE.id: FRG_REGIONAL_PORTFOLIOS_MORTGAGE,
         FRG_SPECIAL_MORTGAGE_REFINANCING.id: FRG_SPECIAL_MORTGAGE_REFINANCING,
-    }, calculations={}, products={})
+    }, calculations={}, products={}, errors=_ERRORS)
