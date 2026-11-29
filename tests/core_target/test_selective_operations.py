@@ -155,7 +155,7 @@ def test_retained_bytes_do_not_authorize_caller_constructed_http_validators(tmp_
 
 
 def test_fixed_source_check_obeys_empty_selection_without_network_work():
-    from stratbox.capabilities.model.targets import SeriesTarget
+    from stratbox.actions.model.targets import SeriesTarget
     from stratbox.shared.data.selection import IssueQuery
     http = StreamingHTTP()
     with StrategyBox(providers={'http':http}) as box:
@@ -170,7 +170,7 @@ def test_fixed_source_check_obeys_empty_selection_without_network_work():
 
 def test_fixed_source_check_exposes_one_acquired_body_and_qualified_304(tmp_path):
     from io import BytesIO
-    from stratbox.capabilities.model.targets import SeriesTarget
+    from stratbox.actions.model.targets import SeriesTarget
     from stratbox.shared.data.selection import IssueQuery
     from stratbox.shared.data.values import FetchEvidence
     stream = BytesIO()

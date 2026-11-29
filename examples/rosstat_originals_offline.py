@@ -5,7 +5,7 @@ boundaries. They certify no publisher issue, numerical table or live website.
 """
 from tempfile import TemporaryDirectory
 
-from stratbox.capabilities.model.targets import FeedTarget
+from stratbox.actions.model.targets import FeedTarget
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.values import Material

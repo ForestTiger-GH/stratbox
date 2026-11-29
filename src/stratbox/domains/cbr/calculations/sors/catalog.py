@@ -1,6 +1,6 @@
 """Static coupled SORS model; standard definitions own all executable graphs."""
-from stratbox.capabilities.model.domains import CalculationSpec, CommandSpec, Applicability, ProductSpec
-from stratbox.capabilities.model.methods import MethodRef
+from stratbox.actions.model.domains import CalculationSpec, CommandSpec, Applicability, ProductSpec
+from stratbox.actions.model.methods import MethodRef
 from .inputs.dependencies import DEPENDENCIES
 
 

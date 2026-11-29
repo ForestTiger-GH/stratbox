@@ -8,8 +8,8 @@ Choose [CBR](cbr/) for Bank of Russia statistics, [FNS](fns/) for tax-service
 publications, [Minfin](minfin/) for fiscal data, [Frank RG](frank_rg/) for delivered
 reports, or [Rosstat](rosstat/) for official statistical publications.
 
-The [domain catalog](../capabilities/catalog/domains.py) loads these declarations.
-[Capabilities](../capabilities/) own reusable graphs, while [core](../core/)
+The [domain catalog](../actions/catalog/domains.py) loads these declarations.
+[Capabilities](../actions/) own reusable graphs, while [core](../core/)
 executes them. Methods consume supplied physical or numerical evidence and return
 qualified values.
 

@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from openpyxl import load_workbook
 from stratbox.sdk import StrategyBox
-from stratbox.capabilities.model.targets import SeriesTarget, CalculationTarget, ProductTarget
+from stratbox.actions.model.targets import SeriesTarget, CalculationTarget, ProductTarget
 from stratbox.shared.data.values import Material
 from stratbox.domains.cbr.methods.actions.serialization import encode, decode
 from stratbox.domains.cbr.methods.tables.corporate_lending.observations import validate_source_dataset

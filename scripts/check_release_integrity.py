@@ -12,13 +12,13 @@ sys.path.insert(0, str(SRC))
 RETIRED = (
     'src/stratbox/operations', 'src/stratbox/composition',
     'src/stratbox/domains/registry', 'src/stratbox/core/operations',
-    'src/stratbox/core/capabilities', 'src/stratbox/core/resources',
+    'src/stratbox/capabilities', 'src/stratbox/core/capabilities', 'src/stratbox/core/resources',
 )
 REQUIRED = (
     'README.md', 'pyproject.toml', 'src/stratbox/py.typed',
-    'src/stratbox/capabilities/model/domains.py',
-    'src/stratbox/capabilities/model/methods.py',
-    'src/stratbox/capabilities/preparation/__init__.py',
+    'src/stratbox/actions/model/domains.py',
+    'src/stratbox/actions/model/methods.py',
+    'src/stratbox/actions/preparation/__init__.py',
     'src/stratbox/core/execution/service.py',
     'src/stratbox/shared/data/values.py', 'src/stratbox/sdk/client.py',
 )
@@ -46,9 +46,9 @@ def main() -> int:
                 errors.append(f'{path.relative_to(ROOT)}:{node.lineno}: component counter {node.target.id}')
     if not errors:
         try:
-            from stratbox.capabilities.catalog import standard_catalog
-            from stratbox.capabilities.catalog.domains import load_domains
-            catalog = standard_catalog()
+            from stratbox.actions.catalog import standard_action_catalog
+            from stratbox.actions.catalog.domains import load_domains
+            catalog = standard_action_catalog()
             domains = load_domains()
             if not catalog.definitions or not domains.domains:
                 errors.append('Empty canonical declarations')

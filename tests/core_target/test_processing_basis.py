@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from stratbox.capabilities.catalog.domains import DomainCatalog
+from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials import StagedMaterialRef
 from stratbox.shared.data.processing import processing_input_identity, processing_basis
@@ -58,7 +58,7 @@ def test_compact_carrier_replay_preserves_the_same_qualified_material_basis():
 
 def test_work_basis_keeps_input_port_roles_parameters_and_build():
     def basis(inputs, **changes):
-        return processing_basis(inputs, capability_id='command.calculate.ratio', method='method:run',
+        return processing_basis(inputs, action_id='command.calculate.ratio', method='method:run',
             settings={}, parameters=changes.get('parameters', {}), build_identity=changes.get('build', 'build'))
     first = basis({'numerator': 2, 'denominator': 4})
     assert first != basis({'numerator': 4, 'denominator': 2})

@@ -174,8 +174,8 @@ def test_physical_cells_cannot_claim_a_different_original():
 
 
 def test_standard_sdk_route_accepts_explicit_rules_and_retains_their_qualification():
-    from stratbox.capabilities.catalog.domains import DomainCatalog
-    from stratbox.capabilities.model.targets import SeriesTarget
+    from stratbox.actions.catalog.domains import DomainCatalog
+    from stratbox.actions.model.targets import SeriesTarget
     from stratbox.sdk import StrategyBox
     physical = workbook()
     source = "frg.express.issuance"
@@ -191,8 +191,8 @@ def test_standard_sdk_route_accepts_explicit_rules_and_retains_their_qualificati
 
 
 def test_identified_material_carries_its_known_issue_into_workbook_interpretation():
-    from stratbox.capabilities.catalog.domains import DomainCatalog
-    from stratbox.capabilities.model.targets import SeriesTarget
+    from stratbox.actions.catalog.domains import DomainCatalog
+    from stratbox.actions.model.targets import SeriesTarget
     from stratbox.sdk import StrategyBox
     physical = workbook()
     source = "frg.express.issuance"

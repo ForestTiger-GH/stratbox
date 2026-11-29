@@ -1,8 +1,8 @@
 """Each logical callable output has one accepted fact at its own scope."""
 from collections import Counter
 
-from stratbox.capabilities.catalog import standard_catalog
-from stratbox.capabilities.model import OperationDefinition,GraphBody,Call,InputRef,OutputRef,PortContract
+from stratbox.actions.catalog import standard_action_catalog
+from stratbox.actions.model import OperationDefinition,GraphBody,Call,InputRef,OutputRef,PortContract
 from stratbox.sdk import StrategyBox
 
 
@@ -26,7 +26,7 @@ def test_nested_composite_outputs_keep_their_own_single_fact():
         outputs={'representation':PortContract('representation')},
         body=GraphBody((Call('inner',inner.id,{'value':InputRef('value')}),),
             {'representation':OutputRef('inner','representation')}))
-    with StrategyBox(catalog=standard_catalog().with_definitions(inner,outer)) as box:
+    with StrategyBox(catalog=standard_action_catalog().with_definitions(inner,outer)) as box:
         for _ in range(2):
             result=box.invoke(outer.id,inputs={'value':7})
             assert result.outcome=='succeeded',result.diagnostics

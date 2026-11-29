@@ -6,8 +6,8 @@ from time import sleep
 
 import pytest
 
-from stratbox.capabilities.model import MethodRef, PortContract, ReuseContract, SourceRequirement, SemanticPredicate
-from stratbox.capabilities.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef, MapTask, RepeatTask, TemplateInput
+from stratbox.actions.model import MethodRef, PortContract, ReuseContract, SourceRequirement, SemanticPredicate
+from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef, MapTask, RepeatTask, TemplateInput
 from stratbox.core.execution.service import ExecutionService, ExecutionSettings, ExecutionFailure
 from stratbox.shared.data.values import Material, SourceDataset, FormulaSpec, fingerprint, RequestSpec, FetchEvidence
 

@@ -1,6 +1,6 @@
 """Real target methods use common scopes, retained facts and separate delivery."""
-from stratbox.capabilities.catalog.domains import DomainCatalog
-from stratbox.capabilities.model.targets import SeriesTarget
+from stratbox.actions.catalog.domains import DomainCatalog
+from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
 from stratbox.domains.rosstat.domain import DOMAIN
 from stratbox.sdk import StrategyBox

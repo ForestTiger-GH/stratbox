@@ -6,8 +6,8 @@ from time import monotonic, sleep
 
 import pytest
 
-from stratbox.capabilities.model import MethodRef, PortContract, ReuseContract
-from stratbox.capabilities.plan.models import BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef
+from stratbox.actions.model import MethodRef, PortContract, ReuseContract
+from stratbox.actions.plan.models import BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef
 from stratbox.core.execution.service import ExecutionFailure, ExecutionService, ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
 from stratbox.core.observability.journal.stream import MemoryJournal

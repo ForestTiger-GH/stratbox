@@ -43,4 +43,4 @@ validation, partitioning and calculations. Formula/ratio operands require
 compatible semantics; incomplete input assessments and partition-specific
 qualifications cannot be promoted into complete derived results.
 
-See [execution architecture](../architecture/capability-execution.md), [domain coverage](../current-how/independent-domain-data-routes.md), and [verification](../how/install-and-run-core.md).
+See [execution architecture](../architecture/action-execution.md), [domain coverage](../current-how/independent-domain-data-routes.md), and [verification](../how/install-and-run-core.md).

@@ -150,4 +150,4 @@ transport provenance; a supplied source label alone establishes neither.
 Implementation is identified by the repository revision. Content hashes identify
 actual evidence. Domain settings, source records and numerical rules carry no
 independent release counters. See the [binding reference](minfin-capability-migration.md)
-and [common invocation lifecycle](capability-session.md).
+and [common invocation lifecycle](action-session.md).

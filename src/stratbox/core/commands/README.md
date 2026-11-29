@@ -1,7 +1,7 @@
 # Technical action handlers
 
 These methods implement the source-independent mechanisms behind
-[standard command contracts](../../capabilities/commands/): material access,
+[standard command contracts](../../actions/commands/): material access,
 physical decoding, observation processing, numerical treatment, presentation,
 retention, publication, maintenance and notification handoff.
 

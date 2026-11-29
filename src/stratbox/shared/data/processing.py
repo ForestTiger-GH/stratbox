@@ -109,17 +109,17 @@ def processing_input_identity(value, *, max_nodes=5000000, max_depth=64):
     return fingerprint(normalized(value))
 
 
-def processing_basis(inputs, *, capability_id, method, settings, parameters, build_identity,
+def processing_basis(inputs, *, action_id, method, settings, parameters, build_identity,
                      _input_identity=processing_input_identity):
     """Return the same three-part basis emitted for a bound command result."""
     locator = getattr(method, 'locator', method)
-    if not all(isinstance(value, str) and value for value in (capability_id, locator, build_identity)):
+    if not all(isinstance(value, str) and value for value in (action_id, locator, build_identity)):
         raise ValueError('processing.bound_command_required')
     if not isinstance(inputs, Mapping) or not isinstance(parameters, Mapping):
         raise ValueError('processing.named_inputs_required')
     return (fingerprint(('named_processing_inputs', tuple(sorted(
                 (name, _input_identity(value)) for name, value in inputs.items())))),
-            fingerprint((capability_id, locator, settings, parameters)), build_identity)
+            fingerprint((action_id, locator, settings, parameters)), build_identity)
 
 
 STAGES = frozenset({'raw', 'inspection', 'original', 'physical', 'tables', 'observations', 'calculation',
@@ -196,7 +196,7 @@ class RetainedOutput:
     accepted_value_id: str
     value_identity: str
     stage: str
-    capability_id: str
+    action_id: str
     processing_basis: tuple[str, ...]
     accepted_at: datetime
     sequence: int

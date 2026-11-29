@@ -3,8 +3,8 @@ from threading import Event, current_thread
 
 import pytest
 
-from stratbox.capabilities.model import MethodRef, PortContract, ReuseContract
-from stratbox.capabilities.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
+from stratbox.actions.model import MethodRef, PortContract, ReuseContract
+from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
 from stratbox.core.execution import ExecutionService
 from stratbox.shared.data.values import SourceDataset
 

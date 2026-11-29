@@ -4,8 +4,8 @@ from time import monotonic,sleep
 from dataclasses import replace
 
 from stratbox.core.execution.service import ExecutionService,ExecutionSettings
-from stratbox.capabilities.model import MethodRef,PortContract,ReuseContract
-from stratbox.capabilities.plan.models import BoundCommand,CommandTask,PreparedPlan,ValueRef
+from stratbox.actions.model import MethodRef,PortContract,ReuseContract
+from stratbox.actions.plan.models import BoundCommand,CommandTask,PreparedPlan,ValueRef
 
 
 def echo(inputs,settings,context): return {'value':inputs['value']}

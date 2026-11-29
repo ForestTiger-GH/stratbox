@@ -21,7 +21,7 @@ labels remain source evidence rather than permanent dataset addresses.
 ## Supplied index example
 
 ```python
-from stratbox.capabilities.model.targets import FeedTarget
+from stratbox.actions.model.targets import FeedTarget
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.values import Material
 

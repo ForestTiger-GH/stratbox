@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 import pytest
 
-from stratbox.capabilities.catalog.domains import DomainCatalog
+from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.core.observability.journal.stream import MemoryJournal
 from stratbox.core.observability.projections.source_state import SourceStateIndex
 from stratbox.core.storage.filestore import LocalFileStore
@@ -33,7 +33,7 @@ def test_partial_product_retention_requires_explicit_partial_acceptance(tmp_path
             assert lookup.outcome == "succeeded", lookup.diagnostics
             snapshot = lookup.output("state")
             output = next(value for value in snapshot.outputs if value.stage == "representation"
-                and value.capability_id == "command.product.render")
+                and value.action_id == "command.product.render")
             assert output.persistent and not output.assessment.complete
             now = datetime.now(timezone.utc)
             policy = ProcessingPolicy(availability=(ReferenceAvailability(

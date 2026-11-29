@@ -1,8 +1,8 @@
 """SDK and graph calls use one execution path with accepted named results."""
 import pytest
-from stratbox.capabilities.catalog import Catalog
-from stratbox.capabilities.catalog.domains import DomainCatalog
-from stratbox.capabilities.model import (
+from stratbox.actions.catalog import ActionCatalog
+from stratbox.actions.catalog.domains import DomainCatalog
+from stratbox.actions.model import (
     CommandDefinition, OperationDefinition, ScenarioDefinition, CascadeDefinition,
     PortContract, MethodRef, GraphBody, Call, InputRef, OutputRef, Condition,
 )
@@ -33,7 +33,7 @@ def operation():
 
 def test_direct_command_and_operation_have_equal_values_and_separate_scopes():
     cmd,op=command(),operation()
-    with StrategyBox(catalog=Catalog({cmd.id:cmd,op.id:op}),domains=DomainCatalog({})) as box:
+    with StrategyBox(catalog=ActionCatalog({cmd.id:cmd,op.id:op}),domains=DomainCatalog({})) as box:
         direct=box.invoke(cmd.id,inputs={'left':5,'right':7})
         composed=box.invoke(op.id,inputs={'left':5,'right':7})
         assert direct.outcome==composed.outcome=='succeeded'
@@ -45,7 +45,7 @@ def test_direct_command_and_operation_have_equal_values_and_separate_scopes():
 
 def test_temporary_root_definition_uses_prepared_plan_and_same_service():
     cmd,op=command(),operation()
-    with StrategyBox(catalog=Catalog({cmd.id:cmd}),domains=DomainCatalog({})) as box:
+    with StrategyBox(catalog=ActionCatalog({cmd.id:cmd}),domains=DomainCatalog({})) as box:
         plan=box.prepare(op,inputs={'left':3,'right':4})
         result=box.submit(plan).result(timeout=5)
         assert result.outcome=='succeeded' and result.output()==7
@@ -55,7 +55,7 @@ def test_temporary_root_definition_uses_prepared_plan_and_same_service():
 
 def test_missing_named_output_cannot_become_accepted_success():
     cmd=command('broken')
-    with StrategyBox(catalog=Catalog({cmd.id:cmd}),domains=DomainCatalog({})) as box:
+    with StrategyBox(catalog=ActionCatalog({cmd.id:cmd}),domains=DomainCatalog({})) as box:
         result=box.invoke(cmd.id,inputs={'left':1,'right':2})
         assert result.outcome!='succeeded'
         assert 'value' not in result.outputs
@@ -63,7 +63,7 @@ def test_missing_named_output_cannot_become_accepted_success():
 
 def test_closed_client_rejects_new_work():
     cmd=command()
-    box=StrategyBox(catalog=Catalog({cmd.id:cmd}),domains=DomainCatalog({}))
+    box=StrategyBox(catalog=ActionCatalog({cmd.id:cmd}),domains=DomainCatalog({}))
     box.close()
     with pytest.raises(RuntimeError,match='sdk.closed'):
         box.invoke(cmd.id,inputs={'left':1,'right':2})

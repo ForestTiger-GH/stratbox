@@ -31,7 +31,7 @@ economic frequency and accumulation come from the table's semantic rules.
 ## Supplied workbook execution
 
 ```python
-from stratbox.capabilities.model.targets import SeriesTarget
+from stratbox.actions.model.targets import SeriesTarget
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.values import Material
 

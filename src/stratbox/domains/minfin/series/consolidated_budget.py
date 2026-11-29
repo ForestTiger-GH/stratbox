@@ -1,6 +1,6 @@
 """Explicit static fiscal series declarations; no generated runtime operations."""
-from stratbox.capabilities.model.domains import Applicability, CommandSpec, ObservationSemantics, PublicationSpec, SeriesSpec
-from stratbox.capabilities.model.methods import MethodRef
+from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, PublicationSpec, SeriesSpec
+from stratbox.actions.model.methods import MethodRef
 from ..common.access import FEDERAL_INDEX, CONSOLIDATED_INDEX, REGIONAL_INDEX, FUND_INDEX
 from ..common.publications import SourceRules, FEDERAL_ASSETS, CONSOLIDATED_ASSETS, REGIONAL_ASSETS, FUND_ASSETS
 from ..common.semantics import TableRules, DocumentRules, BUDGET_ROWS, FUND_ROWS

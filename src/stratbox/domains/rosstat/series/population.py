@@ -1,6 +1,6 @@
 """One continuing reviewed logical table, directly specialized by methods."""
-from stratbox.capabilities.model.domains import Applicability, CommandSpec, ObservationSemantics, SeriesSpec
-from stratbox.capabilities.model.methods import MethodRef
+from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, SeriesSpec
+from stratbox.actions.model.methods import MethodRef
 from ..common.publications import POPULATION_PUBLICATION
 from ..methods.types import TableRules
 

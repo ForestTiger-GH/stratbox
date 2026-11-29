@@ -1,7 +1,7 @@
 """Scan a caller-selected directory and show recognized delivered Frank reports."""
 import argparse
 
-from stratbox.capabilities.model.targets import FeedTarget, SeriesTarget
+from stratbox.actions.model.targets import FeedTarget, SeriesTarget
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.domains.frank_rg.domain import DOMAIN
 from stratbox.sdk import StrategyBox

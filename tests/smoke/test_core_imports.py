@@ -4,8 +4,8 @@ import importlib
 
 def test_core_imports():
     for module in (
-        'stratbox', 'stratbox.sdk', 'stratbox.capabilities.catalog',
-        'stratbox.capabilities.catalog.domains', 'stratbox.capabilities.preparation',
+        'stratbox', 'stratbox.sdk', 'stratbox.actions.catalog',
+        'stratbox.actions.catalog.domains', 'stratbox.actions.preparation',
         'stratbox.core.execution', 'stratbox.core.observability',
         'stratbox.core.notifications', 'stratbox.core.storage.filestore',
         'stratbox.domains.cbr.domain', 'stratbox.domains.fns.domain',

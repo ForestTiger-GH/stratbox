@@ -1,7 +1,7 @@
 """Static numerical purposes, separate from publisher series and scheduling."""
 from types import MappingProxyType
-from stratbox.capabilities.model.domains import CalculationSpec, CommandSpec, Applicability
-from stratbox.capabilities.model.methods import MethodRef
+from stratbox.actions.model.domains import CalculationSpec, CommandSpec, Applicability
+from stratbox.actions.model.methods import MethodRef
 from stratbox.domains.cbr.series.reporting_forms import F101_TABLE, F102_TABLE, F123_TABLE, F134_TABLE, F135_TABLE, F802_TABLE, F803_TABLE, F805_TABLE
 from stratbox.domains.cbr.common.contracts import FamilySettings
 

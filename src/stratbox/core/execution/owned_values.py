@@ -383,7 +383,7 @@ class OwnedValues:
             descriptor = OwnedValueDescriptor(uuid4().hex, exact, processing, size,
                 _cells(item), tuple(staged_references(item)),
                 sum(reference.identity.size for reference in _input_materials(item)),
-                type(item).__module__ == 'stratbox.capabilities.plan.models' and type(item).__name__ in {'ValueRef', 'TemplateInput'}
+                type(item).__module__ == 'stratbox.actions.plan.models' and type(item).__name__ in {'ValueRef', 'TemplateInput'}
                     or any(descriptor.expressions for descriptor in child_descriptors), physical_identity)
             own = max(0, size - sum(child_sizes.values()))
             candidates[key] = _OwnedEntry(item, descriptor, tuple(id(child) for child in children), own, set())

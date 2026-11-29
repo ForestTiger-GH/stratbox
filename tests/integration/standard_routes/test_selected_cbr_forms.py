@@ -7,7 +7,7 @@ from struct import pack
 from urllib.parse import urlsplit
 from zipfile import ZipFile
 
-from stratbox.capabilities.model.targets import FeedTarget, SeriesTarget
+from stratbox.actions.model.targets import FeedTarget, SeriesTarget
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import SQLiteSourceState

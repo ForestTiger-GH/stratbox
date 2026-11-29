@@ -53,7 +53,7 @@ Per-study observations in the historical map are **routing/provenance**, not ind
 
 These are not ten identical `CONFLICT` states: C7 is a responsibility-level clarification; C8 often a deployment-scope distinction but has later additional alternatives; C6 and C10 lack proof of *physical* necessity; C1–C4 need stable object semantics. An updated conflict conclusion must retain this provenance rather than silently rewriting an old report.
 
-The historical `Command/Operation` and `Scenario/Scheme/Cascade` investigations made useful execution-plan and typed-port proposals. Even if their names are simplified, their requirements for validity, input/output types, idempotency, cancellation, resource claims, side-effect fencing and compositional evidence remain potentially material. See [capability definitions](../capabilities/definitions-plans-and-execution-truth.md) and [composition alternatives](../capabilities/composition-identity-and-user-machine-projections.md).
+The historical `Command/Operation` and `Scenario/Scheme/Cascade` investigations made useful execution-plan and typed-port proposals. Even if their names are simplified, their requirements for validity, input/output types, idempotency, cancellation, resource claims, side-effect fencing and compositional evidence remain potentially material. See [capability definitions](../actions/definitions-plans-and-execution-truth.md) and [composition alternatives](../actions/composition-identity-and-user-machine-projections.md).
 
 ## 4. What late evidence displaced—and what it did not
 

@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from stratbox.capabilities.catalog import Catalog
-from stratbox.capabilities.catalog.domains import DomainCatalog
-from stratbox.capabilities.model import CommandDefinition, PortContract, MethodRef
-from stratbox.capabilities.model.domains import DomainSpec, CalculationSpec, CommandSpec
+from stratbox.actions.catalog import ActionCatalog
+from stratbox.actions.catalog.domains import DomainCatalog
+from stratbox.actions.model import CommandDefinition, PortContract, MethodRef
+from stratbox.actions.model.domains import DomainSpec, CalculationSpec, CommandSpec
 from stratbox.core.execution.service import EffectReceipt
 from stratbox.core.observability.journal.stream import FileJournal
 from stratbox.core.recovery import validate_recovery_package, restore_recovery_package, restore_recovery_artifacts
@@ -29,12 +29,12 @@ def definition(**kwargs):
 
 def test_preflight_uses_actual_provider_binding_without_starting_a_session():
     command = definition(required_providers=frozenset({'test.provider'}))
-    with StrategyBox(catalog=Catalog({command.id: command}), domains=DomainCatalog({})) as box:
+    with StrategyBox(catalog=ActionCatalog({command.id: command}), domains=DomainCatalog({})) as box:
         report = box.preflight(command.id, inputs={'value': 3})
         assert not report.admissible and report.status == 'blocked'
         assert any(check.code == 'provider.missing:test.provider' for check in report.checks)
         assert box._session is None
-    with StrategyBox(catalog=Catalog({command.id: command}), domains=DomainCatalog({}),
+    with StrategyBox(catalog=ActionCatalog({command.id: command}), domains=DomainCatalog({}),
                      providers={'test.provider': object()}) as box:
         report = box.preflight(command.id, inputs={'value': 3})
         assert report.admissible and report.status == 'conditional'
@@ -47,7 +47,7 @@ def test_scientific_limitation_is_derived_from_selected_domain_record():
     record = CalculationSpec('test.unreviewed', {command.id: CommandSpec(command.method)},
         semantics={'readiness': 'requires_publisher_financial_model', 'available': 'published_field_observations'})
     domains = DomainCatalog({'test': DomainSpec('test', {}, {}, {record.id: record})})
-    with StrategyBox(catalog=Catalog({command.id: command}), domains=domains) as box:
+    with StrategyBox(catalog=ActionCatalog({command.id: command}), domains=domains) as box:
         report = box.preflight(command.id, inputs={'value': 3}, target=record.id)
         assert not report.admissible
         assert any(check.code == 'requires_publisher_financial_model' for check in report.checks)
@@ -162,7 +162,7 @@ def test_low_watermark_rejects_new_admission_without_poisoning_service(tmp_path)
     command = definition()
     limits = PersistentLimits(projection_reserve_records=1000000)
     with LocalProfile(tmp_path / 'live', artifact_root=tmp_path / 'artifacts', limits=limits,
-                      catalog=Catalog({command.id: command}), domains=DomainCatalog({})) as profile:
+                      catalog=ActionCatalog({command.id: command}), domains=DomainCatalog({})) as profile:
         with pytest.raises(Exception, match='profile.projection_maintenance_required'):
             profile.box.invoke(command.id, inputs={'value': 1})
         assert profile.box.session.quiescent

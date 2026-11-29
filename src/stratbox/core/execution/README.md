@@ -15,6 +15,6 @@ budget spending and authorized effects. Methods execute an already bound action;
 they do not rebuild the graph or select publisher specifications.
 
 The [journal](../observability/journal/) records lifecycle facts.
-[Capabilities preparation](../../capabilities/preparation/) owns the graph and
+[Actions preparation](../../actions/preparation/) owns the graph and
 its contracts. See [admission and resources](../../../../docs/current-how/core-execution-and-admission.md)
-and [result lifetime](../../../../docs/current-how/capability-session.md).
+and [result lifetime](../../../../docs/current-how/action-session.md).

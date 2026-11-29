@@ -10,7 +10,7 @@ from stratbox.shared.data.source_context import SourceUse
 from stratbox.shared.data.values import ImmutableMaterialRef, SnapshotRef, Assessment, fingerprint
 
 
-def output_stage(capability_id, output_name=None):
+def output_stage(action_id, output_name=None):
     direct = {
         'command.material.fetch': {'material': 'raw'},
         'command.material.read': {'material': 'raw'},
@@ -37,12 +37,12 @@ def output_stage(capability_id, output_name=None):
         'command.timeseries.prepare': {'series': 'calculation'},
         'command.timeseries.adjust': {'adjustment': 'calculation'},
     }
-    if capability_id in direct:
-        return direct[capability_id].get(output_name)
-    if capability_id in {'command.workbook.decode', 'command.dbf.decode', 'command.csv.decode',
+    if action_id in direct:
+        return direct[action_id].get(output_name)
+    if action_id in {'command.workbook.decode', 'command.dbf.decode', 'command.csv.decode',
                          'command.json.decode', 'command.document.decode'}:
         return 'physical' if output_name == 'physical' else None
-    if capability_id.startswith(('command.calculate.', 'command.calculation.')):
+    if action_id.startswith(('command.calculate.', 'command.calculation.')):
         return 'calculation' if output_name == 'dataset' else None
     return None
 
@@ -71,23 +71,23 @@ def project_page(page):
                 or data.get('output_role') == 'diagnostic'
                 or not data.get('accepted_value_id') or not data.get('value_identity')):
             continue
-        capability_id = data.get('capability_id') or fact.command_id or ''
+        action_id = data.get('action_id') or fact.command_id or ''
         acquisition_id = data.get('acquisition_evidence_id')
-        if (capability_id in {'command.material.fetch', 'command.material.receive', 'command.material.read'}
+        if (action_id in {'command.material.fetch', 'command.material.receive', 'command.material.read'}
                 and (fact.output_name or data.get('output_name')) == 'evidence'
                 and isinstance(acquisition_id, str) and acquisition_id):
             authority.append(('acquisition', acquisition_id, fact.sequence))
-        if (capability_id in {'command.material.fetch', 'command.material.receive', 'command.material.read'}
+        if (action_id in {'command.material.fetch', 'command.material.receive', 'command.material.read'}
                 and observation is not None and observation.acquisition_evidence is not None):
             authority.append(('acquisition', observation.evidence_identity, fact.sequence))
-        if capability_id == 'command.observations.validate':
+        if action_id == 'command.observations.validate':
             authority.extend(('certificate', key, fact.sequence) for key in data.get('certificate_ids', ()) if isinstance(key, str) and key)
         authority.extend(('source_use', fingerprint(use), fact.sequence) for use in data.get('trusted_source_uses', ()) if isinstance(use, SourceUse))
         reference = data.get('retained_reference')
         persistent = data.get('persistent') is True and isinstance(reference, (ImmutableMaterialRef, SnapshotRef))
         if persistent and getattr(reference, 'accepted_value_id', None):
             links.append((reference.accepted_value_id, reference, fact.sequence))
-        stage = output_stage(capability_id, fact.output_name or data.get('output_name'))
+        stage = output_stage(action_id, fact.output_name or data.get('output_name'))
         if stage is None:
             continue
         uses = tuple(use for use in data.get('source_uses', ()) if isinstance(use, SourceUse))
@@ -99,10 +99,10 @@ def project_page(page):
         if any(not isinstance(value, str) or not value for value in basis):
             continue
         dependencies = tuple(dict.fromkeys((*data.get('certificate_dependencies', ()),
-            *(data.get('certificate_ids', ()) if capability_id == 'command.observations.validate' else ()))))
+            *(data.get('certificate_ids', ()) if action_id == 'command.observations.validate' else ()))))
         for key in keys:
             records.append(RetainedOutput(key, data['accepted_value_id'], data['value_identity'], stage,
-                capability_id, basis, fact.occurred_at, fact.sequence, reference if persistent else None, persistent,
+                action_id, basis, fact.occurred_at, fact.sequence, reference if persistent else None, persistent,
                 data.get('assessment') if isinstance(data.get('assessment'), Assessment) else None,
                 data.get('selection_identity'), data.get('observation_ref'), uses, tuple(data.get('effect_ids', ())),
                 data.get('destination_identity'), dependencies,

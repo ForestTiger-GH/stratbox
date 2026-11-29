@@ -25,7 +25,7 @@ class SourceRules:
 
     @property
     def descriptor(self):
-        from stratbox.capabilities.model.domains import PublicationDescriptor
+        from stratbox.actions.model.domains import PublicationDescriptor
         return PublicationDescriptor(self.source_id, "minfin", self.source_id, "rolling", "index",
             "workbook" if self.asset.format in {"xls", "xlsx"} else "document",
             frozenset({self.asset.format}), (self.family_id,))

@@ -1,9 +1,9 @@
 """Static source records expose exact scientific scope without route builders."""
 import pytest
 
-from stratbox.capabilities.catalog.domains import DomainCatalog
-from stratbox.capabilities.model.methods import MethodRef
-from stratbox.capabilities.model.targets import SeriesTarget
+from stratbox.actions.catalog.domains import DomainCatalog
+from stratbox.actions.model.methods import MethodRef
+from stratbox.actions.model.targets import SeriesTarget
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.values import Material, WorkbookEvidence

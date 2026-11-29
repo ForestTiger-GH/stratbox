@@ -7,10 +7,10 @@ import pandas as pd
 import numpy as np
 import pytest
 
-from stratbox.capabilities.catalog import Catalog, DomainCatalog
-from stratbox.capabilities.model import (Call, CommandDefinition, GraphBody,
+from stratbox.actions.catalog import ActionCatalog, DomainCatalog
+from stratbox.actions.model import (Call, CommandDefinition, GraphBody,
     InputRef, MethodRef, OperationDefinition, OutputRef, PortContract, ReuseContract)
-from stratbox.capabilities.plan.models import BoundCommand, CommandTask, CollectTask, PreparedPlan, ValueRef
+from stratbox.actions.plan.models import BoundCommand, CommandTask, CollectTask, PreparedPlan, ValueRef
 from stratbox.core.execution import ExecutionService
 from stratbox.core.execution.owned_values import _isolate
 from stratbox.sdk import StrategyBox
@@ -44,7 +44,7 @@ def test_mutable_working_input_and_result_reader_never_mutate_the_sealed_value()
         body=GraphBody((Call('change', worker.id, {'value': InputRef('value')}),),
             {'original': InputRef('value'), 'changed': OutputRef('change')}))
     source = dataset()
-    with StrategyBox(catalog=Catalog({worker.id: worker, operation.id: operation}),
+    with StrategyBox(catalog=ActionCatalog({worker.id: worker, operation.id: operation}),
             domains=DomainCatalog({}), build_identity='test') as box:
         with box.invoke(operation.id, inputs={'value': source}) as result:
             assert result.outcome == 'succeeded', result.diagnostics
@@ -140,7 +140,7 @@ def test_coordinator_never_hashes_or_copies_scientific_payloads(monkeypatch):
     monkeypatch.setattr(identities, 'exact_fingerprint', hashed)
     monkeypatch.setattr(owned, '_isolate', copied)
     worker = command()
-    with StrategyBox(catalog=Catalog({worker.id: worker}), domains=DomainCatalog({}), build_identity='test') as box:
+    with StrategyBox(catalog=ActionCatalog({worker.id: worker}), domains=DomainCatalog({}), build_identity='test') as box:
         with box.invoke(worker.id, inputs={'value': dataset()}) as result:
             assert result.outcome == 'succeeded', result.diagnostics
             before = box.session.value_statistics()['exact_identity_passes']

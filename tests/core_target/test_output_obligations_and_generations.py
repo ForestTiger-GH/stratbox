@@ -5,13 +5,13 @@ from threading import Event, Thread
 
 import pytest
 
-from stratbox.capabilities.catalog import Catalog
-from stratbox.capabilities.catalog.domains import DomainCatalog
-from stratbox.capabilities.model import (
+from stratbox.actions.catalog import ActionCatalog
+from stratbox.actions.catalog.domains import DomainCatalog
+from stratbox.actions.model import (
     Call, CollectCall, CommandDefinition, GraphBody, MethodRef,
     OperationDefinition, OutputRef, PortContract, ReuseContract,
 )
-from stratbox.capabilities.plan.models import (
+from stratbox.actions.plan.models import (
     BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef,
 )
 from stratbox.core.execution.service import CommandCompletion, ExecutionService, ExecutionFailure
@@ -49,7 +49,7 @@ def test_diagnostic_payload_cannot_fulfil_an_analytical_member(outcome, completi
         body=GraphBody((Call('work', command.id, required=False),
             CollectCall('collect', (OutputRef('work', 'report'),), min_items=1, completion=completion)),
             {'items': OutputRef('collect', 'items'), 'outcomes': OutputRef('collect', 'outcomes')}))
-    with StrategyBox(catalog=Catalog({command.id: command, operation.id: operation}),
+    with StrategyBox(catalog=ActionCatalog({command.id: command, operation.id: operation}),
                      domains=DomainCatalog({}), build_identity='test') as box:
         with box.invoke(operation.id) as result:
             statuses = result.output('outcomes')

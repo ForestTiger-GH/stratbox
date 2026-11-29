@@ -1,5 +1,5 @@
 """Budget calculation eligibility and explicit numerical treatment."""
-from stratbox.capabilities.model.domains import CalculationSpec
+from stratbox.actions.model.domains import CalculationSpec
 
 BUDGET_CHANGES = CalculationSpec("minfin.budget.changes", commands={},
     semantics={"same_accumulation_window": True, "same_budget_perimeter": True},

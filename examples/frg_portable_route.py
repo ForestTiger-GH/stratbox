@@ -7,7 +7,7 @@ from io import BytesIO
 
 from openpyxl import Workbook
 
-from stratbox.capabilities.model.targets import SeriesTarget
+from stratbox.actions.model.targets import SeriesTarget
 from stratbox.domains.frank_rg.methods.tables import CellRule, TableRules
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.values import Material

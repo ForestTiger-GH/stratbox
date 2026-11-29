@@ -7,7 +7,7 @@ continuing table series.
 
 The package has five owners:
 
-- `capabilities`: standard commands, operations, scenarios, cascades, preparation
+- `actions`: standard commands, operations, scenarios, cascades, preparation
   and plans.
 - `core`: direct execution, bounded resources, technical providers, effects,
   journals and notification delivery.
@@ -23,8 +23,8 @@ with StrategyBox() as box:
     escrow = box.sources.source("cbr.project_finance.escrow")
 ```
 
-- [Standard definitions and execution ownership](docs/architecture/capability-execution.md)
-- [Direct calls, prepared plans and result lifetime](docs/current-how/capability-session.md)
+- [Standard definitions and execution ownership](docs/architecture/action-execution.md)
+- [Direct calls, prepared plans and result lifetime](docs/current-how/action-session.md)
 - [Independent typed processing stages](docs/current-how/standard-data-stages.md)
 - [Selective processing, retained state and a finite collector](docs/current-how/selective-processing-and-restart.md)
 - [Persistent operation, readiness and verified recovery](docs/current-how/persistent-operating-profile.md)

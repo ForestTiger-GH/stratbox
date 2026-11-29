@@ -118,7 +118,7 @@ The strongest source-supported direction is **one set of deterministic analytica
 
 Open decisions: concrete scheduler and execution backend, selected physical host packaging, actual AppDock integration, scope of machine discovery, model-provider trust, first AI autonomy level, approval and retention policies, machine transport, quotas, reusable plans, and financial-output tests. The **logical Strategy Box host requirement is accepted by subsequent Product Authority**; this Science article itself does not admit any specific mechanism.
 
-Related subjects: [trigger occurrences](trigger-occurrence-identity-and-governed-execution.md), [machine tools](../capabilities/machine-discovery-bindings-and-adapters.md), [artifact publication](../artifacts/output-identity-publication-and-availability.md), [effect boundaries](../trust-and-assurance/identity-authorization-and-effect-boundaries.md), [Job admission](../work/admission-planning-resource-scheduling-and-recovery.md), and [external integration contracts](../architecture/semantic-ownership-and-contract-boundaries.md).
+Related subjects: [trigger occurrences](trigger-occurrence-identity-and-governed-execution.md), [machine tools](../actions/machine-discovery-bindings-and-adapters.md), [artifact publication](../artifacts/output-identity-publication-and-availability.md), [effect boundaries](../trust-and-assurance/identity-authorization-and-effect-boundaries.md), [Job admission](../work/admission-planning-resource-scheduling-and-recovery.md), and [external integration contracts](../architecture/semantic-ownership-and-contract-boundaries.md).
 
 ## Source-preserved host/cognition boundary checks (37 research items)
 

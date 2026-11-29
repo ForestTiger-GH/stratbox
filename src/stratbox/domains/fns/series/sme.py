@@ -1,6 +1,6 @@
 """The one continuing SME statistical table, specialized action by action."""
-from stratbox.capabilities.model.domains import Applicability, CommandSpec, ObservationSemantics, PublicationSpec, SeriesSpec
-from stratbox.capabilities.model.methods import MethodRef
+from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, PublicationSpec, SeriesSpec
+from stratbox.actions.model.methods import MethodRef
 from ..common.publications import SME_PUBLICATION
 from ..common.semantics import SME_RULES
 

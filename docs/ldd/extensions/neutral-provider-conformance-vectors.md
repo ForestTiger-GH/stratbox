@@ -141,7 +141,7 @@ The original also calls for injections of: dependency missing, incompatible/bad 
 
 ## Candidate certification evidence
 
-A test report should bind `capability_id`, `provider_id`, exact installed wheel/package hash, public API/contract versions, test profile, individual vector IDs, outcome, safe problem ID, known/unknown external effects, timestamp and test environment identity. Separate `core-contract`, capability-specific and `managed-production` profiles. In particular, **managed-production status requires live isolated integration** beyond public fake conformance and package provenance.
+A test report should bind `action_id`, `provider_id`, exact installed wheel/package hash, public API/contract versions, test profile, individual vector IDs, outcome, safe problem ID, known/unknown external effects, timestamp and test environment identity. Separate `core-contract`, capability-specific and `managed-production` profiles. In particular, **managed-production status requires live isolated integration** beyond public fake conformance and package provenance.
 
 ## Scientific and product boundary
 

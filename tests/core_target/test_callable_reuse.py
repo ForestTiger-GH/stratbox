@@ -3,8 +3,8 @@ from functools import partial
 
 import pytest
 
-from stratbox.capabilities.model import MethodRef, PortContract
-from stratbox.capabilities.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
+from stratbox.actions.model import MethodRef, PortContract
+from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
 from stratbox.core.execution import ExecutionService
 from stratbox.core.execution.code_identity import code_identity
 

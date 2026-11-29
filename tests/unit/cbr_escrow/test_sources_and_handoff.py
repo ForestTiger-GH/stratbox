@@ -1,7 +1,7 @@
 """Historical source formats and neutral storage have explicit standard routes."""
 from dataclasses import replace
 
-from stratbox.capabilities.model.targets import SeriesTarget
+from stratbox.actions.model.targets import SeriesTarget
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.domains.cbr.methods.actions import publications
 from stratbox.sdk import StrategyBox

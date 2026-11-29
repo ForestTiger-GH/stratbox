@@ -171,8 +171,8 @@ def test_machine_projection_is_bounded_and_never_invents_release_contract_fields
     from stratbox.sdk.machine import project,invoke
     with StrategyBox() as box:
         with pytest.raises(ValueError,match="unknown_request_fields"):
-            invoke(box,{"capability_id":"command.value.encode","inputs":{"value":1},"grant_effects":True})
-        result=invoke(box,{"capability_id":"command.value.encode","inputs":{"value":Decimal("1.2300")}})
+            invoke(box,{"action_id":"command.value.encode","inputs":{"value":1},"grant_effects":True})
+        result=invoke(box,{"action_id":"command.value.encode","inputs":{"value":Decimal("1.2300")}})
         assert result.outcome=="succeeded"
         projection=project(result.output("representation"),max_items=3)
         assert "__truncated__" in projection

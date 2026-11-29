@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 from stratbox.sdk import StrategyBox
-from stratbox.capabilities.model.targets import SeriesTarget, CalculationTarget, ProductTarget
+from stratbox.actions.model.targets import SeriesTarget, CalculationTarget, ProductTarget
 from stratbox.shared.data.values import Material
 from stratbox.domains.cbr.calculations.sors.catalog import SORS
 from stratbox.domains.cbr.calculations.sors.results import SorsRestorationResult

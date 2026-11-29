@@ -215,8 +215,8 @@ def atomic_external_action(inputs, settings, context):
 def test_two_execution_services_claim_one_external_action_and_reuse_archived_ack(tmp_path):
     from threading import Event, Lock
     from time import monotonic, sleep
-    from stratbox.capabilities.model import MethodRef, PortContract
-    from stratbox.capabilities.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
+    from stratbox.actions.model import MethodRef, PortContract
+    from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
     from stratbox.core.execution.service import ExecutionService
 
     barrier = Barrier(2)

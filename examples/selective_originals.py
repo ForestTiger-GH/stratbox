@@ -15,7 +15,7 @@ import json
 from pathlib import Path
 import re
 
-from stratbox.capabilities.model.targets import SeriesTarget
+from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.execution.effect_state import FileEffectState
 from stratbox.core.observability.journal import FileJournal
 from stratbox.core.storage.filestore import LocalFileStore

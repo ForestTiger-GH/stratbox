@@ -1,6 +1,6 @@
 """Four actual publication channels and their direct standard-action methods."""
-from stratbox.capabilities.model.domains import Applicability, CommandSpec, PublicationSpec
-from stratbox.capabilities.model.methods import MethodRef
+from stratbox.actions.model.domains import Applicability, CommandSpec, PublicationSpec
+from stratbox.actions.model.methods import MethodRef
 from .publication_rules import FamilyRule
 from ..methods.publications import PublicationRules
 

@@ -4,9 +4,9 @@ from threading import Event
 
 import pytest
 
-from stratbox.capabilities.catalog import Catalog
-from stratbox.capabilities.catalog.domains import DomainCatalog
-from stratbox.capabilities.model import CommandDefinition, MethodRef, PortContract, ReuseContract
+from stratbox.actions.catalog import ActionCatalog
+from stratbox.actions.catalog.domains import DomainCatalog
+from stratbox.actions.model import CommandDefinition, MethodRef, PortContract, ReuseContract
 from stratbox.core.execution.service import ExecutionSettings
 from stratbox.core.limits import BudgetMeter, ExecutionBudget, BudgetClockError, BudgetExceeded
 from stratbox.sdk import StrategyBox
@@ -55,7 +55,7 @@ def direct(method,*,parameters=None,effects=('storage.write',),providers=()):
 
 
 def box(command,**kwargs):
-    return StrategyBox(catalog=Catalog({command.id:command}),domains=DomainCatalog({}),**kwargs)
+    return StrategyBox(catalog=ActionCatalog({command.id:command}),domains=DomainCatalog({}),**kwargs)
 
 
 def test_confirmed_effect_survives_later_handler_error_and_result_close():

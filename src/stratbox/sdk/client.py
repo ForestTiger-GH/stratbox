@@ -20,7 +20,7 @@ class SourceAPI:
         self._box = box
 
     def source(self, series_id):
-        from stratbox.capabilities.catalog.selection import source_records
+        from stratbox.actions.catalog.selection import source_records
         try:
             return source_records(self._box.domains)[series_id][1]
         except KeyError:
@@ -31,7 +31,7 @@ class SourceAPI:
                          include_feeds=include_feeds).entries
 
     def page(self, *, domain_id=None, query=None, offset=0, limit=100, include_feeds=False):
-        from stratbox.capabilities.catalog.selection import source_records
+        from stratbox.actions.catalog.selection import source_records
         from stratbox.shared.data.selection import SourceQuery
         if type(offset) is not int or offset < 0 or type(limit) is not int or not 1 <= limit <= 200:
             raise ValueError('sdk.page_invalid')
@@ -48,11 +48,11 @@ class SourceAPI:
         return CatalogPage(tuple(values[offset:stop]), offset, len(values), stop if stop < len(values) else None)
 
     def select(self, query):
-        from stratbox.capabilities.catalog.selection import resolve_sources
+        from stratbox.actions.catalog.selection import resolve_sources
         return resolve_sources(self._box.domains, query)
 
     def descriptor(self, source_id):
-        from stratbox.capabilities.catalog.selection import source_records, publication_descriptor
+        from stratbox.actions.catalog.selection import source_records, publication_descriptor
         kind, record = source_records(self._box.domains)[source_id]
         return publication_descriptor(record, kind=kind)
 
@@ -105,19 +105,19 @@ class StrategyBox:
                                                  admission_guard=self.admission_guard)
             return self._session
 
-    def prepare(self, capability, *, inputs=None, parameters=None, target=None, outputs=None):
-        from stratbox.capabilities.preparation import prepare
-        from stratbox.capabilities.model.definitions import CapabilityDefinition
+    def prepare(self, action, *, inputs=None, parameters=None, target=None, outputs=None):
+        from stratbox.actions.preparation import prepare
+        from stratbox.actions.model.definitions import ActionDefinition
         with self._lock:
             self._check_open()
             catalog = self.catalog
-            if isinstance(capability, CapabilityDefinition):
-                catalog = catalog.with_definitions(capability)
-                identifier = capability.id
-            elif isinstance(capability, str):
-                identifier = capability
+            if isinstance(action, ActionDefinition):
+                catalog = catalog.with_definitions(action)
+                identifier = action.id
+            elif isinstance(action, str):
+                identifier = action
             else:
-                raise TypeError('sdk.capability_required')
+                raise TypeError('sdk.action_required')
             if self._build_identity is None:
                 from .bootstrap import implementation_identity
                 self._build_identity = implementation_identity()
@@ -125,15 +125,15 @@ class StrategyBox:
                            outputs=tuple(outputs) if outputs is not None else None,
                            catalog=catalog, domains=self.domains, build_identity=self._build_identity)
 
-    def invoke(self, capability, *, inputs=None, parameters=None, target=None, outputs=None, timeout=None):
-        plan = self.prepare(capability, inputs=inputs, parameters=parameters, target=target, outputs=outputs)
+    def invoke(self, action, *, inputs=None, parameters=None, target=None, outputs=None, timeout=None):
+        plan = self.prepare(action, inputs=inputs, parameters=parameters, target=target, outputs=outputs)
         return self.session.run(plan, timeout=timeout)
 
-    def preflight(self, capability, *, inputs=None, parameters=None, target=None, outputs=None, resolve_methods=True):
+    def preflight(self, action, *, inputs=None, parameters=None, target=None, outputs=None, resolve_methods=True):
         """Inspect a selected request without network access or external mutation."""
         self._check_open()
         from .readiness import preflight
-        return preflight(self, capability, inputs=inputs, parameters=parameters, target=target,
+        return preflight(self, action, inputs=inputs, parameters=parameters, target=target,
                          outputs=outputs, resolve_methods=resolve_methods)
 
     def export_recovery(self, destination, *, timeout=60, limits=None, retained_references=()):
@@ -142,36 +142,36 @@ class StrategyBox:
         return export_recovery_package(self, destination, timeout=timeout, limits=limits,
                                        retained_references=retained_references)
 
-    def processing_basis(self, capability, *, inputs=None, parameters=None, target=None):
+    def processing_basis(self, action, *, inputs=None, parameters=None, target=None):
         """Compare a direct command's desired work without executing it.
 
         Pass ``fingerprint(result)`` as a ProcessingRequirement basis identity.
         Operation inputs contain unresolved intermediate values, so they need
         the basis of their actual finite command stage instead.
         """
-        from stratbox.capabilities.plan.models import CommandTask
+        from stratbox.actions.plan.models import CommandTask
         from stratbox.shared.data.processing import processing_basis
-        plan = self.prepare(capability, inputs=inputs, parameters=parameters, target=target)
+        plan = self.prepare(action, inputs=inputs, parameters=parameters, target=target)
         if (not plan.scopes or plan.scopes[0].kind != 'command' or len(plan.tasks) != 1
                 or not isinstance(plan.tasks[0], CommandTask)):
             raise ValueError('processing.direct_command_required')
         task = plan.tasks[0]
         command = task.command
-        return processing_basis(task.inputs, capability_id=command.id, method=command.method,
+        return processing_basis(task.inputs, action_id=command.id, method=command.method,
             settings=command.settings, parameters=command.parameters, build_identity=plan.build_identity)
 
     def run(self, plan, *, timeout=None):
         self._check_open()
         return self.session.run(plan, timeout=timeout)
 
-    def submit(self, capability_or_plan, *, inputs=None, parameters=None, target=None, outputs=None, timeout=None):
-        from stratbox.capabilities.plan import PreparedPlan
-        if isinstance(capability_or_plan, PreparedPlan):
+    def submit(self, action_or_plan, *, inputs=None, parameters=None, target=None, outputs=None, timeout=None):
+        from stratbox.actions.plan import PreparedPlan
+        if isinstance(action_or_plan, PreparedPlan):
             if any(value is not None for value in (inputs, parameters, target, outputs)):
                 raise ValueError('sdk.prepared_plan_arguments')
-            plan = capability_or_plan
+            plan = action_or_plan
         else:
-            plan = self.prepare(capability_or_plan, inputs=inputs, parameters=parameters, target=target, outputs=outputs)
+            plan = self.prepare(action_or_plan, inputs=inputs, parameters=parameters, target=target, outputs=outputs)
         return self.session.submit(plan, timeout=timeout)
 
     def advance_source_state(self, *, max_pages=10, page_limit=1000, consumer_id='source-state'):
@@ -182,13 +182,13 @@ class StrategyBox:
         return SourceStateIndex(store,consumer_id=consumer_id).advance(
             session.journal,max_pages=max_pages,page_limit=page_limit)
 
-    def describe(self, capability_id):
+    def describe(self, action_id):
         self._check_open()
         from .machine import project
         try:
-            definition = self.catalog.definitions[capability_id]
+            definition = self.catalog.definitions[action_id]
         except KeyError:
-            raise KeyError('capability.unknown:' + str(capability_id)) from None
+            raise KeyError('action.unknown:' + str(action_id)) from None
         result = project(definition, max_items=200)
         result['kind'] = definition.kind
         return result

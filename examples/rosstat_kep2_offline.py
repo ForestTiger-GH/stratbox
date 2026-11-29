@@ -6,7 +6,7 @@ The publication issue is explicit; economic periods come from worksheet evidence
 from argparse import ArgumentParser
 from pathlib import Path
 
-from stratbox.capabilities.model.targets import ProductTarget, SeriesTarget
+from stratbox.actions.model.targets import ProductTarget, SeriesTarget
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.values import Material

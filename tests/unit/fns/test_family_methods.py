@@ -3,8 +3,8 @@ from dataclasses import replace
 from types import SimpleNamespace
 import pytest
 
-from stratbox.capabilities.model.domains import CommandSpec, DomainSpec, SeriesSpec
-from stratbox.capabilities.model.methods import MethodRef
+from stratbox.actions.model.domains import CommandSpec, DomainSpec, SeriesSpec
+from stratbox.actions.model.methods import MethodRef
 from stratbox.domains.fns.common.semantics import SME_RULES
 from stratbox.domains.fns.series.sme import SME
 from stratbox.shared.data.values import JsonEvidence, Material

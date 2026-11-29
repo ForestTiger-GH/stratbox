@@ -1,5 +1,5 @@
 """The complete static FNS catalog; no registration or assembly side effects."""
-from stratbox.capabilities.model.domains import DomainSpec
+from stratbox.actions.model.domains import DomainSpec
 from .common.access import ACCESS
 from .common.publications import SME_PUBLICATION, LEGAL_PUBLICATION
 from .series.sme import SME

@@ -1,7 +1,7 @@
 """Explicit Bank of Russia corporate_lending source records and action settings."""
 from types import MappingProxyType
-from stratbox.capabilities.model.domains import SeriesSpec, CommandSpec, Applicability
-from stratbox.capabilities.model.methods import MethodRef
+from stratbox.actions.model.domains import SeriesSpec, CommandSpec, Applicability
+from stratbox.actions.model.methods import MethodRef
 from stratbox.domains.cbr.common.contracts import Publication, Semantics, StatisticalSettings, TableVariant, CorporateMeaning, FormSettings, FamilySettings, SourceRequirement, MappingRules
 from stratbox.domains.cbr.common.publications import SORS_INDEX, FORMS_INDEX, ESCROW_INDEX, OFFICES_PAGE, TERRITORIAL_INDEX
 

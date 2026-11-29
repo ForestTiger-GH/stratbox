@@ -24,7 +24,7 @@ they establish no universal throughput or memory guarantee.
 
 ## 1. Implemented contracts
 
-The five package owners remain `capabilities`, `core`, `domains`, `shared` and
+The five package owners remain `actions`, `core`, `domains`, `shared` and
 `sdk`. Environment-specific storage and transports bind through provider
 contracts. The public SDK uses the same preparation, admission and execution
 semantics as nested standard compositions.

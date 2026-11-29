@@ -3,13 +3,13 @@ from threading import Event, Lock
 
 import pytest
 
-from stratbox.capabilities.catalog import Catalog
-from stratbox.capabilities.catalog.domains import DomainCatalog
-from stratbox.capabilities.model import (
+from stratbox.actions.catalog import ActionCatalog
+from stratbox.actions.catalog.domains import DomainCatalog
+from stratbox.actions.model import (
     Call, CollectCall, CommandDefinition, GraphBody, InputRef, MapCall,
     MethodRef, OperationDefinition, OutputRef, PortContract, ReuseContract,
 )
-from stratbox.capabilities.plan.models import BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef
+from stratbox.actions.plan.models import BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef
 from stratbox.core.execution.service import ExecutionService, ExecutionSettings
 from stratbox.sdk import StrategyBox
 
@@ -54,7 +54,7 @@ def test_map_cannot_promote_reported_origin_through_successful_optional_wrapper(
         'outcomes': PortContract('unit_outcomes', tuple, role='diagnostic', outcomes=ALL_OUTCOMES)},
         body=GraphBody((MapCall('map', wrapper.id, (7,), output_port='value', completion=completion),),
                       {'items': OutputRef('map', 'items'), 'outcomes': OutputRef('map', 'outcomes')}))
-    with StrategyBox(catalog=Catalog({item.id: item for item in (command, wrapper, mapped)}),
+    with StrategyBox(catalog=ActionCatalog({item.id: item for item in (command, wrapper, mapped)}),
                      domains=DomainCatalog({}), build_identity='test') as box:
         with box.invoke(mapped.id) as result:
             assert 'outcomes' in result.outputs, (result.outcome, result.diagnostics, result.outputs)
@@ -74,7 +74,7 @@ def test_collect_cannot_promote_reported_origin_through_successful_optional_wrap
         body=GraphBody((Call('wrapped', wrapper.id, {'item': 7}, required=False),
                        CollectCall('collect', (OutputRef('wrapped', 'value'),), min_items=1)),
                       {'items': OutputRef('collect', 'items'), 'outcomes': OutputRef('collect', 'outcomes')}))
-    with StrategyBox(catalog=Catalog({item.id: item for item in (command, wrapper, collected)}),
+    with StrategyBox(catalog=ActionCatalog({item.id: item for item in (command, wrapper, collected)}),
                      domains=DomainCatalog({}), build_identity='test') as box:
         with box.invoke(collected.id) as result:
             assert result.output('outcomes')[0].outcome == outcome
@@ -87,7 +87,7 @@ def test_compiled_map_expands_member_scope_under_its_structural_task():
     mapped = OperationDefinition('operation.test.valid_map', outputs={'items': PortContract('result_collection', tuple)},
         body=GraphBody((MapCall('map', wrapper.id, (7,), output_port='value'),),
                       {'items': OutputRef('map', 'items')}))
-    with StrategyBox(catalog=Catalog({item.id: item for item in (command, wrapper, mapped)}),
+    with StrategyBox(catalog=ActionCatalog({item.id: item for item in (command, wrapper, mapped)}),
                      domains=DomainCatalog({}), build_identity='test') as box:
         with box.invoke(mapped.id) as result:
             assert result.outcome == 'succeeded', result.diagnostics
@@ -108,7 +108,7 @@ def test_independently_accepted_early_output_remains_consumable_after_later_memb
         body=GraphBody((Call('member', member.id, {'item': -1}),
                         Call('consume', early.id, {'item': OutputRef('member', 'value')})),
                        {'value': OutputRef('consume', 'value')}))
-    with StrategyBox(catalog=Catalog({item.id: item for item in (early, late, member, outer)}),
+    with StrategyBox(catalog=ActionCatalog({item.id: item for item in (early, late, member, outer)}),
                      domains=DomainCatalog({}), build_identity='test') as box:
         with box.invoke(outer.id) as result:
             assert result.outcome == 'failed'
@@ -153,7 +153,7 @@ def test_eligible_subset_retains_each_optional_members_internal_obligations(obli
                         CollectCall('collect', (OutputRef('good', 'value'), OutputRef('bad', 'value')),
                                     min_items=1, completion='eligible_subset')),
                        {'items': OutputRef('collect', 'items'), 'outcomes': OutputRef('collect', 'outcomes')}))
-    with StrategyBox(catalog=Catalog({item.id: item for item in (early, late, member, batch)}),
+    with StrategyBox(catalog=ActionCatalog({item.id: item for item in (early, late, member, batch)}),
                      domains=DomainCatalog({}), build_identity='test') as box:
         with box.invoke(batch.id) as result:
             assert result.outcome == 'succeeded', result.diagnostics

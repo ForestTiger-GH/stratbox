@@ -44,7 +44,7 @@ preserves every source and auxiliary constraint needed to justify the answer.
 
 ```python
 from stratbox.sdk import StrategyBox
-from stratbox.capabilities.model.targets import CalculationTarget
+from stratbox.actions.model.targets import CalculationTarget
 from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
 
 with StrategyBox() as box:

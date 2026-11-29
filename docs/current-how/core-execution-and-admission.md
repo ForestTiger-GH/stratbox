@@ -148,5 +148,5 @@ Notification delivery reads the journal independently rather than relying on
 the observer queue.
 
 Use `submit()` for concurrent work and close each result after consumption.
-See [SDK execution](capability-session.md), [journal consumption](notifications.md)
+See [SDK execution](action-session.md), [journal consumption](notifications.md)
 and [effect recovery](effect-recovery-and-stage-events.md).

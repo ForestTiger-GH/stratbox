@@ -32,7 +32,7 @@ def identities(value, seen=None):
 
 
 def test_each_commissioned_source_has_a_final_domain_record():
-    from stratbox.capabilities.catalog.domains import load_domains
+    from stratbox.actions.catalog.domains import load_domains
     domains = load_domains().domains
     expected = json.loads(Path(__file__).with_name('source_scope.json').read_text())
     assert set(domains) == set(expected)
@@ -41,7 +41,7 @@ def test_each_commissioned_source_has_a_final_domain_record():
 
 
 def test_retired_runtime_owners_are_removed():
-    for name in ('operations', 'composition', 'domains/registry', 'core/operations', 'core/capabilities', 'core/resources'):
+    for name in ('capabilities', 'operations', 'composition', 'domains/registry', 'core/operations', 'core/capabilities', 'core/resources'):
         assert not (PACKAGE / name).exists(), name
     assert not list((PACKAGE / 'domains').rglob('profiles.py'))
     for domain in (PACKAGE/'domains').iterdir():
@@ -59,9 +59,9 @@ def test_metadata_imports_do_not_require_optional_numerical_backends():
     import subprocess, sys
     program = '''
 import sys
-from stratbox.capabilities.catalog import standard_catalog
-from stratbox.capabilities.catalog.domains import load_domains
-catalog, domains = standard_catalog(), load_domains()
+from stratbox.actions.catalog import standard_action_catalog
+from stratbox.actions.catalog.domains import load_domains
+catalog, domains = standard_action_catalog(), load_domains()
 assert catalog.definitions and len(domains.domains) == 5
 assert not {'pandas', 'numpy', 'openpyxl', 'highspy'} & sys.modules.keys()
 '''
@@ -70,8 +70,8 @@ assert not {'pandas', 'numpy', 'openpyxl', 'highspy'} & sys.modules.keys()
 
 
 def test_no_component_release_counters_in_authored_public_models():
-    from stratbox.capabilities.model.domains import DomainSpec, SeriesSpec, CommandSpec
-    from stratbox.capabilities.model.definitions import CommandDefinition
+    from stratbox.actions.model.domains import DomainSpec, SeriesSpec, CommandSpec
+    from stratbox.actions.model.definitions import CommandDefinition
     banned = {'revision','version','schema_version','profile_version','method_version','rules_version'}
     for cls in (DomainSpec,SeriesSpec,CommandSpec,CommandDefinition):
         assert not {field.name for field in fields(cls)} & banned

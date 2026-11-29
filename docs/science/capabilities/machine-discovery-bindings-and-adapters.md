@@ -18,7 +18,7 @@ Six useful roles:
 | --- | --- | --- |
 | **Python Callable** | Low-level or public domain function callable within a trusted Python environment | Every importable helper is remotely publishable |
 | **OperationDefinition** | Stable bank/macroeconomic use case with semantic inputs/results, effects and qualification | A UI button or transport method |
-| **CapabilityDefinition** | What the system can potentially do under declared preconditions | Installed binding, authorization or actual availability |
+| **ActionDefinition** | What the system can potentially do under declared preconditions | Installed binding, authorization or actual availability |
 | **ExecutionBinding** | Specific trusted installed implementation and adapters selected by application authority | Arbitrary `module:function` chosen by an external tool caller |
 | **ToolProjection** | Permitted description and request/result schema for one caller/protocol | New, competing business algorithm |
 | **Scheme / Scenario / ExecutionPlan** | Reusable composition and the resolved, version-pinned plan for a specific invocation | An AI's prose plan, successful execution or A2A Task |
@@ -211,13 +211,13 @@ These are **research-proposed tests**, not a passed local MCP/A2A interoperabili
 
 ## Original topic 06: twenty capability and machine-interface distinctions
 
-The dated Machine Interfaces and Capability Catalog study distinguishes domain Operations, semantic Capabilities, runtime Bindings, availability, authorization and protocol Tool projections. Its **20 original source-line interpretations** preserve the alternatives and adverse cases as **research findings**, not evidence of a shipped MCP/A2A server, a universal machine-execution permission or verified implementation of the example operation IDs. The user-supported goal of portable Python/AI consumers is broader than any one wire protocol.
+The dated Machine Interfaces and Action Catalog study distinguishes domain Operations, semantic Capabilities, runtime Bindings, availability, authorization and protocol Tool projections. Its **20 original source-line interpretations** preserve the alternatives and adverse cases as **research findings**, not evidence of a shipped MCP/A2A server, a universal machine-execution permission or verified implementation of the example operation IDs. The user-supported goal of portable Python/AI consumers is broader than any one wire protocol.
 
 | Source-origin item | Distinct English proposition | Source status | Exact source line |
 | --- | --- | --- | --- |
 | `SB-SRC-0559/MACHINE-01` | An importable Python helper is not automatically a stable remotely callable subject-matter Operation. | `HELPER_NOT_REMOTE_API` | L129 (`#L129`) |
 | `SB-SRC-0559/MACHINE-02` | OperationDefinition describes a subject-matter request/result/effects contract rather than a UI button or MCP message. | `DOMAIN_OPERATION_ID` | L130 (`#L130`) |
-| `SB-SRC-0559/MACHINE-03` | CapabilityDefinition may outlive or have multiple implementations; installed code and caller permission are separate predicates. | `CAPABILITY_NOT_BINDING` | L131 (`#L131`) |
+| `SB-SRC-0559/MACHINE-03` | ActionDefinition may outlive or have multiple implementations; installed code and caller permission are separate predicates. | `CAPABILITY_NOT_BINDING` | L131 (`#L131`) |
 | `SB-SRC-0559/MACHINE-04` | ToolProjection is one authorized protocol-specific view of an underlying semantic capability, not a new business algorithm. | `PROTOCOL_PROJECTION` | L132 (`#L132`) |
 | `SB-SRC-0559/MACHINE-05` | ExecutionPlan refers to one version-resolved request with bound resources and policy, not an AI's unaccepted textual plan. | `PLAN_ADMISSION` | L134 (`#L134`) |
 | `SB-SRC-0559/MACHINE-06` | A single enabled=True flag cannot encode capability existence, installed binding, data readiness and caller authorization. | `FALSE_READY_FLAG` | L145 (`#L145`) |

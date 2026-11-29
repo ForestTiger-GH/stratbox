@@ -1,6 +1,6 @@
 """Caller-selected delivered reports; no automatic publisher web download."""
-from stratbox.capabilities.model.domains import Applicability, CommandSpec, PublicationSpec
-from stratbox.capabilities.model.methods import MethodRef
+from stratbox.actions.model.domains import Applicability, CommandSpec, PublicationSpec
+from stratbox.actions.model.methods import MethodRef
 from ..methods.publications import DeliverySettings
 
 DELIVERY = DeliverySettings()

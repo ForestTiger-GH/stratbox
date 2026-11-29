@@ -26,7 +26,7 @@ def inspect_plan(plan, *, max_nodes, max_bytes, max_objects=1000000, max_depth=1
     Shared immutable referents count once within a plan. Scientific arrays get a
     cheap storage lower bound before object-valued cells are inspected.
     """
-    from stratbox.capabilities.plan.models import PreparedPlan
+    from stratbox.actions.plan.models import PreparedPlan
     if not isinstance(plan,PreparedPlan): raise AdmissionRejected("admission.prepared_plan_required")
     total = objects = nodes = 0
     seen, active = set(), set()
@@ -55,7 +55,7 @@ def inspect_plan(plan, *, max_nodes, max_bytes, max_objects=1000000, max_depth=1
         if isinstance(value,(str,bytes,bytearray)):
             charge(sys.getsizeof(value)); return
         module = type(value).__module__
-        if module == "stratbox.capabilities.plan.models" and (hasattr(type(value),"kind") or isinstance(value,PreparedPlan) or type(value).__name__ == "PreparedScope"):
+        if module == "stratbox.actions.plan.models" and (hasattr(type(value),"kind") or isinstance(value,PreparedPlan) or type(value).__name__ == "PreparedScope"):
             nodes += 1
             if nodes > max_nodes: raise AdmissionRejected("admission.plan_nodes")
         if isinstance(value,PreparedPlan):
@@ -114,7 +114,7 @@ def snapshot_plan(plan, *, max_bytes=None):
     def snapshot(value):
         if id(value) in memo: return memo[id(value)]
         if isinstance(value,type): return value
-        if is_dataclass(value) and type(value).__module__.startswith("stratbox.capabilities."):
+        if is_dataclass(value) and type(value).__module__.startswith("stratbox.actions."):
             copied = object.__new__(type(value)); memo[id(value)] = copied
             for item in fields(value): object.__setattr__(copied,item.name,snapshot(getattr(value,item.name)))
             return copied

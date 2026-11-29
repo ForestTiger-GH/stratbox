@@ -2,8 +2,8 @@
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from stratbox.capabilities.model.domains import ProductSpec, CommandSpec
-from stratbox.capabilities.model.methods import MethodRef
+from stratbox.actions.model.domains import ProductSpec, CommandSpec
+from stratbox.actions.model.methods import MethodRef
 
 
 @dataclass(frozen=True, slots=True)

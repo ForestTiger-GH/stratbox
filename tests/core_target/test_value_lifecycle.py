@@ -8,8 +8,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from stratbox.capabilities.model import AcceptanceContract, MethodRef, PortContract, ReuseContract, SemanticPredicate
-from stratbox.capabilities.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
+from stratbox.actions.model import AcceptanceContract, MethodRef, PortContract, ReuseContract, SemanticPredicate
+from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
 from stratbox.core.execution.service import ExecutionService, ExecutionSettings, ExecutionFailure
 
 ENTERED=Event()

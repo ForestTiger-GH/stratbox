@@ -1,5 +1,5 @@
 """Fund stock treatment and the reviewed same-date liquid-assets formula."""
-from stratbox.capabilities.model.domains import CalculationSpec
+from stratbox.actions.model.domains import CalculationSpec
 from stratbox.shared.data.values import FormulaSpec
 
 FUND_LIQUID_ASSETS = CalculationSpec("minfin.nwf.liquid_assets", commands={},

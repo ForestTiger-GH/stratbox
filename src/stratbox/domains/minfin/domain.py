@@ -1,5 +1,5 @@
 """The thirteen fiscal series have one explicit static catalog."""
-from stratbox.capabilities.model.domains import DomainSpec
+from stratbox.actions.model.domains import DomainSpec
 from .common.access import ACCESS
 from .series.federal_budget import FED_MONTHLY, FED_QUARTERLY, FED_ANNUAL
 from .series.consolidated_budget import CON_MONTHLY, CON_QUARTERLY, CON_ANNUAL

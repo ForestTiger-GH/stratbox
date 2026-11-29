@@ -6,8 +6,8 @@ from threading import Event
 import pandas as pd
 import pytest
 
-from stratbox.capabilities.model import MethodRef,PortContract,ReuseContract
-from stratbox.capabilities.plan.models import BoundCommand,CommandTask,MapTask,PreparedPlan,TemplateInput,ValueRef
+from stratbox.actions.model import MethodRef,PortContract,ReuseContract
+from stratbox.actions.plan.models import BoundCommand,CommandTask,MapTask,PreparedPlan,TemplateInput,ValueRef
 from stratbox.core.execution.service import ExecutionService,ExecutionSettings,ExecutionFailure
 
 ENTERED=Event()

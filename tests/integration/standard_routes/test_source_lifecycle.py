@@ -4,7 +4,7 @@ from dataclasses import replace
 from datetime import date
 import pytest
 
-from stratbox.capabilities.preparation import InvocationRequest
+from stratbox.actions.preparation import InvocationRequest
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.values import Material, ByteIdentity

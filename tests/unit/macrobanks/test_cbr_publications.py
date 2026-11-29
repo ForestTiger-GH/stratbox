@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 from openpyxl import Workbook
 
-from stratbox.capabilities.model.targets import SeriesTarget
+from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox

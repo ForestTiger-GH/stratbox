@@ -7,7 +7,7 @@ from stratbox.sdk import StrategyBox
 from stratbox.shared.data.values import Material,PublicationAsset,PublicationListing,Assessment,SourceClaim
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.shared.identity import ByteIdentity
-from stratbox.capabilities.model.targets import SeriesTarget
+from stratbox.actions.model.targets import SeriesTarget
 
 SOURCE="cbr.corporate_lending.corp_debt_a"
 

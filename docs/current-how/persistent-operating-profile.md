@@ -332,7 +332,7 @@ Scientific claims still require reviewed publisher material and the selected
 method's actual semantic admission. The application layer consumes these SDK
 contracts and qualifies its own lifecycle, packaging and platform separately.
 
-See [execution and result lifetime](capability-session.md),
+See [execution and result lifetime](action-session.md),
 [selective processing and histories](selective-processing-and-restart.md),
 [effect evidence](effect-recovery-and-stage-events.md) and
 [scientific coverage](independent-domain-data-routes.md).

@@ -5,9 +5,9 @@ from time import monotonic, sleep
 
 import pytest
 
-from stratbox.capabilities.catalog import Catalog
-from stratbox.capabilities.catalog.domains import DomainCatalog
-from stratbox.capabilities.model import (
+from stratbox.actions.catalog import ActionCatalog
+from stratbox.actions.catalog.domains import DomainCatalog
+from stratbox.actions.model import (
     AcceptanceContract, Call, CommandDefinition, GraphBody, MethodRef,
     OperationDefinition, OutputRef, PortContract, ReuseContract, SemanticPredicate,
 )
@@ -74,7 +74,7 @@ def command(*, outcome='failed', handler='complete', acceptance=None, parameters
 
 
 def client(*definitions, **kwargs):
-    return StrategyBox(catalog=Catalog({value.id: value for value in definitions}),
+    return StrategyBox(catalog=ActionCatalog({value.id: value for value in definitions}),
         domains=DomainCatalog({}), build_identity='diagnostic-outputs-test', **kwargs)
 
 

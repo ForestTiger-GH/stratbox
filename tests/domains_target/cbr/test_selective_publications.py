@@ -8,8 +8,8 @@ from zipfile import ZipFile
 
 import pytest
 
-from stratbox.capabilities.catalog.domains import DomainCatalog
-from stratbox.capabilities.catalog.selection import resolve_sources
+from stratbox.actions.catalog.domains import DomainCatalog
+from stratbox.actions.catalog.selection import resolve_sources
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.domains.cbr.methods.actions import publications
 from stratbox.domains.cbr.series.reporting_forms import PUBLICATIONS, PUBLICATIONS_SETTINGS, F101

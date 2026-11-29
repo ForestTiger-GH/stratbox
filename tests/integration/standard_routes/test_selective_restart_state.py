@@ -2,7 +2,7 @@
 from dataclasses import replace
 from datetime import datetime, timezone
 
-from stratbox.capabilities.catalog.domains import DomainCatalog
+from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.core.observability.journal.stream import MemoryJournal
 from stratbox.core.observability.projections.source_state import SourceStateIndex
 from stratbox.core.storage.filestore import LocalFileStore

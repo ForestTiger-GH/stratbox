@@ -9,7 +9,7 @@ import runpy
 import pytest
 from openpyxl import Workbook, load_workbook
 
-from stratbox.capabilities.model.targets import SeriesTarget
+from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.network.contracts import HttpResponse
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.domains.cbr.common.escrow import required_indicators

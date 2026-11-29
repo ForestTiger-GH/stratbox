@@ -1,6 +1,6 @@
 """Incomplete publisher evidence cannot certify that the original is unchanged."""
 from stratbox.sdk import StrategyBox
-from stratbox.capabilities.model.targets import SeriesTarget
+from stratbox.actions.model.targets import SeriesTarget
 from stratbox.shared.data.values import Material
 
 SOURCE="cbr.reporting_forms.f101"

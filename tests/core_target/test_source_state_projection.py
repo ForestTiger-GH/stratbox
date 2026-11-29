@@ -18,7 +18,7 @@ def use(source='s', body=b'original'):
 def accepted(journal, *, command='command.observations.validate', accepted_id='accepted', value_id='value',
              output='dataset', uses=None, reference=None, **data):
     return journal.append(kind='output.accepted', run_id='run', command_id=command, output_name=output,
-        data={'capability_id': command, 'accepted_value_id': accepted_id, 'value_identity': value_id,
+        data={'action_id': command, 'accepted_value_id': accepted_id, 'value_identity': value_id,
               'processing_basis': ('inputs', 'rules', 'build'), 'source_uses': uses or (use(),),
               'assessment': Assessment(), 'persistent': reference is not None, 'retained_reference': reference, **data})
 

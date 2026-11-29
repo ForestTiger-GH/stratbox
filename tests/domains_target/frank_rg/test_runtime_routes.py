@@ -4,7 +4,7 @@ from io import BytesIO
 
 from openpyxl import Workbook
 
-from stratbox.capabilities.catalog.domains import DomainCatalog
+from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.domains.frank_rg.domain import DOMAIN
 from stratbox.domains.frank_rg.methods.tables import CellRule, TableRules

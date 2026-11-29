@@ -26,6 +26,6 @@ with StrategyBox() as box:
 
 An explicitly supplied input selects the corresponding entrance. It does not require acquisition. The same scenario can observe and acquire a source when those steps are requested. Runtime settings, providers and destinations remain application configuration.
 
-Use [source routes](../current-how/independent-domain-data-routes.md) for scientific scope, [SDK execution](../current-how/capability-session.md) for concurrency and result lifetime, and the [offline CLI example](../../examples/source_route.py) for arbitrary supplied source files.
+Use [source routes](../current-how/independent-domain-data-routes.md) for scientific scope, [SDK execution](../current-how/action-session.md) for concurrency and result lifetime, and the [offline CLI example](../../examples/source_route.py) for arbitrary supplied source files.
 
 From a checkout, install `-e '.[test]' build` and run `python scripts/local_release_check.py`. The command checks ownership and links, runs the complete local test suite, builds wheel/source archives and verifies isolated installed imports and exact packaged resources.

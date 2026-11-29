@@ -1,6 +1,6 @@
 """Explicit continuing report declarations; business-layout gaps stay visible."""
-from stratbox.capabilities.model.domains import Applicability, CommandSpec, ObservationSemantics, SeriesSpec
-from stratbox.capabilities.model.methods import MethodRef
+from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, SeriesSpec
+from stratbox.actions.model.methods import MethodRef
 from ..common.delivery import DELIVERED_REPORTS
 from ..methods.publications import DeliverySettings
 from ..methods.tables import TableRules

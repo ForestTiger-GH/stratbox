@@ -34,9 +34,9 @@ sys.path[:0] = [str(args.repo / 'src'), str(args.repo / 'tests/unit/macrobanks')
                str(args.repo / 'tests/core_target')]
 
 from test_cbr_industries_0105a_debt_corp import _workbook_bytes
-from stratbox.capabilities.model import MethodRef, PortContract, ReuseContract
-from stratbox.capabilities.model.targets import SeriesTarget
-from stratbox.capabilities.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
+from stratbox.actions.model import MethodRef, PortContract, ReuseContract
+from stratbox.actions.model.targets import SeriesTarget
+from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.values import Material, SourceDataset, WorkbookEvidence, TableEvidenceSet
 from stratbox.core.execution.service import ExecutionService

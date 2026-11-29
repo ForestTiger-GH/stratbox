@@ -10,7 +10,7 @@ bound [domain specifications](../domains/).
 - [Storage](storage/) supplies retained data and file primitives; [runtime](runtime/) resolves provider roles and optional dependencies.
 - [Observability](observability/) records factual lifecycle events; [notifications](notifications/) retains delivery intent state.
 
-Callable definitions and preparation belong to [capabilities](../capabilities/);
+Callable definitions and preparation belong to [actions](../actions/);
 portable values belong to [shared](../shared/). Applications own deployment,
 schedules, channels and user interfaces.
 

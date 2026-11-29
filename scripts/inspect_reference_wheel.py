@@ -9,7 +9,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / 'src' / 'stratbox'
-RETIRED = ('operations/', 'composition/', 'domains/registry/', 'core/operations/', 'core/capabilities/')
+RETIRED = ('capabilities/', 'operations/', 'composition/', 'domains/registry/', 'core/operations/', 'core/capabilities/')
 def package_asset(path):
     relative = PurePosixPath(path)
     return (not any(part.startswith('.') or part == '__pycache__' for part in relative.parts)

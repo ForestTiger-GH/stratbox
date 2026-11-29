@@ -23,7 +23,7 @@ class Publication:
 
     @property
     def descriptor(self):
-        from stratbox.capabilities.model.domains import PublicationDescriptor
+        from stratbox.actions.model.domains import PublicationDescriptor
         category = ("archive" if self.archive_mode else "page" if self.kind == "page"
                     else "workbook" if set(self.formats) <= {"xls", "xlsx", "xlsm", "xlsb"}
                     else "publication")

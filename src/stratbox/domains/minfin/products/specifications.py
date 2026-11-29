@@ -1,5 +1,5 @@
 """Fiscal products are declared content, not their own execution pipelines."""
-from stratbox.capabilities.model.domains import ProductSpec
+from stratbox.actions.model.domains import ProductSpec
 
 BUDGET_OVERVIEW = ProductSpec("minfin.budget.overview", commands={},
     settings={"format": "csv", "filters": {"metric": ("budget.revenue", "budget.expenditure", "budget.balance")}})

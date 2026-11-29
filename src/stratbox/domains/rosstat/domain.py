@@ -1,6 +1,6 @@
 """The sole static Rosstat catalog: publications, actual table series and gaps."""
-from stratbox.capabilities.model.domains import Applicability, CalculationSpec, CommandSpec, DomainSpec, ProductSpec
-from stratbox.capabilities.model.methods import MethodRef
+from stratbox.actions.model.domains import Applicability, CalculationSpec, CommandSpec, DomainSpec, ProductSpec
+from stratbox.actions.model.methods import MethodRef
 from .common.publications import RUSSIA, REGIONS, KEP2_PUBLICATION, POPULATION_PUBLICATION
 from .common.kep2 import KEP2_INDICATORS
 from .series.kep2 import KEP2

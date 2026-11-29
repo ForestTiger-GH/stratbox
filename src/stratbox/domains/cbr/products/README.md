@@ -8,4 +8,4 @@ The [domain catalog](../domain.py) binds those methods to standard view and
 render actions. Products return prepared views or encoded representations.
 Common storage and publication commands own external delivery.
 
-See [the product route](../../../../../docs/current-how/cbr-capability-migration.md).
+See [the product route](../../../../../docs/current-how/cbr-action-migration.md).

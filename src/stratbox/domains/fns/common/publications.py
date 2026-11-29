@@ -17,7 +17,7 @@ class PublicationRules:
 
     @property
     def descriptor(self):
-        from stratbox.capabilities.model.domains import PublicationDescriptor
+        from stratbox.actions.model.domains import PublicationDescriptor
         structured = self.method == "POST"
         return PublicationDescriptor(self.source_id, "fns", self.source_id, "dated",
             "api" if structured else "index", "structured_data" if structured else "publication",

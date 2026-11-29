@@ -12,12 +12,12 @@ SRC = ROOT / 'src'
 PACKAGE = SRC / 'stratbox'
 FORBIDDEN = (
     'stratbox.operations', 'stratbox.composition', 'stratbox.domains.registry',
-    'stratbox.core.operations', 'stratbox.core.capabilities', 'stratbox.core.resources',
+    'stratbox.capabilities', 'stratbox.core.operations', 'stratbox.core.capabilities', 'stratbox.core.resources',
 )
-PURE_CAPABILITIES = ('model', 'route', 'commands', 'operations', 'scenarios', 'cascades', 'plan')
+PURE_ACTIONS = ('model', 'route', 'commands', 'operations', 'scenarios', 'cascades', 'plan')
 METADATA_MODULES = (
-    'stratbox.capabilities.model.domains', 'stratbox.capabilities.catalog',
-    'stratbox.capabilities.catalog.domains', 'stratbox.capabilities.preparation',
+    'stratbox.actions.model.domains', 'stratbox.actions.catalog',
+    'stratbox.actions.catalog.domains', 'stratbox.actions.preparation',
     'stratbox.core.execution.service', 'stratbox.sdk',
 )
 
@@ -56,10 +56,10 @@ def check_source(root: Path = PACKAGE) -> list[str]:
                 local = SRC.joinpath(*module.split('.'))
                 if not local.with_suffix('.py').is_file() and not local.joinpath('__init__.py').is_file():
                     reason = 'missing internal module'
-            if relative.parts[0] == 'capabilities' and len(relative.parts) > 1 and relative.parts[1] in PURE_CAPABILITIES:
+            if relative.parts[0] == 'actions' and len(relative.parts) > 1 and relative.parts[1] in PURE_ACTIONS:
                 if module.startswith(('stratbox.core', 'stratbox.domains', 'stratbox.sdk')):
                     reason = 'standard definitions must be independent of implementations'
-            if relative.parts[0] == 'shared' and module.startswith(('stratbox.core', 'stratbox.domains', 'stratbox.capabilities', 'stratbox.sdk')):
+            if relative.parts[0] == 'shared' and module.startswith(('stratbox.core', 'stratbox.domains', 'stratbox.actions', 'stratbox.sdk')):
                 reason = 'shared values must be independent of implementation'
             if relative.parts[0] == 'core' and module.startswith('stratbox.domains'):
                 reason = 'technical core cannot select publishers'

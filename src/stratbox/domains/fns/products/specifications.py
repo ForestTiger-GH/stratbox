@@ -1,5 +1,5 @@
 """Source-local products reference generic view and render actions."""
-from stratbox.capabilities.model.domains import ProductSpec
+from stratbox.actions.model.domains import ProductSpec
 
 SME_REGIONAL = ProductSpec("fns.sme.regional", commands={},
     settings={"format": "csv", "filters": {"geographic_level": (0, 1, 2)}})

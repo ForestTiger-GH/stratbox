@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import pytest
 
-from stratbox.capabilities.model.targets import CalculationTarget, ProductTarget
+from stratbox.actions.model.targets import CalculationTarget, ProductTarget
 from stratbox.domains.cbr.calculations.sors import stages
 from stratbox.domains.cbr.calculations.sors.assembly import _identities
 from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig, SorsOptimizationConfig, SorsCrosswalkConfig
@@ -72,8 +72,8 @@ def test_sdk_uses_standard_operation_for_crosswalk_and_product_commands():
 
 
 def test_sdk_executes_strict_kernel_with_actual_named_command_contracts():
-    from stratbox.capabilities.operations.standard import RESTORE
-    from stratbox.capabilities.model import GraphBody, InputRef, PortContract
+    from stratbox.actions.operations.standard import RESTORE
+    from stratbox.actions.model import GraphBody, InputRef, PortContract
     bundle = small_complete_bundle()
     config = SorsRunConfig('2026-06-01')
     # A bounded numerical fixture enters after publisher-specific admission.

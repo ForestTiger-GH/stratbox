@@ -142,4 +142,4 @@ coverage, exact numbers and source invariants. They do not certify every
 publication ever issued. A newly observed layout needs actual source material,
 reviewed geometry and corresponding scientific assertions before expanding
 semantic coverage. See the [binding reference](fns-capability-migration.md) and
-the [common invocation lifecycle](capability-session.md).
+the [common invocation lifecycle](action-session.md).

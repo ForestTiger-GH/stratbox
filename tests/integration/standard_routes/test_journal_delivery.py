@@ -12,7 +12,7 @@ def test_segmented_history_cursor_and_intents_survive_restart(tmp_path):
     for index in range(9):
         journal.append(kind='output.accepted', run_id='run-a' if index % 2 else 'run-b',
             scope_id='root/selected' if index % 3 else 'root/other', command_id='command.value.encode',
-            output_name='representation', data={'capability_id':'command.value.encode'})
+            output_name='representation', data={'action_id':'command.value.encode'})
     selector={'kind':'output.accepted', 'run_id':'run-a', 'scope_id':'root/selected'}
     state=FileNotificationState(tmp_path/'dispatch')
     after=0; selected=[]
@@ -31,19 +31,19 @@ def test_segmented_history_cursor_and_intents_survive_restart(tmp_path):
 
 
 def test_composite_subscription_can_select_exact_callable_and_scope():
-    from stratbox.capabilities.catalog import standard_catalog
-    from stratbox.capabilities.model import OperationDefinition, GraphBody, Call, InputRef, OutputRef, PortContract
+    from stratbox.actions.catalog import standard_action_catalog
+    from stratbox.actions.model import OperationDefinition, GraphBody, Call, InputRef, OutputRef, PortContract
     operation=OperationDefinition('operation.test.encode', inputs={'value':PortContract('value')},
         outputs={'representation':PortContract('representation')},
         body=GraphBody((Call('encode','command.value.encode',{'value':InputRef('value')}),),
             {'representation':OutputRef('encode','representation')}))
-    with StrategyBox(catalog=standard_catalog().with_definitions(operation)) as box:
+    with StrategyBox(catalog=standard_action_catalog().with_definitions(operation)) as box:
         result=box.invoke(operation.id,inputs={'value':{'metric':'x','value':0}})
         assert result.outcome=='succeeded',result.diagnostics
         facts=box.session.journal.read(run_id=result.run_id)
-        completion=[fact for fact in facts if fact.kind=='scope.completed' and fact.data.get('capability_id')==operation.id]
+        completion=[fact for fact in facts if fact.kind=='scope.completed' and fact.data.get('action_id')==operation.id]
         assert len(completion)==1 and completion[0].scope_id=='root'
-        accepted=[fact for fact in facts if fact.kind=='output.accepted' and fact.data.get('capability_id')==operation.id]
+        accepted=[fact for fact in facts if fact.kind=='output.accepted' and fact.data.get('action_id')==operation.id]
         assert any(fact.scope_id=='root' and fact.output_name=='representation' for fact in accepted)
 
 
@@ -158,8 +158,8 @@ def test_persisted_cursor_rejects_a_replaced_journal_stream(tmp_path):
 @pytest.mark.parametrize('depth', (1, 2, 3))
 @pytest.mark.parametrize('required', (True, False))
 def test_default_subscription_excludes_notification_wrapper_feedback(tmp_path, depth, required):
-    from stratbox.capabilities.catalog import standard_catalog
-    from stratbox.capabilities.model import CommandDefinition, OperationDefinition, PortContract, MethodRef, Call, GraphBody, InputRef, OutputRef
+    from stratbox.actions.catalog import standard_action_catalog
+    from stratbox.actions.model import CommandDefinition, OperationDefinition, PortContract, MethodRef, Call, GraphBody, InputRef, OutputRef
     from stratbox.core.notifications import MemoryNotificationState
     command=CommandDefinition('command.custom.handoff',inputs={'intent':PortContract('intent')},
         outputs={'receipt':PortContract('receipt')},method=MethodRef('stratbox.core.commands.notifications:notification_deliver'),
@@ -178,7 +178,7 @@ def test_default_subscription_excludes_notification_wrapper_feedback(tmp_path, d
         scope_id="fixture.notifications.channel"
         def deliver(self,intent):return {'status':'confirmed'}
     state=MemoryNotificationState()
-    with StrategyBox(catalog=standard_catalog().with_definitions(*definitions),providers={'notification':Channel()}) as box:
+    with StrategyBox(catalog=standard_action_catalog().with_definitions(*definitions),providers={'notification':Channel()}) as box:
         result=box.invoke(operation.id,inputs={'intent':{'id':'notice','route':'channel','payload':{}}})
         assert result.outcome=='succeeded',result.diagnostics
         facts=box.session.journal.read(run_id=result.run_id)

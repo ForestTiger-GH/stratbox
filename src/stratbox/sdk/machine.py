@@ -60,10 +60,10 @@ def project(value, *, max_items=100, max_depth=10):
 
 
 def invoke(box, request):
-    if not isinstance(request, Mapping) or not isinstance(request.get('capability_id'), str):
+    if not isinstance(request, Mapping) or not isinstance(request.get('action_id'), str):
         raise TypeError('machine.invocation_required')
-    allowed = {'capability_id', 'inputs', 'parameters', 'target', 'outputs', 'timeout'}
+    allowed = {'action_id', 'inputs', 'parameters', 'target', 'outputs', 'timeout'}
     if request.keys() - allowed:
         raise ValueError('machine.unknown_request_fields')
-    return box.invoke(request['capability_id'], inputs=request.get('inputs'), parameters=request.get('parameters'),
+    return box.invoke(request['action_id'], inputs=request.get('inputs'), parameters=request.get('parameters'),
                       target=request.get('target'), outputs=request.get('outputs'), timeout=request.get('timeout'))

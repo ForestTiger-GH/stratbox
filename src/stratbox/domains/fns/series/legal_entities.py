@@ -1,6 +1,6 @@
 """Continuing Form 1-YUR; historical source rules are ordinary shared data."""
-from stratbox.capabilities.model.domains import Applicability, CommandSpec, ObservationSemantics, PublicationSpec, SeriesSpec
-from stratbox.capabilities.model.methods import MethodRef
+from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, PublicationSpec, SeriesSpec
+from stratbox.actions.model.methods import MethodRef
 from ..common.publications import LEGAL_PUBLICATION
 from ..common.semantics import LEGAL_RULES
 

@@ -3,7 +3,7 @@ from io import BytesIO
 
 import pytest
 from stratbox.sdk import StrategyBox
-from stratbox.capabilities.model.targets import SeriesTarget, CalculationTarget, ProductTarget
+from stratbox.actions.model.targets import SeriesTarget, CalculationTarget, ProductTarget
 from stratbox.shared.data.values import Material
 from stratbox.shared.data.source_context import ValueContext
 from stratbox.domains.cbr.methods.tables.corporate_lending.industry.sources import industry_source_uses

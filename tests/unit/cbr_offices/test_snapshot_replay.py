@@ -9,8 +9,8 @@ import sys
 
 import pytest
 
-from stratbox.capabilities.catalog.domains import DomainCatalog
-from stratbox.capabilities.model.targets import SeriesTarget
+from stratbox.actions.catalog.domains import DomainCatalog
+from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.commands.serialization import value_decode
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox

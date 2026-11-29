@@ -131,7 +131,7 @@ def test_natural_command_output_selector_creates_one_intent_per_acceptance():
         page=box.session.journal.read_page(run_id=source.run_id)
         prepared=box.invoke('command.notification.prepare',inputs={'page':page},parameters={
             'selector':{'run_id':source.run_id,'kind':'output.accepted',
-                'capability_id':'command.value.encode','scope_id':'root','output_name':'representation'}})
+                'action_id':'command.value.encode','scope_id':'root','output_name':'representation'}})
         assert prepared.outcome=='succeeded',prepared.diagnostics
         assert len(prepared.output('intents'))==1
 

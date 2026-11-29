@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from stratbox.capabilities.model import MethodRef, PortContract
-from stratbox.capabilities.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
+from stratbox.actions.model import MethodRef, PortContract
+from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
 from stratbox.core.execution.service import ExecutionService, ExecutionSettings
 from stratbox.core.execution.owned_values import _size
 from stratbox.core.limits import ExecutionBudget

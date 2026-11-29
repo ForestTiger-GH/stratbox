@@ -1,5 +1,5 @@
 """The single immutable Frank RG domain catalog; no operation generation."""
-from stratbox.capabilities.model.domains import DomainSpec
+from stratbox.actions.model.domains import DomainSpec
 from .common.delivery import DELIVERED_REPORTS
 from .common.recognition import RULES
 from .series.express import (FRG_EXPRESS_ISSUANCE, FRG_EXPRESS_ISSUANCE_CARDS, FRG_EXPRESS_ISSUANCE_WEEKLY, FRG_EXPRESS_PASSIVES, FRG_EXPRESS_PORTFOLIOS)

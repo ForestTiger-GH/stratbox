@@ -266,8 +266,8 @@ class ExecutionService:
             if output_name in task.output_uses:
                 data.update(task.output_uses[output_name].fact())
             command = getattr(task.spec, "command", None)
-            data.setdefault("capability_id", getattr(command, "id", None))
-            data.setdefault("capability_kind", "command" if command else getattr(task.spec, "kind", "command"))
+            data.setdefault("action_id", getattr(command, "id", None))
+            data.setdefault("action_kind", "command" if command else getattr(task.spec, "kind", "command"))
             data.setdefault("dependencies", tuple(getattr(task.spec, "deps", ())))
             data.setdefault("origin", self._task_origin(task))
             if kind == "output.accepted" and output_name in task.outputs:
@@ -443,7 +443,7 @@ class ExecutionService:
             # No service lock is held while scientific literals are copied.
             owned = snapshot_plan(plan, max_bytes=self.settings.max_plan_bytes)
             actual = inspect_plan(owned,max_nodes=self.settings.max_plan_nodes,max_bytes=self.settings.max_plan_bytes)
-            from stratbox.capabilities.plan.validation import validate_plan
+            from stratbox.actions.plan.validation import validate_plan
             try:
                 owned = validate_plan(owned, capacities={**dict(self.settings.capacities), 'worker': self.settings.max_workers})
             except ValueError as error:
@@ -857,7 +857,7 @@ class ExecutionService:
                 # already private and retain their existing descriptors.
                 self._values.seal(task.owned_inputs, owner, as_bundle=True)
                 try:
-                    basis = processing_basis(task.owned_inputs, capability_id=command.id,
+                    basis = processing_basis(task.owned_inputs, action_id=command.id,
                         method=command.method, settings=command.settings, parameters=task.bound_parameters,
                         build_identity=run.plan.build_identity, _input_identity=self._values.processing_identity)
                 except ValueError as error:
@@ -1164,7 +1164,7 @@ class ExecutionService:
                     ('diagnostic' if uses and all(use.role == 'diagnostic' for use in uses) else 'data'),
                 origin_uses=tuple(dict.fromkeys(origin for use in uses for origin in (use.origins or (use.origin,)))))
             self._fact(run, kind, output_name=name, scope_id=scope.scope_id,
-                capability_id=scope.capability_id, capability_kind=scope.kind, parent_scope_id=scope.parent_id,
+                action_id=scope.action_id, action_kind=scope.kind, parent_scope_id=scope.parent_id,
                 origin=self._scope_origin(run,scope), **metadata)
             if not run.journal_failed: run.accepted_scopes.add(key)
 
@@ -1179,7 +1179,7 @@ class ExecutionService:
 
     def _instantiate(self, run, template, bindings, prefix, parent_task):
         """Unroll a bounded member; its commands use the ordinary admission path."""
-        from stratbox.capabilities.plan.models import TemplateInput, ValueRef
+        from stratbox.actions.plan.models import TemplateInput, ValueRef
         local = {item.task_id for item in template.tasks}
         def substitute(value):
             if isinstance(value, TemplateInput): return bindings[value.name]
@@ -1287,7 +1287,7 @@ class ExecutionService:
         ids = {child.task_id for child in owned.tasks}
         if len(ids) != len(owned.tasks) or ids & run.tasks.keys(): raise ExecutionFailure("plan.duplicate_task")
         if any(set(child.deps)-(run.tasks.keys()|ids) for child in owned.tasks): raise ExecutionFailure("plan.unknown_dependency")
-        from stratbox.capabilities.plan.validation import validate_plan, output_names
+        from stratbox.actions.plan.validation import validate_plan, output_names
         external_ports = {key: output_names(task.spec) if not isinstance(task.spec, _TaskSummary)
             else frozenset(task.outputs) for key, task in run.tasks.items()}
         try:
@@ -1550,8 +1550,8 @@ class ExecutionService:
             run.scopes[scope.scope_id] = state
             run.diagnostics.extend(code for codes in errors.values() for code in codes)
             run.diagnostics.extend(findings)
-            self._fact(run, "scope.completed", scope_id=scope.scope_id, capability_id=scope.capability_id,
-                capability_kind=scope.kind, parent_scope_id=scope.parent_id, required_scopes=scope.required_scopes, outcome=state,
+            self._fact(run, "scope.completed", scope_id=scope.scope_id, action_id=scope.action_id,
+                action_kind=scope.kind, parent_scope_id=scope.parent_id, required_scopes=scope.required_scopes, outcome=state,
                 origin=self._scope_origin(run,scope))
             visiting.remove(scope.scope_id)
             return state

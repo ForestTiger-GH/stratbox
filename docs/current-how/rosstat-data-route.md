@@ -30,7 +30,7 @@ Each boundary has typed named inputs and outputs. The standard operation
 cuts the preceding work from the prepared plan.
 
 ```python
-from stratbox.capabilities.model.targets import SeriesTarget
+from stratbox.actions.model.targets import SeriesTarget
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.values import Material
 

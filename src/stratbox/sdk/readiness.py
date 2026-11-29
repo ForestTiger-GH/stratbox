@@ -20,7 +20,7 @@ class ReadinessCheck:
 
 @dataclass(frozen=True, slots=True)
 class PreflightReport:
-    capability_id: str
+    action_id: str
     plan_identity: str | None
     build_identity: str | None
     checks: tuple[ReadinessCheck, ...]
@@ -39,7 +39,7 @@ class PreflightReport:
 
 
 def _commands(plan, *, conditional=False, prefix=''):
-    from stratbox.capabilities.plan.models import CommandTask, MapTask, RepeatTask, DispatchTask
+    from stratbox.actions.plan.models import CommandTask, MapTask, RepeatTask, DispatchTask
     for task in plan.tasks:
         condition = conditional or task.condition is not None
         path = prefix + task.task_id
@@ -59,7 +59,7 @@ def assess_plan(box, plan, *, resolve_methods=True):
     and operand resolution. Preflight never labels an unseen layout as reviewed.
     """
     from stratbox.core.runtime.capabilities import ProviderBinding, CapabilityRequirement, select_provider
-    from stratbox.capabilities.plan.validation import validate_plan
+    from stratbox.actions.plan.validation import validate_plan
     validate_plan(plan)
     checks, providers = [], set()
     for path, task, conditional in _commands(plan):
@@ -110,22 +110,22 @@ def assess_plan(box, plan, *, resolve_methods=True):
                                           ', '.join(sorted(command.effects)), conditional))
     checks.append(ReadinessCheck('readiness.output_acceptance', 'acceptance', 'deferred',
                                  detail='Actual outcomes, output contracts and selected member obligations are assessed after execution.'))
-    return PreflightReport(plan.capability_id, plan.fingerprint, plan.build_identity, tuple(checks),
+    return PreflightReport(plan.action_id, plan.fingerprint, plan.build_identity, tuple(checks),
                            tuple(sorted(providers)), getattr(plan.target, 'id', plan.target) if isinstance(plan.target, str) or hasattr(plan.target, 'id') else None)
 
 
-def preflight(box, capability, *, inputs=None, parameters=None, target=None, outputs=None, resolve_methods=True):
-    from stratbox.capabilities.plan import PreparedPlan
+def preflight(box, action, *, inputs=None, parameters=None, target=None, outputs=None, resolve_methods=True):
+    from stratbox.actions.plan import PreparedPlan
     try:
-        if isinstance(capability, PreparedPlan):
+        if isinstance(action, PreparedPlan):
             if any(value is not None for value in (inputs, parameters, target, outputs)):
                 raise ValueError('sdk.prepared_plan_arguments')
-            plan = capability
+            plan = action
         else:
-            plan = box.prepare(capability, inputs=inputs, parameters=parameters, target=target, outputs=outputs)
+            plan = box.prepare(action, inputs=inputs, parameters=parameters, target=target, outputs=outputs)
         return assess_plan(box, plan, resolve_methods=resolve_methods)
     except (ValueError, TypeError, KeyError) as error:
-        identifier = getattr(capability, 'id', getattr(capability, 'capability_id', str(capability)))
+        identifier = getattr(action, 'id', getattr(action, 'action_id', str(action)))
         return PreflightReport(identifier, None, None,
             (ReadinessCheck(str(error), 'preparation', 'blocked', detail=type(error).__name__),),
             target_id=target if isinstance(target, str) else getattr(target, 'id', None))

@@ -3,11 +3,11 @@ from threading import Event
 
 import pytest
 
-from stratbox.capabilities.catalog import standard_catalog
-from stratbox.capabilities.model import (CommandDefinition, OperationDefinition, MethodRef,
+from stratbox.actions.catalog import standard_action_catalog
+from stratbox.actions.model import (CommandDefinition, OperationDefinition, MethodRef,
     PortContract, ReuseContract, AcceptanceContract, Call, CollectCall, GraphBody, OutputRef)
-from stratbox.capabilities.plan.models import BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef
-from stratbox.capabilities.preparation import prepare
+from stratbox.actions.plan.models import BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef
+from stratbox.actions.preparation import prepare
 from stratbox.core.execution.service import CommandCompletion, ExecutionService, ExecutionSettings
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.shared.data.values import Material, ImmutableMaterialRef
@@ -57,7 +57,7 @@ def collect_plan(values, *, optional=()):
                              optional_items=frozenset(optional), min_items=1)
     operation = OperationDefinition('operation.test.collect', outputs={'values': TUPLE, 'outcomes': PortContract('unit_outcomes', tuple)},
         body=GraphBody((*steps, collection), {'values': OutputRef('collect', 'items'), 'outcomes': OutputRef('collect', 'outcomes')}))
-    return prepare(operation.id, catalog=standard_catalog().with_definitions(command, operation))
+    return prepare(operation.id, catalog=standard_action_catalog().with_definitions(command, operation))
 
 
 def mapped(values, *, completion='all_selected', retain=False):

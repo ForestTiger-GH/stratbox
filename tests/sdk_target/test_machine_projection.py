@@ -21,4 +21,4 @@ def test_projection_handles_immutable_dataclass_without_deepcopy():
 
 def test_machine_request_rejects_unrecognized_control_fields():
     with pytest.raises(ValueError,match='unknown_request_fields'):
-        invoke(object(),{'capability_id':'command.material.read','handler':'arbitrary'})
+        invoke(object(),{'action_id':'command.material.read','handler':'arbitrary'})

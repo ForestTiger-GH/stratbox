@@ -7,4 +7,4 @@ Industry calculations have their own source and component requirements.
 
 The [domain catalog](../domain.py) binds these purposes to standard calculation
 commands. Common numerical mechanisms and execution remain in core.
-See [calculation and source boundaries](../../../../../docs/current-how/cbr-capability-migration.md).
+See [calculation and source boundaries](../../../../../docs/current-how/cbr-action-migration.md).

@@ -38,11 +38,11 @@ def check(report_path: Path, *, full_pytest=True):
             code='''
 import sys
 sys.path.insert(0,sys.argv[1])
-from stratbox.capabilities.catalog import standard_catalog
-from stratbox.capabilities.catalog.domains import load_domains
+from stratbox.actions.catalog import standard_action_catalog
+from stratbox.actions.catalog.domains import load_domains
 from stratbox.sdk import StrategyBox
 from stratbox.shared.reference.assets import load_reference
-assert standard_catalog().definitions
+assert standard_action_catalog().definitions
 assert len(load_domains().domains)==5
 for family in ('banks','geography','okved2'):
     load_reference('stratbox.shared.reference.'+family).validate_all()

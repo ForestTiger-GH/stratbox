@@ -6,4 +6,4 @@ Coordinates, units, scale, period kind, perimeter, value status and source issue
 
 Byte identities and fingerprints describe actual content. Source claims distinguish asserted and identified attribution. Exact input receipts record the material, reference content and archive member used. Coverage names the actual accepted scope; complete subject and metric lists alone do not prove a complete cube.
 
-Portable encoding uses a fixed type vocabulary. Data cannot import a Python class. Unknown scientific types require an explicit domain codec. See [processing stages](standard-data-stages.md) and [execution](capability-session.md).
+Portable encoding uses a fixed type vocabulary. Data cannot import a Python class. Unknown scientific types require an explicit domain codec. See [processing stages](standard-data-stages.md) and [execution](action-session.md).

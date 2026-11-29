@@ -1,5 +1,5 @@
 """Numerical treatment is separate from publisher processing."""
-from stratbox.capabilities.model.domains import CalculationSpec
+from stratbox.actions.model.domains import CalculationSpec
 
 STOCK_CHANGE = CalculationSpec("fns.stock_change", commands={},
     semantics={"required_measure_kind": "stock", "net_change_is_not_entries_or_exits": True},

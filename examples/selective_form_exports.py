@@ -20,7 +20,7 @@ from pathlib import Path, PurePosixPath
 import re
 from urllib.parse import urlsplit
 
-from stratbox.capabilities.model.targets import FeedTarget
+from stratbox.actions.model.targets import FeedTarget
 from stratbox.core.execution.effect_state import FileEffectState
 from stratbox.core.observability.journal import FileJournal
 from stratbox.core.storage.filestore import LocalFileStore
