@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from dataclasses import replace
 
 import pandas as pd
@@ -121,10 +124,7 @@ def parse_source_inputs(
         )
         missing = tuple(sorted(set(classes['class_code'].astype(str)) - explicit))
         if missing != expected_other:
-            raise ValueError(
-                f'{series} OKVED2 publication composition changed: '
-                f'expected PUBLISHED_OTHER={expected_other}, got {missing}'
-            )
+            raise StratboxValueError('sors.source_okved_composition', context=diagnostic_context(references={'source_ref': series}, numbers={'actual_count': len(missing), 'expected_count': len(expected_other)}, sequences={'expected_classes': expected_other, 'actual_classes': missing}))
 
     history = pd.DataFrame()
     if files.regional_totals_history is not None:
@@ -158,9 +158,7 @@ def parse_source_inputs(
     ).reset_index(drop=True)
     scopes = tuple(sorted(set(source_grid['portfolio_scope'].astype(str))))
     if set(scopes) != set(PORTFOLIO_SCOPES):
-        raise ValueError(
-            f'Expected complete portfolio scopes {PORTFOLIO_SCOPES}, got {scopes}'
-        )
+        raise StratboxValueError('sors.source_portfolio_completeness', context=diagnostic_context(sequences={'expected_scopes': PORTFOLIO_SCOPES, 'actual_scopes': scopes}))
 
     input_frames = {
         "regional_traditional": regional, "national_traditional": national_traditional,

@@ -1,5 +1,9 @@
 """Evaluate the admitted additive form models against dated source rows."""
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError
+from stratbox.shared.errors.context import reference_context
+
+
 from decimal import Decimal, InvalidOperation, localcontext
 import re
 
@@ -29,7 +33,7 @@ def _terms(text, normalize):
         or "".join(match[0] for match in tokens) != compact
         or any(not match[1] for match in tokens[1:])
     ):
-        raise ValueError("Invalid formula model expression")
+        raise StratboxValueError('cbr.form_model_expression_invalid', context=reference_context(expression_ref=text))
     return tuple(
         (-1 if match[1] == "-" else 1, normalize(match[2])) for match in tokens
     )
@@ -38,12 +42,12 @@ def _terms(text, normalize):
 def build_formula_long(snapshots, banks, model, spec):
     rows = get_model_rows(model, kind="formula", dataset=spec.dataset)
     if rows.empty:
-        raise ValueError("Formula model has no applicable rows")
+        raise StratboxValueError('cbr.form_model_rows_unavailable', context={'kind': 'formula', **reference_context(form=spec.form, dataset_ref=spec.dataset)})
     prepared = []
     for row in rows.to_dict("records"):
         side = re.fullmatch(r"a_p=([12])", row["params"]) if spec.side_fields else None
         if row["params"] and side is None:
-            raise ValueError("Invalid account-side model")
+            raise StratboxValueError('cbr.form_model_account_side_invalid', context=reference_context(form=spec.form, model_ref=row['id']))
         prepared.append(
             (
                 row,
@@ -59,7 +63,7 @@ def build_formula_long(snapshots, banks, model, spec):
         # financial meanings and must not be summed or resolved as duplicates.
         if spec.account_plan is not None:
             if "PLAN" not in frame.columns:
-                raise ValueError("Required account-plan chapter is missing")
+                raise StratboxValueError('cbr.form_model_required_chapter_missing', context=reference_context(form=spec.form, chapter_ref=spec.account_plan))
             normalized = frame["PLAN"].astype("string").str.strip().str.upper()
             chapter = normalized.isin({"А", "A"}) if spec.account_plan == "А" else normalized.eq(spec.account_plan)
             frame = frame.loc[chapter]
@@ -74,7 +78,7 @@ def build_formula_long(snapshots, banks, model, spec):
                 continue
             numeric = _number(value)
             if key in values and values[key] != numeric:
-                raise ValueError("Conflicting source account rows")
+                raise StratboxValueError('cbr.form_model_account_rows_conflict', context=reference_context(form=spec.form, bank_ref=key[0], account_ref=key[1], side_ref=key[2]))
             values[key] = numeric
         side_is_reported = any(side for _, _, side in values)
         for bank, regn in banks[["bank", "regn"]].itertuples(index=False, name=None):

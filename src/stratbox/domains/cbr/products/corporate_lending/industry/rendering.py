@@ -7,6 +7,9 @@ and workbook metadata remain in their owning publication modules.
 
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
+
 import math
 from datetime import date, datetime
 
@@ -52,18 +55,22 @@ _CBR_NUMBER_FORMAT = "#,##0;\\-#,##0;0"
 
 
 def _format_report_date(value: object) -> str:
-    parsed = pd.to_datetime(value, errors="raise")
-    return parsed.strftime("%d.%m.%Y")
+    try:
+        parsed = pd.to_datetime(value, errors="raise")
+        return parsed.strftime("%d.%m.%Y")
+    except (TypeError, ValueError, OverflowError, AttributeError) as error:
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={
+            'condition': 'date_invalid', 'series': 'industry', **reference_context(value_ref=value)}) from error
 
 
 
 def _industry_table_dates(table: object) -> tuple[str, ...]:
     if table.data_columns < 1:
-        raise ValueError("Industry workbook pivot contains no date columns")
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'dates_empty', 'series': 'industry', 'actual_count': table.data_columns})
     columns = list(table.df_table.columns)
     date_columns = columns[-table.data_columns :]
     if any(isinstance(column, tuple) for column in date_columns):
-        raise ValueError("Industry workbook supports exactly one numeric value column")
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'value_columns', 'series': 'industry', 'actual_count': sum(isinstance(column, tuple) for column in date_columns), 'expected_count': 0})
     return tuple(str(column) for column in date_columns)
 
 
@@ -84,7 +91,7 @@ def _write_cbr_industry_sheet(
     required = {"region_name", "region_kind"}
     missing = sorted(required - set(dataframe.columns))
     if missing:
-        raise ValueError(f"Industry workbook table misses region descriptors: {missing}")
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'region_descriptors', 'series': 'industry', 'missing': tuple(missing), **reference_context(sheet_ref=sheet_name)})
 
     last_column = 1 + len(dates)
     last_column_letter = get_column_letter(last_column)

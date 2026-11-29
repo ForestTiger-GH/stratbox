@@ -110,8 +110,10 @@ def test_negative_child_upper_residual_is_reported_as_conflict() -> None:
     try:
         run_interval_closure(graph)
     except SorsIntervalClosureConflictError as exc:
-        assert not exc.conflicts_grid.empty
-        assert 'a' in set(exc.conflicts_grid['quantity_id'])
+        assert exc.code == 'sors.interval_conflict'
+        assert exc.context['conflict_count'] > 0
+        assert 'a' in exc.context['quantity_refs']
+        assert not hasattr(exc, 'conflicts_grid')
     else:
         raise AssertionError('Negative residual upper bound must be infeasible')
 

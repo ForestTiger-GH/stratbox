@@ -1,18 +1,21 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from stratbox.shared.errors import StratboxValueError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
 
 import pandas as pd
 
 from stratbox.domains.cbr.calculations.sors.inputs.contracts import SorsSourceBundle
 
 
-class SorsSourceValidationError(ValueError):
+class SorsSourceValidationError(StratboxValueError):
     def __init__(self, validation_grid: pd.DataFrame):
         failures = validation_grid[validation_grid['status'].eq('ERROR')]
-        preview = '; '.join(failures['message'].astype(str).head(5))
-        super().__init__(f'SORS source validation failed: {preview}')
-        self.validation_grid = validation_grid
+        checks = tuple(failures['check_id'].head(16)) if 'check_id' in failures else ()
+        super().__init__('sors.source_validation_failed', context={
+            'failed_count': len(failures), 'total_checks': len(validation_grid),
+            **diagnostic_context(sequences={'failed_checks': checks})})
 
 
 def _overlap(lower_a: float, upper_a: float, lower_b: float, upper_b: float) -> bool:

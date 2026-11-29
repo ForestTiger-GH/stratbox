@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from stratbox.domains.cbr.calculations.sors.schema import COMPONENTS
 from stratbox.domains.cbr.calculations.sors.schema import TARGET_METRICS
 
@@ -31,4 +34,4 @@ def source_metric(measure: str, currency: str) -> str:
         return 'overdue_fx' if overdue else 'debt_fx'
     if currency == 'total':
         return 'overdue_total' if overdue else 'debt_total'
-    raise ValueError(f'Unsupported SORS measure/currency: {measure!r}/{currency!r}')
+    raise StratboxValueError('sors.metric_measure_currency', context=diagnostic_context(references={'measure': measure, 'currency': currency}))

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
+
 from openpyxl import Workbook
 from openpyxl.styles import Font
 
@@ -23,18 +26,18 @@ def render_issuance_workbook(pivots, *, industry_code: str, industry_name_ru: st
         or pivots.value_columns != ("value",)
         or set(pivots.sheet_dimensions) != {"measure", "currency_scope"}
         or pivots.table_count != 3):
-        raise ValueError("Issuance workbook requires exactly three region-by-report-date tables")
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'issuance_pivot_shape', 'series': 'issuance', 'actual_count': pivots.table_count, 'expected_count': 3, **reference_context(row_dimension=pivots.row_dimension, column_dimension=pivots.column_dimension)})
     keyed = {tuple(dict(t.sheet_key).get(k) for k in ("measure", "currency_scope")): t
              for t in pivots.tables}
     expected = {("new_loans", item.currency_scope) for item in _SHEETS}
     if set(keyed) != expected:
-        raise ValueError("Issuance sheets do not match the three published indicators")
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'table_set', 'series': 'issuance', 'actual_count': len(keyed), 'expected_count': len(expected)})
     dates = _industry_table_dates(pivots.tables[0])
     if any(_industry_table_dates(table) != dates for table in pivots.tables):
-        raise ValueError("Issuance sheets disagree on dates")
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'dates_mismatch', 'series': 'issuance'})
     actual_periods = tuple(reference_period(x) for x in dates)
     if actual_periods != reference_periods:
-        raise ValueError("Reference periods disagree with source dates")
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'reference_periods', 'series': 'issuance', 'actual_count': len(reference_periods), 'expected_count': len(actual_periods)})
     workbook = Workbook()
     workbook.remove(workbook.active)
     try:

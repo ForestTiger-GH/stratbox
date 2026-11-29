@@ -112,7 +112,7 @@ def test_plain_code_normalization_treats_pandas_missing_values_as_blank() -> Non
 def test_direct_long_fails_on_duplicate_physical_bank_code_keys() -> None:
     model = get_model_for(load_models(), form="802")
     duplicate_raw = pd.concat([_raw_snapshot(), _raw_snapshot().iloc[[0]]], ignore_index=True)
-    with pytest.raises(RuntimeError, match="Duplicate physical keys"):
+    with pytest.raises(RuntimeError, match="cbr.form_model_physical_keys_duplicate"):
         build_direct_long(
             date_raw_list=[("01.04.2026", duplicate_raw)],
             banks_df=_banks(),

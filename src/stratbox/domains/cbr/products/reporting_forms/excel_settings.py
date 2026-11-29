@@ -10,6 +10,8 @@
 from __future__ import annotations
 
 import pandas as pd
+from stratbox.shared.errors import StratboxRuntimeError
+from stratbox.shared.errors.context import reference_context, safe_reference
 
 
 STANDARD_LAYOUT = "standard"
@@ -34,7 +36,9 @@ def _hierarchy_levels(model_df: pd.DataFrame) -> dict[tuple[str, str], int]:
         if key in cache:
             return cache[key]
         if key in trail:
-            raise RuntimeError(f"Model hierarchy cycle detected: {trail + (key,)}")
+            raise StratboxRuntimeError('cbr.form_model_hierarchy_cycle', context={
+                'cycle_length': len(trail) - trail.index(key),
+                **reference_context(dataset_ref=key[0], source_code_ref=key[1])})
 
         dataset, _ = key
         parent_code = by_key.get(key, "")
@@ -97,8 +101,8 @@ def _matrix(
     keys = ["IndicatorId", "Банк", "Дата"]
     duplicate_mask = df_long.duplicated(subset=keys, keep=False)
     if duplicate_mask.any():
-        sample = df_long.loc[duplicate_mask, keys].head(10)
-        raise RuntimeError(f"Duplicate long keys before hierarchical Excel pivot: {sample.to_dict('records')}")
+        raise StratboxRuntimeError('cbr.form_product_keys_duplicate',
+            context={'duplicate_count': int(duplicate_mask.sum())})
 
     if bank_first:
         row_index = pd.MultiIndex.from_product(
@@ -201,7 +205,10 @@ def build_hierarchical_data(
     out = df_long.merge(meta, on="IndicatorId", how="left", validate="many_to_one")
     if out["Порядок"].isna().any():
         missing = sorted(out.loc[out["Порядок"].isna(), "IndicatorId"].astype(str).unique().tolist())
-        raise RuntimeError(f"Long contains indicators absent in model: {missing[:10]}")
+        raise StratboxRuntimeError('cbr.form_product_indicator_unknown', context={
+            'unknown_count': len(missing),
+            'indicator_refs': tuple(reference for value in missing[:10]
+                if (reference := safe_reference(value)) is not None)})
 
     bank_order = {
         str(row["bank"]): int(row["sort"])
@@ -244,7 +251,10 @@ def build_hierarchical_statement_sheets(
     required = {"Дата", "Банк", "IndicatorId", "Значение"}
     missing = required - set(df_long.columns)
     if missing:
-        raise RuntimeError(f"df_long missing required hierarchical Excel columns: {sorted(missing)}")
+        raise StratboxRuntimeError('cbr.form_product_columns_missing', context={
+            'missing_count': len(missing),
+            'missing_columns': tuple(reference for value in sorted(missing)
+                if (reference := safe_reference(value)) is not None)})
 
     return {
         "Обзор": build_hierarchical_overview(

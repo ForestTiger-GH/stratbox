@@ -1,5 +1,8 @@
 """Resolve published column headers without presentation settings."""
 from __future__ import annotations
+
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
 import re
 from stratbox.domains.cbr.methods.tables.project_finance.contracts import EscrowIndicatorSpec, ResolvedEscrowColumn
 from stratbox.domains.cbr.common.escrow import ESCROW_INDICATOR_SPECS, ESCROW_COLUMN_RULES, INDICATORS, EscrowColumnRule
@@ -70,10 +73,7 @@ def resolve_indicator_spec_by_header(source_name: object) -> EscrowIndicatorSpec
     normalized = normalize_header_text(source_name)
     matches = [spec for spec in ESCROW_COLUMN_RULES if _spec_matches_header(spec, normalized)]
     if not matches:
-        raise ValueError(
-            "Escrow indicator header is not recognized: "
-            f"header={source_name!r}, normalized={normalized!r}"
-        )
+        raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'indicator_unknown', **reference_context(header_ref=source_name)})
 
     if len(matches) == 1:
         return INDICATORS[matches[0].indicator_code]
@@ -81,10 +81,7 @@ def resolve_indicator_spec_by_header(source_name: object) -> EscrowIndicatorSpec
     ranked = sorted(matches, key=lambda spec: (-len(spec.required_tokens), spec.indicator_code))
     best = ranked[0]
     if len(ranked) > 1 and len(ranked[0].required_tokens) == len(ranked[1].required_tokens):
-        raise ValueError(
-            "Ambiguous escrow indicator header mapping: "
-            f"header={source_name!r}, candidates={[spec.indicator_code for spec in ranked]}"
-        )
+        raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'indicator_ambiguous', 'candidate_count': len(ranked), 'candidates': tuple(spec.indicator_code for spec in ranked)[:16], **reference_context(header_ref=source_name)})
     return INDICATORS[best.indicator_code]
 
 
@@ -95,7 +92,7 @@ def probe_indicator_columns(
 ) -> tuple[list[ResolvedEscrowColumn], list[tuple[int, str]]]:
     """Return recognized source columns and preserve every unknown header."""
     if len(header_values) < 3:
-        raise ValueError("Escrow header row has too few columns")
+        raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'columns_short', 'actual_count': len(header_values), 'minimum_count': 3})
 
     resolved: list[ResolvedEscrowColumn] = []
     used_codes: set[str] = set()
@@ -113,10 +110,7 @@ def probe_indicator_columns(
             continue
 
         if spec.code in used_codes:
-            raise ValueError(
-                "Duplicate escrow indicator header is detected: "
-                f"header={source_name!r}, code={spec.code!r}"
-            )
+            raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'indicator_duplicate', 'column': source_index + 1, 'indicator': spec.code, **reference_context(header_ref=source_name)})
 
         used_codes.add(spec.code)
         resolved.append(
@@ -128,10 +122,7 @@ def probe_indicator_columns(
         )
 
     if unknown_headers and not allow_unknown:
-        raise ValueError(
-            "Escrow header row contains unrecognized non-empty indicator headers: "
-            f"{unknown_headers}"
-        )
+        raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'headers_unknown', 'unknown_count': len(unknown_headers), 'column': unknown_headers[0][0] + 1, **reference_context(header_ref=unknown_headers[0][1])})
 
     resolved = sorted(resolved, key=lambda item: item.source_index)
     return resolved, unknown_headers
@@ -145,8 +136,5 @@ def resolve_indicator_columns(
     """Require a reviewed header while retaining historically absent indicators."""
     resolved, unknown_headers = probe_indicator_columns(header_values, allow_unknown=allow_unknown)
     if len(resolved) < _HEADER_MIN_RECOGNIZED_INDICATORS:
-        raise ValueError(
-            "Escrow indicator header row is recognized too weakly: "
-            f"recognized={len(resolved)}, unknown_headers={unknown_headers}"
-        )
+        raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'indicators_insufficient', 'actual_count': len(resolved), 'minimum_count': _HEADER_MIN_RECOGNIZED_INDICATORS, 'unknown_count': len(unknown_headers)})
     return resolved

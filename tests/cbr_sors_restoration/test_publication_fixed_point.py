@@ -232,7 +232,7 @@ def test_publication_pass_limit_blocks_transition_to_solver_state() -> None:
     graph = _udmurtia_like_graph(with_cascade=True)
     state = SorsIntervalClosureState(graph, tolerance=1e-9, max_passes=50)
     ledger = SorsPublicationLedger()
-    with pytest.raises(SorsPublicationFixedPointLimitError, match='optimization is not allowed'):
+    with pytest.raises(SorsPublicationFixedPointLimitError) as caught:
         run_publication_fixed_point(
             state,
             build_publication_graph(graph),
@@ -241,6 +241,8 @@ def test_publication_pass_limit_blocks_transition_to_solver_state() -> None:
             point_tolerance=1e-6,
             max_passes=1,
         )
+    assert caught.value.code == 'sors.publication_fixed_point_limit'
+    assert dict(caught.value.context) == {'current': 1, 'limit': 1}
 
 
 def test_publication_hierarchy_propagates_latent_sums_without_integer_arithmetic() -> None:

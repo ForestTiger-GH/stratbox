@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
+
 from numbers import Number
 
 import pandas as pd
@@ -45,7 +48,7 @@ def build_escrow_workbook(
         pivot_df = pivots[spec.metric].reset_index()
         sheet_name = spec.name
         if sheet_name in used_sheet_names:
-            raise ValueError(f"Duplicate escrow sheet code is detected: {sheet_name}")
+            raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'sheet_duplicate', 'series': 'escrow', **reference_context(sheet_ref=sheet_name)})
         used_sheet_names.add(sheet_name)
 
         worksheet = workbook.create_sheet(title=sheet_name)

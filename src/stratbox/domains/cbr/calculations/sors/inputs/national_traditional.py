@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from stratbox.shared.evidence import SourcePayload
 
 import pandas as pd
@@ -39,10 +42,7 @@ def parse_national_traditional(
     chunks: list[pd.DataFrame] = []
     for sheet, group in out.groupby('source_sheet', sort=False):
         if len(group) != len(specs):
-            raise ValueError(
-                f'National traditional sheet {sheet!r} has {len(group)} rows, '
-                f'expected {len(specs)}'
-            )
+            raise StratboxValueError('sors.source_national_sheet_count', context=diagnostic_context(references={'sheet_ref': sheet}, numbers={'actual_count': len(group), 'expected_count': len(specs)}))
         part = group.sort_values('source_row').copy().reset_index(drop=True)
         incompatible: list[str] = []
         for row, spec in zip(part.itertuples(index=False), specs, strict=True):
@@ -52,10 +52,7 @@ def parse_national_traditional(
                     f'{spec.canonical_name_ru!r}'
                 )
         if incompatible:
-            raise ValueError(
-                'National traditional activity layout changed: '
-                + '; '.join(incompatible[:5])
-            )
+            raise StratboxValueError('sors.source_activity_layout', context=diagnostic_context(numbers={'incompatible_count': len(incompatible)}))
         part['activity_code'] = [spec.code for spec in specs]
         part['activity_name'] = [spec.canonical_name_ru for spec in specs]
         chunks.append(part)

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from dataclasses import dataclass, field
 
 import pandas as pd
@@ -14,8 +17,10 @@ from stratbox.domains.cbr.calculations.sors.publication.rounding import Rounding
 from stratbox.domains.cbr.calculations.sors.strict.certification import certify_interval
 
 
-class SorsPublicationFactConflict(ValueError):
-    pass
+class SorsPublicationFactConflict(StratboxValueError):
+    def __init__(self, reason, quantity_id, **values):
+        super().__init__('sors.publication_fact_conflict', context=diagnostic_context(
+            references={'reason': reason, 'quantity_ref': quantity_id}, numbers=values))
 
 
 @dataclass
@@ -81,10 +86,8 @@ class SorsPublicationLedger:
         if previous is not None:
             previous_value = float(previous['published_value'])
             if previous_value != value:
-                raise SorsPublicationFactConflict(
-                    f'Conflicting publication facts for {quantity_id}: '
-                    f'{previous_value} vs {value}'
-                )
+                raise SorsPublicationFactConflict('published_value', quantity_id,
+                    expected=previous_value, observed=value)
             previous_tier = int(previous.get('assumption_tier', 0))
             previous_strength = int(previous.get('evidence_strength', 0))
             # Prefer genuinely stronger premises first, then the stronger method
@@ -293,7 +296,7 @@ class SorsPublicationLedger:
             'ROUNDING_SELECTED',
             'ROUNDING_SELECTED_CLOSURE',
         }:
-            raise ValueError(f'Unsupported external evidence method {evidence_method!r}')
+            raise StratboxValueError('sors.publication_evidence_method', context=diagnostic_context(references={'method_ref': evidence_method}))
         return self._promote(
             quantity_row=quantity_row,
             published_value=float(published_value),
@@ -406,18 +409,15 @@ class SorsPublicationLedger:
                 )
 
             if new_lower > new_upper + tolerance:
-                raise SorsPublicationFactConflict(
-                    f'Publication fact for {quantity_id} is incompatible with latent bounds '
-                    f'[{lower[index]}, {upper[index]}] -> [{new_lower}, {new_upper}]'
-                )
+                raise SorsPublicationFactConflict('latent_bounds', quantity_id,
+                    lower=float(new_lower), upper=float(new_upper))
             endpoint_empty = (
                 abs(new_lower - new_upper) <= tolerance
                 and not (new_lower_attained and new_upper_attained)
             )
             if endpoint_empty:
-                raise SorsPublicationFactConflict(
-                    f'Publication fact for {quantity_id} creates an empty open point interval'
-                )
+                raise SorsPublicationFactConflict('open_point', quantity_id,
+                    lower=float(new_lower), upper=float(new_upper))
             if lower_changed or upper_changed:
                 lower[index] = new_lower
                 upper[index] = new_upper

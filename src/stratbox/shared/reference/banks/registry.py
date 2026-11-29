@@ -11,6 +11,7 @@ import re
 from typing import TYPE_CHECKING
 from stratbox.shared.evidence import UsedInputReceipt
 from stratbox.shared.reference.assets import LoadedReference, ReferenceError, load_reference
+from stratbox.shared.errors.context import reference_context
 from .names import normalize_bank_spelling, normalize_bank_name, resolve_bank_name, BankNameResolution
 if TYPE_CHECKING:
     import pandas as pd
@@ -24,23 +25,26 @@ def _aliases(bundle: LoadedReference, inputs: list[UsedInputReceipt] | None=None
     raw = bundle.read('aliases', inputs=inputs).decode('utf-8-sig')
     reader = csv.DictReader(StringIO(raw))
     if not reader.fieldnames or not {'canon', 'alias'}.issubset(reader.fieldnames):
-        raise ReferenceError('Bank aliases require columns canon and alias')
+        raise ReferenceError('reference.banks_invalid', context={'condition': 'aliases_columns', 'role': 'aliases',
+            'missing_columns': tuple(sorted({'canon', 'alias'} - set(reader.fieldnames or ())))})
     direct: dict[str, str] = {}
     by_canon: dict[str, list[str]] = {}
     for number, row in enumerate(reader, 2):
         canonical = ' '.join(str(row.get('canon') or '').replace('\xa0', ' ').upper().split())
         alias = normalize_bank_spelling(row.get('alias'), placement='omit', case_mode='upper', drop_bank='left')
         if not canonical or not alias:
-            raise ReferenceError(f'Empty bank alias entry at row {number}')
+            raise ReferenceError('reference.banks_invalid', context={'condition': 'alias_empty', 'role': 'aliases', 'row': number})
         existing = direct.get(alias)
         if existing is not None and existing != canonical:
-            raise ReferenceError(f'Conflicting bank alias {alias!r} at row {number}')
+            raise ReferenceError('reference.banks_invalid', context={'condition': 'alias_conflict', 'role': 'aliases',
+                'row': number, **reference_context(alias_ref=alias, expected_canonical=existing, actual_canonical=canonical)})
         direct[alias] = canonical
         if alias != canonical and alias not in by_canon.setdefault(canonical, []):
             by_canon[canonical].append(alias)
     for alias, canonical in direct.items():
         if canonical in direct and direct[canonical] != canonical:
-            raise ReferenceError(f'Chained/cyclic bank alias mapping is not allowed: {alias!r}')
+            raise ReferenceError('reference.banks_invalid', context={'condition': 'alias_chain', 'role': 'aliases',
+                **reference_context(alias_ref=alias, expected_canonical=canonical, actual_canonical=direct[canonical])})
     return (direct, by_canon)
 
 def _registration_number(value: object) -> str:
@@ -55,18 +59,21 @@ def _registration_number(value: object) -> str:
 def _enabled_selection(bundle: LoadedReference, aliases: dict[str, str], inputs):
     df = _csv(bundle, 'default_selection', inputs=inputs)
     if not {'enabled', 'bank'}.issubset(df.columns):
-        raise ReferenceError('Bank selection requires enabled/bank columns')
+        raise ReferenceError('reference.banks_invalid', context={'condition': 'selection_columns', 'role': 'default_selection',
+            'missing_columns': tuple(sorted({'enabled', 'bank'} - set(df.columns)))})
     flag = df['enabled'].astype(str).str.strip().str.lower()
     accepted = {'true', 'false', '1', '0', 'yes', 'no', 'y', 'n'}
     if not flag.isin(accepted).all():
-        raise ReferenceError('Bank selection has an invalid enabled value')
+        raise ReferenceError('reference.banks_invalid', context={'condition': 'selection_enabled',
+            'role': 'default_selection', 'invalid_count': int((~flag.isin(accepted)).sum())})
     enabled = flag.isin({'true', '1', 'yes', 'y'})
     return {name for name in (normalize_bank_name(value, aliases=aliases) for value in df.loc[enabled, 'bank']) if name}
 
 def _legacy_sort(bundle: LoadedReference, inputs):
     df = _csv(bundle, 'legacy_selection', inputs=inputs)
     if not {'regn', 'sort'}.issubset(df.columns):
-        raise ReferenceError('Legacy selection requires regn/sort columns')
+        raise ReferenceError('reference.banks_invalid', context={'condition': 'legacy_columns', 'role': 'legacy_selection',
+            'missing_columns': tuple(sorted({'regn', 'sort'} - set(df.columns)))})
     result: dict[str, int] = {}
     for _, row in df.iterrows():
         key = _registration_number(row['regn'])
@@ -75,8 +82,9 @@ def _legacy_sort(bundle: LoadedReference, inputs):
             continue
         try:
             number = int(rank) if rank.isdigit() else int(float(rank))
-        except (TypeError, ValueError) as exc:
-            raise ReferenceError(f'Invalid legacy bank sort value for {key!r}') from exc
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ReferenceError('reference.banks_invalid', context={'condition': 'legacy_sort', 'role': 'legacy_selection',
+                **reference_context(registration_ref=key)}) from exc
         if key not in result or number < result[key]:
             result[key] = number
     return result
@@ -89,7 +97,8 @@ def read_official_registry(*, inputs: list[UsedInputReceipt] | None=None):
     frame = pd.read_excel(BytesIO(raw))
     cols = {str(c).lower(): c for c in frame.columns}
     if not {'cregnum', 'bnk_name'}.issubset(cols):
-        raise ReferenceError('Official bank workbook requires cregnum/bnk_name columns')
+        raise ReferenceError('reference.banks_invalid', context={'condition': 'official_columns', 'role': 'official_xlsx',
+            'missing_columns': tuple(sorted({'cregnum', 'bnk_name'} - set(cols)))})
     out = frame.copy()
     out['regn'] = out[cols['cregnum']].map(_registration_number)
     out['bank_name'] = out[cols['bnk_name']].astype(str).str.strip()
@@ -132,7 +141,7 @@ class BankEntityResolution:
 def resolve_bank_entity(regn: str, *, inputs: list[UsedInputReceipt] | None=None) -> BankEntityResolution:
     """Resolve only a CBR registration number; bank display names are not identities."""
     if not isinstance(regn, str) or not regn.strip():
-        raise ValueError('Bank registration identifier must be a nonempty string')
+        raise ReferenceError('reference.banks_invalid', context={'condition': 'registration_identifier'})
     bundle = load_reference(_PACKAGE)
     official = read_official_registry(inputs=inputs)
     key = _registration_number(regn)

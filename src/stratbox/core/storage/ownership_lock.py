@@ -5,6 +5,12 @@ from contextlib import contextmanager
 import os
 from pathlib import Path
 import stat
+from stratbox.shared.errors import StratboxError
+from stratbox.shared.errors.context import reference_context
+
+
+class LockAnchorError(StratboxError, OSError):
+    """A stable anchor invariant failed while preserving the OSError boundary."""
 
 
 def lock_stream(stream):
@@ -39,7 +45,8 @@ def held_anchor(path):
     with os.fdopen(descriptor, 'r+b') as stream:
         before = os.fstat(stream.fileno())
         if not stat.S_ISREG(before.st_mode):
-            raise OSError('storage.lock_anchor_invalid')
+            raise LockAnchorError('storage.lock_anchor_invalid',
+                context=reference_context(anchor_ref=str(path)))
         if before.st_size == 0:
             stream.write(b'0')
             stream.flush()
@@ -47,7 +54,8 @@ def held_anchor(path):
         try:
             current = path.lstat()
             if stat.S_ISLNK(current.st_mode) or (before.st_dev, before.st_ino) != (current.st_dev, current.st_ino):
-                raise OSError('storage.lock_anchor_replaced')
+                raise LockAnchorError('storage.lock_anchor_replaced',
+                    context=reference_context(anchor_ref=str(path)))
             yield
         finally:
             unlock_stream(stream)

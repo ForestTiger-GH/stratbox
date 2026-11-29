@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 import pandas as pd
 
 from stratbox.domains.cbr.calculations.sors.schema import FD_NAME_TO_CODE
@@ -29,10 +32,7 @@ def build_geography_registry(region_specs) -> tuple[pd.DataFrame, pd.DataFrame]:
         fd_name = str(spec.federal_district_name or '')
         fd_code = FD_NAME_TO_CODE.get(fd_name)
         if not fd_code:
-            raise ValueError(
-                f'Unknown federal district for atomic region {spec.canonical_name!r}: '
-                f'{fd_name!r}'
-            )
+            raise StratboxValueError('sors.geography_district_unknown', context=diagnostic_context(references={'region_ref': spec.canonical_name, 'district_ref': fd_name}))
         atomic_rows.append(
             {
                 'region_code': str(spec.code),
@@ -46,9 +46,9 @@ def build_geography_registry(region_specs) -> tuple[pd.DataFrame, pd.DataFrame]:
         )
     atomic = pd.DataFrame(atomic_rows).sort_values('region_order').reset_index(drop=True)
     if len(atomic) != 85:
-        raise ValueError(f'Expected 85 atomic SORS territories, got {len(atomic)}')
+        raise StratboxValueError('sors.geography_atomic_count', context=diagnostic_context(numbers={'expected_count': 85, 'actual_count': len(atomic)}))
     if atomic['region_code'].duplicated().any() or atomic['region_name'].duplicated().any():
-        raise ValueError('Atomic SORS geography contains duplicate code or name')
+        raise StratboxValueError('sors.geography_atomic_duplicate')
 
     by_name = atomic.set_index('region_name')['region_code'].astype(str).to_dict()
     all_codes = tuple(atomic['region_code'].astype(str))
@@ -82,16 +82,16 @@ def build_geography_registry(region_specs) -> tuple[pd.DataFrame, pd.DataFrame]:
         )
     nodes = pd.DataFrame(node_rows).sort_values('geography_order').reset_index(drop=True)
     if len(nodes) != 96:
-        raise ValueError(f'Expected 96 published geography nodes, got {len(nodes)}')
+        raise StratboxValueError('sors.geography_published_count', context=diagnostic_context(numbers={'expected_count': 96, 'actual_count': len(nodes)}))
     if nodes['geography_node_id'].duplicated().any():
-        raise ValueError('Published SORS geography contains duplicate node IDs')
+        raise StratboxValueError('sors.geography_node_duplicate')
 
     seen: set[str] = set()
     for fd_code, group in atomic.groupby('federal_district_code', sort=False):
         current = set(group['region_code'].astype(str))
         if seen & current:
-            raise ValueError(f'Federal district {fd_code} overlaps another district')
+            raise StratboxValueError('sors.geography_district_overlap', context=diagnostic_context(references={'district_ref': fd_code}))
         seen.update(current)
     if seen != set(all_codes):
-        raise ValueError('Federal districts do not form a complete atomic partition')
+        raise StratboxValueError('sors.geography_partition_incomplete')
     return nodes, atomic

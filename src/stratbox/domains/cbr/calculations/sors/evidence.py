@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 # Assumption tiers propagate with latent interval bounds.  Higher numbers mean
 # that a bound depends on a weaker publication-level premise.  The tier is not
 # a numerical tolerance and never changes the official rounding interval.
@@ -45,14 +48,14 @@ def evidence_tier(method: str) -> int:
     try:
         return int(EVIDENCE_TIER[str(method)])
     except KeyError as exc:  # pragma: no cover - defensive contract guard
-        raise ValueError(f'Unknown SORS evidence method {method!r}') from exc
+        raise StratboxValueError('sors.evidence_method_unknown', context=diagnostic_context(references={'method_ref': method})) from exc
 
 
 def evidence_strength(method: str) -> int:
     try:
         return int(EVIDENCE_STRENGTH[str(method)])
     except KeyError as exc:  # pragma: no cover - defensive contract guard
-        raise ValueError(f'Unknown SORS evidence method {method!r}') from exc
+        raise StratboxValueError('sors.evidence_method_unknown', context=diagnostic_context(references={'method_ref': method})) from exc
 
 
 def closure_evidence_method(*, assumption_tier: int, point_identified: bool) -> str:

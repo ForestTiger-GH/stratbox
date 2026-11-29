@@ -4,6 +4,7 @@ import csv
 from datetime import date
 from io import StringIO
 from stratbox.shared.reference.assets import ReferenceError, load_reference
+from stratbox.shared.errors.context import reference_context
 from .models import RegionNameRule, GEOGRAPHY_KINDS
 from .names import normalize_region_label
 _PACKAGE = 'stratbox.shared.reference.geography'
@@ -18,24 +19,31 @@ def validate_region_rules(rules: tuple[RegionNameRule, ...] | list[RegionNameRul
     accepted, identities = ([], set())
     for number, rule in enumerate(rules, 1):
         if not isinstance(rule, RegionNameRule):
-            raise ReferenceError(f'Region rule {number} is not a RegionNameRule')
+            raise ReferenceError('reference.geography_invalid', context={'condition': 'rule_type', 'row': number})
         if not all((isinstance(value, str) and value.strip() for value in (rule.rule_id, rule.alias, rule.canonical_name, rule.subject_namespace, rule.subject_id, rule.kind, rule.review_basis))):
-            raise ReferenceError(f'Region rule {number} lacks identity or review basis')
+            raise ReferenceError('reference.geography_invalid', context={'condition': 'rule_identity', 'row': number,
+                **reference_context(rule_ref=rule.rule_id)})
         if rule.rule_id in identities:
-            raise ReferenceError(f'Duplicate geography rule identifier: {rule.rule_id}')
+            raise ReferenceError('reference.geography_invalid', context={'condition': 'rule_duplicate', 'row': number,
+                **reference_context(rule_ref=rule.rule_id)})
         identities.add(rule.rule_id)
         if rule.kind not in GEOGRAPHY_KINDS or normalize_region_label(rule.alias) is None:
-            raise ReferenceError(f'Invalid geography kind/alias: {rule.rule_id}')
-        for field in (rule.source_family, rule.perimeter_id):
-            if field is not None and (not isinstance(field, str) or not field.strip()):
-                raise ReferenceError(f'Invalid geography contextual restriction: {rule.rule_id}')
+            raise ReferenceError('reference.geography_invalid', context={'condition': 'kind_or_alias', 'row': number,
+                **reference_context(rule_ref=rule.rule_id)})
+        for field, value in (('source_family', rule.source_family), ('perimeter_id', rule.perimeter_id)):
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ReferenceError('reference.geography_invalid', context={'condition': 'context_restriction',
+                    'row': number, 'field': field, **reference_context(rule_ref=rule.rule_id)})
         if rule.effective_from is not None and type(rule.effective_from) is not date or (rule.effective_to is not None and type(rule.effective_to) is not date):
-            raise ReferenceError(f'Invalid geography validity date: {rule.rule_id}')
+            raise ReferenceError('reference.geography_invalid', context={'condition': 'validity_date', 'row': number,
+                **reference_context(rule_ref=rule.rule_id)})
         if rule.effective_from and rule.effective_to and (rule.effective_from > rule.effective_to):
-            raise ReferenceError(f'Invalid geography validity interval: {rule.rule_id}')
+            raise ReferenceError('reference.geography_invalid', context={'condition': 'validity_interval', 'row': number,
+                'effective_from': rule.effective_from, 'effective_to': rule.effective_to,
+                **reference_context(rule_ref=rule.rule_id)})
         accepted.append(rule)
     if not accepted:
-        raise ReferenceError('Geography ruleset must not be empty')
+        raise ReferenceError('reference.geography_invalid', context={'condition': 'empty_ruleset'})
     return tuple(accepted)
 
 def read_rules() -> tuple[tuple[RegionNameRule, ...], str]:
@@ -43,7 +51,8 @@ def read_rules() -> tuple[tuple[RegionNameRule, ...], str]:
     data = bundle.read('aliases').decode('utf-8-sig')
     reader = csv.DictReader(StringIO(data))
     if reader.fieldnames is None or not _FIELDS.issubset(reader.fieldnames):
-        raise ReferenceError('Geography aliases schema is incomplete')
+        raise ReferenceError('reference.geography_invalid', context={'condition': 'aliases_columns',
+            'missing_columns': tuple(sorted(_FIELDS - set(reader.fieldnames or ())))})
     seen, rules = (set(), [])
     for number, item in enumerate(reader, 2):
         ident = (item.get('rule_id') or '').strip()
@@ -54,13 +63,20 @@ def read_rules() -> tuple[tuple[RegionNameRule, ...], str]:
         kind = (item.get('kind') or '').strip()
         basis = (item.get('review_basis') or '').strip()
         if not ident or ident in seen or (not all((alias, canonical, namespace, code, kind, basis))):
-            raise ReferenceError(f'Invalid geography alias rule on row {number}')
+            raise ReferenceError('reference.geography_invalid', context={'condition': 'alias_row', 'row': number,
+                **reference_context(rule_ref=ident)})
         seen.add(ident)
-        start = date.fromisoformat(item['effective_from']) if item.get('effective_from') else None
-        end = date.fromisoformat(item['effective_to']) if item.get('effective_to') else None
+        try:
+            start = date.fromisoformat(item['effective_from']) if item.get('effective_from') else None
+            end = date.fromisoformat(item['effective_to']) if item.get('effective_to') else None
+        except ValueError as error:
+            raise ReferenceError('reference.geography_invalid', context={'condition': 'validity_date', 'row': number,
+                **reference_context(rule_ref=ident)}) from error
         if start and end and (start > end):
-            raise ReferenceError(f'Invalid geography validity interval on row {number}')
+            raise ReferenceError('reference.geography_invalid', context={'condition': 'validity_interval', 'row': number,
+                'effective_from': start, 'effective_to': end, **reference_context(rule_ref=ident)})
         if kind not in GEOGRAPHY_KINDS:
-            raise ReferenceError(f'Invalid geography kind on row {number}')
+            raise ReferenceError('reference.geography_invalid', context={'condition': 'alias_kind', 'row': number,
+                **reference_context(rule_ref=ident)})
         rules.append(RegionNameRule(ident, alias, canonical, namespace, code, kind, item.get('perimeter_id') or None, item.get('source_family') or None, start, end, basis))
     return (validate_region_rules(rules), bundle.snapshot_identity.sha256)

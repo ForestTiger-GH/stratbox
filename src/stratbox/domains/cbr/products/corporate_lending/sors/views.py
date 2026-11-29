@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
+
 import pandas as pd
 
 from stratbox.domains.cbr.products.corporate_lending.sors.contracts import SorsPivotRequest
@@ -16,10 +19,10 @@ def _resolve_region(frame: pd.DataFrame, request: SorsPivotRequest) -> tuple[str
         matches = frame[frame['region_name'].astype(str).eq(str(request.region_name))]
     if matches.empty:
         selector = request.region_code or request.region_name
-        raise ValueError(f'Unknown SORS region selector: {selector!r}')
+        raise StratboxValueError('cbr.sors_product_invalid', context={'condition': 'region_unknown', **reference_context(selector_ref=selector)})
     identities = matches[['region_code', 'region_name']].drop_duplicates()
     if len(identities) != 1:
-        raise ValueError('Region selector is ambiguous')
+        raise StratboxValueError('cbr.sors_product_invalid', context={'condition': 'region_ambiguous', 'actual_count': len(identities), 'expected_count': 1, **reference_context(selector_ref=request.region_code or request.region_name)})
     row = identities.iloc[0]
     return str(row.region_code), str(row.region_name)
 
@@ -61,7 +64,7 @@ def build_sors_pivot(
         selected_class_code = str(request.class_code)
         selected = frame[frame['class_code'].astype(str).eq(selected_class_code)].copy()
         if selected.empty:
-            raise ValueError(f'Unknown SORS class code: {selected_class_code!r}')
+            raise StratboxValueError('cbr.sors_product_invalid', context={'condition': 'class_unknown', **reference_context(selector_ref=selected_class_code)})
         orientation = 'CLASS_TO_REGIONS'
         index_columns = [
             'federal_district_order', 'federal_district_code',
@@ -90,7 +93,7 @@ def build_sors_pivot(
         budget.check("cells", rows * (len(index_columns) + len(request.metrics) * len(value_fields)))
     duplicate_keys = selected.duplicated(index_columns + ['metric'])
     if duplicate_keys.any():
-        raise ValueError('SORS pivot source contains duplicate region/class/metric rows')
+        raise StratboxValueError('cbr.sors_product_invalid', context={'condition': 'rows_duplicate', 'actual_count': int(duplicate_keys.sum())})
     table = selected.set_index(index_columns + ['metric'])[value_fields].unstack('metric')
     table = _flatten_measure_columns(table).reset_index()
     order_columns = [column for column in index_columns if column.endswith('_order')]

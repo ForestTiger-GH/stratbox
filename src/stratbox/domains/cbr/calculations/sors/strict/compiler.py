@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from dataclasses import dataclass, replace
 from math import isfinite
 
@@ -133,7 +136,7 @@ def compile_strict_problem(
         for metric_quantity_id_value in relation.child_quantity_ids:
             metric_row = quantities.loc[str(metric_quantity_id_value)]
             if isinstance(metric_row, pd.DataFrame):
-                raise ValueError(f'Duplicate metric quantity {metric_quantity_id_value}')
+                raise StratboxValueError('sors.metric_quantity_duplicate', context=diagnostic_context(references={'quantity_ref': metric_quantity_id_value}))
             scope = str(metric_row.portfolio_scope)
             region_code = str(metric_row.region_code)
             class_code = str(metric_row.class_code)
@@ -164,7 +167,7 @@ def compile_strict_problem(
             status='REDUNDANT_AT_COMPILE' if redundant else 'ACTIVE'
         else:
             if not redundant:
-                raise ValueError(f'Publication constraint {pub.quantity_id} has no active variables and is not satisfied')
+                raise StratboxValueError('sors.fixed_publication_constraint', context=diagnostic_context(references={'quantity_ref': pub.quantity_id}))
             status='FIXED_EXPRESSION'
         binding=binding_map.get(str(pub.quantity_id),{})
         representative=getattr(pub,'published_representative',None)
@@ -246,7 +249,7 @@ def compile_strict_problem(
         if items:
             solver_row=len(rows); rows.append(items); row_lower.append(-np.inf); row_upper.append(upper); row_columns.append(columns)
         elif constant>point_tolerance:
-            raise ValueError(f'Fixed portfolio nesting relation is violated: {rel.relation_id}')
+            raise StratboxValueError('sors.fixed_portfolio_relation', context=diagnostic_context(references={'relation_ref': rel.relation_id}, numbers={'constant': constant, 'tolerance': point_tolerance}))
         row_meta.append({
             'constraint_id':f'strict:{rel.relation_id}','quantity_id':None,'portfolio_scope':None,
             'constraint_kind':'PORTFOLIO_SCOPE_COMPONENT_DOMINANCE','model_layer':'STRICT_DOMINANCE',
@@ -364,9 +367,7 @@ def refresh_strict_problem_bounds(
     aligned = quantities.reindex(quantity_ids)
     if aligned['quantity_id'].isna().any():
         missing = tuple(quantity_ids[aligned['quantity_id'].isna().to_numpy()])
-        raise ValueError(
-            f'Unknown Solver quantity IDs while refreshing bounds: {missing[:10]}'
-        )
+        raise StratboxValueError('sors.solver_refresh_quantity_unknown', context=diagnostic_context(numbers={'missing_count': len(missing)}, sequences={'missing_quantities': missing}))
 
     lower = aligned['lower_bound'].astype(float).to_numpy(copy=True)
     upper = aligned['upper_bound'].astype(float).to_numpy(copy=True)
@@ -419,10 +420,7 @@ def refresh_strict_problem_bounds(
                     refreshed_quantities['quantity_id'].isna().to_numpy()
                 ]
             )
-            raise ValueError(
-                'Unknown constraint quantities while refreshing Solver rows: '
-                f'{missing[:10]}'
-            )
+            raise StratboxValueError('sors.solver_refresh_constraint_unknown', context=diagnostic_context(numbers={'missing_count': len(missing)}, sequences={'missing_quantities': missing}))
 
         fixed_offsets = (
             pd.to_numeric(refreshable.get('fixed_offset', 0.0), errors='coerce')

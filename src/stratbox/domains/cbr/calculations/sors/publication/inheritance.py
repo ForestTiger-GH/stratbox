@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from dataclasses import dataclass
 
 import pandas as pd
@@ -56,7 +59,7 @@ def _seed_tokens(
             continue
         row = quantity_lookup.loc[quantity_id]
         if isinstance(row, pd.DataFrame):
-            raise ValueError(f'Duplicate quantity ID in publication graph: {quantity_id}')
+            raise StratboxValueError('sors.publication_quantity_duplicate', context=diagnostic_context(references={'quantity_ref': quantity_id}))
         support = _support(row)
         if support.is_empty:
             continue
@@ -231,7 +234,7 @@ def run_value_inheritance(
                         continue
                     child_row = quantity_lookup.loc[child_id]
                     if isinstance(child_row, pd.DataFrame):
-                        raise ValueError(f'Duplicate quantity ID in inheritance graph: {child_id}')
+                        raise StratboxValueError('sors.inheritance_quantity_duplicate', context=diagnostic_context(references={'quantity_ref': child_id}))
                     localized = token.localize(
                         child_quantity_id=child_id,
                         child_support=_support(child_row),
@@ -285,7 +288,7 @@ def run_value_inheritance(
                 continue
             target_row = quantity_lookup.loc[target_id]
             if isinstance(target_row, pd.DataFrame):
-                raise ValueError(f'Duplicate target quantity ID: {target_id}')
+                raise StratboxValueError('sors.inheritance_target_duplicate', context=diagnostic_context(references={'quantity_ref': target_id}))
             changed = ledger.promote_inherited(
                 target_row,
                 published_value=token.published_value,
@@ -321,7 +324,7 @@ def run_value_inheritance(
         if sweep_changes == 0:
             break
     else:  # pragma: no cover - finite monotone token/ledger state should converge
-        raise RuntimeError('Published-mass token inheritance did not converge')
+        raise StratboxRuntimeError('sors.inheritance_not_converged')
 
     return SorsInheritanceResult(
         frozenset(promoted),

@@ -8,6 +8,9 @@
 
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError
+from stratbox.shared.errors.context import reference_context
+
 from pathlib import Path
 import re
 
@@ -57,7 +60,7 @@ def _expected_form_from_path(path: Path) -> str:
     """
     match = re.fullmatch(r"form([0-9]+)", path.stem, flags=re.IGNORECASE)
     if not match:
-        raise RuntimeError(f"Invalid model filename: {path.name}; expected formXXX.csv")
+        raise StratboxRuntimeError('cbr.form_model_filename_invalid', context=reference_context(filename_ref=path.name))
     return match.group(1)
 
 
@@ -69,77 +72,72 @@ def validate_model(df: pd.DataFrame, *, expected_form: str | None = None) -> Non
     ``kind``/``unit`` и обязательные поля для direct/formula/passthrough.
     """
     if list(df.columns) != list(MODEL_COLUMNS):
-        raise RuntimeError(
-            "Model schema mismatch. "
-            f"Expected={list(MODEL_COLUMNS)}; got={list(df.columns)}"
-        )
+        raise StratboxRuntimeError('cbr.form_model_schema_mismatch', context={'expected_columns': MODEL_COLUMNS, 'observed_count': len(df.columns)})
 
     if len(df) == 0:
-        raise RuntimeError("Model is empty.")
+        raise StratboxRuntimeError('cbr.form_model_empty', context={})
 
     work = _normalize_model(df)
 
     forms = set(work["form"].tolist())
     if "" in forms or len(forms) != 1:
-        raise RuntimeError(f"Model must contain exactly one non-empty form code; got={sorted(forms)}")
+        raise StratboxRuntimeError('cbr.form_model_form_invalid', context={'reason': 'cardinality', 'observed_count': len(forms)})
 
     form = next(iter(forms))
     if expected_form is not None and form != str(expected_form).strip():
-        raise RuntimeError(f"Model form mismatch: expected={expected_form}; got={form}")
+        raise StratboxRuntimeError('cbr.form_model_form_invalid', context={'reason': 'mismatch', **reference_context(expected_form=expected_form, observed_form=form)})
 
     if work["id"].eq("").any():
-        raise RuntimeError(f"Model {form}: id is required for every row.")
+        raise StratboxRuntimeError('cbr.form_model_required_field_missing', context={'field': 'id', **reference_context(form=form)})
     if work["name"].eq("").any():
-        raise RuntimeError(f"Model {form}: name is required for every row.")
+        raise StratboxRuntimeError('cbr.form_model_required_field_missing', context={'field': 'name', **reference_context(form=form)})
     if work["dataset"].eq("").any():
-        raise RuntimeError(f"Model {form}: dataset is required for every row.")
+        raise StratboxRuntimeError('cbr.form_model_required_field_missing', context={'field': 'dataset', **reference_context(form=form)})
     if work["measure"].eq("").any():
-        raise RuntimeError(f"Model {form}: measure is required for every row.")
+        raise StratboxRuntimeError('cbr.form_model_required_field_missing', context={'field': 'measure', **reference_context(form=form)})
 
     orders = pd.to_numeric(work["order"], errors="coerce")
     if orders.isna().any() or (orders <= 0).any() or (orders % 1 != 0).any():
-        raise RuntimeError(f"Model {form}: order must contain positive integers only.")
+        raise StratboxRuntimeError('cbr.form_model_order_invalid', context=reference_context(form=form))
 
     if work["id"].duplicated().any():
         dup = work.loc[work["id"].duplicated(keep=False), "id"].tolist()
-        raise RuntimeError(f"Model {form}: duplicated id values: {dup}")
+        raise StratboxRuntimeError('cbr.form_model_duplicate_identity', context={'field': 'id', 'duplicate_count': len(dup), **reference_context(form=form)})
 
     if orders.duplicated().any():
         dup = work.loc[orders.duplicated(keep=False), "order"].tolist()
-        raise RuntimeError(f"Model {form}: duplicated order values: {dup}")
+        raise StratboxRuntimeError('cbr.form_model_duplicate_identity', context={'field': 'order', 'duplicate_count': len(dup), **reference_context(form=form)})
 
     unknown_kinds = sorted(set(work["kind"]) - ALLOWED_KINDS)
     if unknown_kinds:
-        raise RuntimeError(f"Model {form}: unknown kind values: {unknown_kinds}")
+        raise StratboxRuntimeError('cbr.form_model_kind_unknown', context={'unknown_count': len(unknown_kinds), **reference_context(form=form)})
 
     unknown_units = sorted(set(work["unit"]) - ALLOWED_UNITS)
     if unknown_units:
-        raise RuntimeError(f"Model {form}: unknown unit values: {unknown_units}")
+        raise StratboxRuntimeError('cbr.form_model_unit_unknown', context={'unknown_count': len(unknown_units), **reference_context(form=form)})
 
     direct = work[work["kind"] == "direct"]
     if direct["source_code"].eq("").any():
-        raise RuntimeError(f"Model {form}: direct rows require source_code.")
+        raise StratboxRuntimeError('cbr.form_model_required_field_missing', context={'field': 'source_code', 'kind': 'direct', **reference_context(form=form)})
     if direct["expression"].ne("").any():
-        raise RuntimeError(f"Model {form}: direct rows must not contain expression.")
+        raise StratboxRuntimeError('cbr.form_model_row_contract_invalid', context={'field': 'expression', 'kind': 'direct', 'rule': 'must_be_empty', **reference_context(form=form)})
 
     formula = work[work["kind"] == "formula"]
     if formula["expression"].eq("").any():
-        raise RuntimeError(f"Model {form}: formula rows require expression.")
+        raise StratboxRuntimeError('cbr.form_model_required_field_missing', context={'field': 'expression', 'kind': 'formula', **reference_context(form=form)})
 
     passthrough = work[work["kind"] == "passthrough"]
     if passthrough["source_code"].ne("*").any():
-        raise RuntimeError(f"Model {form}: passthrough rows require source_code='*'.")
+        raise StratboxRuntimeError('cbr.form_model_row_contract_invalid', context={'field': 'source_code', 'kind': 'passthrough', 'rule': 'wildcard_required', **reference_context(form=form)})
     if passthrough["expression"].ne("").any():
-        raise RuntimeError(f"Model {form}: passthrough rows must not contain expression.")
+        raise StratboxRuntimeError('cbr.form_model_row_contract_invalid', context={'field': 'expression', 'kind': 'passthrough', 'rule': 'must_be_empty', **reference_context(form=form)})
 
     # Родительские коды проверяются внутри того же логического dataset.
     for dataset, sub in work.groupby("dataset", sort=False):
         available_codes = set(sub.loc[sub["source_code"].ne("*"), "source_code"].tolist())
         for parent_code in sub.loc[sub["parent_code"].ne(""), "parent_code"].tolist():
             if parent_code not in available_codes:
-                raise RuntimeError(
-                    f"Model {form}: parent_code={parent_code!r} is absent in dataset={dataset!r}."
-                )
+                raise StratboxRuntimeError('cbr.form_model_parent_missing', context=reference_context(form=form, dataset_ref=dataset, parent_ref=parent_code))
 
 
 def load_models(models_dir: str | Path | None = None) -> pd.DataFrame:
@@ -160,7 +158,7 @@ def load_models(models_dir: str | Path | None = None) -> pd.DataFrame:
 
     out = pd.concat(frames, ignore_index=True)
     if out.duplicated(subset=["form", "id"]).any():
-        raise RuntimeError("Combined model catalog contains duplicated (form, id).")
+        raise StratboxRuntimeError('cbr.form_model_duplicate_identity', context={'field': 'form_id', 'duplicate_count': int(out.duplicated(subset=['form', 'id'], keep=False).sum())})
 
     out["_order_num"] = pd.to_numeric(out["order"], errors="raise").astype(int)
     out = out.sort_values(["form", "_order_num"], kind="stable").drop(columns=["_order_num"])
@@ -174,7 +172,7 @@ def get_model_for(models_df: pd.DataFrame, *, form: str) -> pd.DataFrame:
     code = str(form).strip()
     out = models_df[models_df["form"].astype(str).str.strip() == code].copy()
     if len(out) == 0:
-        raise RuntimeError(f"No model rows for form {code}.")
+        raise StratboxRuntimeError('cbr.form_model_rows_unavailable', context={'kind': 'any', **reference_context(form=code)})
 
     validate_model(out, expected_form=code)
     out["_order_num"] = pd.to_numeric(out["order"], errors="raise").astype(int)

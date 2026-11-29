@@ -6,6 +6,8 @@ only controls which validated observations are materialized in the result.
 
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError
+
 from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
 
 SELECTION_METHOD = "cbr.industries.selection"
@@ -24,15 +26,24 @@ def resolve_industry_codes(
 ) -> tuple[str, ...] | None:
     """Expand the APK aggregate while retaining the published code order."""
     if not isinstance(selection, IndustrySelection):
-        raise ValueError("Industry selection requires IndustrySelection")
+        raise StratboxValueError('cbr.industry_selection_invalid', context={'condition': 'typed_selection_required'})
     requested = selection.industry_codes
     if requested is None:
         return None
-    if (type(requested) is not tuple or not requested
-            or any(type(value) is not str for value in requested)
-            or len(set(requested)) != len(requested)
-            or set(requested) - (set(published_codes) | {"apk"})):
-        raise ValueError("Invalid industry selection")
+    if type(requested) is not tuple:
+        raise StratboxValueError('cbr.industry_selection_invalid', context={'condition': 'codes_tuple'})
+    if not requested:
+        raise StratboxValueError('cbr.industry_selection_invalid', context={'condition': 'codes_empty', 'actual_count': 0})
+    if any(type(value) is not str for value in requested):
+        raise StratboxValueError('cbr.industry_selection_invalid', context={'condition': 'code_type', 'actual_count': len(requested)})
+    if len(set(requested)) != len(requested):
+        raise StratboxValueError('cbr.industry_selection_invalid', context={'condition': 'code_duplicate',
+            'actual_count': len(requested), 'duplicate_count': len(requested)-len(set(requested))})
+    unknown = set(requested) - (set(published_codes) | {'apk'})
+    if unknown:
+        from stratbox.shared.errors.context import reference_context
+        raise StratboxValueError('cbr.industry_selection_invalid', context={'condition': 'code_unknown',
+            'unknown_count': len(unknown), **reference_context(code_ref=sorted(unknown)[0])})
     needed = set(requested) - {"apk"}
     if "apk" in requested:
         needed.update(apk_ingredients)

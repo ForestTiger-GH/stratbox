@@ -20,8 +20,10 @@ import sys
 
 if __package__:
     from .qualification_inventory import git, structural
+    from .qualification_evidence import PLAN_OMISSIONS, plan_summary, write_evidence
 else:
     from qualification_inventory import git, structural
+    from qualification_evidence import PLAN_OMISSIONS, plan_summary, write_evidence
 
 BUILD = 'plan-regression-fixture'
 # These are provenance or new passport fields; original task, port, effect,
@@ -123,10 +125,22 @@ def fixtures(repository):
             records.append({'fixture': name, 'request': request, 'status': 'rejected',
                 'exception_type': type(error).__name__, 'code': getattr(error, 'code', str(error))})
         else:
+            if current:
+                from stratbox.actions.plan.binding import validate_catalog_binding
+                selected = catalogs.catalog_snapshot(kwargs.get('catalog'), kwargs.get('domains'), kwargs.get('errors'))
+                try:
+                    validate_catalog_binding(plan, selected)
+                except Exception as error:
+                    binding = {'status':'rejected','exception_type':type(error).__name__,
+                        'code':getattr(error,'code',str(error))}
+                else:
+                    binding = {'status':'admitted','catalog_identity':selected.identity}
+            else:
+                binding = {'status':'not_available_in_baseline'}
             tree = structural(plan)
             records.append({'fixture': name, 'request': request, 'status': 'prepared',
                 'plan': normalized(tree), 'comparable_plan': normalized(tree, compact=True),
-                'plan_identity': plan.fingerprint})
+                'plan_identity': plan.fingerprint, 'binding_qualification':binding})
 
     for name, identifier, inputs in (
         ('value_encode', 'command.value.encode', {'value': (1, 2, 3)}),
@@ -349,12 +363,14 @@ def main(argv=None):
     report['counts']['composites_prepared_before'] = sum(row['status']=='prepared' for row in report['composite_coverage']['baseline'])
     report['counts']['composites_prepared_after'] = sum(row['status']=='prepared' for row in report['composite_coverage']['current'])
     report['counts']['uncovered_composites'] = [row['action_id'] for row in report['composite_coverage']['current'] if row['status']=='uncovered']
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n', encoding='utf-8')
-    print(json.dumps({'output': str(args.output), 'counts': report['counts']}))
+    report['counts']['binding_admission_failures'] = [row['fixture'] for row in current['fixtures']
+        if row.get('binding_qualification', {}).get('status') != 'admitted']
+    summary = write_evidence(args.output, report, plan_summary(report), omissions=PLAN_OMISSIONS)
+    print(json.dumps({'output': str(args.output), 'full_evidence': summary['full_evidence'], 'counts': report['counts']}))
     return int(not report['source_unchanged'] or report['counts']['unexplained_differences'] > 0
         or report['counts']['prepared_after'] != report['counts']['fixtures']
         or bool(report['counts']['uncovered_composites'])
+        or bool(report['counts']['binding_admission_failures'])
         or baseline_verification is not None and not baseline_verification['matched'])
 
 

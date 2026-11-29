@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from dataclasses import dataclass, replace
 from math import inf
 import hashlib
@@ -79,10 +82,7 @@ def _intersection(records: pd.DataFrame) -> tuple[float, float, bool, bool]:
     lower_attained = bool(lower_rows['published_lower_attained'].astype(bool).all())
     upper_attained = bool(upper_rows['published_upper_attained'].astype(bool).all())
     if lower > upper or (lower == upper and not (lower_attained and upper_attained)):
-        raise ValueError(
-            'Conflicting publication intervals for observations '
-            f'{tuple(records["observation_id"].astype(str))}'
-        )
+        raise StratboxValueError('sors.publication_interval_conflict', context=diagnostic_context(numbers={'observation_count': len(records)}))
     return lower, upper, lower_attained, upper_attained
 
 
@@ -357,7 +357,7 @@ def build_quantity_graph(bundle: SorsSourceBundle) -> SorsQuantityGraph:
         elif axis == 'FD_SECTION':
             region_codes, class_codes, kind = fd_region_members[geo], fd_category_members[activity], 'FD_SECTION'
         else:  # pragma: no cover - source adapter contract
-            raise AssertionError(axis)
+            raise StratboxValueError('sors.publication_axis_unknown', context=diagnostic_context(references={'axis': axis}))
         item['support_region_codes'] = tuple(region_codes)
         item['support_class_codes'] = tuple(class_codes)
         scope = str(item['portfolio_scope'])
@@ -422,11 +422,11 @@ def build_quantity_graph(bundle: SorsSourceBundle) -> SorsQuantityGraph:
     bindings = bindings.sort_values(['quantity_id','observation_id'], kind='stable').reset_index(drop=True)
     if quantities['quantity_id'].duplicated().any():
         duplicates = tuple(quantities.loc[quantities['quantity_id'].duplicated(False), 'quantity_id'].astype(str).head(10))
-        raise ValueError(f'Quantity graph contains duplicate quantity IDs: {duplicates}')
+        raise StratboxValueError('sors.quantity_duplicate', context=diagnostic_context(numbers={'duplicate_count': len(duplicates)}, sequences={'duplicate_quantities': duplicates}))
     if relations['relation_id'].duplicated().any():
-        raise ValueError('Quantity graph contains duplicate relation IDs')
+        raise StratboxValueError('sors.quantity_relation_duplicate')
     if tuple(scopes) != PORTFOLIO_SCOPES:
-        raise ValueError(f'Unexpected portfolio scope order: {scopes}')
+        raise StratboxValueError('sors.quantity_portfolio_order', context=diagnostic_context(sequences={'actual_scopes': scopes, 'expected_scopes': PORTFOLIO_SCOPES}))
     return SorsQuantityGraph(quantities, relations, bindings)
 
 

@@ -4,6 +4,7 @@ from collections.abc import Iterable
 from dataclasses import asdict
 from stratbox.shared.data.observations import SubjectRef
 from stratbox.shared.identity import ByteIdentity, canonical_manifest_bytes
+from stratbox.shared.errors import StratboxTypeError
 from stratbox.shared.reference.assets import ReferenceError, load_reference
 from .models import RegionNameContext, RegionNameMatch, RegionNameRule
 from .names import normalize_region_label
@@ -61,7 +62,7 @@ class RegionNameResolver:
 
     def resolve(self, name: str, *, context: RegionNameContext | None=None) -> RegionNameMatch:
         if not isinstance(name, str):
-            raise TypeError('Region name must be a string')
+            raise StratboxTypeError('reference.geography_invalid', context={'condition': 'name_type'})
         key = normalize_region_label(name)
         if key is None:
             return self._result(name, '', 'unmatched')

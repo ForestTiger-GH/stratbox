@@ -50,7 +50,7 @@ def test_formula_command_accepts_cross_chapter_account_duplicates():
 
 def test_missing_chapter_fails_instead_of_combining_unrelated_accounts():
     banks = pd.DataFrame([("Example", "1481", 1)], columns=["bank", "regn", "sort"])
-    with pytest.raises(ValueError, match="account-plan chapter"):
+    with pytest.raises(ValueError, match="cbr.form_model_required_chapter_missing"):
         build_formula_long(
             [("01.01.2024", _rows().drop(columns=["PLAN"]))],
             banks,
@@ -64,5 +64,5 @@ def test_conflicting_duplicates_within_chapter_still_fail():
         [_rows(), pd.DataFrame([("1481", "45.2", "777", "А", "1")], columns=_rows().columns)]
     )
     banks = pd.DataFrame([("Example", "1481", 1)], columns=["bank", "regn", "sort"])
-    with pytest.raises(ValueError, match="Conflicting source account rows"):
+    with pytest.raises(ValueError, match="cbr.form_model_account_rows_conflict"):
         build_formula_long([("01.01.2024", frame)], banks, _model(), DEFAULT_SPEC)

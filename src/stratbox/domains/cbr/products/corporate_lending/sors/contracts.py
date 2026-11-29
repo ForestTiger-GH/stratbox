@@ -1,6 +1,9 @@
 """Typed corporate lending contracts owned by this processing boundary."""
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
+
 from dataclasses import dataclass
 
 from stratbox.domains.cbr.calculations.sors.schema import TARGET_METRICS
@@ -22,12 +25,10 @@ class SorsPivotRequest:
         region_selected = bool(self.region_code or self.region_name)
         class_selected = bool(self.class_code)
         if region_selected == class_selected:
-            raise ValueError(
-                'Exactly one pivot selector is required: region_code/region_name or class_code'
-            )
+            raise StratboxValueError('cbr.sors_product_invalid', context={'condition': 'selector_cardinality', 'actual_count': int(region_selected)+int(class_selected), 'expected_count': 1})
         unknown = sorted(set(self.metrics) - set(TARGET_METRICS))
         if unknown:
-            raise ValueError(f'Unknown SORS pivot metrics: {unknown}')
+            raise StratboxValueError('cbr.sors_product_invalid', context={'condition': 'metrics_unknown', 'actual_count': len(unknown), 'unknown_metrics': tuple(safe_reference(value) for value in unknown[:16])})
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,4 +63,4 @@ class SorsWorkbookRequest:
 
     def __post_init__(self) -> None:
         if self.primary_grid_rows_per_sheet is not None and self.primary_grid_rows_per_sheet <= 0:
-            raise ValueError('primary_grid_rows_per_sheet must be positive')
+            raise StratboxValueError('cbr.sors_product_invalid', context={'condition': 'sheet_row_limit', 'actual_count': self.primary_grid_rows_per_sheet, 'expected_count': 1})

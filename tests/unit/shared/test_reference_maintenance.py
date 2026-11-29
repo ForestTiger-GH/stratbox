@@ -23,8 +23,9 @@ def test_packaged_references_have_direct_assets_without_version_registry():
 
 def test_old_reference_release_envelope_is_rejected():
     value={'reference_id':'reference.banks','assets':[],'editions':[{}]}
-    with pytest.raises(ReferenceError,match='release lifecycle'):
+    with pytest.raises(ReferenceError,match='reference.manifest_invalid') as error:
         parse_reference_manifest('stratbox.shared.reference.banks',value)
+    assert error.value.context['condition'] == 'independent_release'
 
 
 def test_archive_verifier_detects_missing_and_changed_package_bytes(tmp_path):
@@ -51,5 +52,6 @@ def test_pure_asset_manifest_rejects_traversal_and_duplicate_roles():
     package='stratbox.shared.reference.banks'
     document=json.loads(files(package).joinpath('_resources','manifest.json').read_bytes())
     document['assets'][0]['path']='../outside.csv'
-    with pytest.raises(ReferenceError,match='escapes'):
+    with pytest.raises(ReferenceError,match='reference.manifest_invalid') as error:
         parse_reference_manifest(package,document)
+    assert error.value.context['condition'] == 'asset_path_escape'

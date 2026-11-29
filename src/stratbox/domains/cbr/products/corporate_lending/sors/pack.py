@@ -1,5 +1,7 @@
 """Prepare a complete, reusable set of SORS presentation tables."""
 from __future__ import annotations
+
+from stratbox.shared.errors import StratboxValueError
 from dataclasses import asdict
 import re
 import pandas as pd
@@ -179,7 +181,7 @@ def build_sors_views(result: SorsRestorationResult | SorsCrosswalkResult,
         queue(pivot.table, f'Pivot_{position}_{selector}')
 
     if not frames:
-        raise ValueError("SORS workbook has no selected sheets")
+        raise StratboxValueError('cbr.sors_product_invalid', context={'condition': 'sheets_empty', 'actual_count': len(frames)})
     checkpoint()
     if budget is not None:
         budget.check("cells", sum((len(frame) + 1) * len(frame.columns) for _, frame in frames))

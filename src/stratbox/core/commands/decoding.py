@@ -7,6 +7,7 @@ import csv
 import json
 import zipfile
 from stratbox.core.execution.service import ExecutionFailure
+from stratbox.core.runtime.dependencies import require_extra
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.physical import ConvertedMaterial, DocumentBlock, DocumentEvidence, DocumentStructure, JsonEvidence, TableEvidenceSet, WorkbookEvidence
 from stratbox.shared.data.dbf import DbfEvidence
@@ -153,9 +154,9 @@ def document_decode(inputs, settings, context):
         signature = stream.read(8)
         stream.seek(0)
         if signature.startswith(b"PK"):
-            from docx import Document
-            from docx.table import Table
-            from docx.text.paragraph import Paragraph
+            Document = require_extra('docx', 'documents').Document
+            Table = require_extra('docx.table', 'documents').Table
+            Paragraph = require_extra('docx.text.paragraph', 'documents').Paragraph
             from stratbox.core.formats.archives.members import open_zip_stream
             from stratbox.core.formats.xml import parse_xml
             with open_zip_stream(stream, material.identity.size) as package:
@@ -174,7 +175,7 @@ def document_decode(inputs, settings, context):
                     blocks.append(DocumentBlock(len(blocks), "table", rows=rows, locator=f"body:{index}"))
             fmt, findings = "docx", ("Main body paragraphs and table grids only; merged cells may repeat.",)
         elif signature.startswith(b"%PDF-"):
-            from pypdf import PdfReader
+            PdfReader = require_extra('pypdf', 'pdf').PdfReader
             reader = PdfReader(stream, strict=True)
             if reader.is_encrypted or len(reader.pages) > _option(context, settings, "max_pages", 10000):
                 raise ExecutionFailure("document.pdf_limits")

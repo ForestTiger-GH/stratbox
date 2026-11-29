@@ -1,4 +1,7 @@
 """Model projections of reusable national and regional SME source observations."""
+
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
 from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.evidence import SourcePayload
 import pandas as pd
@@ -32,7 +35,7 @@ def parse_sme_national_okved2(
     source_series: str,
 ) -> pd.DataFrame:
     if portfolio_scope not in {'SME', 'SME_IE'}:
-        raise ValueError(f'Unsupported SME national scope {portfolio_scope!r}')
+        raise StratboxValueError('sors.source_sme_portfolio', context=diagnostic_context(references={'portfolio_ref': portfolio_scope}))
     out = parse_national_book(
         path,
         as_of_date,
@@ -49,7 +52,7 @@ def parse_sme_national_okved2(
     out['activity_name'] = out['activity_raw']
     out['portfolio_scope'] = portfolio_scope
     if len(out) != 486:
-        raise ValueError(f'Expected 486 {source_series} observations, got {len(out)}')
+        raise StratboxValueError('sors.source_sme_national_count', context=diagnostic_context(references={'source_ref': source_series}, numbers={'expected_count': 486, 'actual_count': len(out)}))
     return out.reset_index(drop=True)
 
 
@@ -61,5 +64,5 @@ def parse_sme_regional_totals(source, as_of_date, policy, geography_nodes, *, po
     out = align_regional_records(source_records(source, as_of_date, source_series), geography_nodes)
     out["portfolio_scope"] = portfolio_scope
     if len(out) != 576:
-        raise ValueError(f"Expected 576 {source_series} observations, got {len(out)}")
+        raise StratboxValueError('sors.source_sme_regional_count', context=diagnostic_context(references={'source_ref': source_series}, numbers={'expected_count': 576, 'actual_count': len(out)}))
     return canonicalize_observations(out, policy, source_role=f"STRICT_REGIONAL_TOTALS_{portfolio_scope}")

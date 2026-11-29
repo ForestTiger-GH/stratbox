@@ -1,4 +1,7 @@
 from __future__ import annotations
+
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
 from stratbox.shared.errors import StratboxValueError
 
 from math import isfinite
@@ -70,9 +73,7 @@ def _project_regional_traditional(parsed, as_of_date, policy, actual_name):
     if not isinstance(policy, RoundingPolicy) or not isfinite(policy.step) or not isfinite(policy.tolerance):
         raise StratboxValueError("sors.publication_policy_invalid")
     if parsed.report_date != as_of_date:
-        raise ValueError(
-            f'Regional workbook date {parsed.report_date} differs from {as_of_date}'
-        )
+        raise StratboxValueError('sors.source_regional_date', context=diagnostic_context(references={'expected_date': as_of_date, 'actual_date': parsed.report_date}))
     if set(parsed.df_stream["report_date"].dropna().astype(str)) != {as_of_date}:
         raise StratboxValueError("sors.regional_flake_date_mismatch")
     logical_name = f'01_05_A_Debt_corp_{as_of_date.replace("-", "")}.xlsx'

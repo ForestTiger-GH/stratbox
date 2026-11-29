@@ -2,6 +2,21 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
+    ErrorDefinition('codec.encoded_value_invalid', ErrorCategory.FORMAT, 'Encoded value is invalid',
+        'The portable value entrance rejected invalid JSON syntax, text encoding or parser nesting before semantic restoration.',
+        'stratbox.core.commands.serialization', context_schema={
+            'failure_kind': ContextField('enum', required=True, allowed_values=('json_syntax', 'text_encoding', 'json_nesting')),
+            'position': ContextField('int', minimum=0),
+            'line': ContextField('int', minimum=1),
+            'column': ContextField('int', minimum=1),
+        }),
+    ErrorDefinition('codec.value_invalid', ErrorCategory.FORMAT, 'Portable value violates its model',
+        'An admitted portable type has the required fields, but its constructor rejected their types or values. Existing typed constructor failures retain their own definitions.',
+        'stratbox.shared.data.codecs.registry', context_schema={
+            'type_id': ContextField('reference', required=True),
+            'schema': ContextField('int', required=True, minimum=1),
+            'failure_kind': ContextField('enum', required=True, allowed_values=('type', 'value')),
+        }),
     ErrorDefinition('codec.conflicting_type', ErrorCategory.FORMAT, 'Conflicting type', 'The conflicting type condition is established by TypeRegistry.with_types when previous != definition.', 'stratbox.shared.data.codecs.registry', context_schema={'type_id': ContextField('reference'), 'schema': ContextField('reference')}),
     ErrorDefinition('codec.cyclic_value', ErrorCategory.FORMAT, 'Cyclic value', 'The cyclic value condition is established by canonical_tree.encode when key in active.', 'stratbox.shared.data.codecs.canonical', context_schema={'type_id': ContextField('reference'), 'schema': ContextField('reference')}),
     ErrorDefinition('codec.derived_field_mismatch', ErrorCategory.FORMAT, 'Derived field mismatch', 'The derived field mismatch condition is established by TypeCodec.decode_fields when any((canonical_tree(getattr(result, field.name)) != canonical_tree(decoded[field.name]) for field in descriptors if not field.init)).', 'stratbox.shared.data.codecs.registry', context_schema={'type_id': ContextField('reference'), 'schema': ContextField('reference')}),

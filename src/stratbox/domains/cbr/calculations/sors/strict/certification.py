@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from dataclasses import dataclass
 
 from typing import TYPE_CHECKING
@@ -28,9 +31,7 @@ def certify_interval(
     point_tolerance: float,
 ) -> IntervalCertification:
     if interval.upper < interval.lower - point_tolerance:
-        raise ValueError(
-            f'Invalid certified interval [{interval.lower}, {interval.upper}]'
-        )
+        raise StratboxValueError('sors.certified_interval_reversed', context=diagnostic_context(numbers={'lower': interval.lower, 'upper': interval.upper, 'tolerance': point_tolerance}))
     point = (
         interval.upper - interval.lower <= point_tolerance
         and interval.lower_attained

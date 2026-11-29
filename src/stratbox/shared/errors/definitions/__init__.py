@@ -73,6 +73,7 @@ from .ratio import DEFINITIONS as _ratio
 from .readiness import DEFINITIONS as _readiness
 from .recipe import DEFINITIONS as _recipe
 from .recovery import DEFINITIONS as _recovery
+from .reference import DEFINITIONS as _reference
 from .release import DEFINITIONS as _release
 from .request import DEFINITIONS as _request
 from .resource import DEFINITIONS as _resource
@@ -169,6 +170,7 @@ DEFINITIONS = (
     *_readiness,
     *_recipe,
     *_recovery,
+    *_reference,
     *_release,
     *_request,
     *_resource,

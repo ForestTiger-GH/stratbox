@@ -58,21 +58,21 @@ def test_classifier_use_is_qualified_by_family_role_bytes_and_snapshot():
     assert used.reference_id == "reference.okved2"
     assert used.snapshot_identity == receipt.content_basis
     assert used.identity == receipt.identity
-    with pytest.raises(ReferenceError, match="exactly one"):
+    with pytest.raises(ReferenceError, match="reference.receipt_cardinality"):
         qualified_reference_use(
             [receipt, receipt], package="stratbox.shared.reference.okved2", role="data"
         )
-    with pytest.raises(ReferenceError, match="exactly one"):
+    with pytest.raises(ReferenceError, match="reference.receipt_cardinality"):
         qualified_reference_use(
             [UsedInputReceipt.for_payload(SourcePayload(b"other", "text/csv", "external:data"), "data")],
             package="stratbox.shared.reference.okved2", role="data"
         )
-    with pytest.raises(ReferenceError, match="Unqualified"):
+    with pytest.raises(ReferenceError, match="reference.receipt_unqualified"):
         qualified_reference_use(
             [replace(receipt, identity=ByteIdentity("0" * 64, receipt.identity.size))],
             package="stratbox.shared.reference.okved2", role="data"
         )
-    with pytest.raises(ReferenceError, match="Unqualified"):
+    with pytest.raises(ReferenceError, match="reference.receipt_unqualified"):
         qualified_reference_use(
             [replace(receipt, content_basis=ByteIdentity("0" * 64, receipt.content_basis.size))],
             package="stratbox.shared.reference.okved2", role="data"
@@ -98,7 +98,7 @@ def test_sors_model_identity_reacts_to_classifier_and_meaningful_parameters():
     assert _identities(base, optimized)[1] == strict_id
     assert _identities(base, optimized)[2] != execution_id
     unqualified = replace(base, lineage=())
-    with pytest.raises(ReferenceError, match="exactly one"):
+    with pytest.raises(ReferenceError, match="reference.receipt_cardinality"):
         _identities(unqualified, config)
 
 
@@ -151,5 +151,5 @@ def test_sors_rejects_invalid_published_source_manifest():
     malformed = replace(source, source_manifest_grid=pd.DataFrame([
         {"source_series": "01_05_A", "sha256": None}
     ]))
-    with pytest.raises(ValueError, match="unqualified source"):
+    with pytest.raises(ValueError, match="sors.source_manifest_identity_invalid"):
         _identities(malformed, config)

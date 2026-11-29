@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
+
 import math
 import re
 
@@ -161,9 +164,7 @@ def parse_escrow_rows(data_df: pd.DataFrame) -> list[EscrowParsedRow]:
 
         if is_region_row(first_value, second_value):
             if current_federal_district is None:
-                raise ValueError(
-                    "Escrow region row is found before the first federal district row"
-                )
+                raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'region_before_district', 'row': source_row_index + 1})
 
             parsed_rows.append(
                 EscrowParsedRow(
@@ -178,16 +179,13 @@ def parse_escrow_rows(data_df: pd.DataFrame) -> list[EscrowParsedRow]:
             continue
 
         if has_started:
-            raise ValueError(
-                "Unexpected non-empty escrow row before RF total row: "
-                f"row_index={source_row_index}, first={first_text!r}, second={second_text!r}"
-            )
+            raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'unexpected_row', 'row': source_row_index + 1, **reference_context(first_ref=first_text, second_ref=second_text)})
 
     if not parsed_rows:
-        raise ValueError("Escrow data rows are not found in the source file")
+        raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'rows_missing', 'actual_count': len(data_df)})
 
     if not has_total:
-        raise ValueError('Escrow total row "Итого по РФ" is not found')
+        raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'total_missing', 'actual_count': len(parsed_rows)})
 
     return parsed_rows
 

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from dataclasses import dataclass
 
 import numpy as np
@@ -223,7 +226,7 @@ def configure_linf_face_session(
     """
 
     if profile.tau_star is None:
-        raise ValueError('Rounding profile has no L∞ optimum')
+        raise StratboxValueError('sors.rounding_linf_optimum_required')
     session.add_objective_cap(
         profile.tau_objective, profile.tau_star + float(linf_extra)
     )
@@ -346,6 +349,6 @@ def configure_optimal_face_session(
     l1_extra: float,
 ) -> None:
     if profile.tau_star is None or profile.l1_star is None:
-        raise ValueError('Rounding profile is not optimal')
+        raise StratboxValueError('sors.rounding_optimal_profile_required')
     session.add_objective_cap(profile.tau_objective, profile.tau_star + float(linf_extra))
     session.add_objective_cap(profile.l1_objective, profile.l1_star + float(l1_extra))

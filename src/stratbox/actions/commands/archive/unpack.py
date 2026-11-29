@@ -38,6 +38,9 @@ DEFINITION = C(
     data_stages={'members': 'raw'},
     action_stage='decode',
     direct_errors=(
+        ErrorRef('provider.optional_dependency_missing'),
+        ErrorRef('archive.rar_extractor_unavailable'),
+        ErrorRef('archive.invalid_rar'),
         ErrorRef('archive.depth_limit'),
         ErrorRef('archive.directory_geometry_invalid'),
         ErrorRef('archive.file_parent_conflict'),

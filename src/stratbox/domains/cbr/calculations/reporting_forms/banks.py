@@ -12,6 +12,9 @@
 
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError
+from stratbox.shared.errors.context import reference_context
+
 import pandas as pd
 
 from stratbox.shared.reference.banks import registry as cbr_banks
@@ -33,9 +36,7 @@ def _pick_display_name(df: pd.DataFrame) -> pd.Series:
     candidate_cols = ["bank_name_norm", "bank", "name", "bank_name"]
     available_cols = [col for col in candidate_cols if col in df.columns]
     if not available_cols:
-        raise RuntimeError(
-            f"Cannot find bank name column in cbr_banks.read(): {list(df.columns)}"
-        )
+        raise StratboxRuntimeError('cbr.form_bank_registry_invalid', context={'field': 'display_name'})
 
     result = pd.Series(index=df.index, dtype="object")
 
@@ -65,7 +66,7 @@ def load_legacy_banks(*, inputs=None) -> pd.DataFrame:
     df = cbr_banks.read(inputs=inputs).copy()
 
     if "is_legacy" not in df.columns:
-        raise RuntimeError("cbr_banks registry has no column 'is_legacy'. Please update registry.")
+        raise StratboxRuntimeError('cbr.form_bank_registry_invalid', context={'field': 'is_legacy'})
 
     # Оставляются только legacy-банки
     mask = df["is_legacy"].map(lambda value: not isinstance(value, bool) and pd.notna(value))
@@ -77,7 +78,7 @@ def load_legacy_banks(*, inputs=None) -> pd.DataFrame:
     df["sort"] = df["sort"].astype(int)
 
     if "regn" not in df.columns:
-        raise RuntimeError(f"Cannot find 'regn' column in cbr_banks.read(): {list(df.columns)}")
+        raise StratboxRuntimeError('cbr.form_bank_registry_invalid', context={'field': 'regn'})
 
     display_name = _pick_display_name(df)
 

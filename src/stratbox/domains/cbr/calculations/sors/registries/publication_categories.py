@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 import pandas as pd
 
 
@@ -14,7 +17,7 @@ def build_publication_categories(okved2_classes: pd.DataFrame) -> pd.DataFrame:
     known = set(okved2_classes['class_code'].astype(str))
     missing = sorted(set(PUBLISHED_OTHER_CLASSES) - known)
     if missing:
-        raise ValueError(f'Published-other registry contains unknown classes: {missing}')
+        raise StratboxValueError('sors.published_other_class_unknown', context=diagnostic_context(numbers={'missing_count': len(missing)}, sequences={'unknown_class_refs': missing}))
     rows: list[dict[str, object]] = []
     for row in okved2_classes.itertuples(index=False):
         class_code = str(row.class_code)

@@ -16,8 +16,10 @@ def test_crosswalk_resources_are_packaged_and_content_identified() -> None:
     assert manifest['mapping_fingerprint'] == MAPPING_FINGERPRINT
     assert read_crosswalk_scenarios(MAPPING_FINGERPRINT) == ('core', 'broad')
     validate_mapping_fingerprint(MAPPING_FINGERPRINT)
-    with pytest.raises(ValueError, match='content fingerprint mismatch'):
+    with pytest.raises(ValueError, match='sors.crosswalk_mapping_identity_mismatch') as error:
         validate_mapping_fingerprint('invented')
+    assert error.value.context['expected_ref'] == 'invented'
+    assert error.value.context['observed_ref'] == MAPPING_FINGERPRINT
 
 
 def test_core_crosswalk_is_complete_and_contains_no_economic_universal_fallback() -> None:

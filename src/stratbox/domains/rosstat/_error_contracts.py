@@ -141,6 +141,7 @@ METHODS_PRODUCTS_RENDER_MONTHLY_WORKBOOK = (
     ErrorRef('identity.opaque_value'),
     ErrorRef('identity.structure_limit'),
     ErrorRef('product.assessment_required'),
+    ErrorRef('provider.optional_dependency_missing'),
     ErrorRef('rosstat.kep2.boolean_setting_required'),
     ErrorRef('rosstat.kep2.date_cells_invalid'),
     ErrorRef('rosstat.kep2.display_date_invalid'),

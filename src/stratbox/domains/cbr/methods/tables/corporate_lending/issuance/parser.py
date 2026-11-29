@@ -1,6 +1,8 @@
 """CBR issuance XLSX parser: verified month, 26 industries and 96 geographic rows."""
 
 from __future__ import annotations
+
+from stratbox.shared.errors.context import reference_context, safe_reference
 from stratbox.shared.errors import StratboxValueError
 
 import re
@@ -55,7 +57,7 @@ def _recognize_sheet(title: object) -> IssuanceSheetSpec | None:
         return None
     if "иностранной валюте" in text:
         if "драгоценных металлах" not in text:
-            raise ValueError(f"Unrecognized currency scope: {title!r}")
+            raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'currency_scope', 'series': 'issuance', **reference_context(title_ref=title)})
         return _SHEETS[2] if "в рублях" in text else _SHEETS[1]
     if "в рублях" in text:
         return _SHEETS[0]
@@ -68,11 +70,11 @@ def _verify_reference_month(raw: object, report_date: str) -> str:
     matches = [index for index, month_names in enumerate(_MONTHS, 1)
                if any(re.search(rf"\b{month}\b", text) for month in month_names)]
     if len(years) != 1 or len(matches) != 1:
-        raise ValueError(f"Invalid issuance month in A2: {raw!r}")
+        raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'month_ambiguous', 'series': 'issuance', 'cell': 'A2', 'year_count': len(years), 'month_count': len(matches), **reference_context(value_ref=raw)})
     actual = f"{int(years[0]):04d}-{matches[0]:02d}"
     expected = reference_period(report_date)
     if actual != expected:
-        raise ValueError(f"Issuance period {actual} does not match release {report_date}: expected {expected}")
+        raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'reference_period_mismatch', 'series': 'issuance', 'report_date': report_date, 'expected_period': expected, 'actual_period': actual, 'cell': 'A2'})
     return actual
 
 
@@ -131,7 +133,7 @@ def parse_workbook(content: bytes | ByteIdentity, *, source_name: str, source_ur
     identity = content if isinstance(content, ByteIdentity) else ByteIdentity.of(content)
     digest = identity.sha256
     if source_sha256 is not None and source_sha256 != digest:
-        raise ValueError("Source content digest mismatch")
+        raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'digest_mismatch', 'series': 'issuance', 'actual_sha256': digest, **reference_context(expected_sha256=source_sha256)})
     source_id = f"{SERIES_CODE}_{report_date.replace('-', '')}"
     workbook = None
     if decoded is None:
@@ -160,13 +162,13 @@ def parse_workbook(content: bytes | ByteIdentity, *, source_name: str, source_ur
                 continue
             rows = _sheet_rows(row_iterator, first, checkpoint=checkpoint)
             if len(rows) < 4:
-                raise ValueError(f"Issuance worksheet is too short: {sheet_name!r}")
+                raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'sheet_short', 'series': 'issuance', 'actual_count': len(rows), 'expected_count': 4, **reference_context(sheet_ref=sheet_name)})
             if spec.code in seen:
-                raise ValueError(f"Duplicate issuance indicator: {spec.code}")
+                raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'sheet_duplicate', 'series': 'issuance', 'indicator': spec.code, **reference_context(sheet_ref=sheet_name)})
             seen.add(spec.code)
             observed_period = _verify_reference_month(rows[1][0] if rows[1] else None, report_date)
             if observed_period != period:
-                raise ValueError("Inconsistent issuance reference month")
+                raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'reference_period_mismatch', 'series': 'issuance', 'expected_period': period, 'actual_period': observed_period, **reference_context(sheet_ref=sheet_name)})
             _check_published_unit(title)
             headers, current_industries, unmapped = select_industry_headers(
                 _non_empty_industry_headers(rows, sheet_name=sheet_name)
@@ -214,7 +216,7 @@ def parse_workbook(content: bytes | ByteIdentity, *, source_name: str, source_ur
                         "source_column": get_column_letter(source_column),
                     })
         if seen != {spec.code for spec in _SHEETS}:
-            raise ValueError(f"Expected exactly three issuance indicators, found {sorted(seen)}")
+            raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'sheet_set', 'series': 'issuance', 'expected_count': len(_SHEETS), 'actual_count': len(seen), 'missing': tuple(sorted({spec.code for spec in _SHEETS}-seen)), 'unexpected': tuple(sorted(seen-{spec.code for spec in _SHEETS}))})
         assert regions is not None and industries is not None
         stream = pd.DataFrame.from_records(records, columns=[*STREAM_COLUMNS, "reference_period"])
         checked = (stream if validation_rows is None else pd.DataFrame.from_records(

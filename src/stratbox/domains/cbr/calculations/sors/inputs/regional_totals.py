@@ -1,4 +1,7 @@
 """Geography alignment of independently extracted regional source histories."""
+
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
 from stratbox.shared.errors import StratboxValueError
 from stratbox.domains.cbr.calculations.sors.schema import normalize_key
 from stratbox.domains.cbr.calculations.sors.inputs.common import canonicalize_observations, source_records
@@ -23,5 +26,5 @@ def align_regional_records(frame, geography_nodes):
 def parse_regional_totals_history(source, as_of_date, policy, geography_nodes):
     out = align_regional_records(source_records(source, as_of_date, "01_05_D"), geography_nodes)
     if len(out) != 576:
-        raise ValueError(f"Expected 576 01_05_D observations, got {len(out)}")
+        raise StratboxValueError('sors.source_regional_history_count', context=diagnostic_context(references={'source_ref': '01_05_D'}, numbers={'expected_count': 576, 'actual_count': len(out)}))
     return canonicalize_observations(out, policy, source_role="OPTIONAL_VALIDATION_AND_HISTORY")

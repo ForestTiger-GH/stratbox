@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from dataclasses import dataclass
 
 import pandas as pd
@@ -130,10 +133,7 @@ def _validate_family_disjointness(
                 for class_code in classes:
                     key = (region, class_code)
                     if key in seen:
-                        raise ValueError(
-                            'Publication family is not disjoint: '
-                            f'scope={scope}, metric={metric}, family={family}, cell={key}'
-                        )
+                        raise StratboxValueError('sors.publication_family_overlap', context=diagnostic_context(references={'portfolio': scope, 'metric': metric, 'family': family}))
                     seen.add(key)
 
 
@@ -293,7 +293,7 @@ def build_publication_graph(graph: SorsQuantityGraph) -> SorsPublicationGraph:
     required = {'support_region_codes', 'support_class_codes'}
     missing = sorted(required - set(quantities.columns))
     if missing:
-        raise ValueError(f'Quantity graph lacks publication support metadata: {missing}')
+        raise StratboxValueError('sors.publication_support_metadata', context=diagnostic_context(numbers={'missing_count': len(missing)}, sequences={'missing_fields': missing}))
 
     records = tuple(_support_record(row) for row in quantities.itertuples(index=False))
     quantity_meta = {str(record['quantity_id']): record for record in records}

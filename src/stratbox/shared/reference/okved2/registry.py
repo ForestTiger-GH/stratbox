@@ -33,7 +33,8 @@ def read(*, inputs: list[UsedInputReceipt] | None=None):
     df = _read_csv('data', inputs=inputs)
     cols = {str(name).lower(): name for name in df.columns}
     if not {'razdel', 'code', 'name'}.issubset(cols):
-        raise ReferenceError('OKVED2 data requires Razdel/Code/Name fields')
+        raise ReferenceError('reference.okved_schema_invalid', context={
+            'missing_columns': tuple(sorted({'razdel', 'code', 'name'} - set(cols)))})
     out = pd.DataFrame({'section': df[cols['razdel']].astype(str).str.strip(), 'code': df[cols['code']].astype(str).str.strip(), 'name': df[cols['name']].astype(str).str.strip()})
     out['code'] = out['code'].replace({'nan': ''})
     return out[out['code'].ne('')].reset_index(drop=True)

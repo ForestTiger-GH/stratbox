@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
+
 import math
 from datetime import date, datetime
 
@@ -150,7 +153,7 @@ def render_cbr_0105a_debt_corp_pivot_workbook(
 ) -> Cbr0105ADebtCorpPivotWorkbookResult:
     """Сохраняет все pivot-таблицы отдельными листами одной XLSX-книги."""
     if not pivot_set.tables:
-        raise ValueError("Pivot set contains no tables")
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'tables_empty', 'series': 'debt', 'actual_count': len(pivot_set.tables)})
     workbook = Workbook()
     workbook.remove(workbook.active)
     try:
@@ -213,7 +216,7 @@ def _industry_sheet_title(
 
 def _industry_period_subtitle(dates: tuple[str, ...]) -> str:
     if not dates:
-        raise ValueError("Industry workbook contains no report dates")
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'dates_empty', 'series': 'debt', 'actual_count': len(dates)})
     if len(dates) == 1:
         return f"Данные по состоянию на {_format_report_date(dates[0])}"
     return (
@@ -227,9 +230,7 @@ def _table_key(table: Cbr0105ADebtCorpPivotTable) -> tuple[str, str]:
     try:
         return str(values["measure"]), str(values["currency_scope"])
     except KeyError as exc:
-        raise ValueError(
-            "Industry workbook pivot must be split by measure and currency_scope"
-        ) from exc
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'sheet_key_fields', 'series': 'debt', 'missing': tuple(sorted({'measure', 'currency_scope'}-values.keys()))}) from exc
 
 
 def _write_industry_metadata_sheet(
@@ -275,20 +276,13 @@ def render_cbr_0105a_debt_corp_industry_workbook(
 ) -> Cbr0105ADebtCorpIndustryWorkbookResult:
     """Сохраняет динамику одной отрасли по регионам в стиле публикации Банка России."""
     if pivot_set.row_dimension != "region_code" or pivot_set.column_dimension != "report_date":
-        raise ValueError(
-            "Industry workbook requires row_dimension='region_code' and "
-            "column_dimension='report_date'"
-        )
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'pivot_axes', 'series': 'debt', **reference_context(row_dimension=pivot_set.row_dimension, column_dimension=pivot_set.column_dimension)})
     if pivot_set.value_columns != ("value",):
-        raise ValueError("Industry workbook requires exactly value_columns=('value',)")
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'value_columns', 'series': 'debt', 'actual_count': len(pivot_set.value_columns), 'expected_count': 1})
     if set(pivot_set.sheet_dimensions) != {"measure", "currency_scope"}:
-        raise ValueError(
-            "Industry workbook requires sheet_dimensions measure and currency_scope"
-        )
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'sheet_dimensions', 'series': 'debt', 'actual_count': len(pivot_set.sheet_dimensions), 'expected_count': 2})
     if pivot_set.table_count != 6:
-        raise ValueError(
-            f"Industry workbook requires six tables, actual={pivot_set.table_count}"
-        )
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'table_count', 'series': 'debt', 'actual_count': pivot_set.table_count, 'expected_count': 6})
 
     tables_by_key = {_table_key(table): table for table in pivot_set.tables}
     expected_keys = {
@@ -296,15 +290,13 @@ def render_cbr_0105a_debt_corp_industry_workbook(
         for spec in CBR_0105A_DEBT_CORP_SHEET_SPECS
     }
     if set(tables_by_key) != expected_keys:
-        raise ValueError(
-            "Industry workbook table set differs from the six source indicators"
-        )
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'table_set', 'series': 'debt', 'actual_count': len(tables_by_key), 'expected_count': len(expected_keys)})
 
     ordered_specs = tuple(sorted(CBR_0105A_DEBT_CORP_SHEET_SPECS, key=lambda item: item.order))
     first_table = tables_by_key[(ordered_specs[0].measure, ordered_specs[0].currency_scope)]
     dates = _industry_table_dates(first_table)
     if any(_industry_table_dates(table) != dates for table in tables_by_key.values()):
-        raise ValueError("Industry workbook sheets contain different report dates")
+        raise StratboxValueError('cbr.corporate_workbook_invalid', context={'condition': 'dates_mismatch', 'series': 'debt'})
 
     workbook = Workbook()
     workbook.remove(workbook.active)

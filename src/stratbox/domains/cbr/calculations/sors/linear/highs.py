@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.shared.errors import StratboxError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Callable
@@ -13,8 +17,10 @@ from stratbox.domains.cbr.calculations.sors.linear.contracts import LinearTarget
 from stratbox.domains.cbr.calculations.sors.linear.contracts import SorsLinearProblem
 
 
-class SorsSolverDependencyError(ImportError):
-    pass
+class SorsSolverDependencyError(StratboxError, ImportError):
+    def __init__(self):
+        super().__init__('provider.optional_dependency_missing',
+            context={'module': 'highspy', 'extra': 'sors-restoration'})
 
 
 _solver_checkpoint: ContextVar[Callable[[], float] | None] = ContextVar(
@@ -42,12 +48,7 @@ def _load_highs():
             ObjSense,
         )
     except Exception as exc:
-        raise SorsSolverDependencyError(
-            'SORS restoration requires the official HiGHS Python package. '
-            'Install stratbox with the sors-restoration extra or install '
-            'highspy>=1.11,<2. SciPy internal HiGHS bindings are intentionally '
-            'unsupported.'
-        ) from exc
+        raise SorsSolverDependencyError() from exc
     return Highs, HighsLp, HighsSparseMatrix, MatrixFormat, ObjSense, HighsModelStatus
 
 
@@ -144,7 +145,7 @@ class HighsSession:
         lp.sense_ = ObjSense.kMinimize
         status = self.highs.passModel(lp)
         if 'kOk' not in str(status):
-            raise RuntimeError(f'HiGHS rejected SORS model: {status}')
+            raise StratboxRuntimeError('sors.solver_model_rejected', context=diagnostic_context(references={'solver_status': getattr(status,"name",None)}))
         self.version = str(self.highs.version())
         self._current_indices = np.asarray([], dtype=np.int32)
 
@@ -157,7 +158,7 @@ class HighsSession:
         lower = np.asarray(lower, dtype=float)
         upper = np.asarray(upper, dtype=float)
         if len(lower) != len(upper):
-            raise ValueError('Column lower/upper bound arrays must have equal length')
+            raise StratboxValueError('sors.solver_column_lengths', context=diagnostic_context(numbers={'lower_count': len(lower), 'upper_count': len(upper)}))
         indices = np.arange(len(lower), dtype=np.int32)
         effective_lower = np.where(np.isfinite(lower), lower, -1e30).astype(float)
         effective_upper = np.where(np.isfinite(upper), upper, 1e30).astype(float)
@@ -168,7 +169,7 @@ class HighsSession:
             effective_upper,
         )
         if 'kOk' not in str(status):
-            raise RuntimeError(f'HiGHS rejected updated column bounds: {status}')
+            raise StratboxRuntimeError('sors.solver_bounds_rejected', context=diagnostic_context(references={'solver_status': getattr(status,"name",None)}))
 
     def _set_cost(self, indices: np.ndarray, coefficients: np.ndarray) -> None:
         indices = np.asarray(indices, dtype=np.int32)
@@ -205,7 +206,7 @@ class HighsSession:
                 cap = min(left, self._time_limit_seconds) if self._time_limit_seconds is not None else left
                 status = self.highs.setOptionValue('time_limit', cap)
                 if 'kOk' not in str(status):
-                    raise RuntimeError('HiGHS rejected the execution time limit')
+                    raise StratboxRuntimeError('sors.solver_time_limit_rejected', context=diagnostic_context(references={'solver_status': getattr(status,"name",None)}))
         started = perf_counter()
         self.highs.run()
         if checkpoint is not None:
@@ -282,7 +283,7 @@ class HighsSession:
         values = objective[indices]
         status = self.highs.addRow(-1e30, float(upper), len(indices), indices, values)
         if 'kOk' not in str(status):
-            raise RuntimeError(f'HiGHS rejected objective cap: {status}')
+            raise StratboxRuntimeError('sors.solver_objective_cap_rejected', context=diagnostic_context(references={'solver_status': getattr(status,"name",None)}))
 
     def add_linear_constraint(
         self,
@@ -295,7 +296,7 @@ class HighsSession:
         indices = np.asarray(indices, dtype=np.int32)
         coefficients = np.asarray(coefficients, dtype=float)
         if len(indices) != len(coefficients):
-            raise ValueError('Constraint indices and coefficients must have equal length')
+            raise StratboxValueError('sors.solver_constraint_lengths', context=diagnostic_context(numbers={'index_count': len(indices), 'coefficient_count': len(coefficients)}))
         effective_lower = -1e30 if not np.isfinite(lower) else float(lower)
         effective_upper = 1e30 if not np.isfinite(upper) else float(upper)
         status = self.highs.addRow(
@@ -306,7 +307,7 @@ class HighsSession:
             coefficients,
         )
         if 'kOk' not in str(status):
-            raise RuntimeError(f'HiGHS rejected linear constraint: {status}')
+            raise StratboxRuntimeError('sors.solver_constraint_rejected', context=diagnostic_context(references={'solver_status': getattr(status,"name",None)}))
 
     def close(self) -> None:
         self.highs = None

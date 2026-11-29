@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError
+
 import re
 
 from stratbox.domains.cbr.methods.tables.corporate_lending.industry.normalization import normalize_industry_text
@@ -187,7 +189,7 @@ def resolve_cbr_0105a_debt_corp_industries(
              for spec in CBR_0105A_DEBT_CORP_INDUSTRY_SPECS}
     resolved = tuple(known.get(normalize_industry_text(value)) for value in headers)
     if None in resolved or len(set(resolved)) != len(resolved) or len(resolved) != len(known):
-        raise ValueError("CBR industry headers are incomplete or ambiguous")
+        raise StratboxValueError('cbr.industry_layout_invalid', context={'condition': 'headers_incomplete_or_ambiguous', 'expected_count': len(known), 'actual_count': len(resolved), 'unknown_count': sum(item is None for item in resolved), 'duplicate_count': len(resolved)-len(set(resolved))})
     return resolved
 
 

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
+
 from datetime import date, datetime
 from posixpath import basename as posix_basename
 from urllib.parse import urljoin, urlsplit
@@ -27,7 +30,7 @@ def _parse_iso_date(value: str | date | None, *, field_name: str) -> date | None
     try:
         return date.fromisoformat(str(value).strip())
     except ValueError as exc:
-        raise ValueError(f"{field_name} must be ISO date YYYY-MM-DD: {value!r}") from exc
+        raise StratboxValueError('cbr.corporate_publication_invalid', context={'condition': 'date_invalid', **reference_context(field=field_name, value_ref=value)}) from exc
 
 
 
@@ -43,7 +46,7 @@ def discover_cbr_0105a_debt_corp_links_from_html(
     start = _parse_iso_date(date_from, field_name="date_from")
     end = _parse_iso_date(date_to, field_name="date_to")
     if start and end and start > end:
-        raise ValueError(f"date_from must not be after date_to: {start} > {end}")
+        raise StratboxValueError('cbr.corporate_publication_invalid', context={'condition': 'date_range', 'series': 'debt', 'date_from': start, 'date_to': end})
 
     text = html.decode("utf-8") if isinstance(html, bytes) else html
     by_date: dict[str, Cbr0105ADebtCorpSourceLink] = {}
@@ -68,10 +71,7 @@ def discover_cbr_0105a_debt_corp_links_from_html(
         )
         previous = by_date.get(report_date)
         if previous is not None and previous.url != source.url:
-            raise ValueError(
-                "Multiple different 01_05_A_Debt_corp links found for one report date: "
-                f"date={report_date}, urls={[previous.url, source.url]}"
-            )
+            raise StratboxValueError('cbr.corporate_publication_invalid', context={'condition': 'source_conflict', 'series': 'debt', 'report_date': report_date, **reference_context(first_source=previous.url, second_source=source.url)})
         by_date[report_date] = source
 
     return tuple(by_date[key] for key in sorted(by_date))

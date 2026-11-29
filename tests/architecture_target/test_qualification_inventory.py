@@ -51,6 +51,20 @@ normalize_exception(StratboxValueError('fixture.failure', context={'basis':7}))
     assert normalizer['classification'] == 'dynamic_adapter'
 
 
+def test_bare_exception_class_establishes_a_native_failure_while_reraises_propagate(tmp_path):
+    inventory = scanned(tmp_path, '''
+def operation(error):
+    raise ValueError
+    raise error
+    raise
+''')
+    sites = {site['factory']: site for site in inventory['error_sites'] if site['site_kind'] == 'raise'}
+    assert sites['ValueError']['classification'] == 'builtin_or_external'
+    assert sites['ValueError']['codes'] == []
+    assert sites['error']['classification'] == 'propagated_exception'
+    assert sites['reraise']['classification'] == 'propagated_exception'
+
+
 def test_helper_code_position_and_unknown_predicate_reference_are_preserved(tmp_path):
     inventory = scanned(tmp_path, '''
 def require(condition, reason):
@@ -112,3 +126,38 @@ def test_repository_inventory_raise_count_is_complete():
             if '/errors/definitions/' not in relative and not re.fullmatch(r'src/stratbox/domains/[^/]+/errors.py', relative):
                 expected += sum(isinstance(node, ast.Raise) for node in ast.walk(ast.parse(path.read_text())))
     assert sum(site['site_kind'] == 'raise' for site in inventory['error_sites']) == expected
+
+
+def test_constructor_keyword_projection_uses_the_actual_forwarded_context(tmp_path):
+    inventory = scanned(tmp_path, '''
+class CodecError(StratboxError):
+    def __init__(self, code, *, type_id=None, schema=None, ignored=None):
+        unrelated = ("ignored", ignored)
+        context = {key: value for key, value in (("type_id", type_id), ("schema", schema))
+                   if isinstance(value, (str, int))}
+        super().__init__(code, context=context)
+raise CodecError('fixture.failure', type_id='value.fixture', schema=2, ignored='private')
+''')
+    site = next(item for item in inventory['error_sites'] if item['site_kind'] == 'raise')
+    assert site['codes'] == ['fixture.failure']
+    assert site['context']['fields'] == ['schema', 'type_id']
+    assert not site['context']['dynamic']
+    assert site['context']['projection']
+
+
+def test_local_typed_factory_requires_an_explicit_terminal_typed_return(tmp_path):
+    inventory = scanned(tmp_path, '''
+def operation():
+    def refused(additional=0):
+        return StratboxValueError('fixture.failure', context={'basis':additional})
+    def maybe_refused(condition):
+        if condition:
+            return StratboxValueError('fixture.failure')
+    raise refused(7)
+    raise maybe_refused(True)
+''')
+    sites = {item['factory']: item for item in inventory['error_sites'] if item['site_kind'] == 'raise'}
+    assert sites['refused']['codes'] == ['fixture.failure']
+    assert sites['refused']['local_typed_factory']
+    assert not sites['refused']['typed_exception_class']
+    assert not sites['maybe_refused']['codes']

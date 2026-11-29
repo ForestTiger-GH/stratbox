@@ -17,17 +17,12 @@ from typing import Iterable
 
 from stratbox.core.storage.filestore.ports import FileStore
 from stratbox.core.storage.bytes import read_bytes, write_bytes
+from stratbox.core.runtime.dependencies import require_extra
 
 
 def read_text(path: str, store: FileStore | None = None) -> str:
     """Читает DOCX и возвращает весь текст документа."""
-    try:
-        import docx  # python-docx
-    except Exception as e:
-        raise ImportError(
-            "DOCX support requires optional dependency 'python-docx'. "
-            "Install: pip install python-docx"
-        ) from e
+    docx = require_extra('docx', 'documents')
 
     data = read_bytes(path, store=store)
     bio = BytesIO(data)
@@ -47,13 +42,7 @@ def write_text(path: str, text: str | Iterable[str], store: FileStore | None = N
       - str: многострочный текст
       - Iterable[str]: набор строк/абзацев
     """
-    try:
-        import docx  # python-docx
-    except Exception as e:
-        raise ImportError(
-            "DOCX support requires optional dependency 'python-docx'. "
-            "Install: pip install python-docx"
-        ) from e
+    docx = require_extra('docx', 'documents')
 
     d = docx.Document()
 

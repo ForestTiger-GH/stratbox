@@ -3,6 +3,7 @@ from dataclasses import dataclass, fields, is_dataclass
 from functools import lru_cache
 from types import MappingProxyType
 from collections.abc import Mapping
+from stratbox.shared.errors.exceptions import StratboxError
 
 from .schema import CodecError, semantic_type_id, semantic_schema
 
@@ -38,8 +39,11 @@ class TypeCodec:
         decoded = {key: decode(value) for key, value in payload.items()}
         try:
             result = self.cls(**{field.name: decoded[field.name] for field in descriptors if field.init})
-        except (TypeError, ValueError):
+        except StratboxError:
             raise
+        except (TypeError, ValueError) as error:
+            raise CodecError("codec.value_invalid", type_id=self.type_id, schema=self.schema,
+                             failure_kind="type" if isinstance(error, TypeError) else "value") from error
         from .canonical import canonical_tree
         if any(canonical_tree(getattr(result, field.name)) != canonical_tree(decoded[field.name])
                for field in descriptors if not field.init):

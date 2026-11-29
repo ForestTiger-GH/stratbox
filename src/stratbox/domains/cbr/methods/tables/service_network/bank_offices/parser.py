@@ -368,8 +368,9 @@ def extract_records(html: str = "", *, scanned=None) -> tuple[list[tuple[str, ..
             # An empty structural separator does not erase the preceding label.
             continue
         if any(c.colspan != 1 for c in cells):
-            shape = "-".join(str(c.colspan) for c in cells)
-            fail(f"'cbr.service_network.source_data_colspan_ambiguous_row_'{physical_index}_SHAPE_{shape}")
+            raise CaptureError('cbr.service_network.source_data_colspan_ambiguous',
+                context={'row_index': physical_index, 'column_count': width,
+                    'spans': tuple(cell.colspan for cell in cells[:64])})
         pending_rows.append((physical_index, cells))
     flush()
     if data_rows == 0 or len(extracted) != data_rows + 1:

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 import hashlib
 import math
 import re
@@ -36,17 +39,17 @@ def _manifestable(value):
         return _manifestable(asdict(value))
     if isinstance(value, float):
         if not math.isfinite(value):
-            raise ValueError("Non-finite SORS identity parameter")
+            raise StratboxValueError('sors.identity_parameter_nonfinite')
         return Decimal(str(value))
     if isinstance(value, dict):
         if not all(isinstance(k, str) for k in value):
-            raise ValueError("SORS identity parameter keys must be strings")
+            raise StratboxValueError('sors.identity_parameter_keys', context=diagnostic_context(numbers={'entry_count': len(value)}))
         return {key: _manifestable(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
         return [_manifestable(item) for item in value]
     if value is None or type(value) in (str, int, bool, Decimal):
         return value
-    raise TypeError(f"Unsupported SORS identity parameter type: {type(value).__name__}")
+    raise StratboxTypeError('sors.identity_parameter_type', context=diagnostic_context(references={'actual_type': type(value).__name__}))
 
 
 def _hash_payload(payload: dict[str, object], length: int = 24) -> str:
@@ -63,16 +66,16 @@ def _identities(bundle: SorsSourceBundle, config: SorsRunConfig) -> tuple[str, s
     """
     manifest = bundle.source_manifest_grid
     if not {"source_series", "sha256"}.issubset(manifest.columns):
-        raise ValueError("SORS source manifest requires series and SHA256")
+        raise StratboxValueError('sors.source_manifest_fields', context=diagnostic_context(sequences={'required_fields': ('source_series','sha256')}))
     manifest = manifest.sort_values("source_series")
     source_rows = manifest[["source_series", "sha256"]].to_dict("records")
     for row in source_rows:
         if (not isinstance(row["source_series"], str) or not row["source_series"]
                 or not isinstance(row["sha256"], str)
                 or re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is None):
-            raise ValueError("SORS source manifest has an unqualified source identity")
+            raise StratboxValueError('sors.source_manifest_identity_invalid', context=diagnostic_context(references={'source_ref': row["source_series"], 'digest_type': type(row["sha256"]).__name__}))
     if len(set(manifest["source_series"])) != len(manifest):
-        raise ValueError("SORS source manifest has duplicate series")
+        raise StratboxValueError('sors.source_manifest_duplicate_series', context=diagnostic_context(numbers={'row_count': len(manifest), 'distinct_series': len(set(manifest["source_series"]))}))
     dataset_id = _hash_payload({
         "identity_schema": "sors.dataset",
         "as_of_date": config.as_of_date,
@@ -81,7 +84,7 @@ def _identities(bundle: SorsSourceBundle, config: SorsRunConfig) -> tuple[str, s
     strict_rows = manifest[manifest["source_series"].isin(_STRICT_SOURCE_SERIES)]
     missing = _STRICT_SOURCE_SERIES - set(strict_rows["source_series"])
     if missing:
-        raise ValueError(f"SORS strict source manifest is incomplete: {sorted(missing)}")
+        raise StratboxValueError('sors.source_manifest_incomplete', context=diagnostic_context(numbers={'missing_count': len(missing)}, sequences={'missing_series': missing}))
     classifier = qualified_reference_use(
         bundle.lineage, package="stratbox.shared.reference.okved2", role="data"
     )

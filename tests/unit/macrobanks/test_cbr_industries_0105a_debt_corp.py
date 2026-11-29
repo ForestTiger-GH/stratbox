@@ -278,11 +278,13 @@ def test_parser_rejects_incomplete_geographic_layout() -> None:
         kemerovo_name="Кемеровская область - Кузбасс",
         region_limit=95,
     )
-    with pytest.raises(ValueError, match="geographic row count changed"):
+    with pytest.raises(StratboxValueError) as failure:
         parse_cbr_0105a_debt_corp_excel_bytes(
             content,
             source_name="01_05_A_Debt_corp_20260601.xlsx",
         )
+    assert failure.value.code == 'cbr.industry_geography_invalid'
+    assert dict(failure.value.context) == {'condition': 'row_count', 'expected_count': 96, 'actual_count': 95}
 
 
 def test_region_names_are_normalized_to_current_local_layout() -> None:

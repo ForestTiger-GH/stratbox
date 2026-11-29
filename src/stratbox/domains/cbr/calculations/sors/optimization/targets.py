@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from dataclasses import dataclass
 from math import inf, isfinite
 
@@ -34,7 +37,7 @@ def _scope_region_codes(bundle: SorsSourceBundle, config: SorsOptimizationConfig
         by_name = regions.set_index('region_name')['region_code'].astype(str).to_dict()
         missing = sorted(set(scope.region_names) - set(by_name))
         if missing:
-            raise ValueError(f'Unknown SORS region names: {missing}')
+            raise StratboxValueError('sors.target_region_unknown', context=diagnostic_context(numbers={'missing_count': len(missing)}, sequences={'missing_regions': missing}))
         selected.update(by_name[name] for name in scope.region_names)
     return selected
 

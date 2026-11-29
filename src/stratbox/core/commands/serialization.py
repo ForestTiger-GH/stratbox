@@ -6,6 +6,7 @@ from stratbox.shared.data.products import EncodedProduct
 from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.portable import restore_tree, validate_portable_tree
+from stratbox.shared.errors import StratboxValueError
 from ._settings import _option
 
 
@@ -43,7 +44,19 @@ def decode_value(encoded, *, context, admitted_types=None, max_materialized_byte
     """Restore explicitly admitted types through a bounded readable entrance."""
     from ._physical import bounded_material_bytes
     data = bounded_material_bytes(encoded,context,max_bytes=max_materialized_bytes)
-    value = restore_tree(json.loads(data),admitted_types=admitted_types)
+    try:
+        tree = json.loads(data)
+    except json.JSONDecodeError as error:
+        raise StratboxValueError('codec.encoded_value_invalid', context={
+            'failure_kind': 'json_syntax', 'position': error.pos,
+            'line': error.lineno, 'column': error.colno}) from error
+    except UnicodeDecodeError as error:
+        raise StratboxValueError('codec.encoded_value_invalid', context={
+            'failure_kind': 'text_encoding', 'position': error.start}) from error
+    except RecursionError as error:
+        raise StratboxValueError('codec.encoded_value_invalid', context={
+            'failure_kind': 'json_nesting'}) from error
+    value = restore_tree(tree,admitted_types=admitted_types)
     expected = getattr(encoded, "descriptor", {}).get("value_identity")
     if expected is not None and fingerprint(value) != expected: raise ExecutionFailure("codec.value_identity_mismatch")
     return value

@@ -1,5 +1,5 @@
 """Static content choices for separately prepared and rendered CBR products."""
-from stratbox.domains.cbr._error_contracts import PRODUCTS_ACTIONS_PREPARE, PRODUCTS_ACTIONS_RENDER
+from stratbox.domains.cbr._error_contracts import PRODUCTS_ACTIONS_FORMS_PREPARE, PRODUCTS_ACTIONS_PREPARE, PRODUCTS_ACTIONS_RENDER
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -42,7 +42,7 @@ ESCROW_HISTORY = ProductSpec("cbr.escrow.history", MappingProxyType({
     "command.product.render": CommandSpec(MethodRef("stratbox.domains.cbr.products.actions:render"), ESCROW_CONTENT, parameters=parameter_contracts(('format',)), direct_errors=PRODUCTS_ACTIONS_RENDER),
 }))
 FORM_WORKBOOK = ProductSpec("cbr.forms.workbook", MappingProxyType({
-    "command.view.prepare": CommandSpec(MethodRef("stratbox.domains.cbr.products.actions:prepare"), ProductSettings("forms"), parameters=parameter_contracts(('metrics', 'missing_display', 'observation_query', 'regions', 'require_complete_history')), direct_errors=PRODUCTS_ACTIONS_PREPARE),
+    "command.view.prepare": CommandSpec(MethodRef("stratbox.domains.cbr.products.actions:prepare"), ProductSettings("forms"), parameters=parameter_contracts(('metrics', 'missing_display', 'observation_query', 'regions', 'require_complete_history')), direct_errors=PRODUCTS_ACTIONS_FORMS_PREPARE),
     "command.product.render": CommandSpec(MethodRef("stratbox.domains.cbr.products.actions:render"), ProductSettings("forms"), parameters=parameter_contracts(('format',)), direct_errors=PRODUCTS_ACTIONS_RENDER),
 }))
 INDUSTRY_WORKBOOK = ProductSpec("cbr.industries.workbook", MappingProxyType({

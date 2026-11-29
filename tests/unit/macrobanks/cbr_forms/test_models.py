@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from stratbox.shared.errors import StratboxRuntimeError
 
 from stratbox.domains.cbr.calculations.reporting_forms.model import (
     MODEL_COLUMNS,
@@ -52,8 +53,9 @@ def test_each_model_csv_has_exact_schema() -> None:
 def test_model_filename_matches_form_column(tmp_path: Path) -> None:
     frame = _frame(_valid_formula_row(form="102"))
     frame.to_csv(tmp_path / "form101.csv", index=False)
-    with pytest.raises(RuntimeError, match="Model form mismatch"):
+    with pytest.raises(StratboxRuntimeError, match="cbr.form_model_form_invalid") as error:
         load_models(tmp_path)
+    assert error.value.context == {'reason': 'mismatch', 'expected_form': '101', 'observed_form': '102'}
 
 
 def test_model_ids_unique_within_form() -> None:
@@ -61,8 +63,10 @@ def test_model_ids_unique_within_form() -> None:
         _valid_formula_row(order="1", indicator_id="dup"),
         _valid_formula_row(order="2", indicator_id="dup"),
     )
-    with pytest.raises(RuntimeError, match="duplicated id"):
+    with pytest.raises(StratboxRuntimeError, match="cbr.form_model_duplicate_identity") as error:
         validate_model(frame, expected_form="999")
+    assert error.value.context['field'] == 'id'
+    assert error.value.context['duplicate_count'] == 2
 
 
 def test_model_order_unique_within_form() -> None:
@@ -70,29 +74,35 @@ def test_model_order_unique_within_form() -> None:
         _valid_formula_row(order="1", indicator_id="a"),
         _valid_formula_row(order="1", indicator_id="b"),
     )
-    with pytest.raises(RuntimeError, match="duplicated order"):
+    with pytest.raises(StratboxRuntimeError, match="cbr.form_model_duplicate_identity") as error:
         validate_model(frame, expected_form="999")
+    assert error.value.context['field'] == 'order'
 
 
 def test_direct_requires_source_code() -> None:
     row = _valid_formula_row()
     row.update({"kind": "direct", "expression": "", "source_code": ""})
-    with pytest.raises(RuntimeError, match="direct rows require source_code"):
+    with pytest.raises(StratboxRuntimeError, match="cbr.form_model_required_field_missing") as error:
         validate_model(_frame(row), expected_form="999")
+    assert error.value.context['field'] == 'source_code'
+    assert error.value.context['kind'] == 'direct'
 
 
 def test_formula_requires_expression() -> None:
     row = _valid_formula_row()
     row["expression"] = ""
-    with pytest.raises(RuntimeError, match="formula rows require expression"):
+    with pytest.raises(StratboxRuntimeError, match="cbr.form_model_required_field_missing") as error:
         validate_model(_frame(row), expected_form="999")
+    assert error.value.context['field'] == 'expression'
+    assert error.value.context['kind'] == 'formula'
 
 
 def test_passthrough_requires_dataset() -> None:
     row = _valid_formula_row()
     row.update({"kind": "passthrough", "dataset": "", "source_code": "*", "expression": ""})
-    with pytest.raises(RuntimeError, match="dataset is required"):
+    with pytest.raises(StratboxRuntimeError, match="cbr.form_model_required_field_missing") as error:
         validate_model(_frame(row), expected_form="999")
+    assert error.value.context['field'] == 'dataset'
 
 
 def test_load_models_concatenates_all_forms() -> None:

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from dataclasses import dataclass
 from math import floor, inf, isfinite
 
@@ -16,7 +19,7 @@ class PublicationInterval:
 
     def __post_init__(self) -> None:
         if self.upper < self.lower:
-            raise ValueError(f'Invalid interval [{self.lower}, {self.upper}]')
+            raise StratboxValueError('sors.publication_interval_reversed', context=diagnostic_context(numbers={'lower': self.lower, 'upper': self.upper}))
 
     @property
     def width(self) -> float:
@@ -35,14 +38,14 @@ class RoundingPolicy:
 
     def __post_init__(self) -> None:
         if self.step <= 0:
-            raise ValueError('Rounding step must be positive')
+            raise StratboxValueError('sors.rounding_step_invalid', context=diagnostic_context(numbers={'step': self.step}))
         if self.tolerance <= 0:
-            raise ValueError('Rounding tolerance must be positive')
+            raise StratboxValueError('sors.rounding_tolerance_invalid', context=diagnostic_context(numbers={'tolerance': self.tolerance}))
 
     def interval(self, value: float) -> PublicationInterval:
         value = float(value)
         if value < 0:
-            raise ValueError('Published SORS values cannot be negative')
+            raise StratboxValueError('sors.published_value_negative', context=diagnostic_context(numbers={'value': value, 'step': self.step}))
         half = self.step / 2.0
         return PublicationInterval(
             lower=max(0.0, value - half),
@@ -54,7 +57,7 @@ class RoundingPolicy:
     def bucket(self, value: float) -> float:
         value = float(value)
         if value < -self.tolerance:
-            raise ValueError('Published SORS values cannot be negative')
+            raise StratboxValueError('sors.published_bucket_value_negative', context=diagnostic_context(numbers={'value': value, 'step': self.step}))
         value = max(0.0, value)
         return floor(value / self.step + 0.5) * self.step
 
@@ -176,7 +179,7 @@ def solver_lower_bound(value: float, attained: bool, *, open_margin: float = 0.0
     if attained or not isfinite(value):
         return value
     if open_margin < 0:
-        raise ValueError('open_margin cannot be negative')
+        raise StratboxValueError('sors.rounding_lower_margin', context=diagnostic_context(numbers={'open_margin': open_margin}))
     adjacent = float(np.nextafter(value, inf))
     return max(adjacent, value + float(open_margin))
 
@@ -186,6 +189,6 @@ def solver_upper_bound(value: float, attained: bool, *, open_margin: float = 0.0
     if attained or not isfinite(value):
         return value
     if open_margin < 0:
-        raise ValueError('open_margin cannot be negative')
+        raise StratboxValueError('sors.rounding_upper_margin', context=diagnostic_context(numbers={'open_margin': open_margin}))
     adjacent = float(np.nextafter(value, -inf))
     return min(adjacent, value - float(open_margin))

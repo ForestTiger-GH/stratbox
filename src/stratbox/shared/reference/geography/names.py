@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from stratbox.shared.errors import StratboxTypeError
 
 _DASHES = str.maketrans({c: "-" for c in "‐‑‒–—―−﹘﹣－"})
 _SPACES = re.compile(r"[\s\u00a0\u2000-\u200b\u202f\u205f\u3000]+")
@@ -14,7 +15,7 @@ def normalize_region_label(value: str | None, *, fold_yo: bool = False) -> str |
     if value is None:
         return None
     if not isinstance(value, str):
-        raise TypeError("Region name must be a string or None")
+        raise StratboxTypeError('reference.geography_invalid', context={'condition': 'name_type'})
     text = unicodedata.normalize("NFKC", value).translate(_DASHES).casefold()
     if fold_yo:
         text = text.replace("ё", "е")

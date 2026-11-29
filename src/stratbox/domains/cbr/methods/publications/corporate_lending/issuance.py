@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
+
 from datetime import date
 from posixpath import basename
 from urllib.parse import unquote, urljoin, urlsplit
@@ -23,7 +26,11 @@ CBR_SORS_INDEX_URL = "https://www.cbr.ru/statistics/bank_sector/sors/"
 def _bound(value: str | date | None) -> date | None:
     if value is None or value == "":
         return None
-    return date.fromisoformat(value) if isinstance(value, str) else value
+    try:
+        return date.fromisoformat(value) if isinstance(value, str) else value
+    except ValueError as error:
+        raise StratboxValueError('cbr.corporate_publication_invalid', context={
+            'condition': 'date_invalid', 'series': 'issuance', **reference_context(value_ref=value)}) from error
 
 
 def discover_links(html: bytes | str, *, index_url: str = CBR_SORS_INDEX_URL,
@@ -31,7 +38,7 @@ def discover_links(html: bytes | str, *, index_url: str = CBR_SORS_INDEX_URL,
                    date_to: str | date | None = None) -> tuple[IssuanceSourceLink, ...]:
     start, end = _bound(date_from), _bound(date_to)
     if start and end and start > end:
-        raise ValueError("date_from is later than date_to")
+        raise StratboxValueError('cbr.corporate_publication_invalid', context={'condition': 'date_range', 'series': 'issuance', 'date_from': start, 'date_to': end})
     text = html.decode("utf-8-sig") if isinstance(html, bytes) else html
     by_date: dict[str, IssuanceSourceLink] = {}
     for href in link_targets(text):
@@ -49,6 +56,6 @@ def discover_links(html: bytes | str, *, index_url: str = CBR_SORS_INDEX_URL,
         )
         previous = by_date.get(report_date)
         if previous is not None and previous.url != url:
-            raise ValueError(f"Conflicting issuance sources for {report_date}")
+            raise StratboxValueError('cbr.corporate_publication_invalid', context={'condition': 'source_conflict', 'series': 'issuance', 'report_date': report_date, **reference_context(first_source=previous.url, second_source=url)})
         by_date[report_date] = item
     return tuple(by_date[k] for k in sorted(by_date))

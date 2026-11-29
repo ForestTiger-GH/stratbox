@@ -47,9 +47,9 @@ def test_reference_corruption_is_not_silently_swallowed():
     corrupted_edition = replace(bundle.reference, assets=tuple(
         bogus if asset.role == "aliases" else asset for asset in bundle.reference.assets))
     corrupted = replace(bundle, reference=corrupted_edition)
-    with pytest.raises(ReferenceError, match="integrity mismatch"):
+    with pytest.raises(ReferenceError, match="reference.asset_integrity_mismatch"):
         corrupted.read("aliases")
-    with pytest.raises(ReferenceError, match="Undeclared"):
+    with pytest.raises(ReferenceError, match="reference.role_undeclared"):
         bundle.read("nonexistent")
 
 
@@ -59,8 +59,9 @@ def test_invalid_explicit_edition_is_rejected():
 
 
 def test_reference_root_does_not_resolve_external_package():
-    with pytest.raises(ReferenceError, match="owned reference"):
+    with pytest.raises(ReferenceError, match="reference.manifest_invalid") as error:
         load_reference("os.path")
+    assert error.value.context['condition'] == 'package_unowned'
 
 
 def test_reference_snapshot_includes_semantically_relevant_edition_metadata():
@@ -110,13 +111,16 @@ def test_pure_manifest_validation_rejects_duplicate_and_missing_roles():
     assert reference.reference_id == "reference.banks"
     duplicate = deepcopy(data)
     duplicate["assets"].append(deepcopy(duplicate["assets"][0]))
-    with pytest.raises(ReferenceError, match="Duplicate"):
+    with pytest.raises(ReferenceError, match="reference.manifest_invalid") as error:
         parse_reference_manifest(package, duplicate)
+    assert error.value.context['condition'] == 'asset_role_path'
     incomplete = deepcopy(data)
     incomplete["assets"] = incomplete["assets"][:1]
-    with pytest.raises(ReferenceError, match="Incomplete"):
+    with pytest.raises(ReferenceError, match="reference.manifest_invalid") as error:
         parse_reference_manifest(package, incomplete)
+    assert error.value.context['condition'] == 'roles_incomplete'
     collision = deepcopy(data)
     collision["assets"][1]["path"] = collision["assets"][0]["path"]
-    with pytest.raises(ReferenceError, match="Duplicate"):
+    with pytest.raises(ReferenceError, match="reference.manifest_invalid") as error:
         parse_reference_manifest(package, collision)
+    assert error.value.context['condition'] == 'asset_role_path'

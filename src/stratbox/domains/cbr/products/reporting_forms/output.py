@@ -10,6 +10,8 @@ from typing import Mapping
 import pandas as pd
 
 from stratbox.core.formats.spreadsheets.workbook_bytes import openpyxl_bytes
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context
 from stratbox.core.rendering.excel.api import apply_preset
 from stratbox.domains.cbr.products.reporting_forms.excel_settings import (
     HIERARCHICAL_STATEMENT_LAYOUT,
@@ -122,7 +124,8 @@ def build_form_sheets(*, profile, df_long, df_banks, model_df, indicator_order):
                                          indicator_order=indicator_order)}
     if profile == HIERARCHICAL_STATEMENT_LAYOUT:
         return build_hierarchical_statement_sheets(df_long=df_long, df_banks=df_banks, model_df=model_df)
-    raise ValueError("Unknown form workbook profile")
+    raise StratboxValueError('cbr.form_product_profile_invalid',
+        context=reference_context(profile_ref=profile))
 
 
 def render_form_workbook(sheets, *, profile, budget=None, style_registry=None):

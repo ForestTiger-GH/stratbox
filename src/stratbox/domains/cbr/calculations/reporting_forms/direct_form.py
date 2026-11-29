@@ -13,6 +13,9 @@
 
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError
+from stratbox.shared.errors.context import reference_context
+
 from typing import Any
 from decimal import Decimal, InvalidOperation
 
@@ -60,14 +63,12 @@ def build_direct_long(
     """
     direct_model = get_model_rows(model_df, kind="direct", dataset=spec.dataset)
     if len(direct_model) == 0:
-        raise RuntimeError(f"No direct model rows for form={spec.form}, dataset={spec.dataset}.")
+        raise StratboxRuntimeError('cbr.form_model_rows_unavailable', context={'kind': 'direct', **reference_context(form=spec.form, dataset_ref=spec.dataset)})
 
     physical_measures = {**spec.measure_fields, **spec.optional_measure_fields}
     unknown_measures = sorted(set(direct_model["measure"]) - set(physical_measures))
     if unknown_measures:
-        raise RuntimeError(
-            f"Model {spec.form}/{spec.dataset} uses measures absent in physical spec: {unknown_measures}"
-        )
+        raise StratboxRuntimeError('cbr.form_model_measure_unavailable', context={'unknown_count': len(unknown_measures), **reference_context(form=spec.form, dataset_ref=spec.dataset)})
 
     alias_map = _build_alias_map(spec)
     indicators: list[dict[str, Any]] = []
@@ -94,10 +95,7 @@ def build_direct_long(
         duplicate_mask = frame.duplicated(subset=["REGN", "CODE"], keep=False)
         if duplicate_mask.any():
             sample = frame.loc[duplicate_mask, ["REGN", "CODE"]].head(10)
-            raise RuntimeError(
-                f"Duplicate physical keys for form={spec.form}, dataset={spec.dataset}: "
-                f"{sample.to_dict('records')}"
-            )
+            raise StratboxRuntimeError('cbr.form_model_physical_keys_duplicate', context={'duplicate_count': int(duplicate_mask.sum()), **reference_context(form=spec.form, dataset_ref=spec.dataset)})
 
         bank_map: dict[str, dict[str, dict[str, Any]]] = {}
         for regn, group in frame.groupby("REGN", sort=False):

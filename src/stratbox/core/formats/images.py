@@ -16,17 +16,12 @@ from typing import Any
 
 from stratbox.core.storage.filestore.ports import FileStore
 from stratbox.core.storage.bytes import read_bytes, write_bytes
+from stratbox.core.runtime.dependencies import require_extra
 
 
 def read_pil(path: str, store: FileStore | None = None):
     """Читает изображение и возвращает объект PIL.Image.Image."""
-    try:
-        from PIL import Image  # type: ignore
-    except Exception as e:
-        raise ImportError(
-            "Image support requires optional dependency 'pillow'. "
-            "Install: pip install pillow"
-        ) from e
+    Image = require_extra('PIL.Image', 'documents')
 
     data = read_bytes(path, store=store)
     bio = BytesIO(data)
@@ -40,13 +35,7 @@ def write_pil(path: str, image, format: str | None = None, store: FileStore | No
     format:
     - если None, Pillow попытается определить по расширению, но это не всегда надёжно.
     """
-    try:
-        from PIL import Image  # type: ignore
-    except Exception as e:
-        raise ImportError(
-            "Image support requires optional dependency 'pillow'. "
-            "Install: pip install pillow"
-        ) from e
+    require_extra('PIL.Image', 'documents')
 
     out = BytesIO()
     image.save(out, format=format, **kwargs)

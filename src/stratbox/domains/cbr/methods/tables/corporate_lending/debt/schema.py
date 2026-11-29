@@ -1,5 +1,8 @@
 """Debt-stock source sheets for the 01_05_A publication profile."""
 from __future__ import annotations
+
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
 from stratbox.domains.cbr.methods.tables.corporate_lending.industry.normalization import normalize_industry_text
 from stratbox.domains.cbr.methods.tables.corporate_lending.debt.contracts import Cbr0105ADebtCorpSheetSpec
 
@@ -79,11 +82,11 @@ def resolve_cbr_0105a_debt_corp_sheet_spec(
     if not all(token in normalized.split() for token in required):
         if allow_unrelated:
             return None
-        raise ValueError(f"01_05_A_Debt_corp sheet title is not recognized: {title!r}")
+        raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'title_unknown', 'series': 'debt', **reference_context(title_ref=title)})
 
     measure = "overdue_debt" if "просроченная" in normalized.split() else "debt"
     if "иностранной валюте" in normalized and "драгоценных металлах" not in normalized:
-        raise ValueError("Unrecognized currency scope")
+        raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'currency_scope', 'series': 'debt', **reference_context(title_ref=title)})
     if "иностранной валюте" in normalized and "в рублях" not in normalized:
         currency_scope = "foreign_currency_and_precious_metals"
     elif "в рублях" in normalized and "иностранной валюте" not in normalized:
@@ -94,7 +97,4 @@ def resolve_cbr_0105a_debt_corp_sheet_spec(
     for spec in CBR_0105A_DEBT_CORP_SHEET_SPECS:
         if spec.measure == measure and spec.currency_scope == currency_scope:
             return spec
-    raise ValueError(
-        "Unsupported 01_05_A_Debt_corp sheet semantics: "
-        f"measure={measure!r}, currency_scope={currency_scope!r}"
-    )
+    raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'sheet_semantics', 'series': 'debt', 'measure': measure, 'currency_scope': currency_scope})

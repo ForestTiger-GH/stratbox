@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError
+from stratbox.shared.errors.context import reference_context
+
 from dataclasses import dataclass, replace
 from math import inf
 
@@ -55,9 +58,7 @@ def close_crosswalk_bounds(
             if len(columns) == 0:
                 continue
             if np.any(coefficients <= 0):
-                raise ValueError(
-                    'Crosswalk closure supports positive sum constraints only'
-                )
+                raise StratboxValueError('sors.crosswalk_positive_coefficients_required', context={'row_index': row_index})
             row_lower = float(problem.row_lower[row_index])
             row_upper = float(problem.row_upper[row_index])
             current_lower = lower[columns]
@@ -210,6 +211,4 @@ def close_crosswalk_bounds(
                 bound_updates=updates,
                 converged=True,
             )
-    raise RuntimeError(
-        f'Crosswalk deterministic closure did not converge in {max_passes} passes'
-    )
+    raise StratboxRuntimeError('sors.crosswalk_interval_pass_limit', context={'limit': max_passes})

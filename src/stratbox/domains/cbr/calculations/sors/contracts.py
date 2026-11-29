@@ -1,6 +1,9 @@
 """Typed corporate lending contracts owned by this processing boundary."""
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 _OPTIMIZATION_MODES = {"none", "targets", "priority", "all"}
 _CROSSWALK_MODES = {"disabled", "feasibility", "targets", "all"}
 _CROSSWALK_SCENARIO_POLICIES = {"single", "feasible_envelope"}
@@ -27,7 +30,7 @@ class SorsTargetScope:
     def __post_init__(self) -> None:
         unknown = sorted(set(self.metrics) - set(TARGET_METRICS))
         if unknown:
-            raise ValueError(f'Unknown SORS target metrics: {unknown}')
+            raise StratboxValueError('sors.target_metric_unknown', context=diagnostic_context(numbers={'unknown_count': len(unknown)}, sequences={'unknown_metrics': unknown}))
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,9 +44,9 @@ class SorsDeterministicConfig:
 
     def __post_init__(self) -> None:
         if self.max_fixed_point_passes <= 0:
-            raise ValueError('max_fixed_point_passes must be positive')
+            raise StratboxValueError('sors.config_fixed_point_passes', context=diagnostic_context(references={'setting': 'max_fixed_point_passes', 'actual_type': type(self.max_fixed_point_passes).__name__}, numbers={'value': self.max_fixed_point_passes, 'boundary': 1}))
         if self.interval_closure_max_passes <= 0:
-            raise ValueError('interval_closure_max_passes must be positive')
+            raise StratboxValueError('sors.config_interval_passes', context=diagnostic_context(references={'setting': 'interval_closure_max_passes', 'actual_type': type(self.interval_closure_max_passes).__name__}, numbers={'value': self.interval_closure_max_passes, 'boundary': 1}))
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,25 +74,25 @@ class SorsSelectionPolicy:
 
     def __post_init__(self) -> None:
         if self.max_candidate_buckets <= 1:
-            raise ValueError('max_candidate_buckets must be greater than one')
+            raise StratboxValueError('sors.config_candidate_buckets', context=diagnostic_context(references={'setting': 'max_candidate_buckets', 'actual_type': type(self.max_candidate_buckets).__name__}, numbers={'value': self.max_candidate_buckets, 'boundary': 2}))
         if (
             self.max_relative_interval_width is not None
             and self.max_relative_interval_width <= 0
         ):
-            raise ValueError('max_relative_interval_width must be positive when set')
+            raise StratboxValueError('sors.config_relative_interval_width', context=diagnostic_context(references={'setting': 'max_relative_interval_width', 'actual_type': type(self.max_relative_interval_width).__name__}, numbers={'value': self.max_relative_interval_width, 'boundary': 0}))
         if self.max_interval_width_mln is not None and self.max_interval_width_mln <= 0:
-            raise ValueError('max_interval_width_mln must be positive when set')
+            raise StratboxValueError('sors.config_interval_width', context=diagnostic_context(references={'setting': 'max_interval_width_mln', 'actual_type': type(self.max_interval_width_mln).__name__}, numbers={'value': self.max_interval_width_mln, 'boundary': 0}))
         if self.min_preference_l1_gap_mln < 0:
-            raise ValueError('min_preference_l1_gap_mln cannot be negative')
+            raise StratboxValueError('sors.config_preference_gap', context=diagnostic_context(references={'setting': 'min_preference_l1_gap_mln', 'actual_type': type(self.min_preference_l1_gap_mln).__name__}, numbers={'value': self.min_preference_l1_gap_mln, 'boundary': 0}))
         if (
             self.max_linf_degradation_mln is not None
             and self.max_linf_degradation_mln < 0
         ):
-            raise ValueError('max_linf_degradation_mln cannot be negative when set')
+            raise StratboxValueError('sors.config_linf_degradation', context=diagnostic_context(references={'setting': 'max_linf_degradation_mln', 'actual_type': type(self.max_linf_degradation_mln).__name__}, numbers={'value': self.max_linf_degradation_mln, 'boundary': 0}))
         if self.max_l1_degradation_mln < 0:
-            raise ValueError('max_l1_degradation_mln cannot be negative')
+            raise StratboxValueError('sors.config_l1_degradation', context=diagnostic_context(references={'setting': 'max_l1_degradation_mln', 'actual_type': type(self.max_l1_degradation_mln).__name__}, numbers={'value': self.max_l1_degradation_mln, 'boundary': 0}))
         if self.max_joint_selection_targets <= 0:
-            raise ValueError('max_joint_selection_targets must be positive')
+            raise StratboxValueError('sors.config_joint_targets', context=diagnostic_context(references={'setting': 'max_joint_selection_targets', 'actual_type': type(self.max_joint_selection_targets).__name__}, numbers={'value': self.max_joint_selection_targets, 'boundary': 1}))
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,40 +116,32 @@ class SorsOptimizationConfig:
 
     def __post_init__(self) -> None:
         if self.mode not in _OPTIMIZATION_MODES:
-            raise ValueError(
-                f'Unsupported SORS optimization mode {self.mode!r}; '
-                f'expected one of {sorted(_OPTIMIZATION_MODES)}'
-            )
+            raise StratboxValueError('sors.config_optimization_mode', context=diagnostic_context(references={'setting': 'mode', 'actual': self.mode}, sequences={'allowed_values': tuple(sorted(_OPTIMIZATION_MODES))}))
         if self.max_fixed_point_rounds <= 0 or self.threads <= 0:
-            raise ValueError('Optimization round limit and threads must be positive')
+            raise StratboxValueError('sors.config_rounds_threads', context=diagnostic_context(numbers={'max_rounds': self.max_fixed_point_rounds, 'threads': self.threads}))
         if self.max_targets is not None and self.max_targets < 0:
-            raise ValueError('max_targets cannot be negative')
+            raise StratboxValueError('sors.config_max_targets', context=diagnostic_context(references={'setting': 'max_targets', 'actual_type': type(self.max_targets).__name__}, numbers={'value': self.max_targets, 'boundary': 0}))
         if self.mode == 'targets' and not (
             self.scope.region_codes or self.scope.region_names or self.scope.class_codes
         ):
-            raise ValueError('targets optimization requires an explicit region or class scope')
+            raise StratboxValueError('sors.config_target_scope', context=diagnostic_context(references={'mode': self.mode}, numbers={'region_codes': len(self.scope.region_codes), 'region_names': len(self.scope.region_names), 'class_codes': len(self.scope.class_codes)}))
         if self.mode == 'priority' and self.max_targets is None:
-            raise ValueError('priority optimization requires max_targets')
+            raise StratboxValueError('sors.config_priority_target_limit', context=diagnostic_context(references={'mode': self.mode}))
         if self.mode == 'all' and self.max_targets is not None:
-            raise ValueError('all optimization is exhaustive; max_targets must be None')
+            raise StratboxValueError('sors.config_exhaustive_target_limit', context=diagnostic_context(references={'mode': self.mode}, numbers={'max_targets': self.max_targets}))
         for name, value in (
             ('solver', self.solver),
             ('rounding_solver', self.rounding_solver),
         ):
             if value not in _HIGHS_SOLVERS:
-                raise ValueError(
-                    f'Unsupported {name} {value!r}; expected one of {sorted(_HIGHS_SOLVERS)}'
-                )
+                raise StratboxValueError('sors.config_solver', context=diagnostic_context(references={'setting': name, 'actual': value}, sequences={'allowed_values': tuple(sorted(_HIGHS_SOLVERS))}))
         if self.run_crossover not in _HIGHS_CROSSOVER_MODES:
-            raise ValueError(
-                f'Unsupported run_crossover {self.run_crossover!r}; expected one of '
-                f'{sorted(_HIGHS_CROSSOVER_MODES)}'
-            )
+            raise StratboxValueError('sors.config_crossover', context=diagnostic_context(references={'setting': 'run_crossover', 'actual': self.run_crossover}, sequences={'allowed_values': tuple(sorted(_HIGHS_CROSSOVER_MODES))}))
         if (
             self.per_solve_time_limit_seconds is not None
             and self.per_solve_time_limit_seconds <= 0
         ):
-            raise ValueError('per_solve_time_limit_seconds must be positive when set')
+            raise StratboxValueError('sors.config_solve_time_limit', context=diagnostic_context(references={'setting': 'per_solve_time_limit_seconds', 'actual_type': type(self.per_solve_time_limit_seconds).__name__}, numbers={'value': self.per_solve_time_limit_seconds, 'boundary': 0}))
 
 
 @dataclass(frozen=True, slots=True)
@@ -167,39 +162,33 @@ class SorsCrosswalkConfig:
 
     def __post_init__(self) -> None:
         if self.mode not in _CROSSWALK_MODES:
-            raise ValueError(
-                f'Unsupported SORS crosswalk mode {self.mode!r}; expected one of '
-                f'{sorted(_CROSSWALK_MODES)}'
-            )
+            raise StratboxValueError('sors.config_crosswalk_mode', context=diagnostic_context(references={'setting': 'mode', 'actual': self.mode}, sequences={'allowed_values': tuple(sorted(_CROSSWALK_MODES))}))
         if not self.scenario_ids:
-            raise ValueError('At least one crosswalk scenario is required')
+            raise StratboxValueError('sors.config_crosswalk_scenarios_required', context=diagnostic_context(numbers={'scenario_count': len(self.scenario_ids)}, sequences={'scenario_refs': self.scenario_ids}))
         if len(set(self.scenario_ids)) != len(self.scenario_ids):
-            raise ValueError('Crosswalk scenario_ids must be unique')
+            raise StratboxValueError('sors.config_crosswalk_scenarios_unique', context=diagnostic_context(numbers={'scenario_count': len(self.scenario_ids)}, sequences={'scenario_refs': self.scenario_ids}))
         if self.scenario_policy not in _CROSSWALK_SCENARIO_POLICIES:
-            raise ValueError(
-                f'Unsupported crosswalk scenario policy {self.scenario_policy!r}; '
-                f'expected one of {sorted(_CROSSWALK_SCENARIO_POLICIES)}'
-            )
+            raise StratboxValueError('sors.config_crosswalk_scenario_policy', context=diagnostic_context(references={'setting': 'scenario_policy', 'actual': self.scenario_policy}, sequences={'allowed_values': tuple(sorted(_CROSSWALK_SCENARIO_POLICIES))}))
         if self.scenario_policy == 'single' and len(self.scenario_ids) != 1:
-            raise ValueError('single scenario policy requires exactly one scenario_id')
+            raise StratboxValueError('sors.config_crosswalk_single_scenario', context=diagnostic_context(numbers={'scenario_count': len(self.scenario_ids)}, sequences={'scenario_refs': self.scenario_ids}))
         if not isfinite(self.point_tolerance) or self.point_tolerance <= 0 or self.closure_max_passes <= 0:
-            raise ValueError('Crosswalk tolerances and pass limits must be positive')
+            raise StratboxValueError('sors.config_crosswalk_tolerance_passes', context=diagnostic_context(numbers={'tolerance': self.point_tolerance, 'max_passes': self.closure_max_passes}))
         if self.max_targets is not None and self.max_targets < 0:
-            raise ValueError('Crosswalk max_targets cannot be negative')
+            raise StratboxValueError('sors.config_crosswalk_target_limit', context=diagnostic_context(references={'setting': 'max_targets', 'actual_type': type(self.max_targets).__name__}, numbers={'value': self.max_targets, 'boundary': 0}))
         if self.mode == 'targets' and not (
             self.scope.region_codes or self.scope.region_names or self.scope.class_codes
         ):
-            raise ValueError('crosswalk targets mode requires an explicit region or class scope')
+            raise StratboxValueError('sors.config_crosswalk_target_scope', context=diagnostic_context(references={'mode': self.mode}, numbers={'region_codes': len(self.scope.region_codes), 'region_names': len(self.scope.region_names), 'class_codes': len(self.scope.class_codes)}))
         if self.mode == 'all' and self.max_targets is not None:
-            raise ValueError('crosswalk all mode is exhaustive; max_targets must be None')
+            raise StratboxValueError('sors.config_crosswalk_exhaustive_limit', context=diagnostic_context(references={'mode': self.mode}, numbers={'max_targets': self.max_targets}))
         if self.model_reset_interval <= 0 or self.threads <= 0:
-            raise ValueError('Crosswalk model_reset_interval and threads must be positive')
+            raise StratboxValueError('sors.config_crosswalk_reset_threads', context=diagnostic_context(numbers={'reset_interval': self.model_reset_interval, 'threads': self.threads}))
         for name, value in (
             ('per_solve_time_limit_seconds', self.per_solve_time_limit_seconds),
             ('batch_time_limit_seconds', self.batch_time_limit_seconds),
         ):
             if value is not None and (not isfinite(value) or value <= 0):
-                raise ValueError(f'Crosswalk {name} must be positive when set')
+                raise StratboxValueError('sors.config_crosswalk_time_limit', context=diagnostic_context(references={'setting': name, 'actual_type': type(value).__name__}, numbers={'value': value}))
 
 
 @dataclass(frozen=True, slots=True)
@@ -218,13 +207,14 @@ class SorsRunConfig:
         return implementation_fingerprint()
 
     def __post_init__(self) -> None:
-        date.fromisoformat(self.as_of_date)
+        try:
+            date.fromisoformat(self.as_of_date)
+        except (TypeError, ValueError):
+            raise StratboxValueError('sors.config_as_of_date',
+                context={'actual_type': type(self.as_of_date).__name__}) from None
         if not isfinite(self.publication_step) or self.publication_step <= 0:
-            raise ValueError('publication_step must be positive')
+            raise StratboxValueError('sors.config_publication_step', context=diagnostic_context(references={'setting': 'publication_step', 'actual_type': type(self.publication_step).__name__}, numbers={'value': self.publication_step, 'boundary': 0}))
         if not isfinite(self.point_tolerance) or self.point_tolerance <= 0:
-            raise ValueError('point_tolerance must be positive')
+            raise StratboxValueError('sors.config_point_tolerance', context=diagnostic_context(references={'setting': 'point_tolerance', 'actual_type': type(self.point_tolerance).__name__}, numbers={'value': self.point_tolerance, 'boundary': 0}))
         if self.primary_portfolio_scope != PRIMARY_PORTFOLIO_SCOPE:
-            raise ValueError(
-                'SORS restoration currently exports only the primary corporate cube; '
-                f'primary_portfolio_scope must be {PRIMARY_PORTFOLIO_SCOPE!r}'
-            )
+            raise StratboxValueError('sors.config_primary_portfolio', context=diagnostic_context(references={'actual': self.primary_portfolio_scope, 'expected': PRIMARY_PORTFOLIO_SCOPE}))

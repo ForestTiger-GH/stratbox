@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from dataclasses import dataclass
 from math import inf, isfinite
 
@@ -9,10 +12,12 @@ import pandas as pd
 from stratbox.domains.cbr.calculations.sors.strict.quantities import SorsQuantityGraph
 
 
-class SorsIntervalClosureConflictError(ValueError):
+class SorsIntervalClosureConflictError(StratboxValueError):
     def __init__(self, conflicts_grid: pd.DataFrame):
-        super().__init__('Deterministic SORS interval closure found a conflict')
-        self.conflicts_grid = conflicts_grid
+        quantities = tuple(conflicts_grid['quantity_id'].head(16)) if 'quantity_id' in conflicts_grid else ()
+        super().__init__('sors.interval_conflict', context={
+            'conflict_count': len(conflicts_grid),
+            **diagnostic_context(sequences={'quantity_refs': quantities})})
 
 
 @dataclass(frozen=True)
@@ -58,10 +63,7 @@ def _compile_closure_topology(
                 positions[str(quantity_id)] for quantity_id in row.child_quantity_ids
             )
         except KeyError as exc:  # pragma: no cover - graph construction contract
-            raise ValueError(
-                f'Closure relation {row.relation_id!r} references unknown quantity '
-                f'{exc.args[0]!r}'
-            ) from exc
+            raise StratboxValueError('sors.closure_relation_quantity_unknown', context=diagnostic_context(references={'relation_ref': row.relation_id, 'quantity_ref': exc.args[0]})) from exc
         relations.append(
             {
                 'relation_id': str(row.relation_id),
@@ -94,7 +96,7 @@ def run_interval_closure(
     topology = _topology or _compile_closure_topology(quantities, graph.relations_grid)
     quantity_ids = topology.quantity_ids
     if quantity_ids != tuple(quantities['quantity_id'].astype(str)):
-        raise ValueError('Closure topology quantity ordering does not match state')
+        raise StratboxValueError('sors.closure_topology_order')
     positions = topology.positions
     lower = quantities['lower_bound'].astype(float).to_numpy(copy=True)
     upper = quantities['upper_bound'].astype(float).to_numpy(copy=True)
@@ -227,7 +229,7 @@ def run_interval_closure(
     else:
         unknown_seeds = sorted(set(seed_quantity_ids) - set(positions))
         if unknown_seeds:
-            raise ValueError(f'Unknown closure seed quantities: {unknown_seeds}')
+            raise StratboxValueError('sors.closure_seed_unknown', context=diagnostic_context(numbers={'unknown_count': len(unknown_seeds)}, sequences={'unknown_seeds': unknown_seeds}))
         current_relations: set[int] = set()
         for quantity_id in seed_quantity_ids:
             current_relations.update(adjacent[positions[str(quantity_id)]])
@@ -244,9 +246,7 @@ def run_interval_closure(
     
             if str(relation['relation_kind']) == 'DOMINANCE':
                 if len(children) != 1:
-                    raise ValueError(
-                        f'DOMINANCE relation {relation["relation_id"]} must have one child'
-                    )
+                    raise StratboxValueError('sors.closure_dominance_arity', context=diagnostic_context(references={'relation_ref': relation["relation_id"]}, numbers={'expected_count': 1, 'actual_count': len(children)}))
                 child = int(children[0])
                 parent_previous = (
                     float(lower[parent]), float(upper[parent]),
@@ -490,9 +490,7 @@ def run_interval_closure(
             next_relations.update(adjacent[quantity_index])
         current_relations = next_relations
     else:
-        raise RuntimeError(
-            f'Deterministic closure did not converge in {max_passes} passes'
-        )
+        raise StratboxRuntimeError('sors.interval_pass_limit', context=diagnostic_context(numbers={'current': max_passes, 'limit': max_passes}))
 
     # Intermediate tightenings are counted in ``update_count``.  Materialize
     # only the last active derivation per changed quantity.
@@ -601,7 +599,7 @@ class SorsIntervalClosureState:
         expected = tuple(self.quantities_grid['quantity_id'].astype(str))
         received = tuple(quantities_grid['quantity_id'].astype(str))
         if expected != received:
-            raise ValueError('Closure state quantity ordering cannot change')
+            raise StratboxValueError('sors.closure_state_order')
         self.quantities_grid = quantities_grid.copy()
 
     def add_relations(self, relations_grid: pd.DataFrame) -> int:
@@ -621,7 +619,7 @@ class SorsIntervalClosureState:
         }
         missing = sorted(required - set(relations_grid.columns))
         if missing:
-            raise ValueError(f'Closure relation grid is missing columns: {missing}')
+            raise StratboxValueError('sors.closure_relation_fields', context=diagnostic_context(numbers={'missing_count': len(missing)}, sequences={'missing_fields': missing}))
         known_quantities = set(self.quantities_grid['quantity_id'].astype(str))
         existing_ids = set(self._relations_grid['relation_id'].astype(str))
         new_rows: list[dict[str, object]] = []
@@ -633,10 +631,7 @@ class SorsIntervalClosureState:
             children = tuple(str(value) for value in row.child_quantity_ids)
             unknown = ({parent, *children} - known_quantities)
             if unknown:
-                raise ValueError(
-                    f'Closure relation {relation_id} references unknown quantities: '
-                    f'{tuple(sorted(unknown))[:10]}'
-                )
+                raise StratboxValueError('sors.closure_added_quantity_unknown', context=diagnostic_context(references={'relation_ref': relation_id}, numbers={'unknown_count': len(unknown)}, sequences={'unknown_quantities': unknown}))
             new_rows.append(
                 {
                     'relation_id': relation_id,

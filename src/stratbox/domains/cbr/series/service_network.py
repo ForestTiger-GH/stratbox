@@ -1,5 +1,5 @@
 """Explicit Bank of Russia service_network source records and action settings."""
-from stratbox.domains.cbr._error_contracts import METHODS_ACTIONS_NETWORK_DECODE_DOCUMENT, METHODS_ACTIONS_NETWORK_EXTRACT, METHODS_ACTIONS_NETWORK_INTERPRET, METHODS_ACTIONS_OBSERVATIONS_ALIGN, METHODS_ACTIONS_OBSERVATIONS_VALIDATE, METHODS_ACTIONS_PUBLICATIONS_ASSESS, METHODS_ACTIONS_PUBLICATIONS_IDENTIFY, METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST, METHODS_ACTIONS_PUBLICATIONS_SCAN, METHODS_ACTIONS_PUBLICATIONS_SELECT, METHODS_ACTIONS_SERIALIZATION_DECODE, METHODS_ACTIONS_SERIALIZATION_ENCODE
+from stratbox.domains.cbr._error_contracts import METHODS_ACTIONS_NETWORK_TERRITORIAL_EXTRACT, METHODS_ACTIONS_NETWORK_DECODE_DOCUMENT, METHODS_ACTIONS_NETWORK_EXTRACT, METHODS_ACTIONS_NETWORK_INTERPRET, METHODS_ACTIONS_OBSERVATIONS_ALIGN, METHODS_ACTIONS_OBSERVATIONS_VALIDATE, METHODS_ACTIONS_PUBLICATIONS_ASSESS, METHODS_ACTIONS_PUBLICATIONS_IDENTIFY, METHODS_ACTIONS_PUBLICATIONS_PREPARE_REQUEST, METHODS_ACTIONS_PUBLICATIONS_SCAN, METHODS_ACTIONS_PUBLICATIONS_SELECT, METHODS_ACTIONS_SERIALIZATION_DECODE, METHODS_ACTIONS_SERIALIZATION_ENCODE
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from types import MappingProxyType
 from stratbox.actions.model.domains import SeriesSpec, CommandSpec, Applicability
@@ -107,7 +107,7 @@ TERRITORIAL_OFFICES = SeriesSpec(
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.network:extract"),
             TERRITORIAL_OFFICES_TABLE, Applicability(source_ids=frozenset({TERRITORIAL_OFFICES_PUBLICATION.series_id})),
-         parameters=parameter_contracts(('as_of', 'issue_id', 'last_row', 'national_row', 'sheet')), direct_errors=METHODS_ACTIONS_NETWORK_EXTRACT),
+         parameters=parameter_contracts(('as_of', 'issue_id', 'last_row', 'national_row', 'sheet')), direct_errors=METHODS_ACTIONS_NETWORK_TERRITORIAL_EXTRACT),
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.actions.network:interpret"),
             TERRITORIAL_OFFICES_TABLE, Applicability(source_ids=frozenset({TERRITORIAL_OFFICES_PUBLICATION.series_id})),

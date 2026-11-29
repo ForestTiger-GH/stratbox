@@ -58,8 +58,9 @@ def test_conflicting_bank_alias_is_rejected():
         def read(self, role, *, inputs=None):
             assert role == "aliases"
             return b"canon,alias\nFIRST,ALIAS\nSECOND,ALIAS\n"
-    with pytest.raises(ReferenceError, match="Conflicting"):
+    with pytest.raises(ReferenceError, match="reference.banks_invalid") as error:
         registry._aliases(ConflictingBundle())
+    assert error.value.context['condition'] == 'alias_conflict'
 
 
 def test_bank_reference_asset_provenance_and_traceable_name_policy():

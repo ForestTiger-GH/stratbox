@@ -55,8 +55,9 @@ def test_namespace_qualified_code_and_name_must_agree():
     assert mismatch.subject is None
     assert resolver.resolve("Москва", context=RegionNameContext(
         source_code="77", code_namespace="fns.ssrf")).subject is None
-    with pytest.raises(ValueError, match="namespace"):
+    with pytest.raises(ValueError, match="reference.geography_invalid") as error:
         RegionNameContext(source_code="RU-MOW")
+    assert error.value.context['condition'] == 'context_namespace'
 
 
 def test_ambiguous_alias_and_time_scope_are_explicit():
@@ -120,22 +121,28 @@ def test_source_and_perimeter_rules_need_explicit_matching_context():
 def test_invalid_supplied_rule_cannot_bypass_packaged_validation():
     from stratbox.shared.reference.assets import ReferenceError
     invalid = RegionNameRule("r", "A", "A", "x", "1", "subject")
-    with pytest.raises(ReferenceError, match="review basis"):
+    with pytest.raises(ReferenceError, match="reference.geography_invalid") as error:
         RegionNameResolver(rules=(invalid,))
+    assert error.value.context['condition'] == 'rule_identity'
     unknown = RegionNameRule("r", "A", "A", "x", "1", "invented", review_basis="fixture")
-    with pytest.raises(ReferenceError, match="kind"):
+    with pytest.raises(ReferenceError, match="reference.geography_invalid") as error:
         RegionNameResolver(rules=(unknown,))
+    assert error.value.context['condition'] == 'kind_or_alias'
 
 
 def test_region_context_rejects_invalid_scopes_before_matching():
-    with pytest.raises(ValueError, match="date"):
+    with pytest.raises(ValueError, match="reference.geography_invalid") as error:
         RegionNameContext(as_of="2020-01-01")
-    with pytest.raises(ValueError, match="kind"):
+    assert error.value.context['condition'] == 'context_date'
+    with pytest.raises(ValueError, match="reference.geography_invalid") as error:
         RegionNameContext(observed_kind="invented")
-    with pytest.raises(ValueError, match="nonempty"):
+    assert error.value.context['condition'] == 'context_kind'
+    with pytest.raises(ValueError, match="reference.geography_invalid") as error:
         RegionNameContext(source_family=" ")
-    with pytest.raises(ValueError, match="nonempty"):
+    assert error.value.context['condition'] == 'context_field'
+    with pytest.raises(ValueError, match="reference.geography_invalid") as error:
         RegionNameContext(source_code="")
+    assert error.value.context['condition'] == 'context_field'
 
 
 def test_specific_verified_rule_takes_precedence_without_rewriting_subject():

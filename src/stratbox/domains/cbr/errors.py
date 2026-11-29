@@ -11,6 +11,15 @@ _FORM_PERIOD = {'form': ContextField('reference', required=True), 'source_ref': 
     'period_as_of': ContextField('reference')}
 
 DEFINITIONS = (
+    ErrorDefinition('cbr.service_network.source_data_colspan_ambiguous', ErrorCategory.SEMANTIC,
+        'Ambiguous bank-office data columns',
+        'A bank-office data row merges physical columns outside an admitted territorial section row. '
+        'Its values cannot be assigned uniquely to the published indicator headings. '
+        'The context retains the physical row, header width and first 64 cell spans.',
+        'stratbox.domains.cbr.methods.tables.service_network.bank_offices.parser',
+        context_schema={'row_index': ContextField('int', required=True, minimum=1),
+            'column_count': ContextField('int', required=True, minimum=4),
+            'spans': ContextField('integers', required=True, max_items=64)}),
     ErrorDefinition('cbr.accepted_material_inspection_required', ErrorCategory.SEMANTIC, 'Accepted material inspection required', 'The retained or staged reporting material has no accepted inspection proving its physical format. Inspect the same exact material identity before selecting its decoder.', 'stratbox.domains.cbr'),
     ErrorDefinition('cbr.apk_already_calculated', ErrorCategory.SEMANTIC, 'Apk already calculated', "The apk already calculated condition is established by calculate when metric in {'apk', 'lpk'}.", 'stratbox.domains.cbr.calculations.industry.actions'),
     ErrorDefinition('cbr.apk_dataset_source_mismatch', ErrorCategory.SEMANTIC, 'Apk dataset source mismatch', 'The apk dataset source mismatch condition is established by calculate when not isinstance(dataset, SourceDataset) or dataset.source_id != settings.series_id.', 'stratbox.domains.cbr.calculations.industry.actions'),
@@ -318,7 +327,7 @@ DEFINITIONS = (
     ErrorDefinition('sors.crosswalk_stale_optimization_basis', ErrorCategory.SEMANTIC, 'Crosswalk stale optimization basis', 'The crosswalk stale optimization basis condition is established by facts_reconcile when not isinstance(optimization, CrosswalkOptimization) or optimization.state_basis != state.fingerprint.', 'stratbox.domains.cbr.calculations.sors.crosswalk.stages'),
     ErrorDefinition('sors.crosswalk_state_required', ErrorCategory.SEMANTIC, 'Crosswalk state required', 'The crosswalk state required condition is established by _state when not isinstance(state, CrosswalkState).', 'stratbox.domains.cbr.calculations.sors.crosswalk.stages'),
     ErrorDefinition('sors.crosswalk_strict_feasibility_required', ErrorCategory.SEMANTIC, 'Crosswalk strict feasibility required', "The crosswalk strict feasibility required condition is established by model_inputs when value.summary.strict_status != 'OPTIMAL'.", 'stratbox.domains.cbr.calculations.sors.crosswalk.stages'),
-    ErrorDefinition('sors.crosswalk_unknown_scenario', ErrorCategory.SEMANTIC, 'Crosswalk unknown scenario', 'The crosswalk unknown scenario condition is established by model_inputs when set(config.scenario_ids) - known.', 'stratbox.domains.cbr.calculations.sors.crosswalk.stages'),
+    ErrorDefinition('sors.crosswalk_unknown_scenario', ErrorCategory.SEMANTIC, 'Crosswalk unknown scenario', 'The crosswalk unknown scenario condition is established by model_inputs when set(config.scenario_ids) - known.', 'stratbox.domains.cbr.calculations.sors.crosswalk.stages', context_schema={'scenario_ref': ContextField('reference'), 'expected_count': ContextField('int', minimum=0)}),
     ErrorDefinition('sors.deterministic_closure_required', ErrorCategory.SEMANTIC, 'Deterministic closure required', 'The deterministic closure required condition is established by model_compile when not state.converged.', 'stratbox.domains.cbr.calculations.sors.stages'),
     ErrorDefinition('sors.deterministic_pass_limit', ErrorCategory.SEMANTIC, 'Deterministic pass limit', 'The deterministic pass limit condition is established by bounds_propagate when state.closure_steps >= config.deterministic.max_fixed_point_passes.', 'stratbox.domains.cbr.calculations.sors.stages'),
     ErrorDefinition('sors.feasible_problem_required', ErrorCategory.SEMANTIC, 'Feasible problem required', 'The feasible problem required condition is established by bounds_optimize when not isinstance(problem, SorsCompiledProblem) or not isinstance(feasibility, SorsFeasibilityAssessment).', 'stratbox.domains.cbr.calculations.sors.stages'),
@@ -397,3 +406,12 @@ DEFINITIONS = (
     ErrorDefinition('sors.view_source_identity_required', ErrorCategory.SEMANTIC, 'View source identity required', 'The view source identity required condition is established by validate_view_pack when require_seal and value.source_identity is None.', 'stratbox.domains.cbr.products.corporate_lending.sors.validation', context_schema={'subject': ContextField('reference')}),
     ErrorDefinition('sors.views_invalid', ErrorCategory.SEMANTIC, 'Views invalid', 'The views invalid condition is established by validate_view_pack when not isinstance(value, SorsViewPack) or not value.tables.', 'stratbox.domains.cbr.products.corporate_lending.sors.validation', context_schema={'subject': ContextField('reference')}),
 )
+
+from ._sors_error_definitions import DEFINITIONS as SORS_ERROR_DEFINITIONS
+DEFINITIONS += SORS_ERROR_DEFINITIONS
+
+from ._model_error_definitions import DEFINITIONS as MODEL_ERROR_DEFINITIONS
+DEFINITIONS += MODEL_ERROR_DEFINITIONS
+
+from ._publication_error_definitions import DEFINITIONS as PUBLICATION_ERROR_DEFINITIONS
+DEFINITIONS += PUBLICATION_ERROR_DEFINITIONS

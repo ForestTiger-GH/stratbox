@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 from dataclasses import dataclass
 
 import pandas as pd
@@ -13,8 +16,12 @@ from stratbox.domains.cbr.calculations.sors.publication.rounding import Rounding
 from stratbox.domains.cbr.calculations.sors.strict.interval_closure import SorsIntervalClosureState
 
 
-class SorsPublicationFixedPointLimitError(RuntimeError):
+class SorsPublicationFixedPointLimitError(StratboxRuntimeError):
     """The deterministic publication phase failed to reach its required fixed point."""
+
+    def __init__(self, current, limit):
+        super().__init__('sors.publication_fixed_point_limit',
+            context={'current': current, 'limit': limit})
 
 
 @dataclass(frozen=True)
@@ -53,7 +60,7 @@ def run_publication_fixed_point(
     """
 
     if max_passes <= 0:
-        raise ValueError('Publication fixed-point pass limit must be positive')
+        raise StratboxValueError('sors.publication_pass_limit_invalid', context=diagnostic_context(numbers={'limit': max_passes}))
 
     # Complete/disjoint publication hierarchy describes exact identities between
     # the *hidden* monetary aggregates.  Add those equations to interval closure
@@ -154,11 +161,7 @@ def run_publication_fixed_point(
     else:
         if pass_rows:
             pass_rows[-1]['stop_reason'] = 'PASS_LIMIT'
-        raise SorsPublicationFixedPointLimitError(
-            'Deterministic publication closure did not reach a fixed point within '
-            f'{max_passes} passes; optimization is not allowed to start from a '
-            'partially closed publication state.'
-        )
+        raise SorsPublicationFixedPointLimitError(max_passes, max_passes)
 
     inheritance_grid = (
         pd.concat(inheritance_frames, ignore_index=True, sort=False)

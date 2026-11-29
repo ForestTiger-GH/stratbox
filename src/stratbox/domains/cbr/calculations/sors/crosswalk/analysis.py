@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError
+from stratbox.shared.errors.context import reference_context
+
 import hashlib
 import json
 from dataclasses import dataclass
@@ -257,10 +260,7 @@ def _base_scenario_grid(
         lower = max(outer_lower, strict_lower)
         upper = min(outer_upper, strict_upper)
         if lower > upper + point_tolerance:
-            raise ValueError(
-                'Crosswalk closure and strict bounds have an empty target interval: '
-                f'{key} -> [{lower}, {upper}]'
-            )
+            raise StratboxValueError('sors.crosswalk_target_interval_empty', context={'stage': 'closure', **reference_context(target_ref='/'.join(key))})
         lower_attained = (
             True
             if outer_lower > strict_lower + point_tolerance
@@ -385,10 +385,7 @@ def _apply_target_results(
         lower_value = float(out.at[index, 'lower_bound'])
         upper_value = float(out.at[index, 'upper_bound'])
         if lower_value > upper_value + point_tolerance:
-            raise ValueError(
-                'Crosswalk min/max produced an empty interval for '
-                f'{target_id}: [{lower_value}, {upper_value}]'
-            )
+            raise StratboxValueError('sors.crosswalk_target_interval_empty', context={'stage': 'minmax', **reference_context(target_ref=target_id)})
         out.at[index, 'interval_width'] = upper_value - lower_value
         interval = PublicationInterval(
             lower_value,

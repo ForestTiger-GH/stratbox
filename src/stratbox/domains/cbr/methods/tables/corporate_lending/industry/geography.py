@@ -1,6 +1,9 @@
 """Published industry geography layout, aliases and source-row validation."""
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
+
 import re
 from dataclasses import replace
 
@@ -167,10 +170,7 @@ def build_cbr_0105a_debt_corp_region_specs(
 ) -> tuple[Cbr0105ADebtCorpRegionSpec, ...]:
     """Строго сопоставляет 96 географических строк с локальным реестром серии."""
     if len(source_names) != CBR_0105A_DEBT_CORP_EXPECTED_REGION_COUNT:
-        raise ValueError(
-            "01_05_A_Debt_corp geographic row count changed: "
-            f"expected={CBR_0105A_DEBT_CORP_EXPECTED_REGION_COUNT}, actual={len(source_names)}"
-        )
+        raise StratboxValueError('cbr.industry_geography_invalid', context={'condition': 'row_count', 'expected_count': CBR_0105A_DEBT_CORP_EXPECTED_REGION_COUNT, 'actual_count': len(source_names)})
 
     out: list[Cbr0105ADebtCorpRegionSpec] = []
     for raw_name, reference in zip(
@@ -186,10 +186,6 @@ def build_cbr_0105a_debt_corp_region_specs(
             for alias in _CBR_0105A_DEBT_CORP_SOURCE_ALIASES_BY_ORDER.get(reference.order, ())
         )
         if actual not in allowed:
-            raise ValueError(
-                "01_05_A_Debt_corp geographic label changed without an explicit local alias: "
-                f"order={reference.order}, expected={reference.canonical_name!r}, "
-                f"actual={source_name!r}"
-            )
+            raise StratboxValueError('cbr.industry_geography_invalid', context={'condition': 'label_unreviewed', 'row': reference.order, **reference_context(expected_ref=reference.canonical_name, actual_ref=source_name)})
         out.append(replace(reference, source_name=source_name))
     return tuple(out)

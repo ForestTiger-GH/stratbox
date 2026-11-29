@@ -1,6 +1,8 @@
 """Семантический парсер книг Банка России ``01_05_A_Debt_corp``."""
 
 from __future__ import annotations
+
+from stratbox.shared.errors.context import reference_context, safe_reference
 from stratbox.shared.errors import StratboxValueError
 
 import re
@@ -46,8 +48,13 @@ def _report_date_from_cell(value: object) -> str:
     text = str(value or "").replace("\xa0", " ")
     match = _REPORT_DATE_RE.search(text)
     if not match:
-        raise ValueError(f"01_05_A_Debt_corp report date is not found in row 2: {value!r}")
-    return date(int(match.group(3)), int(match.group(2)), int(match.group(1))).isoformat()
+        raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'report_date_missing', 'series': 'debt', 'cell': 'A2', **reference_context(value_ref=value)})
+    try:
+        return date(int(match.group(3)), int(match.group(2)), int(match.group(1))).isoformat()
+    except ValueError as error:
+        raise StratboxValueError('cbr.corporate_table_invalid', context={
+            'condition': 'report_date_invalid', 'series': 'debt', 'cell': 'A2',
+            **reference_context(value_ref=value)}) from error
 
 
 def _build_validation_issues(
@@ -176,7 +183,7 @@ def parse_cbr_0105a_debt_corp_excel_bytes(
     identity = file_bytes if isinstance(file_bytes, ByteIdentity) else ByteIdentity.of(file_bytes)
     digest = identity.sha256
     if source_sha256 is not None and source_sha256 != digest:
-        raise ValueError("Source workbook digest mismatch")
+        raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'digest_mismatch', 'series': 'debt', 'actual_sha256': digest, **reference_context(expected_sha256=source_sha256)})
 
     workbook = None
     if decoded is None:
@@ -193,7 +200,7 @@ def parse_cbr_0105a_debt_corp_excel_bytes(
         sheets = decoded_sheets(decoded, file_bytes, checkpoint=checkpoint)
     try:
         if not sheets:
-            raise ValueError("01_05_A_Debt_corp workbook has no worksheets")
+            raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'sheets_empty', 'series': 'debt', 'actual_count': len(sheets)})
 
         records: list[dict[str, object]] = []
         validation_rows: list[tuple] | None = [] if selected_set is not None else None
@@ -214,22 +221,15 @@ def parse_cbr_0105a_debt_corp_excel_bytes(
                 continue
             sheet_rows = _sheet_rows(rows, first, checkpoint=checkpoint)
             if len(sheet_rows) < 4:
-                raise ValueError(f"01_05_A_Debt_corp sheet is too short: {sheet_name!r}")
+                raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'sheet_short', 'series': 'debt', 'actual_count': len(sheet_rows), 'expected_count': 4, **reference_context(sheet_ref=sheet_name)})
             if sheet_spec.code in seen_sheet_codes:
-                raise ValueError(
-                    "Duplicate semantic sheet in 01_05_A_Debt_corp workbook: "
-                    f"code={sheet_spec.code!r}, sheet={sheet_name!r}"
-                )
+                raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'sheet_duplicate', 'series': 'debt', 'indicator': sheet_spec.code, **reference_context(sheet_ref=sheet_name)})
             seen_sheet_codes.add(sheet_spec.code)
             parsed_sheet_specs.append(sheet_spec)
 
             sheet_date = _report_date_from_cell(sheet_rows[1][0] if sheet_rows[1] else None)
             if sheet_date != filename_date:
-                raise ValueError(
-                    "01_05_A_Debt_corp date mismatch between filename and sheet: "
-                    f"source_name={source_name!r}, filename_date={filename_date}, "
-                    f"sheet={sheet_name!r}, sheet_date={sheet_date}"
-                )
+                raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'report_date_mismatch', 'series': 'debt', 'expected_date': filename_date, 'actual_date': sheet_date, **reference_context(source_ref=source_name, sheet_ref=sheet_name)})
 
             _check_published_unit(sheet_title)
             header_cells, current_industries, unmapped = select_industry_headers(
@@ -304,11 +304,7 @@ def parse_cbr_0105a_debt_corp_excel_bytes(
 
         expected_sheet_codes = {spec.code for spec in CBR_0105A_DEBT_CORP_SHEET_SPECS}
         if seen_sheet_codes != expected_sheet_codes:
-            raise ValueError(
-                "01_05_A_Debt_corp workbook must contain six semantic sheets: "
-                f"missing={sorted(expected_sheet_codes - seen_sheet_codes)}, "
-                f"unexpected={sorted(seen_sheet_codes - expected_sheet_codes)}"
-            )
+            raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'sheet_set', 'series': 'debt', 'expected_count': len(expected_sheet_codes), 'actual_count': len(seen_sheet_codes), 'missing': tuple(sorted(expected_sheet_codes-seen_sheet_codes)), 'unexpected': tuple(sorted(seen_sheet_codes-expected_sheet_codes))})
         assert industries is not None and common_regions is not None
 
         df_stream = pd.DataFrame.from_records(records, columns=STREAM_COLUMNS)
@@ -326,10 +322,7 @@ def parse_cbr_0105a_debt_corp_excel_bytes(
         duplicate_columns = ["region_code", "industry_code", "measure", "currency_scope"]
         duplicate_count = int(checked.duplicated(duplicate_columns, keep=False).sum())
         if duplicate_count:
-            raise ValueError(
-                "Duplicate observations in 01_05_A_Debt_corp stream: "
-                f"duplicate_rows={duplicate_count}"
-            )
+            raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'observation_duplicate', 'series': 'debt', 'actual_count': duplicate_count})
 
         df_stream = df_stream.sort_values(
             ["report_date", "sheet_order", "region_order", "industry_order"],

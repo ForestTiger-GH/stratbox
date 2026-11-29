@@ -14,8 +14,9 @@ _TYPE_ID = re.compile(r"[a-z][a-z0-9_.-]{0,191}\Z", re.ASCII)
 class CodecError(StratboxValueError):
     """A bounded, machine-readable failure of the portable value contract."""
 
-    def __init__(self, code, *, type_id=None, schema=None):
-        context = {key: value for key, value in (("type_id", type_id), ("schema", schema))
+    def __init__(self, code, *, type_id=None, schema=None, failure_kind=None):
+        context = {key: value for key, value in (("type_id", type_id), ("schema", schema),
+                                               ("failure_kind", failure_kind))
                    if isinstance(value, (str, int)) and len(str(value)) <= 192}
         super().__init__(code, context=context)
 

@@ -11,7 +11,17 @@ from stratbox.core.runtime.providers import default_filestore
 from stratbox.core.storage.filestore.ports import FileVersionReader
 from stratbox.shared.identity import ByteIdentity, canonical_manifest_bytes
 from stratbox.shared.evidence import StoredBytesReceipt
+from stratbox.shared.errors import StratboxError
 from stratbox.core.limits import BudgetMeter
+
+
+class StorageWriteFailure(StratboxError, OSError):
+    """An explicit storage receipt refused or could not confirm the write."""
+
+    def __init__(self, receipt: StoredBytesReceipt):
+        self.receipt = receipt
+        super().__init__(receipt.diagnostic_code or 'storage.rejected',
+            outcome='unknown' if receipt.status == 'unknown' else 'failed')
 
 
 class OutputBuffer(BytesIO):
@@ -178,7 +188,7 @@ def write_bytes(
         mode="best_effort_verified",
     )
     if result.status not in {"stored", "already_present"}:
-        raise OSError(result.diagnostic_code)
+        raise StorageWriteFailure(result)
     return result
 
 

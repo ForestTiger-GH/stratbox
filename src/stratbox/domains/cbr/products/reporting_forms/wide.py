@@ -9,6 +9,8 @@
 from __future__ import annotations
 
 import pandas as pd
+from stratbox.shared.errors import StratboxRuntimeError
+from stratbox.shared.errors.context import safe_reference
 
 
 def build_wide_table(
@@ -29,12 +31,15 @@ def build_wide_table(
     название используются только как отображаемые атрибуты.
     """
     if len(df_long) == 0:
-        raise RuntimeError("df_long is empty; cannot build wide table.")
+        raise StratboxRuntimeError('cbr.form_product_rows_empty')
 
     required = {date_col, bank_col, indicator_id_col, indicator_col, value_col}
     missing = required - set(df_long.columns)
     if missing:
-        raise RuntimeError(f"df_long missing required wide columns: {sorted(missing)}")
+        raise StratboxRuntimeError('cbr.form_product_columns_missing', context={
+            'missing_count': len(missing),
+            'missing_columns': tuple(reference for value in sorted(missing)
+                if (reference := safe_reference(value)) is not None)})
 
     work = df_long.copy()
     if code_col not in work.columns:
@@ -45,11 +50,8 @@ def build_wide_table(
         keep=False,
     )
     if duplicate_mask.any():
-        sample = work.loc[
-            duplicate_mask,
-            [indicator_id_col, bank_col, date_col],
-        ].head(10)
-        raise RuntimeError(f"Duplicate long keys before wide pivot: {sample.to_dict('records')}")
+        raise StratboxRuntimeError('cbr.form_product_keys_duplicate',
+            context={'duplicate_count': int(duplicate_mask.sum())})
 
     date_cols = sorted(
         work[date_col].astype(str).unique().tolist(),

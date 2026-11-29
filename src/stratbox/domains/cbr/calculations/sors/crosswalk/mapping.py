@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError
+from stratbox.shared.errors.context import reference_context
+
 import importlib.resources as resources
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -66,25 +69,25 @@ def validate_mapping_fingerprint(mapping_fingerprint: str | None = None) -> dict
     manifest = read_crosswalk_manifest()
     actual = manifest["mapping_fingerprint"]
     if mapping_fingerprint is not None and mapping_fingerprint != actual:
-        raise ValueError("SORS crosswalk content fingerprint mismatch")
+        raise StratboxValueError('sors.crosswalk_mapping_identity_mismatch', context=reference_context(expected_ref=mapping_fingerprint, observed_ref=actual))
     return manifest
 
 
 def read_legacy_atoms() -> pd.DataFrame:
     out = _read_csv('legacy_atoms.csv')
     if out['atom_code'].duplicated().any():
-        raise ValueError('Duplicate legacy atom codes')
+        raise StratboxValueError('sors.crosswalk_atoms_duplicate', context={'duplicate_count': int(out['atom_code'].duplicated(keep=False).sum())})
     return out
 
 
 def read_legacy_membership() -> pd.DataFrame:
     out = _read_csv('legacy_node_membership.csv')
     if out.duplicated(['node_code', 'atom_code']).any():
-        raise ValueError('Duplicate legacy node/atom memberships')
+        raise StratboxValueError('sors.crosswalk_memberships_duplicate', context={'duplicate_count': int(out.duplicated(['node_code', 'atom_code'], keep=False).sum())})
     atoms = set(read_legacy_atoms()['atom_code'].astype(str))
     unknown = sorted(set(out['atom_code'].astype(str)) - atoms)
     if unknown:
-        raise ValueError(f'Legacy membership contains unknown atoms: {unknown}')
+        raise StratboxValueError('sors.crosswalk_atom_unknown', context={'relation': 'membership', 'unknown_count': len(unknown)})
     return out
 
 
@@ -95,7 +98,7 @@ def _expand_codes(spec: str, valid: set[str]) -> tuple[str, ...]:
         if match:
             lo, hi = map(int, match.groups())
             if lo > hi:
-                raise ValueError(f'Invalid OKVED2 range: {token!r}')
+                raise StratboxValueError('sors.crosswalk_class_range_invalid', context={'lower': lo, 'upper': hi})
             result.extend(
                 f'{value:02d}'
                 for value in range(lo, hi + 1)
@@ -104,10 +107,10 @@ def _expand_codes(spec: str, valid: set[str]) -> tuple[str, ...]:
         elif token in valid:
             result.append(token)
         else:
-            raise ValueError(f'Unknown OKVED2 class in crosswalk mapping: {token!r}')
+            raise StratboxValueError('sors.crosswalk_class_unknown', context=reference_context(class_ref=token))
     expanded = tuple(dict.fromkeys(result))
     if not expanded:
-        raise ValueError(f'Crosswalk class specification is empty: {spec!r}')
+        raise StratboxValueError('sors.crosswalk_class_selection_empty', context=reference_context(selection_ref=spec))
     return expanded
 
 
@@ -115,7 +118,7 @@ def read_crosswalk_scenarios(mapping_fingerprint: str) -> tuple[str, ...]:
     manifest = validate_mapping_fingerprint(mapping_fingerprint)
     scenarios = tuple(str(value) for value in manifest.get('scenario_ids', ()))
     if not scenarios:
-        raise ValueError('Crosswalk manifest contains no scenarios')
+        raise StratboxValueError('sors.crosswalk_scenarios_empty', context={})
     return scenarios
 
 
@@ -128,25 +131,22 @@ def read_atom_class_edges(
     mapping_fingerprint = manifest['mapping_fingerprint']
     known_scenarios = set(str(value) for value in manifest.get('scenario_ids', ()))
     if scenario_id not in known_scenarios:
-        raise ValueError(
-            f'Unknown SORS crosswalk scenario {scenario_id!r}; '
-            f'expected one of {sorted(known_scenarios)}'
-        )
+        raise StratboxValueError('sors.crosswalk_unknown_scenario', context={'expected_count': len(known_scenarios), **reference_context(scenario_ref=scenario_id)})
 
     source = _read_csv('atom_class_edges.csv')
     source = source[source['scenario_id'].astype(str).eq(scenario_id)].copy()
     if source.empty:
-        raise ValueError(f'Crosswalk scenario {scenario_id!r} contains no edges')
+        raise StratboxValueError('sors.crosswalk_edges_empty', context=reference_context(scenario_ref=scenario_id))
 
     atoms = read_legacy_atoms()
     atom_types = atoms.set_index('atom_code')['atom_type'].astype(str).to_dict()
     unknown_atoms = sorted(set(source['atom_code'].astype(str)) - set(atom_types))
     if unknown_atoms:
-        raise ValueError(f'Crosswalk contains unknown legacy atoms: {unknown_atoms}')
+        raise StratboxValueError('sors.crosswalk_atom_unknown', context={'relation': 'scenario', 'unknown_count': len(unknown_atoms), **reference_context(scenario_ref=scenario_id)})
     duplicate_atoms = source['atom_code'].astype(str).duplicated()
     if duplicate_atoms.any():
         values = sorted(source.loc[duplicate_atoms, 'atom_code'].astype(str).unique())
-        raise ValueError(f'Crosswalk scenario has duplicate atom specifications: {values}')
+        raise StratboxValueError('sors.crosswalk_atom_specification_duplicate', context={'duplicate_count': len(values), **reference_context(scenario_ref=scenario_id)})
 
     valid_classes = set(okved2_classes['class_code'].astype(str))
     records: list[dict[str, object]] = []
@@ -168,26 +168,24 @@ def read_atom_class_edges(
             )
     out = pd.DataFrame(records)
     if out.duplicated(['atom_code', 'class_code']).any():
-        raise ValueError('Crosswalk scenario contains duplicate atom/class edges')
+        raise StratboxValueError('sors.crosswalk_edges_duplicate', context={'duplicate_count': int(out.duplicated(['atom_code', 'class_code'], keep=False).sum()), **reference_context(scenario_ref=scenario_id)})
 
     represented_atoms = set(out['atom_code'].astype(str))
     missing_atoms = sorted(set(atom_types) - represented_atoms)
     if missing_atoms:
-        raise ValueError(f'Crosswalk scenario omits legacy atoms: {missing_atoms}')
+        raise StratboxValueError('sors.crosswalk_atoms_missing', context={'missing_count': len(missing_atoms), **reference_context(scenario_ref=scenario_id)})
     represented_classes = set(out['class_code'].astype(str))
     missing_classes = sorted(valid_classes - represented_classes)
     if missing_classes:
-        raise ValueError(f'Crosswalk scenario omits OKVED2 classes: {missing_classes}')
+        raise StratboxValueError('sors.crosswalk_classes_missing', context={'missing_count': len(missing_classes), **reference_context(scenario_ref=scenario_id)})
 
     technical = out[out['atom_type'].eq('technical_use_category')]
     economic = out[~out['atom_type'].eq('technical_use_category')]
     for atom_code, group in economic.groupby('atom_code', sort=False):
         if len(group) == len(valid_classes):
-            raise ValueError(
-                f'Economic atom {atom_code!r} is an unrestricted universal fallback'
-            )
+            raise StratboxValueError('sors.crosswalk_unrestricted_economic_atom', context=reference_context(scenario_ref=scenario_id, atom_ref=atom_code))
     if technical.empty:
-        raise ValueError('Crosswalk scenario must explicitly represent technical mass')
+        raise StratboxValueError('sors.crosswalk_technical_mass_missing', context=reference_context(scenario_ref=scenario_id))
 
     atom_order = {
         code: position

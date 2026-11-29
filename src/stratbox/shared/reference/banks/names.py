@@ -2,6 +2,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from typing import Mapping, Literal
 import re
 
@@ -16,12 +17,12 @@ def normalize_bank_spelling(name, placement: str='omit', case_mode: str='upper',
     except ImportError:
         HAS_PD = False
         pd = None
-    if placement not in {'left', 'right', 'omit'}:
-        raise ValueError("placement: 'left' | 'right' | 'omit'")
-    if case_mode not in {'upper', 'preserve'}:
-        raise ValueError("case_mode: 'upper' | 'preserve'")
-    if drop_bank not in {'keep', 'left', 'right', 'both'}:
-        raise ValueError("drop_bank: 'keep' | 'left' | 'right' | 'both'")
+    if not isinstance(placement, str) or placement not in {'left', 'right', 'omit'}:
+        raise StratboxValueError('reference.banks_invalid', context={'condition': 'name_option', 'field': 'placement'})
+    if not isinstance(case_mode, str) or case_mode not in {'upper', 'preserve'}:
+        raise StratboxValueError('reference.banks_invalid', context={'condition': 'name_option', 'field': 'case_mode'})
+    if not isinstance(drop_bank, str) or drop_bank not in {'keep', 'left', 'right', 'both'}:
+        raise StratboxValueError('reference.banks_invalid', context={'condition': 'name_option', 'field': 'drop_bank'})
     ORDERED_TAGS = ['ПАО', 'АО', 'ОАО', 'ООО', 'ЗАО', 'НКО-ЦК', 'НКО', 'АКБ', 'КБ', 'КИНБ', 'АБ', 'МАБ', 'МБО', 'МБ']
     DASHES = '\\u2010\\u2011\\u2012\\u2013\\u2014\\u2015\\u2212\\uFE58\\uFE63\\uFF0D'
     SPACES = '\\u00A0\\u2000-\\u200B\\u202F\\u205F\\u3000'
@@ -135,7 +136,7 @@ def normalize_bank_name(name, placement: str='omit', case_mode: str='upper', dro
 
 def resolve_bank_name(value: str, *, aliases: Mapping[str, str], policy_content_id: str | None=None, placement: str='omit', case_mode: str='upper', drop_bank: str='left') -> BankNameResolution:
     if not isinstance(value, str):
-        raise TypeError('Bank name must be a string')
+        raise StratboxTypeError('reference.banks_invalid', context={'condition': 'name_type'})
     key = normalize_bank_spelling(value, placement, case_mode, drop_bank)
     displayed = normalize_bank_name(value, placement, case_mode, drop_bank, aliases=aliases)
     admitted = aliases is not None and (key in aliases or key in aliases.values())

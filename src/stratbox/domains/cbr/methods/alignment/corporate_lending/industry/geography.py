@@ -1,5 +1,8 @@
 """Cross-release geography normalization for the shared industry layout."""
 from __future__ import annotations
+
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
 from dataclasses import replace
 from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustryRegionSpec as Cbr0105ADebtCorpRegionSpec
 from stratbox.domains.cbr.methods.tables.corporate_lending.debt.contracts import ParsedCbr0105ADebtCorpFile
@@ -11,22 +14,14 @@ def _validate_layout_compatible(
     current_date: str,
 ) -> None:
     if len(current) != len(CBR_0105A_DEBT_CORP_REGION_LAYOUT):
-        raise ValueError(
-            "01_05_A_Debt_corp geographic layout changed: "
-            f"date={current_date}, rows={len(current)}, "
-            f"expected={len(CBR_0105A_DEBT_CORP_REGION_LAYOUT)}"
-        )
+        raise StratboxValueError('cbr.industry_geography_invalid', context={'condition': 'alignment_count', 'actual_count': len(current), 'expected_count': len(CBR_0105A_DEBT_CORP_REGION_LAYOUT), **reference_context(report_date=current_date)})
     for actual, reference in zip(current, CBR_0105A_DEBT_CORP_REGION_LAYOUT, strict=True):
         if (
             actual.code != reference.code
             or actual.order != reference.order
             or actual.region_kind != reference.region_kind
         ):
-            raise ValueError(
-                "01_05_A_Debt_corp geographic structure changed: "
-                f"date={current_date}, order={actual.order}, code={actual.code!r}, "
-                f"kind={actual.region_kind!r}"
-            )
+            raise StratboxValueError('cbr.industry_geography_invalid', context={'condition': 'alignment_structure', 'row': actual.order, **reference_context(report_date=current_date, actual_ref=actual.code, expected_ref=reference.code, actual_kind=actual.region_kind, expected_kind=reference.region_kind)})
 
 
 def normalize_cbr_0105a_debt_corp_regions_to_latest(

@@ -1,5 +1,6 @@
 """Separate escrow table geometry from source-local numerical interpretation."""
 from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -63,7 +64,11 @@ def interpret(inputs, settings, context):
         raise StratboxValueError("cbr.escrow_table_evidence_required")
     parameters = issue_parameters(inputs, context, tables.issue_id)
     observed = str(parameters.get("as_of") or parameters.get("issue_id") or tables.issue_id)
-    date.fromisoformat(observed)
+    try:
+        date.fromisoformat(observed)
+    except ValueError as error:
+        raise StratboxValueError('cbr.escrow_source_invalid', context={
+            'condition': 'date_invalid', **reference_context(value_ref=observed)}) from error
     output, findings, unmapped = [], set(), set()
     for table in tables.tables:
         columns, unknown = probe_indicator_columns(table.headers, allow_unknown=True)

@@ -17,17 +17,12 @@ from typing import Iterable
 
 from stratbox.core.storage.filestore.ports import FileStore
 from stratbox.core.storage.bytes import read_bytes, write_bytes
+from stratbox.core.runtime.dependencies import require_extra
 
 
 def read_text(path: str, store: FileStore | None = None) -> str:
     """Читает PPTX и возвращает весь текст (по слайдам)."""
-    try:
-        from pptx import Presentation  # type: ignore
-    except Exception as e:
-        raise ImportError(
-            "PPTX support requires optional dependency 'python-pptx'. "
-            "Install: pip install python-pptx"
-        ) from e
+    Presentation = require_extra('pptx', 'documents').Presentation
 
     data = read_bytes(path, store=store)
     bio = BytesIO(data)
@@ -52,13 +47,7 @@ def write_text(path: str, titles: Iterable[str], store: FileStore | None = None)
 
     Это заготовка для быстрых прототипов.
     """
-    try:
-        from pptx import Presentation  # type: ignore
-    except Exception as e:
-        raise ImportError(
-            "PPTX support requires optional dependency 'python-pptx'. "
-            "Install: pip install python-pptx"
-        ) from e
+    Presentation = require_extra('pptx', 'documents').Presentation
 
     pres = Presentation()
     layout = pres.slide_layouts[0]  # Title Slide

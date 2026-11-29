@@ -13,8 +13,10 @@ from stratbox.domains.cbr.calculations.sors.linear.highs import _load_highs
 
 def test_solver_has_no_scipy_internal_fallback(monkeypatch) -> None:
     monkeypatch.setitem(sys.modules, 'highspy', None)
-    with pytest.raises(SorsSolverDependencyError, match='official HiGHS'):
+    with pytest.raises(SorsSolverDependencyError) as caught:
         _load_highs()
+    assert caught.value.code == 'provider.optional_dependency_missing'
+    assert dict(caught.value.context) == {'module': 'highspy', 'extra': 'sors-restoration'}
 
 
 def test_crosswalk_solver_unavailable_returns_nonaccepted_result(

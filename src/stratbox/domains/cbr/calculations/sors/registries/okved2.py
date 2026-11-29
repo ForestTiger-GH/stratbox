@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError, StratboxTypeError, StratboxKeyError
+from stratbox.domains.cbr.calculations.sors._diagnostics import diagnostic_context
+
 import re
 
 import pandas as pd
@@ -66,7 +69,7 @@ def read_okved2_classes(*, inputs=None) -> pd.DataFrame:
         if exact.empty:
             exact = source[source['code'].str.startswith(f'{code}.')]
         if exact.empty:
-            raise ValueError(f'OKVED2 registry has no record for class {code}')
+            raise StratboxValueError('sors.okved_class_missing', context=diagnostic_context(references={'class_ref': code}))
         row = exact.iloc[0]
         records.append(
             {
@@ -78,7 +81,7 @@ def read_okved2_classes(*, inputs=None) -> pd.DataFrame:
         )
     out = pd.DataFrame(records)
     if len(out) != 88:
-        raise ValueError(f'Expected 88 OKVED2 classes, got {len(out)}')
+        raise StratboxValueError('sors.okved_class_count', context=diagnostic_context(numbers={'expected_count': 88, 'actual_count': len(out)}))
     section_order = {
         code: order
         for order, code in enumerate(dict.fromkeys(out['section_code'].astype(str)), start=1)
@@ -89,5 +92,5 @@ def read_okved2_classes(*, inputs=None) -> pd.DataFrame:
         missing = sorted(
             out.loc[out['section_name'].isna(), 'section_code'].astype(str).unique()
         )
-        raise ValueError(f'Unknown OKVED2 section codes: {missing}')
+        raise StratboxValueError('sors.okved_section_unknown', context=diagnostic_context(numbers={'missing_count': len(missing)}, sequences={'unknown_section_refs': missing}))
     return out

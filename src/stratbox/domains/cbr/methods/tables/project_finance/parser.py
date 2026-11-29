@@ -6,6 +6,9 @@ non-numeric tokens and formulas remain explicit cells rather than disappearing.
 """
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context, safe_reference
+
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
@@ -78,7 +81,7 @@ def _find_header_row(sheet_df: pd.DataFrame) -> tuple[int, list[object]]:
         resolved, _ = probe_indicator_columns(row_values, allow_unknown=True)
         if len(resolved) >= _HEADER_MIN_PROBE_RECOGNIZED:
             return row_index, row_values
-    raise ValueError(f"Escrow header is unresolved: {HEADER_SUBJECT_REQUIRED_TOKENS}")
+    raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'header_unresolved', 'actual_count': len(sheet_df), 'minimum_count': _HEADER_MIN_PROBE_RECOGNIZED})
 
 
 def _select_sheet_with_header(file_bytes: bytes, *, decoded=None) -> tuple[str, pd.DataFrame, int, list[object]]:
@@ -92,7 +95,7 @@ def _select_sheet_with_header(file_bytes: bytes, *, decoded=None) -> tuple[str, 
             except ValueError:
                 continue
             return name, frame, header_row, values
-        raise ValueError('Escrow sheet with a supported header is not found')
+        raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'sheet_unresolved', 'actual_count': len(sheets)})
     workbook = load_workbook(BytesIO(file_bytes), read_only=True, data_only=False)
     try:
         for name in sorted(workbook.sheetnames, key=lambda value: (0 if "регион" in value.lower() else 1, value.lower())):
@@ -105,7 +108,7 @@ def _select_sheet_with_header(file_bytes: bytes, *, decoded=None) -> tuple[str, 
             return name, frame, header_row, values
     finally:
         workbook.close()
-    raise ValueError("Escrow sheet with a supported header is not found")
+    raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'sheet_unresolved', 'actual_count': len(workbook.sheetnames)})
 
 
 def _build_rows_frame(rows) -> pd.DataFrame:
@@ -118,8 +121,12 @@ def _build_rows_frame(rows) -> pd.DataFrame:
 def parse_escrow_excel_bytes(file_bytes: bytes, *, source_name: str, as_of: str | None = None, decoded=None) -> ParsedEscrowFile:
     file_date = as_of if as_of is not None else extract_date_from_filename(source_name)
     if file_date is None:
-        raise ValueError("Escrow observation date is required")
-    date.fromisoformat(file_date)
+        raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'date_required', **reference_context(source_ref=source_name)})
+    try:
+        date.fromisoformat(file_date)
+    except (TypeError, ValueError) as error:
+        raise StratboxValueError('cbr.escrow_source_invalid', context={
+            'condition': 'date_invalid', **reference_context(value_ref=file_date, source_ref=source_name)}) from error
     sheet_name, sheet_df, header_row, headers = _select_sheet_with_header(file_bytes, decoded=decoded)
     columns, unknown = probe_indicator_columns(headers, allow_unknown=True)
     data = sheet_df.iloc[header_row + 1:].reset_index(drop=True)

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError
+from stratbox.shared.errors.context import reference_context
+
 from dataclasses import dataclass
 from math import inf, isfinite
 
@@ -72,7 +75,7 @@ class _SparseBuilder:
         if not row:
             if solver_lower <= 0.0 <= solver_upper:
                 return
-            raise ValueError(f'Empty crosswalk constraint is inconsistent: {meta}')
+            raise StratboxValueError('sors.crosswalk_empty_constraint_inconsistent', context=reference_context(constraint_ref=meta.get('constraint_id')))
         self.rows.append(row)
         self.lower.append(float(solver_lower))
         self.upper.append(float(solver_upper))
@@ -217,9 +220,7 @@ class CrosswalkProblemBuilder(_SparseBuilder):
             required = {'region_code', 'class_code', 'component'}
             missing = required - set(components_grid.columns)
             if missing:
-                raise ValueError(
-                    f'Strict component grid is missing columns: {sorted(missing)}'
-                )
+                raise StratboxValueError('sors.crosswalk_component_columns_missing', context={'missing_columns': tuple(sorted(missing))})
             self.strict_bounds = components_grid.set_index(
                 ['region_code', 'class_code', 'component']
             )
@@ -345,10 +346,7 @@ class CrosswalkProblemBuilder(_SparseBuilder):
             for row in frame.itertuples(index=False):
                 activity_code = str(row.activity_code)
                 if activity_code not in self.node_atoms:
-                    raise ValueError(
-                        f'Legacy publication node {activity_code!r} is absent from '
-                        'the atom membership registry'
-                    )
+                    raise StratboxValueError('sors.crosswalk_legacy_node_unknown', context=reference_context(node_ref=activity_code))
                 if str(row.source_series) == '01_05_A':
                     regions = self.geo_members[str(row.geography_node_id)]
                 else:
