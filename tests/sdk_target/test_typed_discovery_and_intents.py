@@ -51,6 +51,27 @@ def test_action_description_is_complete_without_handlers_or_sensitive_options():
         assert 'method_reference' not in repr(view)
 
 
+def test_compact_contract_identity_preserves_paged_diagnostic_descriptions():
+    definition = command(direct_errors=(ErrorRef('http.forbidden'), ErrorRef('http.timeout')))
+    operation = OperationDefinition('operation.test.diagnostic_description',
+        outputs={'value': PortContract('integer', int)}, direct_errors=(ErrorRef('graph.cycle'),),
+        body=GraphBody((Call('one', definition.id, {'value': 1}),), {'value': OutputRef('one', 'value')}))
+    with client(definition, operation) as box:
+        contract = box.snapshot.contract_for(operation.id).diagnostic_contract
+        assert contract.fingerprint
+        first, second = (box.describe(operation.id, offset=offset, limit=1) for offset in (0, 1))
+        assert first['direct_errors']['entries'] == ['graph.cycle']
+        assert first['contract']['transitive_errors']['entries'] == ['http.forbidden']
+        assert second['contract']['transitive_errors']['entries'] == ['http.timeout']
+        assert first['contract']['transitive_errors']['total'] == 2
+        for offset, page in enumerate((first, second)):
+            system = page['contract']['system_errors']
+            assert system['entries'] == [contract.system_errors[offset].code]
+            assert system['total'] == len(contract.system_errors)
+            assert system['truncated'] and system['next_offset'] == offset + 1
+        assert box._session is None
+
+
 def test_plan_details_and_error_metadata_offer_explicit_pages():
     definition = command()
     operation = OperationDefinition('operation.test.machine',

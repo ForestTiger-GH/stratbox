@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from enum import Enum
+from hashlib import sha256
 import json
 import re
 from types import MappingProxyType
@@ -199,6 +200,42 @@ class DiagnosticContract:
         for name in ("direct_errors", "transitive_errors", "system_errors"):
             object.__setattr__(self, name, error_refs(getattr(self, name)))
         object.__setattr__(self, "dynamic_actions", tuple(sorted(set(self.dynamic_actions))))
+
+    @property
+    def fingerprint(self):
+        """Exact content identity without expanding each reference into a tree.
+
+        The identity is recomputed from the stored sequences, including their
+        partition and order. No cached digest can hide a changed reference.
+        Foreign subclasses or mutable values use structural canonicalization
+        instead; they must never bypass metadata ownership through this token.
+        """
+        names = ("direct_errors", "transitive_errors", "system_errors", "dynamic_actions")
+        if (type(self) is not DiagnosticContract
+                or tuple(DiagnosticContract.__dataclass_fields__) != names
+                or tuple(ErrorRef.__dataclass_fields__) != ("code",)):
+            return None
+        digest = sha256(b"stratbox.diagnostic-contract.sha256/1\0")
+        for name in names:
+            values = getattr(self, name)
+            if type(values) is not tuple:
+                return None
+            digest.update(name.encode("ascii") + b"\0")
+            digest.update(len(values).to_bytes(8, "big"))
+            for value in values:
+                if name != "dynamic_actions":
+                    if type(value) is not ErrorRef:
+                        return None
+                    value = value.code
+                if type(value) is not str:
+                    return None
+                try:
+                    payload = value.encode("utf-8")
+                except UnicodeEncodeError:
+                    return None
+                digest.update(len(payload).to_bytes(8, "big"))
+                digest.update(payload)
+        return digest.hexdigest()
 
     @property
     def allowed_codes(self):
