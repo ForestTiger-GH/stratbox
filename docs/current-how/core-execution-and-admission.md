@@ -107,6 +107,38 @@ step. Catalog correspondence and plan seals cover this policy and the selected
 method qualification. Physical sharing preserves every additional input and
 the settings of specialized methods. Rebinding applies only to the admitted
 material/evidence types; it never rewrites arbitrary output objects.
+Physical keys also retain the carrier's access authority: immutable references
+bind their provider, scope, location, guarantee, effect and accepted-use IDs;
+staged references bind their scope, session and stage IDs. Buffered bytes cannot
+make an unconfirmed retained reference or a foreign stage readable through a
+cached decode. An unavailable sealed physical identity declines sharing.
+
+Semantic work identity includes the selected input qualification: exact source
+and certificate identities, trust restrictions, producer/processing basis,
+component selections and ambiguous evidence. One immutable input snapshot serves
+the reuse decision, physical invocation and logical acceptance, and its lifetime
+ends with the task. Equal qualifications can share work without conflating their
+separate accepted occurrences.
+For shareable semantic invocations, `accepted_input()` exposes only the bounded
+qualification fields represented by that key. Occurrence IDs, raw journal facts
+and containing-component indexes remain internal. Effectful/nonshared invocations
+can retain the complete accepted-use record for operations such as retention.
+
+An unqualified `material_binding` implementation receives neutral qualification
+ports: `accepted_input()` returns no record and evidence verifiers return false.
+The same applies to unqualified acquisition whose request is its sole input.
+Logical acceptance then binds each consumer's actual evidence separately.
+Qualified methods retain full input identity and their actual qualification
+view, including source attribution. Acquisition with additional inputs, such as
+a retained representation, also retains its semantic view.
+
+An ambient source-state provider supplies mutable proof answers without an
+immutable global read revision. Semantic work using this context therefore
+executes independently; physical neutral work remains shareable. The provider's
+object identity is insufficient proof that its answers are unchanged.
+`ReuseContract(deterministic=True, shareable=True)` also requires handlers to
+keep invocation-specific run, task and accepted-occurrence IDs out of result
+data. Handlers whose results depend on those IDs opt out of sharing.
 
 Each accepted occurrence has its own logical use ID. Equal payload content is
 a secondary search key. Explicit references select the producing task/output
@@ -121,7 +153,8 @@ remaining candidate from becoming available, and preserves actual effects.
 The failed terminal result follows the journal-failure visibility contract.
 Cancellation is rechecked after every unlocked required append.
 
-New output facts carry `output_authority_epoch`, `producer_authority` and
+New accepted-value facts eligible for source-state projection carry
+`output_authority_epoch`, `producer_authority` and
 `producer_action_id`. Source-state replay uses this recorded authority, including
 explicit `none`. Historical facts without these fields retain their frozen
 historical interpretation; the current action catalog cannot upgrade them.

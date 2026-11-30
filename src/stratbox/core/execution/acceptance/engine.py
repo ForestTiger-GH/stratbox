@@ -15,11 +15,12 @@ class Acceptance:
         self.settings, self.record, self.pinned, self.source_state = settings, record, pinned, source_state
         self.records = AcceptedIndex()
 
-    def snapshot_for(self, run, task):
-        return snapshot_inputs(self.records, self.values, run, task)
+    def snapshot_for(self, run, task, inputs=None):
+        return task.accepted_snapshot if task.accepted_snapshot is not None else snapshot_inputs(
+            self.records, self.values, run, task, inputs)
 
     def input_keys(self, run, task, inputs):
-        return {record['id'] for record in snapshot_inputs(self.records, self.values, run, task, inputs).records}
+        return {record['id'] for record in self.snapshot_for(run, task, inputs).records}
 
     def result_keys(self, run, outputs):
         references = getattr(run.plan, 'outputs', {})
@@ -95,15 +96,27 @@ class Acceptance:
 
 
     def reserve(self,task,outputs):
-        incoming = {record['id'] for name, record in task.output_records.items() if name in outputs}
-        needed = max(0,len(self.records)+len(incoming-self.records.keys())-self.settings.max_accepted_values)
-        if needed:
-            pinned = set(incoming)
+        incoming = {record['id']: record for name, record in task.output_records.items() if name in outputs}
+        needed = len(self.records) + len(incoming.keys() - self.records.keys()) - self.settings.max_accepted_values
+        components = self.records.component_count + sum(len(record.get('components', ()))
+            - len(self.records[key].get('components', ())) if key in self.records
+            else len(record.get('components', ())) for key, record in incoming.items())
+        if needed > 0 or components > self.records.max_components:
+            pinned, victims = set(incoming), []
             pinned.update(self.pinned())
-            victims = [key for key in self.records if key not in pinned]
-            if len(victims) < needed: raise ExecutionFailure("value.acceptance_metadata_capacity_exhausted")
-            for key in victims[:needed]: self.records.pop(key)
-        return incoming
+            for key, record in self.records.items():
+                if key in pinned:
+                    continue
+                victims.append(key)
+                needed -= 1
+                components -= len(record.get('components', ()))
+                if needed <= 0 and components <= self.records.max_components:
+                    break
+            if needed > 0 or components > self.records.max_components:
+                raise ExecutionFailure('value.acceptance_metadata_capacity_exhausted')
+            for key in victims:
+                self.records.pop(key)
+        return set(incoming)
 
 
     def commit(self, run, task):

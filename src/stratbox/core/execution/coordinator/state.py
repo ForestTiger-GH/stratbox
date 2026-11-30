@@ -22,6 +22,7 @@ class _Task:
     wait_ticket: int | None = None
     accepted_keys: set = field(default_factory=set)
     input_keys: set = field(default_factory=set)
+    accepted_snapshot: object = None
     effect_ids: set = field(default_factory=set)
     output_uses: dict = field(default_factory=dict)
     generation_id: str | None = None

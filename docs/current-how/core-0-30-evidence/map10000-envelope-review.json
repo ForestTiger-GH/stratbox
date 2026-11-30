@@ -1,0 +1,185 @@
+{
+  "baseline": {
+    "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "source_dirty": false,
+    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497"
+  },
+  "budget_review": [
+    {
+      "conservative_required_bytes": 112796352,
+      "derivation": "6 enclosing/template nodes + 10,000 concrete plans at 3 nodes each",
+      "owner": "plan admission",
+      "required_nodes": 30006,
+      "selected_bytes": 268435456,
+      "selected_nodes": 40000
+    },
+    {
+      "owner": "aggregate admission",
+      "review": "One admitted root; cumulative instance accounting is included in the per-plan bound.",
+      "selected_bytes": 536870912,
+      "selected_nodes": 100000
+    },
+    {
+      "derivation": "5 records per completed instance + 6 enclosing/run records; map1 was actually observed with 11 records.",
+      "expected_records": 50006,
+      "owner": "journal records",
+      "selected_records": 150000
+    },
+    {
+      "actual_append_and_read": true,
+      "default_bytes": 1048576,
+      "derived_final_aggregate_bytes": 1358467,
+      "owner": "journal single record",
+      "selected_bytes": 4194304
+    },
+    {
+      "conservative_estimate_bytes": 146399648,
+      "estimate_basis": "Observed largest ordinary map1 record 1,736 bytes, plus 1,024 bytes allowance for longer identifiers and sequences per ordinary record, plus two full selected-cap aggregates. This is a fixture estimate, not a generic journal bound.",
+      "owner": "journal aggregate",
+      "selected_bytes": 536870912
+    },
+    {
+      "owner": "value retention",
+      "review": "Integer payload and graph/result metadata; the prior full instance run passed all pre-publication retention stages. Success must still report zero owners/live/resident/working values after close.",
+      "selected_bytes": 268435456,
+      "selected_objects": 1000000
+    },
+    {
+      "expected_accepted_command_uses": 10000,
+      "owner": "accepted values",
+      "review": "One accepted integer per command; the structural aggregate does not add provenance component links.",
+      "selected_records": 25000
+    },
+    {
+      "map_window": 4,
+      "owner": "graph scheduling",
+      "review": "One active run, bounded active concrete window; no extra submitted runs.",
+      "workers": 4
+    },
+    {
+      "observed_previous_failure_seconds": 2496.502873383,
+      "owner": "timeout",
+      "review": "Previous run completed all instances before final journal refusal; this time bound does not promise completion under arbitrary host contention.",
+      "selected_seconds": 5400
+    },
+    {
+      "input_metadata_nodes": 100000,
+      "owner": "metadata and codecs",
+      "plan_or_isolation_objects": 1000000,
+      "review": "The fixture contains 10,000 scalar integer leaves and no source-use provenance or component authority. Nesting is shallow; codec limits remain unchanged.",
+      "source_use_limit": 10000,
+      "target_component_links": 100000,
+      "target_component_nodes": 10000
+    },
+    {
+      "owner": "effects, staging, observers and diagnostics",
+      "review": "No effects, staged material or attached observers. All finite configured capacities remain visible in execution_settings; diagnostic capacities only apply to failure reporting."
+    },
+    {
+      "owner": "run resource meter",
+      "review": "No per-run ExecutionBudget dimensions are selected (all null); plan, owner, journal, scheduling and timeout limits above remain explicit and finite."
+    }
+  ],
+  "driver": {
+    "path": "scripts/benchmark_wave_ii.py",
+    "sha256": "2b3f9f5f5e5940b3867827622c6c063731ea4937248ec205a93b29613b0f677d"
+  },
+  "evidence": [
+    {
+      "path": "map10000-admission-budget.json",
+      "sha256": "0baaced7242a73ed1439a48fd61c7c3e3a7a45b1911a63c07e162aa89aa3c1e5"
+    },
+    {
+      "path": "map10000-journal-budget.json",
+      "sha256": "06d7742479d0d6f10e4f632600ef3de82136a00e8ae28a948dc33f0d5845e205"
+    },
+    {
+      "path": "map10000-record-limit.json",
+      "sha256": "b54ca4363adf06557e16755bb7848920f6a5188e5ca00c07854622e68ba93576"
+    },
+    {
+      "path": "map10000-failure-capture.json",
+      "sha256": "9a3df184847991e0c34a7d2e6d3fe26228ee4a8eb9bb08c950754483274c7df7"
+    }
+  ],
+  "execution_settings": {
+    "active_runs": 8,
+    "capacities": {
+      "converter": 1,
+      "cpu": 4,
+      "network": 2,
+      "notification": 2,
+      "parse": 2,
+      "render": 2,
+      "solver": 1,
+      "storage_io": 4,
+      "storage_read": 4,
+      "storage_write": 2,
+      "worker": 4
+    },
+    "diagnostic_capacity": 1024,
+    "effect_capacity": 10000,
+    "event_capacity": 150000,
+    "max_accepted_values": 25000,
+    "max_admitted_nodes": 100000,
+    "max_admitted_plan_bytes": 536870912,
+    "max_diagnostic_bytes": 1048576,
+    "max_open_runs": 128,
+    "max_pending_runs": 64,
+    "max_plan_bytes": 268435456,
+    "max_plan_nodes": 40000,
+    "max_retained_bytes": 268435456,
+    "max_staged_bytes": 17179869184,
+    "max_staged_objects": 10000,
+    "max_staged_readers": 64,
+    "max_workers": 4,
+    "observer_diagnostic_capacity": 256,
+    "observer_queue_bytes": 4194304,
+    "observer_queue_capacity": 256,
+    "run_limits": {
+      "archive_depth": null,
+      "cells": null,
+      "decoded_bytes": null,
+      "input_bytes": null,
+      "objects": null,
+      "output_bytes": null,
+      "requests": null,
+      "seconds": null,
+      "temporary_bytes": null,
+      "wire_bytes": null
+    },
+    "staging_directory": null
+  },
+  "failure_observation": {
+    "diagnostic_chain": [
+      "journal.record_limit",
+      "journal.publication_failed"
+    ],
+    "injected_final_record_limit_bytes": 100,
+    "physical_calls": 1,
+    "released_owners": 0,
+    "released_resident_bytes": 0,
+    "released_working_bytes": 0,
+    "status": "passed"
+  },
+  "limits": [
+    "No complete 10,000-item throughput result is inferred from this preflight.",
+    "The 4 MiB record cap belongs to this fixed benchmark only; default journal and rich-source-state refusal probes retain their original limits.",
+    "Failure injections and interrupted admission probes are correctness evidence, not timing samples."
+  ],
+  "purpose": "Finite admission and journal envelope preflight; the actual 10,000-item completion remains a separate required measurement.",
+  "schema": "stratbox.functional-core-map-envelope-review/1",
+  "selected_workload": {
+    "heavy_progress_every_physical_calls": 1000,
+    "map_journal_bytes": 536870912,
+    "map_journal_record_bytes": 4194304,
+    "map_journal_records": 150000,
+    "map_max_admitted_plan_bytes": 536870912,
+    "map_max_plan_bytes": 268435456,
+    "map_max_plan_nodes": 40000,
+    "map_timeout_seconds": 5400,
+    "map_window": 4
+  },
+  "status": "reviewed"
+}

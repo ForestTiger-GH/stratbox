@@ -101,6 +101,15 @@ one source contract. Asserted labels retain their original qualification; the
 resolver cannot manufacture trusted provenance. Independent source uses can
 share physical work while retaining distinct logical relations.
 
+Reusable semantic work also binds the exact selected qualification snapshot.
+Equal bytes with different source, certificate or typed producer authority have
+different work keys. Declared neutral physical handlers receive neutral
+qualification ports; acceptance reattaches each logical consumer's own evidence.
+Qualified methods retain full material/request attribution in their keys.
+Mutable ambient source-state proof queries prevent semantic reuse until a
+stable read revision is available. Occurrence IDs remain outside deterministic
+work identity and cannot be used as result data by a shareable handler.
+
 The physical reader still verifies staging session ownership, confirmed immutable
 retention, provider scope and the actual bytes. Resolving a descriptor performs
 no I/O and grants no effect or provider authority.
@@ -113,6 +122,18 @@ physical descriptors. Pure copying and isolation live in
 `shared.data.codecs.isolation` and carry no execution authority. A stored
 descriptor can avoid repeating a verified immutable traversal while its owner
 remains live; it cannot make an unknown object or mutable generation trusted.
+
+For provenance-bearing graph containers, acceptance retains exact member-to-use
+links from existing sealed identities. A detached member can inherit the source
+and certificate evidence of one unambiguous committed producer. Its filtered
+view keeps the parent accepted-use ID for lifetime accounting, while acquisition
+and inspection authority remain properties of the complete accepted output.
+Equal members from different producing uses stay ambiguous even when a durable
+evidence lookup returns true. Construction visits at most 10,000 distinct graph
+nodes per output; the registry retains at most 100,000 component-to-use links
+and evicts them only with an unpinned parent record. Outputs without source or
+certificate provenance skip this index, and scientific payload fields remain
+opaque. These runtime links add no journal records or payload serialization.
 
 ## 5. Build identity
 

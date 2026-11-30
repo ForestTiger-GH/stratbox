@@ -1,0 +1,71 @@
+{
+  "cases": [
+    {
+      "default_record_limit_bytes": 1048576,
+      "items": 1,
+      "preflight": {
+        "status": "admitted"
+      },
+      "selected_append_and_read_passed": true,
+      "selected_record_limit_bytes": 4194304,
+      "serialized_record_bytes": 809
+    },
+    {
+      "default_record_limit_bytes": 1048576,
+      "items": 1000,
+      "preflight": {
+        "status": "admitted"
+      },
+      "selected_append_and_read_passed": true,
+      "selected_record_limit_bytes": 4194304,
+      "serialized_record_bytes": 134465
+    },
+    {
+      "default_record_limit_bytes": 1048576,
+      "items": 10000,
+      "preflight": {
+        "code": "journal.record_limit",
+        "context": {
+          "event_kind": "output.accepted",
+          "limit_bytes": 1048576,
+          "observed_minimum_bytes": 1048585
+        },
+        "status": "rejected"
+      },
+      "selected_append_and_read_passed": true,
+      "selected_record_limit_bytes": 4194304,
+      "serialized_record_bytes": 1358467
+    }
+  ],
+  "origin_field_lengths": [
+    32,
+    23,
+    23,
+    5,
+    9,
+    8
+  ],
+  "origin_template": [
+    "<run-id>",
+    "root/map/item0/template",
+    "root/map/item0/template",
+    "value",
+    "succeeded",
+    "accepted"
+  ],
+  "purpose": "Derive final aggregate journal-record size from a real map output fact; not throughput evidence.",
+  "real_small_map_status": "measured",
+  "source_after": {
+    "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "source_dirty": false,
+    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497"
+  },
+  "source_before": {
+    "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "source_dirty": false,
+    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497"
+  },
+  "source_unchanged": true
+}

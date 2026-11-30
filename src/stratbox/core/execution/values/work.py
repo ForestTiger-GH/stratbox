@@ -53,12 +53,47 @@ class WorkValues:
                     task.spec = _TaskSummary(task.spec.task_id, task.spec.scope_id, task.spec.required, task_origin(task))
 
 
-    def key(self, run, task, inputs):
+    @staticmethod
+    def qualification_neutral(task, inputs):
+        """Physical representations bind logical evidence after shared work."""
+        command = task.spec.command
+        if command.qualified_method:
+            return False
+        policy = command.logical_output
+        return policy.kind == 'material_binding' or (
+            policy.kind == 'acquisition' and set(inputs) <= {policy.input_name})
+
+
+    def physical_input_basis(self, item):
+        """Equal bytes retain the authority needed to access their carrier."""
+        from stratbox.shared.data.materials.attribution import IdentifiedMaterial
+        from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, StagedMaterialRef
+        descriptor = self.values.descriptor(item)
+        if descriptor is None or descriptor.physical_identity is None:
+            return None
+        material = item.material if isinstance(item, IdentifiedMaterial) else item
+        if isinstance(material, ImmutableMaterialRef):
+            access = ('retained', material.provider_id, material.provider_scope,
+                material.location, material.guarantee, material.effect_id, material.accepted_value_id)
+        elif isinstance(material, StagedMaterialRef):
+            access = ('staged', material.provider_scope, material.session_id, material.stage_id)
+        else:
+            access = ('buffered',)
+        return descriptor.physical_identity, getattr(material, 'charset', None), access
+
+
+    def key(self, run, task, inputs, accepted_snapshot):
         command = task.spec.command
         reuse = getattr(command, "reuse", None)
         if reuse is not None and not getattr(reuse, "inflight_eligible", getattr(reuse, "shareable", True)):
             return None
         if command.effects and not command.effects <= frozenset({"network.receive", "network.read"}):
+            return None
+        qualification_neutral = self.qualification_neutral(task, inputs)
+        # An ambient durable proof provider has mutable answers and supplies no
+        # immutable global read revision. Its semantic answers cannot be cached
+        # or joined using the provider object's identity as a substitute.
+        if not qualification_neutral and self.providers.get('source_state') is not None:
             return None
         try:
             parameters, settings = task.bound_parameters, command.settings
@@ -79,20 +114,24 @@ class WorkValues:
                 parameters = {key:value for key,value in parameters.items() if key not in logical}
                 if command.logical_output.ignore_settings and not command.qualified_method: settings = None
             elif command.logical_output.kind == "material_binding":
-                basis = {name: (self.values.descriptor(item).physical_identity,
-                    getattr(getattr(item, "material", item), "charset", None))
-                    if name == command.logical_output.input_name else self.values.work_identity(item)
-                    for name, item in inputs.items()}
+                physical_basis = self.physical_input_basis(inputs[command.logical_output.input_name])
+                if physical_basis is None:
+                    return None
+                basis = {name: physical_basis if name == command.logical_output.input_name
+                    else self.values.work_identity(item) for name, item in inputs.items()}
                 parameters = {key:value for key,value in parameters.items() if key not in logical}
             else:
                 basis = {name: self.values.work_identity(item) for name, item in inputs.items()}
+            if command.qualified_method and command.logical_output.kind != 'preserve':
+                basis = (basis, {name: self.values.work_identity(item) for name, item in inputs.items()})
             from stratbox.core.execution.values.identity import code_identity
             neutral = command.logical_output.ignore_target and not command.qualified_method
             target = command.target if command.target is not None else run.plan.target
             return fingerprint((command.id, code_identity(command.method),
                 self.values.work_identity(settings), self.values.work_identity(parameters),
                 None if neutral else self.values.work_identity(target),
-                basis, getattr(run.plan, "build_identity", ""), run.binding.catalog_identity,
+                basis, None if qualification_neutral else accepted_snapshot.work_basis(),
+                getattr(run.plan, "build_identity", ""), run.binding.catalog_identity,
                 tuple((key, id(value)) for key, value in sorted(self.providers.items()))))
         except Exception:
             return None

@@ -71,6 +71,13 @@ class BindingError(StratboxValueError):
     """A typed provider selection failure."""
 
 
+def available_provider(value):
+    """Resolve an already selected optional handle without probing its state."""
+    if isinstance(value, ProviderBinding):
+        return value.provider if value.readiness in {'ready', 'degraded'} else None
+    return value
+
+
 def select_provider(
     requirement: CapabilityRequirement,
     bindings: Iterable[ProviderBinding],

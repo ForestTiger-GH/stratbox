@@ -1,6 +1,6 @@
 """Provider writes require an exact live occurrence, including retained handles."""
 from contextlib import contextmanager
-from io import BytesIO
+from io import BytesIO, TextIOWrapper
 
 import pytest
 
@@ -51,6 +51,27 @@ def test_raw_store_write_and_mutation_during_read_are_refused(tmp_path):
             stream.write(b'changed')
     assert not store.exists('output') and store.read_bytes('input') == b'original'
     assert not hasattr(selected, 'root') and not hasattr(selected, 'provider')
+
+
+def test_read_only_text_reader_flush_never_forwards_an_adapter_write():
+    class ReadBuffer(BytesIO):
+        def flush(self):
+            raise AssertionError('Read-only scoped flush must not reach adapter mutation')
+    raw = ReadBuffer(b'first,second\n1,2\n')
+    class Store:
+        def open_read(self, path):
+            return raw
+    owner = EffectOwner(lambda: None, capacity=10)
+    selected = view('filestore', Store(), owner, 'reader')
+    with selected.open_read('input') as stream:
+        assert stream.flush() is None
+        with pytest.raises(ExecutionFailure, match='effect.inactive_authority'):
+            stream.write(b'forbidden')
+        with pytest.raises(ExecutionFailure, match='effect.inactive_authority'):
+            stream.truncate(0)
+        with TextIOWrapper(stream, encoding='utf-8') as text:
+            assert text.read() == 'first,second\n1,2\n'
+    assert raw.closed and owner.statistics()['active_claims'] == 0
 
 
 def test_active_storage_claim_cannot_authorize_channel_delivery(tmp_path):

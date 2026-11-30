@@ -24,6 +24,7 @@ class ExecutionService:
         from stratbox.core.execution.acceptance.scopes import ScopeAcceptance
         from stratbox.core.execution.graph.engine import GraphEngine
         from stratbox.core.execution.runner.invocation import Runner
+        from stratbox.core.runtime.capabilities import available_provider
 
         if observer is not None and not callable(observer):
             raise StratboxTypeError('observation.callback_required')
@@ -55,7 +56,8 @@ class ExecutionService:
                 scheduler=scheduler, retain=coordinator._retain_diagnostic, record=coordinator._fact)
             coordinator.acceptance = Acceptance(values=values, condition=condition,
                 worker_local=coordinator._worker_local, settings=settings, record=coordinator._fact,
-                pinned=coordinator._pinned_accepted, source_state=lambda: providers.get('source_state'))
+                pinned=coordinator._pinned_accepted,
+                source_state=lambda: available_provider(providers.get('source_state')))
             coordinator.scopes = ScopeAcceptance(values=values, records=coordinator.acceptance.records,
                 record=coordinator._fact, diagnostic=coordinator._scope_diagnostic)
             coordinator.graph = GraphEngine(settings=settings, condition=condition, values=values,

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from dataclasses import asdict, replace
+from dataclasses import asdict, fields, replace
 from datetime import datetime, timezone
 from hashlib import sha256
 import importlib
@@ -33,10 +33,16 @@ BUILD = 'functional-core-performance'
 CALLS = Counter()
 RELEASE = None
 ENTERED = None
+PROGRESS_EVERY = 0
+PROGRESS_STARTED = 0.
+MAP_JOURNAL_MAX_RECORD_BYTES = 4 * 1024**2
 
 
 def echo(inputs, settings, context):
     CALLS['echo'] += 1
+    if PROGRESS_EVERY and CALLS['echo'] % PROGRESS_EVERY == 0:
+        print(json.dumps({'phase': 'physical_progress', 'physical_calls': CALLS['echo'],
+            'run_elapsed_seconds': perf_counter() - PROGRESS_STARTED}), flush=True)
     return {'value': inputs['value']}
 
 
@@ -110,7 +116,10 @@ def _facts(journal):
 def _journal_summary(journal):
     kinds = Counter(fact.kind for fact in _facts(journal))
     return {'records': sum(kinds.values()), 'kinds': dict(sorted(kinds.items())),
-        'retained_bytes': getattr(journal, '_bytes', None)}
+        'retained_bytes': getattr(journal, '_bytes', None),
+        'largest_record_bytes': max(getattr(journal, '_sizes', {}).values(), default=0),
+        'journal_limits': {'records': journal.capacity, 'bytes': journal.max_bytes,
+            'record_bytes': journal.max_record_bytes}}
 
 
 def _dbf(records=1000):
@@ -168,10 +177,15 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
         max_plan_nodes=40000, max_plan_bytes=256 * 1024**2,
         max_admitted_plan_bytes=512 * 1024**2)
     cases = {}
+    last_execution = None
 
     def measure(name, operation, **kwargs):
+        nonlocal last_execution
+        global PROGRESS_EVERY
         if name in excluded or selected and name not in selected:
             return
+        last_execution = None
+        PROGRESS_EVERY = 1000 if name == 'PERF02_map_10000' else 0
         print(json.dumps({'case': name, 'phase': 'starting'}), flush=True)
         if name == 'PERF02_map_10000':
             # At 10,000 items the source baseline's growing accepted-state
@@ -198,29 +212,56 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
                     'completed_samples_seconds': times}
         else:
             cases[name] = measured(operation, samples, summarize=lambda value: value, **kwargs)
+        if cases[name]['status'] == 'failed' and last_execution is not None:
+            cases[name]['observation'] = last_execution
+        PROGRESS_EVERY = 0
         print(json.dumps({'case': name, 'status': cases[name]['status'],
             'median_seconds': cases[name].get('median_seconds')}), flush=True)
 
     def execute(identifier, inputs, expected, *, fresh_catalog=False):
+        nonlocal last_execution
+        global PROGRESS_STARTED
         selected_snapshot = catalog_snapshot(actions=ActionCatalog({item.id: item for item in definitions}), domains=DomainCatalog({})) if fresh_catalog else snapshot
-        journal = MemoryJournal(capacity=150000, max_bytes=512 * 1024**2)
+        journal = MemoryJournal(capacity=150000, max_bytes=512 * 1024**2,
+            max_record_bytes=MAP_JOURNAL_MAX_RECORD_BYTES)
         CALLS.clear()
+        result = None
+        phase = 'prepare'
         with StrategyBox(snapshot=selected_snapshot, settings=settings, journal=journal, build_identity=BUILD) as box:
-            prepared_at = perf_counter()
-            plan = box.prepare(identifier, inputs=inputs)
-            prepare_seconds = perf_counter() - prepared_at
-            started = perf_counter()
-            with box.run(plan, timeout=5400 if identifier.endswith('map10000') else 120) as result:
-                result.require()
-                value = result.output('items' if identifier in {item.id for item in maps.values()} else 'value')
-                if value != expected:
-                    raise AssertionError('Executed result differs from the fixed fixture')
-                execution_seconds = perf_counter() - started
-                statistics = box.session.value_statistics()
-            released = box.session.value_statistics()
-            return {'items': len(expected) if isinstance(expected, tuple) else 1, 'physical_calls': CALLS['echo'],
-                'prepare_seconds_observed': prepare_seconds, 'run_seconds_observed': execution_seconds,
-                'value_statistics_held': statistics, 'value_statistics_released': released, **_journal_summary(journal)}
+            try:
+                prepared_at = perf_counter()
+                plan = box.prepare(identifier, inputs=inputs)
+                prepare_seconds = perf_counter() - prepared_at
+                started = PROGRESS_STARTED = perf_counter()
+                phase = 'run_and_acceptance'
+                with box.run(plan, timeout=5400 if identifier.endswith('map10000') else 120) as result:
+                    result.require()
+                    value = result.output('items' if identifier in {item.id for item in maps.values()} else 'value')
+                    if value != expected:
+                        raise AssertionError('Executed result differs from the fixed fixture')
+                    execution_seconds = perf_counter() - started
+                    statistics = box.session.value_statistics()
+                phase = 'released_result'
+                released = box.session.value_statistics()
+                expected_calls = len(expected) if identifier in {item.id for item in maps.values()} else 2 if identifier == chain.id else 1
+                assert CALLS['echo'] == expected_calls, ('physical_calls', CALLS['echo'], expected_calls)
+                assert all(released[key] == 0 for key in ('owners', 'live_values', 'resident_bytes', 'working_bytes'))
+                return {'items': len(expected) if isinstance(expected, tuple) else 1, 'physical_calls': CALLS['echo'],
+                    'prepare_seconds_observed': prepare_seconds, 'run_seconds_observed': execution_seconds,
+                    'value_statistics_held': statistics, 'value_statistics_released': released, **_journal_summary(journal)}
+            except Exception:
+                last_execution = {'phase': phase, 'requested_items': len(expected) if isinstance(expected, tuple) else 1,
+                    'physical_calls': CALLS['echo'],
+                    'outcome': getattr(result, 'outcome', None),
+                    'diagnostics': [{'code': item.code, 'context': dict(item.context),
+                        'diagnostic_id': item.diagnostic_id, 'cause_refs': list(item.cause_refs)}
+                        for item in getattr(result, 'diagnostics', ())]}
+                try:
+                    last_execution['value_statistics_after_failure'] = box.session.value_statistics()
+                    last_execution.update(_journal_summary(journal))
+                except Exception as observation_error:
+                    last_execution['observation_error'] = type(observation_error).__name__
+                raise
 
     measure('PERF01_direct_selected_catalog', lambda: execute(plain.id, {'value': 7}, 7))
     measure('PERF01_direct_fresh_catalog', lambda: execute(plain.id, {'value': 7}, 7, fresh_catalog=True))
@@ -530,6 +571,12 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
             'map_max_plan_nodes': settings.max_plan_nodes,
             'map_max_plan_bytes': settings.max_plan_bytes,
             'map_max_admitted_plan_bytes': settings.max_admitted_plan_bytes,
+            'map_journal_record_bytes': MAP_JOURNAL_MAX_RECORD_BYTES,
+            'map_journal_bytes': 512 * 1024**2, 'map_journal_records': 150000,
+            'map_timeout_seconds': 5400, 'heavy_progress_every_physical_calls': 1000,
+            'execution_settings': {item.name: dict(settings.capacities) if item.name == 'capacities'
+                else asdict(settings.run_limits) if item.name == 'run_limits' else getattr(settings, item.name)
+                for item in fields(settings)},
             'allocation_sample': 'One separate tracemalloc repetition after timing samples.'},
         'cases': cases, 'limits': [
             'Process RSS is a cumulative native process high-water mark, not per-case Python allocation.',

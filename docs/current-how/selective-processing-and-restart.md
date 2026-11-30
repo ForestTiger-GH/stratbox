@@ -50,8 +50,8 @@ For observations, `ObservationQuery` carries filters, exact periods, date bounds
 All entries below use `prepare`, `invoke`, `submit` and the normal execution service. Direct command calls, operation graphs and later application composition share their contracts.
 
 The implementations have distinct functional owners: `core.materials` owns
-acquisition and qualified access, `core.processing` owns processing basis and
-assessment, `core.publication` owns retained artifacts and release publication,
+acquisition and qualified access, `core.processing` owns processing assessment,
+`core.publication` owns retained artifacts and release publication,
 and `core.maintenance` owns explicit file plans. Command modules adapt their
 declared calls to these owners. Assessment returns decisions through the ordinary
 action path and creates no additional executor or route registry.

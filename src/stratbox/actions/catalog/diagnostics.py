@@ -18,6 +18,7 @@ LIFECYCLE = frozenset({
     'acceptance.condition_not_satisfied', 'acceptance.output_unavailable',
     'acceptance.output_outcome_not_admitted', 'value.retention_capacity_exhausted',
     'value.acceptance_metadata_capacity_exhausted', 'value.field_projection_required',
+    'value.input_metadata_limit', 'value.source_metadata_limit',
     'admission.rejected', 'admission.decision_required', 'admission.decision_mismatch',
 })
 COMMAND = frozenset({
@@ -43,6 +44,16 @@ SOURCE = frozenset({
     'source.qualified_use_required', 'source.undeclared_use',
     'source.identified_attribution_required', 'source.evidence_required',
 })
+RETAINED_READER = frozenset({
+    'storage.immutable_provider_required', 'storage.provider_scope_conflict',
+    'storage.confirmed_retention_required', 'storage.streaming_read_required',
+    'storage.seekable_reader_required', 'storage.read_limit',
+    'storage.identity_mismatch',
+})
+STAGED_READER = frozenset({
+    'stage.reference_required', 'stage.foreign_session',
+    'stage.expired_reference', 'stage.descriptor_mismatch', 'stage.reader_limit',
+})
 PARAMETERS = frozenset({'parameter.type_mismatch', 'parameter.nonfinite',
     'parameter.choice', 'parameter.minimum', 'parameter.maximum',
     'parameter.required', 'parameter.unknown'})
@@ -54,6 +65,20 @@ STRUCTURAL = {
         'acceptance.dynamic_scope_rejected'}),
     'collect': frozenset({'collection.minimum_members_not_met'}),
 }
+
+
+def material_reader_codes(port):
+    """Qualify only reader mechanisms reachable through a declared carrier."""
+    from stratbox.shared.data.materials.attribution import IdentifiedMaterial
+    from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, StagedMaterialRef
+    accepted = port.value_type if isinstance(port.value_type, tuple) else (port.value_type,)
+    wrapper = any(issubclass(IdentifiedMaterial, item) for item in accepted)
+    codes = set()
+    if wrapper or any(issubclass(ImmutableMaterialRef, item) for item in accepted):
+        codes.update(RETAINED_READER)
+    if wrapper or any(issubclass(StagedMaterialRef, item) for item in accepted):
+        codes.update(STAGED_READER)
+    return codes
 
 
 def system_error_codes(definition, *, inputs=None, outputs=None,
@@ -106,12 +131,16 @@ def system_error_codes(definition, *, inputs=None, outputs=None,
                    or set(policy.identified_outputs) & outputs.keys()):
         codes.update(SOURCE)
     logical = getattr(definition, 'logical_output', None)
+    if logical is not None and logical.authority == 'validation':
+        codes.add('validation.certificate_authority_or_binding_required')
     if logical is not None and logical.kind != 'preserve':
         codes.update(('material.logical_input_required', 'material.logical_output_invalid',
                       'material.logical_output_policy_invalid'))
         if logical.kind == 'acquisition':
             codes.add('material.logical_request_required')
         elif logical.kind == 'material_binding':
+            if logical.input_name in inputs:
+                codes.update(material_reader_codes(inputs[logical.input_name]))
             codes.update(('material.decoded_identity_mismatch', 'material.readable_carrier_required',
                           'material.byte_identity_required', 'material.acquisition_evidence_required',
                           'material.wrapper_cycle',

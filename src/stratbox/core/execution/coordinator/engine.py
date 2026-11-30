@@ -367,6 +367,7 @@ class Coordinator:
         self._fact(run, 'work.reused' if task.reused else 'work.finished' if task.physical_producer
             else 'work.consumer_finished', task, outcome=task.state, findings=task.findings)
         task.owned_inputs = None
+        task.accepted_snapshot = None
         task.bound_parameters = None
         owner = run.run_id + ':' + task.spec.task_id
         self.staging.release('input:' + owner)
@@ -569,6 +570,7 @@ class Coordinator:
             task.outputs = {}
             task.future = None
             task.owned_inputs = task.bound_parameters = None
+            task.accepted_snapshot = None
             task.spec = _TaskSummary(task.spec.task_id, task.spec.scope_id, task.spec.required, task_origin(task))
             task.expansion = None
             task.accepted_keys.clear()
@@ -689,9 +691,11 @@ class Coordinator:
                                 task.future = self.scheduler.pool.submit(self.runner.prepare_inputs, run, task, inputs, task.bound_parameters)
                                 task.future.add_done_callback(lambda _future: self._wake())
                                 continue
-                            key = self.work.key(run, task, inputs)
+                            accepted_snapshot = self.acceptance.snapshot_for(run, task, inputs)
+                            key = self.work.key(run, task, inputs, accepted_snapshot)
                             if key in self.work.completed and task.spec.command.reuse.completed_eligible:
                                 task.owned_inputs = inputs
+                                task.accepted_snapshot = accepted_snapshot
                                 owner = 'input:' + run.run_id + ':' + task.spec.task_id
                                 self._values.pin_graph((inputs, task.bound_parameters), owner)
                                 self.staging.pin(self._values.references((inputs, task.bound_parameters)), owner)
@@ -714,6 +718,7 @@ class Coordinator:
                                 generation.consumers.add((run.run_id, task.spec.task_id))
                                 task.state, task.work_key = "waiting_shared", key
                                 task.owned_inputs = inputs
+                                task.accepted_snapshot = accepted_snapshot
                                 task.input_keys = self.acceptance.input_keys(run, task, inputs)
                                 self._fact(run, "work.joined", task)
                                 continue
@@ -749,6 +754,7 @@ class Coordinator:
                             run.started_work = True
                             task.wait_ticket = None
                             task.owned_inputs = owned_inputs
+                            task.accepted_snapshot = accepted_snapshot
                             task.input_keys = self.acceptance.input_keys(run, task, inputs)
                             generation = _WorkGeneration(task.physical_id, key, {(run.run_id, task.spec.task_id): (run, task)},
                                 consumers={(run.run_id, task.spec.task_id)})
@@ -823,6 +829,7 @@ class Coordinator:
                         self._values.release("input:" + run.run_id + ":" + task.spec.task_id)
                         self._values.release("acceptance:" + run.run_id + ":" + task.spec.task_id)
                         task.state,task.outputs,task.future,task.owned_inputs,task.bound_parameters = "failed",{},None,None,None
+                        task.accepted_snapshot = None
                         task.input_keys.clear(); task.accepted_keys.clear()
                     if live: remaining.append(run)
                     else: self._finish_failed(run)
@@ -849,6 +856,7 @@ class Coordinator:
                 self._values.release(prefix + run.run_id + ':' + task.spec.task_id)
                 self.staging.release(prefix + run.run_id + ':' + task.spec.task_id)
             task.outputs,task.future,task.owned_inputs,task.expansion,task.bound_parameters = {},None,None,None,None
+            task.accepted_snapshot = None
             task.spec = _TaskSummary(task.spec.task_id,task.spec.scope_id,task.spec.required,task_origin(task))
             task.accepted_keys.clear(); task.input_keys.clear()
             task.output_records.clear(); task.output_uses.clear()

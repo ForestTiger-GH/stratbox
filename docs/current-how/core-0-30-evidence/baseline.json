@@ -1,0 +1,74 @@
+{
+  "counts": {
+    "passed": 2288,
+    "skipped": 7
+  },
+  "elapsed_seconds_from_test_log": 989.85,
+  "evidence": [
+    {
+      "path": "docs/current-how/core-0-30-evidence/pytest-baseline.xml",
+      "sha256": "3aa67f9372fc4ebbfc5f087b1058599a16eaa829678210c615b944829c199f8e"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/inventory-baseline.json",
+      "sha256": "d49f1c0600d34f4b57ce9af17cca8405dfca2e95f27a3885322b72d3cb9ad3fb"
+    }
+  ],
+  "limits": [
+    "Elapsed time includes concurrent development probes and is not a performance measurement.",
+    "Static boundary findings describe the old source under the target rules; they are not baseline test failures."
+  ],
+  "schema": "stratbox.functional-core-baseline/1",
+  "scope": "Complete local baseline test collection; seven explicitly unavailable opt-in real-data cases remain skipped.",
+  "skipped_cases": [
+    {
+      "classname": "tests.cbr_sors_restoration.test_real_20260701_multiscope",
+      "name": "test_real_20260701_sme_constraints_restore_corporate_udmurtia_47_overdue_fx",
+      "outcome": "skipped",
+      "reason": "real 01.07.2026 fixture directory is opt-in"
+    },
+    {
+      "classname": "tests.integration.cbr_sors_restoration.test_real_snapshot",
+      "name": "test_real_2026_06_snapshot",
+      "outcome": "skipped",
+      "reason": "real SORS files are not configured"
+    },
+    {
+      "classname": "tests.integration.cbr_sors_restoration.test_real_snapshot",
+      "name": "test_real_2026_07_snapshot",
+      "outcome": "skipped",
+      "reason": "real SORS files are not configured"
+    },
+    {
+      "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+      "name": "test_full_structural_pass_and_workbook",
+      "outcome": "skipped",
+      "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+    },
+    {
+      "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+      "name": "test_strict_target_budget[100-1800]",
+      "outcome": "skipped",
+      "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+    },
+    {
+      "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+      "name": "test_strict_target_budget[1000-10800]",
+      "outcome": "skipped",
+      "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+    },
+    {
+      "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+      "name": "test_crosswalk_feasibility_gate",
+      "outcome": "skipped",
+      "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+    }
+  ],
+  "source": {
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "dirty": false,
+    "source_sha256": "65065096cc368ab15327b9b2e24241ba2a211ac908c8661cc3e7344ee441fae6",
+    "unchanged": true
+  },
+  "status": "passed"
+}

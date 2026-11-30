@@ -168,7 +168,7 @@ separate from the validator event which originally established certificate
 authority. A derived value can keep an existing witness alive without minting
 that witness itself.
 
-New accepted-output facts record `output_authority_epoch=1`,
+New accepted-value facts eligible for source-state projection record `output_authority_epoch=1`,
 `producer_authority` and `producer_action_id` from the admitted command's logical
 output policy. Forwarded outputs retain that producer contract even when an
 operation gives the output another name. Source-state replay uses these recorded

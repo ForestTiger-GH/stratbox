@@ -206,6 +206,15 @@ class _ScopedStream(_Opaque):
                 with _get(self, '_lock'):
                     lease = _get(self, '_lease')
                     if lease is None:
+                        if name == 'flush':
+                            # TextIOWrapper flushes its binary buffer on close,
+                            # including read-only streams. This view has no
+                            # writable buffer and never forwards that operation.
+                            if args or kwargs:
+                                raise TypeError('flush() takes no arguments')
+                            if _get(self, '_closed') or getattr(stream, 'closed', False):
+                                raise ValueError('I/O operation on closed file')
+                            return None
                         raise ExecutionFailure('effect.inactive_authority')
                     grant = lease.current()
                     if name == 'flush':

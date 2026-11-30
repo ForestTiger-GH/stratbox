@@ -3,8 +3,9 @@
 This revision gives each runtime mechanism one functional owner while retaining
 the existing action vocabulary, domain methods and scientific contracts. The
 comparison baseline is `164dc3a471e99655c299970f8f4243b48ce69ce5` (0.29.0).
-The first integrated implementation checkpoint is
-`fb447b13ab84d5c44a60288ebdc1431a31435091` (0.30.0).
+Implementation checkpoints `fb447b13ab84d5c44a60288ebdc1431a31435091` and
+`4dd6c7b0ea39c0c3eec2506b1e593691976d57b6` are intermediate captures.
+The final executable checkpoint will be recorded with the completed gates.
 
 **Qualification status: final local gates are in progress.** The implementation
 and evidence below distinguish completed captures from the remaining final
@@ -59,7 +60,7 @@ proof that the mechanisms moved.
 | Domain command bindings | All 1,012 exact CommandSpec contracts are preserved. |
 | Executable locators | All 168 baseline executable locators resolve; command adapters keep their authored entry points while functional implementations move. |
 | Portable values | All 105 neutral type contracts are preserved. The installed qualification also exercises 24 admitted domain classes and explicit extension-admission refusals. |
-| Function/class ownership | Every distinct baseline function/class locator has a target or a reviewed removal. Assigned and declared state fields have separate owner dispositions. |
+| Function/class ownership | All 3,014 distinct baseline function/class locators have a target or a reviewed removal. The 3,203 assigned/declared state-field rows have separate owner dispositions. |
 | Errors | The original 2,080 codes remain. Four explicit material-policy failures and one durable output-authority failure extend the catalog. Owner/prose updates remain visible; category, severity, retry, disclosure and context fields are compared separately. |
 
 Every action now carries a finite `LogicalOutputPolicy`; every bound command
@@ -67,6 +68,20 @@ seals that policy and whether its method was selected from the trusted domain
 catalog. The executor consumes the admitted declaration. Acquisition, carrier
 attribution and validation authority therefore work for supported renamed or
 custom declarations without introducing a concrete action-name branch.
+
+Scoped provider, effect and HTTP failure profiles follow the capabilities
+actually declared by the command. Existing input/source metadata limits belong
+to the shared acceptance lifecycle. Real SDK overflow cases establish the
+primary budget diagnosis, absence of a spurious `diagnostic.contract_violation`,
+empty unsuccessful outputs, no accepted fact, released owned bytes and a
+successful following call in the same session.
+
+Material-binding policies select the finite retained/staged reader error
+profiles from the declared input carrier types. Buffered-only inputs receive
+neither profile. Validation authority selects its existing certificate-binding
+refusal independently of the command name. The actual SDK carrier tests retain
+the exact primary storage refusal, including completed and in-flight reuse
+attempts with an unconfirmed or altered retained reference.
 
 `command.notification.reconcile` now declares the existing
 `notification.deliver` effect kind so that receipt observation passes scoped
@@ -90,6 +105,26 @@ An explicit input reference selects the producing use that established its
 authority. An ambiguous detached value cannot choose among several equal
 payloads with different producing occurrences.
 
+Reusable semantic work includes the accepted input qualification basis in its
+key. The keyed command context exposes the same occurrence-independent
+qualification view; repeated equivalent uses do not create a different basis.
+A mutable ambient `source_state` provider causes semantic work to bypass
+completed/shared reuse because this profile has no immutable global read
+revision. Material-binding work and sole-input acquisition can still share
+their source-neutral physical computation. Deterministic handlers keep run and
+occurrence IDs out of result data. A physical material key also preserves the
+exact access descriptor: equal bytes do not bypass a staged session or a
+retained reference's provider, scope, location and confirmed receipt.
+
+A committed output container keeps bounded component-to-use links for its
+provenance-bearing members. A selected member or subtree receives only its own
+source uses; its parent's typed validation authority does not promote that
+member. Component inspection has a 10,000-distinct-node bound for one
+provenance-bearing output and a 100,000-link aggregate bound. Links follow the
+parent's pin and eviction lifetime. Scientific dataclass payloads remain opaque
+to this component walk, and existing sealed descriptors provide identities
+without reading or hashing material bytes again.
+
 Output acceptance prepares a private candidate, appends its mandatory fact, and
 publishes that candidate to the in-process authority registry only after append
 succeeds. Each output fact is an independent durable commitment. If a later
@@ -104,17 +139,24 @@ New accepted-value facts eligible for source-state projection carry
 `producer_authority` and `producer_action_id`. Structural output facts have
 their own payload and do not claim this accepted-value authority. Fresh replay consumes the committed producer authority;
 it does not reinterpret a renamed handler through the currently installed
-catalog. Fully historical facts without these fields use the frozen pre-epoch
-interpretation. An incomplete or unsupported authority payload fails before the
+catalog. Facts with all three producer-authority fields absent
+(`output_authority_epoch`, `producer_authority`, `producer_action_id`) use the
+frozen pre-epoch interpretation. Those historical accepted-value facts already
+carry `accepted_value_id` and `value_identity`. An incomplete or unsupported authority payload fails before the
 source-state checkpoint or journal acknowledgement advances.
 
 Effects retain their durable uncertainty. A lost external acknowledgement can
 leave an unknown receipt; another logical consumer does not receive a fresh
 mutation grant. Confirmed durable receipts survive subsequent journal failure.
 Reconciliation, intent refinement, mutable provider methods and writer lifetime
-are qualified against the exact occurrence and admitted intent. A short cache
-publication lock keeps independent coordinator snapshots and cancellation
-separate from slow durable ledger I/O.
+are qualified against the exact occurrence and admitted intent. Within the
+scoped adapter contract, resource locks cover deferred factory/entry, staged
+writes, commit and finalization. Bounded complete-call reservations drain replay
+preparation and acknowledgement before receipt settlement. Conditional
+move/remove fallbacks retain the matching live guard until the physical call
+returns. Event-driven tests cover helper threads blocked at these boundaries.
+A short cache publication lock keeps independent coordinator snapshots and
+cancellation separate from slow durable ledger I/O.
 
 ## 4. Executed evidence and scope
 
@@ -172,14 +214,25 @@ Admission accumulates six enclosing/template nodes and three nodes for each
 concrete instance (plan, scope and command): **30,006 nodes**. Both the default
 10,000-node allowance and an initial 20,001-node allowance are insufficient.
 The latter attempt stopped with `admission.plan_nodes` after 1,185.26 seconds;
-an earlier run exceeded the default 64 MiB plan-byte allowance. These refusals
-are preserved as finite-envelope observations, not completed throughput.
+an earlier run exceeded the default 64 MiB plan-byte allowance. A subsequent
+40,000-node run reached final output publication and stopped after 2,496.50
+seconds under the default one-MiB journal-record allowance. These refusals are
+preserved as finite-envelope observations, not completed throughput.
 
 The [admission-budget probe](core-0-30-evidence/map10000-admission-budget.json)
 records 21 concrete instance footprints and a conservative longest-ID bound.
 The bound is 112,796,352 bytes, including the full enclosing plan. The final
 fixed workload selects **40,000 nodes, 256 MiB per plan and 512 MiB aggregate
-plan bytes**, with a map window of four. Its heavy actual-execution sample
+plan bytes**, with a map window of four. The final aggregate fact for 10,000
+members occupies 1,358,467 serialized bytes; the
+[journal-budget probe](core-0-30-evidence/map10000-journal-budget.json) derives
+that exact record from a real map fact and appends and reads it under a selected
+four-MiB record cap. The benchmark retains 150,000 records and a 512-MiB total
+journal bound. These workload-specific settings leave the ordinary operating
+defaults and rich Source State refusal probe unchanged. The
+[complete envelope review](core-0-30-evidence/map10000-envelope-review.json)
+records the selected settings, bounded subsystems and failure-capture check.
+Its heavy actual-execution sample
 retains completion count, physical-call count, released owned state and process
 RSS. It omits a warmup and tracemalloc repetition; the repeated 1,000-item
 workload and separate 10,000-item preparation/verification cases remain the

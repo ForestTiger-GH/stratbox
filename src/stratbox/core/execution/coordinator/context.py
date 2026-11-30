@@ -8,7 +8,7 @@ from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.context import CommandContext, CommandPorts, ProducerMeter, ProviderSelection
 from stratbox.core.execution.admission.binding import AdmissionContext
 from stratbox.core.effects.contracts import EffectScope
-from stratbox.core.runtime.capabilities import ProviderBinding
+from stratbox.core.runtime.capabilities import ProviderBinding, available_provider
 from stratbox.core.runtime.access import scoped_provider
 
 
@@ -20,6 +20,9 @@ def make_context(coordinator, run, task, inputs):
     budget = ProducerMeter(run.meter, condition, remaining)
     scope_id = run.run_id + ':' + task.spec.task_id + ':' + task.physical_id
     provider_views = {}
+    with condition:
+        accepted_snapshot = coordinator.acceptance.snapshot_for(run, task)
+    qualification_neutral = coordinator.work.qualification_neutral(task, inputs)
 
     def checkpoint():
         budget.checkpoint()
@@ -57,21 +60,25 @@ def make_context(coordinator, run, task, inputs):
             return ProviderSelection(role, binding.provider_id, binding.scope_id) if isinstance(binding, ProviderBinding) else None
 
     def accepted_input(name):
-        if name not in inputs: return None
+        if qualification_neutral or name not in inputs: return None
         key = values.identity(task.owned_inputs[name])
         with condition:
-            record = coordinator.acceptance.snapshot_for(run, task).single(name, key)
+            record = accepted_snapshot.single(name, key)
             if record is not None:
                 coordinator.acceptance.records.move_to_end(record['id'])
+                if task.work_key is not None:
+                    record = accepted_snapshot.qualification_view(record)
                 return immutable(record)
         return None
 
     def verify_record(value, field, checker, *, role=None):
+        if qualification_neutral:
+            return False
         with condition:
-            snapshot = coordinator.acceptance.snapshot_for(run, task)
             state = coordinator.providers.get('source_state')
+        state = available_provider(state)
         query = getattr(state, checker, None) if checker else None
-        return snapshot.verify(value, field=field, authorities=role, persistent=query)
+        return accepted_snapshot.verify(value, field=field, authorities=role, persistent=query)
 
     def verify_inspection(inspection, material):
         from stratbox.core.materials.access import physical_material

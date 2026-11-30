@@ -25,14 +25,23 @@ def _unique(values):
 def accepted_record(values, source_state, run, task, name, value, inputs, *, value_identity, basis, accepted_index):
     from stratbox.core.execution.values.owned import input_values
     command = task.spec.command
-    inherited, trusted, dependencies, trusted_certificates = [], [], set(), set()
+    inherited, dependencies = [], set()
     for previous in accepted_index.records:
         inherited.extend(previous['source_uses'])
-        trusted.extend(previous.get('trusted_source_uses', ()))
         dependencies.update(previous.get('certificate_dependencies', ()))
-        trusted_certificates.update(previous.get('trusted_validation_certificates', ()))
+    scope = accepted_index.evidence.select(value_identity) or accepted_index.evidence
+    trusted = [use for use, qualified in scope.sources.values() if qualified]
+    trusted_certificates = {key for key, qualified in scope.certificates.items() if qualified}
+    certificates = tuple(getattr(value, 'validation_certificates', ()))
+    inherited_certificates = set(accepted_index.evidence.certificates)
+    described_certificates = set()
     for item in input_values(inputs.values()):
         inherited.extend(getattr(item,'source_uses',()))
+        if command.logical_output.authority == 'validation' and certificates:
+            for certificate in getattr(item, 'validation_certificates', ()):
+                if id(certificate) not in described_certificates:
+                    described_certificates.add(id(certificate))
+                    inherited_certificates.add(fingerprint(certificate))
     uses = list(getattr(value, 'source_uses', ()))
     physical = value.material if isinstance(value, IdentifiedMaterial) else value
     if isinstance(value, IdentifiedMaterial):
@@ -75,15 +84,12 @@ def accepted_record(values, source_state, run, task, name, value, inputs, *, val
     uses, trusted = _unique(uses), _unique(trusted)
     if len(uses) > 10000 or len(trusted) > 10000:
         raise StratboxValueError('value.source_metadata_limit')
-    certificates = tuple(getattr(value, 'validation_certificates', ()))
     from stratbox.shared.data.datasets.models import SourceDataset
     if isinstance(value, SourceDataset):
         from stratbox.shared.data.history import history_certificate_dependencies
         dependencies.update(history_certificate_dependencies(value))
     if command.logical_output.authority == 'validation' and certificates:
         from stratbox.shared.data.history import verify_history_certificates
-        inherited_certificates = {fingerprint(c) for item in inputs.values()
-                                  for c in getattr(item, 'validation_certificates', ())}
         def authority(certificate):
             certificate_id = fingerprint(certificate)
             if certificate_id not in inherited_certificates:
@@ -94,7 +100,7 @@ def accepted_record(values, source_state, run, task, name, value, inputs, *, val
             raise StratboxValueError('validation.certificate_authority_or_binding_required')
         trusted_certificates.update(fingerprint(certificate) for certificate in certificates)
     certificate_ids = tuple(fingerprint(certificate) for certificate in certificates)
-    return {'id': fingerprint((run.run_id, task.spec.task_id, name, value_identity)),
+    record = {'id': fingerprint((run.run_id, task.spec.task_id, name, value_identity)),
             'value_identity': value_identity,
             'origin': (run.run_id, task.spec.scope_id, task.spec.task_id, name),
             'basis': basis, 'source_uses': uses, 'trusted_source_uses': trusted,
@@ -106,6 +112,9 @@ def accepted_record(values, source_state, run, task, name, value, inputs, *, val
             'trusted_validation_certificates': tuple(sorted(trusted_certificates.intersection(certificate_ids))),
             'validation_certificates': certificate_ids
                 if command.logical_output.authority == 'validation' else ()}
+    from stratbox.core.execution.acceptance.components import describe_components
+    record['components'] = describe_components(values, value, record, scope)
+    return record
 
 
 def compact_reference(value):

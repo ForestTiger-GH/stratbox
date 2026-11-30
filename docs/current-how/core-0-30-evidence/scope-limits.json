@@ -1,0 +1,76 @@
+{
+  "evidence": [
+    {
+      "path": "docs/current-how/core-0-30-qualification.md",
+      "sections": [
+        "3",
+        "5",
+        "6",
+        "7"
+      ]
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/limits-baseline.json",
+      "sha256": "87e1622e39ddfa932e355768c8cd468fce37cdfc4256f6999331d370bfd9c3a5"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/baseline.json",
+      "sha256": "6534f26e8a39315035b6b9ac6939921f9671b4574fe4c5052487c2a47ba83408"
+    }
+  ],
+  "explicit_limits": [
+    "Rich accepted-fact and source-state representations retain repeated metadata; finite journal/state capacity refusals and rollback are qualified, normalization is deferred to Wave III.",
+    "Actual 10,000-item execution uses an explicit finite admission envelope and one heavy timing observation; ordinary comparable workloads retain five timings and separate Python-allocation measurements.",
+    "The local offline fixtures qualify their recorded data and supported domain mechanisms, not all live publisher history, complete Colab notebooks or desktop/mobile hosts.",
+    "Static import/context inspection and ordinary scoped provider adapters are architectural contracts; arbitrary dynamically computed Python code is outside the static proof.",
+    "Form-102 flow interpretation requires an explicit qualified period; automatic YTD inference is outside the implemented contract.",
+    "Prepared plans are rebuilt under the selected source/catalog; current-format durable original bytes, receipts and legacy committed facts retain independent cross-revision qualification."
+  ],
+  "review": "The implementation report explicitly separates qualified local behavior from unavailable real-data and later-wave work.",
+  "schema": "stratbox.functional-core-scope-limits/1",
+  "status": "passed",
+  "unavailable_real_data_cases": [
+    {
+      "classname": "tests.cbr_sors_restoration.test_real_20260701_multiscope",
+      "name": "test_real_20260701_sme_constraints_restore_corporate_udmurtia_47_overdue_fx",
+      "outcome": "skipped",
+      "reason": "real 01.07.2026 fixture directory is opt-in"
+    },
+    {
+      "classname": "tests.integration.cbr_sors_restoration.test_real_snapshot",
+      "name": "test_real_2026_06_snapshot",
+      "outcome": "skipped",
+      "reason": "real SORS files are not configured"
+    },
+    {
+      "classname": "tests.integration.cbr_sors_restoration.test_real_snapshot",
+      "name": "test_real_2026_07_snapshot",
+      "outcome": "skipped",
+      "reason": "real SORS files are not configured"
+    },
+    {
+      "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+      "name": "test_full_structural_pass_and_workbook",
+      "outcome": "skipped",
+      "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+    },
+    {
+      "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+      "name": "test_strict_target_budget[100-1800]",
+      "outcome": "skipped",
+      "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+    },
+    {
+      "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+      "name": "test_strict_target_budget[1000-10800]",
+      "outcome": "skipped",
+      "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+    },
+    {
+      "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+      "name": "test_crosswalk_feasibility_gate",
+      "outcome": "skipped",
+      "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+    }
+  ]
+}

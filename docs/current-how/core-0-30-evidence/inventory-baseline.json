@@ -1,5 +1,6 @@
 {
   "counts": {
+    "attribute_writes": 1015,
     "consumer_imports": 1809,
     "context_accesses": 474,
     "cycles": 9,
@@ -56,18 +57,18 @@
       "violations": 0
     },
     "symbols": 3015,
-    "violations": 173
+    "violations": 377
   },
   "full_evidence": {
-    "compressed_size": 1534370,
+    "compressed_size": 1561957,
     "compression": "gzip",
     "encoding": "utf-8",
     "media_type": "application/json",
     "path": "inventory-baseline.full.json.gz",
     "preserves": "The entire unabridged report object, with canonical JSON ordering.",
-    "sha256": "402efa4d177b71b54008f91d7afbdae7027912969b6d9386a6f963370147b7b0",
-    "uncompressed_sha256": "dce87c362d416b2cbdbd4d07c4a2d4cd18ffb0cef792e9de516cc2d2812c909f",
-    "uncompressed_size": 27716817
+    "sha256": "4bc3d21e79c39fc73579f62fac1cf25d1b94ca96cc356c71b4afaa62f803d3da",
+    "uncompressed_sha256": "1ade581999047a8a7999aacac878d9b93d9b2ab2c40d48a9ebd1968620455f56",
+    "uncompressed_size": 28577616
   },
   "limits": [
     "AST records include local and relative imports and literal dynamic imports; arbitrary computed code requires runtime qualification.",
@@ -86,7 +87,7 @@
     "M01": "architecture.modules/imports/owner_cycles/string_locators",
     "M02": "runtime_contracts.actions",
     "M03": "runtime_contracts.domains/domain_bindings",
-    "M04": "architecture.symbols/mutation_sites",
+    "M04": "architecture.symbols/attribute_writes/mutation_sites",
     "M05": "architecture.context_accesses",
     "M06": "architecture.mutation_sites; executed effect tests remain separate",
     "M07": "architecture.schema_tokens/runtime_contracts.portable_types",
@@ -1813,6 +1814,1842 @@
       "scope": "preflight",
       "target": "stratbox.core.execution.errors",
       "target_owner": "stratbox.core.execution"
+    },
+    {
+      "detail": "stratbox.core.execution.binding",
+      "line": 16,
+      "module": "stratbox.shared.errors.definitions.admission",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/admission.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.binding",
+      "line": 19,
+      "module": "stratbox.shared.errors.definitions.admission",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/admission.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.binding",
+      "line": 24,
+      "module": "stratbox.shared.errors.definitions.admission",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/admission.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.binding",
+      "line": 30,
+      "module": "stratbox.shared.errors.definitions.admission",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/admission.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._values",
+      "line": 16,
+      "module": "stratbox.shared.errors.definitions.dataset",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/dataset.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.errors",
+      "line": 6,
+      "module": "stratbox.shared.errors.definitions.diagnostic",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/diagnostic.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 6,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 7,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 8,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 9,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 10,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 13,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 14,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 15,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 16,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 17,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 18,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 19,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 20,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 21,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 22,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 23,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 24,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 25,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 27,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 28,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 29,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 30,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 31,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 32,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 33,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 34,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 35,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 36,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 37,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 38,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 39,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 40,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 41,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 42,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 43,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 44,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 47,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 56,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 57,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 58,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 59,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 60,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 61,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 62,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 63,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 64,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 65,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 67,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_evidence",
+      "line": 69,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 71,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 73,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.effect_state",
+      "line": 74,
+      "module": "stratbox.shared.errors.definitions.effect",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/effect.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 15,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 16,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 17,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 18,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 19,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 20,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 21,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 22,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 23,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 24,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 25,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 26,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 27,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 28,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 30,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 32,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 33,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 34,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 35,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 36,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 37,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands.acquisition_http",
+      "line": 38,
+      "module": "stratbox.shared.errors.definitions.http",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/http.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._physical",
+      "line": 6,
+      "module": "stratbox.shared.errors.definitions.material",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/material.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._values",
+      "line": 8,
+      "module": "stratbox.shared.errors.definitions.material",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/material.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._physical",
+      "line": 12,
+      "module": "stratbox.shared.errors.definitions.material",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/material.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._physical",
+      "line": 13,
+      "module": "stratbox.shared.errors.definitions.material",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/material.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._physical",
+      "line": 14,
+      "module": "stratbox.shared.errors.definitions.material",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/material.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._physical",
+      "line": 15,
+      "module": "stratbox.shared.errors.definitions.material",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/material.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._physical",
+      "line": 16,
+      "module": "stratbox.shared.errors.definitions.material",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/material.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.storage.readable",
+      "line": 17,
+      "module": "stratbox.shared.errors.definitions.material",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/material.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._physical",
+      "line": 18,
+      "module": "stratbox.shared.errors.definitions.material",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/material.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._physical",
+      "line": 19,
+      "module": "stratbox.shared.errors.definitions.material",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/material.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._physical",
+      "line": 20,
+      "module": "stratbox.shared.errors.definitions.material",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/material.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.observers",
+      "line": 6,
+      "module": "stratbox.shared.errors.definitions.observation",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/observation.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.observers",
+      "line": 7,
+      "module": "stratbox.shared.errors.definitions.observation",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/observation.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.observers",
+      "line": 8,
+      "module": "stratbox.shared.errors.definitions.observation",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/observation.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 5,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 6,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 7,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 8,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 9,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 10,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 11,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 12,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 13,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 14,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 16,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 17,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 18,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 19,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 20,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 21,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 22,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 23,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 24,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 25,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 26,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 27,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 28,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 29,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 30,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 31,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 32,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 33,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 34,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 35,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 36,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 37,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 38,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 39,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 40,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 43,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 44,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 45,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 46,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 47,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 48,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 49,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 52,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 53,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 54,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 55,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 56,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 57,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 58,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 59,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 60,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 61,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 62,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 63,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 64,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 65,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 66,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 68,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 69,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 70,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 71,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 72,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 73,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 74,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 75,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 76,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 77,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 78,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 79,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 80,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 81,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 82,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 85,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 86,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 87,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 88,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 89,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.recovery.packages",
+      "line": 90,
+      "module": "stratbox.shared.errors.definitions.recovery",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/recovery.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._storage",
+      "line": 5,
+      "module": "stratbox.shared.errors.definitions.release",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/release.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._storage",
+      "line": 6,
+      "module": "stratbox.shared.errors.definitions.release",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/release.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._storage",
+      "line": 8,
+      "module": "stratbox.shared.errors.definitions.release",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/release.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._storage",
+      "line": 10,
+      "module": "stratbox.shared.errors.definitions.release",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/release.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._storage",
+      "line": 11,
+      "module": "stratbox.shared.errors.definitions.release",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/release.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._storage",
+      "line": 13,
+      "module": "stratbox.shared.errors.definitions.release",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/release.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.code_identity",
+      "line": 7,
+      "module": "stratbox.shared.errors.definitions.reuse",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/reuse.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._storage",
+      "line": 11,
+      "module": "stratbox.shared.errors.definitions.storage",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/storage.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.storage.readable",
+      "line": 19,
+      "module": "stratbox.shared.errors.definitions.storage",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/storage.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.storage.readable",
+      "line": 22,
+      "module": "stratbox.shared.errors.definitions.storage",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/storage.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.storage.readable",
+      "line": 35,
+      "module": "stratbox.shared.errors.definitions.storage",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/storage.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._storage",
+      "line": 37,
+      "module": "stratbox.shared.errors.definitions.storage",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/storage.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.commands._storage",
+      "line": 38,
+      "module": "stratbox.shared.errors.definitions.storage",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/storage.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.storage.readable",
+      "line": 48,
+      "module": "stratbox.shared.errors.definitions.storage",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/storage.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.storage.readable",
+      "line": 49,
+      "module": "stratbox.shared.errors.definitions.storage",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/storage.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.storage.readable",
+      "line": 52,
+      "module": "stratbox.shared.errors.definitions.storage",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/storage.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.accepted_values",
+      "line": 6,
+      "module": "stratbox.shared.errors.definitions.validation",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/validation.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 6,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 7,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 8,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 9,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 10,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 12,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 13,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 14,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 15,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 16,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 18,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.accepted_values",
+      "line": 19,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 20,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 21,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
+    },
+    {
+      "detail": "stratbox.core.execution.owned_values",
+      "line": 22,
+      "module": "stratbox.shared.errors.definitions.value",
+      "owner": "stratbox.shared",
+      "path": "src/stratbox/shared/errors/definitions/value.py",
+      "reason": "retired executable locator",
+      "scope": ""
     },
     {
       "line": 0,

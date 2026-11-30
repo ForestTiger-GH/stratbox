@@ -5,6 +5,13 @@ from stratbox.actions.model.immutable import fingerprint
 
 @dataclass(frozen=True, slots=True)
 class ReuseContract:
+    """Permission to share equivalent physical work.
+
+    A deterministic shared handler must not turn run/task/accepted-occurrence
+    identifiers or changing ambient state into result data. Semantic input
+    qualification is part of work identity. Physical logical-output policies
+    receive neutral qualification ports and bind consumer evidence afterward.
+    """
     deterministic: bool = True
     shareable: bool = True
     completed: bool = True
