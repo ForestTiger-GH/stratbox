@@ -35,6 +35,12 @@ lease; retained writer handles become unusable when that claim ends.
 result releases its values while its diagnostic and actual effect snapshots
 remain inspectable.
 
+Scheduling rotates admitted runs when choosing new physical producers. An
+already queued oldest conflicting resource claim retains its reservation,
+while unrelated free capacity remains usable. Tests establish round ordering
+after both runs are admitted and separately establish prior-ticket ordering;
+caller wake-up speed does not stand in for execution order.
+
 ## Admission precedes retention and publication
 
 `active_runs` controls concurrent activation. It is distinct from the admission

@@ -183,7 +183,12 @@ def test_cancelled_producer_consumer_preserves_shared_follower_and_spare_worker(
         assert starts[0].physical_work_id == joined[0].physical_work_id
 
 
-def test_deadline_of_one_shared_consumer_does_not_cancel_another_consumer():
+def test_deadline_of_one_shared_consumer_does_not_cancel_another_consumer(monkeypatch):
+    now = [100.0]
+    for module in ('stratbox.core.execution.coordinator.engine',
+                   'stratbox.core.execution.coordinator.context',
+                   'stratbox.core.execution.values.work'):
+        monkeypatch.setattr(module + '.monotonic', lambda: now[0])
     state = probe("shared_deadline")
     with ExecutionService(settings=ExecutionSettings(max_workers=1)) as service:
         try:
@@ -191,8 +196,11 @@ def test_deadline_of_one_shared_consumer_does_not_cancel_another_consumer():
             assert state.entered.wait(2)
             follower = service.submit(one("shared_deadline", reusable=True))
             eventually(lambda: "waiting_shared" in follower.snapshot()["tasks"].values())
-            sleep(.09)
+            # Expire the producer only after the follower owns its shared demand.
+            now[0] += 1.0
+            eventually(lambda: service._coordinator._runs[producer.run_id].cancel.is_set())
             assert not follower.done(), "A different consumer's deadline cancelled the shared producer"
+            assert state.active == state.calls == 1
         finally:
             state.release.set()
         assert producer.result(2).outcome == "cancelled"
@@ -268,15 +276,26 @@ def test_two_waiters_make_progress_in_ticket_order_after_capacity_frees():
 
 
 def test_fair_rounds_run_a_small_call_before_a_large_call_finishes():
-    work = command(settings={"delay": .005})
-    large_plan = plan(tuple(CommandTask("item" + str(i), work, {"value": i}) for i in range(30)))
+    state = probe("fair_rounds")
+    first = command("blocked", settings={"probe": "fair_rounds"})
+    work = command()
+    # Both calls are admitted before the remaining large members become ready;
+    # pre-existing older resource tickets have their own priority tests above.
+    large_plan = plan((CommandTask("item0", first, {"value": 0}),
+        *(CommandTask("item" + str(i), work, {"value": i}, deps=("item0",)) for i in range(1, 30))))
     small_plan = one("quick", value=100, method="echo")
     with ExecutionService(settings=ExecutionSettings(max_workers=1)) as service:
-        large = service.submit(large_plan)
-        small = service.submit(small_plan)
+        try:
+            large = service.submit(large_plan)
+            assert state.entered.wait(2)
+            small = service.submit(small_plan)
+            eventually(lambda: wait_ticket(small, "quick") is not None)
+        finally:
+            state.release.set()
         assert small.result(2).output() == 100
-        assert not large.done()
         assert large.result(3).outcome == "succeeded"
+        assert sorted(ORDER) == [*range(1, 30), 100]
+        assert ORDER.index(100) < ORDER.index(29)
 
 
 def test_map_window_bounds_live_chains_and_keeps_input_order_with_one_worker():

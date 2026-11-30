@@ -1,0 +1,78 @@
+{
+  "baseline": {
+    "build": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "dirty": false,
+    "package_version": "0.29.0",
+    "source_after_sha256": "65065096cc368ab15327b9b2e24241ba2a211ac908c8661cc3e7344ee441fae6",
+    "source_before_sha256": "65065096cc368ab15327b9b2e24241ba2a211ac908c8661cc3e7344ee441fae6",
+    "tree": "ef72443670b54bf84c047424e56665f6f6f12d77",
+    "unchanged": true
+  },
+  "counts": {
+    "actions": {
+      "explained_change": 105
+    },
+    "domain_bindings": {
+      "preserved": 1012
+    },
+    "domains": {
+      "preserved": 5
+    },
+    "errors": {
+      "explained_change": 404,
+      "preserved": 1681
+    },
+    "locators": {
+      "preserved": 168
+    },
+    "portable_types": {
+      "preserved": 105
+    }
+  },
+  "domain_counts": {
+    "baseline": {
+      "calculations": 20,
+      "products": 12,
+      "series": 89
+    },
+    "target": {
+      "calculations": 20,
+      "products": 12,
+      "series": 89
+    }
+  },
+  "full_evidence": {
+    "compressed_size": 31427,
+    "compression": "gzip",
+    "encoding": "utf-8",
+    "media_type": "application/json",
+    "path": "contracts.full.json.gz",
+    "preserves": "The entire unabridged report object, with canonical JSON ordering.",
+    "sha256": "a07b69ce9a55ad2f8e51ba72616e1c3bf4f7631923aa4a37fe091e9713362fff",
+    "uncompressed_sha256": "184dc13e0b8bcc6705a12be67be6115e2fd74a84d488ecd2985c296dbcc40472",
+    "uncompressed_size": 526333
+  },
+  "limits": [
+    "Published contract equivalence does not replace execution or scientific fixtures.",
+    "Error owner/prose changes remain visible; no failure condition is claimed executed from a static reference.",
+    "All new policy values remain present; they are not removed to manufacture identity equality."
+  ],
+  "omissions": [
+    "Every action, binding, domain, portable type, error and locator disposition is retained in compressed evidence."
+  ],
+  "report_role": "summary",
+  "schema": "stratbox.functional-core-contract-dispositions/1",
+  "status": "passed",
+  "target": {
+    "build": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+    "commit": "d47a6472f3432de45003e1ed4f7d8fcb1ad3eeaf",
+    "dirty": false,
+    "package_version": "0.30.0",
+    "source_after_sha256": "4b9599fa037a5bcdf7dae20a9027455e3b2b36a21834c58059884f10eda3a9df",
+    "source_before_sha256": "4b9599fa037a5bcdf7dae20a9027455e3b2b36a21834c58059884f10eda3a9df",
+    "tree": "b6b95ebfda21e158f43cd19b7d8945f9e96fe45a",
+    "unchanged": true
+  },
+  "unresolved": []
+}

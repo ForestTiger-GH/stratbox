@@ -1,0 +1,68 @@
+{
+  "baseline": {
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "source_sha256": "65065096cc368ab15327b9b2e24241ba2a211ac908c8661cc3e7344ee441fae6"
+  },
+  "counts": {
+    "consolidated": 2,
+    "integrated": 10,
+    "moved": 449,
+    "preserved": 5,
+    "removed": 1,
+    "removed_as_duplicate": 1,
+    "replaced": 1,
+    "retained": 118,
+    "split": 1,
+    "unchanged": 2426
+  },
+  "entries": 3014,
+  "full_evidence": {
+    "compressed_size": 272834,
+    "compression": "gzip",
+    "encoding": "utf-8",
+    "media_type": "application/json",
+    "path": "migration.full.json.gz",
+    "preserves": "The entire unabridged report object, with canonical JSON ordering.",
+    "sha256": "a3dd798718fde063e94bed19fc605444a07d57f9573212d46658666fbb3b3de9",
+    "uncompressed_sha256": "9059d125d0f90c478ae0647b3ba1e932b8683db58b4d9065b7fadf13c3e036e1",
+    "uncompressed_size": 2956764
+  },
+  "limits": [
+    "AST target existence verifies migration completeness; behavior is qualified by separate executed tests.",
+    "A retained symbol is not proof that its implementation is textually or semantically unchanged.",
+    "Constants without a reviewed move are represented by the complete source inventory."
+  ],
+  "module_moves": {
+    "stratbox.core.execution.accepted_values": "stratbox.core.execution.acceptance.records",
+    "stratbox.core.execution.admission": "stratbox.core.execution.admission.plans",
+    "stratbox.core.execution.binding": "stratbox.core.execution.admission.binding",
+    "stratbox.core.execution.boundary_accounting": "stratbox.core.execution.runner.accounting",
+    "stratbox.core.execution.code_identity": "stratbox.core.execution.values.identity",
+    "stratbox.core.execution.effect_evidence": "stratbox.core.effects.evidence",
+    "stratbox.core.execution.effect_state": "stratbox.core.effects.state.persistent",
+    "stratbox.core.execution.members": "stratbox.core.execution.graph.members",
+    "stratbox.core.execution.observers": "stratbox.core.observability.observers",
+    "stratbox.core.execution.output_uses": "stratbox.core.execution.acceptance.uses",
+    "stratbox.core.execution.owned_values": "stratbox.core.execution.values.owned"
+  },
+  "omissions": [
+    "Full per-symbol source/target dispositions are retained in compressed evidence."
+  ],
+  "report_role": "summary",
+  "reviewed_maps": [
+    {
+      "path": "reviewed-migrations.json",
+      "rows": 350,
+      "sha256": "68fee281907703eed7c9c5b615c7991b4c2b7c874120c44a356bfaffa97db433"
+    }
+  ],
+  "schema": "stratbox.functional-core-migration/1",
+  "source_unchanged": true,
+  "state_fields": 3203,
+  "status": "passed",
+  "target": {
+    "commit": "d47a6472f3432de45003e1ed4f7d8fcb1ad3eeaf",
+    "source_sha256": "4b9599fa037a5bcdf7dae20a9027455e3b2b36a21834c58059884f10eda3a9df"
+  },
+  "unresolved": []
+}

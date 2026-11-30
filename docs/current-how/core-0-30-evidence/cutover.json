@@ -31,7 +31,7 @@
       "schema": "stratbox.storage/1"
     }
   },
-  "package_id": "a6d1c22b74d1c4274229fad018e6d030a4e2b9550e21cc9e18d90bab1a3fe19e",
+  "package_id": "0205b1ed9b9d83ae0bc56482b9d9eb2d48a002d54f02675afff138d053147ca2",
   "checks": [
     "reopened:exact_unknown_receipt",
     "reopened:no_fresh_claim",
@@ -49,10 +49,10 @@
     "restored:fresh_namespace_fenced",
     "restored:original_writer_fenced"
   ],
-  "target_commit": "db935f3f2cf8d85e3296653943ebda0eb6873455",
-  "target_source_tree": "45f4cba452b3ee4e2de2bbc7542284cf89fd1d42",
+  "target_commit": "d47a6472f3432de45003e1ed4f7d8fcb1ad3eeaf",
+  "target_source_tree": "3eda432b39905fb9425d34e4f4c6c8f91795e220",
   "executable_tree_unchanged_during_capture": true,
-  "captured_at": "2026-11-30T02:11:05.717390+00:00",
+  "captured_at": "2026-11-30T02:22:20.020557+00:00",
   "process_scripts_sha256": {
     "create_baseline.py": "d93284cb989394256dae5f2e98f910b559dfda8fa1a52d4da2014b642ba284e0",
     "verify_current.py": "212140e100916a6a900e968639df07030eaf67810e1f22bfbae98426510ce39e"

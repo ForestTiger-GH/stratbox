@@ -4,8 +4,10 @@ This revision gives each runtime mechanism one functional owner while retaining
 the existing action vocabulary, domain methods and scientific contracts. The
 comparison baseline is `164dc3a471e99655c299970f8f4243b48ce69ce5` (0.29.0).
 Implementation checkpoints `fb447b13ab84d5c44a60288ebdc1431a31435091` and
-`4dd6c7b0ea39c0c3eec2506b1e593691976d57b6` are intermediate captures.
-The final executable checkpoint will be recorded with the completed gates.
+`4dd6c7b0ea39c0c3eec2506b1e593691976d57b6` and
+`db935f3f2cf8d85e3296653943ebda0eb6873455` are intermediate captures.
+The frozen executable checkpoint under final qualification is
+`d47a6472f3432de45003e1ed4f7d8fcb1ad3eeaf`.
 
 **Qualification status: final local gates are in progress.** The implementation
 and evidence below distinguish completed captures from the remaining final
@@ -49,6 +51,21 @@ The [qualification tooling](../../scripts/qualification_wave_ii.py),
 and [contract comparator](../../scripts/qualification_wave_ii_contracts.py)
 retain the full inspected evidence rather than substituting directory names for
 proof that the mechanisms moved.
+
+| Source inventory | Baseline 0.29 | Qualified 0.30 |
+| --- | ---: | ---: |
+| Python modules | 830 | 907 |
+| AST function/class definitions | 3,015 | 3,312 |
+| Target-rule boundary findings | 377 | 0 |
+| Consumer imports of retired owners | 47 | 0 |
+| Exact module strongly connected components | 9 | 5 |
+
+The five retained module cycles remain within their existing storage, domain
+or shared owner. No cycle crosses the qualified core functional owners. The
+[baseline inventory](core-0-30-evidence/inventory-baseline.json) and
+[current inventory](core-0-30-evidence/inventory-current.json) preserve complete
+import edges, local/dynamic import sites, context accesses, state writes and
+cycle members in their compressed companions.
 
 ## 2. Preserved vocabulary and explicit changes
 
@@ -104,6 +121,13 @@ indexes support lookup; equal bytes do not overwrite a different qualification.
 An explicit input reference selects the producing use that established its
 authority. An ambiguous detached value cannot choose among several equal
 payloads with different producing occurrences.
+
+Literal control scalars, including numeric and temporal scalar families, do
+not acquire provenance from an unrelated equal accepted value. This keeps
+ordinary repeated controls reusable after the first result closes. An explicit
+`ValueRef` still selects the producing use even when its output is scalar.
+Typed material and scientific values retain their qualified detached lookup
+inside ordinary containers; scalar siblings contribute no incidental authority.
 
 Reusable semantic work includes the accepted input qualification basis in its
 key. The keyed command context exposes the same occurrence-independent
@@ -170,6 +194,19 @@ criteria and the 14 representative route groups with the current full JUnit
 result. Missing cases, failed cases and missing independent gates remain
 blocking in the [traceability tool](../../scripts/qualification_wave_ii_traceability.py).
 Unavailable real-data cases remain explicit skips.
+
+| Independent gate | Recorded result at the frozen checkpoint |
+| --- | --- |
+| [Architecture and runtime inventory](core-0-30-evidence/inventory-current.json) | Passed: zero boundary violations, retired consumer imports and runtime contract violations. |
+| [Symbol/state migration](core-0-30-evidence/migration.json) | Passed: 3,014 symbol dispositions and 3,203 state-field dispositions; zero unresolved rows. |
+| [Published contracts](core-0-30-evidence/contracts.json) | Passed: complete action, domain, binding, error, locator and portable-type comparison. |
+| [Prepared requests](core-0-30-evidence/prepared-plans.json) | Passed: all 53 requests and 37 composites prepare; every added policy/qualification field remains visible. |
+| [Full plan metadata](core-0-30-evidence/plan-metadata-review.json) | Passed: 1,118 passport and diagnostic-contract records reviewed; zero unexplained changes. |
+| [Installed distribution](core-0-30-evidence/release.json) | Passed: source, wheel and ZIP identity; exact resources, all executable locators, portable-value and carrier matrices. |
+| [Bounded rich-state failures](core-0-30-evidence/limits-current.json) | Passed: the ordinary projection and both quota/rollback cases retain their expected outcomes. |
+| [Actual cross-revision cutover](core-0-30-evidence/cutover.json) | Passed: 15 checks through a separately created baseline profile and the frozen current implementation. |
+| Full local suite | Final run in progress. |
+| Repeated performance comparison | Final quiet-window measurements in progress. |
 
 Installed qualification resolves every executable locator and runs real SDK
 routes outside the checkout. It exercises exact portable-value round trips,
@@ -256,10 +293,15 @@ accepted fact requires 1,544,819 bytes and exceeds the 1 MiB journal record
 limit. The result reports `journal.record_limit` through
 `journal.publication_failed` and publishes no accepted output.
 
-The target stress capture must preserve these bounded refusal and rollback
-guarantees. Moving the owners does not normalize rich records or remove repeated
-source metadata. Large accepted facts and duplicated source-state content remain
-an explicit Wave III operating debt. The fixture does not reproduce a particular
+The [current stress capture](core-0-30-evidence/limits-current.json) preserves
+the same 50 records and 1,022,490 logical bytes in the successful projection,
+and the same zero-record/checkpoint rollback under the 4 KiB limit. Its
+4,000-use accepted fact is 1,544,931 bytes: the explicit producer-authority
+payload adds 112 bytes to this record. The one-MiB refusal retains both the
+typed primary cause and `journal.publication_failed`, with no accepted output.
+Moving the owners does not normalize rich records or remove repeated source
+metadata. Large accepted facts and duplicated source-state content remain
+an explicit **P0 operating debt for Wave III**. The fixture does not reproduce a particular
 historical notebook failure without its original journal, database and inputs.
 
 ## 6. Actual format and profile cutover
