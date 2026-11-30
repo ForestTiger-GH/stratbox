@@ -4,6 +4,8 @@
 
 **Upstream contract:** [admitted host WHAT](../../what/strategy-box/host-deployment-commitment.md), [architecture allocation](../../architecture/responsibility-allocation.md), [host HOW](../../how/hosting/host-and-client-deployment.md), [security LDD with SEC-01..30](../../ldd/security/scoped-authority-and-privacy-vectors.md), [machine-adapter LDD](../../ldd/capabilities/machine-operation-adapter-conformance.md) and [host application LCD](../hosting/host-authority-and-client-contract-construction.md). This is a target design, not an assertion that the pinned local Windows client already authenticates remote users.
 
+**Implemented local core (0.30):** in-process provider access checks the declared effect, exact resource and admitted intent, and completes resource finalizers before receipt settlement. [The implemented admission and effect boundary](../../ldd/action-contracts-and-admission.md) supplies this local execution contract. Remote principal authentication, tenant policy, human approval and native host enforcement remain the candidate or blocked application responsibilities specified here.
+
 ## 1. Consumer, threat and scope distinction
 
 A connected Windows/client or browser may display permitted information but must never become the policy authority for *submission, read, mutation or download*. One identity may have multiple sessions; labels are display hints, not credentials. An AI or automated actor may have a delegator, but its effective permission ceiling is an independent verified grant. An operation's appearance in a catalog does not grant the ability to run it. A previous plan approval does not by itself prove permission at the instant an irreversible file effect occurs.

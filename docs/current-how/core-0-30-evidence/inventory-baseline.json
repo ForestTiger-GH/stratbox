@@ -1,0 +1,1946 @@
+{
+  "counts": {
+    "consumer_imports": 1809,
+    "context_accesses": 474,
+    "cycles": 9,
+    "imports": 4944,
+    "modules": 830,
+    "mutation_sites": 1330,
+    "retired_consumer_imports": 47,
+    "runtime": {
+      "actions": 105,
+      "actual_raise_classifications": {
+        "builtin_or_external": 318,
+        "dynamic_adapter": 45,
+        "propagated_exception": 31,
+        "typed_literal": 2680
+      },
+      "actual_raise_sites": 3074,
+      "definition_classes": {
+        "adapter_or_declared_condition": 32,
+        "contextual_failure": 550,
+        "local_invariant": 1498
+      },
+      "domain_bindings": 1012,
+      "domains": 5,
+      "dynamic_adapters": 155,
+      "dynamic_site_dispositions": {
+        "budget_guard": 21,
+        "caller_selected_typed_failure": 29,
+        "catalog_occurrence_factory": 14,
+        "dimension_adapter": 2,
+        "exception_adapter": 37,
+        "execution_checkpoint_callback": 1,
+        "process_exit": 9,
+        "publisher_integer_guard": 4,
+        "storage_receipt_adapter": 1,
+        "storage_rejection": 3,
+        "transport_failure_value": 34
+      },
+      "error_definitions": 2080,
+      "error_sites": 3319,
+      "factory_candidate_sites": 245,
+      "native_raise_dispositions": {
+        "catalog_bootstrap_guard": 47,
+        "constructor_guard": 60,
+        "native_local_guard": 92,
+        "native_lookup": 5,
+        "native_provider_boundary": 70,
+        "process_or_iteration_control": 39,
+        "propagation": 31,
+        "readiness_capacity_signal": 4,
+        "scientific_assessment_signal": 1
+      },
+      "non_error_findings": 135,
+      "portable_types": 105,
+      "violations": 0
+    },
+    "symbols": 3015,
+    "violations": 173
+  },
+  "full_evidence": {
+    "compressed_size": 1534370,
+    "compression": "gzip",
+    "encoding": "utf-8",
+    "media_type": "application/json",
+    "path": "inventory-baseline.full.json.gz",
+    "preserves": "The entire unabridged report object, with canonical JSON ordering.",
+    "sha256": "402efa4d177b71b54008f91d7afbdae7027912969b6d9386a6f963370147b7b0",
+    "uncompressed_sha256": "dce87c362d416b2cbdbd4d07c4a2d4cd18ffb0cef792e9de516cc2d2812c909f",
+    "uncompressed_size": 27716817
+  },
+  "limits": [
+    "AST records include local and relative imports and literal dynamic imports; arbitrary computed code requires runtime qualification.",
+    "A mutation site is an inspection lead, not proof that an external mutation occurred.",
+    "Contract references and test references are not executed acceptance evidence.",
+    "Scientific equivalence, durable restart and performance require separate executed reports."
+  ],
+  "omissions": [
+    "Complete AST records are retained in the compressed evidence.",
+    "Complete consumer import rows are retained in the compressed evidence.",
+    "Complete existing contract/emitter inventory is retained in the compressed evidence."
+  ],
+  "report_role": "summary",
+  "schema": "stratbox.functional-core-qualification/1",
+  "scope": {
+    "M01": "architecture.modules/imports/owner_cycles/string_locators",
+    "M02": "runtime_contracts.actions",
+    "M03": "runtime_contracts.domains/domain_bindings",
+    "M04": "architecture.symbols/mutation_sites",
+    "M05": "architecture.context_accesses",
+    "M06": "architecture.mutation_sites; executed effect tests remain separate",
+    "M07": "architecture.schema_tokens/runtime_contracts.portable_types",
+    "M08": "runtime_contracts.error_sites/error_definitions",
+    "M09": "consumers",
+    "M10": "architecture.symbols/mutation_sites/schema_tokens"
+  },
+  "source": {
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "dirty": false,
+    "source_sha256": "65065096cc368ab15327b9b2e24241ba2a211ac908c8661cc3e7344ee441fae6",
+    "unchanged": true
+  },
+  "violations": [
+    {
+      "kind": "from",
+      "line": 6,
+      "module": "stratbox.core.commands._storage",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/_storage.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 7,
+      "module": "stratbox.core.commands._storage",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/_storage.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.storage.readable",
+      "target_owner": "stratbox.core.storage"
+    },
+    {
+      "attribute": "service",
+      "expression": "context.service",
+      "kind": "attribute",
+      "line": 45,
+      "module": "stratbox.core.commands._storage",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/_storage.py",
+      "reason": "broad mutable execution context",
+      "scope": "_confirmed_reference"
+    },
+    {
+      "attribute": "service",
+      "expression": "context.service",
+      "kind": "attribute",
+      "line": 68,
+      "module": "stratbox.core.commands._storage",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/_storage.py",
+      "reason": "broad mutable execution context",
+      "scope": "_verify_member"
+    },
+    {
+      "kind": "from",
+      "line": 3,
+      "module": "stratbox.core.commands._values",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/_values.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 10,
+      "module": "stratbox.core.commands.acquisition_http",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/acquisition_http.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.errors",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 16,
+      "module": "stratbox.core.commands.acquisition_http",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/acquisition_http.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 287,
+      "module": "stratbox.core.commands.acquisition_http",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/acquisition_http.py",
+      "reason": "command adapter imports another command implementation",
+      "scope": "material_receive",
+      "target": "stratbox.core.commands.artifacts",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "attribute": "service",
+      "expression": "getattr(context, 'service', None)",
+      "kind": "getattr",
+      "line": 76,
+      "module": "stratbox.core.commands.acquisition_http",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/acquisition_http.py",
+      "reason": "dynamic broad execution context",
+      "scope": "_retained_basis"
+    },
+    {
+      "kind": "relative",
+      "line": 17,
+      "module": "stratbox.core.commands.archives",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/archives.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._physical",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 18,
+      "module": "stratbox.core.commands.archives",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/archives.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 7,
+      "module": "stratbox.core.commands.artifacts",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/artifacts.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 8,
+      "module": "stratbox.core.commands.artifacts",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/artifacts.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.errors",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 10,
+      "module": "stratbox.core.commands.artifacts",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/artifacts.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.storage.readable",
+      "target_owner": "stratbox.core.storage"
+    },
+    {
+      "kind": "relative",
+      "line": 16,
+      "module": "stratbox.core.commands.artifacts",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/artifacts.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._physical",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 17,
+      "module": "stratbox.core.commands.artifacts",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/artifacts.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 18,
+      "module": "stratbox.core.commands.artifacts",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/artifacts.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._storage",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 268,
+      "module": "stratbox.core.commands.artifacts",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/artifacts.py",
+      "reason": "command adapter imports another command implementation",
+      "scope": "_named_observation",
+      "target": "stratbox.core.commands.maintenance",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "attribute": "service",
+      "expression": "context.service",
+      "kind": "attribute",
+      "line": 270,
+      "module": "stratbox.core.commands.artifacts",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/artifacts.py",
+      "reason": "broad mutable execution context",
+      "scope": "_named_observation"
+    },
+    {
+      "attribute": "service",
+      "expression": "context.service",
+      "kind": "attribute",
+      "line": 66,
+      "module": "stratbox.core.commands.artifacts",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/artifacts.py",
+      "reason": "broad mutable execution context",
+      "scope": "artifact_commit"
+    },
+    {
+      "attribute": "service",
+      "expression": "context.service",
+      "kind": "attribute",
+      "line": 290,
+      "module": "stratbox.core.commands.artifacts",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/artifacts.py",
+      "reason": "broad mutable execution context",
+      "scope": "artifact_reconcile"
+    },
+    {
+      "attribute": "service",
+      "expression": "context.service",
+      "kind": "attribute",
+      "line": 312,
+      "module": "stratbox.core.commands.artifacts",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/artifacts.py",
+      "reason": "broad mutable execution context",
+      "scope": "artifact_reconcile"
+    },
+    {
+      "kind": "from",
+      "line": 7,
+      "module": "stratbox.core.commands.calculations",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/calculations.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 10,
+      "module": "stratbox.core.commands.calculations",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/calculations.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 11,
+      "module": "stratbox.core.commands.calculations",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/calculations.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._values",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 3,
+      "module": "stratbox.core.commands.datasets",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/datasets.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 6,
+      "module": "stratbox.core.commands.datasets",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/datasets.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 7,
+      "module": "stratbox.core.commands.datasets",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/datasets.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._values",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 8,
+      "module": "stratbox.core.commands.datasets",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/datasets.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._storage",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 9,
+      "module": "stratbox.core.commands.decoding",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/decoding.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 16,
+      "module": "stratbox.core.commands.decoding",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/decoding.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 17,
+      "module": "stratbox.core.commands.decoding",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/decoding.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._values",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 18,
+      "module": "stratbox.core.commands.decoding",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/decoding.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._physical",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 126,
+      "module": "stratbox.core.commands.decoding",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/decoding.py",
+      "reason": "command adapter imports another command implementation",
+      "scope": "dbf_decode",
+      "target": "stratbox.core.commands.tabular_export",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 9,
+      "module": "stratbox.core.commands.maintenance",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/maintenance.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.errors",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 10,
+      "module": "stratbox.core.commands.maintenance",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/maintenance.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 14,
+      "module": "stratbox.core.commands.maintenance",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/maintenance.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.storage.readable",
+      "target_owner": "stratbox.core.storage"
+    },
+    {
+      "kind": "relative",
+      "line": 19,
+      "module": "stratbox.core.commands.maintenance",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/maintenance.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._physical",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 20,
+      "module": "stratbox.core.commands.maintenance",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/maintenance.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 21,
+      "module": "stratbox.core.commands.maintenance",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/maintenance.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._storage",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 205,
+      "module": "stratbox.core.commands.maintenance",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/maintenance.py",
+      "reason": "command adapter imports another command implementation",
+      "scope": "material_maintenance_apply",
+      "target": "stratbox.core.commands.artifacts",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 176,
+      "module": "stratbox.core.commands.maintenance",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/maintenance.py",
+      "reason": "command adapter imports another command implementation",
+      "scope": "_perform",
+      "target": "stratbox.core.commands.artifacts",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 6,
+      "module": "stratbox.core.commands.materials",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/materials.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 13,
+      "module": "stratbox.core.commands.materials",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/materials.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 14,
+      "module": "stratbox.core.commands.materials",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/materials.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._values",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 15,
+      "module": "stratbox.core.commands.materials",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/materials.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._storage",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 32,
+      "module": "stratbox.core.commands.materials",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/materials.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands.acquisition_http",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 57,
+      "module": "stratbox.core.commands.materials",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/materials.py",
+      "reason": "retired implementation owner",
+      "scope": "material_read",
+      "target": "stratbox.core.storage.readable",
+      "target_owner": "stratbox.core.storage"
+    },
+    {
+      "kind": "from",
+      "line": 3,
+      "module": "stratbox.core.commands.models",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/models.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 8,
+      "module": "stratbox.core.commands.notifications",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/notifications.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 9,
+      "module": "stratbox.core.commands.notifications",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/notifications.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 10,
+      "module": "stratbox.core.commands.notifications",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/notifications.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._storage",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "attribute": "service",
+      "expression": "context.service",
+      "kind": "attribute",
+      "line": 62,
+      "module": "stratbox.core.commands.notifications",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/notifications.py",
+      "reason": "broad mutable execution context",
+      "scope": "notification_deliver"
+    },
+    {
+      "attribute": "service",
+      "expression": "context.service",
+      "kind": "attribute",
+      "line": 106,
+      "module": "stratbox.core.commands.notifications",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/notifications.py",
+      "reason": "broad mutable execution context",
+      "scope": "notification_reconcile"
+    },
+    {
+      "attribute": "service",
+      "expression": "context.service",
+      "kind": "attribute",
+      "line": 15,
+      "module": "stratbox.core.commands.notifications",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/notifications.py",
+      "reason": "broad mutable execution context",
+      "scope": "_channel_scope"
+    },
+    {
+      "attribute": "service",
+      "expression": "context.service",
+      "kind": "attribute",
+      "line": 113,
+      "module": "stratbox.core.commands.notifications",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/notifications.py",
+      "reason": "broad mutable execution context",
+      "scope": "notification_reconcile"
+    },
+    {
+      "kind": "from",
+      "line": 4,
+      "module": "stratbox.core.commands.observations",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/observations.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 11,
+      "module": "stratbox.core.commands.observations",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/observations.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 12,
+      "module": "stratbox.core.commands.observations",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/observations.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._values",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 12,
+      "module": "stratbox.core.commands.processing",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/processing.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 9,
+      "module": "stratbox.core.commands.products",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/products.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 3,
+      "module": "stratbox.core.commands.publications",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/publications.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 7,
+      "module": "stratbox.core.commands.publications",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/publications.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 5,
+      "module": "stratbox.core.commands.releases",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/releases.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 9,
+      "module": "stratbox.core.commands.releases",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/releases.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 10,
+      "module": "stratbox.core.commands.releases",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/releases.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._storage",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 4,
+      "module": "stratbox.core.commands.serialization",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/serialization.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 10,
+      "module": "stratbox.core.commands.serialization",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/serialization.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 45,
+      "module": "stratbox.core.commands.serialization",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/serialization.py",
+      "reason": "retired implementation owner",
+      "scope": "decode_value",
+      "target": "stratbox.core.commands._physical",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 13,
+      "module": "stratbox.core.commands.tabular_export",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/tabular_export.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._physical",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 14,
+      "module": "stratbox.core.commands.tabular_export",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/tabular_export.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 5,
+      "module": "stratbox.core.commands.timeseries",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/timeseries.py",
+      "reason": "command imports execution implementation",
+      "scope": "",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 10,
+      "module": "stratbox.core.commands.timeseries",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/timeseries.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._settings",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 11,
+      "module": "stratbox.core.commands.timeseries",
+      "owner": "stratbox.core.commands",
+      "path": "src/stratbox/core/commands/timeseries.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.commands._values",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "relative",
+      "line": 2,
+      "module": "stratbox.core.execution",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/__init__.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.errors",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 26,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "retired implementation owner",
+      "scope": "accepted_record",
+      "target": "stratbox.core.execution.owned_values",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "action_ids": [
+        "command.observations.validate"
+      ],
+      "expression": "command.id == 'command.observations.validate' and certificates",
+      "line": 90,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_record"
+    },
+    {
+      "action_ids": [
+        "command.artifact.commit",
+        "command.artifact.materialize"
+      ],
+      "expression": "record['produced_by'] in {'command.artifact.commit', 'command.artifact.materialize'}",
+      "line": 156,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_fact"
+    },
+    {
+      "action_ids": [
+        "command.material.fetch",
+        "command.material.read",
+        "command.material.receive"
+      ],
+      "expression": "isinstance(value, (FetchEvidence, ReadEvidence)) and record['produced_by'] in {'command.material.fetch', 'command.material.receive', 'command.material.read'}",
+      "line": 177,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_fact"
+    },
+    {
+      "action_ids": [
+        "command.material.identify"
+      ],
+      "expression": "command.id == 'command.material.identify'",
+      "line": 48,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_record"
+    },
+    {
+      "action_ids": [
+        "command.artifact.commit",
+        "command.artifact.materialize"
+      ],
+      "expression": "record['produced_by'] in {'command.artifact.commit', 'command.artifact.materialize'}",
+      "line": 156,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_fact"
+    },
+    {
+      "action_ids": [
+        "command.material.identify"
+      ],
+      "expression": "command.id == 'command.material.identify'",
+      "line": 48,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_record"
+    },
+    {
+      "action_ids": [
+        "command.observations.validate"
+      ],
+      "expression": "command.id == 'command.observations.validate'",
+      "line": 90,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_record"
+    },
+    {
+      "action_ids": [
+        "command.observations.validate"
+      ],
+      "expression": "command.id == 'command.observations.validate'",
+      "line": 111,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_record"
+    },
+    {
+      "action_ids": [
+        "command.material.fetch",
+        "command.material.read",
+        "command.material.receive"
+      ],
+      "expression": "record['produced_by'] in {'command.material.fetch', 'command.material.receive', 'command.material.read'}",
+      "line": 177,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_fact"
+    },
+    {
+      "action_ids": [
+        "command.observations.validate"
+      ],
+      "expression": "command.id == 'command.observations.validate'",
+      "line": 112,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_record"
+    },
+    {
+      "action_ids": [
+        "command.material.fetch",
+        "command.material.read",
+        "command.material.receive"
+      ],
+      "expression": "provenance.get('produced_by') in {'command.material.fetch', 'command.material.receive', 'command.material.read'}",
+      "line": 51,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_record"
+    },
+    {
+      "action_ids": [
+        "command.material.fetch",
+        "command.material.read",
+        "command.material.receive"
+      ],
+      "expression": "command.id in {'command.material.fetch', 'command.material.receive', 'command.material.read'}",
+      "line": 80,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_record"
+    },
+    {
+      "action_ids": [
+        "command.material.read"
+      ],
+      "expression": "provenance.get('produced_by') == 'command.material.read'",
+      "line": 63,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_record"
+    },
+    {
+      "action_ids": [
+        "command.material.fetch",
+        "command.material.read",
+        "command.material.receive"
+      ],
+      "expression": "command.id in {'command.material.fetch', 'command.material.receive', 'command.material.read'}",
+      "line": 80,
+      "module": "stratbox.core.execution.accepted_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/accepted_values.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "accepted_record"
+    },
+    {
+      "kind": "relative",
+      "line": 8,
+      "module": "stratbox.core.execution.admission",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/admission.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.owned_values",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 12,
+      "module": "stratbox.core.execution.admission",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/admission.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.binding",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 15,
+      "module": "stratbox.core.execution.boundary_accounting",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/boundary_accounting.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.owned_values",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 8,
+      "module": "stratbox.core.execution.context",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/context.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.errors",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 9,
+      "module": "stratbox.core.execution.context",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/context.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.owned_values",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 153,
+      "module": "stratbox.core.execution.context",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/context.py",
+      "reason": "retired implementation owner",
+      "scope": "CommandContext.open_material",
+      "target": "stratbox.core.storage.readable",
+      "target_owner": "stratbox.core.storage"
+    },
+    {
+      "kind": "from",
+      "line": 157,
+      "module": "stratbox.core.execution.context",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/context.py",
+      "reason": "retired implementation owner",
+      "scope": "CommandContext.verify_material_inspection",
+      "target": "stratbox.core.storage.readable",
+      "target_owner": "stratbox.core.storage"
+    },
+    {
+      "kind": "relative",
+      "line": 192,
+      "module": "stratbox.core.execution.context",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/context.py",
+      "reason": "retired implementation owner",
+      "scope": "CommandContext.update_effect_intent",
+      "target": "stratbox.core.execution.effect_evidence",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "detail": [
+        "run",
+        "service",
+        "task"
+      ],
+      "line": 50,
+      "module": "stratbox.core.execution.context",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/context.py",
+      "reason": "CommandContext retains broad execution state",
+      "scope": ""
+    },
+    {
+      "kind": "relative",
+      "line": 22,
+      "module": "stratbox.core.execution.effect_state",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/effect_state.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.effect_evidence",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 6,
+      "module": "stratbox.core.execution.observers",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/observers.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.owned_values",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 7,
+      "module": "stratbox.core.execution.observers",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/observers.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.errors",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 345,
+      "module": "stratbox.core.execution.owned_values",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/owned_values.py",
+      "reason": "retired implementation owner",
+      "scope": "OwnedValues.seal",
+      "target": "stratbox.core.execution.boundary_accounting",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 7,
+      "module": "stratbox.core.execution.results",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/results.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.errors",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 8,
+      "module": "stratbox.core.execution.results",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/results.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.owned_values",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 21,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.errors",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 26,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.owned_values",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 27,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.boundary_accounting",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 31,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.binding",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 33,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.observers",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 34,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.output_uses",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 866,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "ExecutionService._reconcile_observation",
+      "target": "stratbox.core.execution.effect_evidence",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 1697,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "ExecutionService._structural",
+      "target": "stratbox.core.execution.members",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 2284,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "ExecutionService._effect",
+      "target": "stratbox.core.execution.effect_evidence",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 1001,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "ExecutionService._key",
+      "target": "stratbox.core.execution.code_identity",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 1132,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "ExecutionService._prepare_acceptance",
+      "target": "stratbox.core.execution.accepted_values",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 406,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "ExecutionService._fact",
+      "target": "stratbox.core.execution.accepted_values",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 1476,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "ExecutionService._publish_scope_output",
+      "target": "stratbox.core.execution.accepted_values",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 1718,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "ExecutionService._structural",
+      "target": "stratbox.core.execution.members",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "relative",
+      "line": 936,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "ExecutionService._release_unused",
+      "target": "stratbox.core.execution.members",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 1795,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "retired implementation owner",
+      "scope": "ExecutionService._structural",
+      "target": "stratbox.core.storage.readable",
+      "target_owner": "stratbox.core.storage"
+    },
+    {
+      "action_ids": [
+        "command.material.list",
+        "command.material.read",
+        "command.release.assemble",
+        "command.source.state.read"
+      ],
+      "expression": "command.id in {'command.material.read', 'command.material.list', 'command.release.assemble', 'command.source.state.read'}",
+      "line": 972,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "ExecutionService._key"
+    },
+    {
+      "action_ids": [
+        "command.material.fetch"
+      ],
+      "expression": "task.spec.command.id == 'command.material.fetch'",
+      "line": 1318,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "ExecutionService._logical_outputs"
+    },
+    {
+      "action_ids": [
+        "command.material.list",
+        "command.material.read",
+        "command.release.assemble",
+        "command.source.state.read"
+      ],
+      "expression": "command.id in {'command.material.read', 'command.material.list', 'command.release.assemble', 'command.source.state.read'}",
+      "line": 972,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "ExecutionService._key"
+    },
+    {
+      "action_ids": [
+        "command.material.fetch"
+      ],
+      "expression": "command.id == 'command.material.fetch'",
+      "line": 982,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "ExecutionService._key"
+    },
+    {
+      "action_ids": [
+        "command.material.fetch"
+      ],
+      "expression": "task.spec.command.id == 'command.material.fetch'",
+      "line": 1318,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "ExecutionService._logical_outputs"
+    },
+    {
+      "action_ids": [
+        "command.material.fetch"
+      ],
+      "expression": "command.id == 'command.material.fetch'",
+      "line": 982,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "ExecutionService._key"
+    },
+    {
+      "action_ids": [
+        "command.material.fetch"
+      ],
+      "expression": "command.id == 'command.material.fetch'",
+      "line": 1002,
+      "module": "stratbox.core.execution.service",
+      "owner": "stratbox.core.execution",
+      "path": "src/stratbox/core/execution/service.py",
+      "reason": "concrete action dispatch in universal execution",
+      "scope": "ExecutionService._key"
+    },
+    {
+      "kind": "from",
+      "line": 8,
+      "module": "stratbox.core.formats.source_validation",
+      "owner": "stratbox.core.formats",
+      "path": "src/stratbox/core/formats/source_validation.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.execution.errors",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 427,
+      "module": "stratbox.core.observability.journal.stream",
+      "owner": "stratbox.core.observability",
+      "path": "src/stratbox/core/observability/journal/stream.py",
+      "reason": "retired implementation owner",
+      "scope": "FileJournal.export_checkpoint",
+      "target": "stratbox.core.storage.readable",
+      "target_owner": "stratbox.core.storage"
+    },
+    {
+      "kind": "relative",
+      "line": 2,
+      "module": "stratbox.core.recovery",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/__init__.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.recovery.packages",
+      "target_owner": "stratbox.core.recovery"
+    },
+    {
+      "kind": "from",
+      "line": 14,
+      "module": "stratbox.core.recovery.artifacts",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/artifacts.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.storage.readable",
+      "target_owner": "stratbox.core.storage"
+    },
+    {
+      "kind": "relative",
+      "line": 15,
+      "module": "stratbox.core.recovery.artifacts",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/artifacts.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.recovery.packages",
+      "target_owner": "stratbox.core.recovery"
+    },
+    {
+      "kind": "from",
+      "line": 27,
+      "module": "stratbox.core.recovery.artifacts",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/artifacts.py",
+      "reason": "functional owner imports execution implementation",
+      "scope": "restore_recovery_artifacts",
+      "target": "stratbox.core.execution.service",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 28,
+      "module": "stratbox.core.recovery.artifacts",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/artifacts.py",
+      "reason": "retired implementation owner",
+      "scope": "restore_recovery_artifacts",
+      "target": "stratbox.core.execution.effect_state",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 29,
+      "module": "stratbox.core.recovery.artifacts",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/artifacts.py",
+      "reason": "retired implementation owner",
+      "scope": "restore_recovery_artifacts",
+      "target": "stratbox.core.execution.effect_evidence",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 30,
+      "module": "stratbox.core.recovery.artifacts",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/artifacts.py",
+      "reason": "retired implementation owner",
+      "scope": "restore_recovery_artifacts",
+      "target": "stratbox.core.commands._storage",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 22,
+      "module": "stratbox.core.recovery.packages",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/packages.py",
+      "reason": "retired implementation owner",
+      "scope": "",
+      "target": "stratbox.core.storage.readable",
+      "target_owner": "stratbox.core.storage"
+    },
+    {
+      "kind": "from",
+      "line": 185,
+      "module": "stratbox.core.recovery.packages",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/packages.py",
+      "reason": "retired implementation owner",
+      "scope": "_export_dependencies",
+      "target": "stratbox.core.commands._storage",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 291,
+      "module": "stratbox.core.recovery.packages",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/packages.py",
+      "reason": "retired implementation owner",
+      "scope": "export_recovery_package",
+      "target": "stratbox.core.execution.effect_state",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 444,
+      "module": "stratbox.core.recovery.packages",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/packages.py",
+      "reason": "retired implementation owner",
+      "scope": "_verify_dependencies",
+      "target": "stratbox.core.commands._storage",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 561,
+      "module": "stratbox.core.recovery.packages",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/packages.py",
+      "reason": "retired implementation owner",
+      "scope": "_verified_effect_checkpoint",
+      "target": "stratbox.core.execution.effect_state",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 562,
+      "module": "stratbox.core.recovery.packages",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/packages.py",
+      "reason": "retired implementation owner",
+      "scope": "_verified_effect_checkpoint",
+      "target": "stratbox.core.execution.effect_evidence",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 618,
+      "module": "stratbox.core.recovery.packages",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/packages.py",
+      "reason": "retired implementation owner",
+      "scope": "_verified_notification_checkpoint",
+      "target": "stratbox.core.execution.effect_state",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 728,
+      "module": "stratbox.core.recovery.packages",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/packages.py",
+      "reason": "retired implementation owner",
+      "scope": "_verify_projected_references",
+      "target": "stratbox.core.commands._storage",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 792,
+      "module": "stratbox.core.recovery.packages",
+      "owner": "stratbox.core.recovery",
+      "path": "src/stratbox/core/recovery/packages.py",
+      "reason": "retired implementation owner",
+      "scope": "restore_recovery_package",
+      "target": "stratbox.core.execution.effect_state",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 87,
+      "module": "stratbox.core.storage.readable",
+      "owner": "stratbox.core.storage",
+      "path": "src/stratbox/core/storage/readable.py",
+      "reason": "retired implementation owner",
+      "scope": "open_material",
+      "target": "stratbox.core.commands._storage",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 274,
+      "module": "stratbox.domains.cbr.calculations.sors.serialization",
+      "owner": "stratbox.domains",
+      "path": "src/stratbox/domains/cbr/calculations/sors/serialization.py",
+      "reason": "retired implementation owner",
+      "scope": "value_decode",
+      "target": "stratbox.core.commands._physical",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 15,
+      "module": "stratbox.domains.cbr.methods.actions.network",
+      "owner": "stratbox.domains",
+      "path": "src/stratbox/domains/cbr/methods/actions/network.py",
+      "reason": "retired implementation owner",
+      "scope": "decode_document",
+      "target": "stratbox.core.commands._physical",
+      "target_owner": "stratbox.core.commands"
+    },
+    {
+      "kind": "from",
+      "line": 46,
+      "module": "stratbox.sdk.profile",
+      "owner": "stratbox.sdk",
+      "path": "src/stratbox/sdk/profile.py",
+      "reason": "retired implementation owner",
+      "scope": "LocalProfile.__init__",
+      "target": "stratbox.core.execution.effect_state",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 129,
+      "module": "stratbox.sdk.readiness",
+      "owner": "stratbox.sdk",
+      "path": "src/stratbox/sdk/readiness.py",
+      "reason": "retired implementation owner",
+      "scope": "assess_plan",
+      "target": "stratbox.core.execution.errors",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "kind": "from",
+      "line": 251,
+      "module": "stratbox.sdk.readiness",
+      "owner": "stratbox.sdk",
+      "path": "src/stratbox/sdk/readiness.py",
+      "reason": "retired implementation owner",
+      "scope": "preflight",
+      "target": "stratbox.core.execution.errors",
+      "target_owner": "stratbox.core.execution"
+    },
+    {
+      "line": 0,
+      "modules": [
+        "stratbox.core.commands._storage",
+        "stratbox.core.execution.context",
+        "stratbox.core.execution.service",
+        "stratbox.core.observability.journal.stream",
+        "stratbox.core.storage.readable"
+      ],
+      "owners": [
+        "stratbox.core.commands",
+        "stratbox.core.execution",
+        "stratbox.core.observability",
+        "stratbox.core.storage"
+      ],
+      "path": "<import graph>",
+      "reason": "module cycle crosses a functional core boundary"
+    },
+    {
+      "line": 0,
+      "modules": [
+        "stratbox.core.network",
+        "stratbox.core.network.peer",
+        "stratbox.core.network.transport",
+        "stratbox.core.runtime.providers"
+      ],
+      "owners": [
+        "stratbox.core.network",
+        "stratbox.core.runtime"
+      ],
+      "path": "<import graph>",
+      "reason": "module cycle crosses a functional core boundary"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.execution.errors",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.execution.effect_state",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.execution.effect_evidence",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.execution.binding",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.execution.owned_values",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.execution.code_identity",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.execution.boundary_accounting",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.execution.accepted_values",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.execution.output_uses",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.execution.members",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.execution.observers",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.commands._physical",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.commands._storage",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.commands._values",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.commands._settings",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.commands.acquisition_http",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.storage.readable",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "stratbox.core.recovery.packages",
+      "reason": "retired module still present"
+    },
+    {
+      "line": 0,
+      "path": "src/stratbox/core/execution/admission.py",
+      "reason": "retired admission implementation file still present"
+    }
+  ]
+}

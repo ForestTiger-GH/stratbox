@@ -4,6 +4,8 @@
 
 **Evidence:** directly read core at stratbox@8459dc58922b7e8df853cf1d9e8131fa9e132580 (base/net/http.py, macrobanks/cbr_file_collector/contracts.py, downloader.py and operations.py); [Current HOW](../../current-how/source-download-receipts-registry-choice-and-coverage-limits.md), [used-source LDD](../../ldd/data/used-source-receipt-boundary.md), [source-vintage Science](../../science/data-and-knowledge/source-observation-vintages-and-replay.md). Analytical results belong to independent stratbox and remain callable from Python without Windows, GUI, AppDock or host runtime. No environment-specific extension internals are described.
 
+**Implemented local core (0.30):** the [standard data stages](../../current-how/standard-data-stages.md) carry acquisition evidence, actual producer-bound source uses, validation authority and retained references through ordinary execution. [Accepted-use identity and restart projection](../../current-how/selective-processing-and-restart.md) preserve qualification separately from equal physical content. The candidate classes below remain design sketches; global compulsory capture, retention policy and cross-host ingestion retain their stated application boundaries.
+
 ## 1. Narrow evidence boundary
 
 The current generic DownloadResult has transport success, status, bytes, final locator and headers, but no universal timestamp/hash. Collector downloaded objects contain original byte content, source identity and chosen filename; the public operation selects a registry, downloads and disambiguates names before saving ZIP or separate files. In that operation, downloaded and saved raw **source collection** is the result; acquisition of bytes alone does not prove that a later banking calculation *consumed* those same bytes.

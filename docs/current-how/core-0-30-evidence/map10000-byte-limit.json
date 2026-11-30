@@ -1,0 +1,46 @@
+{
+  "cases": {
+    "PERF02_map_10000": {
+      "code": "admission.plan_bytes",
+      "completed_samples_seconds": [],
+      "detail": "admission.plan_bytes",
+      "exception_type": "ExecutionFailure",
+      "status": "failed"
+    }
+  },
+  "environment": {
+    "executable": "/workspace/scratch/3292c4bf0f3c/venv/bin/python",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "process_peak_rss_kib": 150632,
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "limits": [
+    "Process RSS is a cumulative native process high-water mark, not per-case Python allocation.",
+    "Timing includes fixture setup when the case creates a temporary profile or client.",
+    "Counters describe observed provider opens and public outcomes; they do not claim native copy counts.",
+    "The rich journal/state representation remains unchanged; record-limit failures are retained.",
+    "These offline fixtures do not qualify live publishers, full notebooks or desktop/mobile hosts."
+  ],
+  "parameters": {
+    "allocation_sample": "One separate tracemalloc repetition after timing samples.",
+    "map_window": 4,
+    "offline": true,
+    "samples": 5
+  },
+  "recorded_at": "2026-11-30T00:04:39.085729+00:00",
+  "schema": "stratbox.functional-core-performance/1",
+  "source_after": {
+    "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "source_dirty": false,
+    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497"
+  },
+  "source_before": {
+    "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "source_dirty": false,
+    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497"
+  },
+  "source_unchanged": true
+}

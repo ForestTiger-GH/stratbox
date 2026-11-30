@@ -4,6 +4,8 @@
 
 **Authority:** [Product Commitment Census](../what/strategy-box/commitment-census.md) and [accepted host direction](../what/strategy-box/host-deployment-commitment.md). **Mechanism owners:** [Target HOW](../how/README.md), [architecture](../architecture/README.md), [Low-Level Design](../ldd/README.md) and named individual LCD packages. The independent analytical core, future host authority, Windows/Web/Android surfaces and external AppDock boundaries remain distinct. Current implementation evidence is pinned in [Current HOW](../current-how/README.md).
 
+**Implemented local core (0.30):** [the core implementation and qualification record](../current-how/core-0-30-qualification.md) covers bounded parallel execution, scoped provider/effect access, logical source qualification, publication and local journal recovery. The local single-flight and native lifecycle entries below concern the Windows application construction; host authentication, deployment, client attachment and native conformance retain their candidate or blocked scope. Production core contracts are maintained in [Current HOW](../current-how/README.md), separately from the illustrative LCD classes.
+
 ## 1. Product-bound obligations → construction and verification
 
 The record below distinguishes **accepted** target constraints from **user-goal/candidate** content. A planned host is accepted, while selection of its physical process, storage and API is not.

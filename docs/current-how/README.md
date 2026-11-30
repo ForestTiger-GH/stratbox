@@ -10,6 +10,10 @@ Use [shared contracts](shared-semantic-contracts.md), [portable data](logical-da
 
 [Persistent operation and verified recovery](persistent-operating-profile.md) covers the owned local profile, request preflight, hot/cold retirement, settlement reserves, coordinated recovery packages and fenced restoration.
 
+[Core 0.30 Functional Core qualification](core-0-30-qualification.md) connects
+functional ownership, logical acceptance, scoped effects and profile cutover to
+the local regression, installed-package and performance evidence.
+
 [Core 0.27 qualification](core-0-27-qualification.md) defines the tested operating scope, workload measurements and remaining platform and scientific qualifications.
 
 The dated public application and deployment analyses retain their explicit external baselines: [Windows application](windows-application.md), [activation boundary](appdock-activation-host-attachment-boundary.md), and [problem reporting](appdock-public-problem-contracts.md). They establish their own bounded evidence and do not substitute for validation of an installed host.

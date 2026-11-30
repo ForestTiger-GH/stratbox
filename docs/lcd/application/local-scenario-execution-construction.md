@@ -4,6 +4,8 @@
 
 **Consumer:** an implementer preparing a bounded, separately authorized Windows refactor; a future independent headless consumer; a reviewer testing its admission, execution and observation semantics. This packet adds concrete *proposed Python construction* to the [local orchestration LDD](../../ldd/application/local-scenario-orchestration-boundary.md). That LDD remains the detailed mechanism and fault-vector owner. The wider host implementation remains [conditional architecture](../../architecture/application-authority-placement.md), not a requirement to extract a repository in this pilot.
 
+**Implemented local core (0.30):** the [ordinary execution session](../../current-how/action-session.md) provides bounded parallel work, explicit cancellation and result lifetime, while its [functional owners](../../architecture/responsibility-allocation.md) retain one coordinator and worker pool. The one-active-run gate and Qt/application adapters proposed below remain scoped to the Windows application candidate. Native window shutdown, host continuity and cross-client lifecycle guarantees retain their separate implementation and verification obligations.
+
 ## 1. What existing code actually establishes
 
 The pinned source shows:

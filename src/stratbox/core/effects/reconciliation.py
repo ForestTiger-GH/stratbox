@@ -11,7 +11,15 @@ def reconcile_observation(state, previous, lookup, *, scope=None):
     if not state.start_reconciliation(effect_id, scope_id=scope_id, kind=previous.kind):
         return previous
     try:
-        observation = lookup()
+        try:
+            observation = lookup()
+        except BaseException as error:
+            if scope_id is not None:
+                state.finalize_resources(scope_id, effect_id, error, reconciliation=True)
+            raise
+        else:
+            if scope_id is not None:
+                state.finalize_resources(scope_id, effect_id, reconciliation=True)
         with state.lock:
             current = state.lookup(effect_id)
             if current is not None and current.status == 'confirmed':

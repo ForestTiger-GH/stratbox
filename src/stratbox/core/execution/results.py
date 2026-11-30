@@ -11,11 +11,17 @@ from stratbox.core.observability.diagnostics import diagnostic_for
 
 class _OutputView(Mapping):
     def __init__(self, result): self._result = result
-    def __iter__(self): return iter(self._result._outputs)
-    def __len__(self): return len(self._result._outputs)
+    def __iter__(self):
+        with self._result._lock:
+            return iter(tuple(self._result._outputs))
+    def __len__(self):
+        with self._result._lock:
+            return len(self._result._outputs)
     def __getitem__(self, name):
-        if name not in self._result._outputs: raise KeyError(name)
-        return self._result.output(name)
+        with self._result._lock:
+            if self._result._closed: raise ExecutionFailure('value.result_closed')
+            if name not in self._result._outputs: raise KeyError(name)
+            return self._result.output(name)
 
 
 class RunResult:

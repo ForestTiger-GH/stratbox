@@ -36,3 +36,10 @@ def test_self_asserted_pass_cannot_replace_plan_or_architecture_evidence():
     assert not gate_status('plans', {'status': 'passed'})
     assert not gate_status('architecture', {'status': 'passed', 'counts': {'violations': 0}})
     assert gate_status('architecture', {'counts': {'violations': 0, 'retired_consumer_imports': 0}, 'source': {'unchanged': True}})
+
+
+def test_runtime_inventory_failures_block_even_with_a_clean_import_graph():
+    report = {'counts': {'violations': 0, 'runtime': {'violations': 1}}, 'source': {'unchanged': True}}
+    assert not gate_status('inventory', report)
+    report['counts']['runtime']['violations'] = 0
+    assert gate_status('inventory', report)

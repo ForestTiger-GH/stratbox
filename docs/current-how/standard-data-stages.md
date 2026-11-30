@@ -29,6 +29,14 @@ or external fact without a data stage remains unclassified. This preserves the
 meaning recorded by the actual selected snapshot and prevents an updated catalog
 from silently reinterpreting a previous run.
 
+For accepted-value facts eligible for source-state projection, producer
+authority is recorded separately from `data_stage`, using the bound
+`LogicalOutputPolicy` and `output_authority_epoch=1`. A stage label describes the
+output's role; authority records the qualified acquisition, identification,
+inspection, validation or retention established by its actual producer. Equal
+content and an asserted stage cannot promote an unqualified output. Replay
+validates these fields before committing the projection cursor.
+
 ## Contents
 
 1. Material — requests, acquisition and physical decoding.
@@ -107,3 +115,8 @@ A release checks actual member lineage and immutable retention before publishing
 its manifest/current pointer. A confirmed write, uncertain write and accepted
 in-memory value have different outcomes. Notifications consume retained journal
 facts rather than being called inside the source methods.
+
+Physical access belongs to `core.materials`, processing assessment to
+`core.processing`, artifact/release publication to `core.publication` and exact
+mutation receipts to `core.effects`. The standard commands call these owners
+through the same admitted execution path.

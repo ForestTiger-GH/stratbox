@@ -2,7 +2,7 @@
 from __future__ import annotations
 from dataclasses import replace
 from threading import local
-from typing import Mapping
+from collections.abc import Mapping
 from stratbox.shared.errors import DiagnosticLocation
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.observability.diagnostics import normalize_exception
@@ -21,6 +21,17 @@ class GraphEngine:
         self.admission, self.scheduler, self.scopes, self.effects = admission, scheduler, scopes, effects
         self.record, self.diagnostic, self.findings = record, diagnostic, findings
         self.failure, self.scope_diagnostic, self.failed = failure, scope_diagnostic, failed
+
+    def _pin_value(self, run, task, value):
+        """Capture a resolved payload once before releasing its child owner.
+
+        The existing output owner remains responsible for its lifetime. Map
+        bookkeeping contains no payload authority and needs no repeated walk.
+        """
+        owner = 'output:' + run.run_id + ':' + task.spec.task_id
+        references = self.values.references(value)
+        self.staging.pin(references, owner, extend=True)
+        self.values.pin_graph(value, owner)
 
     def ready(self, run, task):
         deps = [run.tasks[key] for key in getattr(task.spec, "deps", ())]
@@ -338,9 +349,12 @@ class GraphEngine:
                     task.findings = self.findings(run, task.findings, task)
                     return
                 if len(items) > spec.max_items: raise ExecutionFailure("map.item_limit")
+                self._pin_value(run, task, items)
                 task.expansion = {"items": items, "next": 0, "active": {}, "results": {}, "statuses": {}, "outcomes": {}, "origins": {}}
             elif kind == "repeat":
-                task.expansion = {"state": resolve(run, spec.initial), "pass": 0, "active": None}
+                initial = resolve(run, spec.initial)
+                self._pin_value(run, task, initial)
+                task.expansion = {"state": initial, "pass": 0, "active": None}
             elif kind == "dispatch":
                 selected = resolve(run, spec.selector)
                 from stratbox.core.materials.selection import select_dispatch
@@ -382,7 +396,9 @@ class GraphEngine:
                     state["statuses"][index] = status
                     if status in {'succeeded', 'partial'}:
                         try:
-                            state["results"][index] = self.template_values(run, outputs, f"{spec.task_id}/item{index}/")[spec.item_output]
+                            value = self.template_values(run, outputs, f"{spec.task_id}/item{index}/")[spec.item_output]
+                            self._pin_value(run, task, value)
+                            state["results"][index] = value
                             state['origins'][index] = tuple(origin for use in uses for origin in (use.origins or (use.origin,)))
                         except (ExecutionFailure, KeyError, ValueError, TypeError):
                             status = "failed"; state["statuses"][index] = status
@@ -393,6 +409,7 @@ class GraphEngine:
                     state["outcomes"][index] = member_outcome(state["items"][index],index,status,
                         children,state["results"].get(index), effect_state=effect_state,
                         identity=self.values.identity(state['items'][index]))
+                    self._pin_value(run, task, state['outcomes'][index])
                     del state["active"][index]
             if run.cancel.is_set() or task.cancelled:
                 for index in range(state['next'], len(state['items'])):
@@ -422,7 +439,9 @@ class GraphEngine:
                 status, uses, _ = assess_member(outputs, children, spec.state_output)
                 if status not in {'succeeded', 'partial'}:
                     task.state = status; return
-                state["state"] = self.template_values(run, outputs, f"{spec.task_id}/pass{state['pass']}/")[spec.state_output]
+                value = self.template_values(run, outputs, f"{spec.task_id}/pass{state['pass']}/")[spec.state_output]
+                self._pin_value(run, task, value)
+                state["state"] = value
                 state['origins'] = tuple(origin for use in uses for origin in (use.origins or (use.origin,)))
                 stop = spec.stop
                 converged = stop.accepts(state["state"]) if hasattr(stop, "accepts") else bool(stop(state["state"])) if callable(stop) else bool(getattr(state["state"], "converged", False))
@@ -438,6 +457,9 @@ class GraphEngine:
 
     def output_uses(self, run, task):
         """Structural forwarding retains origin, while reports have their own purpose."""
+        if not task.outputs:
+            task.output_uses = {}
+            return
         references = getattr(task.spec, 'items', ())
         origins = tuple(origin for use in referenced_uses(run, references)
             for origin in (use.origins or (use.origin,)))

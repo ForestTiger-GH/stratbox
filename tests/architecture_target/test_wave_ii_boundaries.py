@@ -1,7 +1,7 @@
 """Functional boundaries include indirect imports and lexical context aliases."""
 from pathlib import Path
 
-from scripts.qualification_wave_ii import inspect_source, strongly_connected
+from scripts.qualification_wave_ii import boundary_reason, inspect_source, strongly_connected
 
 
 def fixture(tmp_path, files):
@@ -26,6 +26,7 @@ def test_relative_local_and_aliased_dynamic_imports_cannot_bypass_owner_boundari
 from importlib import import_module as load
 def open_material():
     from ..commands.decoding import decode
+    load('..commands.decoding', __package__)
     return load('stratbox.core.commands.decoding')
 ''',
     })
@@ -82,6 +83,16 @@ class Run:
     ]
 
 
+def test_slot_and_lazy_module_string_cannot_reintroduce_retired_state(tmp_path):
+    report = fixture(tmp_path, {
+        'core/execution/context.py': "class CommandContext:\n    __slots__ = ('service',)\n",
+        'core/runtime/__init__.py': "MODULES = {'values': 'stratbox.core.execution.owned_values'}\n",
+    })
+    reasons = {row['reason'] for row in report['violations']}
+    assert 'CommandContext retains broad execution state' in reasons
+    assert 'retired executable locator' in reasons
+
+
 def test_action_ids_are_allowed_as_fact_data_but_not_executor_dispatch(tmp_path):
     report = fixture(tmp_path, {'core/execution/runner.py': '''
 def run(command, journal):
@@ -108,6 +119,14 @@ pool = Pool(2)
 def test_only_real_module_cycles_are_reported():
     assert strongly_connected({'a': {'b'}, 'b': {'c'}, 'c': {'a'}, 'd': {'a'}}) == [['a', 'b', 'c']]
     assert strongly_connected({'a.read': {'b.read'}, 'b.write': {'a.write'}}) == []
+
+
+def test_runtime_composition_exceptions_do_not_admit_other_execution_internals():
+    assert boundary_reason('stratbox.core.runtime.profiles.local', 'stratbox.core.execution.service') is None
+    assert boundary_reason('stratbox.core.runtime.maintenance', 'stratbox.core.execution.admission.binding') is None
+    assert boundary_reason('stratbox.core.runtime.providers', 'stratbox.core.execution.service')
+    assert boundary_reason('stratbox.core.runtime.profiles.local', 'stratbox.core.execution.coordinator.engine')
+    assert boundary_reason('stratbox.shared.data.sample', 'stratbox.core.execution.context')
 
 
 def test_plan_comparison_keeps_logical_policy_and_method_authority_changes_visible():

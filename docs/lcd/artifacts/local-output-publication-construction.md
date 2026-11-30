@@ -4,6 +4,8 @@
 
 **Bounded consumer:** one authorized analytical operation creates one local file result under a permitted workspace and records a checkable Artifact link. Publication policy for a remote/shared host, mutable user file revisions, automatic retention, general registry and full source replay remain Product Decisions. Local file examples are deliberately narrower than a universal FileStore/SMB/cloud contract.
 
+**Implemented local core (0.30):** typed staged and retained material access, artifact retention, release publication and explicit effect receipts are available through the [ordinary publication and restart path](../../current-how/selective-processing-and-restart.md), owned by `core.materials`, `core.publication` and `core.effects`. Windows Artifact presentation, host download authorization and backend-specific native durability remain within this packet's candidate or blocked scope. The construction below does not replace the implemented core API.
+
 ## 1. Current correspondence and required semantic correction
 
 At the pinned core and Windows source revisions, independent stratbox FileStore supports file I/O and path operations but has no general atomic publication protocol. The Windows OperationResult outputs are path strings; its Scenario runner turns every returned path into a new ArtifactRecord, including technical log paths on failed steps. This is not proof that bytes are complete, valid, or accessible later. A file's current existence is also different from the historical fact that a generated version was published successfully.

@@ -13,3 +13,10 @@ acceptance remains in the execution owner.
 
 An unknown receipt keeps its occurrence identity. Confirmed evidence survives a
 later journal failure; a mandatory fact is a separate acceptance obligation.
+
+An active grant records the exact immutable resource and intent for one claim
+activation. Provider resources register bounded finalizers with that owner.
+Action completion revokes new mutation access and finishes those resources
+outside state locks before evidence admission or receipt persistence. A cleanup
+failure therefore leaves uncertainty visible instead of publishing confirmation
+while buffered mutation remains outside the occurrence.

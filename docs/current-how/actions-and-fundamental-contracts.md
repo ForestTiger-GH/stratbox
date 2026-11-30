@@ -26,7 +26,8 @@ Contents:
 | `stratbox.shared.errors` | Error definitions and refs, catalog, contracts, diagnostic occurrences and safe machine projection. |
 | `stratbox.actions.preparation` | Received requests, normalized intents, source specialization, local recipes and universal graph lowering. |
 | `stratbox.actions.plan` | Prepared scopes and tasks, validation, schema epoch and final content seal. |
-| `stratbox.core.execution` | Actual provider/resource selection, admission, one service and one effect protocol. |
+| `stratbox.core.execution` | Actual provider/resource selection, admission, one coordinator and one composed service. |
+| `stratbox.core.effects` | Durable claims, exact mutation authority, receipt evidence and reconciliation. |
 | `stratbox.sdk.StrategyBox` | Discovery, intent, preparation, preflight, invocation, submission and result lifetime. |
 
 The callable package is `stratbox.actions`. Retired callable package paths and
@@ -99,6 +100,15 @@ families, groups and qualifications, preserves exact issue/evidence identities,
 and keeps the stronger attribution/evidence policy. It cannot widen a previously
 restricted port. Physical carrier resolution handles RAM, staged and retained
 representations through one bounded semantic resolver.
+
+`LogicalOutputPolicy` separately declares physical reuse and logical output
+attribution. Its finite kinds are `preserve`, `acquisition` and
+`material_binding`; authority, participating ports and the permitted neutral
+settings/target/parameter treatment are explicit fields. Preparation seals this
+policy and trusted domain-method selection into each bound command. Admission
+compares them with the selected catalog even when a modified plan has been
+resealed. A specialized domain method retains its complete scientific context;
+equal bytes alone cannot merge differently qualified logical uses.
 
 ### 2.2. Composition and local recipes
 

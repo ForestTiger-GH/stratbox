@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "baseline_commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+  "baseline_version": "0.29.0",
+  "target_version": "0.30.0",
+  "baseline_process_script": "create_baseline.py",
+  "target_process_script": "verify_current.py",
+  "baseline_facts": 18,
+  "legacy_accepted_facts": 4,
+  "artifact_sha256": "180a36f7935ad020c636ac31c3cfef0112b3120632ead3912dac995bbf20cdcd",
+  "artifact_size": 67,
+  "unknown_effect_id": "baseline-unresolved",
+  "unknown_claim_id_preserved": true,
+  "unknown_revision_preserved": true,
+  "unknown_status_preserved": true,
+  "fresh_claim_admitted": false,
+  "storage_epochs": {
+    "profile/schema.json": {
+      "epoch": 1,
+      "owner": "profile",
+      "schema": "stratbox.storage/1"
+    },
+    "profile/journal/schema.json": {
+      "epoch": 1,
+      "owner": "journal",
+      "schema": "stratbox.storage/1"
+    },
+    "profile/datasets/schema.json": {
+      "epoch": 1,
+      "owner": "datasets",
+      "schema": "stratbox.storage/1"
+    }
+  },
+  "package_id": "847aa37d4501bc2cb3219d31bd7c051733bedc8f50e29592dab3a585e603845d",
+  "checks": [
+    "reopened:exact_unknown_receipt",
+    "reopened:no_fresh_claim",
+    "reopened:artifact_bytes",
+    "reopened:confirmed_receipt",
+    "reopened:source_checkpoint",
+    "reopened:legacy_journal_replayed_without_new_policy",
+    "export:complete_verified_package",
+    "reopened:storage_epochs_unchanged",
+    "restored:exact_unknown_receipt",
+    "restored:no_fresh_claim",
+    "restored:artifact_bytes",
+    "restored:source_authority",
+    "restored:confirmed_receipt",
+    "restored:fresh_namespace_fenced",
+    "restored:original_writer_fenced"
+  ]
+}

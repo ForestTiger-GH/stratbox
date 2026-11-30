@@ -159,3 +159,16 @@ def test_invalid_recorded_authority_keeps_durable_cursor_and_ack_unchanged(tmp_p
         assert not state.has_validation_certificate('valid-before-error')
         assert not state.has_acquisition_evidence('evidence')
 
+
+def test_sdk_projection_surfaces_registered_authority_error_without_command_translation():
+    from stratbox.shared.errors import StratboxValueError, standard_error_catalog
+    journal, state = MemoryJournal(), MemorySourceState()
+    append_output(journal, **contract(producer_authority=None))
+    with StrategyBox(providers={'source_state': state}, journal=journal) as box:
+        with pytest.raises(StratboxValueError) as failure:
+            box.advance_source_state()
+        assert failure.value.code == 'source_state.output_authority_invalid'
+        assert failure.value.code in standard_error_catalog()
+        assert state.checkpoint(journal.stream_id) is None
+        assert journal.checkpoint().consumers['source-state'] == 0
+

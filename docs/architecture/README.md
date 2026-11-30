@@ -25,5 +25,5 @@ Architecture determines which implementation role owns product meaning, interfac
 
 [Implemented Actions and fundamental contracts](../current-how/actions-and-fundamental-contracts.md)
 and the [action/admission LDD](../ldd/action-contracts-and-admission.md) describe
-the core 0.28 path. [Local qualification](../current-how/core-0-28-qualification.md)
+the core 0.30 path. [Local qualification](../current-how/core-0-30-qualification.md)
 separates executed checks from external deployment qualifications.

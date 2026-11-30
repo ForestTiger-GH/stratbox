@@ -40,6 +40,9 @@ class EffectOwner:
     def reconciling_claims(self, scope_id):
         return self._state.reconciling_claims(scope_id)
 
+    def register_finalizer(self, scope_id, grant, callback):
+        return self._state.register_finalizer(scope_id, grant, callback)
+
     def reconcile(self, effect_id, lookup, *, scope=None):
         if scope is not None:
             scope.checkpoint()
@@ -75,7 +78,13 @@ class EffectOwner:
             try:
                 scope.checkpoint()
                 scope.verify_providers()
-                value = action()
+                try:
+                    value = action()
+                except BaseException as error:
+                    self._state.finalize_resources(scope.scope_id, effect_id, error)
+                    raise
+                else:
+                    self._state.finalize_resources(scope.scope_id, effect_id)
                 action_error = None
             except Exception as error:
                 from stratbox.core.storage.filestore import MutationRejected

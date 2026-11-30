@@ -1,0 +1,240 @@
+{
+  "cases": {
+    "journal_record_quota": {
+      "accepted_output": false,
+      "diagnostic_codes": [
+        "journal.publication_failed",
+        "journal.record_limit"
+      ],
+      "diagnostics": [
+        {
+          "code": "journal.record_limit",
+          "context": {
+            "actual_bytes": 1544819,
+            "event_kind": "output.accepted",
+            "limit_bytes": 1048576
+          }
+        },
+        {
+          "code": "journal.publication_failed",
+          "context": {
+            "effect_status": "none",
+            "event_kind": "output.accepted",
+            "stage": "append"
+          }
+        }
+      ],
+      "execution_seconds": 6.313907219999919,
+      "journal": {
+        "kinds": {
+          "run.admitted": 1,
+          "run.started": 1,
+          "work.started": 1
+        },
+        "max_bytes": 67108864,
+        "max_record_bytes": 1048576,
+        "max_records": 10000,
+        "records": 3,
+        "retained_bytes": 1854
+      },
+      "observations": 15000,
+      "outcome": "failed",
+      "projection": {
+        "applied_through": 3,
+        "error": null,
+        "initial_usage": {
+          "archive_bytes": 0,
+          "archive_records": 0,
+          "hot_bytes": 0,
+          "hot_records": 0,
+          "max_archive_bytes": 4294967296,
+          "max_archive_records": 10000000,
+          "max_hot_bytes": 536870912,
+          "max_hot_records": 1000000,
+          "physical_bytes": {
+            "-shm": 32768,
+            "-wal": 317272,
+            "database": 8192
+          },
+          "reusable_database_bytes": 0
+        },
+        "max_record_bytes": 1048576,
+        "usage": {
+          "archive_bytes": 0,
+          "archive_records": 0,
+          "hot_bytes": 0,
+          "hot_records": 0,
+          "max_archive_bytes": 4294967296,
+          "max_archive_records": 10000000,
+          "max_hot_bytes": 536870912,
+          "max_hot_records": 1000000,
+          "physical_bytes": {
+            "-shm": 32768,
+            "-wal": 325512,
+            "database": 8192
+          },
+          "reusable_database_bytes": 0
+        }
+      },
+      "projection_seconds": 0.0011412119999931747,
+      "source_uses": 4000
+    },
+    "projection_growth": {
+      "accepted_output": true,
+      "diagnostic_codes": [],
+      "diagnostics": [],
+      "execution_seconds": 3.3540464619998147,
+      "journal": {
+        "kinds": {
+          "output.accepted": 1,
+          "run.admitted": 1,
+          "run.finished": 1,
+          "run.started": 1,
+          "scope.completed": 1,
+          "work.finished": 1,
+          "work.started": 1
+        },
+        "max_bytes": 67108864,
+        "max_record_bytes": 1048576,
+        "max_records": 10000,
+        "records": 7,
+        "retained_bytes": 24909
+      },
+      "observations": 15000,
+      "outcome": "succeeded",
+      "projection": {
+        "applied_through": 7,
+        "error": null,
+        "initial_usage": {
+          "archive_bytes": 0,
+          "archive_records": 0,
+          "hot_bytes": 0,
+          "hot_records": 0,
+          "max_archive_bytes": 4294967296,
+          "max_archive_records": 10000000,
+          "max_hot_bytes": 536870912,
+          "max_hot_records": 1000000,
+          "physical_bytes": {
+            "-shm": 32768,
+            "-wal": 317272,
+            "database": 8192
+          },
+          "reusable_database_bytes": 0
+        },
+        "max_record_bytes": 1048576,
+        "usage": {
+          "archive_bytes": 0,
+          "archive_records": 0,
+          "hot_bytes": 1022490,
+          "hot_records": 50,
+          "max_archive_bytes": 4294967296,
+          "max_archive_records": 10000000,
+          "max_hot_bytes": 536870912,
+          "max_hot_records": 1000000,
+          "physical_bytes": {
+            "-shm": 32768,
+            "-wal": 2884032,
+            "database": 8192
+          },
+          "reusable_database_bytes": 0
+        }
+      },
+      "projection_seconds": 0.18958352300001025,
+      "source_uses": 50
+    },
+    "projection_record_quota": {
+      "accepted_output": true,
+      "diagnostic_codes": [],
+      "diagnostics": [],
+      "execution_seconds": 3.542719244999944,
+      "journal": {
+        "kinds": {
+          "output.accepted": 1,
+          "run.admitted": 1,
+          "run.finished": 1,
+          "run.started": 1,
+          "scope.completed": 1,
+          "work.finished": 1,
+          "work.started": 1
+        },
+        "max_bytes": 67108864,
+        "max_record_bytes": 1048576,
+        "max_records": 10000,
+        "records": 7,
+        "retained_bytes": 24909
+      },
+      "observations": 15000,
+      "outcome": "succeeded",
+      "projection": {
+        "applied_through": 0,
+        "error": {
+          "code": "source_state.capacity_exhausted",
+          "context": {
+            "current": 0,
+            "dimension": "record_bytes",
+            "limit": 4096,
+            "projected": 20449,
+            "required": 20449
+          },
+          "type": "SourceStateCapacityExceeded"
+        },
+        "initial_usage": {
+          "archive_bytes": 0,
+          "archive_records": 0,
+          "hot_bytes": 0,
+          "hot_records": 0,
+          "max_archive_bytes": 4294967296,
+          "max_archive_records": 10000000,
+          "max_hot_bytes": 536870912,
+          "max_hot_records": 1000000,
+          "physical_bytes": {
+            "-shm": 32768,
+            "-wal": 317272,
+            "database": 8192
+          },
+          "reusable_database_bytes": 0
+        },
+        "max_record_bytes": 4096,
+        "usage": {
+          "archive_bytes": 0,
+          "archive_records": 0,
+          "hot_bytes": 0,
+          "hot_records": 0,
+          "max_archive_bytes": 4294967296,
+          "max_archive_records": 10000000,
+          "max_hot_bytes": 536870912,
+          "max_hot_records": 1000000,
+          "physical_bytes": {
+            "-shm": 32768,
+            "-wal": 317272,
+            "database": 8192
+          },
+          "reusable_database_bytes": 0
+        }
+      },
+      "projection_seconds": 0.0021788669998841215,
+      "source_uses": 50
+    }
+  },
+  "limits": [
+    "Synthetic 15,000-observation dataset and explicit finite source-use sets.",
+    "One elapsed observation per diagnostic scenario; these are not repeated performance statistics.",
+    "Source-linked rich records remain intentionally unnormalized in this wave.",
+    "A quota refusal must preserve committed journal truth and transactional source-state checkpoints."
+  ],
+  "schema": "stratbox.functional-core-limit-probe/1",
+  "source_after": {
+    "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "source_dirty": false,
+    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497"
+  },
+  "source_before": {
+    "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "source_dirty": false,
+    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497"
+  },
+  "source_unchanged": true,
+  "status": "passed"
+}

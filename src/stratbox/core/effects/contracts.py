@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 from stratbox.shared.errors import StratboxValueError
@@ -65,6 +65,16 @@ class EffectAdmission:
         return cls(effect_id, kind, resource, fingerprint(intent), operation, policy,
             fingerprint(expected) if any(value is not None for value in expected) else None,
             replacement, deletion)
+
+
+@dataclass(frozen=True, slots=True)
+class EffectGrant:
+    """One live claim activation with its exact admitted resource and intent."""
+    effect_id: str
+    kind: str
+    lease_id: str
+    resource: str | None = field(compare=False, hash=False)
+    intent: object = field(compare=False, hash=False)
 
 
 @dataclass(frozen=True)

@@ -40,9 +40,13 @@ def make_context(coordinator, run, task, inputs):
         raw = coordinator.admission.resolve_bound(run, role, task)
         previous = provider_views.get(role)
         if previous is None or previous[0] is not raw:
+            binding = coordinator.providers.get(role)
+            selection = ProviderSelection(role, binding.provider_id, binding.scope_id) if isinstance(binding, ProviderBinding) else None
             view = scoped_provider(role, raw,
                 active_claims=lambda: coordinator.effects.active_claims(scope_id),
-                reconciling_claims=lambda: coordinator.effects.reconciling_claims(scope_id))
+                reconciling_claims=lambda: coordinator.effects.reconciling_claims(scope_id),
+                register_finalizer=lambda grant, callback: coordinator.effects.register_finalizer(
+                    scope_id, grant, callback), declared_effects=command.effects, selection=selection)
             provider_views[role] = (raw, view)
         return provider_views[role][1]
 

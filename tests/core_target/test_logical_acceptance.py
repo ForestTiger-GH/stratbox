@@ -1,6 +1,7 @@
 """Equal payloads keep distinct authority, and private candidates grant none."""
 from dataclasses import replace
 from datetime import datetime, timezone
+from threading import Event
 import pytest
 
 from plan_helpers import authored_plan
@@ -8,7 +9,10 @@ from test_execution_adversarial import GateJournal
 from stratbox.actions.model import LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, PreparedScope, ValueRef
 from stratbox.core.execution.service import ExecutionService
-from stratbox.core.observability.journal.stream import MemoryJournal
+from stratbox.core.observability.journal.stream import FileJournal, MemoryJournal
+from stratbox.core.observability.projections.source_state import SourceStateIndex
+from stratbox.core.storage.source_state import SQLiteSourceState
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.inspection import MaterialInspection
 from stratbox.shared.data.materials.acquisition import FetchEvidence
@@ -39,6 +43,10 @@ def two_outputs(inputs, settings, context):
 def acquisition(inputs, settings, context):
     return {'value': FetchEvidence('request', datetime(2026, 1, 1, tzinfo=timezone.utc),
         200, inputs['material'].identity)}
+
+
+def two_acquisitions(inputs, settings, context):
+    return {'left': acquisition(inputs, settings, context)['value'], 'right': 2}
 
 
 def identify(inputs, settings, context):
@@ -189,3 +197,51 @@ def test_cancellation_during_output_append_cannot_publish_later_output_or_author
             facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'output.accepted']
             assert len(facts) == 1 and facts[0].output_name == 'left'
             assert not service._coordinator.acceptance.records
+
+
+@pytest.mark.parametrize('interruption', ('second_append_failure', 'cancellation'))
+def test_durable_first_output_remains_qualified_history_after_later_logical_interruption(tmp_path, interruption):
+    material, entered, release = Material(b'observed body'), Event(), Event()
+    first_evidence = acquisition({'material': material}, {}, None)['value']
+    work = command('two_acquisitions', authority='acquisition',
+        inputs={'material': PortContract('material', Material)},
+        outputs={'left': PortContract('evidence', FetchEvidence), 'right': PortContract('integer', int)})
+    prepared = plan((CommandTask('candidate', work, {'material': material}),),
+        {'left': ValueRef('candidate', 'left'), 'right': ValueRef('candidate', 'right')})
+    with FileJournal(tmp_path / 'journal') as journal:
+        append = journal.append
+        count = 0
+        def interrupted_append(**record):
+            nonlocal count
+            if record['kind'] == 'output.accepted':
+                count += 1
+                if interruption == 'cancellation' and count == 1:
+                    entered.set()
+                    assert release.wait(5)
+                if interruption == 'second_append_failure' and count == 2:
+                    raise StratboxValueError('journal.record_limit', context={'actual_bytes': 2048, 'limit_bytes': 1024})
+            return append(**record)
+        journal.append = interrupted_append
+        with ExecutionService(journal=journal) as service:
+            handle = service.submit(prepared)
+            if interruption == 'cancellation':
+                try:
+                    assert entered.wait(3)
+                    assert handle.cancel() is True
+                finally:
+                    release.set()
+            with handle.result(3) as result:
+                assert result.outcome == ('cancelled' if interruption == 'cancellation' else 'failed')
+                assert not result.outputs and not service._coordinator.acceptance.records
+                facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'output.accepted']
+                assert len(facts) == 1 and facts[0].output_name == 'left'
+                assert facts[0].data['producer_authority'] == 'acquisition'
+                accepted_id = facts[0].data['accepted_value_id']
+                assert accepted_id not in service._coordinator.acceptance.records
+    # Output append is an individual durable commitment. An interrupted logical
+    # task exposes no private candidates or terminal outputs, while replay keeps
+    # the already qualified historical fact; there is no multi-output rollback.
+    with FileJournal(tmp_path / 'journal') as replay, SQLiteSourceState(tmp_path / 'projection.sqlite') as state:
+        SourceStateIndex(state).advance(replay)
+        assert state.has_acquisition_evidence(fingerprint(first_evidence))
+        assert len([fact for fact in replay.read() if fact.kind == 'output.accepted']) == 1

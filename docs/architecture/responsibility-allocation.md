@@ -12,3 +12,21 @@ actual provider/resource binding, phase-specific admission and factual outcomes.
 The SDK exposes one coherent catalog selection and the same preparation path to
 all callers. [The contract LDD](../ldd/action-contracts-and-admission.md) specifies
 these seams without assigning application authority to discovery metadata.
+
+## Functional owners in the local core
+
+| Mechanism | Responsibility |
+| --- | --- |
+| `core.execution.service` | Composes one owner set and delegates the public session lifecycle. |
+| `core.execution.coordinator` | Serializes admitted state transitions, cancellation and terminal outcomes. |
+| `core.execution.admission`, `scheduling`, `runner`, `graph` | Bind work, allocate the sole worker pool, invoke methods and expand finite graphs. |
+| `core.execution.values`, `acceptance` | Retain physical values and independently commit logical output uses. |
+| `core.materials`, `core.storage.streams` | Qualify readable carriers and perform bounded physical byte access. |
+| `core.effects`, `core.runtime.access` | Own receipts, durable claims and scoped provider operations bound to the exact live intent. |
+| `core.processing`, `core.publication`, `core.maintenance` | Assess required work, publish retained outputs and apply explicit conditional file plans. |
+| `core.observability`, `core.notifications`, `core.recovery` | Publish facts, consume committed outcomes and coordinate verified owner checkpoints. |
+| `core.runtime.profiles` | Own persistent operating resources; the SDK composes this profile with its ordinary facade. |
+
+These owners share the coordinator's agreed transition state through narrow
+ports. Functional command modules are adapters to those owners. Domain methods
+continue to own publisher interpretation and scientific rules.

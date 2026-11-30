@@ -1,0 +1,188 @@
+{
+  "purpose": "Derive a finite cumulative allowance; this is an instrumented admission probe, not timing evidence.",
+  "intentional_stop_after_instances": 21,
+  "root_inspections": [
+    {
+      "nodes": 6,
+      "bytes": 376352
+    },
+    {
+      "nodes": 6,
+      "bytes": 376352
+    },
+    {
+      "nodes": 6,
+      "bytes": 376352
+    }
+  ],
+  "first_concrete_instances": [
+    {
+      "nodes": 3,
+      "bytes": 10957,
+      "task_ids": [
+        "root/map/item0/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10893,
+      "task_ids": [
+        "root/map/item1/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10957,
+      "task_ids": [
+        "root/map/item2/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10957,
+      "task_ids": [
+        "root/map/item3/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10957,
+      "task_ids": [
+        "root/map/item4/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10957,
+      "task_ids": [
+        "root/map/item5/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10957,
+      "task_ids": [
+        "root/map/item6/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10957,
+      "task_ids": [
+        "root/map/item7/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10957,
+      "task_ids": [
+        "root/map/item8/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10957,
+      "task_ids": [
+        "root/map/item9/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10963,
+      "task_ids": [
+        "root/map/item10/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10963,
+      "task_ids": [
+        "root/map/item11/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10963,
+      "task_ids": [
+        "root/map/item12/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10963,
+      "task_ids": [
+        "root/map/item13/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10963,
+      "task_ids": [
+        "root/map/item14/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10963,
+      "task_ids": [
+        "root/map/item15/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10963,
+      "task_ids": [
+        "root/map/item16/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10963,
+      "task_ids": [
+        "root/map/item17/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10963,
+      "task_ids": [
+        "root/map/item18/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10963,
+      "task_ids": [
+        "root/map/item19/template"
+      ]
+    },
+    {
+      "nodes": 3,
+      "bytes": 10963,
+      "task_ids": [
+        "root/map/item20/template"
+      ]
+    }
+  ],
+  "conservative_instance_9999_small_leaves_charged_at_least_64": {
+    "nodes": 3,
+    "bytes": 11242
+  },
+  "computed_10000_bound": {
+    "nodes": 30006,
+    "bytes": 112796352
+  },
+  "source_before": {
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497",
+    "source_dirty": false,
+    "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64"
+  },
+  "source_after": {
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497",
+    "source_dirty": false,
+    "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64"
+  },
+  "source_unchanged": true
+}

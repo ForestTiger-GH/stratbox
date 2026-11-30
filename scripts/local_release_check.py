@@ -13,6 +13,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def check(report_path: Path, *, full_pytest=True):
+    # The interpreter may also own an editable installation of the comparison
+    # baseline. Select the checkout being packaged before measuring identity.
+    source = ROOT / 'src'
+    sys.path.insert(0, str(source))
+    import stratbox
+    if not Path(stratbox.__file__).resolve().is_relative_to(source):
+        raise RuntimeError('Release qualification imported a different source checkout')
     from stratbox.shared.build import implementation_identity
     source_build = implementation_identity()
     report={'started_at':datetime.now(timezone.utc).isoformat(),'steps':[],'result':'incomplete'}

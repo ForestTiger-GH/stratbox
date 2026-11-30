@@ -79,11 +79,12 @@ class StagedValueStore:
             raise StagingError("stage.descriptor_mismatch")
         return entry
 
-    def pin(self, value, owner):
+    def pin(self, value, owner, *, extend=False):
         references = staged_references(value)
         with self._lock:
+            # Validate the entire incoming set before changing either index.
             entries = [(ref, self._entry(ref)) for ref in references]
-            old = set(self._owners.get(owner, ()))
+            old = set() if extend else set(self._owners.get(owner, ()))
             current = {reference.stage_id for reference in references}
             for reference, entry in entries:
                 entry.owners.add(owner)

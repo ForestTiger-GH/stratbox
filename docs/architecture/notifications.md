@@ -2,7 +2,7 @@
 
 A subscription consumes one journal stream under an immutable selector and route. It advances only over confirmed contiguous coverage and atomically retains every selected dispatch intent before that coverage can be acknowledged to the journal. This makes omitted events, replay uncertainty and channel delivery separate facts.
 
-The implementation uses the common execution/effect service for notification actions. Scientific methods publish values and findings; they do not call delivery channels. [The operating procedure](../current-how/action-notifications.md) specifies registration, page consumption and recovery.
+`core.notifications.dispatch` implements notification preparation, delivery and reconciliation through the common execution path and `core.effects` protocol. Standard command modules adapt their declared inputs to this owner. Scientific methods publish values and findings; they do not call delivery channels. [The operating procedure](../current-how/action-notifications.md) specifies registration, page consumption and recovery.
 
 ## Contents
 
@@ -19,6 +19,7 @@ The implementation uses the common execution/effect service for notification act
 | Memory or file journal | Confirms source sequence coverage, exposes bounded pages and gates pruning through registered consumer checkpoints. |
 | Notification-state provider | Owns immutable subscription policy, initial position, committed cursor, consumed-position identities and pending intents. |
 | Standard notification commands | Execute preparation, delivery and reconciliation with declared provider and effect authority. |
+| `core.effects` and scoped provider access | Bind state changes and channel calls to the exact subscription or route intent, live occurrence and receipt evidence. |
 | Channel provider | Supplies actual handoff acknowledgement and lookup evidence. |
 
 Credentials, concrete routes and channel instances belong to the application environment. Command, operation, scenario and cascade outputs use the same factual subscription surface.
@@ -54,3 +55,6 @@ Preparation resumes the current pending queue even without new source facts. Cac
 Notification execution consumes the same typed diagnostic and effect contracts.
 Its SQLite owner carries the explicit storage epoch; unknown deliveries retain
 receipt reconciliation rather than being treated as fresh work during cutover.
+Reconciliation declares the delivery effect kind for evidence inspection; it
+does not authorize another physical send. The operating profile supplies the
+same journal, effect and notification-state owners to execution and recovery.

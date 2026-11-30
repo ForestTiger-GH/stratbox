@@ -287,6 +287,7 @@ def benchmark(repository, samples):
         'source_before': before, 'source_after': after, 'source_unchanged': unchanged,
         'valid': unchanged and not failed, 'failed_cases': failed, 'unsupported_cases': unsupported,
         'environment': {'python': platform.python_version(), 'platform': platform.platform(),
+            'python_runtime': sys.version, 'executable': sys.executable, 'machine': platform.machine(),
             'implementation': platform.python_implementation(),
             'clock_resolution_seconds': get_clock_info('perf_counter').resolution},
         'methodology': {'handlers_executed': False, 'execution_sessions_started': False,

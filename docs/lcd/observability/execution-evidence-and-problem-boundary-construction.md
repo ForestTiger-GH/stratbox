@@ -4,6 +4,8 @@
 
 **Evidence and upstream owners:** [causal Science](../../science/execution-and-diagnostics/causal-observability-and-failure-truth.md), [operations HOW](../../how/operations/diagnosis-and-recovery.md), [OBS-01..28 LDD](../../ldd/observability/execution-truth-and-recovery-vectors.md), [external Problem/evidence LDD](../../ldd/observability/host-problem-receipts-and-evidence-degradation.md), [Windows Current HOW](../../current-how/windows-application.md), [host WHAT](../../what/strategy-box/host-deployment-commitment.md), [local Scenario LCD](../application/local-scenario-execution-construction.md). The pinned current implementation is stratbox-windows@959e9c4ce1441124af5111c1e025041714e04d3b.
 
+**Implemented local core (0.30):** mandatory execution and output facts, typed diagnostic occurrences, optional observers and committed source-state projection have [separate functional owners](../../architecture/observability.md). The persistent local operating profile composes these owners with execution and recovery. Native application log presentation, authenticated host-wide incident sharing and external Problem receipts remain the candidate or blocked responsibilities described below.
+
 ## 1. Corrected source truth and implementation boundary
 
 Current Windows operation execution creates local FileHandlers named from case, step and operation, exposes unreviewed exception text on some result paths, provides Qt signals for one active Scenario and stores five independent recent JSON collections. These are real local application pieces, not a proven durable multiuser execution journal or external incident service.

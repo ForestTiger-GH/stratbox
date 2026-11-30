@@ -105,6 +105,15 @@ The physical reader still verifies staging session ownership, confirmed immutabl
 retention, provider scope and the actual bytes. Resolving a descriptor performs
 no I/O and grants no effect or provider authority.
 
+Runtime accepted-use records have their own logical identity. The exact
+producer reference selects provenance even when another accepted use has equal
+content. `core.materials` owns qualified carrier access and attribution;
+`core.execution.acceptance` commits uses; `core.execution.values` owns retained
+physical descriptors. Pure copying and isolation live in
+`shared.data.codecs.isolation` and carry no execution authority. A stored
+descriptor can avoid repeating a verified immutable traversal while its owner
+remains live; it cannot make an unknown object or mutable generation trusted.
+
 ## 5. Build identity
 
 Build identity includes Python code, scientific rule files and all packaged

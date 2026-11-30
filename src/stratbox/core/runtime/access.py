@@ -1,24 +1,25 @@
-"""Occurrence-scoped provider operations with revocable mutation authority.
-
-Provider discovery and binding select trusted adapters. Commands receive this
-method contract, while external mutations require the same occurrence's live
-Effects claim. Returned writers keep that lease and cannot outlive it.
-"""
+"""Declared provider operations bound to revocable, exact effect grants."""
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from hashlib import sha256
 from pathlib import PurePath
+from threading import Event, RLock
 from types import MappingProxyType
 
+from stratbox.core.runtime.grants import permits, permits_commit, read_request
+from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.immutable import immutable
+from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.identity import ByteIdentity
 
 
 @dataclass(frozen=True, slots=True)
 class ProviderAccess:
-    """Declare read methods and the effect kinds authorizing each mutation."""
+    """Declare complete operations; extension methods return detached values."""
     read_methods: frozenset[str] = frozenset()
     mutations: Mapping[str, frozenset[str]] = field(default_factory=dict)
     reconcilable_methods: frozenset[str] = frozenset()
@@ -46,9 +47,8 @@ def _access(reads, mutations=None, *, effect=None, replay=()):
 _FILE_READS = ('read_bytes open_read exists is_file is_dir stat listdir iter_names walk list '
                'current_revision storage_scope directory_identity inspect_file inspect_file_budgeted '
                'validate_named_destination inspect_named_transition checked_file_path')
-_FILE_WRITES = ('stage_write stage_content open_write write_bytes create_if_absent replace_if_revision '
-                'create_immutable copy move delete remove rmdir rmtree rename makedirs remove_expected '
-                'rename_expected record_named_transition apply_named_mutation guard_directory')
+_FILE_WRITES = ('stage_write stage_content create_if_absent replace_if_revision create_immutable '
+                'remove_expected rename_expected record_named_transition apply_named_mutation guard_directory makedirs')
 _FILE = _access(_FILE_READS, {**{name: frozenset(('storage.write',)) for name in _FILE_WRITES.split()},
                             'compare_and_set': frozenset(('publication.write',))})
 _CONTRACTS = MappingProxyType({
@@ -62,10 +62,31 @@ _CONTRACTS = MappingProxyType({
     'source_state': _access('read checkpoint has_source_use has_acquisition_evidence '
                           'has_validation_certificate retained_references storage_usage recovery_metadata'),
     'effect_state': _access('get page usage recovery_metadata'),
-    'http': _access('exchange exchange_into fetch request send'),
+    'http': _access('exchange exchange_into fetch'),
     'seasonal_adjustment': _access('adjust'),
     'secrets': _access('get_secret'),
 })
+
+
+def _get(value, name):
+    return object.__getattribute__(value, name)
+
+
+def _set(value, name, item):
+    object.__setattr__(value, name, item)
+
+
+class _Opaque:
+    """Hide ordinary private-attribute access; this is no Python sandbox."""
+    __slots__ = ()
+
+    def __getattribute__(self, name):
+        if name.startswith('_') and name not in {'__class__', '__enter__', '__exit__', '__iter__', '__next__', '__call__'}:
+            raise AttributeError(name)
+        return object.__getattribute__(self, name)
+
+    def __setattr__(self, name, value):
+        raise AttributeError(name)
 
 
 def _metadata(value, *, depth=0):
@@ -73,6 +94,8 @@ def _metadata(value, *, depth=0):
         raise AttributeError('Provider metadata exceeds the scoped view')
     if value is None or type(value) in (str, bytes, int, float, bool):
         return value
+    if isinstance(value, PurePath):
+        return PurePath(value)
     if isinstance(value, (tuple, list, set, frozenset)):
         return tuple(_metadata(item, depth=depth + 1) for item in value)
     if isinstance(value, Mapping):
@@ -80,152 +103,397 @@ def _metadata(value, *, depth=0):
     raise AttributeError('Mutable provider internals are outside command access')
 
 
-class _Lease:
-    __slots__ = ('_active', '_reconciling', '_claims', '_replay')
+def _detached(value):
+    # The fixed portable vocabulary excludes streams, contexts and arbitrary
+    # objects returned by a custom adapter as disguised mutation capabilities.
+    try:
+        return restore_tree(canonical_tree(value))
+    except (ValueError, TypeError) as error:
+        raise ExecutionFailure('provider.undeclared', context={'subject': 'provider.result'}) from error
 
-    def __init__(self, active, reconciling, kinds, *, replay=False):
+
+class _Lease:
+    __slots__ = ('_active', '_reconciling', '_grant', '_replay', '_register')
+
+    def __init__(self, active, reconciling, kinds, register, *, authorize, replay=False):
         self._active, self._reconciling, self._replay = active, reconciling, replay
-        current = active() | (reconciling() if replay else frozenset())
-        self._claims = frozenset(item for item in current if item[1] in kinds)
-        self.check()
+        candidates = tuple(grant for grant in active() | (reconciling() if replay else frozenset())
+                           if grant.kind in kinds)
+        if not candidates:
+            raise ExecutionFailure('effect.inactive_authority')
+        matches = tuple(grant for grant in candidates if authorize(grant))
+        if len(matches) != 1:
+            raise ExecutionFailure('effect.identity_conflict')
+        self._grant, self._register = matches[0], register
+
+    def current(self):
+        current = self._active() | (self._reconciling() if self._replay else frozenset())
+        for grant in current:
+            if grant == self._grant:
+                return grant
+        raise ExecutionFailure('effect.inactive_authority')
 
     def check(self):
-        current = self._active() | (self._reconciling() if self._replay else frozenset())
-        if not self._claims & current:
+        self.current()
+
+    def commit(self, method, args, kwargs):
+        if not permits_commit(self.current(), method, args, kwargs):
+            raise ExecutionFailure('effect.identity_conflict')
+
+    def register(self, callback):
+        self.check()
+        if self._register is None:
             raise ExecutionFailure('effect.inactive_authority')
+        return self._register(self._grant, callback)
+
+    def complete(self, operation):
+        """Keep one admitted complete operation alive through physical return."""
+        done, failures = Event(), []
+        def finish(error):
+            done.wait()
+            if failures:
+                raise failures[0]
+        release = self.register(finish)
+        try:
+            return operation()
+        except BaseException as error:
+            failures.append(error)
+            raise
+        finally:
+            done.set()
+            release()
 
 
-class _ScopedStream:
-    __slots__ = ('_stream', '_lease')
+class _ScopedStream(_Opaque):
+    __slots__ = ('_stream', '_lease', '_closed', '_digest', '_size', '_position', '_lock')
     _READS = frozenset(('read', 'read1', 'readall', 'readinto', 'readinto1', 'readline', 'readlines',
                        'seek', 'tell', 'seekable', 'readable', 'writable', 'isatty'))
     _WRITES = frozenset(('write', 'writelines', 'truncate', 'flush'))
 
-    def __init__(self, stream, lease=None):
-        self._stream, self._lease = stream, lease
+    def __init__(self, stream, lease=None, lock=None):
+        _set(self, '_stream', stream)
+        _set(self, '_lease', lease)
+        _set(self, '_closed', False)
+        _set(self, '_digest', sha256() if lease is not None else None)
+        _set(self, '_size', 0)
+        _set(self, '_position', 0)
+        _set(self, '_lock', lock or RLock())
 
     def __getattr__(self, name):
         if name.startswith('_'):
             raise AttributeError(name)
-        if name in self._READS:
-            return getattr(self._stream, name)
-        if name in self._WRITES:
+        stream = _get(self, '_stream')
+        if name in _ScopedStream._READS:
+            def read(*args, **kwargs):
+                with _get(self, '_lock'):
+                    result = getattr(stream, name)(*args, **kwargs)
+                    if _get(self, '_lease') is not None:
+                        if name == 'seek':
+                            _set(self, '_position', result if type(result) is int else None)
+                        elif name in {'read', 'read1', 'readall', 'readline'}:
+                            position = _get(self, '_position')
+                            _set(self, '_position', position + len(result) if position is not None else None)
+                        elif name in {'readinto', 'readinto1'}:
+                            position = _get(self, '_position')
+                            _set(self, '_position', position + result if position is not None and type(result) is int else None)
+                        elif name == 'readlines':
+                            position = _get(self, '_position')
+                            _set(self, '_position', position + sum(map(len, result)) if position is not None else None)
+                    return result
+            return read
+        if name in _ScopedStream._WRITES:
             def mutation(*args, **kwargs):
-                if self._lease is None:
-                    raise ExecutionFailure('effect.inactive_authority')
-                self._lease.check()
-                return getattr(self._stream, name)(*args, **kwargs)
+                with _get(self, '_lock'):
+                    lease = _get(self, '_lease')
+                    if lease is None:
+                        raise ExecutionFailure('effect.inactive_authority')
+                    grant = lease.current()
+                    if name == 'flush':
+                        return stream.flush(*args, **kwargs)
+                    size = _get(self, '_size')
+                    if name == 'truncate':
+                        if (args[0] if args else kwargs.get('size', _get(self, '_position'))) != size:
+                            raise ExecutionFailure('effect.identity_conflict')
+                        return stream.truncate(size)
+                    if name == 'writelines':
+                        for item in args[0] if args else kwargs['lines']:
+                            self.write(item)
+                        return None
+                    data = args[0] if args else kwargs['data']
+                    if (not isinstance(data, (bytes, bytearray, memoryview))
+                            or _get(self, '_position') != size
+                            or size + len(data) > getattr(getattr(grant.intent, 'identity', None), 'size', -1)):
+                        raise ExecutionFailure('effect.identity_conflict')
+                    written = stream.write(data)
+                    if type(written) is not int or not 0 <= written <= len(data):
+                        raise ExecutionFailure('effect.identity_conflict')
+                    _get(self, '_digest').update(memoryview(data)[:written])
+                    _set(self, '_size', size + written)
+                    _set(self, '_position', size + written)
+                    return written
             return mutation
         if name in {'closed', 'name', 'mode', 'encoding', 'errors', 'newlines'}:
-            return _metadata(getattr(self._stream, name))
+            return _metadata(getattr(stream, name))
         raise AttributeError(name)
 
+    def _finish(self):
+        with _get(self, '_lock'):
+            if not _get(self, '_closed'):
+                _set(self, '_closed', True)
+                close = getattr(_get(self, '_stream'), 'close', None)
+                if callable(close):
+                    return close()
+
+    def _identity(self):
+        return ByteIdentity(_get(self, '_digest').hexdigest(), _get(self, '_size'))
+
     def close(self):
-        return self._stream.close()
+        with _get(self, '_lock'):
+            if _get(self, '_closed') or getattr(_get(self, '_stream'), 'closed', False):
+                return None
+            lease = _get(self, '_lease')
+            if lease is not None:
+                lease.check()
+            return _get(self, '_finish')()
 
     def __enter__(self):
-        if self._lease is not None:
-            self._lease.check()
-        self._stream.__enter__()
-        return self
+        with _get(self, '_lock'):
+            lease = _get(self, '_lease')
+            if lease is not None:
+                lease.check()
+            _get(self, '_stream').__enter__()
+            return self
 
     def __exit__(self, *exc):
-        return self._stream.__exit__(*exc)
+        with _get(self, '_lock'):
+            if _get(self, '_closed') or getattr(_get(self, '_stream'), 'closed', False):
+                return None
+            lease = _get(self, '_lease')
+            if lease is not None:
+                lease.check()
+            try:
+                return _get(self, '_stream').__exit__(*exc)
+            finally:
+                _get(self, '_finish')()
 
     def __iter__(self):
         return self
 
     def __next__(self):
-        return next(self._stream)
+        with _get(self, '_lock'):
+            result = next(_get(self, '_stream'))
+            position = _get(self, '_position')
+            _set(self, '_position', position + len(result) if position is not None else None)
+            return result
 
 
-class _ScopedStage:
-    __slots__ = ('_stage', '_lease', '_stream')
+class _ScopedStage(_Opaque):
+    __slots__ = ('_stage', '_lease', '_stream', '_method', '_lock')
 
-    def __init__(self, stage, lease):
-        self._stage, self._lease = stage, lease
-        self._stream = _ScopedStream(stage.stream, lease) if hasattr(stage, 'stream') else None
+    def __init__(self, stage, lease, method, lock):
+        _set(self, '_stage', stage)
+        _set(self, '_lease', lease)
+        _set(self, '_method', method)
+        _set(self, '_lock', lock)
+        _set(self, '_stream', _ScopedStream(stage.stream, lease, lock) if hasattr(stage, 'stream') else None)
 
     @property
     def stream(self):
-        if self._stream is None:
+        stream = _get(self, '_stream')
+        if stream is None:
             raise AttributeError('stream')
-        return self._stream
+        return stream
 
     def __getattr__(self, name):
+        stage = _get(self, '_stage')
         if name == 'location':
-            return self._stage.location
+            location = stage.location
+            if callable(location):
+                return lambda *args, **kwargs: _metadata(location(*args, **kwargs))
+            return _metadata(location)
         if name == 'commit':
             def commit(*args, **kwargs):
-                self._lease.check()
-                return self._stage.commit(*args, **kwargs)
+                with _get(self, '_lock'):
+                    lease = _get(self, '_lease')
+                    lease.commit(_get(self, '_method'), args, kwargs)
+                    stream = _get(self, '_stream')
+                    if stream is None or _get(stream, '_identity')() != lease.current().intent.identity:
+                        raise ExecutionFailure('effect.identity_conflict')
+                    return _detached(stage.commit(*args, **kwargs))
             return commit
         raise AttributeError(name)
 
 
-class _ScopedManager:
-    __slots__ = ('_manager', '_lease')
+class _ScopedManager(_Opaque):
+    __slots__ = ('_factory', '_manager', '_lease', '_method', '_stage', '_release', '_entered', '_closed', '_activate', '_deactivate', '_lock')
 
-    def __init__(self, manager, lease):
-        self._manager, self._lease = manager, lease
+    def __init__(self, factory, lease, method, activate=None):
+        for name, value in (('_factory', factory), ('_manager', None), ('_lease', lease), ('_method', method),
+                ('_stage', None), ('_release', None), ('_entered', False), ('_closed', False),
+                ('_activate', activate), ('_deactivate', None), ('_lock', RLock())):
+            _set(self, name, value)
 
     def __enter__(self):
-        self._lease.check()
-        value = self._manager.__enter__()
-        return None if value is None else _ScopedStage(value, self._lease)
+        with _get(self, '_lock'):
+            return _get(self, '_enter')()
 
-    def __exit__(self, *exc):
-        return self._manager.__exit__(*exc)
+    def _enter(self):
+        if _get(self, '_entered') or _get(self, '_closed'):
+            raise ExecutionFailure('effect.inactive_authority')
+        lease = _get(self, '_lease')
+        release = lease.register(lambda error: _get(self, '_finish')(error))
+        _set(self, '_release', release)
+        try:
+            manager = _get(self, '_factory')()
+            _set(self, '_manager', manager)
+            value = manager.__enter__()
+            _set(self, '_entered', True)
+            stage = None if value is None else _ScopedStage(value, lease, _get(self, '_method'), _get(self, '_lock'))
+            _set(self, '_stage', stage)
+            activate = _get(self, '_activate')
+            if activate is not None:
+                _set(self, '_deactivate', activate(_get(self, '_lock')))
+            return stage
+        except BaseException as error:
+            try:
+                _get(self, '_finish')(error)
+            finally:
+                release()
+            raise
+
+    def _finish(self, error=None):
+        with _get(self, '_lock'):
+            return _get(self, '_finish_locked')(error)
+
+    def _finish_locked(self, error=None):
+        if _get(self, '_closed'):
+            return None
+        _set(self, '_closed', True)
+        try:
+            deactivate = _get(self, '_deactivate')
+            manager = _get(self, '_manager')
+            try:
+                if deactivate is not None:
+                    deactivate()
+            finally:
+                if manager is not None:
+                    result = manager.__exit__(
+                        type(error) if error is not None else None, error,
+                        error.__traceback__ if error is not None else None)
+            return result if manager is not None else None
+        finally:
+            stage = _get(self, '_stage')
+            try:
+                if stage is not None and _get(stage, '_stream') is not None:
+                    _get(_get(stage, '_stream'), '_finish')()
+            finally:
+                release = _get(self, '_release')
+                if release is not None:
+                    release()
+
+    def __exit__(self, exc_type, error, traceback):
+        with _get(self, '_lock'):
+            if _get(self, '_closed'):
+                return None
+            _get(self, '_lease').check()
+            return _get(self, '_finish')(error)
 
 
-class ScopedProvider:
-    __slots__ = ('_role', '_provider', '_contract', '_active', '_reconciling')
+class ScopedProvider(_Opaque):
+    __slots__ = ('_role', '_provider', '_contract', '_active', '_reconciling', '_register', '_declared_effects', '_selection', '_guards', '_guard_lock')
 
-    def __init__(self, role, provider, *, active_claims, reconciling_claims):
-        self._role, self._provider = role, provider
+    def __init__(self, role, provider, *, active_claims, reconciling_claims, register_finalizer, declared_effects, selection):
         supplied = getattr(provider, 'command_access', None)
         if supplied is not None and not isinstance(supplied, ProviderAccess):
             raise StratboxValueError('provider.capability_missing')
-        # Built-in role meaning is fixed; extension roles opt into their own
-        # explicit public method contract instead of receiving arbitrary calls.
-        self._contract = _CONTRACTS.get(role, supplied or ProviderAccess())
-        self._active, self._reconciling = active_claims, reconciling_claims
+        for name, value in (('_role', role), ('_provider', provider),
+                ('_contract', _CONTRACTS.get(role, supplied or ProviderAccess())),
+                ('_active', active_claims), ('_reconciling', reconciling_claims),
+                ('_register', register_finalizer), ('_declared_effects', declared_effects), ('_selection', selection)):
+            _set(self, name, value)
+        _set(self, '_guards', {})
+        _set(self, '_guard_lock', RLock())
+
+    def _guarded(self, grant, path):
+        with _get(self, '_guard_lock'):
+            return bool(_get(self, '_guards').get((grant.effect_id, grant.lease_id, str(PurePath(path)))))
+
+    def _activate_guard(self, lease, path, resource_lock):
+        grant = lease.current()
+        key = grant.effect_id, grant.lease_id, str(PurePath(path))
+        guards, lock, token = _get(self, '_guards'), _get(self, '_guard_lock'), object()
+        with lock:
+            guards.setdefault(key, {})[token] = resource_lock
+        def release():
+            with lock:
+                retained = guards.get(key)
+                if retained is not None:
+                    retained.pop(token, None)
+                    if not retained:
+                        guards.pop(key, None)
+        return release
+
+    def _guarded_operation(self, lease, operation):
+        grant = lease.current()
+        key = grant.effect_id, grant.lease_id, str(PurePath(grant.intent.source).parent)
+        guards, lock = _get(self, '_guards'), _get(self, '_guard_lock')
+        with lock:
+            retained = next(iter(guards.get(key, {}).items()), None)
+        if retained is None:
+            raise ExecutionFailure('effect.identity_conflict')
+        token, resource_lock = retained
+        # Guard acquisition order is always resource -> short registry lock.
+        # The registry is never held during a provider operation or lock wait.
+        with resource_lock:
+            lease.check()
+            with lock:
+                if token not in guards.get(key, {}):
+                    raise ExecutionFailure('effect.identity_conflict')
+            return operation()
 
     def __getattr__(self, name):
         if name.startswith('_') or name in {'provider', 'store', 'root', 'directory', 'path', 'command_access'}:
             raise AttributeError(name)
-        value = getattr(self._provider, name)
+        role, provider, contract = _get(self, '_role'), _get(self, '_provider'), _get(self, '_contract')
+        value = getattr(provider, name)
         if not callable(value):
             return _metadata(value)
-        if self._role == 'filestore' and name == 'open':
+        if role == 'filestore' and name == 'open':
             def open_material(location, mode='rb'):
                 if mode not in {'r', 'rb'}:
-                    lease = _Lease(self._active, self._reconciling, frozenset(('storage.write',)))
-                    return _ScopedStream(value(location, mode), lease)
+                    raise ExecutionFailure('provider.undeclared', context={'subject': 'filestore.open_write'})
                 return _ScopedStream(value(location, mode))
             return open_material
-        if name in self._contract.read_methods:
+        if name in contract.read_methods:
             def read(*args, **kwargs):
+                if role == 'http':
+                    read_request(args, kwargs)
                 result = value(*args, **kwargs)
                 if name == 'open_read':
                     return _ScopedStream(result)
                 if name == 'checked_file_path':
                     return PurePath(result)
-                return result
+                return _detached(result) if role not in _CONTRACTS else result
             return read
-        if name in self._contract.mutations:
+        declared = _get(self, '_declared_effects')
+        if name in contract.mutations and (declared is None or contract.mutations[name] & declared):
             def mutate(*args, **kwargs):
-                lease = _Lease(self._active, self._reconciling, self._contract.mutations[name],
-                               replay=name in self._contract.reconcilable_methods)
-                result = value(*args, **kwargs)
+                lease = _Lease(_get(self, '_active'), _get(self, '_reconciling'),
+                    contract.mutations[name], _get(self, '_register'),
+                    authorize=lambda grant: permits(grant, role, name, args, kwargs, provider,
+                        _get(self, '_selection'), guarded=_get(self, '_guarded')),
+                    replay=name in contract.reconcilable_methods)
                 if name in {'stage_write', 'stage_content', 'guard_directory'}:
-                    return _ScopedManager(result, lease)
-                if name == 'open_write':
-                    return _ScopedStream(result, lease)
-                return result
+                    activate = (lambda lock: _get(self, '_activate_guard')(lease,
+                        args[0] if args else kwargs['path'], lock)) if name == 'guard_directory' else None
+                    return _ScopedManager(lambda: value(*args, **kwargs), lease, name, activate)
+                if name in {'remove_expected', 'rename_expected'}:
+                    return _get(self, '_guarded_operation')(lease,
+                        lambda: lease.complete(lambda: _detached(value(*args, **kwargs))))
+                return lease.complete(lambda: _detached(value(*args, **kwargs)))
             return mutate
         def undeclared(*args, **kwargs):
-            raise ExecutionFailure('provider.undeclared', context={'subject': self._role + '.' + name})
+            raise ExecutionFailure('provider.undeclared', context={'subject': role + '.' + name})
         return undeclared
 
 
@@ -233,10 +501,14 @@ class _CallableHTTP(ScopedProvider):
     __slots__ = ()
 
     def __call__(self, *args, **kwargs):
-        return self._provider(*args, **kwargs)
+        read_request(args, kwargs)
+        return _get(self, '_provider')(*args, **kwargs)
 
 
-def scoped_provider(role, provider, *, active_claims, reconciling_claims=lambda: frozenset()):
-    """Build a declared-role view; the caller owns provider identity binding."""
+def scoped_provider(role, provider, *, active_claims, reconciling_claims=lambda: frozenset(),
+                    register_finalizer=None, declared_effects=None, selection=None):
+    """Expose declared, argument-bound operations and owner-finalized stages."""
     selected = _CallableHTTP if role == 'http' and callable(provider) else ScopedProvider
-    return selected(role, provider, active_claims=active_claims, reconciling_claims=reconciling_claims)
+    return selected(role, provider, active_claims=active_claims, reconciling_claims=reconciling_claims,
+        register_finalizer=register_finalizer,
+        declared_effects=None if declared_effects is None else frozenset(declared_effects), selection=selection)

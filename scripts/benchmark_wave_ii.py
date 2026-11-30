@@ -63,6 +63,28 @@ def held(inputs, settings, context):
     return {'value': inputs['value']}
 
 
+def held_json_decode(inputs, settings, context):
+    from stratbox.core.commands.decoding import json_decode
+    CALLS['decode'] += 1
+    ENTERED.set()
+    assert RELEASE.wait(30), 'Decode consumers did not finish admission'
+    return json_decode(inputs, settings, context)
+
+
+def reserved_effect(inputs, settings, context):
+    def perform():
+        if inputs['hold']:
+            ENTERED.set()
+            while not RELEASE.wait(.001):
+                context.checkpoint()
+        context.checkpoint()
+        CALLS['effect_mutation'] += 1
+        return {'status': 'confirmed', 'value': inputs['value']}
+    receipt = context.effect('benchmark.write', inputs['effect_id'], perform,
+        resource=inputs['effect_id'], intent={'value': inputs['value']})
+    return {'value': receipt.status}
+
+
 def _settings_class():
     # This is an explicitly cross-revision qualification tool, not an API alias.
     try:
@@ -125,6 +147,11 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
         reuse=ReuseContract(shareable=False, completed=False))
     blocker = CommandDefinition('command.benchmark.held', inputs={'value': number}, outputs={'value': number},
         method=MethodRef('wave_ii_benchmark_fixture:held'), reuse=ReuseContract(shareable=False, completed=False))
+    reserving = CommandDefinition('command.benchmark.reserved_effect',
+        inputs={'value': number, 'effect_id': PortContract('text', str), 'hold': PortContract('flag', bool)},
+        outputs={'value': PortContract('text', str)}, effects=frozenset({'benchmark.write'}),
+        method=MethodRef('wave_ii_benchmark_fixture:reserved_effect'),
+        reuse=ReuseContract(shareable=False, completed=False))
     chain = OperationDefinition('operation.benchmark.chain', inputs={'value': number}, outputs={'value': number},
         body=GraphBody((Call('one', plain.id, {'value': InputRef('value')}), Call('two', plain.id,
             {'value': OutputRef('one', 'value')})), {'value': OutputRef('two', 'value')}))
@@ -134,10 +161,12 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
     definitions = (plain, reader, noisy, blocker, chain, *maps.values())
     snapshot = catalog_snapshot(actions=ActionCatalog({item.id: item for item in definitions}), domains=DomainCatalog({}))
     standard = catalog_snapshot()
-    # The 10,000-element map includes its enclosing graph node. State the
-    # synthetic workload's finite admission allowance explicitly.
+    # Admission accumulates a three-node PreparedPlan/scope/task slice for
+    # each concrete instance, plus six enclosing/template nodes: 30,006.
+    # The baseline budget probe bounds retained plan bytes below 113 MB.
     settings = Settings(max_accepted_values=25000, event_capacity=150000,
-        max_plan_nodes=20001)
+        max_plan_nodes=40000, max_plan_bytes=256 * 1024**2,
+        max_admitted_plan_bytes=512 * 1024**2)
     cases = {}
 
     def measure(name, operation, **kwargs):
@@ -149,6 +178,7 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
             # traversal is a heavy workload. Keep real execution/RSS evidence
             # without making tracemalloc itself the dominant workload.
             times = []
+            started = perf_counter()
             try:
                 for _ in range(heavy_samples):
                     started = perf_counter()
@@ -162,7 +192,10 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
                     'measurement_limit': 'Heavy 10,000-item actual execution; no warmup or tracemalloc repetition. Separate 1,000-item allocation sample qualifies the same bounded window.'}
             except Exception as error:
                 cases[name] = {'status': 'failed', 'exception_type': type(error).__name__,
-                    'code': getattr(error, 'code', None), 'detail': str(error)[:512], 'completed_samples_seconds': times}
+                    'code': getattr(error, 'code', None), 'detail': str(error)[:512],
+                    'context': dict(getattr(error, 'context', {}) or {}),
+                    'elapsed_until_failure_seconds': perf_counter() - started,
+                    'completed_samples_seconds': times}
         else:
             cases[name] = measured(operation, samples, summarize=lambda value: value, **kwargs)
         print(json.dumps({'case': name, 'status': cases[name]['status'],
@@ -217,14 +250,19 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
                     retained.require()
                     material = retained.output('reference')
                 before_reads = store.opened
+                before_values = box.session.value_statistics()
                 try:
                     with box.invoke(reader.id, inputs={'material': material}, snapshot=overlay) as result:
                         result.require()
                         assert result.output() == len(data)
                     state = box.session.staging.status()
+                    after_values = box.session.value_statistics()
                     assert state['readers'] == 0
                     return {'bytes': len(data), 'provider_opens': store.opened - before_reads,
-                        'readers_after': state['readers'], 'sha256': sha256(data).hexdigest()}
+                        'readers_after': state['readers'], 'sha256': sha256(data).hexdigest(),
+                        'owned_identity_passes': after_values['exact_identity_passes'] - before_values['exact_identity_passes'],
+                        'owned_seal_operations': after_values['sealed_values'] - before_values['sealed_values'],
+                        'values_after_reader_result_close': after_values}
                 finally:
                     if retained is not None:
                         retained.close()
@@ -264,6 +302,43 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
                 for result in results:
                     result.close()
     measure('PERF04_shared_acquisition', shared_acquisition)
+
+    def shared_decode():
+        global RELEASE, ENTERED
+        RELEASE, ENTERED = Event(), Event()
+        CALLS.clear()
+        action = replace(standard.actions.definitions['command.json.decode'],
+            method=MethodRef('wave_ii_benchmark_fixture:held_json_decode'))
+        selected_snapshot = catalog_snapshot(actions=ActionCatalog({action.id: action}),
+            domains=DomainCatalog({}), errors=standard.errors)
+        with StrategyBox(snapshot=selected_snapshot, build_identity=BUILD) as box:
+            handles = [box.submit(action.id, inputs={'material': Material(b'{"value":123.125}',
+                source_id='benchmark.decode.' + str(index))}) for index in range(4)]
+            assert ENTERED.wait(10)
+            # Admission completion does not mean the coordinator has joined
+            # every demand. Release the physical fixture only after its three
+            # logical peers have actually joined that generation.
+            deadline = perf_counter() + 10
+            while sum(fact.kind == 'work.joined' for fact in _facts(box.session.journal)) < 3:
+                if perf_counter() >= deadline:
+                    RELEASE.set()
+                    raise AssertionError('Expected three logical decode consumers to join one producer')
+                sleep(.001)
+            RELEASE.set()
+            results = [handle.result(timeout=30) for handle in handles]
+            try:
+                for index, result in enumerate(results):
+                    result.require()
+                    assert result.output('physical').material.source_id == 'benchmark.decode.' + str(index)
+                assert CALLS['decode'] == 1, CALLS
+                return {'physical_calls': CALLS['decode'], 'logical_results': len(results),
+                    'logical_sources': [result.output('physical').material.source_id for result in results],
+                    **_journal_summary(box.session.journal)}
+            finally:
+                for result in results:
+                    result.close()
+                RELEASE.set()
+    measure('PERF04_shared_decode', shared_decode)
 
     def large_acceptance():
         from stratbox.shared.data.datasets.models import SourceDataset
@@ -334,6 +409,50 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
             finally:
                 RELEASE.set()
     measure('PERF07_concurrency_cancellation', cancellation)
+
+    def reservations_and_cancellation():
+        global RELEASE, ENTERED
+        RELEASE, ENTERED = Event(), Event()
+        CALLS.clear()
+        try:
+            state_type = importlib.import_module('stratbox.core.effects.state').FileEffectState
+        except ModuleNotFoundError:
+            state_type = importlib.import_module('stratbox.core.execution.effect_state').FileEffectState
+        with tempfile.TemporaryDirectory(prefix='stratbox-perf-reservation-') as directory:
+            ledger = state_type(directory, max_receipt_bytes=4096, max_hot_bytes=8192)
+            selected_snapshot = catalog_snapshot(actions=ActionCatalog({plain.id: plain, reserving.id: reserving}),
+                domains=DomainCatalog({}))
+            with StrategyBox(snapshot=selected_snapshot, settings=Settings(max_workers=2),
+                    providers={'effect_state': ledger}, build_identity=BUILD) as box:
+                handle = box.submit(reserving.id, inputs={'value': 1, 'effect_id': 'pending', 'hold': True})
+                assert ENTERED.wait(10)
+                try:
+                    reserved = dict(ledger.usage())
+                    assert reserved['reserved_bytes'] > 0
+                    with box.invoke(plain.id, inputs={'value': 2}) as independent:
+                        independent.require()
+                        assert independent.output() == 2
+                    assert handle.cancel()
+                    RELEASE.set()
+                    with handle.result(timeout=10) as cancelled:
+                        assert cancelled.outcome in {'cancelled', 'unknown'}
+                        cancelled_outcome = cancelled.outcome
+                    assert ledger.get('pending').status == 'unknown'
+                    assert CALLS['effect_mutation'] == 0
+                    with box.invoke(reserving.id, inputs={'value': 3, 'effect_id': 'following', 'hold': False}) as following:
+                        following.require()
+                        assert following.output() == 'confirmed'
+                    assert CALLS['effect_mutation'] == 1
+                    usage = dict(ledger.usage())
+                    assert 0 < usage['reserved_bytes'] <= reserved['reserved_bytes']
+                    return {'physical_calls': CALLS['effect_mutation'], 'independent': 2,
+                        'cancelled_outcome': cancelled_outcome, 'pending_status': ledger.get('pending').status,
+                        'following_status': ledger.get('following').status,
+                        'reserved_before_cancellation': reserved, 'usage_after_following': usage,
+                        'value_statistics': box.session.value_statistics()}
+                finally:
+                    RELEASE.set()
+    measure('PERF07_effect_reservations', reservations_and_cancellation)
 
     def bounded_diagnostics(count):
         release = Event()
@@ -408,6 +527,9 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
             'platform': platform.platform(), 'machine': platform.machine(),
             'process_peak_rss_kib': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss},
         'parameters': {'samples': samples, 'offline': True, 'map_window': 4,
+            'map_max_plan_nodes': settings.max_plan_nodes,
+            'map_max_plan_bytes': settings.max_plan_bytes,
+            'map_max_admitted_plan_bytes': settings.max_admitted_plan_bytes,
             'allocation_sample': 'One separate tracemalloc repetition after timing samples.'},
         'cases': cases, 'limits': [
             'Process RSS is a cumulative native process high-water mark, not per-case Python allocation.',

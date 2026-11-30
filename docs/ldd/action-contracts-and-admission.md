@@ -1,9 +1,9 @@
 # Action contracts, recipe ownership and admission boundaries
 
-This is the implemented low-level contract for the core 0.28 action path. It
+This is the implemented low-level contract for the core 0.30 action path. It
 connects authored declarations to selected work and actual execution facts.
 [Current HOW](../current-how/actions-and-fundamental-contracts.md) describes public
-use; [qualification](../current-how/core-0-28-qualification.md) records the measured
+use; [qualification](../current-how/core-0-30-qualification.md) records the measured
 scope. Platform authentication, durable application jobs and remote scheduling
 remain separate product responsibilities.
 
@@ -19,7 +19,8 @@ Contents:
 `ActionDefinition` owns input/output `PortContract` values, typed caller
 `ParameterContract` values, acceptance, declared direct error refs, source and
 carrier binding policies, stage metadata and any pure local recipe reference.
-`CommandDefinition` adds exact method/resources/providers/effects/reuse.
+`CommandDefinition` adds exact method/resources/providers/effects/reuse and a
+finite `LogicalOutputPolicy` for physical work and logical attribution.
 Operations, scenarios and cascades contain graphs with distinct logical purpose
 and completion scopes. Each standard definition has one individual module and
 one principal exported object; explicit import manifests assemble the catalog.
@@ -94,6 +95,13 @@ complete structural traversal. The live and portable contracts retain their full
 reference lists; this optimization avoids repeated temporary dictionary trees
 during plan hashing.
 
+Plan schema epoch 2 additionally seals logical-output policy and whether the
+method came from the trusted selected domain specification. Admission rebinds
+against that exact catalog and rejects a contradictory policy or qualification
+even if its plan hash was recomputed. Generic reuse uses only explicitly neutral
+fields; selected scientific methods retain the full target, settings and
+parameter basis.
+
 Root admission occurs before run registration. Dynamic work retains actual
 instance binding. Optional provider resolution records a refined binding with
 its parent identity. Concrete effects are checked against effect kinds,
@@ -105,6 +113,13 @@ The guard runs outside the coordinator lock. The service rechecks cancellation
 and provider assumptions before registration. A rejected admission rolls back
 provisional reservations and ownership. A successful computation, accepted
 output, confirmed effect and completed purpose remain distinct facts.
+
+`ExecutionService` constructs owners and delegates. Admission, work scheduling,
+runner invocation, graph expansion, value lifetime, logical acceptance and
+effect execution each have one implementation owner. Provider access checks
+exact grant/resource/intent correspondence on every mutation. Resource
+finalizers execute before effect settlement; conditional fallback file changes
+also require the corresponding active directory guard.
 
 ## 4. Executed negative vectors
 
@@ -120,6 +135,9 @@ output, confirmed effect and completed purpose remain distinct facts.
 | Distinct typed occurrences, causes, bounds and safe supplied diagnostics | `tests/core_target/test_typed_diagnostics.py` |
 | HTTP status/304, journal failure and source-state quota context | `tests/core_target/test_http_failure_diagnostics.py`, `test_journal_diagnostic_failure.py`, `test_source_state_quota_diagnostics.py` |
 | Format rejection before mutation of preserved state | `tests/core_target/test_storage_schema_cutover.py` |
+| Composed owners, detached handles and resealed policy substitution | `tests/core_target/test_execution_composition.py` |
+| Scoped mutation/resource/byte identity, lifetime and guard enforcement | `tests/core_target/test_scoped_provider_authority.py` |
+| Exact logical provenance, mandatory fact failure and durable authority | `tests/core_target/test_logical_acceptance.py`, `tests/core_target/test_source_state_authority.py` |
 
 These tests establish local contract behavior. They do not turn metadata into
 proof of a remote provider's current availability, a publisher's complete

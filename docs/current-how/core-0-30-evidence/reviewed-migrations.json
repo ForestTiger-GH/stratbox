@@ -1,0 +1,2105 @@
+{
+  "baseline": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+  "rows": [
+    {
+      "old_locator": "stratbox.core.commands.artifacts:_unique",
+      "new_locator": "stratbox.core.publication.artifacts:_unique",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.artifacts:_destination",
+      "new_locator": "stratbox.core.publication.artifacts:_destination",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.artifacts:_settled",
+      "new_locator": "stratbox.core.publication.artifacts:_settled",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.artifacts:_copy_source",
+      "new_locator": "stratbox.core.materials.transfers:copy_source",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.artifacts:artifact_commit",
+      "new_locator": "stratbox.core.publication.artifacts:artifact_commit",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.artifacts:_missing",
+      "new_locator": "stratbox.core.materials.transfers:missing",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.artifacts:_verified_ancestor",
+      "new_locator": "stratbox.core.materials.transfers:verified_ancestor",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.artifacts:_copy_named",
+      "new_locator": "stratbox.core.materials.transfers:copy_named",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.artifacts:artifact_materialize",
+      "new_locator": "stratbox.core.publication.artifacts:artifact_materialize",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.artifacts:_named_observation",
+      "new_locator": "stratbox.core.materials.transfers:named_observation",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.artifacts:artifact_reconcile",
+      "new_locator": "stratbox.core.publication.artifacts:artifact_reconcile",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.releases:release_assemble",
+      "new_locator": "stratbox.core.publication.releases:release_assemble",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.releases:release_publish",
+      "new_locator": "stratbox.core.publication.releases:release_publish",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.maintenance:_prerequisite",
+      "new_locator": "stratbox.core.materials.transfers:prerequisite",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.maintenance:_verify_prerequisites",
+      "new_locator": "stratbox.core.materials.transfers:verify_prerequisites",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.maintenance:material_maintenance_plan",
+      "new_locator": "stratbox.core.maintenance:material_maintenance_plan",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.maintenance:_within",
+      "new_locator": "stratbox.core.maintenance:_within",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.maintenance:_normalize_actions",
+      "new_locator": "stratbox.core.maintenance:_normalize_actions",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.maintenance:_open_copy_source",
+      "new_locator": "stratbox.core.maintenance:_open_copy_source",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.maintenance:_perform",
+      "new_locator": "stratbox.core.maintenance:_perform",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.maintenance:_outcome",
+      "new_locator": "stratbox.core.maintenance:_outcome",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.maintenance:material_maintenance_apply",
+      "new_locator": "stratbox.core.maintenance:material_maintenance_apply",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.decoding:_evidence_original",
+      "new_locator": "stratbox.core.formats.decoding:_evidence_original",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.decoding:workbook_decode",
+      "new_locator": "stratbox.core.formats.decoding:workbook_decode",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.decoding:json_decode",
+      "new_locator": "stratbox.core.formats.decoding:json_decode",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.decoding:csv_decode",
+      "new_locator": "stratbox.core.formats.decoding:csv_decode",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.decoding:dbf_decode",
+      "new_locator": "stratbox.core.formats.decoding:dbf_decode",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.decoding:document_decode",
+      "new_locator": "stratbox.core.formats.decoding:document_decode",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.decoding:document_convert",
+      "new_locator": "stratbox.core.formats.decoding:document_convert",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.archives:_limits",
+      "new_locator": "stratbox.core.formats.archives.operations:_limits",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.archives:_contents",
+      "new_locator": "stratbox.core.formats.archives.operations:_contents",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.archives:_inventory",
+      "new_locator": "stratbox.core.formats.archives.operations:_inventory",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.archives:archive_inspect",
+      "new_locator": "stratbox.core.formats.archives.operations:archive_inspect",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.archives:_selection",
+      "new_locator": "stratbox.core.formats.archives.operations:_selection",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.archives:archive_unpack",
+      "new_locator": "stratbox.core.formats.archives.operations:archive_unpack",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.archives:archive_pack",
+      "new_locator": "stratbox.core.formats.archives.operations:archive_pack",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.tabular_export:_Utf8Writer",
+      "new_locator": "stratbox.core.formats.tabular_export:_Utf8Writer",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.tabular_export:_json",
+      "new_locator": "stratbox.core.formats.tabular_export:_json",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.tabular_export:dbf_encoding",
+      "new_locator": "stratbox.core.formats.tabular_export:dbf_encoding",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.tabular_export:dbf_export_csv",
+      "new_locator": "stratbox.core.formats.tabular_export:dbf_export_csv",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.serialization:value_encode",
+      "new_locator": "stratbox.core.formats.serialization:value_encode",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.serialization:encode_value",
+      "new_locator": "stratbox.core.formats.serialization:encode_value",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.serialization:value_decode",
+      "new_locator": "stratbox.core.formats.serialization:value_decode",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.serialization:decode_value",
+      "new_locator": "stratbox.core.formats.serialization:decode_value",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.products:view_prepare",
+      "new_locator": "stratbox.core.rendering.products:view_prepare",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.products:product_render",
+      "new_locator": "stratbox.core.rendering.products:product_render",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.datasets:dataset_ingest",
+      "new_locator": "stratbox.core.storage.datasets.operations:dataset_ingest",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.datasets:dataset_query",
+      "new_locator": "stratbox.core.storage.datasets.operations:dataset_query",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.calculations:observations_compare",
+      "new_locator": "stratbox.shared.data.datasets.calculations:observations_compare",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.calculations:_number",
+      "new_locator": "stratbox.shared.data.datasets.calculations:_number",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.calculations:calculate_change",
+      "new_locator": "stratbox.shared.data.datasets.calculations:calculate_change",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.calculations:calculate_index",
+      "new_locator": "stratbox.shared.data.datasets.calculations:calculate_index",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.calculations:calculate_flow",
+      "new_locator": "stratbox.shared.data.datasets.calculations:calculate_flow",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.calculations:calculate_ratio",
+      "new_locator": "stratbox.shared.data.datasets.calculations:calculate_ratio",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.calculations:calculate_formula",
+      "new_locator": "stratbox.shared.data.datasets.calculations:calculate_formula",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.calculations:_exact_calculation",
+      "new_locator": "stratbox.shared.data.datasets.calculations:_exact_calculation",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.observations:table_extract",
+      "new_locator": "stratbox.shared.data.datasets.operations:table_extract",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.observations:table_interpret",
+      "new_locator": "stratbox.shared.data.datasets.operations:table_interpret",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.observations:observations_validate",
+      "new_locator": "stratbox.shared.data.datasets.operations:observations_validate",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.observations:observations_select",
+      "new_locator": "stratbox.shared.data.datasets.operations:observations_select",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.observations:observations_resolve_revisions",
+      "new_locator": "stratbox.shared.data.datasets.operations:observations_resolve_revisions",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.observations:observations_align",
+      "new_locator": "stratbox.shared.data.datasets.operations:observations_align",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.observations:observations_merge",
+      "new_locator": "stratbox.shared.data.datasets.operations:observations_merge",
+      "disposition": "moved",
+      "notes": "Invocation handler retained as a thin adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.timeseries:timeseries_prepare",
+      "new_locator": "stratbox.shared.data.timeseries_operations:timeseries_prepare",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.timeseries:timeseries_partition",
+      "new_locator": "stratbox.shared.data.timeseries_operations:timeseries_partition",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.timeseries:timeseries_validate",
+      "new_locator": "stratbox.shared.data.timeseries_operations:timeseries_validate",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.timeseries:timeseries_adjust",
+      "new_locator": "stratbox.core.processing.adjustment:timeseries_adjust",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.timeseries:_validate_adjustment",
+      "new_locator": "stratbox.shared.data.timeseries_operations:validate_adjustment",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.timeseries:timeseries_diagnose",
+      "new_locator": "stratbox.shared.data.timeseries_operations:timeseries_diagnose",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.processing:_typed",
+      "new_locator": "stratbox.core.processing.assessment:_typed",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.processing:_material_matches",
+      "new_locator": "stratbox.core.processing.assessment:_material_matches",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.processing:_qualified",
+      "new_locator": "stratbox.core.processing.assessment:_qualified",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.processing:assess_processing",
+      "new_locator": "stratbox.core.processing.assessment:assess_processing",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.processing:source_state_read",
+      "new_locator": "stratbox.core.commands.processing:source_state_read",
+      "disposition": "preserved",
+      "notes": "Provider read/invocation adapter preserved; pure assessment delegates."
+    },
+    {
+      "old_locator": "stratbox.core.commands.processing:processing_assess",
+      "new_locator": "stratbox.core.commands.processing:processing_assess",
+      "disposition": "preserved",
+      "notes": "Provider read/invocation adapter preserved; pure assessment delegates."
+    },
+    {
+      "old_locator": "stratbox.core.commands.publications:publication_scan",
+      "new_locator": "stratbox.core.commands.publications:publication_scan",
+      "disposition": "preserved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.publications:issue_select",
+      "new_locator": "stratbox.core.commands.publications:issue_select",
+      "disposition": "preserved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.publications:source_assess",
+      "new_locator": "stratbox.core.processing.availability:source_assess",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.publications:retained_validation_assessment",
+      "new_locator": "stratbox.core.processing.availability:retained_validation_assessment",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.publications:publication_transcribe",
+      "new_locator": "stratbox.core.commands.publications:publication_transcribe",
+      "disposition": "preserved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.materials:request_prepare",
+      "new_locator": "stratbox.core.materials.intake:request_prepare",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.materials:_request_identity",
+      "new_locator": "stratbox.core.materials.attribution:_request_identity",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.materials:material_read",
+      "new_locator": "stratbox.core.materials.intake:material_read",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.materials:material_list",
+      "new_locator": "stratbox.core.materials.intake:material_list",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.materials:material_identify",
+      "new_locator": "stratbox.core.materials.attribution:material_identify",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.materials:material_select",
+      "new_locator": "stratbox.core.materials.attribution:material_select",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.materials:material_inspect",
+      "new_locator": "stratbox.core.materials.inspection:material_inspect",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_headers",
+      "new_locator": "stratbox.core.materials.acquisition:_headers",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_vary",
+      "new_locator": "stratbox.core.materials.acquisition:_vary",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_exchange",
+      "new_locator": "stratbox.core.materials.acquisition:_exchange",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_evidence",
+      "new_locator": "stratbox.core.materials.acquisition:_evidence",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_retained_basis",
+      "new_locator": "stratbox.core.materials.acquisition:_retained_basis",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_conditional",
+      "new_locator": "stratbox.core.materials.acquisition:_conditional",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_account",
+      "new_locator": "stratbox.core.materials.acquisition:_account",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_request_context",
+      "new_locator": "stratbox.core.materials.acquisition:_request_context",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_transport_failure",
+      "new_locator": "stratbox.core.materials.acquisition:_transport_failure",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_status_failure",
+      "new_locator": "stratbox.core.materials.acquisition:_status_failure",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_buffered_response",
+      "new_locator": "stratbox.core.materials.acquisition:_buffered_response",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_attempt",
+      "new_locator": "stratbox.core.materials.acquisition:_attempt",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:material_fetch",
+      "new_locator": "stratbox.core.materials.acquisition:material_fetch",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:material_receive",
+      "new_locator": "stratbox.core.commands.materials:material_receive",
+      "disposition": "split",
+      "notes": "Explicit staged acquisition plus publication retention; no forwarding context."
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_PlacementContext",
+      "new_locator": "stratbox.core.materials.acquisition:material_fetch",
+      "disposition": "removed_as_duplicate",
+      "notes": "Explicit placement keyword replaces broad context forwarding."
+    },
+    {
+      "old_locator": "stratbox.core.commands._physical:physical_material",
+      "new_locator": "stratbox.core.materials.access:physical_material",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._physical:material_properties",
+      "new_locator": "stratbox.core.materials.access:material_properties",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._physical:open_material",
+      "new_locator": "stratbox.core.materials.access:open_material",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._physical:bounded_material_bytes",
+      "new_locator": "stratbox.core.materials.access:bounded_material_bytes",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._physical:LimitedStream",
+      "new_locator": "stratbox.core.materials.representations:LimitedStream",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._physical:_RepresentationWriter",
+      "new_locator": "stratbox.core.materials.representations:_RepresentationWriter",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._physical:representation_writer",
+      "new_locator": "stratbox.core.materials.representations:representation_writer",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._storage:_read",
+      "new_locator": "stratbox.core.materials.references:read_bytes",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._storage:_read_identity",
+      "new_locator": "stratbox.core.materials.references:read_identity",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._storage:_same_physical_reference",
+      "new_locator": "stratbox.core.materials.references:same_physical_reference",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._storage:_compact_reference",
+      "new_locator": "stratbox.core.materials.references:compact_reference",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._storage:_confirmed_reference",
+      "new_locator": "stratbox.core.materials.references:confirmed_reference",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._storage:_provider_scope",
+      "new_locator": "stratbox.core.materials.references:provider_scope",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._storage:_verify_member",
+      "new_locator": "stratbox.core.publication.membership:verify_member",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.storage.readable:carrier",
+      "new_locator": "stratbox.core.materials.access:physical_material",
+      "disposition": "consolidated",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.storage.readable:scan_identity",
+      "new_locator": "stratbox.core.storage.streams:scan_identity",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.storage.readable:copy_stream",
+      "new_locator": "stratbox.core.storage.streams:copy_stream",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.storage.readable:open_provider",
+      "new_locator": "stratbox.core.storage.streams:open_provider",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.storage.readable:open_material",
+      "new_locator": "stratbox.core.materials.access:open_verified_material",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._values:_carrier",
+      "new_locator": "stratbox.core.materials.access:physical_material",
+      "disposition": "consolidated",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._values:_material",
+      "new_locator": "stratbox.core.materials.attribution:buffered_material",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._values:_rows",
+      "new_locator": "stratbox.shared.data.datasets.derivation:rows",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._values:_grain_key",
+      "new_locator": "stratbox.shared.data.datasets.derivation:grain_key",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._values:_derivation_assessment",
+      "new_locator": "stratbox.shared.data.datasets.derivation:derivation_assessment",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._values:_derived",
+      "new_locator": "stratbox.shared.data.datasets.derivation:derived",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands._settings:_get",
+      "new_locator": "stratbox.shared.data.configuration:field_value",
+      "disposition": "moved",
+      "notes": "One pure field reader shared by adapters and mechanisms."
+    },
+    {
+      "old_locator": "stratbox.core.commands._settings:_option",
+      "new_locator": "stratbox.shared.data.configuration:parameter",
+      "disposition": "replaced",
+      "notes": "Explicit parameter map replaces command context dependency."
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:_positive",
+      "new_locator": "stratbox.core.effects.state.persistent:_positive",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:_identity",
+      "new_locator": "stratbox.core.effects.state.persistent:_identity",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState.__init__",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState.__init__",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState._connect",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState._connect",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState._encode",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState._encode",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState._decode",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState._decode",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState._receipt",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState._receipt",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState._row",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState._row",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState._write",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState._write",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState._same_identity",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState._same_identity",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState._namespace_open",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState._namespace_open",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState.close_namespace",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState.close_namespace",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState.recovery_metadata",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState.recovery_metadata",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState._file_identity",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState._file_identity",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState._cold_locator",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState._cold_locator",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState.export_checkpoint",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState.export_checkpoint",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState.checkpoint_view",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState.checkpoint_view",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState.restore_checkpoint",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState.restore_checkpoint",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState.get",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState.get",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState.begin",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState.begin",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState.put",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState.put",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState.usage",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState.usage",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState.page",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState.page",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState.archive",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState.archive",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:FileEffectState.compact",
+      "new_locator": "stratbox.core.effects.state.persistent:FileEffectState.compact",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:_EffectCheckpointView",
+      "new_locator": "stratbox.core.effects.state.persistent:_EffectCheckpointView",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:_EffectCheckpointView.__init__",
+      "new_locator": "stratbox.core.effects.state.persistent:_EffectCheckpointView.__init__",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_state:_EffectCheckpointView._connect",
+      "new_locator": "stratbox.core.effects.state.persistent:_EffectCheckpointView._connect",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_evidence:EffectEvidence",
+      "new_locator": "stratbox.core.effects.contracts:EffectEvidence",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_evidence:EvidenceAdmission",
+      "new_locator": "stratbox.core.effects.contracts:EvidenceAdmission",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_evidence:evidence_summary",
+      "new_locator": "stratbox.core.effects.evidence:evidence_summary",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_evidence:_field",
+      "new_locator": "stratbox.core.effects.evidence:_field",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_evidence:_scope",
+      "new_locator": "stratbox.core.effects.evidence:_scope",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_evidence:same_effect_intent",
+      "new_locator": "stratbox.core.effects.evidence:same_effect_intent",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_evidence:valid_intent_update",
+      "new_locator": "stratbox.core.effects.evidence:valid_intent_update",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_evidence:_conflict",
+      "new_locator": "stratbox.core.effects.evidence:_conflict",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_evidence:_payload_outcome",
+      "new_locator": "stratbox.core.effects.evidence:_payload_outcome",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.effect_evidence:admit_evidence",
+      "new_locator": "stratbox.core.effects.evidence:admit_evidence",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:RecoveryLimits",
+      "new_locator": "stratbox.core.recovery.contracts:RecoveryLimits",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:RecoveryLimits.__post_init__",
+      "new_locator": "stratbox.core.recovery.contracts:RecoveryLimits.__post_init__",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_json",
+      "new_locator": "stratbox.core.storage.checkpoints:json_bytes",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_metadata",
+      "new_locator": "stratbox.core.storage.checkpoints:metadata",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_relative",
+      "new_locator": "stratbox.core.recovery.io:_relative",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_read_json",
+      "new_locator": "stratbox.core.storage.checkpoints:read_json",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_file_identity",
+      "new_locator": "stratbox.core.storage.checkpoints:file_identity",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_copy_file",
+      "new_locator": "stratbox.core.storage.checkpoints:copy_file",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_write_json",
+      "new_locator": "stratbox.core.recovery.io:_write_json",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_index_files",
+      "new_locator": "stratbox.core.recovery.io:_index_files",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_export_remaining",
+      "new_locator": "stratbox.core.recovery.io:_export_remaining",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_references",
+      "new_locator": "stratbox.core.recovery.dependencies:_references",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_dependency_stream",
+      "new_locator": "stratbox.core.recovery.dependencies:_dependency_stream",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_export_dependencies",
+      "new_locator": "stratbox.core.recovery.dependencies:_export_dependencies",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_validate_cut",
+      "new_locator": "stratbox.core.recovery.checkpoint:_validate_cut",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:export_recovery_package",
+      "new_locator": "stratbox.core.recovery.export:export_recovery_package",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_file_entries",
+      "new_locator": "stratbox.core.recovery.io:_file_entries",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:validate_recovery_package",
+      "new_locator": "stratbox.core.recovery.verification:validate_recovery_package",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_verify_dependencies",
+      "new_locator": "stratbox.core.recovery.dependencies:_verify_dependencies",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_restore_file",
+      "new_locator": "stratbox.core.storage.checkpoints:restore_file",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_same_journal_prefix",
+      "new_locator": "stratbox.core.observability.journal.recovery:_same_journal_prefix",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_recover_journal_suffix",
+      "new_locator": "stratbox.core.observability.journal.recovery:recover_suffix",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_verified_effect_checkpoint",
+      "new_locator": "stratbox.core.effects.state.recovery:verified_checkpoint",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_notification_metadata",
+      "new_locator": "stratbox.core.notifications.checkpoint:notification_metadata",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_readonly_database",
+      "new_locator": "stratbox.core.notifications.checkpoint:_readonly_database",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_verified_notification_checkpoint",
+      "new_locator": "stratbox.core.notifications.checkpoint:verified_checkpoint",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:_verify_projected_references",
+      "new_locator": "stratbox.core.recovery.dependencies:_verify_projected_references",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.packages:restore_recovery_package",
+      "new_locator": "stratbox.core.recovery.restore:restore_recovery_package",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.sdk.profile:PersistentLimits",
+      "new_locator": "stratbox.core.runtime.profiles.contracts:PersistentLimits",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.sdk.profile:PersistentLimits.__post_init__",
+      "new_locator": "stratbox.core.runtime.profiles.contracts:PersistentLimits.__post_init__",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.sdk.profile:LocalProfile",
+      "new_locator": "stratbox.core.runtime.profiles.local:OperatingProfile",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.sdk.profile:LocalProfile.__init__",
+      "new_locator": "stratbox.core.runtime.profiles.local:OperatingProfile.__init__",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.sdk.profile:LocalProfile._admit",
+      "new_locator": "stratbox.core.runtime.maintenance:admit_profile",
+      "disposition": "moved",
+      "notes": "SDK delegates to the runtime owner."
+    },
+    {
+      "old_locator": "stratbox.sdk.profile:LocalProfile.maintain",
+      "new_locator": "stratbox.core.runtime.maintenance:maintain_profile",
+      "disposition": "moved",
+      "notes": "SDK delegates to the runtime owner."
+    },
+    {
+      "old_locator": "stratbox.sdk.profile:LocalProfile.usage",
+      "new_locator": "stratbox.core.runtime.profiles.local:OperatingProfile.usage",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.sdk.profile:LocalProfile.export_recovery",
+      "new_locator": "stratbox.core.runtime.profiles.local:OperatingProfile.export_recovery",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.sdk.profile:LocalProfile.close",
+      "new_locator": "stratbox.core.runtime.profiles.local:OperatingProfile.close",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.sdk.profile:LocalProfile.__enter__",
+      "new_locator": "stratbox.core.runtime.profiles.local:OperatingProfile.__enter__",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.sdk.profile:LocalProfile.__exit__",
+      "new_locator": "stratbox.core.runtime.profiles.local:OperatingProfile.__exit__",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.runtime.providers:RuntimeProviderError",
+      "new_locator": "stratbox.core.runtime.discovery:RuntimeProviderError",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.runtime.providers:RuntimeProviderError.__init__",
+      "new_locator": "stratbox.core.runtime.discovery:RuntimeProviderError.__init__",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.runtime.providers:Providers",
+      "new_locator": "stratbox.core.runtime.bundle:Providers",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.runtime.providers:local_providers",
+      "new_locator": "stratbox.core.runtime.providers:local_providers",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.runtime.providers:active_providers",
+      "new_locator": "stratbox.core.runtime.discovery:active_providers",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.runtime.providers:_discover_providers",
+      "new_locator": "stratbox.core.runtime.discovery:_discover_providers",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.runtime.providers:default_filestore",
+      "new_locator": "stratbox.core.runtime.providers:default_filestore",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.runtime.providers:default_secrets",
+      "new_locator": "stratbox.core.runtime.providers:default_secrets",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.commands.notifications:_channel_scope",
+      "new_locator": "stratbox.core.notifications.dispatch:_channel_scope",
+      "disposition": "moved",
+      "notes": "Command invocation remains a thin bound adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.notifications:notification_prepare",
+      "new_locator": "stratbox.core.notifications.dispatch:prepare_notifications",
+      "disposition": "moved",
+      "notes": "Command invocation remains a thin bound adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.notifications:notification_deliver",
+      "new_locator": "stratbox.core.notifications.dispatch:deliver_notification",
+      "disposition": "moved",
+      "notes": "Command invocation remains a thin bound adapter."
+    },
+    {
+      "old_locator": "stratbox.core.commands.notifications:notification_reconcile",
+      "new_locator": "stratbox.core.notifications.dispatch:reconcile_notification",
+      "disposition": "moved",
+      "notes": "Command invocation remains a thin bound adapter."
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:EffectReceipt",
+      "new_locator": "stratbox.core.effects.contracts:EffectReceipt",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:EffectReceipt.__post_init__",
+      "new_locator": "stratbox.core.effects.contracts:EffectReceipt.__post_init__",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.binding:EffectAdmission",
+      "new_locator": "stratbox.core.effects.contracts:EffectAdmission",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.binding:EffectAdmission.create",
+      "new_locator": "stratbox.core.effects.contracts:EffectAdmission.create",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._effect_cache_slot",
+      "new_locator": "stratbox.core.effects.state.cache:EffectState._slot",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._bound_effect_state",
+      "new_locator": "stratbox.core.effects.state.cache:EffectState._bound_provider",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.lookup_effect",
+      "new_locator": "stratbox.core.effects.execution:EffectOwner.lookup",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._save_effect",
+      "new_locator": "stratbox.core.effects.state.cache:EffectState.save",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.reconcile_effect",
+      "new_locator": "stratbox.core.effects.execution:EffectOwner.reconcile",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._effect",
+      "new_locator": "stratbox.core.effects.execution:EffectOwner.execute",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.recovery.artifacts:restore_recovery_artifacts",
+      "new_locator": "stratbox.core.recovery.artifacts:restore_recovery_artifacts",
+      "disposition": "integrated",
+      "notes": "Repair occurrences now call EffectOwner admission/execution/evidence instead of duplicating receipt transitions; immutable-create recovery semantics are retained."
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionSettings",
+      "new_locator": "stratbox.core.execution.contracts:ExecutionSettings",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:CommandCompletion",
+      "new_locator": "stratbox.core.execution.contracts:CommandCompletion",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:_identity",
+      "new_locator": "stratbox.shared.data.codecs.identity:fingerprint",
+      "disposition": "integrated",
+      "notes": "Remove a redundant identity wrapper; exact typed fingerprint has one pure owner."
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:_sources",
+      "new_locator": null,
+      "disposition": "removed",
+      "notes": "Unused recursive label aggregation removed. Accepted source authority uses typed SourceUse and producing evidence per input port."
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:_validate",
+      "new_locator": "stratbox.core.execution.acceptance.validation:validate",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:_Task",
+      "new_locator": "stratbox.core.execution.coordinator.state:_Task",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:_WorkGeneration",
+      "new_locator": "stratbox.core.execution.values.generations:_WorkGeneration",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:_Run",
+      "new_locator": "stratbox.core.execution.coordinator.state:_Run",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:_TaskSummary",
+      "new_locator": "stratbox.core.execution.coordinator.state:_TaskSummary",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService",
+      "new_locator": "stratbox.core.execution.service:ExecutionService",
+      "disposition": "integrated",
+      "notes": "Public composition root installs independent owners, starts one coordinator and delegates lifecycle."
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionSettings.__post_init__",
+      "new_locator": "stratbox.core.execution.contracts:ExecutionSettings.__post_init__",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:CommandCompletion.__post_init__",
+      "new_locator": "stratbox.core.execution.contracts:CommandCompletion.__post_init__",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.__init__",
+      "new_locator": "stratbox.core.execution.service:ExecutionService.__init__",
+      "disposition": "integrated",
+      "notes": "Composition constructs resources/owners and closes partially created resources on failure; coordinator constructor owns only transition state."
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._diagnostic",
+      "new_locator": "stratbox.core.observability.diagnostics.registry:DiagnosticRegistry.normalize",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._record_failure",
+      "new_locator": "stratbox.core.observability.diagnostics.registry:DiagnosticRegistry.record",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._retain_diagnostic",
+      "new_locator": "stratbox.core.observability.diagnostics.registry:DiagnosticRegistry.retain",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._findings",
+      "new_locator": "stratbox.core.observability.diagnostics.registry:DiagnosticRegistry.findings",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._scope_diagnostic",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator._scope_diagnostic",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._fact",
+      "new_locator": "stratbox.core.observability.facts:FactPublisher.append",
+      "disposition": "integrated",
+      "notes": "FactPublisher owns mandatory append and optional observation; coordinator supplies an immutable fact context and handles journal failure after lock reacquisition."
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.state",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.state",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.failure",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.failure",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._closing",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator._closing",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._stopped",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator._stopped",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.observer_status",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.observer_status",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.value_statistics",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.value_statistics",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.wait_closed",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.wait_closed",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._task_origin",
+      "new_locator": "stratbox.core.execution.graph.expressions:task_origin",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._scope_origin",
+      "new_locator": "stratbox.core.execution.graph.expressions:scope_origin",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._check_accepting",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator._check_accepting",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.active_physical_count",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.active_physical_count",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.quiescent",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.quiescent",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.admission_pause",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.admission_pause",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._reserve_admission",
+      "new_locator": "stratbox.core.execution.admission.owner:Admission.reserve",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._execution_binding",
+      "new_locator": "stratbox.core.execution.admission.owner:Admission.bind",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._admit_bound",
+      "new_locator": "stratbox.core.execution.admission.owner:Admission.admit",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._admission_claims",
+      "new_locator": "stratbox.core.execution.admission.owner:Admission.claims",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._admission_obligations",
+      "new_locator": "stratbox.core.execution.admission.owner:Admission.obligations",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._verify_bound_providers",
+      "new_locator": "stratbox.core.execution.admission.owner:Admission.verify_providers",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._refined_binding",
+      "new_locator": "stratbox.core.execution.admission.owner:Admission.refine",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.resolve_bound_provider",
+      "new_locator": "stratbox.core.execution.admission.owner:Admission.resolve_bound",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._release_admission",
+      "new_locator": "stratbox.core.execution.admission.owner:Admission.release",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._compact_admission",
+      "new_locator": "stratbox.core.execution.admission.owner:Admission.compact",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.submit",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.submit",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.run",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.run",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.status",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.status",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.cancel",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.cancel",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.result",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.result",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.resolve_provider",
+      "new_locator": "stratbox.core.execution.admission.owner:Admission.resolve_provider",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._reconcile_observation",
+      "new_locator": "stratbox.core.effects.reconciliation:reconcile_observation",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._capacity",
+      "new_locator": "stratbox.core.execution.scheduling:Scheduling.capacity",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._claims",
+      "new_locator": "stratbox.core.execution.scheduling:Scheduling.claims",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._resident_size",
+      "new_locator": "stratbox.core.execution.values.work:WorkValues.resident_size",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._reservation_waiter",
+      "new_locator": "stratbox.core.execution.scheduling:Scheduling.reservation_waiter",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._release_unused",
+      "new_locator": "stratbox.core.execution.values.work:WorkValues.release_unused",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._resolve",
+      "new_locator": "stratbox.core.execution.graph.expressions:resolve",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._key",
+      "new_locator": "stratbox.core.execution.values.work:WorkValues.key",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._producer_needed",
+      "new_locator": "stratbox.core.execution.values.work:WorkValues.producer_needed",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._active_demands",
+      "new_locator": "stratbox.core.execution.values.work:WorkValues.active_demands",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._remaining_seconds",
+      "new_locator": "stratbox.core.execution.values.work:WorkValues.remaining_seconds",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._execute",
+      "new_locator": "stratbox.core.execution.runner.invocation:Runner.execute",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._prepare_inputs",
+      "new_locator": "stratbox.core.execution.runner.invocation:Runner.prepare_inputs",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._execute_command",
+      "new_locator": "stratbox.core.execution.runner.invocation:Runner.invoke",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._accept_outputs",
+      "new_locator": "stratbox.core.execution.acceptance.engine:Acceptance.validate",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._prepare_acceptance",
+      "new_locator": "stratbox.core.execution.acceptance.engine:Acceptance.prepare",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._settled_task",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator._settled_task",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._settle",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator._settle",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._reserve_accepted",
+      "new_locator": "stratbox.core.execution.acceptance.engine:Acceptance.reserve",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._register_outputs",
+      "new_locator": "stratbox.core.execution.acceptance.engine:Acceptance.commit",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._logical_outputs",
+      "new_locator": "stratbox.core.materials.attribution:apply_logical_output_policy",
+      "disposition": "integrated",
+      "notes": "Finite authored policy replaces command-ID dispatch; acceptance adapter applies the policy to each logical use."
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._ready",
+      "new_locator": "stratbox.core.execution.graph.engine:GraphEngine.ready",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._condition_matches",
+      "new_locator": "stratbox.core.execution.graph.expressions:condition_matches",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._obligations",
+      "new_locator": "stratbox.core.execution.acceptance.scopes:ScopeAcceptance.obligations",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._reported_outcome",
+      "new_locator": "stratbox.core.execution.acceptance.scopes:ScopeAcceptance.reported_outcome",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._scope_assessment",
+      "new_locator": "stratbox.core.execution.acceptance.scopes:ScopeAcceptance.assess",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._publish_scope_output",
+      "new_locator": "stratbox.core.execution.acceptance.scopes:ScopeAcceptance.publish",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._template_values",
+      "new_locator": "stratbox.core.execution.graph.engine:GraphEngine.template_values",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._instantiate",
+      "new_locator": "stratbox.core.execution.graph.engine:GraphEngine.instantiate",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._member_effect_state",
+      "new_locator": "stratbox.core.execution.graph.engine:GraphEngine.member_effect_state",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._structural",
+      "new_locator": "stratbox.core.execution.graph.engine:GraphEngine.advance",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._structural_uses",
+      "new_locator": "stratbox.core.execution.graph.engine:GraphEngine.output_uses",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._finish",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator._finish",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._coordinate",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator._coordinate",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._release_claims",
+      "new_locator": "stratbox.core.execution.scheduling:Scheduling.release",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._begin_failure",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator._begin_failure",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._drain_failure",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator._drain_failure",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._finish_failed",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator._finish_failed",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._wake",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator._wake",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.close",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator.close",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.__enter__",
+      "new_locator": "stratbox.core.execution.service:ExecutionService.__enter__",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService.__exit__",
+      "new_locator": "stratbox.core.execution.service:ExecutionService.__exit__",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._execution_binding.inspect",
+      "new_locator": "stratbox.core.execution.admission.owner:Admission.bind.inspect",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._release_unused.refs",
+      "new_locator": "stratbox.core.execution.values.work:WorkValues.release_unused.refs",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._scope_assessment.establish",
+      "new_locator": "stratbox.core.execution.acceptance.scopes:ScopeAcceptance.assess.establish",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._instantiate.substitute",
+      "new_locator": "stratbox.core.execution.graph.engine:GraphEngine.instantiate.substitute",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._instantiate.captured",
+      "new_locator": "stratbox.core.execution.graph.engine:GraphEngine.instantiate.captured",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._structural.assess_member",
+      "new_locator": "stratbox.core.execution.graph.engine:GraphEngine.advance.assess_member",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._finish.settle_scope",
+      "new_locator": "stratbox.core.execution.coordinator.engine:Coordinator._finish.settle_scope",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._instantiate.captured.task_key",
+      "new_locator": "stratbox.core.execution.graph.engine:GraphEngine.instantiate.captured.task_key",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._instantiate.captured.scope_key",
+      "new_locator": "stratbox.core.execution.graph.engine:GraphEngine.instantiate.captured.scope_key",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._instantiate.captured.expression",
+      "new_locator": "stratbox.core.execution.graph.engine:GraphEngine.instantiate.captured.expression",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.service:ExecutionService._structural.member_scope",
+      "new_locator": "stratbox.core.execution.graph.engine:GraphEngine.advance.member_scope",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.errors:DiagnosticReference",
+      "new_locator": "stratbox.shared.errors.failures:DiagnosticReference",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.errors:ExecutionFailure",
+      "new_locator": "stratbox.shared.errors.failures:ExecutionFailure",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.errors:OperationFailure",
+      "new_locator": "stratbox.shared.errors.failures:OperationFailure",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.errors:error_code",
+      "new_locator": "stratbox.shared.errors.failures:error_code",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.errors:admit_diagnostic",
+      "new_locator": "stratbox.core.observability.diagnostics:admit_diagnostic",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.errors:contract_violation",
+      "new_locator": "stratbox.core.observability.diagnostics:contract_violation",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.errors:diagnostic_for",
+      "new_locator": "stratbox.core.observability.diagnostics:diagnostic_for",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.errors:normalize_exception",
+      "new_locator": "stratbox.core.observability.diagnostics:normalize_exception",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.owned_values:_CopyBudget",
+      "new_locator": "stratbox.shared.data.codecs.isolation:_CopyBudget",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.owned_values:copy_memo",
+      "new_locator": "stratbox.shared.data.codecs.isolation:copy_memo",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.owned_values:_cells",
+      "new_locator": "stratbox.shared.data.codecs.isolation:cell_count",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.owned_values:_size",
+      "new_locator": "stratbox.shared.data.codecs.isolation:measure_size",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.owned_values:_isolate",
+      "new_locator": "stratbox.shared.data.codecs.isolation:isolate",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.context:_ProducerMeter",
+      "new_locator": "stratbox.core.execution.context:ProducerMeter",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_locator": "stratbox.core.execution.context:_ProducerMeter.__getattr__.active",
+      "new_locator": "stratbox.core.execution.context:ProducerMeter.__getattr__.active",
+      "disposition": "moved",
+      "notes": "The checked meter wrapper remains local to the producer meter; no mutable run/task/service is retained."
+    },
+    {
+      "old_locator": "stratbox.core.execution.context:CommandContext.build_identity",
+      "new_locator": "stratbox.core.execution.context:CommandContext.__init__",
+      "disposition": "integrated",
+      "notes": "Immutable invocation identity is copied into the context at construction instead of reading mutable execution state."
+    },
+    {
+      "old_locator": "stratbox.core.execution.context:CommandContext.method_identity",
+      "new_locator": "stratbox.core.execution.context:CommandContext.__init__",
+      "disposition": "integrated",
+      "notes": "Immutable invocation identity is copied into the context at construction instead of reading mutable execution state."
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_PlacementContext.__init__",
+      "new_locator": "stratbox.core.materials.acquisition:material_fetch",
+      "disposition": "integrated",
+      "notes": "An explicit placement option replaces the forwarding context and its delegation methods."
+    },
+    {
+      "old_locator": "stratbox.core.commands.acquisition_http:_PlacementContext.__getattr__",
+      "new_locator": "stratbox.core.materials.acquisition:material_fetch",
+      "disposition": "integrated",
+      "notes": "An explicit placement option replaces the forwarding context and its delegation methods."
+    }
+  ]
+}

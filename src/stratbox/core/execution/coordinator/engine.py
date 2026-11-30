@@ -620,8 +620,9 @@ class Coordinator:
                                     self.graph.advance(run, task)
                                     self.graph.output_uses(run, task)
                                     owner = 'output:' + run.run_id + ':' + task.spec.task_id
-                                    self.staging.pin(self._values.references((task.outputs, task.expansion)), owner)
-                                    self._values.pin_graph((task.outputs, task.expansion), owner)
+                                    if task.outputs:
+                                        self.staging.pin(self._values.references(task.outputs), owner)
+                                        self._values.pin_graph(task.outputs, owner)
                                 except Exception as error:
                                     task.state, task.findings = "failed", (self._record_failure(run,error,task),)
                                 continue
@@ -639,8 +640,9 @@ class Coordinator:
                                     self.graph.advance(run, task)
                                     self.graph.output_uses(run, task)
                                     owner = 'output:' + run.run_id + ':' + task.spec.task_id
-                                    self.staging.pin(self._values.references((task.outputs, task.expansion)), owner)
-                                    self._values.pin_graph((task.outputs, task.expansion), owner)
+                                    if task.outputs:
+                                        self.staging.pin(self._values.references(task.outputs), owner)
+                                        self._values.pin_graph(task.outputs, owner)
                                 except Exception as error:
                                     task.state, task.findings = "failed", (self._record_failure(run,error,task),)
                                 continue

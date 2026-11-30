@@ -1,0 +1,362 @@
+{
+  "baseline": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+  "fields": [
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_admission_pauses",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "_admission_pauses",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_admitting",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "_admitting",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_closed_event",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "_closed_event",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_condition",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "_condition",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_failure",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "_failure",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_order",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "_order",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_runs",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "_runs",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_state",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "_state",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_thread",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "_thread",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_values",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "_values",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_worker_local",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "_worker_local",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@build_identity",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "build_identity",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@catalog_identity",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "catalog_identity",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@error_catalog",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "error_catalog",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@journal",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "journal",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@providers",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "providers",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@settings",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "settings",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@staging",
+      "new_owner": "stratbox.core.execution.coordinator.engine:Coordinator",
+      "new_field": "staging",
+      "disposition": "moved",
+      "notes": "Transition state or a reference to the composed immutable/bounded owner."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_binding_namespace",
+      "new_owner": "stratbox.core.execution.admission.owner:Admission",
+      "new_field": "namespace",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_plan_bytes",
+      "new_owner": "stratbox.core.execution.admission.owner:Admission",
+      "new_field": "plan_bytes",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_plan_nodes",
+      "new_owner": "stratbox.core.execution.admission.owner:Admission",
+      "new_field": "plan_nodes",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@admission_guard",
+      "new_owner": "stratbox.core.execution.admission.owner:Admission",
+      "new_field": "admission_guard",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_cache_bytes",
+      "new_owner": "stratbox.core.execution.values.work:WorkValues",
+      "new_field": "cache_bytes",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_completed",
+      "new_owner": "stratbox.core.execution.values.work:WorkValues",
+      "new_field": "completed",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_generations",
+      "new_owner": "stratbox.core.execution.values.work:WorkValues",
+      "new_field": "generations",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_retained_bytes",
+      "new_owner": "stratbox.core.execution.values.work:WorkValues",
+      "new_field": "retained_bytes",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_work",
+      "new_owner": "stratbox.core.execution.values.work:WorkValues",
+      "new_field": "inflight",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_next_ticket",
+      "new_owner": "stratbox.core.execution.scheduling:Scheduling",
+      "new_field": "next_ticket",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_pool",
+      "new_owner": "stratbox.core.execution.scheduling:Scheduling",
+      "new_field": "pool",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_used",
+      "new_owner": "stratbox.core.execution.scheduling:Scheduling",
+      "new_field": "used",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_effect_authority",
+      "new_owner": "stratbox.core.effects.state.cache:EffectState",
+      "new_field": "_authority",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_effect_provider",
+      "new_owner": "stratbox.core.effects.state.cache:EffectState",
+      "new_field": "_provider",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_effects",
+      "new_owner": "stratbox.core.effects.state.cache:EffectState",
+      "new_field": "_receipts",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_reconciling_effects",
+      "new_owner": "stratbox.core.effects.state.cache:EffectState",
+      "new_field": "_reconciling",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_accepted",
+      "new_owner": "stratbox.core.execution.acceptance.engine:Acceptance",
+      "new_field": "records",
+      "disposition": "moved",
+      "notes": "One logical-use registry; content is a secondary index rather than evidence authority."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@_observer_dispatcher",
+      "new_owner": "stratbox.core.observability.facts:FactPublisher",
+      "new_field": "observer",
+      "disposition": "moved",
+      "notes": "The lifecycle coordinator holds the same dispatcher reference installed by composition; publication owns delivery."
+    },
+    {
+      "old_field": "stratbox.core.execution.service:ExecutionService@observer",
+      "new_owner": "stratbox.core.observability.observers:ObserverDispatcher",
+      "new_field": "_callback",
+      "disposition": "moved",
+      "notes": ""
+    },
+    {
+      "old_field": "stratbox.core.execution.context:CommandContext@_active_effects",
+      "new_owner": "stratbox.core.effects.state.cache:EffectState",
+      "new_field": "_active",
+      "disposition": "moved",
+      "notes": "Refinement and provider mutation authority belongs to the exact live effect claim."
+    },
+    {
+      "old_field": "stratbox.core.execution.context:CommandContext@service",
+      "new_owner": "stratbox.core.execution.context:CommandPorts",
+      "new_field": null,
+      "disposition": "replaced_by_ports",
+      "notes": "Broad mutable state access removed. Typed bound callbacks close over the admitted occurrence; direct handles are absent."
+    },
+    {
+      "old_field": "stratbox.core.execution.context:CommandContext@run",
+      "new_owner": "stratbox.core.execution.context:CommandPorts",
+      "new_field": null,
+      "disposition": "replaced_by_ports",
+      "notes": "Broad mutable state access removed. Typed bound callbacks close over the admitted occurrence; direct handles are absent."
+    },
+    {
+      "old_field": "stratbox.core.execution.context:CommandContext@task",
+      "new_owner": "stratbox.core.execution.context:CommandPorts",
+      "new_field": null,
+      "disposition": "replaced_by_ports",
+      "notes": "Broad mutable state access removed. Typed bound callbacks close over the admitted occurrence; direct handles are absent."
+    },
+    {
+      "old_field": "stratbox.core.execution.context:_ProducerMeter@_service",
+      "new_owner": "stratbox.core.execution.context:ProducerMeter",
+      "new_field": "_remaining",
+      "disposition": "replaced",
+      "notes": "A clock callback replaces a mutable service/task handle."
+    },
+    {
+      "old_field": "stratbox.core.execution.context:_ProducerMeter@_task",
+      "new_owner": "stratbox.core.execution.context:ProducerMeter",
+      "new_field": "_remaining",
+      "disposition": "replaced",
+      "notes": "A clock callback replaces a mutable service/task handle."
+    },
+    {
+      "old_field": "stratbox.core.commands.acquisition_http:_PlacementContext@_context",
+      "new_owner": "stratbox.core.materials.acquisition:material_fetch",
+      "new_field": null,
+      "disposition": "integrated",
+      "notes": "Explicit placement/settings parameters replace a forwarding context."
+    },
+    {
+      "old_field": "stratbox.core.commands.acquisition_http:_PlacementContext@parameters",
+      "new_owner": "stratbox.core.materials.acquisition:material_fetch",
+      "new_field": null,
+      "disposition": "integrated",
+      "notes": "Explicit placement/settings parameters replace a forwarding context."
+    },
+    {
+      "old_field": "stratbox.core.execution.results:RunHandle@_run",
+      "new_owner": "stratbox.core.execution.results:RunHandle",
+      "new_field": "_future",
+      "disposition": "replaced",
+      "notes": "Retain only the run result future, not mutable run state."
+    },
+    {
+      "old_field": "stratbox.core.execution.results:RunHandle@service",
+      "new_owner": "stratbox.core.execution.results:RunHandle",
+      "new_field": "_cancel",
+      "disposition": "replaced",
+      "notes": "Cancellation and snapshot callbacks replace the full service handle."
+    },
+    {
+      "old_field": "stratbox.core.execution.results:RunResult@_service",
+      "new_owner": "stratbox.core.execution.results:RunResult",
+      "new_field": "_release",
+      "disposition": "replaced",
+      "notes": "One release callback captures the exact retained ownership; copied result metadata does not retain broad run/service state."
+    },
+    {
+      "old_field": "stratbox.core.execution.results:RunResult@_run",
+      "new_owner": "stratbox.core.execution.results:RunResult",
+      "new_field": "_release",
+      "disposition": "replaced",
+      "notes": "One release callback captures the exact retained ownership; copied result metadata does not retain broad run/service state."
+    },
+    {
+      "old_field": "stratbox.core.execution.results:RunResult@_retention_charge",
+      "new_owner": "stratbox.core.execution.results:RunResult",
+      "new_field": "_release",
+      "disposition": "replaced",
+      "notes": "One release callback captures the exact retained ownership; copied result metadata does not retain broad run/service state."
+    },
+    {
+      "old_field": "stratbox.sdk.profile:LocalProfile@box",
+      "new_owner": "stratbox.sdk.profile:LocalProfile",
+      "new_field": "box",
+      "disposition": "retained",
+      "notes": "SDK composition retains the facade while durable profile ownership moves into core.runtime."
+    }
+  ]
+}

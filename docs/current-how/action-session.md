@@ -72,6 +72,13 @@ releases its retained ownership; an independently admitted consumer or cache
 keeps its own pin. An open completed result does not extend the deadline of a
 new physical generation.
 
+The handle retains result, cancellation and snapshot capabilities; the completed
+result retains detached metadata and one release capability. Neither exposes a
+mutable service, run or task object. `outputs` iteration snapshots its names;
+reading a value after result closure raises the typed `value.result_closed`
+failure. Once terminal publication is reserved, `handle.cancel()` returns false
+because that run has already committed to finishing.
+
 ## 4. Infrastructure providers
 
 Providers are supplied explicitly through `StrategyBox(providers={...})`.
@@ -79,6 +86,13 @@ The HTTP, file, dataset, document-conversion and seasonal-adjustment roles have
 different contracts. An unused backend is not required by another independent
 route. A numerical history already obtained from a database needs no publisher
 HTTP access or workbook decoder.
+
+Inside an invocation, the context returns a scoped provider view. Declared read
+operations remain available under that binding; mutations additionally require
+the matching live effect intent and resource. A staged writer's byte identity
+and conditional commit policy are checked before publication. Captured methods
+and streams carry the same revocable occurrence authority. This is the local
+provider contract, not a sandbox for arbitrary Python code.
 
 The library owns the common meaning and controls. A platform host owns actual
 schedules, protocol-server transport and its durable application lifecycle.

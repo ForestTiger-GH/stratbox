@@ -35,7 +35,9 @@ def prepare_notifications(source, *, state, selector, route, subscription,
         return {"status": "confirmed", "effect_id": effect_id, "prepared": len(prepared),
             'checkpoint':state.checkpoint(subscription)}
     receipt = effect("notification.state", effect_id,
-        prepare_state, reconcile=lambda previous: prepare_state(), resource=subscription)
+        prepare_state, reconcile=lambda previous: prepare_state(), resource=subscription,
+        intent={'operation': 'prepare', 'subscription_id': subscription,
+                'source_identity': fingerprint(source), 'policy_identity': fingerprint((selector, route))})
     if receipt.status != "confirmed":
         raise ExecutionFailure('notification.state_unknown' if receipt.status=='unknown' else 'notification.state_rejected',
             outcome='unknown' if receipt.status=='unknown' else 'failed')
@@ -81,7 +83,8 @@ def deliver_notification(intent, *, provider, binding, state, effect, lookup):
             result = state.acknowledge(subscription, intent["id"], receipt)
             return {"status": "confirmed", "effect_id": acknowledgement_id, 'acknowledgement': result}
         acknowledged = effect("notification.state", acknowledgement_id, acknowledge,
-            reconcile=lambda previous: acknowledge(), resource=subscription)
+            reconcile=lambda previous: acknowledge(), resource=subscription,
+            intent={'operation': 'acknowledge', 'subscription_id': subscription, 'intent_id': intent['id']})
         if acknowledged.status != "confirmed":
             raise ExecutionFailure("notification.state_unknown", outcome="unknown")
     return {"receipt": receipt}

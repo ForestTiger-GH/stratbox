@@ -6,9 +6,11 @@ normalization, public disclosure, causal references and bounded retention. An
 error definition identifies a class of failure. A diagnostic identifies one
 observed occurrence of that failure, with its execution location and causes.
 
-The executable owners are `shared/errors`, `actions/catalog`,
-`core/execution/errors.py` and the execution service. Common definitions are
-neutral metadata; domain definitions belong to their respective domains.
+The executable owners are `shared/errors`, `actions/catalog` and
+`core/observability/diagnostics`. Pure failure contracts belong to
+`shared/errors/failures.py`; the diagnostic registry normalizes and retains
+occurrences through scoped execution ports. Common definitions are neutral
+metadata; domain definitions belong to their respective domains.
 Scientific assessment findings remain a separate kind of domain evidence.
 
 Contents:

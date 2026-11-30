@@ -5,7 +5,7 @@ from threading import RLock
 from uuid import uuid4
 
 from stratbox.shared.errors.failures import ExecutionFailure
-from stratbox.core.effects.contracts import EffectReceipt
+from stratbox.core.effects.contracts import EffectGrant, EffectReceipt
 from stratbox.core.effects.evidence import same_effect_intent, valid_intent_update
 
 
@@ -27,6 +27,9 @@ class EffectState:
         self._reconciling = set()
         self._reconciliation_scopes = {}
         self._active = {}
+        self._closing = set()
+        self._resources = {}
+        self._resource_count = 0
 
     def _bound_provider(self):
         provider = self._state_provider()
@@ -151,12 +154,14 @@ class EffectState:
     def finish(self, scope_id, effect_id):
         with self.lock:
             with self._cache_lock:
-                self._active.pop((scope_id, effect_id), None)
+                lease_id = self._active.pop((scope_id, effect_id), None)
+                self._closing.discard((scope_id, effect_id, lease_id))
 
     def update_intent(self, scope_id, effect_id, intent):
         with self.lock:
             with self._cache_lock:
-                if (scope_id, effect_id) not in self._active:
+                lease_id = self._active.get((scope_id, effect_id))
+                if lease_id is None or (scope_id, effect_id, lease_id) in self._closing:
                     raise ExecutionFailure('effect.inactive_authority')
             previous = self.lookup(effect_id)
             if previous is None or previous.status != 'unknown':
@@ -167,13 +172,60 @@ class EffectState:
 
     def active_claims(self, scope_id):
         with self._cache_lock:
-            return frozenset((effect_id, self._receipts[effect_id].kind, lease_id)
+            return frozenset(EffectGrant(effect_id, self._receipts[effect_id].kind, lease_id,
+                    self._receipts[effect_id].resource, self._receipts[effect_id].intent)
                 for (selected_scope, effect_id), lease_id in self._active.items()
-                if selected_scope == scope_id and effect_id in self._receipts)
+                if selected_scope == scope_id and effect_id in self._receipts
+                    and (scope_id, effect_id, lease_id) not in self._closing)
 
     def reconciling_claims(self, scope_id):
         with self._cache_lock:
-            return frozenset(self._reconciliation_scopes.get(scope_id, ()))
+            return frozenset(EffectGrant(effect_id, kind, lease_id,
+                    self._receipts[effect_id].resource, self._receipts[effect_id].intent)
+                for effect_id, kind, lease_id in self._reconciliation_scopes.get(scope_id, ())
+                if effect_id in self._receipts and (scope_id, effect_id, lease_id) not in self._closing)
+
+    def register_finalizer(self, scope_id, grant, callback):
+        """Retain one live provider resource until it closes or its action ends."""
+        key = scope_id, grant.effect_id, grant.lease_id
+        token = uuid4().hex
+        with self._cache_lock:
+            active = self._active.get((scope_id, grant.effect_id)) == grant.lease_id
+            reconciling = (grant.effect_id, grant.kind, grant.lease_id) in self._reconciliation_scopes.get(scope_id, ())
+            if not (active or reconciling) or key in self._closing:
+                raise ExecutionFailure('effect.inactive_authority')
+            if self._resource_count >= min(self.capacity, 1024):
+                raise ExecutionFailure('effect.state_capacity_exhausted', context={
+                    'dimension': 'objects', 'current': self._resource_count, 'required': 1,
+                    'projected': self._resource_count + 1, 'limit': min(self.capacity, 1024)})
+            self._resources.setdefault(key, {})[token] = callback
+            self._resource_count += 1
+        def release():
+            with self._cache_lock:
+                resources = self._resources.get(key)
+                if resources is not None and resources.pop(token, None) is not None:
+                    self._resource_count -= 1
+                    if not resources:
+                        self._resources.pop(key)
+        return release
+
+    def finalize_resources(self, scope_id, effect_id, error=None, *, reconciliation=False):
+        """Revoke new mutation access, then finish owned I/O before settlement."""
+        with self._cache_lock:
+            lease_id = (next((item[2] for item in self._reconciliation_scopes.get(scope_id, ())
+                if item[0] == effect_id), None) if reconciliation else self._active.get((scope_id, effect_id)))
+            key = scope_id, effect_id, lease_id
+            self._closing.add(key)
+            resources = tuple(self._resources.pop(key, {}).values())
+            self._resource_count -= len(resources)
+        failure = None
+        for callback in reversed(resources):
+            try:
+                callback(error)
+            except BaseException as caught:
+                failure = failure or caught
+        if failure is not None:
+            raise failure
 
     def start_reconciliation(self, effect_id, *, scope_id=None, kind=None):
         with self._cache_lock:
@@ -189,7 +241,10 @@ class EffectState:
             self._reconciling.discard(effect_id)
             if scope_id in self._reconciliation_scopes:
                 values = self._reconciliation_scopes[scope_id]
-                values.difference_update(item for item in tuple(values) if item[:2] == (effect_id, kind))
+                completed = tuple(item for item in values if item[:2] == (effect_id, kind))
+                values.difference_update(completed)
+                for _, _, lease_id in completed:
+                    self._closing.discard((scope_id, effect_id, lease_id))
                 if not values:
                     self._reconciliation_scopes.pop(scope_id)
 
@@ -210,4 +265,4 @@ class EffectState:
         with self._cache_lock:
             return {'cached_receipts': len(self._receipts), 'capacity': self.capacity,
                     'active_claims': len(self._active), 'reconciling': len(self._reconciling),
-                    'pinned_scopes': len(self._pins)}
+                    'pinned_scopes': len(self._pins), 'open_resources': self._resource_count}

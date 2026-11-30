@@ -49,6 +49,13 @@ For observations, `ObservationQuery` carries filters, exact periods, date bounds
 
 All entries below use `prepare`, `invoke`, `submit` and the normal execution service. Direct command calls, operation graphs and later application composition share their contracts.
 
+The implementations have distinct functional owners: `core.materials` owns
+acquisition and qualified access, `core.processing` owns processing basis and
+assessment, `core.publication` owns retained artifacts and release publication,
+and `core.maintenance` owns explicit file plans. Command modules adapt their
+declared calls to these owners. Assessment returns decisions through the ordinary
+action path and creates no additional executor or route registry.
+
 | Purpose | Public call and essential inputs | Result and completion boundary |
 |---|---|---|
 | Observe a publication source | `operation.source.check`, target plus optional locator, query and baseline | Observed listing, selection/report and source assessment. For a declared direct asset, the acquired material is available for subsequent work without another GET. |
@@ -73,6 +80,13 @@ Maps and collections return keyed `MemberOutcome` records in the original select
 Keep producing `RunResult` objects open while dependent submissions are being admitted. The runtime pins declared staged inputs for admitted work, then releases their ownership when dependants and results finish. Close results deterministically with `with` or `close()`. Staged tokens are not portable storage references: portable serialization rejects them, and restart requires an actual retained reference. Immutable content receipts and named-delivery receipts describe different storage obligations.
 
 The service controls live staged bytes, objects and readers. Per-run budgets separately count cumulative work such as transferred, decoded, temporary and output bytes. Streaming does not imply that every decoder has constant memory: a particular physical format may still need bounded materialization. The caller and command declare the corresponding limits.
+
+Accepted-use identity distinguishes equal physical values produced under
+different qualification. A downstream `ValueRef` selects its actual producer;
+equal bytes from an unqualified producer cannot borrow a qualified sibling's
+authority. Graph expansion pins new results incrementally, including retained
+member reports, so releasing a completed child preserves values still needed by
+its enclosing graph or open result.
 
 ### Conditional HTTP is qualified evidence
 
@@ -128,6 +142,14 @@ The example constructs this profile explicitly. Reopening the same directories r
 State reads carry stream ID, applied sequence, retained horizon and the caller's minimum required sequence. `view="current"` folds repeated equivalent work and keeps the latest observation by observation time; a slow earlier request completing later does not replace a newer observed revision. `view="history"` retains observed transitions, including A → B → A. Pagination is explicit: a truncated page and a continuation page alone cannot claim a complete snapshot. Projection capacity fails before committing the new cursor, so missing state is never silently treated as no work.
 
 The host owns storage maintenance and recovery policy. It can export a SQLite checkpoint, archive completed effect receipts and advance/prune journal segments under their existing contracts. Unknown effects remain authoritative until resolved. The state provider's compaction removes eligible old ephemeral output diagnostics; it does not silently delete retained publication history. Configured capacity limits and incomplete-page results remain observable operational conditions.
+
+New accepted-value facts eligible for source-state projection carry their
+producer authority and explicit authority epoch.
+Projection uses that committed evidence across restart. An unsupported or
+incomplete authority payload fails before checkpoint advancement; existing
+pre-epoch records keep their frozen historical interpretation. Rich source
+records and large accepted facts still count against their explicit SQLite and
+journal quotas; the functional split does not normalize this storage model.
 
 ### Explicit file maintenance
 

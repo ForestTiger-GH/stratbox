@@ -25,6 +25,7 @@ with StrategyBox() as box:
 
 - [Actions, catalogs, typed parameters and sealed plans](docs/current-how/actions-and-fundamental-contracts.md)
 - [Storage format cutover](docs/current-how/wave-i-storage-cutover.md)
+- [Core 0.30 functional owners and qualification](docs/current-how/core-0-30-qualification.md)
 - [Core 0.29 Wave I closure and measured costs](docs/current-how/core-0-29-qualification.md)
 - [Core 0.28 historical qualification](docs/current-how/core-0-28-qualification.md)
 - [Standard definitions and execution ownership](docs/architecture/action-execution.md)

@@ -1,7 +1,7 @@
 """Owned payload measurement, scientific cell counts and private reader copies."""
 from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass, fields, is_dataclass, replace
-from typing import Mapping
+from collections.abc import Mapping
 import copy
 import sys
 import re

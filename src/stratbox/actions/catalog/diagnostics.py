@@ -26,9 +26,10 @@ COMMAND = frozenset({
     'output.unknown', 'output.required', 'input.required',
     'resource.invalid_claim', 'resource.impossible_claim',
 })
-PROVIDERS = frozenset({'provider.missing', 'provider.unavailable',
+PROVIDERS = frozenset({'provider.missing', 'provider.unavailable', 'provider.undeclared', 'provider.capability_missing',
     'binding.provider_changed'})
 EFFECTS = frozenset({
+    'effect.inactive_authority',
     'effect.identity_conflict', 'effect.state_capacity_exhausted',
     'effect.authority_changed', 'effect.authority_disappeared',
     'effect.acknowledgement_persistence_failed', 'effect.unknown',
@@ -68,6 +69,9 @@ def system_error_codes(definition, *, inputs=None, outputs=None,
         codes.update(PARAMETERS)
     if getattr(definition, 'required_providers', ()) or getattr(definition, 'optional_providers', ()):
         codes.update(PROVIDERS)
+    if 'http' in (set(getattr(definition, 'required_providers', ())) |
+                  set(getattr(definition, 'optional_providers', ()))):
+        codes.add('http.read_only_request_required')
     if getattr(definition, 'effects', ()):
         codes.update(EFFECTS)
     if getattr(definition, 'scientific_limitations', ()):

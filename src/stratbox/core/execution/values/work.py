@@ -1,7 +1,7 @@
 """Physical work sharing, descriptor lifetimes and independent logical demand."""
 from __future__ import annotations
 from time import monotonic
-from typing import Mapping
+from collections.abc import Mapping
 from stratbox.shared.data.codecs.identity import fingerprint
 
 from stratbox.core.execution.graph.expressions import task_origin
@@ -21,6 +21,9 @@ class WorkValues:
     def release_unused(self, runs):
         def refs(value):
             if hasattr(value, "task_id") and hasattr(value, "port"): return {value.task_id}
+            descriptor = self.values.descriptor(value)
+            if descriptor is not None and not descriptor.expressions:
+                return set()
             parts = value.values() if isinstance(value, Mapping) else value if isinstance(value, (tuple, list)) else ()
             return set().union(*(refs(part) for part in parts)) if parts else set()
         for run in runs.values():
@@ -29,14 +32,15 @@ class WorkValues:
             for scope in (*run.plan.scopes, *run.extra_scopes): needed.update(refs(scope.outputs))
             for task in run.tasks.values():
                 if task.state in {"pending", "expanding", "preparing_inputs"}:
-                    needed.update(refs(task.expansion))
+                    active = (task.expansion or {}).get('active')
+                    members = active.values() if isinstance(active, Mapping) else (active,) if active is not None else ()
+                    for keys, outputs in members:
+                        needed.update(keys)
+                        needed.update(refs(outputs))
                     if getattr(task.spec, 'kind', 'command') == 'collect':
                         from stratbox.core.execution.graph.members import dependency_members
                         for item in task.spec.items:
                             needed.update(child.spec.task_id for child in dependency_members(run, item))
-                    if getattr(task.spec, 'kind', 'command') == 'map' and task.expansion:
-                        for keys, _ in task.expansion['active'].values():
-                            needed.update(keys)
                     for name in ("inputs", "items", "initial", "selector", "forwarded"):
                         needed.update(refs(getattr(task.spec, name, ())))
                     if hasattr(task.spec, "command"): needed.update(refs(task.spec.command.parameters))

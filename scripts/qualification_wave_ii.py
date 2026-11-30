@@ -50,6 +50,10 @@ LOWER_OWNERS = frozenset({'storage', 'network', 'formats', 'rendering', 'materia
     'notifications', 'recovery'})
 NARROW_EXECUTION = frozenset({'stratbox.core.execution.contracts',
     'stratbox.core.execution.context', 'stratbox.core.execution.ports'})
+RUNTIME_COMPOSITION_IMPORTS = frozenset({
+    ('stratbox.core.runtime.profiles.local', 'stratbox.core.execution.service'),
+    ('stratbox.core.runtime.maintenance', 'stratbox.core.execution.admission.binding'),
+})
 BROAD_CONTEXT = frozenset({'service', 'run', 'task', '_runtime', 'runtime', 'backend',
     '_service', '_run', '_task', '_coordinator', '__dict__'})
 MUTATIONS = frozenset({'write', 'write_bytes', 'commit', 'commit_staged', 'move',
@@ -122,7 +126,16 @@ def import_records(path, tree, source, known_modules):
                 continue
             kind = 'dynamic_literal' if node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str) else 'dynamic_expression'
             if kind == 'dynamic_literal':
-                targets.append(node.args[0].value)
+                target = node.args[0].value
+                if target.startswith('.') and resolved == 'importlib.import_module':
+                    selected_package = package
+                    if len(node.args) > 1 and isinstance(node.args[1], ast.Constant):
+                        selected_package = node.args[1].value
+                    try:
+                        target = importlib.util.resolve_name(target, selected_package)
+                    except (ImportError, ValueError, TypeError):
+                        target = '<invalid-relative-import>'
+                targets.append(target)
             else:
                 targets.append('<dynamic:' + (ast.unparse(node.args[0]) if node.args else '') + '>')
         for target in dict.fromkeys(targets):
@@ -169,6 +182,13 @@ def boundary_reason(module, target):
         return 'retired implementation owner'
     if module.startswith('stratbox.core.') and _matches(target, ('stratbox.sdk', 'stratbox.domains')):
         return 'technical core depends on an application or publisher'
+    if module.startswith('stratbox.shared.') and _matches(target,
+            ('stratbox.actions', 'stratbox.core', 'stratbox.domains', 'stratbox.sdk')):
+        return 'pure shared owner imports an implementation layer'
+    if _matches(module, tuple('stratbox.actions.' + part for part in
+            ('model', 'route', 'commands', 'operations', 'scenarios', 'cascades', 'plan'))) and _matches(target,
+            ('stratbox.core', 'stratbox.domains', 'stratbox.sdk')):
+        return 'pure action declaration imports an implementation layer'
     parts = module.split('.')
     component = parts[2] if len(parts) > 2 and parts[1] == 'core' else None
     if component in LOWER_OWNERS:
@@ -176,6 +196,13 @@ def boundary_reason(module, target):
             return 'functional owner imports a command adapter'
         if _matches(target, ('stratbox.core.execution',)) and not _matches(target, NARROW_EXECUTION):
             return 'functional owner imports execution implementation'
+    if component == 'runtime':
+        if _matches(target, ('stratbox.core.commands',)):
+            return 'runtime owner imports a command adapter'
+        if (_matches(target, ('stratbox.core.execution',))
+                and not _matches(target, NARROW_EXECUTION)
+                and (module, target) not in RUNTIME_COMPOSITION_IMPORTS):
+            return 'runtime execution import is outside its explicit composition boundary'
     if component == 'commands':
         if _matches(target, ('stratbox.core.execution',)) and not _matches(target, NARROW_EXECUTION):
             return 'command imports execution implementation'
@@ -193,7 +220,7 @@ def inspect_source(repository):
     package = source / 'stratbox'
     files = sorted(package.rglob('*.py'))
     known = {module_name(path, source) for path in files}
-    imports, symbols, accesses, mutations, schemas, pools, dispatch, locators, violations = ([] for _ in range(9))
+    imports, symbols, accesses, mutations, schemas, pools, dispatch, locators, violations, writes = ([] for _ in range(10))
     for path in files:
         relative = path.relative_to(repository).as_posix()
         text = path.read_text(encoding='utf-8')
@@ -243,6 +270,8 @@ def inspect_source(repository):
         for node in ast.walk(tree):
             scope = _scope(node, parents)
             base = {'path': relative, 'module': module, 'owner': owner(module), 'line': getattr(node, 'lineno', 0), 'scope': scope}
+            if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
+                writes.append({**base, 'expression': ast.unparse(node), 'attribute': node.attr})
             if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
                 fullname = (scope + '.' if scope else '') + node.name
                 fields = sorted({part.attr for part in ast.walk(node) if isinstance(part, ast.Attribute)
@@ -250,12 +279,22 @@ def inspect_source(repository):
                 declared = [{'name': part.target.id, 'annotation': ast.unparse(part.annotation),
                     'default': ast.unparse(part.value) if part.value is not None else None}
                     for part in node.body if isinstance(part, ast.AnnAssign) and isinstance(part.target, ast.Name)] if isinstance(node, ast.ClassDef) else []
+                slots = []
+                if isinstance(node, ast.ClassDef):
+                    for part in node.body:
+                        if isinstance(part, ast.Assign) and any(isinstance(target, ast.Name) and target.id == '__slots__' for target in part.targets):
+                            try:
+                                names = ast.literal_eval(part.value)
+                            except (ValueError, TypeError):
+                                continue
+                            slots.extend((names,) if isinstance(names, str) else names)
                 symbols.append({**base, 'locator': module + ':' + fullname,
                     'kind': 'class' if isinstance(node, ast.ClassDef) else 'function',
                     'end_line': node.end_lineno, 'assigned_fields': fields,
                     'declared_fields': declared,
+                    'slot_fields': sorted(set(slots)),
                     'signature': ast.unparse(node.args) if hasattr(node, 'args') else None})
-                context_fields = set(fields) | {part['name'] for part in declared}
+                context_fields = set(fields) | {part['name'] for part in declared} | set(slots)
                 if isinstance(node, ast.ClassDef) and node.name == 'CommandContext' and context_fields & BROAD_CONTEXT:
                     violations.append({**base, 'reason': 'CommandContext retains broad execution state',
                         'detail': sorted(context_fields & BROAD_CONTEXT)})
@@ -294,8 +333,9 @@ def inspect_source(repository):
             if isinstance(node, ast.Constant) and isinstance(node.value, str):
                 if SCHEMA.fullmatch(node.value):
                     schemas.append({**base, 'token': node.value})
-                if node.value.startswith('stratbox.') and ':' in node.value:
-                    locators.append({**base, 'locator': node.value})
+                if node.value.startswith('stratbox.') and re.fullmatch(r'[\w.]+(?::[\w.]+)?', node.value):
+                    locators.append({**base, 'locator': node.value,
+                        'kind': 'symbol' if ':' in node.value else 'module_or_metadata'})
                     if _matches(node.value.split(':', 1)[0], RETIRED):
                         violations.append({**base, 'reason': 'retired executable locator', 'detail': node.value})
             if universal and isinstance(node, (ast.If, ast.IfExp, ast.Compare, ast.Match)):
@@ -329,10 +369,12 @@ def inspect_source(repository):
             'reason': 'retired admission implementation file still present'})
     return {'modules': sorted(known), 'imports': imports, 'owner_cycles': cycles,
         'symbols': symbols, 'context_accesses': accesses, 'mutation_sites': mutations,
+        'attribute_writes': writes,
         'schema_tokens': schemas, 'executor_sites': pools, 'action_dispatch': dispatch,
         'string_locators': locators, 'violations': violations,
         'counts': {'modules': len(known), 'imports': len(imports), 'symbols': len(symbols),
             'context_accesses': len(accesses), 'mutation_sites': len(mutations),
+            'attribute_writes': len(writes),
             'cycles': len(cycles), 'violations': len(violations)}}
 
 
@@ -371,7 +413,7 @@ def build_report(repository, *, runtime=False):
         'runtime_contracts': build_inventory(repository, qualify_locators=True) if runtime else None,
         'scope': {'M01': 'architecture.modules/imports/owner_cycles/string_locators',
             'M02': 'runtime_contracts.actions', 'M03': 'runtime_contracts.domains/domain_bindings',
-            'M04': 'architecture.symbols/mutation_sites', 'M05': 'architecture.context_accesses',
+            'M04': 'architecture.symbols/attribute_writes/mutation_sites', 'M05': 'architecture.context_accesses',
             'M06': 'architecture.mutation_sites; executed effect tests remain separate',
             'M07': 'architecture.schema_tokens/runtime_contracts.portable_types',
             'M08': 'runtime_contracts.error_sites/error_definitions',

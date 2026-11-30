@@ -12,3 +12,18 @@ error and value models depend on low-level codecs, while the portable registry
 composes explicit trusted types in the opposite direction. A stored value never
 chooses an implementation import. Execution consumes sealed plans and supplies
 actual binding/admission facts.
+
+The executable composition root is `core.execution.service`. Its coordinator
+receives independently constructed admission, scheduling, runner, graph, value,
+acceptance, effect, diagnostic and fact owners. The scheduling owner creates the
+single worker pool. Lower material, effect, format, storage, processing and
+publication owners consume shared contracts or narrow callable ports; they do
+not import command adapters or the service implementation. Operating profiles
+compose execution directly under `core.runtime.profiles`; they never import the
+SDK facade.
+
+The architecture gate inspects absolute, relative and function-local imports,
+literal dynamic imports, context accesses, state assignments and owner cycles.
+It checks retained consumers as well as runtime modules. Runtime tests separately
+exercise provider authority, catalog correspondence and installed locators;
+arbitrary Python reflection is outside a claim of static isolation.

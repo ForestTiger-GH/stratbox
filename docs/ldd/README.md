@@ -21,5 +21,5 @@ LCD adds actual pre-code constructions where useful: designed classes and typed 
 LDD provides reproducible states, checks and failure vectors only where a real engineering consumer needs them. Unresolved durable Job, ACL, multi-user authority and hosted API semantics cannot be certified until their actual scope and product policies are admitted.
 
 [Implemented action contracts and admission boundaries](action-contracts-and-admission.md)
-connect core 0.28 definitions, catalog/recipe ownership, typed errors and actual
+connect core 0.30 definitions, catalog/recipe ownership, typed errors and actual
 execution binding to their local negative vectors.
