@@ -14,6 +14,15 @@ and qualification scripts. The [capture-basis verification](core-0-30-evidence/c
 also identifies the later benchmark-only acquisition barrier correction and
 the paired recapture of that one workload; the qualified runtime stays unchanged.
 
+These checkpoint IDs identify the original local captures. The
+[publication basis](core-0-30-evidence/publication-basis.json) maps all six
+checkpoints to published equivalents with the exact same full Git trees,
+including source, tests, scripts and evidence. The publication API generates
+new commit identities; the reports retain their original capture IDs, source
+trees and build identities. Preserved
+[raw commit records](core-0-30-evidence/original-commit-records.json) allow the
+original IDs to be reconstructed after fetching the equivalent published trees.
+
 **Qualification status: passed for the recorded local Functional Core scope.**
 All 28 Wave II criteria, 49 retained Wave I criteria and 14 representative route
 groups pass the executed traceability reconciliation. The full regression passes

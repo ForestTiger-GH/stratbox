@@ -1,0 +1,73 @@
+{
+  "schema": "stratbox.original-qualification-commits/1",
+  "baseline_commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+  "records": [
+    {
+      "original_commit": "fb447b13ab84d5c44a60288ebdc1431a31435091",
+      "tree": "09387c9a57dd2d7480e964db87708568c04122cd",
+      "parents": [
+        "164dc3a471e99655c299970f8f4243b48ce69ce5"
+      ],
+      "message": "Implement Wave II functional core owners and scoped execution [skip ci]\n",
+      "raw_commit_sha256": "23f9cabee92d23602128348756a0881298503ce730f0feddf0621bf328312f71",
+      "raw_commit_encoding": "base64",
+      "raw_commit_base64": "dHJlZSAwOTM4N2M5YTU3ZGQyZDc0ODBlOTY0ZGI4NzcwODU2OGMwNDEyMmNkCnBhcmVudCAxNjRkYzNhNDcxZTk5NjU1YzI5OTk3MGY4ZjQyNDNiNDhjZTY5Y2U1CmF1dGhvciBDb2RleCA8Y29kZXhAb3BlbmFpLmNvbT4gMTc5NTk5Njg3MyAtMDYwMApjb21taXR0ZXIgQ29kZXggPGNvZGV4QG9wZW5haS5jb20+IDE3OTU5OTY4NzMgLTA2MDAKCkltcGxlbWVudCBXYXZlIElJIGZ1bmN0aW9uYWwgY29yZSBvd25lcnMgYW5kIHNjb3BlZCBleGVjdXRpb24gW3NraXAgY2ldCg=="
+    },
+    {
+      "original_commit": "4dd6c7b0ea39c0c3eec2506b1e593691976d57b6",
+      "tree": "1405d72cc98c80f5e4eaae33323accfe396f0299",
+      "parents": [
+        "fb447b13ab84d5c44a60288ebdc1431a31435091"
+      ],
+      "message": "Complete scoped effect lifetimes and incremental graph ownership [skip ci]\n",
+      "raw_commit_sha256": "fc91adce898655c80c7ef4e4caa4aea2869c20f622ce7851d63832fa6ac3eeef",
+      "raw_commit_encoding": "base64",
+      "raw_commit_base64": "dHJlZSAxNDA1ZDcyY2M5OGM4MGY1ZTRlYWFlMzMzMjNhY2NmZTM5NmYwMjk5CnBhcmVudCBmYjQ0N2IxM2FiODRkNWM0NGE2MDI4OGViZGMxNDMxYTMxNDM1MDkxCmF1dGhvciBDb2RleCA8Y29kZXhAb3BlbmFpLmNvbT4gMTc5NTk5OTU3NyAtMDYwMApjb21taXR0ZXIgQ29kZXggPGNvZGV4QG9wZW5haS5jb20+IDE3OTU5OTk1NzcgLTA2MDAKCkNvbXBsZXRlIHNjb3BlZCBlZmZlY3QgbGlmZXRpbWVzIGFuZCBpbmNyZW1lbnRhbCBncmFwaCBvd25lcnNoaXAgW3NraXAgY2ldCg=="
+    },
+    {
+      "original_commit": "db935f3f2cf8d85e3296653943ebda0eb6873455",
+      "tree": "70dd7d79e5b11d30a1d182e7a1a817e46d32b889",
+      "parents": [
+        "4dd6c7b0ea39c0c3eec2506b1e593691976d57b6"
+      ],
+      "message": "Bind reusable work to qualified inputs and carrier authority [skip ci]\n",
+      "raw_commit_sha256": "d6e72e70188731915bf548d7d9a543f59044e2942a82791824c9270d4403103c",
+      "raw_commit_encoding": "base64",
+      "raw_commit_base64": "dHJlZSA3MGRkN2Q3OWU1YjExZDMwYTFkMTgyZTdhMWE4MTdlNDZkMzJiODg5CnBhcmVudCA0ZGQ2YzdiMGVhMzljMGMzZWVjMjUwNmIxZTU5MzY5MTk3NmQ1N2I2CmF1dGhvciBDb2RleCA8Y29kZXhAb3BlbmFpLmNvbT4gMTc5NjAwNDUyMiAtMDYwMApjb21taXR0ZXIgQ29kZXggPGNvZGV4QG9wZW5haS5jb20+IDE3OTYwMDQ1MjIgLTA2MDAKCkJpbmQgcmV1c2FibGUgd29yayB0byBxdWFsaWZpZWQgaW5wdXRzIGFuZCBjYXJyaWVyIGF1dGhvcml0eSBbc2tpcCBjaV0K"
+    },
+    {
+      "original_commit": "d47a6472f3432de45003e1ed4f7d8fcb1ad3eeaf",
+      "tree": "b6b95ebfda21e158f43cd19b7d8945f9e96fe45a",
+      "parents": [
+        "db935f3f2cf8d85e3296653943ebda0eb6873455"
+      ],
+      "message": "Keep scalar control literals independent of accepted provenance [skip ci]\n",
+      "raw_commit_sha256": "760673003f35112a24a8168d9e8802f1cc5f291a3de07f91ef95d289848c30a1",
+      "raw_commit_encoding": "base64",
+      "raw_commit_base64": "dHJlZSBiNmI5NWViZmRhMjFlMTU4ZjQzY2QxOWI3ZDg5NDVmOWU5NmZlNDVhCnBhcmVudCBkYjkzNWYzZjJjZjhkODVlMzI5NjY1Mzk0M2ViZGEwZWI2ODczNDU1CmF1dGhvciBDb2RleCA8Y29kZXhAb3BlbmFpLmNvbT4gMTc5NjAwNTI4NiAtMDYwMApjb21taXR0ZXIgQ29kZXggPGNvZGV4QG9wZW5haS5jb20+IDE3OTYwMDUyODYgLTA2MDAKCktlZXAgc2NhbGFyIGNvbnRyb2wgbGl0ZXJhbHMgaW5kZXBlbmRlbnQgb2YgYWNjZXB0ZWQgcHJvdmVuYW5jZSBbc2tpcCBjaV0K"
+    },
+    {
+      "original_commit": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+      "tree": "b33f1843689c3e53b2a65ed841e4492c2f913c29",
+      "parents": [
+        "d47a6472f3432de45003e1ed4f7d8fcb1ad3eeaf"
+      ],
+      "message": "Make scheduling qualification deterministic under concurrent load [skip ci]\n",
+      "raw_commit_sha256": "8a0734d6c24c6293ed7430f02fdf3a3c586caf538870ddcb50fbb2fd566fa499",
+      "raw_commit_encoding": "base64",
+      "raw_commit_base64": "dHJlZSBiMzNmMTg0MzY4OWMzZTUzYjJhNjVlZDg0MWU0NDkyYzJmOTEzYzI5CnBhcmVudCBkNDdhNjQ3MmYzNDMyZGU0NTAwM2UxZWQ0ZjdkOGZjYjFhZDNlZWFmCmF1dGhvciBDb2RleCA8Y29kZXhAb3BlbmFpLmNvbT4gMTc5NjAwNjEyMCAtMDYwMApjb21taXR0ZXIgQ29kZXggPGNvZGV4QG9wZW5haS5jb20+IDE3OTYwMDYxMjAgLTA2MDAKCk1ha2Ugc2NoZWR1bGluZyBxdWFsaWZpY2F0aW9uIGRldGVybWluaXN0aWMgdW5kZXIgY29uY3VycmVudCBsb2FkIFtza2lwIGNpXQo="
+    },
+    {
+      "original_commit": "9a6f5fb6237f96b6fb94bf8054e28d9d5802fce1",
+      "tree": "db8703597ed590938ff52dd742fcad5b19421252",
+      "parents": [
+        "b4f9f566442d4dbec911696fe7bd84811a50dbfd"
+      ],
+      "message": "Complete Wave II qualification and measured performance evidence [skip ci]\n",
+      "raw_commit_sha256": "b028fc0441eaf8725e70da27396bab41467c50b7743950b849c7c7a679487ee3",
+      "raw_commit_encoding": "base64",
+      "raw_commit_base64": "dHJlZSBkYjg3MDM1OTdlZDU5MDkzOGZmNTJkZDc0MmZjYWQ1YjE5NDIxMjUyCnBhcmVudCBiNGY5ZjU2NjQ0MmQ0ZGJlYzkxMTY5NmZlN2JkODQ4MTFhNTBkYmZkCmF1dGhvciBDb2RleCA8Y29kZXhAb3BlbmFpLmNvbT4gMTc5NjAwOTEwNSAtMDYwMApjb21taXR0ZXIgQ29kZXggPGNvZGV4QG9wZW5haS5jb20+IDE3OTYwMDkxMDUgLTA2MDAKCkNvbXBsZXRlIFdhdmUgSUkgcXVhbGlmaWNhdGlvbiBhbmQgbWVhc3VyZWQgcGVyZm9ybWFuY2UgZXZpZGVuY2UgW3NraXAgY2ldCg=="
+    }
+  ],
+  "purpose": "Exact original capture commit payloads, independent of the equivalent-tree publication commit IDs. Reconstruct originals in parent order after fetching the corresponding published tree objects."
+}

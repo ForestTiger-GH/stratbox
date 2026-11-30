@@ -1,0 +1,192 @@
+{
+  "baseline_commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+  "baseline_full_tree": "ef72443670b54bf84c047424e56665f6f6f12d77",
+  "capture_roles": {
+    "complete_qualification_evidence": {
+      "original_capture_commit": "9a6f5fb6237f96b6fb94bf8054e28d9d5802fce1",
+      "published_commit": "8cd6bb84dccb047d161f0fea244b1fb1e5f4fa46"
+    },
+    "full_test_capture": {
+      "original_capture_commit": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+      "published_commit": "961d4824dd6969ea2c6e051782d2e1a6b5101a72"
+    },
+    "runtime_capture": {
+      "original_capture_commit": "d47a6472f3432de45003e1ed4f7d8fcb1ad3eeaf",
+      "published_commit": "81c98e4bb305db956212742694f461246f49310d"
+    }
+  },
+  "checkpoint_count": 6,
+  "checkpoints": [
+    {
+      "number": 1,
+      "original_capture_commit": "fb447b13ab84d5c44a60288ebdc1431a31435091",
+      "original_message": "Implement Wave II functional core owners and scoped execution [skip ci]\n",
+      "original_parents": [
+        "164dc3a471e99655c299970f8f4243b48ce69ce5"
+      ],
+      "original_raw_commit_git_hash_verified": true,
+      "original_raw_commit_sha256": "23f9cabee92d23602128348756a0881298503ce730f0feddf0621bf328312f71",
+      "published_commit": "ac3dba4f394f5c3ced6da7d80d413e101c1f1373",
+      "published_parents": [
+        "164dc3a471e99655c299970f8f4243b48ce69ce5"
+      ],
+      "remote_commit_tree_and_parents_verified": true,
+      "shared_full_tree": "09387c9a57dd2d7480e964db87708568c04122cd",
+      "source_subtrees": {
+        "src": "d2bf142e32d7147011db1231ec5c3267a25b9bdd",
+        "src/stratbox": "c93ef1d75ad791f7abf1a0c0798ea8917abe8e36"
+      }
+    },
+    {
+      "number": 2,
+      "original_capture_commit": "4dd6c7b0ea39c0c3eec2506b1e593691976d57b6",
+      "original_message": "Complete scoped effect lifetimes and incremental graph ownership [skip ci]\n",
+      "original_parents": [
+        "fb447b13ab84d5c44a60288ebdc1431a31435091"
+      ],
+      "original_raw_commit_git_hash_verified": true,
+      "original_raw_commit_sha256": "fc91adce898655c80c7ef4e4caa4aea2869c20f622ce7851d63832fa6ac3eeef",
+      "published_commit": "9cf78d80d07f3e67cb53a8f08e777bb3321dfb21",
+      "published_parents": [
+        "ac3dba4f394f5c3ced6da7d80d413e101c1f1373"
+      ],
+      "remote_commit_tree_and_parents_verified": true,
+      "shared_full_tree": "1405d72cc98c80f5e4eaae33323accfe396f0299",
+      "source_subtrees": {
+        "src": "d3e24fcf06489e954b9899fc5536b0118b3603ee",
+        "src/stratbox": "e376bd25f91f237a23caffa88bb62e284727955a"
+      }
+    },
+    {
+      "number": 3,
+      "original_capture_commit": "db935f3f2cf8d85e3296653943ebda0eb6873455",
+      "original_message": "Bind reusable work to qualified inputs and carrier authority [skip ci]\n",
+      "original_parents": [
+        "4dd6c7b0ea39c0c3eec2506b1e593691976d57b6"
+      ],
+      "original_raw_commit_git_hash_verified": true,
+      "original_raw_commit_sha256": "d6e72e70188731915bf548d7d9a543f59044e2942a82791824c9270d4403103c",
+      "published_commit": "7d8a9effe702a2b4380a8799cf27b57733f9dd6f",
+      "published_parents": [
+        "9cf78d80d07f3e67cb53a8f08e777bb3321dfb21"
+      ],
+      "remote_commit_tree_and_parents_verified": true,
+      "shared_full_tree": "70dd7d79e5b11d30a1d182e7a1a817e46d32b889",
+      "source_subtrees": {
+        "src": "45f4cba452b3ee4e2de2bbc7542284cf89fd1d42",
+        "src/stratbox": "88e127dd9721df529f9294de8e236dff2e556afb"
+      }
+    },
+    {
+      "number": 4,
+      "original_capture_commit": "d47a6472f3432de45003e1ed4f7d8fcb1ad3eeaf",
+      "original_message": "Keep scalar control literals independent of accepted provenance [skip ci]\n",
+      "original_parents": [
+        "db935f3f2cf8d85e3296653943ebda0eb6873455"
+      ],
+      "original_raw_commit_git_hash_verified": true,
+      "original_raw_commit_sha256": "760673003f35112a24a8168d9e8802f1cc5f291a3de07f91ef95d289848c30a1",
+      "published_commit": "81c98e4bb305db956212742694f461246f49310d",
+      "published_parents": [
+        "7d8a9effe702a2b4380a8799cf27b57733f9dd6f"
+      ],
+      "remote_commit_tree_and_parents_verified": true,
+      "shared_full_tree": "b6b95ebfda21e158f43cd19b7d8945f9e96fe45a",
+      "source_subtrees": {
+        "src": "3eda432b39905fb9425d34e4f4c6c8f91795e220",
+        "src/stratbox": "703cffc6abeb2c4d85be236875505dab9541cce4"
+      }
+    },
+    {
+      "number": 5,
+      "original_capture_commit": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+      "original_message": "Make scheduling qualification deterministic under concurrent load [skip ci]\n",
+      "original_parents": [
+        "d47a6472f3432de45003e1ed4f7d8fcb1ad3eeaf"
+      ],
+      "original_raw_commit_git_hash_verified": true,
+      "original_raw_commit_sha256": "8a0734d6c24c6293ed7430f02fdf3a3c586caf538870ddcb50fbb2fd566fa499",
+      "published_commit": "961d4824dd6969ea2c6e051782d2e1a6b5101a72",
+      "published_parents": [
+        "81c98e4bb305db956212742694f461246f49310d"
+      ],
+      "remote_commit_tree_and_parents_verified": true,
+      "shared_full_tree": "b33f1843689c3e53b2a65ed841e4492c2f913c29",
+      "source_subtrees": {
+        "src": "3eda432b39905fb9425d34e4f4c6c8f91795e220",
+        "src/stratbox": "703cffc6abeb2c4d85be236875505dab9541cce4"
+      }
+    },
+    {
+      "number": 6,
+      "original_capture_commit": "9a6f5fb6237f96b6fb94bf8054e28d9d5802fce1",
+      "original_message": "Complete Wave II qualification and measured performance evidence [skip ci]\n",
+      "original_parents": [
+        "b4f9f566442d4dbec911696fe7bd84811a50dbfd"
+      ],
+      "original_raw_commit_git_hash_verified": true,
+      "original_raw_commit_sha256": "b028fc0441eaf8725e70da27396bab41467c50b7743950b849c7c7a679487ee3",
+      "published_commit": "8cd6bb84dccb047d161f0fea244b1fb1e5f4fa46",
+      "published_parents": [
+        "961d4824dd6969ea2c6e051782d2e1a6b5101a72"
+      ],
+      "remote_commit_tree_and_parents_verified": true,
+      "shared_full_tree": "db8703597ed590938ff52dd742fcad5b19421252",
+      "source_subtrees": {
+        "src": "3eda432b39905fb9425d34e4f4c6c8f91795e220",
+        "src/stratbox": "703cffc6abeb2c4d85be236875505dab9541cce4"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "path": "original-commit-records.json",
+      "sha256": "dc614528d371d8b353a27924f66b8e1a52d4778c6ec38351017dec0732387e3d"
+    },
+    {
+      "path": "capture-basis.json",
+      "sha256": "edeb9c3d79682cabc353f9420e1881e8bc6a54765f5d2be3cadbe6ced35182ae"
+    }
+  ],
+  "identity_explanation": "Capture reports retain the original local Git commit identities. The publication API creates a separate commit chain whose commit metadata and IDs differ. Each mapped checkpoint shares the exact full Git tree object, including every source, test, script and evidence byte at that checkpoint. Publication IDs locate the fetched equivalent trees; they do not replace the original capture IDs.",
+  "limits": [
+    "This record proves the six checkpoint tree equivalences and preserved original commit identities; it does not relabel historical test or timing captures as executions on different commit metadata.",
+    "A subsequent documentation-only publication commit adds this basis, original records and the updated documentation/traceability. Its own commit ID is intentionally excluded to avoid a circular content hash.",
+    "The remote main ref update is a separate publication step performed only after the final documentation tree is checked.",
+    "No documentation or traceability digest is embedded in this basis; those reports may reference this stable evidence without a hash cycle."
+  ],
+  "package_source_tree": "703cffc6abeb2c4d85be236875505dab9541cce4",
+  "package_source_tree_path": "src/stratbox",
+  "reconstruction": {
+    "decode": "Decode each raw_commit_base64 value into its original byte sequence and verify raw_commit_sha256.",
+    "git_object_hash": "SHA1(ASCII(\"commit \"+decimal_byte_length)+NUL+raw_commit_bytes) must equal original_commit.",
+    "local_validation": "All six payload hashes, raw bytes, original parent chains and source subtree IDs were verified against the original local object database without changing it.",
+    "order": "records array, from the shared baseline parent to the final original checkpoint",
+    "precondition": "Fetch the published checkpoint chain from the repository so its exact shared tree objects are present. The shared baseline commit is already part of that history.",
+    "record_file": "original-commit-records.json",
+    "verification": "Pass each decoded raw payload to the write command in parent order and require the returned object ID to equal original_commit. The original commits can then be inspected directly with git show and git rev-parse original_commit:src.",
+    "write_command": [
+      "git",
+      "hash-object",
+      "-w",
+      "-t",
+      "commit",
+      "--stdin"
+    ]
+  },
+  "repository": "ForestTiger-GH/stratbox",
+  "runtime_source_tree": "3eda432b39905fb9425d34e4f4c6c8f91795e220",
+  "runtime_source_tree_path": "src",
+  "schema": "stratbox.functional-core-publication-basis/1",
+  "source_build_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+  "status": "passed",
+  "verification": {
+    "all_original_and_publication_parent_chains_verified": true,
+    "all_original_commit_payloads_match_git_object_hash": true,
+    "all_original_commit_payloads_match_local_capture_object_bytes": true,
+    "all_remote_full_trees_match_exact_original_trees": true,
+    "checkpoint_count": 6,
+    "remote_verification_basis": "Independent GitHub Git-commit reads after object creation; each returned tree and parent list matches the expected mapping."
+  },
+  "verified_at_utc": "2026-11-30T03:41:14.070120+00:00"
+}

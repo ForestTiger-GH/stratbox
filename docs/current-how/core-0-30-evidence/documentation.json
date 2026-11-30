@@ -1,16 +1,16 @@
 {
   "schema": "stratbox.functional-core-documentation-review/1",
   "status": "passed",
-  "reviewed_at_utc": "2026-11-30T03:23:56.430958+00:00",
-  "source_commit": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+  "reviewed_at_utc": "2026-11-30T03:44:27.770300+00:00",
+  "source_commit": "9a6f5fb6237f96b6fb94bf8054e28d9d5802fce1",
   "runtime_source_tree": "3eda432b39905fb9425d34e4f4c6c8f91795e220",
   "runtime_source_tree_path": "src",
   "comparison_baseline": "164dc3a471e99655c299970f8f4243b48ce69ce5",
   "scope": "Changed maintained public Markdown, root README and functional owner READMEs; current ownership, local links/anchors, evidence claims and explicitly bounded future scope. Historical source material is outside this review.",
-  "method": "Read-only substantive review against current owner implementations and recorded test/qualification captures, followed by local Markdown target/anchor resolution, exact table-value recomputation and SHA-256 verification. No tests, benchmarks or runtime qualification commands are run for this documentation gate.",
+  "method": "Read-only substantive review against current owner implementations and recorded test/qualification captures, followed by local Markdown target/anchor resolution, exact table-value recomputation, SHA-256 verification and original Git commit payload/tree/parent checks against the publication mapping. No tests, benchmarks or runtime qualification commands are run for this documentation gate.",
   "checks": {
     "changed_markdown_files": 42,
-    "local_links_checked": 330,
+    "local_links_checked": 334,
     "local_anchors_checked": 1,
     "broken_local_links_or_anchors": [],
     "forbidden_historical_links": [],
@@ -40,7 +40,12 @@
       "wave_ii": 28,
       "retained_wave_i": 49,
       "routes": 14
-    }
+    },
+    "publication_checkpoint_count": 6,
+    "publication_original_payload_hashes_and_local_objects_match": true,
+    "publication_tree_and_source_mapping_matches_originals": true,
+    "publication_original_and_published_parent_chains_consistent": true,
+    "publication_remote_readback_basis": "The hashed publication manifest records independent GitHub tree and parent readbacks for all six published equivalents."
   },
   "findings": [
     {
@@ -75,6 +80,7 @@
     "All 49 repeated rows match the final paired JSON. The heavy actual execution has one loaded sample and makes no controlled repeated speedup claim.",
     "Both measured metadata median costs remain explicit, with supported mechanism evidence rather than full causal timing attribution.",
     "Original acquisition failure and allocation-at-return observations remain visible; paired corrected workload and single GC diagnostics retain their distinct scope.",
+    "Original capture IDs and published equivalent commit IDs are distinguished by exact full-tree/source mapping; all six preserved raw records reproduce their original Git identities and match the local commit bytes.",
     "Current owner and LCD pages separate implemented local mechanisms from host/native candidate scope. Waves III through VII retain explicit remaining work, including rich-state P0 limits and independently qualified group commit."
   ],
   "limitations": [
@@ -158,14 +164,14 @@
     },
     {
       "path": "docs/current-how/core-0-30-evidence/README.md",
-      "sha256": "0e351a8d675261e84b5e1a9e197accc1dc97eaeee4816c799b82e5bd9a48c464",
-      "lines": 148,
+      "sha256": "0c924801df2f4003cf12ec9ddc04fc03aae5a41d0f9c0679c99f2bf2d5f0d667",
+      "lines": 161,
       "review": "final_delta"
     },
     {
       "path": "docs/current-how/core-0-30-qualification.md",
-      "sha256": "f29aa2684432214750720ff4a32058fcc04e07abe1d2d2971c4c9a26a958833f",
-      "lines": 547,
+      "sha256": "a9bd2b8aa841a0ff498c893f730950449d43f35067468c7d5bdeb6303702da5e",
+      "lines": 556,
       "review": "final_delta"
     },
     {
@@ -749,7 +755,19 @@
     },
     {
       "document": "docs/current-how/core-0-30-evidence/README.md",
-      "line": 83,
+      "line": 27,
+      "target": "publication-basis.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-evidence/README.md",
+      "line": 31,
+      "target": "original-commit-records.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-evidence/README.md",
+      "line": 96,
       "target": "../../../scripts/qualification_fixtures/wave_ii/README.md",
       "exists": true
     },
@@ -761,259 +779,271 @@
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 24,
+      "line": 18,
+      "target": "core-0-30-evidence/publication-basis.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 23,
+      "target": "core-0-30-evidence/original-commit-records.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 33,
       "target": "core-0-29-qualification.md",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 57,
+      "line": 66,
       "target": "../../scripts/qualification_wave_ii.py",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 58,
+      "line": 67,
       "target": "../../scripts/qualification_wave_ii_migration.py",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 59,
+      "line": 68,
       "target": "../../scripts/qualification_wave_ii_contracts.py",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 73,
+      "line": 82,
       "target": "core-0-30-evidence/inventory-baseline.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 74,
+      "line": 83,
       "target": "core-0-30-evidence/inventory-current.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 117,
+      "line": 126,
       "target": "core-0-30-evidence/reviewed-migrations.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 118,
+      "line": 127,
       "target": "core-0-30-evidence/reviewed-state-migrations.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 199,
+      "line": 208,
       "target": "core-0-30-evidence/pytest-baseline.xml",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 205,
+      "line": 214,
       "target": "core-0-30-evidence/pytest-current.xml",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 206,
+      "line": 215,
       "target": "core-0-30-evidence/full-suite.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 211,
+      "line": 220,
       "target": "core-0-30-evidence/traceability.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 216,
+      "line": 225,
       "target": "../../scripts/qualification_wave_ii_traceability.py",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 221,
+      "line": 230,
       "target": "core-0-30-evidence/inventory-current.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 222,
+      "line": 231,
       "target": "core-0-30-evidence/migration.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 223,
+      "line": 232,
       "target": "core-0-30-evidence/contracts.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 224,
+      "line": 233,
       "target": "core-0-30-evidence/prepared-plans.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 225,
+      "line": 234,
       "target": "core-0-30-evidence/plan-metadata-review.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 226,
+      "line": 235,
       "target": "core-0-30-evidence/release.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 226,
+      "line": 235,
       "target": "core-0-30-evidence/sdist-installation.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 227,
+      "line": 236,
       "target": "core-0-30-evidence/limits-current.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 228,
+      "line": 237,
       "target": "core-0-30-evidence/cutover.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 229,
+      "line": 238,
       "target": "core-0-30-evidence/full-suite.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 230,
+      "line": 239,
       "target": "core-0-30-evidence/performance-comparison.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 231,
+      "line": 240,
       "target": "core-0-30-evidence/documentation.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 253,
+      "line": 262,
       "target": "core-0-30-evidence/performance-comparison.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 260,
+      "line": 269,
       "target": "../../scripts/benchmark_wave_ii.py",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 264,
+      "line": 273,
       "target": "../../scripts/benchmark_wave_ii_formats.py",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 272,
+      "line": 281,
       "target": "../../scripts/benchmark_wave_i_closure.py",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 284,
+      "line": 293,
       "target": "core-0-30-evidence/environment.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 355,
+      "line": 364,
       "target": "core-0-30-evidence/benchmark-row-replacement.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 371,
+      "line": 380,
       "target": "core-0-30-evidence/performance-review.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 410,
+      "line": 419,
       "target": "core-0-30-evidence/retained-allocation-baseline.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 411,
+      "line": 420,
       "target": "core-0-30-evidence/retained-allocation-current.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 439,
+      "line": 448,
       "target": "core-0-30-evidence/map10000-admission-budget.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 444,
+      "line": 453,
       "target": "core-0-30-evidence/map10000-journal-budget.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 449,
+      "line": 458,
       "target": "core-0-30-evidence/map10000-envelope-review.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 462,
+      "line": 471,
       "target": "core-0-30-evidence/performance-map10000-baseline.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 463,
+      "line": 472,
       "target": "core-0-30-evidence/performance-map10000-current.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 473,
+      "line": 482,
       "target": "core-0-30-evidence/limits-baseline.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 482,
+      "line": 491,
       "target": "core-0-30-evidence/limits-current.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 505,
+      "line": 514,
       "target": "core-0-30-evidence/cutover.json",
       "exists": true
     },
     {
       "document": "docs/current-how/core-0-30-qualification.md",
-      "line": 511,
+      "line": 520,
       "target": "../../scripts/qualification_fixtures/wave_ii/README.md",
       "exists": true
     },
@@ -2400,6 +2430,14 @@
     {
       "path": "docs/current-how/core-0-30-evidence/retained-allocation-current.json",
       "sha256": "04117961b8b0042daf8b0e3867d16782cd9d009ff9716783bb73b79ae77e88ca"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/publication-basis.json",
+      "sha256": "e3340173b69b2934d5e4a126afa9ccbc8b9bbc009c6e981186cf55820aa9827f"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/original-commit-records.json",
+      "sha256": "dc614528d371d8b353a27924f66b8e1a52d4778c6ec38351017dec0732387e3d"
     },
     {
       "path": "src/stratbox/core/execution/acceptance/index.py",

@@ -24,6 +24,19 @@ scripts for both revisions. Choose local paths for `QUALIFY_PYTHON`,
 checkout root. The scripts explicitly select the source checkout, including
 when the environment also contains an editable baseline installation.
 
+The [publication basis](publication-basis.json) maps the six original local
+capture commits to their published equivalents by exact full-tree and source
+identity. Fetch the published checkpoint chain before reproducing a capture;
+each equivalent tree contains the captured source, tests, scripts and evidence.
+The [original commit records](original-commit-records.json) preserve the exact
+commit payloads. In record order, decode each `raw_commit_base64`, verify its
+`raw_commit_sha256`, and pass the decoded bytes to
+`git hash-object -w -t commit --stdin`. Require each returned ID to equal
+`original_commit`. The original checkpoint chain is then locally addressable
+with its captured commit identities and the fetched shared trees. This procedure
+has been checked for all six records; the publication mapping leaves the
+recorded measurements and runtime qualification unchanged.
+
 ```bash
 "$QUALIFY_PYTHON" scripts/qualification_wave_ii.py \
   --repository "$BASELINE_CHECKOUT" --runtime \
