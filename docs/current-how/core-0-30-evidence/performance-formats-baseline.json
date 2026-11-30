@@ -2,11 +2,11 @@
   "cases": {
     "PERF06_dbf_csv_zip_parallel": {
       "iterations_per_sample": 1,
-      "maximum_seconds": 0.45721042800005307,
-      "mean_seconds": 0.3760205144000793,
-      "median_seconds": 0.37041371800023626,
-      "median_seconds_per_iteration": 0.37041371800023626,
-      "minimum_seconds": 0.28953002100024605,
+      "maximum_seconds": 0.29258897799991246,
+      "mean_seconds": 0.2716486953995627,
+      "median_seconds": 0.26716547299838567,
+      "median_seconds_per_iteration": 0.26716547299838567,
+      "minimum_seconds": 0.24476861999937682,
       "observation": {
         "archive_sha256": "78610ef03a73d268fab086367c5202500810be5fec63fe827305811d29fd70e7",
         "cpu_slots": 4,
@@ -105,23 +105,23 @@
       },
       "sample_count": 5,
       "samples_seconds": [
-        0.45721042800005307,
-        0.3092918339998505,
-        0.45365657100001044,
-        0.28953002100024605,
-        0.37041371800023626
+        0.26716547299838567,
+        0.28768389000106254,
+        0.2660365159990761,
+        0.24476861999937682,
+        0.29258897799991246
       ],
       "status": "measured",
-      "tracemalloc_peak_bytes": 2006374,
-      "tracemalloc_retained_bytes_at_return": 1202868
+      "tracemalloc_peak_bytes": 1933164,
+      "tracemalloc_retained_bytes_at_return": 1144930
     },
     "PERF06_dbf_csv_zip_serial": {
       "iterations_per_sample": 1,
-      "maximum_seconds": 0.33031232899975294,
-      "mean_seconds": 0.2873182007999276,
-      "median_seconds": 0.26787454000032085,
-      "median_seconds_per_iteration": 0.26787454000032085,
-      "minimum_seconds": 0.2610222559997055,
+      "maximum_seconds": 0.27691458300068916,
+      "mean_seconds": 0.2515082185997016,
+      "median_seconds": 0.2459389529994951,
+      "median_seconds_per_iteration": 0.2459389529994951,
+      "minimum_seconds": 0.23976302799928817,
       "observation": {
         "archive_sha256": "78610ef03a73d268fab086367c5202500810be5fec63fe827305811d29fd70e7",
         "cpu_slots": 1,
@@ -220,22 +220,22 @@
       },
       "sample_count": 5,
       "samples_seconds": [
-        0.33031232899975294,
-        0.3105907469998783,
-        0.2667911319999803,
-        0.26787454000032085,
-        0.2610222559997055
+        0.27691458300068916,
+        0.25322749499900965,
+        0.24169703400002618,
+        0.2459389529994951,
+        0.23976302799928817
       ],
       "status": "measured",
-      "tracemalloc_peak_bytes": 1705497,
-      "tracemalloc_retained_bytes_at_return": 1243449
+      "tracemalloc_peak_bytes": 1762856,
+      "tracemalloc_retained_bytes_at_return": 1166660
     }
   },
   "environment": {
-    "executable": "/workspace/scratch/3292c4bf0f3c/venv/bin/python",
+    "executable": "<qualification-python>",
     "machine": "x86_64",
     "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
-    "process_peak_rss_kib": 91748,
+    "process_peak_rss_kib": 91724,
     "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
   },
   "limits": [
@@ -253,19 +253,25 @@
     "runs_per_sample": 4,
     "samples": 5
   },
-  "recorded_at": "2026-11-30T00:03:20.456250+00:00",
+  "publication": {
+    "metadata_annotations": "Interpreter filesystem locator is replaced by the common qualification-interpreter label; source_tree_path labels the exact Git subtree. Measurements and runtime identities are unchanged.",
+    "original_capture_sha256": "c56e799282e23f6004fe714d9cfa52c2183f1dbce33806b0d23c921bfe3001bf"
+  },
+  "recorded_at": "2026-11-30T03:02:28.178066+00:00",
   "schema": "stratbox.functional-core-format-performance/1",
   "source_after": {
     "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
     "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
     "source_dirty": false,
-    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497"
+    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497",
+    "source_tree_path": "src/stratbox"
   },
   "source_before": {
     "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
     "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
     "source_dirty": false,
-    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497"
+    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497",
+    "source_tree_path": "src/stratbox"
   },
   "source_unchanged": true
 }

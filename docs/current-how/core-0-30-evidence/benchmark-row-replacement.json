@@ -1,0 +1,160 @@
+{
+  "case": "PERF04_shared_acquisition",
+  "contract_review": {
+    "basis": [
+      "src/stratbox/actions/commands/material/fetch.py",
+      "src/stratbox/actions/commands/_contracts.py"
+    ],
+    "completed": false,
+    "finding": "Four admitted submissions need not already share the live generation; releasing the provider early allowed a legitimate second physical fetch. The original current capture records AssertionError (physical_acquisitions, 2).",
+    "observation_scoped": true,
+    "shareable": true
+  },
+  "corrected_driver": {
+    "path": "scripts/benchmark_wave_ii.py",
+    "sha256": "f1e775b7759e80d95ef58feb2a9dc7a8d60b3e7faafc929b623d2662586c9379"
+  },
+  "correction": "Wait for three committed work.joined facts before releasing the one held response; release remains in finally. No runtime, API, result or resource limit changed.",
+  "driver_diff": "diff --git a/scripts/benchmark_wave_ii.py b/scripts/benchmark_wave_ii.py\nindex b272c206..6dee94a7 100644\n--- a/scripts/benchmark_wave_ii.py\n+++ b/scripts/benchmark_wave_ii.py\n@@ -326,6 +326,14 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):\n             plan = box.prepare('command.material.fetch', inputs={'request': request})\n             try:\n                 handles = [box.submit(plan) for _ in range(4)]\n+                # Fetch shares only live work: completed reuse is disabled.\n+                # Submission admission alone does not establish that every\n+                # consumer has joined the held physical generation.\n+                deadline = perf_counter() + 10\n+                while sum(fact.kind == 'work.joined' for fact in _facts(box.session.journal)) < 3:\n+                    if perf_counter() >= deadline:\n+                        raise AssertionError('Expected three logical acquisition consumers to join one producer')\n+                    sleep(.001)\n             finally:\n                 release.set()\n             results = [handle.result(timeout=30) for handle in handles]\n",
+  "limits": [
+    "The failed original row remains visible; it is not counted as a qualified timing.",
+    "Other 18 runtime case rows remain byte-for-byte equal as JSON values; no favourable repeat replaces them."
+  ],
+  "original_driver": {
+    "git_ref": "b4f9f566442d4dbec911696fe7bd84811a50dbfd:scripts/benchmark_wave_ii.py",
+    "sha256": "2b3f9f5f5e5940b3867827622c6c063731ea4937248ec205a93b29613b0f677d"
+  },
+  "qualification": "Both corrected rows have one warmup, five timings and one separate allocation repetition; each establishes one provider call, three joins and four logical results.",
+  "replacements": [
+    {
+      "corrected_observation": {
+        "journal_limits": {
+          "bytes": 67108864,
+          "record_bytes": 1048576,
+          "records": 10000
+        },
+        "kinds": {
+          "output.accepted": 12,
+          "run.admitted": 4,
+          "run.finished": 4,
+          "run.started": 4,
+          "scope.completed": 4,
+          "work.consumer_finished": 3,
+          "work.finished": 1,
+          "work.joined": 3,
+          "work.started": 1
+        },
+        "largest_record_bytes": 1830,
+        "logical_results": 4,
+        "provider_calls": 1,
+        "records": 36,
+        "retained_bytes": 36231
+      },
+      "corrected_report": {
+        "path": "performance-acquisition-baseline.json",
+        "sha256": "97aec5758b8496ae750ec47e0078dcd512e71348bffa65a87ded245bb2487038"
+      },
+      "derived_report": {
+        "path": "performance-runtime-baseline.json",
+        "sha256": "609d98955a7b4574e71c879a70a1ea7178892d6f0c261594759939d1f3b71fe5"
+      },
+      "original_case": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.06279667300077563,
+        "mean_seconds": 0.05975747900010901,
+        "median_seconds": 0.05956129600053828,
+        "median_seconds_per_iteration": 0.05956129600053828,
+        "minimum_seconds": 0.056677280999792856,
+        "observation": {
+          "journal_limits": {
+            "bytes": 67108864,
+            "record_bytes": 1048576,
+            "records": 10000
+          },
+          "kinds": {
+            "output.accepted": 12,
+            "run.admitted": 4,
+            "run.finished": 4,
+            "run.started": 4,
+            "scope.completed": 4,
+            "work.consumer_finished": 3,
+            "work.finished": 1,
+            "work.joined": 3,
+            "work.started": 1
+          },
+          "largest_record_bytes": 1830,
+          "logical_results": 4,
+          "provider_calls": 1,
+          "records": 36,
+          "retained_bytes": 36231
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.061499647999880835,
+          0.056677280999792856,
+          0.05956129600053828,
+          0.05825249699955748,
+          0.06279667300077563
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 702829,
+        "tracemalloc_retained_bytes_at_return": 563366
+      },
+      "original_report": {
+        "path": "performance-runtime-baseline-original.json",
+        "sha256": "dcb96ee293c0d122d931e8eb80e477ece35cf46c0d7f93732c879905562628d8"
+      },
+      "revision": "baseline",
+      "same_runtime_build_and_subtree": true,
+      "unchanged_case_count": 18
+    },
+    {
+      "corrected_observation": {
+        "journal_limits": {
+          "bytes": 67108864,
+          "record_bytes": 1048576,
+          "records": 10000
+        },
+        "kinds": {
+          "output.accepted": 12,
+          "run.admitted": 4,
+          "run.finished": 4,
+          "run.started": 4,
+          "scope.completed": 4,
+          "work.consumer_finished": 3,
+          "work.finished": 1,
+          "work.joined": 3,
+          "work.started": 1
+        },
+        "largest_record_bytes": 1944,
+        "logical_results": 4,
+        "provider_calls": 1,
+        "records": 36,
+        "retained_bytes": 37599
+      },
+      "corrected_report": {
+        "path": "performance-acquisition-current.json",
+        "sha256": "f1e80641b93567995c93711ae453bfc3c0f2379cdc1ddd02c2f7d6073fc9a105"
+      },
+      "derived_report": {
+        "path": "performance-runtime-current.json",
+        "sha256": "36fb384635c22a560c2ced6fc144864210a8e7a9ed3ffa90a31a1f8c185ff0f0"
+      },
+      "original_case": {
+        "code": null,
+        "detail": "('physical_acquisitions', 2)",
+        "exception_type": "AssertionError",
+        "status": "failed"
+      },
+      "original_report": {
+        "path": "performance-runtime-current-original.json",
+        "sha256": "e5af3d9718cfd8df78c1aa3c2c75b1e1d9b5095dbad7a9da152158fc64def5e1"
+      },
+      "revision": "current",
+      "same_runtime_build_and_subtree": true,
+      "unchanged_case_count": 18
+    }
+  ],
+  "schema": "stratbox.functional-core-benchmark-row-replacement/1",
+  "status": "passed"
+}

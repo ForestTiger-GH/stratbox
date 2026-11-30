@@ -326,6 +326,14 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
             plan = box.prepare('command.material.fetch', inputs={'request': request})
             try:
                 handles = [box.submit(plan) for _ in range(4)]
+                # Fetch shares only live work: completed reuse is disabled.
+                # Submission admission alone does not establish that every
+                # consumer has joined the held physical generation.
+                deadline = perf_counter() + 10
+                while sum(fact.kind == 'work.joined' for fact in _facts(box.session.journal)) < 3:
+                    if perf_counter() >= deadline:
+                        raise AssertionError('Expected three logical acquisition consumers to join one producer')
+                    sleep(.001)
             finally:
                 release.set()
             results = [handle.result(timeout=30) for handle in handles]

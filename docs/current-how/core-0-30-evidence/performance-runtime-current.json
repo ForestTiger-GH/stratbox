@@ -1,0 +1,897 @@
+{
+  "capture_assembly": {
+    "corrected_case_report": {
+      "path": "performance-acquisition-current.json",
+      "sha256": "f1e80641b93567995c93711ae453bfc3c0f2379cdc1ddd02c2f7d6073fc9a105"
+    },
+    "manifest": "benchmark-row-replacement.json",
+    "original_report": {
+      "path": "performance-runtime-current-original.json",
+      "sha256": "e5af3d9718cfd8df78c1aa3c2c75b1e1d9b5095dbad7a9da152158fc64def5e1"
+    },
+    "process_peak_rss_scope": "Original full-capture process; the corrected pair retains its own separate process RSS.",
+    "reason": "Fetch permits live sharing but no completed reuse. The corrected fixture releases the held response only after three actual work.joined facts.",
+    "replaced_case": "PERF04_shared_acquisition",
+    "timing_rows_unchanged": 18
+  },
+  "cases": {
+    "PERF01_chain": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.015302879000955727,
+      "mean_seconds": 0.014115006000429276,
+      "median_seconds": 0.01405014299962204,
+      "median_seconds_per_iteration": 0.01405014299962204,
+      "minimum_seconds": 0.013066621000689338,
+      "observation": {
+        "items": 1,
+        "journal_limits": {
+          "bytes": 536870912,
+          "record_bytes": 4194304,
+          "records": 150000
+        },
+        "kinds": {
+          "output.accepted": 3,
+          "run.admitted": 1,
+          "run.finished": 1,
+          "run.started": 1,
+          "scope.completed": 3,
+          "work.finished": 2,
+          "work.started": 2
+        },
+        "largest_record_bytes": 1808,
+        "physical_calls": 2,
+        "prepare_seconds_observed": 0.002378485000008368,
+        "records": 13,
+        "retained_bytes": 11796,
+        "run_seconds_observed": 0.01131553300001542,
+        "value_statistics_held": {
+          "exact_identity_passes": 7,
+          "live_values": 1,
+          "owners": 1,
+          "resident_bytes": 28,
+          "sealed_values": 16,
+          "working_bytes": 0
+        },
+        "value_statistics_released": {
+          "exact_identity_passes": 7,
+          "live_values": 0,
+          "owners": 0,
+          "resident_bytes": 0,
+          "sealed_values": 16,
+          "working_bytes": 0
+        }
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.014003177000631695,
+        0.013066621000689338,
+        0.015302879000955727,
+        0.014152210000247578,
+        0.01405014299962204
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 316634,
+      "tracemalloc_retained_bytes_at_return": 278997
+    },
+    "PERF01_direct_fresh_catalog": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.0603344039991498,
+      "mean_seconds": 0.05706136480002897,
+      "median_seconds": 0.05705915699945763,
+      "median_seconds_per_iteration": 0.05705915699945763,
+      "minimum_seconds": 0.05477635100032785,
+      "observation": {
+        "items": 1,
+        "journal_limits": {
+          "bytes": 536870912,
+          "record_bytes": 4194304,
+          "records": 150000
+        },
+        "kinds": {
+          "output.accepted": 1,
+          "run.admitted": 1,
+          "run.finished": 1,
+          "run.started": 1,
+          "scope.completed": 1,
+          "work.finished": 1,
+          "work.started": 1
+        },
+        "largest_record_bytes": 1786,
+        "physical_calls": 1,
+        "prepare_seconds_observed": 0.0012333110007602954,
+        "records": 7,
+        "retained_bytes": 5530,
+        "run_seconds_observed": 0.0074150899999949615,
+        "value_statistics_held": {
+          "exact_identity_passes": 5,
+          "live_values": 1,
+          "owners": 1,
+          "resident_bytes": 28,
+          "sealed_values": 10,
+          "working_bytes": 0
+        },
+        "value_statistics_released": {
+          "exact_identity_passes": 5,
+          "live_values": 0,
+          "owners": 0,
+          "resident_bytes": 0,
+          "sealed_values": 10,
+          "working_bytes": 0
+        }
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.05705915699945763,
+        0.05477635100032785,
+        0.057765818000916624,
+        0.05537109400029294,
+        0.0603344039991498
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 3123646,
+      "tracemalloc_retained_bytes_at_return": 629241
+    },
+    "PERF01_direct_selected_catalog": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.008434139001110452,
+      "mean_seconds": 0.007578378000107478,
+      "median_seconds": 0.0074359899990668055,
+      "median_seconds_per_iteration": 0.0074359899990668055,
+      "minimum_seconds": 0.007130400999812991,
+      "observation": {
+        "items": 1,
+        "journal_limits": {
+          "bytes": 536870912,
+          "record_bytes": 4194304,
+          "records": 150000
+        },
+        "kinds": {
+          "output.accepted": 1,
+          "run.admitted": 1,
+          "run.finished": 1,
+          "run.started": 1,
+          "scope.completed": 1,
+          "work.finished": 1,
+          "work.started": 1
+        },
+        "largest_record_bytes": 1786,
+        "physical_calls": 1,
+        "prepare_seconds_observed": 0.0008448179996776162,
+        "records": 7,
+        "retained_bytes": 5530,
+        "run_seconds_observed": 0.005768007000369835,
+        "value_statistics_held": {
+          "exact_identity_passes": 5,
+          "live_values": 1,
+          "owners": 1,
+          "resident_bytes": 28,
+          "sealed_values": 10,
+          "working_bytes": 0
+        },
+        "value_statistics_released": {
+          "exact_identity_passes": 5,
+          "live_values": 0,
+          "owners": 0,
+          "resident_bytes": 0,
+          "sealed_values": 10,
+          "working_bytes": 0
+        }
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.0073370619993511355,
+        0.008434139001110452,
+        0.0074359899990668055,
+        0.007554298001196003,
+        0.007130400999812991
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 212162,
+      "tracemalloc_retained_bytes_at_return": 146862
+    },
+    "PERF02_map_1": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.02878962899922044,
+      "mean_seconds": 0.023759762000190678,
+      "median_seconds": 0.0227136800003791,
+      "median_seconds_per_iteration": 0.0227136800003791,
+      "minimum_seconds": 0.021689213001081953,
+      "observation": {
+        "items": 1,
+        "journal_limits": {
+          "bytes": 536870912,
+          "record_bytes": 4194304,
+          "records": 150000
+        },
+        "kinds": {
+          "instance.admitted": 1,
+          "map.completed": 1,
+          "output.accepted": 2,
+          "run.admitted": 1,
+          "run.finished": 1,
+          "run.started": 1,
+          "scope.completed": 2,
+          "work.finished": 1,
+          "work.started": 1
+        },
+        "largest_record_bytes": 1843,
+        "physical_calls": 1,
+        "prepare_seconds_observed": 0.0016455599998153048,
+        "records": 11,
+        "retained_bytes": 8308,
+        "run_seconds_observed": 0.020620958999643335,
+        "value_statistics_held": {
+          "exact_identity_passes": 9,
+          "live_values": 1,
+          "owners": 1,
+          "resident_bytes": 28,
+          "sealed_values": 15,
+          "working_bytes": 0
+        },
+        "value_statistics_released": {
+          "exact_identity_passes": 9,
+          "live_values": 0,
+          "owners": 0,
+          "resident_bytes": 0,
+          "sealed_values": 15,
+          "working_bytes": 0
+        }
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.02878962899922044,
+        0.022593269000935834,
+        0.021689213001081953,
+        0.023013018999336055,
+        0.0227136800003791
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 284002,
+      "tracemalloc_retained_bytes_at_return": 221906
+    },
+    "PERF02_map_1000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 5.051078680999126,
+      "mean_seconds": 4.943969104199641,
+      "median_seconds": 4.908050989999538,
+      "median_seconds_per_iteration": 4.908050989999538,
+      "minimum_seconds": 4.892310224000539,
+      "observation": {
+        "items": 1000,
+        "journal_limits": {
+          "bytes": 536870912,
+          "record_bytes": 4194304,
+          "records": 150000
+        },
+        "kinds": {
+          "instance.admitted": 1000,
+          "map.completed": 1,
+          "output.accepted": 1001,
+          "run.admitted": 1,
+          "run.finished": 1,
+          "run.started": 1,
+          "scope.completed": 1001,
+          "work.finished": 1000,
+          "work.started": 1000
+        },
+        "largest_record_bytes": 134465,
+        "physical_calls": 1000,
+        "prepare_seconds_observed": 0.00639889400008542,
+        "records": 5006,
+        "retained_bytes": 4929341,
+        "run_seconds_observed": 4.878185993999068,
+        "value_statistics_held": {
+          "exact_identity_passes": 1008,
+          "live_values": 1000,
+          "owners": 1,
+          "resident_bytes": 28000,
+          "sealed_values": 4011,
+          "working_bytes": 0
+        },
+        "value_statistics_released": {
+          "exact_identity_passes": 1008,
+          "live_values": 0,
+          "owners": 0,
+          "resident_bytes": 0,
+          "sealed_values": 4011,
+          "working_bytes": 0
+        }
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        5.051078680999126,
+        4.9007424999999785,
+        4.9676631259990245,
+        4.908050989999538,
+        4.892310224000539
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 16160143,
+      "tracemalloc_retained_bytes_at_return": 11298084
+    },
+    "PERF03_material_ram": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 1.645597598000677,
+      "mean_seconds": 1.5896797209996294,
+      "median_seconds": 1.5842752129992732,
+      "median_seconds_per_iteration": 1.5842752129992732,
+      "minimum_seconds": 1.523045017000186,
+      "observation": {
+        "bytes": 4194304,
+        "owned_identity_passes": 7,
+        "owned_seal_operations": 12,
+        "provider_opens": 0,
+        "readers_after": 0,
+        "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+        "values_after_reader_result_close": {
+          "exact_identity_passes": 7,
+          "live_values": 0,
+          "owners": 0,
+          "resident_bytes": 0,
+          "sealed_values": 12,
+          "working_bytes": 0
+        }
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        1.523045017000186,
+        1.6264419099989027,
+        1.645597598000677,
+        1.569038866999108,
+        1.5842752129992732
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 49013515,
+      "tracemalloc_retained_bytes_at_return": 5600853
+    },
+    "PERF03_material_retained": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 1.7381913980007084,
+      "mean_seconds": 1.6802918476001651,
+      "median_seconds": 1.6791631020005298,
+      "median_seconds_per_iteration": 1.6791631020005298,
+      "minimum_seconds": 1.6125174819990207,
+      "observation": {
+        "bytes": 4194304,
+        "owned_identity_passes": 7,
+        "owned_seal_operations": 12,
+        "provider_opens": 1,
+        "readers_after": 0,
+        "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+        "values_after_reader_result_close": {
+          "exact_identity_passes": 19,
+          "live_values": 2,
+          "owners": 1,
+          "resident_bytes": 3099,
+          "sealed_values": 29,
+          "working_bytes": 0
+        }
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        1.7367040240005736,
+        1.6791631020005298,
+        1.6348832319999929,
+        1.6125174819990207,
+        1.7381913980007084
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 49014210,
+      "tracemalloc_retained_bytes_at_return": 5673285
+    },
+    "PERF03_material_staged": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 1.705841042999964,
+      "mean_seconds": 1.564609948999714,
+      "median_seconds": 1.525987109000198,
+      "median_seconds_per_iteration": 1.525987109000198,
+      "minimum_seconds": 1.4941602919989236,
+      "observation": {
+        "bytes": 4194304,
+        "owned_identity_passes": 7,
+        "owned_seal_operations": 12,
+        "provider_opens": 0,
+        "readers_after": 0,
+        "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+        "values_after_reader_result_close": {
+          "exact_identity_passes": 7,
+          "live_values": 0,
+          "owners": 0,
+          "resident_bytes": 0,
+          "sealed_values": 12,
+          "working_bytes": 0
+        }
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        1.525987109000198,
+        1.4941602919989236,
+        1.505419711000286,
+        1.705841042999964,
+        1.591641589999199
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 49013338,
+      "tracemalloc_retained_bytes_at_return": 1407124
+    },
+    "PERF04_shared_acquisition": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.06254824999996345,
+      "mean_seconds": 0.06156878860019788,
+      "median_seconds": 0.06187600100020063,
+      "median_seconds_per_iteration": 0.06187600100020063,
+      "minimum_seconds": 0.05927838400020846,
+      "observation": {
+        "journal_limits": {
+          "bytes": 67108864,
+          "record_bytes": 1048576,
+          "records": 10000
+        },
+        "kinds": {
+          "output.accepted": 12,
+          "run.admitted": 4,
+          "run.finished": 4,
+          "run.started": 4,
+          "scope.completed": 4,
+          "work.consumer_finished": 3,
+          "work.finished": 1,
+          "work.joined": 3,
+          "work.started": 1
+        },
+        "largest_record_bytes": 1944,
+        "logical_results": 4,
+        "provider_calls": 1,
+        "records": 36,
+        "retained_bytes": 37599
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.06254824999996345,
+        0.06187600100020063,
+        0.05927838400020846,
+        0.06169805500030634,
+        0.062443253000310506
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 739733,
+      "tracemalloc_retained_bytes_at_return": 605621
+    },
+    "PERF04_shared_decode": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.12367758000073081,
+      "mean_seconds": 0.08888025680025749,
+      "median_seconds": 0.0804450360010378,
+      "median_seconds_per_iteration": 0.0804450360010378,
+      "minimum_seconds": 0.07974677799938945,
+      "observation": {
+        "journal_limits": {
+          "bytes": 67108864,
+          "record_bytes": 1048576,
+          "records": 10000
+        },
+        "kinds": {
+          "output.accepted": 4,
+          "run.admitted": 4,
+          "run.finished": 4,
+          "run.started": 4,
+          "scope.completed": 4,
+          "work.consumer_finished": 3,
+          "work.finished": 1,
+          "work.joined": 3,
+          "work.started": 1
+        },
+        "largest_record_bytes": 2004,
+        "logical_results": 4,
+        "logical_sources": [
+          "benchmark.decode.0",
+          "benchmark.decode.1",
+          "benchmark.decode.2",
+          "benchmark.decode.3"
+        ],
+        "physical_calls": 1,
+        "records": 28,
+        "retained_bytes": 23019
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.08006744500016794,
+        0.07974677799938945,
+        0.08046444499996142,
+        0.12367758000073081,
+        0.0804450360010378
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 7618658,
+      "tracemalloc_retained_bytes_at_return": 763927
+    },
+    "PERF05_large_acceptance": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 3.8527559180001845,
+      "mean_seconds": 3.7080984548003473,
+      "median_seconds": 3.7069209620003676,
+      "median_seconds_per_iteration": 3.7069209620003676,
+      "minimum_seconds": 3.5685047040005884,
+      "observation": {
+        "diagnostic_codes": [],
+        "journal_limits": {
+          "bytes": 67108864,
+          "record_bytes": 1048576,
+          "records": 10000
+        },
+        "kinds": {
+          "output.accepted": 1,
+          "run.admitted": 1,
+          "run.finished": 1,
+          "run.started": 1,
+          "scope.completed": 1,
+          "work.finished": 1,
+          "work.started": 1
+        },
+        "largest_record_bytes": 21316,
+        "max_bytes": 67108864,
+        "max_record_bytes": 1048576,
+        "max_records": 10000,
+        "observations": 15000,
+        "outcome": "succeeded",
+        "records": 7,
+        "retained_bytes": 25065,
+        "source_uses": 50
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        3.5685047040005884,
+        3.8527559180001845,
+        3.734875154999827,
+        3.677435535000768,
+        3.7069209620003676
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 33128741,
+      "tracemalloc_retained_bytes_at_return": 8469766
+    },
+    "PERF06_dbf_parallel": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.9139268889994128,
+      "mean_seconds": 0.7296375956000702,
+      "median_seconds": 0.739829534000819,
+      "median_seconds_per_iteration": 0.739829534000819,
+      "minimum_seconds": 0.5884655270001531,
+      "observation": {
+        "input_bytes": 25098,
+        "input_sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78",
+        "output_sha256": "72c62995f1261a180ccc42abe11265ae369aff59684d08153c20f5beea3424fd",
+        "records": 1000,
+        "runs": 4
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.739829534000819,
+        0.6657929920002061,
+        0.74017303599976,
+        0.9139268889994128,
+        0.5884655270001531
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 41663852,
+      "tracemalloc_retained_bytes_at_return": 2502882
+    },
+    "PERF06_dbf_serial": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.8066433889998734,
+      "mean_seconds": 0.6661802562000958,
+      "median_seconds": 0.6364764369991462,
+      "median_seconds_per_iteration": 0.6364764369991462,
+      "minimum_seconds": 0.5843789959999413,
+      "observation": {
+        "input_bytes": 25098,
+        "input_sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78",
+        "output_sha256": "72c62995f1261a180ccc42abe11265ae369aff59684d08153c20f5beea3424fd",
+        "records": 1000,
+        "runs": 4
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.6364764369991462,
+        0.7040789930015308,
+        0.5993234659999871,
+        0.8066433889998734,
+        0.5843789959999413
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 41664036,
+      "tracemalloc_retained_bytes_at_return": 2546971
+    },
+    "PERF07_concurrency_cancellation": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.02234575499824132,
+      "mean_seconds": 0.02096834219955781,
+      "median_seconds": 0.02073429399933957,
+      "median_seconds_per_iteration": 0.02073429399933957,
+      "minimum_seconds": 0.020226354001351865,
+      "observation": {
+        "cancelled": true,
+        "following": 3,
+        "independent": 2,
+        "value_statistics": {
+          "exact_identity_passes": 13,
+          "live_values": 0,
+          "owners": 0,
+          "resident_bytes": 0,
+          "sealed_values": 25,
+          "working_bytes": 0
+        }
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.020276379998904304,
+        0.02234575499824132,
+        0.020226354001351865,
+        0.021258927999951993,
+        0.02073429399933957
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 406946,
+      "tracemalloc_retained_bytes_at_return": 378906
+    },
+    "PERF07_effect_reservations": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.087251341999945,
+      "mean_seconds": 0.06363778180020745,
+      "median_seconds": 0.05760217100032605,
+      "median_seconds_per_iteration": 0.05760217100032605,
+      "minimum_seconds": 0.05643933999999717,
+      "observation": {
+        "cancelled_outcome": "unknown",
+        "following_status": "confirmed",
+        "independent": 2,
+        "pending_status": "unknown",
+        "physical_calls": 1,
+        "reserved_before_cancellation": {
+          "effective_hot_bytes": 4096,
+          "hot_bytes": 398,
+          "hot_receipts": 1,
+          "max_hot_bytes": 8192,
+          "max_hot_receipts": 10000,
+          "reserved_bytes": 3698,
+          "unknown_receipts": 1
+        },
+        "usage_after_following": {
+          "effective_hot_bytes": 5048,
+          "hot_bytes": 1400,
+          "hot_receipts": 2,
+          "max_hot_bytes": 8192,
+          "max_hot_receipts": 10000,
+          "reserved_bytes": 3648,
+          "unknown_receipts": 1
+        },
+        "value_statistics": {
+          "exact_identity_passes": 23,
+          "live_values": 0,
+          "owners": 0,
+          "resident_bytes": 0,
+          "sealed_values": 37,
+          "working_bytes": 0
+        }
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.05760217100032605,
+        0.05982645100084483,
+        0.057069604999924195,
+        0.05643933999999717,
+        0.087251341999945
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 2759437,
+      "tracemalloc_retained_bytes_at_return": 642180
+    },
+    "PERF08_diagnostics_1000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.9296930309992604,
+      "mean_seconds": 0.8549039837998862,
+      "median_seconds": 0.8310172140008945,
+      "median_seconds_per_iteration": 0.8310172140008945,
+      "minimum_seconds": 0.8144030159983231,
+      "observation": {
+        "emitted": 1000,
+        "journal_records": 1007,
+        "observer_dropped": 998,
+        "observer_queued": 8,
+        "outcome": "succeeded",
+        "retained": 64
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.8310172140008945,
+        0.8168489640011103,
+        0.9296930309992604,
+        0.8825576939998427,
+        0.8144030159983231
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 2801313,
+      "tracemalloc_retained_bytes_at_return": 2727475
+    },
+    "PERF08_diagnostics_10000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 8.101565385999493,
+      "mean_seconds": 7.840686483000172,
+      "median_seconds": 7.796495732000039,
+      "median_seconds_per_iteration": 7.796495732000039,
+      "minimum_seconds": 7.552965595999922,
+      "observation": {
+        "emitted": 10000,
+        "journal_records": 10007,
+        "observer_dropped": 9998,
+        "observer_queued": 8,
+        "outcome": "succeeded",
+        "retained": 64
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        7.796495732000039,
+        8.101565385999493,
+        7.747583090000262,
+        7.552965595999922,
+        8.004822611001146
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 21749143,
+      "tracemalloc_retained_bytes_at_return": 21654726
+    },
+    "PERF09_recovery": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.10328636899976118,
+      "mean_seconds": 0.09964818240005116,
+      "median_seconds": 0.09988300799886929,
+      "median_seconds_per_iteration": 0.09988300799886929,
+      "minimum_seconds": 0.09678496600099606,
+      "observation": {
+        "package_bytes": 263488,
+        "package_files": 14,
+        "restored_confirmed": true,
+        "unknown_count": 0
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.10328636899976118,
+        0.09988300799886929,
+        0.1010180590001255,
+        0.09726851000050374,
+        0.09678496600099606
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 17435334,
+      "tracemalloc_retained_bytes_at_return": 374147
+    },
+    "PERF10_overlay_lifetimes": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 1.8485293020003155,
+      "mean_seconds": 1.724483689599947,
+      "median_seconds": 1.6858123149995663,
+      "median_seconds_per_iteration": 1.6858123149995663,
+      "minimum_seconds": 1.6561537640009192,
+      "observation": {
+        "created_overlays": 25,
+        "remaining_overlays": 0,
+        "value_statistics": {
+          "exact_identity_passes": 125,
+          "live_values": 0,
+          "owners": 0,
+          "resident_bytes": 0,
+          "sealed_values": 250,
+          "working_bytes": 0
+        }
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        1.8485293020003155,
+        1.6561537640009192,
+        1.7478023959993152,
+        1.6841206709996186,
+        1.6858123149995663
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 4360199,
+      "tracemalloc_retained_bytes_at_return": 246524
+    }
+  },
+  "environment": {
+    "executable": "<qualification-python>",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "process_peak_rss_kib": 188648,
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "limits": [
+    "Process RSS is a cumulative native process high-water mark, not per-case Python allocation.",
+    "Timing includes fixture setup when the case creates a temporary profile or client.",
+    "Counters describe observed provider opens and public outcomes; they do not claim native copy counts.",
+    "The rich journal/state representation remains unchanged; record-limit failures are retained.",
+    "These offline fixtures do not qualify live publishers, full notebooks or desktop/mobile hosts."
+  ],
+  "parameters": {
+    "allocation_sample": "One separate tracemalloc repetition after timing samples.",
+    "execution_settings": {
+      "active_runs": 8,
+      "capacities": {
+        "converter": 1,
+        "cpu": 4,
+        "network": 2,
+        "notification": 2,
+        "parse": 2,
+        "render": 2,
+        "solver": 1,
+        "storage_io": 4,
+        "storage_read": 4,
+        "storage_write": 2,
+        "worker": 4
+      },
+      "diagnostic_capacity": 1024,
+      "effect_capacity": 10000,
+      "event_capacity": 150000,
+      "max_accepted_values": 25000,
+      "max_admitted_nodes": 100000,
+      "max_admitted_plan_bytes": 536870912,
+      "max_diagnostic_bytes": 1048576,
+      "max_open_runs": 128,
+      "max_pending_runs": 64,
+      "max_plan_bytes": 268435456,
+      "max_plan_nodes": 40000,
+      "max_retained_bytes": 268435456,
+      "max_staged_bytes": 17179869184,
+      "max_staged_objects": 10000,
+      "max_staged_readers": 64,
+      "max_workers": 4,
+      "observer_diagnostic_capacity": 256,
+      "observer_queue_bytes": 4194304,
+      "observer_queue_capacity": 256,
+      "run_limits": {
+        "archive_depth": null,
+        "cells": null,
+        "decoded_bytes": null,
+        "input_bytes": null,
+        "objects": null,
+        "output_bytes": null,
+        "requests": null,
+        "seconds": null,
+        "temporary_bytes": null,
+        "wire_bytes": null
+      },
+      "staging_directory": null
+    },
+    "heavy_progress_every_physical_calls": 1000,
+    "map_journal_bytes": 536870912,
+    "map_journal_record_bytes": 4194304,
+    "map_journal_records": 150000,
+    "map_max_admitted_plan_bytes": 536870912,
+    "map_max_plan_bytes": 268435456,
+    "map_max_plan_nodes": 40000,
+    "map_timeout_seconds": 5400,
+    "map_window": 4,
+    "offline": true,
+    "samples": 5
+  },
+  "publication": {
+    "metadata_annotations": "Interpreter filesystem locator is replaced by the common qualification-interpreter label; source_tree_path labels the exact Git subtree. Measurements and runtime identities are unchanged.",
+    "original_capture_sha256": "0f426422a08c18b38abb2c8a7735360a4fb9f605b36a389e6b08d76c760cf4ce"
+  },
+  "recorded_at": "2026-11-30T02:58:31.825599+00:00",
+  "report_role": "derived_comparison_input",
+  "schema": "stratbox.functional-core-performance/1",
+  "source_after": {
+    "build_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+    "commit": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+    "source_dirty": false,
+    "source_tree": "703cffc6abeb2c4d85be236875505dab9541cce4",
+    "source_tree_path": "src/stratbox"
+  },
+  "source_before": {
+    "build_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+    "commit": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+    "source_dirty": false,
+    "source_tree": "703cffc6abeb2c4d85be236875505dab9541cce4",
+    "source_tree_path": "src/stratbox"
+  },
+  "source_unchanged": true
+}

@@ -16,6 +16,22 @@
     {
       "path": "docs/current-how/core-0-30-evidence/baseline.json",
       "sha256": "6534f26e8a39315035b6b9ac6939921f9671b4574fe4c5052487c2a47ba83408"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/full-suite.json",
+      "sha256": "29d38675461018510798e89ea32ead166cba06b3c225e7c4b3955e6b258f229d"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/limits-current.json",
+      "sha256": "02cffdc90e3da125b81acc69b415a3035341dcaa51b96e896334b615d294aa7f"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/performance-comparison.json",
+      "sha256": "39a51d9af1ddd0dfd6dfc6a43ab8cb64c0db2142e4ad8ca5b3dfa0745de73468"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/performance-review.json",
+      "sha256": "6d16b4904f74df6b7f0a84194c6772f19c7d616fdf5bc82de790799df9dc4dd2"
     }
   ],
   "explicit_limits": [
@@ -26,7 +42,8 @@
     "Form-102 flow interpretation requires an explicit qualified period; automatic YTD inference is outside the implemented contract.",
     "Prepared plans are rebuilt under the selected source/catalog; current-format durable original bytes, receipts and legacy committed facts retain independent cross-revision qualification."
   ],
-  "review": "The implementation report explicitly separates qualified local behavior from unavailable real-data and later-wave work.",
+  "final_test_checkpoint": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+  "review": "The implementation report separates qualified local behavior, actual measured costs and unavailable real-data/later-wave work. Final full-suite skips are compared with the baseline; all seven cases remain explicitly opt-in.",
   "schema": "stratbox.functional-core-scope-limits/1",
   "status": "passed",
   "unavailable_real_data_cases": [

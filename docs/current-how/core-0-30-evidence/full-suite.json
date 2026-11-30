@@ -1,0 +1,77 @@
+{
+  "counts": {
+    "passed": 2499,
+    "skipped": 7
+  },
+  "elapsed_seconds_from_test_log": 539.05,
+  "evidence": [
+    {
+      "path": "docs/current-how/core-0-30-evidence/pytest-current.xml",
+      "sha256": "5268219065eae1b50bc74f4f2ebf73dfc6cf90e3980a0547f82bf428a9d3e657"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/capture-basis.json",
+      "sha256": "edeb9c3d79682cabc353f9420e1881e8bc6a54765f5d2be3cadbe6ced35182ae"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/inventory-current.json",
+      "sha256": "26689f5bc1292c8071ddc827bae0daaa736a9981c17c396ddac50f5c536d8a94"
+    }
+  ],
+  "limits": [
+    "The elapsed full-suite time overlaps the heavy qualification and is functional evidence, not benchmark throughput.",
+    "Seven explicitly configured real-data/performance cases remain unexecuted; each actual skip reason is retained."
+  ],
+  "runtime_capture_commit": "d47a6472f3432de45003e1ed4f7d8fcb1ad3eeaf",
+  "runtime_source_tree": "3eda432b39905fb9425d34e4f4c6c8f91795e220",
+  "schema": "stratbox.functional-core-full-suite/1",
+  "scope": "Complete local pytest collection, four workers, --maxschedchunk=1; no test selection filter.",
+  "skipped_cases": [
+    {
+      "classname": "tests.cbr_sors_restoration.test_real_20260701_multiscope",
+      "name": "test_real_20260701_sme_constraints_restore_corporate_udmurtia_47_overdue_fx",
+      "outcome": "skipped",
+      "reason": "real 01.07.2026 fixture directory is opt-in"
+    },
+    {
+      "classname": "tests.integration.cbr_sors_restoration.test_real_snapshot",
+      "name": "test_real_2026_06_snapshot",
+      "outcome": "skipped",
+      "reason": "real SORS files are not configured"
+    },
+    {
+      "classname": "tests.integration.cbr_sors_restoration.test_real_snapshot",
+      "name": "test_real_2026_07_snapshot",
+      "outcome": "skipped",
+      "reason": "real SORS files are not configured"
+    },
+    {
+      "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+      "name": "test_full_structural_pass_and_workbook",
+      "outcome": "skipped",
+      "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+    },
+    {
+      "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+      "name": "test_strict_target_budget[100-1800]",
+      "outcome": "skipped",
+      "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+    },
+    {
+      "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+      "name": "test_strict_target_budget[1000-10800]",
+      "outcome": "skipped",
+      "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+    },
+    {
+      "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+      "name": "test_crosswalk_feasibility_gate",
+      "outcome": "skipped",
+      "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+    }
+  ],
+  "source_build_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+  "status": "passed",
+  "test_checkpoint": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+  "warnings": 10
+}

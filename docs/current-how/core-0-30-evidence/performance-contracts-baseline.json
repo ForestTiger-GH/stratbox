@@ -1,0 +1,739 @@
+{
+  "cases": {
+    "action_description_page": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.004301189999750932,
+      "mean_seconds": 0.0033131510001112472,
+      "median_seconds": 0.0030845309993310366,
+      "median_seconds_per_iteration": 0.0030845309993310366,
+      "minimum_seconds": 0.0029516230006265687,
+      "observation": {
+        "json_bytes": 10906,
+        "requested_limit": 10
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.003189728000506875,
+        0.004301189999750932,
+        0.0030845309993310366,
+        0.003038683000340825,
+        0.0029516230006265687
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 106956,
+      "tracemalloc_retained_bytes_at_return": 67226
+    },
+    "bounded_diagnostics_1000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.012155104999692412,
+      "mean_seconds": 0.01141540759963391,
+      "median_seconds": 0.011189079999894602,
+      "median_seconds_per_iteration": 0.011189079999894602,
+      "minimum_seconds": 0.011140077000163728,
+      "observation": {
+        "capacity": 128,
+        "identity_index_entries": 128,
+        "max_bytes": 131072,
+        "omitted": 872,
+        "recent_omission_index_entries": 144,
+        "retained": 128,
+        "retained_bytes": 52370,
+        "submitted": 1000
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.012155104999692412,
+        0.011189079999894602,
+        0.01116571399870736,
+        0.011140077000163728,
+        0.011427061999711441
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 96586,
+      "tracemalloc_retained_bytes_at_return": 6512
+    },
+    "bounded_diagnostics_10000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.13072295200072404,
+      "mean_seconds": 0.12001636680033698,
+      "median_seconds": 0.11762173100032669,
+      "median_seconds_per_iteration": 0.11762173100032669,
+      "minimum_seconds": 0.11162573299952783,
+      "observation": {
+        "capacity": 128,
+        "identity_index_entries": 128,
+        "max_bytes": 131072,
+        "omitted": 9872,
+        "recent_omission_index_entries": 144,
+        "retained": 128,
+        "retained_bytes": 52370,
+        "submitted": 10000
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.11162573299952783,
+        0.11600748900127655,
+        0.1241039289998298,
+        0.11762173100032669,
+        0.13072295200072404
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 96667,
+      "tracemalloc_retained_bytes_at_return": 6512
+    },
+    "bounded_preflight_dense1000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 1.2042879269993136,
+      "mean_seconds": 1.114554439200583,
+      "median_seconds": 1.1251718440016703,
+      "median_seconds_per_iteration": 1.1251718440016703,
+      "minimum_seconds": 0.9996018609999737,
+      "observation": {
+        "admissible": false,
+        "checks": 26,
+        "diagnostics": 1,
+        "max_bytes": 32768,
+        "max_commands": 25,
+        "status": "blocked",
+        "truncated": true
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        1.0958431650014973,
+        0.9996018609999737,
+        1.1251718440016703,
+        1.2042879269993136,
+        1.1478673990004609
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 16984701,
+      "tracemalloc_retained_bytes_at_return": 1110033
+    },
+    "dataframe_identity_3000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.014093769999817596,
+      "mean_seconds": 0.013361810399510432,
+      "median_seconds": 0.013332570999409654,
+      "median_seconds_per_iteration": 0.013332570999409654,
+      "minimum_seconds": 0.012970197998583899,
+      "observation": {
+        "identity": "9b3a50d668a91770d2823cf4b5ecb0d496aa6e502e22e5a38fbe4562a4e01269",
+        "rows": 3000
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.013398869999946328,
+        0.013332570999409654,
+        0.012970197998583899,
+        0.013013642999794683,
+        0.014093769999817596
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 432772,
+      "tracemalloc_retained_bytes_at_return": 10251
+    },
+    "dataset_identity_3000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.07299005999993824,
+      "mean_seconds": 0.07236604919999082,
+      "median_seconds": 0.07242462400063232,
+      "median_seconds_per_iteration": 0.07242462400063232,
+      "minimum_seconds": 0.07168189100048039,
+      "observation": {
+        "identity": "1bdb1679b3aebdfd949f61f9a7d816be597bb06a02532b3f191337c8289215ca",
+        "rows": 3000
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.07168189100048039,
+        0.07187396900008025,
+        0.07299005999993824,
+        0.07285970199882286,
+        0.07242462400063232
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 501319,
+      "tracemalloc_retained_bytes_at_return": 3529
+    },
+    "error_lookup_1000": {
+      "iterations_per_sample": 1000,
+      "maximum_seconds": 0.00010837199988600332,
+      "mean_seconds": 9.648039995227009e-05,
+      "median_seconds": 9.393099935550708e-05,
+      "median_seconds_per_iteration": 9.393099935550708e-08,
+      "minimum_seconds": 9.216800026479177e-05,
+      "observation": {
+        "code": "http.forbidden"
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        9.320900062448345e-05,
+        9.472199963056482e-05,
+        0.00010837199988600332,
+        9.393099935550708e-05,
+        9.216800026479177e-05
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 120,
+      "tracemalloc_retained_bytes_at_return": 0
+    },
+    "fixture_catalog_assembly": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.031027622999317828,
+      "mean_seconds": 0.0300906902000861,
+      "median_seconds": 0.030035928000870626,
+      "median_seconds_per_iteration": 0.030035928000870626,
+      "minimum_seconds": 0.029564372000095318,
+      "observation": {
+        "actions": 5,
+        "catalog_identity": "5e14333459f02b68d19eb7868f2a91c374d849fb67fceae07a0dc9734f051b5a",
+        "simple_command_system_refs": 35
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.029604923000078998,
+        0.031027622999317828,
+        0.030035928000870626,
+        0.030220605000067735,
+        0.029564372000095318
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 2841098,
+      "tracemalloc_retained_bytes_at_return": 337016
+    },
+    "material_identity_4mib": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.009096849998968537,
+      "mean_seconds": 0.008702990199526538,
+      "median_seconds": 0.008888007998393732,
+      "median_seconds_per_iteration": 0.008888007998393732,
+      "minimum_seconds": 0.008186797000234947,
+      "observation": {
+        "bytes": 4194304,
+        "identity": "67c5f5e5c7c0c7d4c98239670bd7c3ad728fdaf354656abd1ef706165300f5f7"
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.009096849998968537,
+        0.008974266000222997,
+        0.008888007998393732,
+        0.008369029999812483,
+        0.008186797000234947
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 4398186,
+      "tracemalloc_retained_bytes_at_return": 4729
+    },
+    "plan_page_dense1000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.7183807809997234,
+      "mean_seconds": 0.61040817480025,
+      "median_seconds": 0.5635877669992624,
+      "median_seconds_per_iteration": 0.5635877669992624,
+      "minimum_seconds": 0.5331355420003092,
+      "observation": {
+        "json_bytes": 54570,
+        "requested_limit": 10,
+        "total_scopes": 1001,
+        "total_tasks": 1000
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.7183807809997234,
+        0.5331355420003092,
+        0.5635877669992624,
+        0.7022411030011426,
+        0.5346956810008123
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 16984069,
+      "tracemalloc_retained_bytes_at_return": 979940
+    },
+    "plan_page_map10000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.009899569999106461,
+      "mean_seconds": 0.00957278959976975,
+      "median_seconds": 0.00954015299976163,
+      "median_seconds_per_iteration": 0.00954015299976163,
+      "minimum_seconds": 0.009292923999964842,
+      "observation": {
+        "json_bytes": 5162,
+        "requested_limit": 10
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.009292923999964842,
+        0.009417077999387402,
+        0.009714223000628408,
+        0.009899569999106461,
+        0.00954015299976163
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 167005,
+      "tracemalloc_retained_bytes_at_return": 33689
+    },
+    "preflight_dense1000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 1.164651862998653,
+      "mean_seconds": 1.0860828477994802,
+      "median_seconds": 1.0980651909994776,
+      "median_seconds_per_iteration": 1.0980651909994776,
+      "minimum_seconds": 0.9841201489998639,
+      "observation": {
+        "admissible": true,
+        "checks": 1001,
+        "diagnostics": 0,
+        "status": "conditional",
+        "truncated": false
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        1.164651862998653,
+        1.0424024820003979,
+        1.141174553999008,
+        0.9841201489998639,
+        1.0980651909994776
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 16984389,
+      "tracemalloc_retained_bytes_at_return": 1295856
+    },
+    "preflight_map10000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.05612831599864876,
+      "mean_seconds": 0.05574449779996939,
+      "median_seconds": 0.05565395600024203,
+      "median_seconds_per_iteration": 0.05565395600024203,
+      "minimum_seconds": 0.055530371000713785,
+      "observation": {
+        "admissible": true,
+        "checks": 2,
+        "diagnostics": 0,
+        "status": "conditional",
+        "truncated": false
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.05587550800009922,
+        0.05565395600024203,
+        0.05553433800014318,
+        0.055530371000713785,
+        0.05612831599864876
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 167325,
+      "tracemalloc_retained_bytes_at_return": 26298
+    },
+    "prepare_chain": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.0017995220005104784,
+      "mean_seconds": 0.0016616621996945469,
+      "median_seconds": 0.0016148359991348116,
+      "median_seconds_per_iteration": 0.0016148359991348116,
+      "minimum_seconds": 0.0015550269999948796,
+      "observation": {
+        "identity": "e4fd73250047a2e8e0e0475a259d778aff6481bbc65e0215a04a4373d120dfc6",
+        "root_scopes": 3,
+        "root_tasks": 2,
+        "scope_contract_available": true,
+        "scope_system_refs": 28,
+        "template_scopes": 0,
+        "template_tasks": 0
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.0017496769996796502,
+        0.0017995220005104784,
+        0.0015892489991529146,
+        0.0016148359991348116,
+        0.0015550269999948796
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 86514,
+      "tracemalloc_retained_bytes_at_return": 53740
+    },
+    "prepare_direct": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.0007592510009999387,
+      "mean_seconds": 0.0007119707999663661,
+      "median_seconds": 0.0007300580000446644,
+      "median_seconds_per_iteration": 0.0007300580000446644,
+      "minimum_seconds": 0.0006140549994597677,
+      "observation": {
+        "identity": "418fbd511df62636775704c659ab612dbd69c0506ce22ac64e5987f05c66af21",
+        "root_scopes": 1,
+        "root_tasks": 1,
+        "scope_contract_available": true,
+        "scope_system_refs": 35,
+        "template_scopes": 0,
+        "template_tasks": 0
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.0007592510009999387,
+        0.0007565369996882509,
+        0.0006140549994597677,
+        0.0007300580000446644,
+        0.0006999529996392084
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 43630,
+      "tracemalloc_retained_bytes_at_return": 31426
+    },
+    "prepare_map1": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.0012853259995608823,
+      "mean_seconds": 0.0012057507999998051,
+      "median_seconds": 0.0012060369990649633,
+      "median_seconds_per_iteration": 0.0012060369990649633,
+      "minimum_seconds": 0.0011474599996290635,
+      "observation": {
+        "identity": "536d01239deb7ef1a0ab6674fadc164eeee72800f64146cb71d65c3dd16312e3",
+        "root_scopes": 1,
+        "root_tasks": 1,
+        "scope_contract_available": true,
+        "scope_system_refs": 31,
+        "template_scopes": 1,
+        "template_tasks": 1
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.0012853259995608823,
+        0.0012060369990649633,
+        0.0011474599996290635,
+        0.001217524000821868,
+        0.0011724070009222487
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 50009,
+      "tracemalloc_retained_bytes_at_return": 38612
+    },
+    "prepare_map1000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.005093339999802993,
+      "mean_seconds": 0.005047591999755241,
+      "median_seconds": 0.005049014000178431,
+      "median_seconds_per_iteration": 0.005049014000178431,
+      "minimum_seconds": 0.005009344999052701,
+      "observation": {
+        "identity": "449e46cf122528ec6d928bd0dddc059de6f81beb86168afbc2623552482d8172",
+        "root_scopes": 1,
+        "root_tasks": 1,
+        "scope_contract_available": true,
+        "scope_system_refs": 31,
+        "template_scopes": 1,
+        "template_tasks": 1
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.005009344999052701,
+        0.005059159000666114,
+        0.005027101999075967,
+        0.005049014000178431,
+        0.005093339999802993
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 261538,
+      "tracemalloc_retained_bytes_at_return": 46412
+    },
+    "prepare_map10000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.11550886399891169,
+      "mean_seconds": 0.06975197039973864,
+      "median_seconds": 0.04632871499961766,
+      "median_seconds_per_iteration": 0.04632871499961766,
+      "minimum_seconds": 0.04067246900012833,
+      "observation": {
+        "identity": "9f210fb835af03993efd4e837767e7ed90ebb49936f2a0cb1015472e7e9b2ca7",
+        "root_scopes": 1,
+        "root_tasks": 1,
+        "scope_contract_available": true,
+        "scope_system_refs": 31,
+        "template_scopes": 1,
+        "template_tasks": 1
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.04067246900012833,
+        0.11550886399891169,
+        0.04632871499961766,
+        0.04083308900044358,
+        0.10541671499959193
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 2440722,
+      "tracemalloc_retained_bytes_at_return": 118412
+    },
+    "processing_identity_3000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.09931030799998553,
+      "mean_seconds": 0.0953816318000463,
+      "median_seconds": 0.09642757199981133,
+      "median_seconds_per_iteration": 0.09642757199981133,
+      "minimum_seconds": 0.09116643400011526,
+      "observation": {
+        "identity": "d22fb38f60d7407972dd12d1a305517e7476fe0a1ee7f122f0183ecfddaae622",
+        "rows": 3000
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.09707315900050162,
+        0.09642757199981133,
+        0.09931030799998553,
+        0.0929306859998178,
+        0.09116643400011526
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 1079509,
+      "tracemalloc_retained_bytes_at_return": 19761
+    },
+    "scope_diagnostic_identity_chain": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 3.357999958097935e-05,
+      "mean_seconds": 1.7906799985212275e-05,
+      "median_seconds": 1.4070999895920977e-05,
+      "median_seconds_per_iteration": 1.4070999895920977e-05,
+      "minimum_seconds": 1.2778999007423408e-05,
+      "observation": null,
+      "sample_count": 5,
+      "samples_seconds": [
+        1.6304000382660888e-05,
+        3.357999958097935e-05,
+        1.4070999895920977e-05,
+        1.2800001059076749e-05,
+        1.2778999007423408e-05
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 400,
+      "tracemalloc_retained_bytes_at_return": 225
+    },
+    "scope_fingerprint_chain": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 8.868300028552767e-05,
+      "mean_seconds": 7.330920016102027e-05,
+      "median_seconds": 6.945300083316397e-05,
+      "median_seconds_per_iteration": 6.945300083316397e-05,
+      "minimum_seconds": 6.422600017685909e-05,
+      "observation": {
+        "identity": "62fc9573ee0fb55336ce8b98680e7b3a6aca6c3b2bb4c519273a06500eae71aa",
+        "resolved_contract_available": true
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        8.868300028552767e-05,
+        7.674399967072532e-05,
+        6.945300083316397e-05,
+        6.743999983882532e-05,
+        6.422600017685909e-05
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 10478,
+      "tracemalloc_retained_bytes_at_return": 6401
+    },
+    "standard_catalog_assembly": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.4515685749993281,
+      "mean_seconds": 0.4047827165999479,
+      "median_seconds": 0.3949387700013176,
+      "median_seconds_per_iteration": 0.3949387700013176,
+      "minimum_seconds": 0.38182610599869804,
+      "observation": {
+        "actions": 105,
+        "catalog_identity": "bf153888a75d5e58d7ebbfa5109b3f7834ed3b1e5ff5dd2c781903938da55e4c",
+        "domains": 5,
+        "errors": 2080
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.39194603900068614,
+        0.3949387700013176,
+        0.38182610599869804,
+        0.40363409299970954,
+        0.4515685749993281
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 40495858,
+      "tracemalloc_retained_bytes_at_return": 1054258
+    },
+    "temporary_overlay_lifecycle_40": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 2.525962994999645,
+      "mean_seconds": 2.4411293021999882,
+      "median_seconds": 2.446702668999933,
+      "median_seconds_per_iteration": 2.446702668999933,
+      "minimum_seconds": 2.373579867000444,
+      "observation": {
+        "externally_retained_plans": 3,
+        "observed_peak_snapshot_entries": 5,
+        "snapshots_after_release": 1,
+        "snapshots_with_three_live_plans": 4,
+        "temporary_definitions": 40,
+        "weak_registry": true
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        2.373579867000444,
+        2.525962994999645,
+        2.4730513869999413,
+        2.446702668999933,
+        2.386349592999977
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 3969640,
+      "tracemalloc_retained_bytes_at_return": 3088
+    },
+    "verify_chain": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.0010552529984124703,
+      "mean_seconds": 0.0010132361996511464,
+      "median_seconds": 0.0009986789991671685,
+      "median_seconds_per_iteration": 0.0009986789991671685,
+      "minimum_seconds": 0.000973320000412059,
+      "observation": null,
+      "sample_count": 5,
+      "samples_seconds": [
+        0.0010552529984124703,
+        0.0010406310011603637,
+        0.0009986789991671685,
+        0.000973320000412059,
+        0.00099829799910367
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 61692,
+      "tracemalloc_retained_bytes_at_return": 33040
+    },
+    "verify_direct": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.0005834200001118006,
+      "mean_seconds": 0.0004953984000167111,
+      "median_seconds": 0.0005013369991502259,
+      "median_seconds_per_iteration": 0.0005013369991502259,
+      "minimum_seconds": 0.00040853900100046303,
+      "observation": null,
+      "sample_count": 5,
+      "samples_seconds": [
+        0.0005834200001118006,
+        0.00043229400034761056,
+        0.0005013369991502259,
+        0.00040853900100046303,
+        0.0005514019994734554
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 29860,
+      "tracemalloc_retained_bytes_at_return": 18824
+    },
+    "verify_map1": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.0006829279991507065,
+      "mean_seconds": 0.0006649369999649935,
+      "median_seconds": 0.0006635289992118487,
+      "median_seconds_per_iteration": 0.0006635289992118487,
+      "minimum_seconds": 0.0006564380000781966,
+      "observation": null,
+      "sample_count": 5,
+      "samples_seconds": [
+        0.0006829279991507065,
+        0.0006564380000781966,
+        0.0006640100000367966,
+        0.0006577800013474189,
+        0.0006635289992118487
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 33423,
+      "tracemalloc_retained_bytes_at_return": 23104
+    },
+    "verify_map1000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.001793553001334658,
+      "mean_seconds": 0.0015587350004352628,
+      "median_seconds": 0.00151981499948306,
+      "median_seconds_per_iteration": 0.00151981499948306,
+      "minimum_seconds": 0.001459174998672097,
+      "observation": null,
+      "sample_count": 5,
+      "samples_seconds": [
+        0.0014786530009587295,
+        0.001459174998672097,
+        0.00151981499948306,
+        0.001793553001334658,
+        0.00154247900172777
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 43135,
+      "tracemalloc_retained_bytes_at_return": 23104
+    },
+    "verify_map10000": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.009141627999269986,
+      "mean_seconds": 0.008835964399622753,
+      "median_seconds": 0.00884510399919236,
+      "median_seconds_per_iteration": 0.00884510399919236,
+      "minimum_seconds": 0.008548300000256859,
+      "observation": null,
+      "sample_count": 5,
+      "samples_seconds": [
+        0.009141627999269986,
+        0.00884510399919236,
+        0.00867365699923539,
+        0.00897113300015917,
+        0.008548300000256859
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 167005,
+      "tracemalloc_retained_bytes_at_return": 23104
+    }
+  },
+  "cold_setup_seconds": {
+    "fixture_catalog": 0.16447753699867462,
+    "standard_catalog": 2.542878959000518
+  },
+  "environment": {
+    "clock_resolution_seconds": 1e-09,
+    "executable": "<qualification-python>",
+    "implementation": "CPython",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "python_runtime": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "failed_cases": [],
+  "measured_at": "2026-11-30T03:04:18.344481+00:00",
+  "methodology": {
+    "allocation_repetitions": 1,
+    "execution_sessions_started": false,
+    "fixed_fixture_build": "baseline-build",
+    "handlers_executed": false,
+    "identity_fixture_rows": 3000,
+    "material_fixture_bytes": 4194304,
+    "note": "Same script, interpreter and fixtures should be used for both checkouts. Changed contracts and bounded surfaces have different output sizes; use the observations alongside timings. These samples are measurements, not latency guarantees or a statistically isolated experiment.",
+    "source_hashing_in_timed_work": false,
+    "timing_repetitions": 5,
+    "tracemalloc_in_timed_work": false,
+    "warmup_repetitions": 1
+  },
+  "package_version": "0.29.0",
+  "publication": {
+    "metadata_annotations": "Interpreter and checkout filesystem locators are replaced by explicit qualification labels; source-tree labels retain the exact Git subtree. Measurements, observations and runtime identities are unchanged.",
+    "original_capture_sha256": "2d7da4293dce1572bdd7464bfc81a944246f9a51ac2ec648d83c889bb829a72d"
+  },
+  "repository": "<baseline-checkout>",
+  "sample_count": 5,
+  "schema": "stratbox.wave-i-closure-benchmark/1",
+  "source_after": {
+    "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "source_dirty": false,
+    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497",
+    "source_tree_path": "src/stratbox"
+  },
+  "source_before": {
+    "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+    "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+    "source_dirty": false,
+    "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497",
+    "source_tree_path": "src/stratbox"
+  },
+  "source_unchanged": true,
+  "unsupported_cases": [],
+  "valid": true
+}

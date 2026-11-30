@@ -1,0 +1,306 @@
+{
+  "dispositions": {
+    "plan_page_dense1000/median_seconds": {
+      "absolute_seconds": 0.11121074800030328,
+      "baseline_median_seconds": 0.5635877669992624,
+      "baseline_peak_bytes": 16984069,
+      "baseline_range_seconds": [
+        0.5331355420003092,
+        0.7183807809997234
+      ],
+      "current_median_seconds": 0.6747985149995657,
+      "current_peak_bytes": 17914927,
+      "current_range_seconds": [
+        0.5854155460001493,
+        0.7153966170008061
+      ],
+      "decision": "accepted_measured_contract_cost",
+      "evidence": [
+        "performance-contracts-baseline.json",
+        "performance-contracts-current.json",
+        "prepared-plans.json",
+        "plan-metadata-review.json",
+        "../../../src/stratbox/sdk/client.py",
+        "../../../src/stratbox/sdk/machine.py",
+        "../../../src/stratbox/actions/plan/validation.py",
+        "../../../src/stratbox/actions/plan/seal.py",
+        "../../../src/stratbox/actions/plan/models.py"
+      ],
+      "fractional_increase": 0.19732640506451737,
+      "peak_fractional_increase": 0.05480771421736441,
+      "reason": "Accepted bounded full-plan verification and added sealed-policy cost. describe_plan verifies all 1,000 commands and 1,001 scopes before slicing the requested 10-item page. validate_plan adds policy-type, declared-port and qualified-method checks; original and normalized trees are fingerprinted with the eight policy fields and qualification flag. The output increases exactly 2,280 bytes (10 x 228), establishing the page-size cause but not isolating the entire 111.211 ms latency increase. The timing ranges overlap; the observed +19.73% median remains a real recorded cost, not dismissed as noise."
+    },
+    "verify_map1/median_seconds": {
+      "absolute_seconds": 0.00010563400064711459,
+      "baseline_median_seconds": 0.0006635289992118487,
+      "baseline_peak_bytes": 33423,
+      "baseline_range_seconds": [
+        0.0006564380000781966,
+        0.0006829279991507065
+      ],
+      "current_median_seconds": 0.0007691629998589633,
+      "current_peak_bytes": 34790,
+      "current_range_seconds": [
+        0.0006979959998716367,
+        0.000861640999573865
+      ],
+      "decision": "accepted_measured_contract_cost",
+      "evidence": [
+        "performance-contracts-baseline.json",
+        "performance-contracts-current.json",
+        "prepared-plans.json",
+        "plan-metadata-review.json",
+        "../../../src/stratbox/sdk/client.py",
+        "../../../src/stratbox/sdk/machine.py",
+        "../../../src/stratbox/actions/plan/validation.py",
+        "../../../src/stratbox/actions/plan/seal.py",
+        "../../../src/stratbox/actions/plan/models.py"
+      ],
+      "fractional_increase": 0.15920027726382502,
+      "peak_fractional_increase": 0.040899979056338465,
+      "reason": "Accepted explicit contract-verification cost of 105.634 microseconds per call. The new policy/port/qualification checks and sealed fields are on this verification path. Five-sample ranges do not overlap, so the +15.92% increase is retained as observed. Other verification sizes do not slow monotonically; no exact causal percentage is assigned to individual fields. This fixture starts no action, provider I/O or execution session."
+    }
+  },
+  "driver_basis": {
+    "contracts_sha256": "a99c8445d4186ae218a08abd8149824fe16d1b653bbbe1c09b648cff1bf2983b",
+    "corrected_shared_acquisition_sha256": "f1e775b7759e80d95ef58feb2a9dc7a8d60b3e7faafc929b623d2662586c9379",
+    "formats_sha256": "3421baebe9fcdb85c0247647214780afafd4e56d882a6f2f9ad4c53b2dd9f30d",
+    "note": "The later format driver imports unchanged helpers from the corrected runtime module; the only changed runtime benchmark body is the separately recaptured acquisition fixture.",
+    "original_runtime_and_heavy_sha256": "2b3f9f5f5e5940b3867827622c6c063731ea4937248ec205a93b29613b0f677d"
+  },
+  "evidence": [
+    {
+      "path": "benchmark-row-replacement.json",
+      "sha256": "ee0ae256a9a7d185940d58e908ab58afad0210791b53c30000c6d11abbb74725"
+    },
+    {
+      "path": "retained-allocation-baseline.json",
+      "sha256": "3b7e7fec110b54000f9a42728ef0bf7e0e9e7fb3333b544583f3cf125ccea577"
+    },
+    {
+      "path": "retained-allocation-current.json",
+      "sha256": "04117961b8b0042daf8b0e3867d16782cd9d009ff9716783bb73b79ae77e88ca"
+    },
+    {
+      "path": "performance-contracts-baseline.json",
+      "sha256": "d32f68728a3cd93851a0d1f99f3c813cdeb50e5e81eaafe21952fe1f88fbb0ad"
+    },
+    {
+      "path": "performance-contracts-current.json",
+      "sha256": "4b54c166e82ef950c9671af6266ae76b91c59bf4c25f977b68f94313994dc03a"
+    }
+  ],
+  "exact_artifact_checks": [
+    {
+      "archive_sha256": "78610ef03a73d268fab086367c5202500810be5fec63fe827305811d29fd70e7",
+      "case": "PERF06_dbf_csv_zip_serial",
+      "equal": true,
+      "fields": [
+        "archive_sha256",
+        "members",
+        "member_names",
+        "deleted_record_ordinals",
+        "physical_command_calls"
+      ],
+      "physical_command_calls": {
+        "command.benchmark.formats_csv": 4,
+        "command.benchmark.formats_zip": 4
+      }
+    },
+    {
+      "archive_sha256": "78610ef03a73d268fab086367c5202500810be5fec63fe827305811d29fd70e7",
+      "case": "PERF06_dbf_csv_zip_parallel",
+      "equal": true,
+      "fields": [
+        "archive_sha256",
+        "members",
+        "member_names",
+        "deleted_record_ordinals",
+        "physical_command_calls"
+      ],
+      "physical_command_calls": {
+        "command.benchmark.formats_csv": 4,
+        "command.benchmark.formats_zip": 4
+      }
+    }
+  ],
+  "fixture_replacement": {
+    "path": "benchmark-row-replacement.json",
+    "sha256": "ee0ae256a9a7d185940d58e908ab58afad0210791b53c30000c6d11abbb74725"
+  },
+  "measurement_exceptions": {
+    "PERF02_map_10000": {
+      "evidence": [
+        "performance-map10000-baseline.json",
+        "performance-map10000-current.json",
+        "map10000-envelope-review.json"
+      ],
+      "qualified_invariants": [
+        "10000 physical calls",
+        "50006 journal facts",
+        "10008 owned exact identity passes",
+        "final aggregate publication under the same finite caps",
+        "zero live values, owners, resident bytes and working bytes after result close"
+      ],
+      "reason": "One expensive actual 10,000-command execution per revision. The baseline consumes about 45 minutes; repeated 1,000-command execution plus 10,000-item preparation/verification retains five timing samples. The heavy runs overlapped full regression and each other, so their elapsed/RSS values are descriptive completion observations, not a controlled speedup estimate.",
+      "timing_samples_per_revision": 1,
+      "tracemalloc": false,
+      "warmup": false
+    }
+  },
+  "ordinary_method": "One warmup, five timing repetitions and a separate tracemalloc repetition for each of 49 ordinary cases, using one interpreter and sequential baseline/current captures after heavyweight qualification processes exit.",
+  "retained_at_return_review": {
+    "cases": {
+      "PERF03_material_ram": {
+        "diagnostic_baseline": {
+          "after_explicit_gc_bytes": 4795796,
+          "allocation_repetitions": 1,
+          "before_explicit_gc_bytes": 5364799,
+          "gc_collected_objects": 249,
+          "observation": {
+            "bytes": 4194304,
+            "owned_identity_passes": 7,
+            "owned_seal_operations": 12,
+            "provider_opens": 0,
+            "readers_after": 0,
+            "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+            "values_after_reader_result_close": {
+              "exact_identity_passes": 7,
+              "live_values": 0,
+              "owners": 0,
+              "resident_bytes": 0,
+              "sealed_values": 12,
+              "working_bytes": 0
+            }
+          },
+          "owned_values_released": true,
+          "peak_traced_bytes": 48519254,
+          "reclaimed_traced_bytes": 569003,
+          "status": "observed",
+          "timing_measured": false,
+          "warmup_repetitions": 1
+        },
+        "diagnostic_current": {
+          "after_explicit_gc_bytes": 241669,
+          "allocation_repetitions": 1,
+          "before_explicit_gc_bytes": 831240,
+          "gc_collected_objects": 2924,
+          "observation": {
+            "bytes": 4194304,
+            "owned_identity_passes": 7,
+            "owned_seal_operations": 12,
+            "provider_opens": 0,
+            "readers_after": 0,
+            "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+            "values_after_reader_result_close": {
+              "exact_identity_passes": 7,
+              "live_values": 0,
+              "owners": 0,
+              "resident_bytes": 0,
+              "sealed_values": 12,
+              "working_bytes": 0
+            }
+          },
+          "owned_values_released": true,
+          "peak_traced_bytes": 49267675,
+          "reclaimed_traced_bytes": 589571,
+          "status": "observed",
+          "timing_measured": false,
+          "warmup_repetitions": 1
+        },
+        "original_baseline_peak_bytes": 48253905,
+        "original_baseline_retained_bytes": 884803,
+        "original_current_peak_bytes": 49013515,
+        "original_current_retained_bytes": 5600853
+      },
+      "PERF03_material_staged": {
+        "diagnostic_baseline": {
+          "after_explicit_gc_bytes": 360575,
+          "allocation_repetitions": 1,
+          "before_explicit_gc_bytes": 896050,
+          "gc_collected_objects": 236,
+          "observation": {
+            "bytes": 4194304,
+            "owned_identity_passes": 7,
+            "owned_seal_operations": 12,
+            "provider_opens": 0,
+            "readers_after": 0,
+            "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+            "values_after_reader_result_close": {
+              "exact_identity_passes": 7,
+              "live_values": 0,
+              "owners": 0,
+              "resident_bytes": 0,
+              "sealed_values": 12,
+              "working_bytes": 0
+            }
+          },
+          "owned_values_released": true,
+          "peak_traced_bytes": 48255329,
+          "reclaimed_traced_bytes": 535475,
+          "status": "observed",
+          "timing_measured": false,
+          "warmup_repetitions": 1
+        },
+        "diagnostic_current": {
+          "after_explicit_gc_bytes": 359295,
+          "allocation_repetitions": 1,
+          "before_explicit_gc_bytes": 1412934,
+          "gc_collected_objects": 558,
+          "observation": {
+            "bytes": 4194304,
+            "owned_identity_passes": 7,
+            "owned_seal_operations": 12,
+            "provider_opens": 0,
+            "readers_after": 0,
+            "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+            "values_after_reader_result_close": {
+              "exact_identity_passes": 7,
+              "live_values": 0,
+              "owners": 0,
+              "resident_bytes": 0,
+              "sealed_values": 12,
+              "working_bytes": 0
+            }
+          },
+          "owned_values_released": true,
+          "peak_traced_bytes": 49014374,
+          "reclaimed_traced_bytes": 1053639,
+          "status": "observed",
+          "timing_measured": false,
+          "warmup_repetitions": 1
+        },
+        "original_baseline_peak_bytes": 48253994,
+        "original_baseline_retained_bytes": 884693,
+        "original_current_peak_bytes": 49013338,
+        "original_current_retained_bytes": 1407124
+      }
+    },
+    "decision": "Original observations retained, with one bounded allocation-only diagnostic; no universal leak bound or sole GC cause is claimed.",
+    "evidence": [
+      {
+        "path": "retained-allocation-baseline.json",
+        "sha256": "3b7e7fec110b54000f9a42728ef0bf7e0e9e7fb3333b544583f3cf125ccea577"
+      },
+      {
+        "path": "retained-allocation-current.json",
+        "sha256": "04117961b8b0042daf8b0e3867d16782cd9d009ff9716783bb73b79ae77e88ca"
+      }
+    ],
+    "metric": "tracemalloc_retained_bytes_at_return",
+    "procedure": {
+      "path": "retained-allocation-probe.py",
+      "sha256": "eb578fefb876004323296a86c407fb7132e29b9d4b90baedcd78a6876c0f9223"
+    },
+    "reason": "The RAM increase did not reproduce in the diagnostic: its direction reversed, including after explicit collection. Staged after-GC levels were essentially equal. All four diagnostic cases report zero live owned values/owners/resident/working bytes. These facts support reporting the original single-sample variability without inventing a persistent owner-retention defect or assigning the variation solely to GC.",
+    "scope": "Separate single pre-collection allocation observation; the 15% gate applies to median time and peak allocation."
+  },
+  "review_threshold": 0.15,
+  "schema": "stratbox.functional-core-performance-review/1",
+  "scope": "Offline synthetic/fixture comparisons with exact bytes, scientific identities, physical work and owned-resource assertions.",
+  "source_tree_paths": {
+    "benchmark_source_state": "src/stratbox",
+    "capture_basis_and_cutover": "src"
+  },
+  "status": "passed"
+}

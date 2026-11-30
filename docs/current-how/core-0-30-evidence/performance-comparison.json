@@ -1,0 +1,5375 @@
+{
+  "baseline_reports": [
+    {
+      "environment": {
+        "executable": "<qualification-python>",
+        "machine": "x86_64",
+        "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+        "process_peak_rss_kib": 188460,
+        "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+      },
+      "limits": [
+        "Process RSS is a cumulative native process high-water mark, not per-case Python allocation.",
+        "Timing includes fixture setup when the case creates a temporary profile or client.",
+        "Counters describe observed provider opens and public outcomes; they do not claim native copy counts.",
+        "The rich journal/state representation remains unchanged; record-limit failures are retained.",
+        "These offline fixtures do not qualify live publishers, full notebooks or desktop/mobile hosts."
+      ],
+      "parameters": {
+        "allocation_sample": "One separate tracemalloc repetition after timing samples.",
+        "execution_settings": {
+          "active_runs": 8,
+          "capacities": {
+            "converter": 1,
+            "cpu": 4,
+            "network": 2,
+            "notification": 2,
+            "parse": 2,
+            "render": 2,
+            "solver": 1,
+            "storage_io": 4,
+            "storage_read": 4,
+            "storage_write": 2,
+            "worker": 4
+          },
+          "diagnostic_capacity": 1024,
+          "effect_capacity": 10000,
+          "event_capacity": 150000,
+          "max_accepted_values": 25000,
+          "max_admitted_nodes": 100000,
+          "max_admitted_plan_bytes": 536870912,
+          "max_diagnostic_bytes": 1048576,
+          "max_open_runs": 128,
+          "max_pending_runs": 64,
+          "max_plan_bytes": 268435456,
+          "max_plan_nodes": 40000,
+          "max_retained_bytes": 268435456,
+          "max_staged_bytes": 17179869184,
+          "max_staged_objects": 10000,
+          "max_staged_readers": 64,
+          "max_workers": 4,
+          "observer_diagnostic_capacity": 256,
+          "observer_queue_bytes": 4194304,
+          "observer_queue_capacity": 256,
+          "run_limits": {
+            "archive_depth": null,
+            "cells": null,
+            "decoded_bytes": null,
+            "input_bytes": null,
+            "objects": null,
+            "output_bytes": null,
+            "requests": null,
+            "seconds": null,
+            "temporary_bytes": null,
+            "wire_bytes": null
+          },
+          "staging_directory": null
+        },
+        "heavy_progress_every_physical_calls": 1000,
+        "map_journal_bytes": 536870912,
+        "map_journal_record_bytes": 4194304,
+        "map_journal_records": 150000,
+        "map_max_admitted_plan_bytes": 536870912,
+        "map_max_plan_bytes": 268435456,
+        "map_max_plan_nodes": 40000,
+        "map_timeout_seconds": 5400,
+        "map_window": 4,
+        "offline": true,
+        "samples": 5
+      },
+      "path": "performance-runtime-baseline.json",
+      "sha256": "609d98955a7b4574e71c879a70a1ea7178892d6f0c261594759939d1f3b71fe5",
+      "source": {
+        "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+        "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+        "source_dirty": false,
+        "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497",
+        "source_tree_path": "src/stratbox"
+      }
+    },
+    {
+      "environment": {
+        "executable": "<qualification-python>",
+        "machine": "x86_64",
+        "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+        "process_peak_rss_kib": 91724,
+        "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+      },
+      "limits": [
+        "This fixed lexical fixture qualifies preservation and deterministic ZIP bytes, not all DBF dialects.",
+        "Timing includes session admission, execution, acceptance, journal facts, result reads and cleanup.",
+        "Process RSS is a cumulative native high-water mark, not a per-case allocation measurement.",
+        "Four admitted worker slots do not imply CPU speedup for Python work on this interpreter."
+      ],
+      "parameters": {
+        "allocation_sample": "One separate tracemalloc repetition after timing samples.",
+        "compression": "deflated",
+        "offline": true,
+        "physical_reuse": false,
+        "placement": "buffered",
+        "runs_per_sample": 4,
+        "samples": 5
+      },
+      "path": "performance-formats-baseline.json",
+      "sha256": "18b7a752e773bd6829b22367804b8de68f8e67cca6307c2098026c455ab53154",
+      "source": {
+        "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+        "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+        "source_dirty": false,
+        "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497",
+        "source_tree_path": "src/stratbox"
+      }
+    },
+    {
+      "environment": {
+        "clock_resolution_seconds": 1e-09,
+        "executable": "<qualification-python>",
+        "implementation": "CPython",
+        "machine": "x86_64",
+        "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "python_runtime": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+      },
+      "limits": [],
+      "parameters": {
+        "allocation_repetitions": 1,
+        "execution_sessions_started": false,
+        "fixed_fixture_build": "baseline-build",
+        "handlers_executed": false,
+        "identity_fixture_rows": 3000,
+        "material_fixture_bytes": 4194304,
+        "note": "Same script, interpreter and fixtures should be used for both checkouts. Changed contracts and bounded surfaces have different output sizes; use the observations alongside timings. These samples are measurements, not latency guarantees or a statistically isolated experiment.",
+        "source_hashing_in_timed_work": false,
+        "timing_repetitions": 5,
+        "tracemalloc_in_timed_work": false,
+        "warmup_repetitions": 1
+      },
+      "path": "performance-contracts-baseline.json",
+      "sha256": "d32f68728a3cd93851a0d1f99f3c813cdeb50e5e81eaafe21952fe1f88fbb0ad",
+      "source": {
+        "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+        "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+        "source_dirty": false,
+        "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497",
+        "source_tree_path": "src/stratbox"
+      }
+    },
+    {
+      "environment": {
+        "executable": "<qualification-python>",
+        "machine": "x86_64",
+        "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+        "process_peak_rss_kib": 204024,
+        "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+      },
+      "limits": [
+        "Process RSS is a cumulative native process high-water mark, not per-case Python allocation.",
+        "Timing includes fixture setup when the case creates a temporary profile or client.",
+        "Counters describe observed provider opens and public outcomes; they do not claim native copy counts.",
+        "The rich journal/state representation remains unchanged; record-limit failures are retained.",
+        "These offline fixtures do not qualify live publishers, full notebooks or desktop/mobile hosts."
+      ],
+      "parameters": {
+        "allocation_sample": "One separate tracemalloc repetition after timing samples.",
+        "execution_settings": {
+          "active_runs": 8,
+          "capacities": {
+            "converter": 1,
+            "cpu": 4,
+            "network": 2,
+            "notification": 2,
+            "parse": 2,
+            "render": 2,
+            "solver": 1,
+            "storage_io": 4,
+            "storage_read": 4,
+            "storage_write": 2,
+            "worker": 4
+          },
+          "diagnostic_capacity": 1024,
+          "effect_capacity": 10000,
+          "event_capacity": 150000,
+          "max_accepted_values": 25000,
+          "max_admitted_nodes": 100000,
+          "max_admitted_plan_bytes": 536870912,
+          "max_diagnostic_bytes": 1048576,
+          "max_open_runs": 128,
+          "max_pending_runs": 64,
+          "max_plan_bytes": 268435456,
+          "max_plan_nodes": 40000,
+          "max_retained_bytes": 268435456,
+          "max_staged_bytes": 17179869184,
+          "max_staged_objects": 10000,
+          "max_staged_readers": 64,
+          "max_workers": 4,
+          "observer_diagnostic_capacity": 256,
+          "observer_queue_bytes": 4194304,
+          "observer_queue_capacity": 256,
+          "run_limits": {
+            "archive_depth": null,
+            "cells": null,
+            "decoded_bytes": null,
+            "input_bytes": null,
+            "objects": null,
+            "output_bytes": null,
+            "requests": null,
+            "seconds": null,
+            "temporary_bytes": null,
+            "wire_bytes": null
+          },
+          "staging_directory": null
+        },
+        "heavy_progress_every_physical_calls": 1000,
+        "map_journal_bytes": 536870912,
+        "map_journal_record_bytes": 4194304,
+        "map_journal_records": 150000,
+        "map_max_admitted_plan_bytes": 536870912,
+        "map_max_plan_bytes": 268435456,
+        "map_max_plan_nodes": 40000,
+        "map_timeout_seconds": 5400,
+        "map_window": 4,
+        "offline": true,
+        "samples": 5
+      },
+      "path": "performance-map10000-baseline.json",
+      "sha256": "d655d11d5c83a0a3dabb594a0fbde0d651d8b586d9c86012a64c69ceba8f4279",
+      "source": {
+        "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+        "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+        "source_dirty": false,
+        "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497",
+        "source_tree_path": "src/stratbox"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.013443554998957552,
+        "mean_seconds": 0.013025659399500001,
+        "median_seconds": 0.01306244199986395,
+        "median_seconds_per_iteration": 0.01306244199986395,
+        "minimum_seconds": 0.012599707999470411,
+        "observation": {
+          "items": 1,
+          "journal_limits": {
+            "bytes": 536870912,
+            "record_bytes": 4194304,
+            "records": 150000
+          },
+          "kinds": {
+            "output.accepted": 3,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 3,
+            "work.finished": 2,
+            "work.started": 2
+          },
+          "largest_record_bytes": 1701,
+          "physical_calls": 2,
+          "prepare_seconds_observed": 0.0018033029991784133,
+          "records": 13,
+          "retained_bytes": 11475,
+          "run_seconds_observed": 0.010537215999647742,
+          "value_statistics_held": {
+            "exact_identity_passes": 7,
+            "live_values": 1,
+            "owners": 1,
+            "resident_bytes": 28,
+            "sealed_values": 16,
+            "working_bytes": 0
+          },
+          "value_statistics_released": {
+            "exact_identity_passes": 7,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 16,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.01295148600001994,
+          0.013071105999188148,
+          0.01306244199986395,
+          0.013443554998957552,
+          0.012599707999470411
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 298725,
+        "tracemalloc_retained_bytes_at_return": 255797
+      },
+      "case": "PERF01_chain",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.00098770099975809,
+          "baseline": 0.01306244199986395,
+          "fractional_change": 0.07561380940626394,
+          "review_required": false,
+          "target": 0.01405014299962204
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 17909,
+          "baseline": 298725,
+          "fractional_change": 0.05995146037325299,
+          "review_required": false,
+          "target": 316634
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.015302879000955727,
+        "mean_seconds": 0.014115006000429276,
+        "median_seconds": 0.01405014299962204,
+        "median_seconds_per_iteration": 0.01405014299962204,
+        "minimum_seconds": 0.013066621000689338,
+        "observation": {
+          "items": 1,
+          "journal_limits": {
+            "bytes": 536870912,
+            "record_bytes": 4194304,
+            "records": 150000
+          },
+          "kinds": {
+            "output.accepted": 3,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 3,
+            "work.finished": 2,
+            "work.started": 2
+          },
+          "largest_record_bytes": 1808,
+          "physical_calls": 2,
+          "prepare_seconds_observed": 0.002378485000008368,
+          "records": 13,
+          "retained_bytes": 11796,
+          "run_seconds_observed": 0.01131553300001542,
+          "value_statistics_held": {
+            "exact_identity_passes": 7,
+            "live_values": 1,
+            "owners": 1,
+            "resident_bytes": 28,
+            "sealed_values": 16,
+            "working_bytes": 0
+          },
+          "value_statistics_released": {
+            "exact_identity_passes": 7,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 16,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.014003177000631695,
+          0.013066621000689338,
+          0.015302879000955727,
+          0.014152210000247578,
+          0.01405014299962204
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 316634,
+        "tracemalloc_retained_bytes_at_return": 278997
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.05845726600091439,
+        "mean_seconds": 0.056923505200393264,
+        "median_seconds": 0.05737367199981236,
+        "median_seconds_per_iteration": 0.05737367199981236,
+        "minimum_seconds": 0.05442433099960908,
+        "observation": {
+          "items": 1,
+          "journal_limits": {
+            "bytes": 536870912,
+            "record_bytes": 4194304,
+            "records": 150000
+          },
+          "kinds": {
+            "output.accepted": 1,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 1,
+            "work.finished": 1,
+            "work.started": 1
+          },
+          "largest_record_bytes": 1679,
+          "physical_calls": 1,
+          "prepare_seconds_observed": 0.0009558830006426433,
+          "records": 7,
+          "retained_bytes": 5423,
+          "run_seconds_observed": 0.006836238999312627,
+          "value_statistics_held": {
+            "exact_identity_passes": 5,
+            "live_values": 1,
+            "owners": 1,
+            "resident_bytes": 28,
+            "sealed_values": 10,
+            "working_bytes": 0
+          },
+          "value_statistics_released": {
+            "exact_identity_passes": 5,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 10,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.05632206600057543,
+          0.05442433099960908,
+          0.05737367199981236,
+          0.058040191001055064,
+          0.05845726600091439
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 3116393,
+        "tracemalloc_retained_bytes_at_return": 600817
+      },
+      "case": "PERF01_direct_fresh_catalog",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.00031451500035473146,
+          "baseline": 0.05737367199981236,
+          "fractional_change": -0.005481869808781981,
+          "review_required": false,
+          "target": 0.05705915699945763
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 7253,
+          "baseline": 3116393,
+          "fractional_change": 0.002327370135923165,
+          "review_required": false,
+          "target": 3123646
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.0603344039991498,
+        "mean_seconds": 0.05706136480002897,
+        "median_seconds": 0.05705915699945763,
+        "median_seconds_per_iteration": 0.05705915699945763,
+        "minimum_seconds": 0.05477635100032785,
+        "observation": {
+          "items": 1,
+          "journal_limits": {
+            "bytes": 536870912,
+            "record_bytes": 4194304,
+            "records": 150000
+          },
+          "kinds": {
+            "output.accepted": 1,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 1,
+            "work.finished": 1,
+            "work.started": 1
+          },
+          "largest_record_bytes": 1786,
+          "physical_calls": 1,
+          "prepare_seconds_observed": 0.0012333110007602954,
+          "records": 7,
+          "retained_bytes": 5530,
+          "run_seconds_observed": 0.0074150899999949615,
+          "value_statistics_held": {
+            "exact_identity_passes": 5,
+            "live_values": 1,
+            "owners": 1,
+            "resident_bytes": 28,
+            "sealed_values": 10,
+            "working_bytes": 0
+          },
+          "value_statistics_released": {
+            "exact_identity_passes": 5,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 10,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.05705915699945763,
+          0.05477635100032785,
+          0.057765818000916624,
+          0.05537109400029294,
+          0.0603344039991498
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 3123646,
+        "tracemalloc_retained_bytes_at_return": 629241
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.008558600999094779,
+        "mean_seconds": 0.007615175399769214,
+        "median_seconds": 0.00747735000004468,
+        "median_seconds_per_iteration": 0.00747735000004468,
+        "minimum_seconds": 0.006855046000055154,
+        "observation": {
+          "items": 1,
+          "journal_limits": {
+            "bytes": 536870912,
+            "record_bytes": 4194304,
+            "records": 150000
+          },
+          "kinds": {
+            "output.accepted": 1,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 1,
+            "work.finished": 1,
+            "work.started": 1
+          },
+          "largest_record_bytes": 1679,
+          "physical_calls": 1,
+          "prepare_seconds_observed": 0.0008690630002092803,
+          "records": 7,
+          "retained_bytes": 5423,
+          "run_seconds_observed": 0.005768388000433333,
+          "value_statistics_held": {
+            "exact_identity_passes": 5,
+            "live_values": 1,
+            "owners": 1,
+            "resident_bytes": 28,
+            "sealed_values": 10,
+            "working_bytes": 0
+          },
+          "value_statistics_released": {
+            "exact_identity_passes": 5,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 10,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.007766112999888719,
+          0.007418766999762738,
+          0.00747735000004468,
+          0.008558600999094779,
+          0.006855046000055154
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 201900,
+        "tracemalloc_retained_bytes_at_return": 141064
+      },
+      "case": "PERF01_direct_selected_catalog",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -4.1360000977874734e-05,
+          "baseline": 0.00747735000004468,
+          "fractional_change": -0.005531371539064988,
+          "review_required": false,
+          "target": 0.0074359899990668055
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 10262,
+          "baseline": 201900,
+          "fractional_change": 0.050827142149579,
+          "review_required": false,
+          "target": 212162
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.008434139001110452,
+        "mean_seconds": 0.007578378000107478,
+        "median_seconds": 0.0074359899990668055,
+        "median_seconds_per_iteration": 0.0074359899990668055,
+        "minimum_seconds": 0.007130400999812991,
+        "observation": {
+          "items": 1,
+          "journal_limits": {
+            "bytes": 536870912,
+            "record_bytes": 4194304,
+            "records": 150000
+          },
+          "kinds": {
+            "output.accepted": 1,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 1,
+            "work.finished": 1,
+            "work.started": 1
+          },
+          "largest_record_bytes": 1786,
+          "physical_calls": 1,
+          "prepare_seconds_observed": 0.0008448179996776162,
+          "records": 7,
+          "retained_bytes": 5530,
+          "run_seconds_observed": 0.005768007000369835,
+          "value_statistics_held": {
+            "exact_identity_passes": 5,
+            "live_values": 1,
+            "owners": 1,
+            "resident_bytes": 28,
+            "sealed_values": 10,
+            "working_bytes": 0
+          },
+          "value_statistics_released": {
+            "exact_identity_passes": 5,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 10,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0073370619993511355,
+          0.008434139001110452,
+          0.0074359899990668055,
+          0.007554298001196003,
+          0.007130400999812991
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 212162,
+        "tracemalloc_retained_bytes_at_return": 146862
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.02331388099992182,
+        "mean_seconds": 0.022321477399964353,
+        "median_seconds": 0.02220176400078344,
+        "median_seconds_per_iteration": 0.02220176400078344,
+        "minimum_seconds": 0.02131883000038215,
+        "observation": {
+          "items": 1,
+          "journal_limits": {
+            "bytes": 536870912,
+            "record_bytes": 4194304,
+            "records": 150000
+          },
+          "kinds": {
+            "instance.admitted": 1,
+            "map.completed": 1,
+            "output.accepted": 2,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 2,
+            "work.finished": 1,
+            "work.started": 1
+          },
+          "largest_record_bytes": 1736,
+          "physical_calls": 1,
+          "prepare_seconds_observed": 0.001616022000234807,
+          "records": 11,
+          "retained_bytes": 8201,
+          "run_seconds_observed": 0.021195395000177086,
+          "value_statistics_held": {
+            "exact_identity_passes": 9,
+            "live_values": 1,
+            "owners": 1,
+            "resident_bytes": 28,
+            "sealed_values": 15,
+            "working_bytes": 0
+          },
+          "value_statistics_released": {
+            "exact_identity_passes": 9,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 15,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.02220176400078344,
+          0.02131883000038215,
+          0.021620502999212476,
+          0.02331388099992182,
+          0.023152408999521867
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 272466,
+        "tracemalloc_retained_bytes_at_return": 236942
+      },
+      "case": "PERF02_map_1",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.0005119159995956579,
+          "baseline": 0.02220176400078344,
+          "fractional_change": 0.023057447127966667,
+          "review_required": false,
+          "target": 0.0227136800003791
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 11536,
+          "baseline": 272466,
+          "fractional_change": 0.042339227646752256,
+          "review_required": false,
+          "target": 284002
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.02878962899922044,
+        "mean_seconds": 0.023759762000190678,
+        "median_seconds": 0.0227136800003791,
+        "median_seconds_per_iteration": 0.0227136800003791,
+        "minimum_seconds": 0.021689213001081953,
+        "observation": {
+          "items": 1,
+          "journal_limits": {
+            "bytes": 536870912,
+            "record_bytes": 4194304,
+            "records": 150000
+          },
+          "kinds": {
+            "instance.admitted": 1,
+            "map.completed": 1,
+            "output.accepted": 2,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 2,
+            "work.finished": 1,
+            "work.started": 1
+          },
+          "largest_record_bytes": 1843,
+          "physical_calls": 1,
+          "prepare_seconds_observed": 0.0016455599998153048,
+          "records": 11,
+          "retained_bytes": 8308,
+          "run_seconds_observed": 0.020620958999643335,
+          "value_statistics_held": {
+            "exact_identity_passes": 9,
+            "live_values": 1,
+            "owners": 1,
+            "resident_bytes": 28,
+            "sealed_values": 15,
+            "working_bytes": 0
+          },
+          "value_statistics_released": {
+            "exact_identity_passes": 9,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 15,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.02878962899922044,
+          0.022593269000935834,
+          0.021689213001081953,
+          0.023013018999336055,
+          0.0227136800003791
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 284002,
+        "tracemalloc_retained_bytes_at_return": 221906
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 22.33664486500129,
+        "mean_seconds": 21.98441618800025,
+        "median_seconds": 22.301369724000324,
+        "median_seconds_per_iteration": 22.301369724000324,
+        "minimum_seconds": 21.283731662999344,
+        "observation": {
+          "items": 1000,
+          "journal_limits": {
+            "bytes": 536870912,
+            "record_bytes": 4194304,
+            "records": 150000
+          },
+          "kinds": {
+            "instance.admitted": 1000,
+            "map.completed": 1,
+            "output.accepted": 1001,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 1001,
+            "work.finished": 1000,
+            "work.started": 1000
+          },
+          "largest_record_bytes": 134465,
+          "physical_calls": 1000,
+          "prepare_seconds_observed": 0.005780249999588705,
+          "records": 5006,
+          "retained_bytes": 4822341,
+          "run_seconds_observed": 22.285985938999147,
+          "value_statistics_held": {
+            "exact_identity_passes": 1008,
+            "live_values": 1000,
+            "owners": 1,
+            "resident_bytes": 28000,
+            "sealed_values": 4011,
+            "working_bytes": 0
+          },
+          "value_statistics_released": {
+            "exact_identity_passes": 1008,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 4011,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          22.33664486500129,
+          22.32245021000017,
+          21.677884478000124,
+          21.283731662999344,
+          22.301369724000324
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 16477916,
+        "tracemalloc_retained_bytes_at_return": 11820203
+      },
+      "case": "PERF02_map_1000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -17.393318734000786,
+          "baseline": 22.301369724000324,
+          "fractional_change": -0.7799215451453826,
+          "review_required": false,
+          "target": 4.908050989999538
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": -317773,
+          "baseline": 16477916,
+          "fractional_change": -0.019284780915256518,
+          "review_required": false,
+          "target": 16160143
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 5.051078680999126,
+        "mean_seconds": 4.943969104199641,
+        "median_seconds": 4.908050989999538,
+        "median_seconds_per_iteration": 4.908050989999538,
+        "minimum_seconds": 4.892310224000539,
+        "observation": {
+          "items": 1000,
+          "journal_limits": {
+            "bytes": 536870912,
+            "record_bytes": 4194304,
+            "records": 150000
+          },
+          "kinds": {
+            "instance.admitted": 1000,
+            "map.completed": 1,
+            "output.accepted": 1001,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 1001,
+            "work.finished": 1000,
+            "work.started": 1000
+          },
+          "largest_record_bytes": 134465,
+          "physical_calls": 1000,
+          "prepare_seconds_observed": 0.00639889400008542,
+          "records": 5006,
+          "retained_bytes": 4929341,
+          "run_seconds_observed": 4.878185993999068,
+          "value_statistics_held": {
+            "exact_identity_passes": 1008,
+            "live_values": 1000,
+            "owners": 1,
+            "resident_bytes": 28000,
+            "sealed_values": 4011,
+            "working_bytes": 0
+          },
+          "value_statistics_released": {
+            "exact_identity_passes": 1008,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 4011,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          5.051078680999126,
+          4.9007424999999785,
+          4.9676631259990245,
+          4.908050989999538,
+          4.892310224000539
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 16160143,
+        "tracemalloc_retained_bytes_at_return": 11298084
+      }
+    },
+    {
+      "baseline": {
+        "maximum_seconds": 2674.5763142260002,
+        "measurement_limit": "Heavy 10,000-item actual execution; no warmup or tracemalloc repetition. Separate 1,000-item allocation sample qualifies the same bounded window.",
+        "median_seconds": 2674.5763142260002,
+        "minimum_seconds": 2674.5763142260002,
+        "observation": {
+          "items": 10000,
+          "journal_limits": {
+            "bytes": 536870912,
+            "record_bytes": 4194304,
+            "records": 150000
+          },
+          "kinds": {
+            "instance.admitted": 10000,
+            "map.completed": 1,
+            "output.accepted": 10001,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 10001,
+            "work.finished": 10000,
+            "work.started": 10000
+          },
+          "largest_record_bytes": 1358467,
+          "physical_calls": 10000,
+          "prepare_seconds_observed": 0.045981891998962965,
+          "records": 50006,
+          "retained_bytes": 48332351,
+          "run_seconds_observed": 2674.3866982769996,
+          "value_statistics_held": {
+            "exact_identity_passes": 10008,
+            "live_values": 10000,
+            "owners": 1,
+            "resident_bytes": 280000,
+            "sealed_values": 40011,
+            "working_bytes": 0
+          },
+          "value_statistics_released": {
+            "exact_identity_passes": 10008,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 40011,
+            "working_bytes": 0
+          }
+        },
+        "process_peak_rss_kib": 204024,
+        "sample_count": 1,
+        "samples_seconds": [
+          2674.5763142260002
+        ],
+        "status": "measured"
+      },
+      "case": "PERF02_map_10000",
+      "measurement_exception": {
+        "evidence": [
+          "performance-map10000-baseline.json",
+          "performance-map10000-current.json",
+          "map10000-envelope-review.json"
+        ],
+        "qualified_invariants": [
+          "10000 physical calls",
+          "50006 journal facts",
+          "10008 owned exact identity passes",
+          "final aggregate publication under the same finite caps",
+          "zero live values, owners, resident bytes and working bytes after result close"
+        ],
+        "reason": "One expensive actual 10,000-command execution per revision. The baseline consumes about 45 minutes; repeated 1,000-command execution plus 10,000-item preparation/verification retains five timing samples. The heavy runs overlapped full regression and each other, so their elapsed/RSS values are descriptive completion observations, not a controlled speedup estimate.",
+        "timing_samples_per_revision": 1,
+        "tracemalloc": false,
+        "warmup": false
+      },
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -2337.932179716001,
+          "baseline": 2674.5763142260002,
+          "fractional_change": -0.8741317895027343,
+          "review_required": false,
+          "target": 336.6441345099993
+        },
+        "tracemalloc_peak_bytes": {
+          "status": "not_measured"
+        }
+      },
+      "review": [],
+      "target": {
+        "maximum_seconds": 336.6441345099993,
+        "measurement_limit": "Heavy 10,000-item actual execution; no warmup or tracemalloc repetition. Separate 1,000-item allocation sample qualifies the same bounded window.",
+        "median_seconds": 336.6441345099993,
+        "minimum_seconds": 336.6441345099993,
+        "observation": {
+          "items": 10000,
+          "journal_limits": {
+            "bytes": 536870912,
+            "record_bytes": 4194304,
+            "records": 150000
+          },
+          "kinds": {
+            "instance.admitted": 10000,
+            "map.completed": 1,
+            "output.accepted": 10001,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 10001,
+            "work.finished": 10000,
+            "work.started": 10000
+          },
+          "largest_record_bytes": 1358467,
+          "physical_calls": 10000,
+          "prepare_seconds_observed": 0.07733998699950462,
+          "records": 50006,
+          "retained_bytes": 49402351,
+          "run_seconds_observed": 336.3974743930012,
+          "value_statistics_held": {
+            "exact_identity_passes": 10008,
+            "live_values": 10000,
+            "owners": 1,
+            "resident_bytes": 280000,
+            "sealed_values": 40011,
+            "working_bytes": 0
+          },
+          "value_statistics_released": {
+            "exact_identity_passes": 10008,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 40011,
+            "working_bytes": 0
+          }
+        },
+        "process_peak_rss_kib": 216608,
+        "sample_count": 1,
+        "samples_seconds": [
+          336.6441345099993
+        ],
+        "status": "measured"
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 1.8496265640005731,
+        "mean_seconds": 1.6599322881997067,
+        "median_seconds": 1.6217902369990043,
+        "median_seconds_per_iteration": 1.6217902369990043,
+        "minimum_seconds": 1.5783833139994385,
+        "observation": {
+          "bytes": 4194304,
+          "owned_identity_passes": 7,
+          "owned_seal_operations": 12,
+          "provider_opens": 0,
+          "readers_after": 0,
+          "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+          "values_after_reader_result_close": {
+            "exact_identity_passes": 7,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 12,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          1.8496265640005731,
+          1.599026830999719,
+          1.650834494999799,
+          1.5783833139994385,
+          1.6217902369990043
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 48253905,
+        "tracemalloc_retained_bytes_at_return": 884803
+      },
+      "case": "PERF03_material_ram",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.037515023999731056,
+          "baseline": 1.6217902369990043,
+          "fractional_change": -0.023131859561042658,
+          "review_required": false,
+          "target": 1.5842752129992732
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 759610,
+          "baseline": 48253905,
+          "fractional_change": 0.015741938398560695,
+          "review_required": false,
+          "target": 49013515
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 1.645597598000677,
+        "mean_seconds": 1.5896797209996294,
+        "median_seconds": 1.5842752129992732,
+        "median_seconds_per_iteration": 1.5842752129992732,
+        "minimum_seconds": 1.523045017000186,
+        "observation": {
+          "bytes": 4194304,
+          "owned_identity_passes": 7,
+          "owned_seal_operations": 12,
+          "provider_opens": 0,
+          "readers_after": 0,
+          "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+          "values_after_reader_result_close": {
+            "exact_identity_passes": 7,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 12,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          1.523045017000186,
+          1.6264419099989027,
+          1.645597598000677,
+          1.569038866999108,
+          1.5842752129992732
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 49013515,
+        "tracemalloc_retained_bytes_at_return": 5600853
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 1.9287870099997235,
+        "mean_seconds": 1.7832502956003737,
+        "median_seconds": 1.726242018999983,
+        "median_seconds_per_iteration": 1.726242018999983,
+        "minimum_seconds": 1.6677499390007142,
+        "observation": {
+          "bytes": 4194304,
+          "owned_identity_passes": 7,
+          "owned_seal_operations": 12,
+          "provider_opens": 1,
+          "readers_after": 0,
+          "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+          "values_after_reader_result_close": {
+            "exact_identity_passes": 19,
+            "live_values": 2,
+            "owners": 1,
+            "resident_bytes": 3099,
+            "sealed_values": 29,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          1.9117855350013997,
+          1.6677499390007142,
+          1.6816869750000478,
+          1.9287870099997235,
+          1.726242018999983
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 48254665,
+        "tracemalloc_retained_bytes_at_return": 5239764
+      },
+      "case": "PERF03_material_retained",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.04707891699945321,
+          "baseline": 1.726242018999983,
+          "fractional_change": -0.027272489304093157,
+          "review_required": false,
+          "target": 1.6791631020005298
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 759545,
+          "baseline": 48254665,
+          "fractional_change": 0.015740343446586976,
+          "review_required": false,
+          "target": 49014210
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 1.7381913980007084,
+        "mean_seconds": 1.6802918476001651,
+        "median_seconds": 1.6791631020005298,
+        "median_seconds_per_iteration": 1.6791631020005298,
+        "minimum_seconds": 1.6125174819990207,
+        "observation": {
+          "bytes": 4194304,
+          "owned_identity_passes": 7,
+          "owned_seal_operations": 12,
+          "provider_opens": 1,
+          "readers_after": 0,
+          "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+          "values_after_reader_result_close": {
+            "exact_identity_passes": 19,
+            "live_values": 2,
+            "owners": 1,
+            "resident_bytes": 3099,
+            "sealed_values": 29,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          1.7367040240005736,
+          1.6791631020005298,
+          1.6348832319999929,
+          1.6125174819990207,
+          1.7381913980007084
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 49014210,
+        "tracemalloc_retained_bytes_at_return": 5673285
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 1.7906016999986605,
+        "mean_seconds": 1.641685060999953,
+        "median_seconds": 1.6929576610000368,
+        "median_seconds_per_iteration": 1.6929576610000368,
+        "minimum_seconds": 1.4305511910006317,
+        "observation": {
+          "bytes": 4194304,
+          "owned_identity_passes": 7,
+          "owned_seal_operations": 12,
+          "provider_opens": 0,
+          "readers_after": 0,
+          "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+          "values_after_reader_result_close": {
+            "exact_identity_passes": 7,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 12,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          1.591422818000865,
+          1.4305511910006317,
+          1.6929576610000368,
+          1.7906016999986605,
+          1.7028919349995704
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 48253994,
+        "tracemalloc_retained_bytes_at_return": 884693
+      },
+      "case": "PERF03_material_staged",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.1669705519998388,
+          "baseline": 1.6929576610000368,
+          "fractional_change": -0.09862653735900792,
+          "review_required": false,
+          "target": 1.525987109000198
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 759344,
+          "baseline": 48253994,
+          "fractional_change": 0.015736396866961936,
+          "review_required": false,
+          "target": 49013338
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 1.705841042999964,
+        "mean_seconds": 1.564609948999714,
+        "median_seconds": 1.525987109000198,
+        "median_seconds_per_iteration": 1.525987109000198,
+        "minimum_seconds": 1.4941602919989236,
+        "observation": {
+          "bytes": 4194304,
+          "owned_identity_passes": 7,
+          "owned_seal_operations": 12,
+          "provider_opens": 0,
+          "readers_after": 0,
+          "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+          "values_after_reader_result_close": {
+            "exact_identity_passes": 7,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 12,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          1.525987109000198,
+          1.4941602919989236,
+          1.505419711000286,
+          1.705841042999964,
+          1.591641589999199
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 49013338,
+        "tracemalloc_retained_bytes_at_return": 1407124
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.059667297999112634,
+        "mean_seconds": 0.057359528799861434,
+        "median_seconds": 0.05734301200027403,
+        "median_seconds_per_iteration": 0.05734301200027403,
+        "minimum_seconds": 0.05572258000029251,
+        "observation": {
+          "journal_limits": {
+            "bytes": 67108864,
+            "record_bytes": 1048576,
+            "records": 10000
+          },
+          "kinds": {
+            "output.accepted": 12,
+            "run.admitted": 4,
+            "run.finished": 4,
+            "run.started": 4,
+            "scope.completed": 4,
+            "work.consumer_finished": 3,
+            "work.finished": 1,
+            "work.joined": 3,
+            "work.started": 1
+          },
+          "largest_record_bytes": 1830,
+          "logical_results": 4,
+          "provider_calls": 1,
+          "records": 36,
+          "retained_bytes": 36231
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.059667297999112634,
+          0.05734301200027403,
+          0.056300759000805556,
+          0.057763994998822454,
+          0.05572258000029251
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 734306,
+        "tracemalloc_retained_bytes_at_return": 554099
+      },
+      "case": "PERF04_shared_acquisition",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.0045329889999266015,
+          "baseline": 0.05734301200027403,
+          "fractional_change": 0.07905041681286186,
+          "review_required": false,
+          "target": 0.06187600100020063
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 5427,
+          "baseline": 734306,
+          "fractional_change": 0.007390651853586924,
+          "review_required": false,
+          "target": 739733
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.06254824999996345,
+        "mean_seconds": 0.06156878860019788,
+        "median_seconds": 0.06187600100020063,
+        "median_seconds_per_iteration": 0.06187600100020063,
+        "minimum_seconds": 0.05927838400020846,
+        "observation": {
+          "journal_limits": {
+            "bytes": 67108864,
+            "record_bytes": 1048576,
+            "records": 10000
+          },
+          "kinds": {
+            "output.accepted": 12,
+            "run.admitted": 4,
+            "run.finished": 4,
+            "run.started": 4,
+            "scope.completed": 4,
+            "work.consumer_finished": 3,
+            "work.finished": 1,
+            "work.joined": 3,
+            "work.started": 1
+          },
+          "largest_record_bytes": 1944,
+          "logical_results": 4,
+          "provider_calls": 1,
+          "records": 36,
+          "retained_bytes": 37599
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.06254824999996345,
+          0.06187600100020063,
+          0.05927838400020846,
+          0.06169805500030634,
+          0.062443253000310506
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 739733,
+        "tracemalloc_retained_bytes_at_return": 605621
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.13317023499985225,
+        "mean_seconds": 0.09892783140021492,
+        "median_seconds": 0.09214280800006236,
+        "median_seconds_per_iteration": 0.09214280800006236,
+        "minimum_seconds": 0.08197364899933746,
+        "observation": {
+          "journal_limits": {
+            "bytes": 67108864,
+            "record_bytes": 1048576,
+            "records": 10000
+          },
+          "kinds": {
+            "output.accepted": 4,
+            "run.admitted": 4,
+            "run.finished": 4,
+            "run.started": 4,
+            "scope.completed": 4,
+            "work.consumer_finished": 3,
+            "work.finished": 1,
+            "work.joined": 3,
+            "work.started": 1
+          },
+          "largest_record_bytes": 1900,
+          "logical_results": 4,
+          "logical_sources": [
+            "benchmark.decode.0",
+            "benchmark.decode.1",
+            "benchmark.decode.2",
+            "benchmark.decode.3"
+          ],
+          "physical_calls": 1,
+          "records": 28,
+          "retained_bytes": 22603
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.10478768100074376,
+          0.09214280800006236,
+          0.0825647840010788,
+          0.13317023499985225,
+          0.08197364899933746
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 7600431,
+        "tracemalloc_retained_bytes_at_return": 824572
+      },
+      "case": "PERF04_shared_decode",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.011697771999024553,
+          "baseline": 0.09214280800006236,
+          "fractional_change": -0.12695263203848353,
+          "review_required": false,
+          "target": 0.0804450360010378
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 18227,
+          "baseline": 7600431,
+          "fractional_change": 0.0023981534731385627,
+          "review_required": false,
+          "target": 7618658
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.12367758000073081,
+        "mean_seconds": 0.08888025680025749,
+        "median_seconds": 0.0804450360010378,
+        "median_seconds_per_iteration": 0.0804450360010378,
+        "minimum_seconds": 0.07974677799938945,
+        "observation": {
+          "journal_limits": {
+            "bytes": 67108864,
+            "record_bytes": 1048576,
+            "records": 10000
+          },
+          "kinds": {
+            "output.accepted": 4,
+            "run.admitted": 4,
+            "run.finished": 4,
+            "run.started": 4,
+            "scope.completed": 4,
+            "work.consumer_finished": 3,
+            "work.finished": 1,
+            "work.joined": 3,
+            "work.started": 1
+          },
+          "largest_record_bytes": 2004,
+          "logical_results": 4,
+          "logical_sources": [
+            "benchmark.decode.0",
+            "benchmark.decode.1",
+            "benchmark.decode.2",
+            "benchmark.decode.3"
+          ],
+          "physical_calls": 1,
+          "records": 28,
+          "retained_bytes": 23019
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.08006744500016794,
+          0.07974677799938945,
+          0.08046444499996142,
+          0.12367758000073081,
+          0.0804450360010378
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 7618658,
+        "tracemalloc_retained_bytes_at_return": 763927
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 3.8645063160001882,
+        "mean_seconds": 3.7587588927995967,
+        "median_seconds": 3.7377296119993844,
+        "median_seconds_per_iteration": 3.7377296119993844,
+        "minimum_seconds": 3.614747236999392,
+        "observation": {
+          "diagnostic_codes": [],
+          "journal_limits": {
+            "bytes": 67108864,
+            "record_bytes": 1048576,
+            "records": 10000
+          },
+          "kinds": {
+            "output.accepted": 1,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 1,
+            "work.finished": 1,
+            "work.started": 1
+          },
+          "largest_record_bytes": 21208,
+          "max_bytes": 67108864,
+          "max_record_bytes": 1048576,
+          "max_records": 10000,
+          "observations": 15000,
+          "outcome": "succeeded",
+          "records": 7,
+          "retained_bytes": 24957,
+          "source_uses": 50
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          3.857030298000609,
+          3.8645063160001882,
+          3.7377296119993844,
+          3.7197810009984096,
+          3.614747236999392
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 33099605,
+        "tracemalloc_retained_bytes_at_return": 8458491
+      },
+      "case": "PERF05_large_acceptance",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.03080864999901678,
+          "baseline": 3.7377296119993844,
+          "fractional_change": -0.008242610674702238,
+          "review_required": false,
+          "target": 3.7069209620003676
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 29136,
+          "baseline": 33099605,
+          "fractional_change": 0.0008802521963630684,
+          "review_required": false,
+          "target": 33128741
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 3.8527559180001845,
+        "mean_seconds": 3.7080984548003473,
+        "median_seconds": 3.7069209620003676,
+        "median_seconds_per_iteration": 3.7069209620003676,
+        "minimum_seconds": 3.5685047040005884,
+        "observation": {
+          "diagnostic_codes": [],
+          "journal_limits": {
+            "bytes": 67108864,
+            "record_bytes": 1048576,
+            "records": 10000
+          },
+          "kinds": {
+            "output.accepted": 1,
+            "run.admitted": 1,
+            "run.finished": 1,
+            "run.started": 1,
+            "scope.completed": 1,
+            "work.finished": 1,
+            "work.started": 1
+          },
+          "largest_record_bytes": 21316,
+          "max_bytes": 67108864,
+          "max_record_bytes": 1048576,
+          "max_records": 10000,
+          "observations": 15000,
+          "outcome": "succeeded",
+          "records": 7,
+          "retained_bytes": 25065,
+          "source_uses": 50
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          3.5685047040005884,
+          3.8527559180001845,
+          3.734875154999827,
+          3.677435535000768,
+          3.7069209620003676
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 33128741,
+        "tracemalloc_retained_bytes_at_return": 8469766
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.29258897799991246,
+        "mean_seconds": 0.2716486953995627,
+        "median_seconds": 0.26716547299838567,
+        "median_seconds_per_iteration": 0.26716547299838567,
+        "minimum_seconds": 0.24476861999937682,
+        "observation": {
+          "archive_sha256": "78610ef03a73d268fab086367c5202500810be5fec63fe827305811d29fd70e7",
+          "cpu_slots": 4,
+          "deleted_record_ordinals": [
+            1,
+            18,
+            35,
+            52,
+            69,
+            86,
+            103,
+            120,
+            137,
+            154,
+            171,
+            188,
+            205,
+            222,
+            239,
+            256,
+            273,
+            290,
+            307,
+            324,
+            341,
+            358,
+            375,
+            392,
+            409,
+            426,
+            443,
+            460,
+            477,
+            494,
+            511,
+            528,
+            545,
+            562,
+            579,
+            596,
+            613,
+            630,
+            647,
+            664,
+            681,
+            698,
+            715,
+            732,
+            749,
+            766,
+            783,
+            800,
+            817,
+            834,
+            851,
+            868,
+            885,
+            902,
+            919,
+            936,
+            953,
+            970,
+            987
+          ],
+          "exported_records": 1000,
+          "input_bytes": 25098,
+          "input_sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78",
+          "journal_records": 76,
+          "member_names": [
+            "source.dbf",
+            "table.csv",
+            "preservation.json"
+          ],
+          "members": {
+            "preservation.json": {
+              "bytes": 1698,
+              "sha256": "62a1367ddc7eaed95087a3f3050e146403f2931d162d3d73d4e6a9582e441ec5"
+            },
+            "source.dbf": {
+              "bytes": 25098,
+              "sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78"
+            },
+            "table.csv": {
+              "bytes": 16901,
+              "sha256": "72c62995f1261a180ccc42abe11265ae369aff59684d08153c20f5beea3424fd"
+            }
+          },
+          "parse_slots": 4,
+          "physical_command_calls": {
+            "command.benchmark.formats_csv": 4,
+            "command.benchmark.formats_zip": 4
+          },
+          "physical_records": 1000,
+          "runs": 4,
+          "worker_slots": 4
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.26716547299838567,
+          0.28768389000106254,
+          0.2660365159990761,
+          0.24476861999937682,
+          0.29258897799991246
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 1933164,
+        "tracemalloc_retained_bytes_at_return": 1144930
+      },
+      "case": "PERF06_dbf_csv_zip_parallel",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.004087698998773703,
+          "baseline": 0.26716547299838567,
+          "fractional_change": -0.01530025176119372,
+          "review_required": false,
+          "target": 0.26307777399961196
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": -39976,
+          "baseline": 1933164,
+          "fractional_change": -0.02067905257908796,
+          "review_required": false,
+          "target": 1893188
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.4254085850006959,
+        "mean_seconds": 0.29496267159993295,
+        "median_seconds": 0.26307777399961196,
+        "median_seconds_per_iteration": 0.26307777399961196,
+        "minimum_seconds": 0.2490968639995117,
+        "observation": {
+          "archive_sha256": "78610ef03a73d268fab086367c5202500810be5fec63fe827305811d29fd70e7",
+          "cpu_slots": 4,
+          "deleted_record_ordinals": [
+            1,
+            18,
+            35,
+            52,
+            69,
+            86,
+            103,
+            120,
+            137,
+            154,
+            171,
+            188,
+            205,
+            222,
+            239,
+            256,
+            273,
+            290,
+            307,
+            324,
+            341,
+            358,
+            375,
+            392,
+            409,
+            426,
+            443,
+            460,
+            477,
+            494,
+            511,
+            528,
+            545,
+            562,
+            579,
+            596,
+            613,
+            630,
+            647,
+            664,
+            681,
+            698,
+            715,
+            732,
+            749,
+            766,
+            783,
+            800,
+            817,
+            834,
+            851,
+            868,
+            885,
+            902,
+            919,
+            936,
+            953,
+            970,
+            987
+          ],
+          "exported_records": 1000,
+          "input_bytes": 25098,
+          "input_sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78",
+          "journal_records": 76,
+          "member_names": [
+            "source.dbf",
+            "table.csv",
+            "preservation.json"
+          ],
+          "members": {
+            "preservation.json": {
+              "bytes": 1698,
+              "sha256": "62a1367ddc7eaed95087a3f3050e146403f2931d162d3d73d4e6a9582e441ec5"
+            },
+            "source.dbf": {
+              "bytes": 25098,
+              "sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78"
+            },
+            "table.csv": {
+              "bytes": 16901,
+              "sha256": "72c62995f1261a180ccc42abe11265ae369aff59684d08153c20f5beea3424fd"
+            }
+          },
+          "parse_slots": 4,
+          "physical_command_calls": {
+            "command.benchmark.formats_csv": 4,
+            "command.benchmark.formats_zip": 4
+          },
+          "physical_records": 1000,
+          "runs": 4,
+          "worker_slots": 4
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.26307777399961196,
+          0.28620932699959667,
+          0.2490968639995117,
+          0.4254085850006959,
+          0.2510208080002485
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 1893188,
+        "tracemalloc_retained_bytes_at_return": 1162496
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.27691458300068916,
+        "mean_seconds": 0.2515082185997016,
+        "median_seconds": 0.2459389529994951,
+        "median_seconds_per_iteration": 0.2459389529994951,
+        "minimum_seconds": 0.23976302799928817,
+        "observation": {
+          "archive_sha256": "78610ef03a73d268fab086367c5202500810be5fec63fe827305811d29fd70e7",
+          "cpu_slots": 1,
+          "deleted_record_ordinals": [
+            1,
+            18,
+            35,
+            52,
+            69,
+            86,
+            103,
+            120,
+            137,
+            154,
+            171,
+            188,
+            205,
+            222,
+            239,
+            256,
+            273,
+            290,
+            307,
+            324,
+            341,
+            358,
+            375,
+            392,
+            409,
+            426,
+            443,
+            460,
+            477,
+            494,
+            511,
+            528,
+            545,
+            562,
+            579,
+            596,
+            613,
+            630,
+            647,
+            664,
+            681,
+            698,
+            715,
+            732,
+            749,
+            766,
+            783,
+            800,
+            817,
+            834,
+            851,
+            868,
+            885,
+            902,
+            919,
+            936,
+            953,
+            970,
+            987
+          ],
+          "exported_records": 1000,
+          "input_bytes": 25098,
+          "input_sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78",
+          "journal_records": 76,
+          "member_names": [
+            "source.dbf",
+            "table.csv",
+            "preservation.json"
+          ],
+          "members": {
+            "preservation.json": {
+              "bytes": 1698,
+              "sha256": "62a1367ddc7eaed95087a3f3050e146403f2931d162d3d73d4e6a9582e441ec5"
+            },
+            "source.dbf": {
+              "bytes": 25098,
+              "sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78"
+            },
+            "table.csv": {
+              "bytes": 16901,
+              "sha256": "72c62995f1261a180ccc42abe11265ae369aff59684d08153c20f5beea3424fd"
+            }
+          },
+          "parse_slots": 1,
+          "physical_command_calls": {
+            "command.benchmark.formats_csv": 4,
+            "command.benchmark.formats_zip": 4
+          },
+          "physical_records": 1000,
+          "runs": 4,
+          "worker_slots": 1
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.27691458300068916,
+          0.25322749499900965,
+          0.24169703400002618,
+          0.2459389529994951,
+          0.23976302799928817
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 1762856,
+        "tracemalloc_retained_bytes_at_return": 1166660
+      },
+      "case": "PERF06_dbf_csv_zip_serial",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.00418763699963165,
+          "baseline": 0.2459389529994951,
+          "fractional_change": 0.01702714006284416,
+          "review_required": false,
+          "target": 0.25012658999912674
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": -82758,
+          "baseline": 1762856,
+          "fractional_change": -0.04694541130982905,
+          "review_required": false,
+          "target": 1680098
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.2681021270000201,
+        "mean_seconds": 0.25326655940007187,
+        "median_seconds": 0.25012658999912674,
+        "median_seconds_per_iteration": 0.25012658999912674,
+        "minimum_seconds": 0.24247168800138752,
+        "observation": {
+          "archive_sha256": "78610ef03a73d268fab086367c5202500810be5fec63fe827305811d29fd70e7",
+          "cpu_slots": 1,
+          "deleted_record_ordinals": [
+            1,
+            18,
+            35,
+            52,
+            69,
+            86,
+            103,
+            120,
+            137,
+            154,
+            171,
+            188,
+            205,
+            222,
+            239,
+            256,
+            273,
+            290,
+            307,
+            324,
+            341,
+            358,
+            375,
+            392,
+            409,
+            426,
+            443,
+            460,
+            477,
+            494,
+            511,
+            528,
+            545,
+            562,
+            579,
+            596,
+            613,
+            630,
+            647,
+            664,
+            681,
+            698,
+            715,
+            732,
+            749,
+            766,
+            783,
+            800,
+            817,
+            834,
+            851,
+            868,
+            885,
+            902,
+            919,
+            936,
+            953,
+            970,
+            987
+          ],
+          "exported_records": 1000,
+          "input_bytes": 25098,
+          "input_sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78",
+          "journal_records": 76,
+          "member_names": [
+            "source.dbf",
+            "table.csv",
+            "preservation.json"
+          ],
+          "members": {
+            "preservation.json": {
+              "bytes": 1698,
+              "sha256": "62a1367ddc7eaed95087a3f3050e146403f2931d162d3d73d4e6a9582e441ec5"
+            },
+            "source.dbf": {
+              "bytes": 25098,
+              "sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78"
+            },
+            "table.csv": {
+              "bytes": 16901,
+              "sha256": "72c62995f1261a180ccc42abe11265ae369aff59684d08153c20f5beea3424fd"
+            }
+          },
+          "parse_slots": 1,
+          "physical_command_calls": {
+            "command.benchmark.formats_csv": 4,
+            "command.benchmark.formats_zip": 4
+          },
+          "physical_records": 1000,
+          "runs": 4,
+          "worker_slots": 1
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.2627613940003357,
+          0.2428709979994892,
+          0.2681021270000201,
+          0.25012658999912674,
+          0.24247168800138752
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 1680098,
+        "tracemalloc_retained_bytes_at_return": 1091038
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.7545105219996913,
+        "mean_seconds": 0.697641955999643,
+        "median_seconds": 0.7095724529990548,
+        "median_seconds_per_iteration": 0.7095724529990548,
+        "minimum_seconds": 0.6048924549995718,
+        "observation": {
+          "input_bytes": 25098,
+          "input_sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78",
+          "output_sha256": "72c62995f1261a180ccc42abe11265ae369aff59684d08153c20f5beea3424fd",
+          "records": 1000,
+          "runs": 4
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.6048924549995718,
+          0.6806303720004507,
+          0.7386039779994462,
+          0.7545105219996913,
+          0.7095724529990548
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 41435829,
+        "tracemalloc_retained_bytes_at_return": 2447702
+      },
+      "case": "PERF06_dbf_parallel",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.030257081001764163,
+          "baseline": 0.7095724529990548,
+          "fractional_change": 0.04264128472558456,
+          "review_required": false,
+          "target": 0.739829534000819
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 228023,
+          "baseline": 41435829,
+          "fractional_change": 0.0055030394106511055,
+          "review_required": false,
+          "target": 41663852
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.9139268889994128,
+        "mean_seconds": 0.7296375956000702,
+        "median_seconds": 0.739829534000819,
+        "median_seconds_per_iteration": 0.739829534000819,
+        "minimum_seconds": 0.5884655270001531,
+        "observation": {
+          "input_bytes": 25098,
+          "input_sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78",
+          "output_sha256": "72c62995f1261a180ccc42abe11265ae369aff59684d08153c20f5beea3424fd",
+          "records": 1000,
+          "runs": 4
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.739829534000819,
+          0.6657929920002061,
+          0.74017303599976,
+          0.9139268889994128,
+          0.5884655270001531
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 41663852,
+        "tracemalloc_retained_bytes_at_return": 2502882
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.7616977830002725,
+        "mean_seconds": 0.6398184514004243,
+        "median_seconds": 0.614559048000956,
+        "median_seconds_per_iteration": 0.614559048000956,
+        "minimum_seconds": 0.5642884349999804,
+        "observation": {
+          "input_bytes": 25098,
+          "input_sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78",
+          "output_sha256": "72c62995f1261a180ccc42abe11265ae369aff59684d08153c20f5beea3424fd",
+          "records": 1000,
+          "runs": 4
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.602315207999709,
+          0.6562317830012034,
+          0.7616977830002725,
+          0.614559048000956,
+          0.5642884349999804
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 41435565,
+        "tracemalloc_retained_bytes_at_return": 2395460
+      },
+      "case": "PERF06_dbf_serial",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.02191738899819029,
+          "baseline": 0.614559048000956,
+          "fractional_change": 0.03566360151963168,
+          "review_required": false,
+          "target": 0.6364764369991462
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 228471,
+          "baseline": 41435565,
+          "fractional_change": 0.005513886440307982,
+          "review_required": false,
+          "target": 41664036
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.8066433889998734,
+        "mean_seconds": 0.6661802562000958,
+        "median_seconds": 0.6364764369991462,
+        "median_seconds_per_iteration": 0.6364764369991462,
+        "minimum_seconds": 0.5843789959999413,
+        "observation": {
+          "input_bytes": 25098,
+          "input_sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78",
+          "output_sha256": "72c62995f1261a180ccc42abe11265ae369aff59684d08153c20f5beea3424fd",
+          "records": 1000,
+          "runs": 4
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.6364764369991462,
+          0.7040789930015308,
+          0.5993234659999871,
+          0.8066433889998734,
+          0.5843789959999413
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 41664036,
+        "tracemalloc_retained_bytes_at_return": 2546971
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.02281544300058158,
+        "mean_seconds": 0.021421692200237884,
+        "median_seconds": 0.021102946000610245,
+        "median_seconds_per_iteration": 0.021102946000610245,
+        "minimum_seconds": 0.020044797000082326,
+        "observation": {
+          "cancelled": true,
+          "following": 3,
+          "independent": 2,
+          "value_statistics": {
+            "exact_identity_passes": 13,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 25,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.021102946000610245,
+          0.020044797000082326,
+          0.022166152999488986,
+          0.020979122000426287,
+          0.02281544300058158
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 379673,
+        "tracemalloc_retained_bytes_at_return": 335284
+      },
+      "case": "PERF07_concurrency_cancellation",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.0003686520012706751,
+          "baseline": 0.021102946000610245,
+          "fractional_change": -0.01746921976012328,
+          "review_required": false,
+          "target": 0.02073429399933957
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 27273,
+          "baseline": 379673,
+          "fractional_change": 0.0718328667037161,
+          "review_required": false,
+          "target": 406946
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.02234575499824132,
+        "mean_seconds": 0.02096834219955781,
+        "median_seconds": 0.02073429399933957,
+        "median_seconds_per_iteration": 0.02073429399933957,
+        "minimum_seconds": 0.020226354001351865,
+        "observation": {
+          "cancelled": true,
+          "following": 3,
+          "independent": 2,
+          "value_statistics": {
+            "exact_identity_passes": 13,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 25,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.020276379998904304,
+          0.02234575499824132,
+          0.020226354001351865,
+          0.021258927999951993,
+          0.02073429399933957
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 406946,
+        "tracemalloc_retained_bytes_at_return": 378906
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.07961819099909917,
+        "mean_seconds": 0.0629451323999092,
+        "median_seconds": 0.059047959999588784,
+        "median_seconds_per_iteration": 0.059047959999588784,
+        "minimum_seconds": 0.0557413650003582,
+        "observation": {
+          "cancelled_outcome": "unknown",
+          "following_status": "confirmed",
+          "independent": 2,
+          "pending_status": "unknown",
+          "physical_calls": 1,
+          "reserved_before_cancellation": {
+            "effective_hot_bytes": 4096,
+            "hot_bytes": 398,
+            "hot_receipts": 1,
+            "max_hot_bytes": 8192,
+            "max_hot_receipts": 10000,
+            "reserved_bytes": 3698,
+            "unknown_receipts": 1
+          },
+          "usage_after_following": {
+            "effective_hot_bytes": 5048,
+            "hot_bytes": 1400,
+            "hot_receipts": 2,
+            "max_hot_bytes": 8192,
+            "max_hot_receipts": 10000,
+            "reserved_bytes": 3648,
+            "unknown_receipts": 1
+          },
+          "value_statistics": {
+            "exact_identity_passes": 23,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 37,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0557413650003582,
+          0.05813485700127785,
+          0.062183288999221986,
+          0.059047959999588784,
+          0.07961819099909917
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 2768391,
+        "tracemalloc_retained_bytes_at_return": 628278
+      },
+      "case": "PERF07_effect_reservations",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.0014457889992627315,
+          "baseline": 0.059047959999588784,
+          "fractional_change": -0.024484994896907534,
+          "review_required": false,
+          "target": 0.05760217100032605
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": -8954,
+          "baseline": 2768391,
+          "fractional_change": -0.0032343697115039026,
+          "review_required": false,
+          "target": 2759437
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.087251341999945,
+        "mean_seconds": 0.06363778180020745,
+        "median_seconds": 0.05760217100032605,
+        "median_seconds_per_iteration": 0.05760217100032605,
+        "minimum_seconds": 0.05643933999999717,
+        "observation": {
+          "cancelled_outcome": "unknown",
+          "following_status": "confirmed",
+          "independent": 2,
+          "pending_status": "unknown",
+          "physical_calls": 1,
+          "reserved_before_cancellation": {
+            "effective_hot_bytes": 4096,
+            "hot_bytes": 398,
+            "hot_receipts": 1,
+            "max_hot_bytes": 8192,
+            "max_hot_receipts": 10000,
+            "reserved_bytes": 3698,
+            "unknown_receipts": 1
+          },
+          "usage_after_following": {
+            "effective_hot_bytes": 5048,
+            "hot_bytes": 1400,
+            "hot_receipts": 2,
+            "max_hot_bytes": 8192,
+            "max_hot_receipts": 10000,
+            "reserved_bytes": 3648,
+            "unknown_receipts": 1
+          },
+          "value_statistics": {
+            "exact_identity_passes": 23,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 37,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.05760217100032605,
+          0.05982645100084483,
+          0.057069604999924195,
+          0.05643933999999717,
+          0.087251341999945
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 2759437,
+        "tracemalloc_retained_bytes_at_return": 642180
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.8328868410007999,
+        "mean_seconds": 0.7650864430001093,
+        "median_seconds": 0.7547891300000629,
+        "median_seconds_per_iteration": 0.7547891300000629,
+        "minimum_seconds": 0.6973359529984009,
+        "observation": {
+          "emitted": 1000,
+          "journal_records": 1007,
+          "observer_dropped": 998,
+          "observer_queued": 8,
+          "outcome": "succeeded",
+          "retained": 64
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.7336649219996616,
+          0.7547891300000629,
+          0.8328868410007999,
+          0.8067553690016211,
+          0.6973359529984009
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 2815481,
+        "tracemalloc_retained_bytes_at_return": 2702717
+      },
+      "case": "PERF08_diagnostics_1000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.07622808400083159,
+          "baseline": 0.7547891300000629,
+          "fractional_change": 0.10099255669040337,
+          "review_required": false,
+          "target": 0.8310172140008945
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": -14168,
+          "baseline": 2815481,
+          "fractional_change": -0.005032177450318436,
+          "review_required": false,
+          "target": 2801313
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.9296930309992604,
+        "mean_seconds": 0.8549039837998862,
+        "median_seconds": 0.8310172140008945,
+        "median_seconds_per_iteration": 0.8310172140008945,
+        "minimum_seconds": 0.8144030159983231,
+        "observation": {
+          "emitted": 1000,
+          "journal_records": 1007,
+          "observer_dropped": 998,
+          "observer_queued": 8,
+          "outcome": "succeeded",
+          "retained": 64
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.8310172140008945,
+          0.8168489640011103,
+          0.9296930309992604,
+          0.8825576939998427,
+          0.8144030159983231
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 2801313,
+        "tracemalloc_retained_bytes_at_return": 2727475
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 7.95846732300015,
+        "mean_seconds": 7.795169554799941,
+        "median_seconds": 7.791796768000495,
+        "median_seconds_per_iteration": 7.791796768000495,
+        "minimum_seconds": 7.606508811000822,
+        "observation": {
+          "emitted": 10000,
+          "journal_records": 10007,
+          "observer_dropped": 9998,
+          "observer_queued": 8,
+          "outcome": "succeeded",
+          "retained": 64
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          7.844074655999066,
+          7.606508811000822,
+          7.775000215999171,
+          7.791796768000495,
+          7.95846732300015
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 21748714,
+        "tracemalloc_retained_bytes_at_return": 21643201
+      },
+      "case": "PERF08_diagnostics_10000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.004698963999544503,
+          "baseline": 7.791796768000495,
+          "fractional_change": 0.0006030655238394181,
+          "review_required": false,
+          "target": 7.796495732000039
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 429,
+          "baseline": 21748714,
+          "fractional_change": 1.9725304217987327e-05,
+          "review_required": false,
+          "target": 21749143
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 8.101565385999493,
+        "mean_seconds": 7.840686483000172,
+        "median_seconds": 7.796495732000039,
+        "median_seconds_per_iteration": 7.796495732000039,
+        "minimum_seconds": 7.552965595999922,
+        "observation": {
+          "emitted": 10000,
+          "journal_records": 10007,
+          "observer_dropped": 9998,
+          "observer_queued": 8,
+          "outcome": "succeeded",
+          "retained": 64
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          7.796495732000039,
+          8.101565385999493,
+          7.747583090000262,
+          7.552965595999922,
+          8.004822611001146
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 21749143,
+        "tracemalloc_retained_bytes_at_return": 21654726
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.1093914869998116,
+        "mean_seconds": 0.10074489699982223,
+        "median_seconds": 0.09727127999940421,
+        "median_seconds_per_iteration": 0.09727127999940421,
+        "minimum_seconds": 0.09318700500080013,
+        "observation": {
+          "package_bytes": 263262,
+          "package_files": 14,
+          "restored_confirmed": true,
+          "unknown_count": 0
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.09318700500080013,
+          0.09727127999940421,
+          0.10715938999965147,
+          0.09671532299944374,
+          0.1093914869998116
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 17366390,
+        "tracemalloc_retained_bytes_at_return": 466000
+      },
+      "case": "PERF09_recovery",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.0026117279994650744,
+          "baseline": 0.09727127999940421,
+          "fractional_change": 0.02684993966853393,
+          "review_required": false,
+          "target": 0.09988300799886929
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 68944,
+          "baseline": 17366390,
+          "fractional_change": 0.00396996727587023,
+          "review_required": false,
+          "target": 17435334
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.10328636899976118,
+        "mean_seconds": 0.09964818240005116,
+        "median_seconds": 0.09988300799886929,
+        "median_seconds_per_iteration": 0.09988300799886929,
+        "minimum_seconds": 0.09678496600099606,
+        "observation": {
+          "package_bytes": 263488,
+          "package_files": 14,
+          "restored_confirmed": true,
+          "unknown_count": 0
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.10328636899976118,
+          0.09988300799886929,
+          0.1010180590001255,
+          0.09726851000050374,
+          0.09678496600099606
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 17435334,
+        "tracemalloc_retained_bytes_at_return": 374147
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 1.6055984459999308,
+        "mean_seconds": 1.5619745851996414,
+        "median_seconds": 1.553535015998932,
+        "median_seconds_per_iteration": 1.553535015998932,
+        "minimum_seconds": 1.5467145279999386,
+        "observation": {
+          "created_overlays": 25,
+          "remaining_overlays": 0,
+          "value_statistics": {
+            "exact_identity_passes": 125,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 250,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          1.549681831998896,
+          1.5467145279999386,
+          1.6055984459999308,
+          1.554343104000509,
+          1.553535015998932
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 4309367,
+        "tracemalloc_retained_bytes_at_return": 237092
+      },
+      "case": "PERF10_overlay_lifetimes",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.13227729900063423,
+          "baseline": 1.553535015998932,
+          "fractional_change": 0.08514600420228002,
+          "review_required": false,
+          "target": 1.6858123149995663
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 50832,
+          "baseline": 4309367,
+          "fractional_change": 0.011795699925302255,
+          "review_required": false,
+          "target": 4360199
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 1.8485293020003155,
+        "mean_seconds": 1.724483689599947,
+        "median_seconds": 1.6858123149995663,
+        "median_seconds_per_iteration": 1.6858123149995663,
+        "minimum_seconds": 1.6561537640009192,
+        "observation": {
+          "created_overlays": 25,
+          "remaining_overlays": 0,
+          "value_statistics": {
+            "exact_identity_passes": 125,
+            "live_values": 0,
+            "owners": 0,
+            "resident_bytes": 0,
+            "sealed_values": 250,
+            "working_bytes": 0
+          }
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          1.8485293020003155,
+          1.6561537640009192,
+          1.7478023959993152,
+          1.6841206709996186,
+          1.6858123149995663
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 4360199,
+        "tracemalloc_retained_bytes_at_return": 246524
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.004301189999750932,
+        "mean_seconds": 0.0033131510001112472,
+        "median_seconds": 0.0030845309993310366,
+        "median_seconds_per_iteration": 0.0030845309993310366,
+        "minimum_seconds": 0.0029516230006265687,
+        "observation": {
+          "json_bytes": 10906,
+          "requested_limit": 10
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.003189728000506875,
+          0.004301189999750932,
+          0.0030845309993310366,
+          0.003038683000340825,
+          0.0029516230006265687
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 106956,
+        "tracemalloc_retained_bytes_at_return": 67226
+      },
+      "case": "action_description_page",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.0002441749984427588,
+          "baseline": 0.0030845309993310366,
+          "fractional_change": -0.07916114264882237,
+          "review_required": false,
+          "target": 0.0028403560008882778
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 3032,
+          "baseline": 106956,
+          "fractional_change": 0.028348105763117543,
+          "review_required": false,
+          "target": 109988
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.0029073149999021553,
+        "mean_seconds": 0.0028487040002801224,
+        "median_seconds": 0.0028403560008882778,
+        "median_seconds_per_iteration": 0.0028403560008882778,
+        "minimum_seconds": 0.002808197999911499,
+        "observation": {
+          "json_bytes": 11107,
+          "requested_limit": 10
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.002863380001144833,
+          0.0028403560008882778,
+          0.002808197999911499,
+          0.002824270999553846,
+          0.0029073149999021553
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 109988,
+        "tracemalloc_retained_bytes_at_return": 69202
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.012155104999692412,
+        "mean_seconds": 0.01141540759963391,
+        "median_seconds": 0.011189079999894602,
+        "median_seconds_per_iteration": 0.011189079999894602,
+        "minimum_seconds": 0.011140077000163728,
+        "observation": {
+          "capacity": 128,
+          "identity_index_entries": 128,
+          "max_bytes": 131072,
+          "omitted": 872,
+          "recent_omission_index_entries": 144,
+          "retained": 128,
+          "retained_bytes": 52370,
+          "submitted": 1000
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.012155104999692412,
+          0.011189079999894602,
+          0.01116571399870736,
+          0.011140077000163728,
+          0.011427061999711441
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 96586,
+        "tracemalloc_retained_bytes_at_return": 6512
+      },
+      "case": "bounded_diagnostics_1000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.00042112200026167557,
+          "baseline": 0.011189079999894602,
+          "fractional_change": 0.03763687454783078,
+          "review_required": false,
+          "target": 0.011610202000156278
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 0,
+          "baseline": 96586,
+          "fractional_change": 0.0,
+          "review_required": false,
+          "target": 96586
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.012627195999812102,
+        "mean_seconds": 0.011687720000190893,
+        "median_seconds": 0.011610202000156278,
+        "median_seconds_per_iteration": 0.011610202000156278,
+        "minimum_seconds": 0.011113366999779828,
+        "observation": {
+          "capacity": 128,
+          "identity_index_entries": 128,
+          "max_bytes": 131072,
+          "omitted": 872,
+          "recent_omission_index_entries": 144,
+          "retained": 128,
+          "retained_bytes": 52370,
+          "submitted": 1000
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.012627195999812102,
+          0.011336642000969732,
+          0.011751193000236526,
+          0.011113366999779828,
+          0.011610202000156278
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 96586,
+        "tracemalloc_retained_bytes_at_return": 6512
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.13072295200072404,
+        "mean_seconds": 0.12001636680033698,
+        "median_seconds": 0.11762173100032669,
+        "median_seconds_per_iteration": 0.11762173100032669,
+        "minimum_seconds": 0.11162573299952783,
+        "observation": {
+          "capacity": 128,
+          "identity_index_entries": 128,
+          "max_bytes": 131072,
+          "omitted": 9872,
+          "recent_omission_index_entries": 144,
+          "retained": 128,
+          "retained_bytes": 52370,
+          "submitted": 10000
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.11162573299952783,
+          0.11600748900127655,
+          0.1241039289998298,
+          0.11762173100032669,
+          0.13072295200072404
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 96667,
+        "tracemalloc_retained_bytes_at_return": 6512
+      },
+      "case": "bounded_diagnostics_10000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.009597983998901327,
+          "baseline": 0.11762173100032669,
+          "fractional_change": -0.08160043146172258,
+          "review_required": false,
+          "target": 0.10802374700142536
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 0,
+          "baseline": 96667,
+          "fractional_change": 0.0,
+          "review_required": false,
+          "target": 96667
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.13711625900032232,
+        "mean_seconds": 0.113466198000242,
+        "median_seconds": 0.10802374700142536,
+        "median_seconds_per_iteration": 0.10802374700142536,
+        "minimum_seconds": 0.10702253599993128,
+        "observation": {
+          "capacity": 128,
+          "identity_index_entries": 128,
+          "max_bytes": 131072,
+          "omitted": 9872,
+          "recent_omission_index_entries": 144,
+          "retained": 128,
+          "retained_bytes": 52370,
+          "submitted": 10000
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.13711625900032232,
+          0.10802374700142536,
+          0.10812511999938579,
+          0.10702253599993128,
+          0.10704332800014527
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 96667,
+        "tracemalloc_retained_bytes_at_return": 6512
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 1.2042879269993136,
+        "mean_seconds": 1.114554439200583,
+        "median_seconds": 1.1251718440016703,
+        "median_seconds_per_iteration": 1.1251718440016703,
+        "minimum_seconds": 0.9996018609999737,
+        "observation": {
+          "admissible": false,
+          "checks": 26,
+          "diagnostics": 1,
+          "max_bytes": 32768,
+          "max_commands": 25,
+          "status": "blocked",
+          "truncated": true
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          1.0958431650014973,
+          0.9996018609999737,
+          1.1251718440016703,
+          1.2042879269993136,
+          1.1478673990004609
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 16984701,
+        "tracemalloc_retained_bytes_at_return": 1110033
+      },
+      "case": "bounded_preflight_dense1000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.03631216300163942,
+          "baseline": 1.1251718440016703,
+          "fractional_change": -0.032272548584663587,
+          "review_required": false,
+          "target": 1.0888596810000308
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 930858,
+          "baseline": 16984701,
+          "fractional_change": 0.05480567482465543,
+          "review_required": false,
+          "target": 17915559
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 1.2014602870003728,
+        "mean_seconds": 1.1219088267996995,
+        "median_seconds": 1.0888596810000308,
+        "median_seconds_per_iteration": 1.0888596810000308,
+        "minimum_seconds": 1.0614314949998516,
+        "observation": {
+          "admissible": false,
+          "checks": 26,
+          "diagnostics": 1,
+          "max_bytes": 32768,
+          "max_commands": 25,
+          "status": "blocked",
+          "truncated": true
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          1.0888596810000308,
+          1.1900381599989487,
+          1.0677545109992934,
+          1.2014602870003728,
+          1.0614314949998516
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 17915559,
+        "tracemalloc_retained_bytes_at_return": 1017105
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.014093769999817596,
+        "mean_seconds": 0.013361810399510432,
+        "median_seconds": 0.013332570999409654,
+        "median_seconds_per_iteration": 0.013332570999409654,
+        "minimum_seconds": 0.012970197998583899,
+        "observation": {
+          "identity": "9b3a50d668a91770d2823cf4b5ecb0d496aa6e502e22e5a38fbe4562a4e01269",
+          "rows": 3000
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.013398869999946328,
+          0.013332570999409654,
+          0.012970197998583899,
+          0.013013642999794683,
+          0.014093769999817596
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 432772,
+        "tracemalloc_retained_bytes_at_return": 10251
+      },
+      "case": "dataframe_identity_3000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.00022610900123254396,
+          "baseline": 0.013332570999409654,
+          "fractional_change": 0.016959144732291747,
+          "review_required": false,
+          "target": 0.013558680000642198
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 96,
+          "baseline": 432772,
+          "fractional_change": 0.00022182581128169106,
+          "review_required": false,
+          "target": 432868
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.01442837299873645,
+        "mean_seconds": 0.013499744599903352,
+        "median_seconds": 0.013558680000642198,
+        "median_seconds_per_iteration": 0.013558680000642198,
+        "minimum_seconds": 0.012618228000064846,
+        "observation": {
+          "identity": "9b3a50d668a91770d2823cf4b5ecb0d496aa6e502e22e5a38fbe4562a4e01269",
+          "rows": 3000
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.014087502000620589,
+          0.01442837299873645,
+          0.013558680000642198,
+          0.012618228000064846,
+          0.012805939999452676
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 432868,
+        "tracemalloc_retained_bytes_at_return": 10347
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.07299005999993824,
+        "mean_seconds": 0.07236604919999082,
+        "median_seconds": 0.07242462400063232,
+        "median_seconds_per_iteration": 0.07242462400063232,
+        "minimum_seconds": 0.07168189100048039,
+        "observation": {
+          "identity": "1bdb1679b3aebdfd949f61f9a7d816be597bb06a02532b3f191337c8289215ca",
+          "rows": 3000
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.07168189100048039,
+          0.07187396900008025,
+          0.07299005999993824,
+          0.07285970199882286,
+          0.07242462400063232
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 501319,
+        "tracemalloc_retained_bytes_at_return": 3529
+      },
+      "case": "dataset_identity_3000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.0034449089998815907,
+          "baseline": 0.07242462400063232,
+          "fractional_change": -0.04756543851510384,
+          "review_required": false,
+          "target": 0.06897971500075073
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 0,
+          "baseline": 501319,
+          "fractional_change": 0.0,
+          "review_required": false,
+          "target": 501319
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.06984544300030393,
+        "mean_seconds": 0.06902099719991384,
+        "median_seconds": 0.06897971500075073,
+        "median_seconds_per_iteration": 0.06897971500075073,
+        "minimum_seconds": 0.06797205399925588,
+        "observation": {
+          "identity": "1bdb1679b3aebdfd949f61f9a7d816be597bb06a02532b3f191337c8289215ca",
+          "rows": 3000
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.06897971500075073,
+          0.06883049200041569,
+          0.06947728199884295,
+          0.06984544300030393,
+          0.06797205399925588
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 501319,
+        "tracemalloc_retained_bytes_at_return": 3529
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1000,
+        "maximum_seconds": 0.00010837199988600332,
+        "mean_seconds": 9.648039995227009e-05,
+        "median_seconds": 9.393099935550708e-05,
+        "median_seconds_per_iteration": 9.393099935550708e-08,
+        "minimum_seconds": 9.216800026479177e-05,
+        "observation": {
+          "code": "http.forbidden"
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          9.320900062448345e-05,
+          9.472199963056482e-05,
+          0.00010837199988600332,
+          9.393099935550708e-05,
+          9.216800026479177e-05
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 120,
+        "tracemalloc_retained_bytes_at_return": 0
+      },
+      "case": "error_lookup_1000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 4.4000080379191786e-07,
+          "baseline": 9.393099935550708e-05,
+          "fractional_change": 0.004684298121077331,
+          "review_required": false,
+          "target": 9.4371000159299e-05
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 0,
+          "baseline": 120,
+          "fractional_change": 0.0,
+          "review_required": false,
+          "target": 120
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1000,
+        "maximum_seconds": 9.519299965177197e-05,
+        "mean_seconds": 9.453779966861475e-05,
+        "median_seconds": 9.4371000159299e-05,
+        "median_seconds_per_iteration": 9.4371000159299e-08,
+        "minimum_seconds": 9.412100007466506e-05,
+        "observation": {
+          "code": "http.forbidden"
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          9.519299965177197e-05,
+          9.465199946134817e-05,
+          9.435199899598956e-05,
+          9.412100007466506e-05,
+          9.4371000159299e-05
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 120,
+        "tracemalloc_retained_bytes_at_return": 0
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.031027622999317828,
+        "mean_seconds": 0.0300906902000861,
+        "median_seconds": 0.030035928000870626,
+        "median_seconds_per_iteration": 0.030035928000870626,
+        "minimum_seconds": 0.029564372000095318,
+        "observation": {
+          "actions": 5,
+          "catalog_identity": "5e14333459f02b68d19eb7868f2a91c374d849fb67fceae07a0dc9734f051b5a",
+          "simple_command_system_refs": 35
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.029604923000078998,
+          0.031027622999317828,
+          0.030035928000870626,
+          0.030220605000067735,
+          0.029564372000095318
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 2841098,
+        "tracemalloc_retained_bytes_at_return": 337016
+      },
+      "case": "fixture_catalog_assembly",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.00057592900157033,
+          "baseline": 0.030035928000870626,
+          "fractional_change": -0.01917466980056804,
+          "review_required": false,
+          "target": 0.029459998999300296
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 24279,
+          "baseline": 2841098,
+          "fractional_change": 0.008545639749139241,
+          "review_required": false,
+          "target": 2865377
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.030900600000677514,
+        "mean_seconds": 0.029660161799984052,
+        "median_seconds": 0.029459998999300296,
+        "median_seconds_per_iteration": 0.029459998999300296,
+        "minimum_seconds": 0.029126710000127787,
+        "observation": {
+          "actions": 5,
+          "catalog_identity": "feeef6b5f357e79807ed4c3da3f43d3b81ed898860007127bc2731070bd2061a",
+          "simple_command_system_refs": 37
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.029126710000127787,
+          0.029459998999300296,
+          0.030900600000677514,
+          0.029596825001135585,
+          0.029216674998679082
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 2865377,
+        "tracemalloc_retained_bytes_at_return": 338472
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.009096849998968537,
+        "mean_seconds": 0.008702990199526538,
+        "median_seconds": 0.008888007998393732,
+        "median_seconds_per_iteration": 0.008888007998393732,
+        "minimum_seconds": 0.008186797000234947,
+        "observation": {
+          "bytes": 4194304,
+          "identity": "67c5f5e5c7c0c7d4c98239670bd7c3ad728fdaf354656abd1ef706165300f5f7"
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.009096849998968537,
+          0.008974266000222997,
+          0.008888007998393732,
+          0.008369029999812483,
+          0.008186797000234947
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 4398186,
+        "tracemalloc_retained_bytes_at_return": 4729
+      },
+      "case": "material_identity_4mib",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.00020356999812065624,
+          "baseline": 0.008888007998393732,
+          "fractional_change": -0.022903894568664433,
+          "review_required": false,
+          "target": 0.008684438000273076
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 0,
+          "baseline": 4398186,
+          "fractional_change": 0.0,
+          "review_required": false,
+          "target": 4398186
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.00976341600107844,
+        "mean_seconds": 0.008888467400174705,
+        "median_seconds": 0.008684438000273076,
+        "median_seconds_per_iteration": 0.008684438000273076,
+        "minimum_seconds": 0.008430666999629466,
+        "observation": {
+          "bytes": 4194304,
+          "identity": "67c5f5e5c7c0c7d4c98239670bd7c3ad728fdaf354656abd1ef706165300f5f7"
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.00976341600107844,
+          0.008665928999107564,
+          0.008430666999629466,
+          0.008897887000784976,
+          0.008684438000273076
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 4398186,
+        "tracemalloc_retained_bytes_at_return": 4729
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.7183807809997234,
+        "mean_seconds": 0.61040817480025,
+        "median_seconds": 0.5635877669992624,
+        "median_seconds_per_iteration": 0.5635877669992624,
+        "minimum_seconds": 0.5331355420003092,
+        "observation": {
+          "json_bytes": 54570,
+          "requested_limit": 10,
+          "total_scopes": 1001,
+          "total_tasks": 1000
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.7183807809997234,
+          0.5331355420003092,
+          0.5635877669992624,
+          0.7022411030011426,
+          0.5346956810008123
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 16984069,
+        "tracemalloc_retained_bytes_at_return": 979940
+      },
+      "case": "plan_page_dense1000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.11121074800030328,
+          "baseline": 0.5635877669992624,
+          "disposition": {
+            "absolute_seconds": 0.11121074800030328,
+            "baseline_median_seconds": 0.5635877669992624,
+            "baseline_peak_bytes": 16984069,
+            "baseline_range_seconds": [
+              0.5331355420003092,
+              0.7183807809997234
+            ],
+            "current_median_seconds": 0.6747985149995657,
+            "current_peak_bytes": 17914927,
+            "current_range_seconds": [
+              0.5854155460001493,
+              0.7153966170008061
+            ],
+            "decision": "accepted_measured_contract_cost",
+            "evidence": [
+              "performance-contracts-baseline.json",
+              "performance-contracts-current.json",
+              "prepared-plans.json",
+              "plan-metadata-review.json",
+              "../../../src/stratbox/sdk/client.py",
+              "../../../src/stratbox/sdk/machine.py",
+              "../../../src/stratbox/actions/plan/validation.py",
+              "../../../src/stratbox/actions/plan/seal.py",
+              "../../../src/stratbox/actions/plan/models.py"
+            ],
+            "fractional_increase": 0.19732640506451737,
+            "peak_fractional_increase": 0.05480771421736441,
+            "reason": "Accepted bounded full-plan verification and added sealed-policy cost. describe_plan verifies all 1,000 commands and 1,001 scopes before slicing the requested 10-item page. validate_plan adds policy-type, declared-port and qualified-method checks; original and normalized trees are fingerprinted with the eight policy fields and qualification flag. The output increases exactly 2,280 bytes (10 x 228), establishing the page-size cause but not isolating the entire 111.211 ms latency increase. The timing ranges overlap; the observed +19.73% median remains a real recorded cost, not dismissed as noise."
+          },
+          "fractional_change": 0.19732640506451737,
+          "review_required": true,
+          "target": 0.6747985149995657
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 930858,
+          "baseline": 16984069,
+          "fractional_change": 0.05480771421736452,
+          "review_required": false,
+          "target": 17914927
+        }
+      },
+      "review": [
+        "plan_page_dense1000/median_seconds"
+      ],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.7153966170008061,
+        "mean_seconds": 0.660066401199947,
+        "median_seconds": 0.6747985149995657,
+        "median_seconds_per_iteration": 0.6747985149995657,
+        "minimum_seconds": 0.5854155460001493,
+        "observation": {
+          "json_bytes": 56850,
+          "requested_limit": 10,
+          "total_scopes": 1001,
+          "total_tasks": 1000
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.7116093639997416,
+          0.5854155460001493,
+          0.7153966170008061,
+          0.6131119639994722,
+          0.6747985149995657
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 17914927,
+        "tracemalloc_retained_bytes_at_return": 984548
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.009899569999106461,
+        "mean_seconds": 0.00957278959976975,
+        "median_seconds": 0.00954015299976163,
+        "median_seconds_per_iteration": 0.00954015299976163,
+        "minimum_seconds": 0.009292923999964842,
+        "observation": {
+          "json_bytes": 5162,
+          "requested_limit": 10
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.009292923999964842,
+          0.009417077999387402,
+          0.009714223000628408,
+          0.009899569999106461,
+          0.00954015299976163
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 167005,
+        "tracemalloc_retained_bytes_at_return": 33689
+      },
+      "case": "plan_page_map10000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.00035958000080427155,
+          "baseline": 0.00954015299976163,
+          "fractional_change": 0.03769121950279581,
+          "review_required": false,
+          "target": 0.009899733000565902
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 280,
+          "baseline": 167005,
+          "fractional_change": 0.0016765965090865542,
+          "review_required": false,
+          "target": 167285
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.01424238799882005,
+        "mean_seconds": 0.010753290799402748,
+        "median_seconds": 0.009899733000565902,
+        "median_seconds_per_iteration": 0.009899733000565902,
+        "minimum_seconds": 0.009778350999113172,
+        "observation": {
+          "json_bytes": 5162,
+          "requested_limit": 10
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.009899733000565902,
+          0.009851428998445044,
+          0.009778350999113172,
+          0.009994553000069573,
+          0.01424238799882005
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 167285,
+        "tracemalloc_retained_bytes_at_return": 33401
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 1.164651862998653,
+        "mean_seconds": 1.0860828477994802,
+        "median_seconds": 1.0980651909994776,
+        "median_seconds_per_iteration": 1.0980651909994776,
+        "minimum_seconds": 0.9841201489998639,
+        "observation": {
+          "admissible": true,
+          "checks": 1001,
+          "diagnostics": 0,
+          "status": "conditional",
+          "truncated": false
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          1.164651862998653,
+          1.0424024820003979,
+          1.141174553999008,
+          0.9841201489998639,
+          1.0980651909994776
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 16984389,
+        "tracemalloc_retained_bytes_at_return": 1295856
+      },
+      "case": "preflight_dense1000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.028871926999272546,
+          "baseline": 1.0980651909994776,
+          "fractional_change": 0.0262934543740457,
+          "review_required": false,
+          "target": 1.1269371179987502
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 930858,
+          "baseline": 16984389,
+          "fractional_change": 0.05480668159449245,
+          "review_required": false,
+          "target": 17915247
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 1.2777340639986505,
+        "mean_seconds": 1.1624877103990001,
+        "median_seconds": 1.1269371179987502,
+        "median_seconds_per_iteration": 1.1269371179987502,
+        "minimum_seconds": 1.0746821759985323,
+        "observation": {
+          "admissible": true,
+          "checks": 1001,
+          "diagnostics": 0,
+          "status": "conditional",
+          "truncated": false
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          1.1269371179987502,
+          1.2777340639986505,
+          1.1248428779999813,
+          1.2082423159990867,
+          1.0746821759985323
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 17915247,
+        "tracemalloc_retained_bytes_at_return": 1203032
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.05612831599864876,
+        "mean_seconds": 0.05574449779996939,
+        "median_seconds": 0.05565395600024203,
+        "median_seconds_per_iteration": 0.05565395600024203,
+        "minimum_seconds": 0.055530371000713785,
+        "observation": {
+          "admissible": true,
+          "checks": 2,
+          "diagnostics": 0,
+          "status": "conditional",
+          "truncated": false
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.05587550800009922,
+          0.05565395600024203,
+          0.05553433800014318,
+          0.055530371000713785,
+          0.05612831599864876
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 167325,
+        "tracemalloc_retained_bytes_at_return": 26298
+      },
+      "case": "preflight_map10000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.0016406819995609112,
+          "baseline": 0.05565395600024203,
+          "fractional_change": 0.029480060672664062,
+          "review_required": false,
+          "target": 0.057294637999802944
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 280,
+          "baseline": 167325,
+          "fractional_change": 0.0016733901090691767,
+          "review_required": false,
+          "target": 167605
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.058121767000557156,
+        "mean_seconds": 0.05731775699969148,
+        "median_seconds": 0.057294637999802944,
+        "median_seconds_per_iteration": 0.057294637999802944,
+        "minimum_seconds": 0.05621427000005497,
+        "observation": {
+          "admissible": true,
+          "checks": 2,
+          "diagnostics": 0,
+          "status": "conditional",
+          "truncated": false
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.057866014998580795,
+          0.057294637999802944,
+          0.05621427000005497,
+          0.058121767000557156,
+          0.05709209499946155
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 167605,
+        "tracemalloc_retained_bytes_at_return": 26194
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.0017995220005104784,
+        "mean_seconds": 0.0016616621996945469,
+        "median_seconds": 0.0016148359991348116,
+        "median_seconds_per_iteration": 0.0016148359991348116,
+        "minimum_seconds": 0.0015550269999948796,
+        "observation": {
+          "identity": "e4fd73250047a2e8e0e0475a259d778aff6481bbc65e0215a04a4373d120dfc6",
+          "root_scopes": 3,
+          "root_tasks": 2,
+          "scope_contract_available": true,
+          "scope_system_refs": 28,
+          "template_scopes": 0,
+          "template_tasks": 0
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0017496769996796502,
+          0.0017995220005104784,
+          0.0015892489991529146,
+          0.0016148359991348116,
+          0.0015550269999948796
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 86514,
+        "tracemalloc_retained_bytes_at_return": 53740
+      },
+      "case": "prepare_chain",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.0001233080001838971,
+          "baseline": 0.0016148359991348116,
+          "fractional_change": 0.07635945709035619,
+          "review_required": false,
+          "target": 0.0017381439993187087
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 2126,
+          "baseline": 86514,
+          "fractional_change": 0.024574057377996623,
+          "review_required": false,
+          "target": 88640
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.0021378839992394205,
+        "mean_seconds": 0.0017922775994520634,
+        "median_seconds": 0.0017381439993187087,
+        "median_seconds_per_iteration": 0.0017381439993187087,
+        "minimum_seconds": 0.001647859000513563,
+        "observation": {
+          "identity": "d486c608c92deb6bb654deb639fec5a28085710f8f340a442e1f967ac2025910",
+          "root_scopes": 3,
+          "root_tasks": 2,
+          "scope_contract_available": true,
+          "scope_system_refs": 30,
+          "template_scopes": 0,
+          "template_tasks": 0
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0016648749988235068,
+          0.0017726259993651183,
+          0.0017381439993187087,
+          0.0021378839992394205,
+          0.001647859000513563
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 88640,
+        "tracemalloc_retained_bytes_at_return": 53796
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.0007592510009999387,
+        "mean_seconds": 0.0007119707999663661,
+        "median_seconds": 0.0007300580000446644,
+        "median_seconds_per_iteration": 0.0007300580000446644,
+        "minimum_seconds": 0.0006140549994597677,
+        "observation": {
+          "identity": "418fbd511df62636775704c659ab612dbd69c0506ce22ac64e5987f05c66af21",
+          "root_scopes": 1,
+          "root_tasks": 1,
+          "scope_contract_available": true,
+          "scope_system_refs": 35,
+          "template_scopes": 0,
+          "template_tasks": 0
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0007592510009999387,
+          0.0007565369996882509,
+          0.0006140549994597677,
+          0.0007300580000446644,
+          0.0006999529996392084
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 43630,
+        "tracemalloc_retained_bytes_at_return": 31426
+      },
+      "case": "prepare_direct",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 2.9098999220877886e-05,
+          "baseline": 0.0007300580000446644,
+          "fractional_change": 0.039858475928073706,
+          "review_required": false,
+          "target": 0.0007591569992655423
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 1391,
+          "baseline": 43630,
+          "fractional_change": 0.0318817327526931,
+          "review_required": false,
+          "target": 45021
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.0009257069996237988,
+        "mean_seconds": 0.0007924611996713793,
+        "median_seconds": 0.0007591569992655423,
+        "median_seconds_per_iteration": 0.0007591569992655423,
+        "minimum_seconds": 0.0006746309991285671,
+        "observation": {
+          "identity": "82dd4f1bfb3c69661d4fadc34f3612d713848a3eff6a9c60f587713dae29434a",
+          "root_scopes": 1,
+          "root_tasks": 1,
+          "scope_contract_available": true,
+          "scope_system_refs": 37,
+          "template_scopes": 0,
+          "template_tasks": 0
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0007565929990960285,
+          0.0007591569992655423,
+          0.0006746309991285671,
+          0.0009257069996237988,
+          0.0008462180012429599
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 45021,
+        "tracemalloc_retained_bytes_at_return": 31714
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.0012853259995608823,
+        "mean_seconds": 0.0012057507999998051,
+        "median_seconds": 0.0012060369990649633,
+        "median_seconds_per_iteration": 0.0012060369990649633,
+        "minimum_seconds": 0.0011474599996290635,
+        "observation": {
+          "identity": "536d01239deb7ef1a0ab6674fadc164eeee72800f64146cb71d65c3dd16312e3",
+          "root_scopes": 1,
+          "root_tasks": 1,
+          "scope_contract_available": true,
+          "scope_system_refs": 31,
+          "template_scopes": 1,
+          "template_tasks": 1
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0012853259995608823,
+          0.0012060369990649633,
+          0.0011474599996290635,
+          0.001217524000821868,
+          0.0011724070009222487
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 50009,
+        "tracemalloc_retained_bytes_at_return": 38612
+      },
+      "case": "prepare_map1",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 2.4126000425894745e-05,
+          "baseline": 0.0012060369990649633,
+          "fractional_change": 0.020004361760542634,
+          "review_required": false,
+          "target": 0.001230162999490858
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 1487,
+          "baseline": 50009,
+          "fractional_change": 0.029734647763402587,
+          "review_required": false,
+          "target": 51496
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.001447107999410946,
+        "mean_seconds": 0.0012706898003671085,
+        "median_seconds": 0.001230162999490858,
+        "median_seconds_per_iteration": 0.001230162999490858,
+        "minimum_seconds": 0.0011904430011782097,
+        "observation": {
+          "identity": "2c1ed32e51c9880a0f467a5b565912708f99fde4a270aa65f69fd54dd834c387",
+          "root_scopes": 1,
+          "root_tasks": 1,
+          "scope_contract_available": true,
+          "scope_system_refs": 33,
+          "template_scopes": 1,
+          "template_tasks": 1
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.001289052001084201,
+          0.001447107999410946,
+          0.001196683000671328,
+          0.001230162999490858,
+          0.0011904430011782097
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 51496,
+        "tracemalloc_retained_bytes_at_return": 39012
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.005093339999802993,
+        "mean_seconds": 0.005047591999755241,
+        "median_seconds": 0.005049014000178431,
+        "median_seconds_per_iteration": 0.005049014000178431,
+        "minimum_seconds": 0.005009344999052701,
+        "observation": {
+          "identity": "449e46cf122528ec6d928bd0dddc059de6f81beb86168afbc2623552482d8172",
+          "root_scopes": 1,
+          "root_tasks": 1,
+          "scope_contract_available": true,
+          "scope_system_refs": 31,
+          "template_scopes": 1,
+          "template_tasks": 1
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.005009344999052701,
+          0.005059159000666114,
+          0.005027101999075967,
+          0.005049014000178431,
+          0.005093339999802993
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 261538,
+        "tracemalloc_retained_bytes_at_return": 46412
+      },
+      "case": "prepare_map1000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.00017607300105737522,
+          "baseline": 0.005049014000178431,
+          "fractional_change": 0.03487274962025315,
+          "review_required": false,
+          "target": 0.005225087001235806
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": -88,
+          "baseline": 261538,
+          "fractional_change": -0.00033647118200796824,
+          "review_required": false,
+          "target": 261450
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.005726077999497647,
+        "mean_seconds": 0.005323871799919289,
+        "median_seconds": 0.005225087001235806,
+        "median_seconds_per_iteration": 0.005225087001235806,
+        "minimum_seconds": 0.005067852000138373,
+        "observation": {
+          "identity": "427e261a8cad4f3c74ef4d5e7bfacc35f9f7ca4af68b0cbb63ba350c8d7d1cb6",
+          "root_scopes": 1,
+          "root_tasks": 1,
+          "scope_contract_available": true,
+          "scope_system_refs": 33,
+          "template_scopes": 1,
+          "template_tasks": 1
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.005726077999497647,
+          0.005458487999931094,
+          0.005141853998793522,
+          0.005067852000138373,
+          0.005225087001235806
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 261450,
+        "tracemalloc_retained_bytes_at_return": 46812
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.11550886399891169,
+        "mean_seconds": 0.06975197039973864,
+        "median_seconds": 0.04632871499961766,
+        "median_seconds_per_iteration": 0.04632871499961766,
+        "minimum_seconds": 0.04067246900012833,
+        "observation": {
+          "identity": "9f210fb835af03993efd4e837767e7ed90ebb49936f2a0cb1015472e7e9b2ca7",
+          "root_scopes": 1,
+          "root_tasks": 1,
+          "scope_contract_available": true,
+          "scope_system_refs": 31,
+          "template_scopes": 1,
+          "template_tasks": 1
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.04067246900012833,
+          0.11550886399891169,
+          0.04632871499961766,
+          0.04083308900044358,
+          0.10541671499959193
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 2440722,
+        "tracemalloc_retained_bytes_at_return": 118412
+      },
+      "case": "prepare_map10000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.003244204999646172,
+          "baseline": 0.04632871499961766,
+          "fractional_change": -0.07002579285164602,
+          "review_required": false,
+          "target": 0.04308450999997149
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": -88,
+          "baseline": 2440722,
+          "fractional_change": -3.6054905064976676e-05,
+          "review_required": false,
+          "target": 2440634
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.12254741899960209,
+        "mean_seconds": 0.07298772960020869,
+        "median_seconds": 0.04308450999997149,
+        "median_seconds_per_iteration": 0.04308450999997149,
+        "minimum_seconds": 0.041309950000140816,
+        "observation": {
+          "identity": "12586b0bd71c42b5241c7e396d675b631e8b4c15be211862fa948341572bd299",
+          "root_scopes": 1,
+          "root_tasks": 1,
+          "scope_contract_available": true,
+          "scope_system_refs": 33,
+          "template_scopes": 1,
+          "template_tasks": 1
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.041949698999815155,
+          0.12254741899960209,
+          0.04308450999997149,
+          0.041309950000140816,
+          0.11604707000151393
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 2440634,
+        "tracemalloc_retained_bytes_at_return": 118812
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.09931030799998553,
+        "mean_seconds": 0.0953816318000463,
+        "median_seconds": 0.09642757199981133,
+        "median_seconds_per_iteration": 0.09642757199981133,
+        "minimum_seconds": 0.09116643400011526,
+        "observation": {
+          "identity": "d22fb38f60d7407972dd12d1a305517e7476fe0a1ee7f122f0183ecfddaae622",
+          "rows": 3000
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.09707315900050162,
+          0.09642757199981133,
+          0.09931030799998553,
+          0.0929306859998178,
+          0.09116643400011526
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 1079509,
+        "tracemalloc_retained_bytes_at_return": 19761
+      },
+      "case": "processing_identity_3000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.005441837000034866,
+          "baseline": 0.09642757199981133,
+          "fractional_change": -0.05643445009737996,
+          "review_required": false,
+          "target": 0.09098573499977647
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 0,
+          "baseline": 1079509,
+          "fractional_change": 0.0,
+          "review_required": false,
+          "target": 1079509
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.09229157400113763,
+        "mean_seconds": 0.09108470239989401,
+        "median_seconds": 0.09098573499977647,
+        "median_seconds_per_iteration": 0.09098573499977647,
+        "minimum_seconds": 0.08934503499949642,
+        "observation": {
+          "identity": "d22fb38f60d7407972dd12d1a305517e7476fe0a1ee7f122f0183ecfddaae622",
+          "rows": 3000
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.08934503499949642,
+          0.09229157400113763,
+          0.09216429499974765,
+          0.09098573499977647,
+          0.09063687299931189
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 1079509,
+        "tracemalloc_retained_bytes_at_return": 19761
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 3.357999958097935e-05,
+        "mean_seconds": 1.7906799985212275e-05,
+        "median_seconds": 1.4070999895920977e-05,
+        "median_seconds_per_iteration": 1.4070999895920977e-05,
+        "minimum_seconds": 1.2778999007423408e-05,
+        "observation": null,
+        "sample_count": 5,
+        "samples_seconds": [
+          1.6304000382660888e-05,
+          3.357999958097935e-05,
+          1.4070999895920977e-05,
+          1.2800001059076749e-05,
+          1.2778999007423408e-05
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 400,
+        "tracemalloc_retained_bytes_at_return": 225
+      },
+      "case": "scope_diagnostic_identity_chain",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -3.9999576983973384e-08,
+          "baseline": 1.4070999895920977e-05,
+          "fractional_change": -0.0028426961324595564,
+          "review_required": false,
+          "target": 1.4031000318937004e-05
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 0,
+          "baseline": 400,
+          "fractional_change": 0.0,
+          "review_required": false,
+          "target": 400
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 1.7917000150191598e-05,
+        "mean_seconds": 1.4680199819849804e-05,
+        "median_seconds": 1.4031000318937004e-05,
+        "median_seconds_per_iteration": 1.4031000318937004e-05,
+        "minimum_seconds": 1.3470998965203762e-05,
+        "observation": null,
+        "sample_count": 5,
+        "samples_seconds": [
+          1.7917000150191598e-05,
+          1.4432000170927495e-05,
+          1.3549999493989162e-05,
+          1.4031000318937004e-05,
+          1.3470998965203762e-05
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 400,
+        "tracemalloc_retained_bytes_at_return": 225
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 8.868300028552767e-05,
+        "mean_seconds": 7.330920016102027e-05,
+        "median_seconds": 6.945300083316397e-05,
+        "median_seconds_per_iteration": 6.945300083316397e-05,
+        "minimum_seconds": 6.422600017685909e-05,
+        "observation": {
+          "identity": "62fc9573ee0fb55336ce8b98680e7b3a6aca6c3b2bb4c519273a06500eae71aa",
+          "resolved_contract_available": true
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          8.868300028552767e-05,
+          7.674399967072532e-05,
+          6.945300083316397e-05,
+          6.743999983882532e-05,
+          6.422600017685909e-05
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 10478,
+        "tracemalloc_retained_bytes_at_return": 6401
+      },
+      "case": "scope_fingerprint_chain",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 1.8629998521646485e-06,
+          "baseline": 6.945300083316397e-05,
+          "fractional_change": 0.026823892845751048,
+          "review_required": false,
+          "target": 7.131600068532862e-05
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 0,
+          "baseline": 10478,
+          "fractional_change": 0.0,
+          "review_required": false,
+          "target": 10478
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.00011529300172696821,
+        "mean_seconds": 7.802260042808485e-05,
+        "median_seconds": 7.131600068532862e-05,
+        "median_seconds_per_iteration": 7.131600068532862e-05,
+        "minimum_seconds": 6.566799856955186e-05,
+        "observation": {
+          "identity": "2dfaf5368dedb4aa0297fe7e8b3cb1165ff2a16195920397df82270502044288",
+          "resolved_contract_available": true
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.00011529300172696821,
+          7.161699977586977e-05,
+          7.131600068532862e-05,
+          6.621900138270576e-05,
+          6.566799856955186e-05
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 10478,
+        "tracemalloc_retained_bytes_at_return": 6401
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.4515685749993281,
+        "mean_seconds": 0.4047827165999479,
+        "median_seconds": 0.3949387700013176,
+        "median_seconds_per_iteration": 0.3949387700013176,
+        "minimum_seconds": 0.38182610599869804,
+        "observation": {
+          "actions": 105,
+          "catalog_identity": "bf153888a75d5e58d7ebbfa5109b3f7834ed3b1e5ff5dd2c781903938da55e4c",
+          "domains": 5,
+          "errors": 2080
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.39194603900068614,
+          0.3949387700013176,
+          0.38182610599869804,
+          0.40363409299970954,
+          0.4515685749993281
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 40495858,
+        "tracemalloc_retained_bytes_at_return": 1054258
+      },
+      "case": "standard_catalog_assembly",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.021845356000994798,
+          "baseline": 0.3949387700013176,
+          "fractional_change": -0.055313272993993266,
+          "review_required": false,
+          "target": 0.3730934140003228
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 206002,
+          "baseline": 40495858,
+          "fractional_change": 0.005086989390371726,
+          "review_required": false,
+          "target": 40701860
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.4706737680007791,
+        "mean_seconds": 0.3929104799997731,
+        "median_seconds": 0.3730934140003228,
+        "median_seconds_per_iteration": 0.3730934140003228,
+        "minimum_seconds": 0.35843417499927455,
+        "observation": {
+          "actions": 105,
+          "catalog_identity": "bf4bbc141c66124f00818c84566ddbe9dc8c8bd036ee0e0bbeece78389ac66fd",
+          "domains": 5,
+          "errors": 2085
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          0.3730934140003228,
+          0.35843417499927455,
+          0.4706737680007791,
+          0.39026146399919526,
+          0.37208957899929374
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 40701860,
+        "tracemalloc_retained_bytes_at_return": 1082882
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 2.525962994999645,
+        "mean_seconds": 2.4411293021999882,
+        "median_seconds": 2.446702668999933,
+        "median_seconds_per_iteration": 2.446702668999933,
+        "minimum_seconds": 2.373579867000444,
+        "observation": {
+          "externally_retained_plans": 3,
+          "observed_peak_snapshot_entries": 5,
+          "snapshots_after_release": 1,
+          "snapshots_with_three_live_plans": 4,
+          "temporary_definitions": 40,
+          "weak_registry": true
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          2.373579867000444,
+          2.525962994999645,
+          2.4730513869999413,
+          2.446702668999933,
+          2.386349592999977
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 3969640,
+        "tracemalloc_retained_bytes_at_return": 3088
+      },
+      "case": "temporary_overlay_lifecycle_40",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.05736991099911393,
+          "baseline": 2.446702668999933,
+          "fractional_change": -0.023447847474888865,
+          "review_required": false,
+          "target": 2.389332758000819
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 39649,
+          "baseline": 3969640,
+          "fractional_change": 0.00998805937062303,
+          "review_required": false,
+          "target": 4009289
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 2.4792890770004306,
+        "mean_seconds": 2.404554386200471,
+        "median_seconds": 2.389332758000819,
+        "median_seconds_per_iteration": 2.389332758000819,
+        "minimum_seconds": 2.3499457119996805,
+        "observation": {
+          "externally_retained_plans": 3,
+          "observed_peak_snapshot_entries": 5,
+          "snapshots_after_release": 1,
+          "snapshots_with_three_live_plans": 4,
+          "temporary_definitions": 40,
+          "weak_registry": true
+        },
+        "sample_count": 5,
+        "samples_seconds": [
+          2.4792890770004306,
+          2.4459523940004146,
+          2.3582519900010084,
+          2.389332758000819,
+          2.3499457119996805
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 4009289,
+        "tracemalloc_retained_bytes_at_return": 3096
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.0010552529984124703,
+        "mean_seconds": 0.0010132361996511464,
+        "median_seconds": 0.0009986789991671685,
+        "median_seconds_per_iteration": 0.0009986789991671685,
+        "minimum_seconds": 0.000973320000412059,
+        "observation": null,
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0010552529984124703,
+          0.0010406310011603637,
+          0.0009986789991671685,
+          0.000973320000412059,
+          0.00099829799910367
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 61692,
+        "tracemalloc_retained_bytes_at_return": 33040
+      },
+      "case": "verify_chain",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 7.875499977672007e-05,
+          "baseline": 0.0009986789991671685,
+          "fractional_change": 0.07885917280967805,
+          "review_required": false,
+          "target": 0.0010774339989438886
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 2435,
+          "baseline": 61692,
+          "fractional_change": 0.03947027167217792,
+          "review_required": false,
+          "target": 64127
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.0011086009999417001,
+        "mean_seconds": 0.0010831766001501819,
+        "median_seconds": 0.0010774339989438886,
+        "median_seconds_per_iteration": 0.0010774339989438886,
+        "minimum_seconds": 0.001064394000422908,
+        "observation": null,
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0010774339989438886,
+          0.0010941790005745133,
+          0.0010712750008678995,
+          0.0011086009999417001,
+          0.001064394000422908
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 64127,
+        "tracemalloc_retained_bytes_at_return": 32888
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.0005834200001118006,
+        "mean_seconds": 0.0004953984000167111,
+        "median_seconds": 0.0005013369991502259,
+        "median_seconds_per_iteration": 0.0005013369991502259,
+        "minimum_seconds": 0.00040853900100046303,
+        "observation": null,
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0005834200001118006,
+          0.00043229400034761056,
+          0.0005013369991502259,
+          0.00040853900100046303,
+          0.0005514019994734554
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 29860,
+        "tracemalloc_retained_bytes_at_return": 18824
+      },
+      "case": "verify_direct",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -5.206399873713963e-05,
+          "baseline": 0.0005013369991502259,
+          "fractional_change": -0.10385030194338125,
+          "review_required": false,
+          "target": 0.00044927300041308627
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 1383,
+          "baseline": 29860,
+          "fractional_change": 0.04631614199598125,
+          "review_required": false,
+          "target": 31243
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.0005010310014768038,
+        "mean_seconds": 0.0004521236005530227,
+        "median_seconds": 0.00044927300041308627,
+        "median_seconds_per_iteration": 0.00044927300041308627,
+        "minimum_seconds": 0.0004197590005787788,
+        "observation": null,
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0004396090007503517,
+          0.00044927300041308627,
+          0.0005010310014768038,
+          0.00045094599954609293,
+          0.0004197590005787788
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 31243,
+        "tracemalloc_retained_bytes_at_return": 19104
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.0006829279991507065,
+        "mean_seconds": 0.0006649369999649935,
+        "median_seconds": 0.0006635289992118487,
+        "median_seconds_per_iteration": 0.0006635289992118487,
+        "minimum_seconds": 0.0006564380000781966,
+        "observation": null,
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0006829279991507065,
+          0.0006564380000781966,
+          0.0006640100000367966,
+          0.0006577800013474189,
+          0.0006635289992118487
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 33423,
+        "tracemalloc_retained_bytes_at_return": 23104
+      },
+      "case": "verify_map1",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": 0.00010563400064711459,
+          "baseline": 0.0006635289992118487,
+          "disposition": {
+            "absolute_seconds": 0.00010563400064711459,
+            "baseline_median_seconds": 0.0006635289992118487,
+            "baseline_peak_bytes": 33423,
+            "baseline_range_seconds": [
+              0.0006564380000781966,
+              0.0006829279991507065
+            ],
+            "current_median_seconds": 0.0007691629998589633,
+            "current_peak_bytes": 34790,
+            "current_range_seconds": [
+              0.0006979959998716367,
+              0.000861640999573865
+            ],
+            "decision": "accepted_measured_contract_cost",
+            "evidence": [
+              "performance-contracts-baseline.json",
+              "performance-contracts-current.json",
+              "prepared-plans.json",
+              "plan-metadata-review.json",
+              "../../../src/stratbox/sdk/client.py",
+              "../../../src/stratbox/sdk/machine.py",
+              "../../../src/stratbox/actions/plan/validation.py",
+              "../../../src/stratbox/actions/plan/seal.py",
+              "../../../src/stratbox/actions/plan/models.py"
+            ],
+            "fractional_increase": 0.15920027726382502,
+            "peak_fractional_increase": 0.040899979056338465,
+            "reason": "Accepted explicit contract-verification cost of 105.634 microseconds per call. The new policy/port/qualification checks and sealed fields are on this verification path. Five-sample ranges do not overlap, so the +15.92% increase is retained as observed. Other verification sizes do not slow monotonically; no exact causal percentage is assigned to individual fields. This fixture starts no action, provider I/O or execution session."
+          },
+          "fractional_change": 0.15920027726382494,
+          "review_required": true,
+          "target": 0.0007691629998589633
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 1367,
+          "baseline": 33423,
+          "fractional_change": 0.04089997905633845,
+          "review_required": false,
+          "target": 34790
+        }
+      },
+      "review": [
+        "verify_map1/median_seconds"
+      ],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.000861640999573865,
+        "mean_seconds": 0.000780080999902566,
+        "median_seconds": 0.0007691629998589633,
+        "median_seconds_per_iteration": 0.0007691629998589633,
+        "minimum_seconds": 0.0006979959998716367,
+        "observation": null,
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0008400690003327327,
+          0.0007691629998589633,
+          0.0007315359998756321,
+          0.000861640999573865,
+          0.0006979959998716367
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 34790,
+        "tracemalloc_retained_bytes_at_return": 23384
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.001793553001334658,
+        "mean_seconds": 0.0015587350004352628,
+        "median_seconds": 0.00151981499948306,
+        "median_seconds_per_iteration": 0.00151981499948306,
+        "minimum_seconds": 0.001459174998672097,
+        "observation": null,
+        "sample_count": 5,
+        "samples_seconds": [
+          0.0014786530009587295,
+          0.001459174998672097,
+          0.00151981499948306,
+          0.001793553001334658,
+          0.00154247900172777
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 43135,
+        "tracemalloc_retained_bytes_at_return": 23104
+      },
+      "case": "verify_map1000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -1.1384998288122006e-05,
+          "baseline": 0.00151981499948306,
+          "fractional_change": -0.007491042193947569,
+          "review_required": false,
+          "target": 0.001508430001194938
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 280,
+          "baseline": 43135,
+          "fractional_change": 0.006491248406166686,
+          "review_required": false,
+          "target": 43415
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.0019575629994506016,
+        "mean_seconds": 0.0016810366007121047,
+        "median_seconds": 0.001508430001194938,
+        "median_seconds_per_iteration": 0.001508430001194938,
+        "minimum_seconds": 0.0014863369997328846,
+        "observation": null,
+        "sample_count": 5,
+        "samples_seconds": [
+          0.001501649001511396,
+          0.001508430001194938,
+          0.0014863369997328846,
+          0.0019512040016707033,
+          0.0019575629994506016
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 43415,
+        "tracemalloc_retained_bytes_at_return": 23384
+      }
+    },
+    {
+      "baseline": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.009141627999269986,
+        "mean_seconds": 0.008835964399622753,
+        "median_seconds": 0.00884510399919236,
+        "median_seconds_per_iteration": 0.00884510399919236,
+        "minimum_seconds": 0.008548300000256859,
+        "observation": null,
+        "sample_count": 5,
+        "samples_seconds": [
+          0.009141627999269986,
+          0.00884510399919236,
+          0.00867365699923539,
+          0.00897113300015917,
+          0.008548300000256859
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 167005,
+        "tracemalloc_retained_bytes_at_return": 23104
+      },
+      "case": "verify_map10000",
+      "metrics": {
+        "median_seconds": {
+          "absolute_change": -0.0001969459990505129,
+          "baseline": 0.00884510399919236,
+          "fractional_change": -0.022266103266676784,
+          "review_required": false,
+          "target": 0.008648158000141848
+        },
+        "tracemalloc_peak_bytes": {
+          "absolute_change": 280,
+          "baseline": 167005,
+          "fractional_change": 0.0016765965090865542,
+          "review_required": false,
+          "target": 167285
+        }
+      },
+      "review": [],
+      "target": {
+        "iterations_per_sample": 1,
+        "maximum_seconds": 0.008843077999699744,
+        "mean_seconds": 0.008658926999851246,
+        "median_seconds": 0.008648158000141848,
+        "median_seconds_per_iteration": 0.008648158000141848,
+        "minimum_seconds": 0.008472343999528675,
+        "observation": null,
+        "sample_count": 5,
+        "samples_seconds": [
+          0.008648158000141848,
+          0.008731400999749894,
+          0.008472343999528675,
+          0.00859965400013607,
+          0.008843077999699744
+        ],
+        "status": "measured",
+        "tracemalloc_peak_bytes": 167285,
+        "tracemalloc_retained_bytes_at_return": 23384
+      }
+    }
+  ],
+  "current_reports": [
+    {
+      "environment": {
+        "executable": "<qualification-python>",
+        "machine": "x86_64",
+        "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+        "process_peak_rss_kib": 188648,
+        "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+      },
+      "limits": [
+        "Process RSS is a cumulative native process high-water mark, not per-case Python allocation.",
+        "Timing includes fixture setup when the case creates a temporary profile or client.",
+        "Counters describe observed provider opens and public outcomes; they do not claim native copy counts.",
+        "The rich journal/state representation remains unchanged; record-limit failures are retained.",
+        "These offline fixtures do not qualify live publishers, full notebooks or desktop/mobile hosts."
+      ],
+      "parameters": {
+        "allocation_sample": "One separate tracemalloc repetition after timing samples.",
+        "execution_settings": {
+          "active_runs": 8,
+          "capacities": {
+            "converter": 1,
+            "cpu": 4,
+            "network": 2,
+            "notification": 2,
+            "parse": 2,
+            "render": 2,
+            "solver": 1,
+            "storage_io": 4,
+            "storage_read": 4,
+            "storage_write": 2,
+            "worker": 4
+          },
+          "diagnostic_capacity": 1024,
+          "effect_capacity": 10000,
+          "event_capacity": 150000,
+          "max_accepted_values": 25000,
+          "max_admitted_nodes": 100000,
+          "max_admitted_plan_bytes": 536870912,
+          "max_diagnostic_bytes": 1048576,
+          "max_open_runs": 128,
+          "max_pending_runs": 64,
+          "max_plan_bytes": 268435456,
+          "max_plan_nodes": 40000,
+          "max_retained_bytes": 268435456,
+          "max_staged_bytes": 17179869184,
+          "max_staged_objects": 10000,
+          "max_staged_readers": 64,
+          "max_workers": 4,
+          "observer_diagnostic_capacity": 256,
+          "observer_queue_bytes": 4194304,
+          "observer_queue_capacity": 256,
+          "run_limits": {
+            "archive_depth": null,
+            "cells": null,
+            "decoded_bytes": null,
+            "input_bytes": null,
+            "objects": null,
+            "output_bytes": null,
+            "requests": null,
+            "seconds": null,
+            "temporary_bytes": null,
+            "wire_bytes": null
+          },
+          "staging_directory": null
+        },
+        "heavy_progress_every_physical_calls": 1000,
+        "map_journal_bytes": 536870912,
+        "map_journal_record_bytes": 4194304,
+        "map_journal_records": 150000,
+        "map_max_admitted_plan_bytes": 536870912,
+        "map_max_plan_bytes": 268435456,
+        "map_max_plan_nodes": 40000,
+        "map_timeout_seconds": 5400,
+        "map_window": 4,
+        "offline": true,
+        "samples": 5
+      },
+      "path": "performance-runtime-current.json",
+      "sha256": "36fb384635c22a560c2ced6fc144864210a8e7a9ed3ffa90a31a1f8c185ff0f0",
+      "source": {
+        "build_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+        "commit": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+        "source_dirty": false,
+        "source_tree": "703cffc6abeb2c4d85be236875505dab9541cce4",
+        "source_tree_path": "src/stratbox"
+      }
+    },
+    {
+      "environment": {
+        "executable": "<qualification-python>",
+        "machine": "x86_64",
+        "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+        "process_peak_rss_kib": 93200,
+        "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+      },
+      "limits": [
+        "This fixed lexical fixture qualifies preservation and deterministic ZIP bytes, not all DBF dialects.",
+        "Timing includes session admission, execution, acceptance, journal facts, result reads and cleanup.",
+        "Process RSS is a cumulative native high-water mark, not a per-case allocation measurement.",
+        "Four admitted worker slots do not imply CPU speedup for Python work on this interpreter."
+      ],
+      "parameters": {
+        "allocation_sample": "One separate tracemalloc repetition after timing samples.",
+        "compression": "deflated",
+        "offline": true,
+        "physical_reuse": false,
+        "placement": "buffered",
+        "runs_per_sample": 4,
+        "samples": 5
+      },
+      "path": "performance-formats-current.json",
+      "sha256": "f2f562a2955b36fab40f953f8cd26fa33d2d0c833e97ca31ea8da2bdba935277",
+      "source": {
+        "build_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+        "commit": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+        "source_dirty": false,
+        "source_tree": "703cffc6abeb2c4d85be236875505dab9541cce4",
+        "source_tree_path": "src/stratbox"
+      }
+    },
+    {
+      "environment": {
+        "clock_resolution_seconds": 1e-09,
+        "executable": "<qualification-python>",
+        "implementation": "CPython",
+        "machine": "x86_64",
+        "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "python_runtime": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+      },
+      "limits": [],
+      "parameters": {
+        "allocation_repetitions": 1,
+        "execution_sessions_started": false,
+        "fixed_fixture_build": "baseline-build",
+        "handlers_executed": false,
+        "identity_fixture_rows": 3000,
+        "material_fixture_bytes": 4194304,
+        "note": "Same script, interpreter and fixtures should be used for both checkouts. Changed contracts and bounded surfaces have different output sizes; use the observations alongside timings. These samples are measurements, not latency guarantees or a statistically isolated experiment.",
+        "source_hashing_in_timed_work": false,
+        "timing_repetitions": 5,
+        "tracemalloc_in_timed_work": false,
+        "warmup_repetitions": 1
+      },
+      "path": "performance-contracts-current.json",
+      "sha256": "4b54c166e82ef950c9671af6266ae76b91c59bf4c25f977b68f94313994dc03a",
+      "source": {
+        "build_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+        "commit": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+        "source_dirty": false,
+        "source_tree": "703cffc6abeb2c4d85be236875505dab9541cce4",
+        "source_tree_path": "src/stratbox"
+      }
+    },
+    {
+      "environment": {
+        "executable": "<qualification-python>",
+        "machine": "x86_64",
+        "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+        "process_peak_rss_kib": 216608,
+        "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+      },
+      "limits": [
+        "Process RSS is a cumulative native process high-water mark, not per-case Python allocation.",
+        "Timing includes fixture setup when the case creates a temporary profile or client.",
+        "Counters describe observed provider opens and public outcomes; they do not claim native copy counts.",
+        "The rich journal/state representation remains unchanged; record-limit failures are retained.",
+        "These offline fixtures do not qualify live publishers, full notebooks or desktop/mobile hosts."
+      ],
+      "parameters": {
+        "allocation_sample": "One separate tracemalloc repetition after timing samples.",
+        "execution_settings": {
+          "active_runs": 8,
+          "capacities": {
+            "converter": 1,
+            "cpu": 4,
+            "network": 2,
+            "notification": 2,
+            "parse": 2,
+            "render": 2,
+            "solver": 1,
+            "storage_io": 4,
+            "storage_read": 4,
+            "storage_write": 2,
+            "worker": 4
+          },
+          "diagnostic_capacity": 1024,
+          "effect_capacity": 10000,
+          "event_capacity": 150000,
+          "max_accepted_values": 25000,
+          "max_admitted_nodes": 100000,
+          "max_admitted_plan_bytes": 536870912,
+          "max_diagnostic_bytes": 1048576,
+          "max_open_runs": 128,
+          "max_pending_runs": 64,
+          "max_plan_bytes": 268435456,
+          "max_plan_nodes": 40000,
+          "max_retained_bytes": 268435456,
+          "max_staged_bytes": 17179869184,
+          "max_staged_objects": 10000,
+          "max_staged_readers": 64,
+          "max_workers": 4,
+          "observer_diagnostic_capacity": 256,
+          "observer_queue_bytes": 4194304,
+          "observer_queue_capacity": 256,
+          "run_limits": {
+            "archive_depth": null,
+            "cells": null,
+            "decoded_bytes": null,
+            "input_bytes": null,
+            "objects": null,
+            "output_bytes": null,
+            "requests": null,
+            "seconds": null,
+            "temporary_bytes": null,
+            "wire_bytes": null
+          },
+          "staging_directory": null
+        },
+        "heavy_progress_every_physical_calls": 1000,
+        "map_journal_bytes": 536870912,
+        "map_journal_record_bytes": 4194304,
+        "map_journal_records": 150000,
+        "map_max_admitted_plan_bytes": 536870912,
+        "map_max_plan_bytes": 268435456,
+        "map_max_plan_nodes": 40000,
+        "map_timeout_seconds": 5400,
+        "map_window": 4,
+        "offline": true,
+        "samples": 5
+      },
+      "path": "performance-map10000-current.json",
+      "sha256": "147960774f8a19aea0f9391ddb9e1b1d4d8713345ecce90a59541e514cb4eb50",
+      "source": {
+        "build_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+        "commit": "d47a6472f3432de45003e1ed4f7d8fcb1ad3eeaf",
+        "source_dirty": false,
+        "source_tree": "703cffc6abeb2c4d85be236875505dab9541cce4",
+        "source_tree_path": "src/stratbox"
+      }
+    }
+  ],
+  "environment_note": "Exact per-run interpreter/platform and separate dependency capture are retained; process RSS varies by completed workloads.",
+  "limits": [
+    "Review threshold is an investigation trigger, not a universal latency guarantee.",
+    "Absolute differences and sample ranges remain available for every workload.",
+    "Tracemalloc excludes native allocations; cumulative process RSS is a separate observation.",
+    "An explicit sample-count exception narrows the strength of the evidence and is not five-sample qualification."
+  ],
+  "review_record": {
+    "dispositions": {
+      "plan_page_dense1000/median_seconds": {
+        "absolute_seconds": 0.11121074800030328,
+        "baseline_median_seconds": 0.5635877669992624,
+        "baseline_peak_bytes": 16984069,
+        "baseline_range_seconds": [
+          0.5331355420003092,
+          0.7183807809997234
+        ],
+        "current_median_seconds": 0.6747985149995657,
+        "current_peak_bytes": 17914927,
+        "current_range_seconds": [
+          0.5854155460001493,
+          0.7153966170008061
+        ],
+        "decision": "accepted_measured_contract_cost",
+        "evidence": [
+          "performance-contracts-baseline.json",
+          "performance-contracts-current.json",
+          "prepared-plans.json",
+          "plan-metadata-review.json",
+          "../../../src/stratbox/sdk/client.py",
+          "../../../src/stratbox/sdk/machine.py",
+          "../../../src/stratbox/actions/plan/validation.py",
+          "../../../src/stratbox/actions/plan/seal.py",
+          "../../../src/stratbox/actions/plan/models.py"
+        ],
+        "fractional_increase": 0.19732640506451737,
+        "peak_fractional_increase": 0.05480771421736441,
+        "reason": "Accepted bounded full-plan verification and added sealed-policy cost. describe_plan verifies all 1,000 commands and 1,001 scopes before slicing the requested 10-item page. validate_plan adds policy-type, declared-port and qualified-method checks; original and normalized trees are fingerprinted with the eight policy fields and qualification flag. The output increases exactly 2,280 bytes (10 x 228), establishing the page-size cause but not isolating the entire 111.211 ms latency increase. The timing ranges overlap; the observed +19.73% median remains a real recorded cost, not dismissed as noise."
+      },
+      "verify_map1/median_seconds": {
+        "absolute_seconds": 0.00010563400064711459,
+        "baseline_median_seconds": 0.0006635289992118487,
+        "baseline_peak_bytes": 33423,
+        "baseline_range_seconds": [
+          0.0006564380000781966,
+          0.0006829279991507065
+        ],
+        "current_median_seconds": 0.0007691629998589633,
+        "current_peak_bytes": 34790,
+        "current_range_seconds": [
+          0.0006979959998716367,
+          0.000861640999573865
+        ],
+        "decision": "accepted_measured_contract_cost",
+        "evidence": [
+          "performance-contracts-baseline.json",
+          "performance-contracts-current.json",
+          "prepared-plans.json",
+          "plan-metadata-review.json",
+          "../../../src/stratbox/sdk/client.py",
+          "../../../src/stratbox/sdk/machine.py",
+          "../../../src/stratbox/actions/plan/validation.py",
+          "../../../src/stratbox/actions/plan/seal.py",
+          "../../../src/stratbox/actions/plan/models.py"
+        ],
+        "fractional_increase": 0.15920027726382502,
+        "peak_fractional_increase": 0.040899979056338465,
+        "reason": "Accepted explicit contract-verification cost of 105.634 microseconds per call. The new policy/port/qualification checks and sealed fields are on this verification path. Five-sample ranges do not overlap, so the +15.92% increase is retained as observed. Other verification sizes do not slow monotonically; no exact causal percentage is assigned to individual fields. This fixture starts no action, provider I/O or execution session."
+      }
+    },
+    "driver_basis": {
+      "contracts_sha256": "a99c8445d4186ae218a08abd8149824fe16d1b653bbbe1c09b648cff1bf2983b",
+      "corrected_shared_acquisition_sha256": "f1e775b7759e80d95ef58feb2a9dc7a8d60b3e7faafc929b623d2662586c9379",
+      "formats_sha256": "3421baebe9fcdb85c0247647214780afafd4e56d882a6f2f9ad4c53b2dd9f30d",
+      "note": "The later format driver imports unchanged helpers from the corrected runtime module; the only changed runtime benchmark body is the separately recaptured acquisition fixture.",
+      "original_runtime_and_heavy_sha256": "2b3f9f5f5e5940b3867827622c6c063731ea4937248ec205a93b29613b0f677d"
+    },
+    "evidence": [
+      {
+        "path": "benchmark-row-replacement.json",
+        "sha256": "ee0ae256a9a7d185940d58e908ab58afad0210791b53c30000c6d11abbb74725"
+      },
+      {
+        "path": "retained-allocation-baseline.json",
+        "sha256": "3b7e7fec110b54000f9a42728ef0bf7e0e9e7fb3333b544583f3cf125ccea577"
+      },
+      {
+        "path": "retained-allocation-current.json",
+        "sha256": "04117961b8b0042daf8b0e3867d16782cd9d009ff9716783bb73b79ae77e88ca"
+      },
+      {
+        "path": "performance-contracts-baseline.json",
+        "sha256": "d32f68728a3cd93851a0d1f99f3c813cdeb50e5e81eaafe21952fe1f88fbb0ad"
+      },
+      {
+        "path": "performance-contracts-current.json",
+        "sha256": "4b54c166e82ef950c9671af6266ae76b91c59bf4c25f977b68f94313994dc03a"
+      }
+    ],
+    "exact_artifact_checks": [
+      {
+        "archive_sha256": "78610ef03a73d268fab086367c5202500810be5fec63fe827305811d29fd70e7",
+        "case": "PERF06_dbf_csv_zip_serial",
+        "equal": true,
+        "fields": [
+          "archive_sha256",
+          "members",
+          "member_names",
+          "deleted_record_ordinals",
+          "physical_command_calls"
+        ],
+        "physical_command_calls": {
+          "command.benchmark.formats_csv": 4,
+          "command.benchmark.formats_zip": 4
+        }
+      },
+      {
+        "archive_sha256": "78610ef03a73d268fab086367c5202500810be5fec63fe827305811d29fd70e7",
+        "case": "PERF06_dbf_csv_zip_parallel",
+        "equal": true,
+        "fields": [
+          "archive_sha256",
+          "members",
+          "member_names",
+          "deleted_record_ordinals",
+          "physical_command_calls"
+        ],
+        "physical_command_calls": {
+          "command.benchmark.formats_csv": 4,
+          "command.benchmark.formats_zip": 4
+        }
+      }
+    ],
+    "fixture_replacement": {
+      "path": "benchmark-row-replacement.json",
+      "sha256": "ee0ae256a9a7d185940d58e908ab58afad0210791b53c30000c6d11abbb74725"
+    },
+    "measurement_exceptions": {
+      "PERF02_map_10000": {
+        "evidence": [
+          "performance-map10000-baseline.json",
+          "performance-map10000-current.json",
+          "map10000-envelope-review.json"
+        ],
+        "qualified_invariants": [
+          "10000 physical calls",
+          "50006 journal facts",
+          "10008 owned exact identity passes",
+          "final aggregate publication under the same finite caps",
+          "zero live values, owners, resident bytes and working bytes after result close"
+        ],
+        "reason": "One expensive actual 10,000-command execution per revision. The baseline consumes about 45 minutes; repeated 1,000-command execution plus 10,000-item preparation/verification retains five timing samples. The heavy runs overlapped full regression and each other, so their elapsed/RSS values are descriptive completion observations, not a controlled speedup estimate.",
+        "timing_samples_per_revision": 1,
+        "tracemalloc": false,
+        "warmup": false
+      }
+    },
+    "ordinary_method": "One warmup, five timing repetitions and a separate tracemalloc repetition for each of 49 ordinary cases, using one interpreter and sequential baseline/current captures after heavyweight qualification processes exit.",
+    "retained_at_return_review": {
+      "cases": {
+        "PERF03_material_ram": {
+          "diagnostic_baseline": {
+            "after_explicit_gc_bytes": 4795796,
+            "allocation_repetitions": 1,
+            "before_explicit_gc_bytes": 5364799,
+            "gc_collected_objects": 249,
+            "observation": {
+              "bytes": 4194304,
+              "owned_identity_passes": 7,
+              "owned_seal_operations": 12,
+              "provider_opens": 0,
+              "readers_after": 0,
+              "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+              "values_after_reader_result_close": {
+                "exact_identity_passes": 7,
+                "live_values": 0,
+                "owners": 0,
+                "resident_bytes": 0,
+                "sealed_values": 12,
+                "working_bytes": 0
+              }
+            },
+            "owned_values_released": true,
+            "peak_traced_bytes": 48519254,
+            "reclaimed_traced_bytes": 569003,
+            "status": "observed",
+            "timing_measured": false,
+            "warmup_repetitions": 1
+          },
+          "diagnostic_current": {
+            "after_explicit_gc_bytes": 241669,
+            "allocation_repetitions": 1,
+            "before_explicit_gc_bytes": 831240,
+            "gc_collected_objects": 2924,
+            "observation": {
+              "bytes": 4194304,
+              "owned_identity_passes": 7,
+              "owned_seal_operations": 12,
+              "provider_opens": 0,
+              "readers_after": 0,
+              "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+              "values_after_reader_result_close": {
+                "exact_identity_passes": 7,
+                "live_values": 0,
+                "owners": 0,
+                "resident_bytes": 0,
+                "sealed_values": 12,
+                "working_bytes": 0
+              }
+            },
+            "owned_values_released": true,
+            "peak_traced_bytes": 49267675,
+            "reclaimed_traced_bytes": 589571,
+            "status": "observed",
+            "timing_measured": false,
+            "warmup_repetitions": 1
+          },
+          "original_baseline_peak_bytes": 48253905,
+          "original_baseline_retained_bytes": 884803,
+          "original_current_peak_bytes": 49013515,
+          "original_current_retained_bytes": 5600853
+        },
+        "PERF03_material_staged": {
+          "diagnostic_baseline": {
+            "after_explicit_gc_bytes": 360575,
+            "allocation_repetitions": 1,
+            "before_explicit_gc_bytes": 896050,
+            "gc_collected_objects": 236,
+            "observation": {
+              "bytes": 4194304,
+              "owned_identity_passes": 7,
+              "owned_seal_operations": 12,
+              "provider_opens": 0,
+              "readers_after": 0,
+              "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+              "values_after_reader_result_close": {
+                "exact_identity_passes": 7,
+                "live_values": 0,
+                "owners": 0,
+                "resident_bytes": 0,
+                "sealed_values": 12,
+                "working_bytes": 0
+              }
+            },
+            "owned_values_released": true,
+            "peak_traced_bytes": 48255329,
+            "reclaimed_traced_bytes": 535475,
+            "status": "observed",
+            "timing_measured": false,
+            "warmup_repetitions": 1
+          },
+          "diagnostic_current": {
+            "after_explicit_gc_bytes": 359295,
+            "allocation_repetitions": 1,
+            "before_explicit_gc_bytes": 1412934,
+            "gc_collected_objects": 558,
+            "observation": {
+              "bytes": 4194304,
+              "owned_identity_passes": 7,
+              "owned_seal_operations": 12,
+              "provider_opens": 0,
+              "readers_after": 0,
+              "sha256": "baa7a6d36ffa957552df230235c2d51d735f28d49c58a5f3438a3a973a25a37d",
+              "values_after_reader_result_close": {
+                "exact_identity_passes": 7,
+                "live_values": 0,
+                "owners": 0,
+                "resident_bytes": 0,
+                "sealed_values": 12,
+                "working_bytes": 0
+              }
+            },
+            "owned_values_released": true,
+            "peak_traced_bytes": 49014374,
+            "reclaimed_traced_bytes": 1053639,
+            "status": "observed",
+            "timing_measured": false,
+            "warmup_repetitions": 1
+          },
+          "original_baseline_peak_bytes": 48253994,
+          "original_baseline_retained_bytes": 884693,
+          "original_current_peak_bytes": 49013338,
+          "original_current_retained_bytes": 1407124
+        }
+      },
+      "decision": "Original observations retained, with one bounded allocation-only diagnostic; no universal leak bound or sole GC cause is claimed.",
+      "evidence": [
+        {
+          "path": "retained-allocation-baseline.json",
+          "sha256": "3b7e7fec110b54000f9a42728ef0bf7e0e9e7fb3333b544583f3cf125ccea577"
+        },
+        {
+          "path": "retained-allocation-current.json",
+          "sha256": "04117961b8b0042daf8b0e3867d16782cd9d009ff9716783bb73b79ae77e88ca"
+        }
+      ],
+      "metric": "tracemalloc_retained_bytes_at_return",
+      "procedure": {
+        "path": "retained-allocation-probe.py",
+        "sha256": "eb578fefb876004323296a86c407fb7132e29b9d4b90baedcd78a6876c0f9223"
+      },
+      "reason": "The RAM increase did not reproduce in the diagnostic: its direction reversed, including after explicit collection. Staged after-GC levels were essentially equal. All four diagnostic cases report zero live owned values/owners/resident/working bytes. These facts support reporting the original single-sample variability without inventing a persistent owner-retention defect or assigning the variation solely to GC.",
+      "scope": "Separate single pre-collection allocation observation; the 15% gate applies to median time and peak allocation."
+    },
+    "review_threshold": 0.15,
+    "schema": "stratbox.functional-core-performance-review/1",
+    "scope": "Offline synthetic/fixture comparisons with exact bytes, scientific identities, physical work and owned-resource assertions.",
+    "source_tree_paths": {
+      "benchmark_source_state": "src/stratbox",
+      "capture_basis_and_cutover": "src"
+    },
+    "status": "passed"
+  },
+  "review_threshold": 0.15,
+  "schema": "stratbox.functional-core-performance-comparison/1",
+  "status": "passed",
+  "unexplained_regressions": []
+}

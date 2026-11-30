@@ -81,8 +81,62 @@
       "review": "No per-run ExecutionBudget dimensions are selected (all null); plan, owner, journal, scheduling and timeout limits above remain explicit and finite."
     }
   ],
+  "completed_execution": {
+    "baseline": {
+      "journal_bytes": 48332351,
+      "largest_record_bytes": 1358467,
+      "path": "performance-map10000-baseline.json",
+      "physical_calls": 10000,
+      "records": 50006,
+      "released_value_state": {
+        "exact_identity_passes": 10008,
+        "live_values": 0,
+        "owners": 0,
+        "resident_bytes": 0,
+        "sealed_values": 40011,
+        "working_bytes": 0
+      },
+      "sha256": "d655d11d5c83a0a3dabb594a0fbde0d651d8b586d9c86012a64c69ceba8f4279",
+      "source": {
+        "build_identity": "stratbox:0.29.0:fecf74676b9ea7141761c43fcaeb6e086d5b8c4d83d928fa3c2696ffc009fa64",
+        "commit": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+        "source_dirty": false,
+        "source_tree": "f7d91c73da58e05482f2c42b0c3070e3a6c57497"
+      },
+      "source_unchanged": true
+    },
+    "current": {
+      "journal_bytes": 49402351,
+      "largest_record_bytes": 1358467,
+      "path": "performance-map10000-current.json",
+      "physical_calls": 10000,
+      "records": 50006,
+      "released_value_state": {
+        "exact_identity_passes": 10008,
+        "live_values": 0,
+        "owners": 0,
+        "resident_bytes": 0,
+        "sealed_values": 40011,
+        "working_bytes": 0
+      },
+      "sha256": "147960774f8a19aea0f9391ddb9e1b1d4d8713345ecce90a59541e514cb4eb50",
+      "source": {
+        "build_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+        "commit": "d47a6472f3432de45003e1ed4f7d8fcb1ad3eeaf",
+        "source_dirty": false,
+        "source_tree": "703cffc6abeb2c4d85be236875505dab9541cce4"
+      },
+      "source_unchanged": true
+    }
+  },
   "driver": {
+    "later_correction": {
+      "path": "benchmark-row-replacement.json",
+      "sha256": "ee0ae256a9a7d185940d58e908ab58afad0210791b53c30000c6d11abbb74725"
+    },
+    "note": "This is the exact driver used for both heavy captures. The later acquisition-only barrier correction is separately recorded and leaves the heavy case unchanged.",
     "path": "scripts/benchmark_wave_ii.py",
+    "revision": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
     "sha256": "2b3f9f5f5e5940b3867827622c6c063731ea4937248ec205a93b29613b0f677d"
   },
   "evidence": [
@@ -164,11 +218,11 @@
     "status": "passed"
   },
   "limits": [
-    "No complete 10,000-item throughput result is inferred from this preflight.",
+    "Both actual executions completed; their single timing samples overlap other qualification load and establish no controlled speedup ratio.",
     "The 4 MiB record cap belongs to this fixed benchmark only; default journal and rich-source-state refusal probes retain their original limits.",
     "Failure injections and interrupted admission probes are correctness evidence, not timing samples."
   ],
-  "purpose": "Finite admission and journal envelope preflight; the actual 10,000-item completion remains a separate required measurement.",
+  "purpose": "Finite admission and journal envelope review, followed by actual successful 10,000-item completion in both recorded revisions.",
   "schema": "stratbox.functional-core-map-envelope-review/1",
   "selected_workload": {
     "heavy_progress_every_physical_calls": 1000,

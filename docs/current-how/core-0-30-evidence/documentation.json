@@ -1,0 +1,2453 @@
+{
+  "schema": "stratbox.functional-core-documentation-review/1",
+  "status": "passed",
+  "reviewed_at_utc": "2026-11-30T03:23:56.430958+00:00",
+  "source_commit": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+  "runtime_source_tree": "3eda432b39905fb9425d34e4f4c6c8f91795e220",
+  "runtime_source_tree_path": "src",
+  "comparison_baseline": "164dc3a471e99655c299970f8f4243b48ce69ce5",
+  "scope": "Changed maintained public Markdown, root README and functional owner READMEs; current ownership, local links/anchors, evidence claims and explicitly bounded future scope. Historical source material is outside this review.",
+  "method": "Read-only substantive review against current owner implementations and recorded test/qualification captures, followed by local Markdown target/anchor resolution, exact table-value recomputation and SHA-256 verification. No tests, benchmarks or runtime qualification commands are run for this documentation gate.",
+  "checks": {
+    "changed_markdown_files": 42,
+    "local_links_checked": 330,
+    "local_anchors_checked": 1,
+    "broken_local_links_or_anchors": [],
+    "forbidden_historical_links": [],
+    "retired_owner_references": [],
+    "restricted_reference_matches": 0,
+    "public_scope_review": "No implementation details of restricted extensions are introduced.",
+    "junit": {
+      "total": 2506,
+      "passed": 2499,
+      "skipped": 7,
+      "failed": 0,
+      "errors": 0
+    },
+    "full_suite_junit_digest_matches": true,
+    "runtime_and_tests_unchanged_since_full_suite": true,
+    "source_tree_matches_recorded_basis": true,
+    "performance_comparison_status": "passed",
+    "performance_cases": 50,
+    "repeated_timing_allocation_cases": 49,
+    "heavy_limited_cases": 1,
+    "reviewed_median_increases": 2,
+    "unexplained_performance_regressions": 0,
+    "all_repeated_markdown_rows_match_unrounded_json_basis": true,
+    "cutover_checks": 15,
+    "aggregate_traceability_observed": {
+      "status": "passed",
+      "wave_ii": 28,
+      "retained_wave_i": 49,
+      "routes": 14
+    }
+  },
+  "findings": [
+    {
+      "id": "DOC-M01",
+      "status": "closed",
+      "path": "docs/current-how/core-0-30-qualification.md",
+      "disposition": "Cancelled outcomes may retain explicitly declared diagnostic reports without successful source authority; failed private candidates stay unavailable and earlier per-output durable commitments remain qualified history.",
+      "evidence": [
+        "src/stratbox/core/execution/acceptance/engine.py",
+        "tests/core_target/test_diagnostic_outputs.py"
+      ]
+    },
+    {
+      "id": "DOC-M02",
+      "status": "closed",
+      "path": "docs/current-how/core-0-30-qualification.md",
+      "disposition": "Introductory and evidence status reflect completed runtime, installed, contract, cutover, performance and documentation gates. Final 28/49/14 closure wording is published only after the executed aggregate result is observed.",
+      "evidence": [
+        "docs/current-how/core-0-30-evidence/full-suite.json",
+        "docs/current-how/core-0-30-evidence/release.json",
+        "docs/current-how/core-0-30-evidence/performance-comparison.json"
+      ]
+    }
+  ],
+  "qualified_claims": [
+    "Functional owners and thin command adapters agree with current imports; pure processing identities stay in shared.data while core.processing owns decisions.",
+    "Scalar controls do not gain incidental provenance; explicit producing references and typed material/scientific container members retain intentional qualification.",
+    "Semantic reuse keys and handler-visible qualification views agree, mutable source-state proof disables semantic reuse, and physical sharing preserves exact carrier access qualifiers.",
+    "Component provenance has finite per-output and aggregate bounds, parent lifetime, filtered subtree selection and explicit ambiguity refusal.",
+    "Per-output durable history survives later logical interruption without claiming group rollback; new and historical producer-authority formats keep their separate interpretation.",
+    "Finite material reader and validation diagnostic profiles preserve their real refusal codes.",
+    "All 49 repeated rows match the final paired JSON. The heavy actual execution has one loaded sample and makes no controlled repeated speedup claim.",
+    "Both measured metadata median costs remain explicit, with supported mechanism evidence rather than full causal timing attribution.",
+    "Original acquisition failure and allocation-at-return observations remain visible; paired corrected workload and single GC diagnostics retain their distinct scope.",
+    "Current owner and LCD pages separate implemented local mechanisms from host/native candidate scope. Waves III through VII retain explicit remaining work, including rich-state P0 limits and independently qualified group commit."
+  ],
+  "limitations": [
+    "Unchanged linked pages are checked for target/anchor existence; their full contents are not re-audited by this delta review.",
+    "Local links are checked; external sites and live data are outside this gate.",
+    "The aggregate traceability report depends on this documentation artifact and is deliberately not hashed back into it.",
+    "Seven real-data/performance skips remain explicit and do not imply live historical, notebook or native-surface qualification."
+  ],
+  "documents": [
+    {
+      "path": "README.md",
+      "sha256": "33404c91ed69aaba0c15719cd5a3ef273f82bfec11d82257e520404cb1463984",
+      "lines": 48,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/architecture/README.md",
+      "sha256": "31dee54598885fc2ab1b95300e731b295cec02ffffced94c3618b540e2313c0d",
+      "lines": 29,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/architecture/action-execution.md",
+      "sha256": "a7da3e7d04583c121f661ddd1f534f4ce3c48967114186d2ac487d976ce10c5a",
+      "lines": 118,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/architecture/core-operation-boundaries.md",
+      "sha256": "a6fcf423c64ffdac498e7e17b134a660b0fe5d83a6a42baa02c447b11177be08",
+      "lines": 20,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/architecture/dependency-direction.md",
+      "sha256": "9ec2b405268caa47d3d25ef3f04139ebc09e90ad18725cd9cf191a2e75308620",
+      "lines": 29,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/architecture/execution-finalization.md",
+      "sha256": "fb8e03954bfab60a7a3404bc74776095c731f2897d6c54d21e86ee4b04b45dca",
+      "lines": 36,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/architecture/notifications.md",
+      "sha256": "01d42b4f466bb305016f43338d93b79b163a894c4a0732e7b5174aaf19b9523f",
+      "lines": 60,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/architecture/observability.md",
+      "sha256": "4879f787752cb902a2988fd0e84b102bd818fbf5ba0265af094c771e635347eb",
+      "lines": 27,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/architecture/responsibility-allocation.md",
+      "sha256": "c180c3283f70ca182093b97cf1ec05e053485fccaeecf06595234665b4671259",
+      "lines": 32,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/current-how/README.md",
+      "sha256": "41473eb4b1d7eaba32205781d2fefec799fd88ae40b056dad79cb94f012f151f",
+      "lines": 29,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/current-how/action-session.md",
+      "sha256": "e7f4fe0199b2c2e64a63bf7d71d72194fe0acd1ecb3ce47c2ae76a877862a236",
+      "lines": 108,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/current-how/actions-and-fundamental-contracts.md",
+      "sha256": "6592163134844247ac5fdcd694d2282e1868420f6e006c9fb672fc99cc09f953",
+      "lines": 374,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/README.md",
+      "sha256": "0e351a8d675261e84b5e1a9e197accc1dc97eaeee4816c799b82e5bd9a48c464",
+      "lines": 148,
+      "review": "final_delta"
+    },
+    {
+      "path": "docs/current-how/core-0-30-qualification.md",
+      "sha256": "f29aa2684432214750720ff4a32058fcc04e07abe1d2d2971c4c9a26a958833f",
+      "lines": 547,
+      "review": "final_delta"
+    },
+    {
+      "path": "docs/current-how/core-execution-and-admission.md",
+      "sha256": "81b1544c228cbbff4ecac8130e18f10bd8fbb0b842ff1cacdc1b5e5ce3b511e7",
+      "lines": 274,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/current-how/notifications.md",
+      "sha256": "2388565f1a2d3c1bcd248d750e3b5d396e3ded60da05119dee7b09cc7c00dc29",
+      "lines": 21,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/current-how/persistent-operating-profile.md",
+      "sha256": "45e254e95a5ec62d70a0dab017289f0798da8c675637934af460072bdb0c095b",
+      "lines": 369,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/current-how/selective-processing-and-restart.md",
+      "sha256": "da4393efa38f46a85748cad45060b1eeb3796906e8655a5be9371ea64f11a3e9",
+      "lines": 241,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/current-how/standard-data-stages.md",
+      "sha256": "67c04d62f05c4d221dbcf8b2b05ea4ace542fe49f56eb00eac37af26a384b95d",
+      "lines": 122,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/current-how/typed-errors-and-diagnostics.md",
+      "sha256": "af22662591680c25ef5a2eac943eb72da1094382b8032ebd3cd00531e2ba9088",
+      "lines": 501,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/lcd/application/frg-cleanup-effect-plan-construction.md",
+      "sha256": "9ae47c2dc6fe8ae7c1586ee43f5c8b2a9e68f63d188c057f5b32feb5d0b8fa5b",
+      "lines": 439,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/lcd/application/local-scenario-execution-construction.md",
+      "sha256": "440bd2d053b8226885db87aa491814133a27e9cecbf8f7f4c99a23c9449ffe16",
+      "lines": 462,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/lcd/artifacts/local-output-publication-construction.md",
+      "sha256": "3fe87483fe1a924722b9193d5bdf9e73662fdcabc218b483f86cf04d8e5dc9c4",
+      "lines": 350,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/lcd/data/used-input-receipt-construction.md",
+      "sha256": "859be7b858b287889c9b3edac533b9a22510bb19850c89700e794d47435a0835",
+      "lines": 344,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/lcd/extensions/neutral-provider-binding-construction.md",
+      "sha256": "fd17ecaefb588ec37a55976ee13edd665f94c98437adf2d8bd324dd9fdd032e6",
+      "lines": 270,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "sha256": "1e42db78905762407d7a160ffc3bb49f90e48857ab9c269d36a9324fba298deb",
+      "lines": 129,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/lcd/observability/execution-evidence-and-problem-boundary-construction.md",
+      "sha256": "ad4ff2d29991bca81c7ddfc97b4387a781980f023d605de72513f401e755eb9e",
+      "lines": 268,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/lcd/security/host-effect-authorization-construction.md",
+      "sha256": "3a93a3adaa6af8b108e11ee30c1bf431dde2f19eb11762a35eff086bf0f1a1f1",
+      "lines": 316,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/ldd/README.md",
+      "sha256": "cb38abd44009e0a70822a27a76e9ab54054c1147fcbb42652a181706edfe373e",
+      "lines": 25,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/ldd/action-contracts-and-admission.md",
+      "sha256": "b23f6ff96f5d183f212263a7f392846164a0274aac0ff3ba2f8011c0a763344b",
+      "lines": 144,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "docs/ldd/portable-value-identity.md",
+      "sha256": "4f3331ec2549e1ad49425f1c10dd3b6d7b3728b58a4a59c293d26697788ccc31",
+      "lines": 149,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "src/stratbox/core/commands/README.md",
+      "sha256": "2f2f5f6ab5b9cecd96108a3d06d857d099d9bea4c6589725c9b79984a764cd5a",
+      "lines": 17,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "src/stratbox/core/effects/README.md",
+      "sha256": "093bcc9c0b11d3650563b3c447cc5ae29b6386842017f9cac1987768419c5441",
+      "lines": 22,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "src/stratbox/core/effects/state/README.md",
+      "sha256": "cc8cd8db8e416a57e66f28216f571120426f45c9b8b6e628dc5d986ea4f331ff",
+      "lines": 12,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "src/stratbox/core/execution/README.md",
+      "sha256": "15756b802b53bdc69524967fd529c0a4df4f18cb6ae376b2b163cf7b999b0914",
+      "lines": 23,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "src/stratbox/core/materials/README.md",
+      "sha256": "171d4068755cf1c872fc1adacac1446b487ac47f5bed45be8a048959123a069d",
+      "lines": 18,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "src/stratbox/core/notifications/README.md",
+      "sha256": "36ffae43aa940bc49333a63ecbe53dd9cf0cfce8ec128c45740ad3f77e4dc242",
+      "lines": 17,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "src/stratbox/core/processing/README.md",
+      "sha256": "5250b3ce442d658d282d4d02a22268a0876deb630f1a483b43718e105de43f90",
+      "lines": 11,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "src/stratbox/core/publication/README.md",
+      "sha256": "159ac8bafe8ab9a37c8b315e3fcd9ad77ebd691abc14d727bbd39822a45839e6",
+      "lines": 12,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "src/stratbox/core/recovery/README.md",
+      "sha256": "c1d6bb055e5bd040a5c4c4ed55af9f2e1af31e83e79163eaaf04b2c0f0c05ff0",
+      "lines": 15,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "src/stratbox/core/runtime/README.md",
+      "sha256": "67cb168a8160eab0ffbe7106bec603ab1089d7409745cffa5d308cfaad2599b9",
+      "lines": 50,
+      "review": "unchanged_since_substantive_review"
+    },
+    {
+      "path": "src/stratbox/core/runtime/profiles/README.md",
+      "sha256": "5c1aa82089c04cf2500d4d87f046565f158cdc819cca829fd81b188eb6c3b9be",
+      "lines": 10,
+      "review": "unchanged_since_substantive_review"
+    }
+  ],
+  "local_link_results": [
+    {
+      "document": "README.md",
+      "line": 26,
+      "target": "docs/current-how/actions-and-fundamental-contracts.md",
+      "exists": true
+    },
+    {
+      "document": "README.md",
+      "line": 27,
+      "target": "docs/current-how/wave-i-storage-cutover.md",
+      "exists": true
+    },
+    {
+      "document": "README.md",
+      "line": 28,
+      "target": "docs/current-how/core-0-30-qualification.md",
+      "exists": true
+    },
+    {
+      "document": "README.md",
+      "line": 29,
+      "target": "docs/current-how/core-0-29-qualification.md",
+      "exists": true
+    },
+    {
+      "document": "README.md",
+      "line": 30,
+      "target": "docs/current-how/core-0-28-qualification.md",
+      "exists": true
+    },
+    {
+      "document": "README.md",
+      "line": 31,
+      "target": "docs/architecture/action-execution.md",
+      "exists": true
+    },
+    {
+      "document": "README.md",
+      "line": 32,
+      "target": "docs/current-how/action-session.md",
+      "exists": true
+    },
+    {
+      "document": "README.md",
+      "line": 33,
+      "target": "docs/current-how/standard-data-stages.md",
+      "exists": true
+    },
+    {
+      "document": "README.md",
+      "line": 34,
+      "target": "docs/current-how/selective-processing-and-restart.md",
+      "exists": true
+    },
+    {
+      "document": "README.md",
+      "line": 35,
+      "target": "docs/current-how/persistent-operating-profile.md",
+      "exists": true
+    },
+    {
+      "document": "README.md",
+      "line": 36,
+      "target": "docs/current-how/independent-domain-data-routes.md",
+      "exists": true
+    },
+    {
+      "document": "README.md",
+      "line": 37,
+      "target": "docs/how/install-and-run-core.md",
+      "exists": true
+    },
+    {
+      "document": "README.md",
+      "line": 38,
+      "target": "docs/README.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 3,
+      "target": "core-operation-boundaries.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 5,
+      "target": "execution-finalization.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 7,
+      "target": "shared-ownership.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 9,
+      "target": "observability.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 10,
+      "target": "notifications.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 12,
+      "target": "../what/strategy-box/host-deployment-commitment.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 14,
+      "target": "system-context.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 15,
+      "target": "responsibility-allocation.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 16,
+      "target": "dependency-direction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 17,
+      "target": "application-authority-placement.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 18,
+      "target": "application-authority-placement.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 22,
+      "target": "../lcd/README.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 26,
+      "target": "../current-how/actions-and-fundamental-contracts.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 27,
+      "target": "../ldd/action-contracts-and-admission.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/README.md",
+      "line": 28,
+      "target": "../current-how/core-0-30-qualification.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/action-execution.md",
+      "line": 116,
+      "target": "../current-how/actions-and-fundamental-contracts.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/action-execution.md",
+      "line": 117,
+      "target": "../current-how/wave-i-storage-cutover.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/notifications.md",
+      "line": 5,
+      "target": "../current-how/action-notifications.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/observability.md",
+      "line": 16,
+      "target": "../current-how/typed-errors-and-diagnostics.md",
+      "exists": true
+    },
+    {
+      "document": "docs/architecture/responsibility-allocation.md",
+      "line": 13,
+      "target": "../ldd/action-contracts-and-admission.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 3,
+      "target": "actions-and-fundamental-contracts.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 3,
+      "target": "typed-errors-and-diagnostics.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 3,
+      "target": "wave-i-storage-cutover.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 3,
+      "target": "executable-composition.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 3,
+      "target": "action-session.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 3,
+      "target": "standard-data-stages.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 3,
+      "target": "core-execution-and-admission.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 5,
+      "target": "cbr-data-pipeline.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 5,
+      "target": "fns-data-pipeline.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 5,
+      "target": "minfin-data-route.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 5,
+      "target": "frank-rg-data-route.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 5,
+      "target": "rosstat-data-route.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 5,
+      "target": "independent-domain-data-routes.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 7,
+      "target": "shared-semantic-contracts.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 7,
+      "target": "logical-dataset-snapshots.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 7,
+      "target": "reference-snapshots-and-update.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 7,
+      "target": "effect-recovery-and-stage-events.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 7,
+      "target": "action-notifications.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 7,
+      "target": "sors-restoration-evidence-and-inference.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 7,
+      "target": "cbr-sors-snapshots.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 9,
+      "target": "selective-processing-and-restart.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 11,
+      "target": "persistent-operating-profile.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 13,
+      "target": "core-0-30-qualification.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 17,
+      "target": "core-0-27-qualification.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 19,
+      "target": "windows-application.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 19,
+      "target": "appdock-activation-host-attachment-boundary.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 19,
+      "target": "appdock-public-problem-contracts.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 21,
+      "target": "core-0-28-qualification.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 25,
+      "target": "core-0-29-qualification.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/README.md",
+      "line": 28,
+      "target": "core-0-29-traceability.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/action-session.md",
+      "line": 64,
+      "target": "core-execution-and-admission.md#output-use-and-member-completion",
+      "exists": true,
+      "anchor_valid": true
+    },
+    {
+      "document": "docs/current-how/action-session.md",
+      "line": 108,
+      "target": "actions-and-fundamental-contracts.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/actions-and-fundamental-contracts.md",
+      "line": 364,
+      "target": "typed-errors-and-diagnostics.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/actions-and-fundamental-contracts.md",
+      "line": 368,
+      "target": "../ldd/portable-value-identity.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/actions-and-fundamental-contracts.md",
+      "line": 371,
+      "target": "wave-i-storage-cutover.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-evidence/README.md",
+      "line": 83,
+      "target": "../../../scripts/qualification_fixtures/wave_ii/README.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 13,
+      "target": "core-0-30-evidence/capture-basis.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 24,
+      "target": "core-0-29-qualification.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 57,
+      "target": "../../scripts/qualification_wave_ii.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 58,
+      "target": "../../scripts/qualification_wave_ii_migration.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 59,
+      "target": "../../scripts/qualification_wave_ii_contracts.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 73,
+      "target": "core-0-30-evidence/inventory-baseline.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 74,
+      "target": "core-0-30-evidence/inventory-current.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 117,
+      "target": "core-0-30-evidence/reviewed-migrations.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 118,
+      "target": "core-0-30-evidence/reviewed-state-migrations.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 199,
+      "target": "core-0-30-evidence/pytest-baseline.xml",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 205,
+      "target": "core-0-30-evidence/pytest-current.xml",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 206,
+      "target": "core-0-30-evidence/full-suite.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 211,
+      "target": "core-0-30-evidence/traceability.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 216,
+      "target": "../../scripts/qualification_wave_ii_traceability.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 221,
+      "target": "core-0-30-evidence/inventory-current.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 222,
+      "target": "core-0-30-evidence/migration.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 223,
+      "target": "core-0-30-evidence/contracts.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 224,
+      "target": "core-0-30-evidence/prepared-plans.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 225,
+      "target": "core-0-30-evidence/plan-metadata-review.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 226,
+      "target": "core-0-30-evidence/release.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 226,
+      "target": "core-0-30-evidence/sdist-installation.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 227,
+      "target": "core-0-30-evidence/limits-current.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 228,
+      "target": "core-0-30-evidence/cutover.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 229,
+      "target": "core-0-30-evidence/full-suite.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 230,
+      "target": "core-0-30-evidence/performance-comparison.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 231,
+      "target": "core-0-30-evidence/documentation.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 253,
+      "target": "core-0-30-evidence/performance-comparison.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 260,
+      "target": "../../scripts/benchmark_wave_ii.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 264,
+      "target": "../../scripts/benchmark_wave_ii_formats.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 272,
+      "target": "../../scripts/benchmark_wave_i_closure.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 284,
+      "target": "core-0-30-evidence/environment.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 355,
+      "target": "core-0-30-evidence/benchmark-row-replacement.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 371,
+      "target": "core-0-30-evidence/performance-review.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 410,
+      "target": "core-0-30-evidence/retained-allocation-baseline.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 411,
+      "target": "core-0-30-evidence/retained-allocation-current.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 439,
+      "target": "core-0-30-evidence/map10000-admission-budget.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 444,
+      "target": "core-0-30-evidence/map10000-journal-budget.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 449,
+      "target": "core-0-30-evidence/map10000-envelope-review.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 462,
+      "target": "core-0-30-evidence/performance-map10000-baseline.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 463,
+      "target": "core-0-30-evidence/performance-map10000-current.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 473,
+      "target": "core-0-30-evidence/limits-baseline.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 482,
+      "target": "core-0-30-evidence/limits-current.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 505,
+      "target": "core-0-30-evidence/cutover.json",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-0-30-qualification.md",
+      "line": 511,
+      "target": "../../scripts/qualification_fixtures/wave_ii/README.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-execution-and-admission.md",
+      "line": 206,
+      "target": "core-0-27-qualification.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-execution-and-admission.md",
+      "line": 273,
+      "target": "action-session.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-execution-and-admission.md",
+      "line": 273,
+      "target": "notifications.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/core-execution-and-admission.md",
+      "line": 274,
+      "target": "effect-recovery-and-stage-events.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/notifications.md",
+      "line": 9,
+      "target": "action-notifications.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/notifications.md",
+      "line": 10,
+      "target": "core-execution-and-admission.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/persistent-operating-profile.md",
+      "line": 366,
+      "target": "action-session.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/persistent-operating-profile.md",
+      "line": 367,
+      "target": "selective-processing-and-restart.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/persistent-operating-profile.md",
+      "line": 368,
+      "target": "effect-recovery-and-stage-events.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/persistent-operating-profile.md",
+      "line": 369,
+      "target": "independent-domain-data-routes.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/selective-processing-and-restart.md",
+      "line": 5,
+      "target": "../../examples/selective_originals.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/selective-processing-and-restart.md",
+      "line": 7,
+      "target": "../../examples/selective_form_exports.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/selective-processing-and-restart.md",
+      "line": 162,
+      "target": "../../tests/core_target/test_maintenance.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/selective-processing-and-restart.md",
+      "line": 221,
+      "target": "../../tests/actions_target/test_source_selection.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/selective-processing-and-restart.md",
+      "line": 221,
+      "target": "../../tests/core_target/test_selected_values.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/selective-processing-and-restart.md",
+      "line": 221,
+      "target": "../../tests/core_target/test_history_contracts.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/selective-processing-and-restart.md",
+      "line": 221,
+      "target": "../../tests/core_target/test_source_state_projection.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/selective-processing-and-restart.md",
+      "line": 221,
+      "target": "../../tests/core_target/test_processing_basis.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/selective-processing-and-restart.md",
+      "line": 221,
+      "target": "../../tests/core_target/test_processing_assessment.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/selective-processing-and-restart.md",
+      "line": 221,
+      "target": "../../tests/integration/standard_routes/test_selective_restart_state.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/selective-processing-and-restart.md",
+      "line": 221,
+      "target": "../../tests/integration/standard_routes/test_selective_collector_example.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/selective-processing-and-restart.md",
+      "line": 223,
+      "target": "../../tests/integration/standard_routes/test_selective_form_exports_example.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/selective-processing-and-restart.md",
+      "line": 239,
+      "target": "../../tests/core_target/test_physical_streaming.py",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/typed-errors-and-diagnostics.md",
+      "line": 499,
+      "target": "core-execution-and-admission.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/typed-errors-and-diagnostics.md",
+      "line": 500,
+      "target": "action-notifications.md",
+      "exists": true
+    },
+    {
+      "document": "docs/current-how/typed-errors-and-diagnostics.md",
+      "line": 501,
+      "target": "effect-recovery-and-stage-events.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/application/frg-cleanup-effect-plan-construction.md",
+      "line": 5,
+      "target": "../../current-how/frg-cleanup-effects.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/application/frg-cleanup-effect-plan-construction.md",
+      "line": 5,
+      "target": "../../ldd/application/frg-cleanup-effect-guards.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/application/frg-cleanup-effect-plan-construction.md",
+      "line": 5,
+      "target": "../artifacts/local-output-publication-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/application/frg-cleanup-effect-plan-construction.md",
+      "line": 5,
+      "target": "../security/host-effect-authorization-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/application/frg-cleanup-effect-plan-construction.md",
+      "line": 7,
+      "target": "../../current-how/selective-processing-and-restart.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/application/frg-cleanup-effect-plan-construction.md",
+      "line": 433,
+      "target": "../security/host-effect-authorization-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/application/local-scenario-execution-construction.md",
+      "line": 3,
+      "target": "../../what/strategy-box/host-deployment-commitment.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/application/local-scenario-execution-construction.md",
+      "line": 5,
+      "target": "../../ldd/application/local-scenario-orchestration-boundary.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/application/local-scenario-execution-construction.md",
+      "line": 5,
+      "target": "../../architecture/application-authority-placement.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/application/local-scenario-execution-construction.md",
+      "line": 7,
+      "target": "../../current-how/action-session.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/application/local-scenario-execution-construction.md",
+      "line": 7,
+      "target": "../../architecture/responsibility-allocation.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/application/local-scenario-execution-construction.md",
+      "line": 431,
+      "target": "../../ldd/application/local-scenario-orchestration-boundary.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/artifacts/local-output-publication-construction.md",
+      "line": 3,
+      "target": "../../science/artifacts/output-identity-publication-and-availability.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/artifacts/local-output-publication-construction.md",
+      "line": 3,
+      "target": "../../ldd/artifacts/staged-publication.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/artifacts/local-output-publication-construction.md",
+      "line": 3,
+      "target": "../../ldd/data/used-source-receipt-boundary.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/artifacts/local-output-publication-construction.md",
+      "line": 3,
+      "target": "../../how/execution/execution-and-effects.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/artifacts/local-output-publication-construction.md",
+      "line": 3,
+      "target": "../../current-how/windows-application.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/artifacts/local-output-publication-construction.md",
+      "line": 7,
+      "target": "../../current-how/selective-processing-and-restart.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/artifacts/local-output-publication-construction.md",
+      "line": 278,
+      "target": "../application/local-scenario-execution-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/artifacts/local-output-publication-construction.md",
+      "line": 332,
+      "target": "../../ldd/artifacts/staged-publication.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/artifacts/local-output-publication-construction.md",
+      "line": 332,
+      "target": "../../ldd/data/used-source-receipt-boundary.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/data/used-input-receipt-construction.md",
+      "line": 5,
+      "target": "../../current-how/source-download-receipts-registry-choice-and-coverage-limits.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/data/used-input-receipt-construction.md",
+      "line": 5,
+      "target": "../../ldd/data/used-source-receipt-boundary.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/data/used-input-receipt-construction.md",
+      "line": 5,
+      "target": "../../science/data-and-knowledge/source-observation-vintages-and-replay.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/data/used-input-receipt-construction.md",
+      "line": 7,
+      "target": "../../current-how/standard-data-stages.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/data/used-input-receipt-construction.md",
+      "line": 7,
+      "target": "../../current-how/selective-processing-and-restart.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/data/used-input-receipt-construction.md",
+      "line": 329,
+      "target": "../../ldd/data/used-source-receipt-boundary.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/extensions/neutral-provider-binding-construction.md",
+      "line": 5,
+      "target": "../../what/strategy-box/commitment-census.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/extensions/neutral-provider-binding-construction.md",
+      "line": 5,
+      "target": "../../ldd/extensions/neutral-provider-conformance-vectors.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/extensions/neutral-provider-binding-construction.md",
+      "line": 5,
+      "target": "../../science/extensions/provider-discovery-binding-readiness-and-conformance.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/extensions/neutral-provider-binding-construction.md",
+      "line": 5,
+      "target": "../../science/extensions/trusted-provider-conformance-and-false-success-threats.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/extensions/neutral-provider-binding-construction.md",
+      "line": 5,
+      "target": "../../science/extensions/configuration-catalog-readiness-and-surface-boundaries.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/extensions/neutral-provider-binding-construction.md",
+      "line": 7,
+      "target": "../../current-how/action-session.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/extensions/neutral-provider-binding-construction.md",
+      "line": 191,
+      "target": "../security/host-effect-authorization-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/extensions/neutral-provider-binding-construction.md",
+      "line": 254,
+      "target": "../../ldd/extensions/neutral-provider-conformance-vectors.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 5,
+      "target": "../what/strategy-box/commitment-census.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 5,
+      "target": "../what/strategy-box/host-deployment-commitment.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 5,
+      "target": "../how/README.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 5,
+      "target": "../architecture/README.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 5,
+      "target": "../ldd/README.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 5,
+      "target": "../current-how/README.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 7,
+      "target": "../current-how/core-0-30-qualification.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 7,
+      "target": "../current-how/README.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 15,
+      "target": "data/used-input-receipt-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 16,
+      "target": "../how/hosting/host-and-client-deployment.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 16,
+      "target": "../ldd/integration/activation-contract-verification.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 17,
+      "target": "hosting/host-authority-and-client-contract-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 17,
+      "target": "security/host-effect-authorization-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 17,
+      "target": "observability/execution-evidence-and-problem-boundary-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 18,
+      "target": "application/local-scenario-execution-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 18,
+      "target": "hosting/host-authority-and-client-contract-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 18,
+      "target": "data/used-input-receipt-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 19,
+      "target": "hosting/host-authority-and-client-contract-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 19,
+      "target": "../architecture/application-authority-placement.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 20,
+      "target": "../ldd/hosting/host-client-attachment-boundary.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 20,
+      "target": "artifacts/local-output-publication-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 21,
+      "target": "extensions/neutral-provider-binding-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 21,
+      "target": "../ldd/extensions/neutral-provider-conformance-vectors.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 21,
+      "target": "../science/extensions/provider-discovery-binding-readiness-and-conformance.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 22,
+      "target": "../PUBLICATION-MANIFEST.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 22,
+      "target": "README.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 28,
+      "target": "hosting/host-authority-and-client-contract-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 33,
+      "target": "security/host-effect-authorization-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 34,
+      "target": "hosting/host-authority-and-client-contract-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 34,
+      "target": "artifacts/local-output-publication-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 34,
+      "target": "observability/execution-evidence-and-problem-boundary-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 38,
+      "target": "application/domain-operation-product-projection-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 44,
+      "target": "application/domain-operation-product-projection-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 44,
+      "target": "application/local-scenario-execution-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 44,
+      "target": "capabilities/curated-machine-operation-adapter-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 44,
+      "target": "automation/trigger-occurrence-and-scheduling-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 45,
+      "target": "application/local-scenario-execution-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 45,
+      "target": "observability/execution-evidence-and-problem-boundary-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 46,
+      "target": "hosting/host-authority-and-client-contract-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 47,
+      "target": "artifacts/local-output-publication-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 47,
+      "target": "../ldd/artifacts/staged-publication.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 48,
+      "target": "security/host-effect-authorization-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 48,
+      "target": "observability/execution-evidence-and-problem-boundary-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 49,
+      "target": "application/local-scenario-execution-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 49,
+      "target": "capabilities/curated-machine-operation-adapter-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 49,
+      "target": "../ldd/capabilities/machine-operation-adapter-conformance.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 50,
+      "target": "hosting/host-authority-and-client-contract-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 51,
+      "target": "hosting/host-authority-and-client-contract-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 51,
+      "target": "automation/trigger-occurrence-and-scheduling-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 52,
+      "target": "data/used-input-receipt-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 53,
+      "target": "hosting/host-authority-and-client-contract-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 53,
+      "target": "observability/execution-evidence-and-problem-boundary-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 57,
+      "target": "automation/trigger-occurrence-and-scheduling-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 61,
+      "target": "application/frg-cleanup-effect-plan-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 61,
+      "target": "security/host-effect-authorization-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 61,
+      "target": "artifacts/local-output-publication-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 61,
+      "target": "application/local-scenario-execution-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 65,
+      "target": "data/used-input-receipt-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 69,
+      "target": "security/host-effect-authorization-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 73,
+      "target": "security/host-effect-authorization-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 77,
+      "target": "artifacts/local-output-publication-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 81,
+      "target": "README.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 87,
+      "target": "application/frg-cleanup-effect-plan-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 93,
+      "target": "../science/artifacts/output-identity-publication-and-availability.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 97,
+      "target": "hosting/host-authority-and-client-contract-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/implementation-handoff-and-boundary-matrix.md",
+      "line": 97,
+      "target": "../ldd/hosting/host-client-attachment-boundary.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/observability/execution-evidence-and-problem-boundary-construction.md",
+      "line": 5,
+      "target": "../../science/execution-and-diagnostics/causal-observability-and-failure-truth.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/observability/execution-evidence-and-problem-boundary-construction.md",
+      "line": 5,
+      "target": "../../how/operations/diagnosis-and-recovery.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/observability/execution-evidence-and-problem-boundary-construction.md",
+      "line": 5,
+      "target": "../../ldd/observability/execution-truth-and-recovery-vectors.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/observability/execution-evidence-and-problem-boundary-construction.md",
+      "line": 5,
+      "target": "../../ldd/observability/host-problem-receipts-and-evidence-degradation.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/observability/execution-evidence-and-problem-boundary-construction.md",
+      "line": 5,
+      "target": "../../current-how/windows-application.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/observability/execution-evidence-and-problem-boundary-construction.md",
+      "line": 5,
+      "target": "../../what/strategy-box/host-deployment-commitment.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/observability/execution-evidence-and-problem-boundary-construction.md",
+      "line": 5,
+      "target": "../application/local-scenario-execution-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/observability/execution-evidence-and-problem-boundary-construction.md",
+      "line": 7,
+      "target": "../../architecture/observability.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/observability/execution-evidence-and-problem-boundary-construction.md",
+      "line": 254,
+      "target": "../../ldd/observability/execution-truth-and-recovery-vectors.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/observability/execution-evidence-and-problem-boundary-construction.md",
+      "line": 254,
+      "target": "../../ldd/observability/host-problem-receipts-and-evidence-degradation.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/security/host-effect-authorization-construction.md",
+      "line": 5,
+      "target": "../../what/strategy-box/host-deployment-commitment.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/security/host-effect-authorization-construction.md",
+      "line": 5,
+      "target": "../../architecture/responsibility-allocation.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/security/host-effect-authorization-construction.md",
+      "line": 5,
+      "target": "../../how/hosting/host-and-client-deployment.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/security/host-effect-authorization-construction.md",
+      "line": 5,
+      "target": "../../ldd/security/scoped-authority-and-privacy-vectors.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/security/host-effect-authorization-construction.md",
+      "line": 5,
+      "target": "../../ldd/capabilities/machine-operation-adapter-conformance.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/security/host-effect-authorization-construction.md",
+      "line": 5,
+      "target": "../hosting/host-authority-and-client-contract-construction.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/security/host-effect-authorization-construction.md",
+      "line": 7,
+      "target": "../../ldd/action-contracts-and-admission.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/security/host-effect-authorization-construction.md",
+      "line": 300,
+      "target": "../../ldd/security/scoped-authority-and-privacy-vectors.md",
+      "exists": true
+    },
+    {
+      "document": "docs/lcd/security/host-effect-authorization-construction.md",
+      "line": 300,
+      "target": "../../ldd/capabilities/machine-operation-adapter-conformance.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/README.md",
+      "line": 3,
+      "target": "../lcd/README.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/README.md",
+      "line": 9,
+      "target": "observability/execution-truth-and-recovery-vectors.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/README.md",
+      "line": 10,
+      "target": "capabilities/machine-operation-adapter-conformance.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/README.md",
+      "line": 11,
+      "target": "security/scoped-authority-and-privacy-vectors.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/README.md",
+      "line": 12,
+      "target": "artifacts/staged-publication.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/README.md",
+      "line": 13,
+      "target": "extensions/neutral-provider-conformance-vectors.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/README.md",
+      "line": 14,
+      "target": "data/used-source-receipt-boundary.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/README.md",
+      "line": 15,
+      "target": "hosting/host-client-attachment-boundary.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/README.md",
+      "line": 16,
+      "target": "observability/host-problem-receipts-and-evidence-degradation.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/README.md",
+      "line": 17,
+      "target": "application/frg-cleanup-effect-guards.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/README.md",
+      "line": 18,
+      "target": "application/local-scenario-orchestration-boundary.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/README.md",
+      "line": 19,
+      "target": "integration/activation-contract-verification.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/README.md",
+      "line": 23,
+      "target": "action-contracts-and-admission.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/action-contracts-and-admission.md",
+      "line": 5,
+      "target": "../current-how/actions-and-fundamental-contracts.md",
+      "exists": true
+    },
+    {
+      "document": "docs/ldd/action-contracts-and-admission.md",
+      "line": 6,
+      "target": "../current-how/core-0-30-qualification.md",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/commands/README.md",
+      "line": 7,
+      "target": "../materials/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/commands/README.md",
+      "line": 8,
+      "target": "../formats/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/commands/README.md",
+      "line": 9,
+      "target": "../processing/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/commands/README.md",
+      "line": 10,
+      "target": "../publication/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/commands/README.md",
+      "line": 13,
+      "target": "../../shared/data/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/commands/README.md",
+      "line": 16,
+      "target": "../../domains/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/commands/README.md",
+      "line": 17,
+      "target": "../../actions/commands/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/effects/README.md",
+      "line": 4,
+      "target": "execution.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/effects/README.md",
+      "line": 4,
+      "target": "contracts.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/effects/README.md",
+      "line": 8,
+      "target": "evidence.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/effects/README.md",
+      "line": 9,
+      "target": "state/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/effects/README.md",
+      "line": 11,
+      "target": "reconciliation.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/effects/state/README.md",
+      "line": 3,
+      "target": "persistent.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/effects/state/README.md",
+      "line": 7,
+      "target": "cache.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/effects/state/README.md",
+      "line": 11,
+      "target": "recovery.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/execution/README.md",
+      "line": 6,
+      "target": "coordinator/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/execution/README.md",
+      "line": 6,
+      "target": "admission/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/execution/README.md",
+      "line": 7,
+      "target": "graph/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/execution/README.md",
+      "line": 7,
+      "target": "values/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/execution/README.md",
+      "line": 7,
+      "target": "runner/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/execution/README.md",
+      "line": 8,
+      "target": "acceptance/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/execution/README.md",
+      "line": 14,
+      "target": "../effects/state/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/execution/README.md",
+      "line": 20,
+      "target": "../observability/journal/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/execution/README.md",
+      "line": 21,
+      "target": "../../actions/preparation/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/execution/README.md",
+      "line": 22,
+      "target": "../../../../docs/current-how/core-execution-and-admission.md",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/execution/README.md",
+      "line": 23,
+      "target": "../../../../docs/current-how/action-session.md",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/materials/README.md",
+      "line": 14,
+      "target": "../formats/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/materials/README.md",
+      "line": 15,
+      "target": "../storage/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/materials/README.md",
+      "line": 16,
+      "target": "../../shared/data/materials/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/notifications/README.md",
+      "line": 12,
+      "target": "../observability/journal/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/notifications/README.md",
+      "line": 13,
+      "target": "dispatch.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/notifications/README.md",
+      "line": 14,
+      "target": "../commands/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/notifications/README.md",
+      "line": 15,
+      "target": "checkpoint.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/notifications/README.md",
+      "line": 17,
+      "target": "../../../../docs/current-how/notifications.md",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/processing/README.md",
+      "line": 11,
+      "target": "../../shared/data/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/publication/README.md",
+      "line": 8,
+      "target": "../materials/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/publication/README.md",
+      "line": 12,
+      "target": "../maintenance.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/recovery/README.md",
+      "line": 6,
+      "target": "export.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/recovery/README.md",
+      "line": 7,
+      "target": "verification.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/recovery/README.md",
+      "line": 8,
+      "target": "dependencies.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/recovery/README.md",
+      "line": 9,
+      "target": "restore.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/recovery/README.md",
+      "line": 10,
+      "target": "artifacts.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/recovery/README.md",
+      "line": 14,
+      "target": "../../../../docs/current-how/persistent-operating-profile.md",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/runtime/README.md",
+      "line": 4,
+      "target": "capabilities.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/runtime/README.md",
+      "line": 5,
+      "target": "discovery.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/runtime/README.md",
+      "line": 6,
+      "target": "providers.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/runtime/README.md",
+      "line": 8,
+      "target": "access.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/runtime/README.md",
+      "line": 11,
+      "target": "grants.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/runtime/README.md",
+      "line": 42,
+      "target": "dependencies.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/runtime/README.md",
+      "line": 46,
+      "target": "profiles/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/runtime/README.md",
+      "line": 47,
+      "target": "maintenance.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/runtime/README.md",
+      "line": 50,
+      "target": "../../sdk/",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/runtime/profiles/README.md",
+      "line": 3,
+      "target": "local.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/runtime/profiles/README.md",
+      "line": 5,
+      "target": "contracts.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/runtime/profiles/README.md",
+      "line": 7,
+      "target": "../../../sdk/profile.py",
+      "exists": true
+    },
+    {
+      "document": "src/stratbox/core/runtime/profiles/README.md",
+      "line": 8,
+      "target": "../maintenance.py",
+      "exists": true
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/current-how/core-0-30-evidence/inventory-baseline.json",
+      "sha256": "d49f1c0600d34f4b57ce9af17cca8405dfca2e95f27a3885322b72d3cb9ad3fb"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/inventory-current.json",
+      "sha256": "26689f5bc1292c8071ddc827bae0daaa736a9981c17c396ddac50f5c536d8a94"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/migration.json",
+      "sha256": "2e4a36042d3763bfbc38730356f70b309f1717acd154c4dd084b385f6bf3bea6"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/contracts.json",
+      "sha256": "9732d9371dee2bac968c1b19a387a4d32e84cc770652c57c1c4c65293494cacc"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/prepared-plans.json",
+      "sha256": "19fdc618a8e063fea58796ecbe03bc32dde37e0a489580c6959edcc2564bdca2"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/plan-metadata-review.json",
+      "sha256": "c8518070ee16f8eaf68b263a4af911013d3c0b00e6366a01345ada0c5914b3a0"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/full-suite.json",
+      "sha256": "29d38675461018510798e89ea32ead166cba06b3c225e7c4b3955e6b258f229d"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/capture-basis.json",
+      "sha256": "edeb9c3d79682cabc353f9420e1881e8bc6a54765f5d2be3cadbe6ced35182ae"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/limits-baseline.json",
+      "sha256": "87e1622e39ddfa932e355768c8cd468fce37cdfc4256f6999331d370bfd9c3a5"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/limits-current.json",
+      "sha256": "02cffdc90e3da125b81acc69b415a3035341dcaa51b96e896334b615d294aa7f"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/cutover.json",
+      "sha256": "031def10649a4d68dc9d5032c6005df80a0330f57e140647564a931e6b86c8e2"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/release.json",
+      "sha256": "faf52f92239143d3a6a7702d66f3168831477b3cb6f332a7ac55d1265a93b4db"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/sdist-installation.json",
+      "sha256": "e51712e864a007f9acebe2f06ec53eb8461dc81f23a8dab89c7696229ee32b06"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/scope-limits.json",
+      "sha256": "67d097a43a385dbf1a36d7baaecf34a8443be9b116b5aa25d04aa259a5bd5207"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/performance-comparison.json",
+      "sha256": "39a51d9af1ddd0dfd6dfc6a43ab8cb64c0db2142e4ad8ca5b3dfa0745de73468"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/performance-review.json",
+      "sha256": "6d16b4904f74df6b7f0a84194c6772f19c7d616fdf5bc82de790799df9dc4dd2"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/benchmark-row-replacement.json",
+      "sha256": "ee0ae256a9a7d185940d58e908ab58afad0210791b53c30000c6d11abbb74725"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/map10000-envelope-review.json",
+      "sha256": "e45e352566653e3ec6197b17d69ab5c233d7831b39f77988548d74748952355d"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/retained-allocation-baseline.json",
+      "sha256": "3b7e7fec110b54000f9a42728ef0bf7e0e9e7fb3333b544583f3cf125ccea577"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/retained-allocation-current.json",
+      "sha256": "04117961b8b0042daf8b0e3867d16782cd9d009ff9716783bb73b79ae77e88ca"
+    },
+    {
+      "path": "src/stratbox/core/execution/acceptance/index.py",
+      "sha256": "2e2867b14eb64be0bdf1bafe3f8c8432ab36f34da12fcdacfd3ec765d737a7c3"
+    },
+    {
+      "path": "src/stratbox/core/execution/acceptance/components.py",
+      "sha256": "e17c4b2d657c39042a8aeae32b37a65138c7971e479e4149d6c53981ccdd0e00"
+    },
+    {
+      "path": "src/stratbox/core/execution/acceptance/records.py",
+      "sha256": "20d5b119dfdfa8ff3a995932020627202d82d420e2dbcdd1627c5bc54fac63aa"
+    },
+    {
+      "path": "src/stratbox/core/execution/acceptance/engine.py",
+      "sha256": "c48aad3cf982d3b22a0f017ab5c2322c0118ae0eb162bbb1a0fed28a45176aee"
+    },
+    {
+      "path": "src/stratbox/core/execution/values/work.py",
+      "sha256": "284096d1478d3740d0792d88ae9ac2797a11e436f790f40845f9ad29c0c232df"
+    },
+    {
+      "path": "src/stratbox/core/execution/coordinator/context.py",
+      "sha256": "094398d08e327719ca6f82964eef937e62db14b2c1ebe6d68c283a0000221163"
+    },
+    {
+      "path": "tests/core_target/test_diagnostic_outputs.py",
+      "sha256": "3cdabb1e0fe01b18b4422f08d452aff8c6352c67eac24ccd64a4f3e02dc5b970"
+    },
+    {
+      "path": "tests/core_target/test_component_acceptance.py",
+      "sha256": "5a09fb419fd58e05bfaa18e1cc8f35a5a6181a0908cff49e76fc5c4c2a5f94f0"
+    },
+    {
+      "path": "tests/core_target/test_reuse_qualification.py",
+      "sha256": "cb7f1d30829d0e6356ab62d42efc5b1c97cddb33da4ae69d35c352efc218f126"
+    },
+    {
+      "path": "tests/core_target/test_reuse_qualification_views.py",
+      "sha256": "16dfa77b210314d2da48024fcea4136cd1a5247b22cac9fb0851358e68f072e9"
+    },
+    {
+      "path": "tests/core_target/test_physical_reuse_authority.py",
+      "sha256": "40aa919ed76dc1f271bd49c41a753d88dbffe4b4f5743fa83446ad3f48058204"
+    },
+    {
+      "path": "tests/core_target/test_scalar_input_provenance.py",
+      "sha256": "71c24ac5ec84016d4a199dd4016e1452e1129f0776f8916bedf474d7214cc901"
+    }
+  ]
+}

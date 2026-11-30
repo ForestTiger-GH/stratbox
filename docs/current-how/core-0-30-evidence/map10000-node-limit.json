@@ -11,7 +11,7 @@
     }
   },
   "environment": {
-    "executable": "/workspace/scratch/3292c4bf0f3c/venv/bin/python",
+    "executable": "<qualification-python>",
     "machine": "x86_64",
     "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
     "process_peak_rss_kib": 156420,
@@ -32,6 +32,10 @@
     "map_window": 4,
     "offline": true,
     "samples": 5
+  },
+  "publication": {
+    "metadata_annotations": "Interpreter and checkout filesystem locators are replaced by explicit qualification labels; source-tree labels retain the exact Git subtree. Measurements, observations and runtime identities are unchanged.",
+    "original_capture_sha256": "ba319cbfb048d15beac5a5609ce87e3809ffadd921043fbc0d1b67e33bdbdcff"
   },
   "recorded_at": "2026-11-30T00:28:23.612232+00:00",
   "schema": "stratbox.functional-core-performance/1",

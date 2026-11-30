@@ -1,0 +1,277 @@
+{
+  "cases": {
+    "PERF06_dbf_csv_zip_parallel": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.4254085850006959,
+      "mean_seconds": 0.29496267159993295,
+      "median_seconds": 0.26307777399961196,
+      "median_seconds_per_iteration": 0.26307777399961196,
+      "minimum_seconds": 0.2490968639995117,
+      "observation": {
+        "archive_sha256": "78610ef03a73d268fab086367c5202500810be5fec63fe827305811d29fd70e7",
+        "cpu_slots": 4,
+        "deleted_record_ordinals": [
+          1,
+          18,
+          35,
+          52,
+          69,
+          86,
+          103,
+          120,
+          137,
+          154,
+          171,
+          188,
+          205,
+          222,
+          239,
+          256,
+          273,
+          290,
+          307,
+          324,
+          341,
+          358,
+          375,
+          392,
+          409,
+          426,
+          443,
+          460,
+          477,
+          494,
+          511,
+          528,
+          545,
+          562,
+          579,
+          596,
+          613,
+          630,
+          647,
+          664,
+          681,
+          698,
+          715,
+          732,
+          749,
+          766,
+          783,
+          800,
+          817,
+          834,
+          851,
+          868,
+          885,
+          902,
+          919,
+          936,
+          953,
+          970,
+          987
+        ],
+        "exported_records": 1000,
+        "input_bytes": 25098,
+        "input_sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78",
+        "journal_records": 76,
+        "member_names": [
+          "source.dbf",
+          "table.csv",
+          "preservation.json"
+        ],
+        "members": {
+          "preservation.json": {
+            "bytes": 1698,
+            "sha256": "62a1367ddc7eaed95087a3f3050e146403f2931d162d3d73d4e6a9582e441ec5"
+          },
+          "source.dbf": {
+            "bytes": 25098,
+            "sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78"
+          },
+          "table.csv": {
+            "bytes": 16901,
+            "sha256": "72c62995f1261a180ccc42abe11265ae369aff59684d08153c20f5beea3424fd"
+          }
+        },
+        "parse_slots": 4,
+        "physical_command_calls": {
+          "command.benchmark.formats_csv": 4,
+          "command.benchmark.formats_zip": 4
+        },
+        "physical_records": 1000,
+        "runs": 4,
+        "worker_slots": 4
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.26307777399961196,
+        0.28620932699959667,
+        0.2490968639995117,
+        0.4254085850006959,
+        0.2510208080002485
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 1893188,
+      "tracemalloc_retained_bytes_at_return": 1162496
+    },
+    "PERF06_dbf_csv_zip_serial": {
+      "iterations_per_sample": 1,
+      "maximum_seconds": 0.2681021270000201,
+      "mean_seconds": 0.25326655940007187,
+      "median_seconds": 0.25012658999912674,
+      "median_seconds_per_iteration": 0.25012658999912674,
+      "minimum_seconds": 0.24247168800138752,
+      "observation": {
+        "archive_sha256": "78610ef03a73d268fab086367c5202500810be5fec63fe827305811d29fd70e7",
+        "cpu_slots": 1,
+        "deleted_record_ordinals": [
+          1,
+          18,
+          35,
+          52,
+          69,
+          86,
+          103,
+          120,
+          137,
+          154,
+          171,
+          188,
+          205,
+          222,
+          239,
+          256,
+          273,
+          290,
+          307,
+          324,
+          341,
+          358,
+          375,
+          392,
+          409,
+          426,
+          443,
+          460,
+          477,
+          494,
+          511,
+          528,
+          545,
+          562,
+          579,
+          596,
+          613,
+          630,
+          647,
+          664,
+          681,
+          698,
+          715,
+          732,
+          749,
+          766,
+          783,
+          800,
+          817,
+          834,
+          851,
+          868,
+          885,
+          902,
+          919,
+          936,
+          953,
+          970,
+          987
+        ],
+        "exported_records": 1000,
+        "input_bytes": 25098,
+        "input_sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78",
+        "journal_records": 76,
+        "member_names": [
+          "source.dbf",
+          "table.csv",
+          "preservation.json"
+        ],
+        "members": {
+          "preservation.json": {
+            "bytes": 1698,
+            "sha256": "62a1367ddc7eaed95087a3f3050e146403f2931d162d3d73d4e6a9582e441ec5"
+          },
+          "source.dbf": {
+            "bytes": 25098,
+            "sha256": "2b34fbb16149b19dc15799ac86c2b49a4d85d02343ea62d5db3c06fb57b54f78"
+          },
+          "table.csv": {
+            "bytes": 16901,
+            "sha256": "72c62995f1261a180ccc42abe11265ae369aff59684d08153c20f5beea3424fd"
+          }
+        },
+        "parse_slots": 1,
+        "physical_command_calls": {
+          "command.benchmark.formats_csv": 4,
+          "command.benchmark.formats_zip": 4
+        },
+        "physical_records": 1000,
+        "runs": 4,
+        "worker_slots": 1
+      },
+      "sample_count": 5,
+      "samples_seconds": [
+        0.2627613940003357,
+        0.2428709979994892,
+        0.2681021270000201,
+        0.25012658999912674,
+        0.24247168800138752
+      ],
+      "status": "measured",
+      "tracemalloc_peak_bytes": 1680098,
+      "tracemalloc_retained_bytes_at_return": 1091038
+    }
+  },
+  "environment": {
+    "executable": "<qualification-python>",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "process_peak_rss_kib": 93200,
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "limits": [
+    "This fixed lexical fixture qualifies preservation and deterministic ZIP bytes, not all DBF dialects.",
+    "Timing includes session admission, execution, acceptance, journal facts, result reads and cleanup.",
+    "Process RSS is a cumulative native high-water mark, not a per-case allocation measurement.",
+    "Four admitted worker slots do not imply CPU speedup for Python work on this interpreter."
+  ],
+  "parameters": {
+    "allocation_sample": "One separate tracemalloc repetition after timing samples.",
+    "compression": "deflated",
+    "offline": true,
+    "physical_reuse": false,
+    "placement": "buffered",
+    "runs_per_sample": 4,
+    "samples": 5
+  },
+  "publication": {
+    "metadata_annotations": "Interpreter filesystem locator is replaced by the common qualification-interpreter label; source_tree_path labels the exact Git subtree. Measurements and runtime identities are unchanged.",
+    "original_capture_sha256": "0c2f39fc9fbc5f0658f492ecdaecc6085c2d949c2bb170da66db3b6ae6dbb264"
+  },
+  "recorded_at": "2026-11-30T03:02:38.229923+00:00",
+  "schema": "stratbox.functional-core-format-performance/1",
+  "source_after": {
+    "build_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+    "commit": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+    "source_dirty": false,
+    "source_tree": "703cffc6abeb2c4d85be236875505dab9541cce4",
+    "source_tree_path": "src/stratbox"
+  },
+  "source_before": {
+    "build_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+    "commit": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+    "source_dirty": false,
+    "source_tree": "703cffc6abeb2c4d85be236875505dab9541cce4",
+    "source_tree_path": "src/stratbox"
+  },
+  "source_unchanged": true
+}

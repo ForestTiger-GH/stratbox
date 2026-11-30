@@ -1,0 +1,177 @@
+{
+  "changed_executable_paths": [
+    "tests/core_target/test_scheduling.py"
+  ],
+  "consumer_review": {
+    "all_current_imports": 2046,
+    "changed_test_after": [
+      {
+        "line": 10,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.actions.model"
+      },
+      {
+        "line": 11,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.actions.plan.models"
+      },
+      {
+        "line": 12,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.shared.errors.failures"
+      },
+      {
+        "line": 13,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.core.execution.service"
+      },
+      {
+        "line": 14,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.core.execution.contracts"
+      },
+      {
+        "line": 15,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.core.limits"
+      },
+      {
+        "line": 16,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.core.observability.journal.stream"
+      },
+      {
+        "line": 17,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.shared.data.materials.carriers"
+      },
+      {
+        "line": 18,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.shared.data.materials.acquisition"
+      }
+    ],
+    "changed_test_before": [
+      {
+        "line": 10,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.actions.model"
+      },
+      {
+        "line": 11,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.actions.plan.models"
+      },
+      {
+        "line": 12,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.shared.errors.failures"
+      },
+      {
+        "line": 13,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.core.execution.service"
+      },
+      {
+        "line": 14,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.core.execution.contracts"
+      },
+      {
+        "line": 15,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.core.limits"
+      },
+      {
+        "line": 16,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.core.observability.journal.stream"
+      },
+      {
+        "line": 17,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.shared.data.materials.carriers"
+      },
+      {
+        "line": 18,
+        "module_exists": true,
+        "path": "tests/core_target/test_scheduling.py",
+        "retired": false,
+        "target": "stratbox.shared.data.materials.acquisition"
+      }
+    ],
+    "retired_imports": 0
+  },
+  "evidence": [
+    {
+      "path": "docs/current-how/core-0-30-evidence/inventory-current.json",
+      "sha256": "26689f5bc1292c8071ddc827bae0daaa736a9981c17c396ddac50f5c536d8a94"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/release.json",
+      "sha256": "faf52f92239143d3a6a7702d66f3168831477b3cb6f332a7ac55d1265a93b4db"
+    },
+    {
+      "path": "docs/current-how/core-0-30-evidence/cutover.json",
+      "sha256": "031def10649a4d68dc9d5032c6005df80a0330f57e140647564a931e6b86c8e2"
+    }
+  ],
+  "full_test_checkpoint": "b4f9f566442d4dbec911696fe7bd84811a50dbfd",
+  "identical_qualification_scripts": true,
+  "identical_runtime_source": true,
+  "limits": [
+    "Runtime and installed/cutover/performance captures keep their original commit; the final JUnit is recorded at the test checkpoint with the same runtime source and scripts.",
+    "This binding does not reclassify an interrupted or source-changing run as a completed performance capture."
+  ],
+  "package_source_tree": "703cffc6abeb2c4d85be236875505dab9541cce4",
+  "package_source_tree_path": "src/stratbox",
+  "qualification_scripts_tree": "e40a60b884e83a9a98f94a86db04c7584aeee147",
+  "qualification_scripts_tree_path": "scripts",
+  "runtime_capture_commit": "d47a6472f3432de45003e1ed4f7d8fcb1ad3eeaf",
+  "runtime_source_sha256": "4b9599fa037a5bcdf7dae20a9027455e3b2b36a21834c58059884f10eda3a9df",
+  "schema": "stratbox.functional-core-capture-basis/1",
+  "source_build_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+  "source_tree": "3eda432b39905fb9425d34e4f4c6c8f91795e220",
+  "source_tree_path": "src",
+  "status": "passed",
+  "supplementary_benchmark_correction": {
+    "path": "benchmark-row-replacement.json",
+    "scope": "After the full-test checkpoint: only the held-acquisition benchmark barrier changed. Original runtime/installed/test source captures remain unchanged; that one case is explicitly recaptured on both revisions.",
+    "sha256": "ee0ae256a9a7d185940d58e908ab58afad0210791b53c30000c6d11abbb74725"
+  },
+  "test_change_review": "Only event/controlled-clock scheduling fixtures changed: actual fairness order is observed after common admission; the producer deadline advances after a follower joins the shared work."
+}

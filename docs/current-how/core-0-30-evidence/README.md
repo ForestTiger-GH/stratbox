@@ -62,6 +62,23 @@ suite elapsed time is functional evidence rather than benchmark throughput.
   --output "$EVIDENCE_ROOT/limits-current.json"
 ```
 
+`capture-basis.json` binds the runtime captures to the full-test checkpoint by
+exact Git source/script trees. Between those two checkpoints, only the
+event/controlled-clock scheduling fixture changes. The later benchmark-only
+acquisition barrier correction has its own replacement manifest and paired
+recapture. Each report retains its original runtime commit and build identity.
+
+`sdist-installation.json` additionally records a real installation from the
+source archive. To repeat it, create an isolated checkout of the recorded
+runtime commit, build its source archive with `python -m build --sdist
+--no-isolation`, then install that archive with `pip install --no-deps
+--no-build-isolation --target` into a temporary destination. From a directory
+outside either checkout, run that checkout's existing
+`scripts/installed_contract_smoke.py` with `python -I -B` and the installation
+directory as its argument. Its build identity must equal the independently
+recorded source/wheel build identity. Preserve the result JSON and archive
+digest; generated package and temporary installation directories are disposable.
+
 The cross-revision profile fixture has its own
 [reproduction procedure](../../../scripts/qualification_fixtures/wave_ii/README.md).
 Use a fresh profile directory for each repeat. Preserve only the sanitized
@@ -74,8 +91,11 @@ source, dependency versions, fixture parameters and admission budgets fixed.
 The actual 10,000-item execution is a separate heavy case with its sample-count
 limitation recorded explicitly. The ordinary runtime driver repeats 19 cases;
 the format driver repeats two pipelines; the preserved metadata/identity driver
-repeats 28 cases. Together with the heavy actual map, these are 50 distinct
-comparisons.
+repeats 28 cases. Each of those 49 cases has one warmup, five timings and one
+separate allocation repetition. Together with the heavy actual map, these are
+50 distinct comparisons. The heavy pair retains one loaded execution per
+revision, without a warmup or tracemalloc repetition; its elapsed/RSS values
+are completion observations rather than a controlled repeated speedup estimate.
 
 For the baseline, add `--repository "$BASELINE_CHECKOUT"` to each command and
 use separate output names. Omitting that option selects the target checkout.
@@ -96,10 +116,22 @@ use separate output names. Omitting that option selects the target checkout.
 `compare_wave_ii_performance.py` accepts repeated `--baseline` and `--current`
 arguments for these four captures and an explicit `--review` JSON document.
 It retains all samples and observations, blocks missing/failed workloads and
-changed exact fixture results, and reports latency/allocation increases above
-15%. The review records concrete causes, absolute differences, observed spread
-and the heavy-case limitation. The comparator also rejects extra physical work,
-extra owned identity traversals and live retained values after result closure.
+changed exact fixture results, and flags median-time or peak Python-allocation
+increases above 15%. The review records absolute differences, observed spread,
+supported mechanism evidence, accepted costs and the heavy-case limitation.
+The comparator also rejects extra physical work, extra owned identity traversals
+and live owned values after result closure. Retained traced bytes at operation
+return are a separate pre-collection observation. The allocation-only probe
+records one additional before/after-collection observation per carrier and
+revision; it replaces no original sample and establishes no universal leak bound.
+
+`benchmark-row-replacement.json` preserves the failed original acquisition row
+and both complete original runtime captures. Its correction waits for three
+committed follower-join facts before releasing the held provider. The same
+corrected case is recaptured on both revisions; the 18 other runtime rows remain
+unchanged. The manifest binds the original/corrected driver and report hashes
+and the explicit row substitution. The comparator consumes those derived runtime
+reports together with the format, metadata and heavy-map captures.
 
 The final traceability invocation supplies the full JUnit file plus the actual
 independent reports through `--gate NAME=PATH`. Gate names are `baseline`,
@@ -108,3 +140,9 @@ independent reports through `--gate NAME=PATH`. Gate names are `baseline`,
 `scope_limits`. Architecture and inventory may reference the same combined
 capture. Full-suite, documentation and scope records include their substantive
 review evidence; a filename or a collected test alone establishes no pass.
+
+`documentation.json` records the maintained Markdown scope, local link/anchor
+results, closed wording findings, current ownership/qualification review and
+SHA-256 evidence. It hashes the reviewed documents and supporting captures,
+while the aggregate traceability report references it; the documentation gate
+therefore does not hash the aggregate report back into itself.
