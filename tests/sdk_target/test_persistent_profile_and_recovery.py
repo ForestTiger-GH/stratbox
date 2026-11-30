@@ -9,7 +9,7 @@ from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.actions.model import CommandDefinition, PortContract, MethodRef
 from stratbox.actions.model.domains import DomainSpec, CalculationSpec, CommandSpec
 from stratbox.core.effects.contracts import EffectReceipt
-from stratbox.core.observability.journal.stream import FileJournal
+from stratbox.core.observability.journal import SQLiteJournal
 from stratbox.core.recovery import validate_recovery_package, restore_recovery_package, restore_recovery_artifacts
 from stratbox.sdk import StrategyBox, LocalProfile, PersistentLimits
 from stratbox.shared.data.materials.carriers import Material
@@ -68,7 +68,7 @@ def test_preflight_recognizes_the_executions_default_notification_state():
     journal = MemoryJournal()
     journal.append(kind='example', run_id='default-state')
     page = journal.read_page()
-    with StrategyBox() as box:
+    with StrategyBox(journal=journal) as box:
         report = box.preflight('command.notification.prepare', inputs={'facts': page})
         assert report.admissible and box._session is None
         assert any(check.code == 'readiness.default_notification_state' for check in report.checks)
@@ -113,7 +113,7 @@ def test_cross_owner_restore_fences_prior_namespace_and_transfers_journal_writer
         assert restored['journal'].stream_id == original_stream
         ledger.put(replace(ledger.get('unresolved-before-cut'), status='confirmed', value={'verified': True}))
         assert ledger.get('unresolved-before-cut').status == 'confirmed'
-        with FileJournal(original_journal) as old:
+        with SQLiteJournal(original_journal) as old:
             with pytest.raises(RuntimeError, match='writer_namespace_closed'):
                 old.append(kind='forbidden', run_id='old')
         restored['journal'].append(kind='recovery.verified', run_id='new')
@@ -187,7 +187,10 @@ def test_profile_reopens_after_projection_commits_before_journal_acknowledgement
         assert profile.providers['source_state'].checkpoint(profile.journal.stream_id).applied_through == 1
         assert profile.journal.checkpoint().consumers['source-state'] == 0
     with LocalProfile(live, artifact_root=artifacts) as reopened:
-        assert reopened.journal.checkpoint().consumers['source-state'] == 0
+        # Admission binding completes the persisted apply/ack handshake before
+        # any new capacity can be reserved against this projection.
+        assert reopened.journal.checkpoint().consumers['source-state'] == 1
+        assert reopened.journal.usage()['pending_projection_records'] == 0
         checkpoint = reopened.box.advance_source_state()
         assert checkpoint.applied_through == 1
         assert reopened.journal.checkpoint().consumers['source-state'] == 1
@@ -197,6 +200,10 @@ def test_profile_rejects_acknowledgement_ahead_of_durable_projection(tmp_path):
     live, artifacts = tmp_path / 'live', tmp_path / 'artifacts'
     with LocalProfile(live, artifact_root=artifacts) as profile:
         profile.journal.append(kind='example', run_id='unprojected')
-        profile.journal.acknowledge('source-state', profile.journal.read_page())
+        with pytest.raises(ValueError, match='projection_cut_invalid'):
+            profile.journal.acknowledge('source-state', profile.journal.read_page())
+        assert profile.journal.checkpoint().consumers['source-state'] == 0
+        # An independently corrupted persisted cursor still fails on reopen.
+        profile.journal._db.execute("UPDATE consumers SET sequence=1 WHERE name='source-state'")
     with pytest.raises(ValueError, match='acknowledgement_ahead'):
         LocalProfile(live, artifact_root=artifacts)

@@ -73,6 +73,27 @@ with StrategyBox() as box:
             installed_report=run('installed_contract_smoke',[sys.executable,'-I','-B',
                 str(ROOT/'scripts/installed_contract_smoke.py'),str(installed)],directory,capture=True)
             report['installed_contract_smoke']=json.loads(installed_report)
+            catalog_examples=run('installed_example_catalog',[sys.executable,'-I','-B',
+                str(ROOT/'scripts/installed_examples_smoke.py'),str(installed),str(ROOT)],
+                directory,capture=True)
+            report['installed_example_catalog']=json.loads(catalog_examples)
+
+            # Exercise the source-archive installation entrance separately from
+            # the wheel which the build frontend already produced from it.
+            sdist_installed=directory/'sdist-installed'
+            run('sdist_install',[sys.executable,'-m','pip','install','--no-deps',
+                '--no-build-isolation','--disable-pip-version-check','--target',
+                str(sdist_installed),str(sources[0])])
+            run('sdist_installed_metadata',[sys.executable,'-I','-S','-B','-c',
+                code,str(sdist_installed),source_build],directory)
+            sdist_report=run('sdist_installed_contract_smoke',[sys.executable,'-I','-B',
+                str(ROOT/'scripts/installed_contract_smoke.py'),str(sdist_installed)],
+                directory,capture=True)
+            report['sdist_installed_contract_smoke']=json.loads(sdist_report)
+            catalog_examples=run('sdist_installed_example_catalog',[sys.executable,'-I','-B',
+                str(ROOT/'scripts/installed_examples_smoke.py'),str(sdist_installed),str(ROOT)],
+                directory,capture=True)
+            report['sdist_installed_example_catalog']=json.loads(catalog_examples)
         report['source_unchanged'] = implementation_identity() == source_build
         if not report['source_unchanged']:
             raise RuntimeError('Source build changed during release qualification')

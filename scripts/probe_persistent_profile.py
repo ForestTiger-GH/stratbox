@@ -11,6 +11,8 @@ they do not establish scientific interpretation or power-loss guarantees.
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping
+from dataclasses import fields
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
@@ -23,10 +25,10 @@ import time
 
 from stratbox import __version__
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
-from stratbox.core.observability.journal.stream import FileJournal
+from stratbox.core.observability.journal import SQLiteJournal
 from stratbox.core.recovery import restore_recovery_package, validate_recovery_package
 from stratbox.core.storage.streams import scan_identity
-from stratbox.sdk import LocalProfile, PersistentLimits
+from stratbox.sdk import LocalProfile, PersistentLimits, MaintenancePolicy
 from stratbox.shared.data.materials.acquisition import RetainedRepresentation
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.data.materials.acquisition import RequestSpec
@@ -104,9 +106,9 @@ def probe(cycles=120, *, root=None, payload_bytes=4096):
     limits = PersistentLimits(min_free_bytes=0, projection_reserve_records=8,
         projection_reserve_bytes=1024**2,
         source_state={"max_records": 128, "max_bytes": 16 * 1024**2,
-            "max_record_bytes": 1024**2, "max_archive_records": 512, "max_archive_bytes": 64 * 1024**2},
+            "max_record_bytes": 4096, "max_archive_records": 512, "max_archive_bytes": 64 * 1024**2},
         effects={"max_hot_receipts": 32, "max_hot_bytes": 8 * 1024**2, "max_receipt_bytes": 128 * 1024},
-        journal={"segment_size": 32})
+        journal={"max_record_bytes": 16 * 1024})
     phase_seconds = {}
     with tempfile.TemporaryDirectory(prefix="stratbox-profile-probe-", dir=root) as directory:
         temporary = Path(directory)
@@ -129,15 +131,17 @@ def probe(cycles=120, *, root=None, payload_bytes=4096):
 
         def maintain(profile, *, disposition, retired=(), prune=False):
             tail = profile.journal.checkpoint().tail
-            result = profile.maintain(disposition=disposition, through=tail,
+            result = profile.maintain(policy=MaintenancePolicy(disposition=disposition, through=tail,
+                    retire_current_accepted_ids=retired, retire_persistent=True,
+                    prune_through=tail if prune else None),
                 max_pages=MAX_PAGES, page_limit=PAGE_LIMIT,
-                retire_current_accepted_ids=retired, retire_persistent=True,
-                prune_through=tail if prune else None)
+            )
             counts["maintenance_calls"] += 1
             counts["journal_prune_requests"] += int(prune)
             counts["archived_effect_receipts"] += result["effect_receipts_archived"]
             for report in result["projection"]:
-                work = report.retired_current + report.records + report.authority + report.retention_links
+                work = (report.retired_current + report.records + report.source_links
+                        + report.representations + report.coordinates)
                 if work > PAGE_LIMIT:
                     raise AssertionError("A source-state maintenance page exceeded its work bound")
                 counts["retired_current"] += report.retired_current
@@ -174,17 +178,19 @@ def probe(cycles=120, *, root=None, payload_bytes=4096):
                         retained = _retained(latest_reference, evidence)
                     profile.box.advance_source_state(max_pages=MAX_PAGES, page_limit=PAGE_LIMIT)
                     state = profile.providers["source_state"].read((SOURCE,), stream_id=stream_id)
-                    outputs = tuple(value for value in state.outputs if value.stage == "raw")
+                    outputs = tuple(value for value in state.results if value.stage == "raw")
                     if not outputs:
                         raise AssertionError("The accepted receive did not create a current raw entrance")
                     wanted = max(outputs, key=lambda value: value.sequence).accepted_value_id
-                    obsolete = tuple(value.accepted_value_id for value in outputs if value.accepted_value_id != wanted)
+                    latest_sequence = max(value.sequence for value in outputs)
+                    obsolete = tuple(value.accepted_value_id for value in state.results if value.sequence < latest_sequence)
                     sample(profile)
                     maintain(profile, disposition="discard" if (cycle + 1) % 5 == 0 else "archive",
                         retired=obsolete, prune=(cycle + 1) % 10 == 0)
                     latest_state = profile.providers["source_state"].read((SOURCE,), stream_id=stream_id)
-                    if (not latest_state.complete or len(latest_state.outputs) != 1
-                            or latest_state.outputs[0].accepted_value_id != wanted
+                    current_raw = tuple(value for value in latest_state.results if value.stage == "raw")
+                    if (not latest_state.complete or len(current_raw) != 1
+                            or current_raw[0].accepted_value_id != wanted
                             or len(latest_state.observations) != 1
                             or latest_state.observations[0].observation_id != f"poll-{cycle}"):
                         raise AssertionError("Maintenance changed the selected current source/output")
@@ -205,6 +211,11 @@ def probe(cycles=120, *, root=None, payload_bytes=4096):
                     providers = {role: profile.providers[role] for role in ("filestore", "datasets")}
                     backup_started = time.perf_counter()
                     manifest = profile.export_recovery(package)
+                    # Export completes the final projection/horizon handshake.
+                    # Compare restore with that exact saved cut, including its
+                    # generation after the preceding journal prefix prune.
+                    latest_state = profile.providers["source_state"].read((SOURCE,), stream_id=stream_id)
+                    final_usage = sample(profile)
                     verified = validate_recovery_package(package)
                     if verified["package_id"] != manifest["package_id"]:
                         raise AssertionError("Recovery package verification changed its identity")
@@ -224,7 +235,7 @@ def probe(cycles=120, *, root=None, payload_bytes=4096):
             checks["prior_effect_namespace_fenced"] = effects.recovery_metadata()["namespace_state"] == "closed"
             with providers["filestore"].open_read(latest_reference.location) as stream:
                 checks["artifact_bytes_verified"] = scan_identity(stream) == latest_reference.identity
-            with FileJournal(live / "journal") as prior:
+            with SQLiteJournal(live / "journal") as prior:
                 try:
                     prior.append(kind="probe.forbidden_old_writer", run_id="closed-owner")
                 except RuntimeError as error:
@@ -245,6 +256,8 @@ def probe(cycles=120, *, root=None, payload_bytes=4096):
             "workload": {"cycles": cycles, "unchanged_cycles": split, "changing_cycles": cycles - split,
                 "payload_bytes": payload_bytes, "maintenance_page_limit": PAGE_LIMIT,
                 "maintenance_max_pages": MAX_PAGES, "retirement": "explicit_host_selected_accepted_ids"},
+            "limits": {field.name: (dict(value) if isinstance(value, Mapping) else value)
+                for field in fields(limits) for value in (getattr(limits, field.name),)},
             "http": {**publisher.counts, "body_bytes_transferred": publisher.bytes_sent},
             "counts": counts, "maxima": maxima, "final_cursors": final_cursors,
             "final_state": {key: final_usage["source_state"][key] for key in

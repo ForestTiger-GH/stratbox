@@ -2,16 +2,14 @@
 from dataclasses import replace
 from datetime import datetime, timezone
 from threading import Event
+from time import monotonic, sleep
 import pytest
 
 from plan_helpers import authored_plan
-from test_execution_adversarial import GateJournal
 from stratbox.actions.model import LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, PreparedScope, ValueRef
 from stratbox.core.execution.service import ExecutionService
-from stratbox.core.observability.journal.stream import FileJournal, MemoryJournal
-from stratbox.core.observability.projections.source_state import SourceStateIndex
-from stratbox.core.storage.source_state import SQLiteSourceState
+from stratbox.core.observability.journal.stream import SQLiteJournal, MemoryJournal
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.inspection import MaterialInspection
@@ -20,6 +18,7 @@ from stratbox.shared.data.materials.attribution import IdentifiedMaterial, Sourc
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
 from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.data.state_evidence import AcceptedUseRef, AuthorityQuery
 
 
 def echo(inputs, settings, context):
@@ -61,6 +60,24 @@ def verify_source(inputs, settings, context):
     return {'value': context.verify_source_use(inputs['material'].source_uses[0])}
 
 
+def verify_persisted_acquisition(inputs, settings, context):
+    evidence = inputs['evidence']
+    return {'value': (context.verify_acquisition_evidence(evidence),
+        context.verify_acquisition_evidence(evidence, accepted_use_ref=inputs['reference']))}
+
+
+PROOF_ENTERED, PROOF_QUERY, PROOF_READ, PROOF_RETURN = (Event() for _ in range(4))
+
+
+def shared_persisted_acquisition(inputs, settings, context):
+    PROOF_ENTERED.set()
+    assert PROOF_QUERY.wait(8)
+    output = verify_persisted_acquisition(inputs, settings, context)
+    PROOF_READ.set()
+    assert PROOF_RETURN.wait(8)
+    return output
+
+
 def command(method, *, authority='none', inputs=None, outputs=None):
     return BoundCommand('command.fixture.' + method + '.' + authority,
         MethodRef(__name__ + ':' + method), {}, inputs or {}, outputs or {'value': PortContract('value')},
@@ -82,16 +99,18 @@ def test_forwarded_equal_content_keeps_each_producers_accepted_use_identity():
     with ExecutionService() as service:
         with service.run(plan(tasks, outputs, (scope,))) as result:
             assert result.outcome == 'succeeded'
-            facts = {(fact.scope_id, fact.output_name): fact.data for fact in
-                service.journal.read(run_id=result.run_id) if fact.kind == 'output.accepted'}
+            facts = {(fact.scope_id, record['output_name']): record for fact in
+                service.journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed'
+                for record in service.journal.acceptance_records(fact)}
             a, b = facts[('a-scope', 'value')], facts[('b-scope', 'value')]
             assert a['value_identity'] == b['value_identity']
             assert a['accepted_value_id'] != b['accepted_value_id']
             assert facts[('root', 'left')]['accepted_value_id'] == a['accepted_value_id']
             assert facts[('root', 'right')]['accepted_value_id'] == b['accepted_value_id']
             for name in ('left', 'right'):
-                assert facts[('root', name)]['output_authority_epoch'] == 1
-                assert facts[('root', name)]['producer_action_id'] == work.id
+                assert facts[('root', name)]['output_authority_epoch'] == 2
+                assert facts[('root', name)]['forwarded']
+                assert 'source_uses' not in facts[('root', name)]
             assert len(service._coordinator.acceptance.records) == 2
 
 
@@ -140,17 +159,16 @@ def test_source_claim_qualification_follows_its_input_use_even_when_durable_cont
             assert result.output('asserted') is False
 
 
-class RefuseSecondOutput(MemoryJournal):
+class RefuseAcceptance(MemoryJournal):
     def __init__(self):
         super().__init__()
         self.output_count = 0
 
-    def append(self, **record):
-        if record['kind'] == 'output.accepted':
-            self.output_count += 1
-            if self.output_count == 2:
-                raise StratboxValueError('journal.record_limit', context={'actual_bytes': 2048, 'limit_bytes': 1024})
-        return super().append(**record)
+    def commit_acceptance(self, **record):
+        self.output_count += 1
+        if self.output_count == 1:
+            raise StratboxValueError('journal.record_limit', context={'actual_bytes': 2048, 'limit_bytes': 1024})
+        return super().commit_acceptance(**record)
 
 
 def candidate_plan(material):
@@ -163,18 +181,18 @@ def candidate_plan(material):
             deps=('candidate',))), {'value': ValueRef('downstream')})
 
 
-def test_failure_between_output_facts_keeps_history_without_candidate_authority():
-    journal, material = RefuseSecondOutput(), Material(b'a,b\n1,2\n')
+def test_atomic_acceptance_refusal_leaves_no_member_prefix_or_runtime_authority():
+    journal, material = RefuseAcceptance(), Material(b'a,b\n1,2\n')
     with ExecutionService(journal=journal) as service:
         handle = service.submit(candidate_plan(material))
         with handle.result(3) as result:
             assert result.outcome == 'failed' and not result.outputs
             assert handle.snapshot()['tasks']['downstream'] == 'blocked'
-            facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'output.accepted']
-            assert len(facts) == 1 and facts[0].output_name == 'left'
-            assert facts[0].data['accepted_value_id'] not in service._coordinator.acceptance.records
+            facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed']
+            assert not facts
             assert not service._coordinator.acceptance.records
             assert 'journal.publication_failed' in result.diagnostic_codes
+            assert not journal._prepared
         probe = command('verify_inspection', inputs={'inspection': PortContract('inspection', MaterialInspection),
             'material': PortContract('material', Material)})
         with service.run(plan((CommandTask('probe', probe, {'inspection': MaterialInspection(material.identity, 'csv'),
@@ -182,25 +200,40 @@ def test_failure_between_output_facts_keeps_history_without_candidate_authority(
             assert subsequent.output() == (False, None)
 
 
-def test_cancellation_during_output_append_cannot_publish_later_output_or_authority():
-    journal = GateJournal('output.accepted')
+class GateAcceptance(MemoryJournal):
+    def __init__(self):
+        super().__init__()
+        self.entered, self.release = Event(), Event()
+
+    def commit_acceptance(self, **record):
+        self.entered.set()
+        assert self.release.wait(5)
+        return super().commit_acceptance(**record)
+
+
+def test_cancellation_after_reservation_keeps_the_complete_commit_and_stops_dependants():
+    journal = GateAcceptance()
     with ExecutionService(journal=journal) as service:
         handle = service.submit(candidate_plan(Material(b'a,b\n1,2\n')))
         try:
             assert journal.entered.wait(3)
+            assert handle.snapshot()['tasks']['candidate'] == 'committing'
             assert handle.cancel() is True
             assert not service._coordinator.acceptance.records
         finally:
             journal.release.set()
         with handle.result(3) as result:
             assert result.outcome == 'cancelled' and not result.outputs
-            facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'output.accepted']
-            assert len(facts) == 1 and facts[0].output_name == 'left'
-            assert not service._coordinator.acceptance.records
+            facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed']
+            assert len(facts) == 1
+            assert {item['output_name'] for item in journal.acceptance_records(facts[0])} == {'left', 'right'}
+            assert len(service._coordinator.acceptance.records) == 2
+            assert handle.snapshot()['tasks']['downstream'] == 'cancelled'
+            assert not journal._prepared
 
 
-@pytest.mark.parametrize('interruption', ('second_append_failure', 'cancellation'))
-def test_durable_first_output_remains_qualified_history_after_later_logical_interruption(tmp_path, interruption):
+@pytest.mark.parametrize('interruption', ('group_failure', 'cancellation'))
+def test_durable_multiport_group_has_no_prefix_and_cancel_cannot_revoke_reserved_commit(tmp_path, interruption):
     material, entered, release = Material(b'observed body'), Event(), Event()
     first_evidence = acquisition({'material': material}, {}, None)['value']
     work = command('two_acquisitions', authority='acquisition',
@@ -208,20 +241,17 @@ def test_durable_first_output_remains_qualified_history_after_later_logical_inte
         outputs={'left': PortContract('evidence', FetchEvidence), 'right': PortContract('integer', int)})
     prepared = plan((CommandTask('candidate', work, {'material': material}),),
         {'left': ValueRef('candidate', 'left'), 'right': ValueRef('candidate', 'right')})
-    with FileJournal(tmp_path / 'journal') as journal:
-        append = journal.append
-        count = 0
-        def interrupted_append(**record):
-            nonlocal count
-            if record['kind'] == 'output.accepted':
-                count += 1
-                if interruption == 'cancellation' and count == 1:
-                    entered.set()
-                    assert release.wait(5)
-                if interruption == 'second_append_failure' and count == 2:
-                    raise StratboxValueError('journal.record_limit', context={'actual_bytes': 2048, 'limit_bytes': 1024})
-            return append(**record)
-        journal.append = interrupted_append
+    reference = None
+    with SQLiteJournal(tmp_path / 'journal') as journal:
+        commit = journal.commit_acceptance
+        def interrupted_commit(**record):
+            if interruption == 'cancellation':
+                entered.set()
+                assert release.wait(5)
+            else:
+                raise StratboxValueError('journal.record_limit', context={'actual_bytes': 2048, 'limit_bytes': 1024})
+            return commit(**record)
+        journal.commit_acceptance = interrupted_commit
         with ExecutionService(journal=journal) as service:
             handle = service.submit(prepared)
             if interruption == 'cancellation':
@@ -232,16 +262,252 @@ def test_durable_first_output_remains_qualified_history_after_later_logical_inte
                     release.set()
             with handle.result(3) as result:
                 assert result.outcome == ('cancelled' if interruption == 'cancellation' else 'failed')
-                assert not result.outputs and not service._coordinator.acceptance.records
-                facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'output.accepted']
-                assert len(facts) == 1 and facts[0].output_name == 'left'
-                assert facts[0].data['producer_authority'] == 'acquisition'
-                accepted_id = facts[0].data['accepted_value_id']
-                assert accepted_id not in service._coordinator.acceptance.records
-    # Output append is an individual durable commitment. An interrupted logical
-    # task exposes no private candidates or terminal outputs, while replay keeps
-    # the already qualified historical fact; there is no multi-output rollback.
-    with FileJournal(tmp_path / 'journal') as replay, SQLiteSourceState(tmp_path / 'projection.sqlite') as state:
-        SourceStateIndex(state).advance(replay)
-        assert state.has_acquisition_evidence(fingerprint(first_evidence))
-        assert len([fact for fact in replay.read() if fact.kind == 'output.accepted']) == 1
+                facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed']
+                if interruption == 'group_failure':
+                    assert not result.outputs and not service._coordinator.acceptance.records and not facts
+                else:
+                    assert set(result.outputs) == {'left', 'right'}
+                    assert len(service._coordinator.acceptance.records) == 2 and len(facts) == 1
+                    members = tuple(journal.acceptance_records(facts[0]))
+                    assert len(members) == 2 and members[0]['producer_authority'] == 'acquisition'
+                    reference = result.accepted_use('left')
+    with SQLiteJournal(tmp_path / 'journal') as replay:
+        assert replay.authority(AuthorityQuery('acquisition', fingerprint(first_evidence),
+            accepted_use=reference)).authorized == (interruption == 'cancellation')
+        assert len([fact for fact in replay.read() if fact.kind == 'acceptance.committed']) == (
+            1 if interruption == 'cancellation' else 0)
+
+
+def test_cancellation_before_reservation_exposes_no_private_member(monkeypatch):
+    entered, release = Event(), Event()
+    with ExecutionService() as service:
+        prepare = service._coordinator.acceptance.prepare
+        def held_prepare(*args):
+            prepared = prepare(*args)
+            entered.set()
+            assert release.wait(5)
+            return prepared
+        monkeypatch.setattr(service._coordinator.acceptance, 'prepare', held_prepare)
+        handle = service.submit(candidate_plan(Material(b'private')))
+        try:
+            assert entered.wait(3)
+            assert handle.cancel()
+        finally:
+            release.set()
+        with handle.result(3) as result:
+            assert result.outcome == 'cancelled' and not result.outputs
+            assert not service._coordinator.acceptance.records
+            assert not any(fact.kind == 'acceptance.committed' for fact in service.journal.read())
+            assert not service.journal._prepared
+
+
+def test_lost_commit_response_is_resolved_without_reexecution_or_duplicate_fact():
+    class LostReply(MemoryJournal):
+        def commit_acceptance(self, **record):
+            super().commit_acceptance(**record)
+            raise OSError('simulated response loss after durable commit')
+    with ExecutionService(journal=LostReply()) as service:
+        work = command('two_outputs', authority='inspection',
+            inputs={'material': PortContract('material', Material)},
+            outputs={'left': PortContract('inspection', MaterialInspection), 'right': PortContract('integer', int)})
+        with service.run(plan((CommandTask('candidate', work, {'material': Material(b'body')}),),
+                {'left': ValueRef('candidate', 'left'), 'right': ValueRef('candidate', 'right')})) as result:
+            assert result.outcome == 'succeeded', result.diagnostics
+            assert len(service._coordinator.acceptance.records) == 2
+            assert len([fact for fact in service.journal.read() if fact.kind == 'acceptance.committed']) == 1
+            assert service.journal.value(result.accepted_use('right')) == 2
+            assert not service.journal._prepared
+
+
+def test_historical_authority_requires_the_exact_returned_use_after_runtime_restart(tmp_path):
+    material = Material(b'published evidence')
+    acquired = command('acquisition', authority='acquisition', inputs={'material': PortContract('material', Material)})
+    with SQLiteJournal(tmp_path / 'journal') as journal:
+        with ExecutionService(journal=journal) as service:
+            with service.run(plan((CommandTask('acquire', acquired, {'material': material}),),
+                    {'value': ValueRef('acquire')})) as result:
+                evidence, reference = result.output(), result.accepted_use()
+        # Output payload ownership has ended. The compact commitment remains a
+        # historical reference, while an equal detached payload proves none.
+        assert result.accepted_use() == reference
+        verify = command('verify_persisted_acquisition', inputs={
+            'evidence': PortContract('evidence', FetchEvidence),
+            'reference': PortContract('accepted_use', AcceptedUseRef)})
+        with ExecutionService(journal=journal) as service:
+            with service.run(plan((CommandTask('verify', verify,
+                    {'evidence': evidence, 'reference': reference}),), {'value': ValueRef('verify')})) as result:
+                assert result.outcome == 'succeeded', result.diagnostics
+                assert result.output() == (False, True)
+                record = journal.accepted_record(result.accepted_use())
+                assert record['dependency_uses'] == (reference,)
+                assert record['authority_queries'][0].accepted_use == reference
+                assert journal.dependencies(result.accepted_use()).edges[0].dependency == reference
+
+
+@pytest.mark.parametrize('authorized', (True, False))
+def test_persistent_authority_reads_do_not_enter_completed_work_cache(authorized):
+    material, journal = Material(b'historical proof'), MemoryJournal()
+    acquired = command('acquisition', authority='acquisition', inputs={'material': PortContract('material', Material)})
+    with ExecutionService(journal=journal) as producer:
+        with producer.run(plan((CommandTask('acquire', acquired, {'material': material}),),
+                {'value': ValueRef('acquire')})) as source:
+            evidence, reference = source.output(), source.accepted_use()
+    if not authorized:
+        reference = replace(reference, value_identity='different-value')
+    verify = replace(command('verify_persisted_acquisition', inputs={
+        'evidence': PortContract('evidence', FetchEvidence),
+        'reference': PortContract('accepted_use', AcceptedUseRef)}), reuse=ReuseContract())
+    prepared = plan((CommandTask('verify', verify, {'evidence':evidence, 'reference':reference}),),
+        {'value':ValueRef('verify')})
+    with ExecutionService(journal=journal) as service:
+        for _ in range(2):
+            with service.run(prepared) as result:
+                assert result.outcome == 'succeeded', result.diagnostics
+                assert result.output() == (False, authorized)
+                record = journal.accepted_record(result.accepted_use())
+                assert record['dependency_uses'] == ((reference,) if authorized else ())
+        facts = journal.read()
+        assert sum(fact.kind == 'work.started' and fact.command_id == verify.id for fact in facts) == 2
+        assert not any(fact.kind == 'work.reused' and fact.command_id == verify.id for fact in facts)
+
+
+def test_joined_consumers_inherit_persistent_proof_and_later_arrivals_run_again():
+    for gate in (PROOF_ENTERED, PROOF_QUERY, PROOF_READ, PROOF_RETURN):
+        gate.clear()
+    material, journal = Material(b'shared historical proof'), MemoryJournal()
+    acquired = command('acquisition', authority='acquisition', inputs={'material':PortContract('material', Material)})
+    with ExecutionService(journal=journal) as producer:
+        with producer.run(plan((CommandTask('acquire', acquired, {'material':material}),),
+                {'value':ValueRef('acquire')})) as source:
+            evidence, reference = source.output(), source.accepted_use()
+    verify = replace(command('shared_persisted_acquisition', inputs={
+        'evidence':PortContract('evidence', FetchEvidence),
+        'reference':PortContract('accepted_use', AcceptedUseRef)}), reuse=ReuseContract())
+    prepared = plan((CommandTask('verify', verify, {'evidence':evidence, 'reference':reference}),),
+        {'value':ValueRef('verify')})
+    with ExecutionService(journal=journal) as service:
+        try:
+            first = service.submit(prepared)
+            assert PROOF_ENTERED.wait(3)
+            joined = service.submit(prepared)
+            deadline = monotonic() + 3
+            while joined.snapshot()['tasks']['verify'] != 'waiting_shared' and monotonic() < deadline:
+                sleep(.01)
+            assert joined.snapshot()['tasks']['verify'] == 'waiting_shared'
+            PROOF_QUERY.set()
+            assert PROOF_READ.wait(3)
+            assert reference.accepted_value_id not in service._coordinator.acceptance.records
+            assert service.protected_accepted_uses((reference,
+                replace(reference, stream_id='another-stream'))) == (reference,)
+            later = service.submit(prepared)
+            deadline = monotonic() + 3
+            while later.snapshot()['tasks']['verify'] != 'running' and monotonic() < deadline:
+                sleep(.01)
+            assert later.snapshot()['tasks']['verify'] == 'running'
+        finally:
+            PROOF_QUERY.set()
+            PROOF_RETURN.set()
+        for handle in (first, joined, later):
+            with handle.result(3) as result:
+                assert result.outcome == 'succeeded', result.diagnostics
+                assert result.output() == (False, True)
+                record = journal.accepted_record(result.accepted_use())
+                assert record['dependency_uses'] == (reference,)
+                assert record['authority_queries'][0].accepted_use == reference
+        facts = journal.read()
+        assert sum(fact.kind == 'work.started' and fact.command_id == verify.id for fact in facts) == 2
+        assert sum(fact.kind == 'work.joined' and fact.command_id == verify.id for fact in facts) == 1
+
+
+def test_retirement_invalidates_exact_runtime_qualification_before_admission_resumes():
+    journal, material = MemoryJournal(), Material(b'retirable proof')
+    acquired = replace(command('acquisition', authority='acquisition',
+        inputs={'material':PortContract('material', Material)}), reuse=ReuseContract())
+    with ExecutionService(journal=journal) as service:
+        result = service.run(plan((CommandTask('acquire', acquired, {'material':material}),),
+            {'value':ValueRef('acquire')}))
+        evidence, reference = result.output(), result.accepted_use()
+        with service.admission_pause():
+            with pytest.raises(ValueError, match='evidence.retention_protected'):
+                service.invalidate_accepted_uses((reference,))
+        result.close()
+        assert service._coordinator.work.completed
+        with pytest.raises(ValueError, match='evidence.retention_protected'):
+            service.invalidate_accepted_uses((reference,))
+        journal.register_consumer('fixture.retirement')
+        journal.acknowledge('fixture.retirement', journal.read_page())
+        from stratbox.core.observability.projections.source_state import SourceStateIndex
+        SourceStateIndex(service.providers['source_state']).advance(journal)
+        with service.admission_pause():
+            journal.retire_accepted((reference,))
+            assert service.invalidate_accepted_uses((replace(reference, value_identity='other'),)) == 0
+            assert reference.accepted_value_id in service._coordinator.acceptance.records
+            assert service.invalidate_accepted_uses((reference,)) == 1
+            assert service.invalidate_accepted_uses((reference,)) == 0
+            assert not service._coordinator.work.completed
+            with pytest.raises(ValueError, match='evidence.query_invalid'):
+                service.invalidate_accepted_uses((reference,) * 1001)
+        verify = command('verify_persisted_acquisition', inputs={
+            'evidence':PortContract('evidence', FetchEvidence),
+            'reference':PortContract('accepted_use', AcceptedUseRef)})
+        with service.run(plan((CommandTask('verify', verify, {'evidence':evidence, 'reference':reference}),),
+                {'value':ValueRef('verify')})) as checked:
+            assert checked.outcome == 'succeeded', checked.diagnostics
+            assert checked.output() == (False, False)
+
+
+def test_a_prior_independent_commit_survives_failure_of_a_later_group(tmp_path):
+    material = Material(b'independent result')
+    acquired = command('acquisition', authority='acquisition', inputs={'material': PortContract('material', Material)})
+    later = command('two_outputs', inputs={'material': PortContract('material', Material)},
+        outputs={'left': PortContract('inspection', MaterialInspection), 'right': PortContract('integer', int)})
+    with SQLiteJournal(tmp_path / 'journal') as journal:
+        commit = journal.commit_acceptance
+        def refuse_later(**candidate):
+            if candidate.get('command_id') == later.id:
+                raise StratboxValueError('journal.record_limit', context={'actual_bytes':2048,'limit_bytes':1024})
+            return commit(**candidate)
+        journal.commit_acceptance = refuse_later
+        with ExecutionService(journal=journal) as service:
+            prepared = plan((CommandTask('early', acquired, {'material': material}),
+                CommandTask('late', later, {'material': material}, deps=('early',))), {'value': ValueRef('early')})
+            with service.run(prepared) as result:
+                assert result.outcome == 'failed'
+                groups = [fact for fact in journal.read() if fact.kind == 'acceptance.committed']
+                assert len(groups) == 1 and groups[0].command_id == acquired.id
+                member, = journal.acceptance_records(groups[0])
+                reference = member['accepted_use_ref']
+                assert reference.accepted_value_id in service._coordinator.acceptance.records
+    with SQLiteJournal(tmp_path / 'journal') as replay:
+        assert replay.authority(AuthorityQuery('acquisition',
+            fingerprint(acquisition({'material':material}, {}, None)['value']), accepted_use=reference)).authorized
+
+
+def test_nested_forwarding_manifest_retains_container_paths_without_child_payloads(tmp_path):
+    work = command('echo', inputs={'value': PortContract('integer', int)})
+    tasks = (CommandTask('a', work, {'value':1}, scope_id='a'),
+        CommandTask('b', work, {'value':2}, scope_id='b'))
+    bundle = {'left': ValueRef('a'), 'nested': (ValueRef('b'), {'again': ValueRef('a')})}
+    scope = PreparedScope('root', 'operation.fixture.nested', 'operation', None,
+        {'bundle':bundle}, {'bundle':PortContract('mapping', dict)}, required_tasks=('a','b'))
+    with SQLiteJournal(tmp_path / 'journal') as journal:
+        with ExecutionService(journal=journal) as service:
+            with service.run(plan(tasks, {'bundle':bundle}, (scope,))) as result:
+                assert result.outcome == 'succeeded', result.diagnostics
+                fact, = (fact for fact in journal.read() if fact.kind == 'acceptance.committed' and fact.scope_id == 'root')
+                assert 'structural_binding' not in fact.data and fact.data['member_count'] == 1
+                member, = journal.acceptance_records(fact)
+                binding = member['structural_binding']
+                assert binding['kind'] == 'mapping'
+                parts = dict(binding['members'])
+                assert parts['left']['task_id'] == 'a'
+                assert parts['nested']['kind'] == 'tuple'
+                assert parts['nested']['members'][0]['task_id'] == 'b'
+                again = dict(parts['nested']['members'][1]['members'])['again']
+                assert again['accepted_uses'] == parts['left']['accepted_uses']
+                assert 'source_uses' not in member and 'value_payload_ref' not in member
+                expected = fingerprint(binding)
+    with SQLiteJournal(tmp_path / 'journal') as journal:
+        fact, = (fact for fact in journal.read() if fact.kind == 'acceptance.committed' and fact.scope_id == 'root')
+        member, = journal.acceptance_records(fact)
+        assert fingerprint(member['structural_binding']) == expected

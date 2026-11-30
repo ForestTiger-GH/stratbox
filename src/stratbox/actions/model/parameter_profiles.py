@@ -9,6 +9,7 @@ _CONTRACTS = {
     'actions': ParameterContract(object, nullable=True, role='configuration', description='Typed actions configuration owned by the selected method.'),
     'after': ParameterContract(object, nullable=True, role='configuration', description='Typed after configuration owned by the selected method.'),
     'after_sequence': ParameterContract(int, minimum=0, description='Finite bound for after sequence.'),
+    'after_intent': ParameterContract(str, nullable=True, description='Exact intent tie-breaker within the last journal sequence.'),
     'align': ParameterContract(bool, description='Whether to align.'),
     'allow_cross_source': ParameterContract(bool, description='Whether to allow cross source.'),
     'allow_empty': ParameterContract(bool, description='Whether to allow empty.'),

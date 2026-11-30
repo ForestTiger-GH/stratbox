@@ -1,0 +1,21 @@
+{
+  "exit_code": 0,
+  "ru_idrss": 0,
+  "ru_inblock": 5824,
+  "ru_isrss": 0,
+  "ru_ixrss": 0,
+  "ru_majflt": 0,
+  "ru_maxrss": 581840,
+  "ru_minflt": 882353,
+  "ru_msgrcv": 0,
+  "ru_msgsnd": 0,
+  "ru_nivcsw": 35616,
+  "ru_nsignals": 0,
+  "ru_nswap": 0,
+  "ru_nvcsw": 249609,
+  "ru_oublock": 88,
+  "ru_stime": 7.101743,
+  "ru_utime": 1697.513506,
+  "wait_status": 0,
+  "wall_seconds": 1826.5067809240009
+}

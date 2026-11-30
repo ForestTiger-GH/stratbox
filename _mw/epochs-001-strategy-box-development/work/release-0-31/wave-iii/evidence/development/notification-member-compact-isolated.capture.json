@@ -1,0 +1,25 @@
+{
+  "schema": "stratbox.wave-iii-isolated-fix/1",
+  "status": "passed_targeted_tests",
+  "purpose": "Bounded compact notification member selection; main remains unchanged until parent integration.",
+  "files": [
+    {
+      "path": "src/stratbox/core/notifications/consumption.py",
+      "sha256": "437b911cd1ac37607a28766cdd51398cda27c4215629b0dcde6a4d7051c88181",
+      "bytes": 11880
+    },
+    {
+      "path": "tests/core_target/test_notification_member_reads.py",
+      "sha256": "aa1514a5ab29a87ab28beeb1c39b7ebf7807de3bc4bef603ad6f86f2235c3eea",
+      "bytes": 7429
+    }
+  ],
+  "junit": {
+    "name": "notification-member-compact-isolated.xml",
+    "sha256": "c8ee50aaeb55f7ecc11a873b1f0a2fe2627db6589a83383bb85949ac98892bc6",
+    "passed": 62,
+    "failed": 0,
+    "skipped": 0
+  },
+  "scope": "Development evidence for an isolated copy, not final frozen-source qualification."
+}

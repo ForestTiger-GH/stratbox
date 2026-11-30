@@ -29,6 +29,7 @@ from stratbox.shared.errors.definitions.diagnostic import DEFINITIONS as _diagno
 from stratbox.shared.errors.definitions.document import DEFINITIONS as _document
 from stratbox.shared.errors.definitions.domain import DEFINITIONS as _domain
 from stratbox.shared.errors.definitions.effect import DEFINITIONS as _effect
+from stratbox.shared.errors.definitions.evidence import DEFINITIONS as _evidence
 from stratbox.shared.errors.definitions.execution import DEFINITIONS as _execution
 from stratbox.shared.errors.definitions.format import DEFINITIONS as _format
 from stratbox.shared.errors.definitions.formula import DEFINITIONS as _formula
@@ -96,6 +97,7 @@ from stratbox.shared.errors.definitions.workbook import DEFINITIONS as _workbook
 from stratbox.shared.errors.definitions.xml import DEFINITIONS as _xml
 
 DEFINITIONS = (
+    *_evidence,
     *_acceptance,
     *_acquisition,
     *_admission,

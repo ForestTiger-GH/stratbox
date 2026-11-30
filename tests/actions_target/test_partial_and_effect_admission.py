@@ -41,7 +41,7 @@ def test_unknown_completion_publishes_no_accepted_output_fact():
     with ExecutionService() as service:
         result=service.run(prepare(command.id,catalog=ActionCatalog({command.id:command})),timeout=3)
         assert result.outcome=='unknown' and not result.outputs
-        assert not any(fact.kind=='output.accepted' for fact in service.journal.read(run_id=result.run_id))
+        assert not any(fact.kind=='acceptance.committed' for fact in service.journal.read(run_id=result.run_id))
 
 
 def test_post_write_output_rejection_preserves_confirmed_effect_truth():

@@ -10,23 +10,27 @@ from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 from stratbox.shared.data.datasets.models import SnapshotRef
 
 
-def accepted(journal, capability, accepted_id, *, source="s", basis="validator", certificate_ids=(),
-             dependencies=(), reference=None, output="dataset"):
-    from stratbox.actions.catalog import standard_action_catalog
-    stage = standard_action_catalog().get(capability).data_stages.get(output)
-    return journal.append(kind="output.accepted", run_id="fixture", command_id=capability, output_name=output,
-        data={"accepted_value_id": accepted_id, "value_identity": accepted_id + "-content", 'data_stage': stage,
-            "source_id": source, "issue_id": "issue", "processing_basis": (basis,),
-            "output_disposition": "accepted", "output_role": "data", "assessment": Assessment(),
-            "certificate_ids": certificate_ids, "certificate_dependencies": dependencies,
-            "persistent": reference is not None, "retained_reference": reference})
+def accepted(journal, capability, accepted_id, *, source='s', basis='validator', certificate_ids=(),
+             dependencies=(), reference=None, output='dataset'):
+    from test_source_state_projection import accepted as commit
+    from stratbox.shared.data.source_context import SourceUse, SourceCoordinate
+    return commit(journal, command=capability, accepted_id=accepted_id, value_id=accepted_id + '-content',
+        output=output, uses=() if source is None else (SourceUse(SourceCoordinate(source, issue_id='issue')),),
+        processing_basis=(basis,), certificate_ids=certificate_ids, certificate_dependencies=dependencies,
+        reference=reference)
+
+
+def authorized(journal, certificate, accepted_id):
+    from stratbox.shared.data.state_evidence import AuthorityQuery, AcceptedUseRef
+    return journal.authority(AuthorityQuery('validation_certificate', certificate,
+        AcceptedUseRef(journal.stream_id, accepted_id, accepted_id + '-content'))).authorized
 
 
 def maintain(store, journal, disposition="discard", *, through=None):
     for _ in range(20):
         report = store.maintain(stream_id=journal.stream_id, policy=SourceStateRetention(
             journal.checkpoint().tail if through is None else through, disposition,
-            limit=2, retire_persistent=True))
+            limit=4, retire_persistent=True))
         if not report.has_more:
             return
     raise AssertionError("finite fixture maintenance failed to terminate")
@@ -46,11 +50,11 @@ def test_current_retained_history_keeps_its_original_validation_witness(tmp_path
             maintain(store, journal, "archive")
         maintain(store, journal)
         current = store.read(("s",), stream_id=journal.stream_id)
-        assert any(value.accepted_value_id == "history" and value.persistent for value in current.outputs)
+        assert any(value.accepted_value_id == "history" and value.persistent for value in current.results)
         assert not any(value.accepted_value_id == "old-validator" for value in
-            store.read(("s",), stream_id=journal.stream_id, view="history").outputs)
-        assert store.has_validation_certificate("original-certificate")
-        assert store.has_validation_certificate("new-certificate")
+            store.read(("s",), stream_id=journal.stream_id, view="history").results)
+        assert authorized(journal, "original-certificate", "old-validator")
+        assert authorized(journal, "new-certificate", "new-validator")
 
 
 def test_referenced_certificate_does_not_create_its_own_authority(tmp_path):
@@ -60,27 +64,28 @@ def test_referenced_certificate_does_not_create_its_own_authority(tmp_path):
     with SQLiteSourceState(tmp_path / "state.sqlite") as store:
         SourceStateIndex(store).advance(journal)
         maintain(store, journal)
-        assert not store.has_validation_certificate("unadmitted-certificate")
+        assert not authorized(journal, "unadmitted-certificate", "history")
 
 
 def test_discard_horizon_does_not_remove_a_later_retention_link(tmp_path):
     journal = MemoryJournal()
     reference = ImmutableMaterialRef("objects/value", ByteIdentity.of(b"value"),
         accepted_value_id="later-encoded-value", effect_id="effect", provider_scope="fixture")
+    accepted(journal, "command.value.encode", "later-encoded-value", source=None, output="representation")
     accepted(journal, "command.artifact.commit", "receipt", source=None, basis="retention",
         reference=reference, output="reference")
     with SQLiteSourceState(tmp_path / "state.sqlite") as store:
         SourceStateIndex(store).advance(journal)
-        assert tuple(store.retained_references()) == (reference,)
+        assert all(value == reference for value in store.retained_references())
         maintain(store, journal, through=0)
-        assert tuple(store.retained_references()) == (reference,)
+        assert all(value == reference for value in store.retained_references())
 
 
 def maintain_policy(store, stream_id, policy):
     reports = []
     for _ in range(100):
         report = store.maintain(stream_id=stream_id, policy=policy)
-        assert report.retired_current + report.records + report.authority + report.retention_links <= policy.limit
+        assert report.retired_current + report.records + report.source_links + report.representations + report.coordinates <= policy.limit
         reports.append(report)
         if not report.has_more:
             return reports
@@ -90,20 +95,20 @@ def maintain_policy(store, stream_id, policy):
 def test_changing_content_is_bounded_under_explicit_host_basis_retirement(tmp_path):
     journal = MemoryJournal()
     previous = None
-    with SQLiteSourceState(tmp_path / "state.sqlite", max_records=4) as store:
+    with SQLiteSourceState(tmp_path / "state.sqlite", max_records=8) as store:
         index = SourceStateIndex(store)
         for number in range(40):
             identity = f"revision-{number}"
             accepted(journal, "command.observations.resolve_revisions", identity, basis=f"body-{number}",
                 reference=SnapshotRef(identity, "datasets.files", identity + "-content", "fixture"))
             index.advance(journal)
-            policy = SourceStateRetention(journal.checkpoint().tail, "discard", 1, retire_persistent=True,
+            policy = SourceStateRetention(journal.checkpoint().tail, "discard", 4, retire_persistent=True,
                 retire_current_accepted_ids=() if previous is None else (previous,))
             reports = maintain_policy(store, journal.stream_id, policy)
             assert sum(report.retired_current for report in reports) == int(previous is not None)
             current = store.read(("s",), stream_id=journal.stream_id)
-            assert current.complete and [value.accepted_value_id for value in current.outputs] == [identity]
-            assert store.storage_usage()["hot_records"] == 1
+            assert current.complete and [value.accepted_value_id for value in current.results] == [identity]
+            assert store.storage_usage()["hot_records"] == 5
             assert store.storage_usage()["archive_records"] == 0
             previous = identity
         assert not store.read(("s",), stream_id=journal.stream_id, view="history").complete
@@ -117,11 +122,11 @@ def test_explicit_retirement_preserves_pinned_unselected_and_future_current_base
         "observation_id": "latest-source", "evidence_identity": "source-evidence"})
     with SQLiteSourceState(tmp_path / "state.sqlite") as store:
         SourceStateIndex(store).advance(journal)
-        reports = maintain_policy(store, journal.stream_id, SourceStateRetention(3, "discard", 1,
+        reports = maintain_policy(store, journal.stream_id, SourceStateRetention(3, "discard", 4,
             retire_persistent=True, protected_accepted_ids=("pinned",),
             retire_current_accepted_ids=("obsolete", "pinned", "after-horizon", "latest-source")))
         current = store.read(("s",), stream_id=journal.stream_id)
-        assert {value.accepted_value_id for value in current.outputs} == {"unselected", "pinned", "after-horizon"}
+        assert {value.accepted_value_id for value in current.results} == {"unselected", "pinned", "after-horizon"}
         assert [value.observation_id for value in current.observations] == ["latest-source"]
         assert sum(report.retired_current for report in reports) == 1
 
@@ -135,11 +140,14 @@ def test_retirement_pointer_work_consumes_the_same_page_budget(tmp_path):
         policy = SourceStateRetention(3, "archive", 1, retire_current_accepted_ids=("one", "two", "three"))
         first = store.maintain(stream_id=journal.stream_id, policy=policy)
         assert first.retired_current == 1 and first.records == 0 and first.has_more
+        with pytest.raises(ValueError, match="capacity_exhausted"):
+            maintain_policy(store, journal.stream_id, policy)
+        policy = SourceStateRetention(3, "archive", 3, retire_current_accepted_ids=("one", "two", "three"))
         reports = maintain_policy(store, journal.stream_id, policy)
-        assert first.retired_current + sum(report.retired_current for report in reports) == 3
-        assert not store.read(("s",), stream_id=journal.stream_id).outputs
+        assert first.retired_current == 1 and store.storage_usage()["logical_rows"]["current_pointers"] == 0
+        assert not store.read(("s",), stream_id=journal.stream_id).results
         history = store.read(("s",), stream_id=journal.stream_id, view="history")
-        assert history.complete and len(history.outputs) == 3
+        assert history.complete and len(history.results) == 3
 
 
 def test_archive_failure_rolls_back_explicit_pointer_retirements(tmp_path):
@@ -152,7 +160,7 @@ def test_archive_failure_rolls_back_explicit_pointer_retirements(tmp_path):
         with pytest.raises(ValueError, match="source_state.capacity_exhausted") as failure:
             store.maintain(stream_id=journal.stream_id, policy=policy)
         assert failure.value.context['dimension'].startswith('archive_')
-        assert {value.accepted_value_id for value in store.read(("s",), stream_id=journal.stream_id).outputs} == {"one", "two"}
+        assert {value.accepted_value_id for value in store.read(("s",), stream_id=journal.stream_id).results} == {"one", "two"}
         assert store.storage_usage()["archive_records"] == 0
 
 

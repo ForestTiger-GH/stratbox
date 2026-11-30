@@ -1,0 +1,771 @@
+{
+  "baseline": {
+    "build": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+    "commit": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a",
+    "dirty": false,
+    "package_version": "0.30.0",
+    "source_after_sha256": "4b9599fa037a5bcdf7dae20a9027455e3b2b36a21834c58059884f10eda3a9df",
+    "source_before_sha256": "4b9599fa037a5bcdf7dae20a9027455e3b2b36a21834c58059884f10eda3a9df",
+    "tree": "2350733340de1da630cb18046819e1b0f69afddb",
+    "unchanged": true
+  },
+  "counts": {
+    "actions": {
+      "explained_change": 68,
+      "preserved": 37
+    },
+    "domain_bindings": {
+      "preserved": 1012
+    },
+    "domains": {
+      "preserved": 5
+    },
+    "errors": {
+      "explained_change": 98,
+      "preserved": 2057
+    },
+    "locators": {
+      "preserved": 168
+    },
+    "portable_types": {
+      "explained_change": 16,
+      "preserved": 100
+    }
+  },
+  "full_evidence": {
+    "compressed_size": 40998,
+    "compression": "gzip",
+    "encoding": "utf-8",
+    "media_type": "application/json",
+    "path": "contracts-wave-iii-final-03.full.json.gz",
+    "preserves": "The entire unabridged report object, with canonical JSON ordering.",
+    "sha256": "2ce69714fdb8dad6ad3f82a310c8668764f660deaca32624512b3ac801dceec4",
+    "uncompressed_sha256": "7e5cac7092f3b1153d53177aaaf5deb1236970d3946a0b82480d9314fef46712",
+    "uncompressed_size": 604773
+  },
+  "inputs": {
+    "baseline": {
+      "bytes": 237152,
+      "path": "/workspace/scratch/aa1669862b46/evidence/inventory-baseline-qualified-final.json",
+      "sha256": "20695dee47b3de66f0901800b88fd01f8e19a630d8a21bc8557a467c6ccde29a"
+    },
+    "current": {
+      "bytes": 271221,
+      "path": "/workspace/scratch/aa1669862b46/evidence/inventory-final-03.json",
+      "sha256": "f758ea463251a409a2efe61f80c2b543e140a24e041ec5787c20441e44cf3e5e"
+    },
+    "plans": {
+      "bytes": 528580,
+      "path": "/workspace/scratch/aa1669862b46/evidence/prepared-plans-final-03.json",
+      "sha256": "eac6458368d709bbc7dc668807035ef3f23184a0d9bfa763c0538488858309b2"
+    }
+  },
+  "limits": [
+    "This complete static contract review does not replace executed scientific or crash qualification.",
+    "The original prepared comparison remains intact, including its 344 REVIEW_REQUIRED default-field differences.",
+    "Every before/after difference is retained; no broad identity or scientific-data field filter manufactures parity.",
+    "Baseline locator qualification is a separate unchanged-source recapture; the original baseline inventory remains preserved."
+  ],
+  "omissions": [
+    "Complete per-action, domain, binding, type, error, locator and prepared-plan differences remain in the compressed full evidence."
+  ],
+  "prepared": {
+    "baseline_ref_verification": {
+      "changed_files": [],
+      "commit": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a",
+      "extra_files": [],
+      "matched": true,
+      "missing_files": [],
+      "reference": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a",
+      "tracked_files": 981
+    },
+    "composite_coverage": {
+      "baseline": [
+        {
+          "action_id": "cascade.analysis.release",
+          "fixtures": [
+            "cascade.analysis.release"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "cascade.sources.refresh",
+          "fixtures": [
+            "cascade.sources.refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.archive.publish",
+          "fixtures": [
+            "operation.archive.publish"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.calculate.change",
+          "fixtures": [
+            "operation.calculate.change"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.calculate.flow",
+          "fixtures": [
+            "operation.calculate.flow"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.calculate.formula",
+          "fixtures": [
+            "operation.calculate.formula"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.calculate.index",
+          "fixtures": [
+            "operation.calculate.index"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.calculate.ratio",
+          "fixtures": [
+            "operation.calculate.ratio"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.calculation.apply_table",
+          "fixtures": [
+            "operation.calculation.apply_table"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.constraints.restore",
+          "fixtures": [
+            "operation.constraints.restore"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.dataset.ingest",
+          "fixtures": [
+            "operation.dataset.ingest"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.dataset.retain",
+          "fixtures": [
+            "cbr_retained_effect",
+            "fns_retained_effect",
+            "frank_rg_retained_effect",
+            "minfin_retained_effect",
+            "rosstat_retained_effect"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.dbf.export_csv",
+          "fixtures": [
+            "operation.dbf.export_csv"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.material.acquire",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "minfin.fedbud.annex3.monthly_refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.material.acquire_file",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "minfin.fedbud.annex3.monthly_refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.material.acquire_http",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "minfin.fedbud.annex3.monthly_refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.material.receive",
+          "fixtures": [
+            "operation.material.receive"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.observations.align",
+          "fixtures": [
+            "operation.observations.align"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.observations.history",
+          "fixtures": [
+            "operation.observations.history"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.observations.merge",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "minfin.fedbud.annex3.monthly_refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.observations.validate",
+          "fixtures": [
+            "cascade.analysis.release",
+            "cascade.sources.refresh",
+            "cbr_retained_cut",
+            "cbr_retained_effect",
+            "fns_retained_cut",
+            "fns_retained_effect",
+            "frank_rg_retained_cut",
+            "frank_rg_retained_effect",
+            "minfin_retained_cut",
+            "minfin_retained_effect",
+            "rosstat_retained_cut",
+            "rosstat_retained_effect",
+            "scenario.analysis.prepare"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.product.publish",
+          "fixtures": [
+            "cascade.analysis.release",
+            "operation.product.publish"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.release.publish",
+          "fixtures": [
+            "cascade.analysis.release",
+            "operation.release.publish",
+            "scenario.release.publish"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.acquire",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "minfin.fedbud.annex3.monthly_refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_any",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "generic_archive_member_dispatch",
+            "minfin.fedbud.annex3.monthly_refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_archive",
+          "fixtures": [
+            "archive_selection",
+            "cbr.project_finance.escrow_refresh",
+            "generic_archive_member_dispatch"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_document",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "document_conversion",
+            "generic_archive_member_dispatch"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_structured",
+          "fixtures": [
+            "operation.series.extract_structured"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_structured.csv",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "generic_archive_member_dispatch"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_structured.dbf",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "generic_archive_member_dispatch"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_structured.json",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "generic_archive_member_dispatch"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_workbook",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "cbr_physical_cut",
+            "fns_physical_cut",
+            "frank_rg_physical_cut",
+            "generic_archive_member_dispatch",
+            "minfin.fedbud.annex3.monthly_refresh",
+            "minfin_physical_cut",
+            "rosstat_physical_cut"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.source.check",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "cbr_source_check",
+            "fns.sme_refresh",
+            "fns_source_check",
+            "minfin.fedbud.annex3.monthly_refresh",
+            "minfin_source_check"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.timeseries.adjust",
+          "fixtures": [
+            "operation.calculation.apply_table",
+            "operation.timeseries.adjust"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "scenario.analysis.prepare",
+          "fixtures": [
+            "cascade.analysis.release",
+            "scenario.analysis.prepare"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "scenario.release.publish",
+          "fixtures": [
+            "cascade.analysis.release",
+            "scenario.release.publish"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "scenario.series.refresh",
+          "fixtures": [
+            "cascade.sources.refresh",
+            "cbr.project_finance.escrow_refresh",
+            "cbr_retained_cut",
+            "cbr_retained_effect",
+            "fns.sme_refresh",
+            "fns_retained_cut",
+            "fns_retained_effect",
+            "frank_rg_retained_cut",
+            "frank_rg_retained_effect",
+            "minfin.fedbud.annex3.monthly_refresh",
+            "minfin_retained_cut",
+            "minfin_retained_effect",
+            "rosstat_retained_cut",
+            "rosstat_retained_effect"
+          ],
+          "status": "prepared"
+        }
+      ],
+      "current": [
+        {
+          "action_id": "cascade.analysis.release",
+          "fixtures": [
+            "cascade.analysis.release"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "cascade.sources.refresh",
+          "fixtures": [
+            "cascade.sources.refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.archive.publish",
+          "fixtures": [
+            "operation.archive.publish"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.calculate.change",
+          "fixtures": [
+            "operation.calculate.change"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.calculate.flow",
+          "fixtures": [
+            "operation.calculate.flow"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.calculate.formula",
+          "fixtures": [
+            "operation.calculate.formula"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.calculate.index",
+          "fixtures": [
+            "operation.calculate.index"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.calculate.ratio",
+          "fixtures": [
+            "operation.calculate.ratio"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.calculation.apply_table",
+          "fixtures": [
+            "operation.calculation.apply_table"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.constraints.restore",
+          "fixtures": [
+            "operation.constraints.restore"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.dataset.ingest",
+          "fixtures": [
+            "operation.dataset.ingest"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.dataset.retain",
+          "fixtures": [
+            "cbr_retained_effect",
+            "fns_retained_effect",
+            "frank_rg_retained_effect",
+            "minfin_retained_effect",
+            "rosstat_retained_effect"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.dbf.export_csv",
+          "fixtures": [
+            "operation.dbf.export_csv"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.material.acquire",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "minfin.fedbud.annex3.monthly_refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.material.acquire_file",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "minfin.fedbud.annex3.monthly_refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.material.acquire_http",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "minfin.fedbud.annex3.monthly_refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.material.receive",
+          "fixtures": [
+            "operation.material.receive"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.observations.align",
+          "fixtures": [
+            "operation.observations.align"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.observations.history",
+          "fixtures": [
+            "operation.observations.history"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.observations.merge",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "minfin.fedbud.annex3.monthly_refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.observations.validate",
+          "fixtures": [
+            "cascade.analysis.release",
+            "cascade.sources.refresh",
+            "cbr_retained_cut",
+            "cbr_retained_effect",
+            "fns_retained_cut",
+            "fns_retained_effect",
+            "frank_rg_retained_cut",
+            "frank_rg_retained_effect",
+            "minfin_retained_cut",
+            "minfin_retained_effect",
+            "rosstat_retained_cut",
+            "rosstat_retained_effect",
+            "scenario.analysis.prepare"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.product.publish",
+          "fixtures": [
+            "cascade.analysis.release",
+            "operation.product.publish"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.release.publish",
+          "fixtures": [
+            "cascade.analysis.release",
+            "operation.release.publish",
+            "scenario.release.publish"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.acquire",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "minfin.fedbud.annex3.monthly_refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_any",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "generic_archive_member_dispatch",
+            "minfin.fedbud.annex3.monthly_refresh"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_archive",
+          "fixtures": [
+            "archive_selection",
+            "cbr.project_finance.escrow_refresh",
+            "generic_archive_member_dispatch"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_document",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "document_conversion",
+            "generic_archive_member_dispatch"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_structured",
+          "fixtures": [
+            "operation.series.extract_structured"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_structured.csv",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "generic_archive_member_dispatch"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_structured.dbf",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "generic_archive_member_dispatch"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_structured.json",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "fns.sme_refresh",
+            "generic_archive_member_dispatch"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.series.extract_workbook",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "cbr_physical_cut",
+            "fns_physical_cut",
+            "frank_rg_physical_cut",
+            "generic_archive_member_dispatch",
+            "minfin.fedbud.annex3.monthly_refresh",
+            "minfin_physical_cut",
+            "rosstat_physical_cut"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.source.check",
+          "fixtures": [
+            "cbr.project_finance.escrow_refresh",
+            "cbr_source_check",
+            "fns.sme_refresh",
+            "fns_source_check",
+            "minfin.fedbud.annex3.monthly_refresh",
+            "minfin_source_check"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "operation.timeseries.adjust",
+          "fixtures": [
+            "operation.calculation.apply_table",
+            "operation.timeseries.adjust"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "scenario.analysis.prepare",
+          "fixtures": [
+            "cascade.analysis.release",
+            "scenario.analysis.prepare"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "scenario.release.publish",
+          "fixtures": [
+            "cascade.analysis.release",
+            "scenario.release.publish"
+          ],
+          "status": "prepared"
+        },
+        {
+          "action_id": "scenario.series.refresh",
+          "fixtures": [
+            "cascade.sources.refresh",
+            "cbr.project_finance.escrow_refresh",
+            "cbr_retained_cut",
+            "cbr_retained_effect",
+            "fns.sme_refresh",
+            "fns_retained_cut",
+            "fns_retained_effect",
+            "frank_rg_retained_cut",
+            "frank_rg_retained_effect",
+            "minfin.fedbud.annex3.monthly_refresh",
+            "minfin_retained_cut",
+            "minfin_retained_effect",
+            "rosstat_retained_cut",
+            "rosstat_retained_effect"
+          ],
+          "status": "prepared"
+        }
+      ]
+    },
+    "counts": {
+      "binding_admission_failures": [],
+      "composites_prepared_after": 37,
+      "composites_prepared_before": 37,
+      "equivalent": 0,
+      "fixtures": 53,
+      "prepared_after": 53,
+      "prepared_before": 53,
+      "reviewed_differences": 344,
+      "reviewed_fixtures": 53,
+      "uncovered_composites": [],
+      "unexplained_differences": 0
+    },
+    "source_unchanged": true
+  },
+  "report_role": "summary",
+  "schema": "stratbox.wave-iii-contract-dispositions/1",
+  "status": "passed",
+  "target": {
+    "build": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+    "commit": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a",
+    "dirty": true,
+    "package_version": "0.31.0",
+    "source_after_sha256": "14bb7662c94f5c3097d45af498697f52378dca7b52bed22d6bd1ecc794683c85",
+    "source_before_sha256": "14bb7662c94f5c3097d45af498697f52378dca7b52bed22d6bd1ecc794683c85",
+    "tree": "2350733340de1da630cb18046819e1b0f69afddb",
+    "unchanged": true
+  },
+  "unresolved": []
+}

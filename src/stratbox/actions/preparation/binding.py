@@ -156,6 +156,7 @@ def bind_command(definition, record, target, parameters, values, *, diagnostic_c
     extras = {'diagnostic_contract': diagnostic_contract} if diagnostic_contract is not None else {}
     return BoundCommand(id=definition.id, method=method, settings=settings, inputs=ins, outputs=outs,
         parameters=effective, resources=definition.resources, effects=definition.effects,
+        settlement_only=definition.settlement_only,
         required_providers=providers, optional_providers=optional - providers, reuse=definition.reuse,
         source_requirements=requirements, acceptance=definition.acceptance, target=target,
         scientific_limitations=limitations, parameter_contracts=schemas,

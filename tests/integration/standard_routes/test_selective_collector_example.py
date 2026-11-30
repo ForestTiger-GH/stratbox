@@ -9,7 +9,7 @@ from openpyxl import Workbook
 
 from stratbox.core.effects.state import FileEffectState
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
-from stratbox.core.observability.journal import FileJournal
+from stratbox.core.observability.journal import SQLiteJournal
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.sdk import StrategyBox
@@ -43,7 +43,7 @@ def test_explicit_rolling_originals_restart_uses_304_and_retained_archive(tmp_pa
     for status in (200, 304):
         http = HTTP(status)
         store = LocalFileStore(str(tmp_path / 'materials'))
-        with FileJournal(tmp_path / 'journal') as journal, SQLiteSourceState(tmp_path / 'state.sqlite') as state:
+        with SQLiteJournal(tmp_path / 'journal') as journal, SQLiteSourceState(tmp_path / 'state.sqlite') as state:
             with StrategyBox(journal=journal, build_identity='selective-collector-fixture', providers={'http': http, 'filestore': store,
                     'effect_state': FileEffectState(tmp_path / 'effects'), 'source_state': state}) as box:
                 reports.append(example.collect_once(box, ('cbr.corporate_lending.corp_debt_a',),

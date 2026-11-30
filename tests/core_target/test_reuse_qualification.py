@@ -251,7 +251,7 @@ def test_semantic_reuse_also_distinguishes_whole_value_inspection_authority():
             assert CALLS == [('inspection', True), ('inspection', False)]
 
 
-def test_unversioned_durable_evidence_changes_cannot_reuse_a_semantic_answer():
+def test_mutable_projection_claims_cannot_change_canonical_authority_or_reuse_basis():
     class State:
         present = False
 
@@ -269,8 +269,8 @@ def test_unversioned_durable_evidence_changes_cannot_reuse_a_semantic_answer():
         state.present = True
         with service.run(prepared) as after:
             assert after.outcome == 'succeeded', after.diagnostics
-            assert after.output() is True
-    assert CALLS == [('semantic', False), ('semantic', True)]
+            assert after.output() is False
+    assert CALLS == [('semantic', False)]
 
 
 def test_unretained_acquisition_keeps_neutral_sharing_with_a_source_state_provider():

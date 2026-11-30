@@ -335,6 +335,14 @@ parameter defaults are excluded. Each response additionally obeys `max_bytes`;
 item/depth/text/byte truncation is explicit and requires a smaller page or a
 continuation, rather than pretending that omitted detail was returned.
 
+Command definitions and prepared command entries expose the boolean
+`settlement_only` capability. Its default is `False`. A command that declares
+`True` must declare at least one effect kind and can settle only an exact
+retained effect with the same identity, kind, resource and intent. The
+capability participates in definition and plan seals; it does not depend on
+the command's name. Metadata exposes that declared restriction, while runtime
+checks establish whether the supplied obligation is eligible.
+
 `StrategyBox.describe_plan()` verifies the content seal, build and selected
 catalog. Its trust block labels `integrity="verified"`, `catalog="selected"`,
 `admission="pending"` and `execution="not_observed"`. The standalone

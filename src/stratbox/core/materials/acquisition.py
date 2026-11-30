@@ -79,15 +79,18 @@ def _retained_basis(request, retained, context):
             return None
         original = receipt.value
         previous = retained.evidence
+        def qualified(value):
+            verifier = getattr(context, 'verify_acquisition_evidence', None)
+            if verifier is None:
+                return False
+            return verifier(value, accepted_use_ref=retained.evidence_use) if retained.evidence_use is not None else verifier(value)
         if previous is not None:
-            verifier = getattr(context,'verify_acquisition_evidence',None)
-            if not isinstance(previous,FetchEvidence) or not verifier or not verifier(previous):
+            if not isinstance(previous,FetchEvidence) or not qualified(previous):
                 return None
         else:
             previous = next((item for item in reversed(getattr(original,'lineage',()))
                             if isinstance(item,FetchEvidence)),None)
-            verifier = getattr(context,'verify_acquisition_evidence',None)
-            if previous is None or not verifier or not verifier(previous):
+            if previous is None or not qualified(previous):
                 return None
         if (previous is None or previous.material_identity != retained.reference.identity
                 or previous.representation_identity != retained.representation_identity

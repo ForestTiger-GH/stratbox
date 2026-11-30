@@ -1,0 +1,24 @@
+{
+  "schema": "stratbox.publication-checks/1",
+  "status": "passed",
+  "started_at": "2026-11-30T16:17:11.684127+00:00",
+  "steps": [
+    {
+      "name": "check_release_integrity",
+      "exit_code": 0
+    },
+    {
+      "name": "check_internal_imports",
+      "exit_code": 0
+    },
+    {
+      "name": "check_readme_links",
+      "exit_code": 0
+    },
+    {
+      "name": "check_pinned_source_links",
+      "exit_code": 0
+    }
+  ],
+  "finished_at": "2026-11-30T16:17:25.098651+00:00"
+}

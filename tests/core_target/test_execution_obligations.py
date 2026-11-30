@@ -235,13 +235,26 @@ def test_journal_exhaustion_during_mutation_returns_addressable_effect_truth():
         handle=client.submit(command.id,inputs={'value':1})
         try:
             assert ENTERED.wait(2)
-            while True:
-                try:journal.append(kind='pressure',run_id='external')
-                except RuntimeError:break
+            with pytest.raises(RuntimeError,match='evidence.capacity_exhausted'):
+                while True:
+                    journal.append(kind='pressure',run_id='external')
         finally:RELEASE.set()
-        result=handle.result(4)
-        assert result.outcome!='succeeded'
-        assert result.effects['slow-commit'].status=='confirmed'
+        with handle.result(4) as result:
+            assert result.outcome=='succeeded',result.diagnostics
+            assert result.outputs['value']==1
+            receipt=result.effects['slow-commit']
+            assert receipt.status=='confirmed'
+            facts=journal.read(run_id=result.run_id)
+            assert sum(fact.kind=='acceptance.committed' for fact in facts)==1
+            terminals=[fact for fact in facts if fact.kind in {'work.finished','run.finished'}]
+            assert {fact.kind for fact in terminals}=={'work.finished','run.finished'}
+            assert all(fact.data['outcome']=='succeeded' and not fact.data['journal_failed']
+                for fact in terminals)
+            assert not result.diagnostic_codes
+        assert client.session.lookup_effect(receipt.effect_id).status=='confirmed'
         assert CALLS==['committed']
         assert all(value==0 for value in client.session._coordinator.scheduler.used.values())
-        assert any('journal' in str(item) for item in result.diagnostic_codes)
+        usage=journal.usage()
+        assert usage['records']<=usage['max_records']==10
+        assert usage['work_reservations']==0
+        assert all(value==0 for name,value in usage.items() if name.startswith('reserved_'))

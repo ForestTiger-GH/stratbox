@@ -4,7 +4,7 @@ from collections.abc import Mapping
 
 SUCCESS = frozenset({'succeeded', 'partial'})
 PENDING = frozenset({'pending', 'preparing', 'prepared', 'expanding', 'running', 'waiting_shared',
-                     'awaiting_acceptance', 'accepting', 'preparing_inputs'})
+                     'awaiting_acceptance', 'accepting', 'committing', 'preparing_inputs'})
 
 
 @dataclass(frozen=True)

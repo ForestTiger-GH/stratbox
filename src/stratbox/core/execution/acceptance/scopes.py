@@ -1,12 +1,15 @@
 """Logical scope obligations, outcomes and accepted output forwarding."""
 from __future__ import annotations
+from collections.abc import Mapping
+from stratbox.actions.plan.models import ValueRef
 from stratbox.shared.errors import Diagnostic
 from stratbox.shared.errors.failures import ExecutionFailure, DiagnosticReference as _DiagnosticReference
 from stratbox.core.execution.acceptance.uses import referenced_uses, unsuccessful
 
 from stratbox.core.execution.acceptance.validation import validate as _validate
 from stratbox.core.execution.graph.expressions import resolve, condition_matches, scope_origin
-from stratbox.core.execution.acceptance.index import record_for_reference
+from stratbox.core.execution.acceptance.index import record_for_reference, reference_records
+from stratbox.shared.data.codecs.identity import fingerprint
 
 
 class ScopeAcceptance:
@@ -23,7 +26,7 @@ class ScopeAcceptance:
             if task is None:
                 errors.append(self.diagnostic(run, scope, ('obligation', name),
                     'acceptance.unknown_obligation', context={'obligation':name}))
-            elif task.state in {"pending", "expanding", "running", "waiting_shared", "awaiting_acceptance", "accepting", "preparing_inputs"}:
+            elif task.state in {"pending", "expanding", "running", "waiting_shared", "awaiting_acceptance", "accepting", "committing", "preparing_inputs"}:
                 pending = True
             elif task.state != "succeeded":
                 causes = tuple(value.diagnostic_id for value in task.findings)[-32:]
@@ -95,29 +98,60 @@ class ScopeAcceptance:
         return values, errors, pending
 
 
-    def publish(self, run, scope, name):
-        key = scope.scope_id, name
-        if key not in run.accepted_scopes:
+    def publish(self, run, scope, names):
+        """Commit one structural decision using exact existing member uses."""
+        names = (names,) if isinstance(names, str) else tuple(names)
+        names = tuple(name for name in names if (scope.scope_id, name) not in run.accepted_scopes)
+        if not names:
+            return
+        members = []
+        for name in names:
             reported = self.reported_outcome(run, scope.outputs[name])
-            if reported is not None:
-                kind, metadata = "output.reported", {"outcome": reported}
-            else:
-                value = resolve(run, scope.outputs[name])
+            metadata = {'output_name': name, 'forwarded': True, 'output_authority_epoch': 2}
+            value = resolve(run, scope.outputs[name])
+            metadata['structural_binding'] = self._binding(run, scope.outputs[name], value)
+            if reported is None:
                 record = record_for_reference(self.records, self.values, run, scope.outputs[name], value)
-                kind = "output.accepted"
-                metadata = dict(record.get('fact', {})) if record is not None else {}
+                references = reference_records(self.records, self.values, run, scope.outputs[name], value)
+                metadata['dependency_uses'] = tuple(dict.fromkeys(item['accepted_use_ref']
+                    for item in references if 'accepted_use_ref' in item))
+                if record is not None:
+                    metadata.update(accepted_value_id=record['id'], value_identity=record['value_identity'],
+                        accepted_use_ref=record['accepted_use_ref'])
             uses = tuple(referenced_uses(run, scope.outputs[name]))
             metadata.update(output_disposition='reported' if reported is not None else 'accepted',
                 producer_outcome=reported or unsuccessful(use.outcome for use in uses),
                 output_role=scope.output_contracts[name].role or
-                    ('diagnostic' if uses and all(use.role == 'diagnostic' for use in uses) else 'data'),
-                origin_uses=tuple(dict.fromkeys(origin for use in uses for origin in (use.origins or (use.origin,)))))
+                    ('diagnostic' if uses and all(use.role == 'diagnostic' for use in uses) else 'data'))
             metadata.update(action_stage=scope.action_stage)
             if name in scope.data_stages:
                 metadata['data_stage'] = scope.data_stages[name]
-            self.record(run, kind, output_name=name, scope_id=scope.scope_id,
-                action_id=scope.action_id, action_kind=scope.kind, parent_scope_id=scope.parent_id,
-                origin=scope_origin(run,scope), **metadata)
-            if not run.journal_failed: run.accepted_scopes.add(key)
+            members.append(metadata)
+        kind = 'output.reported' if all(member['output_disposition'] == 'reported' for member in members) else 'acceptance.committed'
+        fact = self.record(run, kind, scope_id=scope.scope_id,
+            acceptance_records=tuple(members),
+            commit_id=fingerprint(('scope-acceptance', 2, run.run_id, scope.scope_id, names)),
+            action_id=scope.action_id, action_kind=scope.kind, parent_scope_id=scope.parent_id,
+            origin=scope_origin(run, scope), action_stage=scope.action_stage,
+            outcome=unsuccessful(member['producer_outcome'] for member in members))
+        if fact is not None:
+            run.accepted_scopes.update((scope.scope_id, name) for name in names)
+
+    def _binding(self, run, reference, value):
+        """Preserve container topology and exact field selections without values."""
+        if isinstance(reference, ValueRef):
+            records = reference_records(self.records, self.values, run, reference, value)
+            return {'kind': 'output', 'task_id': reference.task_id, 'output_name': reference.port,
+                'field_path': reference.path, 'value_identity': self.values.identity(value),
+                'accepted_uses': tuple(dict.fromkeys((record['accepted_use_ref'], record.get('component_identity'))
+                    for record in records if 'accepted_use_ref' in record))}
+        if isinstance(reference, Mapping) and isinstance(value, Mapping):
+            return {'kind': 'mapping', 'members': tuple((key, self._binding(run, item, value[key]))
+                for key, item in reference.items())}
+        if isinstance(reference, (tuple, list)) and isinstance(value, (tuple, list)):
+            return {'kind': 'tuple' if isinstance(value, tuple) else 'list',
+                'members': tuple(self._binding(run, item, part) for item, part in zip(reference, value))}
+        return {'kind': 'literal', 'value_identity': self.values.identity(value),
+            'value_kind': type(value).__module__ + ':' + type(value).__qualname__}
 
 

@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/workspace/scratch/aa1669862b46/venv/bin/python",
+    "scripts/qualification_wave_iii.py",
+    "--map-items",
+    "0",
+    "--journal-record-bytes",
+    "1048576",
+    "--output",
+    "/workspace/scratch/aa1669862b46/evidence/original-limits-target-final-02.json"
+  ],
+  "started_at": "2026-11-30T13:25:54.012303+00:00",
+  "finished_at": "2026-11-30T13:26:21.215461+00:00",
+  "exit_code": 0,
+  "tree_before": "9107a02b7be1627496870c7ac7f79878ec4ab39bba87d2f09a0b45ffb88d01a3",
+  "tree_after": "9107a02b7be1627496870c7ac7f79878ec4ab39bba87d2f09a0b45ffb88d01a3",
+  "source_unchanged": true
+}

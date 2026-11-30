@@ -112,10 +112,14 @@ def test_verified_identification_does_not_launder_unrelated_caller_source_uses(t
                         'evidence':saved.output('evidence'),'inspection':inspected.output('inspection')}) as identified:
                     assert identified.outcome == 'succeeded',identified.diagnostics
                     qualified = identified.output('material')
+                    accepted_use = identified.accepted_use('material')
                     assert forged in qualified.source_uses
                     actual = next(use for use in qualified.source_uses if use.coordinate.source_id == FEED
                         and use.input_role == 'publication_acquisition')
         box.advance_source_state()
-        assert state.has_source_use(fingerprint(actual))
-        assert not state.has_source_use(fingerprint(forged))
+        from stratbox.shared.data.state_evidence import AuthorityQuery
+        assert box.session.journal.authority(AuthorityQuery('source_use', fingerprint(actual),
+            accepted_use=accepted_use, source_coordinate=actual.coordinate)).authorized
+        assert not box.session.journal.authority(AuthorityQuery('source_use', fingerprint(forged),
+            accepted_use=accepted_use, source_coordinate=forged.coordinate)).authorized
     state.close()

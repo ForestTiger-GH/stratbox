@@ -68,7 +68,7 @@ action path and creates no additional executor or route registry.
 | Assemble a requested history | `operation.observations.history`, datasets, revision policy and optional observation query | Revision resolution, merge, optional projection and validation; per-issue membership and missing expected issues remain explicit. |
 | Retain portable observations | `operation.dataset.retain` or `command.dataset.ingest` | Portable encoded reference or dataset snapshot, with confirmed storage authority. Restoration uses the appropriate codec or dataset query. |
 | Publish a product | `operation.product.publish` with its declared dataset/view/product/reference entrance | Rendering and retention can be skipped when an appropriate later entrance already exists; named delivery remains a separate required obligation when requested. |
-| Read retained processing evidence | `command.source.state.read`, keys, journal stream and optional minimum horizon | A bounded typed state snapshot and its projection checkpoint. This call observes mutable provider state. |
+| Read retained processing evidence | `command.source.state.read`, keys, journal stream and optional minimum horizon | A bounded `SourceStatePage` with unique results, matching links and its projection checkpoint. This call observes mutable provider state. |
 | Decide necessary next work | `command.processing.assess`, goal, state, explicit evaluation time and optional candidate/basis/policy | Pure finite decisions such as reuse, observe, verify, acquire, interpret, render, retain or reconcile. It does not execute those decisions. |
 
 ### Readable bytes and lifetime
@@ -90,7 +90,7 @@ its enclosing graph or open result.
 
 ### Conditional HTTP is qualified evidence
 
-`RetainedRepresentation` binds immutable body identity to a request representation, validators, `Vary` context and accepted acquisition evidence. The representation key includes the actual request representation and access context while omitting conditional retry controls. New credentials, representation headers, method or body can invalidate a prior conditional basis.
+`RetainedRepresentation` binds immutable body identity to a request representation, validators, `Vary` context and accepted acquisition evidence. Across restart, its `evidence_use` carries the exact `AcceptedUseRef` which established that evidence. The representation key includes the actual request representation and access context while omitting conditional retry controls. New credentials, representation headers, method or body can invalidate a prior conditional basis.
 
 A usable 304 requires a compatible retained body, confirmed physical retention, current availability and authoritative acquisition evidence. A constructed `FetchEvidence` attached to a storage-only commit grants no transport authority. A response without a usable retained body cannot become a successful zero-byte material; the bounded acquisition path can retry without conditions once. If 304 omits validators or `Vary`, the compatible retained evidence supplies them.
 
@@ -130,9 +130,9 @@ One application session owns one `StrategyBox` and one shared resource coordinat
 
 | Provider | Purpose | Persistence and authority |
 |---|---|---|
-| `FileJournal` | Durable ordered execution facts and consumer horizons | Global pages, stream identity, acknowledged consumer cursors and explicit archive/prune lifecycle. |
+| `SQLiteJournal` | Canonical accepted uses, immutable evidence and ordered execution facts | Atomic acceptance groups, direct dependency edges, exact authority queries, bounded pages and acknowledged consumer cursors. |
 | `FileEffectState` | Existing authority for storage and other external effects | Durable claims and confirmed/unknown/rejected receipts, including archive-transparent receipt lookup. |
-| `SQLiteSourceState` | Indexed derivative of accepted source and processing facts | Transactional records and projection cursor, current/history views, bounded reads and explicit checkpoint backup. It owns no effects. |
+| `SQLiteSourceState` | Normalized derivative of committed accepted uses and observations | One result per accepted use, compact source links, exact representation relations, transactional current pointers and projection cursor. Authority remains in the canonical ledger. |
 | `LocalFileStore` or another qualified provider | Original bytes, portable representations and named deliverables | Immutable content and verified mutable postconditions according to provider contracts. |
 
 The example constructs this profile explicitly. Reopening the same directories restores the state; keeping only the SQLite projection while discarding effect authority or retained bodies does not restore completed effects.
@@ -141,15 +141,54 @@ The example constructs this profile explicitly. Reopening the same directories r
 
 State reads carry stream ID, applied sequence, retained horizon and the caller's minimum required sequence. `view="current"` folds repeated equivalent work and keeps the latest observation by observation time; a slow earlier request completing later does not replace a newer observed revision. `view="history"` retains observed transitions, including A → B → A. Pagination is explicit: a truncated page and a continuation page alone cannot claim a complete snapshot. Projection capacity fails before committing the new cursor, so missing state is never silently treated as no work.
 
-The host owns storage maintenance and recovery policy. It can export a SQLite checkpoint, archive completed effect receipts and advance/prune journal segments under their existing contracts. Unknown effects remain authoritative until resolved. The state provider's compaction removes eligible old ephemeral output diagnostics; it does not silently delete retained publication history. Configured capacity limits and incomplete-page results remain observable operational conditions.
+The host owns storage maintenance and recovery policy. It can export a SQLite checkpoint, archive completed effect receipts and advance/prune the journal under their existing contracts. Unknown effects remain authoritative until resolved. The state provider's compaction retires eligible historical groups under explicit policy while current pointers and protected accepted IDs remain live. Configured capacity limits and incomplete-page results remain observable operational conditions.
 
-New accepted-value facts eligible for source-state projection carry their
-producer authority and explicit authority epoch.
-Projection uses that committed evidence across restart. An unsupported or
-incomplete authority payload fails before checkpoint advancement; existing
-pre-epoch records keep their frozen historical interpretation. Rich source
-records and large accepted facts still count against their explicit SQLite and
-journal quotas; the functional split does not normalize this storage model.
+`acceptance.committed` facts carry compact immutable manifest references. The
+projection resolves each accepted record once, validates producer epoch 2, and
+writes one `AcceptedUseSummary` plus distinct `SourceLink` rows. Repeated source
+coordinates retain separate roles and proof identities. Family-only uses remain
+visible through an exact accepted-use link query. Complete assessments,
+certificates and scientific bodies stay behind immutable references; summaries
+carry qualification booleans, counts and exact binding identities.
+
+A read returns `results`, `matching_links`, `observations` and `checkpoint`.
+Results are unique within each page; a result may occur again when a later page
+contains more of its links. `limit`, `max_bytes` and `scan_limit` bound reads.
+An opaque `next_cursor` binds the query, stream, generation and applied cut.
+Replay or retention invalidates an earlier cursor explicitly. The caller's
+minimum required cut is separate from the latest journal tail: a projection can
+satisfy that minimum while reporting a later unprocessed tail.
+
+Use `box.state.read(...)` for source lookup, `box.state.result(accepted_use)` for
+one exact summary, and `box.state.links(accepted_use, ...)` for its paged uses.
+Use `box.evidence.read(summary.assessment_ref, max_bytes=...)` to inspect the
+record which contains its full assessment. `box.evidence.value(accepted_use,
+max_bytes=...)` restores an explicitly retained canonical payload. A summary's
+`payload_status` and `payload_durability` distinguish a retained durable body,
+a volatile session body and absent body evidence. External physical references
+retain their separate availability and effect checks.
+
+A retained representation must target an exact accepted use. Equal content
+hashes alone cannot restore a different occurrence. Current folding retains
+the latest accepted occurrence for the same coordinate, stage, output, material
+basis, processing basis, selection and destination. If that occurrence has no
+retained representation, its summary stays ephemeral. Historical retained
+occurrences remain queryable through `view="history"`.
+
+The default source-state record cap is 4,096 bytes. Logical row and byte quotas
+include results, links, coordinates, representation relations, current pointers
+and checkpoints. Archive and discard move complete accepted-use groups in one
+transaction. An undersized maintenance budget returns a typed refusal with the
+required group size; retry with a qualified larger budget. Current pointers
+survive until their exact accepted IDs are explicitly retired. Projection
+retirement leaves canonical ledger authority intact and declares the lost
+history floor.
+
+The [normalized owner guide](../../src/stratbox/core/storage/source_state/README.md)
+explains the concrete schema and verification. The reproducible offline
+[scaling probe](../../scripts/probe_source_state.py) covers 15,000 scientific
+observations with 1–4,000 source uses under the 4 KiB row and journal fact caps,
+including an atomic capacity refusal inside every acceptance group.
 
 ### Explicit file maintenance
 

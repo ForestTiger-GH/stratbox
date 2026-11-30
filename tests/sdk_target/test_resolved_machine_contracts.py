@@ -35,6 +35,21 @@ def client(*definitions):
         domains=DomainCatalog({}), build_identity='resolved-public-contracts')
 
 
+@pytest.mark.parametrize('settlement_only', (False, True))
+def test_definition_and_prepared_views_preserve_explicit_settlement_capability(settlement_only):
+    definition = command(effects={'artifact.write'}, settlement_only=settlement_only)
+    with client(definition) as box:
+        authored = box.describe(definition.id)
+        plan = box.prepare(definition.id, inputs={'value': 7})
+        prepared = box.describe_plan(plan)['tasks']['entries'][0]
+        assert authored['settlement_only'] is settlement_only
+        assert prepared['settlement_only'] is settlement_only
+        assert authored['effects']['entries'] == prepared['effects']['entries'] == ['artifact.write']
+        assert authored['identity'] != replace(definition, settlement_only=not settlement_only).fingerprint
+        assert prepared['execution'] == 'not_observed'
+        assert box._session is None
+
+
 def test_selected_target_view_exposes_specification_rules_without_private_settings():
     definition = command(specification_required=True, method=None)
     error = ErrorDefinition('custom.target', ErrorCategory.SOURCE, 'Target rule failed',

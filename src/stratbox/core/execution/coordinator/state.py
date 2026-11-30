@@ -23,12 +23,18 @@ class _Task:
     accepted_keys: set = field(default_factory=set)
     input_keys: set = field(default_factory=set)
     accepted_snapshot: object = None
+    authority_queries: dict = field(default_factory=dict)
+    persistent_authority_read: bool = False
     effect_ids: set = field(default_factory=set)
     output_uses: dict = field(default_factory=dict)
     generation_id: str | None = None
     physical_producer: bool = False
     reused: bool = False
     output_records: dict = field(default_factory=dict)
+    capacity_reserved: bool = False
+    settlement_only: bool = False
+    acceptance_reserved: bool = False
+    acceptance_commit_id: str | None = None
     physical_outcome: str | None = None
     binding: ExecutionBinding | None = None
 
@@ -55,6 +61,8 @@ class _Run:
     accepted_scopes: set = field(default_factory=set)
     root_ids: tuple[str, ...] = ()
     journal_failed: bool = False
+    acceptance_unknown: bool = False
+    capacity_reserved: bool = False
     started_work: bool = False
     admission_bytes: int = 0
     admission_nodes: int = 0

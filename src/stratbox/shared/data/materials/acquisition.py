@@ -9,6 +9,7 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.immutable import immutable
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.data.state_evidence import AcceptedUseRef
 
 
 _CONTROL_HEADERS = frozenset({"if-match", "if-none-match", "if-modified-since", "if-unmodified-since", "if-range", "cache-control", "pragma"})
@@ -91,6 +92,7 @@ class RetainedRepresentation:
     request_identity: str = ""
     assurance: str = "provider_validated"
     evidence: object | None = None
+    evidence_use: AcceptedUseRef | None = None
 
     def __post_init__(self):
         from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
@@ -98,6 +100,8 @@ class RetainedRepresentation:
             raise StratboxTypeError("http.retained_reference_required")
         if not self.representation_identity or self.observed_at.tzinfo is None:
             raise StratboxValueError("http.retained_basis_required")
+        if self.evidence_use is not None and not isinstance(self.evidence_use, AcceptedUseRef):
+            raise StratboxValueError('evidence.accepted_use_invalid')
         allowed = {"etag", "last-modified"}
         validators = {str(k).lower(): str(v) for k, v in self.validators.items()}
         if set(validators) - allowed:

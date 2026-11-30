@@ -19,7 +19,7 @@ from stratbox.shared.identity import ByteIdentity
                                     'provider_scope', 'payload', 'route', 'status_aliases'))
 def test_conflicting_notification_evidence_never_retires_pending_or_resends(route, as_object, conflict):
     state, journal = MemoryNotificationState(), MemoryJournal()
-    journal.append(kind='output.accepted', run_id='source', data={'value': 'authoritative'})
+    journal.append(kind='fixture.observed', run_id='source', data={'value': 'observed'})
     intent, = state.prepare(journal.read(), route='channel')
     value = {'status': 'confirmed'}
     if conflict == 'both_id_aliases':

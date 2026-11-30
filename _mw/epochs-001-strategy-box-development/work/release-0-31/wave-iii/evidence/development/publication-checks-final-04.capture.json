@@ -1,0 +1,50 @@
+{
+  "schema": "stratbox.qualification-capture/1",
+  "command": [
+    "/workspace/scratch/aa1669862b46/venv/bin/python",
+    "/workspace/scratch/aa1669862b46/run_publication_checks.py"
+  ],
+  "started_at": "2026-11-30T16:17:11.642123+00:00",
+  "before": {
+    "executable_tree_sha256": "309c0a1d2c4cfaf27abd4e1f708306263ecb7d5f9e5fecf005b6fe3455169f1a",
+    "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+    "examples_tree_sha256": "152eae4faaeef56f8422382eaf86f5297d9e36d4e53e0569df012bb5ae068174",
+    "git_revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a"
+  },
+  "environment": {
+    "PYTHONPATH": "/workspace/scratch/aa1669862b46/stratbox/src",
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "cpu_affinity_count": 9,
+  "measurement_context": "Shared local qualification host; concurrent captures recorded separately.",
+  "finished_at": "2026-11-30T16:17:25.176640+00:00",
+  "exit_code": 0,
+  "elapsed_wall_seconds": 13.534367153002677,
+  "child_rusage": {
+    "ru_idrss": 0,
+    "ru_inblock": 26120,
+    "ru_isrss": 0,
+    "ru_ixrss": 0,
+    "ru_majflt": 2,
+    "ru_maxrss": 88924,
+    "ru_minflt": 124739,
+    "ru_msgrcv": 0,
+    "ru_msgsnd": 0,
+    "ru_nivcsw": 225,
+    "ru_nsignals": 0,
+    "ru_nswap": 0,
+    "ru_nvcsw": 1080,
+    "ru_oublock": 16,
+    "ru_stime": 0.635493,
+    "ru_utime": 12.675221
+  },
+  "after": {
+    "executable_tree_sha256": "309c0a1d2c4cfaf27abd4e1f708306263ecb7d5f9e5fecf005b6fe3455169f1a",
+    "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+    "examples_tree_sha256": "152eae4faaeef56f8422382eaf86f5297d9e36d4e53e0569df012bb5ae068174",
+    "git_revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a"
+  },
+  "source_unchanged": true
+}

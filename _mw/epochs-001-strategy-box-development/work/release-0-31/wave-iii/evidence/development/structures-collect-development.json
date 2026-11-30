@@ -1,0 +1,69 @@
+{
+  "case": {
+    "aggregates": [
+      {
+        "kind": "collection.completed",
+        "members": 10,
+        "record_bytes": 684
+      }
+    ],
+    "canonical": {
+      "acceptance_groups": 1,
+      "acceptance_groups_retired": 0,
+      "accepted_uses": 0,
+      "accepted_uses_retired": 0,
+      "accepted_uses_total": 0,
+      "authority_rows": 0,
+      "bytes": 4341,
+      "edges": 0,
+      "ledger_bytes": 106496,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 30000,
+      "max_authority_rows": 1000000,
+      "max_bytes": 268435456,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 200000,
+      "max_objects_bytes": 536870912,
+      "max_records": 250000,
+      "max_value_bytes": 536870912,
+      "object_bytes": 3173,
+      "objects": 8,
+      "projection_backlog": 0,
+      "records": 6,
+      "reserved_accepted_uses": 0,
+      "reserved_bytes": 0,
+      "reserved_objects": 0
+    },
+    "event_kinds": {
+      "acceptance.committed": 1,
+      "collection.completed": 1,
+      "run.admitted": 1,
+      "run.finished": 1,
+      "run.started": 1,
+      "scope.completed": 1
+    },
+    "expected_identity": "76521640385c6f17ccf0e102f7d5bd2af764573e0033f4101f40662bb9506a4e",
+    "family": "collect",
+    "largest_journal_record_bytes": 1204,
+    "members": 10,
+    "output_identity": "76521640385c6f17ccf0e102f7d5bd2af764573e0033f4101f40662bb9506a4e",
+    "peak_rss_kib": 31612,
+    "seconds": 0.05237303099966084,
+    "status": "passed"
+  },
+  "implementation_identity": "stratbox:0.31.0:c91186c6d494874f8eab445951ff13349091702cc8a211ea11a5abc3f661146d",
+  "python": "3.12.14",
+  "schema": "stratbox.wave-iii-structures/1",
+  "scope": "Actual offline local execution; no external workflow or publisher call.",
+  "settings": {
+    "deadline_seconds": 3600,
+    "journal_record_limit": 16384,
+    "max_plan_bytes": 268435456,
+    "max_plan_nodes": 100000,
+    "max_retained_bytes": 536870912,
+    "max_value_bytes": 536870912
+  },
+  "version": "0.31.0"
+}

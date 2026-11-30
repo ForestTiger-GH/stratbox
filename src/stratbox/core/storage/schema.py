@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sqlite3
 
-STORAGE_EPOCH = 1
+STORAGE_EPOCH = 2
 _DIRECTORY_SCHEMA = 'stratbox.storage/1'
 
 

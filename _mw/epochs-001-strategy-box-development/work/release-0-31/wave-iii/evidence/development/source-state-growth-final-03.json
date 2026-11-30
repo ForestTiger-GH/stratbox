@@ -1,0 +1,162 @@
+{
+  "after": {
+    "executable_tree_sha256": "ceee14312b7b8222a832f6aa063519ab773db7cba67201cea145570e983865b9",
+    "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+    "source_sha256": "14bb7662c94f5c3097d45af498697f52378dca7b52bed22d6bd1ecc794683c85"
+  },
+  "before": {
+    "executable_tree_sha256": "ceee14312b7b8222a832f6aa063519ab773db7cba67201cea145570e983865b9",
+    "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+    "source_sha256": "14bb7662c94f5c3097d45af498697f52378dca7b52bed22d6bd1ecc794683c85"
+  },
+  "checks": {
+    "all_six_source_counts": true,
+    "atomic_quota_refusals": true,
+    "bounded_result_rows": true,
+    "compact_fact_cap": true,
+    "exact_link_counts": true,
+    "exact_values_and_complete_queries": true,
+    "one_result_each": true
+  },
+  "command": [
+    "/workspace/scratch/aa1669862b46/venv/bin/python",
+    "_mw/epochs-001-strategy-box-development/work/release-0-31/wave-iii/capture_source_growth.py",
+    "--freeze",
+    "/workspace/scratch/aa1669862b46/evidence/source-freeze-03.json",
+    "--output",
+    "/workspace/scratch/aa1669862b46/evidence/source-state-growth-final-03.json"
+  ],
+  "completed_at": "2026-11-30T14:56:29.851168+00:00",
+  "configuration": {
+    "journal_fact_cap_bytes": 4096,
+    "scientific_rows": 15000,
+    "source_counts": [
+      1,
+      10,
+      50,
+      100,
+      1000,
+      4000
+    ],
+    "source_row_cap_bytes": 4096
+  },
+  "elapsed_seconds": 33.024241171999165,
+  "freeze_id": "source-freeze-03",
+  "freeze_sha256": "bc49d922ca9cde241f3d1dfefea4fb92797f6c25eff2a936ce55bd39d6246a06",
+  "probe": {
+    "measurements": [
+      {
+        "atomic_refusal": true,
+        "canonical_value_bytes": 2101594,
+        "database_bytes": 8192,
+        "journal_fact_bytes": 1022,
+        "links": 1,
+        "logical_bytes": 4238,
+        "logical_rows": 5,
+        "observations": 15000,
+        "payload_root_bytes": 704,
+        "proof_record_bytes": 2196,
+        "result_summary_bytes": 2221,
+        "results": 1,
+        "seconds": 3.8933,
+        "source_uses": 1,
+        "wal_bytes": 333752
+      },
+      {
+        "atomic_refusal": true,
+        "canonical_value_bytes": 2106220,
+        "database_bytes": 8192,
+        "journal_fact_bytes": 1022,
+        "links": 10,
+        "logical_bytes": 19064,
+        "logical_rows": 32,
+        "observations": 15000,
+        "payload_root_bytes": 704,
+        "proof_record_bytes": 2198,
+        "result_summary_bytes": 2224,
+        "results": 1,
+        "seconds": 3.2778,
+        "source_uses": 10,
+        "wal_bytes": 362592
+      },
+      {
+        "atomic_refusal": true,
+        "canonical_value_bytes": 2126860,
+        "database_bytes": 8192,
+        "journal_fact_bytes": 1022,
+        "links": 50,
+        "logical_bytes": 85104,
+        "logical_rows": 152,
+        "observations": 15000,
+        "payload_root_bytes": 704,
+        "proof_record_bytes": 2199,
+        "result_summary_bytes": 2224,
+        "results": 1,
+        "seconds": 4.1174,
+        "source_uses": 50,
+        "wal_bytes": 543872
+      },
+      {
+        "atomic_refusal": true,
+        "canonical_value_bytes": 2152660,
+        "database_bytes": 8192,
+        "journal_fact_bytes": 1022,
+        "links": 100,
+        "logical_bytes": 167657,
+        "logical_rows": 302,
+        "observations": 15000,
+        "payload_root_bytes": 704,
+        "proof_record_bytes": 2201,
+        "result_summary_bytes": 2227,
+        "results": 1,
+        "seconds": 4.5467,
+        "source_uses": 100,
+        "wal_bytes": 721032
+      },
+      {
+        "atomic_refusal": true,
+        "canonical_value_bytes": 2618860,
+        "database_bytes": 8192,
+        "journal_fact_bytes": 1022,
+        "links": 1000,
+        "logical_bytes": 1657160,
+        "logical_rows": 3002,
+        "observations": 15000,
+        "payload_root_bytes": 704,
+        "proof_record_bytes": 2208,
+        "result_summary_bytes": 2230,
+        "results": 1,
+        "seconds": 5.8334,
+        "source_uses": 1000,
+        "wal_bytes": 4087072
+      },
+      {
+        "atomic_refusal": true,
+        "canonical_value_bytes": 4178860,
+        "database_bytes": 15118336,
+        "journal_fact_bytes": 1022,
+        "links": 4000,
+        "logical_bytes": 6634160,
+        "logical_rows": 12002,
+        "observations": 15000,
+        "payload_root_bytes": 704,
+        "proof_record_bytes": 2208,
+        "result_summary_bytes": 2230,
+        "results": 1,
+        "seconds": 11.1521,
+        "source_uses": 4000,
+        "wal_bytes": 15404712
+      }
+    ],
+    "python": "3.12.14",
+    "row_cap_bytes": 4096,
+    "scientific_rows": 15000,
+    "sqlite": "3.53.1"
+  },
+  "purpose": "Structural growth and exact correctness under fixed bounds; this concurrent qualification capture is not an isolated latency benchmark.",
+  "schema": "stratbox.wave-iii-source-growth/1",
+  "source_unchanged": true,
+  "started_at": "2026-11-30T14:55:56.827071+00:00",
+  "status": "passed",
+  "wrapper_sha256": "5b83ce6b636c5027a48e118ca577cf3d7f65def69640ecdbbbe7ddf1057a94d7"
+}

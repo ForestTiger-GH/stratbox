@@ -9,7 +9,7 @@ from stratbox.actions.plan.models import ValueRef
 from stratbox.core.execution.acceptance.components import MAX_COMPONENT_NODES
 from stratbox.core.execution.acceptance.engine import Acceptance
 from stratbox.core.execution.acceptance.index import AcceptedIndex, AcceptedSnapshot, snapshot_inputs
-from stratbox.core.execution.acceptance.records import accepted_record, accepted_fact
+from stratbox.core.execution.acceptance.records import accepted_record, accepted_metadata
 from stratbox.core.execution.values.owned import OwnedValues
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.isolation import isolate
@@ -77,7 +77,7 @@ def test_two_children_of_one_committed_parent_keep_distinct_filtered_views(value
     # A component view does not pretend that the whole tuple's accepted ID is
     # a newly accepted primary value for retention or typed output authority.
     assert snapshot.single('left', values.identity(left)) is None
-    fact = accepted_fact(record, (left, right), inputs={}, outputs={})
+    fact = accepted_metadata(record, (left, right), inputs={}, outputs={})
     assert 'components' not in fact and 'component_identity' not in fact
 
 
@@ -263,6 +263,39 @@ def test_unknown_typed_field_projection_cannot_inherit_whole_parent_authority(va
     assert not snapshot.verify(child.source_uses[0], field='trusted_source_use_ids')
 
 
+def test_equal_plain_graph_members_keep_distinct_paths_without_parent_typed_authority(values):
+    output = values.seal((0, 0), 'fixture')
+    record = container_record(values, 'plain-parent', output, {}, authority='inspection')
+    index = AcceptedIndex()
+    index[record['id']] = record
+    producer = SimpleNamespace(outputs={'value': output}, output_records={'value': record},
+        output_uses={'value': SimpleNamespace(disposition='accepted', outcome='succeeded')})
+    snapshot = bind(index, values, {'pair': (0, 0)}, references={'pair': (
+        ValueRef('producer', path='0'), ValueRef('producer', path='1'))}, tasks={'producer': producer})
+    assert len(snapshot.records) == 2
+    assert {view['input_path'] for view in snapshot.records} == {'0', '1'}
+    assert {view['id'] for view in snapshot.records} == {record['id']}
+    assert all(view['authority'] == 'none' and not view['source_uses']
+        and not view['trusted_validation_certificates'] for view in snapshot.records)
+    assert not snapshot.verify(0, authorities={'inspection'})
+
+
+def test_graph_member_path_cannot_project_through_an_opaque_typed_leaf(values):
+    child = material(values, 'opaque')
+    output = values.seal({'child': child}, 'fixture')
+    record = container_record(values, 'opaque-parent', output,
+        {'source': (child, seed(values, child, 'source', True))}, authority='inspection')
+    index = AcceptedIndex()
+    index[record['id']] = record
+    producer = SimpleNamespace(outputs={'value': output}, output_records={'value': record},
+        output_uses={'value': SimpleNamespace(disposition='accepted', outcome='succeeded')})
+    snapshot = bind(index, values, {'field': child.data},
+        references={'field': ValueRef('producer', path='child.data')}, tasks={'producer': producer})
+    assert not snapshot.records
+    assert not snapshot.verify(child.data, authorities={'inspection'})
+    assert not snapshot.verify(child.source_uses[0], field='trusted_source_use_ids')
+
+
 def test_component_view_never_grants_its_parent_typed_authority(values):
     child = material(values, 'child')
     record = container_record(values, 'inspection', (child,),
@@ -280,7 +313,8 @@ def test_component_links_follow_parent_eviction_and_pinned_capacity(values):
     new = container_record(values, 'new', (later,), {'later': (later, seed(values, later, 'later', True))})
     pinned = {old['id']}
     acceptance = Acceptance(values=values, condition=None, worker_local=None,
-        settings=SimpleNamespace(max_accepted_values=10), record=None, pinned=lambda: pinned, source_state=lambda: None)
+        settings=SimpleNamespace(max_accepted_values=10), record=None, pinned=lambda: pinned,
+        authority=None, prepare_value=None, retain_prepared=None, release_prepared=None)
     acceptance.records = AcceptedIndex(max_components=2)
     acceptance.records[old['id']] = old
     task = SimpleNamespace(output_records={'value': new})

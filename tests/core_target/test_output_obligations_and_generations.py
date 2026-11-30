@@ -65,8 +65,9 @@ def test_diagnostic_payload_cannot_fulfil_an_analytical_member(outcome, completi
             else:
                 assert result.outcome not in {'succeeded', 'partial'}
                 assert 'items' not in result.outputs
-        accepted = [fact for fact in box.session.journal.read() if fact.kind == 'output.accepted']
-        assert not any(fact.output_name == 'report' and fact.data.get('output_role') != 'diagnostic' for fact in accepted)
+        accepted = [record for fact in box.session.journal.read() if fact.kind == 'acceptance.committed'
+            for record in box.session.journal.acceptance_records(fact)]
+        assert not any(record.get('output_name') == 'report' and record.get('output_role') != 'diagnostic' for record in accepted)
 
 
 def test_completed_open_result_does_not_extend_a_new_generation_deadline():

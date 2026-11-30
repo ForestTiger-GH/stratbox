@@ -9,6 +9,7 @@ DEFINITION = C(
     {'receipt': P('delivery_receipt')},
     {'assessment': P('delivery_assessment')},
     effects=('notification.deliver',),
+    settlement_only=True,
     providers=('notification',),
     observes_mutable_state=True,
     handler='stratbox.core.commands.notifications:notification_reconcile',

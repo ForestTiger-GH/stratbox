@@ -1,0 +1,290 @@
+{
+  "allocation_tracking": true,
+  "configuration": {
+    "execution": {
+      "max_admitted_plan_bytes": 1073741824,
+      "max_plan_bytes": 1073741824,
+      "max_retained_bytes": 1073741824,
+      "max_workers": 1
+    },
+    "journal": {
+      "max_record_bytes": 16384
+    },
+    "original_journal_defaults": {
+      "max_record_bytes": 1048576,
+      "segment_size": null
+    },
+    "original_source_defaults": {
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_bytes": 536870912,
+      "max_record_bytes": 1048576,
+      "max_records": 1000000
+    },
+    "source_state": {
+      "max_record_bytes": 4096
+    }
+  },
+  "core_pipeline_wall_ms": 0,
+  "cpu_ms": {
+    "system": 4238.8550000000005,
+    "user": 362115.375
+  },
+  "elapsed_wall_ms": 366768.13598300033,
+  "error": {
+    "code": "admission.plan_objects",
+    "context": {},
+    "message": "admission.plan_objects",
+    "traceback": "Traceback (most recent call last):\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/core/execution/coordinator/engine.py\", line 259, in submit\n    footprint = inspect_plan(plan,max_nodes=self.settings.max_plan_nodes,max_bytes=self.settings.max_plan_bytes)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/core/execution/admission/plans.py\", line 102, in inspect_plan\n    visit(plan)\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/core/execution/admission/plans.py\", line 89, in visit\n    for item in fields(value): visit(object.__getattribute__(value,item.name),depth+1)\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/core/execution/admission/plans.py\", line 86, in visit\n    for item in value: visit(item,depth+1)\n                       ^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/core/execution/admission/plans.py\", line 89, in visit\n    for item in fields(value): visit(object.__getattribute__(value,item.name),depth+1)\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/core/execution/admission/plans.py\", line 83, in visit\n    for name,item in value.items(): visit(name,depth+1); visit(item,depth+1)\n                                                         ^^^^^^^^^^^^^^^^^^^\nstratbox.core.execution.admission.plans.AdmissionRejected: admission.plan_objects\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/workspace/scratch/aa1669862b46/stratbox/scripts/benchmark_state_evidence.py\", line 409, in run_sample\n    with box.invoke(command.id, inputs={'value': dataset}) as result:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/sdk/client.py\", line 305, in invoke\n    return self.run(plan, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/sdk/client.py\", line 345, in run\n    return self.session.run(plan, timeout=timeout, catalog_snapshot=snapshot)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/core/execution/service.py\", line 93, in run\n    return self.submit(plan, timeout=timeout, expected_catalog=expected_catalog, catalog_snapshot=catalog_snapshot).result()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/core/execution/service.py\", line 90, in submit\n    return self._coordinator.submit(plan, timeout=timeout, expected_catalog=expected_catalog, catalog_snapshot=catalog_snapshot)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/core/execution/coordinator/engine.py\", line 334, in submit\n    raise ExecutionFailure(normalize_exception(error,catalog=selected_errors,location=DiagnosticLocation(stage='admission'))[-1]) from error\nstratbox.shared.errors.failures.ExecutionFailure: admission.plan_objects\n",
+    "type": "ExecutionFailure"
+  },
+  "executable_tree_sha256": "69fa21cc20dce7da2e4d83916673d27b8cf3f78b8546afc107701ca72b2c89a5",
+  "fixture": {
+    "name": "W04-observations-1000000",
+    "observations": 1000000,
+    "ports": 1,
+    "repetitions": 1,
+    "source_uses": 1,
+    "warmups": 0,
+    "workload": "W04"
+  },
+  "git_revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a",
+  "implementation_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+  "instrumentation": {
+    "counts_by_phase": {
+      "fixture": {
+        "semantic_fingerprint_calls": 1,
+        "sha256_constructor_calls": 3
+      },
+      "invocation": {
+        "semantic_fingerprint_calls": 4,
+        "sha256_constructor_calls": 9
+      },
+      "measurement": {
+        "sqlite_statements": 54
+      },
+      "setup": {
+        "python_fsync_calls": 4,
+        "sqlite_statements": 92
+      }
+    },
+    "cumulative_call_ms_by_phase": {
+      "fixture": {
+        "semantic_fingerprint_calls": 54155.740457999855,
+        "sha256_constructor_calls": 0.18431599892210215
+      },
+      "invocation": {
+        "semantic_fingerprint_calls": 170155.9717349992,
+        "sha256_constructor_calls": 0.057174000176019035
+      },
+      "setup": {
+        "python_fsync_calls": 0.023255999622051604
+      }
+    },
+    "notes": [
+      "Function counters count calls through imported Stratbox aliases, including their stated phase.",
+      "Cumulative call times can overlap and are not summed into wall time.",
+      "Python fsync counts exclude SQLite internal sync calls; SQLite transaction counts use its trace callback."
+    ]
+  },
+  "io": {
+    "cancelled_write_bytes": 0,
+    "rchar": 761879,
+    "read_bytes": 45056,
+    "syscr": 158,
+    "syscw": 232,
+    "wchar": 516244,
+    "write_bytes": 0
+  },
+  "journal_checkpoint": {
+    "archived_through": 0,
+    "consumers": {},
+    "retained_after": 0,
+    "stream_id": "5c2b9cc897c54a09a3b0691d8828340b",
+    "tail": 0
+  },
+  "journal_records": {
+    "acceptance_record_bytes": [],
+    "count": 0,
+    "event_kinds": {},
+    "largest_bytes": 0
+  },
+  "outcome": "failed",
+  "peak_rss_bytes": 2799374336,
+  "phase_ms": {
+    "fixture": 88142.45526599916
+  },
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "python_allocation": {
+    "current_bytes": 379536445,
+    "peak_bytes": 1138129403,
+    "traceback_frames": 1,
+    "tracer_memory_bytes": 461392912
+  },
+  "resource_counters": {
+    "ru_inblock": 88,
+    "ru_majflt": 0,
+    "ru_minflt": 790852,
+    "ru_nivcsw": 5800,
+    "ru_nvcsw": 7084,
+    "ru_oublock": 0
+  },
+  "sample_index": 0,
+  "sample_role": "measured",
+  "schema": "stratbox.state-evidence-sample/1",
+  "scientific_input": {
+    "columns": [
+      "subject",
+      "value"
+    ],
+    "rows": 1000000,
+    "sha256": "2b20d5df44028d61f2794552c98e34ab7d8b9e207cc20393528001dc59bfb20a"
+  },
+  "source_applied_through": null,
+  "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+  "sqlite": "3.53.1",
+  "started_at": "2026-11-30T12:47:44.325528+00:00",
+  "storage_after": {
+    "file_count": 5,
+    "physical_bytes": {
+      "database": 8192,
+      "other": 91,
+      "shared_memory": 32768,
+      "wal": 317272
+    },
+    "source": {
+      "archive_bytes": 0,
+      "archive_records": 0,
+      "hot_bytes": 0,
+      "hot_records": 0,
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_hot_bytes": 536870912,
+      "max_hot_records": 1000000,
+      "physical_bytes": {
+        "-shm": 32768,
+        "-wal": 317272,
+        "database": 8192
+      },
+      "reusable_database_bytes": 0
+    },
+    "source_sqlite": {
+      "encoded_cell_bytes": {
+        "authority": 0,
+        "authority_refs": 0,
+        "checkpoints": 0,
+        "cold_authority": 0,
+        "cold_records": 0,
+        "cold_retention_links": 0,
+        "cold_usage": 3,
+        "current_records": 0,
+        "history_horizons": 0,
+        "records": 0,
+        "reference_index": 0,
+        "retention_links": 0,
+        "stratbox_schema": 13,
+        "usage": 3
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 39,
+      "rows": {
+        "authority": 0,
+        "authority_refs": 0,
+        "checkpoints": 0,
+        "cold_authority": 0,
+        "cold_records": 0,
+        "cold_retention_links": 0,
+        "cold_usage": 1,
+        "current_records": 0,
+        "history_horizons": 0,
+        "records": 0,
+        "reference_index": 0,
+        "retention_links": 0,
+        "stratbox_schema": 1,
+        "usage": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 0
+    },
+    "total_physical_bytes": 358323
+  },
+  "storage_before": {
+    "file_count": 5,
+    "physical_bytes": {
+      "database": 8192,
+      "other": 91,
+      "shared_memory": 32768,
+      "wal": 317272
+    },
+    "source": {
+      "archive_bytes": 0,
+      "archive_records": 0,
+      "hot_bytes": 0,
+      "hot_records": 0,
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_hot_bytes": 536870912,
+      "max_hot_records": 1000000,
+      "physical_bytes": {
+        "-shm": 32768,
+        "-wal": 317272,
+        "database": 8192
+      },
+      "reusable_database_bytes": 0
+    },
+    "source_sqlite": {
+      "encoded_cell_bytes": {
+        "authority": 0,
+        "authority_refs": 0,
+        "checkpoints": 0,
+        "cold_authority": 0,
+        "cold_records": 0,
+        "cold_retention_links": 0,
+        "cold_usage": 3,
+        "current_records": 0,
+        "history_horizons": 0,
+        "records": 0,
+        "reference_index": 0,
+        "retention_links": 0,
+        "stratbox_schema": 13,
+        "usage": 3
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 39,
+      "rows": {
+        "authority": 0,
+        "authority_refs": 0,
+        "checkpoints": 0,
+        "cold_authority": 0,
+        "cold_records": 0,
+        "cold_retention_links": 0,
+        "cold_usage": 1,
+        "current_records": 0,
+        "history_horizons": 0,
+        "records": 0,
+        "reference_index": 0,
+        "retention_links": 0,
+        "stratbox_schema": 1,
+        "usage": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 0
+    },
+    "total_physical_bytes": 358323
+  },
+  "value_identity": "0cacbcd21a6b16fedc385411ce9c8389bd02a106a4ce9b4fefdb20c2d8d1e136",
+  "variant": "baseline",
+  "version": "0.30.0",
+  "worker": {
+    "admission_to_worker_ms": null,
+    "calls": 0,
+    "milliseconds": 0.0,
+    "queue_wait_ms": null,
+    "queue_wait_note": "The public runtime exposes no separate queue-duration counter; admission_to_worker includes preparation and sealing."
+  }
+}

@@ -77,6 +77,7 @@ class CommandDefinition(ActionDefinition):
     required_providers: frozenset[str] = frozenset()
     reuse: ReuseContract = field(default_factory=ReuseContract)
     optional_providers: frozenset[str] = frozenset()
+    settlement_only: bool = field(default=False, kw_only=True)
     kind = 'command'
 
     def __post_init__(self):
@@ -85,6 +86,8 @@ class CommandDefinition(ActionDefinition):
         object.__setattr__(self, 'resources', freeze(self.resources))
         for name in ('effects','required_providers','optional_providers'):
             object.__setattr__(self,name,frozenset(getattr(self,name)))
+        if type(self.settlement_only) is not bool or self.settlement_only and not self.effects:
+            raise StratboxValueError('binding.policy_required', context={'subject': 'settlement_only'})
         if any(type(n) is not int or n < 1 for n in self.resources.values()): raise StratboxValueError('command.invalid_resources')
 
 @dataclass(frozen=True, slots=True)

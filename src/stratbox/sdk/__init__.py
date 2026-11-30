@@ -1,7 +1,10 @@
 """Portable discovery, explicit authoring and one invocation facade."""
 from stratbox.sdk.client import StrategyBox, CatalogPage
+from stratbox.sdk.evidence_models import AcceptancePage, EvidenceSummary
+from stratbox.shared.data.state_evidence import ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage
+from stratbox.shared.data.processing import SourceStateQuery, SourceStateReadBudget, SourceStatePage
 from stratbox.sdk.readiness import PreflightReport, ReadinessCheck
-from stratbox.sdk.profile import LocalProfile, PersistentLimits
+from stratbox.sdk.profile import LocalProfile, PersistentLimits, MaintenancePolicy
 from stratbox.sdk.formatting import format_diagnostic, format_result
 from stratbox.actions.preparation.requests import InvocationRequest
 from stratbox.actions.preparation.intent import ActionIntent
@@ -12,6 +15,9 @@ from stratbox.actions.model import (
 )
 
 __all__ = (
+    'AcceptancePage', 'EvidenceSummary',
+    'ObjectRef', 'AcceptedUseRef', 'AuthorityQuery', 'AuthorityDecision', 'DependencyEdge', 'DependencyPage',
+    'SourceStateQuery', 'SourceStateReadBudget', 'SourceStatePage', 'MaintenancePolicy',
     'format_diagnostic', 'format_result', 'StrategyBox', 'CatalogPage', 'InvocationRequest', 'ActionIntent', 'ExecutionConstraints', 'PreflightReport', 'ReadinessCheck', 'LocalProfile', 'PersistentLimits',
     'CommandDefinition', 'OperationDefinition',
     'ScenarioDefinition', 'CascadeDefinition', 'GraphBody', 'Call', 'InputRef',

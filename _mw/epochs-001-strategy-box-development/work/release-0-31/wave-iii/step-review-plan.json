@@ -1,0 +1,1467 @@
+{
+  "schema": "stratbox.wave-iii-step-review-plan/1",
+  "status": "pending_final_frozen_evidence_review",
+  "decision_rule": "This plan identifies required evidence, never an executed pass. Final closure requires exact hashes, executed nodes, workload/science comparison and reviewed scope.",
+  "steps": [
+    {
+      "id": "E00.01",
+      "checks": [],
+      "evidence_roles": [
+        "baseline_inventory",
+        "baseline_regression"
+      ],
+      "closure_criterion": "Exact baseline commit/tree/build and recorded environment remain unchanged.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Pin baseline commit, build, tree and execution environment.",
+      "owners": [
+        "scripts/qualification_inventory.py",
+        "scripts/probe_wave_ii_limits.py",
+        "scripts/benchmark_wave_ii.py"
+      ]
+    },
+    {
+      "id": "E00.02",
+      "checks": [
+        "Q75"
+      ],
+      "evidence_roles": [
+        "baseline_inventory",
+        "contracts"
+      ],
+      "closure_criterion": "Every baseline action, binding, domain, portable type and error has an exact disposition.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Capture complete action, binding, domain, portable-type and error inventories.",
+      "owners": [
+        "scripts/qualification_inventory.py",
+        "scripts/probe_wave_ii_limits.py",
+        "scripts/benchmark_wave_ii.py"
+      ]
+    },
+    {
+      "id": "E00.03",
+      "checks": [
+        "Q28",
+        "Q75"
+      ],
+      "evidence_roles": [
+        "event_audit"
+      ],
+      "closure_criterion": "All emitters, consumers, acknowledgement paths and growing fields accounted for.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Map every journal emitter, consumer and growing event field.",
+      "owners": [
+        "scripts/qualification_inventory.py",
+        "scripts/probe_wave_ii_limits.py",
+        "scripts/benchmark_wave_ii.py"
+      ]
+    },
+    {
+      "id": "E00.04",
+      "checks": [
+        "Q29",
+        "Q30",
+        "Q31",
+        "Q42"
+      ],
+      "evidence_roles": [
+        "contracts",
+        "source_growth",
+        "event_audit"
+      ],
+      "closure_criterion": "Retired rich row/authority responsibilities map to explicit normalized/canonical owners.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Classify old rich state, source, assessment, authority and accepted-index fields.",
+      "owners": [
+        "scripts/qualification_inventory.py",
+        "scripts/probe_wave_ii_limits.py",
+        "scripts/benchmark_wave_ii.py"
+      ]
+    },
+    {
+      "id": "E00.05",
+      "checks": [
+        "Q13",
+        "Q14",
+        "Q15",
+        "Q16",
+        "Q18",
+        "Q19"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "trace_review"
+      ],
+      "closure_criterion": "Atomic required members preserve prior independent success and the exact cancellation boundary.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Review required atomic groups, independent prior outputs, reports and cancellation.",
+      "owners": [
+        "scripts/qualification_inventory.py",
+        "scripts/probe_wave_ii_limits.py",
+        "scripts/benchmark_wave_ii.py"
+      ]
+    },
+    {
+      "id": "E00.06",
+      "checks": [
+        "Q45",
+        "Q58",
+        "Q64"
+      ],
+      "evidence_roles": [
+        "contracts",
+        "full_regression"
+      ],
+      "closure_criterion": "Epoch/profile/recovery rejection and seed semantics are explicit and executed.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Map schema epochs, profiles, checkpoints and incompatible recovery formats.",
+      "owners": [
+        "scripts/qualification_inventory.py",
+        "scripts/probe_wave_ii_limits.py",
+        "scripts/benchmark_wave_ii.py"
+      ]
+    },
+    {
+      "id": "E00.07",
+      "checks": [],
+      "evidence_roles": [
+        "baseline_regression",
+        "baseline_limits"
+      ],
+      "closure_criterion": "Original failure/skips remain preserved; corrected subprocess origin rerun is separately identified.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Preserve baseline regression and original-limit stress evidence.",
+      "owners": [
+        "scripts/qualification_inventory.py",
+        "scripts/probe_wave_ii_limits.py",
+        "scripts/benchmark_wave_ii.py"
+      ]
+    },
+    {
+      "id": "E00.08",
+      "checks": [
+        "Q20",
+        "Q21",
+        "Q22",
+        "Q26",
+        "Q51",
+        "Q60"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "trace_review"
+      ],
+      "closure_criterion": "One local fenced SQLite/CAS protocol; process interruption proof scope explicit.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Qualify one local SQLite and immutable-object durability protocol.",
+      "owners": [
+        "scripts/qualification_inventory.py",
+        "scripts/probe_wave_ii_limits.py",
+        "scripts/benchmark_wave_ii.py"
+      ]
+    },
+    {
+      "id": "E00.09",
+      "checks": [
+        "Q78"
+      ],
+      "evidence_roles": [
+        "trace_review",
+        "decision"
+      ],
+      "closure_criterion": "All 67 steps, 78 checks, 25 invariants and ten performance gates have reviewed evidence.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Bind every implementation stage and acceptance check to code and execution evidence.",
+      "owners": [
+        "scripts/qualification_inventory.py",
+        "scripts/probe_wave_ii_limits.py",
+        "scripts/benchmark_wave_ii.py"
+      ]
+    },
+    {
+      "id": "E01.01",
+      "checks": [
+        "Q01",
+        "Q02",
+        "Q03"
+      ],
+      "evidence_roles": [
+        "contracts",
+        "full_regression"
+      ],
+      "closure_criterion": "Object bytes, value identity and exact accepted occurrence remain distinct.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Separate physical objects, accepted occurrences, commitments, evidence and explicit links.",
+      "owners": [
+        "src/stratbox/shared/data/state_evidence.py",
+        "src/stratbox/shared/data/processing/state.py",
+        "src/stratbox/shared/data/codecs",
+        "src/stratbox/core/execution/acceptance"
+      ]
+    },
+    {
+      "id": "E01.02",
+      "checks": [
+        "Q01",
+        "Q03",
+        "Q31",
+        "Q42"
+      ],
+      "evidence_roles": [
+        "contracts",
+        "full_regression"
+      ],
+      "closure_criterion": "Deterministic types/identities and exact coordinates/producer/attempt context preserve authority.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Keep deterministic versioned identities and exact source, origin and attempt scopes.",
+      "owners": [
+        "src/stratbox/shared/data/state_evidence.py",
+        "src/stratbox/shared/data/processing/state.py",
+        "src/stratbox/shared/data/codecs",
+        "src/stratbox/core/execution/acceptance"
+      ]
+    },
+    {
+      "id": "E01.03",
+      "checks": [
+        "Q12",
+        "Q13",
+        "Q16",
+        "Q17"
+      ],
+      "evidence_roles": [
+        "contracts",
+        "full_regression"
+      ],
+      "closure_criterion": "Accepted/session-only/reported shapes and groups remain unambiguous.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Declare atomic groups, portable availability and accepted/reported dispositions.",
+      "owners": [
+        "src/stratbox/shared/data/state_evidence.py",
+        "src/stratbox/shared/data/processing/state.py",
+        "src/stratbox/shared/data/codecs",
+        "src/stratbox/core/execution/acceptance"
+      ]
+    },
+    {
+      "id": "E01.04",
+      "checks": [
+        "Q03",
+        "Q38",
+        "Q42",
+        "Q74"
+      ],
+      "evidence_roles": [
+        "contracts",
+        "full_regression"
+      ],
+      "closure_criterion": "Exact authority and direct component/dependency bindings survive replay.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Use typed exact authority queries and direct dependency bindings.",
+      "owners": [
+        "src/stratbox/shared/data/state_evidence.py",
+        "src/stratbox/shared/data/processing/state.py",
+        "src/stratbox/shared/data/codecs",
+        "src/stratbox/core/execution/acceptance"
+      ]
+    },
+    {
+      "id": "E01.05",
+      "checks": [
+        "Q27",
+        "Q28",
+        "Q33",
+        "Q34",
+        "Q38"
+      ],
+      "evidence_roles": [
+        "contracts",
+        "event_audit",
+        "full_regression",
+        "structures"
+      ],
+      "closure_criterion": "Event/page/epoch/cursor contracts have bounded serialized representations.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Declare compact event, producer epoch, page and horizon contracts.",
+      "owners": [
+        "src/stratbox/shared/data/state_evidence.py",
+        "src/stratbox/shared/data/processing/state.py",
+        "src/stratbox/shared/data/codecs",
+        "src/stratbox/core/execution/acceptance"
+      ]
+    },
+    {
+      "id": "E01.06",
+      "checks": [
+        "Q01",
+        "Q04",
+        "Q07",
+        "Q08",
+        "Q09",
+        "Q10"
+      ],
+      "evidence_roles": [
+        "contracts",
+        "full_regression",
+        "package"
+      ],
+      "closure_criterion": "Portable schemas, errors and admission are complete and installed.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Register explicit portable types, safe errors and pre-encoding validation.",
+      "owners": [
+        "src/stratbox/shared/data/state_evidence.py",
+        "src/stratbox/shared/data/processing/state.py",
+        "src/stratbox/shared/data/codecs",
+        "src/stratbox/core/execution/acceptance"
+      ]
+    },
+    {
+      "id": "E01.07",
+      "checks": [
+        "Q65",
+        "Q68",
+        "Q70"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "package"
+      ],
+      "closure_criterion": "Actual ordinary SDK RAM/staged/retained routes preserve exact science and evidence.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Exercise a complete RAM-to-retained-output route through the ordinary SDK.",
+      "owners": [
+        "src/stratbox/shared/data/state_evidence.py",
+        "src/stratbox/shared/data/processing/state.py",
+        "src/stratbox/shared/data/codecs",
+        "src/stratbox/core/execution/acceptance"
+      ]
+    },
+    {
+      "id": "E02.01",
+      "checks": [
+        "Q07",
+        "Q44",
+        "Q57"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "source_growth"
+      ],
+      "closure_criterion": "Memory/local providers expose finite ownership and quotas with equivalent cuts.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Provide bounded memory and persistent evidence-owner contracts.",
+      "owners": [
+        "src/stratbox/core/storage/evidence",
+        "src/stratbox/core/observability/journal/sqlite.py",
+        "src/stratbox/core/runtime/profiles/local.py"
+      ]
+    },
+    {
+      "id": "E02.02",
+      "checks": [
+        "Q02",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q48"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "benchmark_matrix"
+      ],
+      "closure_criterion": "Exact staging/sealing/publication/dedup without repeated per-consumer body encoding.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Stage, seal, verify and publish immutable objects with deduplication.",
+      "owners": [
+        "src/stratbox/core/storage/evidence",
+        "src/stratbox/core/observability/journal/sqlite.py",
+        "src/stratbox/core/runtime/profiles/local.py"
+      ]
+    },
+    {
+      "id": "E02.03",
+      "checks": [
+        "Q07",
+        "Q08",
+        "Q09",
+        "Q30",
+        "Q76"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "benchmark_matrix"
+      ],
+      "closure_criterion": "Chunk/manifest traversal and immutable proof reuse preserve finite bytes and depth.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Chunk and resolve large typed proofs under finite traversal budgets.",
+      "owners": [
+        "src/stratbox/core/storage/evidence",
+        "src/stratbox/core/observability/journal/sqlite.py",
+        "src/stratbox/core/runtime/profiles/local.py"
+      ]
+    },
+    {
+      "id": "E02.04",
+      "checks": [
+        "Q13",
+        "Q20",
+        "Q21",
+        "Q22",
+        "Q26",
+        "Q60"
+      ],
+      "evidence_roles": [
+        "full_regression"
+      ],
+      "closure_criterion": "Fact, rows, roots and durable receipt share one fenced transaction.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Use one fenced SQLite writer and atomic canonical rows, facts and roots.",
+      "owners": [
+        "src/stratbox/core/storage/evidence",
+        "src/stratbox/core/observability/journal/sqlite.py",
+        "src/stratbox/core/runtime/profiles/local.py"
+      ]
+    },
+    {
+      "id": "E02.05",
+      "checks": [
+        "Q47",
+        "Q48",
+        "Q55",
+        "Q56",
+        "Q57"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "persistent_profile"
+      ],
+      "closure_criterion": "Competing admission, sealed candidates and terminal settlement remain protected.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Reserve commitment capacity and protect stage leases and roots.",
+      "owners": [
+        "src/stratbox/core/storage/evidence",
+        "src/stratbox/core/observability/journal/sqlite.py",
+        "src/stratbox/core/runtime/profiles/local.py"
+      ]
+    },
+    {
+      "id": "E02.06",
+      "checks": [
+        "Q03",
+        "Q41",
+        "Q42",
+        "Q43",
+        "Q76"
+      ],
+      "evidence_roles": [
+        "full_regression"
+      ],
+      "closure_criterion": "Exact indexed point witnesses and canonical payload/representation reads remain bounded.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Read exact accepted occurrences, authority and representation availability.",
+      "owners": [
+        "src/stratbox/core/storage/evidence",
+        "src/stratbox/core/observability/journal/sqlite.py",
+        "src/stratbox/core/runtime/profiles/local.py"
+      ]
+    },
+    {
+      "id": "E02.07",
+      "checks": [
+        "Q44",
+        "Q58",
+        "Q65"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "persistent_profile",
+        "package"
+      ],
+      "closure_criterion": "Default memory and persistent profile compose actual coherent providers.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Compose the owner set through memory StrategyBox and OperatingProfile.",
+      "owners": [
+        "src/stratbox/core/storage/evidence",
+        "src/stratbox/core/observability/journal/sqlite.py",
+        "src/stratbox/core/runtime/profiles/local.py"
+      ]
+    },
+    {
+      "id": "E03.01",
+      "checks": [
+        "Q02",
+        "Q13",
+        "Q30",
+        "Q73"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "source_growth",
+        "benchmark_matrix"
+      ],
+      "closure_criterion": "Records reference shared rich proof and preserve distinct accepted occurrences.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Build immutable accepted records and shared proof references.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance",
+        "src/stratbox/core/observability/facts.py",
+        "src/stratbox/core/observability/journal",
+        "src/stratbox/core/notifications"
+      ]
+    },
+    {
+      "id": "E03.02",
+      "checks": [
+        "Q13",
+        "Q14",
+        "Q15",
+        "Q16",
+        "Q27"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "structures"
+      ],
+      "closure_criterion": "Atomic groups and structural forwarding retain exact member sets and original references.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Commit required output groups and forwarding scopes through one receipt.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance",
+        "src/stratbox/core/observability/facts.py",
+        "src/stratbox/core/observability/journal",
+        "src/stratbox/core/notifications"
+      ]
+    },
+    {
+      "id": "E03.03",
+      "checks": [
+        "Q18",
+        "Q19",
+        "Q20",
+        "Q21",
+        "Q24",
+        "Q25"
+      ],
+      "evidence_roles": [
+        "full_regression"
+      ],
+      "closure_criterion": "Cancellation/unknown commitment/diagnostic drainage stay outside coordinator blocking locks.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Establish cancellation, ambiguity and failure-drain boundaries outside the coordinator lock.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance",
+        "src/stratbox/core/observability/facts.py",
+        "src/stratbox/core/observability/journal",
+        "src/stratbox/core/notifications"
+      ]
+    },
+    {
+      "id": "E03.04",
+      "checks": [
+        "Q28",
+        "Q33",
+        "Q53",
+        "Q64"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "event_audit"
+      ],
+      "closure_criterion": "Current consumers use certified SQLite journal pages; retired append paths refuse.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Replace the former journal format with exact SQLite-ledger pages.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance",
+        "src/stratbox/core/observability/facts.py",
+        "src/stratbox/core/observability/journal",
+        "src/stratbox/core/notifications"
+      ]
+    },
+    {
+      "id": "E03.05",
+      "checks": [
+        "Q23",
+        "Q27",
+        "Q29",
+        "Q30"
+      ],
+      "evidence_roles": [
+        "event_audit",
+        "source_growth",
+        "original_limits",
+        "structures"
+      ],
+      "closure_criterion": "Every growing event family carries bounded references/counts rather than repeated bodies.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Externalize every growing aggregate, obligation and event detail.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance",
+        "src/stratbox/core/observability/facts.py",
+        "src/stratbox/core/observability/journal",
+        "src/stratbox/core/notifications"
+      ]
+    },
+    {
+      "id": "E03.06",
+      "checks": [
+        "Q23",
+        "Q24",
+        "Q25",
+        "Q28",
+        "Q53",
+        "Q63",
+        "Q76"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "event_audit"
+      ],
+      "closure_criterion": "Notification/observer/diagnostic selection preserves IDs, scope and whole-call budgets.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Migrate notifications, observers, diagnostics and certified cursors.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance",
+        "src/stratbox/core/observability/facts.py",
+        "src/stratbox/core/observability/journal",
+        "src/stratbox/core/notifications"
+      ]
+    },
+    {
+      "id": "E03.07",
+      "checks": [
+        "Q26"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "benchmark_matrix"
+      ],
+      "closure_criterion": "Durable-before-ack protocol tested; measured time/IO and regressions retained honestly.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Measure transaction costs and retain full durability before acknowledgement.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance",
+        "src/stratbox/core/observability/facts.py",
+        "src/stratbox/core/observability/journal",
+        "src/stratbox/core/notifications"
+      ]
+    },
+    {
+      "id": "E03.08",
+      "checks": [
+        "Q75",
+        "Q77",
+        "Q78"
+      ],
+      "evidence_roles": [
+        "contracts",
+        "event_audit",
+        "package",
+        "trace_review"
+      ],
+      "closure_criterion": "No retired production emitter, reader, example or undeclared test deletion remains.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Migrate every caller and remove retired production acceptance emitters.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance",
+        "src/stratbox/core/observability/facts.py",
+        "src/stratbox/core/observability/journal",
+        "src/stratbox/core/notifications"
+      ]
+    },
+    {
+      "id": "E04.01",
+      "checks": [
+        "Q29",
+        "Q30",
+        "Q31"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "source_growth"
+      ],
+      "closure_criterion": "One result and N exact links; rich vectors referenced once.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Store one accepted result and distinct compact source links.",
+      "owners": [
+        "src/stratbox/core/storage/source_state",
+        "src/stratbox/core/observability/projections/source_state.py",
+        "src/stratbox/core/processing/assessment.py",
+        "scripts/probe_source_state.py"
+      ]
+    },
+    {
+      "id": "E04.02",
+      "checks": [
+        "Q32",
+        "Q33",
+        "Q34",
+        "Q44"
+      ],
+      "evidence_roles": [
+        "full_regression"
+      ],
+      "closure_criterion": "Only verified canonical manifests and supported recorded producers project.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Resolve committed manifests through the recorded producer epoch.",
+      "owners": [
+        "src/stratbox/core/storage/source_state",
+        "src/stratbox/core/observability/projections/source_state.py",
+        "src/stratbox/core/processing/assessment.py",
+        "scripts/probe_source_state.py"
+      ]
+    },
+    {
+      "id": "E04.03",
+      "checks": [
+        "Q32",
+        "Q35",
+        "Q36",
+        "Q37"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "source_growth"
+      ],
+      "closure_criterion": "Rows, pointers, counters and checkpoint mutate atomically before ack.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Apply rows, quotas, current pointers and checkpoints atomically.",
+      "owners": [
+        "src/stratbox/core/storage/source_state",
+        "src/stratbox/core/observability/projections/source_state.py",
+        "src/stratbox/core/processing/assessment.py",
+        "scripts/probe_source_state.py"
+      ]
+    },
+    {
+      "id": "E04.04",
+      "checks": [
+        "Q28",
+        "Q38",
+        "Q39",
+        "Q40",
+        "Q76"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "source_growth"
+      ],
+      "closure_criterion": "Finite results/bytes/scanning; exact-empty filters, query-bound cursors and explicit horizon.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Bound exact current/history/result/link reads and preserve their horizon.",
+      "owners": [
+        "src/stratbox/core/storage/source_state",
+        "src/stratbox/core/observability/projections/source_state.py",
+        "src/stratbox/core/processing/assessment.py",
+        "scripts/probe_source_state.py"
+      ]
+    },
+    {
+      "id": "E04.05",
+      "checks": [
+        "Q45",
+        "Q52",
+        "Q54",
+        "Q58",
+        "Q59"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "persistent_profile"
+      ],
+      "closure_criterion": "Archived/retired history and verified seed/suffix preserve exact canonical truth.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Archive or retire normalized groups and rebuild from verified seeds.",
+      "owners": [
+        "src/stratbox/core/storage/source_state",
+        "src/stratbox/core/observability/projections/source_state.py",
+        "src/stratbox/core/processing/assessment.py",
+        "scripts/probe_source_state.py"
+      ]
+    },
+    {
+      "id": "E04.06",
+      "checks": [
+        "Q40",
+        "Q41",
+        "Q43",
+        "Q76"
+      ],
+      "evidence_roles": [
+        "contracts",
+        "full_regression",
+        "package"
+      ],
+      "closure_criterion": "SDK and pure processing consume normalized complete evidence without inferred reuse.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Migrate processing assessment, actions and SDK consumers.",
+      "owners": [
+        "src/stratbox/core/storage/source_state",
+        "src/stratbox/core/observability/projections/source_state.py",
+        "src/stratbox/core/processing/assessment.py",
+        "scripts/probe_source_state.py"
+      ]
+    },
+    {
+      "id": "E04.07",
+      "checks": [
+        "Q29",
+        "Q30",
+        "Q35"
+      ],
+      "evidence_roles": [
+        "source_growth",
+        "original_limits",
+        "benchmark_matrix"
+      ],
+      "closure_criterion": "Actual 15k observations, 50/4000 uses, 4KiB rows and full atomic refusal proof.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Measure 15,000 observations and 50/4,000 source uses under fixed row/fact budgets.",
+      "owners": [
+        "src/stratbox/core/storage/source_state",
+        "src/stratbox/core/observability/projections/source_state.py",
+        "src/stratbox/core/processing/assessment.py",
+        "scripts/probe_source_state.py"
+      ]
+    },
+    {
+      "id": "E05.01",
+      "checks": [
+        "Q03",
+        "Q31",
+        "Q36",
+        "Q41",
+        "Q42",
+        "Q43",
+        "Q66",
+        "Q67",
+        "Q68"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "contracts"
+      ],
+      "closure_criterion": "Exact bases, sources, certificates, selected members and provenance preserve their scientific scope.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Preserve every processing basis, source use, certificate, component and selection field.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance/index.py",
+        "src/stratbox/core/materials",
+        "src/stratbox/sdk/state.py",
+        "src/stratbox/sdk/machine_evidence.py"
+      ]
+    },
+    {
+      "id": "E05.02",
+      "checks": [
+        "Q27",
+        "Q38",
+        "Q74"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "structures"
+      ],
+      "closure_criterion": "Direct/reverse edges retained once; Repeat predecessors and Map/Dispatch original-member ancestry explicit.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Index canonical direct and reverse dependencies without multiplying transitive closure.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance/index.py",
+        "src/stratbox/core/materials",
+        "src/stratbox/sdk/state.py",
+        "src/stratbox/sdk/machine_evidence.py"
+      ]
+    },
+    {
+      "id": "E05.03",
+      "checks": [
+        "Q03",
+        "Q42",
+        "Q43"
+      ],
+      "evidence_roles": [
+        "full_regression"
+      ],
+      "closure_criterion": "Exact accepted/producer/component scope and bounded witness path; no equal-content authority transfer.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Require exact typed authority for acquisition, source-use and certificate checks.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance/index.py",
+        "src/stratbox/core/materials",
+        "src/stratbox/sdk/state.py",
+        "src/stratbox/sdk/machine_evidence.py"
+      ]
+    },
+    {
+      "id": "E05.04",
+      "checks": [
+        "Q41",
+        "Q43",
+        "Q47"
+      ],
+      "evidence_roles": [
+        "full_regression"
+      ],
+      "closure_criterion": "Exact representation chain and retained provider scope survive closing and restart.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Bind retained representations to exact accepted occurrences and provider scopes.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance/index.py",
+        "src/stratbox/core/materials",
+        "src/stratbox/sdk/state.py",
+        "src/stratbox/sdk/machine_evidence.py"
+      ]
+    },
+    {
+      "id": "E05.05",
+      "checks": [
+        "Q10",
+        "Q76"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "package"
+      ],
+      "closure_criterion": "Typed bounded SDK/machine summary pages, explicit continuation and no rich-body hydration.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Expose bounded result, evidence, state and dependency machine views.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance/index.py",
+        "src/stratbox/core/materials",
+        "src/stratbox/sdk/state.py",
+        "src/stratbox/sdk/machine_evidence.py"
+      ]
+    },
+    {
+      "id": "E05.06",
+      "checks": [
+        "Q66",
+        "Q67",
+        "Q70",
+        "Q74"
+      ],
+      "evidence_roles": [
+        "full_regression"
+      ],
+      "closure_criterion": "Historical vintages/proof graphs remain intact without automatic invalidation.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Preserve historical revisions, neutral vintages and scientific proof graphs.",
+      "owners": [
+        "src/stratbox/core/execution/acceptance/index.py",
+        "src/stratbox/core/materials",
+        "src/stratbox/sdk/state.py",
+        "src/stratbox/sdk/machine_evidence.py"
+      ]
+    },
+    {
+      "id": "E06.01",
+      "checks": [
+        "Q46",
+        "Q47",
+        "Q48",
+        "Q49",
+        "Q53",
+        "Q54",
+        "Q63"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "persistent_profile"
+      ],
+      "closure_criterion": "All accepted/run/read/preparation/observation/effect/notification roots protected.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Protect all live run, journal, observation, dependency, effect, notification and export roots.",
+      "owners": [
+        "src/stratbox/core/storage/evidence/reservations.py",
+        "src/stratbox/core/observability/journal/reservations.py",
+        "src/stratbox/core/runtime/maintenance.py",
+        "src/stratbox/core/runtime/profiles",
+        "src/stratbox/core/recovery"
+      ]
+    },
+    {
+      "id": "E06.02",
+      "checks": [
+        "Q49",
+        "Q50",
+        "Q51",
+        "Q52"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "persistent_profile"
+      ],
+      "closure_criterion": "Finite mark/sweep, atomic retirement and before/after-unlink process interruption converge.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Bound collection and retirement with exact preconditions and interruption recovery.",
+      "owners": [
+        "src/stratbox/core/storage/evidence/reservations.py",
+        "src/stratbox/core/observability/journal/reservations.py",
+        "src/stratbox/core/runtime/maintenance.py",
+        "src/stratbox/core/runtime/profiles",
+        "src/stratbox/core/recovery"
+      ]
+    },
+    {
+      "id": "E06.03",
+      "checks": [
+        "Q32",
+        "Q45",
+        "Q52",
+        "Q53",
+        "Q54"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "persistent_profile"
+      ],
+      "closure_criterion": "Qualified durable cuts precede consumer acknowledgement, seed handoff and pruning.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Coordinate archives, consumers, verified seeds and history floors before pruning.",
+      "owners": [
+        "src/stratbox/core/storage/evidence/reservations.py",
+        "src/stratbox/core/observability/journal/reservations.py",
+        "src/stratbox/core/runtime/maintenance.py",
+        "src/stratbox/core/runtime/profiles",
+        "src/stratbox/core/recovery"
+      ]
+    },
+    {
+      "id": "E06.04",
+      "checks": [
+        "Q35",
+        "Q55",
+        "Q56",
+        "Q57"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "source_growth",
+        "persistent_profile"
+      ],
+      "closure_criterion": "Finite canonical/source backlog reservations prevent oversubscription and preserve settlement.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Reserve service, commitment and future-projection capacity; account for backlog and settlement.",
+      "owners": [
+        "src/stratbox/core/storage/evidence/reservations.py",
+        "src/stratbox/core/observability/journal/reservations.py",
+        "src/stratbox/core/runtime/maintenance.py",
+        "src/stratbox/core/runtime/profiles",
+        "src/stratbox/core/recovery"
+      ]
+    },
+    {
+      "id": "E06.05",
+      "checks": [
+        "Q44",
+        "Q55",
+        "Q57",
+        "Q58",
+        "Q60"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "persistent_profile",
+        "package"
+      ],
+      "closure_criterion": "One coherent profile, true physical accounting, readiness and bounded maintenance.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Compose one coherent profile writer with readiness, usage and maintenance reports.",
+      "owners": [
+        "src/stratbox/core/storage/evidence/reservations.py",
+        "src/stratbox/core/observability/journal/reservations.py",
+        "src/stratbox/core/runtime/maintenance.py",
+        "src/stratbox/core/runtime/profiles",
+        "src/stratbox/core/recovery"
+      ]
+    },
+    {
+      "id": "E06.06",
+      "checks": [
+        "Q45",
+        "Q58",
+        "Q59",
+        "Q60"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "persistent_profile",
+        "package"
+      ],
+      "closure_criterion": "Independent package verification checks exact owners, payloads, witnesses and full closure.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Verify full and externally dependent recovery packages independently.",
+      "owners": [
+        "src/stratbox/core/storage/evidence/reservations.py",
+        "src/stratbox/core/observability/journal/reservations.py",
+        "src/stratbox/core/runtime/maintenance.py",
+        "src/stratbox/core/runtime/profiles",
+        "src/stratbox/core/recovery"
+      ]
+    },
+    {
+      "id": "E06.07",
+      "checks": [
+        "Q24",
+        "Q55",
+        "Q61",
+        "Q62",
+        "Q63"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "persistent_profile"
+      ],
+      "closure_criterion": "Later receipts, delivery uncertainty and original suffix stay monotonic without resending.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Keep external effects and notifications monotonic through crashes, suffixes and transfer.",
+      "owners": [
+        "src/stratbox/core/storage/evidence/reservations.py",
+        "src/stratbox/core/observability/journal/reservations.py",
+        "src/stratbox/core/runtime/maintenance.py",
+        "src/stratbox/core/runtime/profiles",
+        "src/stratbox/core/recovery"
+      ]
+    },
+    {
+      "id": "E06.08",
+      "checks": [
+        "Q64"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "contracts"
+      ],
+      "closure_criterion": "Old epoch/profile/recovery fails before mutation; original evidence preserved.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Reject incompatible old profiles and packages before mutation.",
+      "owners": [
+        "src/stratbox/core/storage/evidence/reservations.py",
+        "src/stratbox/core/observability/journal/reservations.py",
+        "src/stratbox/core/runtime/maintenance.py",
+        "src/stratbox/core/runtime/profiles",
+        "src/stratbox/core/recovery"
+      ]
+    },
+    {
+      "id": "E07.01",
+      "checks": [
+        "Q75"
+      ],
+      "evidence_roles": [
+        "contracts"
+      ],
+      "closure_criterion": "All 105 actions/1012 bindings, policies, ports, errors and locators reviewed individually.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Review all baseline action, method, port, binding and domain dispositions.",
+      "owners": [
+        "src/stratbox/actions",
+        "src/stratbox/domains",
+        "examples",
+        "scripts",
+        "docs/current-how"
+      ]
+    },
+    {
+      "id": "E07.02",
+      "checks": [
+        "Q75"
+      ],
+      "evidence_roles": [
+        "prepared_plans",
+        "contracts"
+      ],
+      "closure_criterion": "53 fixtures/37 composites prepared in both versions; explicit changed seals retained.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Compile every composite and prepared route with selected target/error contracts.",
+      "owners": [
+        "src/stratbox/actions",
+        "src/stratbox/domains",
+        "examples",
+        "scripts",
+        "docs/current-how"
+      ]
+    },
+    {
+      "id": "E07.03",
+      "checks": [
+        "Q65",
+        "Q66",
+        "Q67",
+        "Q68",
+        "Q69",
+        "Q70",
+        "Q71",
+        "Q72",
+        "Q73",
+        "Q74"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "package"
+      ],
+      "closure_criterion": "All available domain scientific scopes execute; unavailable real publication sets remain explicit.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Execute representative CBR, Rosstat, FNS, Minfin, Frank RG and SORS routes.",
+      "owners": [
+        "src/stratbox/actions",
+        "src/stratbox/domains",
+        "examples",
+        "scripts",
+        "docs/current-how"
+      ]
+    },
+    {
+      "id": "E07.04",
+      "checks": [
+        "Q76",
+        "Q77"
+      ],
+      "evidence_roles": [
+        "contracts",
+        "event_audit",
+        "package",
+        "documentation"
+      ],
+      "closure_criterion": "SDK, examples, public providers and installed scripts use current entrances only.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Migrate SDK, examples, scripts, provider guides and packaging.",
+      "owners": [
+        "src/stratbox/actions",
+        "src/stratbox/domains",
+        "examples",
+        "scripts",
+        "docs/current-how"
+      ]
+    },
+    {
+      "id": "E07.05",
+      "checks": [
+        "Q64",
+        "Q77"
+      ],
+      "evidence_roles": [
+        "event_audit",
+        "contracts",
+        "package"
+      ],
+      "closure_criterion": "Retired classes/readers remain only in explicit historical benchmark adapters.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Remove retired production classes, payloads, readers and aliases.",
+      "owners": [
+        "src/stratbox/actions",
+        "src/stratbox/domains",
+        "examples",
+        "scripts",
+        "docs/current-how"
+      ]
+    },
+    {
+      "id": "E07.06",
+      "checks": [
+        "Q78"
+      ],
+      "evidence_roles": [
+        "trace_review"
+      ],
+      "closure_criterion": "Every baseline function retained or mapped to reviewed executed replacement; changed bodies reviewed.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Preserve useful regression semantics and review every replacement test.",
+      "owners": [
+        "src/stratbox/actions",
+        "src/stratbox/domains",
+        "examples",
+        "scripts",
+        "docs/current-how"
+      ]
+    },
+    {
+      "id": "E07.07",
+      "checks": [
+        "Q77"
+      ],
+      "evidence_roles": [
+        "documentation"
+      ],
+      "closure_criterion": "Self-contained current docs state contracts, current finite limits and scientific qualification scope.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Publish self-contained current documentation with accurate scope limits.",
+      "owners": [
+        "src/stratbox/actions",
+        "src/stratbox/domains",
+        "examples",
+        "scripts",
+        "docs/current-how"
+      ]
+    },
+    {
+      "id": "E08.01",
+      "checks": [
+        "Q75",
+        "Q78"
+      ],
+      "evidence_roles": [
+        "contracts",
+        "prepared_plans",
+        "event_audit",
+        "trace_review"
+      ],
+      "closure_criterion": "Complete semantic comparison retains every real difference and its disposition.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Capture complete architecture, ownership and semantic contract comparison.",
+      "owners": [
+        "scripts/qualification_wave_iii.py",
+        "scripts/qualification_wave_iii_structures.py",
+        "scripts/benchmark_state_evidence.py",
+        "scripts/local_release_check.py"
+      ]
+    },
+    {
+      "id": "E08.02",
+      "checks": [
+        "Q01",
+        "Q26",
+        "Q51",
+        "Q78"
+      ],
+      "evidence_roles": [
+        "full_regression",
+        "collection",
+        "trace_review"
+      ],
+      "closure_criterion": "Full exact-node execution with crash/fault/negative vectors; no unreviewed skips/failures.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Run the full regression suite and explicit crash/fault/negative vectors.",
+      "owners": [
+        "scripts/qualification_wave_iii.py",
+        "scripts/qualification_wave_iii_structures.py",
+        "scripts/benchmark_state_evidence.py",
+        "scripts/local_release_check.py"
+      ]
+    },
+    {
+      "id": "E08.03",
+      "checks": [
+        "Q29",
+        "Q30",
+        "Q73"
+      ],
+      "evidence_roles": [
+        "benchmark_matrix",
+        "original_limits"
+      ],
+      "closure_criterion": "Identical paired fixtures, declared warmup/repetitions, raw time/alloc/RSS/IO and encoder passes.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Repeat identical offline fixtures with original budgets and raw resource measurements.",
+      "owners": [
+        "scripts/qualification_wave_iii.py",
+        "scripts/qualification_wave_iii_structures.py",
+        "scripts/benchmark_state_evidence.py",
+        "scripts/local_release_check.py"
+      ]
+    },
+    {
+      "id": "E08.04",
+      "checks": [
+        "Q27",
+        "Q29",
+        "Q30",
+        "Q69"
+      ],
+      "evidence_roles": [
+        "benchmark_matrix",
+        "source_growth",
+        "structures"
+      ],
+      "closure_criterion": "Actual 15k/100k/1M observations, 4k uses and all10k structures complete under finite declared settings.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Complete actual 15,000/100,000/1,000,000-observation, 4,000-use and 10,000-member workloads.",
+      "owners": [
+        "scripts/qualification_wave_iii.py",
+        "scripts/qualification_wave_iii_structures.py",
+        "scripts/benchmark_state_evidence.py",
+        "scripts/local_release_check.py"
+      ]
+    },
+    {
+      "id": "E08.05",
+      "checks": [
+        "Q45",
+        "Q46",
+        "Q51",
+        "Q53",
+        "Q58",
+        "Q61",
+        "Q63"
+      ],
+      "evidence_roles": [
+        "persistent_profile",
+        "full_regression"
+      ],
+      "closure_criterion": "Archive/prune/seed/restart/recovery preserves protected closure and external obligations.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Verify recovery, archive/prune/seed and monotonic external obligations.",
+      "owners": [
+        "scripts/qualification_wave_iii.py",
+        "scripts/qualification_wave_iii_structures.py",
+        "scripts/benchmark_state_evidence.py",
+        "scripts/local_release_check.py"
+      ]
+    },
+    {
+      "id": "E08.06",
+      "checks": [
+        "Q77"
+      ],
+      "evidence_roles": [
+        "package"
+      ],
+      "closure_criterion": "Build wheel from sdist, install both separately, inspect metadata and execute actual installed contract/example scopes.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Build and install wheel and sdist in clean environments and execute public entry points.",
+      "owners": [
+        "scripts/qualification_wave_iii.py",
+        "scripts/qualification_wave_iii_structures.py",
+        "scripts/benchmark_state_evidence.py",
+        "scripts/local_release_check.py"
+      ]
+    },
+    {
+      "id": "E08.07",
+      "checks": [
+        "Q78"
+      ],
+      "evidence_roles": [
+        "trace_review",
+        "decision"
+      ],
+      "closure_criterion": "Every E/Q/I/P-G has direct final evidence; substantive mandatory blockers keep release open.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Tie every requirement and invariant to actual evidence from the frozen tree.",
+      "owners": [
+        "scripts/qualification_wave_iii.py",
+        "scripts/qualification_wave_iii_structures.py",
+        "scripts/benchmark_state_evidence.py",
+        "scripts/local_release_check.py"
+      ]
+    },
+    {
+      "id": "E08.08",
+      "checks": [
+        "Q77"
+      ],
+      "evidence_roles": [
+        "documentation",
+        "freeze_manifest",
+        "decision"
+      ],
+      "closure_criterion": "Final version, package and source/examples identity stable after all fixes; docs gates passed.",
+      "status": "pending_final_frozen_evidence_review",
+      "requirement": "Recheck the final version, documentation and executable tree after all required fixes.",
+      "owners": [
+        "scripts/qualification_wave_iii.py",
+        "scripts/qualification_wave_iii_structures.py",
+        "scripts/benchmark_state_evidence.py",
+        "scripts/local_release_check.py"
+      ]
+    }
+  ]
+}

@@ -110,6 +110,7 @@ def standard_type_registry():
     from stratbox.shared.data.history.models import ValidationCertificate, PublicationRevision, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision
     from stratbox.shared.data.history.policy import RevisionPolicy
     from stratbox.shared.data.journal import JournalFact, JournalPage, JournalCheckpoint
+    from stratbox.shared.data.state_evidence import ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage
     from stratbox.shared.data.materials.acquisition import RequestSpec, FetchEvidence, ReadEvidence, RetainedRepresentation
     from stratbox.shared.data.materials.attribution import SourceClaim, IdentifiedMaterial
     from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
@@ -118,7 +119,7 @@ def standard_type_registry():
     from stratbox.shared.data.observations import SubjectRef, MetricRef, PeriodRef, Observation
     from stratbox.shared.data.physical import WorkbookEvidence, JsonEvidence, DocumentEvidence, TableEvidenceSet, DocumentBlock, DocumentStructure, ConvertedMaterial
     from stratbox.shared.data.processing.contracts import ProcessingRequirement, ProcessingGoal, ProcessingBasis, ReferenceAvailability, ProcessingPolicy, ProcessingDecision, ProcessingAssessment
-    from stratbox.shared.data.processing.state import SourceStateKey, SourceObservation, RetainedOutput, StateProjectionCheckpoint, SourceStateSnapshot
+    from stratbox.shared.data.processing.state import SourceStateKey, SourceObservation, AcceptedUseSummary, SourceLink, StateProjectionCheckpoint, SourceStateQuery, SourceStateReadBudget, SourceStatePage
     from stratbox.shared.data.products import View, EncodedProduct
     from stratbox.shared.data.publications import PublicationAsset, PublicationListing, AssetSelection
     from stratbox.shared.data.selection import SourceQuery, SourceSelection, IssueQuery, SelectionReport, SubjectChoice, ObservationQuery, MemberOutcome
@@ -141,6 +142,7 @@ def standard_type_registry():
         ValidationCertificate, PublicationRevision, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision,
         RevisionPolicy,
         JournalFact, JournalPage, JournalCheckpoint,
+        ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage,
         RequestSpec, FetchEvidence, ReadEvidence, RetainedRepresentation,
         SourceClaim, IdentifiedMaterial,
         Material, ImmutableMaterialRef,
@@ -149,7 +151,7 @@ def standard_type_registry():
         SubjectRef, MetricRef, PeriodRef, Observation,
         WorkbookEvidence, JsonEvidence, DocumentEvidence, TableEvidenceSet, DocumentBlock, DocumentStructure, ConvertedMaterial,
         ProcessingRequirement, ProcessingGoal, ProcessingBasis, ReferenceAvailability, ProcessingPolicy, ProcessingDecision, ProcessingAssessment,
-        SourceStateKey, SourceObservation, RetainedOutput, StateProjectionCheckpoint, SourceStateSnapshot,
+        SourceStateKey, SourceObservation, AcceptedUseSummary, SourceLink, StateProjectionCheckpoint, SourceStateQuery, SourceStateReadBudget, SourceStatePage,
         View, EncodedProduct,
         PublicationAsset, PublicationListing, AssetSelection,
         SourceQuery, SourceSelection, IssueQuery, SelectionReport, SubjectChoice, ObservationQuery, MemberOutcome,

@@ -395,24 +395,24 @@ def test_invalid_resource_claim_is_rejected_without_mutating_existing_runs_or_fa
         assert active.result(2).outcome == "succeeded"
 
 
-def test_full_journal_fails_boundedly_and_does_not_leak_a_worker_reservation():
+def test_insufficient_journal_minimum_rejects_before_run_publication():
     journal = MemoryJournal(capacity=2)
     with ExecutionService(settings=ExecutionSettings(max_workers=1), journal=journal) as service:
-        handle = service.submit(one("never_started", method="echo"))
-        result=handle.result(2)
-        assert result.outcome=='failed' and not result.outputs
-        assert 'execution.coordinator_failed' in result.diagnostic_codes
-        assert [fact.kind for fact in journal.read(limit=2)] == ["run.admitted", "run.started"]
+        with pytest.raises(RuntimeError, match='evidence.capacity_exhausted'):
+            service.submit(one("never_started", method="echo"))
+        assert not journal.read(limit=2)
+        assert not service._coordinator._runs
         assert ORDER == []
         assert all(amount == 0 for amount in service._coordinator.scheduler.used.values())
         assert service.value_statistics()['working_bytes'] == 0
+        assert journal.usage()['work_reservations'] == 0
 
 
 def test_full_journal_rejects_admission_without_adding_an_unreported_run():
     journal = MemoryJournal(capacity=1)
     journal.append(kind="retained.fact", run_id="previous")
     with ExecutionService(settings=ExecutionSettings(max_workers=1), journal=journal) as service:
-        with pytest.raises(RuntimeError, match="journal.capacity_exhausted"):
+        with pytest.raises(RuntimeError, match="evidence.capacity_exhausted"):
             service.submit(one("unreported", method="echo"))
         assert not service._coordinator._runs and not service._coordinator._order
         assert [fact.kind for fact in journal.read(limit=1)] == ["retained.fact"]

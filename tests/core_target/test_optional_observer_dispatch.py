@@ -87,6 +87,21 @@ def test_observer_can_close_service_with_wait_without_self_join():
     finally:service.close()
 
 
+def test_optional_queue_admission_failure_cannot_revoke_a_committed_group():
+    from stratbox.core.observability.facts import FactPublisher, FactContext
+    from stratbox.core.observability.journal import MemoryJournal
+    class BrokenQueue:
+        def offer(self, fact, *, error_catalog=None):
+            raise OSError('optional queue unavailable')
+    journal = MemoryJournal()
+    publisher = FactPublisher(journal, BrokenQueue())
+    fact = publisher.commit_acceptance(FactContext('run'), commit_id='one', records=({
+        'accepted_value_id':'accepted', 'value_identity':'value', 'output_name':'value',
+        'producer_authority':'none', 'producer_action_id':'command.fixture'},))
+    assert journal.resolve_commit('one') == fact
+    assert publisher.statistics == {'published':1, 'failed':0, 'observation_failed':1}
+
+
 def test_failure_and_overflow_preserve_authoritative_fact_replay_coordinates():
     called=Event()
     def observer(fact):

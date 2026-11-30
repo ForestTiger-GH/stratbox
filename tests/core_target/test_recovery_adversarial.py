@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from dataclasses import replace
 import json
+import sqlite3
 from pathlib import Path
 
 import pytest
@@ -229,7 +230,7 @@ def test_restore_preserves_a_typed_evidence_rejection(tmp_path, monkeypatch):
 def test_restore_preserves_exact_post_cut_tail_and_replays_projection(tmp_path):
     from stratbox.core.observability.projections.source_state import SourceStateIndex
     from stratbox.shared.data.processing import SourceStateKey
-    package, limits = tmp_path / 'backup', PersistentLimits(journal={'segment_size': 3})
+    package, limits = tmp_path / 'backup', PersistentLimits()
     with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files', limits=limits) as profile:
         for number in range(1, 3):
             profile.journal.append(kind='source.observed', run_id=str(number), data={
@@ -262,8 +263,7 @@ def test_restore_preserves_exact_post_cut_tail_and_replays_projection(tmp_path):
 def test_restore_rejects_unrecoverable_original_suffix_before_writer_transfer(tmp_path, damage):
     from stratbox.core.observability.projections.source_state import SourceStateIndex
     package = tmp_path / 'backup'
-    with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files',
-                      limits=PersistentLimits(journal={'segment_size': 2})) as profile:
+    with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files') as profile:
         for number in range(2):
             profile.journal.append(kind='fixture', run_id=str(number))
         profile.export_recovery(package)
@@ -275,12 +275,14 @@ def test_restore_rejects_unrecoverable_original_suffix_before_writer_transfer(tm
             profile.journal.prune(through=6)
         original = profile.journal.directory
     if damage == 'diverged':
-        segment = original / 'facts-000000000000.jsonl'
-        records = [json.loads(line) for line in segment.read_text().splitlines()]
-        records[0]['kind'] = 'forked-history'
-        segment.write_text(''.join(json.dumps(record) + '\n' for record in records))
+        with sqlite3.connect(original / 'ledger.sqlite') as db:
+            record = json.loads(db.execute('SELECT payload FROM facts WHERE sequence=1').fetchone()[0])
+            record['kind'] = 'forked-history'
+            raw = json.dumps(record, sort_keys=True, separators=(',', ':')).encode() + b'\n'
+            db.execute('UPDATE facts SET kind=?,payload=?,size=? WHERE sequence=1', ('forked-history', raw, len(raw)))
     elif damage == 'missing':
-        (original / 'facts-000000000002.jsonl').unlink()
+        with sqlite3.connect(original / 'ledger.sqlite') as db:
+            db.execute('DELETE FROM facts WHERE sequence=6')
     restored = None
     try:
         with pytest.raises(ValueError, match='expired|diverged|gap|missing|behind'):

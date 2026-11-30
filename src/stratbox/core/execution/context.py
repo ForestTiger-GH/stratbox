@@ -62,6 +62,8 @@ class CommandPorts:
     lookup_effect: Callable
     reconcile_effect: Callable
     update_intent: Callable
+    journal_members: Callable
+    verify_journal_source: Callable
 
 
 class CommandContext:
@@ -86,10 +88,18 @@ class CommandContext:
     def provider(self, role): return self._ports.provider(role)
     def provider_binding(self, role): return self._ports.provider_binding(role)
     def accepted_input(self, name): return self._ports.accepted_input(name)
-    def verify_source_use(self, use): return self._ports.verify_source_use(use)
-    def verify_acquisition_evidence(self, evidence): return self._ports.verify_acquisition(evidence)
+    def verify_source_use(self, use, *, accepted_use_ref=None, value_identity=None):
+        return self._ports.verify_source_use(use, accepted_use_ref=accepted_use_ref, value_identity=value_identity)
+    def verify_acquisition_evidence(self, evidence, *, accepted_use_ref=None, value_identity=None):
+        return self._ports.verify_acquisition(evidence, accepted_use_ref=accepted_use_ref, value_identity=value_identity)
     def verify_material_inspection(self, inspection, material): return self._ports.verify_inspection(inspection, material)
-    def verify_validation_certificate(self, certificate): return self._ports.verify_certificate(certificate)
+    def verify_validation_certificate(self, certificate, *, accepted_use_ref=None, value_identity=None):
+        return self._ports.verify_certificate(certificate, accepted_use_ref=accepted_use_ref, value_identity=value_identity)
+    def journal_members(self, fact):
+        """Resolve bounded notification members of an exact committed fact."""
+        return self._ports.journal_members(fact)
+    def verify_journal_source(self, source):
+        return self._ports.verify_journal_source(source)
     def diagnostic(self, error, *, stage='command'): return self._ports.diagnostic(error, stage=stage)
     def use(self, evidence): self.evidence.append(evidence)
     def stage(self, **properties): return self._ports.stage(**properties)

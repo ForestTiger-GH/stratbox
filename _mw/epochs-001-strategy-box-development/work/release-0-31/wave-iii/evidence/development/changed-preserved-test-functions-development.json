@@ -1,0 +1,276 @@
+[
+  {
+    "path": "tests/actions_target/test_output_readiness.py",
+    "tests": [
+      "test_false_condition_on_empty_passthrough_never_publishes_output"
+    ]
+  },
+  {
+    "path": "tests/actions_target/test_partial_and_effect_admission.py",
+    "tests": [
+      "test_unknown_completion_publishes_no_accepted_output_fact"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_component_acceptance.py",
+    "tests": [
+      "test_component_links_follow_parent_eviction_and_pinned_capacity",
+      "test_two_children_of_one_committed_parent_keep_distinct_filtered_views"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_component_capacity_diagnostics.py",
+    "tests": [
+      "test_sdk_metadata_capacity_refusal_keeps_primary_error_and_releases_candidate"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_diagnostic_outputs.py",
+    "tests": [
+      "test_cancellation_keeps_only_declared_reports_and_releases_regular_stage_outputs",
+      "test_diagnostic_ports_still_require_full_port_and_acceptance_checks",
+      "test_failed_validator_report_never_grants_certificate_or_stage_authority",
+      "test_unknown_effect_remains_unknown_even_with_an_available_report",
+      "test_unsuccessful_reports_are_visible_and_dependencies_stay_blocked"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_diagnostic_registration.py",
+    "tests": [
+      "test_contract_violation_is_a_normal_diagnostic_fact_with_original_cause",
+      "test_recovered_completion_keeps_success_and_original_fact_when_retention_is_full",
+      "test_repeated_scope_assessment_publishes_one_original_occurrence_and_notification"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_effect_evidence.py",
+    "tests": [
+      "test_conflicting_notification_evidence_never_retires_pending_or_resends"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_execution_origin_review.py",
+    "tests": [
+      "test_independently_accepted_early_output_remains_consumable_after_later_member_failure"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_journal_diagnostic_failure.py",
+    "tests": [
+      "test_journal_failure_preserves_primary_size_limit_in_emergency_diagnostics"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_journal_retention.py",
+    "tests": [
+      "test_archive_rename_before_checkpoint_is_recovered_without_losing_facts",
+      "test_cold_archive_is_readable_to_lagging_consumers_after_restart",
+      "test_cold_coverage_gap_is_not_reported_as_an_empty_page",
+      "test_journal_detaches_and_deeply_freezes_nested_metadata_and_integer_keys",
+      "test_memory_byte_quota_is_charged_before_append_and_reclaimed_after_safe_prune",
+      "test_only_one_writer_owns_the_stream_and_stale_observer_can_refresh",
+      "test_tuple_read_never_hides_an_unfinished_filtered_scan"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_logical_acceptance.py",
+    "tests": [
+      "test_forwarded_equal_content_keeps_each_producers_accepted_use_identity"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_logical_output_facts.py",
+    "tests": [
+      "test_compiled_command_emits_one_output_fact_including_completed_reuse",
+      "test_nested_composite_outputs_keep_their_own_single_fact"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_notification_actions.py",
+    "tests": [
+      "test_conflicting_replay_content_cannot_bypass_cached_state_effect",
+      "test_natural_command_output_selector_creates_one_intent_per_acceptance",
+      "test_preparation_capacity_rejection_can_retry_after_confirmed_delivery",
+      "test_sequence_gap_is_a_rejected_state_transaction_not_an_unknown_write",
+      "test_standard_preparation_consumes_filtered_page_coverage"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_notification_consumption.py",
+    "tests": [
+      "test_explicit_registration_starts_at_chosen_retained_floor_and_never_resets",
+      "test_recovery_closes_prepare_ack_crash_window_even_after_replay_history_expiry"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_output_obligations_and_generations.py",
+    "tests": [
+      "test_diagnostic_payload_cannot_fulfil_an_analytical_member"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_recovery_adversarial.py",
+    "tests": [
+      "test_restore_preserves_exact_post_cut_tail_and_replays_projection",
+      "test_restore_rejects_unrecoverable_original_suffix_before_writer_transfer"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_recovery_export_limits.py",
+    "tests": [
+      "test_journal_export_budget_keeps_live_owner_usable",
+      "test_successful_append_preserves_tail_evidence_without_a_consumer_checkpoint"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_reuse_qualification_views.py",
+    "tests": [
+      "test_real_command_context_exposes_keyed_view_only_for_reusable_work"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_selective_operations.py",
+    "tests": [
+      "test_streamed_receive_conditional_304_and_new_validators_survive_restart"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_service.py",
+    "tests": [
+      "test_journal_facts_retain_output_and_effect_distinctions"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_source_state_authority.py",
+    "tests": [
+      "test_explicit_none_never_inherits_legacy_action_name_authority",
+      "test_invalid_recorded_authority_keeps_durable_cursor_and_ack_unchanged",
+      "test_recorded_acquisition_policy_survives_a_renamed_evidence_port",
+      "test_renamed_action_and_forwarded_output_replay_from_durable_journal"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_source_state_projection.py",
+    "tests": [
+      "test_lost_acknowledgement_replays_idempotently"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_source_state_retention.py",
+    "tests": [
+      "test_sustained_unchanged_polling_archives_under_a_small_hot_limit"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_source_state_retention_dependencies.py",
+    "tests": [
+      "test_archive_failure_rolls_back_explicit_pointer_retirements",
+      "test_changing_content_is_bounded_under_explicit_host_basis_retirement",
+      "test_current_retained_history_keeps_its_original_validation_witness",
+      "test_discard_horizon_does_not_remove_a_later_retention_link",
+      "test_explicit_retirement_preserves_pinned_unselected_and_future_current_bases",
+      "test_referenced_certificate_does_not_create_its_own_authority",
+      "test_retirement_pointer_work_consumes_the_same_page_budget"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_stage_facts.py",
+    "tests": [
+      "test_custom_bound_stage_is_written_on_command_and_scope_facts",
+      "test_replay_uses_fact_stage_without_consulting_another_catalog"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_storage_schema_cutover.py",
+    "tests": [
+      "test_schema_owner_and_epoch_are_both_required",
+      "test_unmarked_directory_retains_all_bytes"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_structural_value_ownership.py",
+    "tests": [
+      "test_sealed_nested_scope_and_pending_input_refs_keep_their_producers_alive"
+    ]
+  },
+  {
+    "path": "tests/core_target/test_value_lifecycle.py",
+    "tests": [
+      "test_rejected_named_output_group_never_exposes_an_individually_valid_member"
+    ]
+  },
+  {
+    "path": "tests/domains_target/rosstat/test_runtime.py",
+    "tests": [
+      "test_source_dataset_acceptance_precedes_notification_and_unknown_delivery_never_reparses"
+    ]
+  },
+  {
+    "path": "tests/integration/standard_routes/test_journal_delivery.py",
+    "tests": [
+      "test_composite_subscription_can_select_exact_callable_and_scope",
+      "test_confirmed_handoff_closes_pending_intent_and_frees_capacity",
+      "test_default_subscription_excludes_notification_wrapper_feedback",
+      "test_persisted_cursor_rejects_a_replaced_journal_stream",
+      "test_prepare_resumes_an_unknown_pending_handoff_without_new_facts"
+    ]
+  },
+  {
+    "path": "tests/integration/standard_routes/test_product_coverage.py",
+    "tests": [
+      "test_partial_product_retention_requires_explicit_partial_acceptance"
+    ]
+  },
+  {
+    "path": "tests/integration/standard_routes/test_selected_cbr_forms.py",
+    "tests": [
+      "test_verified_identification_does_not_launder_unrelated_caller_source_uses"
+    ]
+  },
+  {
+    "path": "tests/integration/standard_routes/test_selective_collector_example.py",
+    "tests": [
+      "test_explicit_rolling_originals_restart_uses_304_and_retained_archive"
+    ]
+  },
+  {
+    "path": "tests/integration/standard_routes/test_selective_form_exports_example.py",
+    "tests": [
+      "test_selected_form_export_publishes_each_csv_with_full_evidence"
+    ]
+  },
+  {
+    "path": "tests/integration/standard_routes/test_selective_restart_state.py",
+    "tests": [
+      "test_sdk_retention_journal_lookup_and_pure_work_assessment"
+    ]
+  },
+  {
+    "path": "tests/performance/test_observability_bounds.py",
+    "tests": [
+      "test_filtered_history_has_a_real_scan_budget",
+      "test_huge_corrupt_sequence_is_rejected_before_history_expansion",
+      "test_invalid_or_unbounded_page_request_is_rejected"
+    ]
+  },
+  {
+    "path": "tests/sdk_target/test_persistent_profile_and_recovery.py",
+    "tests": [
+      "test_cross_owner_restore_fences_prior_namespace_and_transfers_journal_writer",
+      "test_preflight_recognizes_the_executions_default_notification_state"
+    ]
+  },
+  {
+    "path": "tests/unit/cbr_statistics/test_operation_evidence.py",
+    "tests": [
+      "test_each_boundary_records_exact_inputs_bound_method_and_accepted_output",
+      "test_identical_bytes_under_distinct_asset_contexts_have_different_semantic_work"
+    ]
+  },
+  {
+    "path": "tests/unit/shared/test_journal_value_codec.py",
+    "tests": [
+      "test_page_and_checkpoint_roundtrip_with_exact_content_identity"
+    ]
+  }
+]

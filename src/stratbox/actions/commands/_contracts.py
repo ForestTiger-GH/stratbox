@@ -19,7 +19,7 @@ from stratbox.shared.data.archives import ArchiveInventory, ArchiveMemberSelecti
 from stratbox.shared.data.dbf import DBFPreservationPolicy
 from stratbox.shared.data.selection import SelectionReport, ObservationQuery
 from stratbox.shared.data.history import RevisionPolicy
-from stratbox.shared.data.processing import (SourceStateSnapshot, StateProjectionCheckpoint, ProcessingAssessment,
+from stratbox.shared.data.processing import (SourceStatePage, StateProjectionCheckpoint, ProcessingAssessment,
     ProcessingGoal, ProcessingBasis, ProcessingPolicy, SourceObservation)
 from stratbox.actions.model import AcceptanceContract, CommandDefinition, PortContract, MethodRef, ReuseContract
 

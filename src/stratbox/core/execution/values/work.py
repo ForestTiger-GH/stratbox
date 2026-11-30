@@ -45,7 +45,7 @@ class WorkValues:
                         needed.update(refs(getattr(task.spec, name, ())))
                     if hasattr(task.spec, "command"): needed.update(refs(task.spec.command.parameters))
             for key, task in run.tasks.items():
-                if key not in needed and task.state not in {"pending", "expanding", "running", "waiting_shared", "awaiting_acceptance", "accepting", "preparing_inputs"}:
+                if key not in needed and task.state not in {"pending", "expanding", "running", "waiting_shared", "awaiting_acceptance", "accepting", "committing", "preparing_inputs"}:
                     self.staging.release("output:" + run.run_id + ":" + key)
                     self.values.release("output:" + run.run_id + ":" + key)
                     task.outputs.clear()
@@ -90,11 +90,9 @@ class WorkValues:
         if command.effects and not command.effects <= frozenset({"network.receive", "network.read"}):
             return None
         qualification_neutral = self.qualification_neutral(task, inputs)
-        # An ambient durable proof provider has mutable answers and supplies no
-        # immutable global read revision. Its semantic answers cannot be cached
-        # or joined using the provider object's identity as a substitute.
-        if not qualification_neutral and self.providers.get('source_state') is not None:
-            return None
+        # Authority comes from exact selected accepted occurrences. Their
+        # immutable binding participates in work_basis below; a derivative
+        # source-state provider does not change semantic answers.
         try:
             parameters, settings = task.bound_parameters, command.settings
             logical = frozenset(command.logical_output.neutral_parameters) if not command.qualified_method else frozenset()

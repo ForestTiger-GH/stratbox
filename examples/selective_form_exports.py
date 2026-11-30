@@ -22,7 +22,7 @@ from urllib.parse import urlsplit
 
 from stratbox.actions.model.targets import FeedTarget
 from stratbox.core.effects.state import FileEffectState
-from stratbox.core.observability.journal import FileJournal
+from stratbox.core.observability.journal import SQLiteJournal
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.archives import ArchiveMemberSelection
@@ -163,7 +163,7 @@ def main():
     root = args.workspace.resolve()
     store = LocalFileStore(root / 'materials')
     policy = DBFPreservationPolicy(encoding=args.encoding, encoding_basis='caller', include_deleted=True)
-    with FileJournal(root / 'journal') as journal:
+    with SQLiteJournal(root / 'journal') as journal:
         with StrategyBox(journal=journal, providers={
                 'filestore': store, 'effect_state': FileEffectState(root / 'effects')}) as box:
             result = export_forms_once(box, args.form, args.issue, formats=args.format, policy=policy,

@@ -1,0 +1,631 @@
+{
+  "schema": "stratbox.wave-iii-source-schema-dispositions/1",
+  "baseline": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a",
+  "status": "reviewed_and_executed",
+  "baseline_fields": 48,
+  "fields": [
+    {
+      "baseline_type": "SourceStateKey",
+      "baseline_field": "source_id",
+      "target_owners": [
+        "SourceStateKey.source_id"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "SourceStateKey",
+      "baseline_field": "issue_id",
+      "target_owners": [
+        "SourceStateKey.issue_id"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "SourceStateKey",
+      "baseline_field": "asset_id",
+      "target_owners": [
+        "SourceStateKey.asset_id"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "SourceObservation",
+      "baseline_field": "key",
+      "target_owners": [
+        "SourceObservation.key"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "SourceObservation",
+      "baseline_field": "observation_id",
+      "target_owners": [
+        "SourceObservation.observation_id"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "SourceObservation",
+      "baseline_field": "observed_at",
+      "target_owners": [
+        "SourceObservation.observed_at"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "SourceObservation",
+      "baseline_field": "comparison_scope",
+      "target_owners": [
+        "SourceObservation.comparison_scope"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "SourceObservation",
+      "baseline_field": "evidence_identity",
+      "target_owners": [
+        "SourceObservation.evidence_identity"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "SourceObservation",
+      "baseline_field": "material_identity",
+      "target_owners": [
+        "SourceObservation.material_identity"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "SourceObservation",
+      "baseline_field": "representation_identity",
+      "target_owners": [
+        "SourceObservation.representation_identity"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "SourceObservation",
+      "baseline_field": "retained_reference",
+      "target_owners": [
+        "SourceObservation.retained_reference",
+        "AcceptedUseSummary.retained_reference",
+        "representation_index"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Generic observed proof retains its compact reference; accepted-derived observations keep representation ownership separate so observation proof survives accepted retirement."
+    },
+    {
+      "baseline_type": "SourceObservation",
+      "baseline_field": "sequence",
+      "target_owners": [
+        "SourceObservation.sequence"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "SourceObservation",
+      "baseline_field": "acquisition_evidence",
+      "target_owners": [
+        "SourceObservation.evidence_ref",
+        "source.observation.acquisition_evidence"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "The exact acquisition proof moves to an independent canonical observation object with actual committed sequence and accepted-use binding."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "key",
+      "target_owners": [
+        "SourceLink.key",
+        "SourceCoordinate"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "An accepted result is no longer duplicated for each source coordinate."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "accepted_value_id",
+      "target_owners": [
+        "AcceptedUseSummary.accepted_value_id"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved scalar meaning on the unique accepted-result summary."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "value_identity",
+      "target_owners": [
+        "AcceptedUseSummary.value_identity"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved scalar meaning on the unique accepted-result summary."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "stage",
+      "target_owners": [
+        "AcceptedUseSummary.stage"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved scalar meaning on the unique accepted-result summary."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "action_id",
+      "target_owners": [
+        "AcceptedUseSummary.action_id"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved scalar meaning on the unique accepted-result summary."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "processing_basis",
+      "target_owners": [
+        "AcceptedUseSummary.basis_identity",
+        "accepted.record.processing_basis"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "The compact row keeps the exact fingerprint; immutable proof keeps every original basis member."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "accepted_at",
+      "target_owners": [
+        "AcceptedUseSummary.accepted_at"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved scalar meaning on the unique accepted-result summary."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "sequence",
+      "target_owners": [
+        "AcceptedUseSummary.sequence"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved scalar meaning on the unique accepted-result summary."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "retained_reference",
+      "target_owners": [
+        "AcceptedUseSummary.retained_reference",
+        "representation_index",
+        "accepted.record.retained_reference"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "The projection holds a compact physical entrance and exact producer/target relation; the original retained reference remains canonical."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "persistent",
+      "target_owners": [
+        "AcceptedUseSummary.persistent"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved scalar meaning on the unique accepted-result summary."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "assessment",
+      "target_owners": [
+        "AcceptedUseSummary.assessment_ref",
+        "AcceptedUseSummary.assessment_complete",
+        "accepted.record.assessment"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "The full assessment is independently addressable and shared rather than copied into each result/source row."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "selection_identity",
+      "target_owners": [
+        "AcceptedUseSummary.selection_identity"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved scalar meaning on the unique accepted-result summary."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "observation_ref",
+      "target_owners": [
+        "AcceptedUseSummary.observation_ref"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved scalar meaning on the unique accepted-result summary."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "source_uses",
+      "target_owners": [
+        "SourceLink",
+        "source_coordinates",
+        "accepted.record.source_uses"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Each distinct ordinal, role, qualification and evidence binding is retained; the proof vector is shared."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "effect_ids",
+      "target_owners": [
+        "AcceptedUseSummary.effect_ids",
+        "AcceptedUseSummary.effect_count",
+        "AcceptedUseSummary.effects_complete",
+        "accepted.record.effect_ids"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "At most16 IDs are inline; a larger set explicitly marks the summary incomplete and stays fully retained in evidence."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "destination_identity",
+      "target_owners": [
+        "AcceptedUseSummary.destination_identity"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved scalar meaning on the unique accepted-result summary."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "certificate_ids",
+      "target_owners": [
+        "AcceptedUseSummary.certificate_count",
+        "AcceptedUseSummary.certificate_ref",
+        "accepted.record.certificate_ids",
+        "accepted.record.certificate_dependencies"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Exact certificate sets remain canonical; the row carries bounded counts and a resolver reference."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "represents_value_identity",
+      "target_owners": [
+        "AcceptedUseSummary.represents_value_identity",
+        "AcceptedUseSummary.represents_accepted_id",
+        "representation_index"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Content identity qualifies an exact occurrence relation and cannot select unrelated equal content."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "restore_via",
+      "target_owners": [
+        "AcceptedUseSummary.restore_via"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved scalar meaning on the unique accepted-result summary."
+    },
+    {
+      "baseline_type": "RetainedOutput",
+      "baseline_field": "output_name",
+      "target_owners": [
+        "AcceptedUseSummary.output_name"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved scalar meaning on the unique accepted-result summary."
+    },
+    {
+      "baseline_type": "StateProjectionCheckpoint",
+      "baseline_field": "stream_id",
+      "target_owners": [
+        "StateProjectionCheckpoint.stream_id"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "StateProjectionCheckpoint",
+      "baseline_field": "applied_through",
+      "target_owners": [
+        "StateProjectionCheckpoint.applied_through"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "StateProjectionCheckpoint",
+      "baseline_field": "retained_after",
+      "target_owners": [
+        "StateProjectionCheckpoint.retained_after"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "StateProjectionCheckpoint",
+      "baseline_field": "observed_tail",
+      "target_owners": [
+        "StateProjectionCheckpoint.observed_tail"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "StateProjectionCheckpoint",
+      "baseline_field": "coverage_complete",
+      "target_owners": [
+        "StateProjectionCheckpoint.coverage_complete"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved field meaning; bounded validation applies before admission."
+    },
+    {
+      "baseline_type": "SourceStateSnapshot",
+      "baseline_field": "keys",
+      "target_owners": [
+        "SourceStatePage.keys"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved read/coverage meaning on the normalized bounded page."
+    },
+    {
+      "baseline_type": "SourceStateSnapshot",
+      "baseline_field": "checkpoint",
+      "target_owners": [
+        "SourceStatePage.checkpoint"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved read/coverage meaning on the normalized bounded page."
+    },
+    {
+      "baseline_type": "SourceStateSnapshot",
+      "baseline_field": "outputs",
+      "target_owners": [
+        "SourceStatePage.results",
+        "SourceStatePage.matching_links"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Unique result summaries and matching source links are separate bounded collections."
+    },
+    {
+      "baseline_type": "SourceStateSnapshot",
+      "baseline_field": "observations",
+      "target_owners": [
+        "SourceStatePage.observations"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved read/coverage meaning on the normalized bounded page."
+    },
+    {
+      "baseline_type": "SourceStateSnapshot",
+      "baseline_field": "minimum_applied_through",
+      "target_owners": [
+        "SourceStatePage.minimum_applied_through"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved read/coverage meaning on the normalized bounded page."
+    },
+    {
+      "baseline_type": "SourceStateSnapshot",
+      "baseline_field": "truncated",
+      "target_owners": [
+        "SourceStatePage.truncated"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved read/coverage meaning on the normalized bounded page."
+    },
+    {
+      "baseline_type": "SourceStateSnapshot",
+      "baseline_field": "next_after",
+      "target_owners": [
+        "SourceStatePage.next_cursor"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Opaque continuation binds query, stream, schema, generation, horizon and last stable key."
+    },
+    {
+      "baseline_type": "SourceStateSnapshot",
+      "baseline_field": "starts_after",
+      "target_owners": [
+        "SourceStatePage.starts_cursor"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "A continuation cannot claim whole-query completeness."
+    },
+    {
+      "baseline_type": "SourceStateSnapshot",
+      "baseline_field": "view",
+      "target_owners": [
+        "SourceStatePage.view"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved read/coverage meaning on the normalized bounded page."
+    },
+    {
+      "baseline_type": "SourceStateSnapshot",
+      "baseline_field": "history_retained_after",
+      "target_owners": [
+        "SourceStatePage.history_retained_after"
+      ],
+      "disposition": "preserved_or_normalized",
+      "rationale": "Preserved read/coverage meaning on the normalized bounded page."
+    }
+  ],
+  "new_type_fields": {
+    "SourceObservation": [
+      "key",
+      "observation_id",
+      "observed_at",
+      "comparison_scope",
+      "evidence_identity",
+      "material_identity",
+      "representation_identity",
+      "retained_reference",
+      "sequence",
+      "evidence_ref"
+    ],
+    "AcceptedUseSummary": [
+      "accepted_value_id",
+      "value_identity",
+      "stage",
+      "action_id",
+      "basis_identity",
+      "accepted_at",
+      "sequence",
+      "source_link_count",
+      "manifest_ref",
+      "accepted_use_ref",
+      "assessment_ref",
+      "assessment_complete",
+      "retained_reference",
+      "persistent",
+      "selection_identity",
+      "observation_ref",
+      "material_basis_identity",
+      "material_count",
+      "effect_ids",
+      "effect_count",
+      "effects_complete",
+      "destination_identity",
+      "certificate_count",
+      "certificate_ref",
+      "represents_value_identity",
+      "represents_accepted_id",
+      "restore_via",
+      "output_name",
+      "output_role",
+      "value_payload_ref",
+      "payload_status",
+      "payload_durability"
+    ],
+    "SourceLink": [
+      "accepted_value_id",
+      "link_id",
+      "key",
+      "source_use_id",
+      "sequence",
+      "coordinate_id",
+      "input_role",
+      "qualification",
+      "evidence_ref",
+      "material_identity",
+      "ordinal",
+      "fold_slot"
+    ],
+    "StateProjectionCheckpoint": [
+      "stream_id",
+      "applied_through",
+      "retained_after",
+      "observed_tail",
+      "coverage_complete",
+      "generation",
+      "schema_epoch"
+    ],
+    "SourceStateQuery": [
+      "keys",
+      "stream_id",
+      "minimum_applied_through",
+      "view",
+      "stages",
+      "basis_identity",
+      "producer_action_id",
+      "accepted_ids",
+      "cursor"
+    ],
+    "SourceStateReadBudget": [
+      "max_records",
+      "max_bytes",
+      "max_scan"
+    ],
+    "SourceStatePage": [
+      "keys",
+      "checkpoint",
+      "results",
+      "matching_links",
+      "observations",
+      "minimum_applied_through",
+      "truncated",
+      "next_cursor",
+      "starts_cursor",
+      "view",
+      "history_retained_after",
+      "scanned"
+    ]
+  },
+  "explicit_bounds": [
+    {
+      "subject": "SourceStateKey",
+      "change": "Each source/issue/asset string is bounded to4096 characters; None remains wildcard and empty remains exact."
+    },
+    {
+      "subject": "SourceStateQuery",
+      "change": "At most1000 distinct query keys and1000 explicit accepted IDs per request; batching retains an explicit horizon."
+    },
+    {
+      "subject": "AcceptedUseSummary",
+      "change": "A normalized row is at most4096 bytes; bodies and large proof vectors have separate object and decoded limits."
+    },
+    {
+      "subject": "StateProjectionCheckpoint",
+      "change": "Generation and schema epoch bind continuations and recovery seeds."
+    }
+  ],
+  "retired_interfaces": [
+    {
+      "before": "FileJournal segmented storage",
+      "after": "SQLiteJournal indexed facts plus immutable objects",
+      "reason": "One atomic canonical owner; no compatibility alias or old directory mutation."
+    },
+    {
+      "before": "output.accepted as a durable per-output fact",
+      "after": "acceptance.committed with exact member manifest",
+      "reason": "One atomic required group; reported outcomes remain separate."
+    },
+    {
+      "before": "SourceState.has_source_use / has_validation_certificate / has_acquisition_evidence",
+      "after": "journal.authority(AuthorityQuery)",
+      "reason": "Exact occurrence, subject, producer and source scope replace detached boolean content lookup."
+    }
+  ],
+  "implementation": {
+    "path": "src/stratbox/shared/data/processing/state.py",
+    "name": "state.py",
+    "sha256": "dc30eaad1d0919de2e606d5908f4bdd922a29f9b108f694f77502cba6b53bca6",
+    "bytes": 12436
+  },
+  "execution_evidence": {
+    "name": "executed-trace-final-04.json",
+    "path": "evidence/development/executed-trace-final-04.json",
+    "bytes": 2330031,
+    "sha256": "6893ec0a4ee5467ad6b11008558381142d32d96f0008aa918e98e4d8e6ddba93",
+    "original_bytes": 2330031,
+    "original_sha256": "6893ec0a4ee5467ad6b11008558381142d32d96f0008aa918e98e4d8e6ddba93",
+    "storage_encoding": "identity"
+  },
+  "executed_acceptance_checks": [
+    "Q28",
+    "Q29",
+    "Q30",
+    "Q31",
+    "Q32",
+    "Q33",
+    "Q34",
+    "Q35",
+    "Q36",
+    "Q37",
+    "Q38",
+    "Q39",
+    "Q40",
+    "Q41",
+    "Q42",
+    "Q43",
+    "Q44"
+  ],
+  "scope": "Every field has a reviewed normalized/canonical owner; the final source projection, exact authority, page and recovery regressions passed. Repeated matrix costs remain a separate release criterion."
+}

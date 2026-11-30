@@ -1,0 +1,36 @@
+{
+  "schema": "stratbox.wave-iii-isolated-fix/1",
+  "status": "passed_targeted_tests",
+  "files": [
+    {
+      "path": "src/stratbox/core/notifications/consumption.py",
+      "sha256": "437b911cd1ac37607a28766cdd51398cda27c4215629b0dcde6a4d7051c88181",
+      "bytes": 11880
+    },
+    {
+      "path": "src/stratbox/shared/errors/definitions/notification.py",
+      "sha256": "00268a35d55ffcb5ead5fc2d332167a2e9722b1bcb0784c82b648317303d4235",
+      "bytes": 15617
+    },
+    {
+      "path": "tests/core_target/test_notification_member_reads.py",
+      "sha256": "642f7cfc94c6c376848f4861b1399d4f7aa095b211d279ee387be7da6a90685c",
+      "bytes": 7895
+    }
+  ],
+  "junit": {
+    "name": "notification-member-compact-isolated-qualified.xml",
+    "sha256": "898abc547da7aadc169a1cf8999cf8d8229dae3dc41d8d42ab63c19773f4af80",
+    "passed": 62,
+    "failed": 0,
+    "skipped": 0
+  },
+  "review": [
+    "Closed member summary fields and exact intent IDs equal the full-record oracle for the same canonical fact.",
+    "Inherited group selector fields remain visible; explicit per-member fields override them.",
+    "Preparation-wide 10,000 member and 64 MiB read/summary bounds apply to selector misses as well as matches.",
+    "No context port or command definition changes; member_views becomes lazy while preserving the iterable member contract.",
+    "Internal ownership/import gate passed with zero failures."
+  ],
+  "scope": "Isolated development evidence; the parent integrates only these paths before the final frozen recapture."
+}

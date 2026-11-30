@@ -1,6 +1,6 @@
 # Current execution and scientific routes
 
-Start with [Actions and fundamental contracts](actions-and-fundamental-contracts.md), [typed diagnostics](typed-errors-and-diagnostics.md), the [storage cutover](wave-i-storage-cutover.md), [standard commands and composition](executable-composition.md), [SDK execution and lifetime](action-session.md), [typed processing stages](standard-data-stages.md), and [admission and shared resources](core-execution-and-admission.md).
+Start with [Actions and fundamental contracts](actions-and-fundamental-contracts.md), [typed diagnostics](typed-errors-and-diagnostics.md), the [current 0.31 storage cutover](core-0-31-state-and-evidence.md#cutover), [standard commands and composition](executable-composition.md), [SDK execution and lifetime](action-session.md), [typed processing stages](standard-data-stages.md), and [admission and shared resources](core-execution-and-admission.md).
 
 Source interpretation is documented by domain: [CBR](cbr-data-pipeline.md), [FNS](fns-data-pipeline.md), [Minfin](minfin-data-route.md), [Frank RG](frank-rg-data-route.md), and [Rosstat](rosstat-data-route.md). [Scientific coverage](independent-domain-data-routes.md) distinguishes implemented rules from missing reviewed material.
 
@@ -27,3 +27,5 @@ diagnostic and scope contracts, catalog-bound execution, strict preparation,
 portable and carrier matrices, complete local qualification and repeated
 measurements. Its [traceability matrix](core-0-29-traceability.json) connects the
 original and closure criteria to executable evidence.
+
+[Core 0.31 State & Evidence](core-0-31-state-and-evidence.md) documents atomic acceptance, exact evidence reads, normalized state and the incompatible storage cutover.

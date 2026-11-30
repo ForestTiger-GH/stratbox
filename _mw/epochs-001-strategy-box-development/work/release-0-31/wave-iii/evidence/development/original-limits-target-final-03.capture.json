@@ -1,0 +1,56 @@
+{
+  "schema": "stratbox.qualification-capture/1",
+  "command": [
+    "/workspace/scratch/aa1669862b46/venv/bin/python",
+    "scripts/qualification_wave_iii.py",
+    "--map-items",
+    "0",
+    "--journal-record-bytes",
+    "1048576",
+    "--output",
+    "/workspace/scratch/aa1669862b46/evidence/original-limits-target-final-03.json"
+  ],
+  "started_at": "2026-11-30T14:55:32.098268+00:00",
+  "before": {
+    "executable_tree_sha256": "ceee14312b7b8222a832f6aa063519ab773db7cba67201cea145570e983865b9",
+    "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+    "examples_tree_sha256": "152eae4faaeef56f8422382eaf86f5297d9e36d4e53e0569df012bb5ae068174",
+    "git_revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a"
+  },
+  "environment": {
+    "PYTHONPATH": "/workspace/scratch/aa1669862b46/stratbox/src",
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "cpu_affinity_count": 9,
+  "measurement_context": "Shared local qualification host; concurrent captures recorded separately.",
+  "finished_at": "2026-11-30T14:56:00.000699+00:00",
+  "exit_code": 0,
+  "elapsed_wall_seconds": 27.90213697999934,
+  "child_rusage": {
+    "ru_idrss": 0,
+    "ru_inblock": 0,
+    "ru_isrss": 0,
+    "ru_ixrss": 0,
+    "ru_majflt": 0,
+    "ru_maxrss": 83156,
+    "ru_minflt": 36845,
+    "ru_msgrcv": 0,
+    "ru_msgsnd": 0,
+    "ru_nivcsw": 5964,
+    "ru_nsignals": 0,
+    "ru_nswap": 0,
+    "ru_nvcsw": 4469,
+    "ru_oublock": 24,
+    "ru_stime": 0.29825599999999997,
+    "ru_utime": 22.498634
+  },
+  "after": {
+    "executable_tree_sha256": "ceee14312b7b8222a832f6aa063519ab773db7cba67201cea145570e983865b9",
+    "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+    "examples_tree_sha256": "152eae4faaeef56f8422382eaf86f5297d9e36d4e53e0569df012bb5ae068174",
+    "git_revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a"
+  },
+  "source_unchanged": true
+}

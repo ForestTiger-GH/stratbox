@@ -16,14 +16,19 @@ class RefusingJournal(MemoryJournal):
             self.failures+=1
             raise StratboxValueError('journal.record_limit',context={'actual_bytes':2048,'limit_bytes':1024})
         return super().append(**fact)
+    def commit_acceptance(self, **fact):
+        if fact.get('kind', 'acceptance.committed') == self.kind:
+            self.failures += 1
+            raise StratboxValueError('journal.record_limit', context={'actual_bytes':2048,'limit_bytes':1024})
+        return super().commit_acceptance(**fact)
 
 
-def test_real_journal_limit_reports_exact_bytes_or_a_bounded_preflight_lower_bound():
+def test_real_journal_limit_reports_the_exact_compact_event_size():
     journal = MemoryJournal(max_record_bytes=64)
     with pytest.raises(StratboxValueError) as failure:
         journal.append(kind='fixture.large',run_id='run',data={'value':'x'*128})
     assert failure.value.code=='journal.record_limit'
-    assert failure.value.context['observed_minimum_bytes']>64
+    assert failure.value.context['actual_bytes']>64
     assert failure.value.context['limit_bytes']==64
     assert failure.value.context['event_kind']=='fixture.large'
     with pytest.raises(StratboxValueError) as serialized:
@@ -33,7 +38,7 @@ def test_real_journal_limit_reports_exact_bytes_or_a_bounded_preflight_lower_bou
 
 
 def test_journal_failure_preserves_primary_size_limit_in_emergency_diagnostics():
-    journal=RefusingJournal('output.accepted')
+    journal=RefusingJournal('acceptance.committed')
     with StrategyBox(journal=journal) as box:
         with box.invoke('command.material.inspect',inputs={'material':Material(b'original')}) as result:
             assert result.outcome=='failed' and not result.outputs

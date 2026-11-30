@@ -35,11 +35,13 @@ def test_source_dataset_acceptance_precedes_notification_and_unknown_delivery_ne
         assert result.outcome == "succeeded", result.diagnostics
         dataset = result.output("dataset")
         facts = box.session.journal.read(run_id=result.run_id)
-        accepted = tuple(fact for fact in facts if fact.kind == "output.accepted" and fact.output_name == "dataset")
+        accepted = tuple(fact for fact in facts if fact.kind == "acceptance.committed"
+            and any(member['output_name'] == 'dataset'
+                for member in box.session.journal.acceptance_records(fact)))
         assert accepted and any(fact.kind == "scope.completed" for fact in facts)
         notification = box.invoke("command.notification.prepare",
             inputs={"page": box.session.journal.read_page(run_id=result.run_id)},
-            parameters={"selector": {"run_id": result.run_id, "kind": "output.accepted",
+            parameters={"selector": {"run_id": result.run_id, "kind": "acceptance.committed",
                 "output_name": "dataset", "scope_id": accepted[0].scope_id}}, timeout=10)
         intent, = notification.output("intents")
         assert intent["payload"]["run_id"] == result.run_id

@@ -14,4 +14,7 @@ class _WorkGeneration:
     state: str = 'running'
     cancel: Event = field(default_factory=Event)
     consumers: set = field(default_factory=set)
+    authority_queries: dict = field(default_factory=dict)
+    persistent_authority_read: bool = False
+    joinable: bool = True
 

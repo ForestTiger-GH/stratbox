@@ -1,4 +1,4 @@
-"""Each logical callable output has one accepted fact at its own scope."""
+"""Each logical callable output has one member in its scope's committed group."""
 from collections import Counter
 
 from stratbox.actions.catalog import standard_action_catalog
@@ -12,7 +12,9 @@ def test_compiled_command_emits_one_output_fact_including_completed_reuse():
             result=box.invoke('command.value.encode',inputs={'value':7})
             assert result.outcome=='succeeded',result.diagnostics
             accepted=[fact for fact in box.session.journal.read(run_id=result.run_id)
-                if fact.kind=='output.accepted' and fact.scope_id=='root' and fact.output_name=='representation']
+                if fact.kind=='acceptance.committed' and fact.scope_id=='root'
+                and any(record['output_name']=='representation'
+                    for record in box.session.journal.acceptance_records(fact))]
             assert len(accepted)==1
             assert accepted[0].command_id=='command.value.encode'
 
@@ -31,6 +33,8 @@ def test_nested_composite_outputs_keep_their_own_single_fact():
             result=box.invoke(outer.id,inputs={'value':7})
             assert result.outcome=='succeeded',result.diagnostics
             accepted=[fact for fact in box.session.journal.read(run_id=result.run_id)
-                if fact.kind=='output.accepted' and fact.output_name=='representation']
+                if fact.kind=='acceptance.committed'
+                and any(record['output_name']=='representation'
+                    for record in box.session.journal.acceptance_records(fact))]
             counts=Counter(fact.scope_id for fact in accepted)
             assert counts=={'root/inner/encode':1,'root/inner':1,'root':1}

@@ -2,13 +2,13 @@
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
-from stratbox.actions.commands._contracts import C, Mapping, P, ProcessingAssessment, ProcessingBasis, ProcessingGoal, ProcessingPolicy, SourceObservation, SourceStateSnapshot, datetime
+from stratbox.actions.commands._contracts import C, Mapping, P, ProcessingAssessment, ProcessingBasis, ProcessingGoal, ProcessingPolicy, SourceObservation, SourceStatePage, datetime
 
 DEFINITION = C(
     'command.processing.assess',
     {
         'goal': P('processing_goal', (ProcessingGoal, Mapping)),
-        'state': P('source_state', SourceStateSnapshot),
+        'state': P('source_state', SourceStatePage),
         'evaluation_time': P('evaluation_time', datetime),
         'candidate': P('candidate', SourceObservation, required=False),
         'basis': P('processing_basis', (ProcessingBasis, Mapping), required=False),

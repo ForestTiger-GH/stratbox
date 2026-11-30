@@ -30,9 +30,9 @@ def test_sdk_retention_journal_lookup_and_pure_work_assessment(tmp_path):
             current = box.invoke('command.source.state.read', inputs={'keys': ('test',), 'stream_id': journal.stream_id})
             assert current.outcome == 'succeeded', current.diagnostics
             snapshot = current.output('state')
-            accepted = next(value for value in snapshot.outputs if value.stage == 'observations')
+            accepted = next(value for value in snapshot.results if value.stage == 'observations')
             assert accepted.persistent and accepted.restore_via == 'command.value.decode'
-            assert accepted.processing_basis == desired_basis
+            assert accepted.basis_identity == fingerprint(desired_basis)
             assert accepted.value_identity == fingerprint(checked.output('dataset'))
             instant = datetime.now(timezone.utc)
             # Availability is explicit evidence; the journal alone does not prove
@@ -40,7 +40,7 @@ def test_sdk_retention_journal_lookup_and_pure_work_assessment(tmp_path):
             policy = ProcessingPolicy(availability=(ReferenceAvailability(
                 retained_reference_identity(accepted.retained_reference), instant, 'available'),))
             decision = box.invoke('command.processing.assess', inputs={
-                'goal': ProcessingGoal(accepted.key, (ProcessingRequirement('observations', fingerprint(desired_basis)),)),
+                'goal': ProcessingGoal(next(link.key for link in snapshot.matching_links if link.accepted_value_id == accepted.accepted_value_id), (ProcessingRequirement('observations', fingerprint(desired_basis)),)),
                 'state': snapshot, 'policy': policy, 'evaluation_time': instant})
             assert decision.outcome == 'succeeded', decision.diagnostics
             assert decision.output('assessment').no_work

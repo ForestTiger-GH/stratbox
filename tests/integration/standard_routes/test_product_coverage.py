@@ -33,15 +33,15 @@ def test_partial_product_retention_requires_explicit_partial_acceptance(tmp_path
             lookup = box.invoke("command.source.state.read", inputs={"keys": ("test",), "stream_id": journal.stream_id})
             assert lookup.outcome == "succeeded", lookup.diagnostics
             snapshot = lookup.output("state")
-            output = next(value for value in snapshot.outputs if value.stage == "representation"
+            output = next(value for value in snapshot.results if value.stage == "representation"
                 and value.action_id == "command.product.render")
-            assert output.persistent and not output.assessment.complete
+            assert output.persistent and output.assessment_complete is False
             now = datetime.now(timezone.utc)
             policy = ProcessingPolicy(availability=(ReferenceAvailability(
                 retained_reference_identity(output.retained_reference), now, "available"),))
             def assess(allow_partial):
                 checked = box.invoke("command.processing.assess", inputs={
-                    "goal": ProcessingGoal(output.key, (ProcessingRequirement("representation", output.basis_identity,
+                    "goal": ProcessingGoal(next(link.key for link in snapshot.matching_links if link.accepted_value_id == output.accepted_value_id), (ProcessingRequirement("representation", output.basis_identity,
                         allow_partial=allow_partial),)), "state": snapshot, "policy": policy, "evaluation_time": now})
                 assert checked.outcome == "succeeded", checked.diagnostics
                 return checked.output("assessment")

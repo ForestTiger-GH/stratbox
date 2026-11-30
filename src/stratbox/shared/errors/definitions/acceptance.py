@@ -2,6 +2,9 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
+    ErrorDefinition('acceptance.commit_unknown', ErrorCategory.OBSERVABILITY, 'Acceptance commit unresolved', 'The exact atomic acceptance commitment could not be resolved after an interrupted response. Its outputs remain unavailable until the canonical ledger establishes the outcome.', 'stratbox.core.observability.facts', default_retry=RetryAdvice.RECONCILE_FIRST),
+    ErrorDefinition('acceptance.commit_conflict', ErrorCategory.OBSERVABILITY, 'Acceptance commit content conflict', 'A commit identifier was presented with different immutable members or occurrence metadata.', 'stratbox.core.observability.facts', default_retry=RetryAdvice.NEVER),
+    ErrorDefinition('acceptance.exact_use_required', ErrorCategory.VALIDATION, 'Exact accepted use required', 'The selected result has no unique committed accepted use. Select an exact member reference before requesting historical authority.', 'stratbox.core.execution.results'),
     ErrorDefinition('acceptance.assessment_required', ErrorCategory.VALIDATION, 'Assessment required', 'The required typed assessment is absent; the produced value cannot establish its acceptance evidence.', 'stratbox.actions.model.contracts', context_schema={}),
     ErrorDefinition('acceptance.coherent_outputs_missing', ErrorCategory.VALIDATION, 'Coherent outputs missing', 'A coherent output group is incomplete. The scope cannot be accepted until every required member is available.', 'stratbox.actions.model.contracts', context_schema={'outputs': ContextField('references', required=True, max_items=64)}),
     ErrorDefinition('acceptance.collection_element_type_mismatch', ErrorCategory.VALIDATION, 'Collection element type mismatch', 'A collection contains a value outside its declared element contract.', 'stratbox.actions.model.contracts', context_schema={}),

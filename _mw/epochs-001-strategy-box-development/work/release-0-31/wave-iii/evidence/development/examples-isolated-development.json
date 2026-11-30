@@ -1,0 +1,392 @@
+{
+  "schema": "stratbox.wave-iii-example-qualification/1",
+  "status": "failed_or_incomplete",
+  "phase": "development_diagnostic",
+  "started_at": "2026-11-30T14:14:09.252870+00:00",
+  "finished_at": "2026-11-30T14:15:17.224480+00:00",
+  "runtime_root": "/workspace/scratch/aa1669862b46/qualification-fixes/src",
+  "fixtures": {
+    "original.txt": {
+      "bytes": 32,
+      "sha256": "61212fa775b9c2da3d74b2352c95e9725c3bdf7f0df44140edfff9efe9bfe9b1"
+    },
+    "simple.xlsx": {
+      "bytes": 4887,
+      "sha256": "c23b958879ef2cf74b40889a5f5d310bfa1500b52f224c5fc1e348b6a9ac1f7a"
+    },
+    "fns.json": {
+      "bytes": 26613,
+      "sha256": "8535bda8b4eba126556daf378684e11ecbbeb8698eb1199af9eee7c243f463ae"
+    },
+    "minfin.xlsx": {
+      "bytes": 5021,
+      "sha256": "9de3487fa779953e22eed4be961ce8569d9712dc6683a740f771e09dc65410a8"
+    },
+    "kep2.xlsx": {
+      "bytes": 14635,
+      "sha256": "2028caa2cd0112923bb69b67a2c82d502580259f02a7944c292a1cb7109c30c6"
+    },
+    "actions.json": {
+      "bytes": 196,
+      "sha256": "04def109eadc7dea95843eee0b2aed36c604204272612dc572569cf80687a554"
+    }
+  },
+  "cases": [
+    {
+      "example": "examples/typed_overlay.py",
+      "scope": "Self-contained successful and typed rejected SDK calls.",
+      "exit_code": 0,
+      "seconds": 5.003037147998839,
+      "arguments": [],
+      "example_source": {
+        "bytes": 2475,
+        "sha256": "c5b73432dbf203f1ebe13d00282de80cf1cfd20b20d24b58fd3c695594861682"
+      },
+      "log": "typed_overlay.py.log",
+      "summary": "Selected action: command.example.scale\nExpected errors: ['example.scale.negative']\nPlan status: {'integrity': 'verified', 'catalog': 'selected', 'admission': 'pending', 'execution': 'not_observed'}\ncommand.example.scale: succeeded\nAccepted output: 6\nPlan status: {'integrity': 'verified', 'catalog': 'selected', 'admission': 'pending', 'execution': 'not_observed'}\ncommand.example.scale: failed\n\nERROR example.scale.negative: A nonnegative value is required\nDiagnostic: 3d4e2155f05646a39ce9a72b102b23a1\nAction: command.example.scale\nScope: root\nTask: root\nStage: execution\nContext: {\"value\": -1}\nRetry: after_correction\nSelected meaning: Scaling requires a nonnegative input. Correct the supplied integer and prepare the request again.\nAdmitted context: {'value': -1}\nRetained occurrence: 3d4e2155f05646a39ce9a72b102b23a1\n",
+      "error": ""
+    },
+    {
+      "example": "examples/frg_portable_route.py",
+      "scope": "Self-contained synthetic workbook with exact decimal token and portable replay.",
+      "exit_code": 0,
+      "seconds": 3.8819364930004667,
+      "arguments": [],
+      "example_source": {
+        "bytes": 2724,
+        "sha256": "0d63eeef61307b9e6becf2539b6f636de276c7e8e6010ac9a5b04e73262dfaf5"
+      },
+      "log": "frg_portable_route.py.log",
+      "summary": "{'synthetic_observations': 1, 'dataset_identity': '54e920bca03b995796806efcad2149206e721dde12ef6c0d48bb68aa54a1cbcb', 'physical_identity': '9b0ec4dd78a36166ce6ad42d8beb9c8445b79928240db36897080248272b12fe', 'rendered_bytes': 680}\n",
+      "error": ""
+    },
+    {
+      "example": "examples/rosstat_originals_offline.py",
+      "scope": "Synthetic HTML/PDF, local retention and an in-memory notification channel; no live publication claim.",
+      "exit_code": 0,
+      "seconds": 3.4090597559988964,
+      "arguments": [],
+      "example_source": {
+        "bytes": 3366,
+        "sha256": "039998a2ecf8d0a43ed913e658e1b0950106553e1dc1f8e9a5bf7a6b032985d2"
+      },
+      "log": "rosstat_originals_offline.py.log",
+      "summary": "{'assessment': 'first_seen', 'inventory': 'unknown', 'stored': '1d3eb6322edb53d3304840c944b174dcf4f16481bc9b2e3c381484ce0bdfc8a4', 'offline_notifications': 1}\n",
+      "error": ""
+    },
+    {
+      "example": "examples/universal_storage_flow.py",
+      "scope": "Exact supplied binary bytes retained and read back.",
+      "exit_code": 0,
+      "seconds": 3.107342515999335,
+      "arguments": [
+        "/tmp/stratbox-example-qualification-jjik9zhp/original.txt",
+        "--root",
+        "/tmp/stratbox-example-qualification-jjik9zhp/universal-output"
+      ],
+      "example_source": {
+        "bytes": 1052,
+        "sha256": "cde1ce4389239b58ae41ddb29f60858d3627f4e9b0d7deec2144d57e7f85f58e"
+      },
+      "log": "universal_storage_flow.py.log",
+      "summary": "ImmutableMaterialRef(location='objects/61212fa775b9c2da3d74b2352c95e9725c3bdf7f0df44140edfff9efe9bfe9b1', identity=ByteIdentity(sha256='61212fa775b9c2da3d74b2352c95e9725c3bdf7f0df44140edfff9efe9bfe9b1', size=32), provider_id='local.files', lineage=(), guarantee='immutable_content', accepted_value_id=None, effect_id='61fad6f090a640646e5552f64322fdde4bf734b0b451fe26356fbdd92370466f', provider_scope='d1ed5ca1aad980735304ec0e832e5191dc8077f44c9aa3a3d057361a12b1531b', source_uses=(), metadata=mappingproxy({'media_type': 'application/octet-stream', 'charset': None, 'source_id': None}), assessment=None)\n",
+      "error": ""
+    },
+    {
+      "example": "examples/ioapi_read_excel_example.py",
+      "scope": "Three-row supplied XLSX, default sheet.",
+      "exit_code": 1,
+      "seconds": 0.12343596499886189,
+      "arguments": [
+        "--path",
+        "/tmp/stratbox-example-qualification-jjik9zhp/simple.xlsx"
+      ],
+      "example_source": {
+        "bytes": 1055,
+        "sha256": "7fd45eb481aa267813be969f0b1c8fd723e1218243e301db7b3df1023de034d2"
+      },
+      "log": "ioapi_read_excel_example.py.log",
+      "summary": "",
+      "error": "Traceback (most recent call last):\n  File \"<string>\", line 11, in <module>\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/workspace/scratch/aa1669862b46/qualification-fixes/examples/ioapi_read_excel_example.py\", line 37, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/workspace/scratch/aa1669862b46/qualification-fixes/examples/ioapi_read_excel_example.py\", line 26, in main\n    print(f\"INFO: providers source = {providers.source}\")\n                                      ^^^^^^^^^^^^^^^^\nAttributeError: 'Providers' object has no attribute 'source'\n"
+    },
+    {
+      "example": "examples/ioapi_write_excel_example.py",
+      "scope": "Local three-row XLSX output.",
+      "exit_code": 1,
+      "seconds": 0.42148771400025,
+      "arguments": [
+        "--out",
+        "/tmp/stratbox-example-qualification-jjik9zhp/ioapi-output.xlsx"
+      ],
+      "example_source": {
+        "bytes": 1029,
+        "sha256": "df1da3bb6693169e1d40b30d22173aad8b0e6092bb4eccaa8ad0b98f94052e95"
+      },
+      "log": "ioapi_write_excel_example.py.log",
+      "summary": "",
+      "error": "Traceback (most recent call last):\n  File \"<string>\", line 11, in <module>\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/workspace/scratch/aa1669862b46/qualification-fixes/examples/ioapi_write_excel_example.py\", line 43, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/workspace/scratch/aa1669862b46/qualification-fixes/examples/ioapi_write_excel_example.py\", line 27, in main\n    print(f\"INFO: providers source = {providers.source}\")\n                                      ^^^^^^^^^^^^^^^^\nAttributeError: 'Providers' object has no attribute 'source'\n"
+    },
+    {
+      "example": "examples/pandas_read_excel_example.py",
+      "scope": "Three-row supplied XLSX through pandas.",
+      "exit_code": 0,
+      "seconds": 0.444707731001472,
+      "arguments": [
+        "--path",
+        "/tmp/stratbox-example-qualification-jjik9zhp/simple.xlsx"
+      ],
+      "example_source": {
+        "bytes": 981,
+        "sha256": "b69334001f6b0b9ef0e9d0ee1dddb7569427df00828f495bf71553d823056906"
+      },
+      "log": "pandas_read_excel_example.py.log",
+      "summary": "INFO: read ok rows=3 cols=2\nINFO: head:\n A     B\n 1   one\n 2   two\n 3 three\n",
+      "error": ""
+    },
+    {
+      "example": "examples/pandas_write_excel_example.py",
+      "scope": "Local three-row XLSX through pandas.",
+      "exit_code": 0,
+      "seconds": 0.4106084249997366,
+      "arguments": [
+        "--out",
+        "/tmp/stratbox-example-qualification-jjik9zhp/pandas-output.xlsx"
+      ],
+      "example_source": {
+        "bytes": 940,
+        "sha256": "ee2da74982046be0c184a2c89482976b86484fec50b2f9a3666ad32c2c19f975"
+      },
+      "log": "pandas_write_excel_example.py.log",
+      "summary": "INFO: write ok path=/tmp/stratbox-example-qualification-jjik9zhp/pandas-output.xlsx rows=3 cols=2\n",
+      "error": ""
+    },
+    {
+      "example": "examples/action_session.py",
+      "scope": "Synthetic complete FNS SME publication in a prepared cascade.",
+      "exit_code": 0,
+      "seconds": 4.360945737000293,
+      "arguments": [
+        "/tmp/stratbox-example-qualification-jjik9zhp/fns.json",
+        "--issue",
+        "2026-11-10"
+      ],
+      "example_source": {
+        "bytes": 1409,
+        "sha256": "3a20c05d593d4a018cb40952337566d92d5d362172c84ad287f8b4890f529806"
+      },
+      "log": "action_session.py.log",
+      "summary": "['scenario.analysis.prepare', 'scenario.release.publish', 'scenario.series.refresh']\n{'run_id': '51f058e3e997400fbb6dc4d4503ec349', 'tasks': {'root/member0/extract/extract/decode': 'succeeded', 'root/member0/extract/extract/select': 'succeeded', 'root/member0/extract/extract/interpret': 'succeeded', 'root/member0/extract/extract/validate': 'succeeded', 'root/results': 'succeeded'}, 'scopes': {'root/member0/extract/extract/decode': 'succeeded', 'root/member0/extract/extract/select': 'succeeded', 'root/member0/extract/extract/interpret': 'succeeded', 'root/member0/extract/extract/validate': 'succeeded', 'root/member0/extract/extract': 'succeeded', 'root/member0/extract': 'succeeded', 'root/member0': 'succeeded', 'root': 'succeeded'}, 'done': True, 'action_id': 'cascade.sources.refresh', 'intent_id': 'b4fddb987b5c2b55ec81b21d152b6704c69a646f108cf2001e44ff10bba76fb0', 'plan_identity': 'be8d37d0f261517046cd4840fc5f5e94d64b69856adbe80cfda1ee5ee4c1ecc1', 'catalog_identity': '7389ebf23d20b10fb83bfa95223fb18006c7c3133abde0b32d78f83d294ffeb1', 'binding_id': '0def597b6bab19bf1f5358c2d10778e2c1001822a93dd52a98a2fcecbe201d3f', 'resources': {'cells': 27061, 'decoded_bytes': 26613, 'input_bytes': 634019, 'objects': 100, 'output_bytes': 925161}, 'waiting_tickets': {}}\ncascade.sources.refresh: succeeded\n[804]\n",
+      "error": ""
+    },
+    {
+      "example": "examples/source_route.py",
+      "scope": "Synthetic complete FNS SME publication through the standard scenario.",
+      "exit_code": 0,
+      "seconds": 4.36776468700009,
+      "arguments": [
+        "fns.sme",
+        "/tmp/stratbox-example-qualification-jjik9zhp/fns.json",
+        "--issue",
+        "2026-11-10"
+      ],
+      "example_source": {
+        "bytes": 1749,
+        "sha256": "e00e0bf26990a2576a2167682ea4a335349c25194c28cc59f11663f636a5b07d"
+      },
+      "log": "source_route.py.log",
+      "summary": "succeeded ()\nfns.sme 2026-11-10 804 018a96487b68728ce22db197bf78aa4bc533db826d1e4d30ce7037c5aca7d794\n",
+      "error": ""
+    },
+    {
+      "example": "examples/fns_portable_route.py",
+      "scope": "FNS original, exact observations, portable dataset and rendered artifact.",
+      "exit_code": 0,
+      "seconds": 15.434541489001276,
+      "arguments": [
+        "/tmp/stratbox-example-qualification-jjik9zhp/fns.json",
+        "2026-11-10",
+        "/tmp/stratbox-example-qualification-jjik9zhp/fns-output",
+        "--series",
+        "fns.sme"
+      ],
+      "example_source": {
+        "bytes": 4088,
+        "sha256": "84d34ac0319d5a8c4b7bf7185fa4c465d72955ec31c405c532eabcc6305b9c0b"
+      },
+      "log": "fns_portable_route.py.log",
+      "summary": "Source: originals/8535bda8b4eba126556daf378684e11ecbbeb8698eb1199af9eee7c243f463ae\nRetained dataset: datasets/45e07306adc28891ec1741cd581cb0e8a01daf4bc31a5612276c56d2dab12686\nProduct: exports/55f0b141881da90ee5935aa736705a8642191c3572dd6468cc7789982af20ca7\nObservations: 804 coverage: partial\n",
+      "error": ""
+    },
+    {
+      "example": "examples/minfin_portable_route.py",
+      "scope": "Synthetic six-observation budget, portable history and rendered artifact.",
+      "exit_code": 0,
+      "seconds": 3.6734997530002147,
+      "arguments": [
+        "/tmp/stratbox-example-qualification-jjik9zhp/minfin.xlsx",
+        "2026-11-01",
+        "/tmp/stratbox-example-qualification-jjik9zhp/minfin-output"
+      ],
+      "example_source": {
+        "bytes": 3989,
+        "sha256": "4553046d19b405668e7bbe18952bdcab484c1fcb1a790b4496086c8afcb0058c"
+      },
+      "log": "minfin_portable_route.py.log",
+      "summary": "Source: originals/9de3487fa779953e22eed4be961ce8569d9712dc6683a740f771e09dc65410a8\nRetained dataset: datasets/518950fa80b28dc08050e2faaa13b79102b21e6441ddf0951f469182df837419\nProduct: exports/098923dfa6e3b69d77e6bb90de17c654cb99b6a08d8e86d286006ca7ecf1e42c\nObservations: 6 coverage: complete\n",
+      "error": ""
+    },
+    {
+      "example": "examples/rosstat_kep2_offline.py",
+      "scope": "Explicit synthetic KEP2 fixture through retained physical/data/view/product stages.",
+      "exit_code": 0,
+      "seconds": 44.233509241999855,
+      "arguments": [
+        "--source",
+        "/tmp/stratbox-example-qualification-jjik9zhp/kep2.xlsx",
+        "--issue",
+        "2025-01",
+        "--output-root",
+        "/tmp/stratbox-example-qualification-jjik9zhp/kep2-output"
+      ],
+      "example_source": {
+        "bytes": 3209,
+        "sha256": "a08ae07878f6471cbc063b22229a70498686f4c50ab031b36c0f375990bbe146"
+      },
+      "log": "rosstat_kep2_offline.py.log",
+      "summary": "{'source_sha256': '2028caa2cd0112923bb69b67a2c82d502580259f02a7944c292a1cb7109c30c6', 'physical_sheets': 9, 'selected_values': 1054, 'monthly_values': 744, 'artifact': 'products/1726c9a2336eabf66ecbe793a6d37fa058fa417ecec0cda4a03225b7cb140704'}\n",
+      "error": ""
+    },
+    {
+      "example": "examples/frg_scan_example.py",
+      "scope": "Explicit directory with an unknown file; no unsupported publisher recognition inferred.",
+      "exit_code": 0,
+      "seconds": 3.3064813029996003,
+      "arguments": [
+        "/tmp/stratbox-example-qualification-jjik9zhp/scan"
+      ],
+      "example_source": {
+        "bytes": 1407,
+        "sha256": "1e75c103a60cf63214f6db202a38f6dabac793864c65175f8af20b3c08c9a264"
+      },
+      "log": "frg_scan_example.py.log",
+      "summary": "Inventory qualifications: ['delivered_inventory_scope', 'filename_attribution']\nfrg.express.issuance partial ()\nfrg.express.issuance_cards partial ()\nfrg.express.issuance_weekly partial ()\nfrg.express.passives partial ()\nfrg.express.portfolios partial ()\nfrg.rbm.portfolios_q partial ()\nfrg.rbm.volumes_cards_q partial ()\nfrg.rbm.volumes_q partial ()\nfrg.regional.issuance partial ()\nfrg.regional.issuance_cards partial ()\nfrg.regional.issuance_mortgage partial ()\nfrg.regional.portfolios partial ()\nfrg.regional.portfolios_mortgage partial ()\nfrg.special.mortgage_refinancing partial ()\n",
+      "error": ""
+    },
+    {
+      "example": "examples/frg_cleanup_example.py",
+      "scope": "Preview one exact explicitly supplied move within a temporary owner directory.",
+      "exit_code": 1,
+      "seconds": 3.0567737160017714,
+      "arguments": [
+        "/tmp/stratbox-example-qualification-jjik9zhp/maintenance",
+        "--actions",
+        "/tmp/stratbox-example-qualification-jjik9zhp/actions.json"
+      ],
+      "example_source": {
+        "bytes": 2594,
+        "sha256": "bf8efe53a7042d70b5c7d6b7adee146b1b7e3508531c9b7a9d05968ecb8bc164"
+      },
+      "log": "frg_cleanup_example.py.log",
+      "summary": "",
+      "error": "Traceback (most recent call last):\n  File \"<string>\", line 11, in <module>\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/workspace/scratch/aa1669862b46/qualification-fixes/examples/frg_cleanup_example.py\", line 56, in <module>\n    main()\n  File \"/workspace/scratch/aa1669862b46/qualification-fixes/examples/frg_cleanup_example.py\", line 41, in main\n    plan = required(box.invoke(\"command.material.maintenance_plan\", inputs={\"inventory\": inventory},\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aa1669862b46/qualification-fixes/examples/frg_cleanup_example.py\", line 20, in required\n    raise RuntimeError(result.diagnostics)\nRuntimeError: (Diagnostic(code='maintenance.same_directory_required', location=DiagnosticLocation(action_id='command.material.maintenance_plan', run_id='f7527fff57d645a78b4b3033c0c056cb', scope_id='root', task_id='root', attempt_id='d13f8a29dd934965a974828248514f87:1', physical_work_id='d13f8a29dd934965a974828248514f87', stage='execution', intent_id='128078a1185c4f9c8fdaa0f36d05ff3254de215251d2decfa239c2decf4d62ef'), severity=<Severity.ERROR: 'error'>, context=mappingproxy({}), cause_refs=(), evidence_ref=None, retry_advice=<RetryAdvice.AFTER_CORRECTION: 'after_correction'>, safe_message=\"The same directory required condition is established by _normalize_actions when operation == 'move' and Path(source).parent != Path(destination).parent.\", diagnostic_id='41e9fe8270e64ba2b13c0cd83fcdb86b', safe_cause=SafeCauseSnapshot(exception_type='ExecutionFailure', origin='stratbox.core.maintenance:_normalize_actions'), omitted_context_fields=0),)\n"
+    },
+    {
+      "example": "examples/cbr_sors_restoration.py",
+      "scope": "Explicit synthetic ten-source bundle through the actual retained-input SORS CLI.",
+      "exit_code": 1,
+      "seconds": 4.04788089000067,
+      "arguments": [
+        "--resume-input",
+        "/tmp/stratbox-example-qualification-jjik9zhp/sors-source.json",
+        "--as-of",
+        "2026-06-01",
+        "--output-dir",
+        "/tmp/stratbox-example-qualification-jjik9zhp/sors-output"
+      ],
+      "example_source": {
+        "bytes": 4774,
+        "sha256": "432411f00b363ace6fd10b2e5c7e0d43c20b943256976a0993a59168298f7007"
+      },
+      "log": "cbr_sors_restoration.py.log",
+      "summary": "",
+      "error": "iagnostic(code='execution.dependency_failed', location=DiagnosticLocation(action_id='command.observations.assemble', run_id='28d7e0bb170040b98bffeec70cf336a9', scope_id='root/assemble', task_id='root/assemble', attempt_id=None, physical_work_id=None, stage='dependency', intent_id='05d5baffac78e2b3eabb1de73fa21c83bf691ddbdffe2e3260f49b53a7b65aa9'), severity=<Severity.ERROR: 'error'>, context=mappingproxy({}), cause_refs=('c25f4a886d234747a78d6e890790ac33',), evidence_ref=None, retry_advice=<RetryAdvice.AFTER_CORRECTION: 'after_correction'>, safe_message=\"The dependency failed condition is established by ExecutionService._ready when not collection and (not cancelled_structure) and any((dep.state in {'failed', 'cancelled', 'blocked', 'unknown'} for dep in deps)).\", diagnostic_id='11453039ca574e3c8fb63bc0544a1f6a', safe_cause=SafeCauseSnapshot(exception_type='ExecutionFailure', origin=None), omitted_context_fields=0), Diagnostic(code='acceptance.required_obligation_failed', location=DiagnosticLocation(action_id='operation.constraints.restore', run_id='28d7e0bb170040b98bffeec70cf336a9', scope_id='root', task_id=None, attempt_id=None, physical_work_id=None, stage='acceptance', intent_id='05d5baffac78e2b3eabb1de73fa21c83bf691ddbdffe2e3260f49b53a7b65aa9'), severity=<Severity.ERROR: 'error'>, context=mappingproxy({'outcome': 'blocked'}), cause_refs=('c25f4a886d234747a78d6e890790ac33',), evidence_ref=None, retry_advice=<RetryAdvice.AFTER_CORRECTION: 'after_correction'>, safe_message='A required child action or effect obligation did not succeed. Referenced cause occurrences retain its primary failure.', diagnostic_id='d53eee1d6c064a3cb660eca1a9d05330', safe_cause=None, omitted_context_fields=2), Diagnostic(code='acceptance.required_obligation_failed', location=DiagnosticLocation(action_id='operation.constraints.restore', run_id='28d7e0bb170040b98bffeec70cf336a9', scope_id='root', task_id=None, attempt_id=None, physical_work_id=None, stage='acceptance', intent_id='05d5baffac78e2b3eabb1de73fa21c83bf691ddbdffe2e3260f49b53a7b65aa9'), severity=<Severity.ERROR: 'error'>, context=mappingproxy({'outcome': 'blocked'}), cause_refs=('fbdf555322c54c2dafb5ae3c2befaa8d',), evidence_ref=None, retry_advice=<RetryAdvice.AFTER_CORRECTION: 'after_correction'>, safe_message='A required child action or effect obligation did not succeed. Referenced cause occurrences retain its primary failure.', diagnostic_id='71569fe95ed14cb0a11a64dab3ef3231', safe_cause=None, omitted_context_fields=2))\n"
+    },
+    {
+      "example": "examples/selective_originals.py",
+      "scope": "Actual offline exported function, via tests/integration/standard_routes/test_selective_collector_example.py",
+      "exit_code": 0,
+      "example_source": {
+        "bytes": 11186,
+        "sha256": "ba97f2e6210e8f6d102bb0134b45a3e3d673b00bdb7885b427e88b6e37c6b5ee"
+      },
+      "junit": "selective-examples.xml",
+      "log": "selective-examples.log"
+    },
+    {
+      "example": "examples/selective_form_exports.py",
+      "scope": "Actual offline exported function, via tests/integration/standard_routes/test_selective_form_exports_example.py",
+      "exit_code": 0,
+      "example_source": {
+        "bytes": 10890,
+        "sha256": "4da99e6bc8a8e6a6d661b2710272b3678b0ee9d179a732008720a260fed54b0e"
+      },
+      "junit": "selective-examples.xml",
+      "log": "selective-examples.log"
+    }
+  ],
+  "missing_examples": [],
+  "artifact_byte_digests": {
+    "universal-output/objects/61212fa775b9c2da3d74b2352c95e9725c3bdf7f0df44140edfff9efe9bfe9b1": {
+      "bytes": 32,
+      "sha256": "61212fa775b9c2da3d74b2352c95e9725c3bdf7f0df44140edfff9efe9bfe9b1"
+    },
+    "fns-output/exports/55f0b141881da90ee5935aa736705a8642191c3572dd6468cc7789982af20ca7": {
+      "bytes": 169879,
+      "sha256": "55f0b141881da90ee5935aa736705a8642191c3572dd6468cc7789982af20ca7"
+    },
+    "fns-output/datasets/45e07306adc28891ec1741cd581cb0e8a01daf4bc31a5612276c56d2dab12686": {
+      "bytes": 418775,
+      "sha256": "45e07306adc28891ec1741cd581cb0e8a01daf4bc31a5612276c56d2dab12686"
+    },
+    "fns-output/originals/8535bda8b4eba126556daf378684e11ecbbeb8698eb1199af9eee7c243f463ae": {
+      "bytes": 26613,
+      "sha256": "8535bda8b4eba126556daf378684e11ecbbeb8698eb1199af9eee7c243f463ae"
+    },
+    "minfin-output/exports/098923dfa6e3b69d77e6bb90de17c654cb99b6a08d8e86d286006ca7ecf1e42c": {
+      "bytes": 2170,
+      "sha256": "098923dfa6e3b69d77e6bb90de17c654cb99b6a08d8e86d286006ca7ecf1e42c"
+    },
+    "minfin-output/datasets/518950fa80b28dc08050e2faaa13b79102b21e6441ddf0951f469182df837419": {
+      "bytes": 6231,
+      "sha256": "518950fa80b28dc08050e2faaa13b79102b21e6441ddf0951f469182df837419"
+    },
+    "minfin-output/originals/9de3487fa779953e22eed4be961ce8569d9712dc6683a740f771e09dc65410a8": {
+      "bytes": 5021,
+      "sha256": "9de3487fa779953e22eed4be961ce8569d9712dc6683a740f771e09dc65410a8"
+    },
+    "kep2-output/products/1726c9a2336eabf66ecbe793a6d37fa058fa417ecec0cda4a03225b7cb140704": {
+      "bytes": 54002,
+      "sha256": "1726c9a2336eabf66ecbe793a6d37fa058fa417ecec0cda4a03225b7cb140704"
+    },
+    "kep2-output/views/61d4c6777df0e7e838d1af93b8d2fde7d987f1cb9a18241a0dd2a693743cfe85": {
+      "bytes": 3650691,
+      "sha256": "61d4c6777df0e7e838d1af93b8d2fde7d987f1cb9a18241a0dd2a693743cfe85"
+    },
+    "kep2-output/observations/71f940750be69a58d883174530350e0bbd3f76e75b5d56cc9a9e48df042267e4": {
+      "bytes": 1601887,
+      "sha256": "71f940750be69a58d883174530350e0bbd3f76e75b5d56cc9a9e48df042267e4"
+    },
+    "kep2-output/physical/4a8cc005bb22fa5d22696924f424ee3504ed5d65ccff67657ef514fc4dca4674": {
+      "bytes": 154954,
+      "sha256": "4a8cc005bb22fa5d22696924f424ee3504ed5d65ccff67657ef514fc4dca4674"
+    },
+    "kep2-output/originals/2028caa2cd0112923bb69b67a2c82d502580259f02a7944c292a1cb7109c30c6": {
+      "bytes": 14635,
+      "sha256": "2028caa2cd0112923bb69b67a2c82d502580259f02a7944c292a1cb7109c30c6"
+    }
+  },
+  "limitations": [
+    "Synthetic fixture scope only; no live publisher or real-source completeness claim.",
+    "This diagnostic does not replace the frozen full-suite and installed distribution gates."
+  ]
+}

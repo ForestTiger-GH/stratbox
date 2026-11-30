@@ -24,7 +24,6 @@ class ExecutionService:
         from stratbox.core.execution.acceptance.scopes import ScopeAcceptance
         from stratbox.core.execution.graph.engine import GraphEngine
         from stratbox.core.execution.runner.invocation import Runner
-        from stratbox.core.runtime.capabilities import available_provider
 
         if observer is not None and not callable(observer):
             raise StratboxTypeError('observation.callback_required')
@@ -35,6 +34,18 @@ class ExecutionService:
         providers.setdefault('notification_state', MemoryNotificationState())
         errors = error_catalog if error_catalog is not None else standard_error_catalog()
         journal = journal if journal is not None else MemoryJournal(settings.event_capacity)
+        required_journal_ports = ('append', 'commit_acceptance', 'resolve_commit',
+            'authority', 'prepare_value', 'retain_prepared', 'release_prepared', 'reserve_work',
+            'release_work', 'bind_source_state', 'read', 'read_page', 'checkpoint',
+            'acceptance_records', 'resolve_fact')
+        if any(not callable(getattr(journal, name, None)) for name in required_journal_ports):
+            raise StratboxTypeError('evidence.provider_unsupported')
+        if 'source_state' not in providers:
+            from stratbox.core.storage.source_state import MemorySourceState
+            bound_state = getattr(journal, 'bound_source_state', None)
+            providers['source_state'] = bound_state if bound_state is not None else MemorySourceState()
+        from stratbox.core.runtime.capabilities import available_provider
+        journal.bind_source_state(available_provider(providers.get('source_state')))
         build = build_identity if build_identity is not None else implementation_identity()
         values = OwnedValues(max_bytes=settings.max_retained_bytes)
         staging = StagedValueStore(directory=settings.staging_directory,
@@ -53,11 +64,13 @@ class ExecutionService:
                 capacity=settings.effect_capacity)
             coordinator.admission = Admission(settings=settings, providers=providers, journal=journal,
                 guard=admission_guard, error_catalog=errors, condition=condition,
-                scheduler=scheduler, retain=coordinator._retain_diagnostic, record=coordinator._fact)
+                scheduler=scheduler, retain=coordinator._retain_diagnostic, record=coordinator._fact,
+                effect_lookup=coordinator.effects.lookup)
             coordinator.acceptance = Acceptance(values=values, condition=condition,
                 worker_local=coordinator._worker_local, settings=settings, record=coordinator._fact,
-                pinned=coordinator._pinned_accepted,
-                source_state=lambda: available_provider(providers.get('source_state')))
+                pinned=coordinator._pinned_accepted, authority=journal.authority,
+                prepare_value=journal.prepare_value, retain_prepared=journal.retain_prepared,
+                release_prepared=journal.release_prepared)
             coordinator.scopes = ScopeAcceptance(values=values, records=coordinator.acceptance.records,
                 record=coordinator._fact, diagnostic=coordinator._scope_diagnostic)
             coordinator.graph = GraphEngine(settings=settings, condition=condition, values=values,
@@ -98,6 +111,8 @@ class ExecutionService:
     def wait_closed(self, timeout=None): return self._coordinator.wait_closed(timeout)
     def close(self, *, wait=True, cancel=False): self._coordinator.close(wait=wait, cancel=cancel)
     def admission_pause(self, *, timeout=None): return self._coordinator.admission_pause(timeout=timeout)
+    def protected_accepted_uses(self, refs): return self._coordinator.protected_accepted_uses(refs)
+    def invalidate_accepted_uses(self, refs): return self._coordinator.invalidate_accepted_uses(refs)
     def resolve_provider(self, role): return self._coordinator.admission.resolve_provider(role)
     def lookup_effect(self, effect_id): return self._coordinator.effects.lookup(effect_id)
     def reconcile_effect(self, effect_id, lookup): return self._coordinator.effects.reconcile(effect_id, lookup)

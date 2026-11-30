@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import fields
 
 from stratbox.shared.data.processing import (ProcessingGoal, ProcessingBasis, ProcessingPolicy,
-    ProcessingDecision, ProcessingAssessment, SourceStateSnapshot, SourceObservation,
+    ProcessingDecision, ProcessingAssessment, SourceStatePage, SourceObservation,
     retained_reference_identity, utc_instant)
 from stratbox.core.storage.source_state.ports import matches
 
@@ -32,15 +32,12 @@ def _typed(value, cls):
     raise StratboxValueError('processing.typed_input_required',context={'subject':cls.__name__})
 
 
-def _material_matches(output, identity):
+def _material_matches(output, identity, links):
     if identity is None:
         return True
     digest = getattr(identity, 'sha256', identity)
-    candidates = set(output.processing_basis)
-    for use in output.source_uses:
-        material = getattr(getattr(use, 'coordinate', None), 'material_identity', None)
-        if material is not None:
-            candidates.add(material.sha256)
+    candidates = {link.material_identity.sha256 for link in links
+        if link.accepted_value_id == output.accepted_value_id and link.material_identity is not None}
     material = getattr(output.retained_reference, 'identity', None)
     if hasattr(material, 'sha256'):
         candidates.add(material.sha256)
@@ -48,15 +45,15 @@ def _material_matches(output, identity):
 
 
 def _qualified(output, *, allow_partial=False):
-    if output.assessment is not None:
-        return output.assessment.complete or allow_partial
+    if output.assessment_complete is not None:
+        return output.assessment_complete or allow_partial
     return output.stage in {'raw', 'representation', 'archive', 'retained', 'delivery'}
 
 
 def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time, observation_cutoff=None):
     """Return required finite actions; all clocks, evidence and policy are inputs."""
     goal, basis, policy = _typed(goal, ProcessingGoal), _typed(basis, ProcessingBasis), _typed(policy, ProcessingPolicy)
-    if not isinstance(state, SourceStateSnapshot):
+    if not isinstance(state, SourceStatePage):
         raise StratboxValueError('processing.state_snapshot_required')
     instant = utc_instant(evaluation_time)
     cutoff = utc_instant(observation_cutoff) if observation_cutoff is not None else instant
@@ -85,7 +82,8 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
             return 'unknown'
         return evidence.status
     original_identity = basis.input_identity or (candidate.material_identity if candidate else None)
-    outputs = [value for value in state.outputs if matches(goal.key, value.key)]
+    accepted_ids = {link.accepted_value_id for link in state.matching_links if matches(goal.key, link.key)}
+    outputs = [value for value in state.results if value.accepted_value_id in accepted_ids]
     decisions = []
     for requirement in goal.requirements:
         wanted_basis = requirement.basis_identity or basis.stages.get(requirement.stage)
@@ -108,12 +106,15 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
                     and (wanted_basis is None or value.basis_identity == wanted_basis)
                     and (goal.selection_identity is None or value.selection_identity == goal.selection_identity)
                     and (requirement.destination_identity is None or value.destination_identity == requirement.destination_identity)
-                    and _material_matches(value, original_identity)
+                    and _material_matches(value, original_identity, state.matching_links)
                     and _qualified(value, allow_partial=requirement.allow_partial)]
         eligible.sort(key=lambda value: (value.accepted_at, value.sequence), reverse=True)
         if requirement.stage not in policy.force_stages:
             selected, uncertain = None, None
             for value in eligible:
+                if not value.effects_complete:
+                    uncertain = value
+                    continue
                 if value.stage == 'delivery':
                     status = availability(destination=requirement.destination_identity or value.destination_identity)
                     if not value.effect_ids or not set(value.effect_ids) <= set(policy.confirmed_effect_ids):
@@ -131,6 +132,9 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
             if selected is not None:
                 decisions.append(decision('reuse', 'requested_result_fulfilled', selected.retained_reference, selected.effect_ids, selected.restore_via))
                 continue
+            if uncertain is not None and not uncertain.effects_complete:
+                decisions.append(decision('reconcile', 'retained_effect_evidence_requires_resolution'))
+                continue
             if uncertain is not None:
                 decisions.append(decision('verify', 'retained_result_availability_unproved', uncertain.retained_reference, uncertain.effect_ids))
                 continue
@@ -140,8 +144,8 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
             ancestors = [value for value in outputs if value.stage == stage and value.persistent and value.retained_reference is not None
                          and (expected_basis is not None or stage in _BYTE_ONLY_STAGES)
                          and (expected_basis is None or value.basis_identity == expected_basis)
-                         and _material_matches(value, original_identity)
-                         and _qualified(value)]
+                         and _material_matches(value, original_identity, state.matching_links)
+                         and _qualified(value) and value.effects_complete]
             for value in sorted(ancestors, key=lambda value: (value.accepted_at, value.sequence), reverse=True):
                 status = availability(value.retained_reference)
                 if status == 'available':

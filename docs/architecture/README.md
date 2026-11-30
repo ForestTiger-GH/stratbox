@@ -27,3 +27,5 @@ Architecture determines which implementation role owns product meaning, interfac
 and the [action/admission LDD](../ldd/action-contracts-and-admission.md) describe
 the core 0.30 path. [Local qualification](../current-how/core-0-30-qualification.md)
 separates executed checks from external deployment qualifications.
+
+- [Canonical state and immutable evidence](state-and-evidence.md) — current acceptance, authority, projection, retention and recovery owners.

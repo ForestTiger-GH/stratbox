@@ -62,7 +62,7 @@ def main():
         notification_page = box.session.journal.read_page(run_id=committed.run_id)
         intents = required(box.invoke("command.notification.prepare", inputs={"page": notification_page},
             parameters={"subscription_id": "offline-originals", "route": "offline-inbox",
-                "selector": {"run_id": committed.run_id, "kind": "output.accepted",
+                "selector": {"run_id": committed.run_id, "kind": "acceptance.committed",
                     "output_name": "reference", "command_id": "command.artifact.commit"}}), "intents")
         for intent in intents:
             required(box.invoke("command.notification.deliver", inputs={"intent": intent}), "receipt")

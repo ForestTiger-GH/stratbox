@@ -6,7 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 import shutil
 import tempfile
-from stratbox.core.storage.checkpoints import json_bytes as _json, metadata as _metadata
+from stratbox.core.storage.checkpoints import json_bytes as _json, metadata as _metadata, fsync_directory
 from stratbox.core.recovery.contracts import RecoveryLimits
 from stratbox.core.recovery.io import _export_remaining, _index_files, _write_json
 from stratbox.core.recovery.checkpoint import _validate_cut
@@ -15,7 +15,7 @@ from stratbox.core.recovery.verification import validate_recovery_package
 
 def export_recovery_package(session, destination, *, timeout=60, limits=None, retained_references=()):
     """Pause admission, drain, commit projection coverage and export a verified cut."""
-    from stratbox.core.observability.journal.stream import FileJournal
+    from stratbox.core.observability.journal import SQLiteJournal
     from stratbox.core.observability.projections.source_state import SourceStateIndex
     from stratbox.core.storage.source_state import SQLiteSourceState
     from stratbox.core.effects.state import FileEffectState
@@ -27,7 +27,7 @@ def export_recovery_package(session, destination, *, timeout=60, limits=None, re
     journal = session.journal
     state, effects = session.resolve_provider('source_state'), session.resolve_provider('effect_state')
     notifications = session.resolve_provider('notification_state') if 'notification_state' in session.providers else None
-    if (not isinstance(journal, FileJournal) or not isinstance(state, SQLiteSourceState)
+    if (not isinstance(journal, SQLiteJournal) or not isinstance(state, SQLiteSourceState)
             or not isinstance(effects, FileEffectState)
             or notifications is not None and not isinstance(notifications, FileNotificationState)):
         raise StratboxValueError('recovery.persistent_local_profile_required')
@@ -59,7 +59,8 @@ def export_recovery_package(session, destination, *, timeout=60, limits=None, re
                     max_bytes=min(remaining, limits.max_file_bytes))
             _validate_cut(owners)
             providers = {role: session.resolve_provider(role) for role in ('filestore', 'datasets') if role in session.providers}
-            dependencies, dependency_bytes = _export_dependencies(temporary, state, effects, providers, retained_references, limits)
+            dependencies, dependency_bytes = _export_dependencies(temporary, state, effects, providers,
+                retained_references, limits, journal=journal)
             if (_metadata(journal.recovery_metadata()) != owners['journal']
                     or _metadata(effects.recovery_metadata()) != owners['effect_state']
                     or _metadata(state.recovery_metadata()) != owners['source_state']
@@ -67,17 +68,19 @@ def export_recovery_package(session, destination, *, timeout=60, limits=None, re
                 raise StratboxValueError('recovery.owner_changed_during_export')
             count, total, index = _index_files(temporary, limits)
             from stratbox import __version__
-            manifest = {'format': 'stratbox.recovery.v2', 'core_version': __version__,
+            manifest = {'format': 'stratbox.recovery.v3', 'core_version': __version__,
                 'created_at': datetime.now(timezone.utc).isoformat(), 'profile': 'local_single_coordinator',
                 'owners': owners, 'files': count, 'bytes': total, 'index_sha256': index.sha256,
                 'index_bytes': index.size, 'dependencies': dependencies, 'dependency_bytes': dependency_bytes,
                 'completeness': 'verified_at_cut', 'restore_effect_policy': 'close_prior_occurrence_namespace',
                 'artifact_policy': 'verify_original_provider_scopes',
+                'guarantee': 'external-dependent' if dependencies else 'self-contained',
                 'limits': _metadata(limits)}
             manifest['package_id'] = sha256(_json(manifest)).hexdigest()
             _write_json(temporary / 'manifest.json', manifest, limits.max_manifest_bytes)
-            validate_recovery_package(temporary, limits=limits)
+            validate_recovery_package(temporary, limits=limits, admitted_types=effects.admitted_types)
             temporary.rename(destination)
+            fsync_directory(destination.parent)
         return manifest
     finally:
         if temporary.exists():

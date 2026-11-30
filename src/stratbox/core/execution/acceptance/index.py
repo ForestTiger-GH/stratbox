@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, time, timedelta
 from decimal import Decimal
 from enum import Enum
@@ -17,6 +17,7 @@ from stratbox.actions.plan.models import ValueRef
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.acceptance.components import MAX_COMPONENT_LINKS, EvidenceScope, component_view
+from stratbox.core.execution.graph.expressions import graph_member
 
 
 class AcceptedIndex(OrderedDict):
@@ -79,7 +80,8 @@ class AcceptedIndex(OrderedDict):
 
 
 def _unique(records):
-    return tuple({(record['id'], record.get('component_identity')): record for record in records}.values())
+    return tuple({(record['id'], record.get('component_identity'), record.get('input_path', '')):
+        record for record in records}.values())
 
 
 def _project_records(records, values, value):
@@ -113,26 +115,87 @@ def _control_literal(value):
     return kind.__module__.startswith('pandas.') and kind.__name__ in {'NAType', 'NaTType'}
 
 
-def _select_records(index, values, run, reference, value):
+_UNSET = object()
+
+
+def _binding_projection(binding, payload, path):
+    """Follow structural membership before selecting an accepted occurrence."""
+    parts = path.split('.') if path else ()
+    for offset, part in enumerate(parts):
+        if isinstance(binding, ValueRef):
+            root = payload if not binding.path else _UNSET
+            return replace(binding, path='.'.join(filter(None,
+                (binding.path, '.'.join(parts[offset:]))))), root
+        binding = graph_member(binding, part)
+        if payload is not _UNSET:
+            payload = graph_member(payload, part)
+    return binding, payload if isinstance(binding, ValueRef) and not binding.path else _UNSET
+
+
+def _graph_projection(root, path):
+    if root is _UNSET or not path:
+        return False
+    try:
+        for part in path.split('.'):
+            root = graph_member(root, part)
+    except (KeyError, ExecutionFailure):
+        return False
+    return True
+
+
+def _provenance_projection(record, identity):
+    """A graph member depends on its parent without inheriting typed proof."""
+    return MappingProxyType({**record, 'component_identity': identity, 'authority': 'none',
+        'source_uses': (), 'source_use_ids': (), 'trusted_source_uses': (),
+        'trusted_source_use_ids': (), 'certificate_ids': (), 'validation_certificates': (),
+        'trusted_validation_certificates': (), 'certificate_dependencies': (), 'components': {}})
+
+
+def _select_records(index, values, run, reference, value, *, projection_root=_UNSET):
     """Return committed uses and rejected ambiguous candidates separately."""
     if isinstance(reference, ValueRef):
-        producer = run.tasks.get(reference.task_id)
-        if producer is None:
-            return (), ()
-        use = producer.output_uses.get(reference.port)
-        if use is None or use.disposition != 'accepted' or use.outcome not in {'succeeded', 'partial'}:
-            return (), ()
-        record = producer.output_records.get(reference.port)
-        if record is not None:
-            # A prepared record is private until the mandatory append succeeds.
-            committed = index.get(record['id'])
-            if committed is None:
+        seen = set()
+        while isinstance(reference, ValueRef):
+            key = (reference.task_id, reference.port, reference.path)
+            if key in seen or len(seen) >= 100000:
+                raise ExecutionFailure('value.input_metadata_limit')
+            seen.add(key)
+            producer = run.tasks.get(reference.task_id)
+            if producer is None:
                 return (), ()
-            return _project_records((committed,), values, value), ()
-        origins = _unique(record for origin in (use.origins or (use.origin,))
-            if origin[4] in {'succeeded', 'partial'} and origin[5] == 'accepted'
-            for record in index.for_origin(origin[:4]))
-        return _project_records(origins, values, value), ()
+            use = producer.output_uses.get(reference.port)
+            if use is None or use.disposition != 'accepted' or use.outcome not in {'succeeded', 'partial'}:
+                return (), ()
+            record = producer.output_records.get(reference.port)
+            if record is not None:
+                # A prepared record is private until the mandatory append succeeds.
+                committed = index.get(record['id'])
+                if committed is None:
+                    return (), ()
+                projected = _project_records((committed,), values, value)
+                root = projection_root if projection_root is not _UNSET else getattr(
+                    producer, 'outputs', {}).get(reference.port, _UNSET)
+                if (not projected and _graph_projection(root, reference.path)
+                        and values.identity(root) == committed['value_identity']
+                        and (identity := values.identity(value)) is not None):
+                    projected = (_provenance_projection(committed, identity),)
+                if reference.path:
+                    projected = tuple(MappingProxyType({**item, 'input_path': reference.path}) for item in projected)
+                return projected, ()
+            bindings = (getattr(producer, 'expansion', None) or {}).get('output_bindings', {})
+            if reference.port in bindings:
+                root = projection_root if projection_root is not _UNSET else getattr(
+                    producer, 'outputs', {}).get(reference.port, _UNSET)
+                try:
+                    reference, projection_root = _binding_projection(bindings[reference.port], root, reference.path)
+                except (KeyError, ExecutionFailure):
+                    return (), ()
+                continue
+            origins = _unique(record for origin in (use.origins or (use.origin,))
+                if origin[4] in {'succeeded', 'partial'} and origin[5] == 'accepted'
+                for record in index.for_origin(origin[:4]))
+            return _project_records(origins, values, value), ()
+        return _select_records(index, values, run, reference, value, projection_root=projection_root)
     if isinstance(reference, Mapping) and isinstance(value, Mapping):
         selected = tuple(_select_records(index, values, run, part, value[name])
             for name, part in reference.items() if name in value)
@@ -248,16 +311,27 @@ class AcceptedSnapshot:
             tuple(sorted(self.explicit)), tuple(sorted(self.ambiguous_values)),
             tuple(sorted(self.ambiguous_source_uses)), tuple(sorted(self.ambiguous_certificates)))
 
-    def verify(self, value, *, field=None, authorities=None, persistent=None):
+    def verify(self, value, *, field=None, authorities=None, persistent=None, accepted_use_ref=None,
+               value_identity=None):
         identity = fingerprint(value)
+        evidence = self.evidence
+        if value_identity is not None:
+            selected = evidence.select(value_identity)
+            if selected is not None:
+                evidence = selected
+            elif self.records:
+                return False
         if field is None:
             if identity in self.ambiguous_values:
                 return False
             names = tuple(name for name, identities in self.value_ids.items() if identity in identities)
             related = _unique(record for name in names for record in self.inputs.get(name, ())
-                if identity in {record['value_identity'], record.get('component_identity')})
+                if identity in {record['value_identity'], record.get('component_identity')}
+                and (value_identity is None or value_identity == record.get('component_identity', record['value_identity'])))
             if related:
-                return all(authorities is None or record['authority'] in authorities for record in related)
+                return (all(authorities is None or record['authority'] in authorities for record in related)
+                    and (accepted_use_ref is None or any(record.get('accepted_use_ref') == accepted_use_ref
+                        for record in related)))
             if self.explicit.intersection(names):
                 return False
         else:
@@ -265,11 +339,18 @@ class AcceptedSnapshot:
             if identity in blocked:
                 return False
             if field == 'trusted_source_use_ids':
-                if identity in self.evidence.sources:
-                    return self.evidence.sources[identity][1]
-            elif identity in self.evidence.certificates:
-                return self.evidence.certificates[identity]
-        return bool(persistent and persistent(identity))
+                if identity in evidence.sources:
+                    return evidence.sources[identity][1] and (accepted_use_ref is None or any(
+                        record.get('accepted_use_ref') == accepted_use_ref and identity in record['trusted_source_use_ids']
+                        for record in evidence.records))
+            elif identity in evidence.certificates:
+                return evidence.certificates[identity] and (accepted_use_ref is None or any(
+                    record.get('accepted_use_ref') == accepted_use_ref
+                    and identity in record.get('trusted_validation_certificates', ())
+                    for record in evidence.records))
+        # A detached value cannot choose a historical producing occurrence by
+        # content equality. Persistent lookup always carries an exact use.
+        return bool(persistent and accepted_use_ref is not None and persistent(value, accepted_use_ref))
 
 
 def snapshot_inputs(index, values, run, task, inputs=None):

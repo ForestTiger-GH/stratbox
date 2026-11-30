@@ -46,9 +46,11 @@ def test_each_boundary_records_exact_inputs_bound_method_and_accepted_output(mat
         value=result.output(output)
         assert fingerprint(value)
         facts=journal.read(run_id=result.run_id)
-        accepted=[fact for fact in facts if fact.kind=="output.accepted" and fact.output_name==output
-            and fact.command_id==identifier and fact.physical_work_id]
-        assert len(accepted)==1 and accepted[0].physical_work_id
+        accepted=[(fact, member) for fact in facts if fact.kind=="acceptance.committed"
+            and fact.command_id==identifier and fact.physical_work_id
+            for member in journal.acceptance_records(fact) if member['output_name']==output]
+        assert len(accepted)==1 and accepted[0][0].physical_work_id
+        assert accepted[0][1]['accepted_use_ref']==result.accepted_use(output)
         assert any(fact.kind=="run.finished" and fact.data["outcome"]=="succeeded" for fact in facts)
         assert result.effects=={}
 
@@ -62,7 +64,9 @@ def test_identical_bytes_under_distinct_asset_contexts_have_different_semantic_w
         assert first.outcome==second.outcome=="succeeded"
         assert first.output("tables").tables==second.output("tables").tables
         assert fingerprint(first.output("tables"))!=fingerprint(second.output("tables"))
-        ids=[next(f.physical_work_id for f in journal.read(run_id=r.run_id) if f.kind=="output.accepted") for r in (first,second)]
+        ids=[next(f.physical_work_id for f in journal.read(run_id=r.run_id)
+            if f.kind=="acceptance.committed" and f.command_id=="command.table.extract")
+            for r in (first,second)]
         assert ids[0]!=ids[1]
 
 

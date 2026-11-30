@@ -1,0 +1,34 @@
+{
+  "artifacts": {
+    "profile-120-final.json": {
+      "bytes": 4346,
+      "sha256": "078a69906d455c12ab4d290563e0e1446f6045fb160fb482ce1ffa0811cbf04e"
+    },
+    "profile-120-final.log": {
+      "bytes": 1581,
+      "sha256": "8320360aa6ad92298aab2bf3a9057108748bf98bb795f54f1f53842b45609252"
+    }
+  },
+  "qualification": {
+    "after": {
+      "executable_tree_sha256": "9107a02b7be1627496870c7ac7f79878ec4ab39bba87d2f09a0b45ffb88d01a3",
+      "implementation_identity": "stratbox:0.31.0:908e7485fb71447a3fc85fafdb06a5e49e0a19084759c7bc34a31d93963be026",
+      "revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a"
+    },
+    "before": {
+      "executable_tree_sha256": "9107a02b7be1627496870c7ac7f79878ec4ab39bba87d2f09a0b45ffb88d01a3",
+      "implementation_identity": "stratbox:0.31.0:908e7485fb71447a3fc85fafdb06a5e49e0a19084759c7bc34a31d93963be026",
+      "revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a"
+    },
+    "command": [
+      "/workspace/scratch/aa1669862b46/venv/bin/python",
+      "/workspace/scratch/aa1669862b46/run_profile_final.py"
+    ],
+    "executable_tree_unchanged": true,
+    "executed_check_count": 11,
+    "finished_at": "2026-11-30T13:26:47.359559+00:00",
+    "passed_check_count": 11,
+    "started_at": "2026-11-30T13:23:39.792225+00:00",
+    "wrapper_sha256": "2d000310030045b77334410945be6bd420ca73db71c6c0c62d59c40c755b1d19"
+  }
+}

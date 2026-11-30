@@ -1,0 +1,348 @@
+{
+  "allocation_tracking": true,
+  "configuration": {
+    "execution": {
+      "max_admitted_plan_bytes": 1073741824,
+      "max_plan_bytes": 1073741824,
+      "max_retained_bytes": 1073741824,
+      "max_workers": 1
+    },
+    "journal": {
+      "max_record_bytes": 16384
+    },
+    "original_journal_defaults": {
+      "max_record_bytes": 1048576,
+      "segment_size": null
+    },
+    "original_source_defaults": {
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_bytes": 536870912,
+      "max_record_bytes": 1048576,
+      "max_records": 1000000
+    },
+    "source_state": {
+      "max_record_bytes": 4096
+    }
+  },
+  "core_pipeline_wall_ms": 281.0659740007395,
+  "cpu_ms": {
+    "system": 3.691,
+    "user": 421.14899999999994
+  },
+  "diagnostics": [],
+  "elapsed_wall_ms": 425.2679150004042,
+  "error": {
+    "code": "source_state.capacity_exhausted",
+    "context": {
+      "current": 0,
+      "dimension": "record_bytes",
+      "limit": 4096,
+      "projected": 6457,
+      "required": 6457
+    },
+    "message": "source_state.capacity_exhausted",
+    "traceback": "Traceback (most recent call last):\n  File \"/workspace/scratch/aa1669862b46/stratbox/scripts/benchmark_state_evidence.py\", line 429, in run_sample\n    checkpoint = SourceStateIndex(state).advance(journal, max_pages=1000, page_limit=128)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/core/observability/projections/source_state.py\", line 136, in advance\n    checkpoint = self.store.apply_page(page, records, authority, links)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/core/storage/source_state/sqlite.py\", line 106, in apply_page\n    self._reserve(row[0] if row else 0, len(encoded.encode()), added=row is None)\n  File \"/workspace/scratch/aa1669862b46/baseline/src/stratbox/core/storage/source_state/sqlite.py\", line 81, in _reserve\n    raise SourceStateCapacityExceeded('record_bytes',current=0,required=new_size,limit=self.max_record_bytes)\nstratbox.core.storage.source_state.errors.SourceStateCapacityExceeded: source_state.capacity_exhausted\n",
+    "type": "SourceStateCapacityExceeded"
+  },
+  "executable_tree_sha256": "69fa21cc20dce7da2e4d83916673d27b8cf3f78b8546afc107701ca72b2c89a5",
+  "fixture": {
+    "name": "W02-ports-3",
+    "observations": 32,
+    "ports": 3,
+    "repetitions": 5,
+    "source_uses": 10,
+    "warmups": 1,
+    "workload": "W02"
+  },
+  "git_revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a",
+  "implementation_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+  "instrumentation": {
+    "counts_by_phase": {
+      "fixture": {
+        "semantic_fingerprint_calls": 1,
+        "sha256_constructor_calls": 12
+      },
+      "invocation": {
+        "journal_append_calls": 9,
+        "journal_record_encode_calls": 9,
+        "python_fsync_calls": 30,
+        "semantic_fingerprint_calls": 85,
+        "sha256_constructor_calls": 101
+      },
+      "measurement": {
+        "sqlite_statements": 54
+      },
+      "projection": {
+        "projection_record_encode_calls": 1,
+        "python_fsync_calls": 2,
+        "semantic_fingerprint_calls": 1,
+        "sha256_constructor_calls": 1,
+        "sqlite_begin": 1,
+        "sqlite_rollback": 1,
+        "sqlite_statements": 6
+      },
+      "scientific_verification": {
+        "semantic_fingerprint_calls": 3,
+        "sha256_constructor_calls": 3
+      },
+      "setup": {
+        "python_fsync_calls": 4,
+        "sqlite_statements": 92
+      }
+    },
+    "cumulative_call_ms_by_phase": {
+      "fixture": {
+        "semantic_fingerprint_calls": 5.735670999456488,
+        "sha256_constructor_calls": 0.019431001419434324
+      },
+      "invocation": {
+        "journal_append_calls": 45.934423000289826,
+        "journal_record_encode_calls": 8.877001999280765,
+        "python_fsync_calls": 0.032361000194214284,
+        "semantic_fingerprint_calls": 66.28008599454915,
+        "sha256_constructor_calls": 0.1960180006790324
+      },
+      "projection": {
+        "projection_record_encode_calls": 2.921551000326872,
+        "python_fsync_calls": 0.015673999769205693,
+        "semantic_fingerprint_calls": 0.16421599957539001,
+        "sha256_constructor_calls": 0.006199999916134402
+      },
+      "scientific_verification": {
+        "semantic_fingerprint_calls": 14.853043000584876,
+        "sha256_constructor_calls": 0.015272999917215202
+      },
+      "setup": {
+        "python_fsync_calls": 0.012578000678331591
+      }
+    },
+    "notes": [
+      "Function counters count calls through imported Stratbox aliases, including their stated phase.",
+      "Cumulative call times can overlap and are not summed into wall time.",
+      "Python fsync counts exclude SQLite internal sync calls; SQLite transaction counts use its trace callback."
+    ]
+  },
+  "io": {
+    "cancelled_write_bytes": 0,
+    "rchar": 821942,
+    "read_bytes": 0,
+    "syscr": 179,
+    "syscw": 252,
+    "wchar": 543409,
+    "write_bytes": 0
+  },
+  "journal_checkpoint": {
+    "archived_through": 0,
+    "consumers": {
+      "source-state": 0
+    },
+    "retained_after": 0,
+    "stream_id": "d18fdfba0ce948ef808486a31ec80e4d",
+    "tail": 9
+  },
+  "journal_records": {
+    "acceptance_record_bytes": [
+      7234,
+      7234,
+      7234
+    ],
+    "count": 9,
+    "event_kinds": {
+      "output.accepted": 3,
+      "run.admitted": 1,
+      "run.finished": 1,
+      "run.started": 1,
+      "scope.completed": 1,
+      "work.finished": 1,
+      "work.started": 1
+    },
+    "largest_bytes": 7234
+  },
+  "outcome": "refused",
+  "peak_rss_bytes": 38846464,
+  "phase_ms": {
+    "fixture": 9.775367999282025,
+    "invocation": 281.0659740007395,
+    "scientific_verification": 26.011486000243167
+  },
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "python_allocation": {
+    "current_bytes": 2926383,
+    "peak_bytes": 2964032,
+    "traceback_frames": 1,
+    "tracer_memory_bytes": 1669488
+  },
+  "resource_counters": {
+    "ru_inblock": 0,
+    "ru_majflt": 0,
+    "ru_minflt": 1566,
+    "ru_nivcsw": 3,
+    "ru_nvcsw": 119,
+    "ru_oublock": 0
+  },
+  "run_outcome": "succeeded",
+  "sample_index": 3,
+  "sample_role": "measured",
+  "schema": "stratbox.state-evidence-sample/1",
+  "scientific_input": {
+    "columns": [
+      "subject",
+      "value"
+    ],
+    "rows": 32,
+    "sha256": "32b08a553871f4f758d138fa7cef172bc6bab6f69047b55db82dd437adaa0827"
+  },
+  "scientific_output_identities": [
+    "778ac4f7297f8ce22a661f56c15924b9e90b5abac44718ddb38f48478c5780c4",
+    "778ac4f7297f8ce22a661f56c15924b9e90b5abac44718ddb38f48478c5780c4",
+    "778ac4f7297f8ce22a661f56c15924b9e90b5abac44718ddb38f48478c5780c4"
+  ],
+  "source_applied_through": null,
+  "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+  "sqlite": "3.53.1",
+  "started_at": "2026-11-30T12:08:00.423517+00:00",
+  "storage_after": {
+    "file_count": 8,
+    "physical_bytes": {
+      "database": 8192,
+      "other": 25736,
+      "shared_memory": 32768,
+      "wal": 317272
+    },
+    "source": {
+      "archive_bytes": 0,
+      "archive_records": 0,
+      "hot_bytes": 0,
+      "hot_records": 0,
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_hot_bytes": 536870912,
+      "max_hot_records": 1000000,
+      "physical_bytes": {
+        "-shm": 32768,
+        "-wal": 317272,
+        "database": 8192
+      },
+      "reusable_database_bytes": 0
+    },
+    "source_sqlite": {
+      "encoded_cell_bytes": {
+        "authority": 0,
+        "authority_refs": 0,
+        "checkpoints": 0,
+        "cold_authority": 0,
+        "cold_records": 0,
+        "cold_retention_links": 0,
+        "cold_usage": 3,
+        "current_records": 0,
+        "history_horizons": 0,
+        "records": 0,
+        "reference_index": 0,
+        "retention_links": 0,
+        "stratbox_schema": 13,
+        "usage": 3
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 39,
+      "rows": {
+        "authority": 0,
+        "authority_refs": 0,
+        "checkpoints": 0,
+        "cold_authority": 0,
+        "cold_records": 0,
+        "cold_retention_links": 0,
+        "cold_usage": 1,
+        "current_records": 0,
+        "history_horizons": 0,
+        "records": 0,
+        "reference_index": 0,
+        "retention_links": 0,
+        "stratbox_schema": 1,
+        "usage": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 0
+    },
+    "total_physical_bytes": 383968
+  },
+  "storage_before": {
+    "file_count": 5,
+    "physical_bytes": {
+      "database": 8192,
+      "other": 91,
+      "shared_memory": 32768,
+      "wal": 317272
+    },
+    "source": {
+      "archive_bytes": 0,
+      "archive_records": 0,
+      "hot_bytes": 0,
+      "hot_records": 0,
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_hot_bytes": 536870912,
+      "max_hot_records": 1000000,
+      "physical_bytes": {
+        "-shm": 32768,
+        "-wal": 317272,
+        "database": 8192
+      },
+      "reusable_database_bytes": 0
+    },
+    "source_sqlite": {
+      "encoded_cell_bytes": {
+        "authority": 0,
+        "authority_refs": 0,
+        "checkpoints": 0,
+        "cold_authority": 0,
+        "cold_records": 0,
+        "cold_retention_links": 0,
+        "cold_usage": 3,
+        "current_records": 0,
+        "history_horizons": 0,
+        "records": 0,
+        "reference_index": 0,
+        "retention_links": 0,
+        "stratbox_schema": 13,
+        "usage": 3
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 39,
+      "rows": {
+        "authority": 0,
+        "authority_refs": 0,
+        "checkpoints": 0,
+        "cold_authority": 0,
+        "cold_records": 0,
+        "cold_retention_links": 0,
+        "cold_usage": 1,
+        "current_records": 0,
+        "history_horizons": 0,
+        "records": 0,
+        "reference_index": 0,
+        "retention_links": 0,
+        "stratbox_schema": 1,
+        "usage": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 0
+    },
+    "total_physical_bytes": 358323
+  },
+  "value_identity": "778ac4f7297f8ce22a661f56c15924b9e90b5abac44718ddb38f48478c5780c4",
+  "variant": "baseline",
+  "version": "0.30.0",
+  "worker": {
+    "admission_to_worker_ms": 189.99318600072002,
+    "calls": 1,
+    "milliseconds": 0.005447999683383387,
+    "queue_wait_ms": null,
+    "queue_wait_note": "The public runtime exposes no separate queue-duration counter; admission_to_worker includes preparation and sealing."
+  }
+}

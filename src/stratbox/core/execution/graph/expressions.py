@@ -29,11 +29,23 @@ def scope_origin(run,scope):
     return "notification" if tasks and all(task_origin(task) == "notification" for task in tasks) else "data"
 
 
+def graph_member(value, part):
+    """Select a mapping field or one canonical nonnegative sequence ordinal."""
+    if isinstance(value, Mapping):
+        return value[part]
+    if (isinstance(value, (tuple, list)) and part.isascii() and part.isdecimal()
+            and len(part) <= len(str(len(value)))):
+        index = int(part)
+        if str(index) == part and index < len(value):
+            return value[index]
+    raise ExecutionFailure("value.field_projection_required")
+
+
 def resolve(run, value):
     if hasattr(value, "task_id") and hasattr(value, "port"):
         resolved = run.tasks[value.task_id].outputs[value.port]
         for part in getattr(value, "path", "").split(".") if getattr(value, "path", "") else ():
-            if isinstance(resolved, Mapping): resolved = resolved[part]
+            if isinstance(resolved, (Mapping, tuple, list)): resolved = graph_member(resolved, part)
             elif is_dataclass(resolved) and part in {item.name for item in fields(resolved)}:
                 resolved = object.__getattribute__(resolved, part)
             else: raise ExecutionFailure("value.field_projection_required")

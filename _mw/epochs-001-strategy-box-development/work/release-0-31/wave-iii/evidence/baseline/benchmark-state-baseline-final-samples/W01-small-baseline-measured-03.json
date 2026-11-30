@@ -1,0 +1,351 @@
+{
+  "allocation_tracking": true,
+  "configuration": {
+    "execution": {
+      "max_admitted_plan_bytes": 1073741824,
+      "max_plan_bytes": 1073741824,
+      "max_retained_bytes": 1073741824,
+      "max_workers": 1
+    },
+    "journal": {
+      "max_record_bytes": 16384
+    },
+    "original_journal_defaults": {
+      "max_record_bytes": 1048576,
+      "segment_size": null
+    },
+    "original_source_defaults": {
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_bytes": 536870912,
+      "max_record_bytes": 1048576,
+      "max_records": 1000000
+    },
+    "source_state": {
+      "max_record_bytes": 4096
+    }
+  },
+  "core_pipeline_wall_ms": 183.6605430007694,
+  "cpu_ms": {
+    "system": 15.808000000000003,
+    "user": 238.66600000000005
+  },
+  "diagnostics": [],
+  "elapsed_wall_ms": 254.55028400028823,
+  "executable_tree_sha256": "69fa21cc20dce7da2e4d83916673d27b8cf3f78b8546afc107701ca72b2c89a5",
+  "fixture": {
+    "name": "W01-small",
+    "observations": 8,
+    "ports": 1,
+    "repetitions": 5,
+    "source_uses": 1,
+    "warmups": 1,
+    "workload": "W01"
+  },
+  "git_revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a",
+  "implementation_identity": "stratbox:0.30.0:0bad7bf184189d348c49654cd678f28b70deea3d91b603b2f2cf160235c75cd5",
+  "instrumentation": {
+    "counts_by_phase": {
+      "fixture": {
+        "semantic_fingerprint_calls": 1,
+        "sha256_constructor_calls": 3
+      },
+      "invocation": {
+        "journal_append_calls": 7,
+        "journal_record_encode_calls": 7,
+        "python_fsync_calls": 24,
+        "semantic_fingerprint_calls": 28,
+        "sha256_constructor_calls": 44
+      },
+      "measurement": {
+        "sqlite_statements": 54
+      },
+      "projection": {
+        "projection_record_encode_calls": 2,
+        "python_fsync_calls": 4,
+        "semantic_fingerprint_calls": 8,
+        "sha256_constructor_calls": 8,
+        "sqlite_begin": 1,
+        "sqlite_commit": 1,
+        "sqlite_statements": 14
+      },
+      "query": {
+        "sqlite_begin": 21,
+        "sqlite_commit": 21,
+        "sqlite_statements": 147
+      },
+      "scientific_verification": {
+        "semantic_fingerprint_calls": 1,
+        "sha256_constructor_calls": 1
+      },
+      "setup": {
+        "python_fsync_calls": 4,
+        "sqlite_statements": 92
+      }
+    },
+    "cumulative_call_ms_by_phase": {
+      "fixture": {
+        "semantic_fingerprint_calls": 1.3485730005413643,
+        "sha256_constructor_calls": 0.017716999536787625
+      },
+      "invocation": {
+        "journal_append_calls": 15.642777000721253,
+        "journal_record_encode_calls": 2.254460000585823,
+        "python_fsync_calls": 0.027228997169004288,
+        "semantic_fingerprint_calls": 11.835278998660215,
+        "sha256_constructor_calls": 0.17690800450509414
+      },
+      "projection": {
+        "projection_record_encode_calls": 1.964206000593549,
+        "python_fsync_calls": 0.01919899932545377,
+        "semantic_fingerprint_calls": 9.38847799807263,
+        "sha256_constructor_calls": 0.015153997992456425
+      },
+      "scientific_verification": {
+        "semantic_fingerprint_calls": 1.4941899999030284,
+        "sha256_constructor_calls": 0.012317999789956957
+      },
+      "setup": {
+        "python_fsync_calls": 0.013159999980416615
+      }
+    },
+    "notes": [
+      "Function counters count calls through imported Stratbox aliases, including their stated phase.",
+      "Cumulative call times can overlap and are not summed into wall time.",
+      "Python fsync counts exclude SQLite internal sync calls; SQLite transaction counts use its trace callback."
+    ]
+  },
+  "io": {
+    "cancelled_write_bytes": 0,
+    "rchar": 830714,
+    "read_bytes": 0,
+    "syscr": 168,
+    "syscw": 283,
+    "wchar": 594174,
+    "write_bytes": 0
+  },
+  "journal_checkpoint": {
+    "archived_through": 0,
+    "consumers": {
+      "source-state": 7
+    },
+    "retained_after": 0,
+    "stream_id": "ebd059d3bd804ee4a2223e6eb5567d96",
+    "tail": 7
+  },
+  "journal_records": {
+    "acceptance_record_bytes": [
+      2563
+    ],
+    "count": 7,
+    "event_kinds": {
+      "output.accepted": 1,
+      "run.admitted": 1,
+      "run.finished": 1,
+      "run.started": 1,
+      "scope.completed": 1,
+      "work.finished": 1,
+      "work.started": 1
+    },
+    "largest_bytes": 2563
+  },
+  "outcome": "passed",
+  "peak_rss_bytes": 38326272,
+  "phase_ms": {
+    "fixture": 2.1191279993217904,
+    "invocation": 155.3432310001881,
+    "projection": 28.317312000581296,
+    "proof_and_value_read": 0.001972999598365277,
+    "query": 38.451348999842594,
+    "scientific_verification": 2.539457999773731
+  },
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "python_allocation": {
+    "current_bytes": 2773009,
+    "peak_bytes": 2815878,
+    "traceback_frames": 1,
+    "tracer_memory_bytes": 1359984
+  },
+  "query": {
+    "all_links_p50_ms": 1.5059279994602548,
+    "all_links_p95_ms": 1.5059279994602548,
+    "all_links_pages": 1,
+    "encoded_all_link_page_bytes": null,
+    "links_per_logical_result": [
+      1
+    ],
+    "one_source_p50_ms": 1.3921924996793678,
+    "one_source_p95_ms": 2.1669699496214943,
+    "one_source_samples": 20
+  },
+  "resource_counters": {
+    "ru_inblock": 0,
+    "ru_majflt": 0,
+    "ru_minflt": 1439,
+    "ru_nivcsw": 4,
+    "ru_nvcsw": 55,
+    "ru_oublock": 0
+  },
+  "run_outcome": "succeeded",
+  "sample_index": 3,
+  "sample_role": "measured",
+  "schema": "stratbox.state-evidence-sample/1",
+  "scientific_input": {
+    "columns": [
+      "subject",
+      "value"
+    ],
+    "rows": 8,
+    "sha256": "78c287f7690008ed958a21ca4a8a38f194fc3e293ff324102b5f7e22a46ef93d"
+  },
+  "scientific_output_identities": [
+    "ce49ec5adc2cf53ea479295f77c66704daf2c0321a0f1b359422c71cbcac8ef6"
+  ],
+  "source_applied_through": 7,
+  "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+  "sqlite": "3.53.1",
+  "started_at": "2026-11-30T12:07:55.328881+00:00",
+  "storage_after": {
+    "file_count": 8,
+    "physical_bytes": {
+      "database": 8192,
+      "other": 6597,
+      "shared_memory": 32768,
+      "wal": 387312
+    },
+    "source": {
+      "archive_bytes": 0,
+      "archive_records": 0,
+      "hot_bytes": 1786,
+      "hot_records": 1,
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_hot_bytes": 536870912,
+      "max_hot_records": 1000000,
+      "physical_bytes": {
+        "-shm": 32768,
+        "-wal": 387312,
+        "database": 8192
+      },
+      "reusable_database_bytes": 0
+    },
+    "source_sqlite": {
+      "encoded_cell_bytes": {
+        "authority": 0,
+        "authority_refs": 170,
+        "checkpoints": 264,
+        "cold_authority": 0,
+        "cold_records": 0,
+        "cold_retention_links": 0,
+        "cold_usage": 3,
+        "current_records": 193,
+        "history_horizons": 0,
+        "records": 2138,
+        "reference_index": 96,
+        "retention_links": 0,
+        "stratbox_schema": 13,
+        "usage": 6
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 39,
+      "rows": {
+        "authority": 0,
+        "authority_refs": 1,
+        "checkpoints": 1,
+        "cold_authority": 0,
+        "cold_records": 0,
+        "cold_retention_links": 0,
+        "cold_usage": 1,
+        "current_records": 1,
+        "history_horizons": 0,
+        "records": 1,
+        "reference_index": 1,
+        "retention_links": 0,
+        "stratbox_schema": 1,
+        "usage": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 1
+    },
+    "total_physical_bytes": 434869
+  },
+  "storage_before": {
+    "file_count": 5,
+    "physical_bytes": {
+      "database": 8192,
+      "other": 91,
+      "shared_memory": 32768,
+      "wal": 317272
+    },
+    "source": {
+      "archive_bytes": 0,
+      "archive_records": 0,
+      "hot_bytes": 0,
+      "hot_records": 0,
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_hot_bytes": 536870912,
+      "max_hot_records": 1000000,
+      "physical_bytes": {
+        "-shm": 32768,
+        "-wal": 317272,
+        "database": 8192
+      },
+      "reusable_database_bytes": 0
+    },
+    "source_sqlite": {
+      "encoded_cell_bytes": {
+        "authority": 0,
+        "authority_refs": 0,
+        "checkpoints": 0,
+        "cold_authority": 0,
+        "cold_records": 0,
+        "cold_retention_links": 0,
+        "cold_usage": 3,
+        "current_records": 0,
+        "history_horizons": 0,
+        "records": 0,
+        "reference_index": 0,
+        "retention_links": 0,
+        "stratbox_schema": 13,
+        "usage": 3
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 39,
+      "rows": {
+        "authority": 0,
+        "authority_refs": 0,
+        "checkpoints": 0,
+        "cold_authority": 0,
+        "cold_records": 0,
+        "cold_retention_links": 0,
+        "cold_usage": 1,
+        "current_records": 0,
+        "history_horizons": 0,
+        "records": 0,
+        "reference_index": 0,
+        "retention_links": 0,
+        "stratbox_schema": 1,
+        "usage": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 0
+    },
+    "total_physical_bytes": 358323
+  },
+  "value_identity": "ce49ec5adc2cf53ea479295f77c66704daf2c0321a0f1b359422c71cbcac8ef6",
+  "variant": "baseline",
+  "version": "0.30.0",
+  "worker": {
+    "admission_to_worker_ms": 124.56572500013863,
+    "calls": 1,
+    "milliseconds": 0.005306999810272828,
+    "queue_wait_ms": null,
+    "queue_wait_note": "The public runtime exposes no separate queue-duration counter; admission_to_worker includes preparation and sealing."
+  }
+}

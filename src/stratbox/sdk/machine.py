@@ -11,6 +11,9 @@ from hashlib import sha256
 from math import isfinite
 import json
 
+from stratbox.sdk.machine_evidence import (acceptance_page_view, dependency_page_view,
+    evidence_summary_view, journal_page_view, maintenance_report_view, result_view, source_state_page_view)
+
 
 def project(value, *, max_items=100, max_depth=10, max_text=2048, max_bytes=65536):
     """Project finite public values with independent item, depth, text and wire bounds.
@@ -202,6 +205,7 @@ def action_view(definition, *, snapshot, target=None, offset=0, limit=100, max_b
         'direct_errors': page(sorted(getattr(ref, 'code', ref) for ref in definition.direct_errors))}
     if definition.kind == 'command':
         result.update(resources=dict(definition.resources), effects=page(sorted(definition.effects)),
+            settlement_only=definition.settlement_only,
             required_providers=page(sorted(definition.required_providers)),
             optional_providers=page(sorted(definition.optional_providers)),
             domain_binding_required=definition.specification_required,
@@ -337,6 +341,7 @@ def plan_view(plan, *, offset=0, limit=100, detail_offset=0, detail_limit=25,
                 parameters={name: _parameter_view(contract) for name, contract in members(command.parameter_contracts)},
                 parameter_count=len(command.parameter_contracts),
                 effects=detail(sorted(command.effects)),
+                settlement_only=command.settlement_only,
                 required_providers=detail(sorted(command.required_providers)),
                 optional_providers=detail(sorted(command.optional_providers)), resources=dict(command.resources),
                 diagnostic_contract=_contract_view(command.diagnostic_contract,

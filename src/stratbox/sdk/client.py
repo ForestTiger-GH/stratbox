@@ -115,6 +115,8 @@ class StrategyBox:
         self._closed = False
         self._lock = RLock()
         self.sources = SourceAPI(self)
+        from stratbox.sdk.state import EvidenceAPI, StateAPI
+        self.evidence, self.state = EvidenceAPI(self), StateAPI(self)
 
     def _check_open(self):
         if self._closed:

@@ -34,6 +34,30 @@ def same_physical_reference(left, right):
 def compact_reference(reference):
     return replace(reference, lineage=(), source_uses=(), metadata={})
 
+
+def evidence_reference(value):
+    """Keep qualified immutable provenance with bounded, credential-free metadata."""
+    from stratbox.shared.data.materials.acquisition import FetchEvidence, ReadEvidence
+    from stratbox.shared.data.datasets.models import SnapshotRef
+    from urllib.parse import urlsplit
+    if not isinstance(value, ImmutableMaterialRef):
+        return value if isinstance(value, SnapshotRef) else None
+    admitted = {'source_id', 'issue_id', 'asset_id', 'filename', 'member', 'media_type', 'charset', 'format'}
+    metadata = {key: item for key, item in value.metadata.items()
+        if key in admitted and (item is None or isinstance(item, (str, int, bool)))}
+    lineage = []
+    for item in value.lineage[-2:]:
+        if isinstance(item, FetchEvidence):
+            headers = {str(key).lower(): header for key, header in item.headers.items()
+                if str(key).lower() in {'content-type', 'etag', 'last-modified', 'vary'}
+                and isinstance(header, str) and len(header) <= 8192 and not any(ord(c) < 32 for c in header)}
+            parts = urlsplit(item.effective_locator or '')
+            safe = 'https://' + parts.hostname + '/' if parts.scheme == 'https' and parts.hostname else None
+            lineage.append(replace(item, headers=headers, effective_locator=safe))
+        elif isinstance(item, ReadEvidence):
+            lineage.append(item)
+    return replace(value, metadata=metadata, lineage=tuple(lineage))
+
 def confirmed_reference(reference, context):
     if not isinstance(reference, ImmutableMaterialRef) or not reference.effect_id:
         raise ExecutionFailure("storage.confirmed_retention_required")

@@ -5,7 +5,7 @@ from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 from stratbox.shared.identity import ByteIdentity
-from stratbox.core.storage.checkpoints import metadata as _metadata, read_json as _read_json, file_identity as _file_identity, restore_file as _restore_file
+from stratbox.core.storage.checkpoints import metadata as _metadata, read_json as _read_json, file_identity as _file_identity, restore_file as _restore_file, fsync_directory
 from stratbox.core.recovery.contracts import RecoveryLimits
 from stratbox.core.recovery.io import _relative, _file_entries, _write_json
 from stratbox.core.recovery.verification import validate_recovery_package
@@ -23,13 +23,13 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
     """
     from stratbox.core.storage.ownership_lock import held_anchor
     from stratbox.core.effects.state import FileEffectState
-    from stratbox.core.observability.journal.stream import FileJournal
+    from stratbox.core.observability.journal import SQLiteJournal
     from stratbox.core.storage.source_state import SQLiteSourceState
     from stratbox.core.notifications.state import FileNotificationState
     from stratbox.core.observability.projections.source_state import SourceStateIndex
     from stratbox.core.observability.journal.stream import _atomic_json
     root, destination, limits = Path(directory).resolve(), Path(destination).resolve(), limits or RecoveryLimits()
-    manifest = validate_recovery_package(root, limits=limits)
+    manifest = validate_recovery_package(root, limits=limits, admitted_types=admitted_types)
     if destination.is_relative_to(root):
         raise StratboxValueError('recovery.destination_inside_package')
     marker = destination / 'restore-in-progress.json'
@@ -45,7 +45,10 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
     if destination.is_relative_to(original):
         raise StratboxValueError('recovery.destination_inside_live_owner')
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with held_anchor(original / 'writer.lock'):
+    # Exclude the whole original operating profile before capturing separately
+    # owned receipts and queues. The journal anchor also excludes direct users
+    # of that owner and remains the durable namespace transfer boundary.
+    with held_anchor(original.parent / 'profile.lock'), held_anchor(original / 'writer.lock'):
         transfer_path = original / 'writer-closed.json'
         if transfer_path.exists():
             transfer = _read_json(transfer_path, limits.max_manifest_bytes)
@@ -131,8 +134,8 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
                     capacity=config['capacity'], history_limit=config['history_limit'])
                 if _notification_metadata(result['notification_state'].recovery_metadata()) != expected_notification:
                     raise StratboxValueError('recovery.notification_owner_conflict')
-            journal = FileJournal(destination / 'journal',
-                max_record_bytes=manifest['owners']['journal']['max_record_bytes'])
+            journal = SQLiteJournal(destination / 'journal',
+                **manifest['owners']['journal'].get('limits', {}))
             cleanup.callback(journal.close)
             if journal.stream_id != stream_id or journal.checkpoint().tail != recovered_tail:
                 raise StratboxValueError('recovery.journal_owner_conflict')
@@ -146,7 +149,11 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
                 raise StratboxValueError('recovery.projection_replay_incomplete')
             # Acquire the transferred writer even for an empty/no-new-facts cut.
             journal._before_mutation()
-            _verify_projected_references(state, effects, result, limits)
+            journal.validate_integrity()
+            state.validate_integrity()
+            state.validate_against(journal, max_bytes=limits.max_bytes,
+                max_object_bytes=min(limits.max_file_bytes, journal.objects.max_object_bytes))
+            _verify_projected_references(state, effects, result, limits, journal=journal)
             recovery = {'original_cut_tail': cutoff, 'recovered_tail': recovered_tail,
                 'source_state_applied_through': checkpoint.applied_through,
                 'effect_authority': 'surviving_original' if recovered_effects else 'backup_cut'}
@@ -161,6 +168,7 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
             _atomic_json(destination / 'recovery.json', {'package_id': manifest['package_id'],
                 'state': 'ready', 'effect_namespace': 'closed', 'restored_at': datetime.now(timezone.utc).isoformat(), **recovery})
             marker.unlink()
+            fsync_directory(destination)
             cleanup.pop_all()
             return {'providers': result, 'journal': journal, 'manifest': manifest, 'recovery': recovery,
                 'recovered_tail': recovered_tail}

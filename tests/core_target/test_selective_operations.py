@@ -11,7 +11,7 @@ from stratbox.sdk import StrategyBox
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.effects.state import FileEffectState
-from stratbox.core.observability.journal import FileJournal
+from stratbox.core.observability.journal import SQLiteJournal
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.shared.data.dbf import DBFPreservationPolicy
 from stratbox.shared.data.materials.acquisition import RetainedRepresentation
@@ -47,11 +47,11 @@ def providers(tmp_path,http):
     return {'filestore':store,'http':http,'effect_state':FileEffectState(tmp_path/'effects'),'source_state':state}
 
 
-def retained(reference,evidence):
+def retained(reference,evidence,evidence_use=None):
     return RetainedRepresentation(reference,evidence.representation_identity,
         {key:value for key,value in evidence.headers.items() if key in {'etag','last-modified'}},
         evidence.observed_at,tuple(sorted(name.strip() for name in evidence.headers.get('vary','').split(',') if name.strip())),
-        evidence.request_identity,evidence=evidence)
+        evidence.request_identity,evidence=evidence,evidence_use=evidence_use)
 
 
 def test_streamed_receive_conditional_304_and_new_validators_survive_restart(tmp_path):
@@ -60,7 +60,7 @@ def test_streamed_receive_conditional_304_and_new_validators_survive_restart(tmp
                          (200,data,{'ETag':'"v2"','Content-Type':'text/csv','Vary':'Accept'}))
     supplied = providers(tmp_path,http)
     request = RequestSpec('https://fixture.example/table.csv',source_id='demo.table',headers={'Accept':'text/csv'},max_bytes=len(data))
-    journal = FileJournal(tmp_path/'journal')
+    journal = SQLiteJournal(tmp_path/'journal')
     with StrategyBox(providers=supplied,journal=journal) as box:
         with box.invoke('command.material.receive',inputs={'request':request,'destination':'originals'}) as first:
             assert first.outcome == 'succeeded',first.diagnostics
@@ -70,20 +70,22 @@ def test_streamed_receive_conditional_304_and_new_validators_survive_restart(tmp
             assert second.outcome == 'succeeded',second.diagnostics
             assert second.output('reference') == reference
             latest = second.output('evidence')
+            latest_use = second.accepted_use('evidence')
             assert latest.headers['etag'] == '"v2"'
         checkpoint = box.advance_source_state()
         state = supplied['source_state'].read((SourceStateKey('demo.table'),),stream_id=checkpoint.stream_id)
         assert state.complete
-        assert any(item.acquisition_evidence.headers.get('etag') == '"v2"' for item in state.observations)
+        assert any(box.evidence.read(item.evidence_ref)['observation']['acquisition_evidence'].headers.get('etag') == '"v2"'
+            for item in state.observations if item.evidence_ref is not None)
         assert box.session.staging.status()['objects'] == 0
     assert len(http.requests) == 2 and http.requests[1].headers['if-none-match'] == '"v1"'
     journal.close()
     supplied['source_state'].close()
     next_http = StreamingHTTP((304,b'',{'ETag':'"v2"'}))
     restarted = providers(tmp_path,next_http)
-    journal = FileJournal(tmp_path/'journal')
+    journal = SQLiteJournal(tmp_path/'journal')
     with StrategyBox(providers=restarted,journal=journal) as box:
-        with box.invoke('command.material.fetch',inputs={'request':request,'retained':retained(reference,latest)},parameters={'placement':'staged'}) as result:
+        with box.invoke('command.material.fetch',inputs={'request':request,'retained':retained(reference,latest,latest_use)},parameters={'placement':'staged'}) as result:
             assert result.outcome == 'succeeded',result.diagnostics
             assert result.output('material') == reference
             evidence = result.output('evidence')

@@ -2,8 +2,8 @@ from plan_helpers import authored_plan
 from dataclasses import replace
 from decimal import Decimal, localcontext
 from io import BytesIO
-from threading import Lock
-from time import sleep
+from threading import Event, Lock
+from time import monotonic, sleep
 
 import pytest
 
@@ -20,6 +20,7 @@ from stratbox.shared.data.materials.acquisition import RequestSpec, FetchEvidenc
 
 COUNTS = {}
 LOCK = Lock()
+SHARED_ENTERED, SHARED_RELEASE = Event(), Event()
 
 
 def echo(inputs, settings, context):
@@ -31,7 +32,11 @@ def counted(inputs, settings, context):
         COUNTS["calls"] = COUNTS.get("calls", 0) + 1
         COUNTS["active"] = COUNTS.get("active", 0) + 1
         COUNTS["max"] = max(COUNTS.get("max", 0), COUNTS["active"])
-    sleep(.02)
+    if settings and settings.get('gate_shared'):
+        SHARED_ENTERED.set()
+        assert SHARED_RELEASE.wait(5)
+    else:
+        sleep(.02)
     with LOCK: COUNTS["active"] -= 1
     return {"value": inputs["value"]}
 
@@ -98,7 +103,19 @@ def test_resources_shared_across_runs_and_exact_work_reused():
         handles = [service.submit(plan([CommandTask("work", command("counted", reuse=ReuseContract(shareable=False)), {"value": i})])) for i in range(4)]
         assert [handle.result(3).output() for handle in handles] == list(range(4))
         assert COUNTS["max"] == 1 and COUNTS["calls"] == 4
-        identical = [service.submit(plan([CommandTask("work", command("counted"), {"value": 50})])) for _ in range(2)]
+        SHARED_ENTERED.clear(); SHARED_RELEASE.clear()
+        shared = plan([CommandTask("work", command("counted", settings={'gate_shared': True}), {"value": 50})])
+        try:
+            first = service.submit(shared)
+            assert SHARED_ENTERED.wait(3)
+            second = service.submit(shared)
+            deadline = monotonic() + 3
+            while second.snapshot()['tasks']['work'] != 'waiting_shared' and monotonic() < deadline:
+                sleep(.002)
+            assert second.snapshot()['tasks']['work'] == 'waiting_shared'
+            identical = [first, second]
+        finally:
+            SHARED_RELEASE.set()
         assert [handle.result(3).output() for handle in identical] == [50, 50]
         assert COUNTS["calls"] == 5
 
@@ -185,6 +202,6 @@ def test_journal_facts_retain_output_and_effect_distinctions():
     with ExecutionService() as service:
         result = service.run(plan([CommandTask("work", command(), {"value": 9})]), timeout=3)
         facts = service.journal.read(run_id=result.run_id)
-        assert [fact.kind for fact in facts].count("output.accepted") == 1
+        assert [fact.kind for fact in facts].count("acceptance.committed") == 1
         assert any(fact.kind == "run.finished" for fact in facts)
         assert not any(fact.kind.startswith("effect.") for fact in facts)

@@ -1,0 +1,192 @@
+{
+  "schema": "stratbox.wave-iii-preserved-freeze/1",
+  "freeze": "source-freeze-02",
+  "reason": "Keep completed captures before the required P-G5 encoder-cache correction and freeze03. These observations remain qualified only for their recorded executable identity.",
+  "artifacts": [
+    {
+      "name": "source-freeze-02.json",
+      "sha256": "e7e7fa3cefde2ab451eb632ed6058ff8b2b981268de64f3118a5f3e32a7d9bc6",
+      "bytes": 494
+    },
+    {
+      "name": "inventory-final.json",
+      "sha256": "fdf632c83eaa41db865725586c1b063b61d0b040ffa742402d1aa23114e41fd9",
+      "bytes": 269466
+    },
+    {
+      "name": "inventory-final.full.json.gz",
+      "sha256": "a14442fe04a6ef8979609d5751940c6bf938ab3cbe43adc3543f03130c77d8c7",
+      "bytes": 1394536
+    },
+    {
+      "name": "prepared-plans-final.json",
+      "sha256": "3bf2d7f8eba0e0d0a6aa787bd7d776d6bd1e691216db0a477bc247902c011eab",
+      "bytes": 528577
+    },
+    {
+      "name": "prepared-plans-final.full.json.gz",
+      "sha256": "73508028db77e161b24bdb2a6116cd31bc89cd08bacb6eea1ea886d6d1a1b4c8",
+      "bytes": 909801
+    },
+    {
+      "name": "contracts-wave-iii-final.json",
+      "sha256": "3f4d822a1659a9f80488f7d328148e365c631c8340d619dc2765f1922aa28aa4",
+      "bytes": 23373
+    },
+    {
+      "name": "contracts-wave-iii-final.full.json.gz",
+      "sha256": "617772da1d91d91e8dd1a1e0e1be677f63e141cf979cb383dba42a621c1fb310",
+      "bytes": 40958
+    },
+    {
+      "name": "source-state-growth-final.json",
+      "sha256": "de3593606e2551211e68529e695529fe2dd378cefc1cf9e903eab79e1bd17f6e",
+      "bytes": 4514
+    },
+    {
+      "name": "original-limits-target-final-02.json",
+      "sha256": "304e6442091c2316369a23133e0d64722aa32c0548a345fb283fb5e35175561f",
+      "bytes": 5946
+    },
+    {
+      "name": "original-limits-target-final-02.capture.json",
+      "sha256": "6049d08aa05633fbf6f6ea32bc5e146b20bf6a70012d8edb6201dd76e201a7a6",
+      "bytes": 612
+    },
+    {
+      "name": "profile-120-final.json",
+      "sha256": "078a69906d455c12ab4d290563e0e1446f6045fb160fb482ce1ffa0811cbf04e",
+      "bytes": 4346
+    },
+    {
+      "name": "profile-120-final.capture.json",
+      "sha256": "129b7ad7fa2bd4986b055da746898248c33e7bfe488e1619c4b735516c63dd60",
+      "bytes": 1377
+    },
+    {
+      "name": "release-check-final.json",
+      "sha256": "d6d2e82aa75df2887a21635e55752a444f6419fc29162aea9945e8f2e5ca2279",
+      "bytes": 12635
+    },
+    {
+      "name": "benchmark-state-target-array-final.json",
+      "sha256": "1f2d806c46aec1aca29f14a82b0888a39b5ccd8ff1f7dfdeb63ea37af43ef33e",
+      "bytes": 24582
+    },
+    {
+      "name": "pytest-wave-iii-final-02.xml",
+      "sha256": "26b9761478e454363dfc9722394e814d45abc8c12988b8c31da197826d3cd968",
+      "bytes": 465966
+    },
+    {
+      "name": "pytest-wave-iii-final-02.log",
+      "sha256": "8c345a18fd2975a4f140123f62362adcc2f0158190e03dbbfa8272a3d91145d3",
+      "bytes": 5212
+    },
+    {
+      "name": "pytest-wave-iii-final-02.capture.json",
+      "sha256": "1843e6a23fdeba8754d763f17b2559be7658b3dbc8a7a8316f54c925b2c5ef01",
+      "bytes": 1006
+    },
+    {
+      "name": "structures-map-final.json",
+      "sha256": "7cb04b751c533ff14c20f0929faee52e9cf1a09cf4dce0204e69dcc08989f1d2",
+      "bytes": 2841
+    },
+    {
+      "name": "structures-map-final.log",
+      "sha256": "fada0e427267ba4148cd482e84aead7d51a700c6e0efada2029167b8186eb4b4",
+      "bytes": 382
+    },
+    {
+      "name": "structures-map-final.capture.json",
+      "sha256": "5f1fc36fa9f51f98b2a18ef7f48e1a6628eddab7a89cc784ec6bac5dddd39808",
+      "bytes": 2932
+    },
+    {
+      "name": "structures-map-final.time.json",
+      "sha256": "60c3b5f1159eb03a45a0fa68fe80d27cff48ab0246935ac0033e9788020e9020",
+      "bytes": 400
+    },
+    {
+      "name": "structures-map-final.time.txt",
+      "sha256": "6c0117348dccd82066ad7a2dea164174e2211e94ad6b6e01e2ee68b766c6704b",
+      "bytes": 302
+    },
+    {
+      "name": "structures-repeat-final.json",
+      "sha256": "ed932f4d5bd14c0c47f5a9a0368f6f9cb00f3e7812ff630bfea0d5e0ea373b00",
+      "bytes": 2744
+    },
+    {
+      "name": "structures-repeat-final.log",
+      "sha256": "576430e2f214b489b033122e861e973a3f5b2c7c930c4b96bdf4576aa5a30d41",
+      "bytes": 369
+    },
+    {
+      "name": "structures-repeat-final.capture.json",
+      "sha256": "236b07e6d19dbe63098bda19fc9ef60a19f9caf0f7b0f059e992716d17673056",
+      "bytes": 2945
+    },
+    {
+      "name": "structures-repeat-final.time.json",
+      "sha256": "864909ffe1f794b578247c5ff0c1e27108e38163d885cb511cdb0abf59ba0521",
+      "bytes": 404
+    },
+    {
+      "name": "structures-repeat-final.time.txt",
+      "sha256": "86e4e3d45497f285205e6de7fb9af4b23d8f3139ed6c57f803a3024b633df646",
+      "bytes": 306
+    },
+    {
+      "name": "structures-dispatch-final.json",
+      "sha256": "124ab5efc2fa8a58e1efb9d2da1b84f4c6528781e603b84cc166dec13160b8cb",
+      "bytes": 2645
+    },
+    {
+      "name": "structures-dispatch-final.log",
+      "sha256": "db4520b1df697b72626d723ae19cbf0a95b28f723d0e1adf738b8c730c3d88da",
+      "bytes": 135
+    },
+    {
+      "name": "structures-dispatch-final.capture.json",
+      "sha256": "51aeb7e854c3c496be7db6f6b96367acb86540e6b9f7cd91f9b3e88774956078",
+      "bytes": 2868
+    },
+    {
+      "name": "structures-dispatch-final.time.json",
+      "sha256": "e8986a58b40f0d3cb7ee11d6f429e235d528eeb7f3bbcfc0d1cc916d8ac506a7",
+      "bytes": 398
+    },
+    {
+      "name": "structures-dispatch-final.time.txt",
+      "sha256": "43ad4b5779c631a0145184449231530d97574ea0666b20c8ea958381fbb216e9",
+      "bytes": 300
+    },
+    {
+      "name": "structures-collect-final.json",
+      "sha256": "1e726cfb300a15cde815677daad66954fb3425814e6d7e4efee67cf0e6cf8b9b",
+      "bytes": 2702
+    },
+    {
+      "name": "structures-collect-final.log",
+      "sha256": "8f348b7dd79c7eb10a4eb04b1be3cb965def9210e30ff048cc4b2332d3240b35",
+      "bytes": 133
+    },
+    {
+      "name": "structures-collect-final.capture.json",
+      "sha256": "2b1d23fdca869a97707d814161f981c8a645c829b71b649a2b383a2f95b40343",
+      "bytes": 2868
+    },
+    {
+      "name": "structures-collect-final.time.json",
+      "sha256": "c6576da977c6aee93a041fef502b96981a7ac61d6f721526b5cdcd2caa165c76",
+      "bytes": 401
+    },
+    {
+      "name": "structures-collect-final.time.txt",
+      "sha256": "14ddb2035798d568a9d8c60a4e9531e12ca146e707145cd27958c2a238b6220a",
+      "bytes": 303
+    }
+  ]
+}

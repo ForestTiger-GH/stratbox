@@ -1,0 +1,42 @@
+{
+  "schema": "stratbox.release-cost-acceptance/1",
+  "status": "accepted_documented_costs",
+  "reviewed_at": "2026-11-30T16:10:19.916343+00:00",
+  "reviewer_role": "release owner",
+  "paired_matrix_sha256": "c7b673bb574b04e4810197f1b4ee91ecc9d790a3de3a341b08b89c106ef6eba7",
+  "performance_review_sha256": "53f579bca4ca21471f2ce0abf8f26f7c3d8736a4c00a07b49fd4c2b27dd5f2b1",
+  "final_main_identity": {
+    "executable_tree_sha256": "309c0a1d2c4cfaf27abd4e1f708306263ecb7d5f9e5fecf005b6fe3455169f1a",
+    "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+    "examples_tree_sha256": "152eae4faaeef56f8422382eaf86f5297d9e36d4e53e0569df012bb5ae068174",
+    "readme_sha256": "b61ff6bf63810fa6cac1a0ac0fecd1a7c627e67f723192ad7a4077cafb240fb8"
+  },
+  "time_regression_cases": [
+    "W01-small",
+    "W03-sources-1",
+    "W04-observations-100000",
+    "W04-observations-1000000-array-produced",
+    "W04-observations-15000"
+  ],
+  "allocation_regression_cases": [
+    "W04-observations-100000",
+    "W04-observations-1000000-array-produced"
+  ],
+  "threshold_cleared": false,
+  "decision": "Accept the documented measured cost for the Wave III canonical durable-state contract within the declared qualification scope. Exact scientific parity, fixed finite limits, compact facts, normalized state, bounded queries, actual scale workloads and verified recovery satisfy the architectural acceptance criteria. Retain all measured regressions and their investigation, including the substantial large-value allocation growth.",
+  "limits": [
+    "Shared local host with recorded concurrent qualification; later samples follow the recorded heavy jobs but are not isolated-host measurements.",
+    "Ordinary cases have five measured samples plus one excluded warmup; the 1M case has one measured pair and no stability or tail-latency claim.",
+    "Tracemalloc, function wrappers and SQLite trace callbacks are enabled. Different operation counts can produce different instrumentation overhead; none is guessed or subtracted.",
+    "CPU and peak allocation cover the whole harness; no per-phase CPU or peak allocation was captured, so peak growth cannot be assigned exclusively to acceptance or integrity.",
+    "Nested function timers overlap. SHA256 constructor counts are not full-payload hash passes; Python fsync counts omit SQLite C-level sync operations.",
+    "Only successful scientifically identical pairs receive time/memory ratios. Baseline end-to-end refusals are capability outcomes, not speedups.",
+    "The admitted 1M numeric-array route verifies all 1000000 rows and 2000000 int64 cells; it does not establish support for the separately retained refused mapping-row entrances.",
+    "Owner byte quotas are not a universal process RSS ceiling, and no uninstrumented production SLA or hardware power-loss guarantee is inferred."
+  ],
+  "additional_scopes": [
+    "The seven optional real-input SORS skips retain their exact reasons.",
+    "Both refused million mapping-row entrances remain preserved as unsupported under the tested object-count budgets.",
+    "The admitted million-observation numeric-array pair establishes that specific carrier and budget combination."
+  ]
+}

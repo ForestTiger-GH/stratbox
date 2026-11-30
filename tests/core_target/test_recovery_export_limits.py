@@ -1,8 +1,9 @@
 """Oversized recovery exports stop before publishing partial owners."""
+import sqlite3
 import pytest
 
 from stratbox.core.notifications.state import FileNotificationState
-from stratbox.core.observability.journal.stream import FileJournal
+from stratbox.core.observability.journal import SQLiteJournal
 from stratbox.core.recovery import RecoveryLimits
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.sdk import LocalProfile
@@ -26,7 +27,7 @@ def test_sqlite_export_rejects_physical_size_before_creating_snapshot(tmp_path, 
 
 @pytest.mark.parametrize('budget', [{'max_bytes': 1}, {'max_files': 1}, {'max_file_bytes': 1}])
 def test_journal_export_budget_keeps_live_owner_usable(tmp_path, budget):
-    with FileJournal(tmp_path / 'journal') as journal:
+    with SQLiteJournal(tmp_path / 'journal') as journal:
         journal.append(kind='example', run_id='before')
         with pytest.raises(ValueError, match='checkpoint_size_limit'):
             journal.export_checkpoint(tmp_path / 'too-large', **budget)
@@ -37,14 +38,15 @@ def test_journal_export_budget_keeps_live_owner_usable(tmp_path, budget):
 
 def test_successful_append_preserves_tail_evidence_without_a_consumer_checkpoint(tmp_path):
     directory = tmp_path / 'journal'
-    with FileJournal(directory, segment_size=1) as journal:
+    with SQLiteJournal(directory) as journal:
         journal.append(kind='example', run_id='first')
         journal.append(kind='example', run_id='second')
     # No consumer was registered or advanced. Physical loss of the completed
     # second append still cannot turn this into an apparently valid shorter log.
-    (directory / 'facts-000000000001.jsonl').unlink()
+    with sqlite3.connect(directory / 'ledger.sqlite') as db:
+        db.execute('DELETE FROM facts WHERE sequence=2')
     with pytest.raises(ValueError, match='coverage_gap'):
-        FileJournal(directory)
+        SQLiteJournal(directory)
 
 
 @pytest.mark.parametrize('limits', [RecoveryLimits(max_bytes=1024), RecoveryLimits(max_files=2)])

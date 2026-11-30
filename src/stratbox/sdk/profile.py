@@ -1,5 +1,5 @@
 """Public composition of a local operating profile and catalog facade."""
-from stratbox.core.runtime.profiles import OperatingProfile, PersistentLimits
+from stratbox.core.runtime.profiles import OperatingProfile, PersistentLimits, MaintenancePolicy
 from stratbox.sdk.client import StrategyBox
 
 
@@ -46,6 +46,9 @@ class LocalProfile:
 
     def maintain(self, **options):
         return self._runtime.maintain(**options)
+
+    def preview_maintenance(self, *, policy=None):
+        return self._runtime.preview_maintenance(policy=policy)
 
     def usage(self):
         return self._runtime.usage()

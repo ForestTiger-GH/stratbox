@@ -17,7 +17,9 @@ def notification_prepare(inputs, settings, context):
         route=parameter(context.parameters, settings, 'route'),
         subscription=parameter(context.parameters, settings, 'subscription_id', 'default'),
         after_sequence=parameter(context.parameters, settings, 'after_sequence', 0),
-        limit=parameter(context.parameters, settings, 'limit', 1000), effect=context.effect)
+        after_intent=parameter(context.parameters, settings, 'after_intent'),
+        limit=parameter(context.parameters, settings, 'limit', 1000), effect=context.effect,
+        resolve_members=context.journal_members, verify_source=context.verify_journal_source)
 
 
 def notification_deliver(inputs, settings, context):

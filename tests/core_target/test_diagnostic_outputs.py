@@ -19,6 +19,8 @@ from stratbox.sdk import StrategyBox
 from stratbox.shared.data.history import make_validation_certificate
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.state_evidence import AuthorityQuery
+from stratbox.shared.data.processing.state import SourceStateQuery, SourceStateKey
 
 
 TERMINAL = frozenset({'succeeded', 'partial', 'failed', 'unknown', 'cancelled'})
@@ -100,7 +102,7 @@ def test_unsuccessful_reports_are_visible_and_dependencies_stay_blocked(outcome)
             reports = [fact for fact in facts if fact.kind == 'output.reported']
             assert {fact.scope_id for fact in reports} == {'root/work', 'root'}
             assert all(fact.data['outcome'] == outcome for fact in reports)
-            assert not any(fact.kind == 'output.accepted' for fact in facts)
+            assert not any(fact.kind == 'acceptance.committed' for fact in facts)
             assert not box.session._coordinator.acceptance.records
             assert 'fixture.work_incomplete' in result.diagnostic_codes
 
@@ -127,7 +129,7 @@ def test_diagnostic_ports_still_require_full_port_and_acceptance_checks(paramete
     with client(work) as box:
         with box.invoke(work.id) as result:
             assert result.outcome == 'failed' and not result.outputs
-            assert not any(fact.kind in {'output.accepted', 'output.reported'}
+            assert not any(fact.kind in {'acceptance.committed', 'output.reported'}
                 for fact in box.session.journal.read(run_id=result.run_id))
 
 
@@ -139,7 +141,7 @@ def test_unknown_effect_remains_unknown_even_with_an_available_report():
             assert result.output('report') == ('checked',)
             assert 'normal' not in result.outputs
             assert result.effects['diagnostic-effect'].status == 'unknown'
-            assert not any(fact.kind == 'output.accepted'
+            assert not any(fact.kind == 'acceptance.committed'
                 for fact in box.session.journal.read(run_id=result.run_id))
 
 
@@ -184,7 +186,7 @@ def test_cancellation_keeps_only_declared_reports_and_releases_regular_stage_out
             facts = box.session.journal.read(run_id=cancelled.run_id)
             reports = [fact for fact in facts if fact.kind == 'output.reported']
             assert len(reports) == 1 and reports[0].data['outcome'] == 'cancelled'
-            assert not any(fact.kind == 'output.accepted' for fact in facts)
+            assert not any(fact.kind == 'acceptance.committed' for fact in facts)
         if second is not None:
             with second.result(3) as survivor:
                 assert survivor.outcome == 'succeeded'
@@ -210,8 +212,10 @@ def test_failed_validator_report_never_grants_certificate_or_stage_authority():
             assert result.outcome == 'failed' and result.output('dataset') == dataset
             assert not box.session._coordinator.acceptance.records.for_value(fingerprint(dataset))
             SourceStateIndex(state).advance(box.session.journal)
-            assert not state.has_validation_certificate(fingerprint(certificate))
-            assert not state.read(keys=('fixture',), stream_id=box.session.journal.stream_id).outputs
+            assert not box.session.journal.authority(AuthorityQuery(
+                'validation_certificate', fingerprint(certificate))).authorized
+            assert not state.query(SourceStateQuery((SourceStateKey('fixture'),),
+                box.session.journal.stream_id)).results
 
 
 def test_port_outcomes_remain_an_explicit_terminal_set():

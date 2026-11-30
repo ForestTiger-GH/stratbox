@@ -32,18 +32,27 @@ remain independent of SDK imports and catalog presentation.
 | --- | --- |
 | Operating limits and state lifecycle | `core.runtime.profiles` |
 | Capacity admission and bounded maintenance | `core.runtime.maintenance` |
+| Canonical accepted uses, compact journal and immutable object roots | `core.observability.journal.SQLiteJournal` |
+| Normalized source, result, representation and current-state indexes | `core.storage.source_state` |
 | External mutation authority and durable receipts | `core.effects` |
 | Notification preparation, delivery and queue checkpoints | `core.notifications` |
 | Coordinated package export, verification and writer transfer | `core.recovery` |
 | Public catalog selection and invocation | `sdk.LocalProfile` and `sdk.StrategyBox` |
 
 ```python
-from stratbox.sdk import LocalProfile, PersistentLimits
+from stratbox.sdk import LocalProfile, PersistentLimits, MaintenancePolicy
 
 limits = PersistentLimits(
     min_free_bytes=256 * 1024**2,
     projection_reserve_records=1000,
     projection_reserve_bytes=16 * 1024**2,
+    max_projection_backlog=100_000,
+    admission_high_watermark=0.8,
+    admission_low_watermark=0.6,
+    journal={"max_record_bytes": 16 * 1024,
+             "max_bytes": 64 * 1024**2,
+             "max_objects_bytes": 512 * 1024**2,
+             "settlement_reserve_records": 8},
     source_state={"max_records": 200_000, "max_bytes": 512 * 1024**2,
                   "max_archive_records": 2_000_000,
                   "max_archive_bytes": 4 * 1024**3},
@@ -73,7 +82,13 @@ be replaced accidentally through that extension argument.
 `close()` drains the SDK and then closes owned state and journal handles. Result
 handles still have their ordinary explicit lifetime; consume or retain required
 outputs and call `result.close()`. The profile is a host convenience over the
-existing five owners, rather than a separate execution engine.
+existing execution service and independently owned durable stores.
+
+The profile uses storage epoch 2. A directory from epoch 1 is rejected before
+the new runtime writes into it. Preserve the old directory with its evidence,
+receipts and unsettled obligations; open a fresh target profile for the new
+schema. Reusing a new path does not establish that an older uncertain action is
+safe to repeat.
 
 ## 2. Derive readiness for the concrete request
 
@@ -114,20 +129,22 @@ that every alternative will execute.
 | --- | --- | --- | --- |
 | ST01 | Live values/readers | Service ownership, configured admission and result release | Exact values remain usable until their actual owners release them. |
 | ST02 | Unacknowledged facts | Registered journal consumers | Pruning cannot outrun an acknowledged durable consumer cut. |
-| ST03 | Consumed journal history | Segment archive and explicit prefix pruning | Cold segments stay readable; a pruned cursor expires visibly. |
+| ST03 | Consumed journal history | Indexed ledger archive and explicit prefix pruning | Archived facts stay readable; a pruned cursor expires visibly. |
 | ST04 | Current source and processing bases | Source-state current pointers | Distinct material/rule bases stay independently selectable. |
 | ST05 | Older projection facts | Explicit hot/cold archive or declared discard horizon | Archiving preserves historical queries; discarding limits their completeness. |
 | ST06 | Certificate/acquisition authority | Indexed record dependencies and explicit pins | Surviving accepted data retain their required evidence. |
 | ST07 | Unknown effects | Durable claim and maximum settlement reservation | Uncertainty remains an existing occurrence, never a fresh action. |
 | ST08 | Terminal effect receipts | Exact cold receipt plus durable identity row | Retries still find the original confirmation or rejection. |
 | ST09 | Pending notifications | Transactional subscription/outbox state | Advancing a source cursor does not erase its undelivered intent. |
+| ST10 | Immutable manifests and evidence chunks | Ledger roots, read protection and bounded object collection | Shared proof remains until every protecting root permits retirement. |
 
 ### 3.1. Source-state maintenance
 
 `SQLiteSourceState.maintain(stream_id=..., policy=SourceStateRetention(...))`
-commits one bounded maintenance page. Hot and cold tables share the same SQLite
-transaction, so an interrupted move cannot make a fact disappear between two
-independent stores. Hot and archive capacities are separately configured. The
+commits one bounded maintenance page. Normalized result, source-coordinate,
+source-link, representation and current-pointer rows carry their storage tier
+inside the same SQLite transaction. An interrupted move preserves the previous
+qualified cut. Hot and archive capacities are separately configured. The
 archive still occupies physical storage; reaching its cap requires deliberate
 retirement, a larger declared budget or a different qualified provider.
 
@@ -155,28 +172,28 @@ ephemeral outputs.
 `disposition="discard"` explicitly retires historical evidence inside the
 selected cut. `history_retained_after` reports the resulting limit. A complete
 current projection can coexist with an incomplete full-history request:
-`SourceStateSnapshot.complete` distinguishes those cases through its `view`.
+`SourceStatePage.complete` distinguishes those cases through its `view`.
 Minimum projection freshness still means "at least this watermark", rather than
 "state as of this watermark".
 
 Persistent outputs survive ordinary discard. Retiring those index records
 requires `retire_persistent=True`. The operation never deletes the retained
-artifact itself. The host supplies `protected_accepted_ids` and
-`protected_authority` for obligations held outside the projection's own record
-graph. Certificate dependencies on a merged, selected or historical value remain
+artifact itself. The host supplies `protected_accepted_ids`
+for obligations held outside the projection's own record graph. Canonical proof
+authority is protected in the ledger. Certificate dependencies on a merged, selected or historical value remain
 separate from the validator event which originally established certificate
 authority. A derived value can keep an existing witness alive without minting
 that witness itself.
 
-New accepted-value facts eligible for source-state projection record `output_authority_epoch=1`,
-`producer_authority` and `producer_action_id` from the admitted command's logical
-output policy. Forwarded outputs retain that producer contract even when an
-operation gives the output another name. Source-state replay uses these recorded
-fields to admit acquisition evidence and validation certificates. It consults
-no current action catalog. Facts predating all three fields retain their fixed
-historical interpretation; an explicit `none` policy grants no authority from a
-familiar action name. An incomplete payload or an unsupported epoch stops the
-projection before its cursor or journal acknowledgement advances.
+An `acceptance.committed` fact identifies the atomic acceptance group and its
+immutable manifest. Canonical accepted-use rows retain the producer, exact value
+identity, proof references and source relationships independently of journal
+retention. Source-state replay resolves that recorded manifest and indexes each
+accepted result once, with separate normalized source links. Forwarding and
+presentation retain the established producer authority. Replay uses the saved
+contract and never reinterprets a historical result through a current catalog.
+A missing object, unsupported schema or conflicting acceptance stops replay
+before its cursor or journal acknowledgement advances.
 
 ### 3.2. Retire obsolete current bases deliberately
 
@@ -189,10 +206,12 @@ current bases remain available.
 
 ```python
 maintenance = profile.maintain(
-    disposition="discard",
-    retire_current_accepted_ids=obsolete_accepted_ids,
-    protected_accepted_ids=required_accepted_ids,
-    retire_persistent=True,
+    policy=MaintenancePolicy(
+        disposition="discard",
+        retire_current_accepted_ids=obsolete_accepted_ids,
+        protected_accepted_ids=required_accepted_ids,
+        retire_persistent=True,
+    ),
     max_pages=5,
     page_limit=500,
 )
@@ -203,20 +222,96 @@ method produced another permanently current basis. It does not infer a user's
 preferred revision or silently replace an intentionally retained analytical
 basis with the newest one.
 
+Canonical accepted authority has a separate explicit retirement step. Include
+exact `retire_accepted_uses` and optional `retire_groups` in the same typed
+policy, obtain `preview = profile.preview_maintenance(policy=policy)`, and execute
+with `expected_preview=preview["preview_id"]`. A changed owner cut expires the
+preview. Execution rechecks every root after projection maintenance. Surviving
+projection rows, explicit pins, unknown effects, pending notifications, active
+read protection and live scientific dependents block canonical retirement.
+Open result handles and exact proofs used by running physical work remain
+protected. After retirement, the paused session removes the retired qualification
+from its accepted-use index and releases completed-work cache entries before
+admitting another request.
+Until an external obligation has an exact dependency mapping, its presence
+conservatively protects canonical retirement for the whole profile.
+Independent observation proofs use `retire_observation_proofs`; exact references
+still used by any current or historical observation remain protected. This
+keeps a source's scientific evidence available after its producing result is
+retired.
+
 ### 3.3. Admission reserves and physical accounting
 
-`LocalProfile` stops new submissions at configured filesystem and projection
-low-watermarks. Effect admission additionally respects the effect owner's atomic
+Every admitted plan reserves four bounded journal service records before its
+first fact. Each command instance separately reserves four service records,
+its declared output slots and selected direct-dependency slots before cache
+reuse, joining shared work or executing a handler. These are minimum admission
+leases; an unknown output's final bytes remain subject to actual admission.
+One record, its maximum encoded bytes and ledger-page headroom remain protected
+for each lease's terminal event. Additional stage facts and accepted commits
+must fit beside this floor. `run.finished` consumes the plan floor;
+`work.finished`, `work.reused` and `work.consumer_finished` consume the matching
+command floor. A refused output commitment therefore still permits the admitted
+instance to publish its terminal outcome.
+Admitted lifecycle envelopes carry bounded scalars, counts and diagnostic
+references inline. They require no new immutable object, including when the
+object store is full. Rich scientific and diagnostic bodies retain their
+separate canonical publication and retention contracts.
+The ledger accounts for all other live leases when staging objects or accepting
+a complete group. Exact member, authority, edge, fact and projection charges
+must fit before the canonical transaction commits. SQLite allocated pages are
+also checked inside that uncommitted transaction. Failed admission preserves
+the previous accepted cut; already published orphan objects remain charged.
+
+Projection charges cover candidate normalized rows and their full serialized
+bytes, including source links and current pointers. Shared coordinates and
+replaced pointers are conservatively counted as new until durable replay
+establishes their actual occupancy. A checkpoint has separately protected row
+and byte headroom. Committed pending charges survive process exit and release
+only after the bound projection has durably applied and acknowledged that cut.
+Opening a profile completes any interrupted apply/ack handshake before allowing
+new work. A fresh standalone projection behind a pruned horizon instead reports
+`history_missing`; it gains no synthetic seed or historical completeness.
+
+`journal.usage()` exposes actual `reserved_*`, `work_reservations` and
+`pending_projection_*` counters. Work leases release on terminal settlement,
+failed admission, cancellation or service drain. They are volatile under the
+exclusive writer fence; process exit releases uncommitted leases while durable
+facts, objects and pending projection charges retain their occupancy.
+
+The profile's `settlement_reserve_records` defaults to eight and must be at
+least eight. This capacity is carved out of the configured journal record,
+byte and ledger-page budgets. Ordinary work preserves one reconciliation plan
+and one command's service envelope. Exact existing-effect reconciliation may
+use that pool; additional concurrent settlement still requires available
+capacity. The pool remains allocated until its final plan fact and any ordinary
+work admitted before that settlement wave have settled. Once
+used, bounded maintenance must restore sufficient room before ordinary work
+can consume the remaining capacity. Small profiles whose declared hard limits
+cannot support the minimum are rejected explicitly. The effect owner retains
+its separate durable receipt reservation and exact occurrence rules.
+
+`LocalProfile` stops new submissions at configured filesystem, physical owner
+and projection-backlog watermarks. Separate high and low thresholds prevent
+admission from repeatedly switching at one boundary. Effect admission respects the effect owner's atomic
 reservation. Existing work can settle. Explicit artifact/notification
 reconciliation can use its already reserved room even when the general admission
 threshold is reached. Pure calculations do not need an unused new-effect slot.
 
 The reserve is an admission policy, not a disk quota against unrelated writers.
-The host monitors actual free space, source database/WAL/shared-memory bytes,
+The host monitors actual free space, database/WAL/shared-memory bytes,
 logical hot/cold usage, projection lag and unresolved effect age. Bounded foreground
 maintenance and a deeper maintenance window have different purposes. Large
 SQLite exports hold their owner lock while creating a consistent snapshot;
 incremental internal backup pages do not make that whole pause asynchronous.
+
+`profile.usage()` reports physical free space once per actual filesystem volume,
+separate database, WAL and shared-memory sizes, canonical ledger usage and the
+unapplied projection horizon. `profile.maintain()` holds the profile maintenance
+gate, pauses admission and drains running transitions before collecting objects
+or changing retention horizons. Its bounded report contains before/after usage,
+the applied horizon, archive/prune counts, remaining backlog and unknown-effect
+and pending-notification obligations.
 
 ## 4. Export a coordinated recovery package
 
@@ -233,9 +328,10 @@ the service admission pause, waits for physical generations to settle and brings
 the source projection to the journal tail. Open results remain owned by their
 callers. The pause does not manufacture confirmation for unresolved effects.
 
-The package contains the exact retained journal suffix/cursors, a consistent
-source-state snapshot, effect ledger and cold receipt bodies, notification state
-when configured, and retained immutable dependencies. Projected references,
+The `stratbox.recovery.v3` package contains the exact canonical acceptance ledger,
+its retained compact journal/cursors, the required immutable object closure, a
+consistent normalized source-state snapshot, effect ledger and cold receipt bodies, notification state
+when configured, and retained immutable dependencies. Canonical accepted references, projected references,
 durable confirmed-retention receipts and unresolved retained ancestors contribute
 dependencies. A confirmation which survived a later journal failure therefore
 keeps its artifact in the package. The caller adds any independent application
@@ -243,12 +339,22 @@ reference obligations explicitly.
 
 The manifest binds format/core identity, journal and provider namespaces,
 watermarks, retained floors, pending counts, snapshot hashes, dependency inventory,
-configured scope and restore policy. A streamed file index and disk-backed
+configured scope and restore policy. The package explicitly reports
+`self-contained` when it has no external-provider requirement, or
+`external-dependent` when exact provider scopes must be supplied and verified.
+Copied external bytes can be materialized through the explicit artifact repair
+protocol below. A streamed file index and disk-backed
 deduplication avoid a single unbounded in-memory manifest. Hashes detect changed
 content; they do not turn an untrusted package into an authorized source of
 scientific or effect authority.
 
-Only a verified package is published at its final destination. Missing retained
+Only an independently verified package is published at its final destination.
+The verifier opens owner snapshots read-only, checks relational and acceptance
+integrity, required object closure, exact file coverage, receipt reservations,
+notification cursors and pending delivery authority. At the same cut, it also
+reconstructs each retained source-state row and relationship from the canonical
+accepted record or observation proof. A source seed with coherent SQL indexes
+and recomputed file hashes still has to satisfy those exact bindings. Missing retained
 content, a dependency in the wrong provider scope, a changed owner cut, an exceeded
 limit or a corrupted snapshot prevents a complete export. Immutable packages can
 then be copied to an independently chosen backup location by the host.
@@ -256,12 +362,12 @@ then be copied to an independently chosen backup location by the host.
 Journal suffix comparison belongs to the journal owner, exact receipt checkpoint
 comparison belongs to Effects, and pending delivery validation belongs to
 Notifications. Recovery coordinates those independent decisions and the source
-projection cut. Moving these implementation owners preserves the existing
-receipt and recovery-package wire schemas; older prepared plans require normal
-preparation under the selected installed build.
+projection cut. Effect receipt identities and uncertainty semantics remain
+preserved. Recovery v2 packages require their original runtime and are rejected
+by the epoch-2 recovery reader.
 
 The export applies the remaining aggregate budget before copying each owner.
-SQLite snapshot page counts, journal segments, cold receipt files and dependency
+SQLite backup page counts, immutable objects, cold receipt files and dependency
 streams have size checks during their respective copies. File inventory and
 content hashes are verified again before publication. Temporary indexes and
 filesystem metadata still consume separate working space; a package-size limit
@@ -294,8 +400,8 @@ restored = restore_recovery_package(
 ```
 
 The original journal writer must be stopped. The same-host restore verifies its
-stream identity and acquires its writer anchor. It verifies the retained overlap
-and segment geometry, imports any surviving authoritative suffix and actually
+stream identity and acquires its writer anchor. It verifies the retained overlap,
+canonical commitments and required object closure, imports any surviving authoritative suffix and actually
 replays the source projection to the recovered tail. The returned `recovery`
 metadata distinguishes `original_cut_tail`, `recovered_tail` and
 `source_state_applied_through`. Host-defined live journal consumer names and

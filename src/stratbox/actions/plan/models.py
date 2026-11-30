@@ -59,6 +59,7 @@ class BoundCommand:
     applicability: object = field(default=None, kw_only=True)
     logical_output: LogicalOutputPolicy = field(default_factory=LogicalOutputPolicy, kw_only=True)
     qualified_method: bool = field(default=False, kw_only=True)
+    settlement_only: bool = field(default=False, kw_only=True)
 
     def __post_init__(self):
         if not isinstance(self.logical_output, LogicalOutputPolicy) or type(self.qualified_method) is not bool:
@@ -68,6 +69,8 @@ class BoundCommand:
             object.__setattr__(self, name, freeze(getattr(self, name)))
         for name in ('effects', 'required_providers', 'optional_providers'):
             object.__setattr__(self, name, frozenset(getattr(self, name)))
+        if type(self.settlement_only) is not bool or self.settlement_only and not self.effects:
+            raise StratboxValueError('binding.policy_required', context={'subject': 'settlement_only'})
         object.__setattr__(self, 'source_requirements', tuple(self.source_requirements))
         object.__setattr__(self, 'scientific_limitations', tuple(self.scientific_limitations))
         if any(not isinstance(code, str) or not code for code in self.scientific_limitations):

@@ -1,0 +1,260 @@
+"""One payload encoding per live sealed generation, with independent leases."""
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from time import monotonic, sleep
+
+import pytest
+
+from plan_helpers import authored_plan
+from stratbox.actions.model import MethodRef, PortContract, ReuseContract
+from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.values.owned import OwnedValues
+from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence import payloads
+from stratbox.shared.data.materials.acquisition import RequestSpec
+
+
+ENTERED, RELEASE, PHYSICAL_CALLS = Event(), Event(), []
+PAYLOAD = bytes(range(256)) * 1024
+
+
+@pytest.fixture(autouse=True)
+def reset_probe():
+    ENTERED.clear()
+    RELEASE.clear()
+    PHYSICAL_CALLS.clear()
+    yield
+    RELEASE.set()
+
+
+@pytest.fixture
+def encodings(monkeypatch):
+    calls = []
+    original = payloads.prepare_payload
+
+    def counted(value, objects, *, max_value_bytes):
+        calls.append(id(value))
+        return original(value, objects, max_value_bytes=max_value_bytes)
+
+    monkeypatch.setattr(payloads, 'prepare_payload', counted)
+    return calls
+
+
+def emit(inputs, settings, context):
+    PHYSICAL_CALLS.append(1)
+    return {'value' + str(index): inputs['value'] for index in range(settings['ports'])}
+
+
+def gated(inputs, settings, context):
+    ENTERED.set()
+    assert RELEASE.wait(5)
+    return emit(inputs, settings, context)
+
+
+def plan(ports, *, shared=False):
+    outputs = {'value' + str(index): PortContract('payload', bytes) for index in range(ports)}
+    command = BoundCommand('command.fixture.payload-preparation',
+        MethodRef(__name__ + (':gated' if shared else ':emit')), {'ports': ports},
+        {'value': PortContract('payload', bytes)}, outputs,
+        reuse=ReuseContract(shareable=shared, completed=False))
+    task = CommandTask('work', command, {'value': PAYLOAD})
+    return authored_plan(PreparedPlan('payload-preparation', (task,), (),
+        {name: ValueRef('work', name) for name in outputs}, 'payload-preparation', 'build'))
+
+
+class RecordingJournal(MemoryJournal):
+    def __init__(self, **limits):
+        self.retained_leases = []
+        super().__init__(**limits)
+
+    def retain_prepared(self, reference, *, lease_id):
+        self.retained_leases.append(lease_id)
+        return super().retain_prepared(reference, lease_id=lease_id)
+
+
+def stage(values, value, journal, lease_id):
+    return values.prepare_payload(value, prepare=journal.prepare_value,
+        retain=journal.retain_prepared, lease_id=lease_id)
+
+
+@pytest.mark.parametrize('ports', (3, 10))
+def test_multiport_acceptance_encodes_one_shared_payload_with_distinct_accepted_uses(encodings, ports):
+    with RecordingJournal() as journal, ExecutionService(journal=journal) as service:
+        with service.run(plan(ports)) as result:
+            assert result.outcome == 'succeeded', result.diagnostics
+            references = tuple(result.accepted_use('value' + str(index)) for index in range(ports))
+            assert len(set(references)) == ports
+            assert len({reference.value_identity for reference in references}) == 1
+            assert all(result.output('value' + str(index)) == PAYLOAD for index in range(ports))
+            assert len(encodings) == 1
+            assert len(journal.retained_leases) == ports - 1
+            assert len(set(journal.retained_leases)) == 1
+            facts = tuple(fact for fact in journal.read(run_id=result.run_id)
+                if fact.kind == 'acceptance.committed')
+            assert len(facts) == 1
+            members = tuple(journal.acceptance_records(facts[0]))
+            assert len(members) == ports
+            assert len({member['value_payload_ref'] for member in members}) == 1
+            assert journal.value(references[0], max_bytes=1024**2) == PAYLOAD
+        assert journal.usage()['accepted_uses'] == ports
+        assert not journal._prepared
+        assert journal.usage()['work_reservations'] == 0
+    assert PHYSICAL_CALLS == [1]
+
+
+def test_shared_physical_output_reuses_encoding_and_acquires_each_logical_lease(encodings):
+    with RecordingJournal() as journal, ExecutionService(journal=journal) as service:
+        work = plan(3, shared=True)
+        first = service.submit(work)
+        try:
+            assert ENTERED.wait(3)
+            second = service.submit(work)
+            deadline = monotonic() + 3
+            while second.snapshot()['tasks']['work'] != 'waiting_shared' and monotonic() < deadline:
+                sleep(.002)
+            assert second.snapshot()['tasks']['work'] == 'waiting_shared'
+        finally:
+            RELEASE.set()
+        with first.result(5) as left, second.result(5) as right:
+            assert left.outcome == right.outcome == 'succeeded'
+            left_refs = tuple(left.accepted_use('value' + str(index)) for index in range(3))
+            right_refs = tuple(right.accepted_use('value' + str(index)) for index in range(3))
+            assert len(set((*left_refs, *right_refs))) == 6
+            assert len({reference.value_identity for reference in (*left_refs, *right_refs)}) == 1
+            assert len(encodings) == 1
+            assert set(journal.retained_leases) == {left.run_id + ':work', right.run_id + ':work'}
+            assert journal.usage()['accepted_uses'] == 6
+        assert not journal._prepared
+        assert journal.usage()['work_reservations'] == 0
+    assert PHYSICAL_CALLS == [1]
+
+
+def test_singleflight_staging_keeps_exact_entry_alive_outside_the_values_lock(monkeypatch):
+    values = OwnedValues(max_bytes=4 * 1024**2)
+    value = values.seal(PAYLOAD, 'caller')
+    entered, finish, second_started = Event(), Event(), Event()
+    calls = []
+    original = payloads.prepare_payload
+
+    def blocked(value, objects, *, max_value_bytes):
+        calls.append(id(value))
+        entered.set()
+        assert finish.wait(5)
+        return original(value, objects, max_value_bytes=max_value_bytes)
+
+    monkeypatch.setattr(payloads, 'prepare_payload', blocked)
+    with MemoryJournal() as journal, ThreadPoolExecutor(2) as pool:
+        first = pool.submit(stage, values, value, journal, 'first')
+        try:
+            assert entered.wait(3)
+
+            def second_stage():
+                second_started.set()
+                return stage(values, value, journal, 'second')
+
+            second = pool.submit(second_stage)
+            assert second_started.wait(3)
+            values.release('caller')
+            assert values.descriptor(value) is not None
+        finally:
+            finish.set()
+        left, right = first.result(3), second.result(3)
+        assert left == right and len(calls) == 1
+        assert journal._prepared == {'first': {left}, 'second': {left}}
+        assert values.descriptor(value) is None
+        assert not values._entries and not values._owners and values.resident_bytes == 0
+        journal.release_prepared('first')
+        assert journal.collect_objects()['objects_deleted'] == 0
+        journal.release_prepared('second')
+        assert journal.collect_objects()['objects_deleted'] > 0
+
+
+def test_release_and_reseal_do_not_reuse_an_old_generation_memo(encodings):
+    values = OwnedValues(max_bytes=4 * 1024**2)
+    with MemoryJournal() as journal:
+        values.seal(PAYLOAD, 'first')
+        first_generation = values.descriptor(PAYLOAD).value_id
+        first = stage(values, PAYLOAD, journal, 'first')
+        journal.release_prepared('first')
+        values.release('first')
+        assert not values._entries and not values._owners
+        values.seal(PAYLOAD, 'second')
+        assert values.descriptor(PAYLOAD).value_id != first_generation
+        assert stage(values, PAYLOAD, journal, 'second') == first
+        assert len(encodings) == 2
+        values.release('second')
+        journal.release_prepared('second')
+        assert values.resident_bytes == 0
+
+
+def test_payload_memo_is_bound_to_its_journal_owner_and_realm(encodings):
+    values = OwnedValues(max_bytes=4 * 1024**2)
+    values.seal(PAYLOAD, 'caller')
+    with MemoryJournal() as first, MemoryJournal() as second:
+        left = stage(values, PAYLOAD, first, 'left')
+        right = stage(values, PAYLOAD, second, 'right')
+        assert left.realm != right.realm
+        assert len(encodings) == 2
+        assert first._prepared == {'left': {left}}
+        assert second._prepared == {'right': {right}}
+    values.release('caller')
+    assert not values._entries
+
+
+def test_known_collection_reprepares_from_the_live_sealed_value(encodings):
+    values = OwnedValues(max_bytes=4 * 1024**2)
+    values.seal(PAYLOAD, 'caller')
+    with MemoryJournal() as journal:
+        first = stage(values, PAYLOAD, journal, 'first')
+        journal.release_prepared('first')
+        assert journal.collect_objects()['objects_deleted'] > 0
+        assert first.digest not in journal.objects._sizes
+        assert stage(values, PAYLOAD, journal, 'second') == first
+        assert len(encodings) == 2
+        assert journal._prepared == {'second': {first}}
+        journal.release_prepared('second')
+    values.release('caller')
+
+
+@pytest.mark.parametrize('damage', ('missing', 'corrupt'))
+def test_unexpected_payload_damage_is_not_hidden_by_repreparation(encodings, damage):
+    values = OwnedValues(max_bytes=4 * 1024**2)
+    values.seal(PAYLOAD, 'caller')
+    with MemoryJournal() as journal:
+        reference = stage(values, PAYLOAD, journal, 'first')
+        journal.release_prepared('first')
+        if damage == 'missing':
+            journal.objects._memory.pop(reference.digest)
+        else:
+            raw = journal.objects._memory[reference.digest]
+            journal.objects._memory[reference.digest] = bytes([raw[0] ^ 1]) + raw[1:]
+        with pytest.raises(ValueError, match='evidence.object_' + damage):
+            stage(values, PAYLOAD, journal, 'second')
+        assert len(encodings) == 1
+        assert 'second' not in journal._prepared
+    values.release('caller')
+
+
+def test_session_only_result_is_memoized_without_a_storage_root(encodings):
+    values = OwnedValues(max_bytes=1024**2)
+    value = values.seal(RequestSpec('https://fixture.invalid/transient'), 'caller')
+    with RecordingJournal() as journal:
+        assert stage(values, value, journal, 'first') is None
+        assert stage(values, value, journal, 'second') is None
+        assert len(encodings) == 1
+        assert not journal.retained_leases and not journal._prepared
+        assert journal.usage()['objects'] == 0
+    values.release('caller')
+    assert not values._entries
+
+
+def test_missing_payload_retention_port_is_refused_before_execution():
+    class MissingRetainer(MemoryJournal):
+        retain_prepared = None
+
+    with MissingRetainer() as journal:
+        with pytest.raises(TypeError, match='evidence.provider_unsupported'):
+            ExecutionService(journal=journal)
+        assert journal.checkpoint().tail == 0
+        assert PHYSICAL_CALLS == []

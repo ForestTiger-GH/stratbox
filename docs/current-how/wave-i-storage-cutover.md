@@ -1,4 +1,10 @@
-# Wave I storage cutover
+# Historical Wave I storage cutover (0.28–0.29)
+
+This page records the 0.28–0.29 transition. Its epoch-one owners and recovery v2
+format are historical. **For the current 0.31 runtime, follow the
+[epoch-two and recovery-v3 cutover](core-0-31-state-and-evidence.md#cutover).**
+The procedures below describe their named releases and cannot be used to admit
+an old profile into the current runtime.
 
 Stratbox 0.28 replaces the callable package, portable value schema, plan seal and
 persisted execution metadata together. This is an explicit format cutover. Old
@@ -31,7 +37,7 @@ historical evidence.
 
 ## Format boundaries
 
-| Boundary | Current discriminator | Admission behavior |
+| Boundary | Discriminator in 0.28–0.29 | Admission behavior in that release |
 | --- | --- | --- |
 | Portable shared value | `stratbox.value/2` with explicit semantic type tokens and type schema | Unknown type, schema or old envelopes fail before typed replay. |
 | SORS scientific value | `stratbox.sors.value/2` | Explicit records and exact array payloads replace versionless class-name encoding. |
@@ -116,8 +122,8 @@ stream and checkpoints. An old cursor is not a cursor in a new stream. The
 runtime's current retention and recovery rules continue to protect admitted
 work, unknown effects and the source-state consumer.
 
-After verification, export and validate a new `stratbox.recovery.v2` package.
-The current restoration path carries schema markers and preserves the existing
+For that historical release, verification is followed by a
+`stratbox.recovery.v2` export. Its restoration path carries schema markers and preserves the existing
 fencing/reconciliation behavior: an unknown receipt remains unknown, and an old
 writer namespace remains closed after transfer.
 

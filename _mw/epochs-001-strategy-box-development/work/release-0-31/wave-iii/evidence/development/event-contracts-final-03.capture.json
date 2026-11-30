@@ -1,0 +1,54 @@
+{
+  "schema": "stratbox.qualification-capture/1",
+  "command": [
+    "/workspace/scratch/aa1669862b46/venv/bin/python",
+    "_mw/epochs-001-strategy-box-development/work/release-0-31/wave-iii/review_event_contracts.py",
+    "--baseline",
+    "/workspace/scratch/aa1669862b46/baseline",
+    "--output",
+    "/workspace/scratch/aa1669862b46/evidence/event-contracts-final-03.json"
+  ],
+  "started_at": "2026-11-30T14:56:24.018766+00:00",
+  "before": {
+    "executable_tree_sha256": "ceee14312b7b8222a832f6aa063519ab773db7cba67201cea145570e983865b9",
+    "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+    "examples_tree_sha256": "152eae4faaeef56f8422382eaf86f5297d9e36d4e53e0569df012bb5ae068174",
+    "git_revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a"
+  },
+  "environment": {
+    "PYTHONPATH": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "OMP_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  },
+  "cpu_affinity_count": 9,
+  "measurement_context": "Shared local qualification host; concurrent captures recorded separately.",
+  "finished_at": "2026-11-30T14:56:30.872970+00:00",
+  "exit_code": 0,
+  "elapsed_wall_seconds": 6.853891551003471,
+  "child_rusage": {
+    "ru_idrss": 0,
+    "ru_inblock": 976,
+    "ru_isrss": 0,
+    "ru_ixrss": 0,
+    "ru_majflt": 0,
+    "ru_maxrss": 29396,
+    "ru_minflt": 76766,
+    "ru_msgrcv": 0,
+    "ru_msgsnd": 0,
+    "ru_nivcsw": 781,
+    "ru_nsignals": 0,
+    "ru_nswap": 0,
+    "ru_nvcsw": 54,
+    "ru_oublock": 664,
+    "ru_stime": 0.179085,
+    "ru_utime": 5.957814
+  },
+  "after": {
+    "executable_tree_sha256": "ceee14312b7b8222a832f6aa063519ab773db7cba67201cea145570e983865b9",
+    "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+    "examples_tree_sha256": "152eae4faaeef56f8422382eaf86f5297d9e36d4e53e0569df012bb5ae068174",
+    "git_revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a"
+  },
+  "source_unchanged": true
+}

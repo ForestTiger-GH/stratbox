@@ -108,7 +108,7 @@ def test_rejected_named_output_group_never_exposes_an_individually_valid_member(
             CommandTask('consume',consumer,{'value':ValueRef('pair','left')},('pair',)))))
         assert result.outcome=='failed'
         assert not result.outputs and not CONSUMED
-        assert not any(fact.kind=='output.accepted' and fact.task_id=='pair'
+        assert not any(fact.kind=='acceptance.committed' and fact.command_id==work.id
                        for fact in service.journal.read(run_id=result.run_id))
         result.close()
         assert service._coordinator.work.retained_bytes==0

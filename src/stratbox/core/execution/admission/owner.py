@@ -1,5 +1,6 @@
 """Bound plan admission, provider selection and finite reservations."""
 from __future__ import annotations
+from collections.abc import Mapping
 from dataclasses import replace
 from uuid import uuid4
 from stratbox.shared.errors import DiagnosticLocation
@@ -10,13 +11,16 @@ from stratbox.shared.data.codecs.isolation import measure_size as _size
 from stratbox.core.execution.admission.binding import ExecutionBinding, AdmissionDecision, provider_reference, assess_constraints
 
 from stratbox.core.execution.coordinator.state import _Task
+from stratbox.core.execution.coordinator.synchronization import outside
 
 
 class Admission:
-    def __init__(self, *, settings, providers, journal, guard, error_catalog, condition, scheduler, retain, record):
+    def __init__(self, *, settings, providers, journal, guard, error_catalog, condition,
+                 scheduler, retain, record, effect_lookup):
         self.settings, self.providers, self.journal = settings, providers, journal
         self.admission_guard, self.error_catalog = guard, error_catalog
         self.condition, self.scheduler, self.retain, self.record = condition, scheduler, retain, record
+        self.effect_lookup = effect_lookup
         self.plan_bytes = self.plan_nodes = 0
         self.namespace = uuid4().hex
 
@@ -37,6 +41,136 @@ class Admission:
         if run is not None:
             run.admission_nodes -= nodes
             run.admission_bytes -= size
+
+
+    @staticmethod
+    def _capacity_denial(error):
+        return error_code(error) in {'evidence.capacity_exhausted',
+            'evidence.projection_capacity_exhausted', 'evidence.physical_capacity_exhausted',
+            'journal.capacity_exhausted', 'journal.byte_capacity_exhausted',
+        }
+
+
+    def settlement_selected(self, command, inputs):
+        """Recognize a bounded existing obligation before granting fallback.
+
+        This is only an admission hint. Every effect in a reduced-capacity
+        command must revalidate its exact retained kind, resource and intent.
+        No scientific value traversal or guessed effect identifier is used.
+        """
+        from stratbox.core.effects.contracts import EffectReceipt
+        if command.settlement_only:
+            return True
+        if not command.effects or not isinstance(inputs, Mapping) or len(inputs) > 32:
+            return False
+        for value in inputs.values():
+            if isinstance(value, EffectReceipt):
+                previous = self.effect_lookup(value.effect_id)
+                if (previous is not None and previous.status in {'unknown', 'confirmed'}
+                        and previous.kind in command.effects and previous.kind == value.kind
+                        and previous.resource == value.resource
+                        and fingerprint(previous.intent) == fingerprint(value.intent)):
+                    return True
+            elif isinstance(value, Mapping):
+                identity = value.get('id')
+                if not isinstance(identity, str) or not 0 < len(identity) <= 1024:
+                    continue
+                previous = self.effect_lookup(identity)
+                if (previous is not None and previous.status in {'unknown', 'confirmed'}
+                        and previous.kind in command.effects
+                        and fingerprint(previous.intent) == fingerprint(value)):
+                    return True
+        return False
+
+
+    def reserve_completion(self, run, task, accepted_snapshot, *, inputs):
+        """Reserve the known canonical minimum before this logical use runs.
+
+        A shared producer still has separately committed logical consumers.
+        Their output rows and direct dependency edges therefore need separate
+        reservations. Unknown output sizes are checked by the exact commit.
+        """
+        if task.capacity_reserved:
+            return
+        output_slots = len(task.spec.command.outputs)
+        dependencies = {record['accepted_use_ref'] for record in accepted_snapshot.records
+            if record.get('accepted_use_ref') is not None}
+        lease_id = run.run_id + ':' + task.spec.task_id
+        # Retain the identifier even across an ambiguous reservation response;
+        # idempotent release can then remove an already durable lease.
+        task.capacity_reserved = True
+        settlement = False
+        try:
+            with outside(self.condition):
+                try:
+                    self.journal.reserve_work(lease_id, output_slots=output_slots,
+                        dependency_slots=len(dependencies) * output_slots)
+                except Exception as error:
+                    if not self._capacity_denial(error) or not self.settlement_selected(task.spec.command, inputs):
+                        raise
+                    self.journal.release_work(lease_id)
+                    self.journal.reserve_work(lease_id, output_slots=output_slots,
+                        dependency_slots=len(dependencies) * output_slots, settlement=True)
+                    settlement = True
+        except BaseException:
+            self.release_completion(run, task)
+            raise
+        task.settlement_only = settlement
+
+
+    def release_completion(self, run, task):
+        """Release unused service room after commit, abort or cancellation."""
+        if task.capacity_reserved:
+            with outside(self.condition):
+                self.journal.release_work(run.run_id + ':' + task.spec.task_id)
+            task.capacity_reserved = False
+
+
+    def reserve_plan(self, run):
+        """Retain finite control-fact capacity until the terminal run fact."""
+        run.capacity_reserved = True
+        try:
+            with outside(self.condition):
+                lease_id = 'plan:' + run.run_id
+                try:
+                    self.journal.reserve_work(lease_id, output_slots=0, service_only=True)
+                except Exception as error:
+                    tasks = tuple(run.tasks.values())
+                    if (not self._capacity_denial(error) or not tasks or not all(
+                            getattr(task.spec, 'kind', None) == 'command'
+                            and self.settlement_selected(task.spec.command, task.spec.inputs)
+                            for task in tasks)):
+                        raise
+                    self.journal.release_work(lease_id)
+                    self.journal.reserve_work(lease_id, output_slots=0,
+                        service_only=True, settlement=True)
+        except BaseException:
+            self.release_plan(run)
+            raise
+
+
+    def release_plan(self, run):
+        if run.capacity_reserved:
+            with outside(self.condition):
+                self.journal.release_work('plan:' + run.run_id)
+            run.capacity_reserved = False
+
+
+    def reserve_instance(self, run, identity):
+        """Reserve publication of a dynamic graph slice before exposing it."""
+        lease_id = 'instance:' + run.run_id + ':' + identity
+        try:
+            with outside(self.condition):
+                self.journal.reserve_work(lease_id, output_slots=0, service_only=True)
+        except BaseException:
+            self.release_instance(lease_id)
+            raise
+        return lease_id
+
+
+    def release_instance(self, lease_id):
+        with outside(self.condition):
+            self.journal.release_work(lease_id)
 
 
     def bind(self, plan, *, parent=None):

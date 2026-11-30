@@ -162,5 +162,5 @@ def test_false_condition_on_empty_passthrough_never_publishes_output():
     with ExecutionService() as service:
         result=service.run(prepare(root.id,catalog=ActionCatalog({d.id:d for d in (consumer,forward,root)})),timeout=3)
         assert result.outcome=='failed' and not CALLS
-        assert not any(fact.kind=='output.accepted' and fact.scope_id=='root/forward'
+        assert not any(fact.kind=='acceptance.committed' and fact.scope_id=='root/forward'
             for fact in service.journal.read(run_id=result.run_id))

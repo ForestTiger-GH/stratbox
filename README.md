@@ -24,7 +24,8 @@ with StrategyBox() as box:
 ```
 
 - [Actions, catalogs, typed parameters and sealed plans](docs/current-how/actions-and-fundamental-contracts.md)
-- [Storage format cutover](docs/current-how/wave-i-storage-cutover.md)
+- [Current storage format cutover](docs/current-how/core-0-31-state-and-evidence.md#cutover)
+- [Core 0.31 State & Evidence](docs/current-how/core-0-31-state-and-evidence.md)
 - [Core 0.30 functional owners and qualification](docs/current-how/core-0-30-qualification.md)
 - [Core 0.29 Wave I closure and measured costs](docs/current-how/core-0-29-qualification.md)
 - [Core 0.28 historical qualification](docs/current-how/core-0-28-qualification.md)

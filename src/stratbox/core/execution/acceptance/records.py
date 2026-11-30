@@ -1,8 +1,4 @@
-"""Bounded accepted-value metadata for journal replay and authority checks.
-
-The journal contains identities and qualified references, never native tables,
-temporary tokens, request credentials, or complete input/output payloads.
-"""
+"""Immutable acceptance manifests and exact input-use dependency bindings."""
 from __future__ import annotations
 from stratbox.shared.errors import StratboxValueError
 
@@ -16,13 +12,15 @@ from stratbox.shared.data.materials.attribution import IdentifiedMaterial
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 from stratbox.shared.data.datasets.models import SnapshotRef
 from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.state_evidence import AuthorityQuery
+from stratbox.core.materials.references import evidence_reference
 
 
 def _unique(values):
     return tuple(dict.fromkeys(values))
 
 
-def accepted_record(values, source_state, run, task, name, value, inputs, *, value_identity, basis, accepted_index):
+def accepted_record(values, persistent_authority, run, task, name, value, inputs, *, value_identity, basis, accepted_index):
     from stratbox.core.execution.values.owned import input_values
     command = task.spec.command
     inherited, dependencies = [], set()
@@ -94,8 +92,9 @@ def accepted_record(values, source_state, run, task, name, value, inputs, *, val
             certificate_id = fingerprint(certificate)
             if certificate_id not in inherited_certificates:
                 return True
-            checker = getattr(source_state, 'has_validation_certificate', None)
-            return accepted_index.verify(certificate, field='validation_certificates', persistent=checker)
+            return accepted_index.verify(certificate, field='validation_certificates',
+                persistent=lambda subject, ref: persistent_authority(AuthorityQuery(
+                    'validation_certificate', fingerprint(subject), accepted_use=ref)).authorized)
         if not all(authority(certificate) for certificate in certificates) or not verify_history_certificates(value, authority):
             raise StratboxValueError('validation.certificate_authority_or_binding_required')
         trusted_certificates.update(fingerprint(certificate) for certificate in certificates)
@@ -111,37 +110,44 @@ def accepted_record(values, source_state, run, task, name, value, inputs, *, val
             'certificate_ids': certificate_ids,
             'trusted_validation_certificates': tuple(sorted(trusted_certificates.intersection(certificate_ids))),
             'validation_certificates': certificate_ids
-                if command.logical_output.authority == 'validation' else ()}
+                if command.logical_output.authority == 'validation' else (),
+            'dependency_uses': tuple(dict.fromkeys((*(previous['accepted_use_ref']
+                for previous in accepted_index.records if 'accepted_use_ref' in previous),
+                *(query.accepted_use for query in getattr(task, 'authority_queries', {}).values())))),
+            'authority_queries': tuple(query for _, query in sorted(getattr(task, 'authority_queries', {}).items())),
+            'input_bindings': tuple({'input_name': input_name, 'accepted_use_ref': previous['accepted_use_ref'],
+                'value_identity': previous.get('component_identity', previous['value_identity']),
+                'field_path': previous.get('input_path', '')}
+                for input_name, previous_records in accepted_index.inputs.items()
+                for previous in previous_records if 'accepted_use_ref' in previous),
+            'effect_ids': tuple(sorted(getattr(task, 'effect_ids', ())))}
+    policy = command.logical_output
+    record['producer_policy'] = {'kind': policy.kind, 'authority': policy.authority,
+        'qualified_method': bool(command.qualified_method), 'input_name': policy.input_name,
+        'output_names': policy.output_names, 'request_output': policy.request_output,
+        'ignore_settings': policy.ignore_settings, 'ignore_target': policy.ignore_target,
+        'neutral_parameters': policy.neutral_parameters}
+    method = getattr(command, 'method', None)
+    record['producer_method_identity'] = fingerprint(getattr(method, 'locator', str(method))) if method is not None else None
+    target = getattr(command, 'target', None)
+    if target is None:
+        target = getattr(getattr(run, 'plan', None), 'target', None)
+    record['producer_target_identity'] = fingerprint(target) if target is not None else None
+    represented = (value.descriptor.get('value_identity') if isinstance(value, EncodedProduct)
+        else value.identity if isinstance(value, SnapshotRef) else None)
+    candidates = tuple(previous for previous in accepted_index.records
+        if represented is not None and previous['value_identity'] == represented)
+    if len(candidates) == 1:
+        record['represents_accepted_id'] = candidates[0]['id']
+        record['represents_value_identity'] = represented
     from stratbox.core.execution.acceptance.components import describe_components
     record['components'] = describe_components(values, value, record, scope)
     return record
 
 
-def compact_reference(value):
-    """Keep immutable physical authority while omitting arbitrary metadata."""
-    if isinstance(value, ImmutableMaterialRef):
-        admitted = {'source_id','issue_id','asset_id','filename','member','media_type','charset','format'}
-        metadata = {key: item for key, item in value.metadata.items()
-                    if key in admitted and (item is None or isinstance(item, (str, int, bool)))}
-        from urllib.parse import urlsplit
-        lineage = []
-        for item in value.lineage:
-            if isinstance(item, FetchEvidence):
-                headers = {str(k).lower():v for k,v in item.headers.items()
-                    if str(k).lower() in {'content-type','etag','last-modified','vary'}
-                    and isinstance(v,str) and len(v) <= 8192 and not any(ord(c) < 32 for c in v)}
-                parts = urlsplit(item.effective_locator or '')
-                safe = 'https://' + parts.hostname + '/' if parts.scheme == 'https' and parts.hostname else None
-                lineage.append(replace(item, headers=headers, effective_locator=safe))
-            elif isinstance(item, ReadEvidence):
-                lineage.append(item)
-        return replace(value, metadata=metadata, lineage=tuple(lineage[-2:]))
-    return value if isinstance(value, SnapshotRef) else None
-
-
-def accepted_fact(record, value, *, inputs, outputs):
+def accepted_metadata(record, value, *, inputs, outputs):
     physical = value.material if isinstance(value, IdentifiedMaterial) else value
-    reference = compact_reference(physical)
+    reference = evidence_reference(physical)
     if isinstance(value,IdentifiedMaterial) and isinstance(reference,ImmutableMaterialRef):
         reference = replace(reference,source_uses=_unique((*reference.source_uses,*value.source_uses)),
             metadata={**dict(reference.metadata),'source_id':reference.source_id or value.claim.source_id,
@@ -165,21 +171,38 @@ def accepted_fact(record, value, *, inputs, outputs):
         inherited_assessment = getattr(inputs.get('material'), 'assessment', None)
         if isinstance(inherited_assessment, Assessment):
             assessment = inherited_assessment
-    effect_ids = tuple(dict.fromkeys(filter(None, (
+    effect_ids = tuple(dict.fromkeys(filter(None, (*record.get('effect_ids', ()),
         getattr(physical, 'effect_id', None), getattr(value, 'effect_id', None)))))
     result = {'accepted_value_id':record['id'], 'value_identity':record['value_identity'],
-        'output_authority_epoch':1, 'producer_authority':record['authority'],
+        'output_authority_epoch':2, 'producer_authority':record['authority'],
         'producer_action_id':record['produced_by'],
+        'producer_policy':record.get('producer_policy'),
+        'producer_method_identity':record.get('producer_method_identity'),
+        'producer_target_identity':record.get('producer_target_identity'),
         'value_kind':type(value).__module__ + ':' + type(value).__qualname__,
         'processing_basis':record['basis'], 'source_uses':record['source_uses'],
         'trusted_source_uses':record['trusted_source_uses'],
+        'trusted_validation_certificates':record.get('trusted_validation_certificates', ()),
         'certificate_ids':record['validation_certificates'], 'assessment':assessment,
         'certificate_dependencies':record.get('certificate_dependencies', ()),
+        'dependency_uses':record.get('dependency_uses', ()),
+        'authority_queries':record.get('authority_queries', ()),
+        'input_bindings':record.get('input_bindings', ()),
+        'component_bindings':tuple({'value_identity': identity,
+            'source_use_ids': component['source_use_ids'],
+            'trusted_source_use_ids': component['trusted_source_use_ids'],
+            'trusted_source_uses': component['trusted_source_uses'],
+            'certificate_ids': component['certificate_ids'],
+            'trusted_validation_certificates': component['trusted_validation_certificates']}
+            for identity, component in record.get('components', {}).items()),
         'retained_reference':reference, 'persistent':reference is not None,
         'effect_ids':effect_ids, 'source_id':source_id, 'issue_id':issue_id, 'asset_id':asset_id,
         'selection_identity':fingerprint(inputs['query']) if 'query' in inputs else None}
     if isinstance(value, EncodedProduct):
         result['represents_value_identity'] = value.descriptor.get('value_identity')
+    if 'represents_accepted_id' in record:
+        result.update(represents_accepted_id=record['represents_accepted_id'],
+            represents_value_identity=record['represents_value_identity'])
     if isinstance(value,(FetchEvidence,ReadEvidence)) and record.get('authority') in {'acquisition', 'delivered_acquisition'}:
         result['acquisition_evidence_id'] = record['value_identity']
     receipt_value = getattr(value, 'value', None)

@@ -1,0 +1,15 @@
+{
+  "schema": "stratbox.publication-format-review/1",
+  "status": "reviewed_cosmetic_observation",
+  "command": [
+    "git",
+    "diff",
+    "--cached",
+    "--check"
+  ],
+  "exit_code": 2,
+  "diagnostic": "src/stratbox/shared/data/state_evidence.py:109: new blank line at EOF.",
+  "disposition": "Retain the extra terminal blank line already present in the fully qualified source. It changes neither syntax nor runtime behavior. The exact qualified executable bytes remain preserved; the formatting checker result is recorded rather than represented as a clean result.",
+  "qualified_executable_tree_sha256": "309c0a1d2c4cfaf27abd4e1f708306263ecb7d5f9e5fecf005b6fe3455169f1a",
+  "required_publication_checks": "All four release-integrity, internal-import, README-link and pinned-source-link checks passed in publication-checks-final-04."
+}

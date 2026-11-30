@@ -10,6 +10,7 @@ DEFINITION = C(
     {'assessment': P('effect_assessment')},
     resource='storage_read',
     effects=('storage.write',),
+    settlement_only=True,
     providers=('filestore',),
     observes_mutable_state=True,
     handler='stratbox.core.commands.artifacts:artifact_reconcile',

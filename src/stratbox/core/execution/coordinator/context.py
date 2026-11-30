@@ -8,7 +8,8 @@ from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.context import CommandContext, CommandPorts, ProducerMeter, ProviderSelection
 from stratbox.core.execution.admission.binding import AdmissionContext
 from stratbox.core.effects.contracts import EffectScope
-from stratbox.core.runtime.capabilities import ProviderBinding, available_provider
+from stratbox.core.runtime.capabilities import ProviderBinding
+from stratbox.shared.data.state_evidence import AuthorityQuery
 from stratbox.core.runtime.access import scoped_provider
 
 
@@ -71,14 +72,44 @@ def make_context(coordinator, run, task, inputs):
                 return immutable(record)
         return None
 
-    def verify_record(value, field, checker, *, role=None):
+    def verify_record(value, field, kind, *, role=None, accepted_use_ref=None, value_identity=None):
         if qualification_neutral:
             return False
-        with condition:
-            state = coordinator.providers.get('source_state')
-        state = available_provider(state)
-        query = getattr(state, checker, None) if checker else None
-        return accepted_snapshot.verify(value, field=field, authorities=role, persistent=query)
+        def persistent(subject, ref):
+            query = AuthorityQuery(kind, fingerprint(subject),
+                accepted_use=ref, source_coordinate=getattr(subject, 'coordinate', None),
+                value_identity=value_identity or ref.value_identity)
+            with condition:
+                task.persistent_authority_read = True
+                generation = coordinator.work.generations.get(task.generation_id)
+                if generation is not None:
+                    generation.persistent_authority_read = True
+                    generation.joinable = False
+                    if coordinator.work.inflight.get(task.work_key) is generation:
+                        coordinator.work.inflight.pop(task.work_key, None)
+            authorized = coordinator.journal.authority(query).authorized
+            if authorized:
+                key = fingerprint(query)
+                with condition:
+                    if key not in task.authority_queries and len(task.authority_queries) >= 1000:
+                        raise ExecutionFailure('value.acceptance_metadata_capacity_exhausted')
+                    task.authority_queries[key] = query
+                    if generation is not None:
+                        generation.authority_queries[key] = query
+            return authorized
+        return accepted_snapshot.verify(value, field=field, authorities=role,
+            persistent=persistent if kind is not None else None, accepted_use_ref=accepted_use_ref,
+            value_identity=value_identity)
+
+    def journal_members(fact):
+        from stratbox.core.notifications.consumption import member_views
+        checkpoint()
+        return member_views(coordinator.journal, fact)
+
+    def verify_journal_source(source):
+        from stratbox.core.notifications.consumption import verify_journal_source as verify
+        checkpoint()
+        return verify(coordinator.journal, source)
 
     def verify_inspection(inspection, material):
         from stratbox.core.materials.access import physical_material
@@ -90,6 +121,14 @@ def make_context(coordinator, run, task, inputs):
 
     def effect_admission(effect):
         if effect.kind not in command.effects: raise ExecutionFailure('effect.undeclared', context={'subject': effect.kind})
+        if command.settlement_only or task.settlement_only:
+            # The reduced canonical lease is for an existing effect's retained
+            # settlement obligation. It grants no capacity for a new claim.
+            previous = coordinator.effects.lookup(effect.effect_id)
+            if (previous is None or previous.status not in {'unknown', 'confirmed'}
+                    or previous.kind != effect.kind or previous.resource != effect.resource
+                    or fingerprint(previous.intent) != effect.intent_identity):
+                raise ExecutionFailure('evidence.capacity_exhausted')
         context = AdmissionContext('effect', run.plan, task.binding or run.binding,
             run.run_id, task.spec.task_id, effect, claims=coordinator.scheduler.claims(task), obligations=(effect.effect_id,))
         coordinator.admission.admit(context, run=run)
@@ -119,17 +158,20 @@ def make_context(coordinator, run, task, inputs):
     effects = coordinator.effects
     ports = CommandPorts(binding=lambda: task.binding or run.binding, checkpoint=checkpoint, remaining=remaining,
         provider=provider, provider_binding=provider_binding, accepted_input=accepted_input,
-        verify_source_use=lambda use: verify_record(use, 'trusted_source_use_ids', 'has_source_use'),
-        verify_acquisition=lambda evidence: verify_record(evidence, None, 'has_acquisition_evidence', role={'acquisition', 'delivered_acquisition'}),
+        verify_source_use=lambda use, **options: verify_record(use, 'trusted_source_use_ids', 'source_use', **options),
+        verify_acquisition=lambda evidence, **options: verify_record(evidence, None, 'acquisition',
+            role={'acquisition', 'delivered_acquisition'}, **options),
         verify_inspection=verify_inspection,
-        verify_certificate=lambda certificate: verify_record(certificate, 'validation_certificates', 'has_validation_certificate', role={'validation'}),
+        verify_certificate=lambda certificate, **options: verify_record(certificate, 'validation_certificates',
+            'validation_certificate', role={'validation'}, **options),
         diagnostic=diagnostic,
         stage=lambda **properties: coordinator.staging.builder('producer:' + task.physical_id, budget=budget, checkpoint=checkpoint, **properties),
         open_staged=coordinator.staging.open,
         execute_effect=lambda kind, effect_id, action, **options: effects.execute(scope, kind, effect_id, action, **options),
         lookup_effect=effects.lookup,
         reconcile_effect=lambda effect_id, lookup: effects.reconcile(effect_id, lookup, scope=scope),
-        update_intent=lambda effect_id, intent: effects.update_intent(scope, effect_id, intent))
+        update_intent=lambda effect_id, intent: effects.update_intent(scope, effect_id, intent),
+        journal_members=journal_members, verify_journal_source=verify_journal_source)
     return CommandContext(run_id=run.run_id, task_id=task.spec.task_id, action_id=command.id,
         parameters=isolate(task.bound_parameters, max_bytes=coordinator.settings.max_retained_bytes),
         target=isolate(command.target if command.target is not None else run.plan.target, max_bytes=coordinator.settings.max_retained_bytes),

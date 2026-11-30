@@ -26,10 +26,13 @@ def _selector(value):
     return immutable(dict(value))
 
 
-def _intent(fact, subscription_id, policy, route):
+def _intent(selection, subscription_id, policy, route):
+    fact, member = selection.fact, selection.member
     payload = dict(kind=fact.kind, run_id=fact.run_id, scope_id=fact.scope_id,
         command_id=fact.command_id, output_name=fact.output_name, fact_sequence=fact.sequence,
         data=dict(fact.data), stream_id=fact.stream_id)
+    if member is not None:
+        payload.update(output_name=member.get('output_name'), member=member)
     return immutable({'id': fingerprint((subscription_id, policy, fact.stream_id, fact.run_id, fact.sequence,fingerprint(payload))),
         'subscription_id': subscription_id, 'route': route, 'payload': payload})
 
@@ -61,7 +64,7 @@ class MemoryNotificationState:
                     'stream':stream_id,'intents':{},'seen':{}}
             return self.checkpoint(subscription_id)
 
-    def prepare(self, facts, *, subscription_id='default', selector=None, route=None):
+    def prepare(self, facts, *, subscription_id='default', selector=None, route=None, resolve_members=None):
         _subscription_id(subscription_id)
         selector = _selector(selector)
         page = normalize(facts, selector)
@@ -74,7 +77,8 @@ class MemoryNotificationState:
                 raise NotificationRejected('notification.policy_changed_requires_new_subscription')
             state = previous or {'policy': policy, 'cursor': 0, 'initial_after':0, 'intents': {}, 'stream': None, 'seen': {}}
             cursor, stream, updates, additions = prepare_consumption(page, cursor=state['cursor'],
-                previous_stream=state['stream'], seen=state['seen'], selector=selector)
+                previous_stream=state['stream'], seen=state['seen'], selector=selector,
+                resolve_members=resolve_members, max_additions=self.capacity)
             intents = dict(state['intents'])
             selected = tuple(_intent(fact, subscription_id, policy, route) for fact in additions)
             for intent in selected:
@@ -109,12 +113,13 @@ class MemoryNotificationState:
             state = self._subscriptions.get(subscription_id)
             return None if state is None else {'sequence': state['cursor'], 'stream_id': state['stream']}
 
-    def pending(self, subscription_id='default', *, after_sequence=0, limit=1000):
-        _page_limits(after_sequence, limit)
+    def pending(self, subscription_id='default', *, after_sequence=0, after_intent=None, limit=1000):
+        _page_limits(after_sequence, limit, after_intent)
         with self._lock:
             state = self._subscriptions.get(subscription_id)
             return () if state is None else tuple(sorted((item for item in state['intents'].values()
-                if item['payload']['fact_sequence'] > after_sequence),
+                if item['payload']['fact_sequence'] > after_sequence
+                or after_intent is not None and (item['payload']['fact_sequence'], item['id']) > (after_sequence, after_intent)),
                 key=lambda item: (item['payload']['fact_sequence'], item['id'])))[:limit]
 
     def intent(self, subscription_id, intent_id):
@@ -182,7 +187,7 @@ class FileNotificationState:
             db.execute('INSERT INTO subscriptions VALUES (?,?,?,?,?)',(subscription_id,policy,after,stream_id,after))
             return {'sequence':after,'stream_id':stream_id}
 
-    def prepare(self, facts, *, subscription_id='default', selector=None, route=None):
+    def prepare(self, facts, *, subscription_id='default', selector=None, route=None, resolve_members=None):
         _subscription_id(subscription_id)
         selector = _selector(selector)
         page = normalize(facts, selector)
@@ -199,7 +204,7 @@ class FileNotificationState:
                 (subscription_id, page.after, page.through)).fetchall()}
             cursor, stream, updates, additions = prepare_consumption(page,
                 cursor=previous[1] if previous else 0, previous_stream=previous[2] if previous else None,
-                seen=seen, selector=selector)
+                seen=seen, selector=selector, resolve_members=resolve_members, max_additions=self.capacity)
             selected = tuple(_intent(fact, subscription_id, policy, route) for fact in additions)
             if db.execute('SELECT count(*) FROM intents').fetchone()[0]+len(selected)>self.capacity:
                 raise NotificationRejected('notification.capacity_exhausted')
@@ -227,11 +232,12 @@ class FileNotificationState:
             row = db.execute('SELECT cursor,stream FROM subscriptions WHERE id=?', (subscription_id,)).fetchone()
             return None if row is None else {'sequence': row[0], 'stream_id': row[1]}
 
-    def pending(self, subscription_id='default', *, after_sequence=0, limit=1000):
-        _page_limits(after_sequence, limit)
+    def pending(self, subscription_id='default', *, after_sequence=0, after_intent=None, limit=1000):
+        _page_limits(after_sequence, limit, after_intent)
         with self._lock, self._connect() as db:
-            rows = db.execute('SELECT payload FROM intents WHERE subscription=? AND sequence>? ORDER BY sequence,id LIMIT ?',
-                (subscription_id, after_sequence, limit)).fetchall()
+            rows = db.execute('SELECT payload FROM intents WHERE subscription=? '
+                'AND (sequence>? OR (? IS NOT NULL AND sequence=? AND id>?)) ORDER BY sequence,id LIMIT ?',
+                (subscription_id, after_sequence, after_intent, after_sequence, after_intent, limit)).fetchall()
             return tuple(restore_tree(json.loads(row[0])) for row in rows)
 
     def intent(self, subscription_id, intent_id):
@@ -286,8 +292,9 @@ class FileNotificationState:
         return str(destination)
 
 
-def _page_limits(after_sequence, limit):
-    if type(after_sequence) is not int or after_sequence < 0 or type(limit) is not int or not 0 < limit <= 10000:
+def _page_limits(after_sequence, limit, after_intent=None):
+    if (type(after_sequence) is not int or after_sequence < 0 or type(limit) is not int or not 0 < limit <= 10000
+            or after_intent is not None and (not isinstance(after_intent, str) or not 0 < len(after_intent) <= 512)):
         raise NotificationRejected('notification.invalid_page')
 
 

@@ -26,7 +26,7 @@ def record(identifier):
         'source_uses': (), 'source_use_ids': (), 'trusted_source_uses': (), 'trusted_source_use_ids': (),
         'certificate_ids': (), 'validation_certificates': (), 'trusted_validation_certificates': (),
         'certificate_dependencies': (), 'components': MappingProxyType({}),
-        'fact': MappingProxyType({'assessment': Assessment(qualifications=frozenset({'fixture'}))})})
+        'manifest': MappingProxyType({'assessment': Assessment(qualifications=frozenset({'fixture'}))})})
 
 
 def snapshot(*records):
@@ -77,17 +77,15 @@ def test_real_command_context_exposes_keyed_view_only_for_reusable_work(mode):
                 'source_use_ids', 'trusted_source_uses', 'trusted_source_use_ids', 'certificate_ids',
                 'trusted_validation_certificates', 'validation_certificates', 'certificate_dependencies'}
         else:
-            assert {'id', 'origin', 'fact', 'components'} <= keys
+            assert {'id', 'origin', 'manifest', 'components', 'accepted_use_ref'} <= keys
 
 
 def verify_source(inputs, settings, context):
     return {'value': context.verify_source_use(inputs['use'])}
 
 
-@pytest.mark.parametrize('readiness,expected', (
-    ('ready', True), ('degraded', True), ('unavailable', False), ('not_configured', False),
-))
-def test_ambient_proof_binding_uses_only_a_ready_selected_provider(readiness, expected):
+@pytest.mark.parametrize('readiness', ('ready', 'degraded', 'unavailable', 'not_configured'))
+def test_source_projection_readiness_cannot_grant_hash_only_authority(readiness):
     class State:
         def __init__(self):
             self.calls = []
@@ -105,18 +103,16 @@ def test_ambient_proof_binding_uses_only_a_ready_selected_provider(readiness, ex
         'qualification.bound-proof', 'test'))
     with ExecutionService(providers={'source_state': binding}) as service, service.run(plan) as result:
         assert result.outcome == 'succeeded', result.diagnostic_codes
-        assert result.output('value') is expected
-    assert state.calls == ([fingerprint(use)] if expected else [])
+        assert result.output('value') is False
+    assert state.calls == []
 
 
 def preserve_dataset(inputs, settings, context):
     return {'value': inputs['dataset']}
 
 
-@pytest.mark.parametrize('readiness,expected', (
-    ('ready', True), ('degraded', True), ('unavailable', False), ('not_configured', False),
-))
-def test_acceptance_uses_the_same_available_bound_certificate_provider(readiness, expected):
+@pytest.mark.parametrize('readiness', ('ready', 'degraded', 'unavailable', 'not_configured'))
+def test_projection_provider_cannot_promote_an_external_inherited_certificate(readiness):
     class State:
         def __init__(self):
             self.calls = []
@@ -140,11 +136,7 @@ def test_acceptance_uses_the_same_available_bound_certificate_provider(readiness
         (CommandTask('validate', command, {'dataset': dataset}),), (), {'value': ValueRef('validate')},
         'qualification.bound-certificate', 'test'))
     with ExecutionService(providers={'source_state': binding}) as service, service.run(plan) as result:
-        assert result.outcome == ('succeeded' if expected else 'failed'), result.diagnostic_codes
-        if expected:
-            assert result.output('value').validation_certificates == (certificate,)
-        else:
-            assert 'validation.certificate_authority_or_binding_required' in result.diagnostic_codes
+        assert result.outcome == 'failed', result.diagnostic_codes
+        assert 'validation.certificate_authority_or_binding_required' in result.diagnostic_codes
         assert 'diagnostic.contract_violation' not in result.diagnostic_codes
-    assert bool(state.calls) is expected
-    assert all(identity == fingerprint(certificate) for identity in state.calls)
+    assert state.calls == []

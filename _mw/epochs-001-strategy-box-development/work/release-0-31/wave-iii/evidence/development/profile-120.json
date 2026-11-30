@@ -1,0 +1,83 @@
+{
+  "checks": {
+    "all_commands_succeeded": true,
+    "artifact_bytes_verified": true,
+    "latest_observation_and_output_preserved": true,
+    "original_writer_closed": true,
+    "page_limits_respected": true,
+    "prior_effect_namespace_fenced": true,
+    "projection_cursors_exact": true,
+    "recovery_package_verified": true,
+    "restored_limits_equal": true,
+    "restored_projection_equal": true,
+    "restored_receipt_confirmed": true
+  },
+  "counts": {
+    "archived_effect_receipts": 61,
+    "archived_records": 475,
+    "cursor_checks": 121,
+    "discarded_records": 595,
+    "journal_prune_requests": 13,
+    "maintenance_calls": 121,
+    "restarts": 1,
+    "retired_current": 244
+  },
+  "environment": {
+    "core_version": "0.31.0",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "scope": "local_single_coordinator_offline_physical_route",
+    "sqlite": "3.53.1"
+  },
+  "final_cursors": {
+    "applied_through": 901,
+    "history_retained_after": 890,
+    "retained_after": 901,
+    "tail": 901
+  },
+  "final_state": {
+    "archive_bytes": 0,
+    "archive_records": 0,
+    "hot_bytes": 16077,
+    "hot_records": 17
+  },
+  "http": {
+    "200": 61,
+    "304": 59,
+    "body_bytes_transferred": 249856
+  },
+  "maxima": {
+    "archive_bytes": 55264,
+    "archive_records": 40,
+    "artifact_directory_bytes": 249856,
+    "effect_archived_receipts": 61,
+    "effect_hot_receipts": 1,
+    "hot_bytes": 31193,
+    "hot_records": 31,
+    "profile_directory_bytes": 11221953,
+    "state_physical_bytes": 4587672
+  },
+  "recovery": {
+    "bytes": 6833461,
+    "dependencies": 123,
+    "dependency_bytes": 249856,
+    "files": 1211
+  },
+  "seconds": {
+    "changing": 62.2364,
+    "export_and_verify": 4.3241,
+    "restore_and_verify": 8.2434,
+    "total": 94.7494,
+    "unchanged": 24.2661
+  },
+  "workload": {
+    "changing_cycles": 60,
+    "cycles": 120,
+    "maintenance_max_pages": 16,
+    "maintenance_page_limit": 32,
+    "payload_bytes": 4096,
+    "retirement": "explicit_host_selected_accepted_ids",
+    "unchanged_cycles": 60
+  }
+}

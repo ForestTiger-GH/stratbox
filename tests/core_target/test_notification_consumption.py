@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 from stratbox.core.notifications import MemoryNotificationState, FileNotificationState
 from stratbox.core.observability.journal import MemoryJournal, JournalPage
+from stratbox.core.notifications.consumption import member_views
 
 @pytest.fixture(params=('memory','sqlite'))
 def state(request,tmp_path):
@@ -12,7 +13,7 @@ def state(request,tmp_path):
 
 def journal(*runs):
     source=MemoryJournal()
-    for run in runs: source.append(kind='output.accepted',run_id=run,data={'value':run})
+    for run in runs: source.append(kind='fixture.observed',run_id=run,data={'value':run})
     return source
 
 def page(source,after,through,*,run=None):
@@ -22,6 +23,52 @@ def page(source,after,through,*,run=None):
 
 def receipt(intent):
     return SimpleNamespace(effect_id=intent['id'],status='confirmed',kind='notification.deliver')
+
+
+def acceptance_group(source):
+    return source.commit_acceptance(commit_id='group', run_id='run', command_id='command.fixture',
+        records=tuple({'accepted_value_id': name, 'value_identity': name + '-identity',
+            'output_name': name, 'data_stage': 'physical', 'producer_authority': 'none',
+            'producer_action_id': 'command.fixture', 'source_uses': (), 'assessment': None}
+            for name in ('left', 'right')))
+
+
+def test_member_intents_are_compact_unique_and_paginate_within_one_sequence(state):
+    source = MemoryJournal()
+    fact = acceptance_group(source)
+    selector = {'kind': 'acceptance.committed', 'data_stage': 'physical'}
+    resolve = lambda event: member_views(source, event)
+    prepared = state.prepare(source.read_page(), selector=selector, resolve_members=resolve)
+    assert len(prepared) == 2 and len({item['id'] for item in prepared}) == 2
+    assert state.checkpoint()['sequence'] == fact.sequence
+    first, = state.pending(limit=1)
+    second, = state.pending(after_sequence=first['payload']['fact_sequence'], after_intent=first['id'], limit=1)
+    assert first['id'] != second['id']
+    assert {item['payload']['output_name'] for item in (first, second)} == {'left', 'right'}
+    assert all('source_uses' not in item['payload']['member'] and 'assessment' not in item['payload']['member']
+        for item in (first, second))
+    assert state.prepare(source.read_page(), selector=selector, resolve_members=resolve) == ()
+
+
+@pytest.mark.parametrize('durable', (False, True))
+def test_group_intent_capacity_failure_keeps_cursor_and_outbox_unchanged(tmp_path, durable):
+    state = FileNotificationState(tmp_path / 'bounded-outbox', capacity=1) if durable else MemoryNotificationState(capacity=1)
+    source = MemoryJournal()
+    acceptance_group(source)
+    with pytest.raises(ValueError, match='capacity_exhausted'):
+        state.prepare(source.read_page(), selector={'data_stage': 'physical'},
+            resolve_members=lambda fact: member_views(source, fact))
+    assert state.checkpoint() is None and state.pending() == ()
+
+
+def test_member_resolution_rejects_tampered_commit_before_cursor_progress(state):
+    source = MemoryJournal()
+    fact = acceptance_group(source)
+    tampered = replace(fact, data={**fact.data, 'member_count': 999})
+    with pytest.raises(ValueError, match='fact_conflict'):
+        state.prepare((tampered,), selector={'output_name': 'left'},
+            resolve_members=lambda supplied: member_views(source, supplied))
+    assert state.checkpoint() is None and not state.pending()
 
 def test_sparse_reordered_and_duplicate_bare_facts_never_advance_checkpoint(state):
     facts=journal('one','two','three').read()
@@ -111,7 +158,7 @@ def test_replay_history_has_a_global_bound_and_old_replays_expire_safely(tmp_pat
 
 
 def test_explicit_registration_starts_at_chosen_retained_floor_and_never_resets(state):
-    source=journal('old','old','new','later');selector={'kind':'output.accepted'}
+    source=journal('old','old','new','later');selector={'kind':'fixture.observed'}
     state.register('following',stream_id=source.stream_id,after=2,selector=selector)
     incoming=JournalPage(source.stream_id,2,4,source.read(after=2),4,retained_after=2)
     assert len(state.prepare(incoming,subscription_id='following',selector=selector))==2
@@ -158,23 +205,23 @@ def test_intent_identity_binds_actual_payload_and_authoritative_lookup_is_immuta
 
 def test_recovery_closes_prepare_ack_crash_window_even_after_replay_history_expiry(tmp_path):
     from stratbox.core.notifications import recover_journal_cursor
-    from stratbox.core.observability.journal import FileJournal
+    from stratbox.core.observability.journal import SQLiteJournal
     state=FileNotificationState(tmp_path/'outbox',history_limit=1)
-    with FileJournal(tmp_path/'journal',segment_size=2) as source:
+    with SQLiteJournal(tmp_path/'journal') as source:
         source.register_consumer('following',after=0)
         state.register('following',stream_id=source.stream_id,after=0)
-        for value in ('one','two','three'): source.append(kind='output.accepted',run_id=value)
+        for value in ('one','two','three'): source.append(kind='fixture.observed',run_id=value)
         state.prepare(source.read_page(),subscription_id='following')
         assert state.checkpoint('following')['sequence']==3
         assert source.checkpoint().consumers['following']==0
     restarted=FileNotificationState(tmp_path/'outbox',history_limit=1)
-    with FileJournal(tmp_path/'journal',segment_size=2) as source:
+    with SQLiteJournal(tmp_path/'journal') as source:
         partial=recover_journal_cursor(source,restarted,'following',max_pages=1,page_size=1)
         assert partial=={'sequence':1,'target':3,'complete':False}
         complete=recover_journal_cursor(source,restarted,'following',max_pages=3,page_size=1)
         assert complete['complete'] and complete['sequence']==3
         assert len(restarted.pending('following'))==3
-        source.append(kind='output.accepted',run_id='four')
+        source.append(kind='fixture.observed',run_id='four')
         page=source.read_page(after=restarted.checkpoint('following')['sequence'])
         assert len(restarted.prepare(page,subscription_id='following'))==1
         source.acknowledge('following',page)

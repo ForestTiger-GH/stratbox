@@ -16,7 +16,7 @@ A subscription consumes one journal stream under an immutable selector and route
 | Owner | Authority |
 | --- | --- |
 | Shared `JournalFact` and `JournalPage` values | Describe detached records, stream identity, exact scan intervals and reader filters. |
-| Memory or file journal | Confirms source sequence coverage, exposes bounded pages and gates pruning through registered consumer checkpoints. |
+| Memory or SQLite journal | Confirms source sequence coverage, exposes bounded pages and gates pruning through registered consumer checkpoints. |
 | Notification-state provider | Owns immutable subscription policy, initial position, committed cursor, consumed-position identities and pending intents. |
 | Standard notification commands | Execute preparation, delivery and reconciliation with declared provider and effect authority. |
 | `core.effects` and scoped provider access | Bind state changes and channel calls to the exact subscription or route intent, live occurrence and receipt evidence. |
@@ -32,9 +32,39 @@ Bare fact tuples provide no evidence about absent records. Their sequences must 
 
 Exact replay admission retains content identities for consumed positions, including observed selector misses. Changed content at an old position is a conflict. Omitted positions in a filtered scan are recorded as excluded; later evidence that one matched the subscription is a contradiction.
 
+The standard preparation command verifies every supplied envelope and scanned
+interval against its configured journal before any state mutation. A detached
+fact carrying a plausible stream and sequence cannot manufacture a notification.
+The command therefore shares the source journal with the execution service.
+
+`acceptance.committed` describes an atomic group. A selector naming
+`output_name`, `data_stage` or another member field resolves that group's verified
+manifest through a bounded read port. Each match creates a distinct intent whose
+payload contains the compact event, output summary and exact references. Source
+use vectors, scientific values and full assessments stay in immutable objects.
+A selector without member fields creates one group-level intent. Diagnostic
+selectors use the fixed `diagnostic_id`, `diagnostic_code`,
+`diagnostic_severity` and `diagnostic_outcome` fields; enriched context is read
+through the event's details reference.
+
+The member resolver reads compact acceptance pages without expanding scientific
+proof. One explicit budget spans every group in a preparation: 10,000 scanned
+members and 64 MiB for compact reads plus normalized summaries, with pages of
+at most 128 members and 1 MiB. Common selector fields are resolved once per
+group under the remaining byte allowance; explicit member fields override
+them. Selector misses consume that same budget. Budget refusal leaves the
+subscription checkpoint and intent queue unchanged, so member pagination
+cannot expose an accepted prefix of a failed preparation.
+
 ## 3. Checkpoint and intent creation share a transaction
 
 Memory state stages changes under its owner lock and publishes them together. File state commits the cursor, consumed-position evidence and deterministic intent rows in one SQLite transaction. Capacity failure, validation failure or a rolled-back insert leaves all three unchanged.
+
+All selected members of one acceptance group belong to that same transaction.
+Capacity refusal leaves the group unconsumed. Several pending intents can share
+one journal sequence, so pending pagination orders by `(fact_sequence, id)`.
+Supply both `after_sequence` and `after_intent` to resume within that sequence;
+using a sequence alone intentionally starts after all its intents.
 
 The journal acknowledgement follows successful state preparation. A crash before preparation preserves the source interval for consumption. A crash after preparation and before journal acknowledgement leaves the journal consumer behind committed subscription progress. Recovery checks exact stream identity and acknowledges certified source pages only up to that durable state cursor, without preparing them again. Later consumption begins after those owner checkpoints agree. This recovery remains possible after bounded replay hashes expire; a journal cursor ahead of committed state is rejected. Delivery acknowledgement cannot recreate previously consumed dispatches.
 

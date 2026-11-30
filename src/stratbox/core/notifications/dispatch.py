@@ -21,17 +21,21 @@ def _channel_scope(provider, binding, route):
 
 
 def prepare_notifications(source, *, state, selector, route, subscription,
-                          after_sequence, limit, effect):
+                          after_sequence, limit, effect, resolve_members=None, after_intent=None,
+                          verify_source=None):
     from stratbox.core.notifications.consumption import normalize
     from stratbox.shared.data.journal import JournalPage
     consumption = normalize(source, selector)
     source = replace(source,facts=consumption.facts) if isinstance(source,JournalPage) else consumption.facts
+    if verify_source is not None:
+        verify_source(source)
     effect_id = fingerprint(("notification.state", provider_scope(state, subscription), subscription, selector, route,
         consumption,state.preparation_basis(subscription)))
     def prepare_state():
         # This transaction is idempotent: the cursor and deterministic intent
         # keys are committed together. Replay can safely resolve a lost reply.
-        prepared = state.prepare(source, subscription_id=subscription, selector=selector, route=route)
+        prepared = state.prepare(source, subscription_id=subscription, selector=selector, route=route,
+            resolve_members=resolve_members)
         return {"status": "confirmed", "effect_id": effect_id, "prepared": len(prepared),
             'checkpoint':state.checkpoint(subscription)}
     receipt = effect("notification.state", effect_id,
@@ -43,7 +47,8 @@ def prepare_notifications(source, *, state, selector, route, subscription,
             outcome='unknown' if receipt.status=='unknown' else 'failed')
     # A repeated preparation confirms the input transaction, then reads the
     # current pending page; its old effect receipt is not a current queue view.
-    return {"intents": state.pending(subscription, after_sequence=after_sequence, limit=limit)}
+    return {"intents": state.pending(subscription, after_sequence=after_sequence,
+        after_intent=after_intent, limit=limit)}
 
 
 def deliver_notification(intent, *, provider, binding, state, effect, lookup):

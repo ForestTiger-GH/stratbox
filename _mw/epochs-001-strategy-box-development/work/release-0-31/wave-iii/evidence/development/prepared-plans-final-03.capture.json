@@ -1,0 +1,58 @@
+{
+  "schema": "stratbox.qualification-capture/1",
+  "command": [
+    "/workspace/scratch/aa1669862b46/venv/bin/python",
+    "scripts/compare_prepared_plans.py",
+    "--baseline",
+    "/workspace/scratch/aa1669862b46/baseline",
+    "--baseline-ref",
+    "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a",
+    "--current",
+    ".",
+    "--output",
+    "/workspace/scratch/aa1669862b46/evidence/prepared-plans-final-03.json"
+  ],
+  "started_at": "2026-11-30T14:55:57.570288+00:00",
+  "before": {
+    "executable_tree_sha256": "ceee14312b7b8222a832f6aa063519ab773db7cba67201cea145570e983865b9",
+    "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+    "examples_tree_sha256": "152eae4faaeef56f8422382eaf86f5297d9e36d4e53e0569df012bb5ae068174",
+    "git_revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a"
+  },
+  "environment": {
+    "PYTHONPATH": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "OMP_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  },
+  "cpu_affinity_count": 9,
+  "measurement_context": "Shared local qualification host; concurrent captures recorded separately.",
+  "finished_at": "2026-11-30T14:56:16.625344+00:00",
+  "exit_code": 1,
+  "elapsed_wall_seconds": 19.054911882998567,
+  "child_rusage": {
+    "ru_idrss": 0,
+    "ru_inblock": 39104,
+    "ru_isrss": 0,
+    "ru_ixrss": 0,
+    "ru_majflt": 1,
+    "ru_maxrss": 169744,
+    "ru_minflt": 130883,
+    "ru_msgrcv": 0,
+    "ru_msgsnd": 0,
+    "ru_nivcsw": 2755,
+    "ru_nsignals": 0,
+    "ru_nswap": 0,
+    "ru_nvcsw": 2508,
+    "ru_oublock": 2832,
+    "ru_stime": 0.520644,
+    "ru_utime": 15.189257
+  },
+  "after": {
+    "executable_tree_sha256": "ceee14312b7b8222a832f6aa063519ab773db7cba67201cea145570e983865b9",
+    "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+    "examples_tree_sha256": "152eae4faaeef56f8422382eaf86f5297d9e36d4e53e0569df012bb5ae068174",
+    "git_revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a"
+  },
+  "source_unchanged": true
+}

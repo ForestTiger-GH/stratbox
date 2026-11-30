@@ -1,0 +1,8 @@
+{
+  "schema": "stratbox.wave-iii-freeze/1",
+  "captured_at": "2026-11-30T13:24:15.779458+00:00",
+  "executable_tree_sha256": "9107a02b7be1627496870c7ac7f79878ec4ab39bba87d2f09a0b45ffb88d01a3",
+  "implementation_identity": "stratbox:0.31.0:908e7485fb71447a3fc85fafdb06a5e49e0a19084759c7bc34a31d93963be026",
+  "git_revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a",
+  "scope": "src, scripts, tests and pyproject.toml; documentation and engineering evidence may be completed independently."
+}

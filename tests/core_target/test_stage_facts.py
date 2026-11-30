@@ -45,12 +45,13 @@ def test_custom_bound_stage_is_written_on_command_and_scope_facts():
     with ExecutionService(build_identity='stage-fact-test') as service:
         with service.run(plan) as result:
             assert result.outcome == 'succeeded'
-            outputs = [fact for fact in service.journal.read()
-                if fact.kind == 'output.accepted' and fact.data.get('action_id') == command.id]
+            outputs = [record for fact in service.journal.read()
+                if fact.kind == 'acceptance.committed' and fact.data.get('action_id') == command.id
+                for record in service.journal.acceptance_records(fact)]
             assert outputs
-            assert all(fact.data['data_stage'] == 'calculation' for fact in outputs)
-            assert all(fact.data['action_stage'] == 'calculate' for fact in outputs)
-            assert all(fact.data['catalog_identity'] == plan.catalog_identity for fact in outputs)
+            assert all(record['data_stage'] == 'calculation' for record in outputs)
+            assert all(record['action_stage'] == 'calculate' for record in outputs)
+            assert all(record['catalog_identity'] == plan.catalog_identity for record in outputs)
 
 
 def test_replay_uses_fact_stage_without_consulting_another_catalog(monkeypatch):
@@ -60,11 +61,15 @@ def test_replay_uses_fact_stage_without_consulting_another_catalog(monkeypatch):
     monkeypatch.setattr(stratbox.actions.catalog, 'standard_action_catalog', unavailable)
     journal = MemoryJournal()
     common = {'accepted_value_id': 'accepted', 'value_identity': 'value',
-        'source_id': 'fixture', 'processing_basis': ('basis',), 'persistent': False}
-    journal.append(kind='output.accepted', run_id='run', command_id='command.custom.decode',
-        output_name='value', data={**common, 'data_stage': 'physical'})
-    journal.append(kind='output.accepted', run_id='run', command_id='command.workbook.decode',
-        output_name='physical', data={**common, 'accepted_value_id': 'unqualified'})
-    records, _, _ = project_page(journal.read_page())
+        'source_id': 'fixture', 'processing_basis': ('basis',), 'persistent': False,
+        'producer_authority': 'none'}
+    journal.commit_acceptance(commit_id='one', run_id='run', command_id='command.custom.decode',
+        records=({**common, 'output_name': 'value', 'data_stage': 'physical',
+            'producer_action_id': 'command.custom.decode'},))
+    journal.commit_acceptance(commit_id='two', run_id='run', command_id='command.workbook.decode',
+        records=({**common, 'output_name': 'physical', 'accepted_value_id': 'unqualified',
+            'producer_action_id': 'command.workbook.decode'},))
+    records = project_page(journal.read_page(), journal).results
+    records = tuple(record for record in records if record.stage is not None)
     assert len(records) == 1
     assert records[0].stage == 'physical' and records[0].accepted_value_id == 'accepted'

@@ -1,18 +1,25 @@
-"""Prepare logical candidates and commit authority after mandatory journal facts."""
+"""Prepare private logical groups and publish their atomic commitments."""
 from __future__ import annotations
 from types import MappingProxyType
 from stratbox.shared.errors.failures import ExecutionFailure, error_code
 from stratbox.core.execution.runner.accounting import account_inputs, account_outputs
 from stratbox.core.execution.acceptance.uses import output_use
 from stratbox.core.execution.acceptance.index import AcceptedIndex, snapshot_inputs, reference_records
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.state_evidence import AcceptedUseRef
+from stratbox.core.execution.coordinator.synchronization import outside
 
 from stratbox.core.execution.acceptance.validation import validate as _validate
 
 
 class Acceptance:
-    def __init__(self, *, values, condition, worker_local, settings, record, pinned, source_state):
+    def __init__(self, *, values, condition, worker_local, settings, record, pinned, authority,
+                 prepare_value, retain_prepared, release_prepared):
         self.values, self.condition, self.worker_local = values, condition, worker_local
-        self.settings, self.record, self.pinned, self.source_state = settings, record, pinned, source_state
+        self.settings, self.record, self.pinned, self.authority = settings, record, pinned, authority
+        self.prepare_value = prepare_value
+        self._retain_prepared = retain_prepared
+        self._release_prepared = release_prepared
         self.records = AcceptedIndex()
 
     def snapshot_for(self, run, task, inputs=None):
@@ -26,6 +33,12 @@ class Acceptance:
         references = getattr(run.plan, 'outputs', {})
         return {record['id'] for name, value in outputs.items()
             for record in reference_records(self.records, self.values, run, references.get(name, value), value)}
+
+    def result_uses(self, run, outputs):
+        references = getattr(run.plan, 'outputs', {})
+        return {name: tuple(dict.fromkeys(record['accepted_use_ref']
+            for record in reference_records(self.records, self.values, run, references.get(name, value), value)
+            if 'accepted_use_ref' in record)) for name, value in outputs.items()}
 
     def validate(self, task, outputs, outcome):
         command = task.spec.command
@@ -48,8 +61,9 @@ class Acceptance:
     def prepare(self, run, task, completion, accepted_index):
         """Seal, validate and describe a logical use on a bounded worker."""
         self.worker_local.active = True
+        lease_id = run.run_id + ':' + task.spec.task_id
         try:
-            from stratbox.core.execution.acceptance.records import accepted_record, accepted_fact
+            from stratbox.core.execution.acceptance.records import accepted_record, accepted_metadata
             from stratbox.core.execution.context import _LockedMeter
             from stratbox.shared.data.processing import processing_basis
             outputs, outcome, findings = completion
@@ -86,11 +100,19 @@ class Acceptance:
                     key = self.values.identity(value)
                     if key is None or basis is None:
                         continue
-                    record = accepted_record(self.values, self.source_state(), run, task, name, value, task.owned_inputs,
+                    record = accepted_record(self.values, self.authority, run, task, name, value, task.owned_inputs,
                         value_identity=key, basis=basis, accepted_index=accepted_index)
-                    record['fact'] = accepted_fact(record, value, inputs=task.owned_inputs, outputs=selected)
+                    record['manifest'] = accepted_metadata(record, value, inputs=task.owned_inputs, outputs=selected)
+                    payload = self.values.prepare_payload(value, prepare=self.prepare_value,
+                        retain=self._retain_prepared, lease_id=lease_id)
+                    record['manifest']['payload_status'] = 'retained' if payload is not None else 'session_only'
+                    if payload is not None:
+                        record['manifest']['value_payload_ref'] = payload
                     records[name] = MappingProxyType(record)
             return selected, outcome, findings, records
+        except BaseException:
+            self._release_prepared(lease_id)
+            raise
         finally:
             self.worker_local.active = False
 
@@ -120,44 +142,61 @@ class Acceptance:
 
 
     def commit(self, run, task):
-        """Reuse identities only within acceptance of these private outputs."""
+        try:
+            return self._commit(run, task)
+        finally:
+            self.release_prepared(run, task)
+
+    def release_prepared(self, run, task):
+        """Drop temporary object protection after the outcome is established."""
+        with outside(self.condition):
+            self._release_prepared(run.run_id + ':' + task.spec.task_id)
+
+    def _commit(self, run, task):
+        """Reserve one cancellation boundary and commit every member together."""
         task.output_uses = {name: output_use(run, task, name) for name in task.outputs}
-        if task.state not in {"succeeded", "partial"}:
-            # A checked diagnostic value reports an unsuccessful command; it
-            # grants neither successful-stage nor source/certificate authority.
-            for name in task.outputs:
-                fact = self.record(run, "output.reported", task, output_name=name, outcome=task.state)
-                if fact is not None:
-                    run.accepted_scopes.add((task.spec.scope_id, name))
+        if not task.outputs:
             return
-        if run.cancel.is_set() or task.cancelled:
+        accepted = task.state in {'succeeded', 'partial'}
+        if accepted and (run.cancel.is_set() or task.cancelled):
             task.outputs.clear()
             raise ExecutionFailure('execution.cancelled', outcome='cancelled')
-        incoming = self.reserve(task, task.outputs)
-        committed = []
-        for name, value in task.outputs.items():
-            record = task.output_records.get(name)
-            fact = self.record(run, 'output.accepted', task, output_name=name, accepted_value=record)
-            if fact is None:
-                # Facts already appended remain historical evidence; this failed
-                # candidate grants no authority to downstream logical consumers.
-                task.outputs.clear()
-                failure = next((item for item in run.diagnostics
-                    if item.code == 'journal.publication_failed' and item.cause_refs), None)
-                raise ExecutionFailure(failure or 'journal.publication_failed')
-            committed.append((name, record))
-            if run.cancel.is_set() or task.cancelled:
-                task.outputs.clear()
-                raise ExecutionFailure('execution.cancelled', outcome='cancelled')
-        if (run.cancel.is_set() or task.cancelled) and task.state != 'unknown':
+        incoming = self.reserve(task, task.outputs) if accepted else set()
+        command = task.spec.command
+        members = []
+        for name in task.outputs:
+            record = task.output_records.get(name) if accepted else None
+            metadata = dict(record['manifest']) if record is not None else {
+                'payload_status': 'session_only',
+                'value_kind': type(task.outputs[name]).__module__ + ':' + type(task.outputs[name]).__qualname__}
+            metadata.update(task.output_uses[name].fact())
+            metadata.update(output_name=name, action_stage=command.action_stage,
+                data_stage=command.data_stages.get(name), output_authority_epoch=2)
+            members.append(metadata)
+        task.acceptance_commit_id = fingerprint(('acceptance', 2, run.run_id,
+            task.spec.task_id, tuple(task.outputs), task.state))
+        # The coordinator lock protects this reservation. Publication releases
+        # it for storage I/O; cancellation from that point concerns later work.
+        task.acceptance_reserved = True
+        outcome = task.state
+        task.state = 'committing'
+        fact = self.record(run, 'acceptance.committed' if accepted else 'output.reported', task,
+            acceptance_records=tuple(members), commit_id=task.acceptance_commit_id,
+            outcome=outcome, diagnostic_refs=tuple(item.diagnostic_id for item in task.findings))
+        if fact is None:
             task.outputs.clear()
-            raise ExecutionFailure('execution.cancelled', outcome='cancelled')
-        if run.journal_failed:
-            task.outputs.clear()
-            raise ExecutionFailure('journal.publication_failed')
-        for name, record in committed:
+            failure = next((item for item in run.diagnostics
+                if item.code == 'journal.publication_failed' and item.cause_refs), None)
+            raise ExecutionFailure(failure or 'journal.publication_failed',
+                outcome='unknown' if run.acceptance_unknown else 'failed')
+        task.state = outcome
+        for name in task.outputs:
+            record = task.output_records.get(name) if accepted else None
             if record is not None:
                 key = record['id']
+                record = MappingProxyType({**record, 'accepted_use_ref':
+                    AcceptedUseRef(fact.stream_id, key, record['value_identity'])})
+                task.output_records[name] = record
                 self.records[key] = record
                 self.records.move_to_end(key)
             run.accepted_scopes.add((task.spec.scope_id, name))

@@ -119,7 +119,7 @@ def test_independently_accepted_early_output_remains_consumable_after_later_memb
             assert result.outcome == 'failed'
             assert result.output('value') == -1, result.diagnostics
             facts = box.session.journal.read(run_id=result.run_id)
-            accepted = [fact for fact in facts if fact.kind == 'output.accepted' and fact.scope_id == 'root/consume']
+            accepted = [fact for fact in facts if fact.kind == 'acceptance.committed' and fact.scope_id == 'root/consume']
             assert accepted
 
 

@@ -34,7 +34,11 @@ def _references(value, *, depth=0):
             yield from _references(getattr(value, field.name), depth=depth + 1)
 
 
-def _dependency_stream(state, effects, supplied):
+def _dependency_stream(state, effects, supplied, *, journal=None):
+    if journal is not None:
+        # Canonical accepted authority outlives its derivative projection and
+        # individual journal facts. Traverse its bounded reference inventory.
+        yield from journal.retained_references()
     yield from state.retained_references()
     after = ''
     while page := effects.page(after=after, limit=256):
@@ -62,7 +66,7 @@ def _dependency_stream(state, effects, supplied):
     yield from supplied
 
 
-def _export_dependencies(root, state, effects, providers, supplied, limits):
+def _export_dependencies(root, state, effects, providers, supplied, limits, *, journal=None):
     from stratbox.core.materials.references import provider_scope
     available_files, available_bytes = _export_remaining(root, limits)
     # A disk-backed exact set bounds memory even for a large immutable archive.
@@ -73,7 +77,7 @@ def _export_dependencies(root, state, effects, providers, supplied, limits):
     count = total = index_bytes = object_count = 0
     try:
         with (root / 'dependencies.jsonl').open('xb') as index:
-            for reference in _dependency_stream(state, effects, supplied):
+            for reference in _dependency_stream(state, effects, supplied, journal=journal):
                 if not isinstance(reference, (ImmutableMaterialRef, SnapshotRef)):
                     raise StratboxTypeError('recovery.retained_reference_required')
                 key = fingerprint(reference)
@@ -182,7 +186,38 @@ def _verify_dependencies(root, providers, limits):
                 raise StratboxValueError('recovery.reference_invalid')
 
 
-def _verify_projected_references(state, effects, providers, limits):
+def _validate_dependency_closure(root, state, effects, limits, *, journal):
+    """Require every owner-held external reference in the exact inventory."""
+    with tempfile.TemporaryDirectory(prefix='stratbox-package-dependencies-') as temporary:
+        with sqlite3.connect(Path(temporary) / 'references.sqlite') as db:
+            db.execute('CREATE TABLE declared(identity TEXT PRIMARY KEY)')
+            db.execute('CREATE TABLE required(identity TEXT PRIMARY KEY)')
+            count = size = 0
+            with (root / 'dependencies.jsonl').open('rb') as stream:
+                while raw := stream.readline(1024**2 + 1):
+                    count, size = count + 1, size + len(raw)
+                    if len(raw) > 1024**2 or count > limits.max_files or size > limits.max_index_bytes:
+                        raise StratboxValueError('recovery.dependency_index_limit')
+                    reference = restore_tree(json.loads(raw)['reference'])
+                    try:
+                        db.execute('INSERT INTO declared VALUES(?)', (fingerprint(reference),))
+                    except sqlite3.IntegrityError:
+                        raise StratboxValueError('recovery.dependency_inventory_conflict') from None
+            count = 0
+            for reference in _dependency_stream(state, effects, (), journal=journal):
+                if not isinstance(reference, (ImmutableMaterialRef, SnapshotRef)):
+                    raise StratboxValueError('recovery.reference_invalid')
+                key = fingerprint(reference)
+                if not db.execute('INSERT OR IGNORE INTO required VALUES(?)', (key,)).rowcount:
+                    continue
+                count += 1
+                if count > limits.max_files:
+                    raise StratboxValueError('recovery.dependency_limit')
+                if db.execute('SELECT 1 FROM declared WHERE identity=?', (key,)).fetchone() is None:
+                    raise StratboxValueError('recovery.dependency_closure_incomplete')
+
+
+def _verify_projected_references(state, effects, providers, limits, *, journal=None):
     from stratbox.core.materials.references import provider_scope, same_physical_reference
     with tempfile.TemporaryDirectory(prefix='stratbox-restored-dependencies-') as temporary:
         with sqlite3.connect(Path(temporary) / 'seen.sqlite') as db:
@@ -196,7 +231,7 @@ def _verify_projected_references(state, effects, providers, limits):
                         db.execute('INSERT OR IGNORE INTO snapshots VALUES(?)', (fingerprint(receipt.value),))
                 after = page[-1]['effect_id']
             count = total = 0
-            for reference in _dependency_stream(state, effects, ()):
+            for reference in _dependency_stream(state, effects, (), journal=journal):
                 # Every logical binding needs its own exact occurrence proof.
                 # Only the expensive physical-byte verification is deduplicated.
                 if isinstance(reference, ImmutableMaterialRef):

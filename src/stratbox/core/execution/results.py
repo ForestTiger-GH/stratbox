@@ -28,7 +28,7 @@ class RunResult:
     """Detached metadata plus a single release capability for retained outputs."""
     def __init__(self, *, run_id, action_id, binding, error_catalog, outcome, outputs, diagnostics,
                  scopes, effects, effect_ids, unresolved_effect_ids, resources, failure_refs,
-                 diagnostics_omitted_count, accepted_keys, release):
+                 diagnostics_omitted_count, accepted_keys, accepted_uses, release):
         self.run_id, self.action_id, self.binding = run_id, action_id, binding
         self.intent_id, self.plan_identity = binding.intent_id, binding.plan_identity
         self.catalog_identity, self.binding_id = binding.catalog_identity, binding.binding_id
@@ -42,6 +42,7 @@ class RunResult:
         self.diagnostics_truncated = bool(diagnostics_omitted_count)
         self.resources = MappingProxyType(dict(resources))
         self._accepted_keys = set(accepted_keys)
+        self.accepted_uses = MappingProxyType({name: tuple(refs) for name, refs in accepted_uses.items()})
         self._release, self._closed, self._lock = release, False, RLock()
 
     @property
@@ -70,6 +71,16 @@ class RunResult:
             if name not in self._outputs and name == 'value' and len(self._outputs) == 1:
                 return isolate(next(iter(self._outputs.values())))
             return isolate(self._outputs[name])
+
+    def accepted_use(self, name='value'):
+        """Return the exact committed use of a single logical result."""
+        if name not in self.accepted_uses and name == 'value' and len(self.accepted_uses) == 1:
+            refs = next(iter(self.accepted_uses.values()))
+        else:
+            refs = self.accepted_uses[name]
+        if len(refs) != 1:
+            raise ExecutionFailure('acceptance.exact_use_required')
+        return refs[0]
 
     def close(self):
         with self._lock:

@@ -13,7 +13,9 @@ def source_state_read(inputs, settings, context):
         raise StratboxValueError('source_state.explicit_keys_and_stream_required')
     state = store.read(keys, stream_id=stream_id,
         minimum_applied_through=inputs.get('minimum_applied_through', parameter(context.parameters, settings, 'minimum_applied_through', 0)),
-        limit=parameter(context.parameters, settings, 'limit', 1000), after=inputs.get('after'), view=parameter(context.parameters, settings, 'view', 'current'))
+        limit=parameter(context.parameters, settings, 'limit', 1000),
+        max_bytes=inputs.get('max_bytes', 4 * 1024 * 1024), scan_limit=inputs.get('scan_limit', 10000),
+        cursor=inputs.get('cursor'), view=parameter(context.parameters, settings, 'view', 'current'))
     return {'state': state, 'checkpoint': state.checkpoint}
 
 

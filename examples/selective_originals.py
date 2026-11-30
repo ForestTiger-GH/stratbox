@@ -17,11 +17,12 @@ import re
 
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.effects.state import FileEffectState
-from stratbox.core.observability.journal import FileJournal
+from stratbox.core.observability.journal import SQLiteJournal
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.sdk import StrategyBox
-from stratbox.shared.data.materials.acquisition import RetainedRepresentation
+from stratbox.shared.data.materials.acquisition import RetainedRepresentation, FetchEvidence
+from stratbox.shared.data.state_evidence import AuthorityQuery
 from stratbox.shared.data.processing import (ProcessingGoal, ProcessingRequirement,
     ProcessingPolicy, ReferenceAvailability, SourceStateKey, retained_reference_identity)
 from stratbox.shared.data.selection import IssueQuery, SourceQuery
@@ -50,16 +51,22 @@ def _state(box, source_ids, *, index_pages):
     return snapshot
 
 
-def _retained(snapshot, source_id):
+def _retained(box, snapshot, source_id):
     observations = [item for item in snapshot.observations if item.key.source_id == source_id
-                    and item.acquisition_evidence is not None and item.representation_identity]
+                    and item.evidence_ref is not None and item.representation_identity]
     if not observations:
         return None
     latest = max(observations, key=lambda item: (item.observed_at, item.sequence))
-    evidence = latest.acquisition_evidence
+    proof = box.evidence.read(latest.evidence_ref, max_bytes=4 * 1024 * 1024)
+    evidence = proof.get('observation', {}).get('acquisition_evidence')
+    if (not isinstance(evidence, FetchEvidence) or fingerprint(evidence) != latest.evidence_identity
+            or not box.evidence.authority(AuthorityQuery('acquisition', latest.evidence_identity,
+                proof.get('accepted_use_ref'))).authorized):
+        return None
     reference = latest.retained_reference
     if not isinstance(reference, ImmutableMaterialRef):
-        candidates = [item for item in snapshot.outputs if item.key == latest.key and item.persistent
+        accepted_ids = {link.accepted_value_id for link in snapshot.matching_links if link.key == latest.key}
+        candidates = [item for item in snapshot.results if item.accepted_value_id in accepted_ids and item.persistent
             and item.stage in {'raw', 'original', 'retained'}
             and isinstance(item.retained_reference, ImmutableMaterialRef)
             and item.retained_reference.identity == latest.material_identity]
@@ -71,7 +78,7 @@ def _retained(snapshot, source_id):
         return None
     return RetainedRepresentation(reference, latest.representation_identity,
         {key: value for key, value in evidence.headers.items() if key in {'etag', 'last-modified'}},
-        latest.observed_at, vary, evidence.request_identity, evidence=evidence)
+        latest.observed_at, vary, evidence.request_identity, evidence=evidence, evidence_use=proof['accepted_use_ref'])
 
 
 def _availability(store, reference, instant):
@@ -105,7 +112,7 @@ def collect_once(box, source_ids, *, store, output, replace_existing=False,
     for ordinal, source_id in enumerate(selection.source_ids):
         inputs = {'query': IssueQuery(mode='rolling'),
                   'destination': 'originals/' + fingerprint(source_id)}
-        retained = _retained(snapshot, source_id)
+        retained = _retained(box, snapshot, source_id)
         if retained is not None:
             inputs['retained'] = retained
         material, assessment, inspection, evidence = _outputs(box, 'operation.material.receive',
@@ -126,7 +133,7 @@ def collect_once(box, source_ids, *, store, output, replace_existing=False,
         inputs={'members': members}, parameters=parameters))
     snapshot = _state(box, selection.source_ids, index_pages=index_pages)
     instant = datetime.now(timezone.utc)
-    candidates = [item for item in snapshot.outputs if item.stage == 'archive'
+    candidates = [item for item in snapshot.results if item.stage == 'archive'
                   and item.basis_identity == desired and isinstance(item.retained_reference, ImmutableMaterialRef)]
     availability = tuple({retained_reference_identity(item.retained_reference):
         _availability(store, item.retained_reference, instant) for item in candidates}.values())
@@ -171,7 +178,7 @@ def main():
     args = parser.parse_args()
     root = args.workspace.resolve()
     store = LocalFileStore(str(root / 'materials'))
-    with FileJournal(root / 'journal') as journal, SQLiteSourceState(root / 'source-state.sqlite') as state:
+    with SQLiteJournal(root / 'journal') as journal, SQLiteSourceState(root / 'source-state.sqlite') as state:
         effects = FileEffectState(root / 'effects')
         with StrategyBox(journal=journal, providers={
             'filestore': store, 'effect_state': effects, 'source_state': state}) as box:

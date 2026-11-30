@@ -80,7 +80,7 @@ def test_repeated_scope_assessment_publishes_one_original_occurrence_and_notific
             occurrence = occurrences[0]
             facts = service.journal.read()
             diagnostic_facts = [fact for fact in facts if fact.kind == 'diagnostic.emitted']
-            ids = [fact.data['diagnostic']['diagnostic_id'] for fact in diagnostic_facts]
+            ids = [fact.data['diagnostic_id'] for fact in diagnostic_facts]
             assert len(ids) == len(set(ids))
             assert ids.count(occurrence.diagnostic_id) == 1
             assert set(ids) == {item.diagnostic_id for item in result.diagnostics}
@@ -89,7 +89,7 @@ def test_repeated_scope_assessment_publishes_one_original_occurrence_and_notific
             assert occurrence.diagnostic_id in completed.data['diagnostic_refs']
             state = MemoryNotificationState()
             intents = state.prepare(facts, selector={'kind': 'diagnostic.emitted'})
-            assert {item['payload']['data']['diagnostic']['diagnostic_id'] for item in intents} == set(ids)
+            assert {item['payload']['data']['diagnostic_id'] for item in intents} == set(ids)
 
 
 def test_contract_violation_is_a_normal_diagnostic_fact_with_original_cause():
@@ -100,9 +100,20 @@ def test_contract_violation_is_a_normal_diagnostic_fact_with_original_cause():
             original = next(item for item in result.diagnostics if item.code == 'http.forbidden')
             violation = next(item for item in result.diagnostics if item.code == 'diagnostic.contract_violation')
             assert violation.cause_refs == (original.diagnostic_id,)
-            events = [fact.data['diagnostic'] for fact in service.journal.read()
+            events = [service.journal.resolve_fact(fact).data['diagnostic'] for fact in service.journal.read()
                 if fact.kind == 'diagnostic.emitted']
             assert sum(item['diagnostic_id'] == violation.diagnostic_id for item in events) == 1
+
+
+def test_projection_minimum_refusal_is_an_applicable_execution_diagnostic():
+    from stratbox.core.storage.source_state import MemorySourceState
+    with MemorySourceState(max_records=1) as state:
+        with ExecutionService(build_identity=BUILD, providers={'source_state': state}) as service:
+            with service.run(snapshot_plan(source_definition())) as result:
+                assert result.outcome == 'failed'
+                assert 'evidence.projection_capacity_exhausted' in result.diagnostic_codes
+                assert 'diagnostic.contract_violation' not in result.diagnostic_codes
+                assert not any(fact.kind == 'work.started' for fact in service.journal.read())
 
 
 def test_require_selects_required_scope_failure_after_optional_error():
@@ -185,7 +196,7 @@ def test_recovered_completion_keeps_success_and_original_fact_when_retention_is_
         with service.run(snapshot_plan(command)) as result:
             assert result.outcome == 'succeeded' and result.output() == 1
             occurrence_id = RECOVERED_DIAGNOSTIC_IDS.pop(result.run_id)
-            emitted = [fact.data['diagnostic'] for fact in service.journal.read()
+            emitted = [service.journal.resolve_fact(fact).data['diagnostic'] for fact in service.journal.read()
                 if fact.kind == 'diagnostic.emitted']
             assert [(item['diagnostic_id'], item['code']) for item in emitted] == [
                 (occurrence_id, 'http.forbidden')]

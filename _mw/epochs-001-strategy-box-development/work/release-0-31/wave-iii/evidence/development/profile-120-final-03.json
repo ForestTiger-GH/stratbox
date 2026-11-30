@@ -1,0 +1,148 @@
+{
+  "checks": {
+    "all_commands_succeeded": true,
+    "artifact_bytes_verified": true,
+    "latest_observation_and_output_preserved": true,
+    "original_writer_closed": true,
+    "page_limits_respected": true,
+    "prior_effect_namespace_fenced": true,
+    "projection_cursors_exact": true,
+    "recovery_package_verified": true,
+    "restored_limits_equal": true,
+    "restored_projection_equal": true,
+    "restored_receipt_confirmed": true
+  },
+  "counts": {
+    "archived_effect_receipts": 61,
+    "archived_records": 475,
+    "cursor_checks": 121,
+    "discarded_records": 595,
+    "journal_prune_requests": 13,
+    "maintenance_calls": 121,
+    "restarts": 1,
+    "retired_current": 241
+  },
+  "environment": {
+    "core_version": "0.31.0",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "scope": "local_single_coordinator_offline_physical_route",
+    "sqlite": "3.53.1"
+  },
+  "final_cursors": {
+    "applied_through": 901,
+    "history_retained_after": 890,
+    "retained_after": 901,
+    "tail": 901
+  },
+  "final_state": {
+    "archive_bytes": 0,
+    "archive_records": 0,
+    "hot_bytes": 15381,
+    "hot_records": 17
+  },
+  "http": {
+    "200": 61,
+    "304": 59,
+    "body_bytes_transferred": 249856
+  },
+  "limits": {
+    "admission_high_watermark": 0.8,
+    "admission_low_watermark": 0.6,
+    "effects": {
+      "max_hot_bytes": 8388608,
+      "max_hot_receipts": 32,
+      "max_receipt_bytes": 131072
+    },
+    "journal": {
+      "max_record_bytes": 16384,
+      "settlement_reserve_records": 8
+    },
+    "max_owner_physical_bytes": 68719476736,
+    "max_projection_backlog": 100000,
+    "min_free_bytes": 0,
+    "notifications": {},
+    "projection_reserve_bytes": 1048576,
+    "projection_reserve_records": 8,
+    "recovery": {},
+    "source_state": {
+      "max_archive_bytes": 67108864,
+      "max_archive_records": 512,
+      "max_bytes": 16777216,
+      "max_record_bytes": 4096,
+      "max_records": 128
+    }
+  },
+  "maxima": {
+    "archive_bytes": 52480,
+    "archive_records": 40,
+    "artifact_directory_bytes": 249856,
+    "effect_archived_receipts": 61,
+    "effect_hot_receipts": 1,
+    "hot_bytes": 29801,
+    "hot_records": 31,
+    "profile_directory_bytes": 12251692,
+    "state_physical_bytes": 4616464
+  },
+  "process_measurement": {
+    "peak_rss_bytes": 98537472,
+    "proc_io_delta": {
+      "cancelled_write_bytes": 897024,
+      "rchar": 1724565564,
+      "read_bytes": 176128,
+      "syscr": 1395889,
+      "syscw": 61136,
+      "wchar": 152941328,
+      "write_bytes": 173547520
+    },
+    "system_cpu_seconds": 6.900499,
+    "user_cpu_seconds": 176.93250999999998,
+    "wall_seconds": 208.64249557899893
+  },
+  "qualification": {
+    "after": {
+      "executable_tree_sha256": "ceee14312b7b8222a832f6aa063519ab773db7cba67201cea145570e983865b9",
+      "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+      "revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a"
+    },
+    "before": {
+      "executable_tree_sha256": "ceee14312b7b8222a832f6aa063519ab773db7cba67201cea145570e983865b9",
+      "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+      "revision": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a"
+    },
+    "command": [
+      "/workspace/scratch/aa1669862b46/venv/bin/python",
+      "/workspace/scratch/aa1669862b46/run_profile_final_03.py"
+    ],
+    "executable_tree_unchanged": true,
+    "executed_check_count": 11,
+    "finished_at": "2026-11-30T14:59:01.448044+00:00",
+    "passed_check_count": 11,
+    "started_at": "2026-11-30T14:55:32.744032+00:00",
+    "wrapper_sha256": "873d8bf5889b2ee8196c91dbd5d95c76769de496164424fd829c10a28d6e168e"
+  },
+  "recovery": {
+    "bytes": 7719000,
+    "dependencies": 123,
+    "dependency_bytes": 249856,
+    "files": 1692
+  },
+  "seconds": {
+    "changing": 125.0214,
+    "export_and_verify": 13.6389,
+    "restore_and_verify": 20.0908,
+    "total": 208.58,
+    "unchanged": 63.4647
+  },
+  "status": "passed",
+  "workload": {
+    "changing_cycles": 60,
+    "cycles": 120,
+    "maintenance_max_pages": 16,
+    "maintenance_page_limit": 32,
+    "payload_bytes": 4096,
+    "retirement": "explicit_host_selected_accepted_ids",
+    "unchanged_cycles": 60
+  }
+}

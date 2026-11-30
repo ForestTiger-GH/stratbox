@@ -1,0 +1,112 @@
+# Immutable evidence and canonical accepted uses
+
+This owner retains the evidence behind compact journal events and source-state
+summaries. The [journal provider](../../observability/journal/README.md) composes
+the SQLite ledger and immutable object store under one publication and collection
+lock. The memory provider uses the same protocol for a session-local lifetime.
+
+| Component | Responsibility |
+|---|---|
+| `objects.py` | Content-addressed publication, verified reads, bounded manifests and object collection. |
+| `ledger.py` | SQLite transaction owner for facts, accepted occurrences, exact authority, direct dependencies and protected roots. |
+| Shared `ObjectRef` | Object kind, schema, digest, encoded size and stream realm. |
+| Shared `AcceptedUseRef` | Exact stream, accepted occurrence and logical value identity. |
+
+## Identity and publication
+
+A content digest identifies immutable bytes. An accepted-use reference identifies
+the particular committed occurrence that produced authority over a value.
+Source-use and validation authority queries bind that exact occurrence, its
+producer and the requested subject. Equal value content does not transfer
+authority between occurrences.
+
+Prepared portable values hold a temporary lease while their immutable objects
+are published. A successful acceptance transaction installs the complete member
+set, authority and dependency rows, protected roots and compact event together.
+An uncertain response is resolved against the same exact commit candidate.
+Publication can leave harmless unreferenced objects after interruption; collection
+reclaims them under its finite budget.
+
+`prepare_value` stages a payload, `retain_prepared` verifies and roots an existing
+exact payload for a new lease, and `release_prepared` ends that lease. A custom
+canonical provider implements all three entrances. A collected reuse candidate
+returns `False` from the retainer and can be prepared again; typed realm,
+corruption and unexpected-loss errors propagate to the caller.
+
+Every object read verifies the realm, size, digest, kind and schema before
+restoring its admitted portable value. Object paths are create-only and reads
+reject links or unexpected filesystem entries. Reference manifests use bounded
+fanout, allowing large groups to keep a compact root.
+
+## Separate physical and logical budgets
+
+The journal's compact fact ceiling, one immutable object's physical ceiling and
+a restored value's logical ceiling serve different purposes:
+
+| Limit | Bound |
+|---|---|
+| `max_record_bytes` | One encoded journal fact. |
+| `max_object_bytes` | One immutable object's encoded bytes. |
+| `max_value_bytes` | One logical value's portable representation before compression and after reconstruction. |
+| `max_payload_validation_bytes` | Aggregate decoded bytes of unique reachable payloads during integrity or recovery validation. |
+| `max_acceptance_groups` | Canonical commitment groups, including idempotency tombstones. |
+| `max_authority_rows` | Exact authority index rows. |
+| `max_ledger_bytes` | Allocated SQLite ledger pages, checked before commitment. |
+| Object count and aggregate object bytes | The entire retained immutable object store. |
+| Read and collection budgets | Work and bytes admitted by an individual operation. |
+
+Large logical values use bounded compressed chunks and a verified manifest.
+Chunking keeps each physical object below its own ceiling. Decompression and
+reconstruction remain subject to the logical value limit and the caller's read
+budget; compressed size alone cannot qualify the restored value. These limits
+describe the owner contract rather than a public chunk-file format.
+
+The journal also owns a bounded ephemeral proof-planning cache: up to 1,024
+field entries, 4,096 planned objects and 16 MiB of retained immutable input,
+encoded bytes and metadata. `usage()` exposes `proof_plan_entries`,
+`proof_plan_objects`, `proof_plan_bytes` and the corresponding `proof_plan_max_*`
+limits. Failed publication can leave cache occupancy, and collection can reclaim
+the corresponding unrooted objects. Cache entries grant no authority or roots.
+Public reads, integrity and recovery still verify actual bytes independently.
+
+`journal.value(exact_accepted_use, max_bytes=...)`, also exposed through
+`box.evidence.value(...)`, validates the current canonical occurrence and its
+value identity before returning the restored value. Portable decoding uses the
+active admitted type registry. Live request, transport and control carriers
+remain subject to payload-retention admission and can be session-only.
+Canonical authority metadata can therefore survive a runtime result whose
+native body has no admitted portable representation. Payload summaries declare
+`session_only`, `volatile` or `durable` explicitly.
+
+## Retention, proofs and recovery
+
+Accepted-use, commitment-group and source-observation roots have separate
+lifetimes. Consumer acknowledgements protect unread journal intervals. Prepared
+value leases and active read pins protect in-flight evidence. Pruning journal
+facts changes the replay horizon while independently rooted evidence remains
+available.
+
+Accepted-use retirement removes its active authority and publishes a replayable
+retirement event. Source-state projection applies that event transactionally.
+Independent observation proofs bind observed identity and content to their exact
+canonical sequence, including after the producing occurrence is retired.
+Profile maintenance checks whether the source projection still retains that
+exact proof before releasing its observation root.
+
+Collection traverses a stable root cut with explicit scan and byte budgets.
+Deletion begins only after that mark is complete; a changed root cut restarts
+marking. Physical usage reports account for the object store and SQLite files
+separately from logical journal and projection counters.
+
+Recovery copies a consistent ledger snapshot and verifies the required immutable
+closure. External material and dataset dependencies retain their own inventory
+and provider checks. Validation resolves actual payload content and dependencies
+within the aggregate decoded-byte budget. Every surviving canonical root enters
+dependency traversal, including a historical group with retired accepted uses.
+The [normalized source-state owner](../source_state/README.md)
+then validates its surviving rows against exact canonical records and observation
+proofs after suffix replay. Recomputed file hashes alone cannot qualify a
+fabricated projection seed.
+
+See the [State & Evidence architecture](../../../../../docs/architecture/state-and-evidence.md)
+for the complete transaction and recovery contract.

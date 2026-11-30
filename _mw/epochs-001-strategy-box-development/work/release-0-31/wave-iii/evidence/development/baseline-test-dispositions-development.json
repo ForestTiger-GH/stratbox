@@ -1,0 +1,198 @@
+{
+  "baseline": "fc1f26b3c170f75a1effdfd4bf9c3d948822b65a",
+  "counts": {
+    "baseline_functions": 1561,
+    "preserved_functions": 1534,
+    "removed_or_renamed_functions": 27
+  },
+  "items": [
+    {
+      "path": "tests/core_target/test_journal_diagnostic_failure.py",
+      "removed_or_renamed": [
+        "test_real_journal_limit_reports_exact_bytes_or_a_bounded_preflight_lower_bound"
+      ],
+      "current_tests": [
+        "test_journal_failure_does_not_replace_a_confirmed_external_effect_with_unknown",
+        "test_journal_failure_preserves_primary_size_limit_in_emergency_diagnostics",
+        "test_real_journal_limit_reports_the_exact_compact_event_size"
+      ]
+    },
+    {
+      "path": "tests/core_target/test_journal_retention.py",
+      "removed_or_renamed": [
+        "test_failed_floor_checkpoint_never_authorizes_physical_deletion",
+        "test_pruned_checkpoint_precedes_delete_and_cleanup_resumes_after_unlink_failure"
+      ],
+      "current_tests": [
+        "test_archive_rename_before_checkpoint_is_recovered_without_losing_facts",
+        "test_cold_archive_is_readable_to_lagging_consumers_after_restart",
+        "test_cold_coverage_gap_is_not_reported_as_an_empty_page",
+        "test_consumer_rejects_gaps_other_streams_and_changed_fact_content",
+        "test_failed_floor_transaction_never_authorizes_physical_deletion",
+        "test_filtered_pages_certify_scanned_positions_even_without_selected_events",
+        "test_journal_detaches_and_deeply_freezes_nested_metadata_and_integer_keys",
+        "test_memory_backpressure_requires_every_registered_consumer_and_keeps_sequence",
+        "test_memory_byte_quota_is_charged_before_append_and_reclaimed_after_safe_prune",
+        "test_memory_capacity_is_a_positive_integer",
+        "test_only_one_writer_owns_the_stream_and_stale_observer_can_refresh",
+        "test_pages_reject_invalid_or_unbounded_limits",
+        "test_prefix_is_never_removed_without_a_consumer_checkpoint",
+        "test_pruning_commits_the_floor_and_deletes_only_a_bounded_prefix",
+        "test_tuple_read_never_hides_an_unfinished_filtered_scan"
+      ]
+    },
+    {
+      "path": "tests/core_target/test_logical_acceptance.py",
+      "removed_or_renamed": [
+        "test_cancellation_during_output_append_cannot_publish_later_output_or_authority",
+        "test_durable_first_output_remains_qualified_history_after_later_logical_interruption",
+        "test_failure_between_output_facts_keeps_history_without_candidate_authority"
+      ],
+      "current_tests": [
+        "test_a_prior_independent_commit_survives_failure_of_a_later_group",
+        "test_atomic_acceptance_refusal_leaves_no_member_prefix_or_runtime_authority",
+        "test_cancellation_after_reservation_keeps_the_complete_commit_and_stops_dependants",
+        "test_cancellation_before_reservation_exposes_no_private_member",
+        "test_durable_multiport_group_has_no_prefix_and_cancel_cannot_revoke_reserved_commit",
+        "test_equal_content_from_an_unqualified_producer_never_borrows_inspection_authority",
+        "test_forwarded_equal_content_keeps_each_producers_accepted_use_identity",
+        "test_historical_authority_requires_the_exact_returned_use_after_runtime_restart",
+        "test_joined_consumers_inherit_persistent_proof_and_later_arrivals_run_again",
+        "test_lost_commit_response_is_resolved_without_reexecution_or_duplicate_fact",
+        "test_nested_forwarding_manifest_retains_container_paths_without_child_payloads",
+        "test_persistent_authority_reads_do_not_enter_completed_work_cache",
+        "test_retirement_invalidates_exact_runtime_qualification_before_admission_resumes",
+        "test_source_claim_qualification_follows_its_input_use_even_when_durable_content_matches"
+      ]
+    },
+    {
+      "path": "tests/core_target/test_reuse_qualification.py",
+      "removed_or_renamed": [
+        "test_unversioned_durable_evidence_changes_cannot_reuse_a_semantic_answer"
+      ],
+      "current_tests": [
+        "test_distinct_logical_producers_with_equal_qualification_still_share",
+        "test_mutable_projection_claims_cannot_change_canonical_authority_or_reuse_basis",
+        "test_physical_material_binding_shares_neutral_context_and_keeps_logical_evidence",
+        "test_qualified_methods_keep_full_material_or_request_source_identity",
+        "test_semantic_reuse_also_distinguishes_whole_value_inspection_authority",
+        "test_semantic_reuse_distinguishes_qualified_and_unqualified_equal_payloads",
+        "test_unretained_acquisition_keeps_neutral_sharing_with_a_source_state_provider"
+      ]
+    },
+    {
+      "path": "tests/core_target/test_reuse_qualification_views.py",
+      "removed_or_renamed": [
+        "test_acceptance_uses_the_same_available_bound_certificate_provider",
+        "test_ambient_proof_binding_uses_only_a_ready_selected_provider"
+      ],
+      "current_tests": [
+        "test_projection_provider_cannot_promote_an_external_inherited_certificate",
+        "test_real_command_context_exposes_keyed_view_only_for_reusable_work",
+        "test_source_projection_readiness_cannot_grant_hash_only_authority",
+        "test_work_basis_preserves_single_vs_multiple_selected_use_ambiguity"
+      ]
+    },
+    {
+      "path": "tests/core_target/test_source_state_authority.py",
+      "removed_or_renamed": [
+        "test_epoch_absence_keeps_frozen_historical_meaning_without_current_catalog"
+      ],
+      "current_tests": [
+        "test_explicit_none_never_inherits_legacy_action_name_authority",
+        "test_invalid_recorded_authority_keeps_durable_cursor_and_ack_unchanged",
+        "test_loose_legacy_accepted_event_is_refused_before_projection",
+        "test_recorded_acquisition_policy_survives_a_renamed_evidence_port",
+        "test_renamed_action_and_forwarded_output_replay_from_durable_journal",
+        "test_sdk_projection_surfaces_registered_authority_error_without_command_translation"
+      ]
+    },
+    {
+      "path": "tests/core_target/test_source_state_projection.py",
+      "removed_or_renamed": [
+        "test_acquisition_authority_survives_without_a_declared_source",
+        "test_authority_accepts_only_validator_certificates_and_trusted_source_uses",
+        "test_current_acquisition_evidence_is_separate_from_immutable_receipt",
+        "test_current_view_keeps_retained_equivalent_when_later_attempt_is_ephemeral",
+        "test_filtered_pages_and_partial_read_pages_cannot_claim_global_coverage",
+        "test_observation_revisions_survive_failure_and_output_duplicates",
+        "test_only_primary_stage_ports_are_indexed_and_sidecar_roles_remain_distinct",
+        "test_projection_capacity_failure_keeps_cursor_and_ack_unchanged",
+        "test_retained_encoded_dataset_is_a_semantic_restart_entrance",
+        "test_sqlite_survives_restart_and_backup_after_journal_pruning"
+      ],
+      "current_tests": [
+        "test_ambiguous_same_cut_current_targets_refuse_the_whole_group",
+        "test_authority_remains_in_canonical_ledger_and_never_comes_from_projection",
+        "test_byte_budget_and_exact_reference_are_checked_before_returning_a_page",
+        "test_canonical_retirement_suffix_removes_current_and_archived_results_after_seed",
+        "test_conflicting_replay_does_not_replace_existing_immutable_result",
+        "test_current_folding_keeps_distinct_basis_material_selection_and_roles",
+        "test_current_order_uses_observed_time_and_comparison_scope",
+        "test_cursor_binds_query_and_expires_on_projection_mutation",
+        "test_equal_content_cannot_authorize_a_different_logical_result",
+        "test_family_only_and_duplicate_coordinate_uses_keep_distinct_provenance",
+        "test_filtered_pages_and_partial_pages_never_claim_global_coverage",
+        "test_later_ephemeral_result_keeps_its_own_exact_identity",
+        "test_lost_acknowledgement_replays_idempotently",
+        "test_many_sources_have_one_bounded_result_and_distinct_links",
+        "test_observation_revisions_and_shared_evidence_are_compact",
+        "test_projection_capacity_failure_keeps_every_row_cursor_and_ack_unchanged",
+        "test_replayed_old_page_cannot_lower_retained_floor_or_change_generation",
+        "test_required_cut_can_be_complete_while_tail_is_later",
+        "test_retained_encoded_dataset_is_an_exact_semantic_restart_entrance",
+        "test_source_free_accepted_use_is_indexed_once_and_exactly_lookupable",
+        "test_sqlite_survives_restart_and_readonly_backup_after_journal_pruning"
+      ]
+    },
+    {
+      "path": "tests/core_target/test_source_state_retention.py",
+      "removed_or_renamed": [
+        "test_archive_capacity_failure_rolls_back_the_entire_maintenance_batch",
+        "test_declared_history_retirement_bounds_all_polling_evidence",
+        "test_explicit_authority_pin_survives_retirement_and_cold_history_is_retirable",
+        "test_reported_or_diagnostic_ports_cannot_create_reusable_scientific_state"
+      ],
+      "current_tests": [
+        "test_archive_capacity_failure_rolls_back_entire_maintenance_batch",
+        "test_declared_history_retirement_bounds_derived_rows_without_revoking_ledger",
+        "test_exact_observation_proof_remains_protected_in_archive_tier",
+        "test_explicit_accepted_pin_survives_retirement_and_cold_history_is_retirable",
+        "test_reported_and_diagnostic_ports_cannot_create_reusable_scientific_state",
+        "test_sustained_unchanged_polling_archives_under_a_small_hot_limit"
+      ]
+    },
+    {
+      "path": "tests/integration/standard_routes/test_journal_delivery.py",
+      "removed_or_renamed": [
+        "test_segmented_history_cursor_and_intents_survive_restart"
+      ],
+      "current_tests": [
+        "test_acknowledgement_evidence_is_a_snapshot_of_the_actual_handoff",
+        "test_composite_subscription_can_select_exact_callable_and_scope",
+        "test_confirmed_handoff_closes_pending_intent_and_frees_capacity",
+        "test_default_subscription_excludes_notification_wrapper_feedback",
+        "test_negative_lookup_cannot_reconcile_unknown_delivery",
+        "test_notification_without_positive_acknowledgement_cannot_confirm_delivery",
+        "test_persisted_cursor_rejects_a_replaced_journal_stream",
+        "test_prepare_resumes_an_unknown_pending_handoff_without_new_facts",
+        "test_sqlite_history_cursor_and_intents_survive_restart"
+      ]
+    },
+    {
+      "path": "tests/performance/test_observability_bounds.py",
+      "removed_or_renamed": [
+        "test_missing_segment_is_not_silently_treated_as_complete_history",
+        "test_segmented_pages_have_exact_cursor_without_allocating_history"
+      ],
+      "current_tests": [
+        "test_filtered_history_has_a_real_scan_budget",
+        "test_huge_corrupt_sequence_is_rejected_before_history_expansion",
+        "test_indexed_pages_have_exact_cursor_without_allocating_history",
+        "test_invalid_or_unbounded_page_request_is_rejected",
+        "test_memory_journal_backpressure_preserves_retained_truth",
+        "test_missing_row_is_not_silently_treated_as_complete_history"
+      ]
+    }
+  ]
+}

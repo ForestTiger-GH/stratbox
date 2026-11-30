@@ -84,7 +84,7 @@ The [persistent operating profile](persistent-operating-profile.md) combines thi
 effect snapshot with journal/projection/outbox cuts, immutable dependencies,
 original-writer exclusion and a verified cross-owner recovery manifest.
 
-## Journal archive and consumer retention
+## Journal retention and canonical evidence
 
 `MemoryJournal` bounds fact count, individual encoded record size and aggregate
 encoded bytes. Reading does not free records. Register consumers, consume their
@@ -92,18 +92,34 @@ certified pages and acknowledge each page after its durable handling succeeds.
 `prune(through)` releases only the prefix acknowledged by every registered
 consumer and preserves monotonic stream sequence numbers.
 
-`FileJournal` retains fixed-size segments and durable consumer checkpoints.
-`archive(through, max_segments=...)` moves closed segments into partitioned cold
-storage; lagging consumers can still read them. `prune(through, max_segments=...)`
-records an acknowledged prefix and removes its complete segments.
-`cleanup_pruned(max_segments=...)` resumes physical deletion after interruption.
+`SQLiteJournal` retains compact facts and consumer checkpoints in its canonical
+SQLite ledger. `archive(through, max_records=...)` advances a bounded archival
+watermark; the facts remain readable. `prune(through, max_records=...)` deletes a
+bounded acknowledged prefix and records the retained floor in the same
+transaction. Each maintenance call returns its actual progress so the caller can
+continue within its work budget.
+
+Accepted uses, their authority and direct dependencies have independent canonical
+rows and immutable object roots. Pruning an old journal fact preserves those
+roots. Explicit accepted-use retirement publishes `accepted.retired`, which the
+source projection replays before advancing its checkpoint. Independent
+observation roots preserve the exact observed proof after a producing accepted
+use is retired. Bounded object collection releases only unreachable evidence
+after completing its root scan; prepared values and active read leases remain
+protected.
+
 Requests below the retained floor fail explicitly as `journal.cursor_expired`.
 The tuple-only `read()` convenience method reports `journal.scan_limit` when its
 scan budget ends before the requested selection is resolved. Consumers which
 need continuation positions use `read_page()`.
 
-The file provider permits one explicit writer lease for a directory. A second
+The persistent provider permits one explicit writer lease for a directory. A second
 writer is rejected. Read-only instances call `refresh()` to observe committed
 writer progress. The caller closes a supplied provider, or uses it as a context
 manager, to release its writer lease. Execution-service shutdown leaves
 caller-owned journal and storage lifetimes with their caller.
+
+The [State & Evidence architecture](../architecture/state-and-evidence.md)
+defines the acceptance transaction, compact references, canonical authority and
+cross-owner recovery checks. External effect receipts retain their separate
+occurrence and reconciliation rules.

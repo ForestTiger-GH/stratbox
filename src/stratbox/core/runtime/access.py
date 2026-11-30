@@ -59,8 +59,7 @@ _CONTRACTS = MappingProxyType({
     'notification': _access('lookup storage_scope', 'deliver send', effect='notification.deliver'),
     'notification_state': _access('checkpoint preparation_basis pending intent recovery_metadata',
         'prepare acknowledge register', effect='notification.state', replay=('prepare', 'acknowledge')),
-    'source_state': _access('read checkpoint has_source_use has_acquisition_evidence '
-                          'has_validation_certificate retained_references storage_usage recovery_metadata'),
+    'source_state': _access('read query result links checkpoint retained_references observation_proof_referenced storage_usage recovery_metadata'),
     'effect_state': _access('get page usage recovery_metadata'),
     'http': _access('exchange exchange_into fetch'),
     'seasonal_adjustment': _access('adjust'),

@@ -217,8 +217,9 @@ def test_sealed_nested_scope_and_pending_input_refs_keep_their_producers_alive()
             with handle.result(3) as result:
                 assert result.outcome == 'succeeded', result.diagnostics
                 assert result.output('value') == b'member:1'
-                assert any(fact.kind == 'output.accepted' and fact.scope_id == 'inner'
-                    and fact.output_name == 'bundle' for fact in service.journal.read())
+                assert any(fact.kind == 'acceptance.committed' and fact.scope_id == 'inner'
+                    and any(record['output_name'] == 'bundle' for record in service.journal.acceptance_records(fact))
+                    for fact in service.journal.read())
         finally:
             RELEASE.set()
         assert_released(service)

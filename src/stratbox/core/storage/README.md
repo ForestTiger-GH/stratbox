@@ -9,6 +9,11 @@ identities. Dataset commands accept actual datasets. Publication pointers,
 maintenance and uncertain write acknowledgements use explicit effectful actions
 through the execution service.
 
+[Immutable evidence](evidence/) stores canonical objects and their exact
+accepted-use ledger. [Normalized source state](source_state/README.md) derives
+one compact result per accepted use and distinct source-link rows, with
+transactional checkpoints and explicit count, byte and scan budgets.
+
 Bounded byte and staging primitives support these operations. Domain methods
 prepare data or presentation content; storage providers own the external write.
 

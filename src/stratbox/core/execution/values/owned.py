@@ -9,6 +9,7 @@ from types import MemberDescriptorType, MappingProxyType
 from datetime import date,datetime,time,timedelta
 from decimal import Decimal
 from enum import Enum
+from threading import Lock
 
 from stratbox.shared.data.codecs.identity import fingerprint
 
@@ -67,12 +68,22 @@ class OwnedValueDescriptor:
 
 
 @dataclass
+class _PayloadPreparation:
+    value_id: str
+    lock: object
+    binding: tuple | None = None
+    ready: bool = False
+    reference: object = None
+
+
+@dataclass
 class _OwnedEntry:
     payload: object
     descriptor: OwnedValueDescriptor
     children: tuple[int, ...]
     own_bytes: int
     owners: set
+    payload_preparation: _PayloadPreparation | None = None
 
 
 class OwnedValues:
@@ -95,6 +106,52 @@ class OwnedValues:
         with self._lock:
             entry = self._entries.get(id(value))
             return entry.descriptor if entry is not None and entry.payload is value else None
+
+    def prepare_payload(self, value, *, prepare, retain, lease_id):
+        """Reuse one staged payload for this exact live sealed generation.
+
+        The entry owns one small provider-bound memo, including an explicit
+        session-only result. It owns no additional payload copy, canonical
+        authority or permanent storage root. Every successful reuse acquires
+        the caller's preparation lease through the journal owner.
+        """
+        from uuid import uuid4
+        provider = getattr(prepare, '__self__', prepare)
+        retainer = getattr(retain, '__self__', retain)
+        binding = (provider, getattr(provider, 'stream_id', None),
+            getattr(prepare, '__func__', prepare), retainer, getattr(retain, '__func__', retain))
+        temporary_owner = 'payload-preparation:' + uuid4().hex
+        with self._lock:
+            entry = self._entries.get(id(value))
+            if entry is None or entry.payload is not value:
+                raise StratboxValueError('value.unsealed_owner')
+            if entry.payload_preparation is None:
+                entry.payload_preparation = _PayloadPreparation(entry.descriptor.value_id, Lock())
+            preparation = entry.payload_preparation
+            # The caller can be cancelled while waiting for another consumer.
+            # Keep the exact entry alive until staging or lease acquisition ends.
+            self._pin(value, temporary_owner)
+        try:
+            # Payload encoding and provider I/O never hold the values lock or
+            # coordinator condition. Only consumers of this entry wait here.
+            with preparation.lock:
+                previous = preparation.binding
+                same_provider = previous is not None and previous[1] == binding[1] and all(
+                    previous[index] is binding[index] for index in (0, 2, 3, 4))
+                if preparation.ready and same_provider:
+                    if preparation.reference is None:
+                        return None
+                    if retain(preparation.reference, lease_id=lease_id):
+                        return preparation.reference
+                    # Only the storage owner can report a legitimate GC miss.
+                    # Unexpected loss or corruption propagates from retain.
+                reference = prepare(value, lease_id=lease_id)
+                preparation.binding = binding
+                preparation.reference = reference
+                preparation.ready = True
+                return reference
+        finally:
+            self.release(temporary_owner)
 
     def reserve_working(self, owner, amount):
         with self._lock:
@@ -161,12 +218,17 @@ class OwnedValues:
         if detach:
             value = _isolate(value, max_bytes=self.max_bytes)
         candidates, active = {}, set()
+        preparation_owner = 'sealing:' + uuid4().hex
 
         def visit(item, *, bundle=False):
             key = id(item)
             with self._lock:
                 previous = self._entries.get(key)
                 if previous is not None and previous.payload is item:
+                    # Descriptor construction runs outside this lock. Keep an
+                    # exact reused child alive while its previous consumer can
+                    # concurrently finish and release its ordinary owner.
+                    self._pin(item, preparation_owner)
                     return previous.descriptor
             if key in candidates:
                 return candidates[key].descriptor
@@ -228,19 +290,22 @@ class OwnedValues:
             active.remove(key)
             return descriptor
 
-        visit(value, bundle=as_bundle)
-        with self._lock:
-            incoming = {key: entry for key, entry in candidates.items() if key not in self._entries}
-            if len(self._entries) + len(incoming) > self.max_objects:
-                raise StratboxValueError('value.owner_objects_exhausted')
-            amount = sum(entry.own_bytes for entry in incoming.values())
-            if self.resident_bytes + self.working_bytes + amount > self.max_bytes:
-                raise StratboxValueError('value.retention_capacity_exhausted')
-            self._entries.update(incoming)
-            self.resident_bytes += amount
-            self.sealed_values += len(incoming)
-            self._pin(value, owner)
-        return value
+        try:
+            visit(value, bundle=as_bundle)
+            with self._lock:
+                incoming = {key: entry for key, entry in candidates.items() if key not in self._entries}
+                if len(self._entries) + len(incoming) > self.max_objects:
+                    raise StratboxValueError('value.owner_objects_exhausted')
+                amount = sum(entry.own_bytes for entry in incoming.values())
+                if self.resident_bytes + self.working_bytes + amount > self.max_bytes:
+                    raise StratboxValueError('value.retention_capacity_exhausted')
+                self._entries.update(incoming)
+                self.resident_bytes += amount
+                self.sealed_values += len(incoming)
+                self._pin(value, owner)
+            return value
+        finally:
+            self.release(preparation_owner)
 
     def _pin(self, value, owner):
         owned = self._owners.setdefault(owner, set())

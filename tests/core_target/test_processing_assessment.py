@@ -5,11 +5,12 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from stratbox.core.processing.assessment import assess_processing
-from stratbox.shared.data.processing import (SourceStateKey, SourceObservation, RetainedOutput,
-    StateProjectionCheckpoint, SourceStateSnapshot, ProcessingRequirement, ProcessingGoal, ProcessingBasis,
+from stratbox.shared.data.processing import (SourceStateKey, SourceObservation, AcceptedUseSummary, SourceLink,
+    StateProjectionCheckpoint, SourceStatePage, ProcessingRequirement, ProcessingGoal, ProcessingBasis,
     ReferenceAvailability, ProcessingPolicy, retained_reference_identity)
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
 from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 
@@ -21,14 +22,20 @@ USE = SourceUse(SourceCoordinate('s', issue_id='2026-01-01', asset_id='main', ma
 OBS = SourceObservation(KEY, 'observation', NOW, 'bytes', 'evidence', BYTES)
 
 
+_SOURCE_KEYS = {}
+
 def output(stage, *, basis=('inputs', 'rules', 'build'), source=KEY):
     reference = ImmutableMaterialRef('objects/' + stage, ByteIdentity.of(stage.encode()), provider_scope='test')
-    return RetainedOutput(source, 'accepted-' + stage, 'value-' + stage, stage, 'command.test', basis,
-                          NOW, 1, reference, True, Assessment(), source_uses=(USE,))
+    _SOURCE_KEYS['accepted-' + stage] = source
+    return AcceptedUseSummary('accepted-' + stage, 'value-' + stage, stage, 'command.test', fingerprint(basis),
+        NOW, 1, source_link_count=1, retained_reference=reference, persistent=True, assessment_complete=True)
 
 
 def state(*outputs):
-    return SourceStateSnapshot((KEY,), StateProjectionCheckpoint('stream', 10, observed_tail=10), tuple(outputs), (OBS,))
+    links = tuple(SourceLink(value.accepted_value_id, value.accepted_value_id, _SOURCE_KEYS[value.accepted_value_id],
+        fingerprint(USE), 1, fingerprint(USE.coordinate), material_identity=BYTES) for value in outputs)
+    return SourceStatePage((KEY,), StateProjectionCheckpoint('stream', 10, observed_tail=10),
+        tuple(outputs), links, (OBS,))
 
 
 def available(*outputs, **changes):

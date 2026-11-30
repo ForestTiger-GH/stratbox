@@ -1,0 +1,110 @@
+{
+  "checks": {
+    "all_commands_succeeded": true,
+    "artifact_bytes_verified": true,
+    "latest_observation_and_output_preserved": true,
+    "original_writer_closed": true,
+    "page_limits_respected": true,
+    "prior_effect_namespace_fenced": true,
+    "projection_cursors_exact": true,
+    "recovery_package_verified": true,
+    "restored_limits_equal": true,
+    "restored_projection_equal": true,
+    "restored_receipt_confirmed": true
+  },
+  "counts": {
+    "archived_effect_receipts": 7,
+    "archived_records": 45,
+    "cursor_checks": 13,
+    "discarded_records": 55,
+    "journal_prune_requests": 2,
+    "maintenance_calls": 13,
+    "restarts": 1,
+    "retired_current": 25
+  },
+  "environment": {
+    "core_version": "0.31.0",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "scope": "local_single_coordinator_offline_physical_route",
+    "sqlite": "3.53.1"
+  },
+  "final_cursors": {
+    "applied_through": 91,
+    "history_retained_after": 80,
+    "retained_after": 91,
+    "tail": 91
+  },
+  "final_state": {
+    "archive_bytes": 0,
+    "archive_records": 0,
+    "hot_bytes": 15358,
+    "hot_records": 17
+  },
+  "http": {
+    "200": 7,
+    "304": 5,
+    "body_bytes_transferred": 28672
+  },
+  "limits": {
+    "admission_high_watermark": 0.8,
+    "admission_low_watermark": 0.6,
+    "effects": {
+      "max_hot_bytes": 8388608,
+      "max_hot_receipts": 32,
+      "max_receipt_bytes": 131072
+    },
+    "journal": {
+      "max_record_bytes": 16384,
+      "settlement_reserve_records": 8
+    },
+    "max_owner_physical_bytes": 68719476736,
+    "max_projection_backlog": 100000,
+    "min_free_bytes": 0,
+    "notifications": {},
+    "projection_reserve_bytes": 1048576,
+    "projection_reserve_records": 8,
+    "recovery": {},
+    "source_state": {
+      "max_archive_bytes": 67108864,
+      "max_archive_records": 512,
+      "max_bytes": 16777216,
+      "max_record_bytes": 4096,
+      "max_records": 128
+    }
+  },
+  "maxima": {
+    "archive_bytes": 51903,
+    "archive_records": 39,
+    "artifact_directory_bytes": 28672,
+    "effect_archived_receipts": 7,
+    "effect_hot_receipts": 1,
+    "hot_bytes": 29760,
+    "hot_records": 31,
+    "profile_directory_bytes": 3354159,
+    "state_physical_bytes": 1905888
+  },
+  "recovery": {
+    "bytes": 1323709,
+    "dependencies": 15,
+    "dependency_bytes": 28672,
+    "files": 180
+  },
+  "seconds": {
+    "changing": 3.2257,
+    "export_and_verify": 1.3343,
+    "restore_and_verify": 2.0639,
+    "total": 9.0073,
+    "unchanged": 3.7129
+  },
+  "workload": {
+    "changing_cycles": 6,
+    "cycles": 12,
+    "maintenance_max_pages": 16,
+    "maintenance_page_limit": 32,
+    "payload_bytes": 4096,
+    "retirement": "explicit_host_selected_accepted_ids",
+    "unchanged_cycles": 6
+  }
+}

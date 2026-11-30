@@ -9,7 +9,7 @@ from stratbox.shared.data.codecs.portable import restore_tree, validate_portable
 
 def test_page_and_checkpoint_roundtrip_with_exact_content_identity():
     journal = MemoryJournal()
-    journal.append(kind='output.accepted', run_id='first', data={'details': {'count': [1, 2]}})
+    journal.append(kind='fixture.observed', run_id='first', data={'details': {'count': [1, 2]}})
     journal.append(kind='run.finished', run_id='other')
     for value in (journal.read_page(), journal.read_page(run_id='first'), journal.checkpoint()):
         tree = validate_portable_tree(canonical_tree(value))

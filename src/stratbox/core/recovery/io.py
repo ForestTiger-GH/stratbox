@@ -4,13 +4,15 @@ from stratbox.shared.errors import StratboxValueError
 import json
 import os
 from pathlib import Path
+from stratbox.shared.identity import ByteIdentity
 from stratbox.core.storage.checkpoints import json_bytes as _json, file_identity as _file_identity
 
 def _relative(root, name):
     if not isinstance(name, str) or not name or '\\' in name:
         raise StratboxValueError('recovery.path_invalid')
     path = Path(name)
-    if path.is_absolute() or any(part in {'', '.', '..'} for part in path.parts):
+    if (path.is_absolute() or path.as_posix() != name
+            or any(part in {'', '.', '..'} for part in path.parts)):
         raise StratboxValueError('recovery.path_invalid')
     result = root / path
     if not result.resolve().is_relative_to(root.resolve()) or any(part.is_symlink() for part in (result, *result.parents) if part != root.parent):
@@ -31,6 +33,8 @@ def _index_files(root, limits):
     with (root / 'files.jsonl').open('xb') as index:
         for directory, directories, files in os.walk(root):
             directories.sort()
+            if any((Path(directory) / name).is_symlink() for name in directories):
+                raise StratboxValueError('recovery.regular_file_required')
             for name in sorted(files):
                 path = Path(directory) / name
                 relative = path.relative_to(root).as_posix()
@@ -73,7 +77,14 @@ def _file_entries(root, limits):
             if len(raw) > 1024**2 or total > limits.max_index_bytes:
                 raise StratboxValueError('recovery.index_limit')
             item = json.loads(raw)
-            if set(item) != {'path', 'sha256', 'size'} or type(item['size']) is not int or not 0 <= item['size'] <= limits.max_file_bytes:
+            if (not isinstance(item, dict) or set(item) != {'path', 'sha256', 'size'}
+                    or not isinstance(item['sha256'], str) or type(item['size']) is not int
+                    or not 0 <= item['size'] <= limits.max_file_bytes):
                 raise StratboxValueError('recovery.file_entry_invalid')
+            try:
+                ByteIdentity(item['sha256'], item['size'])
+            except (TypeError, ValueError):
+                raise StratboxValueError('recovery.file_entry_invalid') from None
+            _relative(root, item['path'])
             yield item
 

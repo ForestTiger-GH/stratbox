@@ -2,7 +2,7 @@
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
-from stratbox.actions.commands._contracts import C, P, SourceStateSnapshot, StateProjectionCheckpoint
+from stratbox.actions.commands._contracts import C, P, SourceStatePage, StateProjectionCheckpoint
 
 DEFINITION = C(
     'command.source.state.read',
@@ -10,10 +10,12 @@ DEFINITION = C(
         'keys': P('source_state_keys', tuple),
         'stream_id': P('journal_stream', str),
         'minimum_applied_through': P('journal_horizon', int, required=False),
-        'after': P('state_cursor', required=False),
+        'cursor': P('state_cursor', str, required=False),
+        'max_bytes': P('read_byte_budget', int, required=False),
+        'scan_limit': P('read_scan_budget', int, required=False),
     },
     {
-        'state': P('source_state', SourceStateSnapshot),
+        'state': P('source_state', SourceStatePage),
         'checkpoint': P('state_checkpoint', StateProjectionCheckpoint),
     },
     resource='storage_read',

@@ -23,6 +23,7 @@ from stratbox.shared.data.history.membership import HISTORY_SCHEMA, HistoryMembe
 from stratbox.shared.data.history.models import ValidationCertificate, PublicationRevision, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision, dataset_content_identity
 from stratbox.shared.data.history.policy import RevisionPolicy
 from stratbox.shared.data.journal import JournalFact, JournalPage, JournalCheckpoint
+from stratbox.shared.data.state_evidence import ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage
 from stratbox.shared.data.materials.acquisition import RequestSpec, FetchEvidence, ReadEvidence, RetainedRepresentation, request_identity, representation_identity
 from stratbox.shared.data.materials.attribution import SourceClaim, IdentifiedMaterial
 from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
@@ -31,7 +32,7 @@ from stratbox.shared.data.materials.inspection import MaterialInspection
 from stratbox.shared.data.observations import SubjectRef, MetricRef, PeriodRef, Observation
 from stratbox.shared.data.physical import WorkbookEvidence, JsonEvidence, DocumentEvidence, TableEvidenceSet, DocumentBlock, DocumentStructure, ConvertedMaterial
 from stratbox.shared.data.processing.contracts import ProcessingRequirement, ProcessingGoal, ProcessingBasis, ReferenceAvailability, ProcessingPolicy, ProcessingDecision, ProcessingAssessment
-from stratbox.shared.data.processing.state import SourceStateKey, SourceObservation, RetainedOutput, StateProjectionCheckpoint, SourceStateSnapshot
+from stratbox.shared.data.processing.state import SourceStateKey, SourceObservation, AcceptedUseSummary, SourceLink, StateProjectionCheckpoint, SourceStateQuery, SourceStateReadBudget, SourceStatePage
 from stratbox.shared.data.products import View, EncodedProduct
 from stratbox.shared.data.publications import PublicationAsset, PublicationListing, AssetSelection
 from stratbox.shared.data.selection import SourceQuery, SourceSelection, IssueQuery, SelectionReport, SubjectChoice, ObservationQuery, MemberOutcome, observation_key
@@ -132,16 +133,17 @@ def standard_fixtures():
     checkpoint = StateProjectionCheckpoint('fixture-stream', 1, observed_tail=1)
     key = SourceStateKey(SOURCE, ISSUE, 'main')
     state_observation = SourceObservation(key, 'observation-1', NOW, 'fixture-observation-scope',
-        fingerprint(fetch), identity, retained_reference=material_ref, sequence=1, acquisition_evidence=fetch)
-    output = RetainedOutput(key, 'accepted-value-1', dataset.identity, 'observations', 'command.fixture.interpret',
-        ('fixture-method',), NOW, 1, retained_reference=material_ref, persistent=True,
-        assessment=assessment, source_uses=(use,), certificate_ids=(certificate.identity,))
+        fingerprint(fetch), identity, retained_reference=material_ref, sequence=1)
+    output = AcceptedUseSummary('accepted-value-1', dataset.identity, 'observations', 'command.fixture.interpret',
+        fingerprint(('fixture-method',)), NOW, 1, source_link_count=1, retained_reference=material_ref, persistent=True,
+        assessment_complete=assessment.complete, certificate_count=1)
+    source_link = SourceLink('accepted-value-1', 'link-1', key, fingerprint(use), 1, fingerprint(coordinate))
     requirement = ProcessingRequirement('observations', basis_identity=output.basis_identity, persistent=True)
     goal = ProcessingGoal(key, (requirement,))
     availability = ReferenceAvailability(fingerprint(material_ref), NOW, 'available')
     process = ProcessingDecision(key, 'observations', 'reuse', ('retained_output_matches',),
                                   output.basis_identity, material_ref)
-    fact = JournalFact(1, 'output.accepted', 'run-1', 'root', 'command.fixture.interpret', 'dataset',
+    fact = JournalFact(1, 'fixture.observed', 'run-1', 'root', 'command.fixture.interpret', 'dataset',
         'physical-1', 'attempt-1', {'accepted_value_id': 'accepted-value-1', 'data_stage': 'observations'}, NOW, 'fixture-stream')
     source_query = SourceQuery(includes=(SOURCE,))
     source_selection = SourceSelection(source_query, 'catalog-fixture', (SOURCE,))
@@ -173,7 +175,14 @@ def standard_fixtures():
     archive_buffer = BytesIO()
     with ZipFile(archive_buffer, 'w', ZIP_DEFLATED) as archive:
         archive.writestr('values.json', material.data)
+    accepted_ref = AcceptedUseRef('fixture-stream', 'accepted-value-1', dataset.identity)
+    dependency_ref = AcceptedUseRef('fixture-stream', 'accepted-input-1', identity.sha256)
+    dependency = DependencyEdge(accepted_ref, dependency_ref)
     values = (
+        ObjectRef('accepted.record', 1, identity.sha256, identity.size, 'fixture-stream'),
+        accepted_ref, AuthorityQuery('source_use', fingerprint(use), accepted_ref, coordinate),
+        AuthorityDecision('authorized', (accepted_ref,), 'Exact fixture authority.'),
+        dependency, DependencyPage('fixture-stream', (dependency,), None, 1, 1, 512),
         error_ref, context_field, error_definition, DiagnosticContract((error_ref,), dynamic_actions=('command.fixture.interpret',)),
         diagnostic, location, safe_cause,
         ArchiveMemberSelection(names=('values.json',), allow_empty=False), inventory_member,
@@ -202,7 +211,8 @@ def standard_fixtures():
         requirement, goal, ProcessingBasis({'observations': output.basis_identity}, input_identity=identity.sha256),
         availability, ProcessingPolicy(max_observation_age_seconds=60, availability=(availability,)), process,
         ProcessingAssessment(goal.identity, NOW, (process,), checkpoint),
-        key, state_observation, output, checkpoint, SourceStateSnapshot((key,), checkpoint, (output,), (state_observation,)),
+        key, state_observation, output, source_link, checkpoint, SourceStateQuery((key,), 'fixture-stream'),
+        SourceStateReadBudget(), SourceStatePage((key,), checkpoint, (output,), (source_link,), (state_observation,)),
         View(dataset, {'columns': ('subject', 'value')}, source_uses=(use,), assessment=assessment),
         EncodedProduct(b'value\n12.50\n', 'text/csv', lineage=(identity,), source_uses=(use,), assessment=assessment),
         asset, PublicationListing('fixture', (asset,), assessment), AssetSelection((asset,), assessment),

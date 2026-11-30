@@ -37,7 +37,7 @@ def test_sdk_metadata_capacity_refusal_keeps_primary_error_and_releases_candidat
             assert 'diagnostic.contract_violation' not in result.diagnostic_codes
             facts = box.session.journal.read(run_id=result.run_id)
             assert sum(fact.kind == 'work.started' for fact in facts) == 1
-            assert not any(fact.kind == 'output.accepted' for fact in facts)
+            assert not any(fact.kind == 'acceptance.committed' for fact in facts)
         state = box.session.value_statistics()
         assert all(state[key] == 0 for key in ('owners', 'live_values', 'resident_bytes', 'working_bytes'))
         with box.invoke(command.id, inputs={'source': source, 'mode': 'small'}) as following:

@@ -20,25 +20,28 @@ class OperatingProfile:
         from stratbox.core.storage.filestore import LocalFileStore
         from stratbox.core.storage.datasets import FileDatasetStore
         from stratbox.core.effects.state import FileEffectState
-        from stratbox.core.observability.journal.stream import FileJournal
+        from stratbox.core.observability.journal import SQLiteJournal
         from stratbox.core.notifications.state import FileNotificationState
         self.directory, self.limits = Path(directory).resolve(), limits or PersistentLimits()
         from stratbox.core.storage.schema import ensure_directory_schema
         ensure_directory_schema(self.directory, 'profile', ignored=('profile.lock',))
         self.artifact_root = Path(artifact_root).resolve()
-        self.artifact_root.mkdir(parents=True, exist_ok=True)
         self.dataset_root = Path(dataset_root).resolve() if dataset_root is not None else self.directory / 'datasets'
         self._stack, self._closed = ExitStack(), False
         self._session, self._session_lock = None, RLock()
+        self._maintenance_lock = RLock()
+        self._capacity_lock = RLock()
+        self._backpressure = set()
         try:
             self._stack.enter_context(held_anchor(self.directory / 'profile.lock'))
             if (self.directory / 'restore-in-progress.json').exists():
                 raise StratboxValueError('profile.restore_incomplete')
             if (self.directory / 'journal' / 'writer-closed.json').exists():
                 raise StratboxValueError('profile.writer_namespace_closed')
+            self.artifact_root.mkdir(parents=True, exist_ok=True)
             state = SQLiteSourceState(self.directory / 'source-state.sqlite', **self.limits.source_state)
             self._stack.callback(state.close)
-            journal = FileJournal(self.directory / 'journal', **self.limits.journal)
+            journal = SQLiteJournal(self.directory / 'journal', **self.limits.journal)
             self._stack.callback(journal.close)
             owned = {'source_state': state, 'effect_state': FileEffectState(self.directory / 'effects', **self.limits.effects),
                 'notification_state': FileNotificationState(self.directory / 'notifications', **self.limits.notifications),
@@ -61,6 +64,7 @@ class OperatingProfile:
             # journal acknowledgement. Preserve that older protected cursor so
             # normal projection replay can complete the original handshake.
             journal.register_consumer('source-state', after=applied if registered is None else registered)
+            journal.bind_source_state(state)
         except BaseException:
             self._stack.close()
             raise
@@ -90,23 +94,38 @@ class OperatingProfile:
 
     def maintain(self, **options):
         from stratbox.core.runtime.maintenance import maintain_profile
-        return maintain_profile(self, **options)
+        with self._maintenance_lock:
+            return maintain_profile(self, **options)
+
+    def preview_maintenance(self, *, policy=None):
+        from stratbox.core.runtime.maintenance import preview_maintenance
+        with self._maintenance_lock:
+            return preview_maintenance(self, policy=policy)
 
     def usage(self):
+        from stratbox.core.runtime.maintenance import physical_usage
+        checkpoint = self.journal.checkpoint()
+        applied = self.providers['source_state'].checkpoint(self.journal.stream_id)
         return {'source_state': self.providers['source_state'].storage_usage(),
                 'effects': dict(self.providers['effect_state'].usage()),
                 'notifications': self.providers['notification_state'].recovery_metadata(),
-                'journal': self.journal.checkpoint(),
+                'journal': checkpoint,
+                'ledger': dict(self.journal.usage()),
+                'projection_backlog': checkpoint.tail - (applied.applied_through if applied else 0),
+                'physical': physical_usage(self),
                 'filesystem_free_bytes': shutil.disk_usage(self.directory).free}
 
     def export_recovery(self, destination, **options):
         from stratbox.core.recovery import export_recovery_package
+        from stratbox.core.recovery.contracts import RecoveryLimits
         if self._session is None:
             raise ExecutionFailure('profile.closed')
-        return export_recovery_package(self._session, destination, **options)
+        options.setdefault('limits', RecoveryLimits(**self.limits.recovery))
+        with self._maintenance_lock:
+            return export_recovery_package(self._session, destination, **options)
 
     def close(self):
-        with self._session_lock:
+        with self._maintenance_lock, self._session_lock:
             if self._closed:
                 return
             try:

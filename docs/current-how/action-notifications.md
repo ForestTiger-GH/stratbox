@@ -20,7 +20,7 @@ state.register(
     "monthly",
     stream_id=journal.stream_id,
     after=chosen_sequence,
-    selector={"kind": "output.accepted"},
+    selector={"kind": "acceptance.committed"},
     route="configured-channel",
 )
 ```
@@ -38,7 +38,7 @@ A safe host sequence is:
 ```python
 from stratbox.core.notifications import recover_journal_cursor
 
-selector = {"kind": "output.accepted"}
+selector = {"kind": "acceptance.committed"}
 subscription = "monthly"
 journal.register_consumer(subscription, after=chosen_sequence)
 state.register(subscription, stream_id=journal.stream_id,
@@ -72,7 +72,42 @@ result = box.invoke(
 )
 ```
 
-`box` must use the intended notification-state provider. Acknowledge the journal only after this action succeeds. Supply either `page` or `facts`; omitting both resumes the pending queue without advancing a source checkpoint.
+`box` must use the source journal and intended notification-state provider.
+For explicit composition, pass `StrategyBox(journal=journal,
+providers={"notification_state": state})`. The command verifies that its supplied
+events and coverage are actually committed in that journal. Acknowledge the
+journal only after this action succeeds. Supply either `page` or `facts`;
+omitting both resumes the pending queue without advancing a source checkpoint.
+
+To select a named member rather than the complete atomic group, use a selector
+such as `{"kind": "acceptance.committed", "action_id": "command.value.encode",
+"output_name": "representation"}`. The standard command resolves the committed
+member manifest and stores only a bounded summary and references in the intent.
+Direct owner-level `state.prepare` calls with member selectors must supply a
+verified resolver, for example `resolve_members=lambda fact:
+member_views(journal, fact)` with `member_views` imported from
+`stratbox.core.notifications.consumption`.
+
+Member selection reads compact acceptance pages, preserving exact output names,
+accepted-use references and group sequence. Group-level selector fields remain
+available when inherited by a member; an explicit field on that member takes
+precedence. Full assessments, scientific payloads and shared proof bodies are
+not needed to build an intent. The resolver returned by `member_views` is lazy,
+so preparation can share its finite read budget across every group in the input
+page.
+
+| Member-read boundary | Default |
+| --- | --- |
+| Scanned members across one preparation | 10,000, including selector misses. |
+| Aggregate compact reads and normalized summary bytes | 64 MiB across all groups in that preparation. |
+| One compact acceptance page | At most 128 members and 1 MiB of accounted reads. |
+
+The aggregate byte charge includes manifest and compact-record reads, any
+bounded common event details needed for inherited selector fields, and each
+normalized member summary. Exceeding either aggregate bound raises
+`notification.member_limit` and preserves the original checkpoint and pending
+queue. A smaller journal input page can reduce work across groups; a required
+group still has to fit one preparation so its selected intents commit together.
 
 | Input | Admission rule |
 | --- | --- |
@@ -95,7 +130,13 @@ A confirmed matching handoff retires its pending intent through a separate `noti
 
 A subscribed intent must exactly match its authoritative pending record before handoff. Generated identities include the payload digest, and the delivery receipt retains the sealed intent. Changing payload or route under an existing effect identity is rejected, including for explicitly supplied manual intents. A confirmed retry after pending retirement must match that retained content.
 
-Repeated preparation reads the current pending queue. `limit` and `after_sequence` bound that projection. Default subscriptions omit notification-origin facts, including pure notification wrappers; an explicit `origin: notification` selector enables operational monitoring of those actions.
+Repeated preparation reads the current pending queue. `limit`, `after_sequence`
+and `after_intent` bound that projection. Several selected outputs share their
+group's sequence. Resume after a returned intent using its
+`payload["fact_sequence"]` and `id` together, which preserves the remaining
+members at that sequence. Default subscriptions omit notification-origin facts,
+including pure notification wrappers; an explicit `origin: notification`
+selector enables operational monitoring of those actions.
 
 ## 4. Keep replay and pending state bounded
 
