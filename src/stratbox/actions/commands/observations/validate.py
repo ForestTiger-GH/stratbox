@@ -4,6 +4,8 @@ from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.actions.commands._contracts import ASSESSMENT, C, DATASET
 
+from stratbox.actions.model.binding import LogicalOutputPolicy
+
 DEFINITION = C(
     'command.observations.validate',
     {'dataset': DATASET},
@@ -20,6 +22,7 @@ DEFINITION = C(
     ),
     data_stages={'dataset': 'observations'},
     action_stage='validate',
+    logical_output=LogicalOutputPolicy(authority='validation'),
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

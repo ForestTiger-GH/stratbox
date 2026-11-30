@@ -18,7 +18,7 @@ from stratbox.core.formats.archives.members import ArchiveError, ArchiveLimits, 
 from stratbox.core.formats.archives.store import ArchiveEntry, encode_zip
 from stratbox.core.formats.dbf_lossless import DBFDecodeError, DBFReader, decode_dbf
 from stratbox.core.limits import BudgetExceeded, BudgetMeter, ExecutionBudget
-from stratbox.core.storage.readable import open_material
+from stratbox.core.materials.access import open_verified_material as open_material
 from stratbox.core.storage.staged_values import StagedValueStore
 from stratbox.shared.data.archives import ArchiveMemberSelection
 from stratbox.shared.data.dbf import DBFEncodingOverride, DBFPreservationPolicy
@@ -32,15 +32,18 @@ from stratbox.shared.identity import ByteIdentity
 class Context:
     def __init__(self, directory, **parameters):
         self.parameters, self.budget = parameters, None
-        self.service = SimpleNamespace(staging=StagedValueStore(directory=directory))
+        self.staging = StagedValueStore(directory=directory)
         self.checkpoints = 0
 
     def checkpoint(self):
         self.checkpoints += 1
 
     def stage(self, **properties):
-        return self.service.staging.builder("test", budget=self.budget,
+        return self.staging.builder("test", budget=self.budget,
             checkpoint=self.checkpoint, **properties)
+
+    def open_staged(self, value):
+        return self.staging.open(value)
 
     def open_material(self, value):
         return open_material(value, self)
@@ -54,8 +57,8 @@ class Context:
             return stream.read()
 
     def close(self):
-        self.service.staging.release("test")
-        self.service.staging.close()
+        self.staging.release("test")
+        self.staging.close()
 
 
 @pytest.fixture
@@ -322,14 +325,14 @@ def test_one_million_deleted_ordinals_stream_to_evidence_without_row_collection(
     for ordinal in range(1, count + 1):
         expected.update((b"," if ordinal > 1 else b"") + str(ordinal).encode())
     assert actual.digest() == expected.digest()
-    assert context.service.staging.status()["objects"] == 3
-    assert context.service.staging.status()["readers"] == 0
+    assert context.staging.status()["objects"] == 3
+    assert context.staging.status()["readers"] == 0
 
 
 def test_seekable_workbook_keeps_raw_numeric_text_and_formula_without_compressed_buffer(context, monkeypatch):
     from decimal import Decimal
     import openpyxl
-    from stratbox.core.commands import decoding
+    from stratbox.core.formats import decoding
     workbook = openpyxl.Workbook()
     workbook.active["A1"] = 1.2
     workbook.active["A1"].number_format = "0.000"
@@ -345,12 +348,12 @@ def test_seekable_workbook_keeps_raw_numeric_text_and_formula_without_compressed
         source = stage.seal()
     context.parameters = {"max_materialized_bytes": 1}
     monkeypatch.setattr(decoding, "bounded_material_bytes", lambda *a, **kw: pytest.fail("Compressed workbook materialized"))
-    physical = decoding.workbook_decode({"material": source}, None, context)["physical"]
+    physical = decoding.workbook_decode({"material": source}, None, context.parameters, context)["physical"]
     cell = physical.workbook.sheets[0].cells[0]
     assert physical.material is source and physical.workbook.identity == source.identity
     assert cell.raw_token == "001.200" and cell.value == Decimal("1.200")
     assert cell.formula == "SUM(B1:C1)" and cell.number_format == "0.000"
-    assert context.service.staging.status()["readers"] == 0
+    assert context.staging.status()["readers"] == 0
 
 
 def test_csv_and_docx_consume_seekable_stages_and_json_has_explicit_buffer_limit(context):

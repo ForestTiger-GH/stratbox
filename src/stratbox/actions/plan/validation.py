@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from dataclasses import fields
 from graphlib import CycleError, TopologicalSorter
 
-from .models import PreparedPlan, TemplateInput, ValueRef
+from stratbox.actions.plan.models import PreparedPlan, TemplateInput, ValueRef
 
 
 def _record(value, **changes):
@@ -170,6 +170,10 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
         for name in ('inputs', 'items', 'initial', 'selector', 'forwarded', 'condition'):
             deps.update(dependencies(getattr(task, name, None)))
         if hasattr(task, 'command'):
+            from stratbox.actions.model.binding import LogicalOutputPolicy
+            if not isinstance(task.command.logical_output, LogicalOutputPolicy) or type(task.command.qualified_method) is not bool:
+                raise StratboxValueError('binding.policy_required')
+            task.command.logical_output.validate_ports(task.command.inputs, task.command.outputs)
             if not isinstance(task.command.diagnostic_contract, DiagnosticContract):
                 raise StratboxValueError('diagnostic.invalid_contract', context={'contract_role': 'command'})
             deps.update(dependencies(task.command.parameters))

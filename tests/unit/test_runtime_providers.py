@@ -2,14 +2,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from stratbox.core.runtime import providers as runtime
+from stratbox.core.runtime import discovery as runtime
 from stratbox.core.storage import bytes as files
 from stratbox.core.runtime.providers import local_providers
 
 
 @pytest.fixture
 def provider_environment(monkeypatch, tmp_path):
-    package = tmp_path / "src/stratbox/core/runtime/providers.py"
+    package = tmp_path / "src/stratbox/core/runtime/discovery.py"
     package.parent.mkdir(parents=True)
     monkeypatch.setattr(runtime, "__file__", str(package))
     runtime._discover_providers.cache_clear()

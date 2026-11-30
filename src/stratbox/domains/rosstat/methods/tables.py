@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import IntegratedDataset, SourceDataset
 from stratbox.shared.data.physical import TableEvidenceSet, WorkbookEvidence
-from .types import TableRules, Kep2Settings, bind_workbook, as_dataset
+from stratbox.domains.rosstat.methods.types import TableRules, Kep2Settings, bind_workbook, as_dataset
 
 
 def extract(inputs, settings: TableRules, context):
@@ -30,17 +30,17 @@ def interpret(inputs, settings: TableRules, context):
     workbook = bind_workbook(inputs["tables"], settings, context.parameters)
     context.checkpoint()
     if settings.kind == "kep2":
-        from .kep2 import extract_kep2
+        from stratbox.domains.rosstat.methods.kep2 import extract_kep2
         table = extract_kep2(Kep2Settings(workbook,
             str(context.parameters.get("duplicate_year_policy", settings.duplicate_year_policy)),
             tuple(context.parameters.get("required_indicators", settings.required_indicators))),
             checkpoint=context.checkpoint)
     elif settings.kind == "population":
-        from .editions import extract_population
+        from stratbox.domains.rosstat.methods.editions import extract_population
         table = extract_population(workbook, selected_rows=tuple(context.parameters.get("selected_rows", settings.selected_rows)),
             checkpoint=context.checkpoint)
     elif settings.kind == "regional_industry":
-        from .editions import extract_regional_industrial_indices
+        from stratbox.domains.rosstat.methods.editions import extract_regional_industrial_indices
         table = extract_regional_industrial_indices(workbook,
             selected_rows=tuple(context.parameters.get("selected_rows", settings.selected_rows)),
             selected_years=tuple(context.parameters.get("selected_years", settings.selected_years)), checkpoint=context.checkpoint)

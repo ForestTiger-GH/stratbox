@@ -424,7 +424,7 @@ class FileJournal(_Retention):
 
     def export_checkpoint(self, destination, *, max_bytes=None, max_files=None, max_file_bytes=None):
         """Copy the exact retained suffix and cursors while holding writer ownership."""
-        from stratbox.core.storage.readable import copy_stream
+        from stratbox.core.storage.streams import copy_stream
         import shutil
         if any(value is not None and (type(value) is not int or value < 1)
                for value in (max_bytes, max_files, max_file_bytes)):

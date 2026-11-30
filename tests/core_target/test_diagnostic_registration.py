@@ -9,9 +9,11 @@ from stratbox.actions.model import (
     OperationDefinition, OutputRef, PortContract, ReuseContract, SemanticPredicate,
 )
 from stratbox.actions.preparation import prepare
-from stratbox.core.execution.binding import AdmissionDecision
-from stratbox.core.execution.errors import ExecutionFailure, DiagnosticReference, diagnostic_for
-from stratbox.core.execution.service import CommandCompletion, ExecutionService, ExecutionSettings
+from stratbox.core.execution.admission.binding import AdmissionDecision
+from stratbox.shared.errors.failures import ExecutionFailure, DiagnosticReference
+from stratbox.core.observability.diagnostics import diagnostic_for
+from stratbox.core.execution.contracts import CommandCompletion, ExecutionSettings
+from stratbox.core.execution.service import ExecutionService
 from stratbox.core.notifications import MemoryNotificationState
 from stratbox.shared.errors import Diagnostic, DiagnosticBuffer, ErrorRef
 
@@ -139,7 +141,7 @@ def test_multiple_plan_admission_reasons_retain_decision_and_causal_summary():
         assert set(error.diagnostic.cause_refs) == {item.diagnostic_id for item in error.diagnostics[:-1]}
         assert error.diagnostic.context['binding_ref'] == error.admission_decision.binding_id
         assert not service.journal.read()
-        assert service._admitting == service._plan_nodes == service._plan_bytes == 0
+        assert service._coordinator._admitting == service._coordinator.admission.plan_nodes == service._coordinator.admission.plan_bytes == 0
 
 
 def test_discarded_task_findings_keep_only_references_outside_run_payload_budget():
@@ -152,13 +154,13 @@ def test_discarded_task_findings_keep_only_references_outside_run_payload_budget
     with ExecutionService(build_identity=BUILD, settings=ExecutionSettings(diagnostic_capacity=2)) as service:
         with service.run(snapshot_plan(command, root)) as result:
             assert result.outcome == 'failed' and result.diagnostics_truncated
-            full = {id(item) for task in result._run.tasks.values()
+            full = {id(item) for task in service._coordinator._runs[result.run_id].tasks.values()
                 for item in task.findings if isinstance(item, Diagnostic)}
             assert full <= {id(item) for item in result.diagnostics}
-            assert any(isinstance(item, DiagnosticReference) for task in result._run.tasks.values()
+            assert any(isinstance(item, DiagnosticReference) for task in service._coordinator._runs[result.run_id].tasks.values()
                 for item in task.findings)
-            assert not result._run.scope_failures
-            assert result._run.diagnostics.byte_size <= service.settings.max_diagnostic_bytes
+            assert not service._coordinator._runs[result.run_id].scope_failures
+            assert service._coordinator._runs[result.run_id].diagnostics.byte_size <= service.settings.max_diagnostic_bytes
 
 
 def test_recent_discarded_occurrence_is_counted_once_with_bounded_bookkeeping():
@@ -187,7 +189,7 @@ def test_recovered_completion_keeps_success_and_original_fact_when_retention_is_
                 if fact.kind == 'diagnostic.emitted']
             assert [(item['diagnostic_id'], item['code']) for item in emitted] == [
                 (occurrence_id, 'http.forbidden')]
-            findings = tuple(item for task in result._run.tasks.values() for item in task.findings)
+            findings = tuple(item for task in service._coordinator._runs[result.run_id].tasks.values() for item in task.findings)
             assert {item.diagnostic_id for item in findings} == {occurrence_id}
             if max_bytes == 1:
                 assert result.diagnostics == () and result.diagnostics_omitted_count == 1

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from stratbox.core.execution.effect_state import FileEffectState
-from stratbox.core.execution.service import ExecutionSettings
+from stratbox.core.effects.state import FileEffectState
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt

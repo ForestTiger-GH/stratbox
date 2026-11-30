@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from stratbox.shared.evidence import UsedInputReceipt
 from stratbox.shared.reference.assets import LoadedReference, ReferenceError, load_reference
 from stratbox.shared.errors.context import reference_context
-from .names import normalize_bank_spelling, normalize_bank_name, resolve_bank_name, BankNameResolution
+from stratbox.shared.reference.banks.names import normalize_bank_spelling, normalize_bank_name, resolve_bank_name, BankNameResolution
 if TYPE_CHECKING:
     import pandas as pd
 _PACKAGE = 'stratbox.shared.reference.banks'

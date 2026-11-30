@@ -4,7 +4,7 @@ from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorD
 DEFINITIONS = (
     ErrorDefinition('csv.row_limit', ErrorCategory.RESOURCE, 'CSV row limit exceeded',
         'The next decoded CSV record exceeds the configured row bound. The partial table was not accepted.',
-        'stratbox.core.commands.decoding', default_retry=RetryAdvice.AFTER_RESOURCE_REVIEW,
+        'stratbox.core.formats.decoding', default_retry=RetryAdvice.AFTER_RESOURCE_REVIEW,
         context_schema={'format':ContextField('enum',required=True,allowed_values=('csv',)),
             'material_ref':ContextField('reference',required=True),
             'current':ContextField('int',required=True,minimum=0),

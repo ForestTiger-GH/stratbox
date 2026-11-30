@@ -12,8 +12,8 @@ from stratbox.shared.data.materials.attribution import IdentifiedMaterial
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.acquisition import RequestSpec
 from stratbox.shared.data.codecs.identity import fingerprint
-from ..common.publication_rules import FamilyRule, parse_issue
-from .links import parse_page_links
+from stratbox.domains.rosstat.common.publication_rules import FamilyRule, parse_issue
+from stratbox.domains.rosstat.methods.links import parse_page_links
 
 
 @dataclass(frozen=True)
@@ -141,7 +141,7 @@ def assess(inputs, settings, context):
     for value in (evidence, baseline):
         if isinstance(value, materials) and value.source_id not in {None, settings.source_id}:
             raise StratboxValueError("rosstat.source_comparison_conflict")
-    from stratbox.core.commands.publications import retained_validation_assessment
+    from stratbox.core.processing.availability import retained_validation_assessment
     retained = retained_validation_assessment(inputs, context)
     if retained is not None:
         return retained

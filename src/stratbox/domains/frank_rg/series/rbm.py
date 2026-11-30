@@ -3,9 +3,9 @@ from stratbox.domains.frank_rg._error_contracts import METHODS_PUBLICATIONS_ASSE
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, SeriesSpec
 from stratbox.actions.model.methods import MethodRef
-from ..common.delivery import DELIVERED_REPORTS
-from ..methods.publications import DeliverySettings
-from ..methods.tables import TableRules
+from stratbox.domains.frank_rg.common.delivery import DELIVERED_REPORTS
+from stratbox.domains.frank_rg.methods.publications import DeliverySettings
+from stratbox.domains.frank_rg.methods.tables import TableRules
 
 FRG_RBM_PORTFOLIOS_Q_DELIVERY = DeliverySettings('frg.rbm.portfolios_q')
 FRG_RBM_PORTFOLIOS_Q_TABLES = TableRules('frg.rbm.portfolios_q')

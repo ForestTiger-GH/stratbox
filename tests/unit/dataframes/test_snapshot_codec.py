@@ -10,7 +10,8 @@ import pandas as pd
 import pytest
 
 from stratbox.core.commands.serialization import value_decode, value_encode
-from stratbox.core.execution.service import ExecutionFailure, ExecutionSettings
+from stratbox.shared.errors.failures import ExecutionFailure
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.codecs.frames import _axis_from, _dtype_from, _unatom

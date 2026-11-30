@@ -7,7 +7,8 @@ from stratbox.actions.catalog import ActionCatalog, DomainCatalog
 from stratbox.actions.model import CommandDefinition, PortContract, MethodRef, ReuseContract, DomainSpec, CalculationSpec
 from stratbox.actions.preparation import prepare
 from stratbox.actions.model.immutable import fingerprint
-from stratbox.core.execution.service import ExecutionService, ExecutionSettings
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.shared.data.products import EncodedProduct
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse

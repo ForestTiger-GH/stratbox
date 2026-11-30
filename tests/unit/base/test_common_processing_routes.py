@@ -6,7 +6,7 @@ from io import BytesIO
 import json
 import pytest
 
-from stratbox.core.execution.service import ExecutionFailure
+from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.storage.datasets import FileDatasetStore
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.observability import MemoryJournal
@@ -129,18 +129,17 @@ def batch(value):
 
 
 def test_calculation_exactness_duplicate_detection_and_semantic_perimeter_barriers():
-    from stratbox.core.commands.calculations import observations_compare
-    from types import SimpleNamespace
+    from stratbox.shared.data.datasets.calculations import observations_compare
     with localcontext() as precision:
         precision.prec=3
         compared=observations_compare({"before":batch(Decimal("1000000000000000000000000000000.01")),
-            "after":batch(Decimal("1000000000000000000000000000000.03"))},{},SimpleNamespace())["changes"]
+            "after":batch(Decimal("1000000000000000000000000000000.03"))},{},{})["changes"]
     assert compared[0]["delta"]==Decimal("0.02")
     changed=replace(batch(Decimal(1)),rows=({**dict(batch(Decimal(1)).rows[0]),"perimeter":"different"},))
-    result=observations_compare({"before":batch(Decimal(1)),"after":changed},{},SimpleNamespace())["changes"]
+    result=observations_compare({"before":batch(Decimal(1)),"after":changed},{},{})["changes"]
     assert {row["kind"] for row in result}=={"added","removed"} and all(row["delta"] is None for row in result)
     with pytest.raises(ExecutionFailure,match="duplicate"):
-        observations_compare({"before":changed,"after":replace(changed,rows=changed.rows*2)},{},SimpleNamespace())
+        observations_compare({"before":changed,"after":replace(changed,rows=changed.rows*2)},{},{})
 
 
 def test_prepared_view_replays_independently_of_source_and_writer(monkeypatch):

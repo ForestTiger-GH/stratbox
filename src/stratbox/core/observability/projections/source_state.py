@@ -14,6 +14,32 @@ from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.identity import fingerprint
 
 
+_OUTPUT_AUTHORITIES = frozenset({'none', 'acquisition', 'delivered_acquisition',
+    'identification', 'inspection', 'validation', 'retention'})
+_AUTHORITY_FIELDS = frozenset({'output_authority_epoch', 'producer_authority', 'producer_action_id'})
+
+
+def _output_authority(data, fact):
+    """Interpret the recorded producer contract without loading a live catalog."""
+    if _AUTHORITY_FIELDS.isdisjoint(data):
+        # Epoch zero predates declarative output authority. Its historical
+        # vocabulary is fixed here; a present catalog cannot upgrade old facts.
+        action_id = data.get('action_id') or fact.command_id or ''
+        if action_id in {'command.material.fetch', 'command.material.receive', 'command.material.read'}:
+            return 'acquisition', True
+        if action_id == 'command.observations.validate':
+            return 'validation', True
+        return 'none', True
+    epoch, authority, producer = (data.get('output_authority_epoch'),
+        data.get('producer_authority'), data.get('producer_action_id'))
+    if (type(epoch) is not int or epoch != 1 or not isinstance(authority, str)
+            or authority not in _OUTPUT_AUTHORITIES or not isinstance(producer, str) or not producer):
+        # Refuse the whole page before its projection transaction and journal
+        # acknowledgement. Consuming an unknown epoch would lose future meaning.
+        raise StratboxValueError('source_state.output_authority_invalid')
+    return authority, False
+
+
 def _observation(data, fact):
     if isinstance(data, SourceObservation):
         return replace(data, sequence=fact.sequence)
@@ -39,15 +65,16 @@ def project_page(page):
                 or not data.get('accepted_value_id') or not data.get('value_identity')):
             continue
         action_id = data.get('action_id') or fact.command_id or ''
+        producer_authority, historical = _output_authority(data, fact)
         acquisition_id = data.get('acquisition_evidence_id')
-        if (action_id in {'command.material.fetch', 'command.material.receive', 'command.material.read'}
-                and (fact.output_name or data.get('output_name')) == 'evidence'
+        acquisition = producer_authority in {'acquisition', 'delivered_acquisition'}
+        if (acquisition
+                and (not historical or (fact.output_name or data.get('output_name')) == 'evidence')
                 and isinstance(acquisition_id, str) and acquisition_id):
             authority.append(('acquisition', acquisition_id, fact.sequence))
-        if (action_id in {'command.material.fetch', 'command.material.receive', 'command.material.read'}
-                and observation is not None and observation.acquisition_evidence is not None):
+        if acquisition and observation is not None and observation.acquisition_evidence is not None:
             authority.append(('acquisition', observation.evidence_identity, fact.sequence))
-        if action_id == 'command.observations.validate':
+        if producer_authority == 'validation':
             authority.extend(('certificate', key, fact.sequence) for key in data.get('certificate_ids', ()) if isinstance(key, str) and key)
         authority.extend(('source_use', fingerprint(use), fact.sequence) for use in data.get('trusted_source_uses', ()) if isinstance(use, SourceUse))
         reference = data.get('retained_reference')
@@ -68,7 +95,7 @@ def project_page(page):
         if any(not isinstance(value, str) or not value for value in basis):
             continue
         dependencies = tuple(dict.fromkeys((*data.get('certificate_dependencies', ()),
-            *(data.get('certificate_ids', ()) if action_id == 'command.observations.validate' else ()))))
+            *(data.get('certificate_ids', ()) if producer_authority == 'validation' else ()))))
         for key in keys:
             records.append(RetainedOutput(key, data['accepted_value_id'], data['value_identity'], stage,
                 action_id, basis, fact.occurred_at, fact.sequence, reference if persistent else None, persistent,

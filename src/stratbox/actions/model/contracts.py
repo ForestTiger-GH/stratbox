@@ -2,7 +2,7 @@
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
-from .immutable import freeze
+from stratbox.actions.model.immutable import freeze
 from stratbox.shared.errors.context import reference_context, safe_reference
 
 

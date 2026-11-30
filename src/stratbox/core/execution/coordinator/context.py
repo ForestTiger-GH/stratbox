@@ -1,0 +1,126 @@
+"""Bind occurrence capabilities without exposing the execution authority graph."""
+from __future__ import annotations
+from time import monotonic
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.isolation import isolate
+from stratbox.shared.data.codecs.immutable import immutable
+from stratbox.shared.errors.failures import ExecutionFailure
+from stratbox.core.execution.context import CommandContext, CommandPorts, ProducerMeter, ProviderSelection
+from stratbox.core.execution.admission.binding import AdmissionContext
+from stratbox.core.effects.contracts import EffectScope
+from stratbox.core.runtime.capabilities import ProviderBinding
+from stratbox.core.runtime.access import scoped_provider
+
+
+def make_context(coordinator, run, task, inputs):
+    command = task.spec.command
+    declared = command.required_providers | command.optional_providers
+    condition, values = coordinator._condition, coordinator._values
+    remaining = lambda: coordinator.work.remaining_seconds(task)
+    budget = ProducerMeter(run.meter, condition, remaining)
+    scope_id = run.run_id + ':' + task.spec.task_id + ':' + task.physical_id
+    provider_views = {}
+
+    def checkpoint():
+        budget.checkpoint()
+        with condition:
+            if coordinator.state == 'failed':
+                raise ExecutionFailure(coordinator.failure or 'execution.coordinator_failed')
+            if run.journal_failed:
+                primary = next((item for item in run.diagnostics if item.code == 'journal.publication_failed' and item.cause_refs), None)
+                raise ExecutionFailure(primary or 'journal.publication_failed')
+            needed = coordinator.work.producer_needed(task)
+            if run.deadline is not None and monotonic() >= run.deadline and not needed:
+                raise ExecutionFailure('execution.deadline', outcome='cancelled')
+            if (run.cancel.is_set() or task.cancelled) and not needed:
+                raise ExecutionFailure('execution.cancelled', outcome='cancelled')
+
+    def provider(role):
+        if role not in declared: raise ExecutionFailure('provider.undeclared', context={'subject': role})
+        raw = coordinator.admission.resolve_bound(run, role, task)
+        previous = provider_views.get(role)
+        if previous is None or previous[0] is not raw:
+            view = scoped_provider(role, raw,
+                active_claims=lambda: coordinator.effects.active_claims(scope_id),
+                reconciling_claims=lambda: coordinator.effects.reconciling_claims(scope_id))
+            provider_views[role] = (raw, view)
+        return provider_views[role][1]
+
+    def provider_binding(role):
+        provider(role)
+        with condition:
+            binding = coordinator.providers.get(role)
+            return ProviderSelection(role, binding.provider_id, binding.scope_id) if isinstance(binding, ProviderBinding) else None
+
+    def accepted_input(name):
+        if name not in inputs: return None
+        key = values.identity(task.owned_inputs[name])
+        with condition:
+            record = coordinator.acceptance.snapshot_for(run, task).single(name, key)
+            if record is not None:
+                coordinator.acceptance.records.move_to_end(record['id'])
+                return immutable(record)
+        return None
+
+    def verify_record(value, field, checker, *, role=None):
+        with condition:
+            snapshot = coordinator.acceptance.snapshot_for(run, task)
+            state = coordinator.providers.get('source_state')
+        query = getattr(state, checker, None) if checker else None
+        return snapshot.verify(value, field=field, authorities=role, persistent=query)
+
+    def verify_inspection(inspection, material):
+        from stratbox.core.materials.access import physical_material
+        if getattr(inspection, 'material_identity', None) != getattr(physical_material(material), 'identity', None): return False
+        return verify_record(inspection, None, None, role={'inspection'})
+
+    def diagnostic(error, *, stage='command'):
+        with condition: return coordinator._record_failure(run, error, task, stage=stage, return_occurrence=True)
+
+    def effect_admission(effect):
+        if effect.kind not in command.effects: raise ExecutionFailure('effect.undeclared', context={'subject': effect.kind})
+        context = AdmissionContext('effect', run.plan, task.binding or run.binding,
+            run.run_id, task.spec.task_id, effect, claims=coordinator.scheduler.claims(task), obligations=(effect.effect_id,))
+        coordinator.admission.admit(context, run=run)
+
+    def verify_providers():
+        with condition: coordinator.admission.verify_providers(run)
+
+    def fact(kind, **data):
+        with condition: return coordinator._fact(run, kind, task, **data)
+
+    def failure(error, *, stage):
+        with condition: return coordinator._record_failure(run, error, task, stage=stage, emergency=True, return_occurrence=True)
+
+    def occurrence(code, *, stage, cause_refs=(), outcome='failed'):
+        with condition: return coordinator._diagnostic(run, code, task, stage=stage, cause_refs=cause_refs, outcome=outcome)
+
+    def retain(item):
+        with condition: return coordinator._retain_diagnostic(run, item, task, emergency=True)
+
+    def pin(effect_id):
+        with condition:
+            run.effect_ids.add(effect_id)
+            task.effect_ids.add(effect_id)
+
+    scope = EffectScope(scope_id,
+        checkpoint, effect_admission, verify_providers, fact, failure, occurrence, retain, pin)
+    effects = coordinator.effects
+    ports = CommandPorts(binding=lambda: task.binding or run.binding, checkpoint=checkpoint, remaining=remaining,
+        provider=provider, provider_binding=provider_binding, accepted_input=accepted_input,
+        verify_source_use=lambda use: verify_record(use, 'trusted_source_use_ids', 'has_source_use'),
+        verify_acquisition=lambda evidence: verify_record(evidence, None, 'has_acquisition_evidence', role={'acquisition', 'delivered_acquisition'}),
+        verify_inspection=verify_inspection,
+        verify_certificate=lambda certificate: verify_record(certificate, 'validation_certificates', 'has_validation_certificate', role={'validation'}),
+        diagnostic=diagnostic,
+        stage=lambda **properties: coordinator.staging.builder('producer:' + task.physical_id, budget=budget, checkpoint=checkpoint, **properties),
+        open_staged=coordinator.staging.open,
+        execute_effect=lambda kind, effect_id, action, **options: effects.execute(scope, kind, effect_id, action, **options),
+        lookup_effect=effects.lookup,
+        reconcile_effect=lambda effect_id, lookup: effects.reconcile(effect_id, lookup, scope=scope),
+        update_intent=lambda effect_id, intent: effects.update_intent(scope, effect_id, intent))
+    return CommandContext(run_id=run.run_id, task_id=task.spec.task_id, action_id=command.id,
+        parameters=isolate(task.bound_parameters, max_bytes=coordinator.settings.max_retained_bytes),
+        target=isolate(command.target if command.target is not None else run.plan.target, max_bytes=coordinator.settings.max_retained_bytes),
+        inputs=inputs, budget=budget, ports=ports,
+        method_identity=fingerprint(getattr(command.method, 'locator', str(command.method))), build_identity=run.plan.build_identity)

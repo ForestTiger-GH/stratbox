@@ -7,8 +7,8 @@ import pytest
 from stratbox.actions.catalog import ActionCatalog, DomainCatalog
 from stratbox.actions.model import CommandDefinition, OperationDefinition, MethodRef, PortContract, GraphBody, MapCall, OutputRef
 from stratbox.actions.model.invocation import ExecutionConstraints
-from stratbox.core.execution.binding import AdmissionDecision
-from stratbox.core.execution.service import ExecutionFailure
+from stratbox.core.execution.admission.binding import AdmissionDecision
+from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.sdk import StrategyBox
 
 MUTATIONS = []
@@ -52,8 +52,8 @@ def test_guard_sees_bound_root_and_each_member_before_registration():
             assert calls[0][0] == 'plan'
             assert sum(phase == 'instance' for phase, _ in calls) >= 2
             assert len({binding for _, binding in calls}) == len(calls)
-            assert all('/1/' not in name for name in box.session._runs[result.run_id].tasks)
-        assert box.session._plan_bytes == box.session._plan_nodes == 0
+            assert all('/1/' not in name for name in box.session._coordinator._runs[result.run_id].tasks)
+        assert box.session._coordinator.admission.plan_bytes == box.session._coordinator.admission.plan_nodes == 0
 
 
 def test_rejected_effect_performs_no_mutation_and_creates_no_unknown_receipt():
@@ -70,7 +70,7 @@ def test_rejected_effect_performs_no_mutation_and_creates_no_unknown_receipt():
         with box.invoke('command.test.bound', inputs={'value': 'safe/item'}) as result:
             assert result.outcome == 'failed'
         assert phases == ['plan', 'effect']
-        assert not MUTATIONS and not box.session._effects
+        assert not MUTATIONS and box.session.statistics()['effects']['cached_receipts'] == 0
 
 
 def test_resolved_destination_is_checked_even_after_preflight():
@@ -110,8 +110,8 @@ def test_provider_changed_while_guard_runs_is_rejected_atomically():
         holder['box'] = box
         with pytest.raises(ExecutionFailure, match='provider_changed'):
             box.invoke('command.test.bound', inputs={'value': 1})
-        assert not box.session._runs and not box.session.journal.read()
-        assert box.session._plan_nodes == box.session._plan_bytes == box.session._admitting == 0
+        assert not box.session._coordinator._runs and not box.session.journal.read()
+        assert box.session._coordinator.admission.plan_nodes == box.session._coordinator.admission.plan_bytes == box.session._coordinator._admitting == 0
 
 
 def test_guard_must_return_a_decision_for_the_actual_binding():
@@ -160,7 +160,7 @@ def test_destination_scope_never_admits_dot_segment_escape(destination):
         with box.invoke('command.test.bound', inputs={'value': destination},
                 constraints=ExecutionConstraints(destination_scopes=('safe',))) as result:
             assert result.outcome == 'failed' and 'admission.destination_constraint' in result.diagnostic_codes
-        assert not MUTATIONS and not box.session._effects
+        assert not MUTATIONS and box.session.statistics()['effects']['cached_receipts'] == 0
 
 
 def binding_probe(inputs, settings, context):
@@ -171,7 +171,7 @@ def binding_probe(inputs, settings, context):
 
 
 def test_dynamic_effect_observes_instance_binding_and_late_provider_refinement():
-    from stratbox.core.execution.service import ExecutionSettings
+    from stratbox.core.execution.contracts import ExecutionSettings
     from stratbox.core.limits import ExecutionBudget
     definition = CommandDefinition('command.test.binding_probe',
         inputs={'item': PortContract('integer', int)}, outputs={'value': PortContract('identity', str)},

@@ -6,11 +6,13 @@ from stratbox.actions.catalog import standard_action_catalog
 from stratbox.actions.model import (Call, CommandDefinition, GraphBody, MethodRef,
     OperationDefinition, PortContract, ReuseContract)
 from stratbox.actions.preparation import prepare
-from stratbox.core.execution.errors import ExecutionFailure, normalize_exception
-from stratbox.core.execution.service import CommandCompletion, ExecutionService, ExecutionSettings
+from stratbox.shared.errors.failures import ExecutionFailure
+from stratbox.core.observability.diagnostics import normalize_exception
+from stratbox.core.execution.contracts import CommandCompletion, ExecutionSettings
+from stratbox.core.execution.service import ExecutionService
 from stratbox.shared.errors import DiagnosticBuffer, ErrorRef, diagnostic_view
 from stratbox.shared.errors import ContextField, Diagnostic, ErrorCatalog, ErrorCategory, ErrorDefinition
-from stratbox.core.execution.errors import diagnostic_for
+from stratbox.core.observability.diagnostics import diagnostic_for
 
 
 def forbidden(inputs, settings, context):

@@ -7,6 +7,8 @@ from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 from stratbox.shared.data.materials.acquisition import FetchEvidence
 from stratbox.actions.commands._contracts import C, P, RetainedRepresentation
 
+from stratbox.actions.model.binding import LogicalOutputPolicy
+
 DEFINITION = C(
     'command.material.receive',
     {
@@ -30,6 +32,7 @@ DEFINITION = C(
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'reference': 'raw'},
     action_stage='acquire',
+    logical_output=LogicalOutputPolicy(authority='acquisition'),
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

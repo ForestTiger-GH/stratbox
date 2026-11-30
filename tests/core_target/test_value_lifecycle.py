@@ -12,7 +12,9 @@ import pytest
 
 from stratbox.actions.model import AcceptanceContract, MethodRef, PortContract, ReuseContract, SemanticPredicate
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
-from stratbox.core.execution.service import ExecutionService, ExecutionSettings, ExecutionFailure
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.contracts import ExecutionSettings
+from stratbox.shared.errors.failures import ExecutionFailure
 
 ENTERED=Event()
 RELEASE=Event()
@@ -109,7 +111,7 @@ def test_rejected_named_output_group_never_exposes_an_individually_valid_member(
         assert not any(fact.kind=='output.accepted' and fact.task_id=='pair'
                        for fact in service.journal.read(run_id=result.run_id))
         result.close()
-        assert service._retained_bytes==0
+        assert service._coordinator.work.retained_bytes==0
 
 
 def test_native_array_consumers_are_isolated_from_the_same_producer():
@@ -163,14 +165,14 @@ def test_result_ownership_keeps_capacity_after_service_close_then_releases_once(
     service=ExecutionService()
     result=service.run(plan((CommandTask('blob',command('blob',inputs={'size':PortContract('size',int)},outputs={'value':PortContract('bytes',bytes)}),{'size':1024}),)))
     assert result.outcome=='succeeded'
-    charged=service._retained_bytes
+    charged=service._coordinator.work.retained_bytes
     assert charged>=1024
     service.close()
-    assert result.output()==b'x'*1024 and service._retained_bytes==charged
+    assert result.output()==b'x'*1024 and service._coordinator.work.retained_bytes==charged
     result.close()
-    assert service._retained_bytes==0
+    assert service._coordinator.work.retained_bytes==0
     result.close()
-    assert service._retained_bytes==0
+    assert service._coordinator.work.retained_bytes==0
     with pytest.raises(ExecutionFailure,match='result_closed'):result.output()
 
 
@@ -180,17 +182,17 @@ def test_live_result_capacity_cannot_be_reused_before_the_actual_owner_closes():
     with ExecutionService(settings=settings) as service:
         first=service.run(plan((task,)))
         assert first.outcome=='succeeded',first.diagnostics
-        charged=service._retained_bytes
+        charged=service._coordinator.work.retained_bytes
         second=service.run(plan((task,)))
         assert second.outcome=='failed' and not second.outputs
         second.close()
-        assert service._retained_bytes==charged
+        assert service._coordinator.work.retained_bytes==charged
         first.close()
-        assert service._retained_bytes==0
+        assert service._coordinator.work.retained_bytes==0
         third=service.run(plan((task,)))
         assert third.outcome=='succeeded',third.diagnostics
         third.close()
-        assert service._retained_bytes==0
+        assert service._coordinator.work.retained_bytes==0
 
 
 def test_unprojected_intermediate_is_released_after_its_last_consumer_before_run_end():
@@ -208,7 +210,7 @@ def test_unprojected_intermediate_is_released_after_its_last_consumer_before_run
             assert ENTERED.wait(3)
             gc.collect()
             assert PRODUCED and PRODUCED[0]() is None
-            with service._condition:assert service._resident_size()<size*8
+            with service._coordinator._condition:assert service._coordinator.work.resident_size()<size*8
         finally:
             RELEASE.set()
         result=handle.result(3)
@@ -237,11 +239,11 @@ def test_closed_runs_keep_provenance_metadata_bounded_and_live_result_pinned():
     with ExecutionService(settings=settings) as service:
         live=service.run(plan((CommandTask('live',work,{'value':-1}),)))
         from stratbox.shared.data.codecs.identity import fingerprint
-        pinned=fingerprint(-1)
+        pinned=service._coordinator.acceptance.records.for_value(fingerprint(-1))[0]['id']
         for number in range(30):
             current=service.run(plan((CommandTask('value',work,{'value':number}),)))
             assert current.outcome=='succeeded',current.diagnostics
             current.close()
-            assert len(service._accepted)<=4 and pinned in service._accepted
+            assert len(service._coordinator.acceptance.records)<=4 and pinned in service._coordinator.acceptance.records
         assert live.output()==-1
         live.close()

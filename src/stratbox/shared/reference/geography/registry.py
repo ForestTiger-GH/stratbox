@@ -5,8 +5,8 @@ from datetime import date
 from io import StringIO
 from stratbox.shared.reference.assets import ReferenceError, load_reference
 from stratbox.shared.errors.context import reference_context
-from .models import RegionNameRule, GEOGRAPHY_KINDS
-from .names import normalize_region_label
+from stratbox.shared.reference.geography.models import RegionNameRule, GEOGRAPHY_KINDS
+from stratbox.shared.reference.geography.names import normalize_region_label
 _PACKAGE = 'stratbox.shared.reference.geography'
 _FIELDS = {'rule_id', 'alias', 'canonical_name', 'subject_namespace', 'subject_id', 'kind', 'perimeter_id', 'source_family', 'effective_from', 'effective_to', 'review_basis'}
 

@@ -3,7 +3,8 @@ from stratbox.shared.errors import ErrorRef
 from stratbox.actions.catalog import ActionCatalog
 from stratbox.actions.model import CommandDefinition, MethodRef, PortContract, AcceptanceContract
 from stratbox.actions.preparation import prepare
-from stratbox.core.execution.service import ExecutionService, CommandCompletion
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.contracts import CommandCompletion
 
 
 def partial(inputs,settings,context):

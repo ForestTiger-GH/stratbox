@@ -7,7 +7,8 @@ import pytest
 
 from stratbox.actions.model import MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
-from stratbox.core.execution.service import ExecutionService, ExecutionSettings
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
 from stratbox.shared.data.materials.carriers import StagedMaterialRef
 from stratbox.shared.data.codecs.canonical import canonical_tree
@@ -97,7 +98,7 @@ def test_no_completed_cache_leases_and_nested_codec_rejection():
     with ExecutionService() as service:
         first = service.run(build("create", reuse=True))
         reference = first.output()
-        assert not service._completed
+        assert not service._coordinator.work.completed
         with pytest.raises(TypeError):
             reference.metadata["nested"]["items"][0] = 9
         tree = canonical_tree({"nested": (reference,)})

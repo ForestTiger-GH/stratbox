@@ -3,7 +3,7 @@ from dataclasses import replace
 
 from stratbox.shared.data.selection import SourceSelection, SelectionError, source_query
 from stratbox.shared.data.codecs.identity import fingerprint
-from ..model.domains import PublicationDescriptor, PublicationSpec
+from stratbox.actions.model.domains import PublicationDescriptor, PublicationSpec
 
 
 def source_records(catalog, *, domain_id=None, include_feeds=True):

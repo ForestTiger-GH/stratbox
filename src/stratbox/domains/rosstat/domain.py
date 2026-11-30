@@ -1,14 +1,14 @@
 """The sole static Rosstat catalog: publications, actual table series and gaps."""
-from .errors import DEFINITIONS as _ERRORS
+from stratbox.domains.rosstat.errors import DEFINITIONS as _ERRORS
 from stratbox.domains.rosstat._error_contracts import METHODS_PRODUCTS_MONTHLY, METHODS_PRODUCTS_RENDER_MONTHLY_WORKBOOK
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CalculationSpec, CommandSpec, DomainSpec, ProductSpec
 from stratbox.actions.model.methods import MethodRef
-from .common.publications import RUSSIA, REGIONS, KEP2_PUBLICATION, POPULATION_PUBLICATION
-from .common.kep2 import KEP2_INDICATORS
-from .series.kep2 import KEP2
-from .series.population import POPULATION
-from .series.regional_industry import REGIONAL_INDUSTRY
+from stratbox.domains.rosstat.common.publications import RUSSIA, REGIONS, KEP2_PUBLICATION, POPULATION_PUBLICATION
+from stratbox.domains.rosstat.common.kep2 import KEP2_INDICATORS
+from stratbox.domains.rosstat.series.kep2 import KEP2
+from stratbox.domains.rosstat.series.population import POPULATION
+from stratbox.domains.rosstat.series.regional_industry import REGIONAL_INDUSTRY
 
 DOMAIN = DomainSpec(
     id="rosstat",

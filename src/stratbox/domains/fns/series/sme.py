@@ -3,8 +3,8 @@ from stratbox.domains.fns._error_contracts import METHODS_PUBLICATIONS_ASSESS, M
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, PublicationSpec, SeriesSpec
 from stratbox.actions.model.methods import MethodRef
-from ..common.publications import SME_PUBLICATION
-from ..common.semantics import SME_RULES
+from stratbox.domains.fns.common.publications import SME_PUBLICATION
+from stratbox.domains.fns.common.semantics import SME_RULES
 
 SME = SeriesSpec(
     id="fns.sme",

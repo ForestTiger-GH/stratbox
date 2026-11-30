@@ -16,8 +16,8 @@ import re
 from stratbox.shared.data.coverage import SnapshotCoverage
 from stratbox.shared.evidence import UsedInputReceipt
 from stratbox.shared.identity import canonical_manifest_bytes
-from .types import SourceTable, SourceValue, RowDecision, SectionEvidence
-from .kep2 import numeric_token, _raw
+from stratbox.domains.rosstat.methods.types import SourceTable, SourceValue, RowDecision, SectionEvidence
+from stratbox.domains.rosstat.methods.kep2 import numeric_token, _raw
 
 POPULATION_EDITIONS = {
     2022: ("Таб_27", 9, 1, (2, 3, 4), None),

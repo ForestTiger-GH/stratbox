@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from stratbox.shared.errors import DiagnosticContract, StratboxValueError
-from ..model import Call, MapCall, DispatchCall, RepeatUntil, CommandDefinition
-from .diagnostics import diagnostic_contract, graph_kinds
+from stratbox.actions.model import Call, MapCall, DispatchCall, RepeatUntil, CommandDefinition
+from stratbox.actions.catalog.diagnostics import diagnostic_contract, graph_kinds
 
 
 def graph_calls(body):

@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from stratbox.core.execution.effect_state import FileEffectState
+from stratbox.core.effects.state import FileEffectState
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material
@@ -15,7 +15,7 @@ CHILD = '''
 from contextlib import contextmanager
 from pathlib import Path
 import sys
-from stratbox.core.execution.effect_state import FileEffectState
+from stratbox.core.effects.state import FileEffectState
 from stratbox.core.observability.journal import MemoryJournal
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox

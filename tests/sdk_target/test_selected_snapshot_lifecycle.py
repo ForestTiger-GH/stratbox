@@ -8,7 +8,7 @@ import pytest
 
 from stratbox.actions.catalog import ActionCatalog, DomainCatalog
 from stratbox.actions.model import CommandDefinition, MethodRef, PortContract
-from stratbox.core.execution.service import ExecutionSettings
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.sdk import StrategyBox, format_diagnostic, format_result
 from stratbox.shared.errors import ContextField, ErrorCategory, ErrorDefinition, ErrorRef, StratboxValueError
 

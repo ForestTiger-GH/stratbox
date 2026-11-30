@@ -11,7 +11,7 @@ import pandas as pd
 import pytest
 
 from stratbox.sdk import StrategyBox
-from stratbox.core.execution.service import ExecutionSettings
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.products import EncodedProduct

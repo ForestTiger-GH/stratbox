@@ -11,7 +11,9 @@ import pytest
 
 from stratbox.actions.model import MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
-from stratbox.core.execution.service import ExecutionFailure, ExecutionService, ExecutionSettings
+from stratbox.shared.errors.failures import ExecutionFailure
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.observability.journal import MemoryJournal
 
 
@@ -60,7 +62,7 @@ def write_after_release(inputs, settings, context):
 
 
 def close_from_worker(inputs, settings, context):
-    context.service.close(wait=True)
+    PROBE.close_service(wait=True)
     PROBE.worker_close_returned.set()
     return {"value": inputs["value"]}
 
@@ -145,6 +147,7 @@ def test_nonblocking_close_drains_an_accepted_dependency_chain():
 def exercise_worker_close():
     """Run in a subprocess so a regressed self-join cannot strand pytest itself."""
     service = ExecutionService(settings=ExecutionSettings(max_workers=1))
+    PROBE.close_service = service.close
     try:
         first = CommandTask("close", command("close_from_worker"), {"value": 11})
         second = CommandTask("dependent", command(), {"value": ValueRef("close")}, ("close",))
@@ -190,12 +193,12 @@ def test_failure_rejects_new_work_but_waits_for_physical_mutation_truth(
         if failure_source == "journal":
             journal.fail_next_start = True
         else:
-            ready = service._ready
+            ready = service._coordinator.graph.ready
             def failed_ready(run, task):
                 if task.spec.task_id == "coordinator-fault":
                     raise RuntimeError("Injected coordinator readiness failure")
                 return ready(run, task)
-            monkeypatch.setattr(service, "_ready", failed_ready)
+            monkeypatch.setattr(service._coordinator.graph, "ready", failed_ready)
         failing = service.submit(one("coordinator-fault"))
         eventually(lambda: service.state == "failed")
         assert service.failure is not None
@@ -220,7 +223,7 @@ def test_failure_rejects_new_work_but_waits_for_physical_mutation_truth(
         assert failing.result(2).outcome == "failed"
         assert service.wait_closed(1) and service.state == "failed"
         # Resource occupancy is an internal invariant after every physical future settles.
-        assert all(amount == 0 for amount in service._used.values())
+        assert all(amount == 0 for amount in service._coordinator.scheduler.used.values())
         assert all(state not in {"pending", "running", "waiting_shared", "expanding"}
             for state in writing.snapshot()["tasks"].values())
         service.close(wait=True)
@@ -259,7 +262,7 @@ def test_async_cancel_keeps_the_worker_owned_until_noncooperative_work_returns()
         assert result.outcome == "cancelled", result.diagnostics
         assert not PROBE.calls and not result.effects
         assert service.wait_closed(1) and service.state == "closed"
-        assert all(amount == 0 for amount in service._used.values())
+        assert all(amount == 0 for amount in service._coordinator.scheduler.used.values())
     finally:
         stop(service)
 
@@ -291,12 +294,12 @@ def test_failure_drains_a_shared_physical_future_and_releases_its_claim_once(mon
         second = service.submit(shared_plan)
         eventually(lambda: any(fact.kind == "work.joined" and fact.run_id == second.run_id
             for fact in service.journal.read()))
-        ready = service._ready
+        ready = service._coordinator.graph.ready
         def failed_ready(run, task):
             if task.spec.task_id == "coordinator-fault":
                 raise RuntimeError("Injected coordinator readiness failure")
             return ready(run, task)
-        monkeypatch.setattr(service, "_ready", failed_ready)
+        monkeypatch.setattr(service._coordinator.graph, "ready", failed_ready)
         failing = service.submit(one("coordinator-fault"))
         eventually(lambda: service.state == "failed")
         assert not first.done() and not second.done()
@@ -304,7 +307,7 @@ def test_failure_drains_a_shared_physical_future_and_releases_its_claim_once(mon
         assert first.result(2).outcome == second.result(2).outcome == "failed"
         assert failing.result(2).outcome == "failed"
         assert service.wait_closed(1) and PROBE.blocked_starts == 1
-        assert all(amount == 0 for amount in service._used.values())
+        assert all(amount == 0 for amount in service._coordinator.scheduler.used.values())
     finally:
         stop(service)
 
@@ -317,7 +320,7 @@ def test_emergency_drain_settles_input_preparation_when_required_publication_is_
             return super().append(**kwargs)
 
     service = ExecutionService(settings=ExecutionSettings(max_workers=1), journal=FailedDiagnosticJournal())
-    ready = service._ready
+    ready = service._coordinator.graph.ready
 
     def failed_preparation(run, task, inputs, parameters):
         PROBE.entered.set()
@@ -330,9 +333,9 @@ def test_emergency_drain_settles_input_preparation_when_required_publication_is_
         return ready(run, task)
 
     # Exercise the real preparation worker lane before any physical command starts.
-    monkeypatch.setattr(service._values, 'described', lambda value: False)
-    monkeypatch.setattr(service, '_prepare_inputs', failed_preparation)
-    monkeypatch.setattr(service, '_ready', failed_ready)
+    monkeypatch.setattr(service._coordinator._values, 'described', lambda value: False)
+    monkeypatch.setattr(service._coordinator.runner, 'prepare_inputs', failed_preparation)
+    monkeypatch.setattr(service._coordinator.graph, 'ready', failed_ready)
     try:
         preparing = service.submit(one('preparing'))
         assert PROBE.entered.wait(1)
@@ -347,7 +350,7 @@ def test_emergency_drain_settles_input_preparation_when_required_publication_is_
             assert any(item.location.stage == 'drain' for item in result.diagnostics)
             assert not result.effects and not result.outputs
         assert service.wait_closed(1) and service.state == 'failed'
-        assert all(amount == 0 for amount in service._used.values())
+        assert all(amount == 0 for amount in service._coordinator.scheduler.used.values())
         assert not PROBE.calls
     finally:
         stop(service)

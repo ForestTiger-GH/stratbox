@@ -9,6 +9,8 @@ from stratbox.shared.data.publications import PublicationAsset
 from stratbox.shared.data.materials.acquisition import FetchEvidence
 from stratbox.actions.commands._contracts import ASSESSMENT, C, MaterialInspection, P, PortContract, READABLE, RetainedRepresentation
 
+from stratbox.actions.model.binding import LogicalOutputPolicy
+
 DEFINITION = C(
     'command.material.identify',
     {
@@ -33,6 +35,7 @@ DEFINITION = C(
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'material': 'original'},
     action_stage='inspect',
+    logical_output=LogicalOutputPolicy(authority='identification'),
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

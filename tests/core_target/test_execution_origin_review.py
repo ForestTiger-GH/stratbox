@@ -14,7 +14,8 @@ from stratbox.actions.model import (
     MethodRef, OperationDefinition, OutputRef, PortContract, ReuseContract,
 )
 from stratbox.actions.plan.models import BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef
-from stratbox.core.execution.service import ExecutionService, ExecutionSettings
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.sdk import StrategyBox
 
 
@@ -24,7 +25,7 @@ ALL_OUTCOMES = frozenset({'succeeded', 'partial', 'failed', 'unknown', 'cancelle
 
 
 def reported_value(inputs, settings, context):
-    from stratbox.core.execution.service import CommandCompletion
+    from stratbox.core.execution.contracts import CommandCompletion
     return CommandCompletion({'value': inputs['item']}, context.parameters['outcome'], (ErrorRef('fixture.reported'),))
 
 

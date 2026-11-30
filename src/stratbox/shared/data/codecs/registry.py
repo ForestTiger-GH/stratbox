@@ -5,7 +5,7 @@ from types import MappingProxyType
 from collections.abc import Mapping
 from stratbox.shared.errors.exceptions import StratboxError
 
-from .schema import CodecError, semantic_type_id, semantic_schema
+from stratbox.shared.data.codecs.schema import CodecError, semantic_type_id, semantic_schema
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,7 +44,7 @@ class TypeCodec:
         except (TypeError, ValueError) as error:
             raise CodecError("codec.value_invalid", type_id=self.type_id, schema=self.schema,
                              failure_kind="type" if isinstance(error, TypeError) else "value") from error
-        from .canonical import canonical_tree
+        from stratbox.shared.data.codecs.canonical import canonical_tree
         if any(canonical_tree(getattr(result, field.name)) != canonical_tree(decoded[field.name])
                for field in descriptors if not field.init):
             raise CodecError("codec.derived_field_mismatch", type_id=self.type_id)

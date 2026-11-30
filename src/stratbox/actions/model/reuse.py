@@ -1,7 +1,7 @@
 """Reuse permission and exact dependency fingerprints."""
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass
-from .immutable import fingerprint
+from stratbox.actions.model.immutable import fingerprint
 
 @dataclass(frozen=True, slots=True)
 class ReuseContract:

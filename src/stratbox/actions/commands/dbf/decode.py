@@ -5,6 +5,8 @@ from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.dbf import DbfEvidence
 from stratbox.actions.commands._contracts import C, DBFPreservationPolicy, P, READABLE
 
+from stratbox.actions.model.binding import LogicalOutputPolicy
+
 DEFINITION = C(
     'command.dbf.decode',
     {'material': READABLE, 'policy': P('dbf_policy', DBFPreservationPolicy, required=False)},
@@ -20,6 +22,8 @@ DEFINITION = C(
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'physical': 'physical'},
     action_stage='decode',
+    logical_output=LogicalOutputPolicy('material_binding', 'material', ('physical',), ignore_target=True,
+        neutral_parameters=('source_id', 'series_id', 'issue_id', 'asset_id', 'issue', 'as_of', 'target')),
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

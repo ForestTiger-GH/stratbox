@@ -9,11 +9,11 @@ import re
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import IntegratedDataset, SourceDataset
 from stratbox.shared.data.physical import TableEvidenceSet, WorkbookEvidence
-from ..common.mappings import mapping
-from .legal_numbers import code
-from .legal_rows import HistoryError, _geography, _header_row, project_book
-from .publications import parse_day
-from ..common.evidence import interpreted_use
+from stratbox.domains.fns.common.mappings import mapping
+from stratbox.domains.fns.methods.legal_numbers import code
+from stratbox.domains.fns.methods.legal_rows import HistoryError, _geography, _header_row, project_book
+from stratbox.domains.fns.methods.publications import parse_day
+from stratbox.domains.fns.common.evidence import interpreted_use
 
 
 class CellSheet:

@@ -47,13 +47,13 @@ def _validate(value):
 
 def encode(inputs, settings, context):
     _validate(inputs["value"])
-    from stratbox.core.commands.serialization import encode_value
+    from stratbox.core.formats.serialization import encode_value
     options = {"max_bytes": context.parameters["max_bytes"]} if "max_bytes" in context.parameters else {}
     return {"representation": encode_value(inputs["value"], context=context, admitted_types=ADMITTED_TYPES, **options)}
 
 
 def decode(inputs, settings, context):
-    from stratbox.core.commands.serialization import decode_value
+    from stratbox.core.formats.serialization import decode_value
     options = {"max_materialized_bytes": context.parameters["max_materialized_bytes"]} if "max_materialized_bytes" in context.parameters else {}
     value = _validate(decode_value(inputs["representation"], context=context,
         admitted_types=ADMITTED_TYPES, **options))

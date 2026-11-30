@@ -67,7 +67,7 @@ class SourceAPI:
         return publication_descriptor(record, kind=kind)
 
     def describe(self, series_id, *, snapshot=None, max_bytes=65536):
-        from .machine import project
+        from stratbox.sdk.machine import project
         record = self.source(series_id, snapshot=snapshot)
         semantics = getattr(record, 'semantics', None)
         names = ('grain', 'period_model', 'measure_kind', 'units', 'readiness')
@@ -82,8 +82,8 @@ class StrategyBox:
     """Own one bounded multicall service with lazy providers and backend imports."""
     def __init__(self, *, settings=None, providers=None, catalog=None, domains=None,
                  observer=None, journal=None, build_identity=None, admission_guard=None, errors=None, snapshot=None,
-                 snapshot_limit=64, snapshot_owner_limit=4096):
-        from .bootstrap import default_catalog
+                 snapshot_limit=64, snapshot_owner_limit=4096, session_factory=None):
+        from stratbox.sdk.bootstrap import default_catalog
         self.catalog = catalog if catalog is not None else default_catalog()
         if snapshot is not None:
             from stratbox.actions.catalog.assembly import CatalogSnapshot
@@ -111,6 +111,7 @@ class StrategyBox:
         self.admission_guard = admission_guard
         self._build_identity = build_identity
         self._session = None
+        self._session_factory = session_factory
         self._closed = False
         self._lock = RLock()
         self.sources = SourceAPI(self)
@@ -124,7 +125,7 @@ class StrategyBox:
         with self._lock:
             self._check_open()
             if self._domains is None:
-                from .bootstrap import default_domains
+                from stratbox.sdk.bootstrap import default_domains
                 self._domains = default_domains()
             return self._domains
 
@@ -134,7 +135,7 @@ class StrategyBox:
             self._check_open()
             if self._session is None:
                 from stratbox.core.execution.service import ExecutionService
-                self._session = ExecutionService(providers=self.providers, settings=self.settings,
+                self._session = (self._session_factory or ExecutionService)(providers=self.providers, settings=self.settings,
                                                  observer=self.observer, journal=self.journal,
                                                  admission_guard=self.admission_guard,
                                                  build_identity=self.build_identity, error_catalog=self.snapshot.errors,
@@ -146,7 +147,7 @@ class StrategyBox:
         with self._lock:
             self._check_open()
             if self._build_identity is None:
-                from .bootstrap import implementation_identity
+                from stratbox.sdk.bootstrap import implementation_identity
                 self._build_identity = implementation_identity()
             return self._build_identity
 
@@ -308,7 +309,7 @@ class StrategyBox:
                   max_checks=2000, max_diagnostics=256, max_commands=1000, max_bytes=262144, max_text=2048):
         """Inspect a selected request without network access or external mutation."""
         self._check_open()
-        from .readiness import preflight
+        from stratbox.sdk.readiness import preflight
         return preflight(self, action, inputs=inputs, parameters=parameters, target=target,
             outputs=outputs, constraints=constraints, anchor=anchor, resolve_methods=resolve_methods,
             snapshot=snapshot, max_checks=max_checks, max_diagnostics=max_diagnostics,
@@ -317,7 +318,7 @@ class StrategyBox:
     def export_recovery(self, destination, *, timeout=60, limits=None, retained_references=()):
         self._check_open()
         from stratbox.core.recovery import export_recovery_package
-        return export_recovery_package(self, destination, timeout=timeout, limits=limits,
+        return export_recovery_package(self.session, destination, timeout=timeout, limits=limits,
                                        retained_references=retained_references)
 
     def processing_basis(self, action, *, inputs=None, parameters=None, target=None):
@@ -368,7 +369,7 @@ class StrategyBox:
 
     def describe(self, action_id, *, target=None, offset=0, limit=100, snapshot=None,
                  max_bytes=262144):
-        from .machine import action_view
+        from stratbox.sdk.machine import action_view
         selected = self._select_snapshot(snapshot)
         definition = selected.actions.get(action_id)
         return action_view(definition, snapshot=selected, target=target, offset=offset,
@@ -395,7 +396,7 @@ class StrategyBox:
                       template_identity=None, max_bytes=262144):
         self._check_open()
         from stratbox.actions.plan.seal import verify_plan
-        from .machine import plan_view, select_template
+        from stratbox.sdk.machine import plan_view, select_template
         snapshot = self._plan_snapshot(plan)
         verify_plan(plan, expected_build=self.build_identity, expected_catalog=snapshot.identity)
         selected = select_template(plan, template_identity) if template_identity is not None else plan
@@ -407,7 +408,7 @@ class StrategyBox:
     def describe_diagnostic(self, result, diagnostic_id, *, max_bytes=32768):
         """Describe one retained result or preflight occurrence in its own catalog."""
         self._check_open()
-        from .machine import diagnostic_view
+        from stratbox.sdk.machine import diagnostic_view
         return diagnostic_view(result.diagnostic(diagnostic_id), catalog=result.error_catalog,
             outcome=getattr(result, 'outcome', getattr(result, 'status', None)),
             omitted_count=getattr(result, 'diagnostics_omitted_count', 0), max_bytes=max_bytes)

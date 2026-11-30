@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from stratbox.core.commands.processing import assess_processing
+from stratbox.core.processing.assessment import assess_processing
 from stratbox.shared.data.processing import (SourceStateKey, SourceObservation, RetainedOutput,
     StateProjectionCheckpoint, SourceStateSnapshot, ProcessingRequirement, ProcessingGoal, ProcessingBasis,
     ReferenceAvailability, ProcessingPolicy, retained_reference_identity)

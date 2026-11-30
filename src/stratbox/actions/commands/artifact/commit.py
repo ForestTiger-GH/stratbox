@@ -8,6 +8,8 @@ from stratbox.shared.data.materials.attribution import IdentifiedMaterial
 from stratbox.shared.data.products import EncodedProduct
 from stratbox.actions.commands._contracts import C, P, PortContract, StagedMaterialRef
 
+from stratbox.actions.model.binding import LogicalOutputPolicy
+
 DEFINITION = C(
     'command.artifact.commit',
     {
@@ -29,6 +31,7 @@ DEFINITION = C(
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'reference': 'retained'},
     action_stage='retain',
+    logical_output=LogicalOutputPolicy(authority='retention'),
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

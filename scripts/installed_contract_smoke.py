@@ -9,10 +9,77 @@ from collections.abc import Mapping
 from dataclasses import fields, is_dataclass
 from decimal import Decimal
 import inspect
+import importlib.util
 import json
 from pathlib import Path
 from struct import pack
 import sys
+import tempfile
+
+
+def witness_module(relative, name):
+    """Load reviewed qualification data without adding checkout source paths."""
+    path = Path(__file__).resolve().parents[1] / relative
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError('Missing reviewed portable qualification witnesses')
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def installed_type_and_carrier_matrix():
+    """Repeat exact portable witnesses and all eighteen carrier routes installed."""
+    neutral = witness_module('tests/unit/shared/test_portable_catalog_matrix.py',
+        'installed_neutral_witnesses')
+    domain = witness_module('tests/unit/shared/test_portable_domain_matrix.py',
+        'installed_domain_witnesses')
+    neutral.test_fixture_matrix_exactly_matches_the_standard_portable_registry()
+    for type_id in neutral.SAMPLES:
+        neutral.test_every_standard_portable_type_preserves_constructor_semantics_and_exact_identity(type_id)
+    domain.test_fixture_matrix_exactly_matches_the_real_domain_admission_registry()
+    for type_id in domain.SAMPLES:
+        domain.test_every_real_domain_extension_roundtrips_with_exact_identity_and_valid_evidence(type_id)
+    for type_id in domain.DOMAIN_ONLY_IDS:
+        domain.test_real_domain_types_require_explicit_extension_admission(type_id)
+    carriers = witness_module('tests/core_target/test_carrier_format_matrix.py',
+        'installed_carrier_witnesses')
+    for kind in ('xlsx', 'csv', 'json', 'dbf', 'docx', 'zip'):
+        with tempfile.TemporaryDirectory(prefix='stratbox-installed-carrier-') as directory:
+            carriers.test_real_sdk_decode_agrees_for_ram_staged_and_confirmed_retention(Path(directory), kind)
+    return {'neutral_types': len(neutral.SAMPLES), 'domain_types': len(domain.SAMPLES),
+        'explicit_domain_admission_rejections': len(domain.DOMAIN_ONLY_IDS), 'carrier_routes': 18}
+
+
+def installed_profile_recovery():
+    from stratbox.core.effects.contracts import EffectReceipt
+    from stratbox.core.recovery import validate_recovery_package, restore_recovery_package
+    from stratbox.sdk import LocalProfile
+    with tempfile.TemporaryDirectory(prefix='stratbox-installed-profile-') as directory:
+        root = Path(directory)
+        with LocalProfile(root / 'live', artifact_root=root / 'artifacts') as profile:
+            service = profile.box.session
+            assert service is profile.box.session
+            effects = profile.providers['effect_state']
+            effects.begin(EffectReceipt('installed-unknown', 'fixture.effect', 'unknown', intent={'key': 'unresolved'}))
+            manifest = profile.export_recovery(root / 'package')
+            assert manifest['owners']['effect_state']['unknown_count'] == 1
+            assert validate_recovery_package(root / 'package')['package_id'] == manifest['package_id']
+        restored = restore_recovery_package(root / 'package', root / 'restored')
+        try:
+            ledger = restored['providers']['effect_state']
+            assert ledger.get('installed-unknown').status == 'unknown'
+            try:
+                ledger.begin(EffectReceipt('unfenced-write', 'fixture.effect', 'unknown', intent={'key': 'new'}))
+            except ValueError as error:
+                assert getattr(error, 'code', '') == 'effect.recovery_namespace_closed'
+            else:
+                raise AssertionError('A restored effect namespace admitted an unqualified new write')
+        finally:
+            restored['providers']['source_state'].close()
+            restored['journal'].close()
+    return {'single_session': True, 'unknown_preserved': True, 'restored_namespace_fenced': True}
 
 
 def qualify(package_root):
@@ -92,10 +159,18 @@ def qualify(package_root):
                 csv.require()
                 assert csv.output('physical').material.identity == exported.output('csv').identity
 
+    matrices = installed_type_and_carrier_matrix()
+    profile = installed_profile_recovery()
+    for name, module in tuple(sys.modules.items()):
+        location = getattr(module, '__file__', None)
+        if name == 'stratbox' or name.startswith('stratbox.'):
+            if location is not None and not Path(location).resolve().is_relative_to(package_root):
+                raise RuntimeError('Qualification escaped the installed distribution: ' + name)
     return {'package_version': stratbox.__version__, 'build_identity': implementation_identity(),
         'catalog_identity': snapshot.identity, 'resolved_locators': len(resolved),
         'locators': resolved, 'routes': ['portable_exact_decimal', 'dbf_csv_preservation',
-            'csv_physical_evidence'], 'status': 'passed'}
+            'csv_physical_evidence'], 'portable_and_carrier_matrix': matrices,
+        'operating_profile': profile, 'status': 'passed'}
 
 
 if __name__ == '__main__':

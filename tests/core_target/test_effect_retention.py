@@ -8,8 +8,8 @@ import sqlite3
 
 import pytest
 
-from stratbox.core.execution.effect_state import FileEffectState
-from stratbox.core.execution.service import EffectReceipt
+from stratbox.core.effects.state import FileEffectState
+from stratbox.core.effects.contracts import EffectReceipt
 
 
 def claim(identity='effect', **kwargs):
@@ -261,28 +261,28 @@ def test_two_execution_services_claim_one_external_action_and_reuse_archived_ack
 
 
 def test_effect_lookup_cache_is_bounded_while_archived_receipts_remain_authoritative(tmp_path):
-    from stratbox.core.execution.service import ExecutionService, ExecutionSettings
+    from stratbox.core.effects.execution import EffectOwner
     state = FileEffectState(tmp_path)
     for index in range(20): state.put(confirmed(f'confirmed-{index:02d}'))
     state.archive([f'confirmed-{index:02d}' for index in range(20)])
-    with ExecutionService(providers={'effect_state': state}, settings=ExecutionSettings(effect_capacity=3)) as service:
-        for index in range(20):
-            assert service.lookup_effect(f'confirmed-{index:02d}') == state.get(f'confirmed-{index:02d}')
-            assert len(service._effects) <= 3
-        assert tuple(service._effects) == ('confirmed-17', 'confirmed-18', 'confirmed-19')
-        assert service.lookup_effect('confirmed-00') == state.get('confirmed-00')
-        assert len(service._effects) == 3 and 'confirmed-17' not in service._effects
+    owner = EffectOwner(lambda: state, capacity=3)
+    for index in range(20):
+        assert owner.lookup(f'confirmed-{index:02d}') == state.get(f'confirmed-{index:02d}')
+        assert owner.statistics()['cached_receipts'] <= 3
+    assert all(owner.cached(f'confirmed-{index:02d}') is not None for index in (17, 18, 19))
+    assert owner.lookup('confirmed-00') == state.get('confirmed-00')
+    assert owner.statistics()['cached_receipts'] == 3 and owner.cached('confirmed-17') is None
     assert replace(state.get('confirmed-00'), revision=0, claim_id=None) == confirmed('confirmed-00')
 
 
 def test_unknown_receipts_pin_cache_and_terminal_lookup_can_return_uncached(tmp_path):
-    from stratbox.core.execution.service import ExecutionService, ExecutionSettings
+    from stratbox.core.effects.execution import EffectOwner
     state = FileEffectState(tmp_path)
     for index in range(3): state.begin(claim(f'unknown-{index}'))
     state.put(confirmed()); state.archive(['effect'])
-    with ExecutionService(providers={'effect_state': state}, settings=ExecutionSettings(effect_capacity=3)) as service:
-        for index in range(3): assert service.lookup_effect(f'unknown-{index}').status == 'unknown'
-        for _ in range(3):
-            assert service.lookup_effect('effect') == state.get('effect')
-            assert len(service._effects) == 3 and 'effect' not in service._effects
-            assert all(receipt.status == 'unknown' for receipt in service._effects.values())
+    owner = EffectOwner(lambda: state, capacity=3)
+    for index in range(3): assert owner.lookup(f'unknown-{index}').status == 'unknown'
+    for _ in range(3):
+        assert owner.lookup('effect') == state.get('effect')
+        assert owner.statistics()['cached_receipts'] == 3 and owner.cached('effect') is None
+        assert all(owner.cached(f'unknown-{index}').status == 'unknown' for index in range(3))

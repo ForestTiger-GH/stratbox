@@ -407,11 +407,11 @@ DEFINITIONS = (
     ErrorDefinition('sors.views_invalid', ErrorCategory.SEMANTIC, 'Views invalid', 'The views invalid condition is established by validate_view_pack when not isinstance(value, SorsViewPack) or not value.tables.', 'stratbox.domains.cbr.products.corporate_lending.sors.validation', context_schema={'subject': ContextField('reference')}),
 )
 
-from ._sors_error_definitions import DEFINITIONS as SORS_ERROR_DEFINITIONS
+from stratbox.domains.cbr._sors_error_definitions import DEFINITIONS as SORS_ERROR_DEFINITIONS
 DEFINITIONS += SORS_ERROR_DEFINITIONS
 
-from ._model_error_definitions import DEFINITIONS as MODEL_ERROR_DEFINITIONS
+from stratbox.domains.cbr._model_error_definitions import DEFINITIONS as MODEL_ERROR_DEFINITIONS
 DEFINITIONS += MODEL_ERROR_DEFINITIONS
 
-from ._publication_error_definitions import DEFINITIONS as PUBLICATION_ERROR_DEFINITIONS
+from stratbox.domains.cbr._publication_error_definitions import DEFINITIONS as PUBLICATION_ERROR_DEFINITIONS
 DEFINITIONS += PUBLICATION_ERROR_DEFINITIONS

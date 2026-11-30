@@ -1,5 +1,5 @@
 """Pure resolution of the single domain specialization for an action target."""
-from ..model.domains import SeriesSpec
+from stratbox.actions.model.domains import SeriesSpec
 
 
 def target_id(target):

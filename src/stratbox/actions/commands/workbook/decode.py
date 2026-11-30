@@ -5,6 +5,8 @@ from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.physical import WorkbookEvidence
 from stratbox.actions.commands._contracts import C, P, READABLE
 
+from stratbox.actions.model.binding import LogicalOutputPolicy
+
 DEFINITION = C(
     'command.workbook.decode',
     {'material': READABLE},
@@ -18,6 +20,8 @@ DEFINITION = C(
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'physical': 'physical'},
     action_stage='decode',
+    logical_output=LogicalOutputPolicy('material_binding', 'material', ('physical',), ignore_target=True,
+        neutral_parameters=('source_id', 'series_id', 'issue_id', 'asset_id', 'issue', 'as_of', 'target')),
     direct_errors=(
         ErrorRef('provider.optional_dependency_missing'),
         ErrorRef('archive.depth_limit'),

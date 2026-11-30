@@ -2,9 +2,9 @@
 import pytest
 
 from stratbox.actions.catalog.domains import DomainCatalog
-from stratbox.core.execution.effect_evidence import admit_evidence
-from stratbox.core.execution.errors import normalize_exception
-from stratbox.core.execution.service import EffectReceipt
+from stratbox.core.effects.evidence import admit_evidence
+from stratbox.core.observability.diagnostics import normalize_exception
+from stratbox.core.effects.contracts import EffectReceipt
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.errors import StratboxError, standard_error_catalog

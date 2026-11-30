@@ -8,9 +8,9 @@ import re
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import IntegratedDataset, SourceDataset
 from stratbox.shared.data.physical import JsonEvidence, TableEvidenceSet
-from ..common.semantics import IDENTIFIERS
-from ..common.evidence import interpreted_use
-from .publications import parse_day
+from stratbox.domains.fns.common.semantics import IDENTIFIERS
+from stratbox.domains.fns.common.evidence import interpreted_use
+from stratbox.domains.fns.methods.publications import parse_day
 
 
 def select_records(inputs, settings, context):

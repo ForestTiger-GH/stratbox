@@ -7,4 +7,4 @@ from stratbox.shared.data.history.validation import make_validation_certificate,
 from stratbox.shared.data.history.merge import merge_histories
 from stratbox.shared.data.history.revisions import resolve_revisions
 from stratbox.shared.data.history.selection import project_history, set_history_expectations
-from .membership import HISTORY_SCHEMA
+from stratbox.shared.data.history.membership import HISTORY_SCHEMA

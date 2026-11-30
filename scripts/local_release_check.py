@@ -19,11 +19,15 @@ def check(report_path: Path, *, full_pytest=True):
     report['source_build_identity'] = source_build
     report['source_commit'] = subprocess.run(['git','rev-parse','HEAD'],cwd=ROOT,
         capture_output=True,text=True,check=True).stdout.strip()
-    def run(name,args,cwd=ROOT):
-        process=subprocess.run(args,cwd=cwd,check=False)
+    def run(name,args,cwd=ROOT,*,capture=False):
+        process=subprocess.run(args,cwd=cwd,check=False,capture_output=capture,text=capture)
         report['steps'].append({'name':name,'exit_code':process.returncode})
         if process.returncode:
+            if capture:
+                print(process.stdout)
+                print(process.stderr, file=sys.stderr)
             raise RuntimeError(name+' failed')
+        return process.stdout if capture else None
     try:
         for name in ('check_release_integrity','check_internal_imports','check_readme_links',
                      'check_pinned_source_links'):
@@ -59,8 +63,9 @@ with StrategyBox() as box:
 '''
             run('installed_metadata',[sys.executable,'-I','-S','-B','-c',code,str(installed),source_build],directory)
             run('zip_metadata',[sys.executable,'-I','-S','-B','-c',code,str(wheels[0]),source_build],directory)
-            run('installed_contract_smoke',[sys.executable,'-I','-B',
-                str(ROOT/'scripts/installed_contract_smoke.py'),str(installed)],directory)
+            installed_report=run('installed_contract_smoke',[sys.executable,'-I','-B',
+                str(ROOT/'scripts/installed_contract_smoke.py'),str(installed)],directory,capture=True)
+            report['installed_contract_smoke']=json.loads(installed_report)
         report['source_unchanged'] = implementation_identity() == source_build
         if not report['source_unchanged']:
             raise RuntimeError('Source build changed during release qualification')

@@ -10,7 +10,7 @@ from stratbox.shared.data.selection import observation_query, select_observation
 from stratbox.shared.data.products import EncodedProduct, View
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.codecs.identity import fingerprint
-from ..common.kep2 import KEP2_INDICATORS, KEP2_MEASURES
+from stratbox.domains.rosstat.common.kep2 import KEP2_INDICATORS, KEP2_MEASURES
 
 
 @dataclass(frozen=True)

@@ -1,12 +1,12 @@
 """The complete static FNS catalog; no registration or assembly side effects."""
 from stratbox.actions.model.domains import DomainSpec
-from .errors import DEFINITIONS as _ERRORS
-from .common.access import ACCESS
-from .common.publications import SME_PUBLICATION, LEGAL_PUBLICATION
-from .series.sme import SME
-from .series.legal_entities import LEGAL_ENTITIES
-from .calculations.rules import STOCK_CHANGE, STOCK_SHARE
-from .products.specifications import SME_REGIONAL, LEGAL_ENTITIES_REGIONAL
+from stratbox.domains.fns.errors import DEFINITIONS as _ERRORS
+from stratbox.domains.fns.common.access import ACCESS
+from stratbox.domains.fns.common.publications import SME_PUBLICATION, LEGAL_PUBLICATION
+from stratbox.domains.fns.series.sme import SME
+from stratbox.domains.fns.series.legal_entities import LEGAL_ENTITIES
+from stratbox.domains.fns.calculations.rules import STOCK_CHANGE, STOCK_SHARE
+from stratbox.domains.fns.products.specifications import SME_REGIONAL, LEGAL_ENTITIES_REGIONAL
 
 DOMAIN = DomainSpec(
     id="fns",

@@ -43,7 +43,7 @@ def test_optional_provider_is_looked_up_only_when_method_requests_it():
 
 def test_required_provider_missing_prevents_handler_admission():
     CALLS.clear()
-    from stratbox.core.execution.errors import ExecutionFailure
+    from stratbox.shared.errors.failures import ExecutionFailure
     with pytest.raises(ExecutionFailure, match='provider.missing'):
         run(command(required=('fixture_backend',)))
     assert not CALLS

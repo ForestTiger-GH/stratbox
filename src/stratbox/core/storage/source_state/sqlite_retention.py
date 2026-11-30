@@ -3,7 +3,7 @@ from __future__ import annotations
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 
 from pathlib import Path
-from .maintenance import SourceStateRetention, SourceStateMaintenance, record_authority
+from stratbox.core.storage.source_state.maintenance import SourceStateRetention, SourceStateMaintenance, record_authority
 
 
 class SQLiteRetention:
@@ -42,7 +42,7 @@ class SQLiteRetention:
 
     def rebuild_reference_index(self, *, limit=1000):
         """Resume an exact metadata-only index rebuild for an existing checkpoint."""
-        from .sqlite import _decode
+        from stratbox.core.storage.source_state.sqlite import _decode
         if type(limit) is not int or not 1 <= limit <= 10000:
             raise StratboxValueError('source_state.page_invalid')
         with self._lock:
@@ -64,7 +64,7 @@ class SQLiteRetention:
         return row[0] if row else 0
 
     def _cold_reserve(self, count, size):
-        from .errors import SourceStateCapacityExceeded
+        from stratbox.core.storage.source_state.errors import SourceStateCapacityExceeded
         old_count, old_size = self._db.execute('SELECT count,bytes FROM cold_usage WHERE singleton=1').fetchone()
         if old_count+count>self.max_archive_records:
             raise SourceStateCapacityExceeded('archive_records',current=old_count,required=count,limit=self.max_archive_records)
@@ -244,7 +244,7 @@ class SQLiteRetention:
             count = self._db.execute('SELECT count(*) FROM checkpoints').fetchone()[0]
             if count > 10000:
                 raise StratboxValueError('source_state.recovery_stream_limit')
-            from .sqlite import _decode
+            from stratbox.core.storage.source_state.sqlite import _decode
             checkpoints = [_decode(row[0]) for row in self._db.execute('SELECT payload FROM checkpoints ORDER BY stream')]
             return {'provider_id': self.provider_id, 'checkpoints': tuple(checkpoints),
                     'usage': self.storage_usage(), 'history_horizons': dict(self._db.execute('SELECT * FROM history_horizons')),
@@ -253,7 +253,7 @@ class SQLiteRetention:
 
     def retained_references(self, *, page_size=256):
         """Stream dependencies under a host-owned quiescent recovery cut."""
-        from .sqlite import _decode
+        from stratbox.core.storage.source_state.sqlite import _decode
         if type(page_size) is not int or not 1 <= page_size <= 10000:
             raise StratboxValueError('source_state.page_invalid')
         after = ('', '')

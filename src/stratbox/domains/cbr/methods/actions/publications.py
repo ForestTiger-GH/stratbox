@@ -297,7 +297,7 @@ def assess(inputs, settings, context):
             raise StratboxValueError("cbr.source_assessment_source_mismatch")
         elif isinstance(value, WorkbookEvidence):
             coordinates(value.material)
-    from stratbox.core.commands.publications import retained_validation_assessment
+    from stratbox.core.processing.availability import retained_validation_assessment
     retained = retained_validation_assessment(inputs, context)
     if retained is not None:
         return retained

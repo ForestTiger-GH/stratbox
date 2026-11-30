@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from collections.abc import Mapping
 from importlib import import_module
 from functools import lru_cache
-from ..model import DomainSpec, PublicationSpec, freeze
+from stratbox.actions.model import DomainSpec, PublicationSpec, freeze
 
 DOMAINS = freeze({
     'cbr': 'stratbox.domains.cbr.domain:DOMAIN',

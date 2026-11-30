@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 
-from stratbox.core.execution.errors import normalize_exception
+from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.domains.cbr._model_error_definitions import DEFINITIONS
 from stratbox.domains.cbr.calculations.reporting_forms.model import MODEL_COLUMNS, validate_model
 from stratbox.domains.cbr.calculations.reporting_forms.formula import _terms

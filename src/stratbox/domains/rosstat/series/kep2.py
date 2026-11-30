@@ -3,8 +3,8 @@ from stratbox.domains.rosstat._error_contracts import METHODS_MATERIALS_IDENTIFY
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, SeriesSpec
 from stratbox.actions.model.methods import MethodRef
-from ..common.publications import KEP2_PUBLICATION
-from ..methods.types import TableRules
+from stratbox.domains.rosstat.common.publications import KEP2_PUBLICATION
+from stratbox.domains.rosstat.methods.types import TableRules
 
 RULES = TableRules('rosstat.short_term_indicators', 'rosstat.short_term_indicators.publications', 'kep2')
 KEP2 = SeriesSpec(id='rosstat.short_term_indicators', publication=KEP2_PUBLICATION,

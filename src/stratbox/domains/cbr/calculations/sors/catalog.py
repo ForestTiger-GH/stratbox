@@ -3,7 +3,7 @@ from stratbox.domains.cbr._error_contracts import CALCULATIONS_SORS_CROSSWALK_ST
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import CalculationSpec, CommandSpec, Applicability, ProductSpec
 from stratbox.actions.model.methods import MethodRef
-from .inputs.dependencies import DEPENDENCIES
+from stratbox.domains.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES
 
 
 SORS = CalculationSpec(

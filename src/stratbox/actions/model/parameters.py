@@ -5,7 +5,7 @@ from dataclasses import dataclass, replace
 from enum import Enum
 from math import isfinite
 
-from .immutable import freeze
+from stratbox.actions.model.immutable import freeze
 
 
 class _Absent(Enum):

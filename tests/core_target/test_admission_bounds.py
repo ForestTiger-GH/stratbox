@@ -9,7 +9,9 @@ import pytest
 
 from stratbox.actions.model import MethodRef,PortContract,ReuseContract
 from stratbox.actions.plan.models import BoundCommand,CommandTask,MapTask,PreparedPlan,TemplateInput,ValueRef
-from stratbox.core.execution.service import ExecutionService,ExecutionSettings,ExecutionFailure
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.contracts import ExecutionSettings
+from stratbox.shared.errors.failures import ExecutionFailure
 
 ENTERED=Event()
 RELEASE=Event()
@@ -46,19 +48,19 @@ def gates():
 
 
 def test_graph_count_limit_precedes_snapshot_and_journal(monkeypatch):
-    import stratbox.core.execution.service as module
+    import stratbox.core.execution.coordinator.engine as module
     oversized=plan(*(task(task_id='node'+str(index)) for index in range(6)))
     with ExecutionService(settings=ExecutionSettings(max_plan_nodes=5)) as service:
         monkeypatch.setattr(module,'snapshot_plan',lambda _:pytest.fail('An oversized plan was copied'))
         with pytest.raises(ExecutionFailure,match='admission.plan_nodes'):service.submit(oversized)
-        assert not service._runs and not service.journal.read()
-        assert service._plan_bytes==service._plan_nodes==service._admitting==0
+        assert not service._coordinator._runs and not service.journal.read()
+        assert service._coordinator.admission.plan_bytes==service._coordinator.admission.plan_nodes==service._coordinator._admitting==0
 
 
 def test_literal_byte_limit_precedes_retention_and_journal():
     with ExecutionService(settings=ExecutionSettings(max_plan_bytes=10000)) as service:
         with pytest.raises(ExecutionFailure,match='admission.plan_bytes'):service.submit(plan(task(value=b'x'*20000)))
-        assert not service._runs and not service.journal.read()
+        assert not service._coordinator._runs and not service.journal.read()
 
 
 @pytest.mark.parametrize('factory',(lambda data:memoryview(data),lambda data:bytearray(data)))
@@ -113,11 +115,11 @@ def test_aggregate_plan_bytes_include_queued_literals():
                 assert service.journal.read()==before
                 break
         else:pytest.fail('Queued payloads were not bounded')
-        assert handles and service._plan_bytes<=24000
+        assert handles and service._coordinator.admission.plan_bytes<=24000
         RELEASE.set()
         running.result(2).close()
         for handle in handles:handle.result(2).close()
-        assert service._plan_bytes==service._plan_nodes==0
+        assert service._coordinator.admission.plan_bytes==service._coordinator.admission.plan_nodes==0
 
 
 def test_completed_open_results_also_bound_service_owners():
@@ -156,7 +158,7 @@ def test_dynamic_slice_limit_inserts_no_partial_children():
 
 
 def test_close_during_snapshot_never_publishes_partial_admission(monkeypatch):
-    import stratbox.core.execution.service as module
+    import stratbox.core.execution.coordinator.engine as module
     started,release=Event(),Event()
     original=module.snapshot_plan
     def delayed(value, **kwargs):
@@ -171,5 +173,5 @@ def test_close_during_snapshot_never_publishes_partial_admission(monkeypatch):
         assert service.wait_closed(1)
         release.set()
         with pytest.raises(ExecutionFailure,match='service_closed'):pending.result(2)
-        assert not service.journal.read() and not service._runs
-        assert service._plan_bytes==service._plan_nodes==service._admitting==0
+        assert not service.journal.read() and not service._coordinator._runs
+        assert service._coordinator.admission.plan_bytes==service._coordinator.admission.plan_nodes==service._coordinator._admitting==0

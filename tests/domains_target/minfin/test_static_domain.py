@@ -215,7 +215,7 @@ def test_formula_without_cache_is_unparsed_and_never_fabricated():
 
 def test_budget_change_compares_matching_accumulation_windows_and_rejects_different_months():
     from stratbox.core.commands.calculations import calculate_change
-    from stratbox.core.execution.service import ExecutionFailure
+    from stratbox.shared.errors.failures import ExecutionFailure
     from stratbox.domains.minfin.calculations.budget import BUDGET_CHANGES
     value, _ = budget_dataset()
     revenue = replace(value, rows=tuple(row for row in value.rows if row["metric"] == "budget.revenue"))

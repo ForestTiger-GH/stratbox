@@ -7,8 +7,8 @@ from dataclasses import dataclass, fields, replace
 from datetime import datetime, timezone
 from types import MappingProxyType
 
-from .requests import InvocationRequest
-from ..model.immutable import fingerprint, freeze, WeaklyReferencable
+from stratbox.actions.preparation.requests import InvocationRequest
+from stratbox.actions.model.immutable import fingerprint, freeze, WeaklyReferencable
 from stratbox.shared.data.codecs.identity import fingerprint as input_identity
 
 
@@ -101,14 +101,14 @@ def normalize_intent(request, *, snapshot):
     if not isinstance(request, InvocationRequest):
         raise StratboxTypeError('invocation.request_required')
     definition = snapshot.actions.get(request.action_id)
-    from ..model.parameters import normalize_parameters
+    from stratbox.actions.model.parameters import normalize_parameters
     contracts = snapshot.parameters_for(request.action_id, request.target)
     parameters = normalize_parameters(contracts, request.parameters)
     target = request.target
     target_id = target if isinstance(target, str) else getattr(target, 'id', None)
     if target_id is not None:
-        from .resolution import target_record
-        from ..model.targets import SeriesTarget, FeedTarget, CalculationTarget, ProductTarget
+        from stratbox.actions.preparation.resolution import target_record
+        from stratbox.actions.model.targets import SeriesTarget, FeedTarget, CalculationTarget, ProductTarget
         record = target_record(snapshot.domains, target)
         target_type = {'SeriesSpec': SeriesTarget, 'PublicationSpec': FeedTarget,
                        'CalculationSpec': CalculationTarget, 'ProductSpec': ProductTarget}[type(record).__name__]

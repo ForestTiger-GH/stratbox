@@ -1,17 +1,17 @@
 """The thirteen fiscal series have one explicit static catalog."""
 from stratbox.actions.model.domains import DomainSpec
-from .errors import DEFINITIONS as _ERRORS
-from .common.access import ACCESS
-from .series.federal_budget import FED_MONTHLY, FED_QUARTERLY, FED_ANNUAL
-from .series.consolidated_budget import CON_MONTHLY, CON_QUARTERLY, CON_ANNUAL
-from .series.regional_budgets import SUB_MONTHLY, SUB_QUARTERLY, SUB_ANNUAL
-from .series.fund_movement import FUND_MOVEMENT
-from .series.fund_volume import FUND_VOLUME
-from .series.fund_shares import FUND_SHARES
-from .series.fund_deposits import FUND_DEPOSITS
-from .calculations.budget import BUDGET_CHANGES, BUDGET_PERIOD_FLOWS, BUDGET_RATIOS
-from .calculations.fund import FUND_LIQUID_ASSETS, FUND_CHANGES
-from .products.specifications import BUDGET_OVERVIEW, FUND_OVERVIEW
+from stratbox.domains.minfin.errors import DEFINITIONS as _ERRORS
+from stratbox.domains.minfin.common.access import ACCESS
+from stratbox.domains.minfin.series.federal_budget import FED_MONTHLY, FED_QUARTERLY, FED_ANNUAL
+from stratbox.domains.minfin.series.consolidated_budget import CON_MONTHLY, CON_QUARTERLY, CON_ANNUAL
+from stratbox.domains.minfin.series.regional_budgets import SUB_MONTHLY, SUB_QUARTERLY, SUB_ANNUAL
+from stratbox.domains.minfin.series.fund_movement import FUND_MOVEMENT
+from stratbox.domains.minfin.series.fund_volume import FUND_VOLUME
+from stratbox.domains.minfin.series.fund_shares import FUND_SHARES
+from stratbox.domains.minfin.series.fund_deposits import FUND_DEPOSITS
+from stratbox.domains.minfin.calculations.budget import BUDGET_CHANGES, BUDGET_PERIOD_FLOWS, BUDGET_RATIOS
+from stratbox.domains.minfin.calculations.fund import FUND_LIQUID_ASSETS, FUND_CHANGES
+from stratbox.domains.minfin.products.specifications import BUDGET_OVERVIEW, FUND_OVERVIEW
 
 DOMAIN = DomainSpec(
     id="minfin",

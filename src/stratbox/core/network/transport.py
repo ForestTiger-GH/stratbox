@@ -101,7 +101,7 @@ def _exchange(request, transport, retry, cancelled, budget, sink=None):
     if not request.permits(request.url):
         return HttpFailure("destination_forbidden", "admission")
     if transport is None:
-        from stratbox.core.runtime.providers import active_providers
+        from stratbox.core.runtime.discovery import active_providers
 
         defaults = active_providers()
         if defaults is None:

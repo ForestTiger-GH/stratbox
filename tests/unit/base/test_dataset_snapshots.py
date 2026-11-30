@@ -7,7 +7,7 @@ import struct
 
 import pytest
 
-from stratbox.core.execution.service import ExecutionSettings
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
 from stratbox.core.storage.datasets import FileDatasetStore,MemoryDatasetStore
 from stratbox.sdk import StrategyBox

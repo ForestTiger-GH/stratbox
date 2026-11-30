@@ -5,13 +5,13 @@ from collections.abc import Mapping
 from functools import lru_cache
 
 from stratbox.shared.errors import ErrorCatalog, standard_error_catalog
-from ..model.immutable import fingerprint, freeze, WeaklyReferencable
-from ..model.parameters import ABSENT, ParameterContract, merge_parameter_contracts
-from ..preparation.resolution import target_record, resolve_specialization
-from .definitions import ActionCatalog, standard_action_catalog
-from .domains import DomainCatalog, load_domains
-from .closure import derive_contracts
-from .validation import validate_catalog, validate_domains
+from stratbox.actions.model.immutable import fingerprint, freeze, WeaklyReferencable
+from stratbox.actions.model.parameters import ABSENT, ParameterContract, merge_parameter_contracts
+from stratbox.actions.preparation.resolution import target_record, resolve_specialization
+from stratbox.actions.catalog.definitions import ActionCatalog, standard_action_catalog
+from stratbox.actions.catalog.domains import DomainCatalog, load_domains
+from stratbox.actions.catalog.closure import derive_contracts
+from stratbox.actions.catalog.validation import validate_catalog, validate_domains
 
 
 def _merge_parameters(result, parameters, *, owner):
@@ -77,7 +77,7 @@ class CatalogSnapshot(WeaklyReferencable):
                         if name in conditional else contract)
         for name, contract in conditional.items():
             result.setdefault(name, contract)
-        from ..model.parameter_profiles import parameter_contracts
+        from stratbox.actions.model.parameter_profiles import parameter_contracts
         bounds = self.contracts[identifier].dynamic_bounds
         controls = []
         if 'map_items' in bounds:

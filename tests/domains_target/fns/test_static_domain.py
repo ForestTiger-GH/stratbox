@@ -183,7 +183,7 @@ def test_source_dataset_roundtrip_preserves_native_fields_exact_values_and_evide
 
 def test_stock_change_never_promotes_unknown_event_accumulation_to_stock():
     from stratbox.core.commands.calculations import calculate_change
-    from stratbox.core.execution.service import ExecutionFailure
+    from stratbox.shared.errors.failures import ExecutionFailure
     from stratbox.domains.fns.calculations.rules import STOCK_CHANGE
     from stratbox.shared.data.datasets.models import SourceDataset
     before = sme_value(date(2026, 10, 10))

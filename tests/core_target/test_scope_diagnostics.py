@@ -51,7 +51,7 @@ def test_blocked_guard_reuses_the_original_scope_diagnostic_without_relocation()
     _,inner,outer,catalog=definitions(port_predicate=True)
     with ExecutionService() as service:
         with service.run(prepare(outer.id,catalog=catalog),timeout=5) as result:
-            blocked=[item for item in result._run.tasks.values() if item.state=='blocked']
+            blocked=[item for item in service._coordinator._runs[result.run_id].tasks.values() if item.state=='blocked']
             assert blocked
             for task in blocked:
                 for finding in task.findings:

@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 from stratbox.actions.catalog import catalog_snapshot
-from stratbox.core.execution.errors import normalize_exception
+from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.core.storage.ownership_lock import LockAnchorError, held_anchor
 from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig, SorsSelectionPolicy
 from stratbox.domains.cbr.calculations.sors.inputs.validation import SorsSourceValidationError

@@ -14,7 +14,7 @@ from stratbox.shared.data.dbf import DbfEvidence
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.physical import WorkbookEvidence
-from stratbox.core.execution.errors import normalize_exception
+from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.actions.catalog import catalog_snapshot
 
 

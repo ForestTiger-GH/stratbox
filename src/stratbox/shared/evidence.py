@@ -8,7 +8,7 @@ from datetime import datetime
 import re
 from typing import Literal
 
-from .identity import ByteIdentity
+from stratbox.shared.identity import ByteIdentity
 
 _MEDIA = re.compile(r"[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+", re.ASCII)
 InputAvailability = Literal["inline", "reference_only"]

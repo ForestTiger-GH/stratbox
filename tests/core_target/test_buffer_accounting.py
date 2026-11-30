@@ -6,8 +6,9 @@ import pytest
 
 from stratbox.actions.model import MethodRef, PortContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
-from stratbox.core.execution.service import ExecutionService, ExecutionSettings
-from stratbox.core.execution.owned_values import _size
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.contracts import ExecutionSettings
+from stratbox.shared.data.codecs.isolation import measure_size as _size
 from stratbox.core.limits import ExecutionBudget
 
 

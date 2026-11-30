@@ -1,6 +1,6 @@
 """Reviewed delivery-name rules for fourteen continuing report identities."""
 from datetime import date
-from .naming import RecognitionRule
+from stratbox.domains.frank_rg.common.naming import RecognitionRule
 
 _REGIONAL_START = date(2026, 4, 1)
 

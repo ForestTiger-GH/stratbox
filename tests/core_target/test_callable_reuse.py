@@ -7,7 +7,7 @@ import pytest
 from stratbox.actions.model import MethodRef, PortContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
 from stratbox.core.execution import ExecutionService
-from stratbox.core.execution.code_identity import code_identity
+from stratbox.core.execution.values.identity import code_identity
 
 
 def offset(inputs, settings, context, *, amount):

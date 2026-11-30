@@ -4,8 +4,9 @@ import sqlite3
 
 import pytest
 
-from stratbox.core.execution.effect_state import FileEffectState
-from stratbox.core.execution.service import EffectReceipt, ExecutionService
+from stratbox.core.effects.state import FileEffectState
+from stratbox.core.effects.contracts import EffectReceipt
+from stratbox.core.execution.service import ExecutionService
 
 
 def proposed(effect_id='one'):

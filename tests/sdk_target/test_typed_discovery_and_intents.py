@@ -8,7 +8,8 @@ from stratbox.actions.model import (
     Call, CommandDefinition, GraphBody, MethodRef, OperationDefinition,
     OutputRef, ParameterContract, PortContract,
 )
-from stratbox.core.execution.service import ExecutionFailure, ExecutionService
+from stratbox.shared.errors.failures import ExecutionFailure
+from stratbox.core.execution.service import ExecutionService
 from stratbox.sdk import StrategyBox
 from stratbox.sdk.machine import invoke, project
 from stratbox.shared.errors import ErrorRef
@@ -129,7 +130,7 @@ def test_foreign_catalog_plan_is_rejected_before_session_creation_and_runtime_ad
                 catalog_identity=recipient.snapshot.identity) as service:
             with pytest.raises(ExecutionFailure, match='plan.catalog_mismatch'):
                 service.submit(plan)
-            assert not service._runs and not service.journal.read()
+            assert not service._coordinator._runs and not service.journal.read()
 
 
 def test_inline_overlay_plan_remains_admitted_after_base_session_has_started():

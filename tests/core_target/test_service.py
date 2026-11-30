@@ -7,9 +7,11 @@ from time import sleep
 
 import pytest
 
-from stratbox.actions.model import MethodRef, PortContract, ReuseContract, SourceRequirement, SemanticPredicate
+from stratbox.actions.model import MethodRef, PortContract, ReuseContract, SourceRequirement, SemanticPredicate, LogicalOutputPolicy
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef, MapTask, RepeatTask, TemplateInput
-from stratbox.core.execution.service import ExecutionService, ExecutionSettings, ExecutionFailure
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.contracts import ExecutionSettings
+from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.calculations import FormulaSpec
@@ -83,9 +85,9 @@ def test_direct_dependencies_and_result_lifetime():
     with ExecutionService() as service:
         result = service.run(plan([first, second]), timeout=3)
         assert result.outcome == "succeeded" and result.output() == 3
-        assert service._retained_bytes > 0
+        assert service._coordinator.work.retained_bytes > 0
         result.close()
-        assert service._retained_bytes == 0
+        assert service._coordinator.work.retained_bytes == 0
         with pytest.raises(ExecutionFailure, match="result_closed"): result.output()
 
 
@@ -108,7 +110,7 @@ def test_source_neutral_decode_has_independent_logical_attribution():
     COUNTS.clear()
     tasks = []
     for source in ("A", "B"):
-        decode = replace(command("decode_counted", {"material": PortContract("material", Material)}, {"physical": PortContract("physical")}), id="command.workbook.decode")
+        decode = replace(command("decode_counted", {"material": PortContract("material", Material)}, {"physical": PortContract("physical")}), id="command.workbook.decode", logical_output=LogicalOutputPolicy('material_binding', 'material', ('physical',)))
         tasks.append(CommandTask("decode" + source, decode, {"material": Material(stream.getvalue(), source_id=source)}))
         semantic = command("interpret", {"physical": PortContract("physical")},
             {"dataset": PortContract("dataset", SourceDataset, source=SourceRequirement(frozenset({source})))}, settings={"source": source})

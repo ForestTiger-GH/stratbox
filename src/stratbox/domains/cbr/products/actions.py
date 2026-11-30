@@ -78,7 +78,7 @@ def prepare(inputs, settings, context):
             (*dataset.lineage, dataset.identity, selected_dataset.identity), source_uses=dataset.source_uses,
             assessment=selected_dataset.assessment)}
     if settings.kind == "industries":
-        from .industry import prepare as prepare_industry
+        from stratbox.domains.cbr.products.industry import prepare as prepare_industry
         return {"view": View(prepare_industry(rows, context.parameters),
             {"kind": "industries", "coverage": selected_dataset.assessment},
             (*dataset.lineage, dataset.identity, selected_dataset.identity), source_uses=dataset.source_uses,
@@ -140,7 +140,7 @@ def render(inputs, settings, context):
     if isinstance(view.value, Mapping) and view.value.get("kind") == "prepared_industry":
         if fmt != "xlsx":
             raise StratboxValueError("cbr.product_industry_format_unsupported")
-        from .industry import render as render_industry
+        from stratbox.domains.cbr.products.industry import render as render_industry
         data = render_industry(view.value, context.checkpoint)
         return {"product": EncodedProduct(data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", view.lineage, source_uses=view.source_uses, assessment=view.assessment)}
     if isinstance(view.value, Mapping) and view.value.get("kind") == "prepared_form":

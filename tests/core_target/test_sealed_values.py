@@ -13,7 +13,7 @@ from stratbox.actions.model import (Call, CommandDefinition, GraphBody,
     InputRef, MethodRef, OperationDefinition, OutputRef, PortContract, ReuseContract)
 from stratbox.actions.plan.models import BoundCommand, CommandTask, CollectTask, PreparedPlan, ValueRef
 from stratbox.core.execution import ExecutionService
-from stratbox.core.execution.owned_values import _isolate
+from stratbox.shared.data.codecs.isolation import isolate as _isolate
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.codecs.identity import fingerprint
@@ -128,7 +128,7 @@ def test_caller_digest_cannot_alias_distinct_content():
 
 def test_coordinator_never_hashes_or_copies_scientific_payloads(monkeypatch):
     import stratbox.shared.data.codecs.identity as identities
-    import stratbox.core.execution.owned_values as owned
+    import stratbox.core.execution.values.owned as owned
     seen = []
     exact, isolate = identities.exact_fingerprint, owned._isolate
     def hashed(value, **kwargs):

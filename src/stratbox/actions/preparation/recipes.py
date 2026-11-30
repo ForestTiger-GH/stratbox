@@ -62,13 +62,13 @@ def resolve_recipe(definition, values, parameters, record, catalog=None):
             raise StratboxValueError('recipe.bound_exceeded')
     _preserve_obligations(definition, resolved, values, catalog)
     from stratbox.actions.catalog.validation import _validate_body
-    from .binding import preserve_port_contract
+    from stratbox.actions.preparation.binding import preserve_port_contract
     checked = replace(resolved,
         inputs={name: preserve_port_contract(definition.inputs[name], port) for name, port in resolved.inputs.items()},
         outputs={name: preserve_port_contract(definition.outputs[name], resolved.outputs[name]) for name in resolved.body.outputs},
         parameters=definition.parameters, direct_errors=definition.direct_errors,
         possible_calls=definition.possible_calls, source_binding=definition.source_binding,
-        carrier_output=definition.carrier_output, acceptance=definition.acceptance,
+        carrier_output=definition.carrier_output, logical_output=definition.logical_output, acceptance=definition.acceptance,
         action_stage=definition.action_stage,
         data_stages={name: stage for name, stage in definition.data_stages.items() if name in resolved.body.outputs},
         recipe_bounds=definition.recipe_bounds, summary=definition.summary, description=definition.description)

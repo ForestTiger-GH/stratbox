@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from stratbox.sdk import StrategyBox
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
 from stratbox.core.storage.filestore import LocalFileStore
-from stratbox.core.execution.effect_state import FileEffectState
+from stratbox.core.effects.state import FileEffectState
 from stratbox.core.observability.journal import FileJournal
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.shared.data.dbf import DBFPreservationPolicy

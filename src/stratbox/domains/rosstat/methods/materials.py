@@ -121,7 +121,7 @@ def identify(inputs, settings, context):
             and bool(getattr(fetch, "retained_effect_id", None))
             and bool(getattr(fetch, "representation_identity", None))))
     if request is not None:
-        from .publications import _file_url
+        from stratbox.domains.rosstat.methods.publications import _file_url
         if not isinstance(request, RequestSpec) or not _file_url(request.url) or request.source_id != source:
             raise StratboxValueError("rosstat.material_request_mismatch")
         if asset is not None and request.url != asset.locator:

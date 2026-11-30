@@ -9,6 +9,9 @@ A channel provider supplies delivery and exact confirmation lookup.
 Confirmed acknowledgement retires a matching pending intent; uncertain delivery
 remains recoverable through the execution effect ledger.
 
-The [journal](../observability/journal/) owns source facts, and
-[command handlers](../commands/) own execution of the standard notification actions.
+The [journal](../observability/journal/) owns source facts.
+[Dispatch](dispatch.py) owns preparation, delivery and acknowledgement;
+[command handlers](../commands/) bind the declared inputs and scoped ports.
+[Checkpoint verification](checkpoint.py) preserves subscriptions, cursor
+coverage and exact pending intents during recovery.
 See [notification contracts](../../../../docs/current-how/notifications.md).

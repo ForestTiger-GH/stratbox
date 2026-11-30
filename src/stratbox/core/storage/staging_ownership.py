@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 import shutil
-from .ownership_lock import lock_stream as _lock, unlock_stream as _unlock
+from stratbox.core.storage.ownership_lock import lock_stream as _lock, unlock_stream as _unlock
 
 _MARKER = 'stratbox-session.json'
 _LOCK = 'stratbox-session.lock'

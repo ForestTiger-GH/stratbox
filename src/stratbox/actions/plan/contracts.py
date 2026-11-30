@@ -1,5 +1,5 @@
 """Resolved diagnostic closure over retained scopes and shared templates."""
-from ..catalog.diagnostics import diagnostic_contract
+from stratbox.actions.catalog.diagnostics import diagnostic_contract
 
 
 def scope_contract(definition, scope_id, tasks, scopes, outputs, errors):

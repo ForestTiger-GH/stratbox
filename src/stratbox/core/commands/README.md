@@ -1,15 +1,17 @@
-# Technical action handlers
+# Bound action adapters
 
-These methods implement the source-independent mechanisms behind
-[standard command contracts](../../actions/commands/): material access,
-physical decoding, observation processing, numerical treatment, presentation,
-retention, publication, maintenance and notification handoff.
+Command handlers bind named inputs, authored settings, caller parameters and
+scoped runtime capabilities to functional owners. The invocation protocol is
+`method(inputs, settings, context) -> named outputs`.
 
-The action protocol is `method(inputs, settings, context) -> named outputs`.
-Settings describe the selected technical treatment. Provider access, budgets,
-cancellation and effects go through the [execution context](../execution/).
+[Materials](../materials/) owns access, acquisition and inspection;
+[Formats](../formats/) owns physical decoding and encoding;
+[Processing](../processing/) owns finite processing assessment;
+[Publication](../publication/) owns artifact and release guarantees.
+Storage providers, generic file maintenance and notifications retain their own
+mechanisms. Pure observation, history and numerical algorithms live in
+[shared data](../../shared/data/).
 
 Publisher locations, table geometry and economic interpretation belong to
-[domains](../../domains/). Resolve an action's implementation through its catalog
-method reference. Substantive contracts are documented in
-[the typed processing stages](../../../../docs/current-how/standard-data-stages.md).
+[domains](../../domains/). Resolve the selected adapter through the authored
+[action contract](../../actions/commands/).

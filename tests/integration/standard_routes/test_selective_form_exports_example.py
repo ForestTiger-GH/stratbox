@@ -9,7 +9,7 @@ from pathlib import Path
 from struct import pack
 from zipfile import ZipFile
 
-from stratbox.core.execution.effect_state import FileEffectState
+from stratbox.core.effects.state import FileEffectState
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
 from stratbox.core.observability.journal import FileJournal
 from stratbox.core.storage.filestore import LocalFileStore

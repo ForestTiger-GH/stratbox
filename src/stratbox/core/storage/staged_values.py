@@ -40,7 +40,7 @@ class StagedValueStore:
             raise StratboxValueError("stage.invalid_limits")
         self.session_id = uuid4().hex
         self.directory = Path(mkdtemp(prefix="stratbox-stage-", dir=directory))
-        from .staging_ownership import StagingOwnership
+        from stratbox.core.storage.staging_ownership import StagingOwnership
         self._ownership = StagingOwnership(self.directory,self.session_id)
         self.provider_scope = fingerprint(("staging", self.session_id, str(self.directory)))
         self.max_bytes, self.max_objects, self.max_readers = max_bytes, max_objects, max_readers

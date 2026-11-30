@@ -5,6 +5,36 @@ prepared plan. The selected entrance determines its actual closure: supplied
 physical evidence prunes decoding and acquisition. One execution service admits
 that plan, schedules its commands and preserves the logical acceptance scopes.
 
+## Functional owners in one execution system
+
+`ExecutionService` constructs the owners and starts one coordinator with one
+bounded worker pool. All command invocation, input preparation and candidate
+acceptance use that pool. The public service delegates runtime operations to
+the following owners.
+
+| Owner | Authority |
+| --- | --- |
+| Admission | Plan bounds, selected providers, binding and effect constraints. |
+| Coordinator | Run/task transitions, admission barrier, settlement and drain. |
+| Scheduling | Worker/resource claims, capacity and fair waiting tickets. |
+| Graph | Bounded map, repeat, dispatch and collection expansion. |
+| Values | Sealed descriptors, physical generations, sharing and value leases. |
+| Runner | One bound method invocation with scoped context ports. |
+| Acceptance | Candidate validation, logical use records and scope obligations. |
+| Effects | Exact external intent, active claims, receipts and reconciliation. |
+| Observability | Diagnostic occurrences, required fact publication and optional observation. |
+
+Technical handlers bind a selected method to Materials, Processing,
+Publication, Storage, Formats or Notifications. A `CommandContext` exposes
+declared provider views and effect/evidence ports. It holds no service, run or
+task object. A mutable provider operation requires the exact active effect
+lease; retained writer handles become unusable when that claim ends.
+
+`RunHandle` holds waiting, cancellation and snapshot capabilities for one run.
+`RunResult` holds detached metadata and a single release capability. Closing a
+result releases its values while its diagnostic and actual effect snapshots
+remain inspectable.
+
 ## Admission precedes retention and publication
 
 `active_runs` controls concurrent activation. It is distinct from the admission
@@ -71,6 +101,33 @@ Journal output facts expose `output_disposition`, `producer_outcome`,
 `output_role` and `origin_uses`. Data projections admit accepted data uses.
 Diagnostic reports and unknown effects retain their separate meaning.
 
+The bound `LogicalOutputPolicy` declares source-neutral acquisition or material
+rebinding, its named ports and the finite evidence authority of the producing
+step. Catalog correspondence and plan seals cover this policy and the selected
+method qualification. Physical sharing preserves every additional input and
+the settings of specialized methods. Rebinding applies only to the admitted
+material/evidence types; it never rewrites arbitrary output objects.
+
+Each accepted occurrence has its own logical use ID. Equal payload content is
+a secondary search key. Explicit references select the producing task/output
+record, so an unqualified occurrence cannot inherit the authority of an equal
+qualified value. Detached ambiguous values require their own evidence.
+
+Acceptance has two phases. A worker validates and prepares private candidates;
+the coordinator reserves metadata/value ownership and commits the mandatory
+output facts before publishing in-process authority. A journal failure between
+two output facts retains the first durable fact as history, prevents the
+remaining candidate from becoming available, and preserves actual effects.
+The failed terminal result follows the journal-failure visibility contract.
+Cancellation is rechecked after every unlocked required append.
+
+New output facts carry `output_authority_epoch`, `producer_authority` and
+`producer_action_id`. Source-state replay uses this recorded authority, including
+explicit `none`. Historical facts without these fields retain their frozen
+historical interpretation; the current action catalog cannot upgrade them.
+An unsupported or malformed authority epoch stops projection before its cursor
+advances.
+
 ## Sealed values and private working storage
 
 Admission detaches supported mutable literals. The owned-value registry records
@@ -112,6 +169,13 @@ the coordinator keeps the worker pool available until accepted work settles.
 `close(wait=True)` waits for that drain. `wait_closed(timeout=...)` provides a
 separate bounded wait and returns whether cleanup has finished.
 
+Admission reserves its commit immediately before the required `run.admitted`
+append. Closing drains that reservation; an earlier uncommitted input snapshot
+can still be rejected without holding shutdown open. Finalization similarly
+reserves the terminal outcome before scope/final facts are appended.
+`handle.cancel()` returns `False` after that reservation, so acknowledged
+cancellation is never discarded in favor of an already selected success.
+
 A coordinator failure closes admission immediately. Active physical work settles
 before its receipts and resource ownership are finalized. A service failure
 cannot convert a completed external mutation into a clean cancellation.
@@ -149,6 +213,17 @@ pressure or during closing; the journal remains the replay source. The service
 does not wait for a stuck optional callback or create replacement threads.
 Notification delivery reads the journal independently rather than relying on
 the observer queue.
+
+The execution condition protects transition tables and reservations. Required
+journal append runs outside that condition, with the transition reservation
+retained until append settles; the caller still waits for actual mandatory
+durability. State is rechecked when the condition is reacquired. Effect ledger
+I/O uses its own protocol lock, while already observed receipts and bounded
+scope/counter views use a separate short cache lock. A blocked ledger read
+therefore leaves unrelated status, cancellation and result completion usable.
+Storage and effects owners call back into execution only after releasing their
+own locks. Scientific copying, decoding, external admission guards and optional
+observers execute outside the general execution condition.
 
 Use `submit()` for concurrent work and close each result after consumption.
 See [SDK execution](action-session.md), [journal consumption](notifications.md)

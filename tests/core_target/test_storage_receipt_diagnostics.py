@@ -1,7 +1,7 @@
 """The byte convenience boundary preserves explicit receipt semantics."""
 import pytest
 
-from stratbox.core.execution.errors import normalize_exception
+from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.core.storage.bytes import StorageWriteFailure, write_bytes
 from stratbox.core.storage.filestore import MutationRejected
 

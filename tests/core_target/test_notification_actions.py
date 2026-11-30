@@ -160,15 +160,17 @@ def test_reconciliation_uses_authoritative_intent_and_rejects_foreign_channel_be
         assert recovered.output('assessment').status=='confirmed' and first.lookups==1
 
 
-def test_reconciliation_cannot_confirm_a_non_notification_effect():
-    from stratbox.core.execution.service import EffectReceipt
+def test_reconciliation_cannot_confirm_a_non_notification_effect(tmp_path):
+    from stratbox.core.effects.contracts import EffectReceipt
     class Lookup(Channel):
         def __init__(self):super().__init__();self.lookups=0
         def lookup(self,identity):self.lookups+=1;return {'status':'confirmed','effect_id':identity}
     channel=Lookup()
-    with StrategyBox(providers={'notification':channel}) as box:
-        authoritative=EffectReceipt('foreign-kind','storage.write','unknown',resource='storage',intent={'id':'foreign-kind'})
-        box.session._save_effect(authoritative)
+    from stratbox.core.effects.state import FileEffectState
+    ledger = FileEffectState(tmp_path)
+    authoritative=EffectReceipt('foreign-kind','storage.write','unknown',resource='storage',intent={'id':'foreign-kind'})
+    ledger.begin(authoritative)
+    with StrategyBox(providers={'notification':channel, 'effect_state': ledger}) as box:
         forged=replace(authoritative,kind='notification.deliver')
         result=box.invoke('command.notification.reconcile',inputs={'receipt':forged})
         assert result.outcome=='failed' and not channel.lookups

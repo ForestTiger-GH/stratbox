@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from stratbox.actions.model import SourceRequirement
-from stratbox.core.execution.errors import admit_diagnostic, diagnostic_for, normalize_exception
+from stratbox.core.observability.diagnostics import admit_diagnostic, diagnostic_for, normalize_exception
 from stratbox.core.formats.dbf_lossless import DBFReader, DBFDecodeError
 from stratbox.domains.cbr.errors import DEFINITIONS as CBR_ERRORS
 from stratbox.domains.cbr.methods.actions.forms import _period

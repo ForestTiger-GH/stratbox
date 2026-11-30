@@ -2,10 +2,11 @@
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
-from ..model import PortContract, AcceptanceContract, SourceRequirement, MethodRef, ReuseContract
-from ..model.immutable import freeze, freeze_bindings, WeaklyReferencable
-from ..model.invocation import ExecutionConstraints
+from stratbox.actions.model import PortContract, AcceptanceContract, SourceRequirement, MethodRef, ReuseContract
+from stratbox.actions.model.immutable import freeze, freeze_bindings, WeaklyReferencable
+from stratbox.actions.model.invocation import ExecutionConstraints
 from stratbox.shared.errors import DiagnosticContract
+from stratbox.actions.model.binding import LogicalOutputPolicy
 
 
 def _freeze_controls(task):
@@ -56,8 +57,13 @@ class BoundCommand:
     action_stage: str | None = field(default=None, kw_only=True)
     data_stages: Mapping[str, str] = field(default_factory=dict, kw_only=True)
     applicability: object = field(default=None, kw_only=True)
+    logical_output: LogicalOutputPolicy = field(default_factory=LogicalOutputPolicy, kw_only=True)
+    qualified_method: bool = field(default=False, kw_only=True)
 
     def __post_init__(self):
+        if not isinstance(self.logical_output, LogicalOutputPolicy) or type(self.qualified_method) is not bool:
+            raise StratboxTypeError('binding.policy_required')
+        self.logical_output.validate_ports(self.inputs, self.outputs)
         for name in ('settings','inputs','outputs','parameters','resources','parameter_contracts','data_stages'):
             object.__setattr__(self, name, freeze(getattr(self, name)))
         for name in ('effects', 'required_providers', 'optional_providers'):
@@ -212,7 +218,7 @@ class PreparedPlan(WeaklyReferencable):
     target: object = None
     intent_id: str | None = field(default=None, kw_only=True)
     catalog_identity: str | None = field(default=None, kw_only=True)
-    schema_epoch: int = field(default=1, kw_only=True)
+    schema_epoch: int = field(default=2, kw_only=True)
     effect_constraints: ExecutionConstraints = field(default_factory=ExecutionConstraints, kw_only=True)
     input_persistence: str = field(default='ephemeral', kw_only=True)
     selection_anchor: str | None = field(default=None, kw_only=True)

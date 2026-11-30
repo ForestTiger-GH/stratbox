@@ -84,10 +84,18 @@ An accepted dataset, a completed purpose and a confirmed storage/delivery effect
 are different facts. Unknown effects require reconciliation. Journals retain
 qualified facts, and notification subscriptions consume those facts independently.
 
-The coordinator owns scheduling. Admission accounting, owned-value operations,
-optional observer dispatch and durable effect persistence have separate internal
-owners. Technical command handlers are grouped by their functional boundary
-under `core/commands`; all use the same execution context and effect protocol.
+The service composes independent admission, scheduling, graph, value, runner,
+acceptance, effect and observability owners. One coordinator serializes runtime
+transitions; one bounded worker pool performs all physical invocation and
+candidate acceptance. Technical handlers under `core/commands` are thin binding
+adapters to Materials, Processing, Publication, Formats, Storage and
+Notifications. They use scoped context ports and the same effect protocol.
+
+Logical output policy is an explicit sealed part of the selected command.
+Acquisition, material attribution and evidence qualification follow that policy;
+the execution engine does not infer them from action names. Accepted logical
+uses retain producing occurrence IDs separately from payload identity. Required
+facts commit before in-process authority becomes available to later consumers.
 
 Only Stratbox has a release version. Rules, references and material are pinned
 by exact content/build identities and factual dates, not independent component

@@ -17,7 +17,9 @@ from stratbox.actions.model import (
 from stratbox.actions.plan.models import (
     BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef,
 )
-from stratbox.core.execution.service import CommandCompletion, ExecutionService, ExecutionFailure
+from stratbox.core.execution.contracts import CommandCompletion
+from stratbox.core.execution.service import ExecutionService
+from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.sdk import StrategyBox
 
 

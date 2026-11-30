@@ -12,8 +12,8 @@ import json
 
 
 def exact_fingerprint(value, *, max_nodes=10000000, max_depth=128):
-    from .canonical import _node, canonical_tree
-    from .schema import VALUE_SCHEMA, semantic_type_id, semantic_schema
+    from stratbox.shared.data.codecs.canonical import _node, canonical_tree
+    from stratbox.shared.data.codecs.schema import VALUE_SCHEMA, semantic_type_id, semantic_schema
     if type(max_nodes) is not int or max_nodes < 1 or type(max_depth) is not int or max_depth < 1:
         raise StratboxValueError("identity.structure_limit")
     def canonical_node(value):
@@ -95,7 +95,7 @@ def exact_fingerprint(value, *, max_nodes=10000000, max_depth=128):
                     yield block.tobytes().hex()
                 yield '","dtype":' + dumps(item.dtype.str) + ',"shape":' + dumps(tuple(item.shape)) + '}}'
             elif type(item).__module__.startswith('pandas') and hasattr(item, 'columns') and hasattr(item, 'itertuples'):
-                from .frames import _atom, _axis_value, _dtype_value, _frame_rows
+                from stratbox.shared.data.codecs.frames import _atom, _axis_value, _dtype_value, _frame_rows
                 yield '{"dataframe":{"columns":' + dumps(_axis_value(item.columns))
                 yield ',"dtypes":' + dumps([_dtype_value(dtype) for dtype in item.dtypes])
                 yield ',"index":' + dumps(_axis_value(item.index)) + ',"rows":['

@@ -2,14 +2,14 @@
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import replace, dataclass
 from collections.abc import Mapping
-from ..model import *
-from ..model.contracts import field
-from ..catalog import standard_action_catalog, DomainCatalog, load_domains
-from ..plan import *
-from .requests import InvocationRequest
-from .resolution import target_id as _target_id, target_record as _record, resolve_specialization
-from .binding import bind_command, bind_ports
-from ..model.parameters import normalize_parameters
+from stratbox.actions.model import *
+from stratbox.actions.model.contracts import field
+from stratbox.actions.catalog import standard_action_catalog, DomainCatalog, load_domains
+from stratbox.actions.plan import *
+from stratbox.actions.preparation.requests import InvocationRequest
+from stratbox.actions.preparation.resolution import target_id as _target_id, target_record as _record, resolve_specialization
+from stratbox.actions.preparation.binding import bind_command, bind_ports
+from stratbox.actions.model.parameters import normalize_parameters
 
 _MISSING = object()
 
@@ -121,7 +121,7 @@ class Compiler:
         return value
 
     def bind(self, definition, target, parameters, values=None):
-        from ..catalog.diagnostics import diagnostic_contract
+        from stratbox.actions.catalog.diagnostics import diagnostic_contract
         record = _record(self.domains, target)
         specification, _ = resolve_specialization(definition, record)
         contract = self.snapshot.contract_for(definition.id).diagnostic_contract
@@ -154,7 +154,7 @@ class Compiler:
                 raise StratboxValueError('graph.definition_cycle', context={'subject': identifier})
             if ancestry.count(identifier) > limit:
                 raise StratboxValueError('recipe.bound_exceeded')
-        from .recipes import resolve_recipe
+        from stratbox.actions.preparation.recipes import resolve_recipe
         record=_record(self.domains,target)
         missing = {name for name, port in definition.inputs.items() if port.required} - values.keys()
         if missing:
@@ -191,7 +191,7 @@ class Compiler:
                                      specification=specification)
         # Supplied entrances must fulfill the actual output being substituted,
         # including its source and acceptance evidence, before cutting a step.
-        from .binding import preserve_port_contract
+        from stratbox.actions.preparation.binding import preserve_port_contract
         steps = {step.step_id: step for step in definition.body.steps}
         for name, reference in definition.entrances.items():
             if name not in values:
@@ -376,7 +376,7 @@ class Compiler:
         children=tuple(local_scopes)
         def roots_tasks(names):
             return tuple(sorted(set().union(*(_refs(v) for name in names for v in results.get(name,{}).values()))))
-        from ..plan.contracts import scope_contract
+        from stratbox.actions.plan.contracts import scope_contract
         output_contracts = {name:definition.outputs[name] for name in selected}
         diagnostic = scope_contract(definition, prefix, self.tasks[initial_tasks:],
             self.scopes[initial_scopes:], output_contracts, self.snapshot.errors)
@@ -396,10 +396,10 @@ class Compiler:
 
 def prepare(action, *, inputs=None, parameters=None, target=None, outputs=None, catalog=None,
             domains=None, snapshot=None, build_identity=None, constraints=None, anchor=None):
-    from .intent import ActionIntent, normalize_intent, request_from_intent
-    from ..catalog.assembly import catalog_snapshot
-    from ..model.invocation import ExecutionConstraints
-    from ..plan.seal import seal_plan
+    from stratbox.actions.preparation.intent import ActionIntent, normalize_intent, request_from_intent
+    from stratbox.actions.catalog.assembly import catalog_snapshot
+    from stratbox.actions.model.invocation import ExecutionConstraints
+    from stratbox.actions.plan.seal import seal_plan
     if isinstance(action, (InvocationRequest, ActionIntent)):
         if any(value is not None for value in (inputs, parameters, target, outputs, constraints, anchor)):
             raise StratboxValueError('invocation.request_arguments_conflict')

@@ -6,8 +6,8 @@ Importing this package performs no provider discovery.
 from importlib import import_module
 
 _SYMBOLS = {
-    "Providers": "providers", "RuntimeProviderError": "providers",
-    "local_providers": "providers", "active_providers": "providers",
+    "Providers": "bundle", "RuntimeProviderError": "discovery",
+    "local_providers": "providers", "active_providers": "discovery",
     "default_filestore": "providers", "default_secrets": "providers",
     "CapabilityRequirement": "capabilities", "ProviderBinding": "capabilities",
     "ProviderSelection": "capabilities",

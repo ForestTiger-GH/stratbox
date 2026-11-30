@@ -8,6 +8,8 @@ from stratbox.shared.data.materials.acquisition import RequestSpec
 from stratbox.shared.data.materials.acquisition import FetchEvidence
 from stratbox.actions.commands._contracts import C, P, READABLE, RetainedRepresentation
 
+from stratbox.actions.model.binding import LogicalOutputPolicy
+
 DEFINITION = C(
     'command.material.fetch',
     {'request': P('request', RequestSpec), 'retained': P('retained', RetainedRepresentation, required=False)},
@@ -28,6 +30,8 @@ DEFINITION = C(
     carrier_output=CarrierOutputPolicy(buffered_value_types=(Material, IdentifiedMaterial)),
     data_stages={'material': 'raw'},
     action_stage='acquire',
+    logical_output=LogicalOutputPolicy('acquisition', 'request', ('material',), 'request', 'acquisition', ignore_settings=True, ignore_target=True,
+        neutral_parameters=('source_id', 'series_id', 'issue_id', 'asset_id', 'issue', 'as_of', 'target')),
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

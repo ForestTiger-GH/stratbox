@@ -101,8 +101,8 @@ def resolve_material_semantics(value, *, max_depth=32, required=True):
     from stratbox.shared.data.workbook_cells import WorkbookCells
     from stratbox.shared.data.products import EncodedProduct
     from stratbox.shared.evidence import AcquisitionReceipt
-    from .carriers import Material, ImmutableMaterialRef, StagedMaterialRef
-    from .acquisition import RetainedRepresentation, FetchEvidence, ReadEvidence
+    from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef, StagedMaterialRef
+    from stratbox.shared.data.materials.acquisition import RetainedRepresentation, FetchEvidence, ReadEvidence
     if type(max_depth) is not int or not 1 <= max_depth <= 128:
         raise StratboxValueError("material.wrapper_limit_invalid")
     seen, claims, uses, acquisition, expected = set(), [], [], [], []

@@ -8,7 +8,7 @@ import json
 from types import MappingProxyType
 from uuid import uuid4
 
-from .contracts import ErrorRef, RetryAdvice, Severity
+from stratbox.shared.errors.contracts import ErrorRef, RetryAdvice, Severity
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,7 +140,7 @@ class DiagnosticBuffer(Sequence):
             if self._factory is None: raise TypeError("Diagnostic buffers require typed occurrences")
             occurrence = self._factory(occurrence)
         if self.seen_id(occurrence.diagnostic_id): return occurrence
-        from .projection import diagnostic_view
+        from stratbox.shared.errors.projection import diagnostic_view
         size = len(json.dumps(diagnostic_view(occurrence),ensure_ascii=True).encode())
         destination = self._emergency if emergency else self._values
         limit = self.emergency_capacity if emergency else self.capacity

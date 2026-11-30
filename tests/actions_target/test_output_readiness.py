@@ -9,7 +9,8 @@ from stratbox.actions.model import (
     GraphBody, Call, InputRef, OutputRef, AcceptanceContract, SemanticPredicate,
 )
 from stratbox.actions.preparation import prepare
-from stratbox.core.execution.service import ExecutionService, ExecutionSettings
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.contracts import ExecutionSettings
 
 CONSUMED=Event()
 RELEASE=Event()

@@ -16,7 +16,7 @@ from pathlib import Path
 import re
 
 from stratbox.actions.model.targets import SeriesTarget
-from stratbox.core.execution.effect_state import FileEffectState
+from stratbox.core.effects.state import FileEffectState
 from stratbox.core.observability.journal import FileJournal
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import SQLiteSourceState

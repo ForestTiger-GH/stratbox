@@ -7,8 +7,8 @@ from threading import RLock
 
 from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.processing import RetainedOutput, SourceObservation, SourceStateSnapshot, StateProjectionCheckpoint
-from .ports import normalize_keys, matches, validate_page, next_checkpoint, record_id, current_key, current_order, detached, linked_output
-from .errors import SourceStateCapacityExceeded
+from stratbox.core.storage.source_state.ports import normalize_keys, matches, validate_page, next_checkpoint, record_id, current_key, current_order, detached, linked_output
+from stratbox.core.storage.source_state.errors import SourceStateCapacityExceeded
 
 
 class MemorySourceState:

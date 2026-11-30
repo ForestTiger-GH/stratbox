@@ -68,6 +68,12 @@ def check_source(root: Path = PACKAGE) -> list[str]:
                 reason = 'domain cannot depend on application facade'
             if reason:
                 errors.append(f'{path.relative_to(ROOT)}:{line}: {reason}: {module}')
+    if root == PACKAGE:
+        if __package__:
+            from .qualification_wave_ii import check_functional_boundaries
+        else:
+            from qualification_wave_ii import check_functional_boundaries
+        errors.extend(check_functional_boundaries(ROOT))
     return errors
 
 

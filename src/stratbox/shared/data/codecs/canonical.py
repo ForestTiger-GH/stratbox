@@ -7,7 +7,7 @@ from decimal import Decimal
 from enum import Enum
 import json
 
-from .schema import VALUE_SCHEMA, CodecError, semantic_type_id, semantic_schema
+from stratbox.shared.data.codecs.schema import VALUE_SCHEMA, CodecError, semantic_type_id, semantic_schema
 
 
 def canonical_tree(value, *, max_nodes=10_000_000, max_depth=128):
@@ -51,15 +51,15 @@ def _node(value, encode):
     if type(value).__module__.startswith("pandas") and type(value).__name__ in {"NAType", "NaTType"}:
         return {"missing_scalar": type(value).__name__}
     if type(value).__module__.startswith("pandas") and type(value).__name__ == "Timestamp":
-        from .frames import _temporal_value
+        from stratbox.shared.data.codecs.frames import _temporal_value
         return {"pandas_timestamp": _temporal_value(value)}
     if type(value).__module__.startswith("pandas") and type(value).__name__ == "Timedelta":
         return {"pandas_timedelta_ns": str(value.value)}
     if isinstance(value, datetime):
-        from .frames import _temporal_value
+        from stratbox.shared.data.codecs.frames import _temporal_value
         return {"datetime": _temporal_value(value)}
     if isinstance(value, time):
-        from .frames import _temporal_value
+        from stratbox.shared.data.codecs.frames import _temporal_value
         return {"time": _temporal_value(value)}
     if isinstance(value, date):
         return {"date": value.isoformat()}
@@ -75,7 +75,7 @@ def _node(value, encode):
         if type(value).__name__ in {"NAType", "NaTType"}:
             return {"missing_scalar": type(value).__name__}
         if hasattr(value, "columns") and hasattr(value, "itertuples"):
-            from .frames import _atom, _axis_value, _dtype_value, _frame_rows
+            from stratbox.shared.data.codecs.frames import _atom, _axis_value, _dtype_value, _frame_rows
             return {"dataframe": {"columns": _axis_value(value.columns),
                 "index": _axis_value(value.index), "dtypes": [_dtype_value(x) for x in value.dtypes],
                 "rows": [[_atom(item) for item in row] for row in _frame_rows(value)]}}

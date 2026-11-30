@@ -1,7 +1,7 @@
 """The explicit Bank of Russia catalog: source facts, methods and numerical purposes."""
 from types import MappingProxyType
 from stratbox.actions.model.domains import DomainSpec
-from .errors import DEFINITIONS as _ERRORS
+from stratbox.domains.cbr.errors import DEFINITIONS as _ERRORS
 from stratbox.domains.cbr.common.access import CBR_ACCESS
 from stratbox.domains.cbr.calculations.sors import SORS
 from stratbox.domains.cbr.calculations.sors.catalog import SORS_WORKBOOK, SORS_CROSSWALK

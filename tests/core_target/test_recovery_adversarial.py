@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from stratbox.core.commands._storage import _provider_scope
-from stratbox.core.execution.service import EffectReceipt
-from stratbox.core.execution.effect_state import FileEffectState
+from stratbox.core.materials.references import provider_scope as _provider_scope
+from stratbox.core.effects.contracts import EffectReceipt
+from stratbox.core.effects.state import FileEffectState
 from stratbox.core.recovery import restore_recovery_artifacts, restore_recovery_package
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk.profile import LocalProfile, PersistentLimits
@@ -210,7 +210,8 @@ def test_malformed_restore_commit_acknowledgement_stays_unknown(tmp_path):
 
 
 def test_restore_preserves_a_typed_evidence_rejection(tmp_path, monkeypatch):
-    from stratbox.core.execution import effect_evidence
+    from stratbox.core.effects import evidence as effect_evidence
+    from stratbox.core.effects.contracts import EvidenceAdmission
     from stratbox.shared.errors import StratboxError
     with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files') as profile:
         reference, _ = _retention(profile)
@@ -218,7 +219,7 @@ def test_restore_preserves_a_typed_evidence_rejection(tmp_path, monkeypatch):
         profile.export_recovery(tmp_path / 'backup')
     (tmp_path / 'files' / reference.location).unlink()
     monkeypatch.setattr(effect_evidence,'admit_evidence',lambda *args,**kwargs:
-        effect_evidence.EvidenceAdmission('conflict',finding='effect.evidence_intent_conflict'))
+        EvidenceAdmission('conflict',finding='effect.evidence_intent_conflict'))
     with pytest.raises(StratboxError) as failure:
         restore_recovery_artifacts(tmp_path / 'backup',providers=providers,
             state_directory=tmp_path / 'repair-ledger',occurrence_id='repair-one')
@@ -363,7 +364,7 @@ def test_restored_post_cut_snapshot_uses_the_verified_dataset_roles(tmp_path):
 
 
 def test_successful_restore_removes_temporary_authority_checkpoints(tmp_path, monkeypatch):
-    from stratbox.core.recovery import packages
+    from stratbox.core.recovery import verification as packages
     package = tmp_path / 'backup'
     with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files') as profile:
         profile.export_recovery(package)

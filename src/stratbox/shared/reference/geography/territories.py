@@ -14,7 +14,7 @@ from stratbox.shared.identity import canonical_manifest_bytes
 import json
 from stratbox.shared.evidence import UsedInputReceipt
 from stratbox.shared.identity import ByteIdentity
-from .models import GEOGRAPHY_KINDS
+from stratbox.shared.reference.geography.models import GEOGRAPHY_KINDS
 
 @dataclass(frozen=True, slots=True)
 class TerritoryUnit:

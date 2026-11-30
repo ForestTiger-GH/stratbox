@@ -1,5 +1,5 @@
 """Source, numerical and physical values independent of execution ownership."""
-from .observations import MetricRef, Observation, PeriodRef, SubjectRef, ValueStatus
+from stratbox.shared.data.observations import MetricRef, Observation, PeriodRef, SubjectRef, ValueStatus
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.attribution import IdentifiedMaterial, SourceClaim
 from stratbox.shared.data.materials.acquisition import RequestSpec, FetchEvidence

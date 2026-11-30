@@ -16,7 +16,7 @@ from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
-from .kep2 import numeric_token
+from stratbox.domains.rosstat.methods.kep2 import numeric_token
 
 
 @dataclass(frozen=True)

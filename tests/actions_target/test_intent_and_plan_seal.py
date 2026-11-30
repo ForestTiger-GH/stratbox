@@ -11,7 +11,7 @@ from stratbox.actions.model.parameters import ParameterContract
 from stratbox.actions.model.invocation import ExecutionConstraints
 from stratbox.actions.plan.seal import seal_plan, verify_plan
 from stratbox.actions.preparation.requests import InvocationRequest
-from stratbox.core.execution.service import ExecutionFailure
+from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.sdk import StrategyBox
 
 

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from stratbox.core.execution.errors import normalize_exception
+from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.core.formats import docx, images, pptx
 from stratbox.core.runtime import dependencies
 from stratbox.sdk import StrategyBox

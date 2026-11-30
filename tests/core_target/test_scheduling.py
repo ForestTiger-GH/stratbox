@@ -7,9 +7,11 @@ from time import monotonic, sleep
 
 import pytest
 
-from stratbox.actions.model import MethodRef, PortContract, ReuseContract
+from stratbox.actions.model import LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef
-from stratbox.core.execution.service import ExecutionFailure, ExecutionService, ExecutionSettings
+from stratbox.shared.errors.failures import ExecutionFailure
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
 from stratbox.core.observability.journal.stream import MemoryJournal
 from stratbox.shared.data.materials.carriers import Material
@@ -106,7 +108,7 @@ def eventually(predicate, seconds=2):
 
 
 def wait_ticket(handle, task_id):
-    return handle._run.tasks[task_id].wait_ticket
+    return handle.snapshot()['waiting_tickets'].get(task_id)
 
 
 def facts(service, run_id=None):
@@ -347,13 +349,13 @@ def test_completed_reuse_has_its_own_owner_after_a_callers_result_is_closed():
         first = service.run(request, timeout=2)
         assert first.output() == 7 and state.calls == 1
         first.close()
-        assert service._retained_bytes == 0 and service._cache_bytes > 0
+        assert service._coordinator.work.retained_bytes == 0 and service._coordinator.work.cache_bytes > 0
         second = service.run(request, timeout=2)
         assert second.output() == 7 and state.calls == 1
         assert any(fact.kind == "work.reused" for fact in facts(service, second.run_id))
         second.close()
-        assert service._retained_bytes == 0 and service._cache_bytes > 0
-    assert service._cache_bytes == 0
+        assert service._coordinator.work.retained_bytes == 0 and service._coordinator.work.cache_bytes > 0
+    assert service._coordinator.work.cache_bytes == 0
 
 
 def test_invalid_resource_claim_is_rejected_without_mutating_existing_runs_or_facts():
@@ -362,12 +364,12 @@ def test_invalid_resource_claim_is_rejected_without_mutating_existing_runs_or_fa
         try:
             active = service.submit(one("active"))
             assert state.entered.wait(2)
-            before_runs = tuple(service._runs)
+            before_runs = tuple(service._coordinator._runs)
             before_facts = tuple(facts(service))
             invalid = one("impossible", method="echo", resources={"cpu": 999})
             with pytest.raises(ExecutionFailure, match="impossible_claim"):
                 service.submit(invalid)
-            assert tuple(service._runs) == before_runs
+            assert tuple(service._coordinator._runs) == before_runs
             assert tuple(facts(service)) == before_facts
         finally:
             state.release.set()
@@ -383,7 +385,7 @@ def test_full_journal_fails_boundedly_and_does_not_leak_a_worker_reservation():
         assert 'execution.coordinator_failed' in result.diagnostic_codes
         assert [fact.kind for fact in journal.read(limit=2)] == ["run.admitted", "run.started"]
         assert ORDER == []
-        assert all(amount == 0 for amount in service._used.values())
+        assert all(amount == 0 for amount in service._coordinator.scheduler.used.values())
         assert service.value_statistics()['working_bytes'] == 0
 
 
@@ -393,7 +395,7 @@ def test_full_journal_rejects_admission_without_adding_an_unreported_run():
     with ExecutionService(settings=ExecutionSettings(max_workers=1), journal=journal) as service:
         with pytest.raises(RuntimeError, match="journal.capacity_exhausted"):
             service.submit(one("unreported", method="echo"))
-        assert not service._runs and not service._order
+        assert not service._coordinator._runs and not service._coordinator._order
         assert [fact.kind for fact in journal.read(limit=1)] == ["retained.fact"]
         assert ORDER == []
 
@@ -414,7 +416,8 @@ def http_plan(request):
         {"request": PortContract("request", RequestSpec)}, {"material": PortContract("material", Material),
         "evidence": PortContract("evidence"),"request":PortContract("request",RequestSpec)}, resources={"network": 1}, effects=frozenset({"network.read"}),
         required_providers=frozenset({"http"}),
-        reuse=ReuseContract(deterministic=False, completed=False, observation_scoped=True))
+        reuse=ReuseContract(deterministic=False, completed=False, observation_scoped=True),
+        logical_output=LogicalOutputPolicy('acquisition', 'request', ('material',), 'request', 'acquisition', ignore_settings=True))
     return plan((CommandTask("fetch", work, {"request": request}),), {"material": ValueRef("fetch", "material")})
 
 
@@ -438,8 +441,8 @@ def test_shared_http_has_one_physical_transfer_and_budget_charge_with_distinct_c
         assert left.output("material").source_id == "source.A"
         assert right.output("material").source_id == "source.B"
         assert provider.calls == 1
-        assert sum(handle._run.meter.used("requests") for handle in (first, second)) == 1
-        assert sum(handle._run.meter.used("wire_bytes") for handle in (first, second)) == len(data)
+        assert sum(handle.snapshot()['resources'].get('requests', 0) for handle in (first, second)) == 1
+        assert sum(handle.snapshot()['resources'].get('wire_bytes', 0) for handle in (first, second)) == len(data)
 
 
 def test_response_over_byte_limit_is_never_admitted_as_partial_material():

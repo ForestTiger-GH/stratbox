@@ -3,8 +3,8 @@ from stratbox.domains.rosstat._error_contracts import METHODS_MATERIALS_IDENTIFY
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, SeriesSpec
 from stratbox.actions.model.methods import MethodRef
-from ..common.publications import REGIONS
-from ..methods.types import TableRules
+from stratbox.domains.rosstat.common.publications import REGIONS
+from stratbox.domains.rosstat.methods.types import TableRules
 
 RULES = TableRules('rosstat.socioeconomic_regions.industrial_production', 'rosstat.socioeconomic_regions', 'regional_industry')
 REGIONAL_INDUSTRY = SeriesSpec(id='rosstat.socioeconomic_regions.industrial_production', publication=REGIONS,

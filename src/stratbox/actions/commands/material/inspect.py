@@ -4,6 +4,8 @@ from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.actions.commands._contracts import C, MaterialInspection, P, READABLE
 
+from stratbox.actions.model.binding import LogicalOutputPolicy
+
 DEFINITION = C(
     'command.material.inspect',
     {'material': READABLE},
@@ -17,6 +19,7 @@ DEFINITION = C(
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'inspection': 'inspection'},
     action_stage='inspect',
+    logical_output=LogicalOutputPolicy(authority='inspection'),
     direct_errors=(
         ErrorRef('archive.directory_geometry_invalid'),
         ErrorRef('archive.invalid_zip'),

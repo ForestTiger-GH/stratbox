@@ -13,8 +13,8 @@ import re
 
 from stratbox.shared.data.coverage import SnapshotCoverage, CoverageDimension
 from stratbox.shared.identity import canonical_manifest_bytes
-from .types import Kep2Settings, SourceTable, RowDecision, SectionEvidence, SourceValue
-from ..common.kep2 import KEP2_INDICATORS, KEP2_MEASURES, KEP2_RULES_ID
+from stratbox.domains.rosstat.methods.types import Kep2Settings, SourceTable, RowDecision, SectionEvidence, SourceValue
+from stratbox.domains.rosstat.common.kep2 import KEP2_INDICATORS, KEP2_MEASURES, KEP2_RULES_ID
 
 
 class Kep2Error(StratboxValueError):

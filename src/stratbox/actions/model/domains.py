@@ -3,10 +3,10 @@ from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field, replace
 from datetime import date
 from collections.abc import Mapping
-from .immutable import freeze
-from .methods import MethodRef
-from .parameters import ParameterContract
-from .binding import SourceBindingPolicy
+from stratbox.actions.model.immutable import freeze
+from stratbox.actions.model.methods import MethodRef
+from stratbox.actions.model.parameters import ParameterContract
+from stratbox.actions.model.binding import SourceBindingPolicy
 
 @dataclass(frozen=True, slots=True)
 class Applicability:

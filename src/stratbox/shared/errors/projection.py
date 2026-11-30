@@ -1,5 +1,5 @@
 """Explicit bounded wire views; no reflection over runtime object graphs."""
-from .contracts import DisclosurePolicy
+from stratbox.shared.errors.contracts import DisclosurePolicy
 
 
 def diagnostic_view(value):

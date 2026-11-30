@@ -7,7 +7,8 @@ from stratbox.actions.model import MethodRef, PortContract
 from stratbox.actions.plan.models import (BoundCommand, CommandTask, MapTask, PreparedPlan,
     TemplateInput, ValueRef)
 from stratbox.actions.plan.seal import seal_plan, verify_plan, verify_seal
-from stratbox.core.execution.service import ExecutionFailure, ExecutionService
+from stratbox.shared.errors.failures import ExecutionFailure
+from stratbox.core.execution.service import ExecutionService
 from stratbox.shared.errors import DiagnosticContract, ErrorRef
 
 

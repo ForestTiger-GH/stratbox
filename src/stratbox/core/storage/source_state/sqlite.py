@@ -10,9 +10,9 @@ from threading import RLock
 from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.data.processing import RetainedOutput, SourceObservation, SourceStateSnapshot, StateProjectionCheckpoint
-from .ports import normalize_keys, validate_page, next_checkpoint, record_id, current_key, current_order, linked_output
-from .sqlite_retention import SQLiteRetention
-from .errors import SourceStateCapacityExceeded
+from stratbox.core.storage.source_state.ports import normalize_keys, validate_page, next_checkpoint, record_id, current_key, current_order, linked_output
+from stratbox.core.storage.source_state.sqlite_retention import SQLiteRetention
+from stratbox.core.storage.source_state.errors import SourceStateCapacityExceeded
 from stratbox.core.storage.schema import validate_sqlite_schema, claim_sqlite_schema
 
 

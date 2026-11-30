@@ -271,7 +271,7 @@ def value_encode(inputs, settings, context):
 
 
 def value_decode(inputs, settings, context):
-    from stratbox.core.commands._physical import bounded_material_bytes
+    from stratbox.core.materials.access import bounded_material_bytes
     data = bounded_material_bytes(inputs["representation"], context,
         max_bytes=_option(settings, context, "max_materialized_bytes", 32 * 1024 * 1024))
     return {"value": decode(data, max_bytes=_option(settings, context, "max_bytes", 256 * 1024 * 1024),

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from types import MappingProxyType
 
-from .contracts import ErrorDefinition, ErrorRef
+from stratbox.shared.errors.contracts import ErrorDefinition, ErrorRef
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -72,11 +72,11 @@ class ErrorCatalog(Mapping):
         return refs
 
     def describe(self, ref):
-        from .projection import error_definition_view
+        from stratbox.shared.errors.projection import error_definition_view
         return error_definition_view(self[ref])
 
 
 @lru_cache(maxsize=1)
 def standard_error_catalog():
-    from .definitions import DEFINITIONS
+    from stratbox.shared.errors.definitions import DEFINITIONS
     return ErrorCatalog(DEFINITIONS)

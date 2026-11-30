@@ -1,0 +1,123 @@
+"""Functional boundaries include indirect imports and lexical context aliases."""
+from pathlib import Path
+
+from scripts.qualification_wave_ii import inspect_source, strongly_connected
+
+
+def fixture(tmp_path, files):
+    root = tmp_path / 'src' / 'stratbox'
+    for owner in ('actions', 'core', 'domains', 'shared', 'sdk'):
+        path = root / owner / '__init__.py'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('')
+    for name, source in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(source)
+    return inspect_source(tmp_path)
+
+
+def test_relative_local_and_aliased_dynamic_imports_cannot_bypass_owner_boundaries(tmp_path):
+    report = fixture(tmp_path, {
+        'core/materials/__init__.py': '',
+        'core/commands/__init__.py': '',
+        'core/commands/decoding.py': 'def decode(): pass\n',
+        'core/materials/access.py': '''
+from importlib import import_module as load
+def open_material():
+    from ..commands.decoding import decode
+    return load('stratbox.core.commands.decoding')
+''',
+    })
+    rejected = [row for row in report['violations'] if row['reason'] == 'functional owner imports a command adapter']
+    assert {row['kind'] for row in rejected} == {'relative', 'dynamic_literal'}
+    assert all(row['scope'] == 'open_material' for row in rejected)
+
+
+def test_broad_context_access_is_rejected_through_name_aliases_and_getattr(tmp_path):
+    report = fixture(tmp_path, {'core/commands/run.py': '''
+def invoke(context):
+    c = context
+    state = c.service._accepted
+    return getattr(c, 'run'), context.run_id, context.task_id
+'''})
+    rejected = [row for row in report['violations'] if 'execution context' in row['reason']]
+    assert {row['attribute'] for row in rejected} == {'service', 'run'}
+    assert not any(row.get('attribute') in {'run_id', 'task_id'} for row in rejected)
+
+
+def test_context_class_cannot_hide_full_service_behind_private_field(tmp_path):
+    report = fixture(tmp_path, {'core/execution/context.py': '''
+class CommandContext:
+    def __init__(self, service):
+        self._service = service
+'''})
+    assert any(row['reason'] == 'CommandContext retains broad execution state' for row in report['violations'])
+
+
+def test_annotated_context_aliases_and_dictionary_access_are_rejected(tmp_path):
+    report = fixture(tmp_path, {'domains/sample/methods.py': '''
+def invoke(capabilities: CommandContext):
+    alias: object = capabilities
+    return vars(alias)['service'], alias.__dict__, capabilities.task
+'''})
+    rejected = [row for row in report['violations'] if 'execution context' in row['reason']]
+    assert {row['attribute'] for row in rejected} == {'__dict__', 'task'}
+    assert any(row.get('kind') == 'vars' for row in rejected)
+
+
+def test_dataclass_state_fields_remain_in_the_owner_inventory(tmp_path):
+    report = fixture(tmp_path, {'core/execution/coordinator/state.py': '''
+class Run:
+    status: str = 'pending'
+    tasks: dict
+    def __init__(self):
+        self.condition = object()
+'''})
+    state = next(row for row in report['symbols'] if row['locator'].endswith(':Run'))
+    assert state['assigned_fields'] == ['condition']
+    assert state['declared_fields'] == [
+        {'name': 'status', 'annotation': 'str', 'default': "'pending'"},
+        {'name': 'tasks', 'annotation': 'dict', 'default': None},
+    ]
+
+
+def test_action_ids_are_allowed_as_fact_data_but_not_executor_dispatch(tmp_path):
+    report = fixture(tmp_path, {'core/execution/runner.py': '''
+def run(command, journal):
+    journal.append({'source': 'command.material.fetch'})
+    if command.id == 'command.material.fetch':
+        return 1
+    return 2
+'''})
+    assert report['action_dispatch']
+    assert all(row['action_ids'] == ['command.material.fetch'] for row in report['action_dispatch'])
+    assert not any('journal.append' in row['expression'] for row in report['action_dispatch'])
+
+
+def test_thread_pool_import_alias_is_counted_and_functional_owner_pool_rejected(tmp_path):
+    report = fixture(tmp_path, {'core/publication/artifacts.py': '''
+from concurrent.futures import ThreadPoolExecutor as Pool
+pool = Pool(2)
+'''})
+    assert len(report['executor_sites']) == 1
+    assert report['executor_sites'][0]['kind'] == 'ThreadPoolExecutor'
+    assert any(row['reason'] == 'exactly one execution worker pool is required' for row in report['violations'])
+
+
+def test_only_real_module_cycles_are_reported():
+    assert strongly_connected({'a': {'b'}, 'b': {'c'}, 'c': {'a'}, 'd': {'a'}}) == [['a', 'b', 'c']]
+    assert strongly_connected({'a.read': {'b.read'}, 'b.write': {'a.write'}}) == []
+
+
+def test_plan_comparison_keeps_logical_policy_and_method_authority_changes_visible():
+    from scripts.compare_prepared_plans import differences, normalized
+    before = {'type': 'BoundCommand', 'logical_output': {'kind': 'preserve'}, 'qualified_method': False}
+    after = {'type': 'BoundCommand', 'logical_output': {'kind': 'acquisition'}, 'qualified_method': True}
+    delta = differences(normalized(before, compact=True), normalized(after, compact=True))
+    assert {item['path'] for item in delta} == {'/logical_output/kind', '/qualified_method'}
+
+
+def test_functional_core_has_no_forbidden_implementation_boundaries():
+    report = inspect_source(Path(__file__).resolve().parents[2])
+    assert report['violations'] == []

@@ -25,7 +25,7 @@ from stratbox import __version__
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
 from stratbox.core.observability.journal.stream import FileJournal
 from stratbox.core.recovery import restore_recovery_package, validate_recovery_package
-from stratbox.core.storage.readable import scan_identity
+from stratbox.core.storage.streams import scan_identity
 from stratbox.sdk import LocalProfile, PersistentLimits
 from stratbox.shared.data.materials.acquisition import RetainedRepresentation
 from stratbox.shared.identity import ByteIdentity

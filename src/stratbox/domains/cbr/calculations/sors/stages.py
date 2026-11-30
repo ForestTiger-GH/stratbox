@@ -368,7 +368,7 @@ def constraints_build(inputs, settings, context):
 
 
 def _check_build(inputs):
-    from .fingerprints import implementation_fingerprint
+    from stratbox.domains.cbr.calculations.sors.fingerprints import implementation_fingerprint
     if inputs.implementation != implementation_fingerprint():
         raise StratboxValueError("sors.retained_model_build_mismatch")
 

@@ -2,7 +2,7 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
-    ErrorDefinition('execution.admission_denied', ErrorCategory.EXECUTION, 'Admission denied', 'The prepared work was denied by execution admission; no scheduled task has authority to start under that decision.', 'stratbox.core.execution.admission'),
+    ErrorDefinition('execution.admission_denied', ErrorCategory.EXECUTION, 'Admission denied', 'The prepared work was denied by execution admission; no scheduled task has authority to start under that decision.', 'stratbox.core.execution.admission.plans'),
     ErrorDefinition('execution.admission_paused', ErrorCategory.EXECUTION, 'Admission paused', 'The admission paused condition is established by ExecutionService._check_accepting when self._admission_pauses.', 'stratbox.core.execution.service', context_schema={'subject': ContextField('reference')}),
     ErrorDefinition('execution.binding_conflict', ErrorCategory.EXECUTION, 'Binding conflict', 'The selected runtime binding differs from the immutable plan or its admitted execution requirements.', 'stratbox.core.runtime.binding'),
     ErrorDefinition('execution.cancelled', ErrorCategory.EXECUTION, 'Cancelled', 'The cancelled condition is established by ExecutionService._instantiate when run.cancel.is_set() or run.tasks[parent_task].cancelled.', 'stratbox.core.execution.service', context_schema={'subject': ContextField('reference')}),

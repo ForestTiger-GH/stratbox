@@ -3,7 +3,7 @@
 No defaults are injected here: method settings retain their declared fallback
 precedence. Caller defaults belong to the individual ActionDefinition.
 """
-from .parameters import ParameterContract
+from stratbox.actions.model.parameters import ParameterContract
 
 _CONTRACTS = {
     'actions': ParameterContract(object, nullable=True, role='configuration', description='Typed actions configuration owned by the selected method.'),

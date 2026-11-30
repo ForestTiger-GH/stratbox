@@ -17,7 +17,7 @@ from stratbox.core.formats.xml import parse_xml
 from stratbox.core.runtime.dependencies import require_extra
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.errors import StratboxError
-from .workbook_input import WorkbookError, workbook_profile_stream
+from stratbox.core.formats.spreadsheets.workbook_input import WorkbookError, workbook_profile_stream
 
 _NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 _REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"

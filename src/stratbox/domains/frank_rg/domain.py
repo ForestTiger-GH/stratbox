@@ -1,12 +1,12 @@
 """The single immutable Frank RG domain catalog; no operation generation."""
 from stratbox.actions.model.domains import DomainSpec
-from .errors import DEFINITIONS as _ERRORS
-from .common.delivery import DELIVERED_REPORTS
-from .common.recognition import RULES
-from .series.express import (FRG_EXPRESS_ISSUANCE, FRG_EXPRESS_ISSUANCE_CARDS, FRG_EXPRESS_ISSUANCE_WEEKLY, FRG_EXPRESS_PASSIVES, FRG_EXPRESS_PORTFOLIOS)
-from .series.rbm import (FRG_RBM_PORTFOLIOS_Q, FRG_RBM_VOLUMES_CARDS_Q, FRG_RBM_VOLUMES_Q)
-from .series.regional import (FRG_REGIONAL_ISSUANCE, FRG_REGIONAL_ISSUANCE_CARDS, FRG_REGIONAL_ISSUANCE_MORTGAGE, FRG_REGIONAL_PORTFOLIOS, FRG_REGIONAL_PORTFOLIOS_MORTGAGE)
-from .series.special import (FRG_SPECIAL_MORTGAGE_REFINANCING)
+from stratbox.domains.frank_rg.errors import DEFINITIONS as _ERRORS
+from stratbox.domains.frank_rg.common.delivery import DELIVERED_REPORTS
+from stratbox.domains.frank_rg.common.recognition import RULES
+from stratbox.domains.frank_rg.series.express import FRG_EXPRESS_ISSUANCE, FRG_EXPRESS_ISSUANCE_CARDS, FRG_EXPRESS_ISSUANCE_WEEKLY, FRG_EXPRESS_PASSIVES, FRG_EXPRESS_PORTFOLIOS
+from stratbox.domains.frank_rg.series.rbm import FRG_RBM_PORTFOLIOS_Q, FRG_RBM_VOLUMES_CARDS_Q, FRG_RBM_VOLUMES_Q
+from stratbox.domains.frank_rg.series.regional import FRG_REGIONAL_ISSUANCE, FRG_REGIONAL_ISSUANCE_CARDS, FRG_REGIONAL_ISSUANCE_MORTGAGE, FRG_REGIONAL_PORTFOLIOS, FRG_REGIONAL_PORTFOLIOS_MORTGAGE
+from stratbox.domains.frank_rg.series.special import FRG_SPECIAL_MORTGAGE_REFINANCING
 
 DOMAIN = DomainSpec(id="frank_rg",
     common={"publications": {DELIVERED_REPORTS.id: DELIVERED_REPORTS}, "name_rules": RULES,

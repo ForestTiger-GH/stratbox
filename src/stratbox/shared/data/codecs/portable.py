@@ -3,9 +3,9 @@ from stratbox.shared.errors import StratboxValueError
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
-from .canonical import canonical_tree
-from .registry import standard_type_registry
-from .schema import VALUE_SCHEMA, CodecError
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.registry import standard_type_registry
+from stratbox.shared.data.codecs.schema import VALUE_SCHEMA, CodecError
 
 
 def _payload(tree):
@@ -101,14 +101,14 @@ def restore_tree(value, *, admitted_types=None, max_nodes=10_000_000, max_depth=
         if set(item) == {"set"}: return frozenset(child(x) for x in item["set"])
         if set(item) == {"date"}: return date.fromisoformat(item["date"])
         if set(item) == {"datetime"}:
-            from .frames import _temporal_from
+            from stratbox.shared.data.codecs.frames import _temporal_from
             return _temporal_from(item["datetime"], kind="datetime")
         if set(item) == {"time"}:
-            from .frames import _temporal_from
+            from stratbox.shared.data.codecs.frames import _temporal_from
             return _temporal_from(item["time"], kind="time")
         if set(item) == {"timedelta"}: return timedelta(days=item["timedelta"][0], seconds=item["timedelta"][1], microseconds=item["timedelta"][2])
         if set(item) == {"pandas_timestamp"}:
-            from .frames import _temporal_from
+            from stratbox.shared.data.codecs.frames import _temporal_from
             return _temporal_from(item["pandas_timestamp"], kind="timestamp")
         if set(item) == {"pandas_timedelta_ns"}:
             import pandas as pd
@@ -163,7 +163,7 @@ def restore_tree(value, *, admitted_types=None, max_nodes=10_000_000, max_depth=
             return result
         if set(item) == {"dataframe"}:
             import pandas as pd
-            from .frames import _unatom, _axis_from, _dtype_from
+            from stratbox.shared.data.codecs.frames import _unatom, _axis_from, _dtype_from
             frame = item["dataframe"]
             if not isinstance(frame, dict) or set(frame) != {"columns", "index", "dtypes", "rows"}:
                 raise StratboxValueError("dataframe.descriptor_invalid")

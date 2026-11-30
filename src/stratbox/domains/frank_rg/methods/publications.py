@@ -11,9 +11,8 @@ from stratbox.shared.data.publications import AssetSelection, PublicationAsset, 
 from stratbox.shared.data.materials.attribution import IdentifiedMaterial, SourceClaim
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.codecs.identity import fingerprint
-from ..common.naming import (_canonical_period, _date_period, _matches, _supplier_name,
-    _week_period, canonical_filename, normalize_file_name, normalize_label_text)
-from ..common.recognition import RULES
+from stratbox.domains.frank_rg.common.naming import _canonical_period, _date_period, _matches, _supplier_name, _week_period, canonical_filename, normalize_file_name, normalize_label_text
+from stratbox.domains.frank_rg.common.recognition import RULES
 
 
 @dataclass(frozen=True)
@@ -218,7 +217,7 @@ def assess(inputs, settings, context):
     for value in (evidence, baseline):
         if isinstance(value, materials) and settings.source_id and value.source_id not in {None, settings.source_id}:
             raise StratboxValueError("frg.source_comparison_conflict")
-    from stratbox.core.commands.publications import retained_validation_assessment
+    from stratbox.core.processing.availability import retained_validation_assessment
     retained = retained_validation_assessment(inputs, context)
     if retained is not None:
         return retained

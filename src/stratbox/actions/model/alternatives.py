@@ -1,7 +1,7 @@
 """Conservative port declarations for finite, authored recipe alternatives."""
 from dataclasses import replace
 
-from .contracts import PortContract
+from stratbox.actions.model.contracts import PortContract
 
 
 def alternative_ports(definitions, member):

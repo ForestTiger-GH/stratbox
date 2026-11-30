@@ -12,7 +12,7 @@ from openpyxl import Workbook
 
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.actions.catalog import catalog_snapshot
-from stratbox.core.execution.errors import normalize_exception
+from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.domains.cbr.common.escrow import required_indicators

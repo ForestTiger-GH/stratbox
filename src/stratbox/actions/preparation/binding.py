@@ -3,11 +3,11 @@ from stratbox.shared.errors import StratboxValueError
 from collections.abc import Mapping
 from dataclasses import replace
 
-from ..model import SourceRequirement, SourceBindingPolicy
-from ..model.domains import SeriesSpec
-from ..model.parameters import normalize_parameters, merge_parameter_contracts
-from ..plan.models import BoundCommand
-from .resolution import resolve_specialization, target_id
+from stratbox.actions.model import SourceRequirement, SourceBindingPolicy
+from stratbox.actions.model.domains import SeriesSpec
+from stratbox.actions.model.parameters import normalize_parameters, merge_parameter_contracts
+from stratbox.actions.plan.models import BoundCommand
+from stratbox.actions.preparation.resolution import resolve_specialization, target_id
 
 
 def _combine(left, right):
@@ -54,7 +54,7 @@ def preserve_port_contract(authored, selected):
     admitted_ids = {authored.type_id, *authored.alternatives}
     if selected.type_id not in admitted_ids:
         raise StratboxValueError('recipe.contract_conflict')
-    from ..model.parameters import ParameterContract
+    from stratbox.actions.model.parameters import ParameterContract
     accepted = merge_parameter_contracts(ParameterContract(authored.value_type), ParameterContract(selected.value_type))
     if authored.role is not None and selected.role is not None and authored.role != selected.role:
         raise StratboxValueError('recipe.contract_conflict')
@@ -160,4 +160,5 @@ def bind_command(definition, record, target, parameters, values, *, diagnostic_c
         source_requirements=requirements, acceptance=definition.acceptance, target=target,
         scientific_limitations=limitations, parameter_contracts=schemas,
         action_stage=definition.action_stage, data_stages=definition.data_stages,
-        applicability=specification.applicability if specification is not None else None, **extras)
+        applicability=specification.applicability if specification is not None else None,
+        logical_output=definition.logical_output, qualified_method=specification is not None, **extras)

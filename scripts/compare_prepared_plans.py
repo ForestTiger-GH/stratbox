@@ -345,6 +345,10 @@ def main(argv=None):
                 difference['disposition'] = 'The merged entrance expresses its unchanged single accepted Python type as a one-member tuple.'
             elif '/command/parameters/' in path and path.rsplit('/', 1)[-1] in {'archive_depth','acquisition_kind'} and difference['after'] is None:
                 difference['disposition'] = 'Recipe selection controls are consumed during preparation and no longer leak into unrelated command parameters.'
+            elif path.endswith('/command/logical_output') and difference['before'] is None and isinstance(difference['after'], dict) and difference['after'].get('type') == 'LogicalOutputPolicy':
+                difference['disposition'] = 'The selected action now seals its explicit logical-output attribution and evidence-authority policy. This replaces universal-executor action-ID dispatch; the complete added policy remains visible for review.'
+            elif path.endswith('/command/qualified_method') and difference['before'] is None and type(difference['after']) is bool:
+                difference['disposition'] = 'The plan now seals whether the method is selected from the trusted scientific catalog. Evidence authority consumes this admitted qualification instead of parsing a concrete command ID.'
             else:
                 difference['disposition'] = 'REVIEW_REQUIRED'
         comparison.append({'fixture': row['fixture'], 'before_status': before['status'], 'after_status': row['status'],

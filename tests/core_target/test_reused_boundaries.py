@@ -8,8 +8,9 @@ import pytest
 
 from stratbox.actions.model import MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
-from stratbox.core.execution.service import ExecutionService, ExecutionSettings
-from stratbox.core.execution.effect_state import FileEffectState
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.contracts import ExecutionSettings
+from stratbox.core.effects.state import FileEffectState
 from stratbox.core.limits import ExecutionBudget
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox

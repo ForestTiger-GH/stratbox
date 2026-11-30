@@ -17,7 +17,7 @@ import sys
 import tempfile
 import time
 
-from stratbox.core.execution.service import ExecutionSettings
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.identity import ByteIdentity

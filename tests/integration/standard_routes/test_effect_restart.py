@@ -1,6 +1,6 @@
 """An uncertain immutable write survives service restart without a second mutation."""
 from contextlib import contextmanager
-from stratbox.core.execution.effect_state import FileEffectState
+from stratbox.core.effects.state import FileEffectState
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material

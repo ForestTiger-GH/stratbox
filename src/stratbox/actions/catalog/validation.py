@@ -4,8 +4,8 @@ from collections.abc import Mapping
 from dataclasses import fields, is_dataclass, replace
 
 from stratbox.shared.errors import ErrorRef
-from ..model import Call, MapCall, DispatchCall, RepeatUntil, CollectCall, InputRef, OutputRef, ParameterRef, CommandDefinition, PortContract, GraphBody
-from .closure import graph_calls, graph_bounds
+from stratbox.actions.model import Call, MapCall, DispatchCall, RepeatUntil, CollectCall, InputRef, OutputRef, ParameterRef, CommandDefinition, PortContract, GraphBody
+from stratbox.actions.catalog.closure import graph_calls, graph_bounds
 
 
 def _expressions(value):
@@ -298,7 +298,7 @@ def validate_domains(actions, domains, errors):
                     if any(not isinstance(ref, ErrorRef) for ref in specification.direct_errors):
                         raise StratboxTypeError('definition.error_ref_required')
                     errors.validate_refs(specification.direct_errors)
-                    from ..model.parameters import merge_parameter_contracts
+                    from stratbox.actions.model.parameters import merge_parameter_contracts
                     for name, contract in specification.parameters.items():
                         if name in definition.parameters:
                             merge_parameter_contracts(definition.parameters[name], contract)

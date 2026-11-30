@@ -19,7 +19,7 @@ from stratbox.shared.data.tables import table_identity
 from stratbox.shared.reference.assets import qualified_reference_use
 from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
 from stratbox.domains.cbr.calculations.sors.inputs.contracts import SorsSourceBundle
-from .inputs.dependencies import DEPENDENCIES
+from stratbox.domains.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES
 from stratbox.domains.cbr.calculations.sors.portfolio import PORTFOLIO_SCOPES
 from stratbox.domains.cbr.calculations.sors.portfolio import PRIMARY_PORTFOLIO_SCOPE
 from stratbox.domains.cbr.calculations.sors.result_grid import build_components_grid

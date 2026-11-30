@@ -3,7 +3,7 @@ from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass
 from functools import lru_cache
 from collections.abc import Mapping
-from ..model import ActionDefinition, freeze
+from stratbox.actions.model import ActionDefinition, freeze
 
 @dataclass(frozen=True)
 class ActionCatalog:
@@ -28,7 +28,7 @@ class ActionCatalog:
         return ActionCatalog(values)
 
     def describe(self, identifier):
-        from ..model.immutable import canonical
+        from stratbox.actions.model.immutable import canonical
         return canonical(self.get(identifier))
 
     def list(self, *, kind=None):
@@ -37,10 +37,10 @@ class ActionCatalog:
 
 @lru_cache(maxsize=1)
 def standard_action_catalog():
-    from ..commands._manifest import DEFINITIONS as COMMANDS
-    from ..operations._manifest import DEFINITIONS as OPERATIONS
-    from ..scenarios._manifest import DEFINITIONS as SCENARIOS
-    from ..cascades._manifest import DEFINITIONS as CASCADES
+    from stratbox.actions.commands._manifest import DEFINITIONS as COMMANDS
+    from stratbox.actions.operations._manifest import DEFINITIONS as OPERATIONS
+    from stratbox.actions.scenarios._manifest import DEFINITIONS as SCENARIOS
+    from stratbox.actions.cascades._manifest import DEFINITIONS as CASCADES
     values = (*COMMANDS, *OPERATIONS, *SCENARIOS, *CASCADES)
     if len({v.id for v in values}) != len(values): raise StratboxValueError('catalog.duplicate_id')
     return ActionCatalog({v.id: v for v in values})

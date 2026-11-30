@@ -9,10 +9,10 @@ import re
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import IntegratedDataset, SourceDataset
 from stratbox.shared.data.physical import TableEvidenceSet, WorkbookEvidence
-from ..common.periods import normalize_period
-from ..common.numbers import numeric_value
-from ..common.evidence import interpreted_use
-from ..common.evidence import issue_id
+from stratbox.domains.minfin.common.periods import normalize_period
+from stratbox.domains.minfin.common.numbers import numeric_value
+from stratbox.domains.minfin.common.evidence import interpreted_use
+from stratbox.domains.minfin.common.evidence import issue_id
 from dataclasses import replace
 
 

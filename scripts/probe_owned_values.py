@@ -43,7 +43,7 @@ from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.physical import WorkbookEvidence, TableEvidenceSet
 from stratbox.core.execution.service import ExecutionService
 import stratbox.shared.data.codecs.identity as identities
-import stratbox.core.execution.owned_values as ownership
+import stratbox.core.execution.values.owned as ownership
 
 heavy = (SourceDataset, WorkbookEvidence, TableEvidenceSet)
 counts = Counter()

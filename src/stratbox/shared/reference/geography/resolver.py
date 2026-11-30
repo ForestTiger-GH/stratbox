@@ -6,9 +6,9 @@ from stratbox.shared.data.observations import SubjectRef
 from stratbox.shared.identity import ByteIdentity, canonical_manifest_bytes
 from stratbox.shared.errors import StratboxTypeError
 from stratbox.shared.reference.assets import ReferenceError, load_reference
-from .models import RegionNameContext, RegionNameMatch, RegionNameRule
-from .names import normalize_region_label
-from .registry import read_rules, validate_region_rules
+from stratbox.shared.reference.geography.models import RegionNameContext, RegionNameMatch, RegionNameRule
+from stratbox.shared.reference.geography.names import normalize_region_label
+from stratbox.shared.reference.geography.registry import read_rules, validate_region_rules
 _PACKAGE = 'stratbox.shared.reference.geography'
 
 def _ruleset_identity(rules: tuple[RegionNameRule, ...]) -> ByteIdentity:

@@ -1,7 +1,7 @@
 """Existing unindexed effect evidence cannot silently authorize a fresh action."""
 import pytest
 
-from stratbox.core.execution.effect_state import FileEffectState
+from stratbox.core.effects.state import FileEffectState
 
 
 @pytest.mark.parametrize('location', ['ab/receipt.json', 'archive/ab/acknowledgement'])

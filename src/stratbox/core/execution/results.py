@@ -1,11 +1,12 @@
-"""Public run handles and independently owned, explicitly closable results."""
+"""Public result snapshots, scoped handles and independently releasable values."""
 from __future__ import annotations
-
 from collections.abc import Mapping
+from threading import RLock
 from types import MappingProxyType
-
-from .errors import ExecutionFailure
-from .owned_values import _isolate, _value_keys
+from stratbox.shared.errors import DiagnosticLocation
+from stratbox.shared.errors.failures import ExecutionFailure
+from stratbox.shared.data.codecs.isolation import isolate
+from stratbox.core.observability.diagnostics import diagnostic_for
 
 
 class _OutputView(Mapping):
@@ -18,131 +19,72 @@ class _OutputView(Mapping):
 
 
 class RunResult:
-    def __init__(self, service, run, outcome, outputs, diagnostics, scopes, retention_charge):
-        self._service, self._run = service, run
-        self.run_id, self.outcome = run.run_id, outcome
-        self.action_id = run.action_id
-        self.binding = run.binding
-        self.intent_id = run.binding.intent_id
-        self.plan_identity = run.binding.plan_identity
-        self.catalog_identity = run.binding.catalog_identity
-        self.binding_id = run.binding.binding_id
-        self.error_catalog = run.error_catalog
-        self.failure_refs = run.failure_refs
+    """Detached metadata plus a single release capability for retained outputs."""
+    def __init__(self, *, run_id, action_id, binding, error_catalog, outcome, outputs, diagnostics,
+                 scopes, effects, effect_ids, unresolved_effect_ids, resources, failure_refs,
+                 diagnostics_omitted_count, accepted_keys, release):
+        self.run_id, self.action_id, self.binding = run_id, action_id, binding
+        self.intent_id, self.plan_identity = binding.intent_id, binding.plan_identity
+        self.catalog_identity, self.binding_id = binding.catalog_identity, binding.binding_id
+        self.error_catalog, self.outcome, self.failure_refs = error_catalog, outcome, tuple(failure_refs)
         self._outputs, self.scopes = dict(outputs), MappingProxyType(dict(scopes))
         self.outputs = _OutputView(self)
-        self._closed = False
-        self._retention_charge = retention_charge
-        effects,unresolved = {},[]
-        for key in run.effect_ids:
-            try: receipt=service.lookup_effect(key)
-            except Exception as error:
-                receipt=service._effects.get(key)
-                cause=service._record_failure(run,error,stage='effect_lookup',emergency=True,emit=False)
-                service._retain_diagnostic(run, service._diagnostic(run,'effect.lookup_unavailable',
-                    stage='effect_lookup',cause_refs=(cause.diagnostic_id,)), emergency=True, emit=False)
-            if receipt is None: unresolved.append(key)
-            else: effects[key]=receipt
-        self.effect_ids=tuple(run.effect_ids)
-        self.unresolved_effect_ids=tuple(unresolved)
-        self.effects=MappingProxyType(effects)
-        self.diagnostics=tuple({value.diagnostic_id:value for value in (*diagnostics,*run.diagnostics)}.values())
-        self.diagnostics_omitted_count=getattr(run.diagnostics,'omitted_count',0)
-        self.diagnostics_truncated=bool(self.diagnostics_omitted_count)
-        self.resources = MappingProxyType(dict(run.meter.usage()))
-        self._accepted_keys = service._values.keys(outputs.values())
-        service.staging.pin(service._values.references(self._outputs), "result:" + self.run_id)
-        service._values.pin_graph(self._outputs, "result:" + self.run_id)
+        self.effects, self.effect_ids = MappingProxyType(dict(effects)), tuple(effect_ids)
+        self.unresolved_effect_ids = tuple(unresolved_effect_ids)
+        self.diagnostics = tuple(diagnostics)
+        self.diagnostics_omitted_count = diagnostics_omitted_count
+        self.diagnostics_truncated = bool(diagnostics_omitted_count)
+        self.resources = MappingProxyType(dict(resources))
+        self._accepted_keys = set(accepted_keys)
+        self._release, self._closed, self._lock = release, False, RLock()
 
     @property
-    def diagnostic_codes(self):
-        """A display projection; occurrence identities remain in diagnostics."""
-        return tuple(value.code for value in self.diagnostics)
+    def diagnostic_codes(self): return tuple(value.code for value in self.diagnostics)
 
     def diagnostic(self, diagnostic_id):
-        """Resolve one retained occurrence; omitted history is never fabricated."""
         for occurrence in self.diagnostics:
-            if occurrence.diagnostic_id == diagnostic_id:
-                return occurrence
+            if occurrence.diagnostic_id == diagnostic_id: return occurrence
         raise KeyError(diagnostic_id)
 
     def require(self):
-        """Require successful completion while retaining the original occurrence."""
         if self.outcome != 'succeeded':
-            retained = {item.diagnostic_id:item for item in self.diagnostics}
-            diagnostic = next((retained[ref] for ref in self.failure_refs if ref in retained), None)
-            if diagnostic is None:
-                diagnostic = self._service._diagnostic(self._run,'execution.result_unsuccessful',
+            retained = {item.diagnostic_id: item for item in self.diagnostics}
+            occurrence = next((retained[ref] for ref in self.failure_refs if ref in retained), None)
+            if occurrence is None:
+                occurrence = diagnostic_for('execution.result_unsuccessful', catalog=self.error_catalog,
+                    location=DiagnosticLocation(action_id=self.action_id, run_id=self.run_id,
+                        stage='execution', intent_id=self.intent_id),
                     outcome=self.outcome, cause_refs=self.failure_refs)
-            raise ExecutionFailure(diagnostic,outcome=self.outcome if self.outcome in {'failed','unknown','cancelled','partial'} else 'failed')
+            raise ExecutionFailure(occurrence, outcome=self.outcome if self.outcome in {'failed','unknown','cancelled','partial'} else 'failed')
         return self
 
-    def output(self, name="value"):
-        if self._closed:
-            raise ExecutionFailure("value.result_closed")
-        if name not in self._outputs and name == "value" and len(self._outputs) == 1:
-            return _isolate(next(iter(self._outputs.values())))
-        return _isolate(self._outputs[name])
+    def output(self, name='value'):
+        with self._lock:
+            if self._closed: raise ExecutionFailure('value.result_closed')
+            if name not in self._outputs and name == 'value' and len(self._outputs) == 1:
+                return isolate(next(iter(self._outputs.values())))
+            return isolate(self._outputs[name])
 
     def close(self):
-        if not self._closed:
-            with self._service._condition:
-                if self._closed: return
-                self._service._retained_bytes -= self._retention_charge
-                self._outputs = {}
-                self._service.staging.release("result:" + self.run_id)
-                self._service._values.release("result:" + self.run_id)
-                for task in self._run.tasks.values():
-                    task.outputs.clear()
-                    task.accepted_keys.clear()
-                self._closed = True
-                self._accepted_keys.clear()
-                self._service._runs.pop(self.run_id, None)
-                self._run.catalog_snapshot = None
-                self._service._release_admission(self._run)
-                try: self._service._order.remove(self.run_id)
-                except ValueError: pass
-                self._service._condition.notify_all()
+        with self._lock:
+            if self._closed: return
+            release = self._release
+            self._closed = True
+            self._outputs.clear()
+            self._accepted_keys.clear()
+            self._release = None
+        release()
 
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *_):
-        self.close()
+    def __enter__(self): return self
+    def __exit__(self, *_): self.close()
 
 
 class RunHandle:
-    def __init__(self, service, run):
-        self.service, self._run, self.run_id = service, run, run.run_id
-
-    def result(self, timeout=None):
-        return self._run.future.result(timeout=timeout)
-
-    def done(self):
-        return self._run.future.done()
-
-    def cancel(self, scope_id=None):
-        with self.service._condition:
-            if self.done():
-                return False
-            if scope_id is None:
-                self._run.cancel.set()
-            else:
-                matches = [task for task in self._run.tasks.values()
-                    if task.spec.scope_id == scope_id or task.spec.scope_id.startswith(scope_id + "/")]
-                if not matches: raise ExecutionFailure("execution.unknown_scope")
-                for task in matches:
-                    task.cancelled = True
-                    if task.state in {"pending", "expanding"} and getattr(task.spec, 'kind', 'command') not in {'map', 'collect'}:
-                        task.state = "cancelled"
-            self.service._condition.notify_all()
-            return True
-
-    def snapshot(self):
-        with self.service._condition:
-            return {"run_id": self.run_id, "tasks": {k: t.state for k, t in self._run.tasks.items()},
-                    "scopes": dict(self._run.scopes), "done": self.done(),
-                    "action_id": self._run.action_id, "intent_id": self._run.binding.intent_id,
-                    "plan_identity": self._run.binding.plan_identity,
-                    "catalog_identity": self._run.binding.catalog_identity,
-                    "binding_id": self._run.binding.binding_id}
+    """One run's wait, cancellation and snapshot capabilities."""
+    def __init__(self, run_id, future, *, cancel, snapshot):
+        self.run_id, self._future = run_id, future
+        self._cancel, self._snapshot = cancel, snapshot
+    def result(self, timeout=None): return self._future.result(timeout=timeout)
+    def done(self): return self._future.done()
+    def cancel(self, scope_id=None): return self._cancel(scope_id)
+    def snapshot(self): return self._snapshot()

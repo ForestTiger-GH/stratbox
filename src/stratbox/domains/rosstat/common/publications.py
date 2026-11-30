@@ -3,8 +3,8 @@ from stratbox.domains.rosstat._error_contracts import METHODS_MATERIALS_IDENTIFY
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CommandSpec, PublicationSpec
 from stratbox.actions.model.methods import MethodRef
-from .publication_rules import FamilyRule
-from ..methods.publications import PublicationRules
+from stratbox.domains.rosstat.common.publication_rules import FamilyRule
+from stratbox.domains.rosstat.methods.publications import PublicationRules
 
 RUSSIA_RULES = PublicationRules('rosstat.socioeconomic_russia', 'https://rosstat.gov.ru/compendium/document/50801', frozenset(('pdf',)),
     FamilyRule('rosstat.socioeconomic_russia', 'monthly', 'report', (("таблиц", "tables"), ("table", "tables"), ("историческ", "historical_tables"))), 'report')

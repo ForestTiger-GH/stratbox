@@ -3,7 +3,7 @@ from stratbox.domains.frank_rg._error_contracts import METHODS_PUBLICATIONS_ASSE
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CommandSpec, PublicationSpec
 from stratbox.actions.model.methods import MethodRef
-from ..methods.publications import DeliverySettings
+from stratbox.domains.frank_rg.methods.publications import DeliverySettings
 
 DELIVERY = DeliverySettings()
 DELIVERED_REPORTS = PublicationSpec(

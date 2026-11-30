@@ -12,7 +12,7 @@ from stratbox.actions.model import (
     AcceptanceContract, Call, CommandDefinition, GraphBody, MethodRef,
     OperationDefinition, OutputRef, ParameterContract, PortContract, ReuseContract, SemanticPredicate,
 )
-from stratbox.core.execution.service import CommandCompletion
+from stratbox.core.execution.contracts import CommandCompletion
 from stratbox.core.observability.projections.source_state import SourceStateIndex
 from stratbox.core.storage.source_state import MemorySourceState
 from stratbox.sdk import StrategyBox
@@ -101,7 +101,7 @@ def test_unsuccessful_reports_are_visible_and_dependencies_stay_blocked(outcome)
             assert {fact.scope_id for fact in reports} == {'root/work', 'root'}
             assert all(fact.data['outcome'] == outcome for fact in reports)
             assert not any(fact.kind == 'output.accepted' for fact in facts)
-            assert not box.session._accepted
+            assert not box.session._coordinator.acceptance.records
             assert 'fixture.work_incomplete' in result.diagnostic_codes
 
 
@@ -208,7 +208,7 @@ def test_failed_validator_report_never_grants_certificate_or_stage_authority():
     with client(work, providers={'source_state': state}) as box:
         with box.invoke(work.id, inputs={'dataset': dataset}) as result:
             assert result.outcome == 'failed' and result.output('dataset') == dataset
-            assert fingerprint(dataset) not in box.session._accepted
+            assert not box.session._coordinator.acceptance.records.for_value(fingerprint(dataset))
             SourceStateIndex(state).advance(box.session.journal)
             assert not state.has_validation_certificate(fingerprint(certificate))
             assert not state.read(keys=('fixture',), stream_id=box.session.journal.stream_id).outputs

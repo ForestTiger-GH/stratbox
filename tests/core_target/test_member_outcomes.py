@@ -11,7 +11,8 @@ from stratbox.actions.model import (CommandDefinition, OperationDefinition, Meth
     PortContract, ReuseContract, AcceptanceContract, Call, CollectCall, GraphBody, OutputRef)
 from stratbox.actions.plan.models import BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef
 from stratbox.actions.preparation import prepare
-from stratbox.core.execution.service import CommandCompletion, ExecutionService, ExecutionSettings
+from stratbox.core.execution.contracts import CommandCompletion, ExecutionSettings
+from stratbox.core.execution.service import ExecutionService
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
 

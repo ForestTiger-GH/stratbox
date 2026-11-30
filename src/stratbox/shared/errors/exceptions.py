@@ -4,7 +4,7 @@ from __future__ import annotations
 from types import MappingProxyType
 from datetime import date, datetime
 
-from .contracts import ErrorRef
+from stratbox.shared.errors.contracts import ErrorRef
 
 
 class StratboxError(Exception):

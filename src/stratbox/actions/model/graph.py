@@ -2,7 +2,7 @@
 from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
-from .immutable import freeze, freeze_bindings
+from stratbox.actions.model.immutable import freeze, freeze_bindings
 
 @dataclass(frozen=True, slots=True)
 class InputRef:

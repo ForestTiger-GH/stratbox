@@ -126,7 +126,7 @@ def assess_plan(box, plan, *, resolve_methods=True, max_checks=2000,
         raise StratboxValueError('readiness.limit_invalid')
     from stratbox.core.runtime.capabilities import ProviderBinding, CapabilityRequirement, select_provider
     from stratbox.actions.plan.seal import verify_plan
-    from stratbox.core.execution.errors import normalize_exception
+    from stratbox.core.observability.diagnostics import normalize_exception
     snapshot = box._plan_snapshot(plan)
     verify_plan(plan, expected_build=box.build_identity, expected_catalog=snapshot.identity)
     from stratbox.actions.plan.binding import validate_catalog_binding
@@ -248,7 +248,7 @@ def preflight(box, action, *, inputs=None, parameters=None, target=None, outputs
     except (ValueError, TypeError, KeyError) as error:
         identifier = action if isinstance(action, str) else getattr(action, 'id', getattr(action, 'action_id', None))
         identifier = safe_reference(identifier)
-        from stratbox.core.execution.errors import normalize_exception
+        from stratbox.core.observability.diagnostics import normalize_exception
         selected = selected or getattr(box, '_base_snapshot', None)
         catalog = selected.errors if selected is not None else getattr(box, '_errors', None) or standard_error_catalog()
         occurrences = normalize_exception(error, catalog=catalog,

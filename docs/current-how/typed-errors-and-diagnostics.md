@@ -220,7 +220,7 @@ raise StratboxValueError(
 Use Python's explicit causal chaining when wrapping a lower-level exception:
 
 ```python
-from stratbox.core.execution.errors import ExecutionFailure
+from stratbox.shared.errors.failures import ExecutionFailure
 
 try:
     transport_operation()

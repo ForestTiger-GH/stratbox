@@ -1,7 +1,7 @@
 """Publication facts are independent of file decoding and storage."""
 from dataclasses import dataclass
 from datetime import date
-from .access import SME_INDEX, SME_DATA, LEGAL_INDEX
+from stratbox.domains.fns.common.access import SME_INDEX, SME_DATA, LEGAL_INDEX
 
 
 @dataclass(frozen=True)

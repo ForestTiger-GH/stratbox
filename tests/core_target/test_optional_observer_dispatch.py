@@ -4,7 +4,8 @@ from threading import Event,Thread
 from time import monotonic,sleep
 from dataclasses import replace
 
-from stratbox.core.execution.service import ExecutionService,ExecutionSettings
+from stratbox.core.execution.service import ExecutionService
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.actions.model import MethodRef,PortContract,ReuseContract
 from stratbox.actions.plan.models import BoundCommand,CommandTask,PreparedPlan,ValueRef
 
@@ -116,6 +117,6 @@ def test_oversized_fact_is_dropped_without_retaining_it_or_calling_the_sink():
 
 
 def test_later_inflight_delivery_never_advances_replay_past_the_first_missed_fact():
-    from stratbox.core.execution.observers import ObserverStatus
+    from stratbox.core.observability.observers import ObserverStatus
     health=ObserverStatus(0,0,True,1,10,0,5,False,(),True,('stream',4),('stream',100))
     assert health.replay_after==(('stream',3),)

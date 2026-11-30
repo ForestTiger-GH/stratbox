@@ -7,7 +7,7 @@ import io
 import json
 import hashlib
 import re
-from . import legal_numbers as modern
+from stratbox.domains.fns.methods import legal_numbers as modern
 
 class HistoryError(StratboxValueError):
     pass

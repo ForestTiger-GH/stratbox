@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from stratbox.core.execution.errors import normalize_exception
+from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.shared.errors import StratboxError, standard_error_catalog
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.reference import assets

@@ -2,13 +2,13 @@
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
-from .contracts import PortContract, AcceptanceContract, SemanticPredicate, SourceRequirement
-from .graph import GraphBody
-from .methods import MethodRef
-from .immutable import freeze, fingerprint
-from .reuse import ReuseContract
-from .parameters import ParameterContract
-from .binding import SourceBindingPolicy, CarrierOutputPolicy
+from stratbox.actions.model.contracts import PortContract, AcceptanceContract, SemanticPredicate, SourceRequirement
+from stratbox.actions.model.graph import GraphBody
+from stratbox.actions.model.methods import MethodRef
+from stratbox.actions.model.immutable import freeze, fingerprint
+from stratbox.actions.model.reuse import ReuseContract
+from stratbox.actions.model.parameters import ParameterContract
+from stratbox.actions.model.binding import SourceBindingPolicy, CarrierOutputPolicy, LogicalOutputPolicy
 
 @dataclass(frozen=True, slots=True)
 class ActionDefinition:
@@ -26,6 +26,7 @@ class ActionDefinition:
     possible_calls: frozenset[str] = field(default=frozenset(), kw_only=True)
     source_binding: SourceBindingPolicy = field(default_factory=SourceBindingPolicy, kw_only=True)
     carrier_output: CarrierOutputPolicy | None = field(default=None, kw_only=True)
+    logical_output: LogicalOutputPolicy = field(default_factory=LogicalOutputPolicy, kw_only=True)
     action_stage: str | None = field(default=None, kw_only=True)
     data_stages: Mapping[str, str] = field(default_factory=dict, kw_only=True)
     recipe_bounds: Mapping[str, int] = field(default_factory=dict, kw_only=True)
@@ -40,9 +41,12 @@ class ActionDefinition:
             raise StratboxTypeError('binding.policy_required')
         if self.carrier_output is not None and not isinstance(self.carrier_output, CarrierOutputPolicy):
             raise StratboxTypeError('binding.invalid_carrier_policy')
+        if not isinstance(self.logical_output, LogicalOutputPolicy):
+            raise StratboxTypeError('binding.policy_required')
+        self.logical_output.validate_ports(self.inputs, self.outputs)
         if set(self.data_stages) - self.outputs.keys():
             raise StratboxValueError('definition.unknown_stage_output')
-        from .stages import ACTION_STAGES
+        from stratbox.actions.model.stages import ACTION_STAGES
         from stratbox.shared.data.processing.stages import STAGES as DATA_STAGES
         if self.action_stage is not None and self.action_stage not in ACTION_STAGES:
             raise StratboxValueError('definition.invalid_action_stage')

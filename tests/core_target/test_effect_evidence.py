@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from stratbox.core.execution.effect_evidence import admit_evidence
-from stratbox.core.execution.service import EffectReceipt
+from stratbox.core.effects.evidence import admit_evidence
+from stratbox.core.effects.contracts import EffectReceipt
 from stratbox.core.notifications import MemoryNotificationState
 from stratbox.core.observability.journal import MemoryJournal
 from stratbox.sdk import StrategyBox

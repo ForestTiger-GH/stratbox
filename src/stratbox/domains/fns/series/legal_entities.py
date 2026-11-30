@@ -3,8 +3,8 @@ from stratbox.domains.fns._error_contracts import METHODS_LEGAL_ENTITIES_ALIGN, 
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, PublicationSpec, SeriesSpec
 from stratbox.actions.model.methods import MethodRef
-from ..common.publications import LEGAL_PUBLICATION
-from ..common.semantics import LEGAL_RULES
+from stratbox.domains.fns.common.publications import LEGAL_PUBLICATION
+from stratbox.domains.fns.common.semantics import LEGAL_RULES
 
 LEGAL_ENTITIES = SeriesSpec(
     id="fns.1yur",

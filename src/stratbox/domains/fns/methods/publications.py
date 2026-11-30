@@ -10,7 +10,7 @@ from stratbox.shared.data.publications import AssetSelection, PublicationAsset, 
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.acquisition import RequestSpec
 from stratbox.shared.data.codecs.identity import fingerprint
-from ..common.access import ACCESS
+from stratbox.domains.fns.common.access import ACCESS
 
 
 def _query(inputs, context):
@@ -213,7 +213,7 @@ def assess(inputs, settings, context):
         source = getattr(value, "source_id", None)
         if source is not None and source not in {settings.source_id, settings.source_id + ".index"}:
             raise StratboxValueError("fns.source_comparison_conflict")
-    from stratbox.core.commands.publications import retained_validation_assessment
+    from stratbox.core.processing.availability import retained_validation_assessment
     retained = retained_validation_assessment(inputs, context)
     if retained is not None:
         return retained

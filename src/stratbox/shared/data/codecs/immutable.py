@@ -2,7 +2,7 @@
 from collections.abc import Mapping
 from types import MappingProxyType
 
-from .schema import CodecError
+from stratbox.shared.data.codecs.schema import CodecError
 
 
 def immutable(value, *, max_nodes=10_000_000, max_depth=128):

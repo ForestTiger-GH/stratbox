@@ -1,5 +1,5 @@
 """Bounded journal acknowledgement recovery from durable subscription progress."""
-from .consumption import NotificationRejected
+from stratbox.core.notifications.consumption import NotificationRejected
 
 
 def recover_journal_cursor(journal,state,subscription_id,*,consumer_id=None,max_pages=100,page_size=1000):

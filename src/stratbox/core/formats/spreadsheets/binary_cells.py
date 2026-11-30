@@ -3,7 +3,7 @@ from decimal import Decimal
 from io import BytesIO
 from stratbox.core.runtime.dependencies import require_extra
 from stratbox.shared.data.workbook_cells import WorkbookCell, SheetCells
-from .workbook_input import WorkbookError
+from stratbox.core.formats.spreadsheets.workbook_input import WorkbookError
 
 def _coordinate(row, column):
     letters = ""

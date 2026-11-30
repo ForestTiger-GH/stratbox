@@ -12,7 +12,7 @@ from stratbox.shared.data.datasets.models import SourceDataset
 
 
 def decode_document(inputs, settings, context):
-    from stratbox.core.commands._physical import bounded_material_bytes, physical_material
+    from stratbox.core.materials.access import bounded_material_bytes, physical_material
     from stratbox.domains.cbr.methods.tables.service_network.bank_offices.parser import MAX_HTML, SourceScanner
     from stratbox.shared.data.materials.attribution import IdentifiedMaterial
     from stratbox.shared.data.materials.carriers import ImmutableMaterialRef

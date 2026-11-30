@@ -194,6 +194,7 @@ def action_view(definition, *, snapshot, target=None, offset=0, limit=100, max_b
         'entrances': project(definition.entrances, max_items=1000),
         'action_stage': definition.action_stage, 'data_stages': dict(members(definition.data_stages)),
         'source_binding': project(definition.source_binding, max_items=1000),
+        'logical_output': project(definition.logical_output, max_items=1000),
         'recipe': {'declared': definition.recipe is not None, 'bounds': dict(definition.recipe_bounds)},
         'deferred_constraints': _entries(snapshot.deferred_constraints.get(definition.id, ()),
             offset=offset, limit=limit, transform=lambda item: {'location': item[0], 'reason': item[1]}),
@@ -343,6 +344,7 @@ def plan_view(plan, *, offset=0, limit=100, detail_offset=0, detail_limit=25,
                 source_requirements=detail(command.source_requirements, lambda value: project(value, max_items=1000)),
                 applicability=project(command.applicability, max_items=1000),
                 action_stage=command.action_stage, data_stages=dict(members(command.data_stages)),
+                logical_output=project(command.logical_output, max_items=1000), qualified_method=command.qualified_method,
                 binding='selected', execution='not_observed')
         if getattr(task, 'template', None) is not None:
             entry.update(template_identity=task.template.fingerprint,

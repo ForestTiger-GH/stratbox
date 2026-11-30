@@ -12,7 +12,7 @@ from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.immutable import immutable
-from .consumption import NotificationRejected, normalize, prepare_consumption
+from stratbox.core.notifications.consumption import NotificationRejected, normalize, prepare_consumption
 
 
 def _policy(selector, route):

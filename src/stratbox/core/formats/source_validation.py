@@ -5,7 +5,7 @@ from stratbox.shared.errors.context import reference_context
 
 from stratbox.shared.evidence import SourcePayload, UsedInputReceipt
 
-from stratbox.core.execution.errors import OperationFailure
+from stratbox.shared.errors.failures import OperationFailure
 
 
 def use_payload(

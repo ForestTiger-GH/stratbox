@@ -8,16 +8,14 @@ from dataclasses import replace
 from collections.abc import Mapping
 
 from stratbox.shared.errors import StratboxValueError
-from ..model import (CommandDefinition, OperationDefinition, GraphBody, Call,
-    MapCall, OutputRef, InputRef, ParameterRef, TargetRef, RepeatUntil,
-    DispatchCall, CollectCall)
-from ..model.immutable import fingerprint
-from ..preparation.binding import bind_command, preserve_port_contract
-from ..preparation.resolution import target_record, resolve_specialization
-from ..catalog.diagnostics import diagnostic_contract
-from ..catalog.closure import graph_calls, graph_bounds
-from .contracts import scope_contract
-from .models import ValueRef, TemplateInput
+from stratbox.actions.model import CommandDefinition, OperationDefinition, GraphBody, Call, MapCall, OutputRef, InputRef, ParameterRef, TargetRef, RepeatUntil, DispatchCall, CollectCall
+from stratbox.actions.model.immutable import fingerprint
+from stratbox.actions.preparation.binding import bind_command, preserve_port_contract
+from stratbox.actions.preparation.resolution import target_record, resolve_specialization
+from stratbox.actions.catalog.diagnostics import diagnostic_contract
+from stratbox.actions.catalog.closure import graph_calls, graph_bounds
+from stratbox.actions.plan.contracts import scope_contract
+from stratbox.actions.plan.models import ValueRef, TemplateInput
 
 
 _UNKNOWN = object()
@@ -31,7 +29,7 @@ def _expression(value, scope, scopes, tasks, inputs=None, parameters=None):
         if value.path and selected is not _UNKNOWN:
             if isinstance(selected, ValueRef):
                 return replace(selected, path='.'.join(filter(None, (selected.path, value.path))))
-            from ..model.contracts import field
+            from stratbox.actions.model.contracts import field
             return field(selected, value.path)
         return selected
     if isinstance(value, TargetRef):

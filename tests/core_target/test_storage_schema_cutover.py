@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from stratbox.core.execution.effect_state import FileEffectState
+from stratbox.core.effects.state import FileEffectState
 from stratbox.core.notifications.state import FileNotificationState
 from stratbox.core.observability.journal.stream import FileJournal
 from stratbox.core.storage.datasets.stores import FileDatasetStore

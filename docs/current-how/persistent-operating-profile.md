@@ -1,7 +1,7 @@
 # Persistent operation, retention and verified recovery
 
-The built-in `LocalProfile` owns one coordinator and one journal writer on one
-host. It combines the ordinary SDK with durable effect state, source-state
+The built-in `LocalProfile` exposes one coordinator and one journal writer on one
+host. Its core `OperatingProfile` owns durable effect state, source-state
 projection, notification outbox and immutable file/dataset providers. The host
 still chooses its finite requests, recurring cadence, scientific scope and
 maintenance policy. Opening the profile starts no polling workload.
@@ -22,6 +22,20 @@ anchor excludes another profile owner and is released when its process exits.
 6. Qualification and application boundaries — the supported operating envelope.
 
 ## 1. Open one explicitly owned profile
+
+The SDK handle composes catalog discovery and invocation around the core
+profile's single service. Opening `profile.box.session` repeatedly returns that
+same owner. Runtime provider construction, reserve checks, retention and recovery
+remain independent of SDK imports and catalog presentation.
+
+| Responsibility | Canonical owner |
+| --- | --- |
+| Operating limits and state lifecycle | `core.runtime.profiles` |
+| Capacity admission and bounded maintenance | `core.runtime.maintenance` |
+| External mutation authority and durable receipts | `core.effects` |
+| Notification preparation, delivery and queue checkpoints | `core.notifications` |
+| Coordinated package export, verification and writer transfer | `core.recovery` |
+| Public catalog selection and invocation | `sdk.LocalProfile` and `sdk.StrategyBox` |
 
 ```python
 from stratbox.sdk import LocalProfile, PersistentLimits
@@ -154,6 +168,16 @@ separate from the validator event which originally established certificate
 authority. A derived value can keep an existing witness alive without minting
 that witness itself.
 
+New accepted-output facts record `output_authority_epoch=1`,
+`producer_authority` and `producer_action_id` from the admitted command's logical
+output policy. Forwarded outputs retain that producer contract even when an
+operation gives the output another name. Source-state replay uses these recorded
+fields to admit acquisition evidence and validation certificates. It consults
+no current action catalog. Facts predating all three fields retain their fixed
+historical interpretation; an explicit `none` policy grants no authority from a
+familiar action name. An incomplete payload or an unsupported epoch stops the
+projection before its cursor or journal acknowledgement advances.
+
 ### 3.2. Retire obsolete current bases deliberately
 
 Changing bytes, scientific settings or build identities can produce several
@@ -228,6 +252,13 @@ Only a verified package is published at its final destination. Missing retained
 content, a dependency in the wrong provider scope, a changed owner cut, an exceeded
 limit or a corrupted snapshot prevents a complete export. Immutable packages can
 then be copied to an independently chosen backup location by the host.
+
+Journal suffix comparison belongs to the journal owner, exact receipt checkpoint
+comparison belongs to Effects, and pending delivery validation belongs to
+Notifications. Recovery coordinates those independent decisions and the source
+projection cut. Moving these implementation owners preserves the existing
+receipt and recovery-package wire schemas; older prepared plans require normal
+preparation under the selected installed build.
 
 The export applies the remaining aggregate budget before copying each owner.
 SQLite snapshot page counts, journal segments, cold receipt files and dependency

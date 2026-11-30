@@ -5,11 +5,11 @@ from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import fields
 from types import MappingProxyType
 
-from ..model.immutable import fingerprint
-from .models import PreparedPlan
-from .validation import validate_plan
+from stratbox.actions.model.immutable import fingerprint
+from stratbox.actions.plan.models import PreparedPlan
+from stratbox.actions.plan.validation import validate_plan
 
-PLAN_SCHEMA_EPOCH = 1
+PLAN_SCHEMA_EPOCH = 2
 PLAN_IDENTITY_ALGORITHM = 'stratbox.plan.sha256/1'
 
 

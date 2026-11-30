@@ -101,6 +101,18 @@ def system_error_codes(definition, *, inputs=None, outputs=None,
     if policy and (set(policy.asserted_inputs + policy.identified_inputs + policy.specialization_inputs) & inputs.keys()
                    or set(policy.identified_outputs) & outputs.keys()):
         codes.update(SOURCE)
+    logical = getattr(definition, 'logical_output', None)
+    if logical is not None and logical.kind != 'preserve':
+        codes.update(('material.logical_input_required', 'material.logical_output_invalid',
+                      'material.logical_output_policy_invalid'))
+        if logical.kind == 'acquisition':
+            codes.add('material.logical_request_required')
+        elif logical.kind == 'material_binding':
+            codes.update(('material.decoded_identity_mismatch', 'material.readable_carrier_required',
+                          'material.byte_identity_required', 'material.acquisition_evidence_required',
+                          'material.wrapper_cycle',
+                          'material.wrapper_depth_limit', 'source.context_conflict',
+                          'source.claim_required', 'source.typed_uses_required'))
     acceptance = definition.acceptance
     if acceptance.coherent_outputs:
         codes.add('acceptance.coherent_outputs_missing')
@@ -133,7 +145,7 @@ def diagnostic_contract(definition, errors, *, direct_errors=None, children=(),
 
 
 def graph_kinds(body):
-    from ..model import MapCall, DispatchCall, RepeatUntil, CollectCall
+    from stratbox.actions.model import MapCall, DispatchCall, RepeatUntil, CollectCall
     names = {MapCall: 'map', DispatchCall: 'dispatch', RepeatUntil: 'repeat', CollectCall: 'collect'}
     result = {names[type(step)] for step in getattr(body, 'steps', ()) if type(step) in names}
     for step in getattr(body, 'steps', ()):

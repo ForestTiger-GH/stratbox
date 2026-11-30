@@ -8,7 +8,7 @@ from stratbox.actions.catalog import ActionCatalog
 from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.actions.model import CommandDefinition, PortContract, MethodRef
 from stratbox.actions.model.domains import DomainSpec, CalculationSpec, CommandSpec
-from stratbox.core.execution.service import EffectReceipt
+from stratbox.core.effects.contracts import EffectReceipt
 from stratbox.core.observability.journal.stream import FileJournal
 from stratbox.core.recovery import validate_recovery_package, restore_recovery_package, restore_recovery_artifacts
 from stratbox.sdk import StrategyBox, LocalProfile, PersistentLimits

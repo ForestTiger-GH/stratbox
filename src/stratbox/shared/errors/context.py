@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 
-from .contracts import ContextField
+from stratbox.shared.errors.contracts import ContextField
 
 _REFERENCE = ContextField('reference')
 

@@ -7,6 +7,8 @@ from stratbox.shared.data.materials.attribution import IdentifiedMaterial
 from stratbox.shared.data.materials.acquisition import ReadEvidence
 from stratbox.actions.commands._contracts import C, P, PortContract, READABLE
 
+from stratbox.actions.model.binding import LogicalOutputPolicy
+
 DEFINITION = C(
     'command.material.read',
     {'location': PortContract('location', alternatives=frozenset({'artifact'}))},
@@ -22,6 +24,7 @@ DEFINITION = C(
     carrier_output=CarrierOutputPolicy(buffered_value_types=(Material, IdentifiedMaterial)),
     data_stages={'material': 'raw'},
     action_stage='acquire',
+    logical_output=LogicalOutputPolicy(authority='delivered_acquisition'),
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

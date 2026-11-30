@@ -1,6 +1,6 @@
 """Apply the Excel style registry selected by the caller or the environment."""
 
-from stratbox.core.runtime.providers import active_providers
+from stratbox.core.runtime.discovery import active_providers
 
 from stratbox.core.runtime.dependencies import require_extra
 from stratbox.core.rendering.excel.registry import BUILTIN_STYLES, ExcelStylesRegistry

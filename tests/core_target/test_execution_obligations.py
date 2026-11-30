@@ -7,8 +7,8 @@ import pytest
 from stratbox.actions.catalog import ActionCatalog
 from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.actions.model import CommandDefinition, MethodRef, ParameterContract, PortContract, ReuseContract
-from stratbox.core.execution.service import ExecutionSettings
-from stratbox.core.execution.errors import ExecutionFailure
+from stratbox.core.execution.contracts import ExecutionSettings
+from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.limits import BudgetMeter, ExecutionBudget, BudgetClockError, BudgetExceeded
 from stratbox.sdk import StrategyBox
 
@@ -91,8 +91,8 @@ def test_effect_capacity_is_reserved_before_each_distinct_mutation():
 
 @pytest.mark.parametrize('kind,resource',(('notification.deliver','file-0'),('storage.write','another-file')))
 def test_rejected_foreign_unknown_effect_does_not_contaminate_this_run(tmp_path,kind,resource):
-    from stratbox.core.execution.effect_state import FileEffectState
-    from stratbox.core.execution.service import EffectReceipt
+    from stratbox.core.effects.state import FileEffectState
+    from stratbox.core.effects.contracts import EffectReceipt
     state=FileEffectState(tmp_path/'effects')
     original=EffectReceipt('effect-0',kind,'unknown',resource=resource)
     original, claimed = state.begin(original)
@@ -144,7 +144,7 @@ def test_unavailable_explicit_provider_never_runs_handler(providers):
     with box(command,providers=providers) as client:
         with pytest.raises(ExecutionFailure, match='provider.missing|provider.unavailable'):
             client.invoke(command.id,inputs={'value':1})
-        assert not CALLS and not client.session._runs
+        assert not CALLS and not client.session._coordinator._runs
         assert not client.session.journal.read()
 
 
@@ -214,7 +214,7 @@ def test_nonfinite_deadline_is_rejected_before_run_admission():
     with box(command) as client:
         with pytest.raises(ValueError,match='invalid_timeout'):
             client.submit(command.id,inputs={'value':1},timeout=float('nan'))
-        assert not client.session._runs and not CALLS
+        assert not client.session._coordinator._runs and not CALLS
 
 
 def confirmed_after_wait(inputs,settings,context):
@@ -243,5 +243,5 @@ def test_journal_exhaustion_during_mutation_returns_addressable_effect_truth():
         assert result.outcome!='succeeded'
         assert result.effects['slow-commit'].status=='confirmed'
         assert CALLS==['committed']
-        assert all(value==0 for value in client.session._used.values())
+        assert all(value==0 for value in client.session._coordinator.scheduler.used.values())
         assert any('journal' in str(item) for item in result.diagnostic_codes)

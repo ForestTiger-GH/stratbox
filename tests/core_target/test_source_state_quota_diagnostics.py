@@ -1,7 +1,7 @@
 """A rejecting quota identifies its exact dimension before storage changes."""
 import pytest
 
-from stratbox.core.execution.errors import normalize_exception
+from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.core.storage.source_state.errors import SourceStateCapacityExceeded
 from stratbox.core.storage.source_state.sqlite import SQLiteSourceState
 

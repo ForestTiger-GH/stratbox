@@ -15,7 +15,7 @@ from stratbox.shared.data.publications import AssetSelection, PublicationListing
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.immutable import immutable
-from .coverage import SelectedScopeCoverage
+from stratbox.shared.data.coverage import SelectedScopeCoverage
 
 
 MAX_SELECTION_ITEMS = 10000
@@ -481,7 +481,7 @@ def select_observations(dataset, query):
         rows.sort(key=lambda row: subject_order[(str(row.get("subject_namespace")), str(row.get("subject")))])
     if query.limit is not None:
         rows = rows[:query.limit]
-    from .history import history_grain, history_value_identity
+    from stratbox.shared.data.history import history_grain, history_value_identity
     grain = history_grain(dataset)
     selected = tuple(dict.fromkeys(observation_key(row, grain or None) for row in rows))
     missing = tuple(key for key in query.expected_members if key not in selected)
@@ -493,7 +493,7 @@ def select_observations(dataset, query):
     status = "complete" if dataset.assessment.complete and not missing else "partial"
     assessment = Assessment(status, dataset.assessment.findings, query.expected_members or selected, selected,
         dataset.assessment.qualifications | frozenset({"selected_scope"}), coverage)
-    from .history import project_history, history_view_labels
+    from stratbox.shared.data.history import project_history, history_view_labels
     membership = project_history(dataset, rows, query_identity=query.identity,
         expected_coordinates=query.expected_members)
     scopes = {fingerprint(value): value for value in (*membership.selection_scopes, coverage)}

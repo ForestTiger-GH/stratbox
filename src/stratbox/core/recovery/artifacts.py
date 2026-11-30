@@ -11,8 +11,11 @@ from stratbox.shared.data.datasets.models import SnapshotRef
 from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
-from stratbox.core.storage.readable import open_provider, scan_identity, copy_stream
-from .packages import RecoveryLimits, validate_recovery_package, _relative, _file_identity
+from stratbox.core.storage.streams import open_provider, scan_identity, copy_stream
+from stratbox.core.recovery.contracts import RecoveryLimits
+from stratbox.core.recovery.verification import validate_recovery_package
+from stratbox.core.recovery.io import _relative
+from stratbox.core.storage.checkpoints import file_identity as _file_identity
 
 
 def restore_recovery_artifacts(directory, *, providers, state_directory, occurrence_id, limits=None):
@@ -24,15 +27,17 @@ def restore_recovery_artifacts(directory, *, providers, state_directory, occurre
     immutable create-if-absent operation. Named delivery destinations are absent
     from this protocol and require their ordinary explicit repair operation.
     """
-    from stratbox.core.execution.service import EffectReceipt
-    from stratbox.core.execution.effect_state import FileEffectState
-    from stratbox.core.execution.effect_evidence import admit_evidence, evidence_summary
-    from stratbox.core.commands._storage import _provider_scope
+    from stratbox.core.effects.contracts import EffectScope
+    from stratbox.core.effects.execution import EffectOwner
+    from stratbox.core.effects.state import FileEffectState
+    from stratbox.core.observability.diagnostics import diagnostic_for, normalize_exception
+    from stratbox.core.materials.references import provider_scope
     if not isinstance(occurrence_id, str) or not occurrence_id or len(occurrence_id) > 1024:
         raise StratboxValueError('recovery.occurrence_required')
     root, limits = Path(directory).resolve(), limits or RecoveryLimits()
     manifest = validate_recovery_package(root, limits=limits)
     ledger = FileEffectState(state_directory)
+    effects = EffectOwner(lambda: ledger, capacity=256)
     restored = existing = count = size = 0
     with (root / 'dependencies.jsonl').open('rb') as index:
         while raw := index.readline(1024**2 + 1):
@@ -48,7 +53,7 @@ def restore_recovery_artifacts(directory, *, providers, state_directory, occurre
             dataset_provider = None
             if isinstance(reference, ImmutableMaterialRef):
                 provider = providers.get('filestore')
-                if (provider is None or reference.provider_scope != _provider_scope(provider, reference.location)
+                if (provider is None or reference.provider_scope != provider_scope(provider, reference.location)
                         or expected != reference.identity):
                     raise StratboxValueError('recovery.artifact_scope_mismatch')
                 location = reference.location
@@ -74,9 +79,8 @@ def restore_recovery_artifacts(directory, *, providers, state_directory, occurre
                 effect_kind, intent = 'dataset.write', {'provider_id': reference.provider_id,
                     'provider_scope': reference.provider_scope, 'identity': reference.identity,
                     'destination': reference.snapshot_id}
-            claim, fresh = ledger.begin(EffectReceipt(effect_id, effect_kind, 'unknown',
-                                                      resource=str(location), intent=intent))
-            if claim.status == 'confirmed':
+            previous = effects.lookup(effect_id)
+            if previous is not None and previous.status == 'confirmed':
                 try:
                     with open_provider(provider, location) as stream:
                         actual = scan_identity(stream, limit=expected.size)
@@ -86,23 +90,57 @@ def restore_recovery_artifacts(directory, *, providers, state_directory, occurre
                     raise StratboxValueError('recovery.new_restore_occurrence_required')
                 existing += 1
                 continue
-            # Atomic immutable creation makes replay safe even if a process died
-            # after creation and before receipt settlement. No overwrites occur.
-            with incoming.open('rb') as source, provider.stage_write(location) as stage:
-                copy_stream(source, stage.stream, expected=expected, limit=expected.size)
-                created = stage.commit('immutable', None)
-                if type(created) is not bool:
-                    raise StratboxValueError('recovery.commit_acknowledgement_invalid')
-            with open_provider(provider, location) as stream:
-                if scan_identity(stream, limit=expected.size) != expected:
-                    raise StratboxValueError('recovery.immutable_content_conflict')
-            if dataset_provider is not None:
-                dataset_provider.query(reference, None)
-            admitted = admit_evidence(claim, action_reference, source='action')
-            if admitted.outcome != 'confirmed':
-                raise StratboxValueError(admitted.finding or 'recovery.receipt_not_admitted')
-            ledger.put(replace(claim, status='confirmed', value=admitted.value,
-                               evidence=evidence_summary(admitted.evidence)))
+            failures, created_result = [], []
+            def perform():
+                # This qualified create-if-absent operation also reconciles a
+                # lost immutable creation reply without overwriting any bytes.
+                with incoming.open('rb') as source, provider.stage_write(location) as stage:
+                    copy_stream(source, stage.stream, expected=expected, limit=expected.size)
+                    created = stage.commit('immutable', None)
+                    if type(created) is not bool:
+                        raise StratboxValueError('recovery.commit_acknowledgement_invalid')
+                with open_provider(provider, location) as stream:
+                    if scan_identity(stream, limit=expected.size) != expected:
+                        raise StratboxValueError('recovery.immutable_content_conflict')
+                if dataset_provider is not None:
+                    dataset_provider.query(reference, None)
+                created_result.append(created)
+                return action_reference
+
+            def failure(error, **options):
+                failures.append(error)
+                return normalize_exception(error)[-1]
+
+            def admit(request):
+                if (request.effect_id != effect_id or request.kind != effect_kind
+                        or request.resource != str(location)
+                        or request.intent_identity != fingerprint(intent)):
+                    raise StratboxValueError('effect.identity_conflict')
+
+            def verify_provider():
+                if isinstance(reference, ImmutableMaterialRef):
+                    valid = reference.provider_scope == provider_scope(provider, location)
+                else:
+                    valid = (reference.provider_id == getattr(dataset_provider, 'provider_id', None)
+                        and reference.provider_scope == getattr(dataset_provider, 'scope_id', None))
+                if not valid:
+                    raise StratboxValueError('recovery.artifact_scope_mismatch')
+
+            scope = EffectScope(effect_id, checkpoint=lambda: None, admit=admit,
+                verify_providers=verify_provider, record=lambda event, **data: None,
+                failure=failure,
+                diagnostic=lambda code, stage='effect', **options: diagnostic_for(code, **options),
+                retain=lambda diagnostic: None, pin=lambda identity: None)
+            try:
+                receipt = effects.execute(scope, effect_kind, effect_id, perform,
+                    reconcile=lambda previous: perform(), resource=str(location), intent=intent)
+            finally:
+                effects.release_scope(effect_id)
+            if receipt.status != 'confirmed':
+                if failures:
+                    raise failures[0]
+                raise StratboxValueError(receipt.finding or 'recovery.receipt_not_admitted')
+            created = created_result[-1] if created_result else False
             ledger.archive((effect_id,))
             restored += int(created)
             existing += int(not created)

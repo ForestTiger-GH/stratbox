@@ -5,7 +5,7 @@ from decimal import Decimal, localcontext
 import pytest
 
 from stratbox.core.commands import calculations as technical_calculations
-from stratbox.core.execution.service import ExecutionFailure
+from stratbox.shared.errors.failures import ExecutionFailure
 from .test_workbook_replay import context, selected
 
 

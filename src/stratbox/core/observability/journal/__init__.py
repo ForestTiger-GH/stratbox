@@ -1,4 +1,4 @@
 """Retained execution fact streams."""
-from .stream import JournalFact, JournalPage, JournalCheckpoint, MemoryJournal, FileJournal
+from stratbox.core.observability.journal.stream import JournalFact, JournalPage, JournalCheckpoint, MemoryJournal, FileJournal
 
 __all__ = ("JournalFact", "JournalPage", "JournalCheckpoint", "MemoryJournal", "FileJournal")

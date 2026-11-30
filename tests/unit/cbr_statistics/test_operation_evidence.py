@@ -3,7 +3,8 @@ from dataclasses import replace
 
 import pytest
 
-from stratbox.core.execution.service import ExecutionFailure, ExecutionSettings
+from stratbox.shared.errors.failures import ExecutionFailure
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
 from stratbox.core.observability.journal.stream import MemoryJournal
 from stratbox.sdk import StrategyBox
