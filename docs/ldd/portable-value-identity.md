@@ -122,6 +122,11 @@ physical descriptors. Pure copying and isolation live in
 `shared.data.codecs.isolation` and carry no execution authority. A stored
 descriptor can avoid repeating a verified immutable traversal while its owner
 remains live; it cannot make an unknown object or mutable generation trusted.
+Bare scalar controls, including admitted decimal, temporal and optional numeric
+scalars, never select earlier provenance merely because their payloads match.
+Explicit graph references retain the deliberately selected scalar occurrence.
+Container traversal applies this rule to scalar leaves while preserving exact
+typed scientific members.
 
 For provenance-bearing graph containers, acceptance retains exact member-to-use
 links from existing sealed identities. A detached member can inherit the source

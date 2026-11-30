@@ -8,6 +8,9 @@ from __future__ import annotations
 from collections import OrderedDict
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import date, time, timedelta
+from decimal import Decimal
+from enum import Enum
 from types import MappingProxyType
 
 from stratbox.actions.plan.models import ValueRef
@@ -99,6 +102,17 @@ def _project_records(records, values, value):
     return _unique(projected)
 
 
+def _control_literal(value):
+    """Bare control values cannot select scientific authority by coincidence."""
+    if value is None or isinstance(value, (str, bytes, bool, int, float, Decimal,
+                                          date, time, timedelta, Enum)):
+        return True
+    kind = type(value)
+    if any(base.__module__ == 'numpy' and base.__name__ == 'generic' for base in kind.__mro__):
+        return True
+    return kind.__module__.startswith('pandas.') and kind.__name__ in {'NAType', 'NaTType'}
+
+
 def _select_records(index, values, run, reference, value):
     """Return committed uses and rejected ambiguous candidates separately."""
     if isinstance(reference, ValueRef):
@@ -127,6 +141,8 @@ def _select_records(index, values, run, reference, value):
         selected = tuple(_select_records(index, values, run, part, item)
             for part, item in zip(reference, value))
         return tuple(_unique(record for pair in selected for record in pair[side]) for side in (0, 1))
+    if _control_literal(value):
+        return (), ()
     identity = values.identity(value)
     matches = _unique((*index.for_value(identity), *index.for_component(identity)))
     # A detached value without its input reference cannot choose between

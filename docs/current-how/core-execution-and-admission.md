@@ -144,6 +144,11 @@ Each accepted occurrence has its own logical use ID. Equal payload content is
 a secondary search key. Explicit references select the producing task/output
 record, so an unqualified occurrence cannot inherit the authority of an equal
 qualified value. Detached ambiguous values require their own evidence.
+Bare scalar literals never acquire provenance from an equal earlier output.
+Their content can remain a reusable control input after a previous result is
+closed. An explicit `ValueRef` still selects the intended accepted scalar use;
+detached typed scientific values and container members keep their qualified
+content lookup.
 
 Acceptance has two phases. A worker validates and prepares private candidates;
 the coordinator reserves metadata/value ownership and commits the mandatory
