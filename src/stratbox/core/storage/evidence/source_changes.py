@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections import deque
 from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import datetime
 
 from stratbox.core.storage.evidence.objects import decode
@@ -19,6 +20,13 @@ from stratbox.shared.errors import StratboxValueError
 
 
 _FIELDS = {'basis_uses', 'trusted_source_uses', 'qualification_claims', 'change_receipts', 'dependency_uses'}
+
+
+@dataclass(frozen=True, slots=True)
+class SourceChangeWitness:
+    roots: tuple = ()
+    use: object = None
+    candidate_clock: datetime | None = None
 
 
 def _record(journal, reference, meter, *, historical=False):
@@ -80,7 +88,7 @@ def verify_asset_change(journal, change, meter, *, historical=False):
     if change.subject_key.kind != 'source_asset':
         if change.previous_evidence is not None:
             raise StratboxValueError('evidence.authority_query_invalid')
-        return ()
+        return SourceChangeWitness()
     if (change.kind not in {'initial_observation', 'unchanged', 'source_revision_observed'}
             or change.effective_at is not None
             or (change.previous_identity is None) != (change.previous_evidence is None)):
@@ -117,7 +125,7 @@ def verify_asset_change(journal, change, meter, *, historical=False):
         roots.update(clock_roots)
         if change.kind=='source_revision_observed' and candidate_clock<=earlier_clock:
             raise StratboxValueError('evidence.authority_query_invalid')
-    return tuple(roots)
+    return SourceChangeWitness(tuple(roots),use,candidate_clock)
 
 
 def _acquisition_clock(journal,reference,record,use,meter,historical):
@@ -155,7 +163,7 @@ def _acquisition_clock(journal,reference,record,use,meter,historical):
     return max(clocks),roots
 
 
-def observed_asset_editions(journal, use, cut, meter, maximum):
+def observed_asset_frontier(journal, use, cut, meter, maximum):
     """Scan indexed candidates, charging rejected and retired rows as work.
 
     Acceptance order alone never selects a publisher revision. Only exact
@@ -165,10 +173,10 @@ def observed_asset_editions(journal, use, cut, meter, maximum):
     rows = journal._db.execute('SELECT b.* FROM basis_uses b WHERE subject_kind=? AND subject_key=? '
         'AND sequence<=? ORDER BY sequence,accepted_id,ordinal LIMIT ?',
         (use.subject_key.kind, use.subject_key.key, cut.sequence, maximum + 1))
-    identities, scanned = {use.exact_identity}, 0
+    observations, scanned = [], 0
     for row in rows:
         if scanned == maximum:
-            return identities, scanned, False
+            return tuple(observations), scanned, False
         scanned += 1
         accepted = journal._db.execute('SELECT value_identity,retired FROM accepted_uses WHERE accepted_id=?',
             (row[0],)).fetchone()
@@ -184,10 +192,10 @@ def observed_asset_editions(journal, use, cut, meter, maximum):
             candidate.exact_identity, fingerprint(candidate.relevant_scope), candidate.role, canonical[3])
         if row != expected:
             raise StratboxValueError('evidence.ledger_corrupt')
-        if candidate.exact_identity == use.exact_identity:
-            continue
         if candidate.relevant_scope.overlap_status(use.relevant_scope) == 'disjoint':
             continue
-        if asset_witness(journal, reference, candidate, meter, historical=True) is not None:
-            identities.add(candidate.exact_identity)
-    return identities, scanned, True
+        witness=asset_witness(journal, reference, candidate, meter, historical=True)
+        if witness is not None:
+            clock,_=_acquisition_clock(journal,reference,witness[0],candidate,meter,True)
+            observations.append((reference,candidate.exact_identity,clock))
+    return tuple(observations), scanned, True

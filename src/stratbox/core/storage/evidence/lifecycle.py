@@ -43,6 +43,7 @@ CREATE INDEX IF NOT EXISTS changes_subject ON change_observations(subject_kind,s
 class _ReadBudget:
     def __init__(self, objects, maximum):
         self.objects, self.remaining, self.used = objects, maximum, 0
+        self.source_change_clocks = {}
 
     def get(self, ref, *, max_bytes=None):
         if ref.size>self.remaining:
@@ -297,11 +298,13 @@ class LifecycleJournal:
         from stratbox.core.storage.evidence.source_changes import verify_asset_change
         meter=reader if isinstance(reader,_ReadBudget) else _ReadBudget(reader,maximum)
         try:
-            source_roots=verify_asset_change(self,change,meter,historical=True)
+            source_witness=verify_asset_change(self,change,meter,historical=True)
         except StratboxValueError as error:
             if error.code in {'evidence.object_limit','evidence.page_limit'}:raise
             raise StratboxValueError('evidence.ledger_corrupt') from error
-        for source_root in source_roots:
+        if source_witness.candidate_clock is not None:
+            meter.source_change_clocks[change.change_id]=source_witness.candidate_clock
+        for source_root in source_witness.roots:
             protected=self._db.execute("SELECT ref FROM roots WHERE owner_type='change' AND owner_id=? AND digest=?",
                 (change_id,source_root.digest)).fetchone()
             if protected is None or decode(protected[0])!=source_root:
@@ -391,8 +394,9 @@ class LifecycleJournal:
             if (not self._competent_change_candidate(change,record) or expected not in receipts
                     or not self._change_producer_authorized(change,evidence[2],record)):
                 raise StratboxValueError('evidence.authority_query_invalid')
-            from stratbox.core.storage.evidence.source_changes import verify_asset_change
-            source_roots=verify_asset_change(self,change,_ReadBudget(self.objects,self.max_value_bytes))
+            from stratbox.core.storage.evidence.source_changes import verify_asset_change,observed_asset_frontier
+            source_meter=_ReadBudget(self.objects,self.max_value_bytes)
+            source_witness=verify_asset_change(self,change,source_meter)
             if change.subject_key.kind=='source_asset':
                 from datetime import datetime,timezone
                 from stratbox.shared.data.qualifications import QualificationRequirement
@@ -404,6 +408,12 @@ class LifecycleJournal:
                         max_bytes=self.max_value_bytes))
                     if not suitable.complete or suitable.status!='current':
                         raise StratboxValueError('evidence.authority_query_invalid')
+                observations,_,closed=observed_asset_frontier(self,source_witness.use,
+                    self.knowledge_cut(),source_meter,10000)
+                if not closed or any(clock>source_witness.candidate_clock
+                        or clock==source_witness.candidate_clock and identity!=change.candidate_identity
+                        for _,identity,clock in observations):
+                    raise StratboxValueError('evidence.authority_query_invalid')
             if change.replacement is not None:
                 self._accepted_row(change.replacement)
                 if change.replacement==change.evidence:
@@ -429,7 +439,7 @@ class LifecycleJournal:
                 # Preserve the exact evidence witness while the change is promised
                 # readable, independently of scientific invalidation/retirement.
                 self._root('change',change.change_id,decode(evidence[4]))
-                for source_root in source_roots:self._root('change',change.change_id,source_root)
+                for source_root in source_witness.roots:self._root('change',change.change_id,source_root)
                 self._insert_fact(fact,raw);self._remember_projection(fact,delta)
                 self._consume_commit(identity,envelope,before)
             self._tail,self._bytes=fact.sequence,self._bytes+len(raw)
@@ -556,6 +566,7 @@ class LifecycleJournal:
                             'AND sequence>? AND sequence<=? ORDER BY sequence LIMIT ?',
                             (use.subject_key.kind,use.subject_key.key,change_floor,cut.sequence,request.max_scan-scanned+1))
                         head,head_proven,head_change=None,False,None
+                        source_head_clock=None
                         head_unknown,head_disputed=False,False
                         transitions=set()
                         for entry in rows:
@@ -586,22 +597,30 @@ class LifecycleJournal:
                             candidate=change.candidate_identity
                             if candidate is None:
                                 head_unknown=True;continue
+                            source_clock=meter.source_change_clocks.get(change.change_id)
+                            if use.kind=='source_asset' and source_head_clock is not None:
+                                if source_clock<source_head_clock:continue
+                                if source_clock==source_head_clock and head!=candidate:
+                                    head_disputed=True;continue
                             changed.append(change.change_id)
                             if change.kind in {'initial_observation','unchanged'}:
                                 if head is None:
                                     head=candidate
                                 elif head!=candidate:
                                     head_unknown=True
+                                if use.kind=='source_asset' and head==candidate:source_head_clock=source_clock
                                 continue
                             edge=(change.previous_identity,candidate)
                             if head is None or change.previous_identity==head:
                                 head,head_proven,head_change=candidate,True,change
+                                if use.kind=='source_asset':head_unknown=False
                             elif candidate==head and (not head_proven or edge in transitions):
                                 head_proven=True;head_change=change
                             elif change.previous_identity is None:
                                 head_unknown=True
                             else:
                                 head_disputed=True
+                            if use.kind=='source_asset':source_head_clock=source_clock
                             transitions.add(edge)
                         if head_disputed:
                             if status is None or priority['disputed']>priority[status]:status='disputed'
@@ -612,12 +631,18 @@ class LifecycleJournal:
                             candidate='superseded' if depth==0 and head_change.replacement is not None else 'stale'
                             if status is None or priority[candidate]>priority[status]:status=candidate
                         if use.kind=='source_asset' and not request.qualification_only and request.policy=='latest':
-                            from stratbox.core.storage.evidence.source_changes import observed_asset_editions
-                            editions,work,closed=observed_asset_editions(self,use,cut,meter,request.max_scan-scanned)
+                            from stratbox.core.storage.evidence.source_changes import observed_asset_frontier
+                            observations,work,closed=observed_asset_frontier(self,use,cut,meter,request.max_scan-scanned)
                             scanned+=work
                             if not closed:return answer('unknown',('scan_limit',))
-                            reconciled={identity for transition in transitions for identity in transition}
-                            if len(editions)>1 and (not head_proven or not editions<=reconciled):
+                            editions={identity for _,identity,_ in observations}
+                            frontier=max((clock for _,_,clock in observations),default=None)
+                            newest={identity for _,identity,clock in observations if clock==frontier}
+                            if frontier is not None and frontier>request.evaluated_at:
+                                return answer('unknown',('source_observation_clock_not_qualified_for_latest',))
+                            if len(newest)>1:
+                                return answer('unknown',('observed_source_frontier_disputed',))
+                            if len(editions)>1 and (not head_proven or head not in newest):
                                 return answer('unknown',('observed_source_editions_not_reconciled',))
                 if status in {'invalidated','disputed'}:return answer(status,('relevant_change',),True)
                 if request.qualification_only:

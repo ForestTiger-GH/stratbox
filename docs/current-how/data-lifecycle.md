@@ -140,6 +140,12 @@ with the same name supplies no equivalent scientific attribution. Competing
 qualified byte editions remain unresolved until their relationship is
 reconciled; they cannot silently establish a latest current result.
 
+Equal bytes can belong to distinct acquisition occurrences. A fresh observation
+of an earlier byte edition after a different known edition still requires
+reconciliation. The source frontier follows evidenced acquisition chronology;
+replaying an older transition with a new change ID or a later commit supplies
+no newer source observation.
+
 The canonical journal commits basis uses and claims with their accepted output
 group. Indexed rows point to immutable verified proof. Source-state summaries
 remain derived evidence views. Historical acceptance stays immutable when

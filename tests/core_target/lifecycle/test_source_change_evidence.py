@@ -83,6 +83,48 @@ def test_qualified_competing_editions_require_exact_transition_and_allow_observe
         assert current(journal,old[0]).status=='current'
 
 
+def test_fresh_same_byte_reversion_requires_its_own_observation_reconciliation():
+    with MemoryJournal() as journal:
+        old=observe(journal,'old',b'A',1)
+        new=observe(journal,'new',b'B',2)
+        journal.observe_change(transition(journal,old,new,'first-transition'))
+        assert current(journal,new[0]).status=='current'
+        # A further observation of the current content supplies no new change
+        # obligation and must not force scientific reprocessing.
+        observe(journal,'same-current-content',b'B',3)
+        assert current(journal,new[0]).status=='current'
+        # This is a new observation of A, distinct from the old A witness
+        # already covered by A -> B. Identity-set closure alone loses it.
+        again=observe(journal,'fresh-reverted-content',b'A',4)
+        assert current(journal,new[0]).status=='unknown'
+        assert current(journal,again[0]).status=='unknown'
+        journal.observe_change(transition(journal,new,again,'fresh-reversion'))
+        assert current(journal,new[0]).status=='stale'
+        assert current(journal,again[0]).status=='current'
+        assert current(journal,old[0]).status=='current'
+
+
+def test_replaying_an_old_transition_cannot_overwrite_a_newer_observed_head():
+    with MemoryJournal() as journal:
+        old=observe(journal,'old',b'A',1)
+        new=observe(journal,'new',b'B',2)
+        first=transition(journal,old,new,'first-transition')
+        journal.observe_change(first)
+        again=observe(journal,'fresh-reverted-content',b'A',3)
+        journal.observe_change(transition(journal,new,again,'fresh-reversion'))
+        assert current(journal,new[0]).status=='stale'
+        assert current(journal,again[0]).status=='current'
+        before=journal.knowledge_cut()
+        # A new caller ID/time does not make B@2 a new observation after A@3.
+        stale=replace(first,change_id='late-old-transition',
+            observed_at=NOW+timedelta(seconds=200))
+        with pytest.raises(ValueError,match='authority_query_invalid'):
+            journal.observe_change(stale)
+        assert journal.knowledge_cut()==before
+        assert current(journal,new[0]).status=='stale'
+        assert current(journal,again[0]).status=='current'
+
+
 @pytest.mark.parametrize('mutation',[
     lambda event,old,new:replace(event,previous_evidence=None),
     lambda event,old,new:replace(event,previous_evidence=new[0]),

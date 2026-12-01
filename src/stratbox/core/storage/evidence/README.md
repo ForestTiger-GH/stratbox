@@ -168,5 +168,8 @@ Recording a source transition verifies both accepted witnesses and their actual
 acquisition clocks, then roots those compact records and proof closures for the
 change lifetime. A changed candidate needs a later acquisition; reusing an old
 observation cannot establish a reversion. Caller observation time supplies no
-official publication date. Competing qualified byte editions remain unknown
-under latest evaluation until explicit transitions reconcile the observed set.
+official publication date. Latest evaluation compares the qualified head with
+the newest actual acquisition frontier, including repeat observations of earlier
+bytes. A later observation of the current bytes stays compatible with that head;
+different bytes require a new explicit transition. Older transitions cannot
+overwrite a newer observed head, and conflicting tied clocks remain unknown.
