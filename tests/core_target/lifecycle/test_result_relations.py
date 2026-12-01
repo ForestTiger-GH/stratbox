@@ -12,8 +12,8 @@ from stratbox.core.storage.evidence.result_relations import _scientific_slot
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.models import SourceDataset
-from stratbox.shared.data.lifecycle import CurrentnessRequest
-from tests.integration.standard_routes.test_result_supersession import _snapshot,_produce,_commit,SCOPE
+from stratbox.shared.data.lifecycle import CurrentnessRequest,ImpactRequest
+from tests.integration.standard_routes.test_result_supersession import _snapshot,_produce,_commit,_dependent,SCOPE
 
 
 def _body(**changes):
@@ -108,3 +108,31 @@ def test_nested_successor_resolution_obeys_total_scan_and_byte_budgets():
             assert result.scanned<=scans and result.bytes_used<=size
             if result.status=='superseded':assert result.successor==refs[2] and result.complete
             else:assert result.status=='unknown' and result.successor is None
+
+
+def test_result_supersession_impact_pages_start_at_exact_old_result():
+    with StrategyBox() as box:
+        snapshot=_snapshot(box)
+        old_result,old=_produce(box,snapshot,100)
+        dependent_result,dependent=_dependent(box,snapshot,old)
+        new_result,new=_produce(box,snapshot,150)
+        event,committed=_commit(box,old,new)
+        request=ImpactRequest(event.change_id,box.evidence.knowledge_cut(),max_nodes=1,
+            max_edges=100,max_bytes=1024**2)
+        found={};pages=0
+        while True:
+            page=box.evidence.impact(request);pages+=1
+            assert page.scanned<=request.max_edges and page.bytes_used<=request.max_bytes
+            assert not set(found)&{item.accepted_use for item in page.affected}
+            found.update((item.accepted_use,item) for item in page.affected)
+            if page.complete:break
+            assert page.cursor is not None and pages<8
+            request=replace(request,cursor=page.cursor)
+        assert pages==2 and set(found)=={old,dependent} and new not in found
+        assert found[old].depth==0 and found[dependent].depth==1
+        for result in (old_result,dependent_result,new_result,committed):result.close()
+        box.state.advance(max_pages=32)
+        # The canonical owner protects an upstream occurrence while an active
+        # consumer depends on it; there is no retired/live-edge exception.
+        with pytest.raises(ValueError,match='retention_protected'):
+            box.session.journal.retire_accepted((old,))

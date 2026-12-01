@@ -825,7 +825,12 @@ class LifecycleJournal:
             scanned,affected,size=0,[],meter.used
             seed_cursor=state['seed_cursor']
             seeds_done=state['seeds'] is True
-            if not seeds_done and not frontier:
+            if not seeds_done and not frontier and change.kind=='result_superseded':
+                # The replaced occurrence has no self-data basis row. Start
+                # from its exact identity, then use the normal reverse walk.
+                frontier.append((change.previous_evidence.accepted_value_id,0,0,False))
+                scanned+=1;seeds_done=True
+            elif not seeds_done and not frontier:
                 page=self.basis_uses(BasisQuery(change.subject_key,exact_identity=change.previous_identity,
                     cut=cut,limit=request.max_nodes,scan_limit=request.max_edges,max_bytes=request.max_bytes-size,cursor=seed_cursor))
                 scanned+=page.scanned;size+=page.bytes_used
