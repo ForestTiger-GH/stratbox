@@ -1,0 +1,57 @@
+{
+  "build_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+  "finding": "The current operand reader prefers measure_kind over quantity_kind. A stale secondary alias is distinct from a wrong primary semantic reading.",
+  "limits": [
+    "Controlled explicit alias inputs; this report records actual standard-command and canonical outputs.",
+    "No accepted scientific qualification was requested or inferred from caller summaries."
+  ],
+  "observations": [
+    {
+      "accepted_claims": 0,
+      "accepted_use": {
+        "accepted_value_id": "ab9378ccbe8ccb51c18e744ac0c8bb19da56bf5df17eb252cbc26c96edf967f0",
+        "stream_id": "fdfc869f37ca42fbb7f2c27c29282f73",
+        "value_identity": "e87b8f0f6aa4194ef1c6170b22422c7f69742b3ab04541509203a3b5718c14b0"
+      },
+      "action": "command.calculate.change",
+      "canonical_body_equal": true,
+      "contradictory_aliases": true,
+      "diagnostic_codes": [],
+      "measure_kind": "net_change",
+      "outcome": "succeeded",
+      "quantity_kind": "stock",
+      "scale": "1",
+      "semantic_reader_quantity_kind": "net_change",
+      "unit": "RUB",
+      "value": "0.0002"
+    },
+    {
+      "accepted_claims": 0,
+      "accepted_use": {
+        "accepted_value_id": "a323a849fc3246f069d16e9658a6f51679fec903f74f12d6374c3deb79caedc4",
+        "stream_id": "fdfc869f37ca42fbb7f2c27c29282f73",
+        "value_identity": "c6fbb0ffad7bab33856d3e91dda8738d5b6808362dca798f7cdff09cb5bbe7be"
+      },
+      "action": "command.calculate.index",
+      "canonical_body_equal": true,
+      "contradictory_aliases": true,
+      "diagnostic_codes": [],
+      "measure_kind": "rate",
+      "outcome": "succeeded",
+      "quantity_kind": "index",
+      "scale": "1",
+      "semantic_reader_quantity_kind": "rate",
+      "unit": "percent",
+      "value": "5.2500"
+    }
+  ],
+  "python": "3.12.14",
+  "recorded_at": "2026-12-01T19:48:45.949547+00:00",
+  "schema": "stratbox.wave-iv-quantity-propagation-probe/1",
+  "script_file": "probe_named_formula.py",
+  "script_sha256": "6e96dbea32c99ce351bbd6333a7671b9e9630b7d2054192728b78ad743c166b3",
+  "source_after_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "source_unchanged": true,
+  "status": "contradictory_quantity_aliases_observed"
+}

@@ -1,0 +1,519 @@
+{
+  "benchmark_script_sha256": "6e503de9ea39fd6dfa2a79a758d30d471e4712ef559059ee272c0224dac6442e",
+  "bounded_refusals": [
+    {
+      "expected": 10001,
+      "family": "fanout",
+      "found": 10000,
+      "reason": "continuation_limit",
+      "size": 10000
+    }
+  ],
+  "cases": [
+    {
+      "assertion_status": "passed",
+      "basis_query_bytes": 23574,
+      "basis_query_scanned": 3,
+      "family": "basis",
+      "immutable_object_bytes": 28384,
+      "incremental_second_occurrence_object_bytes": 9842,
+      "iterations": 1,
+      "largest_fact_bytes": 1624,
+      "ledger_bytes": 196608,
+      "outcome": "complete",
+      "peak_rss_kib": 40100,
+      "raw_file": "basis-1.json",
+      "seconds": 1.1329912129995137,
+      "size": 1,
+      "sql_rows": {
+        "acceptance_groups": 2,
+        "accepted_uses": 2,
+        "authority": 4,
+        "basis_uses": 6,
+        "change_observations": 0,
+        "edges": 0,
+        "facts": 14,
+        "roots": 16
+      }
+    },
+    {
+      "assertion_status": "passed",
+      "basis_query_bytes": 1628744,
+      "basis_query_scanned": 52,
+      "family": "basis",
+      "immutable_object_bytes": 90400,
+      "incremental_second_occurrence_object_bytes": 9845,
+      "iterations": 1,
+      "largest_fact_bytes": 1624,
+      "ledger_bytes": 278528,
+      "outcome": "complete",
+      "peak_rss_kib": 41008,
+      "raw_file": "basis-50.json",
+      "seconds": 1.1001990470003875,
+      "size": 50,
+      "sql_rows": {
+        "acceptance_groups": 2,
+        "accepted_uses": 2,
+        "authority": 4,
+        "basis_uses": 104,
+        "change_observations": 0,
+        "edges": 0,
+        "facts": 14,
+        "roots": 16
+      }
+    },
+    {
+      "assertion_status": "passed",
+      "basis_query_bytes": 68700000,
+      "basis_query_scanned": 1002,
+      "family": "basis",
+      "immutable_object_bytes": 875052,
+      "incremental_second_occurrence_object_bytes": 9846,
+      "iterations": 1,
+      "largest_fact_bytes": 1624,
+      "ledger_bytes": 1785856,
+      "outcome": "complete",
+      "peak_rss_kib": 46256,
+      "raw_file": "basis-1000.json",
+      "seconds": 18.889950824000152,
+      "size": 1000,
+      "sql_rows": {
+        "acceptance_groups": 2,
+        "accepted_uses": 2,
+        "authority": 4,
+        "basis_uses": 2004,
+        "change_observations": 0,
+        "edges": 0,
+        "facts": 14,
+        "roots": 16
+      }
+    },
+    {
+      "assertion_status": "passed",
+      "basis_query_bytes": 298189072,
+      "basis_query_scanned": 4002,
+      "family": "basis",
+      "immutable_object_bytes": 3425129,
+      "incremental_second_occurrence_object_bytes": 9846,
+      "iterations": 1,
+      "largest_fact_bytes": 1624,
+      "ledger_bytes": 6651904,
+      "outcome": "complete",
+      "peak_rss_kib": 74796,
+      "raw_file": "basis-4000.json",
+      "seconds": 81.91904186699958,
+      "size": 4000,
+      "sql_rows": {
+        "acceptance_groups": 2,
+        "accepted_uses": 2,
+        "authority": 4,
+        "basis_uses": 8004,
+        "change_observations": 0,
+        "edges": 0,
+        "facts": 14,
+        "roots": 16
+      }
+    },
+    {
+      "affected": 101,
+      "assertion_status": "passed",
+      "continuation_pages": 4,
+      "expected_affected": 101,
+      "family": "fanout",
+      "immutable_object_bytes": 347229,
+      "iterations": 1,
+      "largest_fact_bytes": 1625,
+      "ledger_bytes": 897024,
+      "outcome": "complete",
+      "peak_rss_kib": 41904,
+      "proof_and_result_bytes": 58390,
+      "raw_file": "fanout-100.json",
+      "refusal": null,
+      "scanned": 101,
+      "seconds": 2.5633090139999695,
+      "size": 100,
+      "sql_rows": {
+        "acceptance_groups": 102,
+        "accepted_uses": 102,
+        "authority": 4,
+        "basis_uses": 206,
+        "change_observations": 1,
+        "edges": 100,
+        "facts": 115,
+        "roots": 519
+      }
+    },
+    {
+      "affected": 1001,
+      "assertion_status": "passed",
+      "continuation_pages": 8,
+      "expected_affected": 1001,
+      "family": "fanout",
+      "immutable_object_bytes": 3120137,
+      "iterations": 1,
+      "largest_fact_bytes": 1626,
+      "ledger_bytes": 7319552,
+      "outcome": "complete",
+      "peak_rss_kib": 56624,
+      "proof_and_result_bytes": 406691,
+      "raw_file": "fanout-1000.json",
+      "refusal": null,
+      "scanned": 1001,
+      "seconds": 11.803285149000658,
+      "size": 1000,
+      "sql_rows": {
+        "acceptance_groups": 1002,
+        "accepted_uses": 1002,
+        "authority": 4,
+        "basis_uses": 2006,
+        "change_observations": 1,
+        "edges": 1000,
+        "facts": 1015,
+        "roots": 5019
+      }
+    },
+    {
+      "affected": 10000,
+      "assertion_status": "passed",
+      "continuation_pages": null,
+      "expected_affected": 10001,
+      "family": "fanout",
+      "immutable_object_bytes": 30885145,
+      "iterations": 1,
+      "largest_fact_bytes": 1627,
+      "ledger_bytes": 71667712,
+      "outcome": "bounded_refusal",
+      "peak_rss_kib": 173748,
+      "proof_and_result_bytes": 3898304,
+      "raw_file": "fanout-10000.json",
+      "refusal": "continuation_limit",
+      "scanned": 10001,
+      "seconds": 87.36882941000022,
+      "size": 10000,
+      "sql_rows": {
+        "acceptance_groups": 10002,
+        "accepted_uses": 10002,
+        "authority": 4,
+        "basis_uses": 20006,
+        "change_observations": 1,
+        "edges": 10000,
+        "facts": 10015,
+        "roots": 50019
+      }
+    },
+    {
+      "affected": 11,
+      "assertion_status": "passed",
+      "continuation_pages": 1,
+      "expected_affected": 11,
+      "family": "depth",
+      "immutable_object_bytes": 83800,
+      "iterations": 1,
+      "largest_fact_bytes": 1624,
+      "ledger_bytes": 278528,
+      "outcome": "complete",
+      "peak_rss_kib": 40804,
+      "proof_and_result_bytes": 23650,
+      "raw_file": "depth-10.json",
+      "refusal": null,
+      "scanned": 11,
+      "seconds": 1.715437646999817,
+      "size": 10,
+      "sql_rows": {
+        "acceptance_groups": 12,
+        "accepted_uses": 12,
+        "authority": 4,
+        "basis_uses": 26,
+        "change_observations": 1,
+        "edges": 10,
+        "facts": 25,
+        "roots": 69
+      }
+    },
+    {
+      "affected": 101,
+      "assertion_status": "passed",
+      "continuation_pages": 4,
+      "expected_affected": 101,
+      "family": "depth",
+      "immutable_object_bytes": 496184,
+      "iterations": 1,
+      "largest_fact_bytes": 1625,
+      "ledger_bytes": 847872,
+      "outcome": "complete",
+      "peak_rss_kib": 42264,
+      "proof_and_result_bytes": 58482,
+      "raw_file": "depth-100.json",
+      "refusal": null,
+      "scanned": 101,
+      "seconds": 1.7044915830001628,
+      "size": 100,
+      "sql_rows": {
+        "acceptance_groups": 102,
+        "accepted_uses": 102,
+        "authority": 4,
+        "basis_uses": 206,
+        "change_observations": 1,
+        "edges": 100,
+        "facts": 115,
+        "roots": 519
+      }
+    },
+    {
+      "affected": 1001,
+      "assertion_status": "passed",
+      "continuation_pages": 8,
+      "expected_affected": 1001,
+      "family": "depth",
+      "immutable_object_bytes": 4627188,
+      "iterations": 1,
+      "largest_fact_bytes": 1626,
+      "ledger_bytes": 6840320,
+      "outcome": "complete",
+      "peak_rss_kib": 54816,
+      "proof_and_result_bytes": 408584,
+      "raw_file": "depth-1000.json",
+      "refusal": null,
+      "scanned": 1001,
+      "seconds": 6.971836359000008,
+      "size": 1000,
+      "sql_rows": {
+        "acceptance_groups": 1002,
+        "accepted_uses": 1002,
+        "authority": 4,
+        "basis_uses": 2006,
+        "change_observations": 1,
+        "edges": 1000,
+        "facts": 1015,
+        "roots": 5019
+      }
+    },
+    {
+      "affected": 4,
+      "assertion_status": "passed",
+      "continuation_pages": 1,
+      "expected_affected": 4,
+      "family": "diamond",
+      "immutable_object_bytes": 51256,
+      "iterations": 1,
+      "largest_fact_bytes": 1624,
+      "ledger_bytes": 221184,
+      "outcome": "complete",
+      "peak_rss_kib": 40628,
+      "proof_and_result_bytes": 20960,
+      "raw_file": "diamond-4.json",
+      "refusal": null,
+      "scanned": 5,
+      "seconds": 0.7468422070005545,
+      "size": 4,
+      "sql_rows": {
+        "acceptance_groups": 5,
+        "accepted_uses": 5,
+        "authority": 4,
+        "basis_uses": 13,
+        "change_observations": 1,
+        "edges": 4,
+        "facts": 18,
+        "roots": 34
+      }
+    },
+    {
+      "assertion_status": "passed",
+      "cold_reopens": 6,
+      "family": "cycles",
+      "final_currentness_proof_bytes": 1381846,
+      "final_currentness_scanned": 124,
+      "immutable_object_bytes": 2234262,
+      "iterations": 1,
+      "largest_fact_bytes": 0,
+      "ledger_bytes": 1126400,
+      "max_active_uses": 1,
+      "max_hot_facts": 0,
+      "outcome": "complete",
+      "peak_rss_kib": 45676,
+      "projection_hot_record_range": [
+        5,
+        5
+      ],
+      "raw_file": "cycles-120.json",
+      "seconds": 59.086901609999586,
+      "size": 120,
+      "sql_rows": {
+        "acceptance_groups": 120,
+        "accepted_uses": 120,
+        "authority": 2,
+        "basis_uses": 360,
+        "change_observations": 119,
+        "edges": 0,
+        "facts": 0,
+        "roots": 242
+      }
+    },
+    {
+      "assertion_status": "passed",
+      "cold_open_seconds": 0.12709221899967815,
+      "cold_point_seconds": 0.006831857999713975,
+      "family": "cold",
+      "immutable_object_bytes": 2977057,
+      "iterations": 1,
+      "largest_fact_bytes": 1623,
+      "ledger_bytes": 6492160,
+      "outcome": "complete",
+      "peak_rss_kib": 46108,
+      "query_repetitions": 20,
+      "raw_file": "cold-1000.json",
+      "scanned_set": [
+        1
+      ],
+      "seconds": 13.101246922999962,
+      "size": 1000,
+      "sql_rows": {
+        "acceptance_groups": 1001,
+        "accepted_uses": 1001,
+        "authority": 2,
+        "basis_uses": 1003,
+        "change_observations": 0,
+        "edges": 0,
+        "facts": 1007,
+        "roots": 5008
+      },
+      "warm_p50_seconds": 0.0015275929999916116
+    },
+    {
+      "assertion_status": "passed",
+      "cold_open_seconds": 0.5694723060005344,
+      "cold_point_seconds": 0.0015671139999540173,
+      "family": "cold",
+      "immutable_object_bytes": 29635064,
+      "iterations": 1,
+      "largest_fact_bytes": 1623,
+      "ledger_bytes": 63328256,
+      "outcome": "complete",
+      "peak_rss_kib": 69644,
+      "query_repetitions": 20,
+      "raw_file": "cold-10000.json",
+      "scanned_set": [
+        1
+      ],
+      "seconds": 90.4068791009995,
+      "size": 10000,
+      "sql_rows": {
+        "acceptance_groups": 10001,
+        "accepted_uses": 10001,
+        "authority": 2,
+        "basis_uses": 10003,
+        "change_observations": 0,
+        "edges": 0,
+        "facts": 10007,
+        "roots": 50008
+      },
+      "warm_p50_seconds": 0.0009403679996466963
+    },
+    {
+      "assertion_status": "passed",
+      "basis_quota_refusal": "evidence.capacity_exhausted",
+      "checkpoint_tail": 26,
+      "family": "quota-recovery",
+      "immutable_object_bytes": 93270,
+      "iterations": 1,
+      "largest_fact_bytes": 1624,
+      "ledger_bytes": 290816,
+      "lost_ack_resolved": true,
+      "outcome": "complete",
+      "peak_rss_kib": 42700,
+      "raw_file": "quota-recovery-1.json",
+      "same_commit_not_duplicated": true,
+      "seconds": 2.8114237709996814,
+      "size": 1,
+      "sql_rows": {
+        "acceptance_groups": 14,
+        "accepted_uses": 14,
+        "authority": 4,
+        "basis_uses": 30,
+        "change_observations": 1,
+        "edges": 12,
+        "facts": 27,
+        "roots": 79
+      },
+      "suffix_tail": 27
+    }
+  ],
+  "implementation_identity": "stratbox:0.32.0:a7cd60b346d609c0ed680ac57ea771069e7642059d94d1a457bf1fb03df5ba13",
+  "limits": [
+    "Synthetic scientific fixtures do not qualify publisher data or external providers.",
+    "Fanout10000 reports explicit incomplete impact:10000of10001 affected occurrences before inline continuation ceiling.",
+    "One iteration per new-feature structural scale does not establish a timing distribution or a regression percentage.",
+    "Canonical checkpoint/suffix recovery and quotas are measured; full external-effect/profile recovery remains a separate qualification."
+  ],
+  "measurement_policy": {
+    "cold_definition": "Reopened providers and verification caches; OS buffers retained.",
+    "iterations_per_matrix_case": 1,
+    "large_cases_tracemalloc": false,
+    "timing_comparison": "unpaired_new_feature_workload_under_concurrent_local_regression",
+    "warmups": 0
+  },
+  "p11_supplement": {
+    "file": "p11-current-reverse-final.json",
+    "queries": {
+      "currentness": {
+        "first_provider_cold_seconds": 0.0056471070001862245,
+        "proof_byte_range": [
+          23703,
+          23703
+        ],
+        "scanned_set": [
+          6
+        ],
+        "sqlite_vm_steps_lower_bound_range": [
+          0,
+          500
+        ],
+        "warm_p50_seconds": 0.003735287000381504
+      },
+      "impact": {
+        "first_provider_cold_seconds": 0.0035328860003573936,
+        "proof_byte_range": [
+          19814,
+          19814
+        ],
+        "scanned_set": [
+          1
+        ],
+        "sqlite_vm_steps_lower_bound_range": [
+          0,
+          400
+        ],
+        "warm_p50_seconds": 0.0024025450002227444
+      },
+      "reverse_dependencies": {
+        "first_provider_cold_seconds": 0.0003745340000023134,
+        "proof_byte_range": [
+          0,
+          0
+        ],
+        "scanned_set": [
+          0
+        ],
+        "sqlite_vm_steps_lower_bound_range": [
+          0,
+          200
+        ],
+        "warm_p50_seconds": 7.635499969183002e-05
+      }
+    },
+    "reproduction_sha256": "265eed3606df16814b21220d52c075e134b63abf41291abdfd74be92e3d3c160",
+    "unrelated_edges": 9999,
+    "unrelated_records": 10000
+  },
+  "schema": "stratbox.lifecycle-evidence-reviewed-summary/1",
+  "small_python_allocation_probe": {
+    "file": "lifecycle-basis-50-trace-final.json",
+    "measured_iterations": 1,
+    "references": 50,
+    "scope": "Optional small-case allocation probe; traced time is not comparable to untraced matrix.",
+    "seconds_with_tracing": 14.177130080000097,
+    "tracemalloc_peak_bytes": 16941988
+  },
+  "source_digest": "ff0ee1651caa4a6f0cebad7ee0ac4ab1ebabc5b92358fed5d8ce191bd7383b4d",
+  "status": "structural_assertions_passed"
+}

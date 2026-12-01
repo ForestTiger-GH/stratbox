@@ -1,0 +1,26 @@
+{
+  "assertions_passed": true,
+  "case": {
+    "coverage_status": "complete",
+    "expected_members": 15000,
+    "fault_effect_status": "confirmed",
+    "fault_injections": 1,
+    "fault_public_outputs": 0,
+    "largest_fact_bytes_upper_bound": 4096,
+    "name": "kep2",
+    "rows": 15000,
+    "scientific_validity": "unqualified synthetic body",
+    "xlsx_evidence_rows": 15000
+  },
+  "comparison": "unpaired with concurrent qualification activity",
+  "iterations": 1,
+  "measurement_scope": "Previous candidate only; excluded from final-source qualification.",
+  "recovery": "The loaded old harness returned from kep2(15000), after all route, membership, proof, body, fault and journal-bound assertions, then failed solely at the final source-equality assertion. The returned local timing and size values were not recoverable.",
+  "schema": "stratbox.wave-iv-lifecycle-scale-recovered/1",
+  "source_identity": "be7bb157520ed51ab418c83af7cdd7f89275f3ed161d0183da71d80dbe9e777a",
+  "source_identity_after_exit": "19909fda021ac1f86546ef92fe7bf99cb83f1d8531e97ae571a292e5d4db412c",
+  "source_identity_end": null,
+  "source_unchanged": false,
+  "status": "source_changed",
+  "timings_available": false
+}

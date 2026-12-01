@@ -1,0 +1,849 @@
+{
+  "frozen_helper_sha256": "6e503de9ea39fd6dfa2a79a758d30d471e4712ef559059ee272c0224dac6442e",
+  "measurement": {
+    "contention": "Concurrent final local regression; unpaired structural evidence.",
+    "iterations": 1,
+    "peak_rss_kib": 92984,
+    "rss_before_kib": 23888,
+    "seconds": 173.84995128299943,
+    "setup_seconds": 169.205137037,
+    "tracemalloc": false,
+    "warmups": 0
+  },
+  "queries": {
+    "currentness": {
+      "first_provider_cold_seconds": 0.00504995100072847,
+      "provider_open_seconds": 1.1346362509993924,
+      "query_repetitions": 20,
+      "samples": [
+        {
+          "ordinal": 0,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": true,
+          "scanned": 6,
+          "seconds": 0.00504995100072847,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "stale"
+        },
+        {
+          "ordinal": 1,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.024570220999521553,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "stale"
+        },
+        {
+          "ordinal": 2,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.006163187999845832,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 300,
+          "status": "stale"
+        },
+        {
+          "ordinal": 3,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.012803757000256155,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "stale"
+        },
+        {
+          "ordinal": 4,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.00687981899955048,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "stale"
+        },
+        {
+          "ordinal": 5,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.005729204999624926,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 400,
+          "status": "stale"
+        },
+        {
+          "ordinal": 6,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.00435467300030723,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "stale"
+        },
+        {
+          "ordinal": 7,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.004259088999788219,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "stale"
+        },
+        {
+          "ordinal": 8,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.004391378000036639,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 400,
+          "status": "stale"
+        },
+        {
+          "ordinal": 9,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.004280311000002257,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "stale"
+        },
+        {
+          "ordinal": 10,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.004323336000197742,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "stale"
+        },
+        {
+          "ordinal": 11,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.004288083000574261,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 400,
+          "status": "stale"
+        },
+        {
+          "ordinal": 12,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.004353070999968622,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "stale"
+        },
+        {
+          "ordinal": 13,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.00428993600053218,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 500,
+          "status": "stale"
+        },
+        {
+          "ordinal": 14,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.004379130000415898,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "stale"
+        },
+        {
+          "ordinal": 15,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.0043788600005427725,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "stale"
+        },
+        {
+          "ordinal": 16,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.004160729999966861,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 400,
+          "status": "stale"
+        },
+        {
+          "ordinal": 17,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.02325467899936484,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "stale"
+        },
+        {
+          "ordinal": 18,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.008798470000328962,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "stale"
+        },
+        {
+          "ordinal": 19,
+          "proof_and_result_bytes": 23728,
+          "provider_cold": false,
+          "scanned": 6,
+          "seconds": 0.008953388999543677,
+          "sqlite_statement_counts": {
+            "SELECT": 10
+          },
+          "sqlite_vm_steps_lower_bound": 300,
+          "status": "stale"
+        }
+      ],
+      "subsequent_warm_p50_seconds": 0.004379130000415898
+    },
+    "impact": {
+      "first_provider_cold_seconds": 0.00301750800008449,
+      "provider_open_seconds": 1.5671882970000297,
+      "query_repetitions": 20,
+      "samples": [
+        {
+          "ordinal": 0,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": true,
+          "scanned": 1,
+          "seconds": 0.00301750800008449,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 1,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.007168823999563756,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 2,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.006594097000743204,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 3,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.002309681000042474,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 4,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.01320211699930951,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 5,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.0024597169995104196,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 6,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.006372873999680451,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 400,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 7,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.0023190950005300692,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 8,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.0073220650001530885,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 9,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.006639596000240999,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 10,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.01549655399958283,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 11,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.007950551999783784,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 12,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.007795518000420998,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 300,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 13,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.007937743000184128,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 14,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.007672151999940979,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 15,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.007639782999831368,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 16,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.007762888999423012,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 17,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.00807534100022167,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 18,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.003671432999908575,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 300,
+          "status": "complete_root_only"
+        },
+        {
+          "ordinal": 19,
+          "proof_and_result_bytes": 19839,
+          "provider_cold": false,
+          "scanned": 1,
+          "seconds": 0.007689299000048777,
+          "sqlite_statement_counts": {
+            "SELECT": 8
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "complete_root_only"
+        }
+      ],
+      "subsequent_warm_p50_seconds": 0.007639782999831368
+    },
+    "reverse_dependencies": {
+      "first_provider_cold_seconds": 0.0003719100004673237,
+      "provider_open_seconds": 1.4320758969997769,
+      "query_repetitions": 20,
+      "samples": [
+        {
+          "ordinal": 0,
+          "proof_and_result_bytes": 0,
+          "provider_cold": true,
+          "scanned": 0,
+          "seconds": 0.0003719100004673237,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 1,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 0.00012425699969753623,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 2,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 6.564900013472652e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 3,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 5.666600009135436e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 4,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 5.5063000218069647e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 5,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 5.130699992150767e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 6,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 4.91639993924764e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 7,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 8.54479994814028e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 8,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 5.2008000238856766e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 9,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 5.574399983743206e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 10,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 4.531800004770048e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 11,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 4.807299956155475e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 12,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 4.708100004791049e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 100,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 13,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 4.452700068213744e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 14,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 4.563899983622832e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 15,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 4.461699973035138e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 16,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 0.00033654700018814765,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 200,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 17,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 5.628500002785586e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 18,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 4.6549999751732685e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        },
+        {
+          "ordinal": 19,
+          "proof_and_result_bytes": 0,
+          "provider_cold": false,
+          "scanned": 0,
+          "seconds": 4.4256999899516813e-05,
+          "sqlite_statement_counts": {
+            "SELECT": 2
+          },
+          "sqlite_vm_steps_lower_bound": 0,
+          "status": "complete_empty"
+        }
+      ],
+      "subsequent_warm_p50_seconds": 5.130699992150767e-05
+    }
+  },
+  "reproduction_command": [
+    "python",
+    "p11_current_reverse.py",
+    "--repository",
+    "/workspace/scratch/1d0fc95812a6/stratbox",
+    "--unrelated",
+    "10000",
+    "--output",
+    "result.json"
+  ],
+  "reproduction_sha256": "265eed3606df16814b21220d52c075e134b63abf41291abdfd74be92e3d3c160",
+  "reproduction_source": "\"\"\"Supplemental provider-cold P11 probe using the frozen synthetic harness.\n\nThis executable text is embedded verbatim with its SHA256 in the output report.\nCold means reopened providers with new verification caches; OS caches are retained.\n\"\"\"\nfrom __future__ import annotations\nimport argparse\nfrom collections import Counter\nfrom datetime import datetime, timezone\nfrom hashlib import sha256\nimport json\nfrom pathlib import Path\nimport resource\nimport statistics\nimport sys\nimport tempfile\nfrom time import perf_counter\n\n\ndef main():\n    parser=argparse.ArgumentParser(description=__doc__)\n    parser.add_argument('--repository',type=Path,required=True)\n    parser.add_argument('--unrelated',type=int,default=10000)\n    parser.add_argument('--output',type=Path,required=True)\n    args=parser.parse_args()\n    repository=args.repository.resolve()\n    sys.path[:0]=[str(repository/'scripts'),str(repository/'src')]\n    import benchmark_lifecycle_evidence as fixture\n    fixture._imports()\n    from qualification_inventory import source_digest\n    from stratbox.core.observability.journal import SQLiteJournal\n    from stratbox.shared.data.lifecycle import CurrentnessRequest, ImpactRequest\n    from stratbox.shared.data.processing.basis import BasisKey\n    source_before=source_digest(repository)\n    source_code=Path(__file__).read_text()\n    helper_sha=sha256(Path(fixture.__file__).read_bytes()).hexdigest()\n    started=perf_counter();peak_before=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss\n    with tempfile.TemporaryDirectory(prefix='stratbox-p11-supplement-') as temporary:\n        path=Path(temporary)/'journal'\n        setup_started=perf_counter()\n        with SQLiteJournal(path,max_accepted_uses=20000,max_acceptance_groups=20000,\n                max_objects=150000) as journal,fixture.sdk(journal) as box:\n            root,old=fixture.seed(box,journal)\n            previous=None\n            for index in range(args.unrelated):\n                previous=fixture.commit_node(journal,'decoy'+str(index),() if previous is None else (previous,))\n            evidence,new=fixture.seed(box,journal,edition='v2',label='change-proof')\n            change=fixture.observed_change(journal,old,evidence,new,change_id='p11-reference-change')\n            storage=fixture.metrics(journal)\n            assert storage['sql_rows']['edges']==max(0,args.unrelated-1)\n        setup_seconds=perf_counter()-setup_started\n        families={}\n        for family in ('currentness','reverse_dependencies','impact'):\n            open_started=perf_counter()\n            with SQLiteJournal.checkpoint_view(path) as journal:\n                open_seconds=perf_counter()-open_started\n                cut=journal.knowledge_cut();rows=[]\n                for ordinal in range(20):\n                    statements=Counter();progress=[0]\n                    def trace(sql):\n                        statements[sql.lstrip().split(None,1)[0].upper() if sql.strip() else 'EMPTY']+=1\n                    def tick():progress[0]+=1;return 0\n                    journal._db.set_trace_callback(trace)\n                    journal._db.set_progress_handler(tick,100)\n                    query_started=perf_counter()\n                    if family=='currentness':\n                        value=journal.currentness(CurrentnessRequest(root,fixture._scope(),cut,\n                            datetime.now(timezone.utc),max_scan=10000,max_bytes=4*1024**2))\n                        assert value.status=='stale' and value.complete\n                        scanned,proof_bytes,status=value.scanned,value.bytes_used,value.status\n                    elif family=='reverse_dependencies':\n                        value=journal.dependencies(root,reverse=True,limit=2,scan_limit=2,max_bytes=16384)\n                        assert value.cursor is None and not value.edges and value.scanned==0\n                        scanned,proof_bytes,status=value.scanned,value.bytes_used,'complete_empty'\n                    else:\n                        value=journal.impact(ImpactRequest(change.change.change_id,cut,max_nodes=10,\n                            max_edges=100,max_depth=10,max_bytes=4*1024**2))\n                        assert value.complete and {member.accepted_use for member in value.affected}=={root}\n                        scanned,proof_bytes,status=value.scanned,value.bytes_used,'complete_root_only'\n                    elapsed=perf_counter()-query_started\n                    journal._db.set_trace_callback(None);journal._db.set_progress_handler(None,0)\n                    rows.append({'ordinal':ordinal,'provider_cold':ordinal==0,'seconds':elapsed,\n                        'scanned':scanned,'proof_and_result_bytes':proof_bytes,'status':status,\n                        'sqlite_statement_counts':dict(statements),\n                        'sqlite_vm_steps_lower_bound':progress[0]*100})\n                families[family]={'provider_open_seconds':open_seconds,'query_repetitions':len(rows),\n                    'first_provider_cold_seconds':rows[0]['seconds'],\n                    'subsequent_warm_p50_seconds':statistics.median(row['seconds'] for row in rows[1:]),\n                    'samples':rows}\n        assert source_digest(repository)==source_before\n        assert sha256(Path(fixture.__file__).read_bytes()).hexdigest()==helper_sha\n        result={'schema':'stratbox.p11-canonical-cold-probe/1','status':'passed',\n            'source_digest':source_before,'frozen_helper_sha256':helper_sha,\n            'reproduction_source':source_code,'reproduction_sha256':sha256(source_code.encode()).hexdigest(),\n            'reproduction_command':['python','p11_current_reverse.py','--repository',str(repository),\n                '--unrelated',str(args.unrelated),'--output','result.json'],\n            'scope':'Synthetic real-SDK qualified seed/change, claimless canonical decoy chain. Provider-cold, OS buffers retained. No publisher science.',\n            'unrelated_records':args.unrelated,'unrelated_edges':max(0,args.unrelated-1),\n            'measurement':{'iterations':1,'warmups':0,'tracemalloc':False,'seconds':perf_counter()-started,\n                'setup_seconds':setup_seconds,'rss_before_kib':peak_before,\n                'peak_rss_kib':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,\n                'contention':'Concurrent final local regression; unpaired structural evidence.'},\n            'queries':families,'storage':storage}\n        args.output.parent.mkdir(parents=True,exist_ok=True)\n        with args.output.open('x') as stream:json.dump(result,stream,indent=2,sort_keys=True);stream.write('\\n')\n    print(json.dumps({'status':'passed','unrelated_records':args.unrelated,\n        'source_digest':source_before,'seconds':result['measurement']['seconds'],\n        'scans':{key:[row['scanned'] for row in value['samples']] for key,value in families.items()}}),flush=True)\n\n\nif __name__=='__main__':main()\n",
+  "schema": "stratbox.p11-canonical-cold-probe/1",
+  "scope": "Synthetic real-SDK qualified seed/change, claimless canonical decoy chain. Provider-cold, OS buffers retained. No publisher science.",
+  "source_digest": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "status": "passed",
+  "storage": {
+    "canonical": {
+      "acceptance_groups": 10002,
+      "acceptance_groups_retired": 0,
+      "accepted_uses": 10002,
+      "accepted_uses_retired": 0,
+      "accepted_uses_total": 10002,
+      "authority_rows": 4,
+      "basis_uses": 20005,
+      "bytes": 8970279,
+      "changes": 1,
+      "edges": 9999,
+      "ledger_bytes": 68157440,
+      "max_acceptance_groups": 20000,
+      "max_accepted_uses": 20000,
+      "max_authority_rows": 1000000,
+      "max_basis_uses": 1000000,
+      "max_bytes": 67108864,
+      "max_changes": 100000,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 150000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_records": 100000,
+      "max_value_bytes": 536870912,
+      "object_bytes": 46277912,
+      "objects": 60032,
+      "pending_projection_bytes": 0,
+      "pending_projection_records": 0,
+      "projection_backlog": 0,
+      "projection_binding_status": "unavailable",
+      "projection_reservation_bytes": 0,
+      "projection_reservation_records": 0,
+      "proof_plan_bytes": 3259820,
+      "proof_plan_entries": 1024,
+      "proof_plan_max_bytes": 16777216,
+      "proof_plan_max_entries": 1024,
+      "proof_plan_max_objects": 4096,
+      "proof_plan_objects": 1024,
+      "records": 10015,
+      "reserved_acceptance_groups": 0,
+      "reserved_accepted_uses": 0,
+      "reserved_authority_rows": 0,
+      "reserved_basis_uses": 0,
+      "reserved_bytes": 0,
+      "reserved_edges": 0,
+      "reserved_ledger_bytes": 0,
+      "reserved_object_bytes": 0,
+      "reserved_objects": 0,
+      "reserved_projection_bytes": 0,
+      "reserved_projection_records": 0,
+      "reserved_records": 0,
+      "settlement_reserve_bytes": 0,
+      "settlement_reserve_records": 0,
+      "work_reservations": 0
+    },
+    "largest_fact_bytes": 1627,
+    "ledger_pages": 16640,
+    "page_size": 4096,
+    "sql_rows": {
+      "acceptance_groups": 10002,
+      "accepted_uses": 10002,
+      "authority": 4,
+      "basis_uses": 20005,
+      "change_observations": 1,
+      "edges": 9999,
+      "facts": 10015,
+      "roots": 50019
+    }
+  },
+  "unrelated_edges": 9999,
+  "unrelated_records": 10000
+}

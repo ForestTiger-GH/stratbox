@@ -1,0 +1,19 @@
+{
+  "status": "development_interrupted",
+  "final_qualification": false,
+  "reason": "Both runs interrupted after independently confirmed defects or source edits; neither emitted final JUnit. Console progress is not a full-suite result. A new complete frozen-source run is required.",
+  "files": [
+    {
+      "raw_name": "final-pytest.log",
+      "raw_sha256": "2ce6abf261bdd113ce896fb924a7adaf3f4e383267c330b0f9030dd6ef327cb7",
+      "retained_file": "final-pytest.log.gz",
+      "retained_sha256": "19791528cdd7cfea0198f7076905f927a2d6a6a3e7c64c5ee32f8f43a45aad91"
+    },
+    {
+      "raw_name": "final-qualification-pytest.log",
+      "raw_sha256": "590f701fb413d290ae3d31cbb0d50a5d33cd70efcf04baff552c686c39a47a4e",
+      "retained_file": "final-qualification-pytest.log.gz",
+      "retained_sha256": "4166abc42953fb670c57de0333227fde771d26b26785aa0a535c765164de1ee3"
+    }
+  ]
+}

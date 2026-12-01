@@ -1,0 +1,54 @@
+{
+  "artifacts": {
+    "coverage-100k-development.json": {
+      "path": "coverage-100k-development.json.gz",
+      "sha256": "bd5f9545be76482b83b36f595aedff8116bf01835792ff47a83e12e8459e6a1b",
+      "uncompressed_bytes": 625,
+      "uncompressed_sha256": "19e9dea366f371864020f4eaddb2bf9f754e1ba3ce7dd4a026548caa20c106f2"
+    },
+    "cutover-development.json": {
+      "path": "cutover-development.json.gz",
+      "sha256": "b708526f1d94d7c060a9fb07dc1db85c7deab6c4dfb84a71447ec05d62d73dc1",
+      "uncompressed_bytes": 1257,
+      "uncompressed_sha256": "1e94d1b41275e3066ff89a4f929ebd206f5c8165bc52b309caddd08ddb5f7f37"
+    },
+    "examples-development.json": {
+      "path": "examples-development.json.gz",
+      "sha256": "390e16191c6e037801907a6f98f15b153d8de2e7d982f871941e9d68d807ac88",
+      "uncompressed_bytes": 181622,
+      "uncompressed_sha256": "749b7615427746d37bfcd46b0e87248cd8ce85a2b296e6defa25194c54e3003a"
+    },
+    "pytest-development.log": {
+      "path": "pytest-development.log.gz",
+      "sha256": "303891d0e2dccc2efa3dce4dc0f5fdc355df6d91ab10d24414b1ba55376beba8",
+      "uncompressed_bytes": 72416,
+      "uncompressed_sha256": "98b225a6e916e16c809b44f3fc9e3d8d5b98979a7147612304f6989f6ba7b167"
+    },
+    "pytest-development.xml": {
+      "path": "pytest-development.xml.gz",
+      "sha256": "f67b5bf560b68b953c48e3954537217f13c6c49d433848179b15cef15e545ce9",
+      "uncompressed_bytes": 591222,
+      "uncompressed_sha256": "7f9f953d42a513eeb5b1937ca515dea3919d04e1a433cdf8420183c0f3db2ce7"
+    }
+  },
+  "junit_counts": {
+    "error": 12,
+    "failed": 58,
+    "passed": 2982,
+    "skipped": 7
+  },
+  "prepared_plans": {
+    "scope": "All 54 concrete preparations and 38 composites; scientific execution remains separate evidence.",
+    "sha256": "bec19adbde17685986a5578f8d38e1dfd12f9d5b754e14b8c49928591b4e3da3",
+    "status": "passed_for_its_recorded_source_tree",
+    "summary": "plans-reviewed.json"
+  },
+  "qualification_limits": [
+    "Source implementation changed during the development run; this is not final-tree evidence.",
+    "The reused interpreter has an editable comparison installation. Initial subprocess tests could import the comparison build unless PYTHONPATH explicitly selected the target src directory.",
+    "Final pytest must use explicit target PYTHONPATH inherited by child processes. Installed-package probes use isolated processes and explicit installed paths.",
+    "Observed failures and later fixes require actual final reruns; no prior result is promoted by its presence in this record."
+  ],
+  "schema": "stratbox.wave-iv-development-evidence/1",
+  "status": "development_only"
+}

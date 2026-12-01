@@ -1,0 +1,1361 @@
+{
+  "schema": "stratbox.wave-iv-unchanged-components-source-transfer/1",
+  "status": "pending_root_review",
+  "prepared_at_utc": "2026-12-01T20:41:19.095537+00:00",
+  "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "source_commit": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
+  "build_identity": "stratbox:0.32.0:f77b671e994ee1bd64775250ce1df87c3622d1f159a9473ffa35c5aefa87ed65",
+  "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "original_source_commit": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+  "original_build_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+  "scope": "Proposed transfer of already executed bounded functional assertion relevance across exactly reviewed source changes. This is not fresh execution on the target build, a relabeling of original reports, or scientific equivalence/reuse authority between builds.",
+  "source_manifests": {
+    "original": {
+      "path": "source-freeze-b7c.json",
+      "sha256": "e6db49a3811eac74c02db2188b1295fa07efdad16c547d34562653f586c4b475"
+    },
+    "target": {
+      "path": "source-freeze-ad9.json",
+      "sha256": "2867afede8054cd5b977893a2f8091f7950acc1b85b14d9730e2ea67a4a7b879",
+      "copied_byte_identically_from": "source-freeze.json"
+    }
+  },
+  "exhaustive_manifest_difference": {
+    "changed_file_count": 4,
+    "files": {
+      "src/stratbox/core/execution/coordinator/engine.py": {
+        "original_sha256": "a8f3740279f132d62d29661124744acb7bfe9e4209880ef80ee18550862caa06",
+        "target_sha256": "8b9398e9b094252c32e1decd3a50c26d491e613e87ddc509d39a424e06e39c52",
+        "impact_review": "The successful knowledge-cut read moves outside the coordinator condition lock and before the existing cancellation/status rechecks. No cancellation or delayed cut-read fault occurs in these single-seed storage fixtures. No concurrent source mutation is injected during seed capture. Direct journal source stress and pure calendar/coverage do not execute Coordinator. Scheduling, cancellation behavior, time and memory are outside this transfer."
+      },
+      "src/stratbox/shared/data/datasets/calculations.py": {
+        "original_sha256": "00cc857596fe9df216887634c030953932c3e15e7d15321c23e286c5d1bd2239",
+        "target_sha256": "814a06cfdec1639ab846cc6c0b458c3c71290a6760834726fb7a932171cca8cf",
+        "impact_review": "Only _qualified_derived changes, normalizing quantity aliases and aggregate dataset defaults for arithmetic outputs. Pure calendar/coverage, direct-journal source stress and the storage/P11 fixture never call it. The storage SDK seed performs its own exact integer loop and constructs SourceDataset directly; it uses no standard calculation command."
+      },
+      "tests/core_target/test_logical_basis_cut.py": {
+        "original_sha256": "9aca5a807d0ed9dcd0353fbebb4cd8df8e468ca58591eafb9b2180bd617532f8",
+        "target_sha256": "716249510927ff2efe764b18c403ecd86abeb57cee930abccb2ccb8a868c905d",
+        "impact_review": "Fresh tests cover completed/inflight consumer cuts and cancellation responsiveness; this file is not imported by the native probes."
+      },
+      "tests/integration/standard_routes/test_calculation_quantity_outputs.py": {
+        "original_sha256": null,
+        "target_sha256": "306fd67ec8b5943fb8dc54a18f21343477c0c62588b9285ca9f9428f773a8fae",
+        "impact_review": "New fresh regressions cover standard calculation output quantities; this file is not imported by the native probes."
+      }
+    }
+  },
+  "verified_unchanged_files": {
+    "scripts/benchmark_data_lifecycle.py": {
+      "original_sha256": "24b5483f7d78bd8c807827aa9d50078122f3e27231c6e3e667f1d55ea4c5a060",
+      "target_sha256": "24b5483f7d78bd8c807827aa9d50078122f3e27231c6e3e667f1d55ea4c5a060"
+    },
+    "scripts/benchmark_lifecycle_evidence.py": {
+      "original_sha256": "6e503de9ea39fd6dfa2a79a758d30d471e4712ef559059ee272c0224dac6442e",
+      "target_sha256": "6e503de9ea39fd6dfa2a79a758d30d471e4712ef559059ee272c0224dac6442e"
+    },
+    "src/stratbox/core/execution/acceptance/__init__.py": {
+      "original_sha256": "e3a92be603fcfef408ea5eb5d2b991e92389c509dc99f2880a03ce6e8f8b377c",
+      "target_sha256": "e3a92be603fcfef408ea5eb5d2b991e92389c509dc99f2880a03ce6e8f8b377c"
+    },
+    "src/stratbox/core/execution/acceptance/components.py": {
+      "original_sha256": "e17c4b2d657c39042a8aeae32b37a65138c7971e479e4149d6c53981ccdd0e00",
+      "target_sha256": "e17c4b2d657c39042a8aeae32b37a65138c7971e479e4149d6c53981ccdd0e00"
+    },
+    "src/stratbox/core/execution/acceptance/engine.py": {
+      "original_sha256": "365ee11d8ed0cdc41472b6ab5f37e63e36a031d7536d55dc7dd180e15142f947",
+      "target_sha256": "365ee11d8ed0cdc41472b6ab5f37e63e36a031d7536d55dc7dd180e15142f947"
+    },
+    "src/stratbox/core/execution/acceptance/index.py": {
+      "original_sha256": "24ada471ea4052e49c87172c4e67a742482ed6df33f151ab297920d983ed9ece",
+      "target_sha256": "24ada471ea4052e49c87172c4e67a742482ed6df33f151ab297920d983ed9ece"
+    },
+    "src/stratbox/core/execution/acceptance/qualifications.py": {
+      "original_sha256": "c31616474d13db9d3dd1266dc020f0f6afd03de4b9f92101522ef73d2dac4511",
+      "target_sha256": "c31616474d13db9d3dd1266dc020f0f6afd03de4b9f92101522ef73d2dac4511"
+    },
+    "src/stratbox/core/execution/acceptance/records.py": {
+      "original_sha256": "5806843dd8f33dfb646d9066a000275f5a2c652739f1cead21583baa93e4573e",
+      "target_sha256": "5806843dd8f33dfb646d9066a000275f5a2c652739f1cead21583baa93e4573e"
+    },
+    "src/stratbox/core/execution/acceptance/reliance.py": {
+      "original_sha256": "5062bde9c65a4911dfbc553f2f1213cdedf5784f6f4707d2e13c837cb5d402a2",
+      "target_sha256": "5062bde9c65a4911dfbc553f2f1213cdedf5784f6f4707d2e13c837cb5d402a2"
+    },
+    "src/stratbox/core/execution/acceptance/scopes.py": {
+      "original_sha256": "97f26973c530be49aed8e78ee1abc500485237c349de8108ba58dfb06a932e3d",
+      "target_sha256": "97f26973c530be49aed8e78ee1abc500485237c349de8108ba58dfb06a932e3d"
+    },
+    "src/stratbox/core/execution/acceptance/uses.py": {
+      "original_sha256": "2f6256f29a4c631062816f6b070cd9f77aa73ebf10be9f1d2508312b3e7c70b7",
+      "target_sha256": "2f6256f29a4c631062816f6b070cd9f77aa73ebf10be9f1d2508312b3e7c70b7"
+    },
+    "src/stratbox/core/execution/acceptance/validation.py": {
+      "original_sha256": "d34bfe19581febfff026c026dd16d252f833b0113f6bf7ffcdd3099bc89a937b",
+      "target_sha256": "d34bfe19581febfff026c026dd16d252f833b0113f6bf7ffcdd3099bc89a937b"
+    },
+    "src/stratbox/core/observability/journal/README.md": {
+      "original_sha256": "7c8b19924d35bd7be6c433c7157a6de3c1795b61edc5d9de249c2c5afa0d4f07",
+      "target_sha256": "7c8b19924d35bd7be6c433c7157a6de3c1795b61edc5d9de249c2c5afa0d4f07"
+    },
+    "src/stratbox/core/observability/journal/__init__.py": {
+      "original_sha256": "738106b48162d92e51dc3f92115cc12a12574b013968dc84303d53b7428d528d",
+      "target_sha256": "738106b48162d92e51dc3f92115cc12a12574b013968dc84303d53b7428d528d"
+    },
+    "src/stratbox/core/observability/journal/recovery.py": {
+      "original_sha256": "f613ddc617da698d79dbace3eb1353f765891eef29055f81db45bf47204e6e7a",
+      "target_sha256": "f613ddc617da698d79dbace3eb1353f765891eef29055f81db45bf47204e6e7a"
+    },
+    "src/stratbox/core/observability/journal/reservations.py": {
+      "original_sha256": "1e7dc603d8df8c32b2bbe228a0010fbc5d42e21a16eaa6bd8cd6807c2fc6cfc1",
+      "target_sha256": "1e7dc603d8df8c32b2bbe228a0010fbc5d42e21a16eaa6bd8cd6807c2fc6cfc1"
+    },
+    "src/stratbox/core/observability/journal/sqlite.py": {
+      "original_sha256": "8297fb91c47443bfefcd2534dfcfc37964f21d4cd1b8491f3ba53791370d8a84",
+      "target_sha256": "8297fb91c47443bfefcd2534dfcfc37964f21d4cd1b8491f3ba53791370d8a84"
+    },
+    "src/stratbox/core/observability/journal/stream.py": {
+      "original_sha256": "d52be3a4598c7371a1e6674c0c5e65bde012ddf865ca631e68a152492265b9fa",
+      "target_sha256": "d52be3a4598c7371a1e6674c0c5e65bde012ddf865ca631e68a152492265b9fa"
+    },
+    "src/stratbox/core/observability/projections/source_state.py": {
+      "original_sha256": "a8aed7612722260f2e8098f8566a8db1d47dac01953679bb95df9a9e5522cc78",
+      "target_sha256": "a8aed7612722260f2e8098f8566a8db1d47dac01953679bb95df9a9e5522cc78"
+    },
+    "src/stratbox/core/recovery/README.md": {
+      "original_sha256": "043bb75f54e9908e3340bfdf0ad013ff1a72d5b2ce70e68850a7205dad44761a",
+      "target_sha256": "043bb75f54e9908e3340bfdf0ad013ff1a72d5b2ce70e68850a7205dad44761a"
+    },
+    "src/stratbox/core/recovery/__init__.py": {
+      "original_sha256": "9eded46df66221e10776dca05235633d101b3fad5da11b42536f2e76f1da378f",
+      "target_sha256": "9eded46df66221e10776dca05235633d101b3fad5da11b42536f2e76f1da378f"
+    },
+    "src/stratbox/core/recovery/artifacts.py": {
+      "original_sha256": "fc592ef1bb14883e53f78286c91318cdba89023a13a3984139f8c8cfca1805ac",
+      "target_sha256": "fc592ef1bb14883e53f78286c91318cdba89023a13a3984139f8c8cfca1805ac"
+    },
+    "src/stratbox/core/recovery/checkpoint.py": {
+      "original_sha256": "36b5e8171c78c054c80f6894e81442eb3902432df65aae7278d92bf698995212",
+      "target_sha256": "36b5e8171c78c054c80f6894e81442eb3902432df65aae7278d92bf698995212"
+    },
+    "src/stratbox/core/recovery/contracts.py": {
+      "original_sha256": "875e7e4032727e0b0ffc9bdea019cc554789811a56cc9aeefa1f3953a86b4828",
+      "target_sha256": "875e7e4032727e0b0ffc9bdea019cc554789811a56cc9aeefa1f3953a86b4828"
+    },
+    "src/stratbox/core/recovery/dependencies.py": {
+      "original_sha256": "c4edf6a8012a208e6e8f777181ebb284cb0e240b6719eb37c5ae3f2206a0fa30",
+      "target_sha256": "c4edf6a8012a208e6e8f777181ebb284cb0e240b6719eb37c5ae3f2206a0fa30"
+    },
+    "src/stratbox/core/recovery/export.py": {
+      "original_sha256": "e10978f74a0debc0d6432a0007b7dbfd1aa10bb8efa50777482fd577dbf212d5",
+      "target_sha256": "e10978f74a0debc0d6432a0007b7dbfd1aa10bb8efa50777482fd577dbf212d5"
+    },
+    "src/stratbox/core/recovery/io.py": {
+      "original_sha256": "9ed2cd25caf3a31fb545e1821d019a0b5ab61609e8b1a9212f4e305165c97fed",
+      "target_sha256": "9ed2cd25caf3a31fb545e1821d019a0b5ab61609e8b1a9212f4e305165c97fed"
+    },
+    "src/stratbox/core/recovery/owner_validation.py": {
+      "original_sha256": "b3e037ea14cb6e7866ea119897c1867794a6a8e1f42ad7481f2707c490008e5f",
+      "target_sha256": "b3e037ea14cb6e7866ea119897c1867794a6a8e1f42ad7481f2707c490008e5f"
+    },
+    "src/stratbox/core/recovery/restore.py": {
+      "original_sha256": "ab43b0fdc7861ff840f4f7088631ce581f777629f063a15a303543c953e204df",
+      "target_sha256": "ab43b0fdc7861ff840f4f7088631ce581f777629f063a15a303543c953e204df"
+    },
+    "src/stratbox/core/recovery/verification.py": {
+      "original_sha256": "213c67aceeaa8ae949c4e6bfa7410380ed894f4c445a669e573df101b9e19ea4",
+      "target_sha256": "213c67aceeaa8ae949c4e6bfa7410380ed894f4c445a669e573df101b9e19ea4"
+    },
+    "src/stratbox/core/storage/evidence/README.md": {
+      "original_sha256": "8a153c4675b96e3c3de82d9667bc7f2c45dfb01018335dd5309b74c3e69fa210",
+      "target_sha256": "8a153c4675b96e3c3de82d9667bc7f2c45dfb01018335dd5309b74c3e69fa210"
+    },
+    "src/stratbox/core/storage/evidence/__init__.py": {
+      "original_sha256": "7a5e5a4c5c4a8a1bf36ca93d95a85c1f4731518712bc1c6f0836de680106cf6b",
+      "target_sha256": "7a5e5a4c5c4a8a1bf36ca93d95a85c1f4731518712bc1c6f0836de680106cf6b"
+    },
+    "src/stratbox/core/storage/evidence/ledger.py": {
+      "original_sha256": "129b22abf9613fd3985908a63b1256d5ffe00d86a29cf17e1913e848e99bce78",
+      "target_sha256": "129b22abf9613fd3985908a63b1256d5ffe00d86a29cf17e1913e848e99bce78"
+    },
+    "src/stratbox/core/storage/evidence/lifecycle.py": {
+      "original_sha256": "5297c0a8b03d27720109883a2e6158e47540160ed807507907388fc075b0cea2",
+      "target_sha256": "5297c0a8b03d27720109883a2e6158e47540160ed807507907388fc075b0cea2"
+    },
+    "src/stratbox/core/storage/evidence/objects.py": {
+      "original_sha256": "70f7de655867c2f216c546293ff976aa5696eec13f2143dc4ea68b621d110854",
+      "target_sha256": "70f7de655867c2f216c546293ff976aa5696eec13f2143dc4ea68b621d110854"
+    },
+    "src/stratbox/core/storage/evidence/payloads.py": {
+      "original_sha256": "4d0cb3159a99846de911f97a222a023e81ebbd3bdfda43198320598d8b9545ec",
+      "target_sha256": "4d0cb3159a99846de911f97a222a023e81ebbd3bdfda43198320598d8b9545ec"
+    },
+    "src/stratbox/core/storage/evidence/proofs.py": {
+      "original_sha256": "5d05a2844bec99c08d8ba9dbcedda8fa9fbefa87941135230a6a8805d306f841",
+      "target_sha256": "5d05a2844bec99c08d8ba9dbcedda8fa9fbefa87941135230a6a8805d306f841"
+    },
+    "src/stratbox/core/storage/evidence/reliance.py": {
+      "original_sha256": "d348851ee0f61f6accb1e490a8fd56c9d21ff3bd54658fb698559902f3164550",
+      "target_sha256": "d348851ee0f61f6accb1e490a8fd56c9d21ff3bd54658fb698559902f3164550"
+    },
+    "src/stratbox/core/storage/evidence/reservations.py": {
+      "original_sha256": "4945c36d8af137485a608ef68e54041ab8149ff41a5e97c19fee3d772d2b8bc6",
+      "target_sha256": "4945c36d8af137485a608ef68e54041ab8149ff41a5e97c19fee3d772d2b8bc6"
+    },
+    "src/stratbox/core/storage/evidence/source_changes.py": {
+      "original_sha256": "e9935017458e2781c706e6701f5ffc3fe6a3bc3d0781cca98bdc1e2806e5b051",
+      "target_sha256": "e9935017458e2781c706e6701f5ffc3fe6a3bc3d0781cca98bdc1e2806e5b051"
+    },
+    "src/stratbox/core/storage/source_state/README.md": {
+      "original_sha256": "e5219c5d740828b2423544b96b361e92a243e79e32c4dc94e149e6b5721f23c1",
+      "target_sha256": "e5219c5d740828b2423544b96b361e92a243e79e32c4dc94e149e6b5721f23c1"
+    },
+    "src/stratbox/core/storage/source_state/__init__.py": {
+      "original_sha256": "94f42778e46ae049fa97e77f0e29b52a0b5137e8ccb37eebdd4d54fda417d633",
+      "target_sha256": "94f42778e46ae049fa97e77f0e29b52a0b5137e8ccb37eebdd4d54fda417d633"
+    },
+    "src/stratbox/core/storage/source_state/capacity.py": {
+      "original_sha256": "943bb8c2252e610cce47272e7cac834b2141702fd61f29c1b67c889299338436",
+      "target_sha256": "943bb8c2252e610cce47272e7cac834b2141702fd61f29c1b67c889299338436"
+    },
+    "src/stratbox/core/storage/source_state/errors.py": {
+      "original_sha256": "e6162dbb96ee033dca7ae0f69c61d38260f98564301a854a18d987813b2d0b48",
+      "target_sha256": "e6162dbb96ee033dca7ae0f69c61d38260f98564301a854a18d987813b2d0b48"
+    },
+    "src/stratbox/core/storage/source_state/maintenance.py": {
+      "original_sha256": "373ec34c173f43394d271c2cbc9868046bcb668be38d4a33415e346e090cb9f4",
+      "target_sha256": "373ec34c173f43394d271c2cbc9868046bcb668be38d4a33415e346e090cb9f4"
+    },
+    "src/stratbox/core/storage/source_state/memory.py": {
+      "original_sha256": "3b20f0c3c3168138bc9ca58281417993236f71650b9c4b034dc384767693b692",
+      "target_sha256": "3b20f0c3c3168138bc9ca58281417993236f71650b9c4b034dc384767693b692"
+    },
+    "src/stratbox/core/storage/source_state/ports.py": {
+      "original_sha256": "be75f8c6691f7a76f09742eb5deb85e3366b59feb27ff25a93adf6135e39c83f",
+      "target_sha256": "be75f8c6691f7a76f09742eb5deb85e3366b59feb27ff25a93adf6135e39c83f"
+    },
+    "src/stratbox/core/storage/source_state/sqlite.py": {
+      "original_sha256": "c658b0188b8857f781d19d66ec72408a55f1893d32ac84b7dbdc8b104ac26c96",
+      "target_sha256": "c658b0188b8857f781d19d66ec72408a55f1893d32ac84b7dbdc8b104ac26c96"
+    },
+    "src/stratbox/core/storage/source_state/sqlite_query.py": {
+      "original_sha256": "689383c28bffa1a4c70955ff101383ace3780663a80711814b22ff72679d2460",
+      "target_sha256": "689383c28bffa1a4c70955ff101383ace3780663a80711814b22ff72679d2460"
+    },
+    "src/stratbox/core/storage/source_state/sqlite_retention.py": {
+      "original_sha256": "ef6c70b06ed8ae9a5ee1cfcf179bdc86cba4bc1bb7810f1d62791c4745c59502",
+      "target_sha256": "ef6c70b06ed8ae9a5ee1cfcf179bdc86cba4bc1bb7810f1d62791c4745c59502"
+    },
+    "src/stratbox/core/storage/source_state/sqlite_validation.py": {
+      "original_sha256": "7ce9f9f9d2f420806d0d4c65511ced6693bcfae3b4a3d8006853debf9962153c",
+      "target_sha256": "7ce9f9f9d2f420806d0d4c65511ced6693bcfae3b4a3d8006853debf9962153c"
+    },
+    "src/stratbox/shared/data/codecs/README.md": {
+      "original_sha256": "465fcf548d5deab5af2cc9972fbdcfd7476e29633869533d12468f703ad65ea2",
+      "target_sha256": "465fcf548d5deab5af2cc9972fbdcfd7476e29633869533d12468f703ad65ea2"
+    },
+    "src/stratbox/shared/data/codecs/__init__.py": {
+      "original_sha256": "7b0c8fdedc4d44c1566619d0a4e784c3ac3bd0aa355b64abe40dfb88bc5eefa0",
+      "target_sha256": "7b0c8fdedc4d44c1566619d0a4e784c3ac3bd0aa355b64abe40dfb88bc5eefa0"
+    },
+    "src/stratbox/shared/data/codecs/canonical.py": {
+      "original_sha256": "a7842d5d8acbbeab33544ebf9a14212abe372270c6d8684e5860f1a88a0246c7",
+      "target_sha256": "a7842d5d8acbbeab33544ebf9a14212abe372270c6d8684e5860f1a88a0246c7"
+    },
+    "src/stratbox/shared/data/codecs/frames.py": {
+      "original_sha256": "99607fbc8bd439d9bec186d88ef7686f9ca16274706e2653d4c530256154cdcd",
+      "target_sha256": "99607fbc8bd439d9bec186d88ef7686f9ca16274706e2653d4c530256154cdcd"
+    },
+    "src/stratbox/shared/data/codecs/identity.py": {
+      "original_sha256": "ea98907a6fbe7e436c6070a0a3fb0bc9729c3933272c9ddbf7764ba31b36cb52",
+      "target_sha256": "ea98907a6fbe7e436c6070a0a3fb0bc9729c3933272c9ddbf7764ba31b36cb52"
+    },
+    "src/stratbox/shared/data/codecs/immutable.py": {
+      "original_sha256": "8904b6cf4179e86e85fecee21b2b1df921e6646ec22c8163bacc8d38d7ff0692",
+      "target_sha256": "8904b6cf4179e86e85fecee21b2b1df921e6646ec22c8163bacc8d38d7ff0692"
+    },
+    "src/stratbox/shared/data/codecs/isolation.py": {
+      "original_sha256": "1fdbd4ca3af9082952e5dd63a7bf22e36a8d3ae5cc83a41bbd0d1e6fd24b693e",
+      "target_sha256": "1fdbd4ca3af9082952e5dd63a7bf22e36a8d3ae5cc83a41bbd0d1e6fd24b693e"
+    },
+    "src/stratbox/shared/data/codecs/portable.py": {
+      "original_sha256": "76870ec8cc081df752c64f753ce17bc19af8b2b91256e828a3a03d349a8e8235",
+      "target_sha256": "76870ec8cc081df752c64f753ce17bc19af8b2b91256e828a3a03d349a8e8235"
+    },
+    "src/stratbox/shared/data/codecs/registry.py": {
+      "original_sha256": "08cbb6f6f06e0781e6b3c56f71d9e6333384dbd825ea8b857d83950d0900689a",
+      "target_sha256": "08cbb6f6f06e0781e6b3c56f71d9e6333384dbd825ea8b857d83950d0900689a"
+    },
+    "src/stratbox/shared/data/codecs/schema.py": {
+      "original_sha256": "95160ddcc82ac12260f26c931a9da912079c00257086f4132c13577dfb50e724",
+      "target_sha256": "95160ddcc82ac12260f26c931a9da912079c00257086f4132c13577dfb50e724"
+    },
+    "src/stratbox/shared/data/datasets/models.py": {
+      "original_sha256": "fb504519d16db19e3ce663c4c97ea531115555edba8922150ed063422a41dd35",
+      "target_sha256": "fb504519d16db19e3ce663c4c97ea531115555edba8922150ed063422a41dd35"
+    },
+    "src/stratbox/shared/data/expectations/README.md": {
+      "original_sha256": "299fd6830b0c83b8b50134ba1ca07b5aaea4d9d738ed1ffdb5ad1bba4f185cbe",
+      "target_sha256": "299fd6830b0c83b8b50134ba1ca07b5aaea4d9d738ed1ffdb5ad1bba4f185cbe"
+    },
+    "src/stratbox/shared/data/expectations/__init__.py": {
+      "original_sha256": "f2cdf5b7ffcd4db901518c533bd378d49de0e7f178b52df95d0500b0db5fcccc",
+      "target_sha256": "f2cdf5b7ffcd4db901518c533bd378d49de0e7f178b52df95d0500b0db5fcccc"
+    },
+    "src/stratbox/shared/data/expectations/evaluation.py": {
+      "original_sha256": "44307282c94b4523452f17829d3c9d8313e2f61fad6cc3b4472de7d7e041d6eb",
+      "target_sha256": "44307282c94b4523452f17829d3c9d8313e2f61fad6cc3b4472de7d7e041d6eb"
+    },
+    "src/stratbox/shared/data/expectations/models.py": {
+      "original_sha256": "f01601042070c86e32e0d71db5422c4a2fd29763bbeec69ec27a3e006d7cc1f3",
+      "target_sha256": "f01601042070c86e32e0d71db5422c4a2fd29763bbeec69ec27a3e006d7cc1f3"
+    },
+    "src/stratbox/shared/data/lifecycle.py": {
+      "original_sha256": "38998c47132ccc3aff42a039b28decfc3b06cd21abe92f732002433069afe030",
+      "target_sha256": "38998c47132ccc3aff42a039b28decfc3b06cd21abe92f732002433069afe030"
+    },
+    "src/stratbox/shared/data/materials/acquisition.py": {
+      "original_sha256": "b8c5608095b3f485a1b22826172900891d12f923e8b4b081f1669ff729738b3a",
+      "target_sha256": "b8c5608095b3f485a1b22826172900891d12f923e8b4b081f1669ff729738b3a"
+    },
+    "src/stratbox/shared/data/processing/basis.py": {
+      "original_sha256": "8794bae8621dbb2174c3b2689ae98749c81f29e69f528af22758822eafe924f0",
+      "target_sha256": "8794bae8621dbb2174c3b2689ae98749c81f29e69f528af22758822eafe924f0"
+    },
+    "src/stratbox/shared/data/qualifications/README.md": {
+      "original_sha256": "cfc391c1e26e01dfffb60c4b71250476ee2820a058198836a7219375cb05a96c",
+      "target_sha256": "cfc391c1e26e01dfffb60c4b71250476ee2820a058198836a7219375cb05a96c"
+    },
+    "src/stratbox/shared/data/qualifications/__init__.py": {
+      "original_sha256": "bb6ae3462a217e11efb79ad22e71df64d75d7f9bce1e3eeb764bfcd4dc7e4c3b",
+      "target_sha256": "bb6ae3462a217e11efb79ad22e71df64d75d7f9bce1e3eeb764bfcd4dc7e4c3b"
+    },
+    "src/stratbox/shared/data/qualifications/models.py": {
+      "original_sha256": "993f370e8f0b3e47a0ce82c914be039c7f8a6ffd1cec4d72ac7db7e96af9e6cc",
+      "target_sha256": "993f370e8f0b3e47a0ce82c914be039c7f8a6ffd1cec4d72ac7db7e96af9e6cc"
+    },
+    "src/stratbox/shared/data/qualifications/operands.py": {
+      "original_sha256": "4e9fabe4bba6d25589b0a3b2ce3426c0c66c8f668c83a677c92eba98fea61a83",
+      "target_sha256": "4e9fabe4bba6d25589b0a3b2ce3426c0c66c8f668c83a677c92eba98fea61a83"
+    },
+    "src/stratbox/shared/data/source_context.py": {
+      "original_sha256": "07b67a44d70f60d0d99ed2015fa8abc02a51d702e9c25a14dee38e4f7f53989f",
+      "target_sha256": "07b67a44d70f60d0d99ed2015fa8abc02a51d702e9c25a14dee38e4f7f53989f"
+    },
+    "src/stratbox/shared/data/state_evidence.py": {
+      "original_sha256": "41fbe05c427fdf59227b0cd8ab012b833b3b63b8310d4d1d3da659c6cd194d89",
+      "target_sha256": "41fbe05c427fdf59227b0cd8ab012b833b3b63b8310d4d1d3da659c6cd194d89"
+    },
+    "src/stratbox/shared/time/__init__.py": {
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "target_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/stratbox/shared/time/calendars.py": {
+      "original_sha256": "c33c02bb349adb08a34528070b23cf5c90df4d0ff4e1e96be4e8e89e8d68f4a6",
+      "target_sha256": "c33c02bb349adb08a34528070b23cf5c90df4d0ff4e1e96be4e8e89e8d68f4a6"
+    },
+    "src/stratbox/shared/time/periods.py": {
+      "original_sha256": "baefd8a8f7ba953822930d2fe2c3f4e68d97bdbf62ab1d6c23c820d235ee520e",
+      "target_sha256": "baefd8a8f7ba953822930d2fe2c3f4e68d97bdbf62ab1d6c23c820d235ee520e"
+    },
+    "tests/core_target/lifecycle/test_source_change_evidence.py": {
+      "original_sha256": "e0dab92b0d0f1ce0d28ca7057f0b38dbaf6d4f68a2f1d6f0bffe9dcb7a180b90",
+      "target_sha256": "e0dab92b0d0f1ce0d28ca7057f0b38dbaf6d4f68a2f1d6f0bffe9dcb7a180b90"
+    }
+  },
+  "components": [
+    {
+      "id": "pure_calendar_coverage",
+      "status": "pending_root_review",
+      "owner_and_harness_files": [
+        "scripts/benchmark_data_lifecycle.py",
+        "src/stratbox/shared/data/codecs/identity.py",
+        "src/stratbox/shared/data/expectations/README.md",
+        "src/stratbox/shared/data/expectations/__init__.py",
+        "src/stratbox/shared/data/expectations/evaluation.py",
+        "src/stratbox/shared/data/expectations/models.py",
+        "src/stratbox/shared/data/qualifications/models.py",
+        "src/stratbox/shared/time/__init__.py",
+        "src/stratbox/shared/time/calendars.py",
+        "src/stratbox/shared/time/periods.py"
+      ],
+      "argument": "The measured routes call finite calendar enumeration and expected-membership coverage directly. They execute no coordinator and no SourceDataset arithmetic. Their algorithms, contracts and harness bytes are identical in both source manifests.",
+      "assertion_scope": [
+        "Finite enumeration with dense exceptions and over-limit refusal.",
+        "Exact complete/partial/unclosed coverage and missing/optional/duplicate/conflict counts with bounded examples."
+      ],
+      "aggregate": {
+        "path": "captures-b7c/lifecycle-algorithms.json",
+        "sha256": "54b20d4694d77fa06c569e13c16d3e4ab99a632bd4ace59cbdfe5a3bac65c329",
+        "original_status": "passed"
+      },
+      "original_samples": [
+        {
+          "path": "lifecycle-algorithms-samples/calendar-1-00.json",
+          "sha256": "ed05237236cc240a1776fff4e6b6859a626143a3ae46b371d54337c9d9f8ef68",
+          "kind": "calendar",
+          "size": 1,
+          "role": "warmup",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-1-01.json",
+          "sha256": "81173b83396f925d5f18154db6ea20a2cf56f82ac02a99aa4be1cd1cfe313a22",
+          "kind": "calendar",
+          "size": 1,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-1-02.json",
+          "sha256": "050e207fee8ffb0051c4f94cd3fd53116496a30b8301b28ffbfce82669f218a9",
+          "kind": "calendar",
+          "size": 1,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-1-03.json",
+          "sha256": "d528bc1238ef4479f1afe9216c4649b8b939139c8020dc1a55ae4fd93664431e",
+          "kind": "calendar",
+          "size": 1,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-1-04.json",
+          "sha256": "62a9f9a8748a0bc33a36410e391c55839c33b18f2de126c24d2e9552946e69a0",
+          "kind": "calendar",
+          "size": 1,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-1-05.json",
+          "sha256": "23027abebf6023b3010527024703083ffec1b09492c1c02f68ff24d1800c7900",
+          "kind": "calendar",
+          "size": 1,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-100-00.json",
+          "sha256": "19eab2037ffe98003a4218513964606b7938b88e8c16112c2ecc44796fed7a41",
+          "kind": "calendar",
+          "size": 100,
+          "role": "warmup",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-100-01.json",
+          "sha256": "fab13716ee06318fef4dc217674ec1bedab9e5c12038db6a523a63a2e55a5317",
+          "kind": "calendar",
+          "size": 100,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-100-02.json",
+          "sha256": "30f1480a7940d1656aa8f2a4ee731027fdc2e7233b02c7985d987a7bb6a44f18",
+          "kind": "calendar",
+          "size": 100,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-100-03.json",
+          "sha256": "80ae102d81e21af128622db87a76949db2f46a6735fe6cf9c7341c29ccc81634",
+          "kind": "calendar",
+          "size": 100,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-100-04.json",
+          "sha256": "8818198790145e071b884f5ca601c3b3a53a5b6afd0e5d3d3504ef1d3aab4902",
+          "kind": "calendar",
+          "size": 100,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-100-05.json",
+          "sha256": "3cc25c28230fd3444a9275121fb029e9ac3f4e1b625f526c052964710c395875",
+          "kind": "calendar",
+          "size": 100,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-1000-00.json",
+          "sha256": "42b67f3f4477fd9802e2839a41a836c14372b264fb93dbc698762efb6f04408b",
+          "kind": "calendar",
+          "size": 1000,
+          "role": "warmup",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-1000-01.json",
+          "sha256": "868c09e5039ce2b2cba8dbcad778fecfedbbb3fb333b83525162acd167735572",
+          "kind": "calendar",
+          "size": 1000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-1000-02.json",
+          "sha256": "2a830d7d6fe1824a9664162d2dc4ab24e49ac4e8f2eba49422ffe87fcb030496",
+          "kind": "calendar",
+          "size": 1000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-1000-03.json",
+          "sha256": "a366acafd624e41b0113e17d0d3fe1220f6dfd78f949d645a027e48447e97156",
+          "kind": "calendar",
+          "size": 1000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-1000-04.json",
+          "sha256": "600516c25efbc2200faf669c1e927b471e3aeb8e28d9789909b0ac24c4d7eaf0",
+          "kind": "calendar",
+          "size": 1000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-1000-05.json",
+          "sha256": "fc5f4ce283dd7c01fb0b485aa1f37090eddb53f666635a0849635f53ba35c8f3",
+          "kind": "calendar",
+          "size": 1000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-10000-00.json",
+          "sha256": "9e9381238a408f413baf668a0e3e0b5e4cc3bc6fda95dd105a378669f941451a",
+          "kind": "calendar",
+          "size": 10000,
+          "role": "warmup",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-10000-01.json",
+          "sha256": "7c1ac1e95536bd51c970fa7e14412531a01498a8dac8a3a18a9962a9745a95de",
+          "kind": "calendar",
+          "size": 10000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-10000-02.json",
+          "sha256": "3beee345f57befe4520fda3cea56bf5bbded4c08bfe0cebeeb3680063d21ca20",
+          "kind": "calendar",
+          "size": 10000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-10000-03.json",
+          "sha256": "50e85fb5e48d421fa48677ba97193604e9b3c39f5699b57656cff6b84353e4e6",
+          "kind": "calendar",
+          "size": 10000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-10000-04.json",
+          "sha256": "9a47c624f6e05047823eab111b4bc4394c5b42d26b9f0d4ec1ab9d430112d239",
+          "kind": "calendar",
+          "size": 10000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar-10000-05.json",
+          "sha256": "e0d657840727e61e357147fd4242c4eaa82f0faf9358f37e26ce4cee565f8147",
+          "kind": "calendar",
+          "size": 10000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar_dense_exceptions-10000-00.json",
+          "sha256": "4c3166599c212e72dff9fd0103cfe120040abd22a368148cd330f8f0bad9b945",
+          "kind": "calendar_dense_exceptions",
+          "size": 10000,
+          "role": "warmup",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar_dense_exceptions-10000-01.json",
+          "sha256": "23bc759737b747c4f77a08b0996a90277aa07d81fde3ed88a81c7f4c5c09bd45",
+          "kind": "calendar_dense_exceptions",
+          "size": 10000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar_dense_exceptions-10000-02.json",
+          "sha256": "31bac9debd4cb84fe82d21b766e4259fd338dfad768c4e62056da4884f99973e",
+          "kind": "calendar_dense_exceptions",
+          "size": 10000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar_dense_exceptions-10000-03.json",
+          "sha256": "d6e66d4fd18ecf0d0c70ee26de540e0981be30df3d87106e9001eda849b29394",
+          "kind": "calendar_dense_exceptions",
+          "size": 10000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar_dense_exceptions-10000-04.json",
+          "sha256": "cdcf94a86dc8b196991fd1ac714ac18326bd7f75ec9731681716289476aab72d",
+          "kind": "calendar_dense_exceptions",
+          "size": 10000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/calendar_dense_exceptions-10000-05.json",
+          "sha256": "a199cb9490e9ded14569d7bc2c6f9de0b2b1e46152a79b56de0fd12f48be7fec",
+          "kind": "calendar_dense_exceptions",
+          "size": 10000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/coverage-15000-00.json",
+          "sha256": "2501ab09c68c0dea982fc2a9f3e8195e2a62ab2cbbbcdca61ae619467dc04d67",
+          "kind": "coverage",
+          "size": 15000,
+          "role": "warmup",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/coverage-15000-01.json",
+          "sha256": "4c76d6669d6bf5c7b4de70cae1eaf90832a3dd17b29d958b044dae01327b9724",
+          "kind": "coverage",
+          "size": 15000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/coverage-15000-02.json",
+          "sha256": "11f1d0e78026a35db27525a89023185909bf1f1116b3fdae332526b179b02748",
+          "kind": "coverage",
+          "size": 15000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/coverage-15000-03.json",
+          "sha256": "365e44d599194b979b06d8649c55f39d6a2b15def32104d92de895af3f4e703d",
+          "kind": "coverage",
+          "size": 15000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/coverage-15000-04.json",
+          "sha256": "bbc832271b91989146a33ef79e25fe77837473531488db93d1c1d944bd920cf4",
+          "kind": "coverage",
+          "size": 15000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/coverage-15000-05.json",
+          "sha256": "0b24f587b44c8d6d2e86c943839d9837e97c27185af1d7f7081f7bf7426c17c4",
+          "kind": "coverage",
+          "size": 15000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/coverage-100000-00.json",
+          "sha256": "d6389d0c62da77d135757917c544ada22b5a7ba9164a9eeb97006fad6db3e7eb",
+          "kind": "coverage",
+          "size": 100000,
+          "role": "warmup",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/coverage-100000-01.json",
+          "sha256": "5420648f19011617408cb1ef2ccc0dd573c1c15734c97dc187ebb85cfd4b6253",
+          "kind": "coverage",
+          "size": 100000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/coverage-100000-02.json",
+          "sha256": "6d72d9e7c417dfcc65a278e5f8e90523267f350687f7d6c722cfb94df121385b",
+          "kind": "coverage",
+          "size": 100000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/coverage-100000-03.json",
+          "sha256": "f81d6fc6137347c89c0f4b280201343c03fd86c76905d316081f7ccb9b295ac0",
+          "kind": "coverage",
+          "size": 100000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/coverage-100000-04.json",
+          "sha256": "df0270b680c0953240eef06600874650c831308bd96448bd60ab538a9401f57b",
+          "kind": "coverage",
+          "size": 100000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        },
+        {
+          "path": "lifecycle-algorithms-samples/coverage-100000-05.json",
+          "sha256": "63ba8772c434ba5b43470d4d404dde7d59947a94539d9fad9b7df38407cbfe57",
+          "kind": "coverage",
+          "size": 100000,
+          "role": "measured",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+        }
+      ],
+      "sample_count": 42,
+      "warmup_count": 7,
+      "measured_count": 35,
+      "timing_memory_transfer": false
+    },
+    {
+      "id": "canonical_storage_matrix_p11_trace50",
+      "status": "pending_root_review",
+      "owner_and_harness_files": [
+        "scripts/benchmark_lifecycle_evidence.py",
+        "src/stratbox/core/execution/acceptance/__init__.py",
+        "src/stratbox/core/execution/acceptance/components.py",
+        "src/stratbox/core/execution/acceptance/engine.py",
+        "src/stratbox/core/execution/acceptance/index.py",
+        "src/stratbox/core/execution/acceptance/qualifications.py",
+        "src/stratbox/core/execution/acceptance/records.py",
+        "src/stratbox/core/execution/acceptance/reliance.py",
+        "src/stratbox/core/execution/acceptance/scopes.py",
+        "src/stratbox/core/execution/acceptance/uses.py",
+        "src/stratbox/core/execution/acceptance/validation.py",
+        "src/stratbox/core/observability/journal/README.md",
+        "src/stratbox/core/observability/journal/__init__.py",
+        "src/stratbox/core/observability/journal/recovery.py",
+        "src/stratbox/core/observability/journal/reservations.py",
+        "src/stratbox/core/observability/journal/sqlite.py",
+        "src/stratbox/core/observability/journal/stream.py",
+        "src/stratbox/core/observability/projections/source_state.py",
+        "src/stratbox/core/recovery/README.md",
+        "src/stratbox/core/recovery/__init__.py",
+        "src/stratbox/core/recovery/artifacts.py",
+        "src/stratbox/core/recovery/checkpoint.py",
+        "src/stratbox/core/recovery/contracts.py",
+        "src/stratbox/core/recovery/dependencies.py",
+        "src/stratbox/core/recovery/export.py",
+        "src/stratbox/core/recovery/io.py",
+        "src/stratbox/core/recovery/owner_validation.py",
+        "src/stratbox/core/recovery/restore.py",
+        "src/stratbox/core/recovery/verification.py",
+        "src/stratbox/core/storage/evidence/README.md",
+        "src/stratbox/core/storage/evidence/__init__.py",
+        "src/stratbox/core/storage/evidence/ledger.py",
+        "src/stratbox/core/storage/evidence/lifecycle.py",
+        "src/stratbox/core/storage/evidence/objects.py",
+        "src/stratbox/core/storage/evidence/payloads.py",
+        "src/stratbox/core/storage/evidence/proofs.py",
+        "src/stratbox/core/storage/evidence/reliance.py",
+        "src/stratbox/core/storage/evidence/reservations.py",
+        "src/stratbox/core/storage/evidence/source_changes.py",
+        "src/stratbox/core/storage/source_state/README.md",
+        "src/stratbox/core/storage/source_state/__init__.py",
+        "src/stratbox/core/storage/source_state/capacity.py",
+        "src/stratbox/core/storage/source_state/errors.py",
+        "src/stratbox/core/storage/source_state/maintenance.py",
+        "src/stratbox/core/storage/source_state/memory.py",
+        "src/stratbox/core/storage/source_state/ports.py",
+        "src/stratbox/core/storage/source_state/sqlite.py",
+        "src/stratbox/core/storage/source_state/sqlite_query.py",
+        "src/stratbox/core/storage/source_state/sqlite_retention.py",
+        "src/stratbox/core/storage/source_state/sqlite_validation.py",
+        "src/stratbox/shared/data/codecs/README.md",
+        "src/stratbox/shared/data/codecs/__init__.py",
+        "src/stratbox/shared/data/codecs/canonical.py",
+        "src/stratbox/shared/data/codecs/frames.py",
+        "src/stratbox/shared/data/codecs/identity.py",
+        "src/stratbox/shared/data/codecs/immutable.py",
+        "src/stratbox/shared/data/codecs/isolation.py",
+        "src/stratbox/shared/data/codecs/portable.py",
+        "src/stratbox/shared/data/codecs/registry.py",
+        "src/stratbox/shared/data/codecs/schema.py",
+        "src/stratbox/shared/data/datasets/models.py",
+        "src/stratbox/shared/data/lifecycle.py",
+        "src/stratbox/shared/data/processing/basis.py",
+        "src/stratbox/shared/data/qualifications/README.md",
+        "src/stratbox/shared/data/qualifications/__init__.py",
+        "src/stratbox/shared/data/qualifications/models.py",
+        "src/stratbox/shared/data/qualifications/operands.py",
+        "src/stratbox/shared/data/state_evidence.py"
+      ],
+      "argument": "The canonical storage, journal, proof, projection and recovery owners and the synthetic SDK validator/harness are byte-identical. SDK seeds select the local validated_fixture method, perform an integer loop and construct SourceDataset directly; _qualified_derived is never called. Seed work is single-command, without cancellation or concurrent source mutation. The changed coordinator lock boundary affects neither those method results nor the subsequent direct journal protocol assertions. Deliberate recovery lost-ack faults occur in direct canonical commits, not during seed cut capture.",
+      "assertion_scope": [
+        "Exact basis rows, distinct accepted occurrences and shared immutable proof identity.",
+        "Bounded impact traversal, depth/diamond/decoy cases and explicit truncation.",
+        "120 persistent cycles, retention/prune, cold reopening and bounded projection hot state.",
+        "Quota atomicity and exact recovery/lost-ack settlement.",
+        "Provider-cold point-query index/scan correctness in 10,000 unrelated records and 9,999 edges."
+      ],
+      "capture_manifest": {
+        "path": "storage-scale-b7c/capture-manifest.json",
+        "sha256": "0a9cb9b47196fadff5259c9dda57e13e001e713a8b97f36732e8fda426422d05",
+        "verified_native_file_count": 19
+      },
+      "original_artifacts": [
+        {
+          "path": "storage-scale-b7c/lifecycle-basis-50-trace-frontier-final.json",
+          "sha256": "98684f2a12db9aefba328a3e0fb546c27463bb4be8a7cc1bca993b497ff41072",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "basis",
+          "size": 50
+        },
+        {
+          "path": "storage-scale-b7c/lifecycle-evidence-frontier-final.json",
+          "sha256": "72bd32d658ff99daf01400a545202e33dcb74d624255c2f3a1de482d7f64c8c1",
+          "original_status": "passed",
+          "original_source_sha256": null,
+          "family": null,
+          "size": null
+        },
+        {
+          "path": "storage-scale-b7c/lifecycle-evidence-frontier-reviewed-summary.json",
+          "sha256": "138ef3b0e6ef9509dd63f5ad83e267738935cb1fe4cc2a888b27e9a6f98a405d",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": null,
+          "size": null
+        },
+        {
+          "path": "storage-scale-b7c/p11-current-reverse-frontier-final.json",
+          "sha256": "3760a98033ffb92a2dd4735950d1de5d6bb06cb3cace298d60d2af855200060b",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": null,
+          "size": null
+        },
+        {
+          "path": "storage-scale-b7c/samples/basis-1.json",
+          "sha256": "c17281eacdd6bcc1da6bd646c2595b33033a3ec69f5f6fb2d6c6bc6738050952",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "basis",
+          "size": 1
+        },
+        {
+          "path": "storage-scale-b7c/samples/basis-1000.json",
+          "sha256": "e84143ea68872fdbf86623c42b4b7243c0dbbfda74105f20d2ae5ad173b577f5",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "basis",
+          "size": 1000
+        },
+        {
+          "path": "storage-scale-b7c/samples/basis-4000.json",
+          "sha256": "c818b612e0345c00428fcf23af0405dce05c8bd730e94667e69b567d1751a631",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "basis",
+          "size": 4000
+        },
+        {
+          "path": "storage-scale-b7c/samples/basis-50.json",
+          "sha256": "0f6cafe27935f6640866147263eab7b0e74322bf706a2a158435dd27be32cbac",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "basis",
+          "size": 50
+        },
+        {
+          "path": "storage-scale-b7c/samples/cold-1000.json",
+          "sha256": "0fc010da90186cb6b4bb31e3a24d2e0c0b7faddb6fbcc46a6f50482e620dd902",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "cold",
+          "size": 1000
+        },
+        {
+          "path": "storage-scale-b7c/samples/cold-10000.json",
+          "sha256": "d3d36cf4d2ceec6cc939eb313777b9cfd2d9cfed12a46c46e457b06d8e3084ed",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "cold",
+          "size": 10000
+        },
+        {
+          "path": "storage-scale-b7c/samples/cycles-120.json",
+          "sha256": "b2b131f38fae7e6abaa92791d9c70db38983361aa7d8c8594d49ccdb0428cb62",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "cycles",
+          "size": 120
+        },
+        {
+          "path": "storage-scale-b7c/samples/depth-10.json",
+          "sha256": "9d4228fec022cc01ee5e877983fdd82b7329ce4a11b656218f98d08db7765abb",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "depth",
+          "size": 10
+        },
+        {
+          "path": "storage-scale-b7c/samples/depth-100.json",
+          "sha256": "4860f3cd3750466c539c5537045b399b93120afc8ef1981851d3cc0d6a9569bd",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "depth",
+          "size": 100
+        },
+        {
+          "path": "storage-scale-b7c/samples/depth-1000.json",
+          "sha256": "fc7632e708bf5126592fbdca691020358b3712e0d855a227f35fbaf6b7770b0b",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "depth",
+          "size": 1000
+        },
+        {
+          "path": "storage-scale-b7c/samples/diamond-4.json",
+          "sha256": "e7274e3c7dfcfd90f8ed53fab60a760180909ce03d25f9788074c190f51bd804",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "diamond",
+          "size": 4
+        },
+        {
+          "path": "storage-scale-b7c/samples/fanout-100.json",
+          "sha256": "c76618c0351979990d7272675ece00976868081cfe69bf2cbab5d445608068ca",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "fanout",
+          "size": 100
+        },
+        {
+          "path": "storage-scale-b7c/samples/fanout-1000.json",
+          "sha256": "3acad8ac6059b0d3854c7baa48e99120c72e501103737c41b68a943ca3fdda3e",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "fanout",
+          "size": 1000
+        },
+        {
+          "path": "storage-scale-b7c/samples/fanout-10000.json",
+          "sha256": "c8be2d14cfb2b591f1f4aa0f0b368a61bea60ef28ac9a86eef6fdcd1826feff9",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "fanout",
+          "size": 10000
+        },
+        {
+          "path": "storage-scale-b7c/samples/quota-recovery-1.json",
+          "sha256": "374882109c9db7d3ba8d6d52202afd2cd15b5f0fbb3f00cc3c9dbe0da4add17e",
+          "original_status": "passed",
+          "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+          "family": "quota-recovery",
+          "size": 1
+        }
+      ],
+      "case_count": 15,
+      "case_assertions": [
+        {
+          "path": "storage-scale-b7c/samples/basis-1.json",
+          "sha256": "c17281eacdd6bcc1da6bd646c2595b33033a3ec69f5f6fb2d6c6bc6738050952",
+          "family": "basis",
+          "size": 1,
+          "original_status": "passed",
+          "original_functional_outcome": "assertions_passed"
+        },
+        {
+          "path": "storage-scale-b7c/samples/basis-1000.json",
+          "sha256": "e84143ea68872fdbf86623c42b4b7243c0dbbfda74105f20d2ae5ad173b577f5",
+          "family": "basis",
+          "size": 1000,
+          "original_status": "passed",
+          "original_functional_outcome": "assertions_passed"
+        },
+        {
+          "path": "storage-scale-b7c/samples/basis-4000.json",
+          "sha256": "c818b612e0345c00428fcf23af0405dce05c8bd730e94667e69b567d1751a631",
+          "family": "basis",
+          "size": 4000,
+          "original_status": "passed",
+          "original_functional_outcome": "assertions_passed"
+        },
+        {
+          "path": "storage-scale-b7c/samples/basis-50.json",
+          "sha256": "0f6cafe27935f6640866147263eab7b0e74322bf706a2a158435dd27be32cbac",
+          "family": "basis",
+          "size": 50,
+          "original_status": "passed",
+          "original_functional_outcome": "assertions_passed"
+        },
+        {
+          "path": "storage-scale-b7c/samples/cold-1000.json",
+          "sha256": "0fc010da90186cb6b4bb31e3a24d2e0c0b7faddb6fbcc46a6f50482e620dd902",
+          "family": "cold",
+          "size": 1000,
+          "original_status": "passed",
+          "original_functional_outcome": "assertions_passed"
+        },
+        {
+          "path": "storage-scale-b7c/samples/cold-10000.json",
+          "sha256": "d3d36cf4d2ceec6cc939eb313777b9cfd2d9cfed12a46c46e457b06d8e3084ed",
+          "family": "cold",
+          "size": 10000,
+          "original_status": "passed",
+          "original_functional_outcome": "assertions_passed"
+        },
+        {
+          "path": "storage-scale-b7c/samples/cycles-120.json",
+          "sha256": "b2b131f38fae7e6abaa92791d9c70db38983361aa7d8c8594d49ccdb0428cb62",
+          "family": "cycles",
+          "size": 120,
+          "original_status": "passed",
+          "original_functional_outcome": "assertions_passed"
+        },
+        {
+          "path": "storage-scale-b7c/samples/depth-10.json",
+          "sha256": "9d4228fec022cc01ee5e877983fdd82b7329ce4a11b656218f98d08db7765abb",
+          "family": "depth",
+          "size": 10,
+          "original_status": "passed",
+          "original_functional_outcome": "complete"
+        },
+        {
+          "path": "storage-scale-b7c/samples/depth-100.json",
+          "sha256": "4860f3cd3750466c539c5537045b399b93120afc8ef1981851d3cc0d6a9569bd",
+          "family": "depth",
+          "size": 100,
+          "original_status": "passed",
+          "original_functional_outcome": "complete"
+        },
+        {
+          "path": "storage-scale-b7c/samples/depth-1000.json",
+          "sha256": "fc7632e708bf5126592fbdca691020358b3712e0d855a227f35fbaf6b7770b0b",
+          "family": "depth",
+          "size": 1000,
+          "original_status": "passed",
+          "original_functional_outcome": "complete"
+        },
+        {
+          "path": "storage-scale-b7c/samples/diamond-4.json",
+          "sha256": "e7274e3c7dfcfd90f8ed53fab60a760180909ce03d25f9788074c190f51bd804",
+          "family": "diamond",
+          "size": 4,
+          "original_status": "passed",
+          "original_functional_outcome": "complete"
+        },
+        {
+          "path": "storage-scale-b7c/samples/fanout-100.json",
+          "sha256": "c76618c0351979990d7272675ece00976868081cfe69bf2cbab5d445608068ca",
+          "family": "fanout",
+          "size": 100,
+          "original_status": "passed",
+          "original_functional_outcome": "complete"
+        },
+        {
+          "path": "storage-scale-b7c/samples/fanout-1000.json",
+          "sha256": "3acad8ac6059b0d3854c7baa48e99120c72e501103737c41b68a943ca3fdda3e",
+          "family": "fanout",
+          "size": 1000,
+          "original_status": "passed",
+          "original_functional_outcome": "complete"
+        },
+        {
+          "path": "storage-scale-b7c/samples/fanout-10000.json",
+          "sha256": "c8be2d14cfb2b591f1f4aa0f0b368a61bea60ef28ac9a86eef6fdcd1826feff9",
+          "family": "fanout",
+          "size": 10000,
+          "original_status": "passed",
+          "original_functional_outcome": "bounded_refusal",
+          "retained_limit": {
+            "found": 10000,
+            "expected": 10001,
+            "reason": "continuation_limit",
+            "complete": false
+          }
+        },
+        {
+          "path": "storage-scale-b7c/samples/quota-recovery-1.json",
+          "sha256": "374882109c9db7d3ba8d6d52202afd2cd15b5f0fbb3f00cc3c9dbe0da4add17e",
+          "family": "quota-recovery",
+          "size": 1,
+          "original_status": "passed",
+          "original_functional_outcome": "assertions_passed"
+        }
+      ],
+      "p11": {
+        "path": "storage-scale-b7c/p11-current-reverse-frontier-final.json",
+        "sha256": "3760a98033ffb92a2dd4735950d1de5d6bb06cb3cace298d60d2af855200060b",
+        "embedded_reproduction_sha256": "265eed3606df16814b21220d52c075e134b63abf41291abdfd74be92e3d3c160",
+        "embedded_source_sha_verified": true,
+        "unrelated_records": 10000,
+        "unrelated_edges": 9999,
+        "query_assertions": {
+          "currentness": {
+            "original_query_count": 20,
+            "original_statuses": [
+              "stale"
+            ],
+            "original_scanned_minimum": 6,
+            "original_scanned_maximum": 6
+          },
+          "impact": {
+            "original_query_count": 20,
+            "original_statuses": [
+              "complete_root_only"
+            ],
+            "original_scanned_minimum": 1,
+            "original_scanned_maximum": 1
+          },
+          "reverse_dependencies": {
+            "original_query_count": 20,
+            "original_statuses": [
+              "complete_empty"
+            ],
+            "original_scanned_minimum": 0,
+            "original_scanned_maximum": 0
+          }
+        }
+      },
+      "traced50": {
+        "path": "storage-scale-b7c/lifecycle-basis-50-trace-frontier-final.json",
+        "sha256": "98684f2a12db9aefba328a3e0fb546c27463bb4be8a7cc1bca993b497ff41072",
+        "original_status": "passed",
+        "allocation_numbers_not_transferred": true
+      },
+      "retained_limit": "Fanout 10,000 remains a bounded refusal: 10,000 of 10,001 members, continuation_limit. No full closure is claimed.",
+      "timing_memory_transfer": false
+    },
+    {
+      "id": "source_frontier_120",
+      "status": "pending_root_review",
+      "owner_and_harness_files": [
+        "src/stratbox/core/observability/journal/README.md",
+        "src/stratbox/core/observability/journal/__init__.py",
+        "src/stratbox/core/observability/journal/recovery.py",
+        "src/stratbox/core/observability/journal/reservations.py",
+        "src/stratbox/core/observability/journal/sqlite.py",
+        "src/stratbox/core/observability/journal/stream.py",
+        "src/stratbox/core/observability/projections/source_state.py",
+        "src/stratbox/core/recovery/README.md",
+        "src/stratbox/core/recovery/__init__.py",
+        "src/stratbox/core/recovery/artifacts.py",
+        "src/stratbox/core/recovery/checkpoint.py",
+        "src/stratbox/core/recovery/contracts.py",
+        "src/stratbox/core/recovery/dependencies.py",
+        "src/stratbox/core/recovery/export.py",
+        "src/stratbox/core/recovery/io.py",
+        "src/stratbox/core/recovery/owner_validation.py",
+        "src/stratbox/core/recovery/restore.py",
+        "src/stratbox/core/recovery/verification.py",
+        "src/stratbox/core/storage/evidence/README.md",
+        "src/stratbox/core/storage/evidence/__init__.py",
+        "src/stratbox/core/storage/evidence/ledger.py",
+        "src/stratbox/core/storage/evidence/lifecycle.py",
+        "src/stratbox/core/storage/evidence/objects.py",
+        "src/stratbox/core/storage/evidence/payloads.py",
+        "src/stratbox/core/storage/evidence/proofs.py",
+        "src/stratbox/core/storage/evidence/reliance.py",
+        "src/stratbox/core/storage/evidence/reservations.py",
+        "src/stratbox/core/storage/evidence/source_changes.py",
+        "src/stratbox/core/storage/source_state/README.md",
+        "src/stratbox/core/storage/source_state/__init__.py",
+        "src/stratbox/core/storage/source_state/capacity.py",
+        "src/stratbox/core/storage/source_state/errors.py",
+        "src/stratbox/core/storage/source_state/maintenance.py",
+        "src/stratbox/core/storage/source_state/memory.py",
+        "src/stratbox/core/storage/source_state/ports.py",
+        "src/stratbox/core/storage/source_state/sqlite.py",
+        "src/stratbox/core/storage/source_state/sqlite_query.py",
+        "src/stratbox/core/storage/source_state/sqlite_retention.py",
+        "src/stratbox/core/storage/source_state/sqlite_validation.py",
+        "src/stratbox/shared/data/codecs/README.md",
+        "src/stratbox/shared/data/codecs/__init__.py",
+        "src/stratbox/shared/data/codecs/canonical.py",
+        "src/stratbox/shared/data/codecs/frames.py",
+        "src/stratbox/shared/data/codecs/identity.py",
+        "src/stratbox/shared/data/codecs/immutable.py",
+        "src/stratbox/shared/data/codecs/isolation.py",
+        "src/stratbox/shared/data/codecs/portable.py",
+        "src/stratbox/shared/data/codecs/registry.py",
+        "src/stratbox/shared/data/codecs/schema.py",
+        "src/stratbox/shared/data/datasets/models.py",
+        "src/stratbox/shared/data/lifecycle.py",
+        "src/stratbox/shared/data/materials/acquisition.py",
+        "src/stratbox/shared/data/processing/basis.py",
+        "src/stratbox/shared/data/qualifications/README.md",
+        "src/stratbox/shared/data/qualifications/__init__.py",
+        "src/stratbox/shared/data/qualifications/models.py",
+        "src/stratbox/shared/data/qualifications/operands.py",
+        "src/stratbox/shared/data/source_context.py",
+        "src/stratbox/shared/data/state_evidence.py",
+        "tests/core_target/lifecycle/test_source_change_evidence.py"
+      ],
+      "argument": "Both archived probes call the identical trusted-writer fixture and canonical journal source-frontier/currentness code directly. They execute neither Coordinator nor _qualified_derived. Accepted typed witnesses, source acquisition clocks and source-transition proofs are supplied by the unchanged fixture and verified by unchanged canonical owners.",
+      "manifest": {
+        "path": "source-frontier-stress/manifest.json",
+        "sha256": "e8f162afe14c8196fe519581886e406fb2dbee25573f4dd2ee33b15503344063"
+      },
+      "original_artifacts": [
+        {
+          "path": "source-frontier-stress/default-4m-probe.py",
+          "sha256": "105ea98be376130847600aaabc49668c418634c224304486e4bce1595e45cc3f",
+          "role": "script",
+          "run": "default_4m"
+        },
+        {
+          "path": "source-frontier-stress/default-4m-report.json",
+          "sha256": "63090e86a083c79e745a9de33a7f3906cfcc0231dd457e7896846a6fb3d4bca2",
+          "role": "report",
+          "run": "default_4m"
+        },
+        {
+          "path": "source-frontier-stress/explicit-32m-reconstruction-probe.py",
+          "sha256": "0fde1b01d12f8cbe403737229246a81f8f1476686347f0bc922d650c3af3d2fc",
+          "role": "script",
+          "run": "explicit_32m_reconstruction"
+        },
+        {
+          "path": "source-frontier-stress/explicit-32m-reconstruction-report.json",
+          "sha256": "80f6c028c66a1a479833d837412d7ab3f3ab8f4ffd2f167598c8a7ab8790144a",
+          "role": "report",
+          "run": "explicit_32m_reconstruction"
+        }
+      ],
+      "default_scope": {
+        "cycles": 120,
+        "source_observations": 127,
+        "queries": 367,
+        "max_bytes": 4194304,
+        "max_scan": 10000,
+        "original_status": "bounded_budget_limit",
+        "first_proof_read_budget_cycle": 57,
+        "no_admission_refusals": true,
+        "interpretation": "Default 4 MiB currentness retains explicit unknown beyond its verified read allowance; 120-cycle default current/stale closure is not claimed."
+      },
+      "explicit_scope": {
+        "cycles": 120,
+        "source_observations": 127,
+        "queries": 16,
+        "checkpoint_cycles": [
+          57,
+          80,
+          100,
+          120
+        ],
+        "max_bytes": 33554432,
+        "max_scan": 10000,
+        "original_status": "passed",
+        "complete_current": 8,
+        "complete_stale": 4,
+        "expected_unreconciled_unknown": 4,
+        "stream_relation": "Fresh equivalent reconstruction, not the same stream or retries of the default queries.",
+        "interpretation": "Only the recorded checkpoint current/stale/unknown assertions are proposed for functional relevance transfer. No per-cycle 32 MiB query execution is inferred."
+      },
+      "timing_memory_transfer": false
+    }
+  ],
+  "fresh_target_regression": {
+    "summary_path": "full-suite.json",
+    "summary_sha256": "6815c903080c8b64af8e8b347e68d4ac837475faca42ad8f74f01188e6600917",
+    "junit_path": "pytest.xml",
+    "junit_sha256": "043b57cdeb5447910c26ac807bcc45f97a02ba4bfb7a162d83e8cbd39892c847",
+    "source_before_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "source_after_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "collected_and_executed": 3193,
+    "passed": 3186,
+    "skipped": 7,
+    "affected_path_nodes_passed": [
+      "tests/core_target/test_logical_basis_cut.py::test_completed_reuse_captures_the_new_logical_consumers_cut",
+      "tests/core_target/test_logical_basis_cut.py::test_inflight_join_captures_its_cut_without_constructing_a_handler_context",
+      "tests/core_target/test_logical_basis_cut.py::test_delayed_cut_read_leaves_cancellation_responsive_and_never_starts_work",
+      "tests/integration/standard_routes/test_calculation_quantity_outputs.py::test_standard_calculation_and_canonical_body_keep_output_quantity_consistent[change-None-net_change-RUB-value0]",
+      "tests/integration/standard_routes/test_calculation_quantity_outputs.py::test_standard_calculation_and_canonical_body_keep_output_quantity_consistent[index-None-rate-percent-value1]",
+      "tests/integration/standard_routes/test_calculation_quantity_outputs.py::test_standard_calculation_and_canonical_body_keep_output_quantity_consistent[ratio-25-ratio-ratio-value2]",
+      "tests/integration/standard_routes/test_calculation_quantity_outputs.py::test_standard_calculation_and_canonical_body_keep_output_quantity_consistent[ratio-0-ratio-ratio-None]",
+      "tests/integration/standard_routes/test_calculation_quantity_outputs.py::test_heterogeneous_change_rows_have_no_single_global_quantity_unit_or_period_kind",
+      "tests/integration/standard_routes/test_calculation_quantity_outputs.py::test_period_flow_replaces_cumulative_dataset_defaults"
+    ],
+    "scope": "Fresh target regression validates the changed coordinator and quantity paths and the existing fixture suite. It supplies no fresh target scale timing or RSS measurements; seven optional real SORS skips remain unexecuted."
+  },
+  "not_transferred": [
+    "Elapsed runtimes, percentiles, medians, provider-open/cold latencies or SLA claims.",
+    "RSS, tracemalloc allocations and target-build physical memory measurements.",
+    "Scientific method equivalence, old prepared-plan admission, accepted-use authority or live publisher archive qualification across builds.",
+    "Completion beyond the original explicit scan/read/frontier limits or any unexecuted requirement."
+  ],
+  "review_required": {
+    "reviewer": "root",
+    "decision": null,
+    "limitations": "Any source change beyond target ad9/880 requires a new affected-path review; matching filenames alone are insufficient. Original raw reports and their source/build identities remain unchanged."
+  },
+  "verification": {
+    "all_original_native_hashes_checked": true,
+    "all_declared_original_statuses_checked": true,
+    "all_unchanged_owner_and_harness_hashes_match": true,
+    "exact_four_file_diff_checked": true,
+    "raw_reports_rewritten": false,
+    "new_benchmark_execution_claimed": false,
+    "final_timing_rss_sla_transfer_claimed": false
+  }
+}

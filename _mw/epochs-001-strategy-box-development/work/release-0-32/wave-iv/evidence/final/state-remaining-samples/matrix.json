@@ -1,0 +1,35 @@
+{
+  "allocation_tracking": true,
+  "dispatcher_sha256": "80c0ea7c8221e885b903fe5e5a704ead1baaa8cfb535d9f70b94f154def6a443",
+  "executable_tree_sha256": "2baf420a5089bf8e16c482f4664096fed2bfe8c912361ce3af56e95e3ee6d94a",
+  "fixtures": [
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W04-observations-100000",
+      "observations": 100000,
+      "ports": 1,
+      "repetitions": 5,
+      "source_uses": 1,
+      "warmups": 1,
+      "workload": "W04"
+    },
+    {
+      "carrier": "ndarray",
+      "generated_output": true,
+      "name": "W04-observations-1000000-array-produced",
+      "observations": 1000000,
+      "ports": 1,
+      "repetitions": 1,
+      "source_uses": 1,
+      "warmups": 0,
+      "workload": "W04"
+    }
+  ],
+  "harness_sha256": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+  "maximum_concurrent_processes": 4,
+  "schema": "stratbox.wave-iv-retained-scale/1",
+  "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "started_at": "2026-12-01T20:09:32.424822+00:00",
+  "status": "running"
+}

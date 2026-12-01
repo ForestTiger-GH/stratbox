@@ -1,0 +1,8 @@
+{
+  "status": "assessment_expectation_corrected",
+  "reason": "The first assessment incorrectly equated structural max_plan_nodes10000 with the distinct unchanged inspect_plan max_objects1000000 admission ceiling. The native actualmillion-row run was not changed; its typed admission.plan_objects refusal and zero accepted state remain preserved.",
+  "files_sha256": {
+    "mapping-boundary.json": "de7b0dcd7b2ac665cbc46f0570fa0a003cd3cd3ec7e2d2dc1f941906a08d3497",
+    "qualify_mapping_boundary.py": "597002a3a5cf459a94f583bc85f878d45e08ead2b3ba2ad8709245b394305714"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "files_sha256": {
+    "algorithms.log": "2482ea6e43631b9f9d1acf5afa770fe26136aa0878f17979515ea38702a945dc",
+    "architecture.full.json.gz": "8d774a338e70343495d42f4bda11384777a680441c2de590bdb88588461529f2",
+    "architecture.json": "f3ebc6871dd870e565105d589055f434862d44a121979dc85a50a046eb71d813",
+    "architecture.log": "46edf9d6630904d594f9e8824f6383e1d839bfa8b292e2993ed2a86118d0e992",
+    "collected.log": "acfa73355e5037a2a4ac27e51161bc015cf3a728797d099105d1edf6375d4f70",
+    "cutover.json": "c9fb811ef0246f71e42a09663b79cf8bac4870045dbb27509c32f8f191ac3891",
+    "cutover.log": "fe362fa9d525256e6247959edb486b74c79b637aa3a30f080710516fd7b86c00",
+    "index-arithmetic.json": "4c2f51e9eebcb2b4f4d2ae81136728daae49e93daf3e9409297edc25946c0de7",
+    "index-arithmetic.log": "aa47d8e1b6526f30f407e8761e5db2f24adfcc52f0b9b1b33b79d7ac0cee03cc",
+    "inventory.full.json.gz": "6d52aba9115715df16c4eae9ddb0745e3f5519584dd13ceab944397ba9380498",
+    "inventory.json": "32ab42db7c1a13196a2c1938288c0bb25645c94075010595be7a098919f279bf",
+    "inventory.log": "e6c514b42e29f8ac1b381109ad2436d91aef470a5aad486148c39bcc4c6099af",
+    "lifecycle-algorithms.json": "54b20d4694d77fa06c569e13c16d3e4ab99a632bd4ace59cbdfe5a3bac65c329",
+    "migration-matrix.full.json.gz": "84891da6c80ed99b92ada6b00c2b946824197a387d8f0c666012ce3bee3b23d3",
+    "migration-matrix.json": "8af3ae270a9ceeac196fc69cac35ac489def40efc22f0cbc57dcde06b9061e9b",
+    "named-formula.json": "a94f074f033f7d688c0f241136583f52027f2047872b996dc7bbb0ace21dacee",
+    "named-formula.log": "beb295890c3528da5b6c7fa1a11f94c63b54811832631db1ca8c7c421385caf1",
+    "portable.log": "813f869c909d4e2db35353b03dfd6d48cf0e9fb4be1638a3c70b41f5d5d7cc99",
+    "portable.xml": "6bca9c95445b168bfd50969ce6d9d3ff5740e7e9cf337a9c20744f9766f9718b",
+    "prepared-plans.full.json.gz": "14f472bbeb797e1b197a059d909307b2b28121397cfc452c4b431d8d2d3f0bbe",
+    "prepared-plans.json": "2bcb59186f1bf75d4f843d47892a6859b17c59747e12a760f7700c6b83e3a9e6",
+    "prepared.log": "66831a2ed8e2dde47dfe48b8a753a3d2cf2366c795ca1d765b88d70337e3a48b",
+    "quantity-propagation.json": "c8d500400e2378bb1a57d8580c50a4160bf34bf80ef74972d90b7f517f23f38f",
+    "release-check.json": "e3224d819a0fdfcb05aefcc9171acf38200aebfe7cbfd4081d2e4433aaef146f",
+    "release.log": "36718fc03e92aa79b49700142f166e8bffe34cfefb54338134af4a6259d0fa21"
+  },
+  "reason": "Completed outputs preserved before final coordinator cancellation and derived metadata batch. Native reports retain actual original source/hash/outcome; they require rerun or reviewed scoped transfer for the eventual final source.",
+  "source_freeze": "../source-freeze-b7c.json",
+  "source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "status": "exact_prior_source_evidence"
+}

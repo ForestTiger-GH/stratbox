@@ -1,0 +1,10 @@
+{
+  "DL-Q42": {
+    "audited_source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "instruction_basis": "Original lifecycle plan section8.5 and DL-Q42.",
+    "open_required_scope": "Mandatory positive exact scientific accepted-result supersession is not implemented in the audited880/ad9 source: every non-null replacement is refused, so its superseded branch is unreachable. Published product edition management belongs to the later wave and does not waive this scientific-result requirement.",
+    "required_evidence": "A real competent exact old/new scientific result relation under the same known logical slot; actual latest superseded result and successor, descendant staleness, historical policy and invalid-relation controls. Negative blanket refusal alone is insufficient.",
+    "required_exact_nodes": [],
+    "status": "mandatory_positive_missing"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "build_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+  "checks": {
+    "generic_aggregation_not_promoted_without_disjoint_proof": true,
+    "harness_unchanged": true,
+    "long_decimal_exact_actual_operand_applicability": true,
+    "long_decimal_exact_caller_summary_grants_no_scientific_claim": true,
+    "long_decimal_exact_canonical_occurrence_and_body": true,
+    "long_decimal_exact_exact_decimal": true,
+    "long_decimal_exact_rate_quantity_percent_unit": true,
+    "long_decimal_exact_standard_sdk_succeeded": true,
+    "long_decimal_exact_unproved_currentness_remains_unknown": true,
+    "ordinary_exact_actual_operand_applicability": true,
+    "ordinary_exact_caller_summary_grants_no_scientific_claim": true,
+    "ordinary_exact_canonical_occurrence_and_body": true,
+    "ordinary_exact_exact_decimal": true,
+    "ordinary_exact_rate_quantity_percent_unit": true,
+    "ordinary_exact_standard_sdk_succeeded": true,
+    "ordinary_exact_unproved_currentness_remains_unknown": true,
+    "source_unchanged": true,
+    "wrong_quantity_kind_refused": true
+  },
+  "limits": [
+    "Controlled base100 index arithmetic on actual standard SDK commands, exact accepted occurrences and canonical reread.",
+    "The caller complete summary and labels establish no accepted source validity or currentness.",
+    "The percent unit and unit scale are the explicit fixture scope; no arbitrary unit transformation is claimed.",
+    "Generic aggregate applicability remains unknown without independent disjointness/coverage proof.",
+    "This probe establishes neither a timing distribution nor historical publisher science."
+  ],
+  "observations": {
+    "generic_aggregation": {
+      "finding_codes": [
+        "qualification.disjoint_coverage_proof_required"
+      ],
+      "outcome": "unknown"
+    },
+    "long_decimal_exact": {
+      "accepted_claims": 0,
+      "accepted_use": {
+        "accepted_value_id": "2f9bdf380f80dc718d5dcc0966f65257bd58d80b41684118d1cadfdca066fa66",
+        "stream_id": "d51193aef23249ad8464793ed4011a5f",
+        "value_identity": "4964367db63d16d3217e7af79c8ff5949b697434b566b25a1530dce05ee1f1e0"
+      },
+      "actual_decimal": "5.0000000000000000000000000000000001",
+      "currentness": "unknown",
+      "currentness_reasons": [
+        "actual_basis_not_proven"
+      ],
+      "diagnostic_codes": [],
+      "expected_decimal": "5.0000000000000000000000000000000001",
+      "measure_kind": "rate",
+      "outcome": "succeeded",
+      "scale": "1",
+      "unit": "percent"
+    },
+    "ordinary_exact": {
+      "accepted_claims": 0,
+      "accepted_use": {
+        "accepted_value_id": "06c1f8af67d756d827ea59c8674a8a29f549a90a0ccd20ea3029d184114723c5",
+        "stream_id": "d51193aef23249ad8464793ed4011a5f",
+        "value_identity": "daaecce6a4f60d293ac82d47f1fd544fffbf8569aaadb850fe35086ef334b712"
+      },
+      "actual_decimal": "5.2500",
+      "currentness": "unknown",
+      "currentness_reasons": [
+        "actual_basis_not_proven"
+      ],
+      "diagnostic_codes": [],
+      "expected_decimal": "5.2500",
+      "measure_kind": "rate",
+      "outcome": "succeeded",
+      "scale": "1",
+      "unit": "percent"
+    },
+    "wrong_quantity_kind": {
+      "diagnostic_codes": [
+        "calculation.index_required"
+      ],
+      "outcome": "failed"
+    }
+  },
+  "python": "3.12.14",
+  "schema": "stratbox.wave-iv-index-arithmetic-probe/1",
+  "script_sha256": "e75fb9aa2e7587edba01fde943243115991a9e8052c7c2f5a9fc0ebf0e9eb558",
+  "source_after_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "status": "passed"
+}

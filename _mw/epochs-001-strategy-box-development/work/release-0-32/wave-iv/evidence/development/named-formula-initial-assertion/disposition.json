@@ -1,0 +1,10 @@
+{
+  "status": "probe_assertion_corrected",
+  "reason": "Actual named-formula addition passed. Initial harness incorrectly demanded generic aggregate outcome unknown for operands with different metrics/definitions, whose stricter outcome is fail. The corrected probe checks nonpromotion and the explicit missing disjointness finding; no product behavior changed.",
+  "files_sha256": {
+    "probe_named_formula.py": "a402cb924bc46e04373b43f452f65a819f0300e38cbafdaba59f54057f6c2129",
+    "quantity-propagation.json": "3530ed9e8c6e4a3b175eb40785d0567dcc68da4268d577a296d544c86c644d2d",
+    "named-formula.json": "69178b02727136d10431f7490b4ffe21156c3575dd4f586177cf7d00c9f98b19",
+    "named-formula.log": "a5dc245aa13fa4e5f420bdfd23e4a90b9a9d94f8cb6632a98a467b45fc667625"
+  }
+}

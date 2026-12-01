@@ -1,0 +1,1148 @@
+{
+  "matrix_sha256": "72bd32d658ff99daf01400a545202e33dcb74d624255c2f3a1de482d7f64c8c1",
+  "measured_iterations_per_case": 1,
+  "rows": [
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 196608,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 28383,
+        "objects": 24
+      },
+      "details": {
+        "basis_query_bytes": 23571,
+        "basis_query_scanned": 3,
+        "distinct_exact_occurrences": true,
+        "equal_scientific_identity": true,
+        "first_seconds": 1.0936586859997988,
+        "incremental_object_bytes": 9841,
+        "second_seconds": 0.1005356750001738,
+        "shared_qualification_payload": true,
+        "size": 1
+      },
+      "family": "basis",
+      "native_report_sha256": "c17281eacdd6bcc1da6bd646c2595b33033a3ec69f5f6fb2d6c6bc6738050952",
+      "peak_rss_kib": 40292,
+      "seconds": 2.062289159000102,
+      "size": 1,
+      "sql_rows": {
+        "acceptance_groups": 2,
+        "accepted_uses": 2,
+        "authority": 4,
+        "basis_uses": 6,
+        "change_observations": 0,
+        "edges": 0,
+        "facts": 14,
+        "roots": 16
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 278528,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 90399,
+        "objects": 24
+      },
+      "details": {
+        "basis_query_bytes": 1628692,
+        "basis_query_scanned": 52,
+        "distinct_exact_occurrences": true,
+        "equal_scientific_identity": true,
+        "first_seconds": 0.9166494500004774,
+        "incremental_object_bytes": 9844,
+        "second_seconds": 0.2911213939996742,
+        "shared_qualification_payload": true,
+        "size": 50
+      },
+      "family": "basis",
+      "native_report_sha256": "0f6cafe27935f6640866147263eab7b0e74322bf706a2a158435dd27be32cbac",
+      "peak_rss_kib": 41176,
+      "seconds": 2.5522815809999884,
+      "size": 50,
+      "sql_rows": {
+        "acceptance_groups": 2,
+        "accepted_uses": 2,
+        "authority": 4,
+        "basis_uses": 104,
+        "change_observations": 0,
+        "edges": 0,
+        "facts": 14,
+        "roots": 16
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 1777664,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 875051,
+        "objects": 44
+      },
+      "details": {
+        "basis_query_bytes": 68698998,
+        "basis_query_scanned": 1002,
+        "distinct_exact_occurrences": true,
+        "equal_scientific_identity": true,
+        "first_seconds": 3.14593864499966,
+        "incremental_object_bytes": 9845,
+        "second_seconds": 2.483828630000062,
+        "shared_qualification_payload": true,
+        "size": 1000
+      },
+      "family": "basis",
+      "native_report_sha256": "e84143ea68872fdbf86623c42b4b7243c0dbbfda74105f20d2ae5ad173b577f5",
+      "peak_rss_kib": 46804,
+      "seconds": 20.55042704599964,
+      "size": 1000,
+      "sql_rows": {
+        "acceptance_groups": 2,
+        "accepted_uses": 2,
+        "authority": 4,
+        "basis_uses": 2004,
+        "change_observations": 0,
+        "edges": 0,
+        "facts": 14,
+        "roots": 16
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 6651904,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 3425128,
+        "objects": 95
+      },
+      "details": {
+        "basis_query_bytes": 298185070,
+        "basis_query_scanned": 4002,
+        "distinct_exact_occurrences": true,
+        "equal_scientific_identity": true,
+        "first_seconds": 10.755195540000386,
+        "incremental_object_bytes": 9845,
+        "second_seconds": 8.515660792000745,
+        "shared_qualification_payload": true,
+        "size": 4000
+      },
+      "family": "basis",
+      "native_report_sha256": "c818b612e0345c00428fcf23af0405dce05c8bd730e94667e69b567d1751a631",
+      "peak_rss_kib": 74584,
+      "seconds": 107.49092531800034,
+      "size": 4000,
+      "sql_rows": {
+        "acceptance_groups": 2,
+        "accepted_uses": 2,
+        "authority": 4,
+        "basis_uses": 8004,
+        "change_observations": 0,
+        "edges": 0,
+        "facts": 14,
+        "roots": 16
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 897024,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 347254,
+        "objects": 435
+      },
+      "details": {
+        "bounded_continuation": {
+          "expected": 101,
+          "found": 101,
+          "outcome": "complete",
+          "pages": [
+            {
+              "bytes_used": 31781,
+              "complete": false,
+              "cursor_bytes": 2213,
+              "members": 32,
+              "reason": "work_limit",
+              "scanned": 101,
+              "seconds": 0.025505035000605858
+            },
+            {
+              "bytes_used": 23887,
+              "complete": false,
+              "cursor_bytes": 1745,
+              "members": 32,
+              "reason": "work_limit",
+              "scanned": 0,
+              "seconds": 0.008310213999720872
+            },
+            {
+              "bytes_used": 23887,
+              "complete": false,
+              "cursor_bytes": 1273,
+              "members": 32,
+              "reason": "work_limit",
+              "scanned": 0,
+              "seconds": 0.008513349000168091
+            },
+            {
+              "bytes_used": 13465,
+              "complete": true,
+              "cursor_bytes": 0,
+              "members": 5,
+              "reason": "",
+              "scanned": 0,
+              "seconds": 0.006537354000101914
+            }
+          ],
+          "proof_and_result_bytes": 93020,
+          "scanned": 101
+        },
+        "family": "fanout",
+        "full": {
+          "expected": 101,
+          "found": 101,
+          "outcome": "complete",
+          "pages": [
+            {
+              "bytes_used": 58415,
+              "complete": true,
+              "cursor_bytes": 0,
+              "members": 101,
+              "reason": "",
+              "scanned": 101,
+              "seconds": 0.017280349999964528
+            }
+          ],
+          "proof_and_result_bytes": 58415,
+          "scanned": 101
+        },
+        "setup_seconds": 1.3971606619998056,
+        "size": 100
+      },
+      "family": "fanout",
+      "native_report_sha256": "c76618c0351979990d7272675ece00976868081cfe69bf2cbab5d445608068ca",
+      "peak_rss_kib": 42080,
+      "seconds": 3.0960247759994672,
+      "size": 100,
+      "sql_rows": {
+        "acceptance_groups": 102,
+        "accepted_uses": 102,
+        "authority": 4,
+        "basis_uses": 206,
+        "change_observations": 1,
+        "edges": 100,
+        "facts": 115,
+        "roots": 519
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 7327744,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 3120162,
+        "objects": 4035
+      },
+      "details": {
+        "bounded_continuation": {
+          "expected": 1001,
+          "found": 1001,
+          "outcome": "complete",
+          "pages": [
+            {
+              "bytes_used": 68865,
+              "complete": false,
+              "cursor_bytes": 22405,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 1001,
+              "seconds": 0.02753120699981082
+            },
+            {
+              "bytes_used": 61072,
+              "complete": false,
+              "cursor_bytes": 20529,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 0,
+              "seconds": 0.021781065999675775
+            },
+            {
+              "bytes_used": 61072,
+              "complete": false,
+              "cursor_bytes": 18653,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 0,
+              "seconds": 0.010558651999417634
+            },
+            {
+              "bytes_used": 61072,
+              "complete": false,
+              "cursor_bytes": 16773,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 0,
+              "seconds": 0.020881495000139694
+            },
+            {
+              "bytes_used": 61072,
+              "complete": false,
+              "cursor_bytes": 14897,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 0,
+              "seconds": 0.01105711899981543
+            },
+            {
+              "bytes_used": 61072,
+              "complete": false,
+              "cursor_bytes": 13021,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 0,
+              "seconds": 0.02004545100044197
+            },
+            {
+              "bytes_used": 61072,
+              "complete": false,
+              "cursor_bytes": 11141,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 0,
+              "seconds": 0.01085723800042615
+            },
+            {
+              "bytes_used": 52171,
+              "complete": true,
+              "cursor_bytes": 0,
+              "members": 105,
+              "reason": "",
+              "scanned": 0,
+              "seconds": 0.013902965999477601
+            }
+          ],
+          "proof_and_result_bytes": 487468,
+          "scanned": 1001
+        },
+        "family": "fanout",
+        "full": {
+          "expected": 1001,
+          "found": 1001,
+          "outcome": "complete",
+          "pages": [
+            {
+              "bytes_used": 406716,
+              "complete": true,
+              "cursor_bytes": 0,
+              "members": 1001,
+              "reason": "",
+              "scanned": 1001,
+              "seconds": 0.20370236299913813
+            }
+          ],
+          "proof_and_result_bytes": 406716,
+          "scanned": 1001
+        },
+        "setup_seconds": 9.93249970800025,
+        "size": 1000
+      },
+      "family": "fanout",
+      "native_report_sha256": "3acad8ac6059b0d3854c7baa48e99120c72e501103737c41b68a943ca3fdda3e",
+      "peak_rss_kib": 56792,
+      "seconds": 11.818500803000461,
+      "size": 1000,
+      "sql_rows": {
+        "acceptance_groups": 1002,
+        "accepted_uses": 1002,
+        "authority": 4,
+        "basis_uses": 2006,
+        "change_observations": 1,
+        "edges": 1000,
+        "facts": 1015,
+        "roots": 5019
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 71639040,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 30885170,
+        "objects": 40035
+      },
+      "details": {
+        "bounded_continuation": null,
+        "family": "fanout",
+        "full": {
+          "expected": 10001,
+          "found": 10000,
+          "outcome": "bounded_refusal",
+          "pages": [
+            {
+              "bytes_used": 3898329,
+              "complete": false,
+              "cursor_bytes": 0,
+              "members": 10000,
+              "reason": "continuation_limit",
+              "scanned": 10001,
+              "seconds": 0.5836084820002725
+            }
+          ],
+          "proof_and_result_bytes": 3898329,
+          "refusal": "continuation_limit",
+          "scanned": 10001
+        },
+        "setup_seconds": 92.00570350100043,
+        "size": 10000
+      },
+      "family": "fanout",
+      "native_report_sha256": "c8be2d14cfb2b591f1f4aa0f0b368a61bea60ef28ac9a86eef6fdcd1826feff9",
+      "peak_rss_kib": 173776,
+      "seconds": 93.84534432500004,
+      "size": 10000,
+      "sql_rows": {
+        "acceptance_groups": 10002,
+        "accepted_uses": 10002,
+        "authority": 4,
+        "basis_uses": 20006,
+        "change_observations": 1,
+        "edges": 10000,
+        "facts": 10015,
+        "roots": 50019
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 278528,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 83825,
+        "objects": 93
+      },
+      "details": {
+        "bounded_continuation": {
+          "expected": 11,
+          "found": 11,
+          "outcome": "complete",
+          "pages": [
+            {
+              "bytes_used": 23675,
+              "complete": true,
+              "cursor_bytes": 0,
+              "members": 11,
+              "reason": "",
+              "scanned": 11,
+              "seconds": 0.003876840999510023
+            }
+          ],
+          "proof_and_result_bytes": 23675,
+          "scanned": 11
+        },
+        "family": "depth",
+        "full": {
+          "expected": 11,
+          "found": 11,
+          "outcome": "complete",
+          "pages": [
+            {
+              "bytes_used": 23675,
+              "complete": true,
+              "cursor_bytes": 0,
+              "members": 11,
+              "reason": "",
+              "scanned": 11,
+              "seconds": 0.0042619659998308634
+            }
+          ],
+          "proof_and_result_bytes": 23675,
+          "scanned": 11
+        },
+        "setup_seconds": 0.04663939600050071,
+        "size": 10
+      },
+      "family": "depth",
+      "native_report_sha256": "9d4228fec022cc01ee5e877983fdd82b7329ce4a11b656218f98d08db7765abb",
+      "peak_rss_kib": 41060,
+      "seconds": 0.7812433189992589,
+      "size": 10,
+      "sql_rows": {
+        "acceptance_groups": 12,
+        "accepted_uses": 12,
+        "authority": 4,
+        "basis_uses": 26,
+        "change_observations": 1,
+        "edges": 10,
+        "facts": 25,
+        "roots": 69
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 847872,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 496209,
+        "objects": 633
+      },
+      "details": {
+        "bounded_continuation": {
+          "expected": 101,
+          "found": 101,
+          "outcome": "complete",
+          "pages": [
+            {
+              "bytes_used": 31803,
+              "complete": false,
+              "cursor_bytes": 673,
+              "members": 32,
+              "reason": "work_limit",
+              "scanned": 33,
+              "seconds": 0.005132434999723046
+            },
+            {
+              "bytes_used": 23919,
+              "complete": false,
+              "cursor_bytes": 929,
+              "members": 32,
+              "reason": "work_limit",
+              "scanned": 32,
+              "seconds": 0.004016422999484348
+            },
+            {
+              "bytes_used": 23919,
+              "complete": false,
+              "cursor_bytes": 1185,
+              "members": 32,
+              "reason": "work_limit",
+              "scanned": 32,
+              "seconds": 0.016658970000207773
+            },
+            {
+              "bytes_used": 13471,
+              "complete": true,
+              "cursor_bytes": 0,
+              "members": 5,
+              "reason": "",
+              "scanned": 4,
+              "seconds": 0.002314820999345102
+            }
+          ],
+          "proof_and_result_bytes": 93112,
+          "scanned": 101
+        },
+        "family": "depth",
+        "full": {
+          "expected": 101,
+          "found": 101,
+          "outcome": "complete",
+          "pages": [
+            {
+              "bytes_used": 58507,
+              "complete": true,
+              "cursor_bytes": 0,
+              "members": 101,
+              "reason": "",
+              "scanned": 101,
+              "seconds": 0.009443694999390573
+            }
+          ],
+          "proof_and_result_bytes": 58507,
+          "scanned": 101
+        },
+        "setup_seconds": 0.6084253360004368,
+        "size": 100
+      },
+      "family": "depth",
+      "native_report_sha256": "4860f3cd3750466c539c5537045b399b93120afc8ef1981851d3cc0d6a9569bd",
+      "peak_rss_kib": 42224,
+      "seconds": 1.2161460910001551,
+      "size": 100,
+      "sql_rows": {
+        "acceptance_groups": 102,
+        "accepted_uses": 102,
+        "authority": 4,
+        "basis_uses": 206,
+        "change_observations": 1,
+        "edges": 100,
+        "facts": 115,
+        "roots": 519
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 6848512,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 4627213,
+        "objects": 6033
+      },
+      "details": {
+        "bounded_continuation": {
+          "expected": 1001,
+          "found": 1001,
+          "outcome": "complete",
+          "pages": [
+            {
+              "bytes_used": 69011,
+              "complete": false,
+              "cursor_bytes": 1481,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 129,
+              "seconds": 0.01592513300056453
+            },
+            {
+              "bytes_used": 61328,
+              "complete": false,
+              "cursor_bytes": 2677,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 128,
+              "seconds": 0.032918795999648864
+            },
+            {
+              "bytes_used": 61328,
+              "complete": false,
+              "cursor_bytes": 3869,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 128,
+              "seconds": 0.010442439999678754
+            },
+            {
+              "bytes_used": 61328,
+              "complete": false,
+              "cursor_bytes": 5065,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 128,
+              "seconds": 0.014464014000623138
+            },
+            {
+              "bytes_used": 61328,
+              "complete": false,
+              "cursor_bytes": 6261,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 128,
+              "seconds": 0.015501044999837177
+            },
+            {
+              "bytes_used": 61328,
+              "complete": false,
+              "cursor_bytes": 7453,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 128,
+              "seconds": 0.010179264001635602
+            },
+            {
+              "bytes_used": 61328,
+              "complete": false,
+              "cursor_bytes": 8649,
+              "members": 128,
+              "reason": "work_limit",
+              "scanned": 128,
+              "seconds": 0.015172531000644085
+            },
+            {
+              "bytes_used": 52382,
+              "complete": true,
+              "cursor_bytes": 0,
+              "members": 105,
+              "reason": "",
+              "scanned": 104,
+              "seconds": 0.030050432000280125
+            }
+          ],
+          "proof_and_result_bytes": 489361,
+          "scanned": 1001
+        },
+        "family": "depth",
+        "full": {
+          "expected": 1001,
+          "found": 1001,
+          "outcome": "complete",
+          "pages": [
+            {
+              "bytes_used": 408609,
+              "complete": true,
+              "cursor_bytes": 0,
+              "members": 1001,
+              "reason": "",
+              "scanned": 1001,
+              "seconds": 0.09944963999987522
+            }
+          ],
+          "proof_and_result_bytes": 408609,
+          "scanned": 1001
+        },
+        "setup_seconds": 8.963003120000394,
+        "size": 1000
+      },
+      "family": "depth",
+      "native_report_sha256": "fc7632e708bf5126592fbdca691020358b3712e0d855a227f35fbaf6b7770b0b",
+      "peak_rss_kib": 55536,
+      "seconds": 9.87109566899926,
+      "size": 1000,
+      "sql_rows": {
+        "acceptance_groups": 1002,
+        "accepted_uses": 1002,
+        "authority": 4,
+        "basis_uses": 2006,
+        "change_observations": 1,
+        "edges": 1000,
+        "facts": 1015,
+        "roots": 5019
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 221184,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 51281,
+        "objects": 49
+      },
+      "details": {
+        "bounded_continuation": {
+          "expected": 4,
+          "found": 4,
+          "outcome": "complete",
+          "pages": [
+            {
+              "bytes_used": 20985,
+              "complete": true,
+              "cursor_bytes": 0,
+              "members": 4,
+              "reason": "",
+              "scanned": 5,
+              "seconds": 0.006117328999607707
+            }
+          ],
+          "proof_and_result_bytes": 20985,
+          "scanned": 5
+        },
+        "family": "diamond",
+        "full": {
+          "expected": 4,
+          "found": 4,
+          "outcome": "complete",
+          "pages": [
+            {
+              "bytes_used": 20985,
+              "complete": true,
+              "cursor_bytes": 0,
+              "members": 4,
+              "reason": "",
+              "scanned": 5,
+              "seconds": 0.0062616659997729585
+            }
+          ],
+          "proof_and_result_bytes": 20985,
+          "scanned": 5
+        },
+        "setup_seconds": 0.023048598000968923,
+        "size": 4
+      },
+      "family": "diamond",
+      "native_report_sha256": "e7274e3c7dfcfd90f8ed53fab60a760180909ce03d25f9788074c190f51bd804",
+      "peak_rss_kib": 40676,
+      "seconds": 1.2098090800009231,
+      "size": 4,
+      "sql_rows": {
+        "acceptance_groups": 5,
+        "accepted_uses": 5,
+        "authority": 4,
+        "basis_uses": 13,
+        "change_observations": 1,
+        "edges": 4,
+        "facts": 18,
+        "roots": 34
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 1118208,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 100000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 2237234,
+        "objects": 1923
+      },
+      "details": {
+        "cold_reopens": 6,
+        "cycles": 120,
+        "last_observation": {
+          "active_uses": 1,
+          "current_proof_bytes": 1384818,
+          "current_scanned": 124,
+          "cycle": 119,
+          "hot_facts": 0,
+          "projection_hot_records": 5
+        },
+        "retained_history": "Canonical change and basis proof history remains retained and grows linearly."
+      },
+      "family": "cycles",
+      "native_report_sha256": "b2b131f38fae7e6abaa92791d9c70db38983361aa7d8c8594d49ccdb0428cb62",
+      "peak_rss_kib": 46148,
+      "seconds": 85.25962850999895,
+      "size": 120,
+      "sql_rows": {
+        "acceptance_groups": 120,
+        "accepted_uses": 120,
+        "authority": 2,
+        "basis_uses": 360,
+        "change_observations": 119,
+        "edges": 0,
+        "facts": 0,
+        "roots": 242
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 6488064,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 2977057,
+        "objects": 4019
+      },
+      "details": {
+        "cold_open_seconds": 0.123529211999994,
+        "first_cold_query_seconds": 0.0020155739985057153,
+        "proof_bytes": [
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855
+        ],
+        "query_repetitions": 20,
+        "query_seconds": [
+          0.0020155739985057153,
+          0.0012606500004039844,
+          0.014001064000694896,
+          0.0013746929998887936,
+          0.0011743289996957174,
+          0.0017369519991916604,
+          0.0011273079999227775,
+          0.005403997998655541,
+          0.0014209529999789083,
+          0.0011573430001590168,
+          0.0011160409994772635,
+          0.005328002998794545,
+          0.0011700729992298875,
+          0.0014184789997671032,
+          0.005591892999291304,
+          0.00118749899957038,
+          0.001104774000850739,
+          0.005341984000551747,
+          0.0012066380004398525,
+          0.0011079089999839198
+        ],
+        "scanned": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "sqlite_query_plan": [
+          [
+            5,
+            0,
+            61,
+            "SEARCH basis_uses USING INDEX basis_reverse (subject_kind=? AND subject_key=?)"
+          ]
+        ],
+        "subsequent_warm_p50_seconds": 0.0012606500004039844,
+        "unrelated_records": 1000
+      },
+      "family": "cold",
+      "native_report_sha256": "0fc010da90186cb6b4bb31e3a24d2e0c0b7faddb6fbcc46a6f50482e620dd902",
+      "peak_rss_kib": 46316,
+      "seconds": 15.659171359000538,
+      "size": 1000,
+      "sql_rows": {
+        "acceptance_groups": 1001,
+        "accepted_uses": 1001,
+        "authority": 2,
+        "basis_uses": 1003,
+        "change_observations": 0,
+        "edges": 0,
+        "facts": 1007,
+        "roots": 5008
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 63324160,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 29635064,
+        "objects": 40019
+      },
+      "details": {
+        "cold_open_seconds": 0.5993952930002706,
+        "first_cold_query_seconds": 0.002132704999894486,
+        "proof_bytes": [
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855,
+          7855
+        ],
+        "query_repetitions": 20,
+        "query_seconds": [
+          0.002132704999894486,
+          0.0014012620013090782,
+          0.0013280520015541697,
+          0.0013080919998174068,
+          0.0013098039999022149,
+          0.0019628079990070546,
+          0.0013090520005789585,
+          0.0012883509989478625,
+          0.0013590679991466459,
+          0.0012816910002584336,
+          0.001286467999307206,
+          0.0011936489991057897,
+          0.0009361310003441758,
+          0.000991434999377816,
+          0.0008746990006329725,
+          0.0009075880007003434,
+          0.0008975319997261977,
+          0.0008682090010552201,
+          0.000861848999193171,
+          0.0008529159986210288
+        ],
+        "scanned": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "sqlite_query_plan": [
+          [
+            5,
+            0,
+            61,
+            "SEARCH basis_uses USING INDEX basis_reverse (subject_kind=? AND subject_key=?)"
+          ]
+        ],
+        "subsequent_warm_p50_seconds": 0.0012816910002584336,
+        "unrelated_records": 10000
+      },
+      "family": "cold",
+      "native_report_sha256": "d3d36cf4d2ceec6cc939eb313777b9cfd2d9cfed12a46c46e457b06d8e3084ed",
+      "peak_rss_kib": 69704,
+      "seconds": 92.06849646000046,
+      "size": 10000,
+      "sql_rows": {
+        "acceptance_groups": 10001,
+        "accepted_uses": 10001,
+        "authority": 2,
+        "basis_uses": 10003,
+        "change_observations": 0,
+        "edges": 0,
+        "facts": 10007,
+        "roots": 50008
+      }
+    },
+    {
+      "canonical_footprint": {
+        "ledger_bytes": 290816,
+        "max_basis_uses": 1000000,
+        "max_changes": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_objects": 100000,
+        "max_objects_bytes": 536870912,
+        "object_bytes": 93295,
+        "objects": 105
+      },
+      "details": {
+        "basis_quota_refusal": "evidence.capacity_exhausted",
+        "checkpoint_tail": 26,
+        "lost_ack_resolved": true,
+        "quota_atomicity": true,
+        "recovered_impact": {
+          "expected": 13,
+          "found": 13,
+          "outcome": "complete",
+          "pages": [
+            {
+              "bytes_used": 20989,
+              "complete": false,
+              "cursor_bytes": 477,
+              "members": 4,
+              "reason": "work_limit",
+              "scanned": 5,
+              "seconds": 0.021163617999263806
+            },
+            {
+              "bytes_used": 13089,
+              "complete": false,
+              "cursor_bytes": 525,
+              "members": 4,
+              "reason": "work_limit",
+              "scanned": 4,
+              "seconds": 0.00668214200049988
+            },
+            {
+              "bytes_used": 13093,
+              "complete": false,
+              "cursor_bytes": 577,
+              "members": 4,
+              "reason": "work_limit",
+              "scanned": 4,
+              "seconds": 0.002569071999459993
+            },
+            {
+              "bytes_used": 11923,
+              "complete": true,
+              "cursor_bytes": 0,
+              "members": 1,
+              "reason": "",
+              "scanned": 0,
+              "seconds": 0.006325534001007327
+            }
+          ],
+          "proof_and_result_bytes": 59094,
+          "scanned": 13
+        },
+        "restored_integrity": {
+          "stream_id": "0f0a64e72c974c3297ffe816ddb529da",
+          "tail": 27,
+          "validated_payload_bytes": 10676,
+          "verified_objects": 105,
+          "verified_payloads": 16
+        },
+        "same_commit_not_duplicated": true,
+        "suffix_tail": 27
+      },
+      "family": "quota-recovery",
+      "native_report_sha256": "374882109c9db7d3ba8d6d52202afd2cd15b5f0fbb3f00cc3c9dbe0da4add17e",
+      "peak_rss_kib": 42664,
+      "seconds": 2.764163137999276,
+      "size": 1,
+      "sql_rows": {
+        "acceptance_groups": 14,
+        "accepted_uses": 14,
+        "authority": 4,
+        "basis_uses": 30,
+        "change_observations": 1,
+        "edges": 12,
+        "facts": 27,
+        "roots": 79
+      }
+    }
+  ],
+  "schema": "stratbox.lifecycle-evidence-reviewed-summary/1",
+  "script_sha256": "6e503de9ea39fd6dfa2a79a758d30d471e4712ef559059ee272c0224dac6442e",
+  "source_digest": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "source_scope": "Synthetic real-SDK qualified seed/change, with claimless trusted-writer graph nodes. No publisher science.",
+  "status": "passed",
+  "timing_scope": "Unpaired new-feature structural probes under concurrent final regression. No speed comparison.",
+  "warmups": 0
+}

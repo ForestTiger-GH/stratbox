@@ -1,0 +1,244 @@
+{
+  "completed_retained_samples": [
+    {
+      "case": "W03-sources-1",
+      "path": "state-full-samples/W03-sources-1-target-warmup-00.json",
+      "sha256": "151b857db9acd56b5653f8f0fcd0ec9d474aa2fe3257c81391081e64f2549116",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W01-small",
+      "path": "state-full-samples/W01-small-target-measured-04.json",
+      "sha256": "880b5aa98bf531e1c81edba894a56ed94cf085401b8df1bc580c93d38671e37b",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W02-ports-3",
+      "path": "state-full-samples/W02-ports-3-target-measured-05.json",
+      "sha256": "0e3052071fa4d0af96e6b38da9485914810c00ec6883bec366f5f78757c51808",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W02-ports-10",
+      "path": "state-full-samples/W02-ports-10-target-measured-04.json",
+      "sha256": "f74a7e3609f368e11d3215a4da1dcbcd122c24f80b2004f66f2ad49c3d17a17a",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W01-small",
+      "path": "state-full-samples/W01-small-target-measured-03.json",
+      "sha256": "31606635c2242c5ab5594dea4e5781bedd65499314f8c2be2f5be88b7011b33b",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W02-ports-3",
+      "path": "state-full-samples/W02-ports-3-target-warmup-00.json",
+      "sha256": "ee70da211afff2bcbcb5b5b2b328c08d7ee1745d80977a57927d7c4f16d7e3c7",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W02-ports-3",
+      "path": "state-full-samples/W02-ports-3-target-measured-03.json",
+      "sha256": "ab97e2cf3dadacf36d93d04a92693ab3354cd557d41feef6f991cc8b738988b6",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W01-small",
+      "path": "state-full-samples/W01-small-target-warmup-00.json",
+      "sha256": "0290d29139ba0aac838b0835802b82ecdd22b2187693021af55959736c773e15",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W01-small",
+      "path": "state-full-samples/W01-small-target-measured-01.json",
+      "sha256": "8e2a21cfe31d5b27904046076b96363829bcede5c6d40e046d85291b9815f382",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W02-ports-10",
+      "path": "state-full-samples/W02-ports-10-target-measured-05.json",
+      "sha256": "a9ae95da49eb158b49b8bbb6535ea611764a23e4a62187e6f663f46a34a2c608",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W03-sources-1",
+      "path": "state-full-samples/W03-sources-1-target-measured-02.json",
+      "sha256": "936b656c4e7df7501c3442627b2bbec967a7a7e0e067b27de1ef307eed01948c",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W02-ports-10",
+      "path": "state-full-samples/W02-ports-10-target-warmup-00.json",
+      "sha256": "f40456845658998194749384008b4aee672ec69ea701c998541e3388070e7cf0",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W02-ports-10",
+      "path": "state-full-samples/W02-ports-10-target-measured-01.json",
+      "sha256": "36518a4b4d5a35bca304eddc4e0257dc23eccb49d587b5e53d618d5ac2791eb3",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W02-ports-3",
+      "path": "state-full-samples/W02-ports-3-target-measured-01.json",
+      "sha256": "f2af20f84daf8ef864bb95e161ef1703417a522dbb66ee9db20afc6559cffd7a",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W01-small",
+      "path": "state-full-samples/W01-small-target-measured-02.json",
+      "sha256": "276753e3c7592f6c4e7727aba44f749a9f107052e2ef97bbdcd813e15dcae9bb",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W02-ports-10",
+      "path": "state-full-samples/W02-ports-10-target-measured-03.json",
+      "sha256": "26c612188eb9d3417bf4bb70fb84285aec8b71c9451a9910470defb5e27fe939",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W02-ports-10",
+      "path": "state-full-samples/W02-ports-10-target-measured-02.json",
+      "sha256": "34af9e2bc5b5bde89c9d4d9c85a55e66fbd74e6aa6d8aade037052b34cb896f8",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W02-ports-3",
+      "path": "state-full-samples/W02-ports-3-target-measured-04.json",
+      "sha256": "9fb9664560e5d062de85ff84b8295836fdb6ef62182678b56da3756b4d6b5e7b",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W01-small",
+      "path": "state-full-samples/W01-small-target-measured-05.json",
+      "sha256": "329f6e1ff575e276763c32e4a4b21bb9740a961a353dacccc6f3c24b04e9e392",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W02-ports-3",
+      "path": "state-full-samples/W02-ports-3-target-measured-02.json",
+      "sha256": "c64819cfdc2794e1a356f05d8bb6d68ce5631eab32a7ace02987a9cd89b426ec",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W03-sources-1",
+      "path": "state-full-samples/W03-sources-1-target-measured-03.json",
+      "sha256": "8223e98201f8afc55eb11cd48bbd25180a21c7f0451ba9b43c1663c1c1429d09",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    },
+    {
+      "case": "W03-sources-1",
+      "path": "state-full-samples/W03-sources-1-target-measured-01.json",
+      "sha256": "36b942ae33a33583e6b653954305531ed4e6459cc24094d8c9c863b486b4852b",
+      "source_executable_tree_sha256": "dcde337eba35238840f2dae2ebfdf844c678446d4938dc76969efe6f86583c46"
+    }
+  ],
+  "final_source_qualification": false,
+  "raw_files_sha256": {
+    "architecture.full.json.gz": "c4c6bdf9ae53ca172dfab1d7c1cf651fd4ba4f7b27987fd90d6c594f03076587",
+    "architecture.json": "4defc0d6e1241bd73de44e2f565cb603988f18280b30814fdaafdf5ff711bb21",
+    "architecture.log": "3d55960bea8d78b321972047285b6c356acd9819049e8c9ae99a19836ac5d8b8",
+    "collected.log": "7b28e3f89bd1a7c5769f785fa647cde93ad8bfbd95da9a7b859d11d73d9d9c57",
+    "cutover.json": "802e23b5e36847730a8b0ccd282e57f8b40f374a6291c496b351f4a937d4596b",
+    "cutover.log": "fe362fa9d525256e6247959edb486b74c79b637aa3a30f080710516fd7b86c00",
+    "inventory.full.json.gz": "2f7d08bf3c86b13c0946ab0466a269b9b169646e59cf6d20891f320d5e0fcad2",
+    "inventory.json": "d14e9f179628e4f977afdb639fa93c69d12bf7cda6769b5dc71304e4cc6a0e39",
+    "inventory.log": "1092bdc447a7b46dd53482b89aa1d7516c2376af83c83f9c0349fa0df03bb823",
+    "lifecycle-algorithms-samples/calendar-1-00.json": "7d35d244acf2d669999e6c4d2c1f5b34f149cb312aaaebae62ed99f0e69abfbf",
+    "lifecycle-algorithms-samples/calendar-1-01.json": "240bcd1618622d948bf0ba50c85ebc54dad72d4e0b0c4823d75b2307d5997869",
+    "lifecycle-algorithms-samples/calendar-1-02.json": "241fb8c1fe6a10a298fdf4d829b8e0dd89eab7bfda23088a9f2bdfee1314f7fa",
+    "lifecycle-algorithms-samples/calendar-1-03.json": "186a9bd5a5b691738f9aa421e88b41dd0db06547bc8add9c217900252af71721",
+    "lifecycle-algorithms-samples/calendar-1-04.json": "33ea02246aab20b30c226bf33e5a7b20192df8a860c0803e6f22c85c3a7e24a5",
+    "lifecycle-algorithms-samples/calendar-1-05.json": "7a58b57e78a71d99c74e96a47e4a99a409a92a9a8df49ffde0990fa3bf609332",
+    "lifecycle-algorithms-samples/calendar-100-00.json": "9241c7a8c1d4cebb8fd0bb51ed6f34ee9ae748d8d3fae7b1fb910032f8e6db1e",
+    "lifecycle-algorithms-samples/calendar-100-01.json": "83ba546e13e61255e32629f566b10c2c5afa9c4af9bae6e3f2a7980ef377bc19",
+    "lifecycle-algorithms-samples/calendar-100-02.json": "89130cd303f2a89614961609325330163d563fd3aa2396c13ca27ef36ec338a4",
+    "lifecycle-algorithms-samples/calendar-100-03.json": "83bc651480a0531eaf924d07c7082fb34a7d44895d8ff27fa2a2c08ad831cd5f",
+    "lifecycle-algorithms-samples/calendar-100-04.json": "29d1384bed022ba6285d098ca3246f6537f4de764f2cd57de80aa55d71ce8277",
+    "lifecycle-algorithms-samples/calendar-100-05.json": "75039dea48eeb966e98a439b67cfcbab0d2ed87587f25bf3f0598df8cb7f7df3",
+    "lifecycle-algorithms-samples/calendar-1000-00.json": "91b066861b8b81407ca93f6795bd7c30c03f9f200a8cb6592135952f7c96e1e5",
+    "lifecycle-algorithms-samples/calendar-1000-01.json": "2abf0e5daba12d77197aac76e1bc9e3f6986fb95d65ce43a6035a88578d6bf32",
+    "lifecycle-algorithms-samples/calendar-1000-02.json": "588cbbf0b79a82931d81558a70235491091cbc4ab553d64f652c255434188fa5",
+    "lifecycle-algorithms-samples/calendar-1000-03.json": "35fef93e6ae42ea5fdd45194fff96956cd8b4205ef50d91c2e5cc846c2b3f10c",
+    "lifecycle-algorithms-samples/calendar-1000-04.json": "2dc6ea43822a8b16061669af3d88efc19a8ec3060ac4bf1acf864be0473c2ae8",
+    "lifecycle-algorithms-samples/calendar-1000-05.json": "c31ca4a4b0ba31de59f3fc414bbd0098bd473ddfd9cdc1d487d203f79591c4b2",
+    "lifecycle-algorithms-samples/calendar-10000-00.json": "f3fda7d33b9cf6d1761d4311742a190c6968b398029d6d3d68db18f4b9224ea7",
+    "lifecycle-algorithms-samples/calendar-10000-01.json": "e5c93a82b93d6c269ed0cbc10250ac382986a62d061a9cc874db98afe1b6bbd1",
+    "lifecycle-algorithms-samples/calendar-10000-02.json": "cf67cba2c0192af4b62d3b31995a5f94762955d91a760ed3529304dbad527b98",
+    "lifecycle-algorithms-samples/calendar-10000-03.json": "5f561d173cdede854f1433e9014d5774143207df04e2a082bff3ff13fedf05cf",
+    "lifecycle-algorithms-samples/calendar-10000-04.json": "29acc684915d0985965f3946844db26e93cf64d1d3cc8c9bbc05262bf476a62a",
+    "lifecycle-algorithms-samples/calendar-10000-05.json": "5ca25f472b08469e678ab4d6b604133593ced4fcb2a86adae4e3160b74215097",
+    "lifecycle-algorithms-samples/calendar_dense_exceptions-10000-00.json": "1bedd9c4a2badaae1954ae0f5add8ce8fd9c29f550bcd402837ccbd9116122b0",
+    "lifecycle-algorithms-samples/calendar_dense_exceptions-10000-01.json": "dc80e6655f5b14e342cbf79d3632c2c59f952d95a97b8233c2a126535e7fa198",
+    "lifecycle-algorithms-samples/calendar_dense_exceptions-10000-02.json": "c1daae67a59b7c42cf1777493e0eb14d05a195d48f1a63fd141135876d72c79a",
+    "lifecycle-algorithms-samples/calendar_dense_exceptions-10000-03.json": "824a92c1c836f00fcac112026a1829be6b0b9debf489d64e22981a752c41ea89",
+    "lifecycle-algorithms-samples/calendar_dense_exceptions-10000-04.json": "eb9bfaed6a69a1b587366a19f88526336e8a4c90b4f7e8ca3cd482680dde9c13",
+    "lifecycle-algorithms-samples/calendar_dense_exceptions-10000-05.json": "d0998bb70e4dab2255d126f9de36201303d9690b6623e18c49daf008fcbaf05b",
+    "lifecycle-algorithms-samples/coverage-15000-00.json": "0fd862b1fb488bdf8f9174039c91e1175f90f874c6253830701455936affa45c",
+    "lifecycle-algorithms-samples/coverage-15000-01.json": "9fa20e777a16994db34c8b6b7cc2f1184c539253048db18145bff3afdf956d9a",
+    "lifecycle-algorithms.log": "39af709a7b735c93b244a358cf20f75566f1b09baf6cb8b7a562dea675278d87",
+    "mapping-million-refusal.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migration.log": "511d7fd48ac78179212457aa4830e47f23e57ab5ac644dc3eb28f58f99f5ea95",
+    "portable.log": "1b5dbb70f12f3620d5c21e7ddc02a6a62b0e2d53a23b0a73f799955a1f9ee362",
+    "portable.xml": "7d02331bdf811b0fc18dc0c30efcecdbef9e65d685d6c99a6ecfbb0595bd57af",
+    "prepared-plans.full.json.gz": "2cffba87bd11e122e8b3d86329543a90f380522728255a48fb3ea31529445f8b",
+    "prepared-plans.json": "cb696dd76c1d78e650f9ff890579f2d79e744aaed000b508d3cdd511977fb40d",
+    "prepared-plans.log": "d660cf5c8a3ae710b71f651c73ce7701e216225b7eb67b4e728c015398dfde09",
+    "release-check.log": "a968d63c7811127bfc3236451efad21eeb5e611ef2b4c63c67e2e141a9404634",
+    "source-freeze.json": "cb52032508114792f9ca4f2e134e53b467dea1c1c44f327cf338a819c293fcc1",
+    "state-full-samples/W01-small-target-measured-01.json": "8e2a21cfe31d5b27904046076b96363829bcede5c6d40e046d85291b9815f382",
+    "state-full-samples/W01-small-target-measured-01.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W01-small-target-measured-02.json": "276753e3c7592f6c4e7727aba44f749a9f107052e2ef97bbdcd813e15dcae9bb",
+    "state-full-samples/W01-small-target-measured-02.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W01-small-target-measured-03.json": "31606635c2242c5ab5594dea4e5781bedd65499314f8c2be2f5be88b7011b33b",
+    "state-full-samples/W01-small-target-measured-03.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W01-small-target-measured-04.json": "880b5aa98bf531e1c81edba894a56ed94cf085401b8df1bc580c93d38671e37b",
+    "state-full-samples/W01-small-target-measured-04.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W01-small-target-measured-05.json": "329f6e1ff575e276763c32e4a4b21bb9740a961a353dacccc6f3c24b04e9e392",
+    "state-full-samples/W01-small-target-measured-05.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W01-small-target-warmup-00.json": "0290d29139ba0aac838b0835802b82ecdd22b2187693021af55959736c773e15",
+    "state-full-samples/W01-small-target-warmup-00.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W02-ports-10-target-measured-01.json": "36518a4b4d5a35bca304eddc4e0257dc23eccb49d587b5e53d618d5ac2791eb3",
+    "state-full-samples/W02-ports-10-target-measured-01.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W02-ports-10-target-measured-02.json": "34af9e2bc5b5bde89c9d4d9c85a55e66fbd74e6aa6d8aade037052b34cb896f8",
+    "state-full-samples/W02-ports-10-target-measured-02.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W02-ports-10-target-measured-03.json": "26c612188eb9d3417bf4bb70fb84285aec8b71c9451a9910470defb5e27fe939",
+    "state-full-samples/W02-ports-10-target-measured-03.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W02-ports-10-target-measured-04.json": "f74a7e3609f368e11d3215a4da1dcbcd122c24f80b2004f66f2ad49c3d17a17a",
+    "state-full-samples/W02-ports-10-target-measured-04.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W02-ports-10-target-measured-05.json": "a9ae95da49eb158b49b8bbb6535ea611764a23e4a62187e6f663f46a34a2c608",
+    "state-full-samples/W02-ports-10-target-measured-05.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W02-ports-10-target-warmup-00.json": "f40456845658998194749384008b4aee672ec69ea701c998541e3388070e7cf0",
+    "state-full-samples/W02-ports-10-target-warmup-00.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W02-ports-3-target-measured-01.json": "f2af20f84daf8ef864bb95e161ef1703417a522dbb66ee9db20afc6559cffd7a",
+    "state-full-samples/W02-ports-3-target-measured-01.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W02-ports-3-target-measured-02.json": "c64819cfdc2794e1a356f05d8bb6d68ce5631eab32a7ace02987a9cd89b426ec",
+    "state-full-samples/W02-ports-3-target-measured-02.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W02-ports-3-target-measured-03.json": "ab97e2cf3dadacf36d93d04a92693ab3354cd557d41feef6f991cc8b738988b6",
+    "state-full-samples/W02-ports-3-target-measured-03.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W02-ports-3-target-measured-04.json": "9fb9664560e5d062de85ff84b8295836fdb6ef62182678b56da3756b4d6b5e7b",
+    "state-full-samples/W02-ports-3-target-measured-04.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W02-ports-3-target-measured-05.json": "0e3052071fa4d0af96e6b38da9485914810c00ec6883bec366f5f78757c51808",
+    "state-full-samples/W02-ports-3-target-measured-05.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W02-ports-3-target-warmup-00.json": "ee70da211afff2bcbcb5b5b2b328c08d7ee1745d80977a57927d7c4f16d7e3c7",
+    "state-full-samples/W02-ports-3-target-warmup-00.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W03-sources-1-target-measured-01.json": "36b942ae33a33583e6b653954305531ed4e6459cc24094d8c9c863b486b4852b",
+    "state-full-samples/W03-sources-1-target-measured-01.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W03-sources-1-target-measured-02.json": "936b656c4e7df7501c3442627b2bbec967a7a7e0e067b27de1ef307eed01948c",
+    "state-full-samples/W03-sources-1-target-measured-02.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W03-sources-1-target-measured-03.json": "8223e98201f8afc55eb11cd48bbd25180a21c7f0451ba9b43c1663c1c1429d09",
+    "state-full-samples/W03-sources-1-target-measured-03.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W03-sources-1-target-measured-04.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W03-sources-1-target-measured-05.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W03-sources-1-target-warmup-00.json": "151b857db9acd56b5653f8f0fcd0ec9d474aa2fe3257c81391081e64f2549116",
+    "state-full-samples/W03-sources-1-target-warmup-00.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W03-sources-10-target-measured-01.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/W03-sources-10-target-warmup-00.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-full-samples/matrix.json": "54b354a28f4d48b620959b3e1fd122de2226079599bbe045a98f155cdd9f9545",
+    "state-full.log": "d2fd0095427ecdead14716c2422b0a3c345f0c32eb50c84b78174c436102100d"
+  },
+  "reason": "Independent actual source A1\u2192B2\u2192fresh A3 observation exposed replay chronology and unresolved same-byte acquisition gaps. Minimal source-owner fix required. Running captures interrupted exit130 before edits; successful completed raw samples remain bound to their actual source and require an independently reviewed affected-code bridge or rerun.",
+  "recorded_at": "2026-12-01T19:29:01.916925+00:00",
+  "source_at_start": "e02f20928c3a8c5100efc35647777909c8be81f7b7ae3febb377dcf6d48c06e8",
+  "status": "source_frontier_blocker"
+}

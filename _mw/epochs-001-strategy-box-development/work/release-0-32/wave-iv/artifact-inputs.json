@@ -1,0 +1,316 @@
+{
+  "architecture": {
+    "limitations": [
+      "A declaration, passing controlled fixture or exact arithmetic result establishes only the explicitly bound scope; unavailable historical publisher inputs stay unqualified."
+    ],
+    "measurement": false,
+    "reports": [
+      {
+        "kind": "architecture",
+        "path": "evidence/final/architecture.json"
+      }
+    ],
+    "reviewed_claim": "Current owner/import/mutation census has zero violations and no retired consumer imports; the six existing declared cycles retain their scoped dispositions."
+  },
+  "cutover": {
+    "limitations": [
+      "A declaration, passing controlled fixture or exact arithmetic result establishes only the explicitly bound scope; unavailable historical publisher inputs stay unqualified."
+    ],
+    "measurement": false,
+    "reports": [
+      {
+        "kind": "canonical",
+        "path": "evidence/final/cutover.json"
+      }
+    ],
+    "reviewed_claim": "An actual prior0.31 persistent profile is refused before mutation; originals, exact export and unknown effect remain preserved, while normal target actions establish fresh authority."
+  },
+  "domain_matrix": {
+    "limitations": [
+      "A declaration, passing controlled fixture or exact arithmetic result establishes only the explicitly bound scope; unavailable historical publisher inputs stay unqualified."
+    ],
+    "measurement": false,
+    "reports": [
+      {
+        "kind": "canonical",
+        "path": "domain-qualification-matrix.json"
+      }
+    ],
+    "reviewed_claim": "All127 authored records and1019 bindings across five domains declare their scientific competence; five representative actual SDK entrances passed, with unqualified publisher scope retained."
+  },
+  "finite_refresh": {
+    "limitations": [
+      "Exact original source/status/start/end identities and all native raw hashes remain visible in the approved unchanged-path bridge.",
+      "Transfer covers structural completion, exact proofs/ancestry/effects and compactness only. Old timing/RSS is descriptive and supplies no final timing threshold or publisher claim.",
+      "Controlled offline count shapes are distinct from unavailable original35-form/197-DBF historical archives; these byte-acquisition routes do not establish numerical source validity."
+    ],
+    "measurement": true,
+    "reports": [
+      {
+        "expected": {
+          "case/issues": 58,
+          "case/network_capacity": 2,
+          "case/unchanged_fetches": 0
+        },
+        "kind": "actions_scale_transfer",
+        "maximum": {
+          "case/peak_network_calls": 2
+        },
+        "minimum": {
+          "case/peak_network_calls": 1
+        },
+        "path": "evidence/development/lifecycle-refresh-58.json",
+        "transfer_path": "evidence/final/structural-source-transfer.json",
+        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+      },
+      {
+        "expected": {
+          "case/issues": 93,
+          "case/network_capacity": 2,
+          "case/unchanged_fetches": 0
+        },
+        "kind": "actions_scale_transfer",
+        "maximum": {
+          "case/peak_network_calls": 2
+        },
+        "minimum": {
+          "case/peak_network_calls": 1
+        },
+        "path": "evidence/development/lifecycle-refresh-93.json",
+        "transfer_path": "evidence/final/structural-source-transfer.json",
+        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+      },
+      {
+        "expected": {
+          "case/issues": 197,
+          "case/network_capacity": 2,
+          "case/unchanged_fetches": 0
+        },
+        "kind": "actions_scale_transfer",
+        "maximum": {
+          "case/peak_network_calls": 2
+        },
+        "minimum": {
+          "case/peak_network_calls": 1
+        },
+        "path": "evidence/development/lifecycle-refresh-197.json",
+        "transfer_path": "evidence/final/structural-source-transfer.json",
+        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+      }
+    ],
+    "reviewed_claim": "Actual finite58/93/197-issue assessment\u2192ordinarycompile\u2192execution reuses unchanged originals and fetches exactly changed+missing items, under actual parallel network capacity2."
+  },
+  "full_suite": {
+    "limitations": [
+      "A declaration, passing controlled fixture or exact arithmetic result establishes only the explicitly bound scope; unavailable historical publisher inputs stay unqualified."
+    ],
+    "measurement": false,
+    "reports": [
+      {
+        "kind": "canonical",
+        "path": "evidence/final/full-suite.json"
+      }
+    ],
+    "reviewed_claim": "All3193 collected nodes reconcile to3186 passed and exactly seven explicit opt-in real SORS skips on the unchanged final executable/test tree."
+  },
+  "index_arithmetic": {
+    "limitations": [
+      "A declaration, passing controlled fixture or exact arithmetic result establishes only the explicitly bound scope; unavailable historical publisher inputs stay unqualified."
+    ],
+    "measurement": false,
+    "reports": [
+      {
+        "kind": "canonical",
+        "path": "evidence/final/index-arithmetic.json"
+      }
+    ],
+    "reproduction_files": [
+      {
+        "path": "probe_index_arithmetic.py",
+        "sha256": "e75fb9aa2e7587edba01fde943243115991a9e8052c7c2f5a9fc0ebf0e9eb558"
+      }
+    ],
+    "reviewed_claim": "Actual standard SDK index arithmetic preserves exact long Decimal values and canonical occurrence/body, refuses stock operands, and grants no source/scientific authority from caller flags."
+  },
+  "installed_release": {
+    "limitations": [
+      "Optional SORS example source-admission refusal is an expected explicit scope outcome; installed numerical/product subroutes have their separate successful checks."
+    ],
+    "measurement": false,
+    "reports": [
+      {
+        "kind": "installed_release",
+        "path": "evidence/final/release-check.json"
+      }
+    ],
+    "reviewed_claim": "Clean wheel and sdist installs resolve all170 locators, roundtrip154 neutral/24 domain types, reject40 lifecycle schema/field cases, preserve18 carrier routes and execute all19 maintained example scopes."
+  },
+  "inventory": {
+    "limitations": [
+      "A declaration, passing controlled fixture or exact arithmetic result establishes only the explicitly bound scope; unavailable historical publisher inputs stay unqualified."
+    ],
+    "measurement": false,
+    "reports": [
+      {
+        "kind": "inventory",
+        "path": "evidence/final/inventory.json"
+      }
+    ],
+    "reviewed_claim": "Every standard action, domain binding, portable type, diagnostic definition and imported locator has a finite authored disposition; exact census violations are zero."
+  },
+  "kep2_scale": {
+    "limitations": [
+      "Exact original source/status/start/end identities and all native raw hashes remain visible in the approved unchanged-path bridge.",
+      "Transfer covers structural completion, exact proofs/ancestry/effects and compactness only. Old timing/RSS is descriptive and supplies no final timing threshold or publisher claim.",
+      "Source scientific validity remains explicitly unqualified synthetic body. The fault is local journal publication refusal, not hardware power loss."
+    ],
+    "measurement": true,
+    "reports": [
+      {
+        "expected": {
+          "case/expected_members": 15000,
+          "case/fault_effect_status": "confirmed",
+          "case/fault_public_outputs": 0,
+          "case/rows": 15000
+        },
+        "kind": "actions_scale_transfer",
+        "path": "evidence/development/lifecycle-kep2-15000.json",
+        "transfer_path": "evidence/final/structural-source-transfer.json",
+        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+      }
+    ],
+    "reviewed_claim": "A controlled15000-row expectation/selection\u2192Rosstat monthlyview\u2192XLSX\u2192retain route preserves all evidence rows and exact bytes with compact acceptance; injected journal settlement refusal preserves confirmed external-save certainty without public data outputs."
+  },
+  "mapping_boundary": {
+    "limitations": [
+      "This is an expected negative admission boundary, not a successful mapping workload, a speedup or a hard process-RSS promise."
+    ],
+    "measurement": false,
+    "reports": [
+      {
+        "kind": "canonical",
+        "path": "evidence/final/mapping-boundary.json"
+      }
+    ],
+    "reproduction_files": [
+      {
+        "path": "qualify_mapping_boundary.py",
+        "sha256": "54cf8902d8f02c0ee392ad9efedd55304fcc700c1f2c460fb2c24734785b8e2b"
+      },
+      {
+        "path": "evidence/final/mapping-million-refusal.json",
+        "sha256": "a036417e053967f7fd92e242c83089c9e34aa963e1e13afdc4180b3ab2cc1671"
+      }
+    ],
+    "reviewed_claim": "The actual1M mapping input is refused by the unchanged1M plan-object ceiling before worker execution, journal facts, accepted values, source indexes or reserved obligations. Its raw attempted-positive failure is preserved verbatim."
+  },
+  "migration": {
+    "limitations": [
+      "A declaration, passing controlled fixture or exact arithmetic result establishes only the explicitly bound scope; unavailable historical publisher inputs stay unqualified."
+    ],
+    "measurement": false,
+    "reports": [
+      {
+        "kind": "canonical",
+        "path": "migration-matrix.json"
+      }
+    ],
+    "reviewed_claim": "Every baseline source symbol/field/action/binding/portable contract has a precise retained, adapted, replaced or admitted-added disposition; no unresolved removal remains."
+  },
+  "named_formula": {
+    "limitations": [
+      "A declaration, passing controlled fixture or exact arithmetic result establishes only the explicitly bound scope; unavailable historical publisher inputs stay unqualified."
+    ],
+    "measurement": false,
+    "reports": [
+      {
+        "kind": "canonical",
+        "path": "evidence/final/named-formula.json"
+      }
+    ],
+    "reproduction_files": [
+      {
+        "path": "probe_named_formula.py",
+        "sha256": "6e96dbea32c99ce351bbd6333a7671b9e9630b7d2054192728b78ad743c166b3"
+      }
+    ],
+    "reviewed_claim": "An explicit two-component named formula computes an exact Decimal sum on actual SDK commands and canonical reread; generic aggregation/disjointness and publisher validity remain unqualified."
+  },
+  "prepared": {
+    "limitations": [
+      "A declaration, passing controlled fixture or exact arithmetic result establishes only the explicitly bound scope; unavailable historical publisher inputs stay unqualified."
+    ],
+    "measurement": false,
+    "reports": [
+      {
+        "kind": "prepared",
+        "path": "evidence/final/prepared-plans.json"
+      }
+    ],
+    "reviewed_claim": "All54 fixtures prepare under admitted target contracts and cover all38 composites; all visible lifecycle metadata changes and the one added finite operation have reviewed dispositions."
+  },
+  "structures": {
+    "limitations": [
+      "Exact original source/status/start/end identities and all native raw hashes remain visible in the approved unchanged-path bridge.",
+      "Transfer covers structural completion, exact proofs/ancestry/effects and compactness only. Old timing/RSS is descriptive and supplies no final timing threshold or publisher claim.",
+      "Dispatch counts declared alternatives; it does not claim10000 executed commands."
+    ],
+    "measurement": true,
+    "reports": [
+      {
+        "expected": {
+          "case/family": "dispatch",
+          "case/members": 10000
+        },
+        "kind": "actions_scale_transfer",
+        "path": "evidence/development/lifecycle-dispatch-10000.json",
+        "transfer_path": "evidence/final/structural-source-transfer.json",
+        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+      },
+      {
+        "expected": {
+          "case/family": "collect",
+          "case/members": 10000
+        },
+        "kind": "actions_scale_transfer",
+        "path": "evidence/development/lifecycle-collect-10000.json",
+        "transfer_path": "evidence/final/structural-source-transfer.json",
+        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+      },
+      {
+        "expected": {
+          "case/family": "map",
+          "case/members": 10000
+        },
+        "kind": "actions_scale_transfer",
+        "path": "evidence/development/lifecycle-map-10000.json",
+        "transfer_path": "evidence/final/structural-source-transfer.json",
+        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+      },
+      {
+        "expected": {
+          "case/family": "repeat",
+          "case/members": 10000
+        },
+        "kind": "actions_scale_transfer",
+        "path": "evidence/development/lifecycle-repeat-10000.json",
+        "transfer_path": "evidence/final/structural-source-transfer.json",
+        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+      }
+    ],
+    "reviewed_claim": "Actual10000-member Map/Repeat/Collect completion and declared10000-alternative Dispatch with exactly one execution preserve precise membership, direct ancestry, canonical basis/cut and compact events under unchanged bounds."
+  },
+  "test_migration": {
+    "limitations": [
+      "A declaration, passing controlled fixture or exact arithmetic result establishes only the explicitly bound scope; unavailable historical publisher inputs stay unqualified."
+    ],
+    "measurement": false,
+    "reports": [
+      {
+        "kind": "canonical",
+        "path": "evidence/final/test-migration.json"
+      }
+    ],
+    "reviewed_claim": "All2850 baseline nodes have2842 exact passing counterparts, seven preserved optional real-input skips and one reviewed form102 period-rule replacement with actual negative unknown-grid tests."
+  }
+}

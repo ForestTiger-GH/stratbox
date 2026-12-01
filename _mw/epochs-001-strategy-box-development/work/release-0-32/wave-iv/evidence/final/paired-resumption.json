@@ -1,0 +1,53 @@
+{
+  "limitations": [
+    "The36-sample capture was interrupted between baseline samples. Exact code/settings/science identities are verified; an uninterrupted single-host session is not established by this repair.",
+    "Any timing threshold decision must retain this interruption rather than claiming an unbroken quiet measurement session."
+  ],
+  "native_worker_sha256": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+  "preexisting_sample_sha256": {
+    "W01-small-baseline-measured-01.json": "5e0319fd7990eaab69f0e1b931565b0b3ea072d1526ba903cbee8444ef634d27",
+    "W01-small-baseline-measured-02.json": "80ff052ebfe7fbd7c58bc9b03831140e437eaaaed286036d3d6de634ca17aef2",
+    "W01-small-baseline-measured-03.json": "08e9ca434fa54d98672a6d4b0891c2236c69fa273931162c25fcce3bf3efabe2",
+    "W01-small-baseline-measured-04.json": "24b7da6db560ad4a7304ea5095112f7cc3bea778372830a790ee2fccb2fc384f",
+    "W01-small-baseline-measured-05.json": "620520ee6fde213c1456c460fb9c49a3709fe9082ce6d86377e3029adfb714ef",
+    "W01-small-baseline-warmup-00.json": "92560e95744884c17db0ce781a2657bbd8672264eda1323084609e427a0f1b22",
+    "W01-small-target-measured-01.json": "6d09da5a7db38ade58b6828852d173afd7b18559f51753b6703565fd8ac3987e",
+    "W01-small-target-measured-02.json": "24eeb71a1e3712bec535bed358411e90fc8de4e1d0c8291f989f7671ad0cbd2e",
+    "W01-small-target-measured-03.json": "02c03081933810961cb626447fd82e6cdccf9146f1ed81303fb807be63f238cf",
+    "W01-small-target-measured-04.json": "e0b6be3b1ef76e37d1713c32f94e51440785135168dd267f41b58eb243816533",
+    "W01-small-target-measured-05.json": "8504a56194d020a2434934460580ae9ec64adabb8428cfb007aaed4b14735e32",
+    "W01-small-target-warmup-00.json": "965370933b441916489f7f317bf050dc05773c8d9e5f81f7d8937569c5d1d370",
+    "W02-ports-3-baseline-measured-01.json": "e7a26c16391eb660c89cc3fbf5eaed3ac16e17f7602bd9faf3e3edde668d8c01",
+    "W02-ports-3-baseline-measured-02.json": "10dd0e812e6304a2d0496f185810cb81e367c3db2f0ed1503e92280cd9d56a2a",
+    "W02-ports-3-baseline-measured-03.json": "a4dfc4021a4bbc9b9cc8d786760781ec9a9509c82fa9c9209b531bdf55a7805d",
+    "W02-ports-3-baseline-measured-04.json": "8f3c9df1c87278346c7e3f6bcab2c62611b465217006230c949805eb7ac9be1d",
+    "W02-ports-3-baseline-measured-05.json": "597ee2c71ecdf55c8b0b8dbd0b72dc8e4bc58dffffce13027ad6240f9dcd3181",
+    "W02-ports-3-baseline-warmup-00.json": "0e60385590277f59e763b7a832cbf2656b123b8c989740d143b3e66d435e5201",
+    "W02-ports-3-target-measured-01.json": "9d95213580f5e7a5e8b5c32509c35ca1ce5340aad4f55fb1f1b285476427a7a7",
+    "W02-ports-3-target-measured-02.json": "491e0350f3a78100673e0674f7871641eeb6715fa12129eaa45cca4dcb25a15f",
+    "W02-ports-3-target-measured-03.json": "469e27edb2c3394891cfe3aeefdec82b27062ed443d180dd0253823338993428",
+    "W02-ports-3-target-measured-04.json": "c5529bbcc513223e523d02ffb51259669d68d50bce85bacb8056f7567b900799",
+    "W02-ports-3-target-measured-05.json": "b694a1e86c718bd00347bdf75f5cd286017b44f9b601d38ffc0d043693a577dc",
+    "W02-ports-3-target-warmup-00.json": "6af77fdcf878f5a6471cd42958ceabbe922d44d674eeb42f8b97e61a97763c52",
+    "W03-sources-50-baseline-measured-01.json": "5af8ecfa5ffe17f220c538e5624522eb99b172d9ce87b7b3412258f56c6872d9",
+    "W03-sources-50-baseline-measured-02.json": "dd586894c8f98ee7478b8a6ba35bdf0225ee630760ba6ced96376d8fb7c8a5dc",
+    "W03-sources-50-baseline-measured-03.json": "e233b0ce0ccf75d140fb22a0bf70f1b5392f3ab0c348f2dc2d70db038dddc099",
+    "W03-sources-50-baseline-warmup-00.json": "2b3a987fce497ad207d6521fd5ece4fb41d53b25c5e667bdbec5a29c735d80b1",
+    "W03-sources-50-target-measured-01.json": "f1483cb767300a428194b5e17bd034a902419bcf62d57378ddeb19e6a8b90a82",
+    "W03-sources-50-target-measured-02.json": "ea590a721fee07249fd5ef226542e69a2778c18dfb15f06767d98b6c09c8b837",
+    "W03-sources-50-target-measured-03.json": "7c8f291043e959d2fd64ec896effdff77f19720c20917d4b98b5f6c41b2da3a3",
+    "W03-sources-50-target-measured-04.json": "0aeb5ae95902435a6ad93c3b4c1466c5278930623dc7650bb6557f950edb8698",
+    "W03-sources-50-target-measured-05.json": "a3ef6f1ba9bb3bbb50a903206678884de1c6c5813a96a57218560a29f5be81a3",
+    "W03-sources-50-target-warmup-00.json": "9e7a39a5b3540be911321fc41ecb945b40fc171afb4f1772115394000db8f767"
+  },
+  "reason": "The original controller session was unavailable after an execution-environment interruption; sample04 had an empty interrupted log and no JSON result. Only absent04/05 baseline workers were run.",
+  "recorded_at": "2026-12-01T20:59:24.446383+00:00",
+  "resumed_samples": [
+    "W03-sources-50-baseline-measured-04.json",
+    "W03-sources-50-baseline-measured-05.json"
+  ],
+  "resumption_script_sha256": "97ed0eb0f17650ea2f9395c72ac6bc0ba535137c22c456a60af56c1e6afc1340",
+  "schema": "stratbox.wave-iv-capture-resumption/1",
+  "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "status": "missing_workers_completed"
+}

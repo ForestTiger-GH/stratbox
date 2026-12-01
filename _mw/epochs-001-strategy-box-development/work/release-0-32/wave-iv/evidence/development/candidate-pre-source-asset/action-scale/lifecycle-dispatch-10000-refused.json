@@ -1,0 +1,13 @@
+{
+  "case": "dispatch",
+  "code": "admission.plan_objects",
+  "execution_started": false,
+  "limitation": "No successful structural qualification is claimed by this refusal report.",
+  "max_objects": 1000000,
+  "members": 10000,
+  "phase": "admission",
+  "schema": "stratbox.wave-iv-lifecycle-scale-refusal/1",
+  "scope": "Actual existing Wave III Dispatch with 10000 authored alternatives on current Wave IV source.",
+  "source_identity": "f28903147e6e14f79e923bf7e570d71324e8c7ff5ab1be2d22fa957a207a78bd",
+  "status": "refused"
+}

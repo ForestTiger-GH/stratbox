@@ -1,0 +1,25 @@
+{
+  "assertions_passed": true,
+  "case": {
+    "accepted_uses": 10000,
+    "basis_records_checked": 10000,
+    "canonical_edges": 0,
+    "coverage_members": 10000,
+    "coverage_status": "complete",
+    "largest_fact_bytes_upper_bound": 4096,
+    "members": 10000,
+    "name": "map",
+    "qualification_authority": false
+  },
+  "comparison": "unpaired with concurrent qualification activity",
+  "iterations": 1,
+  "measurement_scope": "Previous candidate only; excluded from final-source qualification.",
+  "recovery": "The loaded old harness returned from the complete 10000-member Map after output, canonical count, basis/cut, membership and compact fact assertions, then failed solely at the final source-equality assertion. The returned local timing and size values were not recoverable.",
+  "schema": "stratbox.wave-iv-lifecycle-scale-recovered/1",
+  "source_identity": "be7bb157520ed51ab418c83af7cdd7f89275f3ed161d0183da71d80dbe9e777a",
+  "source_identity_after_exit": "8d4d25e124d4d65c3e962c7715559c9c4ab5a17142aae8bd3d1c9fc46310e2cf",
+  "source_identity_end": null,
+  "source_unchanged": false,
+  "status": "source_changed",
+  "timings_available": false
+}

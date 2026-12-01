@@ -1,0 +1,504 @@
+{
+  "allocation_tracking": false,
+  "configuration": {
+    "execution": {
+      "max_admitted_plan_bytes": 1073741824,
+      "max_plan_bytes": 1073741824,
+      "max_retained_bytes": 1073741824,
+      "max_workers": 1
+    },
+    "journal": {
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects_bytes": 536870912,
+      "max_record_bytes": 16384,
+      "max_value_bytes": 536870912
+    },
+    "original_journal_defaults": {
+      "capacity": 100000,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_basis_uses": 1000000,
+      "max_bytes": 67108864,
+      "max_changes": 100000,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_record_bytes": 16384,
+      "max_value_bytes": 536870912,
+      "minimum_free_bytes": 16777216,
+      "settlement_reserve_records": 0
+    },
+    "original_source_defaults": {
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_bytes": 536870912,
+      "max_record_bytes": 4096,
+      "max_records": 1000000
+    },
+    "source_state": {
+      "max_record_bytes": 4096
+    }
+  },
+  "core_pipeline_wall_ms": 0,
+  "cpu_ms": {
+    "system": 2959.388,
+    "user": 77761.75200000001
+  },
+  "elapsed_wall_ms": 82612.73687100038,
+  "error": {
+    "code": "admission.plan_objects",
+    "context": {},
+    "message": "admission.plan_objects",
+    "traceback": "Traceback (most recent call last):\n  File \"/workspace/scratch/1d0fc95812a6/stratbox/src/stratbox/core/execution/coordinator/engine.py\", line 272, in submit\n    footprint = inspect_plan(plan,max_nodes=self.settings.max_plan_nodes,max_bytes=self.settings.max_plan_bytes)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/1d0fc95812a6/stratbox/src/stratbox/core/execution/admission/plans.py\", line 102, in inspect_plan\n    visit(plan)\n  File \"/workspace/scratch/1d0fc95812a6/stratbox/src/stratbox/core/execution/admission/plans.py\", line 89, in visit\n    for item in fields(value): visit(object.__getattribute__(value,item.name),depth+1)\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/1d0fc95812a6/stratbox/src/stratbox/core/execution/admission/plans.py\", line 86, in visit\n    for item in value: visit(item,depth+1)\n                       ^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/1d0fc95812a6/stratbox/src/stratbox/core/execution/admission/plans.py\", line 89, in visit\n    for item in fields(value): visit(object.__getattribute__(value,item.name),depth+1)\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/1d0fc95812a6/stratbox/src/stratbox/core/execution/admission/plans.py\", line 83, in visit\n    for name,item in value.items(): visit(name,depth+1); visit(item,depth+1)\n                                                         ^^^^^^^^^^^^^^^^^^^\nstratbox.core.execution.admission.plans.AdmissionRejected: admission.plan_objects\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/workspace/scratch/1d0fc95812a6/stratbox/scripts/benchmark_state_evidence.py\", line 463, in run_sample\n    with box.invoke(command.id, inputs=invocation_inputs) as result:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/1d0fc95812a6/stratbox/src/stratbox/sdk/client.py\", line 332, in invoke\n    return self.run(plan, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/1d0fc95812a6/stratbox/src/stratbox/sdk/client.py\", line 392, in run\n    return self.session.run(plan, timeout=timeout, catalog_snapshot=snapshot)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/1d0fc95812a6/stratbox/src/stratbox/core/execution/service.py\", line 109, in run\n    return self.submit(plan, timeout=timeout, expected_catalog=expected_catalog, catalog_snapshot=catalog_snapshot).result()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/1d0fc95812a6/stratbox/src/stratbox/core/execution/service.py\", line 106, in submit\n    return self._coordinator.submit(plan, timeout=timeout, expected_catalog=expected_catalog, catalog_snapshot=catalog_snapshot)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/1d0fc95812a6/stratbox/src/stratbox/core/execution/coordinator/engine.py\", line 348, in submit\n    raise ExecutionFailure(normalize_exception(error,catalog=selected_errors,location=DiagnosticLocation(stage='admission'))[-1]) from error\nstratbox.shared.errors.failures.ExecutionFailure: admission.plan_objects\n",
+    "type": "ExecutionFailure"
+  },
+  "executable_tree_sha256": "2baf420a5089bf8e16c482f4664096fed2bfe8c912361ce3af56e95e3ee6d94a",
+  "fixture": {
+    "carrier": "source_dataset",
+    "generated_output": false,
+    "name": "W04-observations-1000000-mapping-input",
+    "observations": 1000000,
+    "ports": 1,
+    "repetitions": 1,
+    "source_uses": 1,
+    "warmups": 0,
+    "workload": "W04"
+  },
+  "git_revision": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
+  "implementation_identity": "stratbox:0.32.0:f77b671e994ee1bd64775250ce1df87c3622d1f159a9473ffa35c5aefa87ed65",
+  "instrumentation": {
+    "counts_by_phase": {
+      "fixture": {
+        "semantic_fingerprint_calls": 1,
+        "sha256_constructor_calls": 3
+      },
+      "invocation": {
+        "projection_record_encode_calls": 1,
+        "semantic_fingerprint_calls": 4,
+        "sha256_constructor_calls": 9,
+        "sqlite_begin": 2,
+        "sqlite_commit": 2,
+        "sqlite_statements": 59
+      },
+      "measurement": {
+        "sqlite_statements": 106
+      },
+      "setup": {
+        "python_fsync_calls": 4,
+        "sqlite_begin": 2,
+        "sqlite_commit": 2,
+        "sqlite_statements": 237
+      }
+    },
+    "cumulative_call_ms_by_phase": {
+      "fixture": {
+        "semantic_fingerprint_calls": 11383.172128000297,
+        "sha256_constructor_calls": 0.014492999980575405
+      },
+      "invocation": {
+        "projection_record_encode_calls": 0.09436199979973026,
+        "semantic_fingerprint_calls": 32431.2077529994,
+        "sha256_constructor_calls": 0.034353997762082145
+      },
+      "setup": {
+        "python_fsync_calls": 0.061511998865171336
+      }
+    },
+    "notes": [
+      "Function counters count calls through imported Stratbox aliases, including their stated phase.",
+      "Cumulative call times can overlap and are not summed into wall time.",
+      "Python fsync counts exclude SQLite internal sync calls; SQLite transaction counts use its trace callback."
+    ]
+  },
+  "io": {
+    "cancelled_write_bytes": 0,
+    "rchar": 983430,
+    "read_bytes": 0,
+    "syscr": 201,
+    "syscw": 273,
+    "wchar": 656389,
+    "write_bytes": 0
+  },
+  "journal_checkpoint": {
+    "archived_through": 0,
+    "consumers": {
+      "source-state": 0
+    },
+    "retained_after": 0,
+    "stream_id": "c8736339222747189dc8685db8132424",
+    "tail": 0
+  },
+  "journal_records": {
+    "acceptance_record_bytes": [],
+    "count": 0,
+    "event_kinds": {},
+    "largest_bytes": 0
+  },
+  "outcome": "failed",
+  "peak_rss_bytes": 1281208320,
+  "phase_ms": {
+    "fixture": 22123.910468999384
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "resource_counters": {
+    "ru_inblock": 0,
+    "ru_majflt": 0,
+    "ru_minflt": 367590,
+    "ru_nivcsw": 2103,
+    "ru_nvcsw": 1033,
+    "ru_oublock": 0
+  },
+  "sample_index": 0,
+  "sample_role": "measured",
+  "schema": "stratbox.state-evidence-sample/1",
+  "scientific_input": {
+    "columns": [
+      "subject",
+      "value"
+    ],
+    "rows": 1000000,
+    "sha256": "2b20d5df44028d61f2794552c98e34ab7d8b9e207cc20393528001dc59bfb20a"
+  },
+  "source_applied_through": 0,
+  "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+  "sqlite": "3.53.1",
+  "started_at": "2026-12-01T20:10:20.005497+00:00",
+  "storage_after": {
+    "canonical": {
+      "acceptance_groups": 0,
+      "acceptance_groups_retired": 0,
+      "accepted_uses": 0,
+      "accepted_uses_retired": 0,
+      "accepted_uses_total": 0,
+      "authority_rows": 0,
+      "basis_uses": 0,
+      "bytes": 0,
+      "changes": 0,
+      "edges": 0,
+      "ledger_bytes": 172032,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_basis_uses": 1000000,
+      "max_bytes": 67108864,
+      "max_changes": 100000,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_records": 100000,
+      "max_value_bytes": 536870912,
+      "object_bytes": 0,
+      "objects": 0,
+      "pending_projection_bytes": 0,
+      "pending_projection_records": 0,
+      "projection_backlog": 0,
+      "projection_binding_status": "ready",
+      "projection_reservation_bytes": 0,
+      "projection_reservation_records": 0,
+      "proof_plan_bytes": 0,
+      "proof_plan_entries": 0,
+      "proof_plan_max_bytes": 16777216,
+      "proof_plan_max_entries": 1024,
+      "proof_plan_max_objects": 4096,
+      "proof_plan_objects": 0,
+      "records": 0,
+      "reserved_acceptance_groups": 0,
+      "reserved_accepted_uses": 0,
+      "reserved_authority_rows": 0,
+      "reserved_basis_uses": 0,
+      "reserved_bytes": 0,
+      "reserved_edges": 0,
+      "reserved_ledger_bytes": 0,
+      "reserved_object_bytes": 0,
+      "reserved_objects": 0,
+      "reserved_projection_bytes": 0,
+      "reserved_projection_records": 0,
+      "reserved_records": 0,
+      "settlement_reserve_bytes": 0,
+      "settlement_reserve_records": 0,
+      "work_reservations": 0
+    },
+    "file_count": 9,
+    "ledger_sqlite": {
+      "encoded_cell_bytes": {
+        "acceptance_groups": 0,
+        "accepted_uses": 0,
+        "authority": 0,
+        "basis_uses": 0,
+        "change_observations": 0,
+        "consumers": 13,
+        "edges": 0,
+        "facts": 0,
+        "ledger_meta": 160,
+        "ledger_usage": 92,
+        "projection_charges": 0,
+        "roots": 0,
+        "stratbox_schema": 15
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 42,
+      "rows": {
+        "acceptance_groups": 0,
+        "accepted_uses": 0,
+        "authority": 0,
+        "basis_uses": 0,
+        "change_observations": 0,
+        "consumers": 1,
+        "edges": 0,
+        "facts": 0,
+        "ledger_meta": 8,
+        "ledger_usage": 7,
+        "projection_charges": 0,
+        "roots": 0,
+        "stratbox_schema": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 1
+    },
+    "physical_bytes": {
+      "database": 180224,
+      "other": 92,
+      "shared_memory": 65536,
+      "wal": 280224
+    },
+    "source": {
+      "archive_bytes": 0,
+      "archive_records": 0,
+      "free_pages": 0,
+      "hot_bytes": 328,
+      "hot_records": 1,
+      "logical_rows": {
+        "current_pointers": 0,
+        "observations": 0,
+        "representation_index": 0,
+        "result_index": 0,
+        "source_coordinates": 0,
+        "source_links": 0
+      },
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_hot_bytes": 536870912,
+      "max_hot_records": 1000000,
+      "physical_bytes": {
+        "database": 8192,
+        "shm": 32768,
+        "wal": 263712
+      }
+    },
+    "source_sqlite": {
+      "encoded_cell_bytes": {
+        "current_pointers": 0,
+        "history_retention": 0,
+        "observations": 0,
+        "projection_meta": 332,
+        "representation_index": 0,
+        "result_index": 0,
+        "source_coordinates": 0,
+        "source_links": 0,
+        "stratbox_schema": 13,
+        "usage": 8
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 34,
+      "rows": {
+        "current_pointers": 0,
+        "history_retention": 0,
+        "observations": 0,
+        "projection_meta": 1,
+        "representation_index": 0,
+        "result_index": 0,
+        "source_coordinates": 0,
+        "source_links": 0,
+        "stratbox_schema": 1,
+        "usage": 2
+      },
+      "synchronous": 2,
+      "temporary_pages": 1
+    },
+    "total_physical_bytes": 526076
+  },
+  "storage_before": {
+    "canonical": {
+      "acceptance_groups": 0,
+      "acceptance_groups_retired": 0,
+      "accepted_uses": 0,
+      "accepted_uses_retired": 0,
+      "accepted_uses_total": 0,
+      "authority_rows": 0,
+      "basis_uses": 0,
+      "bytes": 0,
+      "changes": 0,
+      "edges": 0,
+      "ledger_bytes": 172032,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_basis_uses": 1000000,
+      "max_bytes": 67108864,
+      "max_changes": 100000,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_records": 100000,
+      "max_value_bytes": 536870912,
+      "object_bytes": 0,
+      "objects": 0,
+      "pending_projection_bytes": 0,
+      "pending_projection_records": 0,
+      "projection_backlog": 0,
+      "projection_binding_status": "unavailable",
+      "projection_reservation_bytes": 0,
+      "projection_reservation_records": 0,
+      "proof_plan_bytes": 0,
+      "proof_plan_entries": 0,
+      "proof_plan_max_bytes": 16777216,
+      "proof_plan_max_entries": 1024,
+      "proof_plan_max_objects": 4096,
+      "proof_plan_objects": 0,
+      "records": 0,
+      "reserved_acceptance_groups": 0,
+      "reserved_accepted_uses": 0,
+      "reserved_authority_rows": 0,
+      "reserved_basis_uses": 0,
+      "reserved_bytes": 0,
+      "reserved_edges": 0,
+      "reserved_ledger_bytes": 0,
+      "reserved_object_bytes": 0,
+      "reserved_objects": 0,
+      "reserved_projection_bytes": 0,
+      "reserved_projection_records": 0,
+      "reserved_records": 0,
+      "settlement_reserve_bytes": 0,
+      "settlement_reserve_records": 0,
+      "work_reservations": 0
+    },
+    "file_count": 8,
+    "ledger_sqlite": {
+      "encoded_cell_bytes": {
+        "acceptance_groups": 0,
+        "accepted_uses": 0,
+        "authority": 0,
+        "basis_uses": 0,
+        "change_observations": 0,
+        "consumers": 0,
+        "edges": 0,
+        "facts": 0,
+        "ledger_meta": 160,
+        "ledger_usage": 92,
+        "projection_charges": 0,
+        "roots": 0,
+        "stratbox_schema": 15
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 42,
+      "rows": {
+        "acceptance_groups": 0,
+        "accepted_uses": 0,
+        "authority": 0,
+        "basis_uses": 0,
+        "change_observations": 0,
+        "consumers": 0,
+        "edges": 0,
+        "facts": 0,
+        "ledger_meta": 8,
+        "ledger_usage": 7,
+        "projection_charges": 0,
+        "roots": 0,
+        "stratbox_schema": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 0
+    },
+    "physical_bytes": {
+      "database": 180224,
+      "other": 91,
+      "shared_memory": 65536,
+      "wal": 259624
+    },
+    "source": {
+      "archive_bytes": 0,
+      "archive_records": 0,
+      "free_pages": 0,
+      "hot_bytes": 0,
+      "hot_records": 0,
+      "logical_rows": {
+        "current_pointers": 0,
+        "observations": 0,
+        "representation_index": 0,
+        "result_index": 0,
+        "source_coordinates": 0,
+        "source_links": 0
+      },
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_hot_bytes": 536870912,
+      "max_hot_records": 1000000,
+      "physical_bytes": {
+        "database": 8192,
+        "shm": 32768,
+        "wal": 251352
+      }
+    },
+    "source_sqlite": {
+      "encoded_cell_bytes": {
+        "current_pointers": 0,
+        "history_retention": 0,
+        "observations": 0,
+        "projection_meta": 0,
+        "representation_index": 0,
+        "result_index": 0,
+        "source_coordinates": 0,
+        "source_links": 0,
+        "stratbox_schema": 13,
+        "usage": 6
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 34,
+      "rows": {
+        "current_pointers": 0,
+        "history_retention": 0,
+        "observations": 0,
+        "projection_meta": 0,
+        "representation_index": 0,
+        "result_index": 0,
+        "source_coordinates": 0,
+        "source_links": 0,
+        "stratbox_schema": 1,
+        "usage": 2
+      },
+      "synchronous": 2,
+      "temporary_pages": 0
+    },
+    "total_physical_bytes": 505475
+  },
+  "value_identity": "bc3d734d6203ee490d184930acc9509d752b2a9e9e2c8eda50058aac83ac2d61",
+  "variant": "target",
+  "version": "0.32.0",
+  "worker": {
+    "admission_to_worker_ms": null,
+    "calls": 0,
+    "milliseconds": 0.0,
+    "queue_wait_ms": null,
+    "queue_wait_note": "The public runtime exposes no separate queue-duration counter; admission_to_worker includes preparation and sealing."
+  }
+}

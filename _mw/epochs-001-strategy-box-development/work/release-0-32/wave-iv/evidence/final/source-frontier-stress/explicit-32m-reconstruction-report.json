@@ -1,0 +1,236 @@
+{
+  "scope": "synthetic typed source/acquisition witnesses; explicit-budget reconstruction of equivalent 120-cycle history",
+  "comparison_scope": "fresh independent canonical stream; equivalent fixture shape, not the same stream/cut as default-budget probe",
+  "source_digest_before": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "currentness_limits": {
+    "max_bytes": 33554432,
+    "max_scan": 10000
+  },
+  "requested_cycles": 120,
+  "cycles_completed": 120,
+  "queries": [
+    {
+      "cycle": 57,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 120,
+      "bytes_used": 4152967,
+      "seconds": 2.525371119999363
+    },
+    {
+      "cycle": 57,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 123,
+      "bytes_used": 4205196,
+      "seconds": 2.1973620790004134
+    },
+    {
+      "cycle": 57,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 123,
+      "bytes_used": 4205196,
+      "seconds": 2.3149841180002113
+    },
+    {
+      "cycle": 80,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 167,
+      "bytes_used": 5840742,
+      "seconds": 2.2979865689994767
+    },
+    {
+      "cycle": 80,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 170,
+      "bytes_used": 5892971,
+      "seconds": 2.0791496840001855
+    },
+    {
+      "cycle": 80,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 170,
+      "bytes_used": 5892971,
+      "seconds": 2.195075313000416
+    },
+    {
+      "cycle": 80,
+      "role": "fresh-same-byte-confirmation",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 171,
+      "bytes_used": 5916881,
+      "seconds": 2.1110197440002594
+    },
+    {
+      "cycle": 100,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 208,
+      "bytes_used": 7311503,
+      "seconds": 3.0003187540005456
+    },
+    {
+      "cycle": 100,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 211,
+      "bytes_used": 7363732,
+      "seconds": 2.317648812999323
+    },
+    {
+      "cycle": 100,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 211,
+      "bytes_used": 7363732,
+      "seconds": 2.1142078430002584
+    },
+    {
+      "cycle": 100,
+      "role": "fresh-same-byte-confirmation",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 212,
+      "bytes_used": 7387642,
+      "seconds": 2.159616722001374
+    },
+    {
+      "cycle": 120,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 249,
+      "bytes_used": 8782264,
+      "seconds": 1.1481879050006683
+    },
+    {
+      "cycle": 120,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 252,
+      "bytes_used": 8834493,
+      "seconds": 2.8006475750007667
+    },
+    {
+      "cycle": 120,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 252,
+      "bytes_used": 8834493,
+      "seconds": 3.0478242999997747
+    },
+    {
+      "cycle": 120,
+      "role": "fresh-same-byte-confirmation",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 253,
+      "bytes_used": 8858403,
+      "seconds": 2.8297927499988873
+    },
+    {
+      "cycle": 120,
+      "role": "final-newest-confirmed",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 253,
+      "bytes_used": 8858452,
+      "seconds": 2.903629055001147
+    }
+  ],
+  "admission_refusal": null,
+  "timings_scope": "one descriptive functional probe running concurrently with default-budget capture; no SLA or paired-regression claim",
+  "canonical_cut_sequence": 374,
+  "accepted_source_observations": 127,
+  "elapsed_seconds": 338.36142098100026,
+  "source_digest_after": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "source_unchanged": true,
+  "status": "passed",
+  "query_status_counts": {
+    "unknown": 4,
+    "current": 8,
+    "stale": 4
+  },
+  "max_query_bytes_used": 8858452,
+  "max_query_scanned": 253
+}

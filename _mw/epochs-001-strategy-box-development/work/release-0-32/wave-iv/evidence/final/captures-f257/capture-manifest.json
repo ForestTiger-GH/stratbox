@@ -1,0 +1,34 @@
+{
+  "files_sha256": {
+    "architecture.full.json.gz": "6d9459eabd4596521c54e86fbb07919fefd3509022f639df3a22cc924ad580b2",
+    "architecture.json": "d7af81c5d10e92a0ef98ac1720d3982b44d24623b760f923c201aecb7b9d8ffc",
+    "collected.txt": "95ecfbac545aefa49454351bf6cb54744b1b559f54d90de99002790c47b8f73e",
+    "cutover.json": "bbb4b135acb2af75b0b7da0444009d6f77779dff309f634256a93f49524ff761",
+    "index-arithmetic.json": "eaba103338df29ad91fd7e37e5700b898d2c3e625feb9fe168bacb59de45711d",
+    "inventory.full.json.gz": "4881c1d4272cac7ecc8e199fbdad012524bd570b7c051c7771dc146b64461eb9",
+    "inventory.json": "49ff931f54fc407cc3b35f4d5bbd7a2cfa1123cee069b0d08efc2819c11d9aec",
+    "named-formula.json": "1544ec5703c0828c57dc009fe46efeef281899e294e7dfcdd489414de0c769fd",
+    "portable.log": "3580f16c88d3dbac9c8535b64adec5418948651ba72bbebd3c3c2c3117b51c62",
+    "portable.xml": "ac7804ef3906c52e862950cfae4b9a46c493179d74df9e133303c9739b7a5886",
+    "prepared-plans.full.json.gz": "f476dd23307c8ff7fdfb8f100942b1b7c2c45ff35e83e76342c1a6508e0f3336",
+    "prepared-plans.json": "87b0b05f980719c6474d38ba5606d9bebc7b960c9c17070d75af077d17372aba",
+    "pytest.log": "5ff7ffb1f20964f42f47deba54462d07e68a1c80c80c8b7abec9dfcc7ff5a2e1",
+    "pytest.xml": "3084d33b14b7a93b1c1f4a81c85221e85d44907042ce46868eb8c5dd38132394",
+    "quantity-propagation.json": "2efbf887e38208563dc21340d28eaf6c7775803847fc75ee8b962583a5ff7c55",
+    "release-check.json": "82934557536e335cada261d73b93e1f292384f4c6400e7413fe4cbd7e2474225",
+    "release.log": "afdd3a5f78c161959b54db943ef36758bbbc8b4a0f1b1ddc828d3d2783385ca5",
+    "source-freeze.json": "92ffe332cef047dfa614c53fd14f7116a799b9f3a22f0c197a1eae52b0a06775"
+  },
+  "final_source_qualification": false,
+  "full_suite": {
+    "nodes": 3251,
+    "passed": 3244,
+    "skipped": 7
+  },
+  "provenance": "Root observed commandexit0 and held source through the run, then authorized the separately scoped impact fix. NativeXML/log/collection are retained verbatim.",
+  "source_after_hash_captured_before_edit": false,
+  "source_at_start": "f257192ba1abc2be85f515adc4f26bcdcbde99101e567a0eb402d8de368d30d2",
+  "source_commit_at_start": "d7a5a5554df0b98a20673f3611d55bcea54d8aa8",
+  "status": "retained_completed_run",
+  "strict_current_tree_summary": "refused_as_expected_after_source_edit"
+}

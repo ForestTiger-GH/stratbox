@@ -1,0 +1,52 @@
+{
+  "baseline_source_sha256": "14bb7662c94f5c3097d45af498697f52378dca7b52bed22d6bd1ecc794683c85",
+  "counts": {
+    "actions": {
+      "adapted_in_place": 105,
+      "added": 2
+    },
+    "bindings": {
+      "adapted_in_place": 1012,
+      "added": 7
+    },
+    "fields": 3584,
+    "portable_types": {
+      "adapted_in_place": 11,
+      "added": 40,
+      "retained_exact": 103
+    },
+    "symbols": {
+      "moved": 1,
+      "removed": 3,
+      "replaced": 1,
+      "retained": 179,
+      "split": 1,
+      "unchanged": 3440
+    }
+  },
+  "full_evidence": {
+    "compressed_size": 726567,
+    "compression": "gzip",
+    "encoding": "utf-8",
+    "media_type": "application/json",
+    "path": "migration-matrix.full.json.gz",
+    "preserves": "The entire unabridged report object, with canonical JSON ordering.",
+    "sha256": "c020070fdb265800edc1f5a9fccffdeadbf4f30f7bf0d50126054e8482b61a49",
+    "uncompressed_sha256": "ebe333ab06b40502fcd4547cad9c8308ed286ef74b915fc0937270b757fd3579",
+    "uncompressed_size": 11414653
+  },
+  "limits": [
+    "An in-place structural disposition does not establish scientific behavioral equivalence.",
+    "Contract metadata and imported locators require separately executed actual SDK routes.",
+    "Source hashes bind exact implementation trees; prior published test counts establish no final-tree success."
+  ],
+  "omissions": [
+    "Full exact symbol, field, action, binding and portable contract dispositions are in compressed evidence."
+  ],
+  "report_role": "summary",
+  "schema": "stratbox.wave-iv-migration/1",
+  "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "source_unchanged": true,
+  "status": "passed",
+  "unresolved": []
+}

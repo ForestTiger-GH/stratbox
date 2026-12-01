@@ -1,0 +1,385 @@
+{
+  "exact_canonical_differences": [
+    {
+      "baseline": "complete",
+      "path": "/value/fields/assessment/fields/status",
+      "target": "unknown"
+    },
+    {
+      "baseline": 1,
+      "path": "/value/fields/assessment/schema",
+      "target": 2
+    }
+  ],
+  "limits": [
+    "This is a pure constructor/canonical audit, not a new timing capture.",
+    "Native full-value identity comparison remains false and its reports are unchanged.",
+    "Any scoped cost comparison must acknowledge every verified metadata difference and the interrupted measurement session."
+  ],
+  "measured_target_source_commit": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
+  "measured_target_source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "models": {
+    "baseline": {
+      "canonical": {
+        "schema": "stratbox.value/2",
+        "value": {
+          "fields": {
+            "assessment": {
+              "fields": {
+                "coverage": null,
+                "expected": {
+                  "tuple": []
+                },
+                "findings": {
+                  "tuple": []
+                },
+                "observed": {
+                  "tuple": []
+                },
+                "qualifications": {
+                  "set": []
+                },
+                "status": "complete"
+              },
+              "schema": 1,
+              "type": "data.assessment"
+            },
+            "history_membership": null,
+            "issue_id": "",
+            "lineage": {
+              "tuple": []
+            },
+            "native": null,
+            "rows": {
+              "tuple": [
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "0"
+                    ],
+                    [
+                      "value",
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "1"
+                    ],
+                    [
+                      "value",
+                      1
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "2"
+                    ],
+                    [
+                      "value",
+                      2
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "3"
+                    ],
+                    [
+                      "value",
+                      3
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "4"
+                    ],
+                    [
+                      "value",
+                      4
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "5"
+                    ],
+                    [
+                      "value",
+                      5
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "6"
+                    ],
+                    [
+                      "value",
+                      6
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "7"
+                    ],
+                    [
+                      "value",
+                      7
+                    ]
+                  ]
+                }
+              ]
+            },
+            "semantics": {
+              "mapping": []
+            },
+            "source_id": "fixture.large",
+            "source_uses": {
+              "tuple": [
+                {
+                  "fields": {
+                    "coordinate": {
+                      "fields": {
+                        "asset_id": null,
+                        "family_id": null,
+                        "issue_id": null,
+                        "layout_identity": null,
+                        "material_identity": {
+                          "fields": {
+                            "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+                            "size": 1
+                          },
+                          "schema": 1,
+                          "type": "identity.byte_identity"
+                        },
+                        "semantic_identity": null,
+                        "source_group_id": null,
+                        "source_id": "fixture.source.0"
+                      },
+                      "schema": 1,
+                      "type": "data.source_coordinate"
+                    },
+                    "evidence_ref": null,
+                    "input_role": "interpreted_source",
+                    "qualification": "domain_validated"
+                  },
+                  "schema": 1,
+                  "type": "data.source_use"
+                }
+              ]
+            },
+            "validation_certificates": {
+              "tuple": []
+            }
+          },
+          "schema": 1,
+          "type": "data.source_dataset"
+        }
+      },
+      "value_identity": "ce49ec5adc2cf53ea479295f77c66704daf2c0321a0f1b359422c71cbcac8ef6"
+    },
+    "target": {
+      "canonical": {
+        "schema": "stratbox.value/2",
+        "value": {
+          "fields": {
+            "assessment": {
+              "fields": {
+                "coverage": null,
+                "expected": {
+                  "tuple": []
+                },
+                "findings": {
+                  "tuple": []
+                },
+                "observed": {
+                  "tuple": []
+                },
+                "qualifications": {
+                  "set": []
+                },
+                "status": "unknown"
+              },
+              "schema": 2,
+              "type": "data.assessment"
+            },
+            "history_membership": null,
+            "issue_id": "",
+            "lineage": {
+              "tuple": []
+            },
+            "native": null,
+            "rows": {
+              "tuple": [
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "0"
+                    ],
+                    [
+                      "value",
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "1"
+                    ],
+                    [
+                      "value",
+                      1
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "2"
+                    ],
+                    [
+                      "value",
+                      2
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "3"
+                    ],
+                    [
+                      "value",
+                      3
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "4"
+                    ],
+                    [
+                      "value",
+                      4
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "5"
+                    ],
+                    [
+                      "value",
+                      5
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "6"
+                    ],
+                    [
+                      "value",
+                      6
+                    ]
+                  ]
+                },
+                {
+                  "mapping": [
+                    [
+                      "subject",
+                      "7"
+                    ],
+                    [
+                      "value",
+                      7
+                    ]
+                  ]
+                }
+              ]
+            },
+            "semantics": {
+              "mapping": []
+            },
+            "source_id": "fixture.large",
+            "source_uses": {
+              "tuple": [
+                {
+                  "fields": {
+                    "coordinate": {
+                      "fields": {
+                        "asset_id": null,
+                        "family_id": null,
+                        "issue_id": null,
+                        "layout_identity": null,
+                        "material_identity": {
+                          "fields": {
+                            "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+                            "size": 1
+                          },
+                          "schema": 1,
+                          "type": "identity.byte_identity"
+                        },
+                        "semantic_identity": null,
+                        "source_group_id": null,
+                        "source_id": "fixture.source.0"
+                      },
+                      "schema": 1,
+                      "type": "data.source_coordinate"
+                    },
+                    "evidence_ref": null,
+                    "input_role": "interpreted_source",
+                    "qualification": "domain_validated"
+                  },
+                  "schema": 1,
+                  "type": "data.source_use"
+                }
+              ]
+            },
+            "validation_certificates": {
+              "tuple": []
+            }
+          },
+          "schema": 1,
+          "type": "data.source_dataset"
+        }
+      },
+      "value_identity": "4ab6099fc45f5784bfcae64321aac383f533b728cee362376ce27fc72f73d3b1"
+    }
+  },
+  "native_identity_reproduced": true,
+  "schema": "stratbox.wave-iv-paired-metadata-review/1",
+  "script_sha256": "db25808835a34a6c2300a911e713f5cef89b576974c55f0ace0682ff7cbc11e4",
+  "status": "delta_verified"
+}

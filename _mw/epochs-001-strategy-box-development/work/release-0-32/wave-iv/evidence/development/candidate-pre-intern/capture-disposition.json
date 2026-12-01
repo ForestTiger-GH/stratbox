@@ -1,0 +1,13 @@
+{
+  "status": "superseded_candidate",
+  "source_before": "71117afe034abd916d6bb3c7ddaef1467f0e34a47dc34c194bbb6873f0534ffc",
+  "reason": "Mandatory Dispatch10000 exposed repeated diagnostic-reference allocation; a bounded immutable ErrorRef pool changes the executable build. Source-specific final qualification will be rerun.",
+  "interrupted": [
+    "Full target retained state benchmark",
+    "Pure lifecycle algorithm benchmark",
+    "Installed candidate release probe"
+  ],
+  "preserved": "Every raw sample, log, inventory, archive disposition and source manifest remains available unchanged.",
+  "relocated_from": "evidence/final",
+  "relocated_to": "evidence/development/candidate-pre-intern"
+}

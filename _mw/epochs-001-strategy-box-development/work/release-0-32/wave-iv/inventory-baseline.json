@@ -1,0 +1,154 @@
+{
+  "actions_by_kind": {
+    "cascade": 2,
+    "command": 68,
+    "operation": 32,
+    "scenario": 3
+  },
+  "architecture_counts": {
+    "attribute_writes": 1215,
+    "consumer_imports": 2277,
+    "context_accesses": 498,
+    "cycles": 5,
+    "imports": 5546,
+    "modules": 924,
+    "mutation_sites": 1393,
+    "retired_consumer_imports": 0,
+    "symbols": 3623,
+    "violations": 0
+  },
+  "baseline_regression_scope": "Focused local baseline plus full final regression required. Published prior-wave results remain separate evidence.",
+  "catalog_counts": {
+    "actions": 105,
+    "actual_raise_classifications": {
+      "builtin_or_external": 353,
+      "dynamic_adapter": 47,
+      "propagated_exception": 59,
+      "typed_literal": 3121
+    },
+    "actual_raise_sites": 3580,
+    "definition_classes": {
+      "adapter_or_declared_condition": 39,
+      "contextual_failure": 547,
+      "local_invariant": 1563
+    },
+    "domain_bindings": 1012,
+    "domains": 5,
+    "dynamic_adapters": 189,
+    "dynamic_site_dispositions": {
+      "budget_guard": 21,
+      "caller_selected_failure": 31,
+      "caller_selected_typed_failure": 32,
+      "catalog_occurrence_factory": 13,
+      "dimension_adapter": 2,
+      "exception_adapter": 38,
+      "execution_checkpoint_callback": 1,
+      "process_exit": 9,
+      "publisher_integer_guard": 4,
+      "storage_receipt_adapter": 1,
+      "storage_rejection": 3,
+      "transport_failure_value": 34
+    },
+    "error_definitions": 2149,
+    "error_sites": 3852,
+    "factory_candidate_sites": 272,
+    "native_raise_dispositions": {
+      "catalog_bootstrap_guard": 47,
+      "constructor_guard": 60,
+      "native_local_guard": 116,
+      "native_lookup": 14,
+      "native_provider_boundary": 72,
+      "process_or_iteration_control": 39,
+      "propagation": 59,
+      "readiness_capacity_signal": 4,
+      "scientific_assessment_signal": 1
+    },
+    "non_error_findings": 123,
+    "portable_types": 114,
+    "violations": 0
+  },
+  "domain_counts": {
+    "cbr": {
+      "calculations": 12,
+      "products": 6,
+      "series": 57
+    },
+    "fns": {
+      "calculations": 2,
+      "products": 2,
+      "series": 2
+    },
+    "frank_rg": {
+      "calculations": 0,
+      "products": 0,
+      "series": 14
+    },
+    "minfin": {
+      "calculations": 5,
+      "products": 2,
+      "series": 13
+    },
+    "rosstat": {
+      "calculations": 1,
+      "products": 2,
+      "series": 3
+    }
+  },
+  "evidence": {
+    "architecture.full.json.gz": {
+      "bytes": 293528,
+      "sha256": "ebf00f3abb859ffc0aa925a35021b885967604f311e5af938e527f7c7fa74be3"
+    },
+    "architecture.json": {
+      "bytes": 2363,
+      "sha256": "f0f42883455e42d696f4bc3fe093837cce9e410906d76645df431375ca09ebd2"
+    },
+    "focused.xml": {
+      "bytes": 7794,
+      "sha256": "a5d9a0a2ff1623d362cf5b96006d3d92269612a47f1fcfc7bf01203de64657bd"
+    },
+    "inventory.full.json.gz": {
+      "bytes": 1403749,
+      "sha256": "7aa1024e68ec181559e96667dfbd3e39c0ad3c430d27ff70c538a238e56e442d"
+    },
+    "inventory.json": {
+      "bytes": 271213,
+      "sha256": "34ce94a5686b2a0a8cdff4f9dcf2d698f0411c57d7ce5be6963ff3f63fe360e8"
+    }
+  },
+  "focused_regression": {
+    "executed": 46,
+    "failures": 0,
+    "junit": "evidence/baseline/focused.xml",
+    "scope": [
+      "Processing assessment",
+      "Processing basis",
+      "Exact source-state authority",
+      "Catalog contracts"
+    ],
+    "skipped": 0,
+    "status": "passed"
+  },
+  "missing_real_fixtures": [
+    "Original 35-form Colab issue set",
+    "Original 197-DBF Colab publication set",
+    "Optional real-input SORS fixtures"
+  ],
+  "performance": {
+    "development_subset": "evidence/baseline/state-development.json",
+    "full_matrix": "evidence/baseline/state-full.json",
+    "full_matrix_status": "running"
+  },
+  "schema": "stratbox.wave-iv-baseline/1",
+  "source": {
+    "build": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+    "commit": "d3a93f1b044663dcdf44feeca49b724e56ee565f",
+    "dirty": false,
+    "package_version": "0.31.0",
+    "source_after_sha256": "14bb7662c94f5c3097d45af498697f52378dca7b52bed22d6bd1ecc794683c85",
+    "source_before_sha256": "14bb7662c94f5c3097d45af498697f52378dca7b52bed22d6bd1ecc794683c85",
+    "tree": "0bbd2c0a4d33930f4651ee7735433035e9007203",
+    "unchanged": true
+  },
+  "work_scope": "Data lifecycle in the five existing package owners; product editions, operational notebook SLAs and platform integrations remain subsequent scopes."
+}

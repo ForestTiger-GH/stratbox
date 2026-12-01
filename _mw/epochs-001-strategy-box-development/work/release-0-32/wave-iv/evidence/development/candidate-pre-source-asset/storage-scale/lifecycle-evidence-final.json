@@ -1,0 +1,249 @@
+{
+  "iterations_per_case": 1,
+  "samples": [
+    {
+      "family": "basis",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 40100,
+        "rss_before_kib": 20964,
+        "seconds": 1.1329912129995137,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/basis-1.json",
+      "size": 1,
+      "status": "passed"
+    },
+    {
+      "family": "basis",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 41008,
+        "rss_before_kib": 20848,
+        "seconds": 1.1001990470003875,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/basis-50.json",
+      "size": 50,
+      "status": "passed"
+    },
+    {
+      "family": "basis",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 46256,
+        "rss_before_kib": 20844,
+        "seconds": 18.889950824000152,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/basis-1000.json",
+      "size": 1000,
+      "status": "passed"
+    },
+    {
+      "family": "basis",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 74796,
+        "rss_before_kib": 20840,
+        "seconds": 81.91904186699958,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/basis-4000.json",
+      "size": 4000,
+      "status": "passed"
+    },
+    {
+      "family": "fanout",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 41904,
+        "rss_before_kib": 20968,
+        "seconds": 2.5633090139999695,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/fanout-100.json",
+      "size": 100,
+      "status": "passed"
+    },
+    {
+      "family": "fanout",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 56624,
+        "rss_before_kib": 20972,
+        "seconds": 11.803285149000658,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/fanout-1000.json",
+      "size": 1000,
+      "status": "passed"
+    },
+    {
+      "family": "fanout",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 173748,
+        "rss_before_kib": 20976,
+        "seconds": 87.36882941000022,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/fanout-10000.json",
+      "size": 10000,
+      "status": "passed"
+    },
+    {
+      "family": "depth",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 40804,
+        "rss_before_kib": 20848,
+        "seconds": 1.715437646999817,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/depth-10.json",
+      "size": 10,
+      "status": "passed"
+    },
+    {
+      "family": "depth",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 42264,
+        "rss_before_kib": 20836,
+        "seconds": 1.7044915830001628,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/depth-100.json",
+      "size": 100,
+      "status": "passed"
+    },
+    {
+      "family": "depth",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 54816,
+        "rss_before_kib": 20844,
+        "seconds": 6.971836359000008,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/depth-1000.json",
+      "size": 1000,
+      "status": "passed"
+    },
+    {
+      "family": "diamond",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 40628,
+        "rss_before_kib": 20976,
+        "seconds": 0.7468422070005545,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/diamond-4.json",
+      "size": 4,
+      "status": "passed"
+    },
+    {
+      "family": "cycles",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 45676,
+        "rss_before_kib": 20972,
+        "seconds": 59.086901609999586,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/cycles-120.json",
+      "size": 120,
+      "status": "passed"
+    },
+    {
+      "family": "cold",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 46108,
+        "rss_before_kib": 20836,
+        "seconds": 13.101246922999962,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/cold-1000.json",
+      "size": 1000,
+      "status": "passed"
+    },
+    {
+      "family": "cold",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 69644,
+        "rss_before_kib": 20836,
+        "seconds": 90.4068791009995,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/cold-10000.json",
+      "size": 10000,
+      "status": "passed"
+    },
+    {
+      "family": "quota-recovery",
+      "measurement": {
+        "comparison": "unpaired_new_feature_structural_probe",
+        "measured_iterations": 1,
+        "peak_rss_kib": 42700,
+        "rss_before_kib": 20972,
+        "seconds": 2.8114237709996814,
+        "tracemalloc_enabled": false,
+        "tracemalloc_peak_bytes": null,
+        "warmups": 0
+      },
+      "path": "/workspace/scratch/1d0fc95812a6/lifecycle-evidence-final-samples/quota-recovery-1.json",
+      "size": 1,
+      "status": "passed"
+    }
+  ],
+  "schema": "stratbox.lifecycle-evidence-matrix/1",
+  "scope": "Unpaired synthetic canonical lifecycle structural evidence; bounded refusals remain explicit.",
+  "status": "passed",
+  "warmups": 0
+}

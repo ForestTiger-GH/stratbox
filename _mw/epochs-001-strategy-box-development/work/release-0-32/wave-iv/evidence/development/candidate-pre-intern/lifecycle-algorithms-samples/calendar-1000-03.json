@@ -1,0 +1,22 @@
+{
+  "allocation_tracking": true,
+  "elapsed_seconds": 0.5126958090004337,
+  "fixture_kind": "controlled_synthetic",
+  "harness_sha256": "58c4f0d44d58f478e4396b6725001d96e39d8fa6a77360d5fbd55c56aa6731b7",
+  "kind": "calendar",
+  "observation": {
+    "closed": true,
+    "exact_date_endpoints": true,
+    "exception_count": 0,
+    "issues": 1000,
+    "over_limit_refusal": "calendar.issue_limit"
+  },
+  "package_version": "0.32.0",
+  "python": "3.12.14",
+  "rss_peak_bytes": 22106112,
+  "size": 1000,
+  "source_sha256": "71117afe034abd916d6bb3c7ddaef1467f0e34a47dc34c194bbb6873f0534ffc",
+  "source_unchanged": true,
+  "status": "passed",
+  "tracemalloc_peak_bytes": 2610340
+}

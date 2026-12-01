@@ -1,0 +1,28 @@
+{
+  "baseline_source_sha256": "14bb7662c94f5c3097d45af498697f52378dca7b52bed22d6bd1ecc794683c85",
+  "checks": {
+    "actual_prior_build_profile_created": true,
+    "exact_exported_value_restored": true,
+    "fresh_profile_has_distinct_stream": true,
+    "fresh_profile_uses_target_epoch": true,
+    "historical_artifacts_unchanged_on_refusal": true,
+    "historical_profile_unchanged_on_refusal": true,
+    "incompatible_profile_refused": true,
+    "new_canonical_ledger_integrity": true,
+    "new_exact_occurrence_established": true,
+    "new_occurrence_has_no_source_claim_transfer": true,
+    "original_export_bytes_unchanged": true,
+    "original_unknown_effect_preserved": true,
+    "prior_build_still_reads_original_stream_and_unknown_receipt": true,
+    "prior_uncertain_effect_was_not_repeated": true,
+    "source_trees_unchanged": true
+  },
+  "harness_sha256": "9988969c636d30b842b9a8f0cfe6ae292f6727c4a912ac7ebd1e8786a57c99bd",
+  "package_version": "0.32.0",
+  "prior_package_version": "0.31.0",
+  "schema": "stratbox.lifecycle-cutover/1",
+  "scope": "Actual old-build profile refusal and fresh-profile portable-value ingestion; original uncertain effect preserved, no cross-profile authority import.",
+  "source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "status": "passed",
+  "storage_epoch": 3
+}

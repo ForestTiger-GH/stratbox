@@ -1,0 +1,4817 @@
+{
+  "scope": "synthetic trusted-writer typed source/acquisition witnesses; source-frontier functional and default-budget probe",
+  "source_digest_before": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "currentness_limits": {
+    "max_bytes": 4194304,
+    "max_scan": 10000
+  },
+  "requested_cycles": 120,
+  "cycles_completed": 120,
+  "queries": [
+    {
+      "cycle": 0,
+      "role": "initial",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 7,
+      "bytes_used": 34354,
+      "seconds": 0.005494224999893049
+    },
+    {
+      "cycle": 1,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 6,
+      "bytes_used": 54457,
+      "seconds": 0.00607090799985599
+    },
+    {
+      "cycle": 1,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 9,
+      "bytes_used": 106668,
+      "seconds": 0.012418053000146756
+    },
+    {
+      "cycle": 1,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 9,
+      "bytes_used": 106668,
+      "seconds": 0.012174383000456146
+    },
+    {
+      "cycle": 2,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 8,
+      "bytes_used": 126771,
+      "seconds": 0.015375941999991483
+    },
+    {
+      "cycle": 2,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 11,
+      "bytes_used": 178982,
+      "seconds": 0.020104576999983692
+    },
+    {
+      "cycle": 2,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 11,
+      "bytes_used": 178982,
+      "seconds": 0.02059028399980889
+    },
+    {
+      "cycle": 3,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 10,
+      "bytes_used": 199085,
+      "seconds": 0.02281089499956579
+    },
+    {
+      "cycle": 3,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 13,
+      "bytes_used": 251296,
+      "seconds": 0.026469407999684336
+    },
+    {
+      "cycle": 3,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 13,
+      "bytes_used": 251296,
+      "seconds": 0.026785838000250806
+    },
+    {
+      "cycle": 4,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 12,
+      "bytes_used": 271403,
+      "seconds": 0.02921929199965234
+    },
+    {
+      "cycle": 4,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 15,
+      "bytes_used": 323621,
+      "seconds": 0.03396241900009045
+    },
+    {
+      "cycle": 4,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 15,
+      "bytes_used": 323619,
+      "seconds": 0.03423035299965704
+    },
+    {
+      "cycle": 5,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 14,
+      "bytes_used": 343727,
+      "seconds": 0.036884954999550246
+    },
+    {
+      "cycle": 5,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 17,
+      "bytes_used": 395947,
+      "seconds": 0.050223399000060454
+    },
+    {
+      "cycle": 5,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 17,
+      "bytes_used": 395947,
+      "seconds": 0.039533817999654275
+    },
+    {
+      "cycle": 6,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 16,
+      "bytes_used": 416053,
+      "seconds": 0.04106690200023877
+    },
+    {
+      "cycle": 6,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 19,
+      "bytes_used": 468273,
+      "seconds": 0.04678863499975705
+    },
+    {
+      "cycle": 6,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 19,
+      "bytes_used": 468273,
+      "seconds": 0.047009320999677584
+    },
+    {
+      "cycle": 7,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 18,
+      "bytes_used": 488379,
+      "seconds": 0.05039315900012298
+    },
+    {
+      "cycle": 7,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 21,
+      "bytes_used": 540599,
+      "seconds": 0.055676312999821675
+    },
+    {
+      "cycle": 7,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 21,
+      "bytes_used": 540599,
+      "seconds": 0.07197920599992358
+    },
+    {
+      "cycle": 8,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 20,
+      "bytes_used": 560705,
+      "seconds": 0.0941819529998611
+    },
+    {
+      "cycle": 8,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 23,
+      "bytes_used": 612925,
+      "seconds": 0.10431715399954555
+    },
+    {
+      "cycle": 8,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 23,
+      "bytes_used": 612925,
+      "seconds": 0.11488134999945032
+    },
+    {
+      "cycle": 9,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 22,
+      "bytes_used": 633031,
+      "seconds": 0.12218373799987603
+    },
+    {
+      "cycle": 9,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 25,
+      "bytes_used": 685251,
+      "seconds": 0.0744689829998606
+    },
+    {
+      "cycle": 9,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 25,
+      "bytes_used": 685251,
+      "seconds": 0.06699701599973196
+    },
+    {
+      "cycle": 10,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 24,
+      "bytes_used": 705357,
+      "seconds": 0.09749482100050955
+    },
+    {
+      "cycle": 10,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 27,
+      "bytes_used": 757577,
+      "seconds": 0.1056779690006806
+    },
+    {
+      "cycle": 10,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 27,
+      "bytes_used": 757577,
+      "seconds": 0.08847180799966736
+    },
+    {
+      "cycle": 11,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 26,
+      "bytes_used": 777683,
+      "seconds": 0.07670059900010529
+    },
+    {
+      "cycle": 11,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 29,
+      "bytes_used": 829903,
+      "seconds": 0.08252412299952994
+    },
+    {
+      "cycle": 11,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 29,
+      "bytes_used": 829903,
+      "seconds": 0.11597981199975038
+    },
+    {
+      "cycle": 12,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 28,
+      "bytes_used": 850009,
+      "seconds": 0.12345121900034428
+    },
+    {
+      "cycle": 12,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 31,
+      "bytes_used": 902229,
+      "seconds": 0.18202018000010867
+    },
+    {
+      "cycle": 12,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 31,
+      "bytes_used": 902229,
+      "seconds": 0.15486555299958127
+    },
+    {
+      "cycle": 13,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 30,
+      "bytes_used": 922335,
+      "seconds": 0.15793483200013725
+    },
+    {
+      "cycle": 13,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 33,
+      "bytes_used": 974555,
+      "seconds": 0.10044335200018395
+    },
+    {
+      "cycle": 13,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 33,
+      "bytes_used": 974555,
+      "seconds": 0.10914245700041647
+    },
+    {
+      "cycle": 14,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 32,
+      "bytes_used": 994661,
+      "seconds": 0.14626825400046073
+    },
+    {
+      "cycle": 14,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 35,
+      "bytes_used": 1046881,
+      "seconds": 0.15119978199982143
+    },
+    {
+      "cycle": 14,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 35,
+      "bytes_used": 1046881,
+      "seconds": 0.116821751000316
+    },
+    {
+      "cycle": 15,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 34,
+      "bytes_used": 1066987,
+      "seconds": 0.13391249899996183
+    },
+    {
+      "cycle": 15,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 37,
+      "bytes_used": 1119207,
+      "seconds": 0.1706215419999353
+    },
+    {
+      "cycle": 15,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 37,
+      "bytes_used": 1119207,
+      "seconds": 0.17636813900026027
+    },
+    {
+      "cycle": 16,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 36,
+      "bytes_used": 1139313,
+      "seconds": 0.17739697100023477
+    },
+    {
+      "cycle": 16,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 39,
+      "bytes_used": 1191533,
+      "seconds": 0.16834511700017174
+    },
+    {
+      "cycle": 16,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 39,
+      "bytes_used": 1191533,
+      "seconds": 0.18131766800070181
+    },
+    {
+      "cycle": 17,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 38,
+      "bytes_used": 1211639,
+      "seconds": 0.16868758300006448
+    },
+    {
+      "cycle": 17,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 41,
+      "bytes_used": 1263859,
+      "seconds": 0.1999235930006762
+    },
+    {
+      "cycle": 17,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 41,
+      "bytes_used": 1263859,
+      "seconds": 0.21482228900003975
+    },
+    {
+      "cycle": 18,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 40,
+      "bytes_used": 1283965,
+      "seconds": 0.1851787180003157
+    },
+    {
+      "cycle": 18,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 43,
+      "bytes_used": 1336185,
+      "seconds": 0.1962929350002014
+    },
+    {
+      "cycle": 18,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 43,
+      "bytes_used": 1336185,
+      "seconds": 0.1948061780003627
+    },
+    {
+      "cycle": 19,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 42,
+      "bytes_used": 1356291,
+      "seconds": 0.1455207569997583
+    },
+    {
+      "cycle": 19,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 45,
+      "bytes_used": 1408511,
+      "seconds": 0.170918353000161
+    },
+    {
+      "cycle": 19,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 45,
+      "bytes_used": 1408511,
+      "seconds": 0.17770271500012313
+    },
+    {
+      "cycle": 20,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 44,
+      "bytes_used": 1428617,
+      "seconds": 0.1638910539995777
+    },
+    {
+      "cycle": 20,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 47,
+      "bytes_used": 1480837,
+      "seconds": 0.24343043599947123
+    },
+    {
+      "cycle": 20,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 47,
+      "bytes_used": 1480837,
+      "seconds": 0.20253150400003506
+    },
+    {
+      "cycle": 20,
+      "role": "fresh-same-byte-confirmation",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 48,
+      "bytes_used": 1504743,
+      "seconds": 0.18397611499949562
+    },
+    {
+      "cycle": 21,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 47,
+      "bytes_used": 1524884,
+      "seconds": 0.18510608699943987
+    },
+    {
+      "cycle": 21,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 50,
+      "bytes_used": 1577160,
+      "seconds": 0.2274577460002547
+    },
+    {
+      "cycle": 21,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 50,
+      "bytes_used": 1577209,
+      "seconds": 0.23134052900059032
+    },
+    {
+      "cycle": 22,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 49,
+      "bytes_used": 1597266,
+      "seconds": 0.2217038409999077
+    },
+    {
+      "cycle": 22,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 52,
+      "bytes_used": 1649486,
+      "seconds": 0.2282027890005338
+    },
+    {
+      "cycle": 22,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 52,
+      "bytes_used": 1649486,
+      "seconds": 0.26782885500051634
+    },
+    {
+      "cycle": 23,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 51,
+      "bytes_used": 1669592,
+      "seconds": 0.22685448599986557
+    },
+    {
+      "cycle": 23,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 54,
+      "bytes_used": 1721812,
+      "seconds": 0.24052053899958992
+    },
+    {
+      "cycle": 23,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 54,
+      "bytes_used": 1721812,
+      "seconds": 0.25730259000010847
+    },
+    {
+      "cycle": 24,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 53,
+      "bytes_used": 1741918,
+      "seconds": 0.18813401500028704
+    },
+    {
+      "cycle": 24,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 56,
+      "bytes_used": 1794138,
+      "seconds": 0.21827194199977384
+    },
+    {
+      "cycle": 24,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 56,
+      "bytes_used": 1794138,
+      "seconds": 0.2151121200004127
+    },
+    {
+      "cycle": 25,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 55,
+      "bytes_used": 1814244,
+      "seconds": 0.2620646410005065
+    },
+    {
+      "cycle": 25,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 58,
+      "bytes_used": 1866464,
+      "seconds": 0.21941044300001522
+    },
+    {
+      "cycle": 25,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 58,
+      "bytes_used": 1866464,
+      "seconds": 0.22394843399979436
+    },
+    {
+      "cycle": 26,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 57,
+      "bytes_used": 1886570,
+      "seconds": 0.25054587700014963
+    },
+    {
+      "cycle": 26,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 60,
+      "bytes_used": 1938790,
+      "seconds": 0.2761590910004088
+    },
+    {
+      "cycle": 26,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 60,
+      "bytes_used": 1938790,
+      "seconds": 0.21893180300048698
+    },
+    {
+      "cycle": 27,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 59,
+      "bytes_used": 1958896,
+      "seconds": 0.25662275400009094
+    },
+    {
+      "cycle": 27,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 62,
+      "bytes_used": 2011116,
+      "seconds": 0.23170441900037986
+    },
+    {
+      "cycle": 27,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 62,
+      "bytes_used": 2011116,
+      "seconds": 0.23651020699981018
+    },
+    {
+      "cycle": 28,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 61,
+      "bytes_used": 2031222,
+      "seconds": 0.2648473520002881
+    },
+    {
+      "cycle": 28,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 64,
+      "bytes_used": 2083442,
+      "seconds": 0.272530294999342
+    },
+    {
+      "cycle": 28,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 64,
+      "bytes_used": 2083442,
+      "seconds": 0.2855424320005113
+    },
+    {
+      "cycle": 29,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 63,
+      "bytes_used": 2103548,
+      "seconds": 0.3075988829996277
+    },
+    {
+      "cycle": 29,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 66,
+      "bytes_used": 2155768,
+      "seconds": 0.30220716600069863
+    },
+    {
+      "cycle": 29,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 66,
+      "bytes_used": 2155768,
+      "seconds": 0.31387154099957115
+    },
+    {
+      "cycle": 30,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 65,
+      "bytes_used": 2175874,
+      "seconds": 0.3286607889995139
+    },
+    {
+      "cycle": 30,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 68,
+      "bytes_used": 2228094,
+      "seconds": 0.2741696180000872
+    },
+    {
+      "cycle": 30,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 68,
+      "bytes_used": 2228094,
+      "seconds": 0.28757603600024595
+    },
+    {
+      "cycle": 31,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 67,
+      "bytes_used": 2248200,
+      "seconds": 0.3893951410000227
+    },
+    {
+      "cycle": 31,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 70,
+      "bytes_used": 2300420,
+      "seconds": 0.3339595389998067
+    },
+    {
+      "cycle": 31,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 70,
+      "bytes_used": 2300420,
+      "seconds": 0.32946344900028635
+    },
+    {
+      "cycle": 32,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 69,
+      "bytes_used": 2320526,
+      "seconds": 0.3414700379998976
+    },
+    {
+      "cycle": 32,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 72,
+      "bytes_used": 2372746,
+      "seconds": 0.33131429700006265
+    },
+    {
+      "cycle": 32,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 72,
+      "bytes_used": 2372746,
+      "seconds": 0.3147241289998419
+    },
+    {
+      "cycle": 33,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 71,
+      "bytes_used": 2392856,
+      "seconds": 0.3031102059994737
+    },
+    {
+      "cycle": 33,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 74,
+      "bytes_used": 2445083,
+      "seconds": 0.35467432199948234
+    },
+    {
+      "cycle": 33,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 74,
+      "bytes_used": 2445081,
+      "seconds": 0.29523306600003707
+    },
+    {
+      "cycle": 34,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 73,
+      "bytes_used": 2465192,
+      "seconds": 0.2495506410004964
+    },
+    {
+      "cycle": 34,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 76,
+      "bytes_used": 2517421,
+      "seconds": 0.2518541590006862
+    },
+    {
+      "cycle": 34,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 76,
+      "bytes_used": 2517421,
+      "seconds": 0.2589637139999468
+    },
+    {
+      "cycle": 35,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 75,
+      "bytes_used": 2537530,
+      "seconds": 0.2699728990000949
+    },
+    {
+      "cycle": 35,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 78,
+      "bytes_used": 2589759,
+      "seconds": 0.2891049469999416
+    },
+    {
+      "cycle": 35,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 78,
+      "bytes_used": 2589759,
+      "seconds": 0.2820654779998222
+    },
+    {
+      "cycle": 36,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 77,
+      "bytes_used": 2609868,
+      "seconds": 0.3779166249996706
+    },
+    {
+      "cycle": 36,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 80,
+      "bytes_used": 2662097,
+      "seconds": 0.31743791200005944
+    },
+    {
+      "cycle": 36,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 80,
+      "bytes_used": 2662097,
+      "seconds": 0.33609833900027297
+    },
+    {
+      "cycle": 37,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 79,
+      "bytes_used": 2682206,
+      "seconds": 0.3427874659992085
+    },
+    {
+      "cycle": 37,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 82,
+      "bytes_used": 2734435,
+      "seconds": 0.4002206049999586
+    },
+    {
+      "cycle": 37,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 82,
+      "bytes_used": 2734435,
+      "seconds": 0.37393979099942953
+    },
+    {
+      "cycle": 38,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 81,
+      "bytes_used": 2754544,
+      "seconds": 0.39657304199954524
+    },
+    {
+      "cycle": 38,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 84,
+      "bytes_used": 2806773,
+      "seconds": 0.39855298799921
+    },
+    {
+      "cycle": 38,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 84,
+      "bytes_used": 2806773,
+      "seconds": 0.4043285050001941
+    },
+    {
+      "cycle": 39,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 83,
+      "bytes_used": 2826882,
+      "seconds": 0.3969161589993746
+    },
+    {
+      "cycle": 39,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 86,
+      "bytes_used": 2879111,
+      "seconds": 0.3899307600004249
+    },
+    {
+      "cycle": 39,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 86,
+      "bytes_used": 2879111,
+      "seconds": 0.41405068899985054
+    },
+    {
+      "cycle": 40,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 85,
+      "bytes_used": 2899220,
+      "seconds": 0.39902281100057735
+    },
+    {
+      "cycle": 40,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 88,
+      "bytes_used": 2951449,
+      "seconds": 0.3542784920000486
+    },
+    {
+      "cycle": 40,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 88,
+      "bytes_used": 2951449,
+      "seconds": 0.341728141999738
+    },
+    {
+      "cycle": 40,
+      "role": "fresh-same-byte-confirmation",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 89,
+      "bytes_used": 2975359,
+      "seconds": 0.31169714399948134
+    },
+    {
+      "cycle": 41,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 88,
+      "bytes_used": 2995503,
+      "seconds": 0.31546238800001447
+    },
+    {
+      "cycle": 41,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 91,
+      "bytes_used": 3047788,
+      "seconds": 0.3971744440004841
+    },
+    {
+      "cycle": 41,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 91,
+      "bytes_used": 3047837,
+      "seconds": 0.361504253000021
+    },
+    {
+      "cycle": 42,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 90,
+      "bytes_used": 3067897,
+      "seconds": 0.33435167399966303
+    },
+    {
+      "cycle": 42,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 93,
+      "bytes_used": 3120126,
+      "seconds": 0.43070442299995193
+    },
+    {
+      "cycle": 42,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 93,
+      "bytes_used": 3120126,
+      "seconds": 0.44311620999997103
+    },
+    {
+      "cycle": 43,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 92,
+      "bytes_used": 3140235,
+      "seconds": 0.49967703799939045
+    },
+    {
+      "cycle": 43,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 95,
+      "bytes_used": 3192464,
+      "seconds": 0.368326523000178
+    },
+    {
+      "cycle": 43,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 95,
+      "bytes_used": 3192464,
+      "seconds": 0.346017378000397
+    },
+    {
+      "cycle": 44,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 94,
+      "bytes_used": 3212573,
+      "seconds": 0.35195941999973
+    },
+    {
+      "cycle": 44,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 97,
+      "bytes_used": 3264802,
+      "seconds": 0.4505751260003308
+    },
+    {
+      "cycle": 44,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 97,
+      "bytes_used": 3264802,
+      "seconds": 0.39807738099989365
+    },
+    {
+      "cycle": 45,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 96,
+      "bytes_used": 3284911,
+      "seconds": 0.37287913799991657
+    },
+    {
+      "cycle": 45,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 99,
+      "bytes_used": 3337140,
+      "seconds": 0.4051325430000361
+    },
+    {
+      "cycle": 45,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 99,
+      "bytes_used": 3337140,
+      "seconds": 0.5254063100001076
+    },
+    {
+      "cycle": 46,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 98,
+      "bytes_used": 3357249,
+      "seconds": 0.3716549129994746
+    },
+    {
+      "cycle": 46,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 101,
+      "bytes_used": 3409478,
+      "seconds": 0.394207634999475
+    },
+    {
+      "cycle": 46,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 101,
+      "bytes_used": 3409478,
+      "seconds": 0.42407162000017706
+    },
+    {
+      "cycle": 47,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 100,
+      "bytes_used": 3429587,
+      "seconds": 0.4162389550001535
+    },
+    {
+      "cycle": 47,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 103,
+      "bytes_used": 3481816,
+      "seconds": 0.4166546480000761
+    },
+    {
+      "cycle": 47,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 103,
+      "bytes_used": 3481816,
+      "seconds": 0.3767840440004875
+    },
+    {
+      "cycle": 48,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 102,
+      "bytes_used": 3501925,
+      "seconds": 0.4666013819996806
+    },
+    {
+      "cycle": 48,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 105,
+      "bytes_used": 3554154,
+      "seconds": 0.42285366600026464
+    },
+    {
+      "cycle": 48,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 105,
+      "bytes_used": 3554154,
+      "seconds": 0.42376054000033037
+    },
+    {
+      "cycle": 49,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 104,
+      "bytes_used": 3574263,
+      "seconds": 0.45480406999922707
+    },
+    {
+      "cycle": 49,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 107,
+      "bytes_used": 3626492,
+      "seconds": 0.47601627000040025
+    },
+    {
+      "cycle": 49,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 107,
+      "bytes_used": 3626492,
+      "seconds": 0.3785616850000224
+    },
+    {
+      "cycle": 50,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 106,
+      "bytes_used": 3646601,
+      "seconds": 0.4044283520006502
+    },
+    {
+      "cycle": 50,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 109,
+      "bytes_used": 3698830,
+      "seconds": 0.4057482959997287
+    },
+    {
+      "cycle": 50,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 109,
+      "bytes_used": 3698830,
+      "seconds": 0.3953111849996276
+    },
+    {
+      "cycle": 51,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 108,
+      "bytes_used": 3718939,
+      "seconds": 0.4470299630002046
+    },
+    {
+      "cycle": 51,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 111,
+      "bytes_used": 3771168,
+      "seconds": 0.527208841999709
+    },
+    {
+      "cycle": 51,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 111,
+      "bytes_used": 3771168,
+      "seconds": 0.4782615900003293
+    },
+    {
+      "cycle": 52,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 110,
+      "bytes_used": 3791277,
+      "seconds": 0.4649019739999858
+    },
+    {
+      "cycle": 52,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 113,
+      "bytes_used": 3843506,
+      "seconds": 0.5736301509996338
+    },
+    {
+      "cycle": 52,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 113,
+      "bytes_used": 3843506,
+      "seconds": 0.588014263000332
+    },
+    {
+      "cycle": 53,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 112,
+      "bytes_used": 3863615,
+      "seconds": 0.4854060320003555
+    },
+    {
+      "cycle": 53,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 115,
+      "bytes_used": 3915844,
+      "seconds": 0.47407032899991464
+    },
+    {
+      "cycle": 53,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 115,
+      "bytes_used": 3915844,
+      "seconds": 0.4770116669997151
+    },
+    {
+      "cycle": 54,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 114,
+      "bytes_used": 3935953,
+      "seconds": 0.4065065800004959
+    },
+    {
+      "cycle": 54,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 117,
+      "bytes_used": 3988182,
+      "seconds": 0.4909174710001025
+    },
+    {
+      "cycle": 54,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 117,
+      "bytes_used": 3988182,
+      "seconds": 0.5856666379995659
+    },
+    {
+      "cycle": 55,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 116,
+      "bytes_used": 4008291,
+      "seconds": 0.5325170720007009
+    },
+    {
+      "cycle": 55,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 119,
+      "bytes_used": 4060520,
+      "seconds": 0.4995398050004951
+    },
+    {
+      "cycle": 55,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 119,
+      "bytes_used": 4060520,
+      "seconds": 0.47331773299993074
+    },
+    {
+      "cycle": 56,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 118,
+      "bytes_used": 4080629,
+      "seconds": 0.4388078530000712
+    },
+    {
+      "cycle": 56,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "current",
+      "complete": true,
+      "reasons": [
+        "basis_closed_at_canonical_cut"
+      ],
+      "scanned": 121,
+      "bytes_used": 4132858,
+      "seconds": 0.5161128180006926
+    },
+    {
+      "cycle": 56,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "stale",
+      "complete": true,
+      "reasons": [
+        "relevant_basis_changed"
+      ],
+      "scanned": 121,
+      "bytes_used": 4132858,
+      "seconds": 0.4250401300005251
+    },
+    {
+      "cycle": 57,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "observed_source_editions_not_reconciled"
+      ],
+      "scanned": 120,
+      "bytes_used": 4152967,
+      "seconds": 0.535622128999421
+    },
+    {
+      "cycle": 57,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 61,
+      "bytes_used": 4193959,
+      "seconds": 0.43866588399941975
+    },
+    {
+      "cycle": 57,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 61,
+      "bytes_used": 4193959,
+      "seconds": 0.43636314300056256
+    },
+    {
+      "cycle": 58,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 61,
+      "bytes_used": 4193959,
+      "seconds": 0.5679036519995861
+    },
+    {
+      "cycle": 58,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 62,
+      "bytes_used": 4192474,
+      "seconds": 0.47064843800035305
+    },
+    {
+      "cycle": 58,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 62,
+      "bytes_used": 4192474,
+      "seconds": 0.45563248400048906
+    },
+    {
+      "cycle": 59,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 62,
+      "bytes_used": 4192474,
+      "seconds": 0.4391179419999389
+    },
+    {
+      "cycle": 59,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 63,
+      "bytes_used": 4193439,
+      "seconds": 0.44401206499969703
+    },
+    {
+      "cycle": 59,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 63,
+      "bytes_used": 4193439,
+      "seconds": 0.5995498479996968
+    },
+    {
+      "cycle": 60,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 63,
+      "bytes_used": 4193439,
+      "seconds": 0.4334876679995432
+    },
+    {
+      "cycle": 60,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 64,
+      "bytes_used": 4193834,
+      "seconds": 0.44348763400012103
+    },
+    {
+      "cycle": 60,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 64,
+      "bytes_used": 4193834,
+      "seconds": 0.4209046579999267
+    },
+    {
+      "cycle": 60,
+      "role": "fresh-same-byte-confirmation",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 64,
+      "bytes_used": 4193834,
+      "seconds": 0.5472518540000237
+    },
+    {
+      "cycle": 61,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 64,
+      "bytes_used": 4193869,
+      "seconds": 0.6126566909997564
+    },
+    {
+      "cycle": 61,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 65,
+      "bytes_used": 4193711,
+      "seconds": 0.7044476119999672
+    },
+    {
+      "cycle": 61,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 65,
+      "bytes_used": 4193746,
+      "seconds": 0.4349351540004136
+    },
+    {
+      "cycle": 62,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 65,
+      "bytes_used": 4193711,
+      "seconds": 0.415358558000662
+    },
+    {
+      "cycle": 62,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 66,
+      "bytes_used": 4193445,
+      "seconds": 0.5033745949995136
+    },
+    {
+      "cycle": 62,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 66,
+      "bytes_used": 4193445,
+      "seconds": 0.5273741600003632
+    },
+    {
+      "cycle": 63,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 66,
+      "bytes_used": 4193445,
+      "seconds": 0.6665386989998296
+    },
+    {
+      "cycle": 63,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 67,
+      "bytes_used": 4194074,
+      "seconds": 0.6749558589999651
+    },
+    {
+      "cycle": 63,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 67,
+      "bytes_used": 4194074,
+      "seconds": 0.4811247079996974
+    },
+    {
+      "cycle": 64,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 67,
+      "bytes_used": 4194074,
+      "seconds": 0.5879963100005625
+    },
+    {
+      "cycle": 64,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 68,
+      "bytes_used": 4193342,
+      "seconds": 0.5043358519997128
+    },
+    {
+      "cycle": 64,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 68,
+      "bytes_used": 4193342,
+      "seconds": 0.5816607120004846
+    },
+    {
+      "cycle": 65,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 68,
+      "bytes_used": 4193342,
+      "seconds": 0.5572575460000735
+    },
+    {
+      "cycle": 65,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 69,
+      "bytes_used": 4191857,
+      "seconds": 0.5462018860007447
+    },
+    {
+      "cycle": 65,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 69,
+      "bytes_used": 4191857,
+      "seconds": 0.4814863379997405
+    },
+    {
+      "cycle": 66,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 69,
+      "bytes_used": 4191857,
+      "seconds": 0.49710038200009876
+    },
+    {
+      "cycle": 66,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 70,
+      "bytes_used": 4192703,
+      "seconds": 0.6791913769993698
+    },
+    {
+      "cycle": 66,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 70,
+      "bytes_used": 4192703,
+      "seconds": 0.655373034999684
+    },
+    {
+      "cycle": 67,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 70,
+      "bytes_used": 4192703,
+      "seconds": 0.5010896019994107
+    },
+    {
+      "cycle": 67,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 71,
+      "bytes_used": 4193668,
+      "seconds": 0.7038392499998736
+    },
+    {
+      "cycle": 67,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 71,
+      "bytes_used": 4193668,
+      "seconds": 0.6597865349995118
+    },
+    {
+      "cycle": 68,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 71,
+      "bytes_used": 4193668,
+      "seconds": 0.6729069029997845
+    },
+    {
+      "cycle": 68,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 72,
+      "bytes_used": 4194024,
+      "seconds": 0.7078951550001875
+    },
+    {
+      "cycle": 68,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 72,
+      "bytes_used": 4194024,
+      "seconds": 0.7234276959998169
+    },
+    {
+      "cycle": 69,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 72,
+      "bytes_used": 4194024,
+      "seconds": 0.7020392240001456
+    },
+    {
+      "cycle": 69,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 73,
+      "bytes_used": 4193758,
+      "seconds": 0.6519225020001613
+    },
+    {
+      "cycle": 69,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 73,
+      "bytes_used": 4193758,
+      "seconds": 0.5626360200003546
+    },
+    {
+      "cycle": 70,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 73,
+      "bytes_used": 4193758,
+      "seconds": 0.6129066630001034
+    },
+    {
+      "cycle": 70,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 74,
+      "bytes_used": 4193989,
+      "seconds": 0.5170572629995149
+    },
+    {
+      "cycle": 70,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 74,
+      "bytes_used": 4193989,
+      "seconds": 0.6911457969999901
+    },
+    {
+      "cycle": 71,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 74,
+      "bytes_used": 4193989,
+      "seconds": 0.6686204990000988
+    },
+    {
+      "cycle": 71,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 75,
+      "bytes_used": 4193666,
+      "seconds": 0.4751121540002714
+    },
+    {
+      "cycle": 71,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 75,
+      "bytes_used": 4193666,
+      "seconds": 0.5763784149994535
+    },
+    {
+      "cycle": 72,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 75,
+      "bytes_used": 4193666,
+      "seconds": 0.4992185860000973
+    },
+    {
+      "cycle": 72,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 76,
+      "bytes_used": 4192190,
+      "seconds": 0.5011082069995609
+    },
+    {
+      "cycle": 72,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 76,
+      "bytes_used": 4192190,
+      "seconds": 0.4484579190002478
+    },
+    {
+      "cycle": 73,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 76,
+      "bytes_used": 4192190,
+      "seconds": 0.48877068100046017
+    },
+    {
+      "cycle": 73,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 77,
+      "bytes_used": 4193163,
+      "seconds": 0.5920316409992665
+    },
+    {
+      "cycle": 73,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 77,
+      "bytes_used": 4193163,
+      "seconds": 0.5172233240000423
+    },
+    {
+      "cycle": 74,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 77,
+      "bytes_used": 4193163,
+      "seconds": 0.5217707089996111
+    },
+    {
+      "cycle": 74,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 78,
+      "bytes_used": 4194136,
+      "seconds": 0.5454967010000473
+    },
+    {
+      "cycle": 74,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 78,
+      "bytes_used": 4194136,
+      "seconds": 0.5106435470006545
+    },
+    {
+      "cycle": 75,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 78,
+      "bytes_used": 4194136,
+      "seconds": 0.4997851990001436
+    },
+    {
+      "cycle": 75,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 79,
+      "bytes_used": 4191428,
+      "seconds": 0.5676943279995612
+    },
+    {
+      "cycle": 75,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 79,
+      "bytes_used": 4191428,
+      "seconds": 0.5037501300002987
+    },
+    {
+      "cycle": 76,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 79,
+      "bytes_used": 4191428,
+      "seconds": 0.5782132670001374
+    },
+    {
+      "cycle": 76,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 80,
+      "bytes_used": 4192282,
+      "seconds": 0.6060278389995801
+    },
+    {
+      "cycle": 76,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 80,
+      "bytes_used": 4192282,
+      "seconds": 0.4228614240000752
+    },
+    {
+      "cycle": 77,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 80,
+      "bytes_used": 4192282,
+      "seconds": 0.4838964400005352
+    },
+    {
+      "cycle": 77,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 81,
+      "bytes_used": 4193255,
+      "seconds": 0.6829269029994975
+    },
+    {
+      "cycle": 77,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 81,
+      "bytes_used": 4193255,
+      "seconds": 0.7318728230002307
+    },
+    {
+      "cycle": 78,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 81,
+      "bytes_used": 4193255,
+      "seconds": 0.8785768079997069
+    },
+    {
+      "cycle": 78,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 82,
+      "bytes_used": 4194228,
+      "seconds": 0.736870380000255
+    },
+    {
+      "cycle": 78,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 82,
+      "bytes_used": 4194228,
+      "seconds": 1.6935490109999591
+    },
+    {
+      "cycle": 79,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 82,
+      "bytes_used": 4194228,
+      "seconds": 1.3854624160003368
+    },
+    {
+      "cycle": 79,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 83,
+      "bytes_used": 4193361,
+      "seconds": 1.15981100999943
+    },
+    {
+      "cycle": 79,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 83,
+      "bytes_used": 4193361,
+      "seconds": 1.6306825580004443
+    },
+    {
+      "cycle": 80,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 83,
+      "bytes_used": 4193361,
+      "seconds": 1.7032676720000381
+    },
+    {
+      "cycle": 80,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 84,
+      "bytes_used": 4193998,
+      "seconds": 1.3896844629998668
+    },
+    {
+      "cycle": 80,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 84,
+      "bytes_used": 4193998,
+      "seconds": 1.6431216420005512
+    },
+    {
+      "cycle": 80,
+      "role": "fresh-same-byte-confirmation",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 84,
+      "bytes_used": 4193998,
+      "seconds": 1.660311248000653
+    },
+    {
+      "cycle": 81,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 84,
+      "bytes_used": 4194033,
+      "seconds": 2.5716048930007673
+    },
+    {
+      "cycle": 81,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 85,
+      "bytes_used": 4193365,
+      "seconds": 1.8601807209997787
+    },
+    {
+      "cycle": 81,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 85,
+      "bytes_used": 4193400,
+      "seconds": 1.9866119759999492
+    },
+    {
+      "cycle": 82,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 85,
+      "bytes_used": 4193365,
+      "seconds": 2.4291454829999566
+    },
+    {
+      "cycle": 82,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 86,
+      "bytes_used": 4191889,
+      "seconds": 1.864943662000769
+    },
+    {
+      "cycle": 82,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 86,
+      "bytes_used": 4191889,
+      "seconds": 2.2572601319998284
+    },
+    {
+      "cycle": 83,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 86,
+      "bytes_used": 4191889,
+      "seconds": 2.1330008570002974
+    },
+    {
+      "cycle": 83,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 87,
+      "bytes_used": 4192862,
+      "seconds": 2.611651962999531
+    },
+    {
+      "cycle": 83,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 87,
+      "bytes_used": 4192862,
+      "seconds": 2.617400921999433
+    },
+    {
+      "cycle": 84,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 87,
+      "bytes_used": 4192862,
+      "seconds": 2.184899826000219
+    },
+    {
+      "cycle": 84,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 88,
+      "bytes_used": 4193835,
+      "seconds": 1.6101249690000259
+    },
+    {
+      "cycle": 84,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 88,
+      "bytes_used": 4193835,
+      "seconds": 1.646112321000146
+    },
+    {
+      "cycle": 85,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 88,
+      "bytes_used": 4193835,
+      "seconds": 2.6309971790005875
+    },
+    {
+      "cycle": 85,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 89,
+      "bytes_used": 4194244,
+      "seconds": 2.895626789000744
+    },
+    {
+      "cycle": 85,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 89,
+      "bytes_used": 4194244,
+      "seconds": 2.8527963209999143
+    },
+    {
+      "cycle": 86,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 89,
+      "bytes_used": 4194244,
+      "seconds": 2.605875348000154
+    },
+    {
+      "cycle": 86,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 90,
+      "bytes_used": 4194046,
+      "seconds": 1.5701328840004862
+    },
+    {
+      "cycle": 86,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 90,
+      "bytes_used": 4194046,
+      "seconds": 1.5342850420001923
+    },
+    {
+      "cycle": 87,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 90,
+      "bytes_used": 4194046,
+      "seconds": 1.473685549000038
+    },
+    {
+      "cycle": 87,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.739520535000338
+    },
+    {
+      "cycle": 87,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.6558397290000357
+    },
+    {
+      "cycle": 88,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.6082275669996307
+    },
+    {
+      "cycle": 88,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.7615153849992566
+    },
+    {
+      "cycle": 88,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.7379352429998107
+    },
+    {
+      "cycle": 89,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.8755784949998997
+    },
+    {
+      "cycle": 89,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.4583051870004056
+    },
+    {
+      "cycle": 89,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.3226908500000718
+    },
+    {
+      "cycle": 90,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.3634695020000436
+    },
+    {
+      "cycle": 90,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 2.616229428999759
+    },
+    {
+      "cycle": 90,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 2.021780199999739
+    },
+    {
+      "cycle": 91,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 2.2494143960002475
+    },
+    {
+      "cycle": 91,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.7659494549998271
+    },
+    {
+      "cycle": 91,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 2.1013786729999993
+    },
+    {
+      "cycle": 92,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 2.2447381780002615
+    },
+    {
+      "cycle": 92,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 2.1035767519997535
+    },
+    {
+      "cycle": 92,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.9567931030005639
+    },
+    {
+      "cycle": 93,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 2.884024077999129
+    },
+    {
+      "cycle": 93,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.7284998390005057
+    },
+    {
+      "cycle": 93,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.6739652509995722
+    },
+    {
+      "cycle": 94,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.5858841959998244
+    },
+    {
+      "cycle": 94,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.3249785550005981
+    },
+    {
+      "cycle": 94,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.4282393440007581
+    },
+    {
+      "cycle": 95,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.3105591180001284
+    },
+    {
+      "cycle": 95,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.8067127349995644
+    },
+    {
+      "cycle": 95,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.7877074250000078
+    },
+    {
+      "cycle": 96,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.8774916779993873
+    },
+    {
+      "cycle": 96,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.6626380050001899
+    },
+    {
+      "cycle": 96,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.771823289999702
+    },
+    {
+      "cycle": 97,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.5657232240000667
+    },
+    {
+      "cycle": 97,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.5718847030002507
+    },
+    {
+      "cycle": 97,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.389988450000601
+    },
+    {
+      "cycle": 98,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.4335931850000634
+    },
+    {
+      "cycle": 98,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.8683905629995934
+    },
+    {
+      "cycle": 98,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.4846560559999489
+    },
+    {
+      "cycle": 99,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.7101252960001148
+    },
+    {
+      "cycle": 99,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.439176726000369
+    },
+    {
+      "cycle": 99,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.4410956629999419
+    },
+    {
+      "cycle": 100,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.413955533999797
+    },
+    {
+      "cycle": 100,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.33249236499978
+    },
+    {
+      "cycle": 100,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.2813003310002387
+    },
+    {
+      "cycle": 100,
+      "role": "fresh-same-byte-confirmation",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.2858797480002977
+    },
+    {
+      "cycle": 101,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193819,
+      "seconds": 1.7654527480008255
+    },
+    {
+      "cycle": 101,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.461286478999682
+    },
+    {
+      "cycle": 101,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193819,
+      "seconds": 1.6064651500000764
+    },
+    {
+      "cycle": 102,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.6782730129998527
+    },
+    {
+      "cycle": 102,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.6017276439997659
+    },
+    {
+      "cycle": 102,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.78968607600018
+    },
+    {
+      "cycle": 103,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.4936663280004723
+    },
+    {
+      "cycle": 103,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.5972725799992986
+    },
+    {
+      "cycle": 103,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.6016418689996499
+    },
+    {
+      "cycle": 104,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.6121969639998497
+    },
+    {
+      "cycle": 104,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.8628264009994382
+    },
+    {
+      "cycle": 104,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.7449037739997948
+    },
+    {
+      "cycle": 105,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.6964495359998182
+    },
+    {
+      "cycle": 105,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.4678838899999391
+    },
+    {
+      "cycle": 105,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.6443505460001688
+    },
+    {
+      "cycle": 106,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 2.1034480899998016
+    },
+    {
+      "cycle": 106,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.588137595000262
+    },
+    {
+      "cycle": 106,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.7030615909998232
+    },
+    {
+      "cycle": 107,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.7846743979998791
+    },
+    {
+      "cycle": 107,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.6684435690003738
+    },
+    {
+      "cycle": 107,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.5841988290003428
+    },
+    {
+      "cycle": 108,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.5775267379995057
+    },
+    {
+      "cycle": 108,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.292002042000604
+    },
+    {
+      "cycle": 108,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.7391276420003123
+    },
+    {
+      "cycle": 109,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.7946353340012138
+    },
+    {
+      "cycle": 109,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.4269346540004335
+    },
+    {
+      "cycle": 109,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.3408946430008655
+    },
+    {
+      "cycle": 110,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.4402481659999467
+    },
+    {
+      "cycle": 110,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.5840786829994613
+    },
+    {
+      "cycle": 110,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.5967320290001226
+    },
+    {
+      "cycle": 111,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.8844288159998541
+    },
+    {
+      "cycle": 111,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.6557751939999434
+    },
+    {
+      "cycle": 111,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.5720141940000758
+    },
+    {
+      "cycle": 112,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.7861967540011392
+    },
+    {
+      "cycle": 112,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.780785165999987
+    },
+    {
+      "cycle": 112,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.6016181640006835
+    },
+    {
+      "cycle": 113,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.4530046729996684
+    },
+    {
+      "cycle": 113,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.7958559049984615
+    },
+    {
+      "cycle": 113,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.5575964620002196
+    },
+    {
+      "cycle": 114,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.6783218149994354
+    },
+    {
+      "cycle": 114,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.529643132000274
+    },
+    {
+      "cycle": 114,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.2270720719989185
+    },
+    {
+      "cycle": 115,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.262953325000126
+    },
+    {
+      "cycle": 115,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.6763231069999165
+    },
+    {
+      "cycle": 115,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.7615362759988784
+    },
+    {
+      "cycle": 116,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.6624221969996142
+    },
+    {
+      "cycle": 116,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.6059564060014964
+    },
+    {
+      "cycle": 116,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.6027213390007091
+    },
+    {
+      "cycle": 117,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.6459504080012266
+    },
+    {
+      "cycle": 117,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.411048687001312
+    },
+    {
+      "cycle": 117,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.8015687600000092
+    },
+    {
+      "cycle": 118,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.7293880050001462
+    },
+    {
+      "cycle": 118,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.6074794260002818
+    },
+    {
+      "cycle": 118,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.6855249129985168
+    },
+    {
+      "cycle": 119,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 0.9543334680001863
+    },
+    {
+      "cycle": 119,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.283850187999633
+    },
+    {
+      "cycle": 119,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.086220589999357
+    },
+    {
+      "cycle": 120,
+      "role": "fresh-opposite-before-event",
+      "expected": "unknown",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.2796680339997692
+    },
+    {
+      "cycle": 120,
+      "role": "newest-after-event",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.8946041159997549
+    },
+    {
+      "cycle": 120,
+      "role": "prior-opposite-after-event",
+      "expected": "stale",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.6328231600000436
+    },
+    {
+      "cycle": 120,
+      "role": "fresh-same-byte-confirmation",
+      "expected": "current",
+      "status": "unknown",
+      "complete": false,
+      "reasons": [
+        "proof_read_budget"
+      ],
+      "scanned": 91,
+      "bytes_used": 4193784,
+      "seconds": 1.7884069369993085
+    }
+  ],
+  "admission_refusal": null,
+  "first_budget_limit": {
+    "cycle": 57,
+    "role": "newest-after-event",
+    "expected": "current",
+    "status": "unknown",
+    "complete": false,
+    "reasons": [
+      "proof_read_budget"
+    ],
+    "scanned": 61,
+    "bytes_used": 4193959,
+    "seconds": 0.43866588399941975
+  },
+  "timings_scope": "one descriptive functional probe; no isolated-SLA or paired-regression claim",
+  "canonical_cut_sequence": 374,
+  "accepted_source_observations": 127,
+  "elapsed_seconds": 507.53294121399995,
+  "source_digest_after": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "source_unchanged": true,
+  "status": "bounded_budget_limit",
+  "query_status_counts": {
+    "current": 59,
+    "unknown": 252,
+    "stale": 56
+  },
+  "query_reason_counts": {
+    "basis_closed_at_canonical_cut": 59,
+    "observed_source_editions_not_reconciled": 57,
+    "relevant_basis_changed": 56,
+    "proof_read_budget": 195
+  },
+  "max_query_bytes_used": 4194244,
+  "max_query_scanned": 121
+}

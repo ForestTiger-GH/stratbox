@@ -1,0 +1,372 @@
+{
+  "completed_samples": [
+    {
+      "case": "W03-sources-1",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-1-target-warmup-00.json",
+      "sha256": "2e7182d9393c931668629037f81989e1cc9307392c748ed976a572bb63ba97bb"
+    },
+    {
+      "case": "W01-small",
+      "outcome": "passed",
+      "path": "state-full-samples/W01-small-target-measured-04.json",
+      "sha256": "1ebd3e506963fd6ed06e03bf4621709e8aad85d1549df0d60112650d4dc872b5"
+    },
+    {
+      "case": "W03-sources-4000",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-4000-target-warmup-00.json",
+      "sha256": "66804278179d7bc492051eed9938e259c1521a2a52ce9e1bcf118f9b1305f57d"
+    },
+    {
+      "case": "W03-sources-100",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-100-target-measured-02.json",
+      "sha256": "59e55c51a20c3c9fbdd4df4eec3248e7d8ff211948b4f6693af8b1331ad9838f"
+    },
+    {
+      "case": "W03-sources-50",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-50-target-measured-02.json",
+      "sha256": "6991a7fe1dc833a2e16769a2c5d156d4fbfb9fdde9415077f1ed820ae4329010"
+    },
+    {
+      "case": "W03-sources-50",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-50-target-measured-03.json",
+      "sha256": "acc1379f23c09ba2310eb985adee40cb3b1b51867e072d22a955750946034541"
+    },
+    {
+      "case": "W02-ports-3",
+      "outcome": "passed",
+      "path": "state-full-samples/W02-ports-3-target-measured-05.json",
+      "sha256": "5230abe3da5ce31778a067d52ecc7a105f0cd84202c5a2143c5f0c882784fa9f"
+    },
+    {
+      "case": "W03-sources-4000",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-4000-target-measured-02.json",
+      "sha256": "10fa4d6e826d71fd39ce05038cbfcb80f34c598a86782e9a229d98ce24061ec0"
+    },
+    {
+      "case": "W03-sources-100",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-100-target-measured-04.json",
+      "sha256": "c681cf18c2a561c4ecbdad9ce7edac4a13abf4f22b47b7ee849622a3d91dda8d"
+    },
+    {
+      "case": "W03-sources-50",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-50-target-measured-04.json",
+      "sha256": "cc21caecaa8420ac95ff3b39620f0fcc3336595e8078fc8479213809e77d6851"
+    },
+    {
+      "case": "W02-ports-10",
+      "outcome": "passed",
+      "path": "state-full-samples/W02-ports-10-target-measured-04.json",
+      "sha256": "02e66ed53ce22dd7cf6553e527c4ab02f91a31cc5af730318c4d18a534202bae"
+    },
+    {
+      "case": "W03-sources-1000",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-1000-target-warmup-00.json",
+      "sha256": "88898119404d54fa4d45695e121614f028990a2b250e309e19a3c87844530c31"
+    },
+    {
+      "case": "W03-sources-4000",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-4000-target-measured-05.json",
+      "sha256": "980817bd4fdbc905034de5a2672587d47f05eb93deb1f8221b048f57685b0e8f"
+    },
+    {
+      "case": "W01-small",
+      "outcome": "passed",
+      "path": "state-full-samples/W01-small-target-measured-03.json",
+      "sha256": "2eeb2ddfbe47c66f1047ca3cf06b78c54caebb38066e45597fda155fa29f332c"
+    },
+    {
+      "case": "W03-sources-10",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-10-target-measured-02.json",
+      "sha256": "d073cd90c088d3af3120c91d738b30298f7d8a2bedd6c4c1128a348309a14867"
+    },
+    {
+      "case": "W02-ports-3",
+      "outcome": "passed",
+      "path": "state-full-samples/W02-ports-3-target-warmup-00.json",
+      "sha256": "67b2b378ba39e1b3cf33470ef71c7090f75fe45a4239b06f0ef391994af29e2d"
+    },
+    {
+      "case": "W03-sources-50",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-50-target-measured-05.json",
+      "sha256": "ebf47eb67064a2b83230650caf1e39bcce97fc1598c676946b07de1c459df522"
+    },
+    {
+      "case": "W03-sources-1000",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-1000-target-measured-01.json",
+      "sha256": "8cc4b9279f1d34febc22916a00fde75f64db262c297065ec3cf0fa262d2d9025"
+    },
+    {
+      "case": "W04-observations-15000",
+      "outcome": "passed",
+      "path": "state-full-samples/W04-observations-15000-target-warmup-00.json",
+      "sha256": "dd368319ca6fb55aa05cc6d6860e347a1c09724a8dc6cb4ad904f9b469d7a3fb"
+    },
+    {
+      "case": "W03-sources-1000",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-1000-target-measured-04.json",
+      "sha256": "a8e5525d665b677d8327a646d36114ed71abf93fdbbef3e5ba0dc35cd3255dcf"
+    },
+    {
+      "case": "W03-sources-10",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-10-target-measured-03.json",
+      "sha256": "42dbda0d8f1bda4307b21fcee4635f60541527c800d78b2455aa3aa46bfb1945"
+    },
+    {
+      "case": "W03-sources-1",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-1-target-measured-04.json",
+      "sha256": "e9b534dfcf4148f0bdd40b85761b070cceccdd19370cd43faf58541cb3560c05"
+    },
+    {
+      "case": "W04-observations-15000",
+      "outcome": "passed",
+      "path": "state-full-samples/W04-observations-15000-target-measured-05.json",
+      "sha256": "8220d40b5faa61fe76372873822a2a64c1f3dc80d2380d7cd5055fd658285885"
+    },
+    {
+      "case": "W03-sources-100",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-100-target-measured-03.json",
+      "sha256": "1daa11dbfb93f5ec7bd5ba7946dc1c362e4c02f1375dd968aaced576929b8b1a"
+    },
+    {
+      "case": "W03-sources-50",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-50-target-measured-01.json",
+      "sha256": "ee56cf51e09fadc5a0f63615e04208cf1421d53c61ef31b2fa1eb66ad7c5c0a8"
+    },
+    {
+      "case": "W03-sources-4000",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-4000-target-measured-01.json",
+      "sha256": "ea81378e54bc3371d936cdddfe3d950b959357acac263350196c2084787a5a3f"
+    },
+    {
+      "case": "W02-ports-3",
+      "outcome": "passed",
+      "path": "state-full-samples/W02-ports-3-target-measured-03.json",
+      "sha256": "736c4d5d8eb07180e6b028b984e2dd9c078e35b94b5e5fad6afdf2976652af60"
+    },
+    {
+      "case": "W01-small",
+      "outcome": "passed",
+      "path": "state-full-samples/W01-small-target-warmup-00.json",
+      "sha256": "ca3b0334c6b8cb70987987136934692e2da572dbead6d67b2dc295e85f8101e0"
+    },
+    {
+      "case": "W03-sources-1000",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-1000-target-measured-05.json",
+      "sha256": "c7155fbdd0b89b254436bdb92dff24ad904f18604aeaf1ec00f697bb6ce3eddc"
+    },
+    {
+      "case": "W01-small",
+      "outcome": "passed",
+      "path": "state-full-samples/W01-small-target-measured-01.json",
+      "sha256": "f9e6a6435a43830eeccd2115d856313360d737296959e3c707e780a718008d41"
+    },
+    {
+      "case": "W02-ports-10",
+      "outcome": "passed",
+      "path": "state-full-samples/W02-ports-10-target-measured-05.json",
+      "sha256": "85bedd5661973ff47ea69f6740e0e9aac60e06084dc9722d6501cf0286632b5c"
+    },
+    {
+      "case": "W03-sources-1000",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-1000-target-measured-03.json",
+      "sha256": "f2370ac95784a3c0600784760f21506bc11a301450ae8f8c41a05d892addcfb7"
+    },
+    {
+      "case": "W03-sources-1",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-1-target-measured-02.json",
+      "sha256": "e284b3e53d100ced6ce6bcf22c55313a4b450b82253d5a2677e03ed7490d306a"
+    },
+    {
+      "case": "W03-sources-4000",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-4000-target-measured-03.json",
+      "sha256": "dc9596182b506966a8f1623330fe20b1c150494db91a1ac3e080768238326902"
+    },
+    {
+      "case": "W03-sources-10",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-10-target-warmup-00.json",
+      "sha256": "a46b45dfd9ea20bec663d71c1c4862d6dfad7433a26cdff38d5222bb0069b5d7"
+    },
+    {
+      "case": "W03-sources-10",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-10-target-measured-05.json",
+      "sha256": "acfe72e0813a4813ce4ccc2b4c11f112d848320012e956dcb8c2ad28b94d5abe"
+    },
+    {
+      "case": "W03-sources-1",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-1-target-measured-05.json",
+      "sha256": "8977e1025399746b34f747e194d6da167056cc6306791a98721ef3f824eb442b"
+    },
+    {
+      "case": "W03-sources-10",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-10-target-measured-04.json",
+      "sha256": "6bec5b517b5f497d36ccd6601b319cb6c4cb8b02bbb2bd44ed2b2f24fb71e5eb"
+    },
+    {
+      "case": "W03-sources-100",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-100-target-warmup-00.json",
+      "sha256": "1fc30da3ecbaf94ebff7fce620b87956893d033a21c7ab5d60a2f34a9793e0e1"
+    },
+    {
+      "case": "W02-ports-10",
+      "outcome": "passed",
+      "path": "state-full-samples/W02-ports-10-target-warmup-00.json",
+      "sha256": "c511c8b0031c6556042f41af350ad7f32b92c2b2b23d251aef80f087ecc3a8a6"
+    },
+    {
+      "case": "W02-ports-10",
+      "outcome": "passed",
+      "path": "state-full-samples/W02-ports-10-target-measured-01.json",
+      "sha256": "a60b3d37b3acd84f02eb5f45b18d4398bd7164651dd2b9630c14f657b11db612"
+    },
+    {
+      "case": "W03-sources-100",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-100-target-measured-01.json",
+      "sha256": "de2662f97618546299c8593febfde76c95b984e3f9afc587cb563088c242361e"
+    },
+    {
+      "case": "W02-ports-3",
+      "outcome": "passed",
+      "path": "state-full-samples/W02-ports-3-target-measured-01.json",
+      "sha256": "23562269936955e6c4d18a65556f3952c3a7d1de46cb61e4b91565caeba59638"
+    },
+    {
+      "case": "W01-small",
+      "outcome": "passed",
+      "path": "state-full-samples/W01-small-target-measured-02.json",
+      "sha256": "cd433cd323426336f3bfad715168102b638909ece63d1e6a283fa1e93f7e4f76"
+    },
+    {
+      "case": "W02-ports-10",
+      "outcome": "passed",
+      "path": "state-full-samples/W02-ports-10-target-measured-03.json",
+      "sha256": "31b82bfdaa29a73dfde18af3acc07ec8aa29242ccdf7cc2f9c167ec82df82039"
+    },
+    {
+      "case": "W04-observations-15000",
+      "outcome": "passed",
+      "path": "state-full-samples/W04-observations-15000-target-measured-04.json",
+      "sha256": "843dda6c695d6663ccd4f79714619f35bbc70406c3e9b675eb5ef6e92ebe51a7"
+    },
+    {
+      "case": "W03-sources-1000",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-1000-target-measured-02.json",
+      "sha256": "8be33fbdef65e01bb5d73da1302cad0415d8bb5144b02511e086ced85d90d9af"
+    },
+    {
+      "case": "W03-sources-10",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-10-target-measured-01.json",
+      "sha256": "a104b0086b67f4b754479d22baa5b5e22563be177878f108334927f83ead89d3"
+    },
+    {
+      "case": "W03-sources-4000",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-4000-target-measured-04.json",
+      "sha256": "603cb3aa25a74ac2aff732a2d5bdbd12e805b831ba74dc7d734ce93239a7e87e"
+    },
+    {
+      "case": "W02-ports-10",
+      "outcome": "passed",
+      "path": "state-full-samples/W02-ports-10-target-measured-02.json",
+      "sha256": "de67acd47844d3a4227a402b56d2dbf1a6907b2b06caecf7fc81c793387b8810"
+    },
+    {
+      "case": "W04-observations-15000",
+      "outcome": "passed",
+      "path": "state-full-samples/W04-observations-15000-target-measured-01.json",
+      "sha256": "b61ee0bc02badcb6bc18c57632316cf17e7013c8290a27b24040f0181783a9a6"
+    },
+    {
+      "case": "W03-sources-100",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-100-target-measured-05.json",
+      "sha256": "2f6355abed2264497be7ce9ff6ce7b9663ef170cee4b202fdc0563eef4a3a65f"
+    },
+    {
+      "case": "W03-sources-50",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-50-target-warmup-00.json",
+      "sha256": "c3a4e26e93f2403575bc257ac039030c6b96a321933cf3096bdf2161d992f7d6"
+    },
+    {
+      "case": "W02-ports-3",
+      "outcome": "passed",
+      "path": "state-full-samples/W02-ports-3-target-measured-04.json",
+      "sha256": "f177338b35d0878fd83ef1f9e990dee2a9e2d9ce60e7ecd50316bd3b6ab95df9"
+    },
+    {
+      "case": "W01-small",
+      "outcome": "passed",
+      "path": "state-full-samples/W01-small-target-measured-05.json",
+      "sha256": "779aa2fdbdda5e5225cb0b2b7443c6c2f2fb7239831c1e3bf3f2ede06f0ba9e2"
+    },
+    {
+      "case": "W02-ports-3",
+      "outcome": "passed",
+      "path": "state-full-samples/W02-ports-3-target-measured-02.json",
+      "sha256": "72125cd2691ee25a2354a956c8cd6b409fc6d988c335c1be480e0ef2027c00fd"
+    },
+    {
+      "case": "W03-sources-1",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-1-target-measured-03.json",
+      "sha256": "0c863708c77ff26fe41b2c26ceba2053826faf96ac368b5b7cae84b7d2fe1cc4"
+    },
+    {
+      "case": "W04-observations-15000",
+      "outcome": "passed",
+      "path": "state-full-samples/W04-observations-15000-target-measured-03.json",
+      "sha256": "07dc1198d3998af74729f6baaf64eadf999810de0ac8b61cd6caa4883cb44ced"
+    },
+    {
+      "case": "W04-observations-15000",
+      "outcome": "passed",
+      "path": "state-full-samples/W04-observations-15000-target-measured-02.json",
+      "sha256": "070b26d6cb4d31674767e9e10b1a091438a46a06def31b4f2d8dedbb900abb93"
+    },
+    {
+      "case": "W03-sources-1",
+      "outcome": "passed",
+      "path": "state-full-samples/W03-sources-1-target-measured-01.json",
+      "sha256": "714b985feeab18d498bbc1daf55c1ef28a380c3117b7dcde0cde216ef2f749a2"
+    }
+  ],
+  "counts": {
+    "passed": 60
+  },
+  "final_qualification": false,
+  "reason": "Root paused remaining retained workers before batching confirmed coordinator cancellation and derived-metadata fixes. Completed raw samples remain exact prior-source observations; no complete67-sample result is claimed. Functional full regression takes priority before further costly captures.",
+  "recorded_at": "2026-12-01T19:53:41.683397+00:00",
+  "source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "status": "intentional_development_interruption"
+}

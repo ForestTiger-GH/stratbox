@@ -1,0 +1,61 @@
+{
+  "build_identity": "stratbox:0.32.0:ac4c59bed35401788041eb18fdd75ab89bf1bed6c29bb3d3ab6cafe41d85a118",
+  "checks": {
+    "actual_named_operands_applicable": true,
+    "actual_standard_sdk_formula_succeeded": true,
+    "caller_flags_grant_no_scientific_or_publisher_claim": true,
+    "canonical_accepted_occurrence_and_body": true,
+    "declared_two_components_bound_once": true,
+    "exact_decimal_sum_under_caller_precision3": true,
+    "exact_output_grain_unit_and_status": true,
+    "generic_aggregation_not_qualified_without_disjoint_proof": true,
+    "source_and_harness_unchanged": true
+  },
+  "limits": [
+    "Finite synthetic named-component addition; the exact two input metrics and expression define this arithmetic purpose.",
+    "No claim of economic disjointness, closed publisher membership or generic aggregation competence.",
+    "Caller complete/scientific/disjoint labels establish no accepted scientific qualification.",
+    "No timing distribution, resource-scale or historical publisher claim."
+  ],
+  "observations": {
+    "accepted_claims": 0,
+    "accepted_use": {
+      "accepted_value_id": "aa75731ff076f95a8708816f9a96731b71cd897cd9ab3efd74c41aa1e06c74c8",
+      "stream_id": "9a1574ac38604be0b90824099bf8a320",
+      "value_identity": "1b62b016d75acd71b0eacfe6c1d37792c80ccc9abccbe8fbff55bea9308c654a"
+    },
+    "actual_value": "1000000000000000000000002.0003",
+    "diagnostic_codes": [],
+    "expected_value": "1000000000000000000000002.0003",
+    "expression": "a + b",
+    "generic_aggregate_finding_codes": [
+      "qualification.definition_identity_mismatch",
+      "qualification.metric_mismatch",
+      "qualification.disjoint_coverage_proof_required"
+    ],
+    "generic_aggregate_outcome": "fail",
+    "input_value_statuses": [
+      "reported",
+      "reported"
+    ],
+    "input_values": [
+      "1000000000000000000000000.0001",
+      "2.0002"
+    ],
+    "measure_kind": "stock",
+    "operand_metrics": [
+      "component.a",
+      "component.b"
+    ],
+    "outcome": "succeeded",
+    "unit": "RUB"
+  },
+  "python": "3.12.14",
+  "recorded_at": "2026-12-01T21:39:50.404436+00:00",
+  "schema": "stratbox.wave-iv-named-formula-probe/1",
+  "script_file": "probe_named_formula.py",
+  "script_sha256": "6e96dbea32c99ce351bbd6333a7671b9e9630b7d2054192728b78ad743c166b3",
+  "source_after_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "status": "passed"
+}

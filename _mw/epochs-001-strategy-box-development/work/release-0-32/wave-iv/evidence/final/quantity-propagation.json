@@ -1,0 +1,57 @@
+{
+  "build_identity": "stratbox:0.32.0:ac4c59bed35401788041eb18fdd75ab89bf1bed6c29bb3d3ab6cafe41d85a118",
+  "finding": "The current operand reader prefers measure_kind over quantity_kind. A stale secondary alias is distinct from a wrong primary semantic reading.",
+  "limits": [
+    "Controlled explicit alias inputs; this report records actual standard-command and canonical outputs.",
+    "No accepted scientific qualification was requested or inferred from caller summaries."
+  ],
+  "observations": [
+    {
+      "accepted_claims": 0,
+      "accepted_use": {
+        "accepted_value_id": "c0fe23a4fd7a8a05125bd914118532d31bc2627858c0c03a0f06fbf0f57546d9",
+        "stream_id": "9a1574ac38604be0b90824099bf8a320",
+        "value_identity": "9cedccb092e159195afe2f43d6f24436339bbb2e49da5f71a9d47036f47a619f"
+      },
+      "action": "command.calculate.change",
+      "canonical_body_equal": true,
+      "contradictory_aliases": false,
+      "diagnostic_codes": [],
+      "measure_kind": "net_change",
+      "outcome": "succeeded",
+      "quantity_kind": "net_change",
+      "scale": "1",
+      "semantic_reader_quantity_kind": "net_change",
+      "unit": "RUB",
+      "value": "0.0002"
+    },
+    {
+      "accepted_claims": 0,
+      "accepted_use": {
+        "accepted_value_id": "e0a699119dd9293b99cc57106653f76d99cd5a4f3ca30a4e21021125685ddc99",
+        "stream_id": "9a1574ac38604be0b90824099bf8a320",
+        "value_identity": "352d062c69a83f1c0c6a317d3ad9da9f24c33ccf123070e42a85284169830767"
+      },
+      "action": "command.calculate.index",
+      "canonical_body_equal": true,
+      "contradictory_aliases": false,
+      "diagnostic_codes": [],
+      "measure_kind": "rate",
+      "outcome": "succeeded",
+      "quantity_kind": "rate",
+      "scale": "1",
+      "semantic_reader_quantity_kind": "rate",
+      "unit": "percent",
+      "value": "5.2500"
+    }
+  ],
+  "python": "3.12.14",
+  "recorded_at": "2026-12-01T21:39:50.404436+00:00",
+  "schema": "stratbox.wave-iv-quantity-propagation-probe/1",
+  "script_file": "probe_named_formula.py",
+  "script_sha256": "6e96dbea32c99ce351bbd6333a7671b9e9630b7d2054192728b78ad743c166b3",
+  "source_after_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "source_unchanged": true,
+  "status": "no_quantity_alias_conflict_observed"
+}

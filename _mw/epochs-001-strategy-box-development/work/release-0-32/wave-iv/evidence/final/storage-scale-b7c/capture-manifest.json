@@ -1,0 +1,27 @@
+{
+  "files_sha256": {
+    "lifecycle-basis-50-trace-frontier-final.json": "98684f2a12db9aefba328a3e0fb546c27463bb4be8a7cc1bca993b497ff41072",
+    "lifecycle-evidence-frontier-final.json": "72bd32d658ff99daf01400a545202e33dcb74d624255c2f3a1de482d7f64c8c1",
+    "lifecycle-evidence-frontier-reviewed-summary.json": "138ef3b0e6ef9509dd63f5ad83e267738935cb1fe4cc2a888b27e9a6f98a405d",
+    "p11-current-reverse-frontier-final.json": "3760a98033ffb92a2dd4735950d1de5d6bb06cb3cace298d60d2af855200060b",
+    "samples/basis-1.json": "c17281eacdd6bcc1da6bd646c2595b33033a3ec69f5f6fb2d6c6bc6738050952",
+    "samples/basis-1000.json": "e84143ea68872fdbf86623c42b4b7243c0dbbfda74105f20d2ae5ad173b577f5",
+    "samples/basis-4000.json": "c818b612e0345c00428fcf23af0405dce05c8bd730e94667e69b567d1751a631",
+    "samples/basis-50.json": "0f6cafe27935f6640866147263eab7b0e74322bf706a2a158435dd27be32cbac",
+    "samples/cold-1000.json": "0fc010da90186cb6b4bb31e3a24d2e0c0b7faddb6fbcc46a6f50482e620dd902",
+    "samples/cold-10000.json": "d3d36cf4d2ceec6cc939eb313777b9cfd2d9cfed12a46c46e457b06d8e3084ed",
+    "samples/cycles-120.json": "b2b131f38fae7e6abaa92791d9c70db38983361aa7d8c8594d49ccdb0428cb62",
+    "samples/depth-10.json": "9d4228fec022cc01ee5e877983fdd82b7329ce4a11b656218f98d08db7765abb",
+    "samples/depth-100.json": "4860f3cd3750466c539c5537045b399b93120afc8ef1981851d3cc0d6a9569bd",
+    "samples/depth-1000.json": "fc7632e708bf5126592fbdca691020358b3712e0d855a227f35fbaf6b7770b0b",
+    "samples/diamond-4.json": "e7274e3c7dfcfd90f8ed53fab60a760180909ce03d25f9788074c190f51bd804",
+    "samples/fanout-100.json": "c76618c0351979990d7272675ece00976868081cfe69bf2cbab5d445608068ca",
+    "samples/fanout-1000.json": "3acad8ac6059b0d3854c7baa48e99120c72e501103737c41b68a943ca3fdda3e",
+    "samples/fanout-10000.json": "c8be2d14cfb2b591f1f4aa0f0b368a61bea60ef28ac9a86eef6fdcd1826feff9",
+    "samples/quota-recovery-1.json": "374882109c9db7d3ba8d6d52202afd2cd15b5f0fbb3f00cc3c9dbe0da4add17e"
+  },
+  "schema": "stratbox.wave-iv-native-storage-capture/1",
+  "scope": "15 single-iteration native storage cases, cold point-query supplement and one traced50-use sample. Fanout10000 is bounded10000/10001 continuation_limit, not complete.",
+  "source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "status": "native_structural_assertions_passed"
+}

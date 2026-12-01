@@ -1,0 +1,199 @@
+{
+  "family": "fanout",
+  "implementation_identity": "stratbox:0.32.0:a7cd60b346d609c0ed680ac57ea771069e7642059d94d1a457bf1fb03df5ba13",
+  "measurement": {
+    "comparison": "unpaired_new_feature_structural_probe",
+    "measured_iterations": 1,
+    "peak_rss_kib": 56624,
+    "rss_before_kib": 20972,
+    "seconds": 11.803285149000658,
+    "tracemalloc_enabled": false,
+    "tracemalloc_peak_bytes": null,
+    "warmups": 0
+  },
+  "python": "3.12.14",
+  "result": {
+    "bounded_continuation": {
+      "expected": 1001,
+      "found": 1001,
+      "outcome": "complete",
+      "pages": [
+        {
+          "bytes_used": 68840,
+          "complete": false,
+          "cursor_bytes": 22405,
+          "members": 128,
+          "reason": "work_limit",
+          "scanned": 1001,
+          "seconds": 0.036946859999261505
+        },
+        {
+          "bytes_used": 61047,
+          "complete": false,
+          "cursor_bytes": 20529,
+          "members": 128,
+          "reason": "work_limit",
+          "scanned": 0,
+          "seconds": 0.019405273999836936
+        },
+        {
+          "bytes_used": 61047,
+          "complete": false,
+          "cursor_bytes": 18653,
+          "members": 128,
+          "reason": "work_limit",
+          "scanned": 0,
+          "seconds": 0.010682402000384172
+        },
+        {
+          "bytes_used": 61047,
+          "complete": false,
+          "cursor_bytes": 16773,
+          "members": 128,
+          "reason": "work_limit",
+          "scanned": 0,
+          "seconds": 0.010994643000231008
+        },
+        {
+          "bytes_used": 61047,
+          "complete": false,
+          "cursor_bytes": 14897,
+          "members": 128,
+          "reason": "work_limit",
+          "scanned": 0,
+          "seconds": 0.011651302000245778
+        },
+        {
+          "bytes_used": 61047,
+          "complete": false,
+          "cursor_bytes": 13021,
+          "members": 128,
+          "reason": "work_limit",
+          "scanned": 0,
+          "seconds": 0.01138201600042521
+        },
+        {
+          "bytes_used": 61047,
+          "complete": false,
+          "cursor_bytes": 11141,
+          "members": 128,
+          "reason": "work_limit",
+          "scanned": 0,
+          "seconds": 0.010586107999188243
+        },
+        {
+          "bytes_used": 52146,
+          "complete": true,
+          "cursor_bytes": 0,
+          "members": 105,
+          "reason": "",
+          "scanned": 0,
+          "seconds": 0.036022145000060846
+        }
+      ],
+      "proof_and_result_bytes": 487268,
+      "scanned": 1001
+    },
+    "family": "fanout",
+    "full": {
+      "expected": 1001,
+      "found": 1001,
+      "outcome": "complete",
+      "pages": [
+        {
+          "bytes_used": 406691,
+          "complete": true,
+          "cursor_bytes": 0,
+          "members": 1001,
+          "reason": "",
+          "scanned": 1001,
+          "seconds": 0.14209562199994252
+        }
+      ],
+      "proof_and_result_bytes": 406691,
+      "scanned": 1001
+    },
+    "metrics": {
+      "canonical": {
+        "acceptance_groups": 1002,
+        "acceptance_groups_retired": 0,
+        "accepted_uses": 1002,
+        "accepted_uses_retired": 0,
+        "accepted_uses_total": 1002,
+        "authority_rows": 4,
+        "basis_uses": 2006,
+        "bytes": 902249,
+        "changes": 1,
+        "edges": 1000,
+        "ledger_bytes": 7319552,
+        "max_acceptance_groups": 20000,
+        "max_accepted_uses": 20000,
+        "max_authority_rows": 1000000,
+        "max_basis_uses": 1000000,
+        "max_bytes": 134217728,
+        "max_changes": 100000,
+        "max_edges": 100000,
+        "max_ledger_bytes": 536870912,
+        "max_object_bytes": 67108864,
+        "max_objects": 150000,
+        "max_objects_bytes": 536870912,
+        "max_payload_validation_bytes": 4294967296,
+        "max_records": 100000,
+        "max_value_bytes": 536870912,
+        "object_bytes": 3120137,
+        "objects": 4035,
+        "pending_projection_bytes": 0,
+        "pending_projection_records": 0,
+        "projection_backlog": 0,
+        "projection_binding_status": "unavailable",
+        "projection_reservation_bytes": 0,
+        "projection_reservation_records": 0,
+        "proof_plan_bytes": 4353053,
+        "proof_plan_entries": 1020,
+        "proof_plan_max_bytes": 16777216,
+        "proof_plan_max_entries": 1024,
+        "proof_plan_max_objects": 4096,
+        "proof_plan_objects": 1020,
+        "records": 1015,
+        "reserved_acceptance_groups": 0,
+        "reserved_accepted_uses": 0,
+        "reserved_authority_rows": 0,
+        "reserved_basis_uses": 0,
+        "reserved_bytes": 0,
+        "reserved_edges": 0,
+        "reserved_ledger_bytes": 0,
+        "reserved_object_bytes": 0,
+        "reserved_objects": 0,
+        "reserved_projection_bytes": 0,
+        "reserved_projection_records": 0,
+        "reserved_records": 0,
+        "settlement_reserve_bytes": 0,
+        "settlement_reserve_records": 0,
+        "work_reservations": 0
+      },
+      "largest_fact_bytes": 1626,
+      "ledger_pages": 1787,
+      "page_size": 4096,
+      "sql_rows": {
+        "acceptance_groups": 1002,
+        "accepted_uses": 1002,
+        "authority": 4,
+        "basis_uses": 2006,
+        "change_observations": 1,
+        "edges": 1000,
+        "facts": 1015,
+        "roots": 5019
+      }
+    },
+    "setup_seconds": 9.962109314999907,
+    "size": 1000
+  },
+  "schema": "stratbox.lifecycle-evidence-benchmark/1",
+  "scope": "Synthetic SDK-qualified seed and change; claimless trusted-writer canonical graph nodes. No publisher science or external effect.",
+  "script_sha256": "6e503de9ea39fd6dfa2a79a758d30d471e4712ef559059ee272c0224dac6442e",
+  "size": 1000,
+  "source_digest": "ff0ee1651caa4a6f0cebad7ee0ac4ab1ebabc5b92358fed5d8ce191bd7383b4d",
+  "source_state_projection": "explicitly_disabled_canonical_owner_probe",
+  "status": "passed",
+  "version": "0.32.0"
+}

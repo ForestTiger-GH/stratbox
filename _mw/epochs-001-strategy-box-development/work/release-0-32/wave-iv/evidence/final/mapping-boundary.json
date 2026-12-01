@@ -1,0 +1,47 @@
+{
+  "assessment_script_sha256": "54cf8902d8f02c0ee392ad9efedd55304fcc700c1f2c460fb2c24734785b8e2b",
+  "build_identity": "stratbox:0.32.0:f77b671e994ee1bd64775250ce1df87c3622d1f159a9473ffa35c5aefa87ed65",
+  "checks": {
+    "actual_million_mapping_rows": true,
+    "exact_final_executable_tree": true,
+    "exact_final_package": true,
+    "no_basis_edge_or_authority_rows": true,
+    "no_journal_fact_or_acceptance": true,
+    "no_pending_or_reserved_obligation": true,
+    "no_projection_cursor_advance": true,
+    "no_scientific_index_rows": true,
+    "no_worker_invocation": true,
+    "original_object_limit_unchanged": true,
+    "specific_expected_admission_boundary": true
+  },
+  "limits": {
+    "max_plan_bytes": 1073741824,
+    "max_retained_bytes": 1073741824,
+    "plan_nodes": 10000,
+    "plan_objects": 1000000
+  },
+  "native_code": "admission.plan_objects",
+  "native_outcome": "failed",
+  "native_report": {
+    "path": "evidence/final/mapping-million-refusal.json",
+    "sha256": "a036417e053967f7fd92e242c83089c9e34aa963e1e13afdc4180b3ab2cc1671"
+  },
+  "observations": {
+    "actual_input_rows": 1000000,
+    "allocation_tracking": false,
+    "elapsed_seconds": 82.61273687100038,
+    "peak_rss_bytes": 1281208320,
+    "worker_calls": 0
+  },
+  "qualification": "Expected typed refusal before execution/acceptance; the million-row mapping workload did not succeed.",
+  "reproduction_harness_sha256": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+  "schema": "stratbox.wave-iv-mapping-boundary/1",
+  "scope": [
+    "The unchanged native worker attempted the real million-row mapping fixture and retained its failed attempted-positive outcome verbatim.",
+    "This separate negative assessment verifies the specific finite admission boundary and absence of scientific partial state.",
+    "Caller-side fixture construction and process RSS remain measured separately from logical runtime limits; no hard process-RSS ceiling is claimed.",
+    "No speedup, successful mapping support, publisher science or equivalence with the successful numerical-array route is claimed."
+  ],
+  "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "status": "passed"
+}

@@ -1,0 +1,463 @@
+{
+  "changed_files": [
+    {
+      "changed_function_asts": [
+        {
+          "final_ast_sha256": "24ff5e35616b265d2d32aa3780a898971eae3d5857ffa0e884fff9a54d33ad29",
+          "name": "Coordinator",
+          "original_ast_sha256": "40f75393a4b8be3a051f921a463fb615556aba89e06f7b955c680cd4b8735f93"
+        },
+        {
+          "final_ast_sha256": "bf475f39a2a9fac0143ed898988a51ed2b183f937f360dddff99b75991d51130",
+          "name": "Coordinator._coordinate",
+          "original_ast_sha256": "addcafdfe9b3180bcf72ad6edd078387e86c60f2a92beae1f01be027b624c815"
+        }
+      ],
+      "final_sha256": "8b9398e9b094252c32e1decd3a50c26d491e613e87ddc509d39a424e06e39c52",
+      "impact_review": "The same successful knowledge-cut read now occurs outside the condition lock and inside the existing failure handling, before the existing cancellation rechecks. These fixtures have no cancellation or injected cut-read failure; the same captured cut is assigned before work selection. Completion, method/data basis, ancestry and byte/fact bounds are unchanged. Thread scheduling/timings/RSS are expressly not transferred.",
+      "original_sha256": "a8f3740279f132d62d29661124744acb7bfe9e4209880ef80ee18550862caa06",
+      "path": "src/stratbox/core/execution/coordinator/engine.py"
+    },
+    {
+      "final_sha256": "8a153c4675b96e3c3de82d9667bc7f2c45dfb01018335dd5309b74c3e69fa210",
+      "impact_review": "Documentation only; no executable path or artifact schema changes.",
+      "original_sha256": "082e555ae86bdd154383944335202a126efb6694f1c2dd290c289d6aa677f925",
+      "path": "src/stratbox/core/storage/evidence/README.md"
+    },
+    {
+      "changed_function_asts": [
+        {
+          "final_ast_sha256": "943d5b319638c0dbd8141db3f3b4137a4be8ac1582b20a9db08cd9dc2a7603bf",
+          "name": "LifecycleJournal",
+          "original_ast_sha256": "e7aafa6c77dc310ebecd225ccff79e3672e8083946176c12854709ec2d61be02"
+        },
+        {
+          "final_ast_sha256": "4951394488f65f93af8865d42957ae1fe203f4a76ecf06d4ba59f74e68c3732d",
+          "name": "LifecycleJournal._change_record",
+          "original_ast_sha256": "7c924cc6197097401914ff451b19923212801fbc12a42a829ff969bba20da9c8"
+        },
+        {
+          "final_ast_sha256": "7473c166911f5137ebf62766b24b4d8f0cc12ad22972e8f051742af83a2fa096",
+          "name": "LifecycleJournal.currentness",
+          "original_ast_sha256": "505cafef0eb395487b9d0d260c4047017b3b8eb9fe8a59912fd04388e9990ce7"
+        },
+        {
+          "final_ast_sha256": "9c25811f471546102a7d69c2b4f76672aa2c0ee1e72dcfc27d503d151425fc8e",
+          "name": "LifecycleJournal.observe_change",
+          "original_ast_sha256": "1b4942cc10cea05f00ff63c1e27c5d3a256e887d733e65cc693cc04ba5cc187f"
+        },
+        {
+          "final_ast_sha256": "50dd22f332a5ceafb45f7c6881a7f78205b4e9487611142d5e63d8b73ab55193",
+          "name": "_ReadBudget",
+          "original_ast_sha256": "07800b645eac614bd6102041702ce48077aa67ccecc5b2b8c773b5c741c271ab"
+        },
+        {
+          "final_ast_sha256": "45bd8c9ed27a579a2e803851f5d3365b9ba65692b00ce168fbff95e9198f8cd3",
+          "name": "_ReadBudget.__init__",
+          "original_ast_sha256": "ff8082d115f7c1ea34cd143ae9b17362f07337629c8ccd657263f2cc3d66b33e"
+        }
+      ],
+      "final_sha256": "5297c0a8b03d27720109883a2e6158e47540160ed807507907388fc075b0cea2",
+      "impact_review": "Only the source-asset change/currentness branch and its read-budget clock cache change. The structural/P10 cases create no source_asset basis or lifecycle change; P09 explicitly requests no currentness or qualification reliance. _ReadBudget gains an empty dictionary; proof-byte accounting, canonical formats and acceptance/structural execution remain unchanged. No timing or RSS transfer.",
+      "original_sha256": "e99d0918678c6c66630a613ba85de4ef77a8602913a78b0ca5870ca10966f13d",
+      "path": "src/stratbox/core/storage/evidence/lifecycle.py"
+    },
+    {
+      "changed_function_asts": [
+        {
+          "final_ast_sha256": "0cb22fa49754502f09f6ddf52815ab2653f9acac47470800db36ee78d652f57e",
+          "name": "SourceChangeWitness",
+          "original_ast_sha256": null
+        },
+        {
+          "final_ast_sha256": null,
+          "name": "observed_asset_editions",
+          "original_ast_sha256": "96a187d2eda5b010a106705be4132457f9f99aaf9a2728eae628668375fc2c0c"
+        },
+        {
+          "final_ast_sha256": "4c0aedf278062019f1c5174bcc81e8ca6907a84dae03f36f4557ee9490cd8522",
+          "name": "observed_asset_frontier",
+          "original_ast_sha256": null
+        },
+        {
+          "final_ast_sha256": "340cb69b952b5e53003da13f036d90cd77c9af857dabd9c3ef1c7a2851e7a64e",
+          "name": "verify_asset_change",
+          "original_ast_sha256": "e95263de638ad4dd38115a17b22d634943e252792ca47e0f041f3aa40b5e8fe1"
+        }
+      ],
+      "final_sha256": "e9935017458e2781c706e6701f5ffc3fe6a3bc3d0781cca98bdc1e2806e5b051",
+      "impact_review": "Source-only witness/frontier helpers change. No transferred fixture invokes source_change, observe_change or source-asset currentness; no source_asset use is emitted for their scalar controls, unattributed originals or synthetic unqualified datasets.",
+      "original_sha256": "66921aca15397227b10facbda0044af32c260e457736d21c754eb1e312b9f84a",
+      "path": "src/stratbox/core/storage/evidence/source_changes.py"
+    },
+    {
+      "changed_function_asts": [
+        {
+          "final_ast_sha256": "79104a4a6fa550507aedf916523869adb3602284eb0dc4875825b87bbaea8678",
+          "name": "_qualified_derived",
+          "original_ast_sha256": "376bc4a533f903ccf4f7927841e3180a586f0e566c44d0250febe7759f232ef9"
+        }
+      ],
+      "final_sha256": "814a06cfdec1639ab846cc6c0b458c3c71290a6760834726fb7a932171cca8cf",
+      "impact_review": "Only _qualified_derived quantity/row metadata normalization changes. P08 uses its authored scalar increment/echo, P09 only fetch/retention/processing, and P10 only select/view/render/retention; none invokes calculation commands or _qualified_derived.",
+      "original_sha256": "00cc857596fe9df216887634c030953932c3e15e7d15321c23e286c5d1bd2239",
+      "path": "src/stratbox/shared/data/datasets/calculations.py"
+    },
+    {
+      "changed_function_asts": [
+        {
+          "final_ast_sha256": "712228c92af6f22af6331c1f1b2d2741a14972af2de76b2dc879c256e00ef482",
+          "name": "test_fresh_same_byte_reversion_requires_its_own_observation_reconciliation",
+          "original_ast_sha256": null
+        },
+        {
+          "final_ast_sha256": "3ea3ded77f587b15ab2b7f5776fb07bed9214753c79722db553718309ed3a2c8",
+          "name": "test_replaying_an_old_transition_cannot_overwrite_a_newer_observed_head",
+          "original_ast_sha256": null
+        }
+      ],
+      "final_sha256": "e0dab92b0d0f1ce0d28ca7057f0b38dbaf6d4f68a2f1d6f0bffe9dcb7a180b90",
+      "impact_review": "Adds source-frontier regression coverage. The scale fixtures and their assertions are unchanged.",
+      "original_sha256": "206cd2e3c93ee52adc8681411997339bca822e2a1feeb8fded09d0fb5fd77431",
+      "path": "tests/core_target/lifecycle/test_source_change_evidence.py"
+    },
+    {
+      "changed_function_asts": [
+        {
+          "final_ast_sha256": "6f1ece8ebed662bd7b0a4ac322a1bb3bf3c9f6cd682a1e1555288dee72fbe532",
+          "name": "test_delayed_cut_read_leaves_cancellation_responsive_and_never_starts_work",
+          "original_ast_sha256": null
+        },
+        {
+          "final_ast_sha256": "bfad87b4f443167912cedb852a429e6f953d04c3e2b9675ffdea1aac47c42d6f",
+          "name": "test_delayed_cut_read_leaves_cancellation_responsive_and_never_starts_work.DelayedCut",
+          "original_ast_sha256": null
+        },
+        {
+          "final_ast_sha256": "0fce86a8f26eed503d0ada5e2c86935cae75fcc14f5cbc10a30f28687bc2e2dc",
+          "name": "test_delayed_cut_read_leaves_cancellation_responsive_and_never_starts_work.DelayedCut.knowledge_cut",
+          "original_ast_sha256": null
+        },
+        {
+          "final_ast_sha256": "c23c3f5fae898fe9bbbdfaa7955e16fa8dbbeb889afb414314587729969b24ea",
+          "name": "test_delayed_cut_read_leaves_cancellation_responsive_and_never_starts_work.cancel",
+          "original_ast_sha256": null
+        }
+      ],
+      "final_sha256": "716249510927ff2efe764b18c403ecd86abeb57cee930abccb2ccb8a868c905d",
+      "impact_review": "Adds deterministic cut-read failure and cancellation regressions; no scale fixture or assertion changes.",
+      "original_sha256": "9aca5a807d0ed9dcd0353fbebb4cd8df8e468ca58591eafb9b2180bd617532f8",
+      "path": "tests/core_target/test_logical_basis_cut.py"
+    },
+    {
+      "changed_function_asts": [
+        {
+          "final_ast_sha256": "a29d9ef3adc569bc62858f3ef4dbd43833ba57b5ec386e4843642696ba08f2fc",
+          "name": "_dataset",
+          "original_ast_sha256": null
+        },
+        {
+          "final_ast_sha256": "a8c6f0ec107d7d2137c26216862413a2c2dc74bc3e1badf922ea5081dad8039e",
+          "name": "test_heterogeneous_change_rows_have_no_single_global_quantity_unit_or_period_kind",
+          "original_ast_sha256": null
+        },
+        {
+          "final_ast_sha256": "70997aac4c7d30aa494ba7598cc9ff13c17658a946daca2cb0351d18b7806688",
+          "name": "test_period_flow_replaces_cumulative_dataset_defaults",
+          "original_ast_sha256": null
+        },
+        {
+          "final_ast_sha256": "7a315c0ba518f79b3adf5625a08ab10229de0b7881ab5a06fe5a25eeff3cba7e",
+          "name": "test_standard_calculation_and_canonical_body_keep_output_quantity_consistent",
+          "original_ast_sha256": null
+        }
+      ],
+      "final_sha256": "306fd67ec8b5943fb8dc54a18f21343477c0c62588b9285ca9f9428f773a8fae",
+      "impact_review": "Adds calculation quantity-output coverage; scale cases call no calculation adapter.",
+      "original_sha256": null,
+      "path": "tests/integration/standard_routes/test_calculation_quantity_outputs.py"
+    }
+  ],
+  "decision": "Reviewed exact file and function changes, all 14 native file hashes, the no-source-asset/no-calculation fixture paths and six fresh matching final-source workloads. Accept only the stated structural completion, exact ancestry/proofs, expected membership, byte/effect correctness and declared compactness bounds. Successful cut capture changes only its condition lease and failure/cancellation boundary; ordinary successful fixtures retain the same basis capture. Full final regression passed 3186 tests with 7 explicit real-input skips. Original native identities, source_changed dispositions and descriptive measurements remain immutable; no final-source timing/RSS/SLA or historical scientific archive certification is transferred.",
+  "documentation_changes_outside_executable_manifest": [
+    {
+      "final_sha256": "90830d329b55fb9ac0221f0bcf50f6d8fcd197df634960918fe183d581e8d551",
+      "impact_review": "Documentation only; no executable path or artifact schema changes.",
+      "original_sha256": "2af4db808d38a7267283de5703af280c0451eb98cfd8fe564eb76549ddd51523",
+      "path": "docs/current-how/data-lifecycle.md"
+    }
+  ],
+  "excluded_claims": [
+    "No identical whole-source execution claim.",
+    "No transfer of source-frontier currentness or source-change correctness.",
+    "No final-source timing, RSS or isolated SLA assertion.",
+    "No historical publisher-layout or archive certification."
+  ],
+  "fresh_validations": [
+    {
+      "assertions_passed": true,
+      "case_name": "structures",
+      "family": "map",
+      "issues": null,
+      "members": 100,
+      "path": "evidence/development/lifecycle-final-map-100.json",
+      "rows": null,
+      "sha256": "55cafb0a9888a9576a3921703271206c92e38c99d6bf7e630166fe9cb33211e7",
+      "status": "passed",
+      "target_native_identity": "bd87a63416b5f67bc14dba230ce7bf713f366344ce4c452a3fa35f3526aa7634"
+    },
+    {
+      "assertions_passed": true,
+      "case_name": "structures",
+      "family": "repeat",
+      "issues": null,
+      "members": 100,
+      "path": "evidence/development/lifecycle-final-repeat-100.json",
+      "rows": null,
+      "sha256": "fcf3948485b349b8657a4feb3337990aa74358c1997e54e1b094b77411dba05e",
+      "status": "passed",
+      "target_native_identity": "bd87a63416b5f67bc14dba230ce7bf713f366344ce4c452a3fa35f3526aa7634"
+    },
+    {
+      "assertions_passed": true,
+      "case_name": "kep2",
+      "family": null,
+      "issues": null,
+      "members": null,
+      "path": "evidence/development/lifecycle-final-kep2-100.json",
+      "rows": 100,
+      "sha256": "144043d41399c8c1272ec3a6be5d838277628947a64c4e69916e4df5047ac487",
+      "status": "passed",
+      "target_native_identity": "bd87a63416b5f67bc14dba230ce7bf713f366344ce4c452a3fa35f3526aa7634"
+    },
+    {
+      "assertions_passed": true,
+      "case_name": "mixed-refresh",
+      "family": null,
+      "issues": 8,
+      "members": null,
+      "path": "evidence/development/lifecycle-final-refresh-8.json",
+      "rows": null,
+      "sha256": "2b044c3580e1184e58413dd60babe5e2929fa12de1e2dd14b9b478f3a218122a",
+      "status": "passed",
+      "target_native_identity": "bd87a63416b5f67bc14dba230ce7bf713f366344ce4c452a3fa35f3526aa7634"
+    },
+    {
+      "assertions_passed": true,
+      "case_name": "structures",
+      "family": "dispatch",
+      "issues": null,
+      "members": 10,
+      "path": "evidence/development/lifecycle-final-dispatch-10.json",
+      "rows": null,
+      "sha256": "249c5a2450d8c8c85e0a8824be90e7c945f02e3b20934bb917cb4471ace778f8",
+      "status": "passed",
+      "target_native_identity": "bd87a63416b5f67bc14dba230ce7bf713f366344ce4c452a3fa35f3526aa7634"
+    },
+    {
+      "assertions_passed": true,
+      "case_name": "structures",
+      "family": "collect",
+      "issues": null,
+      "members": 10,
+      "path": "evidence/development/lifecycle-final-collect-10.json",
+      "rows": null,
+      "sha256": "31592a8d58c375aeb49a7438f388cc6308aac54514c2bbbb68439f51b88a1f4c",
+      "status": "passed",
+      "target_native_identity": "bd87a63416b5f67bc14dba230ce7bf713f366344ce4c452a3fa35f3526aa7634"
+    }
+  ],
+  "intermediate_end_freezes": [
+    {
+      "native_identity": "dcfe2a4153c17cc150c6028d49127a7b88a1ec48a20aba1f6a76fa703a57529e",
+      "path": "evidence/final/source-freeze-b7c.json",
+      "sha256": "e6db49a3811eac74c02db2188b1295fa07efdad16c547d34562653f586c4b475",
+      "source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d"
+    }
+  ],
+  "no_final_timing_transfer": true,
+  "original_commit": "7fc934642cb822e33af084739cdd36af9d5ec188",
+  "original_freeze_path": "evidence/development/candidate-pre-frontier/source-freeze.json",
+  "original_freeze_sha256": "cb52032508114792f9ca4f2e134e53b467dea1c1c44f327cf338a819c293fcc1",
+  "original_native_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+  "original_source_sha256": "e02f20928c3a8c5100efc35647777909c8be81f7b7ae3febb377dcf6d48c06e8",
+  "pending_transfers": [],
+  "qualification_scope": "Structural completion, exact accepted ancestry/proofs, expected membership, exact retained bytes/effect certainty and declared compactness/resource bounds only.",
+  "reviewed": true,
+  "reviewer": "Primary implementation agent, independent of the scale-capture owner",
+  "schema": "stratbox.wave-iv-source-transfer/1",
+  "source_freeze_path": "evidence/final/source-freeze.json",
+  "source_freeze_sha256": "2867afede8054cd5b977893a2f8091f7950acc1b85b14d9730e2ea67a4a7b879",
+  "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "status": "passed",
+  "superseded_smoke_note": "Earlier d693 small-case summaries were superseded by the final880 runs at these smoke paths; no prior-smoke SHA is used by this bridge.",
+  "target_commit": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
+  "target_native_identity": "bd87a63416b5f67bc14dba230ce7bf713f366344ce4c452a3fa35f3526aa7634",
+  "transfers": [
+    {
+      "assertions_passed": true,
+      "case_name": "structures",
+      "family": "dispatch",
+      "issues": null,
+      "limitations": [
+        "Completion, exact data/proof membership and declared resource bounds only.",
+        "Original timing and peak-memory observations remain on the original source under concurrent load.",
+        "Synthetic inputs do not qualify unavailable historical publisher archives."
+      ],
+      "members": 10000,
+      "original_end_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+      "original_start_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+      "original_status": "passed",
+      "path": "evidence/development/lifecycle-dispatch-10000.json",
+      "reviewed_claim": "10000 declared alternatives, exactly one executed; exact output, one accepted occurrence, complete declared-alternative census and compact fact/basis bounds.",
+      "rows": null,
+      "sha256": "aadbe554bf6d69df09e6013f8c1c03f8faddb45440820999f59ed2b39a7c3f36"
+    },
+    {
+      "assertions_passed": true,
+      "case_name": "structures",
+      "family": "collect",
+      "issues": null,
+      "limitations": [
+        "Completion, exact data/proof membership and declared resource bounds only.",
+        "Original timing and peak-memory observations remain on the original source under concurrent load.",
+        "Synthetic inputs do not qualify unavailable historical publisher archives."
+      ],
+      "members": 10000,
+      "original_end_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+      "original_start_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+      "original_status": "passed",
+      "path": "evidence/development/lifecycle-collect-10000.json",
+      "reviewed_claim": "10000 literal members, exact completed collection and compact aggregate; zero fresh accepted command occurrences.",
+      "rows": null,
+      "sha256": "00fd7911e32db6650e70f71563edf47fd17409bc1461d97c7d785108037722f7"
+    },
+    {
+      "assertions_passed": true,
+      "case_name": "mixed-refresh",
+      "family": null,
+      "issues": 58,
+      "limitations": [
+        "Completion, exact data/proof membership and declared resource bounds only.",
+        "Original timing and peak-memory observations remain on the original source under concurrent load.",
+        "Synthetic inputs do not qualify unavailable historical publisher archives."
+      ],
+      "members": null,
+      "original_end_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+      "original_start_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+      "original_status": "passed",
+      "path": "evidence/development/lifecycle-refresh-58.json",
+      "reviewed_claim": "58 finite issue goals:29 exact reused originals;14 changed and15 missing fetched exactly once; zero unchanged refetches; observed network concurrency bounded by2.",
+      "rows": null,
+      "sha256": "fc03427977d86bff14d160da178d8887c0915fe7049a3cbedcff11d436ffa50e"
+    },
+    {
+      "assertions_passed": true,
+      "case_name": "mixed-refresh",
+      "family": null,
+      "issues": 93,
+      "limitations": [
+        "Completion, exact data/proof membership and declared resource bounds only.",
+        "Original timing and peak-memory observations remain on the original source under concurrent load.",
+        "Synthetic inputs do not qualify unavailable historical publisher archives."
+      ],
+      "members": null,
+      "original_end_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+      "original_start_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+      "original_status": "passed",
+      "path": "evidence/development/lifecycle-refresh-93.json",
+      "reviewed_claim": "93 finite issue goals:46 exact reused originals;23 changed and24 missing fetched exactly once; zero unchanged refetches; observed network concurrency bounded by2.",
+      "rows": null,
+      "sha256": "aa99edce83869301d034388b1ee502195527621665a0376a37876af8b1819310"
+    },
+    {
+      "assertions_passed": true,
+      "case_name": "mixed-refresh",
+      "family": null,
+      "issues": 197,
+      "limitations": [
+        "Completion, exact data/proof membership and declared resource bounds only.",
+        "Original timing and peak-memory observations remain on the original source under concurrent load.",
+        "Synthetic inputs do not qualify unavailable historical publisher archives."
+      ],
+      "members": null,
+      "original_end_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+      "original_start_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+      "original_status": "passed",
+      "path": "evidence/development/lifecycle-refresh-197.json",
+      "reviewed_claim": "197 finite issue goals:98 exact reused originals;49 changed and50 missing fetched exactly once; zero unchanged refetches; observed network concurrency bounded by2.",
+      "rows": null,
+      "sha256": "b3789348f39251bdb982196d6b2fc9baeb1ee305f08c5c667f467e4b90a977e6"
+    },
+    {
+      "assertions_passed": true,
+      "case_name": "kep2",
+      "family": null,
+      "issues": null,
+      "limitations": [
+        "Source changed during this capture and its original status remains source_changed.",
+        "Structural/proof/body/effect/bound assertions only; original timing and RSS remain descriptive, with no final-source SLA pass.",
+        "Synthetic KEP2-style rows carry no valid_observations claim or historical publisher-layout certification."
+      ],
+      "members": null,
+      "original_case_status": "passed",
+      "original_end_identity": "dcfe2a4153c17cc150c6028d49127a7b88a1ec48a20aba1f6a76fa703a57529e",
+      "original_start_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+      "original_status": "source_changed",
+      "path": "evidence/development/lifecycle-kep2-15000.json",
+      "reviewed_claim": "15000 exact expected and selected members, accepted complete membership proof in value.manifest, 15000 XLSX evidence rows, exact retained XLSX bytes, confirmed external effect after one injected journal settlement refusal with no public outputs, and largest fact/acceptance fact1614<=4096 bytes. No source_asset basis or source-head/currentness helper is involved.",
+      "rows": 15000,
+      "sha256": "6a10c0ce7cefe0964914861306709510b2b6e54bfc45a7053dd69da0a380f90c"
+    },
+    {
+      "assertions_passed": true,
+      "case_name": "structures",
+      "family": "map",
+      "issues": null,
+      "limitations": [
+        "Source changed during capture; original source_changed status remains unchanged.",
+        "Structural/proof/resource-contract bounds only, without transfer of timing, peak RSS or isolated SLA."
+      ],
+      "members": 10000,
+      "original_case_status": "passed",
+      "original_end_identity": "dcfe2a4153c17cc150c6028d49127a7b88a1ec48a20aba1f6a76fa703a57529e",
+      "original_start_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+      "original_status": "source_changed",
+      "path": "evidence/development/lifecycle-map-10000.json",
+      "reviewed_claim": "10000 actual command executions and exact ordered results; 10000 canonical accepted uses, zero dependency edges, every accepted basis/cut checked, complete exact finite member coverage and compact fact bound. Scalar fixture never emits source_asset basis or reads currentness.",
+      "rows": null,
+      "sha256": "c53e75ddecd2cfd6ccef7653e2a09e7c98094b4623cdc193fdf682810321ad95"
+    },
+    {
+      "assertions_passed": true,
+      "case_name": "structures",
+      "family": "repeat",
+      "issues": null,
+      "limitations": [
+        "Source changed during capture; original source_changed status remains unchanged.",
+        "Structural/proof/resource-contract bounds only; original timing and RSS remain descriptive, with no final-source SLA assertion."
+      ],
+      "members": 10000,
+      "original_case_status": "passed",
+      "original_end_identity": "bd87a63416b5f67bc14dba230ce7bf713f366344ce4c452a3fa35f3526aa7634",
+      "original_start_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+      "original_status": "source_changed",
+      "path": "evidence/development/lifecycle-repeat-10000.json",
+      "reviewed_claim": "10000 actual sequential passes and exact final output;10000 canonical accepted uses,9999 direct dependency edges,10000 direct bindings verified individually under limit2/scan2/8192-byte queries,19999 actual basis uses,complete finite membership and largest fact1635<=4096. Scalar control fixture never invokes source_asset/currentness or quantity metadata normalization.",
+      "rows": null,
+      "sha256": "0690d9525095fbc3d68010d0e087f1fc4b8a19cb6de7ab96f5f0ba088f6fd767"
+    }
+  ],
+  "final_functional_regression": {
+    "tests_passed": 3186,
+    "skipped": 7,
+    "junit_sha256": "043b57cdeb5447910c26ac807bcc45f97a02ba4bfb7a162d83e8cbd39892c847"
+  },
+  "review_checks": {
+    "exact_changed_file_set": true,
+    "old_and_final_file_hashes": true,
+    "all_14_native_hashes": true,
+    "six_fresh_matching_final_workloads": true,
+    "final_full_regression": true
+  }
+}

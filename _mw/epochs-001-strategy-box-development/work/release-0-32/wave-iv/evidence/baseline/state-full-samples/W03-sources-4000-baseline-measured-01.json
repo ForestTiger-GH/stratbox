@@ -1,0 +1,646 @@
+{
+  "allocation_tracking": true,
+  "configuration": {
+    "execution": {
+      "max_admitted_plan_bytes": 1073741824,
+      "max_plan_bytes": 1073741824,
+      "max_retained_bytes": 1073741824,
+      "max_workers": 1
+    },
+    "journal": {
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects_bytes": 536870912,
+      "max_record_bytes": 16384,
+      "max_value_bytes": 536870912
+    },
+    "original_journal_defaults": {
+      "capacity": 100000,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_bytes": 67108864,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_record_bytes": 16384,
+      "max_value_bytes": 536870912,
+      "minimum_free_bytes": 16777216,
+      "settlement_reserve_records": 0
+    },
+    "original_source_defaults": {
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_bytes": 536870912,
+      "max_record_bytes": 4096,
+      "max_records": 1000000
+    },
+    "source_state": {
+      "max_record_bytes": 4096
+    }
+  },
+  "core_pipeline_wall_ms": 92515.3668539997,
+  "cpu_ms": {
+    "system": 1443.158,
+    "user": 140044.95999999996
+  },
+  "diagnostics": [],
+  "elapsed_wall_ms": 141623.8080430003,
+  "executable_tree_sha256": "309c0a1d2c4cfaf27abd4e1f708306263ecb7d5f9e5fecf005b6fe3455169f1a",
+  "fixture": {
+    "carrier": "source_dataset",
+    "generated_output": false,
+    "name": "W03-sources-4000",
+    "observations": 15000,
+    "ports": 1,
+    "repetitions": 5,
+    "source_uses": 4000,
+    "warmups": 1,
+    "workload": "W03"
+  },
+  "git_revision": "d3a93f1b044663dcdf44feeca49b724e56ee565f",
+  "implementation_identity": "stratbox:0.31.0:3a39d3643f7f63efd208e3d650aa467f8f8dc543732f31f53511b4f14b3d9df7",
+  "instrumentation": {
+    "counts_by_phase": {
+      "fixture": {
+        "semantic_fingerprint_calls": 1,
+        "sha256_constructor_calls": 4002
+      },
+      "invocation": {
+        "canonical_commit_calls": 1,
+        "immutable_object_encode_calls": 76,
+        "journal_append_calls": 6,
+        "journal_record_encode_calls": 7,
+        "projection_record_encode_calls": 20003,
+        "python_fsync_calls": 102,
+        "semantic_fingerprint_calls": 40032,
+        "sha256_constructor_calls": 40202,
+        "sqlite_begin": 9,
+        "sqlite_commit": 9,
+        "sqlite_statements": 321
+      },
+      "measurement": {
+        "sqlite_statements": 98
+      },
+      "projection": {
+        "journal_record_encode_calls": 10,
+        "projection_record_encode_calls": 20003,
+        "semantic_fingerprint_calls": 28005,
+        "sha256_constructor_calls": 28045,
+        "sqlite_begin": 3,
+        "sqlite_commit": 3,
+        "sqlite_statements": 52065
+      },
+      "proof_and_value_read": {
+        "journal_record_encode_calls": 10,
+        "projection_record_encode_calls": 20003,
+        "semantic_fingerprint_calls": 32008,
+        "sha256_constructor_calls": 32199,
+        "sqlite_begin": 1,
+        "sqlite_commit": 1,
+        "sqlite_statements": 16103
+      },
+      "query": {
+        "projection_record_encode_calls": 188,
+        "semantic_fingerprint_calls": 4062,
+        "sha256_constructor_calls": 4124,
+        "sqlite_begin": 52,
+        "sqlite_commit": 52,
+        "sqlite_statements": 708
+      },
+      "scientific_verification": {
+        "semantic_fingerprint_calls": 1,
+        "sha256_constructor_calls": 1
+      },
+      "setup": {
+        "python_fsync_calls": 4,
+        "sqlite_begin": 2,
+        "sqlite_commit": 2,
+        "sqlite_statements": 209
+      }
+    },
+    "cumulative_call_ms_by_phase": {
+      "fixture": {
+        "semantic_fingerprint_calls": 2726.5047790001518,
+        "sha256_constructor_calls": 2.981710013045813
+      },
+      "invocation": {
+        "canonical_commit_calls": 16126.263251000182,
+        "immutable_object_encode_calls": 955.6263950039465,
+        "journal_append_calls": 19.828124000014213,
+        "journal_record_encode_calls": 2.1972800004732562,
+        "projection_record_encode_calls": 3618.933426006606,
+        "python_fsync_calls": 0.21637999770973693,
+        "semantic_fingerprint_calls": 34914.88332497828,
+        "sha256_constructor_calls": 62.041068030339375
+      },
+      "projection": {
+        "journal_record_encode_calls": 5.235732999153697,
+        "projection_record_encode_calls": 3864.4739070041396,
+        "semantic_fingerprint_calls": 6306.4523019661465,
+        "sha256_constructor_calls": 40.33972800743868
+      },
+      "proof_and_value_read": {
+        "journal_record_encode_calls": 4.160221999427449,
+        "projection_record_encode_calls": 3528.727112991419,
+        "semantic_fingerprint_calls": 14444.533512971702,
+        "sha256_constructor_calls": 46.195938955406746
+      },
+      "query": {
+        "projection_record_encode_calls": 1989.1947600003732,
+        "semantic_fingerprint_calls": 1503.8050359994486,
+        "sha256_constructor_calls": 7.095819992173347
+      },
+      "scientific_verification": {
+        "semantic_fingerprint_calls": 2404.9278550000963,
+        "sha256_constructor_calls": 0.01806699992812355
+      },
+      "setup": {
+        "python_fsync_calls": 0.018728999748418573
+      }
+    },
+    "notes": [
+      "Function counters count calls through imported Stratbox aliases, including their stated phase.",
+      "Cumulative call times can overlap and are not summed into wall time.",
+      "Python fsync counts exclude SQLite internal sync calls; SQLite transaction counts use its trace callback."
+    ]
+  },
+  "io": {
+    "cancelled_write_bytes": 0,
+    "rchar": 1082442070,
+    "read_bytes": 16384,
+    "syscr": 261628,
+    "syscw": 27279,
+    "wchar": 81800223,
+    "write_bytes": 0
+  },
+  "journal_checkpoint": {
+    "archived_through": 0,
+    "consumers": {
+      "source-state": 7
+    },
+    "retained_after": 0,
+    "stream_id": "b3d5221a42054cae94abb619163ca47b",
+    "tail": 7
+  },
+  "journal_records": {
+    "acceptance_record_bytes": [
+      1610
+    ],
+    "count": 7,
+    "event_kinds": {
+      "acceptance.committed": 1,
+      "run.admitted": 1,
+      "run.finished": 1,
+      "run.started": 1,
+      "scope.completed": 1,
+      "work.finished": 1,
+      "work.started": 1
+    },
+    "largest_bytes": 1610
+  },
+  "outcome": "passed",
+  "peak_rss_bytes": 224727040,
+  "phase_ms": {
+    "fixture": 4785.317593999935,
+    "invocation": 78665.44993499975,
+    "projection": 13849.916918999952,
+    "proof_and_value_read": 34394.531237000134,
+    "query": 5800.304553999922,
+    "scientific_verification": 4052.2290589997283
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "proof_sharing": {
+    "assessment": {
+      "logical_reference_bytes": 282,
+      "logical_references": 1,
+      "unique_object_bytes": 282,
+      "unique_objects": 1
+    },
+    "authority_queries": {
+      "logical_reference_bytes": 110,
+      "logical_references": 1,
+      "unique_object_bytes": 110,
+      "unique_objects": 1
+    },
+    "certificate_dependencies": {
+      "logical_reference_bytes": 110,
+      "logical_references": 1,
+      "unique_object_bytes": 110,
+      "unique_objects": 1
+    },
+    "certificate_ids": {
+      "logical_reference_bytes": 110,
+      "logical_references": 1,
+      "unique_object_bytes": 110,
+      "unique_objects": 1
+    },
+    "component_bindings": {
+      "logical_reference_bytes": 110,
+      "logical_references": 1,
+      "unique_object_bytes": 110,
+      "unique_objects": 1
+    },
+    "dependency_uses": {
+      "logical_reference_bytes": 110,
+      "logical_references": 1,
+      "unique_object_bytes": 110,
+      "unique_objects": 1
+    },
+    "input_bindings": {
+      "logical_reference_bytes": 110,
+      "logical_references": 1,
+      "unique_object_bytes": 110,
+      "unique_objects": 1
+    },
+    "processing_basis": {
+      "logical_reference_bytes": 278,
+      "logical_references": 1,
+      "unique_object_bytes": 278,
+      "unique_objects": 1
+    },
+    "source_uses": {
+      "logical_reference_bytes": 6980,
+      "logical_references": 1,
+      "unique_object_bytes": 6980,
+      "unique_objects": 1
+    },
+    "trusted_source_uses": {
+      "logical_reference_bytes": 110,
+      "logical_references": 1,
+      "unique_object_bytes": 110,
+      "unique_objects": 1
+    },
+    "trusted_validation_certificates": {
+      "logical_reference_bytes": 110,
+      "logical_references": 1,
+      "unique_object_bytes": 110,
+      "unique_objects": 1
+    }
+  },
+  "python": "3.12.14",
+  "python_allocation": {
+    "current_bytes": 23489718,
+    "peak_bytes": 52379595,
+    "traceback_frames": 1,
+    "tracer_memory_bytes": 28458544
+  },
+  "query": {
+    "all_links_p50_ms": 91.42130600002929,
+    "all_links_p95_ms": 128.95213704991872,
+    "all_links_pages": 32,
+    "encoded_all_link_page_bytes": 3296392,
+    "links_per_logical_result": [
+      4000
+    ],
+    "one_source_p50_ms": 14.016484499961734,
+    "one_source_p95_ms": 17.62959595005215,
+    "one_source_samples": 20
+  },
+  "resource_counters": {
+    "ru_inblock": 32,
+    "ru_majflt": 0,
+    "ru_minflt": 55956,
+    "ru_nivcsw": 3458,
+    "ru_nvcsw": 94089,
+    "ru_oublock": 0
+  },
+  "run_outcome": "succeeded",
+  "sample_index": 1,
+  "sample_role": "measured",
+  "schema": "stratbox.state-evidence-sample/1",
+  "scientific_input": {
+    "columns": [
+      "subject",
+      "value"
+    ],
+    "rows": 15000,
+    "sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8"
+  },
+  "scientific_output_identities": [
+    "33ed36620a6e9e5d5a387e37cb4647561f7282df0974923a109776c1d4ca63f5"
+  ],
+  "source_applied_through": 7,
+  "source_use_sequence_identity": "197b3cb855e1e0a7962c9e309720c488fb5a20aea4379209c89e8da6e94bd63a",
+  "sqlite": "3.53.1",
+  "started_at": "2026-12-01T18:12:46.109383+00:00",
+  "storage_after": {
+    "canonical": {
+      "acceptance_groups": 1,
+      "acceptance_groups_retired": 0,
+      "accepted_uses": 1,
+      "accepted_uses_retired": 0,
+      "accepted_uses_total": 1,
+      "authority_rows": 0,
+      "bytes": 5820,
+      "edges": 0,
+      "ledger_bytes": 139264,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_bytes": 67108864,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_records": 100000,
+      "max_value_bytes": 536870912,
+      "object_bytes": 2387810,
+      "objects": 51,
+      "pending_projection_bytes": 0,
+      "pending_projection_records": 0,
+      "projection_backlog": 0,
+      "projection_binding_status": "ready",
+      "projection_reservation_bytes": 0,
+      "projection_reservation_records": 0,
+      "proof_plan_bytes": 3695270,
+      "proof_plan_entries": 4,
+      "proof_plan_max_bytes": 16777216,
+      "proof_plan_max_entries": 1024,
+      "proof_plan_max_objects": 4096,
+      "proof_plan_objects": 36,
+      "records": 7,
+      "reserved_acceptance_groups": 0,
+      "reserved_accepted_uses": 0,
+      "reserved_authority_rows": 0,
+      "reserved_bytes": 0,
+      "reserved_edges": 0,
+      "reserved_ledger_bytes": 0,
+      "reserved_object_bytes": 0,
+      "reserved_objects": 0,
+      "reserved_projection_bytes": 0,
+      "reserved_projection_records": 0,
+      "reserved_records": 0,
+      "settlement_reserve_bytes": 0,
+      "settlement_reserve_records": 0,
+      "work_reservations": 0
+    },
+    "file_count": 60,
+    "ledger_sqlite": {
+      "encoded_cell_bytes": {
+        "acceptance_groups": 1996,
+        "accepted_uses": 411,
+        "authority": 0,
+        "consumers": 13,
+        "edges": 0,
+        "facts": 6168,
+        "ledger_meta": 114,
+        "ledger_usage": 62,
+        "projection_charges": 0,
+        "roots": 2825,
+        "stratbox_schema": 15
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 34,
+      "rows": {
+        "acceptance_groups": 1,
+        "accepted_uses": 1,
+        "authority": 0,
+        "consumers": 1,
+        "edges": 0,
+        "facts": 7,
+        "ledger_meta": 6,
+        "ledger_usage": 5,
+        "projection_charges": 0,
+        "roots": 8,
+        "stratbox_schema": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 1
+    },
+    "physical_bytes": {
+      "database": 16105472,
+      "immutable_objects": 2387810,
+      "other": 92,
+      "shared_memory": 65536,
+      "wal": 16492424
+    },
+    "source": {
+      "archive_bytes": 0,
+      "archive_records": 0,
+      "free_pages": 0,
+      "hot_bytes": 7027226,
+      "hot_records": 12002,
+      "logical_rows": {
+        "current_pointers": 4000,
+        "observations": 0,
+        "representation_index": 0,
+        "result_index": 1,
+        "source_coordinates": 4000,
+        "source_links": 4000
+      },
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_hot_bytes": 536870912,
+      "max_hot_records": 1000000,
+      "physical_bytes": {
+        "database": 15974400,
+        "shm": 32768,
+        "wal": 16278152
+      }
+    },
+    "source_sqlite": {
+      "encoded_cell_bytes": {
+        "current_pointers": 1968000,
+        "history_retention": 0,
+        "observations": 0,
+        "projection_meta": 332,
+        "representation_index": 0,
+        "result_index": 2495,
+        "source_coordinates": 2105780,
+        "source_links": 4761780,
+        "stratbox_schema": 13,
+        "usage": 16
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 3900,
+      "rows": {
+        "current_pointers": 4000,
+        "history_retention": 0,
+        "observations": 0,
+        "projection_meta": 1,
+        "representation_index": 0,
+        "result_index": 1,
+        "source_coordinates": 4000,
+        "source_links": 4000,
+        "stratbox_schema": 1,
+        "usage": 2
+      },
+      "synchronous": 2,
+      "temporary_pages": 5
+    },
+    "total_physical_bytes": 35051334
+  },
+  "storage_before": {
+    "canonical": {
+      "acceptance_groups": 0,
+      "acceptance_groups_retired": 0,
+      "accepted_uses": 0,
+      "accepted_uses_retired": 0,
+      "accepted_uses_total": 0,
+      "authority_rows": 0,
+      "bytes": 0,
+      "edges": 0,
+      "ledger_bytes": 131072,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_bytes": 67108864,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_records": 100000,
+      "max_value_bytes": 536870912,
+      "object_bytes": 0,
+      "objects": 0,
+      "pending_projection_bytes": 0,
+      "pending_projection_records": 0,
+      "projection_backlog": 0,
+      "projection_binding_status": "unavailable",
+      "projection_reservation_bytes": 0,
+      "projection_reservation_records": 0,
+      "proof_plan_bytes": 0,
+      "proof_plan_entries": 0,
+      "proof_plan_max_bytes": 16777216,
+      "proof_plan_max_entries": 1024,
+      "proof_plan_max_objects": 4096,
+      "proof_plan_objects": 0,
+      "records": 0,
+      "reserved_acceptance_groups": 0,
+      "reserved_accepted_uses": 0,
+      "reserved_authority_rows": 0,
+      "reserved_bytes": 0,
+      "reserved_edges": 0,
+      "reserved_ledger_bytes": 0,
+      "reserved_object_bytes": 0,
+      "reserved_objects": 0,
+      "reserved_projection_bytes": 0,
+      "reserved_projection_records": 0,
+      "reserved_records": 0,
+      "settlement_reserve_bytes": 0,
+      "settlement_reserve_records": 0,
+      "work_reservations": 0
+    },
+    "file_count": 8,
+    "ledger_sqlite": {
+      "encoded_cell_bytes": {
+        "acceptance_groups": 0,
+        "accepted_uses": 0,
+        "authority": 0,
+        "consumers": 0,
+        "edges": 0,
+        "facts": 0,
+        "ledger_meta": 114,
+        "ledger_usage": 59,
+        "projection_charges": 0,
+        "roots": 0,
+        "stratbox_schema": 15
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 32,
+      "rows": {
+        "acceptance_groups": 0,
+        "accepted_uses": 0,
+        "authority": 0,
+        "consumers": 0,
+        "edges": 0,
+        "facts": 0,
+        "ledger_meta": 6,
+        "ledger_usage": 5,
+        "projection_charges": 0,
+        "roots": 0,
+        "stratbox_schema": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 0
+    },
+    "physical_bytes": {
+      "database": 139264,
+      "other": 91,
+      "shared_memory": 65536,
+      "wal": 259624
+    },
+    "source": {
+      "archive_bytes": 0,
+      "archive_records": 0,
+      "free_pages": 0,
+      "hot_bytes": 0,
+      "hot_records": 0,
+      "logical_rows": {
+        "current_pointers": 0,
+        "observations": 0,
+        "representation_index": 0,
+        "result_index": 0,
+        "source_coordinates": 0,
+        "source_links": 0
+      },
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_hot_bytes": 536870912,
+      "max_hot_records": 1000000,
+      "physical_bytes": {
+        "database": 8192,
+        "shm": 32768,
+        "wal": 251352
+      }
+    },
+    "source_sqlite": {
+      "encoded_cell_bytes": {
+        "current_pointers": 0,
+        "history_retention": 0,
+        "observations": 0,
+        "projection_meta": 0,
+        "representation_index": 0,
+        "result_index": 0,
+        "source_coordinates": 0,
+        "source_links": 0,
+        "stratbox_schema": 13,
+        "usage": 6
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 34,
+      "rows": {
+        "current_pointers": 0,
+        "history_retention": 0,
+        "observations": 0,
+        "projection_meta": 0,
+        "representation_index": 0,
+        "result_index": 0,
+        "source_coordinates": 0,
+        "source_links": 0,
+        "stratbox_schema": 1,
+        "usage": 2
+      },
+      "synchronous": 2,
+      "temporary_pages": 0
+    },
+    "total_physical_bytes": 464515
+  },
+  "unique_payload_roots": 1,
+  "value_identity": "33ed36620a6e9e5d5a387e37cb4647561f7282df0974923a109776c1d4ca63f5",
+  "variant": "baseline",
+  "version": "0.31.0",
+  "worker": {
+    "admission_to_worker_ms": 37008.73056,
+    "calls": 1,
+    "milliseconds": 0.005137999778526137,
+    "queue_wait_ms": null,
+    "queue_wait_note": "The public runtime exposes no separate queue-duration counter; admission_to_worker includes preparation and sealing."
+  }
+}

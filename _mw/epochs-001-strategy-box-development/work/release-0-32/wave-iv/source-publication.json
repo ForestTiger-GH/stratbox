@@ -1,0 +1,38 @@
+{
+  "schema": "stratbox.wave-iv.git-publication/1",
+  "method": "connected GitHub Git objects API",
+  "baseline": "d3a93f1b044663dcdf44feeca49b724e56ee565f",
+  "branch": "main",
+  "source_sha256": "f257192ba1abc2be85f515adc4f26bcdcbde99101e567a0eb402d8de368d30d2",
+  "mappings": [
+    {
+      "local": "f988476b0d68f96e91171960a0fbbdfcc445b4af",
+      "remote": "91c0a988c679f9b2fa949f8b3357a60bafe853c3",
+      "tree": "e13b3a11cb69a4a129218f831c48b0bfef19d0cd"
+    },
+    {
+      "local": "7fc934642cb822e33af084739cdd36af9d5ec188",
+      "remote": "723bb810a10010dbe1b2df092d70f62e82bdaa43",
+      "tree": "82c0bf4fc54f8eab8d065390a4be72fe3dad4a4a"
+    },
+    {
+      "local": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "remote": "0228645cca35bf923df71e6ea1f3636c0c369288",
+      "tree": "617d2967b5715d65bb54164e5bd190c42ce46695"
+    },
+    {
+      "local": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
+      "remote": "0e76e7bf537e5450f90d357baf3c207d8bd99e4e",
+      "tree": "1a92bd4f788794bf5c49d3c799567c1e4d8fec73"
+    },
+    {
+      "local": "d7a5a5554df0b98a20673f3611d55bcea54d8aa8",
+      "remote": "0be500ac84ab0b456b49dc0b20c0c3e67cb44c2c",
+      "tree": "9822d5dcc3935660e7666a7ac6741f90a4bf9ce5"
+    }
+  ],
+  "expected_head": "0e76e7bf537e5450f90d357baf3c207d8bd99e4e",
+  "published_head": "0be500ac84ab0b456b49dc0b20c0c3e67cb44c2c",
+  "tree_equivalence_verified": true,
+  "note": "The connected API recreated source commits with identical trees and messages. Commit metadata produces different SHAs. Main advanced without force under exact previous-head leases. Qualified source, tests and package bytes are unchanged."
+}

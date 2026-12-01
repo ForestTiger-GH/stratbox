@@ -1,0 +1,87 @@
+{
+  "schema": "stratbox.wave-iv-unchanged-components-adoption-smoke/1",
+  "status": "passed",
+  "source_before_sha256": "f257192ba1abc2be85f515adc4f26bcdcbde99101e567a0eb402d8de368d30d2",
+  "source_after_sha256": "f257192ba1abc2be85f515adc4f26bcdcbde99101e567a0eb402d8de368d30d2",
+  "source_commit": "d7a5a5554df0b98a20673f3611d55bcea54d8aa8",
+  "build_identity": "stratbox:0.32.0:e5febae4c076e8a3e494653c38fc30a40ae33b7c2011151e22e14935a27a2e96",
+  "script_sha256": "273bc712ba5d833a0a828928460843eb36d71090055a0835750b032a24c4ace0",
+  "python": "3.12.14",
+  "checks": {
+    "pure_calendar_100": {
+      "issues": 100,
+      "closed": true,
+      "exact_date_endpoints": true,
+      "exception_count": 0,
+      "over_limit_refusal": "calendar.issue_limit"
+    },
+    "pure_coverage_100": {
+      "required": 100,
+      "satisfied_complete": 100,
+      "missing_partial": 10,
+      "unknown_unclosed": 10,
+      "bounded_missing_examples": 8,
+      "examples_truncated": true,
+      "mixed_required": 90,
+      "mixed_optional": 10,
+      "mixed_missing": 10,
+      "mixed_conflicted": 1,
+      "mixed_unexpected": 0
+    },
+    "provider_cold_legacy_reference": {
+      "unrelated_nodes": 100,
+      "scientific_result_relation_rows": 0,
+      "old_status": "stale",
+      "new_status": "current",
+      "old_scanned": 6,
+      "new_scanned": 6,
+      "reverse_edges": 8,
+      "impact_members": 9,
+      "basis_members": 3,
+      "query_complete": true
+    },
+    "persistent_three_cycles": {
+      "cycles": 3,
+      "cold_reopens": 1,
+      "hot_facts": [
+        0,
+        0,
+        0
+      ],
+      "active_uses": [
+        1,
+        1,
+        1
+      ],
+      "projection_hot_records": [
+        5,
+        5,
+        5
+      ]
+    },
+    "quota_recovery": {
+      "basis_quota_refusal": "evidence.capacity_exhausted",
+      "quota_atomicity": true,
+      "lost_ack_resolved": true,
+      "same_commit_not_duplicated": true
+    },
+    "three_source_observations": {
+      "observations": 3,
+      "transitions": 2,
+      "newest_current": true,
+      "prior_opposite_stale": true,
+      "unreconciled_observation_unknown": true,
+      "explicit_small_budget_unknown": true
+    }
+  },
+  "forbidden_helper_calls": {
+    "quantity_derivation": 0,
+    "scientific_result_witness": 0
+  },
+  "limits": [
+    "One small functional adoption check on the final source; no original scale workload was rerun.",
+    "The 100 unrelated nodes and three source cycles do not substitute for the earlier 10,000-node or 120-cycle measurements.",
+    "Temporary in-process guards prove these routes do not call quantity derivation or scientific-result witness validation.",
+    "No runtime/RSS/SLA transfer or fresh scale timing is claimed."
+  ]
+}

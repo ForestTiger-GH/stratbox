@@ -1,0 +1,74 @@
+{
+  "artifact": "structures",
+  "assembly_helper_sha256": "bcc122aa746f9fecd51c1f4786a54d502d2b98561a27b8c7dcf73aebe74f975a",
+  "limitations": [
+    "Exact original source/status/start/end identities and all native raw hashes remain visible in the approved unchanged-path bridge.",
+    "Transfer covers structural completion, exact proofs/ancestry/effects and compactness only. Old timing/RSS is descriptive and supplies no final timing threshold or publisher claim.",
+    "Dispatch counts declared alternatives; it does not claim10000 executed commands."
+  ],
+  "measurement": true,
+  "native_reports": [
+    {
+      "native_kind": "actions_scale_transfer",
+      "path": "evidence/development/lifecycle-dispatch-10000.json",
+      "sha256": "aadbe554bf6d69df09e6013f8c1c03f8faddb45440820999f59ed2b39a7c3f36",
+      "validated_native_identity": {
+        "algorithm": "reviewed_unchanged_executed_path_transfer",
+        "bridge_path": "evidence/final/structural-source-transfer.json",
+        "bridge_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9",
+        "original_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+        "scope": "Structural completion and resource bounds; original timings remain descriptive.",
+        "target_identity": "bd87a63416b5f67bc14dba230ce7bf713f366344ce4c452a3fa35f3526aa7634"
+      }
+    },
+    {
+      "native_kind": "reviewed_source_transfer",
+      "path": "evidence/final/structural-source-transfer.json",
+      "sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+    },
+    {
+      "native_kind": "actions_scale_transfer",
+      "path": "evidence/development/lifecycle-collect-10000.json",
+      "sha256": "00fd7911e32db6650e70f71563edf47fd17409bc1461d97c7d785108037722f7",
+      "validated_native_identity": {
+        "algorithm": "reviewed_unchanged_executed_path_transfer",
+        "bridge_path": "evidence/final/structural-source-transfer.json",
+        "bridge_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9",
+        "original_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+        "scope": "Structural completion and resource bounds; original timings remain descriptive.",
+        "target_identity": "bd87a63416b5f67bc14dba230ce7bf713f366344ce4c452a3fa35f3526aa7634"
+      }
+    },
+    {
+      "native_kind": "actions_scale_transfer",
+      "path": "evidence/development/lifecycle-map-10000.json",
+      "sha256": "c53e75ddecd2cfd6ccef7653e2a09e7c98094b4623cdc193fdf682810321ad95",
+      "validated_native_identity": {
+        "algorithm": "reviewed_unchanged_executed_path_transfer",
+        "bridge_path": "evidence/final/structural-source-transfer.json",
+        "bridge_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9",
+        "original_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+        "scope": "Structural completion and resource bounds; original timings remain descriptive.",
+        "target_identity": "bd87a63416b5f67bc14dba230ce7bf713f366344ce4c452a3fa35f3526aa7634"
+      }
+    },
+    {
+      "native_kind": "actions_scale_transfer",
+      "path": "evidence/development/lifecycle-repeat-10000.json",
+      "sha256": "0690d9525095fbc3d68010d0e087f1fc4b8a19cb6de7ab96f5f0ba088f6fd767",
+      "validated_native_identity": {
+        "algorithm": "reviewed_unchanged_executed_path_transfer",
+        "bridge_path": "evidence/final/structural-source-transfer.json",
+        "bridge_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9",
+        "original_identity": "5772879aa96d2c33066fcfcb63ff1313a9d4bb2f250c50b6551baecd5cbd8437",
+        "scope": "Structural completion and resource bounds; original timings remain descriptive.",
+        "target_identity": "bd87a63416b5f67bc14dba230ce7bf713f366344ce4c452a3fa35f3526aa7634"
+      }
+    }
+  ],
+  "reviewed_claim": "Actual10000-member Map/Repeat/Collect completion and declared10000-alternative Dispatch with exactly one execution preserve precise membership, direct ancestry, canonical basis/cut and compact events under unchanged bounds.",
+  "schema": "stratbox.wave-iv-qualified-artifact/1",
+  "source_manifest_sha256": "2867afede8054cd5b977893a2f8091f7950acc1b85b14d9730e2ea67a4a7b879",
+  "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "status": "passed"
+}

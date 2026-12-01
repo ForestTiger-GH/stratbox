@@ -1,0 +1,13 @@
+{
+  "status": "development_interrupted",
+  "final_qualification": false,
+  "reason": "Root stopped the e02f regression after an independently reproduced source-frontier correctness defect; any partial execution report is not a full-suite result.",
+  "files": [
+    {
+      "raw_name": "final-e0711e-pytest.log",
+      "raw_sha256": "0ad3dce69eed7bacc84602b4dcdbe191b4556a06b83715a55ea4ab3389084517",
+      "stored": "final-e0711e-pytest.log.gz",
+      "stored_sha256": "85f1fce77463c5be84063294c5baa3452414d15cef0e977ed4ba6e30a40c0cee"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "artifact": "installed_release",
+  "assembly_helper_sha256": "bcc122aa746f9fecd51c1f4786a54d502d2b98561a27b8c7dcf73aebe74f975a",
+  "limitations": [
+    "Optional SORS example source-admission refusal is an expected explicit scope outcome; installed numerical/product subroutes have their separate successful checks."
+  ],
+  "measurement": false,
+  "native_reports": [
+    {
+      "native_kind": "installed_release",
+      "path": "evidence/final/release-check.json",
+      "sha256": "64a853f68301dbd39125abfc455eeefa2e3cb85755082c1eebcb3c41ec4829fd",
+      "validated_native_identity": {
+        "algorithm": "packaged_code_and_resources",
+        "identity": "stratbox:0.32.0:f77b671e994ee1bd64775250ce1df87c3622d1f159a9473ffa35c5aefa87ed65"
+      }
+    }
+  ],
+  "reviewed_claim": "Clean wheel and sdist installs resolve all170 locators, roundtrip154 neutral/24 domain types, reject40 lifecycle schema/field cases, preserve18 carrier routes and execute all19 maintained example scopes.",
+  "schema": "stratbox.wave-iv-qualified-artifact/1",
+  "source_manifest_sha256": "2867afede8054cd5b977893a2f8091f7950acc1b85b14d9730e2ea67a4a7b879",
+  "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "status": "passed"
+}

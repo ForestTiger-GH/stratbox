@@ -1,0 +1,145 @@
+{
+  "allocation_tracking": true,
+  "dispatcher_sha256": "4351d75ca8a87f507c38de063074604e5c645f8757109dfaf8ae67e4eab079d2",
+  "executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+  "fixtures": [
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W01-small",
+      "observations": 8,
+      "ports": 1,
+      "repetitions": 5,
+      "source_uses": 1,
+      "warmups": 1,
+      "workload": "W01"
+    },
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W02-ports-3",
+      "observations": 32,
+      "ports": 3,
+      "repetitions": 5,
+      "source_uses": 10,
+      "warmups": 1,
+      "workload": "W02"
+    },
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W02-ports-10",
+      "observations": 32,
+      "ports": 10,
+      "repetitions": 5,
+      "source_uses": 10,
+      "warmups": 1,
+      "workload": "W02"
+    },
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W03-sources-1",
+      "observations": 15000,
+      "ports": 1,
+      "repetitions": 5,
+      "source_uses": 1,
+      "warmups": 1,
+      "workload": "W03"
+    },
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W03-sources-10",
+      "observations": 15000,
+      "ports": 1,
+      "repetitions": 5,
+      "source_uses": 10,
+      "warmups": 1,
+      "workload": "W03"
+    },
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W03-sources-50",
+      "observations": 15000,
+      "ports": 1,
+      "repetitions": 5,
+      "source_uses": 50,
+      "warmups": 1,
+      "workload": "W03"
+    },
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W03-sources-100",
+      "observations": 15000,
+      "ports": 1,
+      "repetitions": 5,
+      "source_uses": 100,
+      "warmups": 1,
+      "workload": "W03"
+    },
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W03-sources-1000",
+      "observations": 15000,
+      "ports": 1,
+      "repetitions": 5,
+      "source_uses": 1000,
+      "warmups": 1,
+      "workload": "W03"
+    },
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W03-sources-4000",
+      "observations": 15000,
+      "ports": 1,
+      "repetitions": 5,
+      "source_uses": 4000,
+      "warmups": 1,
+      "workload": "W03"
+    },
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W04-observations-15000",
+      "observations": 15000,
+      "ports": 1,
+      "repetitions": 5,
+      "source_uses": 1,
+      "warmups": 1,
+      "workload": "W04"
+    },
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W04-observations-100000",
+      "observations": 100000,
+      "ports": 1,
+      "repetitions": 5,
+      "source_uses": 1,
+      "warmups": 1,
+      "workload": "W04"
+    },
+    {
+      "carrier": "ndarray",
+      "generated_output": true,
+      "name": "W04-observations-1000000-array-produced",
+      "observations": 1000000,
+      "ports": 1,
+      "repetitions": 1,
+      "source_uses": 1,
+      "warmups": 0,
+      "workload": "W04"
+    }
+  ],
+  "harness_sha256": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+  "maximum_concurrent_processes": 4,
+  "schema": "stratbox.wave-iv-retained-scale/1",
+  "source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "started_at": "2026-12-01T19:35:00.155577+00:00",
+  "status": "running"
+}

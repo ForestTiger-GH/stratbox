@@ -1,0 +1,29 @@
+{
+  "artifact": "named_formula",
+  "assembly_helper_sha256": "bcc122aa746f9fecd51c1f4786a54d502d2b98561a27b8c7dcf73aebe74f975a",
+  "limitations": [
+    "A declaration, passing controlled fixture or exact arithmetic result establishes only the explicitly bound scope; unavailable historical publisher inputs stay unqualified."
+  ],
+  "measurement": false,
+  "native_reports": [
+    {
+      "native_kind": "canonical",
+      "path": "evidence/final/named-formula.json",
+      "sha256": "d6d7599ba4493eb15a3c903d7dd5bdf9f69b405217f7ced1baf74f4b463467ed",
+      "validated_native_identity": {
+        "algorithm": "length_framed_source_tree",
+        "identity": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929"
+      }
+    },
+    {
+      "native_kind": "exact_reproduction_source",
+      "path": "probe_named_formula.py",
+      "sha256": "6e96dbea32c99ce351bbd6333a7671b9e9630b7d2054192728b78ad743c166b3"
+    }
+  ],
+  "reviewed_claim": "An explicit two-component named formula computes an exact Decimal sum on actual SDK commands and canonical reread; generic aggregation/disjointness and publisher validity remain unqualified.",
+  "schema": "stratbox.wave-iv-qualified-artifact/1",
+  "source_manifest_sha256": "2867afede8054cd5b977893a2f8091f7950acc1b85b14d9730e2ea67a4a7b879",
+  "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "status": "passed"
+}

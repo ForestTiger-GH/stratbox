@@ -1,0 +1,512 @@
+{
+  "schema": "stratbox.wave-iv-final-component-evidence-review/1",
+  "status": "pending_root_review",
+  "prepared_at_utc": "2026-12-01T21:39:09.324619+00:00",
+  "source_sha256": "f257192ba1abc2be85f515adc4f26bcdcbde99101e567a0eb402d8de368d30d2",
+  "source_commit": "d7a5a5554df0b98a20673f3611d55bcea54d8aa8",
+  "build_identity": "stratbox:0.32.0:e5febae4c076e8a3e494653c38fc30a40ae33b7c2011151e22e14935a27a2e96",
+  "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+  "original_source_commit": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+  "source_manifests": {
+    "original": {
+      "path": "source-freeze-b7c.json",
+      "sha256": "e6db49a3811eac74c02db2188b1295fa07efdad16c547d34562653f586c4b475"
+    },
+    "final": {
+      "path": "source-freeze-f257.json",
+      "sha256": "92ffe332cef047dfa614c53fd14f7116a799b9f3a22f0c197a1eae52b0a06775"
+    }
+  },
+  "previous_ad9_proposal": {
+    "path": "unchanged-components-source-transfer.json",
+    "sha256": "6507d69ad2a51dc5bd310df8bab729c57b456273497c580671c689e6c60aebd6",
+    "status": "historical_pending_proposal_for_ad9_only",
+    "limit": "Its unchanged storage-owner premise does not extend to the final Q42 source."
+  },
+  "all_changed_executable_or_test_files": {
+    "src/stratbox/actions/commands/lifecycle/observe_change.py": {
+      "original_sha256": "b90365e996f81ae1901a36eedb7e50672e6dde7fa8685422a58f7ef5ee0344c5",
+      "final_sha256": "9e5609df3878aa63c6033e50ad06b2e641d302f3177bc39e07580ae31d973683"
+    },
+    "src/stratbox/core/execution/coordinator/engine.py": {
+      "original_sha256": "a8f3740279f132d62d29661124744acb7bfe9e4209880ef80ee18550862caa06",
+      "final_sha256": "8b9398e9b094252c32e1decd3a50c26d491e613e87ddc509d39a424e06e39c52"
+    },
+    "src/stratbox/core/processing/changes.py": {
+      "original_sha256": "061775620f159353f6e953f93f836a2b4f1586279a1b6301ba15228d92bfd6a9",
+      "final_sha256": "f7b7765e8d78d8470c2eb4e71659dbe0236e402f95e5ae7f9768bb453021cd82"
+    },
+    "src/stratbox/core/storage/evidence/README.md": {
+      "original_sha256": "8a153c4675b96e3c3de82d9667bc7f2c45dfb01018335dd5309b74c3e69fa210",
+      "final_sha256": "3ea7a94c663a2954d31e3bdcc04376cef3906db1f736f3abdc939b5fdeab57e6"
+    },
+    "src/stratbox/core/storage/evidence/lifecycle.py": {
+      "original_sha256": "5297c0a8b03d27720109883a2e6158e47540160ed807507907388fc075b0cea2",
+      "final_sha256": "1f6ed0f3e73a39d3d995f7280ea7539862624ee356ffa7576665a6556661ef79"
+    },
+    "src/stratbox/core/storage/evidence/result_relations.py": {
+      "original_sha256": null,
+      "final_sha256": "8b0bc4ad838bcae5eaa4d139763581389d891cb3866864d6090c48e9f52f112d"
+    },
+    "src/stratbox/sdk/machine_lifecycle.py": {
+      "original_sha256": "629fccabf19b3434b1796678e9d383dc51e826e4a5e82e32bd8840a1ae527b75",
+      "final_sha256": "41eebdf32b7c45e5f206ed2cb5315db5eececac05305fc3633ecd5cf8310eb83"
+    },
+    "src/stratbox/sdk/state.py": {
+      "original_sha256": "d8630f1fc73f33fa4f239481a20114f1ab992aabc2135e685ec61948a27d6e9c",
+      "final_sha256": "c4da97d44a3068053449849169df028f4160b780eb5750f76f2e2aaceb813dba"
+    },
+    "src/stratbox/shared/data/datasets/calculations.py": {
+      "original_sha256": "00cc857596fe9df216887634c030953932c3e15e7d15321c23e286c5d1bd2239",
+      "final_sha256": "814a06cfdec1639ab846cc6c0b458c3c71290a6760834726fb7a932171cca8cf"
+    },
+    "src/stratbox/shared/data/lifecycle.py": {
+      "original_sha256": "38998c47132ccc3aff42a039b28decfc3b06cd21abe92f732002433069afe030",
+      "final_sha256": "5bb396f9a1e91458254539c22a259aa29c301246ec283c4f6df0189af8567df4"
+    },
+    "src/stratbox/shared/errors/definitions/evidence.py": {
+      "original_sha256": "fb6d588ea06051b5b183484f521b7f07d4425863962b489c483f5ff1816e7e3e",
+      "final_sha256": "c0291e1044c75caeead7206fc4bdebb7f4d5c2bba79dfeaa8cb128b8d41860b3"
+    },
+    "tests/core_target/lifecycle/test_result_relations.py": {
+      "original_sha256": null,
+      "final_sha256": "7b95383f46b6d3f20c3c67b0549ef579e70de221cf77ee0cdae48f3937bd13a2"
+    },
+    "tests/core_target/lifecycle/test_supersession_machine_view.py": {
+      "original_sha256": null,
+      "final_sha256": "c2afd3f5d01918e3effb6e7a4c8b14599b3f3c92e1fa35e5dbef9d621ba04fd6"
+    },
+    "tests/core_target/test_logical_basis_cut.py": {
+      "original_sha256": "9aca5a807d0ed9dcd0353fbebb4cd8df8e468ca58591eafb9b2180bd617532f8",
+      "final_sha256": "716249510927ff2efe764b18c403ecd86abeb57cee930abccb2ccb8a868c905d"
+    },
+    "tests/integration/standard_routes/test_calculation_quantity_outputs.py": {
+      "original_sha256": null,
+      "final_sha256": "306fd67ec8b5943fb8dc54a18f21343477c0c62588b9285ca9f9428f773a8fae"
+    },
+    "tests/integration/standard_routes/test_result_supersession.py": {
+      "original_sha256": null,
+      "final_sha256": "8c6167bf5a9598ca59902572e3ef51642a49556740d7f894525606bcad90cbf5"
+    },
+    "tests/unit/shared/test_portable_catalog_matrix.py": {
+      "original_sha256": "07643fed1918a372a3e06e9ab1aee1cca4a4f29fdf181382ae2a88bb55daf5cb",
+      "final_sha256": "d64dd980b74d03f2e95701e0d8cbebbdcc10dce7f262cec9db0fddc9b45e255c"
+    }
+  },
+  "storage_owner_hash_review": {
+    "src/stratbox/core/storage/evidence/lifecycle.py": {
+      "original_sha256": "5297c0a8b03d27720109883a2e6158e47540160ed807507907388fc075b0cea2",
+      "final_sha256": "1f6ed0f3e73a39d3d995f7280ea7539862624ee356ffa7576665a6556661ef79",
+      "byte_identical": false
+    },
+    "src/stratbox/core/storage/evidence/result_relations.py": {
+      "original_sha256": null,
+      "final_sha256": "8b0bc4ad838bcae5eaa4d139763581389d891cb3866864d6090c48e9f52f112d",
+      "byte_identical": false
+    },
+    "src/stratbox/shared/data/lifecycle.py": {
+      "original_sha256": "38998c47132ccc3aff42a039b28decfc3b06cd21abe92f732002433069afe030",
+      "final_sha256": "5bb396f9a1e91458254539c22a259aa29c301246ec283c4f6df0189af8567df4",
+      "byte_identical": false
+    },
+    "src/stratbox/core/storage/evidence/source_changes.py": {
+      "original_sha256": "e9935017458e2781c706e6701f5ffc3fe6a3bc3d0781cca98bdc1e2806e5b051",
+      "final_sha256": "e9935017458e2781c706e6701f5ffc3fe6a3bc3d0781cca98bdc1e2806e5b051",
+      "byte_identical": true
+    },
+    "src/stratbox/core/storage/evidence/ledger.py": {
+      "original_sha256": "129b22abf9613fd3985908a63b1256d5ffe00d86a29cf17e1913e848e99bce78",
+      "final_sha256": "129b22abf9613fd3985908a63b1256d5ffe00d86a29cf17e1913e848e99bce78",
+      "byte_identical": true
+    },
+    "src/stratbox/core/storage/evidence/objects.py": {
+      "original_sha256": "70f7de655867c2f216c546293ff976aa5696eec13f2143dc4ea68b621d110854",
+      "final_sha256": "70f7de655867c2f216c546293ff976aa5696eec13f2143dc4ea68b621d110854",
+      "byte_identical": true
+    },
+    "src/stratbox/core/storage/evidence/proofs.py": {
+      "original_sha256": "5d05a2844bec99c08d8ba9dbcedda8fa9fbefa87941135230a6a8805d306f841",
+      "final_sha256": "5d05a2844bec99c08d8ba9dbcedda8fa9fbefa87941135230a6a8805d306f841",
+      "byte_identical": true
+    },
+    "src/stratbox/core/observability/journal/sqlite.py": {
+      "original_sha256": "8297fb91c47443bfefcd2534dfcfc37964f21d4cd1b8491f3ba53791370d8a84",
+      "final_sha256": "8297fb91c47443bfefcd2534dfcfc37964f21d4cd1b8491f3ba53791370d8a84",
+      "byte_identical": true
+    },
+    "src/stratbox/core/storage/source_state/sqlite.py": {
+      "original_sha256": "c658b0188b8857f781d19d66ec72408a55f1893d32ac84b7dbdc8b104ac26c96",
+      "final_sha256": "c658b0188b8857f781d19d66ec72408a55f1893d32ac84b7dbdc8b104ac26c96",
+      "byte_identical": true
+    },
+    "scripts/benchmark_lifecycle_evidence.py": {
+      "original_sha256": "6e503de9ea39fd6dfa2a79a758d30d471e4712ef559059ee272c0224dac6442e",
+      "final_sha256": "6e503de9ea39fd6dfa2a79a758d30d471e4712ef559059ee272c0224dac6442e",
+      "byte_identical": true
+    }
+  },
+  "selected_lifecycle_function_ast_review": {
+    "basis_rows": {
+      "original_ast_sha256": "7dd487ff6aa64cd8ff4d7a92c418b318065b743728e28d85da3f8928ccc74243",
+      "final_ast_sha256": "7dd487ff6aa64cd8ff4d7a92c418b318065b743728e28d85da3f8928ccc74243",
+      "same_function_ast": true
+    },
+    "prepare_basis": {
+      "original_ast_sha256": "c11490e03e283cc5c445074c3cdcc0caada7e9f71740972f6d7e1b040e8d038a",
+      "final_ast_sha256": "c11490e03e283cc5c445074c3cdcc0caada7e9f71740972f6d7e1b040e8d038a",
+      "same_function_ast": true
+    },
+    "_ReadBudget.get": {
+      "original_ast_sha256": "ccddfbea49547e3aff2ddbbc549ec31a6bfc302bcb4bf1d047d28f92e6bf7418",
+      "final_ast_sha256": "ccddfbea49547e3aff2ddbbc549ec31a6bfc302bcb4bf1d047d28f92e6bf7418",
+      "same_function_ast": true
+    },
+    "LifecycleJournal._basis_witness": {
+      "original_ast_sha256": "a336837b9adedc9ae816619e5cf173a7f102ddbe4c8f6ba8fe8a578afd946005",
+      "final_ast_sha256": "a336837b9adedc9ae816619e5cf173a7f102ddbe4c8f6ba8fe8a578afd946005",
+      "same_function_ast": true
+    },
+    "LifecycleJournal.basis_uses": {
+      "original_ast_sha256": "04570b1129b72be2ba2c48060c7d1f820f6303e3b620ecec9c4c5079333cb228",
+      "final_ast_sha256": "04570b1129b72be2ba2c48060c7d1f820f6303e3b620ecec9c4c5079333cb228",
+      "same_function_ast": true
+    },
+    "LifecycleJournal.impact": {
+      "original_ast_sha256": "265786402f7fbe18ac758d502beb23443a2d565703ab22eaa49aa7888f8fdc09",
+      "final_ast_sha256": "265786402f7fbe18ac758d502beb23443a2d565703ab22eaa49aa7888f8fdc09",
+      "same_function_ast": true
+    },
+    "LifecycleJournal._change_record": {
+      "original_ast_sha256": "4951394488f65f93af8865d42957ae1fe203f4a76ecf06d4ba59f74e68c3732d",
+      "final_ast_sha256": "2e128e13f9fde17e3726e1a7f8bdd797be5e1590c0cbfb9a0b7d4ec585e2e522",
+      "same_function_ast": false
+    },
+    "LifecycleJournal.observe_change": {
+      "original_ast_sha256": "9c25811f471546102a7d69c2b4f76672aa2c0ee1e72dcfc27d503d151425fc8e",
+      "final_ast_sha256": "34d1ddcee6cc9da8a54b3ca636df845340b4ff44d0d2e9a07291c2dd1181ce57",
+      "same_function_ast": false
+    },
+    "LifecycleJournal.currentness": {
+      "original_ast_sha256": "7473c166911f5137ebf62766b24b4d8f0cc12ad22972e8f051742af83a2fa096",
+      "final_ast_sha256": "8c329f540f85c8dff538214b6f2b0a8b7bedd38ae4f5fadbe1783a97cc718f8d",
+      "same_function_ast": false
+    },
+    "LifecycleJournal._currentness": {
+      "original_ast_sha256": null,
+      "final_ast_sha256": "b090f0e107d74d8cb6b7cac37900cbb3eaf02537f1e15f8321a9b41e33882b7e",
+      "same_function_ast": false
+    }
+  },
+  "fresh_small_adoption": {
+    "script": "unchanged-components-adoption-smoke.py",
+    "script_sha256": "273bc712ba5d833a0a828928460843eb36d71090055a0835750b032a24c4ace0",
+    "report": "unchanged-components-adoption-smoke.json",
+    "report_sha256": "9b85e087ff6eea93c930d2addf201d37f4af2eb959e1e5597cd7ab02ba198e03",
+    "source_before_sha256": "f257192ba1abc2be85f515adc4f26bcdcbde99101e567a0eb402d8de368d30d2",
+    "source_after_sha256": "f257192ba1abc2be85f515adc4f26bcdcbde99101e567a0eb402d8de368d30d2",
+    "status": "passed",
+    "checks": {
+      "pure_calendar_100": {
+        "issues": 100,
+        "closed": true,
+        "exact_date_endpoints": true,
+        "exception_count": 0,
+        "over_limit_refusal": "calendar.issue_limit"
+      },
+      "pure_coverage_100": {
+        "required": 100,
+        "satisfied_complete": 100,
+        "missing_partial": 10,
+        "unknown_unclosed": 10,
+        "bounded_missing_examples": 8,
+        "examples_truncated": true,
+        "mixed_required": 90,
+        "mixed_optional": 10,
+        "mixed_missing": 10,
+        "mixed_conflicted": 1,
+        "mixed_unexpected": 0
+      },
+      "provider_cold_legacy_reference": {
+        "unrelated_nodes": 100,
+        "scientific_result_relation_rows": 0,
+        "old_status": "stale",
+        "new_status": "current",
+        "old_scanned": 6,
+        "new_scanned": 6,
+        "reverse_edges": 8,
+        "impact_members": 9,
+        "basis_members": 3,
+        "query_complete": true
+      },
+      "persistent_three_cycles": {
+        "cycles": 3,
+        "cold_reopens": 1,
+        "hot_facts": [
+          0,
+          0,
+          0
+        ],
+        "active_uses": [
+          1,
+          1,
+          1
+        ],
+        "projection_hot_records": [
+          5,
+          5,
+          5
+        ]
+      },
+      "quota_recovery": {
+        "basis_quota_refusal": "evidence.capacity_exhausted",
+        "quota_atomicity": true,
+        "lost_ack_resolved": true,
+        "same_commit_not_duplicated": true
+      },
+      "three_source_observations": {
+        "observations": 3,
+        "transitions": 2,
+        "newest_current": true,
+        "prior_opposite_stale": true,
+        "unreconciled_observation_unknown": true,
+        "explicit_small_budget_unknown": true
+      }
+    },
+    "runtime_helper_guards": {
+      "quantity_derivation": 0,
+      "scientific_result_witness": 0
+    },
+    "scope": "Small final-source functional adoption only; no original scale count or timing workload was rerun."
+  },
+  "component_dispositions": [
+    {
+      "component": "pure_calendar_and_coverage",
+      "proposal": "exact_unchanged_algorithm_functional_relevance",
+      "original_artifact": {
+        "path": "captures-b7c/lifecycle-algorithms.json",
+        "sha256": "54b20d4694d77fa06c569e13c16d3e4ab99a632bd4ace59cbdfe5a3bac65c329",
+        "original_status": "passed"
+      },
+      "original_samples_verified": 42,
+      "warmups": 7,
+      "measured": 35,
+      "same_owner_and_harness_hashes": {
+        "scripts/benchmark_data_lifecycle.py": {
+          "original_sha256": "24b5483f7d78bd8c807827aa9d50078122f3e27231c6e3e667f1d55ea4c5a060",
+          "final_sha256": "24b5483f7d78bd8c807827aa9d50078122f3e27231c6e3e667f1d55ea4c5a060"
+        },
+        "src/stratbox/shared/data/codecs/identity.py": {
+          "original_sha256": "ea98907a6fbe7e436c6070a0a3fb0bc9729c3933272c9ddbf7764ba31b36cb52",
+          "final_sha256": "ea98907a6fbe7e436c6070a0a3fb0bc9729c3933272c9ddbf7764ba31b36cb52"
+        },
+        "src/stratbox/shared/data/expectations/README.md": {
+          "original_sha256": "299fd6830b0c83b8b50134ba1ca07b5aaea4d9d738ed1ffdb5ad1bba4f185cbe",
+          "final_sha256": "299fd6830b0c83b8b50134ba1ca07b5aaea4d9d738ed1ffdb5ad1bba4f185cbe"
+        },
+        "src/stratbox/shared/data/expectations/__init__.py": {
+          "original_sha256": "f2cdf5b7ffcd4db901518c533bd378d49de0e7f178b52df95d0500b0db5fcccc",
+          "final_sha256": "f2cdf5b7ffcd4db901518c533bd378d49de0e7f178b52df95d0500b0db5fcccc"
+        },
+        "src/stratbox/shared/data/expectations/evaluation.py": {
+          "original_sha256": "44307282c94b4523452f17829d3c9d8313e2f61fad6cc3b4472de7d7e041d6eb",
+          "final_sha256": "44307282c94b4523452f17829d3c9d8313e2f61fad6cc3b4472de7d7e041d6eb"
+        },
+        "src/stratbox/shared/data/expectations/models.py": {
+          "original_sha256": "f01601042070c86e32e0d71db5422c4a2fd29763bbeec69ec27a3e006d7cc1f3",
+          "final_sha256": "f01601042070c86e32e0d71db5422c4a2fd29763bbeec69ec27a3e006d7cc1f3"
+        },
+        "src/stratbox/shared/data/qualifications/models.py": {
+          "original_sha256": "993f370e8f0b3e47a0ce82c914be039c7f8a6ffd1cec4d72ac7db7e96af9e6cc",
+          "final_sha256": "993f370e8f0b3e47a0ce82c914be039c7f8a6ffd1cec4d72ac7db7e96af9e6cc"
+        },
+        "src/stratbox/shared/time/__init__.py": {
+          "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "final_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "src/stratbox/shared/time/calendars.py": {
+          "original_sha256": "c33c02bb349adb08a34528070b23cf5c90df4d0ff4e1e96be4e8e89e8d68f4a6",
+          "final_sha256": "c33c02bb349adb08a34528070b23cf5c90df4d0ff4e1e96be4e8e89e8d68f4a6"
+        },
+        "src/stratbox/shared/time/periods.py": {
+          "original_sha256": "baefd8a8f7ba953822930d2fe2c3f4e68d97bdbf62ab1d6c23c820d235ee520e",
+          "final_sha256": "baefd8a8f7ba953822930d2fe2c3f4e68d97bdbf62ab1d6c23c820d235ee520e"
+        }
+      },
+      "reason": "Finite calendar and coverage algorithms and their harness are byte-identical. Neither path executes the coordinator, arithmetic derivation or scientific result relation code. Final-source size-100 calendar and coverage functional checks passed.",
+      "eligible_support": "The original exact-count, closure, dense-exception, duplicate/optional and refusal assertions retain their algorithm-level relevance after root review.",
+      "not_transferred": [
+        "Elapsed medians/percentiles",
+        "RSS/tracemalloc",
+        "Final-build startup cost or SLA"
+      ]
+    },
+    {
+      "component": "basis_and_generic_dependency_impact",
+      "proposal": "conditional_structural_relevance_after_fresh_small_adoption",
+      "original_capture": {
+        "path": "storage-scale-b7c/capture-manifest.json",
+        "sha256": "0a9cb9b47196fadff5259c9dda57e13e001e713a8b97f36732e8fda426422d05",
+        "verified_native_file_count": 19
+      },
+      "original_native_files_verified": 19,
+      "original_case_count": 15,
+      "reason": "Basis row preparation, point basis reads and impact traversal function ASTs are unchanged, as are proof/object/ledger owners and the native harness. _change_record and the surrounding lifecycle owner are changed, so module-wide unchanged ownership is not asserted. The old fixture records reference changes and no result_superseded data relation; its new-kind branch is unexercised. The final-source smoke proves the ordinary path with eight children and 100 unrelated nodes, including current/stale, basis/reverse/impact and zero scientific-result witness calls.",
+      "eligible_support": "Prior exact-occurrence, basis-row, dependency-membership, continuation and conservative-refusal assertions may support this declared no-result-relation structural scope after root review.",
+      "retained_limit": "The original fanout-10000 result remains 10000/10001 with continuation_limit, not complete.",
+      "not_transferred": [
+        "Fresh final execution of basis4000/fanout10000/depth1000",
+        "Exact final SQLite/object physical footprint",
+        "Old time, allocation, RSS or SLA values",
+        "Scientific supersession graph scale"
+      ]
+    },
+    {
+      "component": "legacy_currentness_recovery_and_source_frontier",
+      "proposal": "changed_owner_with_fresh_small_compatibility_evidence_and_prior_scale_support_only",
+      "reason": "Currentness and canonical change verification changed materially for exact scientific result relations. There is no byte-identical full-currentness-owner bridge. The source-frontier module and old probe harness remain byte-identical. The prior source/stress and storage cases create no scientific result relation; the new incoming relation lookup is empty. The final-source smoke exercises that ordinary route, three persistent maintenance cycles, quota atomicity/lost acknowledgement/checkpoint suffix recovery, and three typed source observations including reversion and explicit limited-query unknown.",
+      "original_storage_artifacts": {
+        "capture_manifest": {
+          "path": "storage-scale-b7c/capture-manifest.json",
+          "sha256": "0a9cb9b47196fadff5259c9dda57e13e001e713a8b97f36732e8fda426422d05",
+          "verified_native_file_count": 19
+        },
+        "p11": {
+          "path": "storage-scale-b7c/p11-current-reverse-frontier-final.json",
+          "sha256": "3760a98033ffb92a2dd4735950d1de5d6bb06cb3cace298d60d2af855200060b",
+          "embedded_reproduction_sha256": "265eed3606df16814b21220d52c075e134b63abf41291abdfd74be92e3d3c160",
+          "embedded_source_sha_verified": true,
+          "unrelated_records": 10000,
+          "unrelated_edges": 9999,
+          "query_assertions": {
+            "currentness": {
+              "original_query_count": 20,
+              "original_statuses": [
+                "stale"
+              ],
+              "original_scanned_minimum": 6,
+              "original_scanned_maximum": 6
+            },
+            "impact": {
+              "original_query_count": 20,
+              "original_statuses": [
+                "complete_root_only"
+              ],
+              "original_scanned_minimum": 1,
+              "original_scanned_maximum": 1
+            },
+            "reverse_dependencies": {
+              "original_query_count": 20,
+              "original_statuses": [
+                "complete_empty"
+              ],
+              "original_scanned_minimum": 0,
+              "original_scanned_maximum": 0
+            }
+          }
+        },
+        "traced50": {
+          "path": "storage-scale-b7c/lifecycle-basis-50-trace-frontier-final.json",
+          "sha256": "98684f2a12db9aefba328a3e0fb546c27463bb4be8a7cc1bca993b497ff41072",
+          "original_status": "passed",
+          "allocation_numbers_not_transferred": true
+        }
+      },
+      "original_source_stress": {
+        "manifest": {
+          "path": "source-frontier-stress/manifest.json",
+          "sha256": "e8f162afe14c8196fe519581886e406fb2dbee25573f4dd2ee33b15503344063"
+        },
+        "raw_code_and_reports": [
+          {
+            "path": "source-frontier-stress/default-4m-probe.py",
+            "sha256": "105ea98be376130847600aaabc49668c418634c224304486e4bce1595e45cc3f",
+            "role": "script",
+            "run": "default_4m"
+          },
+          {
+            "path": "source-frontier-stress/default-4m-report.json",
+            "sha256": "63090e86a083c79e745a9de33a7f3906cfcc0231dd457e7896846a6fb3d4bca2",
+            "role": "report",
+            "run": "default_4m"
+          },
+          {
+            "path": "source-frontier-stress/explicit-32m-reconstruction-probe.py",
+            "sha256": "0fde1b01d12f8cbe403737229246a81f8f1476686347f0bc922d650c3af3d2fc",
+            "role": "script",
+            "run": "explicit_32m_reconstruction"
+          },
+          {
+            "path": "source-frontier-stress/explicit-32m-reconstruction-report.json",
+            "sha256": "80f6c028c66a1a479833d837412d7ab3f3ab8f4ffd2f167598c8a7ab8790144a",
+            "role": "report",
+            "run": "explicit_32m_reconstruction"
+          }
+        ],
+        "default_scope": {
+          "cycles": 120,
+          "source_observations": 127,
+          "queries": 367,
+          "max_bytes": 4194304,
+          "max_scan": 10000,
+          "original_status": "bounded_budget_limit",
+          "first_proof_read_budget_cycle": 57,
+          "no_admission_refusals": true,
+          "interpretation": "Default 4 MiB currentness retains explicit unknown beyond its verified read allowance; 120-cycle default current/stale closure is not claimed."
+        },
+        "explicit_scope": {
+          "cycles": 120,
+          "source_observations": 127,
+          "queries": 16,
+          "checkpoint_cycles": [
+            57,
+            80,
+            100,
+            120
+          ],
+          "max_bytes": 33554432,
+          "max_scan": 10000,
+          "original_status": "passed",
+          "complete_current": 8,
+          "complete_stale": 4,
+          "expected_unreconciled_unknown": 4,
+          "stream_relation": "Fresh equivalent reconstruction, not the same stream or retries of the default queries.",
+          "interpretation": "Only the recorded checkpoint current/stale/unknown assertions are proposed for functional relevance transfer. No per-cycle 32 MiB query execution is inferred."
+        }
+      },
+      "eligible_support": "The old captures remain evidence of their exact prior-source workloads and provide scoped structural support together with final-source compatibility checks. Root may admit only the identified no-result-relation functional assertions, not a fresh execution claim.",
+      "required_boundary": "Default4MiB first refusal57 is a b7 measurement. The explicit32MiB report is a separate reconstructed stream with16 checkpoint queries. Neither is relabeled as a final-source 120-cycle execution or final default-budget threshold.",
+      "not_transferred": [
+        "Old currentness/proof-byte threshold as a newly measured final limit",
+        "P11 cold/warm latency or SQLite VM timing",
+        "120 final-source cycle execution",
+        "Final relation-component performance, RSS or SLA"
+      ]
+    },
+    {
+      "component": "nonempty_scientific_result_relations",
+      "proposal": "requires_fresh_Q42_evidence_only",
+      "reason": "The new result_superseded relation, exact scientific slot validator, terminal qualification, ambiguity filtering and successor field were absent from b7. No old storage, pure or source120 capture qualifies these branches.",
+      "required_evidence": [
+        "Fresh final-source Q42 positive/negative SourceDataset/DerivedDataset tests",
+        "Fresh stale-terminal/fork/convergence/unknown-competitor/ancestor/retirement/budget tests",
+        "Final full regression bound to the exact f257 source"
+      ],
+      "full_suite_status_at_review": "Parent final-q42 full regression is running; the prior ad9 3193-test result is not reused as final-Q42 execution.",
+      "not_transferred": [
+        "Earlier generic impact fanout as a scientific-result relation graph measurement",
+        "Old currentness status coverage as proof of the new superseded contract"
+      ]
+    }
+  ],
+  "root_decision": {
+    "status": "pending",
+    "reviewer": "root",
+    "scope": "Admit or decline each proposed functional-evidence applicability scope. No automatic whole-release gate closure."
+  },
+  "global_limits": [
+    "Original report bytes, source/build identities and statuses are preserved.",
+    "No final runtime, RSS, allocation, physical-footprint or SLA measurement is inferred from prior captures.",
+    "The small adoption smoke is explicit additional functional evidence and is not substituted for old scale sizes.",
+    "Scientific equivalence or accepted-use authority between package builds is not granted."
+  ]
+}

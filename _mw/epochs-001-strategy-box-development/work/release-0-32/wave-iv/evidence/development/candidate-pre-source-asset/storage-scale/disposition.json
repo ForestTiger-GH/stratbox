@@ -1,0 +1,27 @@
+{
+  "files_sha256": {
+    "lifecycle-basis-50-trace-final.json": "23bbff6e91b4244c3fa5da503fe9511a146b2108f3fcbe8970cc83b428734b87",
+    "lifecycle-evidence-final.json": "576552d0a241b1b8ced4a18a805beb9ad7eff9e160a473341e1cb1a5398cc09f",
+    "lifecycle-evidence-reviewed-summary.json": "ad3e3f557cf7941a64b2cd895b2cb19a5df97ed4f7a09903742876638826dbb5",
+    "p11-current-reverse-final.json": "d0298fc6c0c29e94dd5ef42211cc016dbe8ea8d8e1035eaabd8e1cc78ea648bb",
+    "samples/basis-1.json": "96f375dc097c666e15c31631a4231abcf182a6ba63c4ded56a7061f808fb9fbd",
+    "samples/basis-1000.json": "f0faa511b97c97dc9d6ab1f4538eae07ce8a31dcc3440eb86ff3a8ff96b8b999",
+    "samples/basis-4000.json": "66abaca509bc71f22e2c0e0246d8354a6251e4294d648ac4420fc749bd0aa608",
+    "samples/basis-50.json": "bbf3fd8141942c548855a44049730b679595d109b91ae294a2706431ff3deed6",
+    "samples/cold-1000.json": "423b2078d542cf4bd049ce705698798ec55f061dd799c762f6fe1693491d3d1c",
+    "samples/cold-10000.json": "adf39966a33d2551310ef184c4d987f6935bc6b2ae69c512ed0188f121f8cc36",
+    "samples/cycles-120.json": "d55a9bca8c36a45cf82a1903dd670c8fb47fc255336ca61f28558619913af4e5",
+    "samples/depth-10.json": "db7b6d1693d7d48bf6737f7fc1cb1208d759230f77db0877d93b0c2f9e6af2d4",
+    "samples/depth-100.json": "0d8b048762fc821415e787fdb8a447107988f8c6a37d68bd749500a1fbc08ef9",
+    "samples/depth-1000.json": "691dd895b3c4c733ca0c147eb7496d95e37a70fb9e8711cd27287ab30213356b",
+    "samples/diamond-4.json": "3dc8363d07ef73c21a9f6d7e7fb64b7fa77e9f3cea1e49fffc8ef980576266fc",
+    "samples/fanout-100.json": "4e854930161dec6291883f60b1e2f2219f29a08775def702c3d5429554855825",
+    "samples/fanout-1000.json": "51fac62dd1df87322d4d73be207c17a217b0039985b0c85f2ab26b00808889a8",
+    "samples/fanout-10000.json": "da7843cdbc1243b09d93903bac06392639b838f416d0377a9cf89ec5708ed2ee",
+    "samples/quota-recovery-1.json": "6cb8c1fe4a757bcfe267b4076644f018cfbc0efc6eb5fc55d21bf879f90fedb5"
+  },
+  "final_qualification": false,
+  "reason": "Structural assertions executed successfully on the previous candidate; later qualified source-asset and public effect fixes require fresh final-source validation. Native reports retain their original identities, limits and bounded fanout refusal.",
+  "source_digest": "ff0ee1651caa4a6f0cebad7ee0ac4ab1ebabc5b92358fed5d8ce191bd7383b4d",
+  "status": "superseded_source_scope"
+}

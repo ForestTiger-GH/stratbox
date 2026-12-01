@@ -1,0 +1,66 @@
+"""Explain paired body-identity differences without normalizing native evidence."""
+from __future__ import annotations
+import argparse
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT=Path(__file__).resolve().parents[5]
+WORK=Path(__file__).resolve().parent
+
+
+def worker(repository):
+    sys.path.insert(0,str(repository/'src'))
+    from stratbox.shared.data.datasets.models import SourceDataset
+    from stratbox.shared.data.source_context import SourceCoordinate,SourceUse
+    from stratbox.shared.identity import ByteIdentity
+    from stratbox.shared.data.codecs.identity import fingerprint
+    from stratbox.shared.data.codecs.canonical import canonical_tree
+    value=SourceDataset('fixture.large',tuple({'subject':str(i),'value':i}for i in range(8)),
+        source_uses=(SourceUse(SourceCoordinate('fixture.source.0',material_identity=ByteIdentity.of(b'0')),
+            'interpreted_source','domain_validated'),))
+    return {'value_identity':fingerprint(value),'canonical':canonical_tree(value)}
+
+
+def differences(a,b,path=''):
+    if type(a)!=type(b):return [{'path':path,'baseline':a,'target':b}]
+    if isinstance(a,dict):
+        rows=[]
+        for key in sorted(a.keys()|b.keys()):
+            if key not in a or key not in b:rows.append({'path':path+'/'+str(key),'baseline':a.get(key),'target':b.get(key)})
+            else:rows.extend(differences(a[key],b[key],path+'/'+str(key)))
+        return rows
+    if isinstance(a,list):
+        if len(a)!=len(b):return [{'path':path,'baseline_length':len(a),'target_length':len(b)}]
+        return [row for i,(left,right)in enumerate(zip(a,b))for row in differences(left,right,path+'/'+str(i))]
+    return [] if a==b else [{'path':path,'baseline':a,'target':b}]
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--worker',type=Path);args=parser.parse_args()
+    if args.worker:
+        print(json.dumps(worker(args.worker)));return
+    raw=WORK/'evidence/final/state-paired-final-samples';models={};native={}
+    for variant,repository in(('target',ROOT),('baseline',Path('/workspace/scratch/aa1669862b46/stratbox'))):
+        process=subprocess.run([sys.executable,str(Path(__file__).resolve()),'--worker',str(repository)],
+            cwd=repository,env=dict(os.environ,PYTHONPATH=str(repository/'src')),capture_output=True,text=True,check=True)
+        models[variant]=json.loads(process.stdout)
+        native[variant]=json.loads((raw/f'W01-small-{variant}-measured-01.json').read_text())
+        assert models[variant]['value_identity']==native[variant]['value_identity']
+    delta=differences(models['baseline']['canonical'],models['target']['canonical'])
+    result={'schema':'stratbox.wave-iv-paired-metadata-review/1','status':'delta_verified',
+        'measured_target_source_commit':'880873cd0da1b7d8f0c6161dc035432a84e36f2d',
+        'measured_target_source_sha256':'ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929',
+        'models':models,'exact_canonical_differences':delta,
+        'native_identity_reproduced':True,'script_sha256':sha256(Path(__file__).read_bytes()).hexdigest(),
+        'limits':['This is a pure constructor/canonical audit, not a new timing capture.',
+            'Native full-value identity comparison remains false and its reports are unchanged.',
+            'Any scoped cost comparison must acknowledge every verified metadata difference and the interrupted measurement session.']}
+    (WORK/'evidence/final/paired-metadata-review.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
+    print(json.dumps({'status':result['status'],'exact_canonical_differences':delta}))
+
+
+if __name__=='__main__':main()

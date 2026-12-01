@@ -1,0 +1,28 @@
+{
+  "allocation_tracking": true,
+  "elapsed_seconds": 38.9065175249998,
+  "fixture_kind": "controlled_synthetic",
+  "harness_sha256": "24b5483f7d78bd8c807827aa9d50078122f3e27231c6e3e667f1d55ea4c5a060",
+  "kind": "coverage",
+  "observation": {
+    "bounded_missing_examples": 8,
+    "examples_truncated": true,
+    "missing_partial": 1500,
+    "mixed_conflicted": 1,
+    "mixed_missing": 1500,
+    "mixed_optional": 1500,
+    "mixed_required": 13500,
+    "mixed_unexpected": 0,
+    "required": 15000,
+    "satisfied_complete": 15000,
+    "unknown_unclosed": 1500
+  },
+  "package_version": "0.32.0",
+  "python": "3.12.14",
+  "rss_peak_bytes": 35160064,
+  "size": 15000,
+  "source_sha256": "e02f20928c3a8c5100efc35647777909c8be81f7b7ae3febb377dcf6d48c06e8",
+  "source_unchanged": true,
+  "status": "passed",
+  "tracemalloc_peak_bytes": 8560441
+}

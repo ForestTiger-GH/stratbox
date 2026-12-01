@@ -1,0 +1,107 @@
+{
+  "architecture": {
+    "measurement": false,
+    "path": "evidence/final/architecture-artifact.json",
+    "sha256": "921318654e366e9a8cb5cd56904181edc983eb42d59e5cf310d403e47095b3d8",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "cutover": {
+    "measurement": false,
+    "path": "evidence/final/cutover-artifact.json",
+    "sha256": "b0848ac324f570bb141561e6c58decac92e7d6dffd378290266c0690835a5ec2",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "domain_matrix": {
+    "measurement": false,
+    "path": "evidence/final/domain_matrix-artifact.json",
+    "sha256": "fc9fd295286f57c23616683cdfa096b2185b20fe7071c9590c099a66938b60d8",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "finite_refresh": {
+    "measurement": true,
+    "path": "evidence/final/finite_refresh-artifact.json",
+    "sha256": "aa4bd30ec3f084d6b9c102d6cf76bb5dacdd13c9e0f62dba6500b5200a65b35c",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "full_suite": {
+    "measurement": false,
+    "path": "evidence/final/full_suite-artifact.json",
+    "sha256": "19832b451504bc8df94ee89dfd1cb390490f0aa0371fdb8034959a5990a48f8b",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "index_arithmetic": {
+    "measurement": false,
+    "path": "evidence/final/index_arithmetic-artifact.json",
+    "sha256": "2185e4184af67ff7c099bc0898e7c5e1899a9f0d07fc220609c8b73c707d77eb",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "installed_release": {
+    "measurement": false,
+    "path": "evidence/final/installed_release-artifact.json",
+    "sha256": "078bbc95a143d3df483e23a26612a14f1e2004e7d459b68c49aca5400b2ea083",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "inventory": {
+    "measurement": false,
+    "path": "evidence/final/inventory-artifact.json",
+    "sha256": "75800c8ae25e1593010f5fed9c39f6e29db0b77522c728c6773caabc3307ce69",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "kep2_scale": {
+    "measurement": true,
+    "path": "evidence/final/kep2_scale-artifact.json",
+    "sha256": "d06f9ab93ad7e7a44f20c398e759ffbe9016953a9eb1a56e31a6c4241c86ea13",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "mapping_boundary": {
+    "measurement": false,
+    "path": "evidence/final/mapping_boundary-artifact.json",
+    "sha256": "03404b0f9841ed89202db52d9d15d2866491ad6742db16c39a6642b3cdbd7f7d",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "migration": {
+    "measurement": false,
+    "path": "evidence/final/migration-artifact.json",
+    "sha256": "8b60c25eb09c2560a2afd2e14698e1fa89ef78a04a6115d875db73f19ed3b2f3",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "named_formula": {
+    "measurement": false,
+    "path": "evidence/final/named_formula-artifact.json",
+    "sha256": "99c6f28e6a14c4cfe3029f28ddef266a4453a8b63c7aff213f5e705e88ac9ac6",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "prepared": {
+    "measurement": false,
+    "path": "evidence/final/prepared-artifact.json",
+    "sha256": "921f2d4c3459799cddc6896444fd56bf75e0b6c3eb6bd9dbd7a14950d84b8f3f",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "structures": {
+    "measurement": true,
+    "path": "evidence/final/structures-artifact.json",
+    "sha256": "0a9a976ee458732e83880eab3ca13c4309f09a79ccdc5d84c1e99de720585086",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  },
+  "test_migration": {
+    "measurement": false,
+    "path": "evidence/final/test_migration-artifact.json",
+    "sha256": "19988be85ed56c84dcd7d86eaded6bbbc33642d57ae65921bd615fec69f66c7e",
+    "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+    "status": "passed"
+  }
+}

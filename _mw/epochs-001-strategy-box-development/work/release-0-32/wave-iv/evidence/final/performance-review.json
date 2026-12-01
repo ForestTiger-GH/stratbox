@@ -1,0 +1,391 @@
+{
+  "analysis_script_sha256": "99ea032ad371c933196430b432cab87d4aaae6408449cf16b2ef3638642c07fe",
+  "capture_interruption": [
+    "The36-sample capture was interrupted between baseline samples. Exact code/settings/science identities are verified; an uninterrupted single-host session is not established by this repair.",
+    "Any timing threshold decision must retain this interruption rather than claiming an unbroken quiet measurement session."
+  ],
+  "flags": [
+    {
+      "baseline_median": 248.94839999797114,
+      "baseline_range": [
+        244.82850299864367,
+        286.37800000251445
+      ],
+      "case": "W01-small",
+      "cost_scope": "Final880 emit/retain/index pipeline with stronger default uncertainty and lifecycle evidence; this report does not attribute the increment to an unmeasured individual function.",
+      "increase_percent": 16.83634118668622,
+      "metric": "core_pipeline_wall_ms",
+      "metric_scope": "observed complete workload or process resource metric",
+      "mitigation": "Keep the explicit bounded profile and exact proof/index obligations. Any optimization or scoped acceptance requires a separate recorded decision; scientific guarantees and quotas are unchanged.",
+      "observed_absolute_median_increase": 41.91380200245476,
+      "status": "open_release_owner_decision",
+      "target_median": 290.8622020004259,
+      "target_range": [
+        288.46173000056297,
+        401.62280699951225
+      ],
+      "target_to_baseline_ratio": 1.1683634118668622
+    },
+    {
+      "baseline_median": 449.39941099983116,
+      "baseline_range": [
+        441.05183400097303,
+        550.1399820004735
+      ],
+      "case": "W01-small",
+      "cost_scope": "Final880 emit/retain/index pipeline with stronger default uncertainty and lifecycle evidence; this report does not attribute the increment to an unmeasured individual function.",
+      "increase_percent": 15.249925639244367,
+      "metric": "elapsed_wall_ms",
+      "metric_scope": "observed complete workload or process resource metric",
+      "mitigation": "Keep the explicit bounded profile and exact proof/index obligations. Any optimization or scoped acceptance requires a separate recorded decision; scientific guarantees and quotas are unchanged.",
+      "observed_absolute_median_increase": 68.53307600067637,
+      "status": "open_release_owner_decision",
+      "target_median": 517.9324870005075,
+      "target_range": [
+        507.2972480011231,
+        616.7571949990815
+      ],
+      "target_to_baseline_ratio": 1.1524992563924437
+    },
+    {
+      "baseline_median": 2255617,
+      "baseline_range": [
+        2252822,
+        2256318
+      ],
+      "case": "W01-small",
+      "cost_scope": "Final880 emit/retain/index pipeline with stronger default uncertainty and lifecycle evidence; this report does not attribute the increment to an unmeasured individual function.",
+      "increase_percent": 15.7019121597328,
+      "metric": "peak_python_allocated_bytes",
+      "metric_scope": "observed complete workload or process resource metric",
+      "mitigation": "Keep the explicit bounded profile and exact proof/index obligations. Any optimization or scoped acceptance requires a separate recorded decision; scientific guarantees and quotas are unchanged.",
+      "observed_absolute_median_increase": 354175,
+      "status": "open_release_owner_decision",
+      "target_median": 2609792,
+      "target_range": [
+        2608479,
+        2611245
+      ],
+      "target_to_baseline_ratio": 1.157019121597328
+    }
+  ],
+  "limits": [
+    "This is a scoped empirical comparison; native full-body comparability remains false.",
+    "The final two baseline measurements followed an execution-environment interruption. This is not an uninterrupted-session or final operational SLA claim.",
+    "Any later result-supersession source batch requires a reviewed affected-path disposition; these measurements keep their actual880/ad9 source.",
+    "Every over15percent flag and methodological scope decision stays open until explicitly resolved; no owner exception is inferred."
+  ],
+  "measured_source_commit": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
+  "measured_source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "metadata_review": {
+    "path": "evidence/final/paired-metadata-review.json",
+    "sha256": "22e2a82a3dbef19c14bbe1b210eae76ecde3888b702679e90a509be2b7c65a31"
+  },
+  "native_full_identity_comparator": [
+    {
+      "case": "W01-small",
+      "reason": "Refused, failed or scientifically different runs are not speed comparisons.",
+      "relative_timing_comparable": false,
+      "same_successful_outcome": false,
+      "scientific_fixture_identity_equal": false
+    },
+    {
+      "case": "W02-ports-3",
+      "reason": "Refused, failed or scientifically different runs are not speed comparisons.",
+      "relative_timing_comparable": false,
+      "same_successful_outcome": false,
+      "scientific_fixture_identity_equal": false
+    },
+    {
+      "case": "W03-sources-50",
+      "reason": "Refused, failed or scientifically different runs are not speed comparisons.",
+      "relative_timing_comparable": false,
+      "same_successful_outcome": false,
+      "scientific_fixture_identity_equal": false
+    }
+  ],
+  "native_reports_unchanged": true,
+  "release_owner_decisions": [],
+  "rows": [
+    {
+      "case": "W01-small",
+      "full_value_identity_equal": false,
+      "known_metadata_delta": [
+        {
+          "baseline": "complete",
+          "path": "/value/fields/assessment/fields/status",
+          "target": "unknown"
+        },
+        {
+          "baseline": 1,
+          "path": "/value/fields/assessment/schema",
+          "target": 2
+        }
+      ],
+      "measured_samples_per_variant": 5,
+      "metrics": {
+        "core_pipeline_wall_ms": {
+          "baseline_median": 248.94839999797114,
+          "baseline_range": [
+            244.82850299864367,
+            286.37800000251445
+          ],
+          "increase_percent": 16.83634118668622,
+          "target_median": 290.8622020004259,
+          "target_range": [
+            288.46173000056297,
+            401.62280699951225
+          ],
+          "target_to_baseline_ratio": 1.1683634118668622
+        },
+        "elapsed_wall_ms": {
+          "baseline_median": 449.39941099983116,
+          "baseline_range": [
+            441.05183400097303,
+            550.1399820004735
+          ],
+          "increase_percent": 15.249925639244367,
+          "target_median": 517.9324870005075,
+          "target_range": [
+            507.2972480011231,
+            616.7571949990815
+          ],
+          "target_to_baseline_ratio": 1.1524992563924437
+        },
+        "peak_python_allocated_bytes": {
+          "baseline_median": 2255617,
+          "baseline_range": [
+            2252822,
+            2256318
+          ],
+          "increase_percent": 15.7019121597328,
+          "target_median": 2609792,
+          "target_range": [
+            2608479,
+            2611245
+          ],
+          "target_to_baseline_ratio": 1.157019121597328
+        },
+        "peak_rss_bytes": {
+          "baseline_median": 41803776,
+          "baseline_range": [
+            41689088,
+            41811968
+          ],
+          "increase_percent": 5.526161081716641,
+          "target_median": 44113920,
+          "target_range": [
+            44089344,
+            44351488
+          ],
+          "target_to_baseline_ratio": 1.0552616108171664
+        },
+        "tracemalloc_metadata_bytes": {
+          "baseline_median": 1841456,
+          "baseline_range": [
+            1840048,
+            1842160
+          ],
+          "increase_percent": 6.798098895656479,
+          "target_median": 1966640,
+          "target_range": [
+            1965904,
+            1967376
+          ],
+          "target_to_baseline_ratio": 1.0679809889565648
+        }
+      },
+      "numeric_rows_and_source_use_identity_equal": true,
+      "warmups_per_variant": 1
+    },
+    {
+      "case": "W02-ports-3",
+      "full_value_identity_equal": false,
+      "known_metadata_delta": [
+        {
+          "baseline": "complete",
+          "path": "/value/fields/assessment/fields/status",
+          "target": "unknown"
+        },
+        {
+          "baseline": 1,
+          "path": "/value/fields/assessment/schema",
+          "target": 2
+        }
+      ],
+      "measured_samples_per_variant": 5,
+      "metrics": {
+        "core_pipeline_wall_ms": {
+          "baseline_median": 564.7942340001464,
+          "baseline_range": [
+            545.4336690017954,
+            597.4822330008465
+          ],
+          "increase_percent": 4.712428597351503,
+          "target_median": 591.4097589993617,
+          "target_range": [
+            580.9435730006953,
+            629.9822510009108
+          ],
+          "target_to_baseline_ratio": 1.047124285973515
+        },
+        "elapsed_wall_ms": {
+          "baseline_median": 1155.6655620006495,
+          "baseline_range": [
+            1119.5699159998185,
+            1176.1664770001516
+          ],
+          "increase_percent": 7.430346790839759,
+          "target_median": 1241.535520999605,
+          "target_range": [
+            1191.769976001524,
+            1314.0735729994049
+          ],
+          "target_to_baseline_ratio": 1.0743034679083976
+        },
+        "peak_python_allocated_bytes": {
+          "baseline_median": 2856806,
+          "baseline_range": [
+            2851168,
+            2857544
+          ],
+          "increase_percent": 14.787038391826401,
+          "target_median": 3279243,
+          "target_range": [
+            3277582,
+            3282111
+          ],
+          "target_to_baseline_ratio": 1.147870383918264
+        },
+        "peak_rss_bytes": {
+          "baseline_median": 43118592,
+          "baseline_range": [
+            42979328,
+            43249664
+          ],
+          "increase_percent": 6.041607295525786,
+          "target_median": 45723648,
+          "target_range": [
+            45498368,
+            45764608
+          ],
+          "target_to_baseline_ratio": 1.0604160729552579
+        },
+        "tracemalloc_metadata_bytes": {
+          "baseline_median": 2072496,
+          "baseline_range": [
+            2069328,
+            2072784
+          ],
+          "increase_percent": 7.942500250905193,
+          "target_median": 2237104,
+          "target_range": [
+            2236112,
+            2239120
+          ],
+          "target_to_baseline_ratio": 1.079425002509052
+        }
+      },
+      "numeric_rows_and_source_use_identity_equal": true,
+      "warmups_per_variant": 1
+    },
+    {
+      "case": "W03-sources-50",
+      "full_value_identity_equal": false,
+      "known_metadata_delta": [
+        {
+          "baseline": "complete",
+          "path": "/value/fields/assessment/fields/status",
+          "target": "unknown"
+        },
+        {
+          "baseline": 1,
+          "path": "/value/fields/assessment/schema",
+          "target": 2
+        }
+      ],
+      "measured_samples_per_variant": 5,
+      "metrics": {
+        "core_pipeline_wall_ms": {
+          "baseline_median": 27128.20120700053,
+          "baseline_range": [
+            26453.438645998176,
+            30262.823201001083
+          ],
+          "increase_percent": 0.6713104404156178,
+          "target_median": 27310.31565400008,
+          "target_range": [
+            26436.07830200017,
+            27602.80015600074
+          ],
+          "target_to_baseline_ratio": 1.0067131044041562
+        },
+        "elapsed_wall_ms": {
+          "baseline_median": 37370.761788999516,
+          "baseline_range": [
+            36342.34380599992,
+            41975.24345999955
+          ],
+          "increase_percent": 0.0010831542663902738,
+          "target_median": 37371.16657200022,
+          "target_range": [
+            36478.432765001344,
+            37756.11672299965
+          ],
+          "target_to_baseline_ratio": 1.000010831542664
+        },
+        "peak_python_allocated_bytes": {
+          "baseline_median": 33065678,
+          "baseline_range": [
+            33064810,
+            33065790
+          ],
+          "increase_percent": 0.9211454850555301,
+          "target_median": 33370261,
+          "target_range": [
+            33369430,
+            33370422
+          ],
+          "target_to_baseline_ratio": 1.0092114548505553
+        },
+        "peak_rss_bytes": {
+          "baseline_median": 141025280,
+          "baseline_range": [
+            140890112,
+            141500416
+          ],
+          "increase_percent": 1.370897473133903,
+          "target_median": 142958592,
+          "target_range": [
+            142352384,
+            143110144
+          ],
+          "target_to_baseline_ratio": 1.013708974731339
+        },
+        "tracemalloc_metadata_bytes": {
+          "baseline_median": 18010896,
+          "baseline_range": [
+            18005712,
+            18011280
+          ],
+          "increase_percent": 0.7051731351954915,
+          "target_median": 18137904,
+          "target_range": [
+            18137488,
+            18138096
+          ],
+          "target_to_baseline_ratio": 1.007051731351955
+        }
+      },
+      "numeric_rows_and_source_use_identity_equal": true,
+      "warmups_per_variant": 1
+    }
+  ],
+  "schema": "stratbox.wave-iv-performance-cost-review/1",
+  "scoped_comparison_basis": "Exact numeric-row and source-use identities, identical explicit workload/resource settings, with the two reviewed stronger-assessment metadata differences retained.",
+  "source_report": {
+    "path": "evidence/final/state-paired-final.json",
+    "sha256": "6d0cbd294974dfce6df192cc161c739140b188e03c52898a9c5f1e0d0c8dfccb"
+  },
+  "status": "open_release_owner_decision"
+}

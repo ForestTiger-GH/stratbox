@@ -1,0 +1,18 @@
+{
+  "files_sha256": {
+    "lifecycle-collect-10000.json": "8e085e1b96df17c5c6690f7a8a2edb99b78d5d16405b0c76b7deb7a69c37bab7",
+    "lifecycle-dispatch-10000-refused.json": "029fd54badc2bf9b8f0830493c3b29f27971f8962bc177b8b629920bf49f6947",
+    "lifecycle-dispatch-10000.json": "dbd00919961e9355cc71d2a5b1339443bdb51f32a77d9867a6112f592ceeed97",
+    "lifecycle-kep2-15000-previous-candidate.json": "ab32a639e067afd187c754fe83a897ffd7273a91fa56bd24b98c454618180a5f",
+    "lifecycle-kep2-15000-previous-candidate.log": "28ee3cf6eb1ea0e3abfbf09f02eee97cd9e148da3fdccdf882a6b56077efa064",
+    "lifecycle-map-10000-previous-candidate.json": "91f55aeed4061db11e9ce0a61eb5cb3c79cd5f51b007c30997529542928ea53b",
+    "lifecycle-map-10000-previous-candidate.log": "81f18ade07c9f02b7c2b3d4248fefce76756a8647dce57215f8772300685cea6",
+    "lifecycle-refresh-197.json": "8dae4a0c9a27a66c88f4461d89acd9c9b9174df584f63b699f1c65ea33d05aba",
+    "lifecycle-refresh-58.json": "456c7cbaa2605b22b4bb3d07fb0c904e9b843968ea281e23a3cd1b0f70717df0",
+    "lifecycle-refresh-93.json": "e599a107de54d5fa445b711c08662b8aec184014d1d4c208d9c14740fa42fb0d",
+    "lifecycle-repeat-10000-previous-candidate.log": "f90c40e2a82b824a0d9fdbbd045348140b7d8af5b566146912705e491ab15779"
+  },
+  "final_qualification": false,
+  "reason": "Native assertions and measurements retain their actual source identities. Public source-asset update support required product changes; no previous report establishes final-source qualification.",
+  "status": "superseded_or_interrupted_candidate"
+}

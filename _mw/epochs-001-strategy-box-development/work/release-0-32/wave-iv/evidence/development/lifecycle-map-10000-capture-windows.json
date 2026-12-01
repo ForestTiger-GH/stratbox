@@ -1,0 +1,30 @@
+{
+  "schema": "stratbox.wave-iv-capture-windows/1",
+  "scope": "Tool-return capture windows, not exact handler timestamps. No CPU-contention or algorithmic-growth cause is inferred.",
+  "rows": [
+    {
+      "session_id": 24742,
+      "case": "map-10000-loaded-5772879a",
+      "poll_started_utc": "2026-12-01T19:34:56.283Z",
+      "poll_returned_utc": "2026-12-01T19:35:01.288Z",
+      "output": "{\"progress_member\": 8000}\n",
+      "exit_code": null
+    },
+    {
+      "session_id": 24742,
+      "case": "map-10000-loaded-5772879a",
+      "poll_started_utc": "2026-12-01T19:42:40.837Z",
+      "poll_returned_utc": "2026-12-01T19:42:45.842Z",
+      "output": "{\"progress_member\": 9000}\n",
+      "exit_code": null
+    },
+    {
+      "session_id": 24742,
+      "case": "map-10000-loaded-5772879a",
+      "poll_started_utc": "2026-12-01T19:46:32.691Z",
+      "poll_returned_utc": "2026-12-01T19:46:37.695Z",
+      "output": "",
+      "exit_code": null
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "counts": {
+    "attribute_writes": 1240,
+    "consumer_imports": 2543,
+    "context_accesses": 506,
+    "cycles": 6,
+    "imports": 5873,
+    "modules": 962,
+    "mutation_sites": 1489,
+    "retired_consumer_imports": 0,
+    "symbols": 3883,
+    "violations": 0
+  },
+  "full_evidence": {
+    "compressed_size": 313439,
+    "compression": "gzip",
+    "encoding": "utf-8",
+    "media_type": "application/json",
+    "path": "architecture.full.json.gz",
+    "preserves": "The entire unabridged report object, with canonical JSON ordering.",
+    "sha256": "4e3701959be2d2ac12b015a0a8f4af6718e61182625f32b5cbdf9baeb9ef5937",
+    "uncompressed_sha256": "5ed319401b20bb6419f9a96931cdb0b9dfc1d00a1ad946fcfffae04d99f07382",
+    "uncompressed_size": 5359937
+  },
+  "limits": [
+    "AST records include local and relative imports and literal dynamic imports; arbitrary computed code requires runtime qualification.",
+    "A mutation site is an inspection lead, not proof that an external mutation occurred.",
+    "Contract references and test references are not executed acceptance evidence.",
+    "Scientific equivalence, durable restart and performance require separate executed reports."
+  ],
+  "omissions": [
+    "Complete AST records are retained in the compressed evidence.",
+    "Complete consumer import rows are retained in the compressed evidence.",
+    "Complete existing contract/emitter inventory is retained in the compressed evidence."
+  ],
+  "report_role": "summary",
+  "schema": "stratbox.functional-core-qualification/1",
+  "scope": {
+    "M01": "architecture.modules/imports/owner_cycles/string_locators",
+    "M02": "runtime_contracts.actions",
+    "M03": "runtime_contracts.domains/domain_bindings",
+    "M04": "architecture.symbols/attribute_writes/mutation_sites",
+    "M05": "architecture.context_accesses",
+    "M06": "architecture.mutation_sites; executed effect tests remain separate",
+    "M07": "architecture.schema_tokens/runtime_contracts.portable_types",
+    "M08": "runtime_contracts.error_sites/error_definitions",
+    "M09": "consumers",
+    "M10": "architecture.symbols/mutation_sites/schema_tokens"
+  },
+  "source": {
+    "commit": "d3a93f1b044663dcdf44feeca49b724e56ee565f",
+    "dirty": true,
+    "source_sha256": "71117afe034abd916d6bb3c7ddaef1467f0e34a47dc34c194bbb6873f0534ffc",
+    "unchanged": true
+  },
+  "violations": []
+}
