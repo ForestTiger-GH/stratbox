@@ -19,6 +19,7 @@ DEFINITION = C(
         identified_outputs=('dataset',),
         specialization_inputs=('dataset', 'view'),
     ),
+    qualification_producers=frozenset({'artifact_representation'}),
     data_stages={'view': 'view'},
     action_stage='prepare',
     direct_errors=(

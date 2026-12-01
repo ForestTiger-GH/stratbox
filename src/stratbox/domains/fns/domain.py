@@ -16,3 +16,9 @@ DOMAIN = DomainSpec(
     calculations={STOCK_CHANGE.id: STOCK_CHANGE, STOCK_SHARE.id: STOCK_SHARE},
     products={SME_REGIONAL.id: SME_REGIONAL, LEGAL_ENTITIES_REGIONAL.id: LEGAL_ENTITIES_REGIONAL},
  errors=_ERRORS)
+
+
+from stratbox.domains.lifecycle import qualify_catalog as _qualify_catalog
+from stratbox.domains.fns.common.lifecycle import source_profile as _source_profile
+
+DOMAIN = _qualify_catalog(DOMAIN, _source_profile)

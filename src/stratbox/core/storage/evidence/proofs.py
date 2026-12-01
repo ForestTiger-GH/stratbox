@@ -24,7 +24,8 @@ _FIELDS = (
     'source_uses', 'trusted_source_uses', 'assessment', 'processing_basis',
     'certificate_ids', 'trusted_validation_certificates', 'certificate_dependencies',
     'component_bindings', 'authority_reads', 'authority_queries', 'dependency_uses',
-    'input_bindings', 'structural_binding', AUTHORITY_FIELD,
+    'input_bindings', 'structural_binding', 'basis_uses', 'qualification_claims', 'change_receipts',
+    'required_input_qualifications', AUTHORITY_FIELD,
 )
 _FANOUT = 128
 _MAX_DEPTH = 8

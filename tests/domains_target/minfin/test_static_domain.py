@@ -79,7 +79,8 @@ def test_budget_ytd_intervals_exact_values_and_source_coordinates():
     assert first["scale"] == Decimal("1e9") and first["unit"] == "RUB"
     assert first["value"] == Decimal("100.0000")
     assert "row=2&column=3" in first["evidence_ref"]
-    assert budget.validate({"dataset": dataset}, settings, context())["dataset"] is dataset
+    validated = budget.validate({"dataset": dataset}, settings, context())["dataset"]
+    assert validated.rows == dataset.rows and validated.validation_certificates
     aligned = budget.align({"dataset": dataset}, settings, context())["dataset"]
     assert aligned.rows == dataset.rows
 

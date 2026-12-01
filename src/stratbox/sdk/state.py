@@ -13,6 +13,11 @@ class EvidenceAPI:
     def _journal(self):
         return self._box.session.journal
 
+    def bind(self, reference):
+        """Select an exact accepted body as a deferred ordinary action input."""
+        from stratbox.actions.plan.models import CanonicalValueRef
+        return CanonicalValueRef(reference)
+
     def accepted(self, reference, *, max_bytes=4 * 1024**2):
         return self._journal.accepted_record(reference, max_bytes=max_bytes)
 
@@ -25,8 +30,31 @@ class EvidenceAPI:
     def read(self, reference, *, max_bytes=4 * 1024**2):
         return self._journal.read_object(reference, max_bytes=max_bytes)
 
+    def proof(self, reference, *, max_bytes=4*1024**2):
+        return self._journal.proof(reference, max_bytes=max_bytes)
+
     def authority(self, query):
         return self._journal.authority(query)
+
+    def knowledge_cut(self):
+        return self._journal.knowledge_cut()
+
+    def basis(self, query):
+        return self._journal.basis_uses(query)
+
+    def changes(self, query):
+        return self._journal.changes(query)
+
+    def currentness(self, request):
+        return self._journal.currentness(request)
+
+    def impact(self, request):
+        return self._journal.impact(request)
+
+    def qualifications(self, reference, *, limit=100, scan_limit=1000, max_bytes=1024**2, cursor=None, cut=None):
+        """Read exact committed claims; equal content establishes no claim transfer."""
+        return self._journal.qualifications(reference, limit=limit, scan_limit=scan_limit,
+            max_bytes=max_bytes, cursor=cursor, cut=cut)
 
     def dependencies(self, reference, *, reverse=False, limit=100, scan_limit=1000,
                      max_bytes=1024**2, cursor=None):

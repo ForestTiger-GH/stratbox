@@ -30,8 +30,13 @@ class ActionDefinition:
     action_stage: str | None = field(default=None, kw_only=True)
     data_stages: Mapping[str, str] = field(default_factory=dict, kw_only=True)
     recipe_bounds: Mapping[str, int] = field(default_factory=dict, kw_only=True)
+    qualification_producers: frozenset[str] = field(default=frozenset(), kw_only=True)
 
     def __post_init__(self):
+        producers = frozenset(self.qualification_producers)
+        if producers - {'expected_coverage', 'coverage_evaluated', 'artifact_representation', 'valid_observations'}:
+            raise StratboxTypeError('qualification.producer_not_competent')
+        object.__setattr__(self, 'qualification_producers', producers)
         if not self.id: raise StratboxValueError('definition.id_required')
         if not self.id.startswith(self.kind + '.'):
             raise StratboxValueError('definition.kind_namespace')

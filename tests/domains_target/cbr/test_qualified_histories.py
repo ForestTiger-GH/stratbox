@@ -15,6 +15,7 @@ from stratbox.domains.cbr.products import industry
 from stratbox.shared.data.history import RevisionPolicy, resolve_revisions
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.assessment import Assessment
 
 SOURCE = "cbr.corporate_lending.debt_0105a"
 RULES = SourceRequirement(SOURCE, ("xlsx",), True)
@@ -35,6 +36,7 @@ def source_dataset(day, value):
         "evidence_ref": "sha256:" + original.identity.sha256 + "#Sheet!A1", "dimensions": ()}
     # The fixture simulates the accepted output of the real source interpreter.
     return SourceDataset(SOURCE, (row,), {"source": "industry_debt"}, day,
+        assessment=Assessment('complete'),
         source_uses=(source_use(SOURCE, day, original.identity),),
         native=SimpleNamespace(validation_issues=()))
 

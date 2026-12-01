@@ -82,7 +82,8 @@ def test_latest_is_per_source_and_uses_explicit_intrinsic_order():
 def data():
     return SourceDataset('s', tuple({'subject_namespace': namespace, 'subject': subject,
         'period': date(2026, 1, 1), 'metric': 'debt', 'value': index}
-        for index, (namespace, subject) in enumerate((('bank', '1'), ('bank', '2'), ('group', '1')))))
+        for index, (namespace, subject) in enumerate((('bank', '1'), ('bank', '2'), ('group', '1')))),
+        assessment=Assessment('complete'))
 
 
 def test_subject_order_namespace_and_deliberate_empty_scope():

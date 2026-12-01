@@ -28,7 +28,9 @@ class SelectedScopeCoverage:
 
     @property
     def status(self):
-        return "complete" if self.membership_closed and not self.missing and set(self.requested) <= set(self.selected) else "partial"
+        from stratbox.shared.data.expectations import membership_status
+        return membership_status(self.requested, self.selected, expectation_closed=True,
+            observation_closed=self.membership_closed)
 
 @dataclass(frozen=True, slots=True)
 class CoverageDimension:

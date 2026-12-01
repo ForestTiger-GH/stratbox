@@ -23,8 +23,14 @@ class _Task:
     accepted_keys: set = field(default_factory=set)
     input_keys: set = field(default_factory=set)
     accepted_snapshot: object = None
+    inputs_prepared: bool = False
+    restored_input_records: dict = field(default_factory=dict)
+    restored_input_values: dict = field(default_factory=dict)
+    restored_input_pins: object = None
     authority_queries: dict = field(default_factory=dict)
     persistent_authority_read: bool = False
+    consumed_basis: tuple = ()
+    basis_cut: object = None
     effect_ids: set = field(default_factory=set)
     output_uses: dict = field(default_factory=dict)
     generation_id: str | None = None

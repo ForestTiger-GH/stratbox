@@ -10,4 +10,6 @@ DEFINITIONS = (
             'current':ContextField('int',required=True,minimum=0),
             'required':ContextField('int',required=True,minimum=1),
             'limit':ContextField('int',required=True,minimum=0)}),
+    ErrorDefinition('csv.encoding_invalid', ErrorCategory.FORMAT, 'Invalid character encoding', 'The supplied bytes cannot be decoded under the declared character encoding.', "stratbox.core.formats.decoding"),
+    ErrorDefinition('csv.invalid_document', ErrorCategory.FORMAT, 'Malformed source document', 'The supplied source is malformed under the selected physical parser.', "stratbox.core.formats.decoding"),
 )

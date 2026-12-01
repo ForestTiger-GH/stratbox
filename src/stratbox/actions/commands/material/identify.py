@@ -57,6 +57,7 @@ DEFINITION = C(
         ErrorRef('material.readable_carrier_required'),
         ErrorRef('material.wrapper_cycle'),
         ErrorRef('material.wrapper_depth_limit'),
+        ErrorRef('material.wrapper_links_limit'),
         ErrorRef('material.wrapper_limit_invalid'),
         ErrorRef('source.acquisition_evidence_conflict'),
         ErrorRef('source.claim_required'),

@@ -73,9 +73,34 @@ class SourceAPI:
         names = ('grain', 'period_model', 'measure_kind', 'units', 'readiness')
         public_semantics = {name: semantics[name] for name in names if name in semantics} if isinstance(semantics, Mapping) else {
             name: getattr(semantics, name) for name in names if hasattr(semantics, name)}
+        lifecycle = getattr(record, 'lifecycle', None)
         return project({'id': record.id, 'descriptor': self.descriptor(series_id, snapshot=snapshot),
-            'semantics': public_semantics, 'supported_actions': sorted(getattr(record, 'commands', {}))},
+            'semantics': public_semantics, 'supported_actions': sorted(getattr(record, 'commands', {})),
+            'lifecycle': None if lifecycle is None else {
+                'status': lifecycle.status, 'measurement': lifecycle.measurement,
+                'expected_scope': lifecycle.expected_scope, 'scientific_scope': lifecycle.scientific_scope,
+                'limitations': lifecycle.limitations}},
             max_items=1000, max_bytes=max_bytes)
+
+    def calendar(self, series_id, *, snapshot=None):
+        """Return the immutable declared calendar, including explicit unknowns."""
+        record = self.source(series_id, snapshot=snapshot)
+        lifecycle = getattr(record, 'lifecycle', None)
+        if lifecycle is None or lifecycle.calendar is None:
+            raise StratboxValueError('domain.lifecycle_rules_required')
+        return lifecycle.calendar
+
+    def expectations(self, series_id, *, date_from, date_to, evaluated_at,
+                     max_items=10000, snapshot=None):
+        from stratbox.shared.time.calendars import enumerate_expectations
+        return enumerate_expectations(self.calendar(series_id, snapshot=snapshot),
+            date_from=date_from, date_to=date_to, evaluated_at=evaluated_at, max_items=max_items)
+
+    def lifecycle(self, target_id, *, snapshot=None):
+        """Expose the authored scientific scope without accessing any provider."""
+        selected = self._box._select_snapshot(snapshot)
+        record = selected.domains.get(target_id)
+        return getattr(record, 'lifecycle', None)
 
 
 class StrategyBox:
@@ -341,6 +366,26 @@ class StrategyBox:
         return processing_basis(task.inputs, action_id=command.id, method=command.method,
             settings=command.settings, parameters=command.parameters, build_identity=plan.build_identity)
 
+    def assess_processing(self, goal, *, state, basis=None, policy=None, candidate=None,
+                          evaluation_time, observation_cutoff=None, snapshot=None, max_bytes=4*1024**2):
+        """Evaluate a finite state view, resolving exact canonical qualifications."""
+        from stratbox.shared.data.processing import ProcessingBasis, ProcessingPolicy
+        from stratbox.actions.route.processing import processing_routes
+        selected = self._select_snapshot(snapshot)
+        policy = policy if policy is not None else ProcessingPolicy()
+        return self.invoke('command.processing.assess', inputs={
+            'goal': goal, 'state': state, 'basis': basis if basis is not None else ProcessingBasis(),
+            'policy': policy if policy is not None else ProcessingPolicy(),
+            'evaluation_time': evaluation_time, 'routes': processing_routes(selected), 'max_bytes': max_bytes,
+            **({'candidate': candidate} if candidate is not None else {}),
+            **({'observation_cutoff': observation_cutoff} if observation_cutoff is not None else {}),
+        }, snapshot=selected)
+
+    def prepare_processing(self, assessment, requests, *, snapshot=None, constraints=None):
+        """Compile selected decisions through the ordinary compiler, without effects."""
+        from stratbox.sdk.processing import prepare_processing
+        return prepare_processing(self, assessment, requests, snapshot=snapshot, constraints=constraints)
+
     def run(self, plan, *, timeout=None):
         self._check_open()
         snapshot = self._plan_snapshot(plan)
@@ -376,6 +421,10 @@ class StrategyBox:
         definition = selected.actions.get(action_id)
         return action_view(definition, snapshot=selected, target=target, offset=offset,
                            limit=limit, max_bytes=max_bytes)
+
+    def describe_lifecycle(self, value, *, offset=0, limit=100, max_bytes=65536):
+        from stratbox.sdk.machine_lifecycle import lifecycle_view
+        return lifecycle_view(value, offset=offset, limit=limit, max_bytes=max_bytes)
 
     def describe_error(self, code, *, snapshot=None):
         return self._select_snapshot(snapshot).errors.describe(code)

@@ -20,6 +20,7 @@ from uuid import uuid4
 from stratbox.core.observability.journal.stream import _Retention, _record_bytes, _preflight_metadata, _atomic_json
 from stratbox.core.observability.journal.reservations import JournalReservations
 from stratbox.core.storage.evidence.ledger import Ledger
+from stratbox.core.storage.evidence.lifecycle import LifecycleJournal, basis_rows, prepare_basis
 from stratbox.core.storage.evidence.objects import ImmutableObjects, encode, decode, references, sync_directory
 from stratbox.core.storage.evidence.proofs import (
     AUTHORITY_FIELD, ProofPlanner, ProofReadCache, expand_record, proof_item)
@@ -54,7 +55,7 @@ def _bounded_items(values, maximum):
     return result
 
 
-class SQLiteJournal(_Retention, JournalReservations):
+class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
     """Single cooperating writer, durable CAS, one acceptance transaction.
 
     Journal pages are compact. Rich metadata is read explicitly through verified
@@ -65,13 +66,13 @@ class SQLiteJournal(_Retention, JournalReservations):
                  max_objects_bytes=512 * 1024**2, max_objects=100000, max_value_bytes=512 * 1024**2,
                  max_payload_validation_bytes=4 * 1024**3,
                  max_accepted_uses=100000, max_acceptance_groups=100000, max_edges=1000000,
-                 max_authority_rows=1000000, max_ledger_bytes=512 * 1024**2,
+                 max_authority_rows=1000000, max_basis_uses=1000000, max_changes=100000, max_ledger_bytes=512 * 1024**2,
                  settlement_reserve_records=0,
                  minimum_free_bytes=16 * 1024**2, _readonly=False, _immutable=False):
         for value in (capacity, max_record_bytes, max_bytes, max_object_bytes,
                       max_objects_bytes, max_objects, max_value_bytes, max_payload_validation_bytes,
                       max_accepted_uses, max_acceptance_groups,
-                      max_edges, max_authority_rows, max_ledger_bytes):
+                      max_edges, max_authority_rows, max_basis_uses, max_changes, max_ledger_bytes):
             _integer(value, 'journal.invalid_limits', minimum=1)
         _integer(minimum_free_bytes, 'journal.invalid_limits')
         _integer(settlement_reserve_records, 'journal.invalid_limits')
@@ -82,6 +83,7 @@ class SQLiteJournal(_Retention, JournalReservations):
         self.max_accepted_uses, self.max_edges = max_accepted_uses, max_edges
         self.max_acceptance_groups = max_acceptance_groups
         self.max_authority_rows = max_authority_rows
+        self.max_basis_uses, self.max_changes = max_basis_uses, max_changes
         self.max_value_bytes = max_value_bytes
         self.max_payload_validation_bytes = max_payload_validation_bytes
         self.minimum_free_bytes = minimum_free_bytes
@@ -145,7 +147,8 @@ class SQLiteJournal(_Retention, JournalReservations):
             with self.ledger.transaction():
                 self._db.executemany('INSERT INTO ledger_meta VALUES(?,?)', (
                     ('stream_id', self.stream_id), ('tail', '0'), ('floor', '0'),
-                    ('archived', '0'), ('generation', '0'), ('cursor_key', uuid4().hex)))
+                    ('archived', '0'), ('generation', '0'), ('cursor_key', uuid4().hex),
+                    ('lifecycle_change_floor','0'),('lifecycle_change_count','0')))
         try:
             self._load_state()
             self._verify_continuity()
@@ -229,7 +232,8 @@ class SQLiteJournal(_Retention, JournalReservations):
             _consumer(name)
         for table, maximum, held in (('accepted_uses', self.max_accepted_uses, reserved.accepted_uses),
                 ('acceptance_groups', self.max_acceptance_groups, reserved.acceptance_groups),
-                ('authority', self.max_authority_rows, reserved.authority_rows), ('edges', self.max_edges, reserved.edges)):
+                ('authority', self.max_authority_rows, reserved.authority_rows), ('edges', self.max_edges, reserved.edges),
+                ('basis_uses', self.max_basis_uses, reserved.basis_uses), ('change_observations', self.max_changes, 0)):
             if self.ledger.usage(table)[0] + held > maximum:
                 raise StratboxRuntimeError('evidence.capacity_exhausted')
 
@@ -330,7 +334,7 @@ class SQLiteJournal(_Retention, JournalReservations):
                physical_work_id=None, attempt_id=None, data=None, reservation_id=None):
         with self._lock, self._reservation_scope(reservation_id), self._object_allocation() as charge_objects:
             self._before_mutation()
-            if kind in {'acceptance.committed', 'output.reported', 'accepted.retired', 'output.accepted'}:
+            if kind in {'acceptance.committed', 'output.reported', 'accepted.retired', 'output.accepted', 'lifecycle.change_observed'}:
                 raise StratboxValueError('evidence.reserved_event')
             if kind == 'source.observed':
                 data = dict(data or {})
@@ -368,7 +372,7 @@ class SQLiteJournal(_Retention, JournalReservations):
             return fact
 
     def _prepared_item(self, incoming, *, run_id, scope_id='', command_id=None):
-        item = dict(incoming)
+        item = prepare_basis(dict(incoming))
         if AUTHORITY_FIELD in item:
             raise StratboxValueError('evidence.manifest_invalid')
         item.update(run_id=run_id, scope_id=scope_id, command_id=command_id)
@@ -382,6 +386,27 @@ class SQLiteJournal(_Retention, JournalReservations):
                 item['accepted_use_ref'] = AcceptedUseRef(self.stream_id, accepted_id, item['value_identity'])
             item['output_authority_epoch'] = 2
             if not item.get('forwarded'):
+                from stratbox.shared.data.qualifications import QualificationClaim
+                claims = item.get('qualification_claims', ())
+                if (not isinstance(claims, tuple) or len(claims)>10000
+                        or len({fingerprint(claim) for claim in claims})!=len(claims)):
+                    raise StratboxValueError('evidence.manifest_invalid')
+                bound = []
+                for claim in claims:
+                    if (not isinstance(claim, QualificationClaim)
+                            or claim.basis_identity!=item.get('basis_manifest_identity')):
+                        raise StratboxValueError('evidence.manifest_invalid')
+                    if claim.subject.pending_member is not None:
+                        if claim.subject.pending_member != item.get('output_name'):
+                            raise StratboxValueError('evidence.accepted_use_invalid')
+                        claim = replace(claim, subject=claim.subject.bind(item['accepted_use_ref']))
+                    if claim.subject.accepted_use != item['accepted_use_ref']:
+                        raise StratboxValueError('evidence.accepted_use_invalid')
+                    if claim.proof_ref is not None:
+                        self.objects.get(claim.proof_ref, max_bytes=self.max_value_bytes)
+                    bound.append(claim)
+                if claims:
+                    item['qualification_claims'] = tuple(bound)
                 # The occurrence binds an immutable sorted authority vector.
                 # Rows omit only this AV id, allowing equal proof bodies to
                 # share bytes without sharing an accepted-use claim.
@@ -440,6 +465,8 @@ class SQLiteJournal(_Retention, JournalReservations):
                 for subject in component.get('trusted_source_use_ids',()) if subject in sources)
             rows.update((accepted_id,'validation_certificate',subject,'',child)
                 for subject in component.get('trusted_validation_certificates',()))
+        rows.update((accepted_id, 'qualification_claim', fingerprint(claim), fingerprint(claim.scope), binding)
+            for claim in item.get('qualification_claims', ()))
         return rows
 
     @staticmethod
@@ -459,6 +486,8 @@ class SQLiteJournal(_Retention, JournalReservations):
     def commit_acceptance(self, *, commit_id, records, run_id, scope_id='', command_id=None,
                           physical_work_id=None, attempt_id=None, kind='acceptance.committed', data=None,
                           reservation_id=None):
+        if kind not in {'acceptance.committed','output.reported'}:
+            raise StratboxValueError('evidence.reserved_event')
         records = _bounded_items(records, 10000)
         if not isinstance(commit_id, str) or not 0 < len(commit_id) <= 512 or len(records) > 10000:
             raise StratboxValueError('evidence.query_invalid')
@@ -473,6 +502,16 @@ class SQLiteJournal(_Retention, JournalReservations):
             existing = self.resolve_commit(commit_id, **expected)
             if existing is not None:
                 return existing
+            # A claim's immutable witness remains historical evidence after
+            # revocation. A new strict use must still be suitable at this exact
+            # atomic publication boundary, including changes after preparation.
+            required_qualifications = []
+            for record in records:
+                required = record.get('required_input_qualifications', ())
+                if not isinstance(required, tuple) or len(required_qualifications) + len(required) > 1000:
+                    raise StratboxValueError('qualification.authority_required')
+                required_qualifications.extend(required)
+            self.verify_qualification_reliance(tuple(required_qualifications))
             if self.ledger.usage('acceptance_groups')[0] >= self.max_acceptance_groups:
                 raise StratboxRuntimeError('evidence.capacity_exhausted')
             accepted_count = self.ledger.usage('accepted_uses')[0]
@@ -485,6 +524,11 @@ class SQLiteJournal(_Retention, JournalReservations):
                     authority_count += len(self._authority_rows(record))
                     if authority_count > self.max_authority_rows:
                         raise StratboxRuntimeError('evidence.capacity_exhausted')
+            basis_count = self.ledger.usage('basis_uses')[0] + sum(len(record.get('basis_manifest').uses)
+                if record.get('basis_manifest') is not None else len(record.get('basis_uses', ()))
+                for record in records if record.get('accepted_value_id') and not record.get('forwarded'))
+            if basis_count > self.max_basis_uses:
+                raise StratboxRuntimeError('evidence.capacity_exhausted')
             if set(data or {}) & {'commit_id','manifest_ref','member_count','accepted_count','output_authority_epoch','context_ref','details_ref'}:
                 raise StratboxValueError('evidence.commit_conflict')
             prepared, refs, identities = [], [], set()
@@ -535,6 +579,8 @@ class SQLiteJournal(_Retention, JournalReservations):
                     if item.get('accepted_value_id') and not item.get('forwarded')),
                 edges=len({(item['accepted_value_id'], dep.accepted_value_id, 'input') for item, _ in prepared
                     if item.get('accepted_value_id') and not item.get('forwarded') for dep in item.get('dependency_uses', ())}),
+                basis_uses=sum(len(item.get('basis_uses', ())) for item, _ in prepared
+                    if item.get('accepted_value_id') and not item.get('forwarded')),
                 projection_records=delta['records'], projection_bytes=delta['bytes'])
             physical_before = self.ledger.physical_bytes()
             try:
@@ -571,6 +617,10 @@ class SQLiteJournal(_Retention, JournalReservations):
                     if self.ledger.usage('edges')[0] + len(edges) > self.max_edges:
                         raise StratboxRuntimeError('evidence.capacity_exhausted')
                     self._db.executemany('INSERT OR IGNORE INTO edges VALUES(?,?,?)', edges)
+                    for item, ref in prepared:
+                        if item.get('accepted_value_id') and not item.get('forwarded'):
+                            self._validate_basis_dependencies(item)
+                            self._db.executemany('INSERT INTO basis_uses VALUES(?,?,?,?,?,?,?,?,?)', basis_rows(item, fact.sequence))
                     self._insert_fact(fact, raw)
                     self._remember_projection(fact, delta)
                     self._db.execute('INSERT INTO acceptance_groups VALUES(?,?,?,?,?,0)',
@@ -954,6 +1004,19 @@ class SQLiteJournal(_Retention, JournalReservations):
         with self._lock:
             return self._prepared.pop(lease_id, None) is not None
 
+    def value_size(self, accepted_use, *, max_bytes=4 * 1024**2):
+        """Read the exact declared decode cost before restoring a body."""
+        from stratbox.core.storage.evidence.payloads import decoded_size
+        _integer(max_bytes, 'journal.invalid_limits', minimum=1)
+        with self._lock:
+            record = self.accepted_summary(accepted_use, max_bytes=max_bytes)
+            reference = record.get('value_payload_ref')
+            if reference is None:
+                raise StratboxValueError('evidence.payload_unavailable')
+            if reference.size > max_bytes:
+                raise StratboxValueError('evidence.object_limit')
+            return decoded_size(reference, self.objects)
+
     def value(self, accepted_use, *, max_bytes=4 * 1024**2):
         """Reconstruct one exact canonical value under an explicit read budget."""
         from stratbox.core.storage.evidence.payloads import read_payload
@@ -967,6 +1030,14 @@ class SQLiteJournal(_Retention, JournalReservations):
             if fingerprint(value) != accepted_use.value_identity:
                 raise StratboxValueError('evidence.object_corrupt')
             return value
+
+    def proof(self, ref, *, max_bytes=4*1024**2):
+        """Decode an explicit immutable proof payload without granting authority."""
+        from stratbox.core.storage.evidence.payloads import read_payload
+        if type(max_bytes) is not int or not 1<=max_bytes<=1024**3:
+            raise StratboxValueError('evidence.query_invalid')
+        with self._lock:
+            return read_payload(ref,self.objects,max_bytes=min(max_bytes,self.max_value_bytes))
 
     def read_object(self, ref, *, max_bytes=None):
         with self._lock:
@@ -1232,14 +1303,15 @@ class SQLiteJournal(_Retention, JournalReservations):
             return dict(records=self._tail-self._floor, bytes=self._bytes, objects=len(self.objects._sizes),
                 object_bytes=self.objects.bytes_used, accepted_uses=accepted, edges=edges,
                 accepted_uses_total=accepted_total, accepted_uses_retired=accepted_total-accepted,
-                authority_rows=authority, ledger_bytes=self.ledger.physical_bytes(),
+                authority_rows=authority, basis_uses=self.ledger.usage('basis_uses')[0],
+                changes=self.ledger.usage('change_observations')[0], ledger_bytes=self.ledger.physical_bytes(),
                 acceptance_groups=groups, acceptance_groups_retired=retired_groups,
                 max_records=self.capacity, max_bytes=self.max_bytes, max_objects=self.objects.max_objects,
                 max_object_bytes=self.objects.max_object_bytes, max_objects_bytes=self.objects.max_bytes,
                 max_accepted_uses=self.max_accepted_uses,max_edges=self.max_edges,max_value_bytes=self.max_value_bytes,
                 max_payload_validation_bytes=self.max_payload_validation_bytes,
                 max_acceptance_groups=self.max_acceptance_groups,
-                max_authority_rows=self.max_authority_rows, max_ledger_bytes=self.ledger.max_bytes,
+                max_authority_rows=self.max_authority_rows, max_basis_uses=self.max_basis_uses, max_changes=self.max_changes, max_ledger_bytes=self.ledger.max_bytes,
                 projection_backlog=self._tail-self._consumers.get('source-state',self._tail),
                 **{'proof_plan_' + key:value for key,value in self._proof_planner.usage().items()},
                 **self._reservation_usage())
@@ -1251,7 +1323,7 @@ class SQLiteJournal(_Retention, JournalReservations):
             max_accepted_uses=self.max_accepted_uses, max_edges=self.max_edges, max_value_bytes=self.max_value_bytes,
             max_payload_validation_bytes=self.max_payload_validation_bytes,
             max_acceptance_groups=self.max_acceptance_groups,
-            max_authority_rows=self.max_authority_rows, max_ledger_bytes=self.ledger.max_bytes,
+            max_authority_rows=self.max_authority_rows, max_basis_uses=self.max_basis_uses, max_changes=self.max_changes, max_ledger_bytes=self.ledger.max_bytes,
             minimum_free_bytes=self.minimum_free_bytes, settlement_reserve_records=self.settlement_reserve_records))
         if self.directory is not None:
             result['directory'] = str(self.directory.resolve())
@@ -1344,6 +1416,7 @@ class SQLiteJournal(_Retention, JournalReservations):
                     dependency_row = self._accepted_row(dependency,allow_retired=True)
                     if dependency_row[3] >= sequence:
                         raise StratboxValueError('evidence.ledger_corrupt')
+            self._validate_lifecycle_integrity()
             return {'stream_id':self.stream_id,'tail':self._tail,'verified_objects':len(closure),
                 'verified_payloads':len(payloads),'validated_payload_bytes':payload_bytes}
 
@@ -1423,7 +1496,7 @@ class SQLiteJournal(_Retention, JournalReservations):
             self.validate_integrity()
             if live._db.in_transaction:
                 raise StratboxValueError('evidence.query_invalid')
-            tables = ('accepted_uses', 'acceptance_groups', 'authority', 'edges', 'roots', 'facts', 'consumers', 'projection_charges')
+            tables = ('accepted_uses', 'acceptance_groups', 'authority', 'edges', 'roots', 'facts', 'consumers', 'projection_charges', 'basis_uses', 'change_observations')
             temporary = {table: 'recovery_suffix_' + table for table in tables}
             live._db.execute('BEGIN')
             try:
@@ -1504,7 +1577,7 @@ class SQLiteJournal(_Retention, JournalReservations):
                                 ' b WHERE NOT EXISTS(SELECT 1 FROM main.' + table + ' a WHERE a.' + identity + '=b.' + identity + ')')
                         # A surviving owner is authoritative for active grants
                         # and edges. Unioning these would revive retired grants.
-                        for table in ('authority', 'edges'):
+                        for table in ('authority', 'edges', 'basis_uses', 'change_observations'):
                             self._db.execute('DELETE FROM main.' + table)
                             self._db.execute('INSERT INTO main.' + table + ' SELECT * FROM ' + temporary[table])
                         self._db.execute("DELETE FROM roots WHERE owner_type<>'fact' OR CAST(owner_id AS INTEGER)>?", (after,))
@@ -1517,6 +1590,10 @@ class SQLiteJournal(_Retention, JournalReservations):
                         self._db.execute("UPDATE ledger_meta SET value=? WHERE key='tail'", (str(live._tail),))
                         self._db.execute("UPDATE ledger_meta SET value=? WHERE key='archived'", (str(max(self._archived, live._archived)),))
                         self._db.execute("UPDATE ledger_meta SET value=? WHERE key='generation'", (str(live._generation),))
+                        for key in ('lifecycle_change_floor','lifecycle_change_count'):
+                            value=live._db.execute('SELECT value FROM ledger_meta WHERE key=?',(key,)).fetchone()
+                            if value is None:raise StratboxValueError('evidence.ledger_corrupt')
+                            self._db.execute('UPDATE ledger_meta SET value=? WHERE key=?',(value[0],key))
                         for name, cursor in self._db.execute("SELECT name,sequence FROM recovery_suffix_consumers WHERE name<>'source-state'"):
                             self._db.execute('INSERT INTO consumers VALUES(?,?) ON CONFLICT(name) DO UPDATE SET sequence=excluded.sequence', (name, cursor))
                         self.validate_integrity()

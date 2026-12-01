@@ -8,7 +8,7 @@ from decimal import Decimal, InvalidOperation
 from types import MappingProxyType
 
 from stratbox.domains.cbr.common.provenance import source_use
-from stratbox.domains.cbr.common.issues import issue_parameters
+from stratbox.domains.cbr.common.issues import issue_parameters, resolve_form_period, period_context
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.dbf import DbfEvidence
 from stratbox.shared.data.datasets.models import SourceDataset
@@ -97,7 +97,8 @@ def extract(inputs, settings, context):
     metadata = {"form": settings.code, "all_members": tuple(item.material.identity for item in values),
         "source_uses": tuple(dict.fromkeys(retained_uses))}
     tables = TableEvidenceSet(admitted, admitted[0].material, settings.series_id,
-        next(iter(issue_ids), str(context.parameters.get("issue_id", ""))), Assessment(), metadata)
+        next(iter(issue_ids), str(context.parameters.get("issue_id", ""))),
+        Assessment('complete', qualifications=frozenset({'reviewed_form_geometry'})), metadata)
     return {"tables": tables, "coverage": tables.assessment}
 
 
@@ -116,52 +117,6 @@ def _number(token):
     return (value, "reported") if value.is_finite() else (None, "unparsed")
 
 
-def _period_context(settings, issue, *, rule, period=None, kind=None):
-    result = {**reference_context(form=settings.code, source_ref=settings.series_id, issue_ref=issue),
-        'rule': rule, 'temporal_semantics': 'flow' if settings.code in {'102', '803'} else 'stock'}
-    if kind is not None:
-        result['period_kind'] = kind
-    if isinstance(period, tuple) and len(period) == 2:
-        result.update(reference_context(period_start=period[0], period_end=period[1]))
-    elif isinstance(period, str):
-        result.update(reference_context(period_as_of=period))
-    return result
-
-
-def _period(settings, parameters, issue):
-    supplied = parameters.get("period")
-    if supplied is not None:
-        try:
-            if isinstance(supplied, tuple) and len(supplied) == 2:
-                start, end = (date.fromisoformat(str(value)) for value in supplied)
-                if start > end:
-                    raise StratboxValueError("cbr.form_period_invalid", context=_period_context(
-                        settings, issue, rule='reversed_interval',
-                        period=(start.isoformat(), end.isoformat()), kind='interval'))
-                return (start.isoformat(), end.isoformat()), "interval"
-            if hasattr(supplied, "kind"):
-                if supplied.kind == "interval":
-                    return (supplied.start.isoformat(), supplied.end.isoformat()), "interval"
-                return supplied.as_of.isoformat(), "as_of"
-            return date.fromisoformat(str(supplied)).isoformat(), "as_of"
-        except StratboxValueError:
-            raise
-        except (TypeError, ValueError, AttributeError):
-            raise StratboxValueError("cbr.form_period_invalid", context=_period_context(
-                settings, issue, rule='invalid_date')) from None
-    if settings.require_measurement:
-        raise StratboxValueError("cbr.form_published_measurement_required", context=_period_context(
-            settings, issue, rule='measurement_required'))
-    if settings.code == "102":
-        raise StratboxValueError("cbr.form_flow_period_required", context=_period_context(
-            settings, issue, rule='interval_required'))
-    try:
-        observed = date.fromisoformat(issue)
-    except (TypeError, ValueError):
-        raise StratboxValueError("cbr.form_period_invalid", context=_period_context(
-            settings, issue, rule='invalid_issue_date')) from None
-    return observed.isoformat(), "as_of"
-
 
 def interpret(inputs, settings, context):
     tables = inputs["tables"]
@@ -169,25 +124,25 @@ def interpret(inputs, settings, context):
         raise StratboxValueError("cbr.form_tables_required")
     parameters = issue_parameters(inputs, context, tables.issue_id)
     issue = str(parameters.get("issue_id") or tables.issue_id)
-    period, period_kind = _period(settings, parameters, issue)
+    period, period_kind = resolve_form_period(settings, parameters, issue)
     if settings.code == "102" and (period_kind != "interval" or period[1] >= issue):
-        raise StratboxValueError("cbr.form_flow_period_invalid", context=_period_context(settings, issue,
+        raise StratboxValueError("cbr.form_flow_period_invalid", context=period_context(settings, issue,
             rule='interval_required' if period_kind != 'interval' else 'period_must_precede_issue',
             period=period, kind=period_kind))
     if settings.code in {"101", "123", "135", "802", "805"} and (period_kind != "as_of" or str(period) != issue):
-        raise StratboxValueError("cbr.form_stock_date_mismatch", context=_period_context(settings, issue,
+        raise StratboxValueError("cbr.form_stock_date_mismatch", context=period_context(settings, issue,
             rule='stock_date_mismatch', period=period, kind=period_kind))
     if settings.require_measurement and ("unit" not in parameters or "scale" not in parameters):
-        raise StratboxValueError("cbr.form_published_measurement_required", context=_period_context(
+        raise StratboxValueError("cbr.form_published_measurement_required", context=period_context(
             settings, issue, rule='measurement_required', period=period, kind=period_kind))
     unit, scale = parameters.get("unit", settings.unit), Decimal(str(parameters.get("scale", settings.scale)))
     if not scale.is_finite() or scale <= 0:
         raise StratboxValueError("cbr.form_scale_invalid")
     if settings.code == "134" and (period_kind != "as_of" or str(period) != issue):
-        raise StratboxValueError("cbr.form_stock_date_mismatch", context=_period_context(settings, issue,
+        raise StratboxValueError("cbr.form_stock_date_mismatch", context=period_context(settings, issue,
             rule='stock_date_mismatch', period=period, kind=period_kind))
     if settings.code == "803" and (period_kind != "interval" or issue and period[1] >= issue):
-        raise StratboxValueError("cbr.form_flow_period_required", context=_period_context(settings, issue,
+        raise StratboxValueError("cbr.form_flow_period_required", context=period_context(settings, issue,
             rule='interval_required' if period_kind != 'interval' else 'period_must_precede_issue',
             period=period, kind=period_kind))
     rows, findings, lineage = [], set(), []

@@ -70,6 +70,7 @@ from stratbox.shared.errors.definitions.product import DEFINITIONS as _product
 from stratbox.shared.errors.definitions.profile import DEFINITIONS as _profile
 from stratbox.shared.errors.definitions.provider import DEFINITIONS as _provider
 from stratbox.shared.errors.definitions.publication import DEFINITIONS as _publication
+from stratbox.shared.errors.definitions.qualification import DEFINITIONS as _qualification
 from stratbox.shared.errors.definitions.ratio import DEFINITIONS as _ratio
 from stratbox.shared.errors.definitions.readiness import DEFINITIONS as _readiness
 from stratbox.shared.errors.definitions.recipe import DEFINITIONS as _recipe
@@ -96,7 +97,14 @@ from stratbox.shared.errors.definitions.view import DEFINITIONS as _view
 from stratbox.shared.errors.definitions.workbook import DEFINITIONS as _workbook
 from stratbox.shared.errors.definitions.xml import DEFINITIONS as _xml
 
+from stratbox.shared.errors.definitions.calendar import DEFINITIONS as _calendar
+from stratbox.shared.errors.definitions.expectation import DEFINITIONS as _expectation
+from stratbox.shared.errors.definitions.lifecycle_membership import DEFINITIONS as _lifecycle_membership
+
 DEFINITIONS = (
+    *_calendar,
+    *_expectation,
+    *_lifecycle_membership,
     *_evidence,
     *_acceptance,
     *_acquisition,
@@ -168,6 +176,7 @@ DEFINITIONS = (
     *_profile,
     *_provider,
     *_publication,
+    *_qualification,
     *_ratio,
     *_readiness,
     *_recipe,

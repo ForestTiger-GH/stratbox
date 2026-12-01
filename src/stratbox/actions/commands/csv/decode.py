@@ -23,6 +23,8 @@ DEFINITION = C(
     logical_output=LogicalOutputPolicy('material_binding', 'material', ('physical',), ignore_target=True,
         neutral_parameters=('source_id', 'series_id', 'issue_id', 'asset_id', 'issue', 'as_of', 'target')),
     direct_errors=(
+        ErrorRef('csv.encoding_invalid'),
+        ErrorRef('csv.invalid_document'),
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),
         ErrorRef('codec.structure_limit'),
@@ -36,6 +38,7 @@ DEFINITION = C(
         ErrorRef('material.reader_context_required'),
         ErrorRef('material.wrapper_cycle'),
         ErrorRef('material.wrapper_depth_limit'),
+        ErrorRef('material.wrapper_links_limit'),
         ErrorRef('material.wrapper_limit_invalid'),
         ErrorRef('source.claim_required'),
         ErrorRef('source.context_conflict'),

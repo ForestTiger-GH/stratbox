@@ -89,7 +89,7 @@ def test_derived_assessment_cannot_promote_incomplete_or_one_sided_qualification
     assert not compared['assessment'].complete
     unknown = SourceDataset('fixture', (row(10), row(20, period='2026-02')),
         assessment=Assessment(coverage=CoverageAssessment('fixture', (), True, ())))
-    assert unknown.assessment.status == 'complete' and not unknown.assessment.complete
+    assert unknown.assessment.status == 'unknown' and not unknown.assessment.complete
     change = calculate_change({'observations': unknown}, {}, CONTEXT)['dataset']
     assert not change.assessment.complete
 

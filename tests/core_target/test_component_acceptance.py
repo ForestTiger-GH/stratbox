@@ -1,3 +1,4 @@
+from stratbox.shared.data.assessment import Assessment
 """Detached graph members inherit only their exact committed source evidence."""
 from dataclasses import replace
 from types import MappingProxyType, SimpleNamespace
@@ -49,7 +50,7 @@ def container_record(values, label, output, inputs, *, authority='none'):
         {name: frozenset((values.identity(value),)) for name, value in input_values.items()},
         frozenset(inputs))
     command = SimpleNamespace(id='command.fixture.' + label,
-        logical_output=LogicalOutputPolicy(authority=authority), qualified_method=False)
+        logical_output=LogicalOutputPolicy(authority=authority), qualified_method=False, qualification_producers=frozenset())
     task = SimpleNamespace(spec=SimpleNamespace(command=command, task_id=label, scope_id='root'))
     return accepted_record(values, None, SimpleNamespace(run_id='run:' + label), task, 'value', output,
         input_values, value_identity=values.identity(output), basis=(), accepted_index=snapshot)
@@ -191,7 +192,7 @@ def test_distinct_qualified_child_keeps_its_own_proof_after_rewrap_and_exact_sel
 def test_whole_container_keeps_effective_certificate_witnesses(values, qualified):
     from stratbox.shared.data.datasets.models import SourceDataset
     from stratbox.shared.data.history.validation import make_validation_certificate
-    source = SourceDataset('fixture', ())
+    source = SourceDataset('fixture', (), assessment=Assessment('complete'))
     certificate = make_validation_certificate(source, rule_id='rule', method_identity='method', build_identity='build')
     dataset = values.seal(replace(source, validation_certificates=(certificate,)), 'fixture')
     certificate_id = fingerprint(certificate)
@@ -314,7 +315,8 @@ def test_component_links_follow_parent_eviction_and_pinned_capacity(values):
     pinned = {old['id']}
     acceptance = Acceptance(values=values, condition=None, worker_local=None,
         settings=SimpleNamespace(max_accepted_values=10), record=None, pinned=lambda: pinned,
-        authority=None, prepare_value=None, retain_prepared=None, release_prepared=None)
+        authority=None, prepare_value=None, retain_prepared=None, release_prepared=None,
+        qualification_reliance=None)
     acceptance.records = AcceptedIndex(max_components=2)
     acceptance.records[old['id']] = old
     task = SimpleNamespace(output_records={'value': new})

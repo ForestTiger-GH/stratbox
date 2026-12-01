@@ -130,7 +130,27 @@ def standard_type_registry():
     from stratbox.shared.evidence import SourcePayload, AcquisitionReceipt, AcquiredSource, UsedInputReceipt, StoredBytesReceipt, MaterialReference, PublicationReceipt
     from stratbox.shared.errors.contracts import ErrorRef, ContextField, ErrorDefinition, DiagnosticContract
     from stratbox.shared.errors.occurrence import Diagnostic, DiagnosticLocation, SafeCauseSnapshot
+    from stratbox.shared.data.history.models import RevisionChronology
+    from stratbox.shared.data.history.policy import RevisionRule
+    from stratbox.shared.data.publications import PublicationObservation
+    from stratbox.shared.data.lifecycle import QualificationPage
+    from stratbox.shared.data.qualifications import qualification_types
+    from stratbox.shared.data.processing.basis import basis_types
+    from stratbox.shared.data.processing.contracts import ProcessingRoute
+    from stratbox.shared.data.expectations import MemberKey, AlternativeGroup, ExpectationSet, CoverageCounts, CoverageEvaluation
+    from stratbox.shared.time.calendars import CalendarSegment, CalendarException, CalendarRule, ExpectedIssue, CalendarExpectation
+    from stratbox.shared.data.lifecycle import (KnowledgeCut, BasisQuery, BasisUseRecord, BasisPage,
+        ChangeObservation, ChangeQuery, ChangeRecord, ChangePage, CurrentnessRequest,
+        CurrentnessAssessment, ImpactRequest, ImpactMember, ImpactAssessment)
+    lifecycle_types = (*qualification_types(), *basis_types(), ProcessingRoute,
+        RevisionChronology, RevisionRule, PublicationObservation, QualificationPage,
+        MemberKey, AlternativeGroup, ExpectationSet, CoverageCounts, CoverageEvaluation,
+        CalendarSegment, CalendarException, CalendarRule, ExpectedIssue, CalendarExpectation,
+        KnowledgeCut, BasisQuery, BasisUseRecord, BasisPage, ChangeObservation, ChangeQuery,
+        ChangeRecord, ChangePage, CurrentnessRequest, CurrentnessAssessment, ImpactRequest,
+        ImpactMember, ImpactAssessment)
     return TypeRegistry(TypeCodec(semantic_type_id(cls), cls, semantic_schema(cls)) for cls in (
+        *lifecycle_types,
         ErrorRef, ContextField, ErrorDefinition, DiagnosticContract, Diagnostic, DiagnosticLocation, SafeCauseSnapshot,
         ArchiveMemberSelection, ArchiveInventoryMember, ArchiveInventory,
         ProcessingFinding, CoverageCoordinate, CoverageAssessment, Assessment, UpdateAssessment,

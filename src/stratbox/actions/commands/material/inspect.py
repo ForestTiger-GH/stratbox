@@ -21,6 +21,10 @@ DEFINITION = C(
     action_stage='inspect',
     logical_output=LogicalOutputPolicy(authority='inspection'),
     direct_errors=(
+        ErrorRef('inspection.declared_format_invalid'),
+        ErrorRef('inspection.status_invalid'),
+        ErrorRef('inspection.entries_limit'),
+        ErrorRef('inspection.limits_invalid'),
         ErrorRef('archive.directory_geometry_invalid'),
         ErrorRef('archive.invalid_zip'),
         ErrorRef('archive.invalid_zip64'),
@@ -41,6 +45,7 @@ DEFINITION = C(
         ErrorRef('material.readable_carrier_required'),
         ErrorRef('material.wrapper_cycle'),
         ErrorRef('material.wrapper_depth_limit'),
+        ErrorRef('material.wrapper_links_limit'),
         ErrorRef('material.wrapper_limit_invalid'),
         ErrorRef('source.claim_required'),
         ErrorRef('source.context_conflict'),

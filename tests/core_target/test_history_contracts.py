@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.data.history import (RevisionPolicy, resolve_revisions, make_validation_certificate,
@@ -16,7 +17,7 @@ from stratbox.core.commands.observations import observations_merge
 
 def dataset(issue, value='1', period='2026-01-01'):
     return SourceDataset('s', ({'period': period, 'metric': 'debt', 'value': Decimal(value)},),
-                         {'unit': 'RUB'}, issue_id=issue)
+                         {'unit': 'RUB'}, issue_id=issue, assessment=Assessment('complete'))
 
 
 def validated(value):

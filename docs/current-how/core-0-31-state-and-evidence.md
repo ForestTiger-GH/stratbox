@@ -1,5 +1,9 @@
 # Core 0.31 State & Evidence
 
+This guide records the 0.31 storage and evidence contract. The
+[data lifecycle guide](data-lifecycle.md) describes the current lifecycle
+interfaces and epoch-3 storage transition.
+
 Core 0.31 replaces rich per-output journal facts and duplicated source records
 with atomic acceptance groups, a canonical SQLite ledger and verified immutable
 objects. The five top-level ownership roots remain `actions`, `core`, `domains`,
@@ -112,7 +116,7 @@ workflows are unnecessary.
 
 ## Cutover
 
-Storage epoch **2** and **`stratbox.recovery.v3`** are the current formats.
+Core 0.31 uses storage epoch **2** and **`stratbox.recovery.v3`**.
 An older profile or recovery v2 package fails admission before current owner
 writes. There is no compatibility importer. Preserve the closed old profile,
 its recovery export and the matching old package revision so historical evidence

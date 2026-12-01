@@ -4,9 +4,16 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from stratbox.core.processing.assessment import assess_processing
+from stratbox.core.processing.assessment import assess_processing as _assess_processing
+from stratbox.shared.data.processing.contracts import ProcessingRoute
+from stratbox.shared.data.state_evidence import AcceptedUseRef
+from stratbox.shared.data.processing.contracts import ProcessingRequirement as _ProcessingRequirement
+
+def ProcessingRequirement(*args, **kwargs):
+    kwargs.setdefault('currentness', 'not_required')
+    return _ProcessingRequirement(*args, **kwargs)
 from stratbox.shared.data.processing import (SourceStateKey, SourceObservation, AcceptedUseSummary, SourceLink,
-    StateProjectionCheckpoint, SourceStatePage, ProcessingRequirement, ProcessingGoal, ProcessingBasis,
+    StateProjectionCheckpoint, SourceStatePage, ProcessingGoal, ProcessingBasis,
     ReferenceAvailability, ProcessingPolicy, retained_reference_identity)
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
 from stratbox.shared.data.assessment import Assessment
@@ -22,13 +29,26 @@ USE = SourceUse(SourceCoordinate('s', issue_id='2026-01-01', asset_id='main', ma
 OBS = SourceObservation(KEY, 'observation', NOW, 'bytes', 'evidence', BYTES)
 
 
+ROUTES = (
+    ProcessingRoute('command.test.acquire', 'raw', 'material', work_kind='acquire'),
+    ProcessingRoute('command.test.identify', 'original', 'material', ('material',), ('raw',), work_kind='identify'),
+    ProcessingRoute('command.test.interpret', 'observations', 'dataset', ('material',), ('original',), work_kind='interpret'),
+    ProcessingRoute('command.test.render', 'representation', 'product', ('dataset',), ('observations',), work_kind='render'),
+)
+
+
+def assess_processing(*args, **kwargs):
+    return _assess_processing(*args, routes=ROUTES, **kwargs)
+
+
 _SOURCE_KEYS = {}
 
 def output(stage, *, basis=('inputs', 'rules', 'build'), source=KEY):
     reference = ImmutableMaterialRef('objects/' + stage, ByteIdentity.of(stage.encode()), provider_scope='test')
     _SOURCE_KEYS['accepted-' + stage] = source
     return AcceptedUseSummary('accepted-' + stage, 'value-' + stage, stage, 'command.test', fingerprint(basis),
-        NOW, 1, source_link_count=1, retained_reference=reference, persistent=True, assessment_complete=True)
+        NOW, 1, source_link_count=1, retained_reference=reference, persistent=True, assessment_complete=True,
+        accepted_use_ref=AcceptedUseRef('stream', 'accepted-' + stage, 'value-' + stage))
 
 
 def state(*outputs):
@@ -78,7 +98,7 @@ def test_same_bytes_another_issue_is_not_semantic_reuse():
 
 def test_unknown_effect_and_lagging_projection_precede_more_processing():
     product = output('representation')
-    goal = ProcessingGoal(KEY, (ProcessingRequirement('representation', product.basis_identity),))
+    goal = ProcessingGoal(KEY, (ProcessingRequirement('representation', product.basis_identity, required_effect_ids=('write',)),))
     result = assess_processing(goal, OBS, state(product), ProcessingBasis(), available(product, unknown_effect_ids=('write',)), evaluation_time=NOW)
     assert result.decisions[0].action == 'reconcile'
     lagging = replace(state(product), minimum_applied_through=11)
@@ -89,7 +109,7 @@ def test_unknown_effect_and_lagging_projection_precede_more_processing():
 def test_raw_retention_requires_admission_and_ephemeral_events_are_not_restart_entrances():
     raw = output('raw')
     goal = ProcessingGoal(KEY, (ProcessingRequirement('original', 'current-admission'),))
-    result = assess_processing(goal, OBS, state(raw), ProcessingBasis(), available(raw), evaluation_time=NOW)
+    result = assess_processing(goal, OBS, state(raw), ProcessingBasis({'raw': raw.basis_identity}), available(raw), evaluation_time=NOW)
     assert result.decisions[0].action == 'identify' and result.decisions[0].entrance == raw.retained_reference
     ephemeral = replace(output('observations'), persistent=False, retained_reference=None)
     goal = ProcessingGoal(KEY, (ProcessingRequirement('observations', ephemeral.basis_identity),))
@@ -102,6 +122,7 @@ def test_freshness_uses_explicit_time_and_missing_basis_never_implies_rule_equal
     result = assess_processing(goal, OBS, state(dataset), ProcessingBasis(), available(dataset), evaluation_time=NOW)
     assert not result.no_work
     goal = ProcessingGoal(KEY, (ProcessingRequirement('observations', dataset.basis_identity),))
+    goal = ProcessingGoal(KEY, (ProcessingRequirement('observations', dataset.basis_identity, currentness='latest'),))
     result = assess_processing(goal, OBS, state(dataset), ProcessingBasis(), available(dataset, max_observation_age_seconds=60),
                                evaluation_time=NOW + timedelta(hours=1))
     assert result.decisions[0].action == 'observe'

@@ -11,9 +11,10 @@ from stratbox.core.execution.acceptance.validation import validate as _validate
 
 
 class Runner:
-    def __init__(self, *, values, settings, worker_local, context, diagnostic):
+    def __init__(self, *, values, settings, worker_local, context, diagnostic, journal, condition):
         self.values, self.settings, self.worker_local = values, settings, worker_local
         self.context, self.diagnostic = context, diagnostic
+        self.journal, self.condition = journal, condition
 
     def execute(self,run,task,inputs):
         self.worker_local.active = True
@@ -31,9 +32,18 @@ class Runner:
         """
         self.worker_local.active = True
         try:
+            from stratbox.core.execution.inputs.canonical import restore_canonical_inputs
+            from stratbox.core.execution.context import _LockedMeter
             owner = 'input:' + run.run_id + ':' + task.spec.task_id
-            return (self.values.seal(inputs, owner, as_bundle=True),
-                self.values.seal(parameters, owner, as_bundle=True))
+            expanded, records, restored, pins = restore_canonical_inputs(self.journal, task, inputs, run,
+                max_bytes=self.settings.max_retained_bytes, meter=_LockedMeter(run.meter, self.condition))
+            try:
+                return (self.values.seal(expanded, owner, as_bundle=True),
+                    self.values.seal(parameters, owner, as_bundle=True), records, restored, pins)
+            except BaseException:
+                if pins is not None:
+                    pins.close()
+                raise
         finally:
             self.worker_local.active = False
 
@@ -60,14 +70,30 @@ class Runner:
         for name, port in task.spec.command.inputs.items():
             if name in inputs:
                 _validate(port, inputs[name])
+                if port.qualification_requirements:
+                    snapshot = task.accepted_snapshot
+                    record = snapshot.single(name, self.values.identity(task.owned_inputs[name])) if snapshot is not None else None
+                    from stratbox.core.execution.acceptance.reliance import qualified_input_obligations
+                    obligations = qualified_input_obligations(port, record,
+                        self.values.identity(task.owned_inputs[name]))
+                    self.journal.verify_qualification_reliance(obligations)
             elif getattr(port, "required", True):
                 raise ExecutionFailure('input.required', context={"subject":name})
+        from stratbox.shared.data.configuration import field_value
+        if field_value(task.spec.command.settings, 'semantic_profile') == 'scientific':
+            from stratbox.core.execution.acceptance.reliance import scientific_input_obligations
+            _, obligations = scientific_input_obligations(task.owned_inputs, task.accepted_snapshot,
+                self.values, permitted_assumptions=tuple(field_value(task.spec.command.settings,
+                    'permitted_assumptions', ())))
+            self.journal.verify_qualification_reliance(obligations)
         # Each source-qualified port validates its actual typed SourceUse facts.
         # Labels projected from an entire input bundle cannot replace that check.
         # Every method receives an independent owner for mutable scientific
         # buffers; immutable source bytes remain shared by reference.
         answer = method(inputs, _isolate(task.spec.command.settings,
             max_bytes=self.settings.max_retained_bytes), context)
+        from stratbox.shared.data.processing.basis import BasisUse
+        task.consumed_basis = tuple(item for item in context.evidence if isinstance(item, BasisUse))
         if isinstance(answer, CommandCompletion) or hasattr(answer, "outputs") and hasattr(answer, "outcome"):
             outputs, outcome, findings = dict(answer.outputs), answer.outcome, getattr(answer, "findings", ())
         elif isinstance(answer, Mapping):

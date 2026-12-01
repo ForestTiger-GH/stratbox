@@ -77,7 +77,8 @@ def preserve_port_contract(authored, selected):
         qualifications=authored.qualifications | selected.qualifications,
         expected_coverage=authored.expected_coverage | selected.expected_coverage,
         collection=authored.collection or selected.collection, element_types=elements,
-        expected_coordinates=tuple(coordinates))
+        expected_coordinates=tuple(coordinates),
+        qualification_requirements=tuple(dict.fromkeys((*authored.qualification_requirements, *selected.qualification_requirements))))
 
 
 def bind_ports(definition, record, parameters, *, inputs=None, specification=None):
@@ -112,7 +113,7 @@ def bind_ports(definition, record, parameters, *, inputs=None, specification=Non
     return ins, outs, tuple(dict.fromkeys(requirements))
 
 
-def bind_command(definition, record, target, parameters, values, *, diagnostic_contract=None):
+def bind_command(definition, record, target, parameters, values, *, diagnostic_contract=None, rule_definitions=None):
     specification, owner = resolve_specialization(definition, record)
     schemas = dict(definition.parameters)
     for name, contract in (specification.parameters.items() if specification else ()):
@@ -153,6 +154,12 @@ def bind_command(definition, record, target, parameters, values, *, diagnostic_c
     semantics = getattr(record, 'semantics', None)
     readiness = semantics.get('readiness') if isinstance(semantics, Mapping) else None
     limitations = (str(readiness),) if readiness and readiness not in {'ready', 'reviewed'} else ()
+    selected_rules = []
+    for ref in getattr(specification, 'semantic_rules', ()):
+        rule = (rule_definitions or {}).get(ref.rule_id)
+        if rule is None or rule.ref != ref or method.locator not in rule.producer_ids:
+            raise StratboxValueError('qualification.rule_unresolved')
+        selected_rules.append(rule)
     extras = {'diagnostic_contract': diagnostic_contract} if diagnostic_contract is not None else {}
     return BoundCommand(id=definition.id, method=method, settings=settings, inputs=ins, outputs=outs,
         parameters=effective, resources=definition.resources, effects=definition.effects,
@@ -162,4 +169,5 @@ def bind_command(definition, record, target, parameters, values, *, diagnostic_c
         scientific_limitations=limitations, parameter_contracts=schemas,
         action_stage=definition.action_stage, data_stages=definition.data_stages,
         applicability=specification.applicability if specification is not None else None,
-        logical_output=definition.logical_output, qualified_method=specification is not None, **extras)
+        logical_output=definition.logical_output, qualified_method=specification is not None,
+        semantic_rules=tuple(selected_rules), qualification_producers=definition.qualification_producers, **extras)

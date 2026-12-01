@@ -84,7 +84,7 @@ handles still have their ordinary explicit lifetime; consume or retain required
 outputs and call `result.close()`. The profile is a host convenience over the
 existing execution service and independently owned durable stores.
 
-The profile uses storage epoch 2. A directory from epoch 1 is rejected before
+The profile uses storage epoch 3. A directory from an earlier epoch is rejected before
 the new runtime writes into it. Preserve the old directory with its evidence,
 receipts and unsettled obligations; open a fresh target profile for the new
 schema. Reusing a new path does not establish that an older uncertain action is
@@ -364,7 +364,9 @@ comparison belongs to Effects, and pending delivery validation belongs to
 Notifications. Recovery coordinates those independent decisions and the source
 projection cut. Effect receipt identities and uncertainty semantics remain
 preserved. Recovery v2 packages require their original runtime and are rejected
-by the epoch-2 recovery reader.
+by the epoch-3 recovery reader. A recovery-v3 container from an earlier storage
+epoch also requires its original owner; its format name alone cannot authorize
+opening incompatible owner snapshots.
 
 The export applies the remaining aggregate budget before copying each owner.
 SQLite backup page counts, immutable objects, cold receipt files and dependency

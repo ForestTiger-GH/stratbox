@@ -40,7 +40,7 @@ def test_sdk_retention_journal_lookup_and_pure_work_assessment(tmp_path):
             policy = ProcessingPolicy(availability=(ReferenceAvailability(
                 retained_reference_identity(accepted.retained_reference), instant, 'available'),))
             decision = box.invoke('command.processing.assess', inputs={
-                'goal': ProcessingGoal(next(link.key for link in snapshot.matching_links if link.accepted_value_id == accepted.accepted_value_id), (ProcessingRequirement('observations', fingerprint(desired_basis)),)),
+                'goal': ProcessingGoal(next(link.key for link in snapshot.matching_links if link.accepted_value_id == accepted.accepted_value_id), (ProcessingRequirement('observations', fingerprint(desired_basis), currentness='not_required', allow_partial=True),)),
                 'state': snapshot, 'policy': policy, 'evaluation_time': instant})
             assert decision.outcome == 'succeeded', decision.diagnostics
             assert decision.output('assessment').no_work

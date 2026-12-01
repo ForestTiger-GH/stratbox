@@ -195,6 +195,8 @@ def validate(inputs, settings, context):
             total, other = (metrics[name]["value"] for name in ("nwf.total", "nwf.other_assets"))
             if total < 0 or other < 0 or other > total:
                 raise StratboxValueError("minfin.dataset.fund_balance_invalid")
+    from stratbox.domains.lifecycle import certify_observed_rows
+    dataset = certify_observed_rows(dataset, settings, context, producer=__name__ + ':validate')
     return {"dataset": dataset, "assessment": dataset.assessment}
 
 

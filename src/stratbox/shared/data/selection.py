@@ -16,6 +16,7 @@ from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.immutable import immutable
 from stratbox.shared.data.coverage import SelectedScopeCoverage
+from stratbox.shared.data.expectations import ExpectationSet, MemberKey, CoverageEvaluation, evaluate_coverage, member_key
 
 
 MAX_SELECTION_ITEMS = 10000
@@ -130,6 +131,7 @@ class SourceSelection:
 @dataclass(frozen=True, slots=True)
 class IssueQuery:
     __semantic_type_id__ = 'data.issue_query'
+    __semantic_schema__ = 2
     mode: str = "observed"
     issues: tuple[str, ...] = ()
     source_ids: tuple[str, ...] = ()
@@ -144,9 +146,11 @@ class IssueQuery:
     ambiguity: str = "reject"
     max_items: int = MAX_SELECTION_ITEMS
     coverage_intent: str = "selected"
+    expectation: ExpectationSet | None = None
+    evaluated_at: datetime | None = None
 
     def __post_init__(self):
-        if self.mode not in {"observed", "exact", "range", "latest", "calendar", "rolling"}:
+        if self.mode not in {"observed", "exact", "range", "latest", "latest_expected", "calendar", "rolling"}:
             raise SelectionError("selection.issue_mode_invalid")
         for name in ("issues", "source_ids", "asset_ids", "locators", "formats", "expected_issues"):
             values = tuple(v.isoformat() if type(v) is date else v for v in getattr(self, name))
@@ -170,8 +174,27 @@ class IssueQuery:
             raise SelectionError("selection.order_is_not_date_axis")
         if self.mode == "range" and self.date_from is None and self.date_to is None:
             raise SelectionError("selection.date_range_required")
-        if self.mode == "calendar" and not self.expected_issues:
+        if self.mode == "calendar" and not self.expected_issues and self.expectation is None:
             raise SelectionError("selection.expected_issues_required")
+        if self.expectation is not None:
+            if not isinstance(self.expectation, ExpectationSet):
+                raise SelectionError('selection.typed_expectation_required')
+            members = (*self.expectation.required, *self.expectation.optional,
+                *(item for group in self.expectation.alternatives for item in group.members))
+            if any(item.kind not in {'issue', 'asset'} or 'issue_id' not in dict(item.coordinate)
+                    or set(dict(item.coordinate)) - {'source_id', 'issue_id', 'asset_id'} for item in members):
+                raise SelectionError('selection.publication_expectation_required')
+            if self.source_ids and self.expectation.scope not in self.source_ids:
+                raise SelectionError('selection.source_scope_conflict')
+            if self.issues or self.expected_issues:
+                raise SelectionError('selection.competing_expectation')
+        if self.mode == 'latest_expected' and (self.expectation is None or not self.expectation.closed):
+            raise SelectionError('selection.expected_due_membership_required')
+        if self.evaluated_at is not None:
+            from datetime import timezone
+            if not isinstance(self.evaluated_at, datetime) or self.evaluated_at.tzinfo is None or self.evaluated_at.utcoffset() is None:
+                raise SelectionError('selection.aware_time_required')
+            object.__setattr__(self, 'evaluated_at', self.evaluated_at.astimezone(timezone.utc))
         if self.ambiguity not in {"reject", "report"}:
             raise SelectionError("selection.ambiguity_policy_invalid")
         if self.coverage_intent not in {"selected", "complete_inventory"}:
@@ -211,6 +234,7 @@ def issue_query(value):
 @dataclass(frozen=True, slots=True)
 class SelectionReport:
     __semantic_type_id__ = 'data.selection_report'
+    __semantic_schema__ = 2
     query_identity: str
     basis_identity: str
     requested: tuple[str, ...] = ()
@@ -223,14 +247,19 @@ class SelectionReport:
     reasons: tuple[str, ...] = ()
     assessment: Assessment = Assessment()
     parent_assessment: Assessment = Assessment()
+    coverage: CoverageEvaluation | None = None
+    not_observed: tuple[str, ...] = ()
+    unexpected: tuple[str, ...] = ()
 
     def __post_init__(self):
         if not self.query_identity or not self.basis_identity or type(self.membership_closed) is not bool:
             raise SelectionError("selection.invalid_report")
-        for name in ("requested", "observed", "selected", "missing", "ambiguous", "excluded", "reasons"):
+        for name in ("requested", "observed", "selected", "missing", "ambiguous", "excluded", "reasons", "not_observed", "unexpected"):
             object.__setattr__(self, name, _tokens(getattr(self, name), name, allow_empty=name in {"requested", "missing"}))
         if not set(self.selected) <= set(self.observed) or set(self.selected) & (set(self.excluded) | set(self.ambiguous)):
             raise SelectionError("selection.report_scope_conflict")
+        if self.coverage is not None and not isinstance(self.coverage, CoverageEvaluation):
+            raise SelectionError('selection.typed_coverage_required')
 
 
 def publication_key(asset):
@@ -252,9 +281,18 @@ def select_publication_assets(listing, query, *, source_ids=()):
     if allowed_sources and query.source_ids and not set(query.source_ids) <= allowed_sources:
         raise SelectionError("selection.source_scope_conflict")
     sources = set(query.source_ids) or allowed_sources
+    if query.expectation is not None:
+        if sources and query.expectation.scope not in sources:
+            raise SelectionError('selection.source_scope_conflict')
+        sources = {query.expectation.scope}
     candidates, excluded = [], []
     observed = tuple(dict.fromkeys(publication_key(a) for a in listing.entries))
     expected = query.issues if query.mode == "exact" else query.expected_issues
+    if query.expectation is not None:
+        expected = tuple(dict.fromkeys(dict(item.coordinate)['issue_id'] for item in query.expectation.required))
+        if query.mode == 'latest_expected':
+            dates = tuple((_day(value), value) for value in expected)
+            expected = tuple(value for _, value in sorted(dates, reverse=True)[:query.latest])
     for asset in listing.entries:
         accepted = (not sources or asset.source_id in sources) and (not query.asset_ids or asset.asset_id in query.asset_ids)
         accepted &= not query.locators or asset.locator in query.locators
@@ -326,27 +364,79 @@ def select_publication_assets(listing, query, *, source_ids=()):
         memberships = tuple((source, issue, asset) for source in scope_sources
                             for issue in expected for asset in scope_assets)
         def membership_key(member):
-            return fingerprint(("requested_publication", *member)) if scoped else member[1]
+            return fingerprint(("requested_publication", *member)) if scoped or not member[1] else member[1]
         requested = tuple(membership_key(member) for member in memberships)
         observed_memberships = {(source, item.issue_id, asset) for item in selected
                                 for source in (item.source_id, None) for asset in (item.asset_id, None)}
         satisfied = tuple(membership_key(member) for member in memberships if member in observed_memberships)
         satisfied_set = set(satisfied)
         missing = tuple(value for value in requested if value not in satisfied_set)
-    closed = bool(listing.assessment.complete)
-    complete = (closed or query.coverage_intent == "selected" and (bool(selected) or query.mode == "exact" and not query.issues)) and not missing and not ambiguous
-    assessment = Assessment("complete" if complete else "partial", listing.assessment.findings,
+    observation = listing.observation
+    closed = bool(observation is not None and observation.closes(source_ids=tuple(sorted(sources)),
+        evaluated_at=query.evaluated_at, date_from=query.date_from, date_to=query.date_to, date_axis=query.date_axis))
+    explicit_selected = query.coverage_intent == 'selected' and (query.mode in {'exact', 'calendar', 'latest_expected'}
+        or bool(selected))
+    scope = fingerprint(('publication_selection', tuple(sorted(sources)), query.identity))
+    if query.expectation is not None and query.mode != 'latest_expected':
+        expectation = query.expectation
+        issue_coordinates = {(item.source_id, item.issue_id) for item in selected}
+        asset_coordinates = {(item.source_id, item.issue_id, item.asset_id) for item in selected}
+        def present(key):
+            coordinate = dict(key.coordinate)
+            if coordinate.get('source_id', key.scope) != key.scope:
+                return False
+            return ((key.scope, coordinate['issue_id'], coordinate['asset_id']) in asset_coordinates
+                if 'asset_id' in coordinate else (key.scope, coordinate['issue_id']) in issue_coordinates)
+        all_expected = (*expectation.required, *expectation.optional,
+            *(member for group in expectation.alternatives for member in group.members))
+        if len(all_expected) > query.max_items:
+            raise SelectionError('selection.expected_membership_limit')
+        actual = tuple(member for member in all_expected if present(member))
+        allowed_issues = {(member.scope, dict(member.coordinate)['issue_id']) for member in all_expected
+            if 'asset_id' not in dict(member.coordinate)}
+        allowed_assets = {(member.scope, dict(member.coordinate)['issue_id'], dict(member.coordinate)['asset_id'])
+            for member in all_expected if 'asset_id' in dict(member.coordinate)}
+        unexpected_members = tuple(MemberKey('asset', expectation.scope,
+            (('source_id', item.source_id), ('issue_id', item.issue_id), ('asset_id', item.asset_id)))
+            for item in selected if (item.source_id, item.issue_id) not in allowed_issues
+            and (item.source_id, item.issue_id, item.asset_id) not in allowed_assets)
+        actual = (*actual, *unexpected_members)
+        requested = tuple(member.identity for member in expectation.required)
+        satisfied_set = {member.identity for member in actual}
+        satisfied = tuple(value for value in requested if value in satisfied_set)
+        missing = tuple(value for value in requested if value not in satisfied_set)
+    else:
+        expectation = ExpectationSet(scope, query.identity,
+            tuple(member_key('asset', scope, value) for value in requested), closed=bool(expected) or explicit_selected or closed)
+        if not requested and explicit_selected:
+            # Observed selection is an explicit finite subset, not public inventory.
+            requested = satisfied = selected_keys_for_coverage(selected)
+            expectation = replace(expectation, required=tuple(member_key('asset', scope, value)
+                for value in requested))
+            actual = expectation.required
+        else:
+            requested_set = set(requested)
+            actual = tuple(member_key('asset', scope, value) for value in satisfied if value in requested_set)
+    coverage = evaluate_coverage(expectation, actual, phase='selected',
+        observation_closed=closed or explicit_selected, max_members=query.max_items)
+    status = 'conflicted' if ambiguous else coverage.status
+    assessment = Assessment(status, listing.assessment.findings,
         expected=requested, observed=satisfied,
         qualifications=listing.assessment.qualifications | frozenset({"selected_publication_scope"})
-        | (frozenset({"latest_observed_only"}) if query.mode == "latest" else frozenset()))
+        | (frozenset({"latest_observed_only"}) if query.mode == "latest" else frozenset()), coverage=coverage)
     selected_keys = tuple(publication_key(item) for item in selected)
     excluded_keys = tuple(key for key in dict.fromkeys(excluded) if key not in groups)
     report = SelectionReport(query.identity, fingerprint(listing), requested, observed, selected_keys, missing,
         tuple(ambiguous), excluded_keys, closed,
-        (() if closed else ("publication.discovery_incomplete",)), assessment, listing.assessment)
+        (() if closed else ("publication.discovery_incomplete",)), assessment, listing.assessment, coverage,
+        missing if not closed else (), tuple(value.identity for value in coverage.unexpected_examples))
     if ambiguous and query.ambiguity == "reject":
         raise SelectionError("publication.ambiguous_asset", report=report)
     return AssetSelection(tuple(selected), assessment), report
+
+
+def selected_keys_for_coverage(selected):
+    return tuple(publication_key(item) for item in selected)
 
 
 def _issue_order(value):
@@ -378,6 +468,7 @@ class SubjectChoice:
 @dataclass(frozen=True, slots=True)
 class ObservationQuery:
     __semantic_type_id__ = 'data.observation_query'
+    __semantic_schema__ = 2
     filters: Mapping[str, tuple[object, ...]] = field(default_factory=dict)
     periods: tuple[object, ...] | None = None
     date_from: date | None = None
@@ -390,6 +481,8 @@ class ObservationQuery:
     limit: int | None = None
     expected_members: tuple[str, ...] = ()
     max_items: int = 1000000
+    expectation: ExpectationSet | None = None
+    expectation_grain: tuple[str, ...] = ()
 
     def __post_init__(self):
         if not isinstance(self.filters, Mapping) or len(self.filters) > 64:
@@ -424,6 +517,17 @@ class ObservationQuery:
         if self.limit is not None:
             _limit(self.limit, "limit", zero=True, maximum=1000000)
         _limit(self.max_items, maximum=1000000)
+        object.__setattr__(self, 'expectation_grain', _tokens(self.expectation_grain, 'expectation_grain', maximum=64))
+        if self.expectation is not None:
+            if not isinstance(self.expectation, ExpectationSet):
+                raise SelectionError('selection.typed_expectation_required')
+            if self.expected_members:
+                raise SelectionError('selection.competing_expectation')
+            members = (*self.expectation.required, *self.expectation.optional,
+                *(member for group in self.expectation.alternatives for member in group.members))
+            if (not self.expectation_grain or any(member.kind != 'coordinate'
+                    or {name for name, _ in member.coordinate} != set(self.expectation_grain) for member in members)):
+                raise SelectionError('selection.observation_expectation_required')
 
     @property
     def identity(self):
@@ -440,6 +544,17 @@ def observation_key(row, grain=None):
                  "measure_kind", "frequency", "period_kind", "basis", "value_basis", "dimensions",
                  "legal_kind", "currency", "portfolio", "activity", "bank", "sex", "age")
     return fingerprint(tuple((name, row.get(name)) for name in grain))
+
+
+def observation_member_key(row, scope, grain):
+    """Encode a declared observation grain without losing exact scalar types."""
+    import json
+    from stratbox.shared.data.codecs.canonical import canonical_tree
+    grain = _tokens(tuple(grain), 'expectation_grain', maximum=64)
+    if not grain:
+        raise SelectionError('selection.observation_expectation_required')
+    return MemberKey('coordinate', scope, tuple((name, json.dumps(canonical_tree(row.get(name)),
+        ensure_ascii=False, sort_keys=True, separators=(',', ':'))) for name in grain))
 
 
 def select_observations(dataset, query):
@@ -490,9 +605,20 @@ def select_observations(dataset, query):
         missing, dataset.assessment, membership_closed=True)
     # The selection proves its own membership, not stronger scientific validity
     # than its accepted parent. Complete parent + deliberate subset stays complete.
-    status = "complete" if dataset.assessment.complete and not missing else "partial"
+    status = ('partial' if missing else 'complete' if dataset.assessment.complete
+        else dataset.assessment.status)
     assessment = Assessment(status, dataset.assessment.findings, query.expected_members or selected, selected,
         dataset.assessment.qualifications | frozenset({"selected_scope"}), coverage)
+    if query.expectation is not None:
+        actual = tuple(observation_member_key(row, query.expectation.scope, query.expectation_grain) for row in rows)
+        exact_coverage = evaluate_coverage(query.expectation, actual, phase='selected',
+            observation_closed=True, max_members=query.max_items)
+        expected_keys = tuple(member.identity for member in query.expectation.required)
+        observed_keys = tuple(dict.fromkeys(member.identity for member in actual))
+        status = (exact_coverage.status if dataset.assessment.complete else
+            'conflicted' if exact_coverage.status == 'conflicted' else dataset.assessment.status)
+        assessment = Assessment(status, dataset.assessment.findings, expected_keys, observed_keys,
+            dataset.assessment.qualifications | frozenset({'selected_scope'}), exact_coverage)
     from stratbox.shared.data.history import project_history, history_view_labels
     membership = project_history(dataset, rows, query_identity=query.identity,
         expected_coordinates=query.expected_members)

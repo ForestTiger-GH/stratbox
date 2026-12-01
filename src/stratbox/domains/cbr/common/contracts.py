@@ -9,6 +9,7 @@ from datetime import date
 @dataclass(frozen=True, slots=True)
 class Publication:
     __semantic_type_id__ = 'domain.cbr.common.contracts.publication'
+    __semantic_schema__ = 2
     series_id: str
     family_id: str
     title: str
@@ -21,6 +22,7 @@ class Publication:
     feed_id: str | None = None
     feed_asset_id: str | None = None
     memberships: tuple[tuple[str, str], ...] = ()
+    calendar_rule: object | None = None
 
     @property
     def descriptor(self):
@@ -30,7 +32,8 @@ class Publication:
                     else "publication")
         return PublicationDescriptor(self.series_id, "cbr", self.title, self.issue_model,
             "fixed_url" if self.kind in {"fixed", "page"} else "index", category,
-            frozenset(self.formats), (self.family_id,))
+            frozenset(self.formats), (self.family_id,),
+            calendar_rule_ref=getattr(self.calendar_rule, 'identity', None))
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +81,7 @@ class StatisticalSettings:
 @dataclass(frozen=True, slots=True)
 class FormSettings:
     __semantic_type_id__ = 'domain.cbr.common.contracts.form_settings'
+    __semantic_schema__ = 2
     series_id: str
     code: str
     numeric_fields: tuple[str, ...] = ()
@@ -88,6 +92,7 @@ class FormSettings:
     scale: Decimal = Decimal(1000)
     required_fields: tuple[tuple[str, str, int], ...] = ()
     require_measurement: bool = False
+    period_rule: str = 'published'
 
 
 @dataclass(frozen=True, slots=True)

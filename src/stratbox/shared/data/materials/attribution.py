@@ -68,6 +68,10 @@ class MaterialSemantics:
     attribution: SourceClaim | None
     source_uses: tuple[object, ...]
     acquisition_evidence: tuple[object, ...]
+    parent_links: tuple[object, ...] = ()
+    retention_reference: object | None = None
+    access_realm: str = "memory"
+    representation_scope: tuple[str, ...] = ()
 
     @property
     def source_id(self):
@@ -83,7 +87,7 @@ class MaterialSemantics:
         return immutable(result)
 
 
-def resolve_material_semantics(value, *, max_depth=32, required=True):
+def resolve_material_semantics(value, *, max_depth=32, max_links=10000, required=True):
     """Resolve one typed material chain without I/O or arbitrary object traversal.
 
     Decoding evidence is checked against exact carrier identity. Retained and
@@ -105,11 +109,15 @@ def resolve_material_semantics(value, *, max_depth=32, required=True):
     from stratbox.shared.data.materials.acquisition import RetainedRepresentation, FetchEvidence, ReadEvidence
     if type(max_depth) is not int or not 1 <= max_depth <= 128:
         raise StratboxValueError("material.wrapper_limit_invalid")
-    seen, claims, uses, acquisition, expected = set(), [], [], [], []
+    if type(max_links) is not int or not 1 <= max_links <= 100000:
+        raise StratboxValueError("material.wrapper_limit_invalid")
+    seen, claims, uses, acquisition, expected, parents = set(), [], [], [], [], []
     current = value
     for depth in range(max_depth + 1):
         if depth == max_depth:
             raise StratboxValueError("material.wrapper_depth_limit")
+        if len(uses) + len(acquisition) + len(parents) > max_links:
+            raise StratboxValueError("material.wrapper_links_limit")
         marker = id(current)
         if marker in seen:
             raise StratboxValueError("material.wrapper_cycle")
@@ -126,6 +134,7 @@ def resolve_material_semantics(value, *, max_depth=32, required=True):
         if isinstance(current, ConvertedMaterial):
             if not isinstance(current.original_identity, ByteIdentity):
                 raise StratboxTypeError("material.byte_identity_required")
+            parents.append(("conversion", current.original_identity, current.provider_id))
             current = current.material
             continue
         if isinstance(current, RetainedRepresentation):
@@ -165,6 +174,10 @@ def resolve_material_semantics(value, *, max_depth=32, required=True):
                 if candidate and actual not in (None, "", candidate):
                     raise StratboxValueError("source.context_conflict")
         uses.extend(current.source_uses)
+        if len(uses) + len(current.lineage) + len(acquisition) + len(parents) > max_links:
+            raise StratboxValueError("material.wrapper_links_limit")
+        parents.extend(item for item in current.lineage
+            if not isinstance(item, (FetchEvidence, ReadEvidence, AcquisitionReceipt)))
         if any(not isinstance(use, SourceUse) for use in uses):
             raise StratboxTypeError("source.typed_uses_required")
         for evidence in current.lineage:
@@ -179,5 +192,10 @@ def resolve_material_semantics(value, *, max_depth=32, required=True):
                 raise StratboxTypeError("material.acquisition_evidence_required")
             if evidence not in unique_evidence:
                 unique_evidence.append(evidence)
-        return MaterialSemantics(current, identity, claim, unique_uses, tuple(unique_evidence))
+        realm = ("session:" + current.session_id if isinstance(current, StagedMaterialRef)
+            else "provider:" + str(current.provider_scope) if isinstance(current, ImmutableMaterialRef) else "memory")
+        representation = tuple(str(current.metadata[key]) for key in ("issue_id", "asset_id", "member")
+            if current.metadata.get(key) is not None)
+        return MaterialSemantics(current, identity, claim, unique_uses, tuple(unique_evidence),
+            tuple(parents), current if isinstance(current, ImmutableMaterialRef) else None, realm, representation)
     raise StratboxValueError("material.wrapper_depth_limit")

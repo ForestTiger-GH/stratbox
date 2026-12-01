@@ -151,8 +151,24 @@ def _provenance_projection(record, identity):
         'trusted_validation_certificates': (), 'certificate_dependencies': (), 'components': {}})
 
 
-def _select_records(index, values, run, reference, value, *, projection_root=_UNSET):
+def _select_records(index, values, run, reference, value, *, projection_root=_UNSET, restored=None):
     """Return committed uses and rejected ambiguous candidates separately."""
+    from stratbox.shared.data.state_evidence import AcceptedUseRef
+    from stratbox.actions.plan.models import CanonicalValueRef
+    forced = isinstance(reference, CanonicalValueRef)
+    if forced:
+        reference = reference.reference
+    if isinstance(reference, AcceptedUseRef):
+        # A literal reference in a control port remains a literal. Hydrated
+        # body bindings select their exact historical occurrence first.
+        if isinstance(value, AcceptedUseRef) and not forced:
+            return (), ()
+        record = (restored or {}).get(reference)
+        if (record is None or record.get('accepted_use_ref') != reference
+                or record['id'] != reference.accepted_value_id
+                or values.identity(value) != reference.value_identity):
+            raise ExecutionFailure('evidence.accepted_use_invalid')
+        return _project_records((record,), values, value), ()
     if isinstance(reference, ValueRef):
         seen = set()
         while isinstance(reference, ValueRef):
@@ -195,13 +211,13 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
                 if origin[4] in {'succeeded', 'partial'} and origin[5] == 'accepted'
                 for record in index.for_origin(origin[:4]))
             return _project_records(origins, values, value), ()
-        return _select_records(index, values, run, reference, value, projection_root=projection_root)
+        return _select_records(index, values, run, reference, value, projection_root=projection_root, restored=restored)
     if isinstance(reference, Mapping) and isinstance(value, Mapping):
-        selected = tuple(_select_records(index, values, run, part, value[name])
+        selected = tuple(_select_records(index, values, run, part, value[name], restored=restored)
             for name, part in reference.items() if name in value)
         return tuple(_unique(record for pair in selected for record in pair[side]) for side in (0, 1))
     if isinstance(reference, (tuple, list)) and isinstance(value, (tuple, list)):
-        selected = tuple(_select_records(index, values, run, part, item)
+        selected = tuple(_select_records(index, values, run, part, item, restored=restored)
             for part, item in zip(reference, value))
         return tuple(_unique(record for pair in selected for record in pair[side]) for side in (0, 1))
     if _control_literal(value):
@@ -302,7 +318,8 @@ class AcceptedSnapshot:
                 tuple(record.get('certificate_ids', ())),
                 tuple(record.get('trusted_validation_certificates', ())),
                 tuple(record.get('validation_certificates', ())),
-                tuple(record.get('certificate_dependencies', ())))
+                tuple(record.get('certificate_dependencies', ())),
+                tuple(fingerprint(claim) for claim in record.get('qualification_claims', ())))
         return (
             tuple((name, tuple(sorted(record_basis(record) for record in records)))
                 for name, records in sorted(self.inputs.items())),
@@ -360,7 +377,8 @@ def snapshot_inputs(index, values, run, task, inputs=None):
     selected, identities, explicit, rejected = {}, {}, set(), []
     for name, value in (inputs or {}).items():
         reference = references.get(name, value)
-        selected[name], ambiguous = _select_records(index, values, run, reference, value)
+        selected[name], ambiguous = _select_records(index, values, run, reference, value,
+            restored=getattr(task, 'restored_input_records', {}))
         rejected.extend(ambiguous)
         embedded = _retained_evidence(value)
         embedded_ids = tuple(fingerprint(item) for item in embedded)

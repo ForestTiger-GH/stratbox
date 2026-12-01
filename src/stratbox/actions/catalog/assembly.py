@@ -41,10 +41,18 @@ class CatalogSnapshot(WeaklyReferencable):
     identity: str = field(init=False)
     contracts: Mapping = field(init=False, repr=False, compare=False)
     deferred_constraints: Mapping = field(init=False, repr=False, compare=False)
+    rules: Mapping = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):
         object.__setattr__(self, 'deferred_constraints', freeze(validate_catalog(self.actions, self.errors, self.domains)))
         validate_domains(self.actions, self.domains, self.errors)
+        rules = {}
+        for domain in self.domains.domains.values():
+            for key, rule in domain.rules.items():
+                if key in rules and rules[key] != rule:
+                    raise StratboxValueError('qualification.rule_unresolved')
+                rules[key] = rule
+        object.__setattr__(self, 'rules', freeze(rules))
         object.__setattr__(self, 'contracts', derive_contracts(self.actions, self.errors))
         identity = fingerprint({'actions': self.actions.definitions, 'domains': self.domains.domains,
             'errors': self.errors.definitions})

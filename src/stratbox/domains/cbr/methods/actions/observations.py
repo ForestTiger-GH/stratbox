@@ -7,7 +7,7 @@ from stratbox.shared.data.datasets.models import IntegratedDataset, SourceDatase
 from stratbox.shared.data.codecs.identity import fingerprint
 
 
-def validate(inputs, settings, context):
+def validate(inputs, settings, context, *, certify=True):
     dataset = inputs["dataset"]
     if not isinstance(dataset, SourceDataset) or dataset.source_id != settings.series_id:
         raise StratboxValueError("cbr.dataset_source_mismatch")
@@ -23,6 +23,9 @@ def validate(inputs, settings, context):
             raise StratboxValueError("cbr.observation_semantics_incomplete")
         if (row.get("value_status") in {"reported", "derived", "reconstructed"}) != (row.get("value") is not None):
             raise StratboxValueError("cbr.observation_status_mismatch")
+    if certify:
+        from stratbox.domains.lifecycle import certify_observed_rows
+        dataset = certify_observed_rows(dataset, settings, context, producer=__name__ + ':validate')
     return {"dataset": dataset, "assessment": dataset.assessment}
 
 
@@ -34,7 +37,7 @@ def align(inputs, settings, context):
     metrics = dict(settings.metrics)
     if len(subjects) != len(settings.subjects) or len(metrics) != len(settings.metrics):
         raise StratboxValueError("cbr.subject_mapping_ambiguous")
-    rows, unresolved = [], set()
+    rows, unresolved, references = [], set(), set()
     for item in dataset.rows:
         context.checkpoint()
         row = dict(item)
@@ -54,12 +57,22 @@ def align(inputs, settings, context):
             row["subject_namespace"] = candidates[0].target_namespace if candidates else "canonical"
             if candidates:
                 row["subject_reference"] = candidates[0].reference_identity
+                references.add((candidates[0].source_namespace, candidates[0].source_id,
+                    candidates[0].target_namespace, candidates[0].reference_identity))
         else:
             unresolved.add(str(key))
         if row.get("metric") in metrics:
             row["source_metric"] = row["metric"]
             row["metric"] = metrics[row["metric"]]
         rows.append(row)
+    consume = getattr(context, 'use', None)
+    if consume is not None:
+        from stratbox.shared.data.processing.basis import BasisKey, BasisUse
+        from stratbox.shared.data.qualifications import ScopeRef
+        for namespace, source_id, target_namespace, identity in sorted(references):
+            key = namespace + '->' + target_namespace
+            consume(BasisUse('reference', BasisKey('reference', key), identity, 'alignment',
+                ScopeRef('source', settings.series_id, (namespace + ':' + source_id,))))
     if settings.require_all and unresolved:
         raise StratboxValueError("cbr.mapping_incomplete")
     assessment = Assessment("partial" if unresolved else "complete",

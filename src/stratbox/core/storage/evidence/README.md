@@ -51,6 +51,8 @@ a restored value's logical ceiling serve different purposes:
 | `max_payload_validation_bytes` | Aggregate decoded bytes of unique reachable payloads during integrity or recovery validation. |
 | `max_acceptance_groups` | Canonical commitment groups, including idempotency tombstones. |
 | `max_authority_rows` | Exact authority index rows. |
+| `max_basis_uses` | Normalized actual basis-use rows across all accepted occurrences. |
+| `max_changes` | Canonical scoped change observations and their protected proof lifetimes. |
 | `max_ledger_bytes` | Allocated SQLite ledger pages, checked before commitment. |
 | Object count and aggregate object bytes | The entire retained immutable object store. |
 | Read and collection budgets | Work and bytes admitted by an individual operation. |
@@ -110,3 +112,52 @@ fabricated projection seed.
 
 See the [State & Evidence architecture](../../../../../docs/architecture/state-and-evidence.md)
 for the complete transaction and recovery contract.
+
+
+## Exact lifecycle evaluation
+
+Actual basis vectors and scoped qualification claims commit with the accepted
+occurrence. Their immutable proofs remain distinct from normalized lookup rows.
+Basis and qualification pages verify each returned witness against the exact
+occurrence. A canonical change requires a competent receipt and an actual
+consumed candidate identity; scientific invalidation requires a scoped failed
+qualification. Change evidence stays rooted independently of scientific status.
+
+Currentness reads use an explicit canonical knowledge cut and the basis cut
+captured before execution. They traverse exact data operands under one total
+proof and scan budget. A changed relevant basis between command start and
+acceptance preserves the historical occurrence while preventing a current
+assertion. Physical acquisition ancestors rely on their exact acquisition
+authority; scientific inputs require competent scoped qualifications. Conditional
+use requires explicit permitted assumptions, which remain in the assessment.
+
+Reverse impact follows indexed basis uses and direct accepted-use edges. Its
+authenticated continuation preserves the query, cut, visited occurrences and
+finite frontier. Unknown scope overlap remains potential impact. Retention or
+generation changes invalidate the cursor. Depth, frontier, proof and work limits
+produce an explicit incomplete result or typed refusal. These evaluations do not
+rewrite scientific values or replay external effects.
+
+The retained change horizon is independent of the journal fact floor. A separate
+committed change count and reserved event admission protect index completeness;
+change indexes and their exact proof roots remain retained. Unrelated retirement
+or fact pruning does not invalidate retained scientific data. Each new assessment
+still needs a fresh canonical cut and verifies every relevant occurrence and
+retirement. A missing retained change index refuses a current assertion. Recovery
+copies and validates this horizon with the same canonical ledger transaction.
+
+
+Currentness compares consumed identities with the qualified head of the retained
+scoped change history, including changes known before execution began. Explicit
+previous-to-candidate transitions establish order. Qualified reversions can
+restore an exact basis; conflicting branches remain disputed. A fresh execution
+cut alone cannot reestablish a superseded method, reference or source revision.
+Pinned evaluation preserves historical basis while honoring scoped revocation.
+
+Qualification suitability also has an explicit `qualification_only` request and
+result marker. It verifies required exact positive claims and retained scoped
+negative evidence independently of ordinary version freshness. Local accepted
+membership proofs can be assessed without promising a complete temporal basis.
+Incomplete revocation queries never establish suitability. Key-level change
+observations do not establish product successor authority: replacement assertions
+are refused until an exact per-result successor contract is available.

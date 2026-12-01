@@ -8,6 +8,53 @@ from stratbox.actions.model.methods import MethodRef
 from stratbox.actions.model.parameters import ParameterContract
 from stratbox.actions.model.binding import SourceBindingPolicy
 
+
+@dataclass(frozen=True, slots=True)
+class DataLifecycleSpec:
+    """Authored competence and limits; a declaration grants no data authority."""
+    target_id: str
+    responsibility: str
+    status: str
+    measurement: str
+    expected_scope: str
+    scientific_scope: str
+    limitations: tuple[str, ...]
+    calendar: object | None = None
+    revision: object | None = None
+    expected_members: tuple[str, ...] = ()
+    qualification_rules: tuple = ()
+    reference_dependencies: tuple[str, ...] = ()
+    retained_entrances: tuple[str, ...] = ()
+    quantity_kinds: tuple[str, ...] = ()
+    unit_policy: str = 'published_per_measure'
+    perimeter_policy: str = 'published_per_measure'
+
+    def __post_init__(self):
+        from stratbox.shared.time.calendars import CalendarRule
+        from stratbox.shared.data.history.policy import RevisionRule
+        from stratbox.shared.data.qualifications import RuleRef
+        if (not self.target_id or self.responsibility not in {'source', 'calculation', 'product'}
+                or self.status not in {'qualified', 'partial_scope', 'observed_only', 'unknown'}
+                or self.expected_scope not in {'closed_rule', 'selected_assets', 'observed_only', 'unknown', 'not_applicable'}
+                or not self.measurement or not self.scientific_scope or not self.limitations):
+            raise StratboxValueError('domain.invalid_lifecycle')
+        if self.responsibility == 'source':
+            if not isinstance(self.calendar, CalendarRule) or not isinstance(self.revision, RevisionRule):
+                raise StratboxTypeError('domain.lifecycle_rules_required')
+            if self.calendar.source_id != self.target_id or self.revision.source_id != self.target_id:
+                raise StratboxValueError('domain.lifecycle_rule_scope')
+        elif self.calendar is not None or self.revision is not None:
+            raise StratboxValueError('domain.lifecycle_rule_scope')
+        for name in ('limitations', 'expected_members', 'reference_dependencies', 'retained_entrances', 'quantity_kinds'):
+            values = tuple(getattr(self, name))
+            if any(not isinstance(value, str) or not value for value in values) or len(values) != len(set(values)):
+                raise StratboxValueError('domain.invalid_lifecycle')
+            object.__setattr__(self, name, values)
+        rules = tuple(self.qualification_rules)
+        if any(not isinstance(item, RuleRef) for item in rules):
+            raise StratboxTypeError('domain.lifecycle_rules_required')
+        object.__setattr__(self, 'qualification_rules', rules)
+
 @dataclass(frozen=True, slots=True)
 class Applicability:
     formats: frozenset[str] = frozenset()
@@ -45,6 +92,7 @@ class CommandSpec:
     parameters: Mapping[str, ParameterContract] = field(default_factory=dict, kw_only=True)
     direct_errors: tuple = field(default=(), kw_only=True)
     source_binding: SourceBindingPolicy | None = field(default=None, kw_only=True)
+    semantic_rules: tuple = field(default=(), kw_only=True)
 
     def __post_init__(self):
         if not isinstance(self.method, MethodRef) or not isinstance(self.applicability, Applicability):
@@ -56,6 +104,10 @@ class CommandSpec:
         object.__setattr__(self, 'direct_errors', tuple(self.direct_errors))
         if self.source_binding is not None and not isinstance(self.source_binding, SourceBindingPolicy):
             raise StratboxTypeError('binding.policy_required')
+        from stratbox.shared.data.qualifications import RuleRef
+        if any(not isinstance(item, RuleRef) for item in self.semantic_rules):
+            raise StratboxTypeError('domain.lifecycle_rules_required')
+        object.__setattr__(self, 'semantic_rules', tuple(self.semantic_rules))
 
 @dataclass(frozen=True, slots=True)
 class PublicationDescriptor:
@@ -104,12 +156,14 @@ class PublicationSpec:
     family_ids: tuple[str, ...] = ()
     calendar_rule_ref: str | None = None
     revision_rule_ref: str | None = None
+    lifecycle: DataLifecycleSpec | None = field(default=None, kw_only=True)
 
     def __post_init__(self):
         _commands(self)
         object.__setattr__(self, 'formats', frozenset(self.formats))
         object.__setattr__(self, 'settings', freeze(self.settings))
         object.__setattr__(self, 'family_ids', tuple(self.family_ids))
+        _lifecycle(self)
 
     @property
     def descriptor(self):
@@ -117,10 +171,14 @@ class PublicationSpec:
         if isinstance(intrinsic, PublicationDescriptor):
             return replace(intrinsic, source_id=self.id, title=self.title or intrinsic.title,
                 formats=self.formats or intrinsic.formats,
+                calendar_rule_ref=self.lifecycle.calendar.identity if self.lifecycle else self.calendar_rule_ref,
+                revision_rule_ref=self.lifecycle.revision.identity if self.lifecycle else self.revision_rule_ref,
                 stage_support=tuple(sorted(set(intrinsic.stage_support) | set(self.commands))))
         return PublicationDescriptor(self.id, self.publisher_id or self.id.partition('.')[0], self.title,
             self.issue_model, self.delivery_mode, self.artifact_category, self.formats,
-            self.family_ids, tuple(sorted(self.commands)), self.calendar_rule_ref, self.revision_rule_ref)
+            self.family_ids, tuple(sorted(self.commands)),
+            self.lifecycle.calendar.identity if self.lifecycle else self.calendar_rule_ref,
+            self.lifecycle.revision.identity if self.lifecycle else self.revision_rule_ref)
 
 @dataclass(frozen=True, slots=True)
 class ObservationSemantics:
@@ -142,12 +200,19 @@ def _commands(record):
         raise StratboxTypeError('domain.invalid_commands')
     object.__setattr__(record, 'commands', commands)
 
+
+def _lifecycle(record):
+    value = record.lifecycle
+    if value is not None and (not isinstance(value, DataLifecycleSpec) or value.target_id != record.id):
+        raise StratboxValueError('domain.invalid_lifecycle')
+
 @dataclass(frozen=True, slots=True)
 class SeriesSpec:
     id: str
     publication: object
     semantics: object
     commands: Mapping[str, CommandSpec]
+    lifecycle: DataLifecycleSpec | None = field(default=None, kw_only=True)
 
     def __post_init__(self):
         if not self.id:
@@ -155,6 +220,17 @@ class SeriesSpec:
         _commands(self)
         object.__setattr__(self, 'publication', freeze(self.publication))
         object.__setattr__(self, 'semantics', freeze(self.semantics))
+        _lifecycle(self)
+
+    @property
+    def descriptor(self):
+        intrinsic = getattr(self.publication, 'descriptor', None)
+        if not isinstance(intrinsic, PublicationDescriptor):
+            raise StratboxTypeError('domain.invalid_publication_descriptor')
+        return replace(intrinsic, source_id=self.id, target_kind='series',
+            calendar_rule_ref=self.lifecycle.calendar.identity if self.lifecycle else intrinsic.calendar_rule_ref,
+            revision_rule_ref=self.lifecycle.revision.identity if self.lifecycle else intrinsic.revision_rule_ref,
+            stage_support=tuple(sorted(set(intrinsic.stage_support) | set(self.commands))))
 
 @dataclass(frozen=True, slots=True)
 class CalculationSpec:
@@ -164,6 +240,7 @@ class CalculationSpec:
     semantics: object = None
     input_topology: str = 'independent_series'
     settings: object = None
+    lifecycle: DataLifecycleSpec | None = field(default=None, kw_only=True)
 
     def __post_init__(self):
         _commands(self)
@@ -171,6 +248,7 @@ class CalculationSpec:
             raise StratboxValueError('calculation.input_topology')
         for name in ('inputs', 'semantics', 'settings'):
             object.__setattr__(self, name, freeze(getattr(self, name)))
+        _lifecycle(self)
 
 @dataclass(frozen=True, slots=True)
 class ProductSpec:
@@ -179,11 +257,13 @@ class ProductSpec:
     inputs: Mapping[str, object] = field(default_factory=dict)
     settings: object = None
     semantics: object = None
+    lifecycle: DataLifecycleSpec | None = field(default=None, kw_only=True)
 
     def __post_init__(self):
         _commands(self)
         for name in ('inputs', 'settings', 'semantics'):
             object.__setattr__(self, name, freeze(getattr(self, name)))
+        _lifecycle(self)
 
 @dataclass(frozen=True, slots=True)
 class DomainSpec:
@@ -193,6 +273,7 @@ class DomainSpec:
     calculations: Mapping[str, CalculationSpec] = field(default_factory=dict)
     products: Mapping[str, ProductSpec] = field(default_factory=dict)
     errors: tuple = field(default=(), kw_only=True)
+    rules: Mapping[str, object] = field(default_factory=dict, kw_only=True)
 
     def __post_init__(self):
         if not self.id:
@@ -204,3 +285,7 @@ class DomainSpec:
             object.__setattr__(self, name, values)
         object.__setattr__(self, 'common', freeze(self.common))
         object.__setattr__(self, 'errors', tuple(self.errors))
+        from stratbox.shared.data.qualifications import RuleDefinition
+        if any(not isinstance(value, RuleDefinition) or key != value.ref.rule_id for key, value in self.rules.items()):
+            raise StratboxValueError('domain.lifecycle_rule_scope')
+        object.__setattr__(self, 'rules', freeze(self.rules))

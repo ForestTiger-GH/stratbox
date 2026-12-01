@@ -15,6 +15,7 @@ DEFINITION = C(
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'dataset': 'observations'},
     action_stage='extract',
+    qualification_producers=frozenset({'expected_coverage', 'coverage_evaluated', 'valid_observations'}),
     direct_errors=(
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),

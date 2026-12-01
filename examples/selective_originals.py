@@ -138,7 +138,7 @@ def collect_once(box, source_ids, *, store, output, replace_existing=False,
     availability = tuple({retained_reference_identity(item.retained_reference):
         _availability(store, item.retained_reference, instant) for item in candidates}.values())
     goal = ProcessingGoal(SourceStateKey(selection.source_ids[0], '', 'main'),
-        (ProcessingRequirement('archive', desired, output_name='material'),))
+        (ProcessingRequirement('archive', desired, output_name='material', currentness='not_required'),))
     (assessment,) = _outputs(box, 'command.processing.assess', ports=('assessment',), inputs={
         'goal': goal, 'state': snapshot, 'evaluation_time': instant,
         'policy': ProcessingPolicy(availability=availability)})

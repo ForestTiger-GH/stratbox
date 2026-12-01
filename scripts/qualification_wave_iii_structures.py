@@ -30,7 +30,7 @@ def increment(inputs, settings, context):
     return {'value': value}
 
 
-def qualify(family, members):
+def qualify(family, members, *, lifecycle=False):
     repository = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(repository/'src'))
     sys.modules['wave_iii_structures'] = sys.modules[__name__]
@@ -89,12 +89,25 @@ def qualify(family, members):
             assert result.outputs['value'] == expected
             counts, largest, after, aggregates = Counter(), 0, 0, []
             previous_state, direct_bindings_checked = None, 0
+            lifecycle_records, lifecycle_basis_uses = 0, 0
             while True:
                 page = journal.read_page(after=after, limit=1000)
                 for fact in page.facts:
                     size = len(_record_bytes(fact))
                     counts[fact.kind] += 1
                     largest = max(largest, size)
+                    if lifecycle and fact.kind == 'acceptance.committed':
+                        from stratbox.shared.data.processing.basis import BasisManifest
+                        for accepted_record in journal.acceptance_records(fact):
+                            if accepted_record.get('forwarded'):
+                                continue
+                            manifest = BasisManifest(accepted_record.get('basis_uses', ()), accepted_record.get('basis_build_identity'))
+                            assert isinstance(manifest, BasisManifest)
+                            assert accepted_record.get('basis_complete') is True
+                            assert accepted_record.get('basis_cut') is not None
+                            assert any(use.subject_key.kind == 'method' for use in manifest.uses)
+                            lifecycle_records += 1
+                            lifecycle_basis_uses += len(manifest.uses)
                     if (family == 'repeat' and fact.kind == 'acceptance.committed'
                             and fact.data['accepted_count']):
                         record, = journal.acceptance_records(fact)
@@ -126,11 +139,31 @@ def qualify(family, members):
             assert canonical['edges'] == (members - 1 if family == 'repeat' else 0)
             accepted = canonical['accepted_uses']
             assert accepted == (members if family in {'map','repeat'} else 1 if family == 'dispatch' else 0)
+            lifecycle_evidence = None
+            if lifecycle:
+                from stratbox.shared.data.expectations import ExpectationSet, MemberKey, evaluate_coverage
+                scope = 'fixture.structures.' + family
+                required = tuple(MemberKey('scope_output', scope, (('ordinal', str(index)),))
+                    for index in range(members))
+                expectation = ExpectationSet(scope, fingerprint((family, members)), required, closed=True)
+                # The verified public result above establishes these exact members;
+                # Dispatch checks its finite declaration and one selected outcome.
+                phase = 'observed' if family == 'dispatch' else 'accepted'
+                coverage = evaluate_coverage(expectation, required, phase=phase, observation_closed=True)
+                assert coverage.status == 'complete'
+                assert lifecycle_records == accepted
+                lifecycle_evidence = {'accepted_records_checked': lifecycle_records,
+                    'actual_basis_uses': lifecycle_basis_uses, 'coverage_members': members,
+                    'coverage_identity': coverage.identity, 'coverage_status': coverage.status, 'coverage_phase': phase,
+                    'scope': scope, 'qualification_authority': False,
+                    'dispatch_scope': 'declared alternatives; exactly one executed' if family == 'dispatch' else None}
             outcome = dict(status='passed', family=family, members=members, seconds=perf_counter()-started,
                 output_identity=fingerprint(result.outputs['value']), expected_identity=fingerprint(expected),
                 event_kinds=dict(counts), largest_journal_record_bytes=largest, aggregates=aggregates,
                 direct_bindings_checked=direct_bindings_checked,
                 canonical=canonical, peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+            if lifecycle_evidence is not None:
+                outcome['lifecycle'] = lifecycle_evidence
     return {'schema':'stratbox.wave-iii-structures/1', 'version':__version__, 'python':platform.python_version(),
         'implementation_identity':implementation_identity(), 'case':outcome,
         'settings':{'journal_record_limit':16384, 'max_value_bytes':512*1024**2,

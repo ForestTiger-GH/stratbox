@@ -127,7 +127,7 @@ class Compiler:
         contract = self.snapshot.contract_for(definition.id).diagnostic_contract
         if specification is not None:
             contract = replace(contract, direct_errors=(*contract.direct_errors, *specification.direct_errors))
-        bound = bind_command(definition, record, target, parameters, values or {}, diagnostic_contract=contract)
+        bound = bind_command(definition, record, target, parameters, values or {}, diagnostic_contract=contract, rule_definitions=self.snapshot.rules)
         return replace(bound, diagnostic_contract=diagnostic_contract(bound, self.snapshot.errors,
             direct_errors=contract.direct_errors))
 
@@ -143,7 +143,10 @@ class Compiler:
                 producer=self.ports.get((value.task_id,value.port))
                 if not value.path and producer is not None and not (replace(contract,source=None) if contract.source and producer.source is None else contract).compatible_with(producer):
                     raise StratboxTypeError('graph.port_mismatch', context={"subject": name})
-            elif not isinstance(value,TemplateInput): contract.validate(value)
+            elif not isinstance(value,TemplateInput):
+                from stratbox.actions.model.contracts import canonical_input_refs
+                if not canonical_input_refs(value, contract):
+                    contract.validate(value)
 
     def compile(self, identifier, values, parameters, target, selected, prefix, parent=None, required=True):
         definition=self.catalog.get(identifier)
@@ -228,7 +231,9 @@ class Compiler:
         for name,reference in definition.entrances.items():
             if name in values:
                 if name in definition.inputs and not isinstance(values[name],(ValueRef,TemplateInput)):
-                    definition.inputs[name].validate(_unwrap(values[name]))
+                    from stratbox.actions.model.contracts import canonical_input_refs
+                    if not canonical_input_refs(values[name], definition.inputs[name]):
+                        definition.inputs[name].validate(_unwrap(values[name]))
                 cut.setdefault(reference.step,{})[reference.port]=values[name]
         checks=set(body.required_checks)|set(definition.acceptance.required_checks)
         effects=set(body.required_effects)|set(definition.acceptance.required_effects)

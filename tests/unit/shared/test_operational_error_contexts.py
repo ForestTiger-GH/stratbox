@@ -10,7 +10,7 @@ from stratbox.actions.model import SourceRequirement
 from stratbox.core.observability.diagnostics import admit_diagnostic, diagnostic_for, normalize_exception
 from stratbox.core.formats.dbf_lossless import DBFReader, DBFDecodeError
 from stratbox.domains.cbr.errors import DEFINITIONS as CBR_ERRORS
-from stratbox.domains.cbr.methods.actions.forms import _period
+from stratbox.domains.cbr.common.issues import resolve_form_period
 from stratbox.shared.errors import ContextField, ErrorCatalog, ErrorCategory, ErrorDefinition, StratboxValueError, standard_error_catalog
 from stratbox.shared.errors.context import safe_reference
 from stratbox.shared.identity import ByteIdentity
@@ -82,20 +82,20 @@ def test_source_identity_conflict_is_bounded_and_preserves_expected_basis():
 def test_form102_requires_explicit_flow_interval_and_reports_issue():
     settings = SimpleNamespace(code='102',series_id='cbr.reporting_forms.102',require_measurement=False)
     with pytest.raises(StratboxValueError) as caught:
-        _period(settings,{},'2026-07-01')
+        resolve_form_period(settings,{},'2026-07-01')
     context = caught.value.context
     assert caught.value.code == 'cbr.form_flow_period_required'
     assert dict(context) == {'form':'102','source_ref':'cbr.reporting_forms.102',
         'issue_ref':'2026-07-01','rule':'interval_required','temporal_semantics':'flow'}
     assert CATALOG[caught.value.code].validate_context(context) == context
-    assert _period(settings,{'period':('2026-01-01','2026-06-30')},'2026-07-01') == (
+    assert resolve_form_period(settings,{'period':('2026-01-01','2026-06-30')},'2026-07-01') == (
         ('2026-01-01','2026-06-30'),'interval')
     with pytest.raises(StratboxValueError) as reversed_period:
-        _period(settings,{'period':('2026-06-30','2026-01-01')},'2026-07-01')
+        resolve_form_period(settings,{'period':('2026-06-30','2026-01-01')},'2026-07-01')
     assert reversed_period.value.context['rule'] == 'reversed_interval'
     assert reversed_period.value.context['period_start'] == '2026-06-30'
     with pytest.raises(StratboxValueError) as invalid_date:
-        _period(settings,{'period':('2026-01-01','bad date')},'2026-07-01')
+        resolve_form_period(settings,{'period':('2026-01-01','bad date')},'2026-07-01')
     assert invalid_date.value.code == 'cbr.form_period_invalid'
     assert invalid_date.value.context['rule'] == 'invalid_date'
 

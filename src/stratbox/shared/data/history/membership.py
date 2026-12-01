@@ -130,8 +130,35 @@ class HistoryMembership:
         for candidate in self.candidates:
             if candidate.identity in eligible:
                 observed.setdefault(candidate.member_id, set()).add(candidate.coordinate)
-        return tuple(item for item in self.all_expectations
-            if not any(item.matches(members[key], coordinates) for key, coordinates in observed.items()))
+        scoped = {}
+        coordinates_index = {}
+        for key in observed:
+            member = members[key]
+            revision = member.revision.revision_id if member.revision is not None else None
+            scopes = {(member.source_id, member.issue_id, None, None)}
+            if revision is not None:
+                scopes.add((member.source_id, member.issue_id, None, revision))
+            for asset in member.asset_ids:
+                scopes.add((member.source_id, member.issue_id, asset, None))
+                if revision is not None:
+                    scopes.add((member.source_id, member.issue_id, asset, revision))
+            for scope in scopes:
+                scoped.setdefault(scope, set()).add(key)
+            for coordinate in observed[key]:
+                coordinates_index.setdefault((member.source_id, member.issue_id, coordinate), set()).add(key)
+        missing = []
+        for item in self.all_expectations:
+            candidates = scoped.get((item.source_id, item.issue_id, item.asset_id or None, item.revision_id), set())
+            if item.coordinates:
+                matching_sets = (candidates, *(coordinates_index.get((item.source_id, item.issue_id, coordinate), set())
+                    for coordinate in item.coordinates))
+                shortest = min(matching_sets, key=len)
+                satisfied = any(all(key in values for values in matching_sets) for key in shortest)
+            else:
+                satisfied = bool(candidates)
+            if not satisfied:
+                missing.append(item)
+        return tuple(missing)
 
     @property
     def missing_issues(self):
@@ -143,4 +170,8 @@ class HistoryMembership:
 
     @property
     def complete(self):
-        return not self.missing_expectations and not self.missing_coordinates
+        from stratbox.shared.data.expectations import membership_status
+        expected = tuple(value.identity for value in self.all_expectations)
+        missing = {value.identity for value in self.missing_expectations}
+        return membership_status(expected, (value for value in expected if value not in missing),
+            expectation_closed=True, observation_closed=True) == 'complete' and not self.missing_coordinates

@@ -158,7 +158,7 @@ def identify(inputs, settings, context):
         uses += (SourceUse(SourceCoordinate(source_id=source, issue_id=issue,
             asset_id=asset_id, material_identity=material.identity), "publication_acquisition", "explicit_selected_asset",
             "sha256:" + material.identity.sha256),)
-    assessment = Assessment(qualifications=frozenset({"native_envelope_verified",
+    assessment = Assessment("complete", qualifications=frozenset({"native_envelope_verified",
         "verified_transport" if verified else "unverified_transport",
         "explicit_selected_asset" if asset is not None else "explicit_source_use"}))
     return {"material": IdentifiedMaterial(material, claim, assessment,

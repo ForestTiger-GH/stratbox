@@ -16,6 +16,13 @@ DEFINITION = C(
     data_stages={},
     action_stage='inspect',
     direct_errors=(
+        ErrorRef('qualification.operand_invalid'),
+        ErrorRef('qualification.operand_scale_invalid'),
+        ErrorRef('qualification.operand_period_invalid'),
+        ErrorRef('qualification.operand_dimensions_invalid'),
+        ErrorRef('qualification.operand_assumptions_invalid'),
+        ErrorRef('qualification.operand_row_required'),
+        ErrorRef('qualification.operands_invalid'),
         ErrorRef('calculation.nonfinite'),
         ErrorRef('calculation.numeric_value_required'),
         ErrorRef('codec.cyclic_value'),

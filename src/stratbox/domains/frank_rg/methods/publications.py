@@ -204,7 +204,7 @@ def identify(inputs, settings: DeliverySettings, context):
             uses += (SourceUse(SourceCoordinate(source_id=claim.source_id, issue_id=claim.issue_id,
                 asset_id=claim.asset_id, material_identity=material.identity), "delivered_material",
                 "filename_attribution", "sha256:" + material.identity.sha256),)
-    assessment = Assessment(qualifications=frozenset(qualifications))
+    assessment = Assessment("complete", qualifications=frozenset(qualifications))
     return {"material": IdentifiedMaterial(material, claim, assessment,
         source_uses=tuple(dict.fromkeys(uses))), "assessment": assessment}
 

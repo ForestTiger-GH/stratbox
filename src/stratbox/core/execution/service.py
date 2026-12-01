@@ -44,6 +44,8 @@ class ExecutionService:
             from stratbox.core.storage.source_state import MemorySourceState
             bound_state = getattr(journal, 'bound_source_state', None)
             providers['source_state'] = bound_state if bound_state is not None else MemorySourceState()
+        from stratbox.core.runtime.lifecycle import LifecycleProvider
+        providers.setdefault('lifecycle', LifecycleProvider(journal, providers=providers, effect_lookup=lambda identity: coordinator.effects.lookup(identity)))
         from stratbox.core.runtime.capabilities import available_provider
         journal.bind_source_state(available_provider(providers.get('source_state')))
         build = build_identity if build_identity is not None else implementation_identity()
@@ -70,7 +72,8 @@ class ExecutionService:
                 worker_local=coordinator._worker_local, settings=settings, record=coordinator._fact,
                 pinned=coordinator._pinned_accepted, authority=journal.authority,
                 prepare_value=journal.prepare_value, retain_prepared=journal.retain_prepared,
-                release_prepared=journal.release_prepared)
+                release_prepared=journal.release_prepared,
+                qualification_reliance=journal.verify_qualification_reliance)
             coordinator.scopes = ScopeAcceptance(values=values, records=coordinator.acceptance.records,
                 record=coordinator._fact, diagnostic=coordinator._scope_diagnostic)
             coordinator.graph = GraphEngine(settings=settings, condition=condition, values=values,
@@ -81,7 +84,7 @@ class ExecutionService:
                 failed=lambda: coordinator._state == 'failed')
             coordinator.runner = Runner(values=values, settings=settings,
                 worker_local=coordinator._worker_local, context=coordinator._context,
-                diagnostic=coordinator._diagnostic)
+                diagnostic=coordinator._diagnostic, journal=journal, condition=condition)
             if observer is not None:
                 dispatcher = ObserverDispatcher(observer, capacity=settings.observer_queue_capacity,
                     byte_capacity=settings.observer_queue_bytes,

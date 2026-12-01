@@ -2,7 +2,7 @@
 
 `MemoryJournal` and `SQLiteJournal` implement the same acceptance protocol.
 The persistent provider owns one local stream, writer fence, `ledger.sqlite`
-and immutable `objects` directory under storage epoch 2.
+and immutable `objects` directory under storage epoch 3.
 
 `commit_acceptance` commits a complete group with its compact event, exact
 accepted uses, authority indexes, direct dependencies and protected roots.

@@ -340,6 +340,15 @@ def model_inputs(inputs, settings, context):
     if "portfolio_scope" not in value.source_grid or set(value.source_grid["portfolio_scope"]) != set(PORTFOLIO_SCOPES):
         raise StratboxValueError("sors.full_coupled_portfolio_inputs_required")
     basis = _identities(value, config)
+    consume = getattr(context, 'use', None)
+    if consume is not None:
+        from stratbox.shared.reference.assets import qualified_reference_use
+        from stratbox.shared.data.processing.basis import BasisKey, BasisUse
+        from stratbox.shared.data.qualifications import ScopeRef
+        classifier = qualified_reference_use(value.lineage,
+            package='stratbox.shared.reference.okved2', role='data')
+        consume(BasisUse('reference', BasisKey('reference', classifier.reference_id),
+            classifier.snapshot_identity.sha256, 'classification', ScopeRef('calculation', 'cbr.sors')))
     if context is not None and hasattr(context, "use"):
         for receipt in value.lineage:
             context.use(receipt)

@@ -39,12 +39,37 @@ def test_alignment_keeps_banks_groups_exact_number_and_physical_record_evidence(
     assert g.source_uses==group.source_uses and b.source_uses==bank.source_uses
 
 
-def test_flow_interpretation_requires_explicit_interval():
-    with pytest.raises(ValueError,match="flow_period_required"):
-        dataset("102",("REGN","CODE","SIM_ITOGO"),(("1000","11101","100"),))
+def test_standard_form102_resolves_ytd_and_checks_explicit_interval():
+    automatic=dataset("102",("REGN","CODE","SIM_ITOGO"),(("1000","11101","100"),))
+    assert automatic.rows[0]["period"] == ("2026-01-01","2026-03-31")
     source=dataset("102",("REGN","CODE","SIM_ITOGO"),(("1000","11101","100"),),period=("2026-01-01","2026-03-31"))
     assert source.rows[0]["period"]==("2026-01-01","2026-03-31")
     assert source.rows[0]["measure_kind"]=="flow"
+    with pytest.raises(ValueError, match='flow_period_invalid'):
+        dataset("102",("REGN","CODE","SIM_ITOGO"),(("1000","11101","100"),),
+            period=("2026-03-01","2026-03-31"))
+
+
+@pytest.mark.parametrize('issue,expected', [
+    ('2024-01-01', ('2023-01-01','2023-12-31')),
+    ('2024-04-01', ('2024-01-01','2024-03-31')),
+    ('2024-07-01', ('2024-01-01','2024-06-30')),
+    ('2024-10-01', ('2024-01-01','2024-09-30')),
+    ('2025-01-01', ('2024-01-01','2024-12-31')),
+    ('2025-02-01', ('2025-01-01','2025-01-31')),
+    ('2026-11-01', ('2026-01-01','2026-10-31')),
+])
+def test_form102_annual_boundary_and_known_issue_grid(issue,expected):
+    value=dataset('102',('REGN','CODE','SIM_ITOGO'),(('1000','11101','100'),),issue_id=issue)
+    assert value.rows[0]['period'] == expected
+    assert value.rows[0]['reporting_date'] == issue
+
+
+@pytest.mark.parametrize('issue', ['2024-02-01','2026-03-15','2023-10-01','2027-02-01'])
+def test_form102_unknown_grid_cannot_be_overridden_by_an_asserted_period(issue):
+    with pytest.raises(ValueError,match='flow_period_required'):
+        dataset('102',('REGN','CODE','SIM_ITOGO'),(('1000','11101','100'),),issue_id=issue,
+            period=('2023-01-01','2023-09-30'))
 
 
 def test_interpretation_distinguishes_blank_zero_and_absent_optional_measure():

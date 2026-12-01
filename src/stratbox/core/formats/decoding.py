@@ -37,7 +37,7 @@ def workbook_decode(inputs, settings, parameters, context):
     original = inputs["material"]
     material = _evidence_original(original)
     budget = getattr(context, "budget", None)
-    assessment = Assessment()
+    assessment = Assessment("complete", qualifications=frozenset({"decoded_physical"}))
     max_cells = parameter(parameters, settings, "max_cells", 5_000_000)
     with open_material(original, context) as stream:
         signature = stream.read(8)
@@ -94,30 +94,40 @@ def json_decode(inputs, settings, parameters, context):
         if isinstance(value, list):
             return tuple(convert(item, (*path, index)) for index, item in enumerate(value))
         return value
-    parsed = json.loads(data.decode(material.charset or "utf-8-sig"), parse_float=number, parse_int=number,
-        parse_constant=lambda _: (_ for _ in ()).throw(ExecutionFailure("json.nonfinite")), object_pairs_hook=pairs)
+    try:
+        parsed = json.loads(data.decode(material.charset or "utf-8-sig"), parse_float=number, parse_int=number,
+            parse_constant=lambda _: (_ for _ in ()).throw(ExecutionFailure("json.nonfinite")), object_pairs_hook=pairs)
+    except (UnicodeDecodeError, LookupError) as error:
+        raise ExecutionFailure("json.encoding_invalid") from None
+    except json.JSONDecodeError as error:
+        raise ExecutionFailure("json.invalid_document") from None
     neutral = material
-    return {"physical": JsonEvidence(neutral, convert(parsed), tokens=tokens)}
+    return {"physical": JsonEvidence(neutral, convert(parsed), Assessment("complete", qualifications=frozenset({"decoded_physical"})), tokens=tokens)}
 
 
 def csv_decode(inputs, settings, parameters, context):
     original = inputs["material"]
     material = _evidence_original(original)
     rows, limit = [], parameter(parameters, settings, "max_rows", 1000000)
-    with open_material(original, context) as stream, TextIOWrapper(stream,
-            encoding=parameter(parameters, settings, "encoding", material.charset or "utf-8-sig"),
-            errors="strict", newline="") as text:
-        reader = csv.reader(text, delimiter=parameter(parameters, settings, "delimiter", ","))
-        for row in reader:
-            context.checkpoint()
-            if len(rows) == limit:
-                raise ExecutionFailure("csv.row_limit", context={'format':'csv',
-                    'material_ref':material.identity.sha256, 'current':len(rows),
-                    'required':len(rows) + 1, 'limit':limit})
-            if getattr(context, "budget", None):
-                context.budget.charge("cells", len(row))
-            rows.append(tuple(row))
-    return {"physical": TableEvidenceSet((tuple(rows),), material)}
+    try:
+        with open_material(original, context) as stream, TextIOWrapper(stream,
+                encoding=parameter(parameters, settings, "encoding", material.charset or "utf-8-sig"),
+                errors="strict", newline="") as text:
+            reader = csv.reader(text, delimiter=parameter(parameters, settings, "delimiter", ","), strict=True)
+            for row in reader:
+                context.checkpoint()
+                if len(rows) == limit:
+                    raise ExecutionFailure("csv.row_limit", context={'format':'csv',
+                        'material_ref':material.identity.sha256, 'current':len(rows),
+                        'required':len(rows) + 1, 'limit':limit})
+                if getattr(context, "budget", None):
+                    context.budget.charge("cells", len(row))
+                rows.append(tuple(row))
+    except (UnicodeDecodeError, LookupError) as error:
+        raise ExecutionFailure("csv.encoding_invalid") from None
+    except csv.Error as error:
+        raise ExecutionFailure("csv.invalid_document") from None
+    return {"physical": TableEvidenceSet((tuple(rows),), material, assessment=Assessment("complete", qualifications=frozenset({"decoded_physical"})))}
 
 
 def dbf_decode(inputs, settings, parameters, context):

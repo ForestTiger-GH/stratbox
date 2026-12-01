@@ -17,7 +17,7 @@ def context(**parameters):
     return SimpleNamespace(parameters=parameters, checkpoint=lambda: None)
 
 
-def dataset(assessment=Assessment()):
+def dataset(assessment=Assessment('complete')):
     base = {"subject_namespace": "iso3166-1", "subject": "RU", "unit": "RUB", "scale": Decimal(1),
         "measure_kind": "flow", "perimeter": "national", "period_kind": "interval", "measure": "absolute",
         "indicator_id": "investment", "metric": "investment.absolute", "raw_token": None,

@@ -22,7 +22,23 @@ def source_state_read(inputs, settings, context):
 def processing_assess(inputs, settings, context):
     if 'evaluation_time' not in inputs:
         raise StratboxValueError('processing.evaluation_time_required')
-    result = assess_processing(inputs['goal'], inputs.get('candidate'), inputs['state'],
-        inputs.get('basis', ProcessingBasis()), inputs.get('policy', ProcessingPolicy()),
-        evaluation_time=inputs['evaluation_time'], observation_cutoff=inputs.get('observation_cutoff'))
+    from stratbox.core.processing.evidence import resolve_processing_evidence
+    state, policy = resolve_processing_evidence(context.provider('lifecycle'), inputs['goal'], inputs['state'],
+        inputs.get('policy', ProcessingPolicy()), evaluation_time=inputs['evaluation_time'],
+        max_bytes=inputs.get('max_bytes', 4 * 1024**2))
+    result = assess_processing(inputs['goal'], inputs.get('candidate'), state,
+        inputs.get('basis', ProcessingBasis()), policy,
+        evaluation_time=inputs['evaluation_time'], observation_cutoff=inputs.get('observation_cutoff'), routes=inputs.get('routes', ()))
     return {'assessment': result, 'decisions': result.decisions}
+
+
+def lifecycle_observe_change(inputs, settings, context):
+    """Admit one idempotent canonical mutation through a narrow provider."""
+    change = inputs['change']
+    provider = context.provider('lifecycle')
+    from stratbox.shared.data.codecs.identity import fingerprint
+    effect_id = 'lifecycle:' + fingerprint((change.change_id, change))
+    receipt = context.effect('lifecycle.change', effect_id,
+        lambda: provider.observe_change(change),
+        resource=change.change_id, intent={'change_identity': fingerprint(change)})
+    return {'change': receipt.value, 'receipt': receipt}

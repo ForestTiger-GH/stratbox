@@ -1,0 +1,142 @@
+"""Narrow command capability for canonical change observation."""
+
+class LifecycleProvider:
+    def __init__(self, journal, *, providers=None, effect_lookup=None):
+        self.__journal = journal
+        self.__providers = dict(providers or {})
+        self.__effect_lookup = effect_lookup
+
+    def storage_scope(self):
+        return self.__journal.stream_id
+
+    def observe_change(self, change):
+        return self.__journal.observe_change(change)
+
+    def knowledge_cut(self):
+        return self.__journal.knowledge_cut()
+
+    def qualifications(self, reference, **budget):
+        return self.__journal.qualifications(reference, **budget)
+
+    def currentness(self, request):
+        return self.__journal.currentness(request)
+
+    def accepted_record(self, reference, **budget):
+        return self.__journal.accepted_record(reference, **budget)
+
+    def dependencies(self, reference, **budget):
+        return self.__journal.dependencies(reference, **budget)
+
+    def proof(self, reference, *, max_bytes):
+        return self.__journal.proof(reference, max_bytes=max_bytes)
+
+
+    def available(self, reference, *, max_bytes):
+        """Verify exact physical content within a finite read allowance.
+
+        Small canonical bodies charge exact encoded reads. Chunked payloads
+        retain bounded decoded and packed traversals and reserve their full
+        supplied allowance; external bytes charge their exact scan size.
+        """
+        from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+        from stratbox.shared.data.datasets.models import SnapshotRef
+        from stratbox.shared.data.state_evidence import AcceptedUseRef
+        from stratbox.shared.errors import StratboxError, StratboxValueError
+        from stratbox.core.runtime.capabilities import available_provider
+        from stratbox.core.materials.references import provider_scope, read_identity
+        if type(max_bytes) is not int or not 1 <= max_bytes <= 1024**3:
+            raise StratboxValueError('evidence.query_invalid')
+        if isinstance(reference, AcceptedUseRef):
+            try:
+                from stratbox.shared.data.codecs.identity import fingerprint
+                record = self.__journal.accepted_summary(reference, max_bytes=max_bytes)
+                remaining = max_bytes - record['record_ref'].size
+                payload = record.get('value_payload_ref')
+                if payload is None or remaining <= 0:
+                    return {'status': 'unknown', 'bytes_used': max_bytes}
+                # Small canonical bodies have an exact encoded read charge.
+                # Chunked values retain the conservative whole allowance.
+                charge = record['record_ref'].size + payload.size
+                if payload.kind == 'value.canonical' and payload.size > remaining:
+                    return {'status': 'unknown', 'bytes_used': record['record_ref'].size}
+                value = self.__journal.proof(payload, max_bytes=remaining)
+                if fingerprint(value) != reference.value_identity:
+                    return {'status': 'unknown', 'bytes_used': max_bytes}
+            except StratboxError as error:
+                return {'status': 'missing' if error.code in {'evidence.object_missing', 'evidence.payload_unavailable'} else 'unknown',
+                        'bytes_used': max_bytes}
+            except OSError:
+                return {'status': 'unknown', 'bytes_used': max_bytes}
+            return {'status': 'available', 'bytes_used': charge if payload.kind == 'value.canonical' else max_bytes}
+        if isinstance(reference, SnapshotRef):
+            if any(not isinstance(value, str) or not value for value in (
+                    reference.provider_id, reference.provider_scope, reference.snapshot_id, reference.identity)):
+                return {'status': 'unknown', 'bytes_used': 0}
+            store = available_provider(self.__providers.get(reference.provider_id))
+            if store is None:
+                candidate = available_provider(self.__providers.get('datasets'))
+                if candidate is not None and getattr(candidate, 'provider_id', None) == reference.provider_id:
+                    store = candidate
+            if (store is None or reference.provider_scope != getattr(store, 'scope_id', None)
+                    or not callable(getattr(store, 'available', None))):
+                return {'status': 'unknown', 'bytes_used': 0}
+            return store.available(reference, max_bytes=max_bytes)
+        if not isinstance(reference, ImmutableMaterialRef):
+            return {'status': 'unknown', 'bytes_used': 0}
+        from stratbox.shared.identity import ByteIdentity
+        if (not isinstance(reference.identity, ByteIdentity)
+                or not isinstance(reference.provider_id, str) or not reference.provider_id):
+            return {'status': 'unknown', 'bytes_used': 0}
+        store = available_provider(self.__providers.get(reference.provider_id))
+        if store is None:
+            candidate = available_provider(self.__providers.get('filestore'))
+            if candidate is not None and (reference.provider_id == 'filestore'
+                    or getattr(candidate, 'provider_id', None) == reference.provider_id):
+                store = candidate
+        if (store is None or reference.guarantee != 'immutable_content'
+                or not getattr(store, 'immutable_content', False) or not reference.provider_scope
+                or reference.provider_scope != provider_scope(store, reference.location)
+                or reference.identity.size + 1 > max_bytes):
+            return {'status': 'unknown', 'bytes_used': 0}
+        try:
+            actual = read_identity(store, reference.location, reference.identity)
+        except FileNotFoundError:
+            return {'status': 'missing', 'bytes_used': 0}
+        except (OSError, StratboxError):
+            return {'status': 'unknown', 'bytes_used': min(max_bytes, reference.identity.size + 1)}
+        return {'status': 'available' if actual == reference.identity else 'unknown',
+                'bytes_used': reference.identity.size}
+
+
+    def source_state(self, keys, *, stream_id, minimum_applied_through=0,
+                     limit=1000, max_bytes=1024**2, scan_limit=10000, view='history'):
+        """Refresh and read the derived projection under finite replay bounds."""
+        from stratbox.core.observability.projections import SourceStateIndex
+        from stratbox.core.runtime.capabilities import available_provider
+        from stratbox.shared.errors import StratboxValueError
+        store = available_provider(self.__providers.get('source_state'))
+        if store is None or stream_id != self.__journal.stream_id:
+            raise StratboxValueError('processing.canonical_state_mismatch')
+        SourceStateIndex(store).advance(self.__journal, page_limit=1000, max_pages=8)
+        return store.read(keys, stream_id=stream_id, minimum_applied_through=minimum_applied_through,
+            limit=min(limit, 10000), max_bytes=max_bytes, scan_limit=scan_limit, view=view)
+
+    def confirmed_effects(self, identities, *, scan_limit=1000):
+        """Confirm only receipts returned by the execution effect owner."""
+        from stratbox.core.effects.contracts import EffectReceipt
+        from stratbox.shared.errors import StratboxError, StratboxValueError
+        if (not isinstance(identities, (tuple, list)) or type(scan_limit) is not int
+                or not 1 <= scan_limit <= 1000 or len(identities) > scan_limit
+                or any(not isinstance(value, str) or not 0 < len(value) <= 4096 for value in identities)):
+            raise StratboxValueError('processing.policy_conflict')
+        if self.__effect_lookup is None:
+            return ()
+        confirmed = []
+        for identity in identities:
+            try:
+                receipt = self.__effect_lookup(identity)
+            except (OSError, StratboxError):
+                continue
+            if isinstance(receipt, EffectReceipt) and receipt.effect_id == identity and receipt.status == 'confirmed':
+                confirmed.append(identity)
+        return tuple(dict.fromkeys(confirmed))

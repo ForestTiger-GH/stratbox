@@ -9,6 +9,7 @@ from stratbox.shared.data.history import (HistoryCandidate, HistoryRow, Revision
     make_validation_certificate, merge_histories, resolve_revisions, verify_history_certificates)
 from stratbox.shared.data.selection import ObservationQuery, select_observations
 from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.portable import restore_tree
@@ -18,7 +19,7 @@ def history():
     datasets = []
     for issue, value in (("first", 1), ("revised", 2)):
         dataset = SourceDataset("source", ({"period": "2026-01", "metric": "x", "value": Decimal(value),
-            "source_issue": issue},), issue_id=issue)
+            "source_issue": issue},), issue_id=issue, assessment=Assessment('complete'))
         certificate = make_validation_certificate(dataset, rule_id="reviewed.source", method_identity="method", build_identity="build")
         datasets.append(replace(dataset, validation_certificates=(certificate,)))
     policy = RevisionPolicy(conflicts="latest", ordered_issues=("first", "revised"), ordering_basis="publisher.order")

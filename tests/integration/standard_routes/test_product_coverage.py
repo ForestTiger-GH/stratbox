@@ -42,7 +42,7 @@ def test_partial_product_retention_requires_explicit_partial_acceptance(tmp_path
             def assess(allow_partial):
                 checked = box.invoke("command.processing.assess", inputs={
                     "goal": ProcessingGoal(next(link.key for link in snapshot.matching_links if link.accepted_value_id == output.accepted_value_id), (ProcessingRequirement("representation", output.basis_identity,
-                        allow_partial=allow_partial),)), "state": snapshot, "policy": policy, "evaluation_time": now})
+                        allow_partial=allow_partial, currentness='not_required'),)), "state": snapshot, "policy": policy, "evaluation_time": now})
                 assert checked.outcome == "succeeded", checked.diagnostics
                 return checked.output("assessment")
             assert not assess(False).no_work

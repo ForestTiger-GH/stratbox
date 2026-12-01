@@ -126,7 +126,8 @@ def accepted_record(values, persistent_authority, run, task, name, value, inputs
         'qualified_method': bool(command.qualified_method), 'input_name': policy.input_name,
         'output_names': policy.output_names, 'request_output': policy.request_output,
         'ignore_settings': policy.ignore_settings, 'ignore_target': policy.ignore_target,
-        'neutral_parameters': policy.neutral_parameters}
+        'neutral_parameters': policy.neutral_parameters,
+        'qualification_producers': tuple(sorted(command.qualification_producers))}
     method = getattr(command, 'method', None)
     record['producer_method_identity'] = fingerprint(getattr(method, 'locator', str(method))) if method is not None else None
     target = getattr(command, 'target', None)
@@ -180,6 +181,13 @@ def accepted_metadata(record, value, *, inputs, outputs):
         'producer_method_identity':record.get('producer_method_identity'),
         'producer_target_identity':record.get('producer_target_identity'),
         'value_kind':type(value).__module__ + ':' + type(value).__qualname__,
+        'basis_manifest':record.get('basis_manifest'),
+        'basis_complete':record.get('basis_complete', False),
+        'basis_cut':record.get('basis_cut'),
+        'basis_role':record.get('basis_role', 'data'),
+        'qualification_claims':record.get('qualification_claims', ()),
+        'required_input_qualifications':record.get('required_input_qualifications', ()),
+        'change_receipts':record.get('change_receipts', ()),
         'processing_basis':record['basis'], 'source_uses':record['source_uses'],
         'trusted_source_uses':record['trusted_source_uses'],
         'trusted_validation_certificates':record.get('trusted_validation_certificates', ()),

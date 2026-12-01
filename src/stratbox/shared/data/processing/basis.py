@@ -24,6 +24,8 @@ from stratbox.shared.data.physical import TableEvidenceSet
 from stratbox.shared.data.physical import WorkbookEvidence
 from stratbox.shared.data.products import EncodedProduct
 from stratbox.shared.data.products import View
+from stratbox.shared.data.qualifications.models import ScopeRef
+from stratbox.shared.data.state_evidence import AcceptedUseRef, ObjectRef
 
 
 
@@ -137,7 +139,12 @@ def processing_input_identity(value, *, max_nodes=5000000, max_depth=64):
 
 def processing_basis(inputs, *, action_id, method, settings, parameters, build_identity,
                      _input_identity=processing_input_identity):
-    """Return the same three-part basis emitted for a bound command result."""
+    """Return a three-part work-comparison key for one bound command.
+
+    This key includes build provenance for conservative execution caching. It
+    never establishes actual consumption, scientific authority or currentness;
+    those decisions use the exact committed ``BasisManifest`` and proof.
+    """
     locator = getattr(method, 'locator', method)
     if not all(isinstance(value, str) and value for value in (action_id, locator, build_identity)):
         raise StratboxValueError('processing.bound_command_required')
@@ -153,3 +160,95 @@ def retained_reference_identity(reference):
     return fingerprint((type(reference).__name__, getattr(reference, 'provider_id', None),
         getattr(reference, 'provider_scope', None), getattr(reference, 'location', getattr(reference, 'snapshot_id', None)),
         getattr(reference, 'identity', None), getattr(reference, 'effect_id', None)))
+
+
+BASIS_KINDS = frozenset({
+    'data', 'method', 'semantic_rule', 'calendar', 'reference', 'selection',
+    'revision_policy', 'format_profile', 'rendering_profile',
+})
+
+
+@dataclass(frozen=True, slots=True)
+class BasisKey:
+    """Logical family and scope owner, distinct from an immutable edition."""
+    __semantic_type_id__ = 'data.basis_key'
+    kind: str
+    key: str
+
+    def __post_init__(self):
+        if self.kind not in BASIS_KINDS or not isinstance(self.key, str) or not 0 < len(self.key) <= 4096:
+            raise StratboxValueError('processing.basis_key_invalid')
+
+
+@dataclass(frozen=True, slots=True)
+class BasisUse:
+    """An exact consumed dependency; admission verifies its competence."""
+    __semantic_type_id__ = 'data.basis_use'
+    kind: str
+    subject_key: BasisKey
+    exact_identity: str
+    role: str
+    relevant_scope: ScopeRef
+    accepted_use: AcceptedUseRef | None = None
+    proof_ref: ObjectRef | None = None
+
+    def __post_init__(self):
+        from stratbox.shared.data.qualifications import ScopeRef
+        from stratbox.shared.data.state_evidence import AcceptedUseRef, ObjectRef
+        if (self.kind not in BASIS_KINDS or not isinstance(self.subject_key, BasisKey)
+                or self.subject_key.kind != self.kind
+                or any(not isinstance(value, str) or not 0 < len(value) <= 4096
+                       for value in (self.exact_identity, self.role))
+                or not isinstance(self.relevant_scope, ScopeRef)
+                or self.accepted_use is not None and not isinstance(self.accepted_use, AcceptedUseRef)
+                or self.proof_ref is not None and not isinstance(self.proof_ref, ObjectRef)
+                or self.kind == 'data' and (self.accepted_use is None
+                    or self.accepted_use.value_identity != self.exact_identity)
+                or self.kind != 'data' and self.accepted_use is not None):
+            raise StratboxValueError('processing.basis_use_invalid')
+
+    @property
+    def identity(self):
+        return fingerprint(self)
+
+
+@dataclass(frozen=True, slots=True)
+class BasisManifest:
+    """The selected exact basis vector, with build provenance kept separate.
+
+    A caller-created manifest is a candidate. The executor seals static choices,
+    records actual consumption, verifies data occurrences and commits it with
+    the result. A manifest hash on its own grants no consumption authority.
+    """
+    __semantic_type_id__ = 'data.basis_manifest'
+    uses: tuple[BasisUse, ...]
+    build_identity: str | None = None
+
+    def __post_init__(self):
+        if not isinstance(self.uses, (tuple, list)) or len(self.uses) > 10000:
+            raise StratboxValueError('processing.basis_manifest_invalid')
+        uses = tuple(self.uses)
+        if (len(uses) > 10000 or any(not isinstance(item, BasisUse) for item in uses)
+                or len({item.identity for item in uses}) != len(uses)
+                or self.build_identity is not None and (not isinstance(self.build_identity, str)
+                    or not 0 < len(self.build_identity) <= 4096)):
+            raise StratboxValueError('processing.basis_manifest_invalid')
+        # Equal logical keys with different identities are legitimate only when
+        # role/scope are different; ambiguity within one consumed role is not.
+        keys = [(item.subject_key, item.role, item.relevant_scope.identity) for item in uses]
+        if len(set(keys)) != len(keys):
+            raise StratboxValueError('processing.basis_manifest_conflict')
+        object.__setattr__(self, 'uses', tuple(sorted(uses, key=lambda item: item.identity)))
+
+    @property
+    def identity(self):
+        """Semantic identity excludes the unrelated package build."""
+        return fingerprint(('consumed_semantic_basis', self.uses))
+
+    @property
+    def provenance_identity(self):
+        return fingerprint(self)
+
+
+def basis_types():
+    return (BasisKey, BasisUse, BasisManifest)

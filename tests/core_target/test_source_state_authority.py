@@ -12,6 +12,7 @@ from stratbox.core.storage.source_state import MemorySourceState, SQLiteSourceSt
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.history import make_validation_certificate
 from stratbox.shared.data.materials.acquisition import RequestSpec
 from stratbox.shared.data.materials.carriers import Material
@@ -45,7 +46,7 @@ def test_renamed_action_and_forwarded_output_replay_from_durable_journal(tmp_pat
     if authority == 'validation':
         command = replace(command, method=MethodRef(__name__ + ':certify'))
         inputs = {'dataset': SourceDataset('fixture', ({'period': '2026-01', 'value': 7},),
-            {'unit': 'RUB'}, issue_id='release')}
+            {'unit': 'RUB'}, issue_id='release', assessment=Assessment('complete'))}
         providers, output = {}, 'dataset'
     elif authority == 'delivered_acquisition':
         store = LocalFileStore(str(tmp_path / 'materials'))

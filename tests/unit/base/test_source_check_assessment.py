@@ -16,7 +16,7 @@ def test_missing_offline_index_returns_unknown_without_network_fallback():
         assert assessment.status=="unknown" and assessment.basis=="observed_publication_listing"
         assert not assessment.evidence['source_coverage'].complete
         assert not assessment.evidence['selected_coverage'].complete
-        assert result.output("selection").assessment.status=="partial"
+        assert result.output("selection").assessment.status=="unknown"
 
 
 def test_unchanged_listing_never_certifies_unchanged_file_bytes():

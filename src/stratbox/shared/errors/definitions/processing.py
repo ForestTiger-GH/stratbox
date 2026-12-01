@@ -2,6 +2,8 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
+    ErrorDefinition('processing.route_limit', ErrorCategory.SEMANTIC, 'Processing route limit', 'The selected finite action route projection exceeds its declared definition or edge scan budget.', 'stratbox.actions.route.processing'),
+    ErrorDefinition('processing.canonical_state_mismatch', ErrorCategory.SEMANTIC, 'Canonical state mismatch', 'The supplied source-state summary differs from its exact canonical accepted record.', 'stratbox.core.processing.evidence'),
     ErrorDefinition('processing.action_invalid', ErrorCategory.SEMANTIC, 'Action invalid', "The action invalid condition is established by ProcessingDecision.__post_init__ when self.action not in {'reuse', 'observe', 'index_catch_up', 'verify', 'acquire', 'inspect', 'identify', 'extract', 'interpret', 'calculate', 'prepare', 'render', 'pack', 'retain', 'materialize', 'reconcile'}.", 'stratbox.shared.data.processing.contracts'),
     ErrorDefinition('processing.availability_invalid', ErrorCategory.SEMANTIC, 'Availability invalid', "The availability invalid condition is established by ReferenceAvailability.__post_init__ when not self.reference_identity or self.status not in {'available', 'missing', 'unknown'}.", 'stratbox.shared.data.processing.contracts'),
     ErrorDefinition('processing.availability_required', ErrorCategory.SEMANTIC, 'Availability required', 'The availability required condition is established by ProcessingPolicy.__post_init__ when any((not isinstance(v, ReferenceAvailability) for v in self.availability)) or len(self.availability) > 10000.', 'stratbox.shared.data.processing.contracts'),
@@ -26,4 +28,9 @@ DEFINITIONS = (
     ErrorDefinition('processing.source_observation_required', ErrorCategory.SEMANTIC, 'Source observation required', 'The source observation required condition is established by assess_processing when candidate is not None and (not isinstance(candidate, SourceObservation)).', 'stratbox.core.processing.assessment'),
     ErrorDefinition('processing.state_snapshot_required', ErrorCategory.SEMANTIC, 'State snapshot required', 'The state snapshot required condition is established by assess_processing when not isinstance(state, SourceStatePage).', 'stratbox.core.processing.assessment'),
     ErrorDefinition('processing.typed_input_required', ErrorCategory.SEMANTIC, 'Typed input required', 'The processing input must be the requested contract type or a mapping containing only its declared dataclass fields.', 'stratbox.shared.processing', context_schema={'subject': ContextField('reference')}),
+
+    ErrorDefinition('processing.basis_key_invalid', ErrorCategory.VALIDATION, 'Basis key invalid', 'The contract rejects invalid or unproven basis key invalid within the declared bounds.', 'stratbox.shared.data.processing.basis'),
+    ErrorDefinition('processing.basis_manifest_conflict', ErrorCategory.VALIDATION, 'Basis manifest conflict', 'The contract rejects invalid or unproven basis manifest conflict within the declared bounds.', 'stratbox.shared.data.processing.basis'),
+    ErrorDefinition('processing.basis_manifest_invalid', ErrorCategory.VALIDATION, 'Basis manifest invalid', 'The contract rejects invalid or unproven basis manifest invalid within the declared bounds.', 'stratbox.shared.data.processing.basis'),
+    ErrorDefinition('processing.basis_use_invalid', ErrorCategory.VALIDATION, 'Basis use invalid', 'The contract rejects invalid or unproven basis use invalid within the declared bounds.', 'stratbox.shared.data.processing.basis'),
 )

@@ -12,4 +12,6 @@ def validate(inputs, settings, context):
         seen.add(key)
         if row["unit"] != "count" or type(row["value"]) is not int or row["value"] < 0:
             raise StratboxValueError("fns.count_invalid")
+    from stratbox.domains.lifecycle import certify_observed_rows
+    dataset = certify_observed_rows(dataset, settings, context, producer=__name__ + ':validate')
     return {"dataset": dataset, "assessment": dataset.assessment}

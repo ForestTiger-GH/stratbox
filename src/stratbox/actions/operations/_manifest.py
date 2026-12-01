@@ -32,4 +32,6 @@ from stratbox.actions.operations.archive.publish import DEFINITION as _29
 from stratbox.actions.operations.dbf.export_csv import DEFINITION as _30
 from stratbox.actions.operations.observations.history import DEFINITION as _31
 
-DEFINITIONS = (_0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, _31,)
+from stratbox.actions.operations.processing.apply import DEFINITION as _32
+
+DEFINITIONS = (_0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, _31, _32,)

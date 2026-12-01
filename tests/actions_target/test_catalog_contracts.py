@@ -48,7 +48,7 @@ def test_standard_manifest_owns_exactly_one_definition_per_action_module():
                 value = __import__(module, fromlist=['DEFINITION']).DEFINITION
                 assert catalog.get(value.id) == value
                 owners.append(value.id)
-    assert len(owners) == len(set(owners)) == len(catalog.definitions) == 105
+    assert len(owners) == len(set(owners)) == len(catalog.definitions) == 107
     assert importlib.util.find_spec('stratbox.capabilities') is None
 
 

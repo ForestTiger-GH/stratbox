@@ -22,6 +22,7 @@ DEFINITION = C(
     ),
     data_stages={'dataset': 'observations'},
     action_stage='validate',
+    qualification_producers=frozenset({'valid_observations'}),
     logical_output=LogicalOutputPolicy(authority='validation'),
     direct_errors=(
         ErrorRef('codec.cyclic_value'),

@@ -36,3 +36,9 @@ DOMAIN = DomainSpec(
                   FUND_CHANGES.id: FUND_CHANGES},
     products={BUDGET_OVERVIEW.id: BUDGET_OVERVIEW, FUND_OVERVIEW.id: FUND_OVERVIEW},
  errors=_ERRORS)
+
+
+from stratbox.domains.lifecycle import qualify_catalog as _qualify_catalog
+from stratbox.domains.minfin.common.lifecycle import source_profile as _source_profile
+
+DOMAIN = _qualify_catalog(DOMAIN, _source_profile)

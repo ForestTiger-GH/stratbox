@@ -111,17 +111,19 @@ class CoverageAssessment:
 
     @property
     def axis_status(self):
-        if self.expected is None:
-            return "unknown"
-        return "complete" if self.membership_closed and set(self.expected) <= set(self.observed) else "partial"
+        from stratbox.shared.data.expectations import membership_status
+        return membership_status(self.expected, self.observed, expectation_closed=self.expected is not None,
+            observation_closed=self.membership_closed)
 
     @property
     def status(self):
         if self.expected_coordinates is None:
             return "partial" if self.axis_status == "partial" else "unknown"
         expected = {value.identity for value in self.expected_coordinates}
-        return "complete" if (self.membership_closed and expected <= set(self.members)
-            and self.axis_status != "partial") else "partial"
+        from stratbox.shared.data.expectations import membership_status
+        result = membership_status(expected, self.members, expectation_closed=True,
+            observation_closed=self.membership_closed)
+        return 'partial' if self.axis_status == 'partial' and result == 'complete' else result
 
     @property
     def facts(self):
@@ -167,7 +169,8 @@ def assessment_from(kind, value):
 @dataclass(frozen=True)
 class Assessment:
     __semantic_type_id__ = 'data.assessment'
-    status: str = "complete"
+    __semantic_schema__ = 2
+    status: str = "unknown"
     findings: tuple[str, ...] = ()
     expected: tuple[str, ...] = ()
     observed: tuple[str, ...] = ()
@@ -175,9 +178,17 @@ class Assessment:
     coverage: object | None = None
 
     def __post_init__(self):
+        if self.status not in {'complete', 'partial', 'unknown', 'conflicted', 'not_applicable', 'indeterminate', 'failed', 'conditional'}:
+            raise StratboxValueError('assessment.status_invalid')
         for name in ("findings", "expected", "observed"):
-            object.__setattr__(self, name, tuple(getattr(self, name)))
-        object.__setattr__(self, "qualifications", frozenset(self.qualifications))
+            values = tuple(getattr(self, name))
+            if len(values) > 1000000 or any(not isinstance(value, str) or not value for value in values):
+                raise StratboxValueError('assessment.members_invalid')
+            object.__setattr__(self, name, values)
+        qualifications = frozenset(self.qualifications)
+        if len(qualifications) > 1000 or any(not isinstance(value, str) or not value for value in qualifications):
+            raise StratboxValueError('assessment.qualifications_invalid')
+        object.__setattr__(self, "qualifications", qualifications)
 
     @property
     def complete(self):

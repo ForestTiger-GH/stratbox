@@ -17,6 +17,7 @@ DEFINITION = C(
     description='Persist a dataset through its selected writer and return a receipt.',
     parameters=parameter_contracts(('destination', 'format', 'issue_id', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
+    qualification_producers=frozenset({'artifact_representation'}),
     data_stages={'reference': 'retained'},
     action_stage='retain',
     direct_errors=(

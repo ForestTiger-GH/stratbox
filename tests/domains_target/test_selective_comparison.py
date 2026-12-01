@@ -41,7 +41,7 @@ def test_minfin_selected_asset_ignores_changed_sibling_without_claiming_equal_by
     selected = PublicationAsset(settings.source_id, "2026-04-01", settings.asset.asset_id,
         "https://minfin.gov.ru/selected.xlsx", "xlsx")
     sibling = replace(selected, source_id="minfin.other", asset_id="other", locator="https://minfin.gov.ru/other.xlsx")
-    first = PublicationListing("minfin", (selected, sibling))
+    first = PublicationListing("minfin", (selected, sibling), assessment=Assessment('complete'))
     later = replace(first, entries=(selected, replace(sibling, issue_id="2026-05-01")))
     assessed = minfin.assess({"evidence": later, "baseline": first}, settings, context())["assessment"]
     assert assessed.status == "unknown" and assessed.candidate == assessed.predecessor

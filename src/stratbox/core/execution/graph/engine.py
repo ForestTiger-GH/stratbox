@@ -55,7 +55,14 @@ class GraphEngine:
             return False
         for guard in getattr(task.spec, "input_guards", ()):
             try:
-                guard.contract.validate(resolve(run, guard.value))
+                from stratbox.actions.model.contracts import canonical_input_refs
+                from stratbox.core.execution.inputs.canonical import restore_binding
+                value = resolve(run, guard.value)
+                if canonical_input_refs(value, guard.contract):
+                    if not task.inputs_prepared:
+                        continue
+                    value = restore_binding(value, guard.contract, task.restored_input_values)
+                guard.contract.validate(value)
             except (KeyError, ValueError, TypeError, ExecutionFailure) as error:
                 task.state, task.findings = "blocked", (self.failure(run,error,task),)
                 return False

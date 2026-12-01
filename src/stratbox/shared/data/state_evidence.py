@@ -56,7 +56,7 @@ class AuthorityQuery:
     value_identity: str | None = None
 
     def __post_init__(self):
-        if (self.kind not in {'source_use', 'acquisition', 'validation_certificate'}
+        if (self.kind not in {'source_use', 'acquisition', 'validation_certificate', 'qualification_claim'}
                 or not _text(self.subject_identity)
                 or self.accepted_use is not None and not isinstance(self.accepted_use, AcceptedUseRef)
                 or self.source_coordinate is not None and not isinstance(self.source_coordinate, SourceCoordinate)

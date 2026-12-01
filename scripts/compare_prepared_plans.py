@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import fields, is_dataclass
+from datetime import datetime, timezone
 from hashlib import sha1, sha256
 import importlib
 import json
@@ -247,6 +248,21 @@ def fixtures(repository):
     ):
         add(identifier, identifier, inputs=inputs, target=target, parameters=parameters)
     standard = catalogs.standard_action_catalog() if current else catalogs.standard_catalog()
+    identifier = 'operation.processing.apply'
+    if identifier in standard.definitions:
+        from stratbox.shared.data.processing import (
+            ProcessingAssessment, ProcessingDecision, SourceStateKey, StateProjectionCheckpoint,
+        )
+        decision = ProcessingDecision(SourceStateKey('fixture.processing'), 'representation',
+            'retain', ('representation_missing',), action_id='command.value.encode')
+        assessment = ProcessingAssessment('fixture.processing.goal',
+            datetime(2026, 12, 1, tzinfo=timezone.utc), (decision,),
+            StateProjectionCheckpoint('fixture.processing.stream', 0))
+        add('processing_apply', identifier, inputs={'assessment': assessment,
+            'requests': ({'inputs': {'value': dataset}, 'result_port': 'representation'},)})
+    else:
+        records.append({'fixture': 'processing_apply', 'request': {'action_id': identifier},
+            'status': 'absent', 'reason': 'The selected comparison catalog has no finite processing-application operation.'})
     return {'repository': str(repository), 'model': 'actions' if current else 'capabilities',
         'package_version': __version__,
         'commit': git(repository, 'rev-parse', 'HEAD') if git(repository, 'rev-parse', '--show-toplevel') == str(repository) else None,
@@ -274,6 +290,70 @@ def differences(left, right, path=''):
             return [{'path': path, 'before': left, 'after': right}]
         return [difference for i, (a, b) in enumerate(zip(left, right)) for difference in differences(a, b, path + '/' + str(i))]
     return [] if left == right else [{'path': path, 'before': left, 'after': right}]
+
+
+_REVIEWED_PRODUCERS = {
+    **{identifier: ['artifact_representation'] for identifier in (
+        'command.value.encode', 'command.artifact.commit', 'command.view.prepare',
+        'command.product.render', 'command.dataset.ingest', 'command.archive.pack',
+        'command.artifact.materialize', 'command.dbf.export_csv')},
+    'command.observations.validate': ['valid_observations'],
+    'command.observations.merge': ['valid_observations'],
+    'command.observations.resolve_revisions': ['valid_observations'],
+    'command.observations.select': ['coverage_evaluated', 'expected_coverage', 'valid_observations'],
+}
+
+
+def _at(value, pointer):
+    for token in pointer.split('/')[1:]:
+        token = token.replace('~1', '/').replace('~0', '~')
+        value = value[int(token)] if isinstance(value, list) else value[token]
+    return value
+
+
+def lifecycle_difference(difference, current_plan):
+    """Review finite metadata additions without hiding policy or authority.
+
+    Selected rules must bind the exact current method and target. Unknown or
+    broadened producers, nonempty new requirements and other policy changes
+    remain subject to separate explicit review.
+    """
+    path, before, after = (difference[key] for key in ('path', 'before', 'after'))
+    if path.endswith('/qualification_requirements') and before is None and after == []:
+        return 'The port now explicitly declares an empty qualification-requirement tuple; it adds no scientific guarantee and changes no pre-existing restriction.'
+    if path.endswith('/assessment/status') and before == 'complete' and after == 'unknown':
+        return 'An unevaluated synthetic input now carries explicit unknown assessment instead of the former implicit complete default. Actual execution still requires the declared scientific proof.'
+    if path.endswith(('/observation', '/calendar_rule')) and before is None and after is None:
+        return 'The new explicit optional evidence/rule field is absent. Its null value grants no observation closure or calendar competence.'
+    if path.endswith('/element_types') and before == [] and after == [{'python_type': 'SourceDataset'}]:
+        return 'The scientific collection entrance now explicitly restricts its actual elements to SourceDataset; it removes the former untyped collection admission.'
+    if path.endswith('/command/qualification_producers') and before is None:
+        command = _at(current_plan, path.rsplit('/', 1)[0])
+        expected = _REVIEWED_PRODUCERS.get(command['id'], [])
+        if after == expected:
+            return 'The authored command declares its reviewed finite qualification-producer kinds. Runtime admission still verifies exact inputs, subject, scope and proof; the complete declaration remains visible.'
+    if path.endswith('/command/semantic_rules') and before is None and isinstance(after, list):
+        command = _at(current_plan, path.rsplit('/', 1)[0])
+        target = command.get('target')
+        target_id = target.get('id') if isinstance(target, dict) else target
+        method = command.get('method', {}).get('locator')
+        if after and (not isinstance(target_id, str) or not isinstance(method, str)):
+            return None
+        allowed_kinds = {'valid_observations', 'compatible_layout', 'source_attribution',
+            'scientific_derivation', 'artifact_representation', 'integrated_mapping',
+            'calculation_applicability'}
+        valid = all(isinstance(rule, dict) and rule.get('type') == 'RuleDefinition' and rule.get('kind') in allowed_kinds
+            and rule.get('producer_ids') == [method]
+            and rule.get('proof_kinds') == ['value.canonical', 'value.manifest']
+            and rule.get('scope') == {'type': 'ScopeRef', 'kind': 'source', 'key': target_id, 'members': []}
+            and isinstance(rule.get('ref'), dict) and rule['ref'].get('type') == 'RuleRef'
+            and rule['ref'].get('rule_id') == target_id + '.' + command['id'].removeprefix('command.')
+            and isinstance(rule['ref'].get('identity'), str) and len(rule['ref']['identity']) == 64
+            and all(char in '0123456789abcdef' for char in rule['ref']['identity'])
+            for rule in after)
+        if valid:
+            return 'The selected immutable domain snapshot binds reviewed rule kinds to this exact method and target, with canonical/manifest proof profiles. Binding admission verifies the snapshot; full rule contents stay in the comparison. Scientific outcomes require separate executed evidence.'
+    return None
 
 
 def composite_coverage(capture):
@@ -325,7 +405,11 @@ def main(argv=None):
         delta = differences(before.get('comparable_plan'), row.get('comparable_plan'))
         for difference in delta:
             path = difference['path']
-            if row['fixture'] == 'generic_archive_member_dispatch' and before.get('exception_type') == 'RecursionError' and row['status'] == 'prepared':
+            if row['fixture'] == 'processing_apply' and before['status'] == 'absent' and row['status'] == 'prepared':
+                difference['disposition'] = 'The admitted finite processing-application operation compiles one explicit value-encoding decision through the ordinary compiler; it is an added contract with no baseline execution counterpart.'
+            elif (reviewed := lifecycle_difference(difference, row.get('comparable_plan'))):
+                difference['disposition'] = reviewed
+            elif row['fixture'] == 'generic_archive_member_dispatch' and before.get('exception_type') == 'RecursionError' and row['status'] == 'prepared':
                 difference['disposition'] = 'Generic archive members now clear the parent ZIP format and select their own bounded leaf-format dispatch; the baseline compiler recursed without termination.'
             elif row['fixture'] == 'cascade.analysis.release' and before.get('code') == 'graph.port_mismatch:members' and row['status'] == 'prepared':
                 difference['disposition'] = 'Release membership now explicitly admits the typed result_collection produced by member composition. The baseline rejected this authored cascade before execution.'
@@ -355,6 +439,7 @@ def main(argv=None):
             'equivalent_execution_structure': not delta and row['status'] == before['status'] == 'prepared',
             'differences': delta, 'unexplained_differences': sum(v['disposition']=='REVIEW_REQUIRED' for v in delta), 'before_failure': before.get('code'), 'after_failure': row.get('code')})
     report = {'schema': 'stratbox.prepared-plan-comparison/1', 'baseline': baseline, 'current': current,
+        'harness_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
         'baseline_ref_verification': baseline_verification,
         'composite_coverage': {'baseline': composite_coverage(baseline), 'current': composite_coverage(current)},
         'comparison': comparison, 'counts': dict(prepared_before=sum(v['status']=='prepared' for v in baseline['fixtures']),

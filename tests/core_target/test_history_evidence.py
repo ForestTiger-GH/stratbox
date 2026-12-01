@@ -22,7 +22,7 @@ def part(issue, value=1, *, period="2026-01", source="source", provenance=False,
     if provenance:
         row.update(source_issue=issue, source_cell=f"{issue}!A1", evidence_ref=f"original:{issue}")
     uses = () if not asset else (SourceUse(SourceCoordinate(source_id=source, issue_id=issue, asset_id=asset)),)
-    return SourceDataset(source, (row,), {"unit": "RUB"}, issue, source_uses=uses)
+    return SourceDataset(source, (row,), {"unit": "RUB"}, issue, assessment=Assessment('complete'), source_uses=uses)
 
 
 def qualify(dataset, rule="source.rule"):
@@ -295,6 +295,6 @@ def test_empty_selected_history_does_not_turn_untrusted_certificate_into_authori
     assert not verify_history_certificates(selected, lambda certificate: False)
     assert verify_history_certificates(selected, lambda certificate: True)
     assert history_certificate_dependencies(selected) == history_certificate_dependencies(original)
-    empty = qualify(SourceDataset("source", (), issue_id="empty"))
+    empty = qualify(SourceDataset("source", (), issue_id="empty", assessment=Assessment('complete')))
     history, _ = resolve_revisions((empty,), RevisionPolicy())
     assert verify_history_certificates(history, lambda certificate: True)

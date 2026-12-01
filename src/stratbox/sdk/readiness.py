@@ -182,6 +182,8 @@ def assess_plan(box, plan, *, resolve_methods=True, max_checks=2000,
                 elif role == 'notification_state':
                     checks.append(ReadinessCheck('readiness.default_notification_state', 'provider', 'ready', path,
                                                   'The execution session supplies its ordinary in-memory notification state.', conditional))
+                elif role in {'lifecycle', 'source_state'}:
+                    checks.append(ReadinessCheck('readiness.default_session_provider', 'provider', 'ready', path, role, conditional))
                 elif role in {'http', 'filestore', 'secrets'}:
                     checks.append(ReadinessCheck('readiness.default_provider_resolution', 'provider', 'deferred', path, role, conditional))
                 else:

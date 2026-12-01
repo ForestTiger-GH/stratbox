@@ -46,6 +46,12 @@ EFFECTS = frozenset({
     'admission.destination_constraint', 'admission.deletion_constraint',
     'admission.replacement_constraint',
 })
+CANONICAL_INPUT = frozenset({
+    'evidence.accepted_use_invalid', 'evidence.accepted_use_missing',
+    'evidence.authority_query_invalid', 'evidence.payload_unavailable',
+    'evidence.page_limit', 'evidence.cursor_invalid', 'evidence.query_invalid',
+    'evidence.realm_mismatch', 'evidence.reference_invalid',
+})
 SOURCE = frozenset({
     'source.context_conflict', 'source.issue_conflict',
     'source.attribution_required', 'source.typed_uses_required',
@@ -98,6 +104,8 @@ def system_error_codes(definition, *, inputs=None, outputs=None,
     ports = (*inputs.values(), *outputs.values())
     if hasattr(definition, 'method'):
         codes.update(COMMAND)
+        if inputs:
+            codes.update(CANONICAL_INPUT)
     if getattr(definition, 'parameters', None):
         codes.update(PARAMETERS)
     if getattr(definition, 'required_providers', ()) or getattr(definition, 'optional_providers', ()):
@@ -134,6 +142,10 @@ def system_error_codes(definition, *, inputs=None, outputs=None,
             codes.add('acceptance.coordinate_coverage_missing')
         if port.qualifications:
             codes.add('acceptance.qualification_missing')
+        if port.qualification_requirements:
+            codes.update(('qualification.authority_required', 'qualification.required'))
+    if getattr(definition, 'qualification_producers', ()) or getattr(definition, 'semantic_rules', ()):
+        codes.update(('qualification.producer_not_competent', 'qualification.authority_required'))
     policy = getattr(definition, 'source_binding', None)
     if policy and (set(policy.asserted_inputs + policy.identified_inputs + policy.specialization_inputs) & inputs.keys()
                    or set(policy.identified_outputs) & outputs.keys()):

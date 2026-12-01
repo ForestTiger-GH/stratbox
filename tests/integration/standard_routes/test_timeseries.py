@@ -4,6 +4,7 @@ from stratbox.sdk import StrategyBox
 from stratbox.shared.data.datasets.models import SourceDataset, SnapshotRef
 from stratbox.shared.data.timeseries import TimeSeries, TimeSeriesAdjustment, AdjustmentDiagnostics
 from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.assessment import Assessment
 
 
 class Backend:
@@ -12,7 +13,8 @@ class Backend:
         checkpoint()
         self.called.append(series.coordinates['metric'])
         return TimeSeriesAdjustment(fingerprint(series),series,series,'synthetic_test_backend',
-            AdjustmentDiagnostics(fingerprint(series),{'residual_seasonality':True,'outlier_policy':True}))
+            AdjustmentDiagnostics(fingerprint(series),{'residual_seasonality':True,'outlier_policy':True},
+                assessment=Assessment('complete')), assessment=Assessment('complete'))
 
 
 class Reader:

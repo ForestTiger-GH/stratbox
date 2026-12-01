@@ -205,6 +205,7 @@ class PortContract:
     collection: bool = False
     element_types: tuple[type, ...] = ()
     expected_coordinates: tuple[object, ...] = ()
+    qualification_requirements: tuple[object, ...] = ()
 
     def __post_init__(self):
         if not self.type_id or not isinstance(self.value_type, (type, tuple)):
@@ -218,6 +219,11 @@ class PortContract:
         object.__setattr__(self, 'predicates', tuple(self.predicates))
         object.__setattr__(self, 'element_types', tuple(self.element_types))
         object.__setattr__(self, 'expected_coordinates', tuple(self.expected_coordinates))
+        from stratbox.shared.data.qualifications import QualificationRequirement
+        requirements = tuple(self.qualification_requirements)
+        if len(requirements) > 100 or any(not isinstance(item, QualificationRequirement) for item in requirements):
+            raise StratboxTypeError('port.invalid_qualification_requirement')
+        object.__setattr__(self, 'qualification_requirements', requirements)
         if self.expected_coordinates:
             from stratbox.shared.data.assessment import CoverageCoordinate
             if any(not isinstance(item, CoverageCoordinate) for item in self.expected_coordinates):
@@ -250,6 +256,20 @@ class PortContract:
             raise StratboxValueError('acceptance.qualification_missing')
         return value
 
+    def validate_qualifications(self, claims, *, authority):
+        """Verify each exact claim through the accepted occurrence owner.
+
+        ``validate`` checks the value shape. This independent boundary checks
+        semantic requirements without granting authority to candidate claims.
+        """
+        claims = tuple(claims)
+        if len(claims) > 10000:
+            raise StratboxValueError('qualification.required')
+        for requirement in self.qualification_requirements:
+            if not any(requirement.matches(claim) and authority(claim) for claim in claims):
+                raise StratboxValueError('qualification.authority_required')
+        return claims
+
     def compatible_with(self, producer):
         if not isinstance(producer, PortContract): return False
         accepted = {self.type_id, *self.alternatives}
@@ -263,6 +283,7 @@ class PortContract:
                 and self.collection == producer.collection
                 and self.qualifications <= producer.qualifications
                 and self.expected_coverage <= producer.expected_coverage
+                and all(requirement in producer.qualification_requirements for requirement in self.qualification_requirements)
                 and {item.identity for item in self.expected_coordinates} <= {item.identity for item in producer.expected_coordinates})
 
 @dataclass(frozen=True, slots=True)
@@ -307,3 +328,48 @@ class AcceptanceContract:
         for code in group_errors: reject(coherent,code)
         pending.difference_update(errors)
         return {key:tuple(dict.fromkeys(values)) for key,values in errors.items()},frozenset(pending)
+
+
+def canonical_input_refs(value, contract, *, max_nodes=10000):
+    """Find explicit body bindings while preserving reference values as data.
+
+    Bare accepted-use references bind only typed scientific/material body ports.
+    Generic objects and control containers preserve portable reference values.
+    CanonicalValueRef explicitly selects a body for any authored input port.
+    Scientific dataclasses remain opaque so embedded evidence refs stay data.
+    """
+    from stratbox.shared.data.state_evidence import AcceptedUseRef
+    from stratbox.actions.plan.models import CanonicalValueRef
+    from stratbox.shared.data.datasets.models import SourceDataset
+    from stratbox.shared.data.products import View, EncodedProduct
+    from stratbox.shared.data.materials.carriers import Material, StagedMaterialRef, ImmutableMaterialRef
+    from stratbox.shared.data.materials.attribution import IdentifiedMaterial
+    from stratbox.shared.data.physical import WorkbookEvidence, JsonEvidence, DocumentEvidence, TableEvidenceSet
+    from stratbox.shared.data.dbf import DbfEvidence
+    body_types = (SourceDataset, View, EncodedProduct, Material, StagedMaterialRef,
+        ImmutableMaterialRef, IdentifiedMaterial, WorkbookEvidence, JsonEvidence,
+        DocumentEvidence, TableEvidenceSet, DbfEvidence)
+    accepted = contract.value_type if isinstance(contract.value_type, tuple) else (contract.value_type,)
+    admitted = (*accepted, *contract.element_types)
+    bare_bindings = (AcceptedUseRef not in admitted and any(
+        isinstance(candidate, type) and candidate is not object
+        and any(issubclass(candidate, body_type) for body_type in body_types) for candidate in admitted))
+    if type(max_nodes) is not int or not 1 <= max_nodes <= 100000:
+        raise StratboxValueError('value.input_metadata_limit')
+    pending, seen, found = [value], set(), []
+    while pending:
+        item = pending.pop()
+        if id(item) in seen:
+            continue
+        seen.add(id(item))
+        if len(seen) > max_nodes:
+            raise StratboxValueError('value.input_metadata_limit')
+        if isinstance(item, CanonicalValueRef):
+            found.append(item.reference)
+        elif isinstance(item, AcceptedUseRef) and bare_bindings:
+            found.append(item)
+        elif isinstance(item, Mapping):
+            pending.extend(item.values())
+        elif isinstance(item, (tuple, list)):
+            pending.extend(item)
+    return tuple(dict.fromkeys(found))

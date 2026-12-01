@@ -32,6 +32,18 @@ class ValueRef:
     path: str = ''
 
 @dataclass(frozen=True, slots=True)
+class CanonicalValueRef:
+    """An explicit body binding, distinct from a portable reference value."""
+    __portable__ = False
+    reference: object
+
+    def __post_init__(self):
+        from stratbox.shared.data.state_evidence import AcceptedUseRef
+        if not isinstance(self.reference, AcceptedUseRef):
+            raise StratboxTypeError('evidence.accepted_use_invalid')
+
+
+@dataclass(frozen=True, slots=True)
 class TemplateInput:
     name: str
 
@@ -60,6 +72,8 @@ class BoundCommand:
     logical_output: LogicalOutputPolicy = field(default_factory=LogicalOutputPolicy, kw_only=True)
     qualified_method: bool = field(default=False, kw_only=True)
     settlement_only: bool = field(default=False, kw_only=True)
+    semantic_rules: tuple = field(default=(), kw_only=True)
+    qualification_producers: frozenset[str] = field(default=frozenset(), kw_only=True)
 
     def __post_init__(self):
         if not isinstance(self.logical_output, LogicalOutputPolicy) or type(self.qualified_method) is not bool:
@@ -71,6 +85,14 @@ class BoundCommand:
             object.__setattr__(self, name, frozenset(getattr(self, name)))
         if type(self.settlement_only) is not bool or self.settlement_only and not self.effects:
             raise StratboxValueError('binding.policy_required', context={'subject': 'settlement_only'})
+        producers = frozenset(self.qualification_producers)
+        if producers - {'expected_coverage', 'coverage_evaluated', 'artifact_representation', 'valid_observations'}:
+            raise StratboxTypeError('qualification.producer_not_competent')
+        object.__setattr__(self, 'qualification_producers', producers)
+        from stratbox.shared.data.qualifications import RuleDefinition
+        if any(not isinstance(rule, RuleDefinition) for rule in self.semantic_rules):
+            raise StratboxTypeError('qualification.rule_unresolved')
+        object.__setattr__(self, 'semantic_rules', tuple(self.semantic_rules))
         object.__setattr__(self, 'source_requirements', tuple(self.source_requirements))
         object.__setattr__(self, 'scientific_limitations', tuple(self.scientific_limitations))
         if any(not isinstance(code, str) or not code for code in self.scientific_limitations):

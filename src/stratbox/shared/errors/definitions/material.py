@@ -25,4 +25,5 @@ DEFINITIONS = (
     ErrorDefinition('material.logical_request_required', ErrorCategory.INPUT, 'Logical request required', 'Acquisition attribution requires an admitted typed request.', 'stratbox.core.materials.attribution'),
     ErrorDefinition('material.logical_output_invalid', ErrorCategory.INPUT, 'Logical output invalid', 'The authored attribution policy selected an incompatible output value.', 'stratbox.core.materials.attribution'),
     ErrorDefinition('material.logical_output_policy_invalid', ErrorCategory.INPUT, 'Logical output policy invalid', 'The logical attribution policy kind has no admitted material semantics.', 'stratbox.core.materials.attribution'),
+    ErrorDefinition('material.wrapper_links_limit', ErrorCategory.INPUT, 'Material wrapper links exceed the bound', 'Carrier resolution counts all source uses, lineage and acquisition links against a finite bound.', 'stratbox.shared.data.materials'),
 )

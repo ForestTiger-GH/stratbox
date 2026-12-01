@@ -31,3 +31,9 @@ DOMAIN = DomainSpec(id="frank_rg",
         FRG_REGIONAL_PORTFOLIOS_MORTGAGE.id: FRG_REGIONAL_PORTFOLIOS_MORTGAGE,
         FRG_SPECIAL_MORTGAGE_REFINANCING.id: FRG_SPECIAL_MORTGAGE_REFINANCING,
     }, calculations={}, products={}, errors=_ERRORS)
+
+
+from stratbox.domains.lifecycle import qualify_catalog as _qualify_catalog
+from stratbox.domains.frank_rg.common.lifecycle import source_profile as _source_profile
+
+DOMAIN = _qualify_catalog(DOMAIN, _source_profile)

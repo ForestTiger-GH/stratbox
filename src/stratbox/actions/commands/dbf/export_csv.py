@@ -32,6 +32,7 @@ DEFINITION = C(
         ),
     ),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
+    qualification_producers=frozenset({'artifact_representation'}),
     data_stages={'csv': 'representation', 'evidence': 'representation'},
     action_stage='render',
     direct_errors=(
@@ -87,6 +88,7 @@ DEFINITION = C(
         ErrorRef('material.staging_context_required'),
         ErrorRef('material.wrapper_cycle'),
         ErrorRef('material.wrapper_depth_limit'),
+        ErrorRef('material.wrapper_links_limit'),
         ErrorRef('material.wrapper_limit_invalid'),
         ErrorRef('source.claim_required'),
         ErrorRef('source.context_conflict'),

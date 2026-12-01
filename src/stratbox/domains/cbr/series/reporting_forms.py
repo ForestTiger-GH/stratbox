@@ -6,6 +6,7 @@ from stratbox.actions.model.domains import SeriesSpec, PublicationSpec, CommandS
 from stratbox.actions.model.methods import MethodRef
 from stratbox.domains.cbr.common.contracts import Publication, Semantics, StatisticalSettings, TableVariant, FormSettings, FamilySettings, SourceRequirement, MappingRules
 from stratbox.domains.cbr.common.publications import SORS_INDEX, FORMS_INDEX, ESCROW_INDEX, OFFICES_PAGE, TERRITORIAL_INDEX
+from stratbox.domains.cbr.common.lifecycle import F102_CALENDAR
 
 FAMILY_ID = 'cbr.reporting_forms'
 
@@ -65,10 +66,10 @@ F101 = SeriesSpec(
 F102_PUBLICATION = Publication(
     'cbr.reporting_forms.f102', FAMILY_ID, 'Credit institution reporting form 102',
     'dated', ('rar', 'zip', 'dbf'), 'index', FORMS_INDEX, '102-(?P<date>\\d{8})\\.(?:rar|zip)',
-    archive_mode="dbf_collection",
+    archive_mode="dbf_collection", calendar_rule=F102_CALENDAR,
     feed_id="cbr.reporting_forms.publications", feed_asset_id="form-0409102",
 )
-F102_TABLE = FormSettings(F102_PUBLICATION.series_id, '102')
+F102_TABLE = FormSettings(F102_PUBLICATION.series_id, '102', period_rule='standard_ytd')
 F102 = SeriesSpec(
     id=F102_PUBLICATION.series_id,
     publication=F102_PUBLICATION,

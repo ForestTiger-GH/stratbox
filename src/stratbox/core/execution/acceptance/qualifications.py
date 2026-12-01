@@ -1,0 +1,181 @@
+"""Bind competent method claims and actual semantic basis to one output."""
+from __future__ import annotations
+
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.processing.basis import BasisKey, BasisUse, BasisManifest
+from stratbox.shared.data.qualifications import QualificationClaim, QualificationSubject, ScopeRef, RuleDefinition, RuleRef
+from stratbox.shared.data.datasets.models import SourceDataset, IntegratedDataset, DerivedDataset
+from stratbox.shared.data.materials.attribution import IdentifiedMaterial
+from stratbox.shared.data.physical import WorkbookEvidence, JsonEvidence, DocumentEvidence, TableEvidenceSet
+from stratbox.shared.data.dbf import DbfEvidence
+from stratbox.shared.data.products import EncodedProduct, View
+from stratbox.shared.errors import StratboxValueError
+
+
+def _eligible(kind, value, record, task, accepted_inputs, scientific_inputs_qualified):
+    assessment = getattr(value, 'assessment', None)
+    status = getattr(assessment, 'status', 'unknown')
+    if kind == 'source_attribution':
+        return isinstance(value, IdentifiedMaterial) and bool(record['trusted_source_uses'])
+    if kind == 'compatible_layout':
+        return isinstance(value, (WorkbookEvidence, JsonEvidence, DocumentEvidence, TableEvidenceSet, DbfEvidence)) and status in {'complete', 'partial'}
+    if kind == 'valid_observations':
+        if not isinstance(value, SourceDataset) or not record.get('trusted_validation_certificates'):
+            return False
+        from stratbox.shared.data.history import verify_history_certificates
+        trusted = frozenset(record['trusted_validation_certificates'])
+        return verify_history_certificates(value, lambda certificate: fingerprint(certificate) in trusted)
+    if kind == 'integrated_mapping':
+        return (isinstance(value, IntegratedDataset) and status in {'complete', 'partial'}
+            and any(use.kind == 'reference' for use in getattr(task, 'consumed_basis', ())))
+    if kind in {'scientific_derivation', 'calculation_applicability'}:
+        from stratbox.shared.data.qualifications import QualificationAssessment
+        if not isinstance(value, DerivedDataset) or value.semantics.get('applicability_profile') != 'scientific':
+            return False
+        evaluations = value.semantics.get('applicability', ())
+        return (scientific_inputs_qualified and bool(evaluations) and all(
+            isinstance(item, QualificationAssessment) and item.outcome in {'pass', 'conditional'}
+            for item in evaluations))
+    if kind == 'artifact_representation':
+        return isinstance(value, EncodedProduct)
+    return False
+
+
+def _coverage_candidate(command, run, value, inputs):
+    if not ({'expected_coverage', 'coverage_evaluated'} & command.qualification_producers) or not isinstance(value, SourceDataset):
+        return None
+    from stratbox.shared.data.selection import observation_query, observation_member_key
+    from stratbox.shared.data.expectations import evaluate_coverage
+    query = inputs.get('query')
+    if query is None:
+        return None
+    query = observation_query(query)
+    expectation = query.expectation
+    if expectation is None or not expectation.closed:
+        return None
+    actual = tuple(observation_member_key(row, expectation.scope, query.expectation_grain) for row in value.rows)
+    evaluation = evaluate_coverage(expectation, actual, phase='accepted', observation_closed=True)
+    if evaluation.status not in {'complete', 'partial'}:
+        return None
+    rules = tuple(RuleDefinition(RuleRef(command.id + '.' + kind,
+        fingerprint(('finite_expected_membership', command.method.locator, run.plan.build_identity))),
+        kind, ScopeRef('expectation', expectation.identity),
+        (command.method.locator,), ('value.canonical', 'value.manifest'))
+        for kind in ('coverage_evaluated', 'expected_coverage') if kind in command.qualification_producers
+        and (kind == 'coverage_evaluated' or evaluation.status == 'complete'))
+    return rules, expectation, actual, query.expectation_grain, evaluation
+
+
+def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_inputs, values, prepare_value, lease_id):
+    """Seal actual execution choices and persist bounded scientific proof.
+
+    The selected snapshot supplies competence. Input occurrences come from the
+    accepted input snapshot; arbitrary manifest hashes in caller data are never
+    imported as consumed basis. Historical facts and package build stay separate.
+    """
+    command = task.spec.command
+    rules = tuple(command.semantic_rules)
+    source_ids = tuple(sorted({use.coordinate.source_id for use in record['source_uses'] if use.coordinate.source_id}))
+    scope = rules[0].scope if rules else ScopeRef('source', source_ids[0]) if source_ids else ScopeRef('action', command.id)
+    method = command.method.locator
+    uses = [BasisUse('method', BasisKey('method', method),
+        fingerprint((method, command.settings, task.bound_parameters, run.plan.build_identity)), 'executed_method', scope)]
+    for input_name, records in accepted_inputs.inputs.items():
+        for previous in records:
+            ref = previous.get('accepted_use_ref')
+            if ref is not None:
+                previous_scopes = tuple(dict.fromkeys(claim.scope for claim in previous.get('qualification_claims', ())
+                    if claim.scope.kind == 'source'))
+                previous_scopes = previous_scopes or tuple(dict.fromkeys(ScopeRef('source', use.coordinate.source_id)
+                    for use in previous.get('source_uses', ()) if use.coordinate.source_id)) or (scope,)
+                for input_scope in previous_scopes:
+                    uses.append(BasisUse('data', BasisKey('data', ref.accepted_value_id),
+                        ref.value_identity, input_name, input_scope, accepted_use=ref))
+    actual = tuple(item for item in getattr(task, 'consumed_basis', ()) if isinstance(item, BasisUse))
+    uses.extend(actual)
+    if 'query' in inputs:
+        uses.append(BasisUse('selection', BasisKey('selection', scope.key),
+            fingerprint(inputs['query']), 'selected_query', scope))
+    from stratbox.core.execution.values.owned import input_values
+    by_identity = {}
+    for previous in accepted_inputs.evidence.records:
+        by_identity.setdefault(previous.get('component_identity', previous['value_identity']), []).append(previous)
+    from stratbox.core.execution.acceptance.reliance import scientific_input_obligations
+    scientific_inputs_qualified, scientific_obligations = scientific_input_obligations(
+        inputs, accepted_inputs, values,
+        permitted_assumptions=tuple(getattr(value, 'semantics', {}).get('assumptions', ())))
+    applicable = tuple(rule for rule in rules if _eligible(rule.kind, value, record, task, accepted_inputs,
+        scientific_inputs_qualified))
+    if ('valid_observations' in command.qualification_producers
+            and _eligible('valid_observations', value, record, task, accepted_inputs, scientific_inputs_qualified)
+            and not any(rule.kind == 'valid_observations' for rule in applicable)):
+        applicable = (*applicable, RuleDefinition(RuleRef(command.id + '.valid_observations',
+            fingerprint(('certificate_bound_membership', method, run.plan.build_identity))),
+            'valid_observations', scope, (method,), ('value.canonical', 'value.manifest')))
+    if 'artifact_representation' in command.qualification_producers and accepted_inputs.records:
+        from stratbox.shared.data.materials.carriers import Material, StagedMaterialRef, ImmutableMaterialRef
+        from stratbox.shared.data.datasets.models import SnapshotRef
+        from stratbox.core.effects.contracts import EffectReceipt
+        artifact = isinstance(value, (View, EncodedProduct, Material, StagedMaterialRef, ImmutableMaterialRef, SnapshotRef))
+        artifact = artifact or isinstance(value, EffectReceipt) and value.status == 'confirmed'
+        existing_scopes = {rule.scope for rule in applicable if rule.kind == 'artifact_representation'}
+        if artifact:
+            for artifact_scope in (tuple(ScopeRef('source', source_id) for source_id in source_ids) or (scope,)):
+                if artifact_scope not in existing_scopes:
+                    applicable = (*applicable, RuleDefinition(RuleRef(command.id + '.artifact_representation',
+                        fingerprint(('exact_representation', method, run.plan.build_identity))),
+                        'artifact_representation', artifact_scope, (method,), ('value.canonical', 'value.manifest')))
+    coverage_candidate = _coverage_candidate(command, run, value, inputs)
+    if coverage_candidate is not None:
+        applicable = (*applicable, *coverage_candidate[0])
+    for rule in applicable:
+        uses.append(BasisUse('semantic_rule', BasisKey('semantic_rule', rule.ref.rule_id),
+            rule.ref.identity, 'qualified_output', rule.scope))
+    manifest = BasisManifest(tuple({use.identity: use for use in uses}.values()), run.plan.build_identity)
+    record['basis_manifest'] = manifest
+    record['basis_cut'] = getattr(task, 'basis_cut', None)
+    from stratbox.shared.data.materials.acquisition import RequestSpec
+    record['basis_role'] = 'control' if isinstance(value, RequestSpec) else 'data'
+    # Opaque or unbound scientific input cannot be promoted merely because a
+    # trusted method produced an output. Source-native material entrances are
+    # physical facts; scientific inputs require exact accepted occurrences.
+    from stratbox.shared.data.materials.carriers import Material, StagedMaterialRef, ImmutableMaterialRef
+    data_types = (SourceDataset, View, EncodedProduct, Material, StagedMaterialRef,
+        ImmutableMaterialRef, IdentifiedMaterial, WorkbookEvidence, JsonEvidence,
+        DocumentEvidence, TableEvidenceSet, DbfEvidence)
+    unbound = any(isinstance(item, data_types) and values.identity(item) not in by_identity
+        for item in input_values(inputs.values()))
+    record['basis_complete'] = not unbound and record['basis_cut'] is not None
+    claims = []
+    for rule in applicable:
+        coverage_proof = {}
+        if rule.kind in {'expected_coverage', 'coverage_evaluated'}:
+            _, expectation, actual_members, grain, evaluation = coverage_candidate
+            coverage_proof = dict(expectation=expectation, actual=actual_members, grain=grain, evaluation=evaluation)
+        proof = prepare_value({
+            **coverage_proof,
+            'subject_identity': record['value_identity'], 'output_name': name,
+            'producer': method, 'rule': rule.ref, 'scope': rule.scope,
+            'basis': manifest, 'input_uses': tuple(record.get('dependency_uses', ())),
+            'assessment': getattr(value, 'assessment', None),
+            'certificate_ids': record.get('trusted_validation_certificates', ()),
+        }, lease_id=lease_id)
+        if proof is None:
+            continue
+        assumptions = tuple(getattr(value, 'semantics', {}).get('assumptions', ())) if isinstance(value, SourceDataset) else ()
+        claim = QualificationClaim(rule.kind,
+            QualificationSubject(record['value_identity'], pending_member=name),
+            rule.scope, rule.ref, manifest.identity,
+            'conditional' if assumptions else 'pass', proof, assumptions)
+        if not rule.permits(claim, method):
+            raise StratboxValueError('qualification.producer_not_competent')
+        claims.append(claim)
+    record['qualification_claims'] = tuple(claims)
+    if any(claim.kind in {'scientific_derivation', 'calculation_applicability'} for claim in claims):
+        record['required_input_qualifications'] = scientific_obligations
+    receipts = []
+    for rule in applicable:
+        for use in manifest.uses:
+            if use.kind != 'data' and use.relevant_scope == rule.scope:
+                receipts.append((use.subject_key, use.relevant_scope, rule.ref.identity))
+    record['change_receipts'] = tuple(dict.fromkeys(receipts))

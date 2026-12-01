@@ -97,3 +97,9 @@ DOMAIN = DomainSpec(
         STATISTICAL_TABLE.id: STATISTICAL_TABLE,
     }),
  errors=_ERRORS)
+
+
+from stratbox.domains.lifecycle import qualify_catalog as _qualify_catalog
+from stratbox.domains.cbr.common.lifecycle import source_profile as _source_profile
+
+DOMAIN = _qualify_catalog(DOMAIN, _source_profile)

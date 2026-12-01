@@ -7,7 +7,7 @@ from stratbox.actions.commands._contracts import ASSESSMENT, C, DATASET, Mapping
 DEFINITION = C(
     'command.observations.resolve_revisions',
     {
-        'datasets': PortContract('datasets', tuple, alternatives=frozenset({'result_collection'})),
+        'datasets': PortContract('datasets', tuple, alternatives=frozenset({'result_collection'}), element_types=(DATASET.value_type,)),
         'policy': P('revision_policy', (RevisionPolicy, Mapping)),
     },
     {
@@ -21,6 +21,7 @@ DEFINITION = C(
     description='Resolve publication revisions under an explicit revision policy.',
     parameters=parameter_contracts(('format', 'issue_id', 'policy', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
+    qualification_producers=frozenset({'valid_observations'}),
     data_stages={'dataset': 'observations'},
     action_stage='align',
     direct_errors=(

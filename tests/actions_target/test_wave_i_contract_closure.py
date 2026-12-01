@@ -51,7 +51,8 @@ def test_simple_command_admits_only_its_execution_mechanisms():
     assert {'internal.error', 'journal.record_limit', 'completion.invalid_outcome'} <= codes
     assert not {'source.evidence_required', 'http.forbidden', 'dataframe.dtype_unsupported',
         'codec.ndarray_dtype_not_admitted', 'effect.authority_changed', 'provider.missing'} & codes
-    assert len(contract.system_errors) < 60
+    assert {'evidence.accepted_use_missing', 'evidence.payload_unavailable'} <= codes
+    assert len(contract.system_errors) < 70
 
 
 def test_selected_cut_drops_unused_transitive_errors_and_preserves_own_errors():

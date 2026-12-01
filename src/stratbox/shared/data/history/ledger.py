@@ -109,7 +109,11 @@ def history_certificate_dependencies(dataset):
 def _combine_assessments(assessments, *, complete=True, qualifications=(), expected=(), observed=(), coverage=None):
     assessments = tuple(assessments)
     qualified = (frozenset.intersection(*(value.qualifications for value in assessments)) if assessments else frozenset())
-    return Assessment("complete" if complete and all(value.complete for value in assessments) else "partial",
+    statuses = {value.status for value in assessments}
+    status = ('conflicted' if 'conflicted' in statuses else 'partial' if not complete else
+        'unknown' if statuses & {'unknown', 'indeterminate'} else
+        'complete' if all(value.complete for value in assessments) else 'partial')
+    return Assessment(status,
         tuple(dict.fromkeys(finding for value in assessments for finding in value.findings)),
         tuple(expected), tuple(observed), qualified | frozenset(qualifications), coverage)
 
@@ -227,6 +231,14 @@ def _assess_history(membership, *, qualification):
         observed_coordinates = tuple(decision.coordinate for decision in membership.revisions if decision.selected_candidates)
         coverage = replace(coverage, selected=observed_coordinates,
             missing=tuple(coordinate for coordinate in coverage.requested if coordinate not in set(observed_coordinates)))
+    elif expected:
+        from stratbox.shared.data.expectations import ExpectationSet, evaluate_coverage, member_key
+        scope = fingerprint(('history_expected_scope', membership.semantics_identity, membership.policy_identity))
+        expectation = ExpectationSet(scope, membership.policy_identity or membership.semantics_identity,
+            tuple(member_key('issue', scope, value) for value in expected), closed=True)
+        coverage = evaluate_coverage(expectation,
+            tuple(member_key('issue', scope, value) for value in expected if value not in missing),
+            phase='selected', observation_closed=True, max_members=min(1000000, membership.limits.max_coordinates))
     return _combine_assessments((member.assessment for member in members), complete=membership.complete,
         qualifications=(qualification,), expected=expected,
         observed=tuple(value for value in expected if value not in missing), coverage=coverage)

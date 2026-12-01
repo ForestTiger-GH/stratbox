@@ -14,12 +14,13 @@ from stratbox.core.execution.acceptance.validation import validate as _validate
 
 class Acceptance:
     def __init__(self, *, values, condition, worker_local, settings, record, pinned, authority,
-                 prepare_value, retain_prepared, release_prepared):
+                 prepare_value, retain_prepared, release_prepared, qualification_reliance):
         self.values, self.condition, self.worker_local = values, condition, worker_local
         self.settings, self.record, self.pinned, self.authority = settings, record, pinned, authority
         self.prepare_value = prepare_value
         self._retain_prepared = retain_prepared
         self._release_prepared = release_prepared
+        self.qualification_reliance = qualification_reliance
         self.records = AcceptedIndex()
 
     def snapshot_for(self, run, task, inputs=None):
@@ -67,6 +68,15 @@ class Acceptance:
             from stratbox.core.execution.context import _LockedMeter
             from stratbox.shared.data.processing import processing_basis
             outputs, outcome, findings = completion
+            required_qualifications = []
+            for input_name, port in task.spec.command.inputs.items():
+                if port.qualification_requirements and input_name in task.owned_inputs:
+                    identity = self.values.identity(task.owned_inputs[input_name])
+                    record = accepted_index.single(input_name, identity)
+                    from stratbox.core.execution.acceptance.reliance import qualified_input_obligations
+                    required_qualifications.extend(qualified_input_obligations(port, record, identity))
+            required_qualifications = tuple(dict.fromkeys(required_qualifications))
+            self.qualification_reliance(required_qualifications)
             logical = self.logical_outputs(run, task, outputs)
             cancelled = run.cancel.is_set() or task.cancelled
             outcome = 'cancelled' if cancelled and outcome != 'unknown' else outcome
@@ -102,6 +112,18 @@ class Acceptance:
                         continue
                     record = accepted_record(self.values, self.authority, run, task, name, value, task.owned_inputs,
                         value_identity=key, basis=basis, accepted_index=accepted_index)
+                    from stratbox.core.execution.acceptance.qualifications import qualify_record
+                    qualify_record(record, run=run, task=task, name=name, value=value,
+                        inputs=task.owned_inputs, outputs=selected, accepted_inputs=accepted_index, values=self.values,
+                        prepare_value=self.prepare_value, lease_id=lease_id)
+                    output_port = task.spec.command.outputs[name]
+                    if output_port.qualification_requirements:
+                        output_port.validate_qualifications(record.get('qualification_claims', ()),
+                            authority=lambda claim: claim.subject.pending_member == name
+                                and claim.subject.value_identity == key)
+                    record['required_input_qualifications'] = tuple(dict.fromkeys((
+                        *required_qualifications, *record.get('required_input_qualifications', ()))))
+                    self.qualification_reliance(record['required_input_qualifications'])
                     record['manifest'] = accepted_metadata(record, value, inputs=task.owned_inputs, outputs=selected)
                     payload = self.values.prepare_payload(value, prepare=self.prepare_value,
                         retain=self._retain_prepared, lease_id=lease_id)
@@ -194,8 +216,12 @@ class Acceptance:
             record = task.output_records.get(name) if accepted else None
             if record is not None:
                 key = record['id']
-                record = MappingProxyType({**record, 'accepted_use_ref':
-                    AcceptedUseRef(fact.stream_id, key, record['value_identity'])})
+                from dataclasses import replace
+                ref = AcceptedUseRef(fact.stream_id, key, record['value_identity'])
+                claims = tuple(replace(claim, subject=claim.subject.bind(ref))
+                    for claim in record.get('qualification_claims', ()))
+                record = MappingProxyType({**record, 'accepted_use_ref': ref,
+                    'qualification_claims': claims})
                 task.output_records[name] = record
                 self.records[key] = record
                 self.records.move_to_end(key)

@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from enum import Enum
+from functools import lru_cache
 from hashlib import sha256
 import json
 import re
@@ -190,8 +191,31 @@ class ErrorDefinition:
         return MappingProxyType(result)
 
 
+@lru_cache(maxsize=4096)
+def _cached_error_ref(code):
+    return ErrorRef(code)
+
+
+def _shared_error_ref(code):
+    reference = _cached_error_ref(code)
+    # Frozen records are shared by content. A deliberate low-level mutation
+    # must still invalidate its old contract, without poisoning future ones.
+    if type(reference.code) is not str or reference.code != code:
+        _cached_error_ref.cache_clear()
+        reference = _cached_error_ref(code)
+    return reference
+
+
 def error_refs(values):
-    return tuple(sorted({value if isinstance(value, ErrorRef) else ErrorRef(value) for value in values}))
+    references = []
+    for value in values:
+        if type(value) is ErrorRef and type(value.code) is str:
+            value = _shared_error_ref(value.code)
+        elif not isinstance(value, ErrorRef):
+            value = _shared_error_ref(value) if type(value) is str else ErrorRef(value)
+        # Foreign subclasses retain their full structural identity and fields.
+        references.append(value)
+    return tuple(sorted(set(references)))
 
 
 @dataclass(frozen=True, slots=True)

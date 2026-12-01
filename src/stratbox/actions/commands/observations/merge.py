@@ -6,7 +6,7 @@ from stratbox.actions.commands._contracts import ASSESSMENT, C, DATASET, PortCon
 
 DEFINITION = C(
     'command.observations.merge',
-    {'datasets': PortContract('datasets', tuple, alternatives=frozenset({'result_collection'}))},
+    {'datasets': PortContract('datasets', tuple, alternatives=frozenset({'result_collection'}), element_types=(DATASET.value_type,))},
     {'dataset': DATASET, 'assessment': ASSESSMENT},
     handler='stratbox.core.commands.observations:observations_merge',
     summary='Merge compatible observation histories without discarding revision evidence.',
@@ -24,6 +24,7 @@ DEFINITION = C(
         ),
     ),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
+    qualification_producers=frozenset({'valid_observations'}),
     data_stages={'dataset': 'observations'},
     action_stage='align',
     direct_errors=(

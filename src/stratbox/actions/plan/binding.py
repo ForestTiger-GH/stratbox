@@ -209,7 +209,9 @@ def _required_members(scope, definition, tasks, scopes, snapshot):
                     for key in output_names:
                         value = scope.outputs.get(key)
                         if value is not None and not isinstance(value, (ValueRef, TemplateInput)):
-                            expected.validate(value)
+                            from stratbox.actions.model.contracts import canonical_input_refs
+                            if not canonical_input_refs(value, expected):
+                                expected.validate(value)
                             proven = True
                 if proven:
                     continue
@@ -237,7 +239,7 @@ def validate_catalog_binding(plan, snapshot, *, _iteration=None):
             record = target_record(snapshot.domains, actual.target)
             specification, _ = resolve_specialization(definition, record)
             direct = (*definition.direct_errors, *(specification.direct_errors if specification else ()))
-            expected = bind_command(definition, record, actual.target, actual.parameters, task.inputs)
+            expected = bind_command(definition, record, actual.target, actual.parameters, task.inputs, rule_definitions=snapshot.rules)
             expected = replace(expected, diagnostic_contract=diagnostic_contract(expected,
                 snapshot.errors, direct_errors=direct))
             if fingerprint(expected) != fingerprint(actual):

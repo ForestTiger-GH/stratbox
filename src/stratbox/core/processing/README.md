@@ -9,3 +9,8 @@ Availability owns evidence comparison and retained representation validation.
 Adjustment connects an optional numerical provider to shared time-series
 qualification. Pure observation and exact calculation algorithms remain in
 [shared data](../../shared/data/).
+
+Canonical currentness and change impact use the existing evidence ledger. They
+resolve exact occurrence authority, scoped actual basis and a fixed knowledge
+cut. Currentness keeps scientific validity, physical availability and historical
+acceptance separate; impact reports bounded direct and transitive consequences.

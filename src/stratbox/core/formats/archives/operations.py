@@ -72,7 +72,7 @@ def archive_inspect(inputs, settings, parameters, context):
     value, limits = inputs["material"], _limits(parameters, settings)
     with _contents(value, context, limits) as (format, members, _):
         inventory = _inventory(physical_material(value).identity, format, members)
-    return {"inventory": inventory, "assessment": Assessment(
+    return {"inventory": inventory, "assessment": Assessment("complete",
         qualifications=frozenset({"inventory_only", "member_bytes_unverified"}))}
 
 
@@ -149,7 +149,7 @@ def archive_unpack(inputs, settings, parameters, context):
             identity=identities.get(member.name)) for member in inventory.members)
         coverage = "all_members_verified" if len(identities) == sum(not m.directory for m in members) else "selected_members_verified"
         inventory = replace(inventory, members=dispositions, coverage=coverage)
-    return {"members": tuple(result), "inventory": inventory, "assessment": Assessment(
+    return {"members": tuple(result), "inventory": inventory, "assessment": Assessment("complete",
         expected=tuple(member.name for member in selected), observed=tuple(identities),
         qualifications=frozenset({coverage}))}
 
@@ -195,5 +195,5 @@ def archive_pack(inputs, settings, parameters, context):
         material = writer.seal()
         if material.identity != encoded.identity:
             raise ArchiveError("archive.verification_failed")
-    return {"material": material, "manifest": tuple(manifest), "assessment": Assessment(
+    return {"material": material, "manifest": tuple(manifest), "assessment": Assessment("complete",
         qualifications=frozenset({"all_members_verified", "deterministic_zip_metadata"}))}

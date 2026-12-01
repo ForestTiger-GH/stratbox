@@ -21,4 +21,9 @@ DEFINITIONS = (
     ErrorDefinition('calculation.precision_limit', ErrorCategory.CALCULATION, 'Precision limit', 'The precision limit condition is established by _exact_calculation.execute when precision > 100000.', 'stratbox.shared.data.datasets.calculations'),
     ErrorDefinition('calculation.selected_period_missing', ErrorCategory.CALCULATION, 'Selected period missing', 'The selected period missing condition is established by calculate_change when before not in by_period or after not in by_period.', 'stratbox.shared.data.datasets.calculations'),
     ErrorDefinition('calculation.ytd_period_gap', ErrorCategory.CALCULATION, 'Ytd period gap', 'The ytd period gap condition is established by calculate_flow when end(previous)[1] + step != month.', 'stratbox.shared.data.datasets.calculations'),
+
+    ErrorDefinition('calculation.applicability_limit', ErrorCategory.VALIDATION, 'Applicability limit', 'The contract rejects invalid or unproven applicability limit within the declared bounds.', 'stratbox.shared.data.datasets.calculations'),
+    ErrorDefinition('calculation.applicability_unproven', ErrorCategory.VALIDATION, 'Applicability unproven', 'The contract rejects invalid or unproven applicability unproven within the declared bounds.', 'stratbox.shared.data.datasets.calculations'),
+    ErrorDefinition('calculation.semantic_mismatch', ErrorCategory.VALIDATION, 'Semantic mismatch', 'The contract rejects invalid or unproven semantic mismatch within the declared bounds.', 'stratbox.shared.data.datasets.calculations', context_schema={'reason': ContextField('reference')}),
+    ErrorDefinition('calculation.semantic_profile_invalid', ErrorCategory.VALIDATION, 'Semantic profile invalid', 'The contract rejects invalid or unproven semantic profile invalid within the declared bounds.', 'stratbox.shared.data.datasets.calculations'),
 )

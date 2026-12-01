@@ -23,7 +23,7 @@ def source_records(catalog, *, domain_id=None, include_feeds=True):
 
 def publication_descriptor(record, *, kind='series'):
     publication = record if isinstance(record, PublicationSpec) else record.publication
-    descriptor = getattr(publication, 'descriptor', None)
+    descriptor = getattr(record, 'descriptor', None) or getattr(publication, 'descriptor', None)
     if not isinstance(descriptor, PublicationDescriptor):
         raise SelectionError('selection.publication_descriptor_required', context={"subject": record.id})
     return replace(descriptor, source_id=record.id, target_kind=kind,

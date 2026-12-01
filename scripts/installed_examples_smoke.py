@@ -151,6 +151,7 @@ def qualify(runtime: Path, repository: Path) -> dict:
         with redirect_stdout(parent_stdout), redirect_stderr(parent_stderr):
             supplied = fixtures(repository, root)
         scopes = [
+            ('data_lifecycle.py', [], 'Declared F102 calendar, controlled independent coverage, exact accepted portable representation and explicit unknown scientific currentness.'),
             ('typed_overlay.py', [], 'Self-contained SDK success and typed rejection.'),
             ('frg_portable_route.py', [], 'Synthetic exact-decimal workbook, portable replay and rendered product; no publisher layout claim.'),
             ('rosstat_originals_offline.py', [], 'Synthetic HTML/PDF, local retention and an in-memory notification channel.'),

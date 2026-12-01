@@ -66,7 +66,8 @@ def make_context(coordinator, run, task, inputs):
         with condition:
             record = accepted_snapshot.single(name, key)
             if record is not None:
-                coordinator.acceptance.records.move_to_end(record['id'])
+                if record['id'] in coordinator.acceptance.records:
+                    coordinator.acceptance.records.move_to_end(record['id'])
                 if task.work_key is not None:
                     record = accepted_snapshot.qualification_view(record)
                 return immutable(record)
@@ -111,8 +112,11 @@ def make_context(coordinator, run, task, inputs):
         checkpoint()
         return verify(coordinator.journal, source)
 
+    task.basis_cut = coordinator.journal.knowledge_cut()
+
     def verify_inspection(inspection, material):
         from stratbox.core.materials.access import physical_material
+        if getattr(inspection, 'status', 'recognized') != 'recognized': return False
         if getattr(inspection, 'material_identity', None) != getattr(physical_material(material), 'identity', None): return False
         return verify_record(inspection, None, None, role={'inspection'})
 

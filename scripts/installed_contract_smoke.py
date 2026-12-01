@@ -38,6 +38,8 @@ def installed_type_and_carrier_matrix():
     neutral.test_fixture_matrix_exactly_matches_the_standard_portable_registry()
     for type_id in neutral.SAMPLES:
         neutral.test_every_standard_portable_type_preserves_constructor_semantics_and_exact_identity(type_id)
+    for type_id in neutral.LIFECYCLE_SAMPLES:
+        neutral.test_lifecycle_type_epoch_and_exact_field_set_refuse_incompatible_values(type_id)
     domain.test_fixture_matrix_exactly_matches_the_real_domain_admission_registry()
     for type_id in domain.SAMPLES:
         domain.test_every_real_domain_extension_roundtrips_with_exact_identity_and_valid_evidence(type_id)
@@ -49,6 +51,7 @@ def installed_type_and_carrier_matrix():
         with tempfile.TemporaryDirectory(prefix='stratbox-installed-carrier-') as directory:
             carriers.test_real_sdk_decode_agrees_for_ram_staged_and_confirmed_retention(Path(directory), kind)
     return {'neutral_types': len(neutral.SAMPLES), 'domain_types': len(domain.SAMPLES),
+        'lifecycle_incompatible_type_rejections': len(neutral.LIFECYCLE_SAMPLES),
         'explicit_domain_admission_rejections': len(domain.DOMAIN_ONLY_IDS), 'carrier_routes': 18}
 
 

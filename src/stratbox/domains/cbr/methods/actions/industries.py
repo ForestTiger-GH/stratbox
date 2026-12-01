@@ -98,7 +98,7 @@ def validate(inputs, settings, context):
     from stratbox.shared.data.history import make_validation_certificate, verify_history_certificates
     from stratbox.shared.data.codecs.identity import fingerprint
     from stratbox.domains.cbr.methods.actions.observations import validate as validate_observations
-    result = validate_observations(inputs, settings, context)
+    result = validate_observations(inputs, settings, context, certify=False)
     dataset = result["dataset"]
     native = dataset.native
     method = getattr(context, "method_identity", fingerprint((__name__ + ":validate", settings)))

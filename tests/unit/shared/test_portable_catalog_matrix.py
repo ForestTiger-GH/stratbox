@@ -4,7 +4,7 @@ The fixtures describe one small source observation and its evidence, processing,
 history, physical formats and diagnostics. New registry entries require an
 explicit fixture decision; constructor inference never manufactures witnesses.
 """
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from io import BytesIO
 import json
@@ -47,6 +47,7 @@ from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.identity import exact_fingerprint, fingerprint
 from stratbox.shared.data.codecs.portable import restore_tree, validate_portable_tree
 from stratbox.shared.data.codecs.registry import standard_type_registry
+from stratbox.shared.data.codecs.schema import CodecError
 
 
 NOW = datetime(2026, 11, 29, 9, 30, tzinfo=timezone.utc)
@@ -229,7 +230,113 @@ def standard_fixtures():
     return {type(value).__semantic_type_id__: value for value in values}
 
 
+def lifecycle_fixtures(samples):
+    """Authored candidates preserve scope, cuts, proof and exact occurrences.
+
+    Portable reconstruction preserves these descriptions. It grants no ledger
+    authority to the fixture's candidate claims or manually authored reports.
+    """
+    from stratbox.shared.data.expectations import (
+        MemberKey, AlternativeGroup, ExpectationSet, evaluate_coverage,
+    )
+    from stratbox.shared.time.calendars import (
+        CalendarSegment, CalendarException, CalendarRule, enumerate_expectations,
+    )
+    from stratbox.shared.data.qualifications import (
+        ScopeRef, RuleRef, RuleDefinition, QualificationSubject, QualificationClaim,
+        QualificationRequirement, QualificationFinding, QualificationAssessment,
+        OperandSemantics,
+    )
+    from stratbox.shared.data.processing.basis import BasisKey, BasisUse, BasisManifest
+    from stratbox.shared.data.processing.contracts import ProcessingRoute
+    from stratbox.shared.data.history.models import RevisionChronology
+    from stratbox.shared.data.history.policy import RevisionRule
+    from stratbox.shared.data.publications import PublicationObservation
+    from stratbox.shared.data.lifecycle import (
+        KnowledgeCut, BasisQuery, BasisUseRecord, BasisPage, ChangeObservation,
+        ChangeQuery, ChangeRecord, ChangePage, CurrentnessRequest,
+        CurrentnessAssessment, ImpactRequest, ImpactMember, ImpactAssessment, QualificationPage,
+    )
+    accepted = samples['data.accepted_use_ref']
+    scope = ScopeRef('series', SOURCE, ('balance:01',))
+    proof = ObjectRef('qualification.evidence', 1, ByteIdentity.of(b'checked').sha256,
+        len(b'checked'), accepted.stream_id)
+    rule_ref = RuleRef('fixture.valid_observations', fingerprint(('fixture.rule', SOURCE)))
+    rule = RuleDefinition(rule_ref, 'valid_observations', scope,
+        ('command.fixture.interpret',), ('qualification.evidence',))
+    subject = QualificationSubject(accepted.value_identity, accepted_use=accepted)
+    claim = QualificationClaim('valid_observations', subject, scope, rule_ref,
+        fingerprint(('fixture.actual_basis',)), 'pass', proof)
+    requirement = QualificationRequirement('valid_observations', scope, rule_ref)
+    finding = QualificationFinding('unit', 'pass', 'fixture.unit_checked')
+    assessment = QualificationAssessment('fixture.compare', scope,
+        (accepted.value_identity,), 'pass', (finding,))
+    operand = OperandSemantics(metric='balance', quantity_kind='stock', unit='RUB',
+        scale=Decimal('1'), period=PeriodRef('as_of', as_of=DAY),
+        subject_namespace='fixture.region', subject='01', dimensions={'currency': 'RUB'},
+        perimeter='resident', definition_identity=rule_ref.identity,
+        methodology_identity='fixture.methodology', reference_identity='fixture.reference',
+        value_status='reported', coverage_status='complete')
+    basis_key = BasisKey('method', 'fixture.interpret')
+    use = BasisUse('method', basis_key, 'fixture.method.identity', 'interpretation',
+        scope, proof_ref=proof)
+    manifest = BasisManifest((use,), build_identity='fixture.build')
+    route = ProcessingRoute('command.fixture.interpret', 'observations', 'dataset',
+        input_ports=('material',), input_stages=('original',),
+        entrance='original', cost=1, work_kind='interpret')
+    first = MemberKey('coordinate', SOURCE, (('subject', '01'), ('metric', 'balance')))
+    second = MemberKey('coordinate', SOURCE, (('subject', '02'), ('metric', 'balance')))
+    third = MemberKey('coordinate', SOURCE, (('subject', '03'), ('metric', 'balance')))
+    alternative = AlternativeGroup('fixture.alternative', (second, third))
+    expectation = ExpectationSet(SOURCE, 'fixture.expectation.basis',
+        required=(first,), alternatives=(alternative,), closed=True)
+    coverage = evaluate_coverage(expectation, (first, second), phase='accepted',
+        observation_closed=True)
+    segment = CalendarSegment(DAY, DAY + timedelta(days=1), 'day',
+        due_after_days=0, evidence_ref='controlled-calendar-fixture')
+    exception = CalendarException(DAY, 'include', 'controlled-calendar-fixture')
+    calendar = CalendarRule('fixture.calendar', SOURCE, (segment,),
+        status='qualified', evidence_ref='controlled-calendar-fixture')
+    calendar_expectation = enumerate_expectations(calendar, DAY, DAY,
+        evaluated_at=NOW)
+    cut = KnowledgeCut(accepted.stream_id, 10, 0)
+    basis_record = BasisUseRecord(accepted, use, 1, 0)
+    basis_page = BasisPage((basis_record,), cut, None, 1, 512)
+    change = ChangeObservation('fixture.method.changed', 'method_changed', basis_key,
+        scope, 'fixture.method.identity', 'fixture.method.identity.2', accepted,
+        NOW, 'fixture.change.rule')
+    change_proof = ObjectRef('lifecycle.change', 1, ByteIdentity.of(b'changed').sha256,
+        len(b'changed'), accepted.stream_id)
+    change_record = ChangeRecord(change, 2, change_proof)
+    change_page = ChangePage((change_record,), cut, None, 1, 512)
+    currentness = CurrentnessAssessment(accepted, 'historical', cut, NOW, scope,
+        'pinned', reasons=('fixture.pinned_exact_basis',), complete=True, scanned=1)
+    impact = ImpactMember(accepted, 'affected', 0, 'fixture.consumed_method')
+    values = (
+        scope, rule_ref, rule, subject, claim, requirement, finding, assessment,
+        operand, basis_key, use, manifest, route, first, alternative, expectation,
+        coverage.counts, coverage, segment, exception, calendar,
+        calendar_expectation.issues[0], calendar_expectation, cut,
+        BasisQuery(subject_key=basis_key, scope=scope, cut=cut), basis_record, basis_page,
+        change, ChangeQuery(basis_key, cut=cut), change_record, change_page,
+        CurrentnessRequest(accepted, scope, cut, NOW, policy='pinned', required_basis=(use,)),
+        currentness, ImpactRequest(change.change_id, cut), impact,
+        ImpactAssessment(change.change_id, cut, (impact,), True, None, 1),
+        RevisionChronology('fixture.revision.rule', 'controlled-publication-fixture',
+            published_at=DAY, observed_at=NOW, known_at=cut, order=1),
+        RevisionRule('fixture.revision.rule', SOURCE, ordering='explicit',
+            status='qualified', evidence_ref='controlled-publication-fixture'),
+        PublicationObservation('fixture.listing.scope', (SOURCE,), NOW,
+            'controlled-publication-fixture', closed=True,
+            valid_until=NOW + timedelta(hours=1), date_from=DAY, date_to=DAY),
+        QualificationPage(accepted, (claim,), cut, None, 1, 512),
+    )
+    return {type(value).__semantic_type_id__: value for value in values}
+
+
 SAMPLES = standard_fixtures()
+LIFECYCLE_SAMPLES = lifecycle_fixtures(SAMPLES)
+SAMPLES.update(LIFECYCLE_SAMPLES)
 
 
 def test_fixture_matrix_exactly_matches_the_standard_portable_registry():
@@ -251,3 +358,16 @@ def test_every_standard_portable_type_preserves_constructor_semantics_and_exact_
     assert type(restored) is type(value)
     assert exact_fingerprint(restored) == exact_fingerprint(value)
     assert canonical_tree(restored) == encoded
+
+
+@pytest.mark.parametrize('type_id', tuple(sorted(LIFECYCLE_SAMPLES)))
+def test_lifecycle_type_epoch_and_exact_field_set_refuse_incompatible_values(type_id):
+    value = LIFECYCLE_SAMPLES[type_id]
+    encoded = canonical_tree(value)
+    foreign_epoch = {**encoded, 'value': {**encoded['value'], 'schema': encoded['value']['schema'] + 1}}
+    foreign_fields = {**encoded, 'value': {**encoded['value'],
+        'fields': {**encoded['value']['fields'], 'undeclared_authority': True}}}
+    for candidate in (foreign_epoch, foreign_fields):
+        for decoder in (validate_portable_tree, restore_tree):
+            with pytest.raises(CodecError):
+                decoder(candidate)

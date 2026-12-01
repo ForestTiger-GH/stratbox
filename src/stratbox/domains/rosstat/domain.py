@@ -48,3 +48,9 @@ DOMAIN = DomainSpec(
             settings={"format": "xlsx"}),
     },
  errors=_ERRORS)
+
+
+from stratbox.domains.lifecycle import qualify_catalog as _qualify_catalog
+from stratbox.domains.rosstat.common.lifecycle import source_profile as _source_profile
+
+DOMAIN = _qualify_catalog(DOMAIN, _source_profile)

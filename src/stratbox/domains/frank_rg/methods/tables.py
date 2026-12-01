@@ -194,7 +194,7 @@ def interpret(inputs, settings: TableRules, context):
             "raw_token": raw, "source_id": rules.source_id, "issue_id": issue,
             "source_sheet": rule.sheet, "source_row": rule.row, "source_column": rule.column,
             "evidence_ref": f"sha256:{physical.material.identity.sha256}#sheet={quote(rule.sheet, safe='')}&row={rule.row}&column={rule.column}"})
-    assessment = Assessment(qualifications=frozenset({"explicit_coordinate_semantics",
+    assessment = Assessment("complete", qualifications=frozenset({"explicit_coordinate_semantics",
         "reviewed_layout" if rules.reviewed_originals else "caller_supplied_exact_material_rules"}))
     dataset = SourceDataset(rules.source_id, tuple(rows),
         {"rules_basis": fingerprint(rules), "review_evidence": rules.review_evidence,
@@ -222,6 +222,8 @@ def validate(inputs, settings: TableRules, context):
         if key in keys:
             raise StratboxValueError("frg.duplicate_semantic_key")
         keys.add(key)
+    from stratbox.domains.lifecycle import certify_observed_rows
+    dataset = certify_observed_rows(dataset, settings, context, producer=__name__ + ':validate')
     return {"dataset": dataset, "assessment": dataset.assessment}
 
 

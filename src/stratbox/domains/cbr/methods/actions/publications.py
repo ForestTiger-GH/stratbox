@@ -240,6 +240,8 @@ def select(inputs, settings, context):
     query = inputs.get("query", {key: value for key, value in _parameters(context).items() if key in keys})
     if settings.kind == "forms_index" and not query:
         raise StratboxValueError("cbr.explicit_form_selection_required")
+    from stratbox.domains.cbr.common.lifecycle import consume_calendar_selection
+    consume_calendar_selection(query, settings, context)
     selection, report = select_publication_assets(listing, query, source_ids=(settings.series_id,))
     return {"selection": selection, "report": report}
 

@@ -20,6 +20,7 @@ DEFINITION = C(
     description='Encode an admitted typed value in the portable semantic format.',
     parameters=parameter_contracts(('format', 'issue_id', 'max_bytes', 'source_id')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
+    qualification_producers=frozenset({'artifact_representation'}),
     data_stages={'representation': 'representation'},
     action_stage='retain',
     direct_errors=(

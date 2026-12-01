@@ -1,8 +1,8 @@
 # Historical Wave I storage cutover (0.28–0.29)
 
 This page records the 0.28–0.29 transition. Its epoch-one owners and recovery v2
-format are historical. **For the current 0.31 runtime, follow the
-[epoch-two and recovery-v3 cutover](core-0-31-state-and-evidence.md#cutover).**
+format are historical. **For the current runtime, follow the
+[lifecycle storage cutover](data-lifecycle.md#7-storage-transition-and-qualification).**
 The procedures below describe their named releases and cannot be used to admit
 an old profile into the current runtime.
 

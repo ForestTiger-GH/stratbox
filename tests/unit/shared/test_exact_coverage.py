@@ -35,7 +35,7 @@ def test_explicit_cube_detects_six_missing_values_and_replays_exactly():
 def test_explicit_sparse_requirement_can_be_complete():
     members, coverage = sparse()
     assert replace(coverage, expected_coordinates=members).status == 'complete'
-    assert replace(coverage, expected_coordinates=members, membership_closed=False).status == 'partial'
+    assert replace(coverage, expected_coordinates=members, membership_closed=False).status == 'unknown'
 
 
 @pytest.mark.parametrize('changes', ({'dimensions': (('currency', 'RUB'),)},))

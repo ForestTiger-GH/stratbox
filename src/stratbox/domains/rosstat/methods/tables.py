@@ -69,6 +69,8 @@ def validate(inputs, settings, context):
             raise StratboxValueError("rosstat.unresolved_semantics")
         if settings.kind == "population" and (row["period_kind"] != "as_of" or row["unit"] != "person"):
             raise StratboxValueError("rosstat.population_stock_semantics_required")
+    from stratbox.domains.lifecycle import certify_observed_rows
+    dataset = certify_observed_rows(dataset, settings, context, producer=__name__ + ':validate')
     return {"dataset": dataset, "assessment": dataset.assessment}
 
 

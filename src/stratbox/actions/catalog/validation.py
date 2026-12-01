@@ -185,12 +185,15 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
         if not upstream:
             # Paths, dynamic items and target-specialized ports are checked
             # against their concrete port contract before their task executes.
-            if tuple(_expressions(value)) or type(value).__name__ in {'TemplateInput', 'ValueRef'}:
+            from stratbox.actions.model.contracts import canonical_input_refs
+            if canonical_input_refs(value, consumer):
+                deferred.append((owner, 'canonical_value'))
+            elif tuple(_expressions(value)) or type(value).__name__ in {'TemplateInput', 'ValueRef'}:
                 deferred.append((owner, 'runtime_value'))
             elif value is not None:
                 try:
                     replace(consumer, source=None, predicates=(), expected_coverage=frozenset(),
-                        qualifications=frozenset(), expected_coordinates=()).validate(value)
+                        qualifications=frozenset(), expected_coordinates=(), qualification_requirements=()).validate(value)
                 except (TypeError, ValueError) as error:
                     raise StratboxTypeError('graph.port_mismatch', context={'subject': owner}) from error
             return
@@ -289,6 +292,11 @@ def validate_domains(actions, domains, errors):
         records = (*domain.series.values(), *domain.calculations.values(), *domain.products.values(),
                    *domain.common.get('publications', {}).values())
         for record in records:
+            lifecycle = getattr(record, 'lifecycle', None)
+            for ref in getattr(lifecycle, 'qualification_rules', ()):
+                selected = domain.rules.get(ref.rule_id)
+                if selected is None or selected.ref != ref:
+                    raise StratboxValueError('qualification.rule_unresolved')
             owners = (record, getattr(record, 'publication', None))
             for owner in owners:
                 for identifier, specification in getattr(owner, 'commands', {}).items():
@@ -298,6 +306,10 @@ def validate_domains(actions, domains, errors):
                     if any(not isinstance(ref, ErrorRef) for ref in specification.direct_errors):
                         raise StratboxTypeError('definition.error_ref_required')
                     errors.validate_refs(specification.direct_errors)
+                    for ref in specification.semantic_rules:
+                        selected = domain.rules.get(ref.rule_id)
+                        if selected is None or selected.ref != ref or specification.method.locator not in selected.producer_ids:
+                            raise StratboxValueError('qualification.rule_unresolved')
                     from stratbox.actions.model.parameters import merge_parameter_contracts
                     for name, contract in specification.parameters.items():
                         if name in definition.parameters:

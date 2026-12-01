@@ -111,7 +111,7 @@ def dbf_export_csv(inputs, settings, parameters, context):
             evidence_material = evidence_output.seal(lineage=(*lineage, csv_material.identity),
                 metadata={**metadata, "representation": "dbf_preservation", "csv_identity": csv_material.identity})
     return {"csv": csv_material, "evidence": evidence_material,
-            "assessment": Assessment(qualifications=frozenset({"strict_lexical_dbf", "complete_original_verified"})),
+            "assessment": Assessment("complete", qualifications=frozenset({"strict_lexical_dbf", "complete_original_verified"})),
             "summary": {"records": written, "physical_records": header.record_count,
                         "deleted_records": deleted, "fields": len(reader.fields),
                         "encoding": encoding, "encoding_basis": basis}}

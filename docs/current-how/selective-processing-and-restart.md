@@ -2,6 +2,10 @@
 
 Stratbox exposes source discovery, exact selection, finite processing and retained-state assessment through its ordinary command and operation path. An external script chooses the source IDs, dates, bank or group membership, requested products, destinations and observation cadence. Domain declarations describe intrinsic publisher facts and competent interpretation rules.
 
+The [data lifecycle guide](data-lifecycle.md) describes independent expected
+membership, exact qualification and consumed basis, currentness and impact,
+and the finite selective-work interfaces.
+
 The runnable example [selective_originals.py](../../examples/selective_originals.py) performs one finite pass over explicitly selected rolling workbooks. It retains originals, uses qualified conditional HTTP evidence after restart, reuses an unchanged retained ZIP and verifies delivery to the requested local filename. It contains no curated source list.
 
 For reporting-form files, [selective_form_exports.py](../../examples/selective_form_exports.py) observes the CBR form feed, resolves caller-supplied `--form` and `--issue` values with ordered `--format` preferences, receives only the selected assets and exports their selected DBF members. Every DBF contributes a CSV and a full preservation-evidence JSON to the retained ZIP and requested named delivery. Its explicit preservation policy includes deleted records and strict caller-selected encoding; unknown forms need no invented semantic parser. `--workspace` owns durable materials, journal and effect state, while `--output` names a path within its material store. Existing different output bytes require explicit `--replace` with the observed destination precondition.
@@ -144,7 +148,7 @@ State reads carry stream ID, applied sequence, retained horizon and the caller's
 The host owns storage maintenance and recovery policy. It can export a SQLite checkpoint, archive completed effect receipts and advance/prune the journal under their existing contracts. Unknown effects remain authoritative until resolved. The state provider's compaction retires eligible historical groups under explicit policy while current pointers and protected accepted IDs remain live. Configured capacity limits and incomplete-page results remain observable operational conditions.
 
 `acceptance.committed` facts carry compact immutable manifest references. The
-projection resolves each accepted record once, validates producer epoch 2, and
+projection resolves each accepted record once, validates producer epoch 3, and
 writes one `AcceptedUseSummary` plus distinct `SourceLink` rows. Repeated source
 coordinates retain separate roles and proof identities. Family-only uses remain
 visible through an exact accepted-use link query. Complete assessments,

@@ -49,6 +49,30 @@ def test_identity_reads_stored_order_each_time_without_a_cache(name):
     assert value.fingerprint == original
 
 
+def test_repeated_contracts_share_exact_refs_without_merging_partitions():
+    contracts = tuple(DiagnosticContract(direct_errors=(ErrorRef('fixture.shared'),),
+        system_errors=(ErrorRef('fixture.shared_system'),)) for _ in range(1000))
+    first = contracts[0]
+    assert all(value.direct_errors[0] is first.direct_errors[0] for value in contracts)
+    assert all(value.system_errors[0] is first.system_errors[0] for value in contracts)
+    assert len({value.fingerprint for value in contracts}) == 1
+    transitive = DiagnosticContract(transitive_errors=('fixture.shared',),
+        system_errors=('fixture.shared_system',))
+    assert transitive.transitive_errors[0] is first.direct_errors[0]
+    assert transitive.allowed_codes == first.allowed_codes
+    assert transitive.fingerprint != first.fingerprint
+
+
+def test_low_level_ref_mutation_does_not_poison_later_contracts():
+    first = DiagnosticContract(direct_errors=('fixture.pool_mutation',))
+    identity = first.fingerprint
+    object.__setattr__(first.direct_errors[0], 'code', 'fixture.pool_changed')
+    assert first.fingerprint != identity
+    later = DiagnosticContract(direct_errors=('fixture.pool_mutation',))
+    assert later.direct_errors[0].code == 'fixture.pool_mutation'
+    assert later.direct_errors[0] is not first.direct_errors[0]
+
+
 def test_held_reference_mutation_changes_identity_and_frame_boundaries_are_exact():
     value = contract()
     original = value.fingerprint

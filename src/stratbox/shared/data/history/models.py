@@ -4,6 +4,7 @@ from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field, fields, is_dataclass, replace
+from datetime import date, datetime, timezone
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.identity import fingerprint
@@ -94,6 +95,40 @@ class ValidationCertificate:
 
 
 @dataclass(frozen=True, slots=True)
+class RevisionChronology:
+    """Evidence for publication time, canonical known cut and qualified order.
+
+    Retrieval time is preserved independently and never supplies revision order.
+    A date-only publication remains date-only.
+    """
+    __semantic_type_id__ = 'data.revision_chronology'
+    rule_identity: str
+    evidence_ref: str
+    published_at: date | datetime | None = None
+    observed_at: datetime | None = None
+    known_at: object | None = None
+    order: int | None = None
+
+    def __post_init__(self):
+        from stratbox.shared.data.lifecycle import KnowledgeCut
+        for value in (self.rule_identity, self.evidence_ref):
+            if type(value) is not str or not value or len(value) > 4096:
+                raise StratboxValueError('history.chronology_evidence_required')
+        if self.published_at is not None and type(self.published_at) not in {date, datetime}:
+            raise StratboxValueError('history.publication_time_invalid')
+        for name in ('published_at', 'observed_at'):
+            value = getattr(self, name)
+            if value is not None and (name == 'observed_at' or isinstance(value, datetime)):
+                if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
+                    raise StratboxValueError('history.aware_time_required')
+                object.__setattr__(self, name, value.astimezone(timezone.utc))
+        if self.known_at is not None and not isinstance(self.known_at, KnowledgeCut):
+            raise StratboxValueError('history.knowledge_cut_required')
+        if self.order is not None and (type(self.order) is not int or self.order < 0):
+            raise StratboxValueError('history.revision_order_invalid')
+
+
+@dataclass(frozen=True, slots=True)
 class PublicationRevision:
     """A qualified publication coordinate; chronology is supplied separately.
 
@@ -101,17 +136,21 @@ class PublicationRevision:
     duplicating A's row payload. A repeated poll alone supplies no new revision.
     """
     __semantic_type_id__ = 'data.publication_revision'
+    __semantic_schema__ = 2
     source_id: str
     issue_id: str
     revision_id: str
     asset_id: str = ""
     occurrence_id: str = ""
+    chronology: RevisionChronology | None = None
 
     def __post_init__(self):
         for name in ("source_id", "issue_id", "revision_id", "asset_id", "occurrence_id"):
             value = getattr(self, name)
             if not isinstance(value, str) or len(value) > 4096 or (name in {"source_id", "revision_id"} and not value):
                 raise StratboxValueError("history.revision_identity_invalid")
+        if self.chronology is not None and not isinstance(self.chronology, RevisionChronology):
+            raise StratboxValueError('history.typed_chronology_required')
 
     @property
     def identity(self):

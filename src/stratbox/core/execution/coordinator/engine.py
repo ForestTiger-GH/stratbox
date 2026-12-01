@@ -381,6 +381,8 @@ class Coordinator:
 
 
     def _settled_task(self, run, task):
+        from stratbox.core.execution.inputs.canonical import release_restored_inputs
+        release_restored_inputs(task)
         self.acceptance.release_prepared(run, task)
         task.findings = self._findings(run, task.findings, task)
         self._fact(run, 'work.reused' if task.reused else 'work.finished' if task.physical_producer
@@ -421,7 +423,9 @@ class Coordinator:
                         continue
                     self.scheduler.release(task)
                     try:
-                        task.owned_inputs, task.bound_parameters = task.future.result()
+                        (task.owned_inputs, task.bound_parameters, task.restored_input_records,
+                            task.restored_input_values, task.restored_input_pins) = task.future.result()
+                        task.inputs_prepared = True
                         task.state = 'pending'
                     except Exception as error:
                         task.state, task.findings = 'failed', (self._record_failure(run,error,task),)
@@ -601,6 +605,8 @@ class Coordinator:
             self.staging.release('plan-input:' + run.run_id + ':' + task.spec.task_id)
             task.outputs = {}
             task.future = None
+            from stratbox.core.execution.inputs.canonical import release_restored_inputs
+            release_restored_inputs(task)
             task.owned_inputs = task.bound_parameters = None
             task.accepted_snapshot = None
             task.authority_queries.clear()
@@ -702,10 +708,14 @@ class Coordinator:
                                 task.findings = self._findings(run, task.findings, task)
                                 continue
                             try:
-                                inputs = resolve(run, task.spec.inputs)
-                                task.bound_parameters = resolve(run, task.spec.command.parameters)
+                                inputs = task.owned_inputs if task.inputs_prepared else resolve(run, task.spec.inputs)
+                                if not task.inputs_prepared:
+                                    task.bound_parameters = resolve(run, task.spec.command.parameters)
                                 for name, port in task.spec.command.inputs.items():
-                                    if name in inputs: _validate(port, inputs[name])
+                                    if name in inputs:
+                                        from stratbox.actions.model.contracts import canonical_input_refs
+                                        if task.inputs_prepared or not canonical_input_refs(inputs[name], port):
+                                            _validate(port, inputs[name])
                                     elif port.required: raise ExecutionFailure('input.required', context={"subject":name})
                             except (KeyError, ValueError, TypeError, ExecutionFailure) as error:
                                 task.state, task.findings = "blocked", (self._record_failure(run,error,task),)
@@ -716,7 +726,9 @@ class Coordinator:
                             except ExecutionFailure as error:
                                 task.state, task.findings = "failed", (self._record_failure(run,error,task),)
                                 continue
-                            if not self._values.described((inputs, task.bound_parameters)):
+                            from stratbox.core.execution.inputs.canonical import canonical_references
+                            if (not task.inputs_prepared and canonical_references(task, inputs, run)
+                                    or not self._values.described((inputs, task.bound_parameters))):
                                 if self.scheduler.used.get('worker', 0) >= self.settings.max_workers:
                                     continue
                                 self.scheduler.used['worker'] = self.scheduler.used.get('worker', 0) + 1
@@ -879,7 +891,10 @@ class Coordinator:
                         if future is not None and not future.done(): live = True; continue
                         self.scheduler.release(task)
                         if future is not None:
-                            try: future.result()
+                            try:
+                                completed = future.result()
+                                if task.state == 'preparing_inputs' and completed[-1] is not None:
+                                    completed[-1].close()
                             except BaseException as error:
                                 self._record_failure(run,error,stage="drain",emergency=True,emit=False)
                         self.acceptance.release_prepared(run, task)
@@ -887,6 +902,8 @@ class Coordinator:
                         self.staging.release("input:" + run.run_id + ":" + task.spec.task_id)
                         self._values.release("input:" + run.run_id + ":" + task.spec.task_id)
                         self._values.release("acceptance:" + run.run_id + ":" + task.spec.task_id)
+                        from stratbox.core.execution.inputs.canonical import release_restored_inputs
+                        release_restored_inputs(task)
                         task.state,task.outputs,task.future,task.owned_inputs,task.bound_parameters = "failed",{},None,None,None
                         task.accepted_snapshot = None
                         task.input_keys.clear(); task.accepted_keys.clear()
@@ -915,6 +932,8 @@ class Coordinator:
             for prefix in ('output:', 'input:', 'acceptance:', 'plan-input:'):
                 self._values.release(prefix + run.run_id + ':' + task.spec.task_id)
                 self.staging.release(prefix + run.run_id + ':' + task.spec.task_id)
+            from stratbox.core.execution.inputs.canonical import release_restored_inputs
+            release_restored_inputs(task)
             task.outputs,task.future,task.owned_inputs,task.expansion,task.bound_parameters = {},None,None,None,None
             task.accepted_snapshot = None
             task.authority_queries.clear()
