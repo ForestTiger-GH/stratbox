@@ -8,6 +8,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+from verify_inputs import verify_frozen_inputs
+
 ROOT=Path(__file__).resolve().parents[5]
 WORK=Path(__file__).resolve().parent
 
@@ -49,6 +51,13 @@ def main():
     if args.worker:
         print(json.dumps(worker(args.worker)));return
     capture=json.loads(args.capture.read_text())
+    frozen=verify_frozen_inputs()
+    assert args.source_sha256 == frozen['source_sha256']
+    targets=[item for item in capture['samples'] if item['variant']=='target']
+    assert len(capture['samples'])==36 and len(targets)==18
+    assert all(item['outcome']=='passed'
+        and item['executable_tree_sha256']==frozen['executable_tree_sha256']
+        and item['implementation_identity']==frozen['build_identity'] for item in targets)
     raw=Path(capture['raw_directory']);models={};native={}
     for variant,repository in(('target',ROOT),('baseline',Path('/workspace/scratch/aa1669862b46/stratbox'))):
         process=subprocess.run([sys.executable,str(Path(__file__).resolve()),'--worker',str(repository)],
@@ -60,6 +69,11 @@ def main():
     result={'schema':'stratbox.wave-iv-paired-metadata-review/1','status':'delta_verified',
         'measured_target_source_commit':capture['variants']['target']['git_revision'],
         'measured_target_source_sha256':args.source_sha256 or capture.get('source_sha256'),
+        'source_code_commit':frozen['source_commit'],
+        'target_build_identity':frozen['build_identity'],
+        'target_executable_tree_sha256':frozen['executable_tree_sha256'],
+        'actual_native_git_revisions':sorted({item['git_revision']for item in targets}),
+        'git_identity_limit':'Work-only checkpoint commits can change native Git HEAD without changing the frozen executable inputs. Native revisions remain unchanged and the code commit is recorded separately.',
         'models':models,'exact_canonical_differences':delta,
         'native_identity_reproduced':True,'script_sha256':sha256(Path(__file__).read_bytes()).hexdigest(),
         'limits':['This is a pure constructor/canonical audit, not a new timing capture.',

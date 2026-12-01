@@ -7890,7 +7890,7 @@
       ]
     }
   ],
-  "catalog_identity": "51bbc8ff5f68e1c8910e380e331cfc7ff62cb69b1e9091c3ef846e3e21341fa8",
+  "catalog_identity": "bfa33cc4689dfb46c92ea54ca557f7f80067ea88aa00ea5bc12e9fe9dbad2edb",
   "counts": {
     "bindings": 1019,
     "domains": 5,
@@ -15862,6 +15862,6 @@
     "tests/integration/standard_routes/test_domain_lifecycle_qualification.py::test_domain_route_commits_exact_validity_without_inventing_closed_source_coverage[rosstat]": "passed"
   },
   "schema": "stratbox.wave-iv-domain-qualification/1",
-  "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
   "status": "passed"
 }

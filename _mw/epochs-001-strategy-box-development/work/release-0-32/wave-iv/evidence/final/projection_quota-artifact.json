@@ -1,0 +1,31 @@
+{
+  "artifact": "projection_quota",
+  "assembly_helper_sha256": "743dd6fc677a74eab0c6315d73c14254a61c90ac00d7acc60f690a41c80e9fe6",
+  "limitations": [
+    "Logical quota rollback does not roll back physical SQLite WAL growth; the native before/after physical bytes are retained.",
+    "One exact negative functional case establishes no timing distribution or physical disk ceiling."
+  ],
+  "measurement": false,
+  "measurement_scope": "declared_native_scope",
+  "native_reports": [
+    {
+      "native_kind": "canonical",
+      "path": "evidence/final/projection-quota-4000.json",
+      "sha256": "9a18218e3a87d9013b5e4043434b0ec1b60b695450fd3314ac12fe4e5a4bb54d",
+      "validated_native_identity": {
+        "algorithm": "length_framed_source_tree",
+        "identity": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087"
+      }
+    },
+    {
+      "native_kind": "exact_reproduction_source",
+      "path": "probe_projection_quota.py",
+      "sha256": "24d95761cf5ae5ad6d82fc1ad10ffd6b529596230f6e8972e464093df2f87ea7"
+    }
+  ],
+  "reviewed_claim": "The actual final-source4000-link group exceeds the declared12000-record projection quota byone; all17checks verify typed atomic normalized-row rollback, unchanged cursor/ack/capacity/canonical obligations and preserved exact accepted body.",
+  "schema": "stratbox.wave-iv-qualified-artifact/1",
+  "source_manifest_sha256": "6045d7e14011d445fa8d91e6a8be817a5521728165a64d7f7d3e9061dde99633",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "status": "passed"
+}

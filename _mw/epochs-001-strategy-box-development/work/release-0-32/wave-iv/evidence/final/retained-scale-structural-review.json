@@ -1,0 +1,2100 @@
+{
+  "ad9_samples": 7,
+  "assembly_helper_sha256": "ed54cae5c4693690c5785be54b6c123bd837d146d864ba10c9287cb4438d8487",
+  "b7_samples": 60,
+  "build_identity": "stratbox:0.32.0:ac4c59bed35401788041eb18fdd75ab89bf1bed6c29bb3d3ab6cafe41d85a118",
+  "changed_inputs_from_ad9": [
+    {
+      "final_sha256": "9e5609df3878aa63c6033e50ad06b2e641d302f3177bc39e07580ae31d973683",
+      "original_sha256": "b90365e996f81ae1901a36eedb7e50672e6dde7fa8685422a58f7ef5ee0344c5",
+      "path": "src/stratbox/actions/commands/lifecycle/observe_change.py"
+    },
+    {
+      "final_sha256": "f7b7765e8d78d8470c2eb4e71659dbe0236e402f95e5ae7f9768bb453021cd82",
+      "original_sha256": "061775620f159353f6e953f93f836a2b4f1586279a1b6301ba15228d92bfd6a9",
+      "path": "src/stratbox/core/processing/changes.py"
+    },
+    {
+      "final_sha256": "3ea7a94c663a2954d31e3bdcc04376cef3906db1f736f3abdc939b5fdeab57e6",
+      "original_sha256": "8a153c4675b96e3c3de82d9667bc7f2c45dfb01018335dd5309b74c3e69fa210",
+      "path": "src/stratbox/core/storage/evidence/README.md"
+    },
+    {
+      "final_sha256": "c843a2ebf1b5072ce601ae5fb3429fdab26471021206981a84856a1e51281195",
+      "original_sha256": "5297c0a8b03d27720109883a2e6158e47540160ed807507907388fc075b0cea2",
+      "path": "src/stratbox/core/storage/evidence/lifecycle.py"
+    },
+    {
+      "final_sha256": "8b0bc4ad838bcae5eaa4d139763581389d891cb3866864d6090c48e9f52f112d",
+      "original_sha256": null,
+      "path": "src/stratbox/core/storage/evidence/result_relations.py"
+    },
+    {
+      "final_sha256": "41eebdf32b7c45e5f206ed2cb5315db5eececac05305fc3633ecd5cf8310eb83",
+      "original_sha256": "629fccabf19b3434b1796678e9d383dc51e826e4a5e82e32bd8840a1ae527b75",
+      "path": "src/stratbox/sdk/machine_lifecycle.py"
+    },
+    {
+      "final_sha256": "c4da97d44a3068053449849169df028f4160b780eb5750f76f2e2aaceb813dba",
+      "original_sha256": "d8630f1fc73f33fa4f239481a20114f1ab992aabc2135e685ec61948a27d6e9c",
+      "path": "src/stratbox/sdk/state.py"
+    },
+    {
+      "final_sha256": "5bb396f9a1e91458254539c22a259aa29c301246ec283c4f6df0189af8567df4",
+      "original_sha256": "38998c47132ccc3aff42a039b28decfc3b06cd21abe92f732002433069afe030",
+      "path": "src/stratbox/shared/data/lifecycle.py"
+    },
+    {
+      "final_sha256": "c0291e1044c75caeead7206fc4bdebb7f4d5c2bba79dfeaa8cb128b8d41860b3",
+      "original_sha256": "fb6d588ea06051b5b183484f521b7f07d4425863962b489c483f5ff1816e7e3e",
+      "path": "src/stratbox/shared/errors/definitions/evidence.py"
+    },
+    {
+      "final_sha256": "65a6818a0948a1e2368d091417c0e1eafdbe53623f861db97091b5f5a8cef49e",
+      "original_sha256": null,
+      "path": "tests/core_target/lifecycle/test_result_relations.py"
+    },
+    {
+      "final_sha256": "c2afd3f5d01918e3effb6e7a4c8b14599b3f3c92e1fa35e5dbef9d621ba04fd6",
+      "original_sha256": null,
+      "path": "tests/core_target/lifecycle/test_supersession_machine_view.py"
+    },
+    {
+      "final_sha256": "8c6167bf5a9598ca59902572e3ef51642a49556740d7f894525606bcad90cbf5",
+      "original_sha256": null,
+      "path": "tests/integration/standard_routes/test_result_supersession.py"
+    },
+    {
+      "final_sha256": "d64dd980b74d03f2e95701e0d8cbebbdcc10dce7f262cec9db0fddc9b45e255c",
+      "original_sha256": "07643fed1918a372a3e06e9ab1aee1cca4a4f29fdf181382ae2a88bb55daf5cb",
+      "path": "tests/unit/shared/test_portable_catalog_matrix.py"
+    }
+  ],
+  "changed_inputs_from_b7": [
+    {
+      "final_sha256": "9e5609df3878aa63c6033e50ad06b2e641d302f3177bc39e07580ae31d973683",
+      "original_sha256": "b90365e996f81ae1901a36eedb7e50672e6dde7fa8685422a58f7ef5ee0344c5",
+      "path": "src/stratbox/actions/commands/lifecycle/observe_change.py"
+    },
+    {
+      "final_sha256": "8b9398e9b094252c32e1decd3a50c26d491e613e87ddc509d39a424e06e39c52",
+      "original_sha256": "a8f3740279f132d62d29661124744acb7bfe9e4209880ef80ee18550862caa06",
+      "path": "src/stratbox/core/execution/coordinator/engine.py"
+    },
+    {
+      "final_sha256": "f7b7765e8d78d8470c2eb4e71659dbe0236e402f95e5ae7f9768bb453021cd82",
+      "original_sha256": "061775620f159353f6e953f93f836a2b4f1586279a1b6301ba15228d92bfd6a9",
+      "path": "src/stratbox/core/processing/changes.py"
+    },
+    {
+      "final_sha256": "3ea7a94c663a2954d31e3bdcc04376cef3906db1f736f3abdc939b5fdeab57e6",
+      "original_sha256": "8a153c4675b96e3c3de82d9667bc7f2c45dfb01018335dd5309b74c3e69fa210",
+      "path": "src/stratbox/core/storage/evidence/README.md"
+    },
+    {
+      "final_sha256": "c843a2ebf1b5072ce601ae5fb3429fdab26471021206981a84856a1e51281195",
+      "original_sha256": "5297c0a8b03d27720109883a2e6158e47540160ed807507907388fc075b0cea2",
+      "path": "src/stratbox/core/storage/evidence/lifecycle.py"
+    },
+    {
+      "final_sha256": "8b0bc4ad838bcae5eaa4d139763581389d891cb3866864d6090c48e9f52f112d",
+      "original_sha256": null,
+      "path": "src/stratbox/core/storage/evidence/result_relations.py"
+    },
+    {
+      "final_sha256": "41eebdf32b7c45e5f206ed2cb5315db5eececac05305fc3633ecd5cf8310eb83",
+      "original_sha256": "629fccabf19b3434b1796678e9d383dc51e826e4a5e82e32bd8840a1ae527b75",
+      "path": "src/stratbox/sdk/machine_lifecycle.py"
+    },
+    {
+      "final_sha256": "c4da97d44a3068053449849169df028f4160b780eb5750f76f2e2aaceb813dba",
+      "original_sha256": "d8630f1fc73f33fa4f239481a20114f1ab992aabc2135e685ec61948a27d6e9c",
+      "path": "src/stratbox/sdk/state.py"
+    },
+    {
+      "final_sha256": "814a06cfdec1639ab846cc6c0b458c3c71290a6760834726fb7a932171cca8cf",
+      "original_sha256": "00cc857596fe9df216887634c030953932c3e15e7d15321c23e286c5d1bd2239",
+      "path": "src/stratbox/shared/data/datasets/calculations.py"
+    },
+    {
+      "final_sha256": "5bb396f9a1e91458254539c22a259aa29c301246ec283c4f6df0189af8567df4",
+      "original_sha256": "38998c47132ccc3aff42a039b28decfc3b06cd21abe92f732002433069afe030",
+      "path": "src/stratbox/shared/data/lifecycle.py"
+    },
+    {
+      "final_sha256": "c0291e1044c75caeead7206fc4bdebb7f4d5c2bba79dfeaa8cb128b8d41860b3",
+      "original_sha256": "fb6d588ea06051b5b183484f521b7f07d4425863962b489c483f5ff1816e7e3e",
+      "path": "src/stratbox/shared/errors/definitions/evidence.py"
+    },
+    {
+      "final_sha256": "65a6818a0948a1e2368d091417c0e1eafdbe53623f861db97091b5f5a8cef49e",
+      "original_sha256": null,
+      "path": "tests/core_target/lifecycle/test_result_relations.py"
+    },
+    {
+      "final_sha256": "c2afd3f5d01918e3effb6e7a4c8b14599b3f3c92e1fa35e5dbef9d621ba04fd6",
+      "original_sha256": null,
+      "path": "tests/core_target/lifecycle/test_supersession_machine_view.py"
+    },
+    {
+      "final_sha256": "716249510927ff2efe764b18c403ecd86abeb57cee930abccb2ccb8a868c905d",
+      "original_sha256": "9aca5a807d0ed9dcd0353fbebb4cd8df8e468ca58591eafb9b2180bd617532f8",
+      "path": "tests/core_target/test_logical_basis_cut.py"
+    },
+    {
+      "final_sha256": "306fd67ec8b5943fb8dc54a18f21343477c0c62588b9285ca9f9428f773a8fae",
+      "original_sha256": null,
+      "path": "tests/integration/standard_routes/test_calculation_quantity_outputs.py"
+    },
+    {
+      "final_sha256": "8c6167bf5a9598ca59902572e3ef51642a49556740d7f894525606bcad90cbf5",
+      "original_sha256": null,
+      "path": "tests/integration/standard_routes/test_result_supersession.py"
+    },
+    {
+      "final_sha256": "d64dd980b74d03f2e95701e0d8cbebbdcc10dce7f262cec9db0fddc9b45e255c",
+      "original_sha256": "07643fed1918a372a3e06e9ab1aee1cca4a4f29fdf181382ae2a88bb55daf5cb",
+      "path": "tests/unit/shared/test_portable_catalog_matrix.py"
+    }
+  ],
+  "harness_sha256": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+  "native_inputs": [
+    {
+      "path": "evidence/final/retained-interruption.json",
+      "sha256": "dee63d974fc80f0ff9982a437298218a866f67dd21c9ee18715c6c7d42066cdf"
+    },
+    {
+      "path": "evidence/final/state-remaining.json",
+      "sha256": "5409d2193c9202f50f78e842be9ce032a1a51f9091362a330db1726b25280dd8"
+    }
+  ],
+  "native_samples": [
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-1",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-1-target-warmup-00.json",
+      "role": "warmup",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136"
+      ],
+      "sha256": "2e7182d9393c931668629037f81989e1cc9307392c748ed976a572bb63ba97bb",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W01-small",
+        "observations": 8,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W01"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W01-small-target-measured-04.json",
+      "role": "measured",
+      "scientific_input_sha256": "78c287f7690008ed958a21ca4a8a38f194fc3e293ff324102b5f7e22a46ef93d",
+      "scientific_output_identities": [
+        "4ab6099fc45f5784bfcae64321aac383f533b728cee362376ce27fc72f73d3b1"
+      ],
+      "sha256": "1ebd3e506963fd6ed06e03bf4621709e8aad85d1549df0d60112650d4dc872b5",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "4ab6099fc45f5784bfcae64321aac383f533b728cee362376ce27fc72f73d3b1",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-4000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 4000,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-4000-target-warmup-00.json",
+      "role": "warmup",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "22d44671bfbe12a3b332d5d51bb61ffd760219ed6fdfdf48ad256e3a3282273d"
+      ],
+      "sha256": "66804278179d7bc492051eed9938e259c1521a2a52ce9e1bcf118f9b1305f57d",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "197b3cb855e1e0a7962c9e309720c488fb5a20aea4379209c89e8da6e94bd63a",
+      "value_identity": "22d44671bfbe12a3b332d5d51bb61ffd760219ed6fdfdf48ad256e3a3282273d",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-100",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 100,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-100-target-measured-02.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "f5bb12e960c7663f80414ffd3a3484663bb61e536734286bf016655a41db2a01"
+      ],
+      "sha256": "59e55c51a20c3c9fbdd4df4eec3248e7d8ff211948b4f6693af8b1331ad9838f",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "ece9b82d5d018dce0c828812f49036e9e501e43c0f97c28a88896b980b96b5a0",
+      "value_identity": "f5bb12e960c7663f80414ffd3a3484663bb61e536734286bf016655a41db2a01",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-50",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 50,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-50-target-measured-02.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "1b4ab3eb3c3019a10493edce2e6333f546b9d94062227131892df33086b05a0c"
+      ],
+      "sha256": "6991a7fe1dc833a2e16769a2c5d156d4fbfb9fdde9415077f1ed820ae4329010",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "26925db3d28e4743407fd088311bb81868fd4ff5616d1f345aa25a1749c6bcf5",
+      "value_identity": "1b4ab3eb3c3019a10493edce2e6333f546b9d94062227131892df33086b05a0c",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-50",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 50,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-50-target-measured-03.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "1b4ab3eb3c3019a10493edce2e6333f546b9d94062227131892df33086b05a0c"
+      ],
+      "sha256": "acc1379f23c09ba2310eb985adee40cb3b1b51867e072d22a955750946034541",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "26925db3d28e4743407fd088311bb81868fd4ff5616d1f345aa25a1749c6bcf5",
+      "value_identity": "1b4ab3eb3c3019a10493edce2e6333f546b9d94062227131892df33086b05a0c",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W02-ports-3",
+        "observations": 32,
+        "ports": 3,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W02"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W02-ports-3-target-measured-05.json",
+      "role": "measured",
+      "scientific_input_sha256": "32b08a553871f4f758d138fa7cef172bc6bab6f69047b55db82dd437adaa0827",
+      "scientific_output_identities": [
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086"
+      ],
+      "sha256": "5230abe3da5ce31778a067d52ecc7a105f0cd84202c5a2143c5f0c882784fa9f",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-4000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 4000,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-4000-target-measured-02.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "22d44671bfbe12a3b332d5d51bb61ffd760219ed6fdfdf48ad256e3a3282273d"
+      ],
+      "sha256": "10fa4d6e826d71fd39ce05038cbfcb80f34c598a86782e9a229d98ce24061ec0",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "197b3cb855e1e0a7962c9e309720c488fb5a20aea4379209c89e8da6e94bd63a",
+      "value_identity": "22d44671bfbe12a3b332d5d51bb61ffd760219ed6fdfdf48ad256e3a3282273d",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-100",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 100,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-100-target-measured-04.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "f5bb12e960c7663f80414ffd3a3484663bb61e536734286bf016655a41db2a01"
+      ],
+      "sha256": "c681cf18c2a561c4ecbdad9ce7edac4a13abf4f22b47b7ee849622a3d91dda8d",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "ece9b82d5d018dce0c828812f49036e9e501e43c0f97c28a88896b980b96b5a0",
+      "value_identity": "f5bb12e960c7663f80414ffd3a3484663bb61e536734286bf016655a41db2a01",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-50",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 50,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-50-target-measured-04.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "1b4ab3eb3c3019a10493edce2e6333f546b9d94062227131892df33086b05a0c"
+      ],
+      "sha256": "cc21caecaa8420ac95ff3b39620f0fcc3336595e8078fc8479213809e77d6851",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "26925db3d28e4743407fd088311bb81868fd4ff5616d1f345aa25a1749c6bcf5",
+      "value_identity": "1b4ab3eb3c3019a10493edce2e6333f546b9d94062227131892df33086b05a0c",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W02-ports-10",
+        "observations": 32,
+        "ports": 10,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W02"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W02-ports-10-target-measured-04.json",
+      "role": "measured",
+      "scientific_input_sha256": "32b08a553871f4f758d138fa7cef172bc6bab6f69047b55db82dd437adaa0827",
+      "scientific_output_identities": [
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086"
+      ],
+      "sha256": "02e66ed53ce22dd7cf6553e527c4ab02f91a31cc5af730318c4d18a534202bae",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-1000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1000,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-1000-target-warmup-00.json",
+      "role": "warmup",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "5844186542f399ab5e23ad7be59494a212a000123c75703eaf549b83b65ddf0b"
+      ],
+      "sha256": "88898119404d54fa4d45695e121614f028990a2b250e309e19a3c87844530c31",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "57fdf6c21b2034cda3b3118328a47aae6e00ce0f1b473f8b50dcb6186cb8c22d",
+      "value_identity": "5844186542f399ab5e23ad7be59494a212a000123c75703eaf549b83b65ddf0b",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-4000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 4000,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-4000-target-measured-05.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "22d44671bfbe12a3b332d5d51bb61ffd760219ed6fdfdf48ad256e3a3282273d"
+      ],
+      "sha256": "980817bd4fdbc905034de5a2672587d47f05eb93deb1f8221b048f57685b0e8f",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "197b3cb855e1e0a7962c9e309720c488fb5a20aea4379209c89e8da6e94bd63a",
+      "value_identity": "22d44671bfbe12a3b332d5d51bb61ffd760219ed6fdfdf48ad256e3a3282273d",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W01-small",
+        "observations": 8,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W01"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W01-small-target-measured-03.json",
+      "role": "measured",
+      "scientific_input_sha256": "78c287f7690008ed958a21ca4a8a38f194fc3e293ff324102b5f7e22a46ef93d",
+      "scientific_output_identities": [
+        "4ab6099fc45f5784bfcae64321aac383f533b728cee362376ce27fc72f73d3b1"
+      ],
+      "sha256": "2eeb2ddfbe47c66f1047ca3cf06b78c54caebb38066e45597fda155fa29f332c",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "4ab6099fc45f5784bfcae64321aac383f533b728cee362376ce27fc72f73d3b1",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-10",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-10-target-measured-02.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "e29c29162c3d70ade8eba4a52ddf96806dfeaf1437ae73e07883d435966dc320"
+      ],
+      "sha256": "d073cd90c088d3af3120c91d738b30298f7d8a2bedd6c4c1128a348309a14867",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "e29c29162c3d70ade8eba4a52ddf96806dfeaf1437ae73e07883d435966dc320",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W02-ports-3",
+        "observations": 32,
+        "ports": 3,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W02"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W02-ports-3-target-warmup-00.json",
+      "role": "warmup",
+      "scientific_input_sha256": "32b08a553871f4f758d138fa7cef172bc6bab6f69047b55db82dd437adaa0827",
+      "scientific_output_identities": [
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086"
+      ],
+      "sha256": "67b2b378ba39e1b3cf33470ef71c7090f75fe45a4239b06f0ef391994af29e2d",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-50",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 50,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-50-target-measured-05.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "1b4ab3eb3c3019a10493edce2e6333f546b9d94062227131892df33086b05a0c"
+      ],
+      "sha256": "ebf47eb67064a2b83230650caf1e39bcce97fc1598c676946b07de1c459df522",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "26925db3d28e4743407fd088311bb81868fd4ff5616d1f345aa25a1749c6bcf5",
+      "value_identity": "1b4ab3eb3c3019a10493edce2e6333f546b9d94062227131892df33086b05a0c",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-1000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1000,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-1000-target-measured-01.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "5844186542f399ab5e23ad7be59494a212a000123c75703eaf549b83b65ddf0b"
+      ],
+      "sha256": "8cc4b9279f1d34febc22916a00fde75f64db262c297065ec3cf0fa262d2d9025",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "57fdf6c21b2034cda3b3118328a47aae6e00ce0f1b473f8b50dcb6186cb8c22d",
+      "value_identity": "5844186542f399ab5e23ad7be59494a212a000123c75703eaf549b83b65ddf0b",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W04-observations-15000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W04"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W04-observations-15000-target-warmup-00.json",
+      "role": "warmup",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136"
+      ],
+      "sha256": "dd368319ca6fb55aa05cc6d6860e347a1c09724a8dc6cb4ad904f9b469d7a3fb",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-1000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1000,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-1000-target-measured-04.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "5844186542f399ab5e23ad7be59494a212a000123c75703eaf549b83b65ddf0b"
+      ],
+      "sha256": "a8e5525d665b677d8327a646d36114ed71abf93fdbbef3e5ba0dc35cd3255dcf",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "57fdf6c21b2034cda3b3118328a47aae6e00ce0f1b473f8b50dcb6186cb8c22d",
+      "value_identity": "5844186542f399ab5e23ad7be59494a212a000123c75703eaf549b83b65ddf0b",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-10",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-10-target-measured-03.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "e29c29162c3d70ade8eba4a52ddf96806dfeaf1437ae73e07883d435966dc320"
+      ],
+      "sha256": "42dbda0d8f1bda4307b21fcee4635f60541527c800d78b2455aa3aa46bfb1945",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "e29c29162c3d70ade8eba4a52ddf96806dfeaf1437ae73e07883d435966dc320",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-1",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-1-target-measured-04.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136"
+      ],
+      "sha256": "e9b534dfcf4148f0bdd40b85761b070cceccdd19370cd43faf58541cb3560c05",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W04-observations-15000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W04"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W04-observations-15000-target-measured-05.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136"
+      ],
+      "sha256": "8220d40b5faa61fe76372873822a2a64c1f3dc80d2380d7cd5055fd658285885",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-100",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 100,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-100-target-measured-03.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "f5bb12e960c7663f80414ffd3a3484663bb61e536734286bf016655a41db2a01"
+      ],
+      "sha256": "1daa11dbfb93f5ec7bd5ba7946dc1c362e4c02f1375dd968aaced576929b8b1a",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "ece9b82d5d018dce0c828812f49036e9e501e43c0f97c28a88896b980b96b5a0",
+      "value_identity": "f5bb12e960c7663f80414ffd3a3484663bb61e536734286bf016655a41db2a01",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-50",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 50,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-50-target-measured-01.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "1b4ab3eb3c3019a10493edce2e6333f546b9d94062227131892df33086b05a0c"
+      ],
+      "sha256": "ee56cf51e09fadc5a0f63615e04208cf1421d53c61ef31b2fa1eb66ad7c5c0a8",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "26925db3d28e4743407fd088311bb81868fd4ff5616d1f345aa25a1749c6bcf5",
+      "value_identity": "1b4ab3eb3c3019a10493edce2e6333f546b9d94062227131892df33086b05a0c",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-4000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 4000,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-4000-target-measured-01.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "22d44671bfbe12a3b332d5d51bb61ffd760219ed6fdfdf48ad256e3a3282273d"
+      ],
+      "sha256": "ea81378e54bc3371d936cdddfe3d950b959357acac263350196c2084787a5a3f",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "197b3cb855e1e0a7962c9e309720c488fb5a20aea4379209c89e8da6e94bd63a",
+      "value_identity": "22d44671bfbe12a3b332d5d51bb61ffd760219ed6fdfdf48ad256e3a3282273d",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W02-ports-3",
+        "observations": 32,
+        "ports": 3,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W02"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W02-ports-3-target-measured-03.json",
+      "role": "measured",
+      "scientific_input_sha256": "32b08a553871f4f758d138fa7cef172bc6bab6f69047b55db82dd437adaa0827",
+      "scientific_output_identities": [
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086"
+      ],
+      "sha256": "736c4d5d8eb07180e6b028b984e2dd9c078e35b94b5e5fad6afdf2976652af60",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W01-small",
+        "observations": 8,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W01"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W01-small-target-warmup-00.json",
+      "role": "warmup",
+      "scientific_input_sha256": "78c287f7690008ed958a21ca4a8a38f194fc3e293ff324102b5f7e22a46ef93d",
+      "scientific_output_identities": [
+        "4ab6099fc45f5784bfcae64321aac383f533b728cee362376ce27fc72f73d3b1"
+      ],
+      "sha256": "ca3b0334c6b8cb70987987136934692e2da572dbead6d67b2dc295e85f8101e0",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "4ab6099fc45f5784bfcae64321aac383f533b728cee362376ce27fc72f73d3b1",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-1000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1000,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-1000-target-measured-05.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "5844186542f399ab5e23ad7be59494a212a000123c75703eaf549b83b65ddf0b"
+      ],
+      "sha256": "c7155fbdd0b89b254436bdb92dff24ad904f18604aeaf1ec00f697bb6ce3eddc",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "57fdf6c21b2034cda3b3118328a47aae6e00ce0f1b473f8b50dcb6186cb8c22d",
+      "value_identity": "5844186542f399ab5e23ad7be59494a212a000123c75703eaf549b83b65ddf0b",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W01-small",
+        "observations": 8,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W01"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W01-small-target-measured-01.json",
+      "role": "measured",
+      "scientific_input_sha256": "78c287f7690008ed958a21ca4a8a38f194fc3e293ff324102b5f7e22a46ef93d",
+      "scientific_output_identities": [
+        "4ab6099fc45f5784bfcae64321aac383f533b728cee362376ce27fc72f73d3b1"
+      ],
+      "sha256": "f9e6a6435a43830eeccd2115d856313360d737296959e3c707e780a718008d41",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "4ab6099fc45f5784bfcae64321aac383f533b728cee362376ce27fc72f73d3b1",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W02-ports-10",
+        "observations": 32,
+        "ports": 10,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W02"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W02-ports-10-target-measured-05.json",
+      "role": "measured",
+      "scientific_input_sha256": "32b08a553871f4f758d138fa7cef172bc6bab6f69047b55db82dd437adaa0827",
+      "scientific_output_identities": [
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086"
+      ],
+      "sha256": "85bedd5661973ff47ea69f6740e0e9aac60e06084dc9722d6501cf0286632b5c",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-1000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1000,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-1000-target-measured-03.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "5844186542f399ab5e23ad7be59494a212a000123c75703eaf549b83b65ddf0b"
+      ],
+      "sha256": "f2370ac95784a3c0600784760f21506bc11a301450ae8f8c41a05d892addcfb7",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "57fdf6c21b2034cda3b3118328a47aae6e00ce0f1b473f8b50dcb6186cb8c22d",
+      "value_identity": "5844186542f399ab5e23ad7be59494a212a000123c75703eaf549b83b65ddf0b",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-1",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-1-target-measured-02.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136"
+      ],
+      "sha256": "e284b3e53d100ced6ce6bcf22c55313a4b450b82253d5a2677e03ed7490d306a",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-4000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 4000,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-4000-target-measured-03.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "22d44671bfbe12a3b332d5d51bb61ffd760219ed6fdfdf48ad256e3a3282273d"
+      ],
+      "sha256": "dc9596182b506966a8f1623330fe20b1c150494db91a1ac3e080768238326902",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "197b3cb855e1e0a7962c9e309720c488fb5a20aea4379209c89e8da6e94bd63a",
+      "value_identity": "22d44671bfbe12a3b332d5d51bb61ffd760219ed6fdfdf48ad256e3a3282273d",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-10",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-10-target-warmup-00.json",
+      "role": "warmup",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "e29c29162c3d70ade8eba4a52ddf96806dfeaf1437ae73e07883d435966dc320"
+      ],
+      "sha256": "a46b45dfd9ea20bec663d71c1c4862d6dfad7433a26cdff38d5222bb0069b5d7",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "e29c29162c3d70ade8eba4a52ddf96806dfeaf1437ae73e07883d435966dc320",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-10",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-10-target-measured-05.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "e29c29162c3d70ade8eba4a52ddf96806dfeaf1437ae73e07883d435966dc320"
+      ],
+      "sha256": "acfe72e0813a4813ce4ccc2b4c11f112d848320012e956dcb8c2ad28b94d5abe",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "e29c29162c3d70ade8eba4a52ddf96806dfeaf1437ae73e07883d435966dc320",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-1",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-1-target-measured-05.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136"
+      ],
+      "sha256": "8977e1025399746b34f747e194d6da167056cc6306791a98721ef3f824eb442b",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-10",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-10-target-measured-04.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "e29c29162c3d70ade8eba4a52ddf96806dfeaf1437ae73e07883d435966dc320"
+      ],
+      "sha256": "6bec5b517b5f497d36ccd6601b319cb6c4cb8b02bbb2bd44ed2b2f24fb71e5eb",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "e29c29162c3d70ade8eba4a52ddf96806dfeaf1437ae73e07883d435966dc320",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-100",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 100,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-100-target-warmup-00.json",
+      "role": "warmup",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "f5bb12e960c7663f80414ffd3a3484663bb61e536734286bf016655a41db2a01"
+      ],
+      "sha256": "1fc30da3ecbaf94ebff7fce620b87956893d033a21c7ab5d60a2f34a9793e0e1",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "ece9b82d5d018dce0c828812f49036e9e501e43c0f97c28a88896b980b96b5a0",
+      "value_identity": "f5bb12e960c7663f80414ffd3a3484663bb61e536734286bf016655a41db2a01",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W02-ports-10",
+        "observations": 32,
+        "ports": 10,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W02"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W02-ports-10-target-warmup-00.json",
+      "role": "warmup",
+      "scientific_input_sha256": "32b08a553871f4f758d138fa7cef172bc6bab6f69047b55db82dd437adaa0827",
+      "scientific_output_identities": [
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086"
+      ],
+      "sha256": "c511c8b0031c6556042f41af350ad7f32b92c2b2b23d251aef80f087ecc3a8a6",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W02-ports-10",
+        "observations": 32,
+        "ports": 10,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W02"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W02-ports-10-target-measured-01.json",
+      "role": "measured",
+      "scientific_input_sha256": "32b08a553871f4f758d138fa7cef172bc6bab6f69047b55db82dd437adaa0827",
+      "scientific_output_identities": [
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086"
+      ],
+      "sha256": "a60b3d37b3acd84f02eb5f45b18d4398bd7164651dd2b9630c14f657b11db612",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-100",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 100,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-100-target-measured-01.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "f5bb12e960c7663f80414ffd3a3484663bb61e536734286bf016655a41db2a01"
+      ],
+      "sha256": "de2662f97618546299c8593febfde76c95b984e3f9afc587cb563088c242361e",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "ece9b82d5d018dce0c828812f49036e9e501e43c0f97c28a88896b980b96b5a0",
+      "value_identity": "f5bb12e960c7663f80414ffd3a3484663bb61e536734286bf016655a41db2a01",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W02-ports-3",
+        "observations": 32,
+        "ports": 3,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W02"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W02-ports-3-target-measured-01.json",
+      "role": "measured",
+      "scientific_input_sha256": "32b08a553871f4f758d138fa7cef172bc6bab6f69047b55db82dd437adaa0827",
+      "scientific_output_identities": [
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086"
+      ],
+      "sha256": "23562269936955e6c4d18a65556f3952c3a7d1de46cb61e4b91565caeba59638",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W01-small",
+        "observations": 8,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W01"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W01-small-target-measured-02.json",
+      "role": "measured",
+      "scientific_input_sha256": "78c287f7690008ed958a21ca4a8a38f194fc3e293ff324102b5f7e22a46ef93d",
+      "scientific_output_identities": [
+        "4ab6099fc45f5784bfcae64321aac383f533b728cee362376ce27fc72f73d3b1"
+      ],
+      "sha256": "cd433cd323426336f3bfad715168102b638909ece63d1e6a283fa1e93f7e4f76",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "4ab6099fc45f5784bfcae64321aac383f533b728cee362376ce27fc72f73d3b1",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W02-ports-10",
+        "observations": 32,
+        "ports": 10,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W02"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W02-ports-10-target-measured-03.json",
+      "role": "measured",
+      "scientific_input_sha256": "32b08a553871f4f758d138fa7cef172bc6bab6f69047b55db82dd437adaa0827",
+      "scientific_output_identities": [
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086"
+      ],
+      "sha256": "31b82bfdaa29a73dfde18af3acc07ec8aa29242ccdf7cc2f9c167ec82df82039",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W04-observations-15000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W04"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W04-observations-15000-target-measured-04.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136"
+      ],
+      "sha256": "843dda6c695d6663ccd4f79714619f35bbc70406c3e9b675eb5ef6e92ebe51a7",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-1000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1000,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-1000-target-measured-02.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "5844186542f399ab5e23ad7be59494a212a000123c75703eaf549b83b65ddf0b"
+      ],
+      "sha256": "8be33fbdef65e01bb5d73da1302cad0415d8bb5144b02511e086ced85d90d9af",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "57fdf6c21b2034cda3b3118328a47aae6e00ce0f1b473f8b50dcb6186cb8c22d",
+      "value_identity": "5844186542f399ab5e23ad7be59494a212a000123c75703eaf549b83b65ddf0b",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-10",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-10-target-measured-01.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "e29c29162c3d70ade8eba4a52ddf96806dfeaf1437ae73e07883d435966dc320"
+      ],
+      "sha256": "a104b0086b67f4b754479d22baa5b5e22563be177878f108334927f83ead89d3",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "e29c29162c3d70ade8eba4a52ddf96806dfeaf1437ae73e07883d435966dc320",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-4000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 4000,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-4000-target-measured-04.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "22d44671bfbe12a3b332d5d51bb61ffd760219ed6fdfdf48ad256e3a3282273d"
+      ],
+      "sha256": "603cb3aa25a74ac2aff732a2d5bdbd12e805b831ba74dc7d734ce93239a7e87e",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "197b3cb855e1e0a7962c9e309720c488fb5a20aea4379209c89e8da6e94bd63a",
+      "value_identity": "22d44671bfbe12a3b332d5d51bb61ffd760219ed6fdfdf48ad256e3a3282273d",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W02-ports-10",
+        "observations": 32,
+        "ports": 10,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W02"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W02-ports-10-target-measured-02.json",
+      "role": "measured",
+      "scientific_input_sha256": "32b08a553871f4f758d138fa7cef172bc6bab6f69047b55db82dd437adaa0827",
+      "scientific_output_identities": [
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086"
+      ],
+      "sha256": "de67acd47844d3a4227a402b56d2dbf1a6907b2b06caecf7fc81c793387b8810",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W04-observations-15000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W04"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W04-observations-15000-target-measured-01.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136"
+      ],
+      "sha256": "b61ee0bc02badcb6bc18c57632316cf17e7013c8290a27b24040f0181783a9a6",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-100",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 100,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-100-target-measured-05.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "f5bb12e960c7663f80414ffd3a3484663bb61e536734286bf016655a41db2a01"
+      ],
+      "sha256": "2f6355abed2264497be7ce9ff6ce7b9663ef170cee4b202fdc0563eef4a3a65f",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "ece9b82d5d018dce0c828812f49036e9e501e43c0f97c28a88896b980b96b5a0",
+      "value_identity": "f5bb12e960c7663f80414ffd3a3484663bb61e536734286bf016655a41db2a01",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-50",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 50,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-50-target-warmup-00.json",
+      "role": "warmup",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "1b4ab3eb3c3019a10493edce2e6333f546b9d94062227131892df33086b05a0c"
+      ],
+      "sha256": "c3a4e26e93f2403575bc257ac039030c6b96a321933cf3096bdf2161d992f7d6",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "26925db3d28e4743407fd088311bb81868fd4ff5616d1f345aa25a1749c6bcf5",
+      "value_identity": "1b4ab3eb3c3019a10493edce2e6333f546b9d94062227131892df33086b05a0c",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W02-ports-3",
+        "observations": 32,
+        "ports": 3,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W02"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W02-ports-3-target-measured-04.json",
+      "role": "measured",
+      "scientific_input_sha256": "32b08a553871f4f758d138fa7cef172bc6bab6f69047b55db82dd437adaa0827",
+      "scientific_output_identities": [
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086"
+      ],
+      "sha256": "f177338b35d0878fd83ef1f9e990dee2a9e2d9ce60e7ecd50316bd3b6ab95df9",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W01-small",
+        "observations": 8,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W01"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W01-small-target-measured-05.json",
+      "role": "measured",
+      "scientific_input_sha256": "78c287f7690008ed958a21ca4a8a38f194fc3e293ff324102b5f7e22a46ef93d",
+      "scientific_output_identities": [
+        "4ab6099fc45f5784bfcae64321aac383f533b728cee362376ce27fc72f73d3b1"
+      ],
+      "sha256": "779aa2fdbdda5e5225cb0b2b7443c6c2f2fb7239831c1e3bf3f2ede06f0ba9e2",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "4ab6099fc45f5784bfcae64321aac383f533b728cee362376ce27fc72f73d3b1",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W02-ports-3",
+        "observations": 32,
+        "ports": 3,
+        "repetitions": 5,
+        "source_uses": 10,
+        "warmups": 1,
+        "workload": "W02"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W02-ports-3-target-measured-02.json",
+      "role": "measured",
+      "scientific_input_sha256": "32b08a553871f4f758d138fa7cef172bc6bab6f69047b55db82dd437adaa0827",
+      "scientific_output_identities": [
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+        "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086"
+      ],
+      "sha256": "72125cd2691ee25a2354a956c8cd6b409fc6d988c335c1be480e0ef2027c00fd",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "42d7ff88c85ef2ebed0a5e18ad85348db089cede0cb79ec8eccc81503621366c",
+      "value_identity": "8c713039a8cb8427c3ad79ac9ffc56ebce1b51d930d4021281c2cee48a175086",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-1",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-1-target-measured-03.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136"
+      ],
+      "sha256": "0c863708c77ff26fe41b2c26ceba2053826faf96ac368b5b7cae84b7d2fe1cc4",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W04-observations-15000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W04"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W04-observations-15000-target-measured-03.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136"
+      ],
+      "sha256": "07dc1198d3998af74729f6baaf64eadf999810de0ac8b61cd6caa4883cb44ced",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W04-observations-15000",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W04"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W04-observations-15000-target-measured-02.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136"
+      ],
+      "sha256": "070b26d6cb4d31674767e9e10b1a091438a46a06def31b4f2d8dedbb900abb93",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W03-sources-1",
+        "observations": 15000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W03"
+      },
+      "implementation_identity": "stratbox:0.32.0:b6510008f0d6b8e6daf6a12157b93bbcfe23bc763b6d6ef1cad600067d058028",
+      "outcome": "passed",
+      "path": "evidence/final/state-full-samples/W03-sources-1-target-measured-01.json",
+      "role": "measured",
+      "scientific_input_sha256": "533e7cb58d2ec13388bc520e4832e393f9da65291aa639a62f1a0d821eaf13d8",
+      "scientific_output_identities": [
+        "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136"
+      ],
+      "sha256": "714b985feeab18d498bbc1daf55c1ef28a380c3117b7dcde0cde216ef2f749a2",
+      "source_executable_tree_sha256": "a7737b6874df1b41019658e34b3e68d998228d49844e50a3ac4d06dc9aa75ad1",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "09b4b69b3012fc0019da998d9d03ce934edb0246c91da195e1f0019f83095136",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W04-observations-100000",
+        "observations": 100000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W04"
+      },
+      "implementation_identity": "stratbox:0.32.0:f77b671e994ee1bd64775250ce1df87c3622d1f159a9473ffa35c5aefa87ed65",
+      "outcome": "passed",
+      "path": "evidence/final/state-remaining-samples/W04-observations-100000-target-measured-01.json",
+      "role": "measured",
+      "scientific_input_sha256": "ba55ac28ec07b5fc174ab91e796b6e399da728a82c42f3a73f42d3693844953c",
+      "scientific_output_identities": [
+        "32ebdafa28251450a8224fbe49df88a44080c64dfe58d7913acd5abf58b065f2"
+      ],
+      "sha256": "84c7c659f80e90bd420a3cc539a05920eddb1fa783bc027f2ca081f621c92585",
+      "source_executable_tree_sha256": "2baf420a5089bf8e16c482f4664096fed2bfe8c912361ce3af56e95e3ee6d94a",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "32ebdafa28251450a8224fbe49df88a44080c64dfe58d7913acd5abf58b065f2",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W04-observations-100000",
+        "observations": 100000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W04"
+      },
+      "implementation_identity": "stratbox:0.32.0:f77b671e994ee1bd64775250ce1df87c3622d1f159a9473ffa35c5aefa87ed65",
+      "outcome": "passed",
+      "path": "evidence/final/state-remaining-samples/W04-observations-100000-target-measured-02.json",
+      "role": "measured",
+      "scientific_input_sha256": "ba55ac28ec07b5fc174ab91e796b6e399da728a82c42f3a73f42d3693844953c",
+      "scientific_output_identities": [
+        "32ebdafa28251450a8224fbe49df88a44080c64dfe58d7913acd5abf58b065f2"
+      ],
+      "sha256": "1864a3e6a842b8f43595ff63d26a6af81565aa604472a12d98d1f01677ce71e3",
+      "source_executable_tree_sha256": "2baf420a5089bf8e16c482f4664096fed2bfe8c912361ce3af56e95e3ee6d94a",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "32ebdafa28251450a8224fbe49df88a44080c64dfe58d7913acd5abf58b065f2",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W04-observations-100000",
+        "observations": 100000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W04"
+      },
+      "implementation_identity": "stratbox:0.32.0:f77b671e994ee1bd64775250ce1df87c3622d1f159a9473ffa35c5aefa87ed65",
+      "outcome": "passed",
+      "path": "evidence/final/state-remaining-samples/W04-observations-100000-target-measured-03.json",
+      "role": "measured",
+      "scientific_input_sha256": "ba55ac28ec07b5fc174ab91e796b6e399da728a82c42f3a73f42d3693844953c",
+      "scientific_output_identities": [
+        "32ebdafa28251450a8224fbe49df88a44080c64dfe58d7913acd5abf58b065f2"
+      ],
+      "sha256": "187764ebb714b78ee71bd5979c42d93ba6386927d02847e60917451bf4d934ad",
+      "source_executable_tree_sha256": "2baf420a5089bf8e16c482f4664096fed2bfe8c912361ce3af56e95e3ee6d94a",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "32ebdafa28251450a8224fbe49df88a44080c64dfe58d7913acd5abf58b065f2",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W04-observations-100000",
+        "observations": 100000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W04"
+      },
+      "implementation_identity": "stratbox:0.32.0:f77b671e994ee1bd64775250ce1df87c3622d1f159a9473ffa35c5aefa87ed65",
+      "outcome": "passed",
+      "path": "evidence/final/state-remaining-samples/W04-observations-100000-target-measured-04.json",
+      "role": "measured",
+      "scientific_input_sha256": "ba55ac28ec07b5fc174ab91e796b6e399da728a82c42f3a73f42d3693844953c",
+      "scientific_output_identities": [
+        "32ebdafa28251450a8224fbe49df88a44080c64dfe58d7913acd5abf58b065f2"
+      ],
+      "sha256": "41c889fa5b96111d619004f09e0b77339fae59f3c01d76b7626d86c1aeb583ae",
+      "source_executable_tree_sha256": "2baf420a5089bf8e16c482f4664096fed2bfe8c912361ce3af56e95e3ee6d94a",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "32ebdafa28251450a8224fbe49df88a44080c64dfe58d7913acd5abf58b065f2",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W04-observations-100000",
+        "observations": 100000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W04"
+      },
+      "implementation_identity": "stratbox:0.32.0:f77b671e994ee1bd64775250ce1df87c3622d1f159a9473ffa35c5aefa87ed65",
+      "outcome": "passed",
+      "path": "evidence/final/state-remaining-samples/W04-observations-100000-target-measured-05.json",
+      "role": "measured",
+      "scientific_input_sha256": "ba55ac28ec07b5fc174ab91e796b6e399da728a82c42f3a73f42d3693844953c",
+      "scientific_output_identities": [
+        "32ebdafa28251450a8224fbe49df88a44080c64dfe58d7913acd5abf58b065f2"
+      ],
+      "sha256": "a7ee27f98e4c264d13e46d657f7136a3c3c8289cf3b5045d714f27cbf3684f49",
+      "source_executable_tree_sha256": "2baf420a5089bf8e16c482f4664096fed2bfe8c912361ce3af56e95e3ee6d94a",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "32ebdafa28251450a8224fbe49df88a44080c64dfe58d7913acd5abf58b065f2",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
+      "fixture": {
+        "carrier": "source_dataset",
+        "generated_output": false,
+        "name": "W04-observations-100000",
+        "observations": 100000,
+        "ports": 1,
+        "repetitions": 5,
+        "source_uses": 1,
+        "warmups": 1,
+        "workload": "W04"
+      },
+      "implementation_identity": "stratbox:0.32.0:f77b671e994ee1bd64775250ce1df87c3622d1f159a9473ffa35c5aefa87ed65",
+      "outcome": "passed",
+      "path": "evidence/final/state-remaining-samples/W04-observations-100000-target-warmup-00.json",
+      "role": "warmup",
+      "scientific_input_sha256": "ba55ac28ec07b5fc174ab91e796b6e399da728a82c42f3a73f42d3693844953c",
+      "scientific_output_identities": [
+        "32ebdafa28251450a8224fbe49df88a44080c64dfe58d7913acd5abf58b065f2"
+      ],
+      "sha256": "288abc8f0d5b6c09d67fdf607c86a6d236f485689b7405bad9ca00369fa7b7b6",
+      "source_executable_tree_sha256": "2baf420a5089bf8e16c482f4664096fed2bfe8c912361ce3af56e95e3ee6d94a",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "32ebdafa28251450a8224fbe49df88a44080c64dfe58d7913acd5abf58b065f2",
+      "worker_calls": 1
+    },
+    {
+      "actual_git_revision": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
+      "fixture": {
+        "carrier": "ndarray",
+        "generated_output": true,
+        "name": "W04-observations-1000000-array-produced",
+        "observations": 1000000,
+        "ports": 1,
+        "repetitions": 1,
+        "source_uses": 1,
+        "warmups": 0,
+        "workload": "W04"
+      },
+      "implementation_identity": "stratbox:0.32.0:f77b671e994ee1bd64775250ce1df87c3622d1f159a9473ffa35c5aefa87ed65",
+      "outcome": "passed",
+      "path": "evidence/final/state-remaining-samples/W04-observations-1000000-array-produced-target-measured-00.json",
+      "role": "measured",
+      "scientific_input_sha256": "2b20d5df44028d61f2794552c98e34ab7d8b9e207cc20393528001dc59bfb20a",
+      "scientific_output_identities": [
+        "07af9ed56736f0efd07c70d25e114f8aa89e7c7127dc64c971f07c35e8d958a9"
+      ],
+      "sha256": "ae23bf503e252505c05e6000c49906b611c88b53d4b55966bbaa7ddd552612f0",
+      "source_executable_tree_sha256": "2baf420a5089bf8e16c482f4664096fed2bfe8c912361ce3af56e95e3ee6d94a",
+      "source_use_sequence_identity": "9c2d8b9e92635ad797bf7244bb53679ea395e2193e25aa49301ddb4fcebc714c",
+      "value_identity": "07af9ed56736f0efd07c70d25e114f8aa89e7c7127dc64c971f07c35e8d958a9",
+      "worker_calls": 1
+    }
+  ],
+  "not_transferred": [
+    "No single complete67-sample capture on the final source is claimed.",
+    "No mixed-source timing aggregate, final large-workload latency, RSS, physicalSQLite bytes, percentage regression or operational SLA is transferred.",
+    "No identical catalog or proof hashes are claimed across editions.",
+    "Default assessment uncertainty remains explicit; a synthetic body establishes no publisher authority.",
+    "Final scientific-result relations and exactOLD impact seed require their final positive tests."
+  ],
+  "original_manifests": [
+    {
+      "path": "evidence/final/source-freeze-b7c.json",
+      "sha256": "e6db49a3811eac74c02db2188b1295fa07efdad16c547d34562653f586c4b475"
+    },
+    {
+      "path": "evidence/final/source-freeze-ad9.json",
+      "sha256": "2867afede8054cd5b977893a2f8091f7950acc1b85b14d9730e2ea67a4a7b879"
+    }
+  ],
+  "required_final_evidence": [
+    "evidence/final/full-suite.json",
+    "evidence/final/state-paired-impact-final.json"
+  ],
+  "reviewed": true,
+  "reviewed_scope": "Original retained workload completion, exact numerical/source-use identities, canonical reread, compact acceptance and complete source-state projection. Final adoption covers structurally reviewed no-result-relation/no-impact paths with the unchanged worker, actual final representative routes and full regression.",
+  "root_decision": {
+    "status": "accepted_scoped_functional_evidence",
+    "reviewer": "root",
+    "decision": "Accepted only the declared structural and functional relevance after exact source-delta and native-report hash review. Final f3 full suite passed3245 with7exactoptional skips. Native measurements retain their original source/status; no timing,RSS,physical-footprint,SLA,wire,scientific authority or fresh scale execution is transferred."
+  },
+  "sample_counts": {
+    "W01-small": 6,
+    "W02-ports-10": 6,
+    "W02-ports-3": 6,
+    "W03-sources-1": 6,
+    "W03-sources-10": 6,
+    "W03-sources-100": 6,
+    "W03-sources-1000": 6,
+    "W03-sources-4000": 6,
+    "W03-sources-50": 6,
+    "W04-observations-100000": 6,
+    "W04-observations-1000000-array-produced": 1,
+    "W04-observations-15000": 6
+  },
+  "schema": "stratbox.wave-iv-retained-scale-structural-review/1",
+  "source_commit": "b1c0488c908fc905f39d6b5f396d52760c13b99a",
+  "source_manifest": {
+    "path": "evidence/final/source-freeze.json",
+    "sha256": "6045d7e14011d445fa8d91e6a8be817a5521728165a64d7f7d3e9061dde99633"
+  },
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "status": "passed",
+  "successful_native_samples": 67,
+  "reviewer": "root"
+}

@@ -1,17 +1,17 @@
 {
-  "collected_nodes": 3193,
-  "executed_nodes": 3193,
+  "collected_nodes": 3252,
+  "executed_nodes": 3252,
   "inputs_sha256": {
-    "/workspace/scratch/1d0fc95812a6/final-functional-pytest.log": "e72239363b4a68d6782247ca78c8b4f254623db53fccfdfaaec3ad857af864f1",
-    "/workspace/scratch/1d0fc95812a6/final-functional-pytest.xml": "043b57cdeb5447910c26ac807bcc45f97a02ba4bfb7a162d83e8cbd39892c847",
-    "_mw/epochs-001-strategy-box-development/work/release-0-32/wave-iv/evidence/final/collected.log": "db1af6d21b129776d8383bdb419374fdf85787a6331c600436eb5650a42a2bff"
+    "/workspace/scratch/1d0fc95812a6/final-q42-impact-collected.txt": "b83f652560100d03ed0b17ed3491e82149c1d8c351664a7668268caf4daf693c",
+    "/workspace/scratch/1d0fc95812a6/final-q42-impact-pytest.log": "1d4038b3c99371eccbae7674b41502c65dc988090b16a0c8828c5af0df6385ff",
+    "/workspace/scratch/1d0fc95812a6/final-q42-impact-pytest.xml": "cba820397c5d9929fe302d27d877425440c60fb9b34f44bd343afc224c0921b0"
   },
   "limits": [
     "Optional real SORS fixtures remain unexecuted; their skip outcomes are retained exactly.",
     "A full passing offline regression establishes implemented fixture scope, not unavailable historical publisher science or an operational notebook SLA."
   ],
   "outcomes": {
-    "passed": 3186,
+    "passed": 3245,
     "skipped": 7
   },
   "problems": [],
@@ -25,9 +25,9 @@
     "tests/performance/cbr_sors_restoration/test_real_performance.py::test_strict_target_budget[100-1800]",
     "tests/performance/cbr_sors_restoration/test_real_performance.py::test_strict_target_budget[1000-10800]"
   ],
-  "source_after_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
-  "source_before_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
-  "source_commit_at_freeze": "880873cd0da1b7d8f0c6161dc035432a84e36f2d",
-  "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "source_after_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "source_before_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "source_commit_at_freeze": "b1c0488c908fc905f39d6b5f396d52760c13b99a",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
   "status": "passed"
 }

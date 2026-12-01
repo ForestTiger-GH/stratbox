@@ -1,0 +1,187 @@
+{
+  "build_identity": "stratbox:0.32.0:ac4c59bed35401788041eb18fdd75ab89bf1bed6c29bb3d3ab6cafe41d85a118",
+  "checks": {
+    "actual_canonical_group_has_4000_declared_links": true,
+    "all_normalized_rows_rolled_back": true,
+    "canonical_checkpoint_unchanged": true,
+    "canonical_exact_body_and_record_retained": true,
+    "canonical_projection_charge_retained": true,
+    "canonical_tail_cursor_ack_and_obligation_unchanged": true,
+    "checkpoint_cursor_absent": true,
+    "consumer_ack_remains_zero": true,
+    "harness_unchanged": true,
+    "logical_usage_rolled_back": true,
+    "no_scientific_authority_minted": true,
+    "previous_bound_owner_restored": true,
+    "projection_capacity_cut_unchanged": true,
+    "record_ceiling_below_group_charge": true,
+    "source_unchanged": true,
+    "typed_records_quota": true,
+    "unacknowledged_obligation_protects_pruning": true
+  },
+  "development_harness_attempts": 1,
+  "measured_iterations": 1,
+  "observations": {
+    "accepted_use": {
+      "accepted_value_id": "q35-4000",
+      "stream_id": "4e2ee41180164bda9ed19dba499da767",
+      "value_identity": "ea2ab616245fb6589c23d4aea6c24e38e0bc7a6e2c5b6f75ba83b15ff348537a"
+    },
+    "canonical_accepted_count": 1,
+    "canonical_after": {
+      "accepted_uses": 1,
+      "consumers": {
+        "source-state": 0
+      },
+      "pending_projection_bytes": 5442523,
+      "pending_projection_records": 12001,
+      "projection_backlog": 1,
+      "projection_charges": [
+        [
+          1,
+          12001,
+          5442523
+        ]
+      ],
+      "retained_after": 0,
+      "tail": 1
+    },
+    "canonical_before": {
+      "accepted_uses": 1,
+      "consumers": {
+        "source-state": 0
+      },
+      "pending_projection_bytes": 5442523,
+      "pending_projection_records": 12001,
+      "projection_backlog": 1,
+      "projection_charges": [
+        [
+          1,
+          12001,
+          5442523
+        ]
+      ],
+      "retained_after": 0,
+      "tail": 1
+    },
+    "capacity_after": {
+      "applied_through": 0,
+      "checkpoint_bytes": 4096,
+      "checkpoint_records": 1,
+      "generation": 0,
+      "hot_bytes": 0,
+      "hot_records": 0,
+      "max_bytes": 536870912,
+      "max_record_bytes": 4096,
+      "max_records": 12000,
+      "stream_id": "4e2ee41180164bda9ed19dba499da767"
+    },
+    "capacity_before": {
+      "applied_through": 0,
+      "checkpoint_bytes": 4096,
+      "checkpoint_records": 1,
+      "generation": 0,
+      "hot_bytes": 0,
+      "hot_records": 0,
+      "max_bytes": 536870912,
+      "max_record_bytes": 4096,
+      "max_records": 12000,
+      "stream_id": "4e2ee41180164bda9ed19dba499da767"
+    },
+    "configured_max_records": 12000,
+    "estimated_group_charge": {
+      "bytes": 5442523,
+      "max_record_bytes": 1853,
+      "records": 12001
+    },
+    "fact_sequence": 1,
+    "failure": {
+      "code": "source_state.capacity_exhausted",
+      "context": {
+        "current": 12000,
+        "dimension": "records",
+        "limit": 12000,
+        "projected": 12001,
+        "required": 1
+      },
+      "dimension": "records",
+      "type": "SourceStateCapacityExceeded"
+    },
+    "prune_refusal": "journal.consumer_lagging",
+    "rows_after": {
+      "current_pointers": 0,
+      "observations": 0,
+      "projection_meta": 0,
+      "representation_index": 0,
+      "result_index": 0,
+      "source_coordinates": 0,
+      "source_links": 0
+    },
+    "rows_before": {
+      "current_pointers": 0,
+      "observations": 0,
+      "projection_meta": 0,
+      "representation_index": 0,
+      "result_index": 0,
+      "source_coordinates": 0,
+      "source_links": 0
+    },
+    "source_use_count": 4000,
+    "usage_after": {
+      "archive_bytes": 0,
+      "archive_records": 0,
+      "free_pages": 0,
+      "hot_bytes": 0,
+      "hot_records": 0,
+      "logical_rows": {
+        "current_pointers": 0,
+        "observations": 0,
+        "representation_index": 0,
+        "result_index": 0,
+        "source_coordinates": 0,
+        "source_links": 0
+      },
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_hot_bytes": 536870912,
+      "max_hot_records": 12000,
+      "physical_bytes": {
+        "database": 8192,
+        "shm": 32768,
+        "wal": 13060432
+      }
+    },
+    "usage_before": {
+      "archive_bytes": 0,
+      "archive_records": 0,
+      "free_pages": 0,
+      "hot_bytes": 0,
+      "hot_records": 0,
+      "logical_rows": {
+        "current_pointers": 0,
+        "observations": 0,
+        "representation_index": 0,
+        "result_index": 0,
+        "source_coordinates": 0,
+        "source_links": 0
+      },
+      "max_archive_bytes": 4294967296,
+      "max_archive_records": 10000000,
+      "max_hot_bytes": 536870912,
+      "max_hot_records": 12000,
+      "physical_bytes": {
+        "database": 8192,
+        "shm": 32768,
+        "wal": 251352
+      }
+    }
+  },
+  "python": "3.12.14",
+  "schema": "stratbox.wave-iv-projection-quota-probe/1",
+  "scope": "One actual 4,000-use canonical trusted-writer group, committed with adequate reserved projection capacity, then replayed into a below-charge SQLiteSourceState destination. Failed SQL rollback may retain physical WAL/free-page allocation; logical rows/counters/cursor/ACK are the atomicity contract. No publisher science or performance distribution.",
+  "script_sha256": "24d95761cf5ae5ad6d82fc1ad10ffd6b529596230f6e8972e464093df2f87ea7",
+  "source_after_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "status": "passed",
+  "timing_distribution": false
+}

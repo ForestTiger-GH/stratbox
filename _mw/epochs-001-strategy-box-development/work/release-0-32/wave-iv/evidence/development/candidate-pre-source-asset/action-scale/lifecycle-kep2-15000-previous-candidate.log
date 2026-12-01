@@ -1,0 +1,7 @@
+Started source identity: be7bb157520ed51ab418c83af7cdd7f89275f3ed161d0183da71d80dbe9e777a
+Case: kep2; requested rows: 15000
+Terminal trace:
+  main()
+  assert source_identity() == identity, "Source changed during measurement; rerun after freeze"
+AssertionError: Source changed during measurement; rerun after freeze
+All case assertions completed before this final source check. Timings and raw case return values were not recoverable.

@@ -1,0 +1,7 @@
+Started source identity: be7bb157520ed51ab418c83af7cdd7f89275f3ed161d0183da71d80dbe9e777a
+Case: map; requested members: 10000
+Exact emitted progress_member milestones: 0,1000,2000,3000,4000,5000,6000,7000,8000,9000
+Run remains active; final assertions pending.
+Run completed all 10000-member case assertions. Terminal error only:
+AssertionError: Source changed during measurement; rerun after freeze
+Timing/size locals and exact end digest were not recoverable; post-exit source digest is recorded separately.

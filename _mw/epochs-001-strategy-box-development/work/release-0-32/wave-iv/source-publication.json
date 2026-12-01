@@ -3,7 +3,7 @@
   "method": "connected GitHub Git objects API",
   "baseline": "d3a93f1b044663dcdf44feeca49b724e56ee565f",
   "branch": "main",
-  "source_sha256": "f257192ba1abc2be85f515adc4f26bcdcbde99101e567a0eb402d8de368d30d2",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
   "mappings": [
     {
       "local": "f988476b0d68f96e91171960a0fbbdfcc445b4af",
@@ -29,10 +29,23 @@
       "local": "d7a5a5554df0b98a20673f3611d55bcea54d8aa8",
       "remote": "0be500ac84ab0b456b49dc0b20c0c3e67cb44c2c",
       "tree": "9822d5dcc3935660e7666a7ac6741f90a4bf9ce5"
+    },
+    {
+      "local": "b1c0488c908fc905f39d6b5f396d52760c13b99a",
+      "remote": "cd1704866d4f1fbec3d50e1b4e68fa7b008f26f5",
+      "tree": "aefe413e48838038fb36eac6453fa003b57b770b"
     }
   ],
-  "expected_head": "0e76e7bf537e5450f90d357baf3c207d8bd99e4e",
-  "published_head": "0be500ac84ab0b456b49dc0b20c0c3e67cb44c2c",
+  "expected_head": "0be500ac84ab0b456b49dc0b20c0c3e67cb44c2c",
+  "published_head": "cd1704866d4f1fbec3d50e1b4e68fa7b008f26f5",
   "tree_equivalence_verified": true,
-  "note": "The connected API recreated source commits with identical trees and messages. Commit metadata produces different SHAs. Main advanced without force under exact previous-head leases. Qualified source, tests and package bytes are unchanged."
+  "note": "The connected API recreated source commits with identical trees and messages. Commit metadata produces different SHAs. Main advanced without force under exact previous-head leases. Qualified source, tests and package bytes are unchanged.",
+  "evidence_checkpoints": [
+    {
+      "local": "16807b8352188230ac4df021a0f7559fd09e73c5",
+      "remote": "08d4e60cc3646c06028dddbf0268bf0381a6d3d1",
+      "tree": "c2e833b215bf1d858a973da1650bdaf36ceb8495",
+      "scope": "Work-only checkpoint, actual native paired capture HEAD; executable source remains b1c0488c/f3bee8d7."
+    }
+  ]
 }

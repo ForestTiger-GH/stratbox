@@ -1,0 +1,708 @@
+{
+  "artifact": "lifecycle_recovery",
+  "assembly_helper_sha256": "743dd6fc677a74eab0c6315d73c14254a61c90ac00d7acc60f690a41c80e9fe6",
+  "limitations": [
+    "Only the root-approved functional and structural relevance is adopted; original native source/build identities and outcomes remain unchanged.",
+    "No old elapsed timing, RSS/allocation, physical SQLite/object footprint, final-build scale execution or SLA is transferred.",
+    "Fresh final Q42/OLD-impact branches rely on the final full regression, not on old generic storage captures.",
+    "The final scientific-result relation owner is changed; no identical physical footprint or new-relation scale recovery claim is inferred."
+  ],
+  "measurement": true,
+  "measurement_scope": "historical_native_workload_structural_support_only",
+  "native_reports": [
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/source-freeze-b7c.json",
+      "sha256": "e6db49a3811eac74c02db2188b1295fa07efdad16c547d34562653f586c4b475"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/source-freeze-f3bee8d.json",
+      "sha256": "6045d7e14011d445fa8d91e6a8be817a5521728165a64d7f7d3e9061dde99633"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/source-freeze-f257.json",
+      "sha256": "92ffe332cef047dfa614c53fd14f7116a799b9f3a22f0c197a1eae52b0a06775"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/unchanged-components-adoption-smoke.json",
+      "sha256": "9b85e087ff6eea93c930d2addf201d37f4af2eb959e1e5597cd7ab02ba198e03"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/unchanged-components-adoption-smoke.py",
+      "sha256": "273bc712ba5d833a0a828928460843eb36d71090055a0835750b032a24c4ace0"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/captures-b7c/lifecycle-algorithms.json",
+      "sha256": "54b20d4694d77fa06c569e13c16d3e4ab99a632bd4ace59cbdfe5a3bac65c329"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-1-00.json",
+      "sha256": "ed05237236cc240a1776fff4e6b6859a626143a3ae46b371d54337c9d9f8ef68"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-1-01.json",
+      "sha256": "81173b83396f925d5f18154db6ea20a2cf56f82ac02a99aa4be1cd1cfe313a22"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-1-02.json",
+      "sha256": "050e207fee8ffb0051c4f94cd3fd53116496a30b8301b28ffbfce82669f218a9"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-1-03.json",
+      "sha256": "d528bc1238ef4479f1afe9216c4649b8b939139c8020dc1a55ae4fd93664431e"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-1-04.json",
+      "sha256": "62a9f9a8748a0bc33a36410e391c55839c33b18f2de126c24d2e9552946e69a0"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-1-05.json",
+      "sha256": "23027abebf6023b3010527024703083ffec1b09492c1c02f68ff24d1800c7900"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-100-00.json",
+      "sha256": "19eab2037ffe98003a4218513964606b7938b88e8c16112c2ecc44796fed7a41"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-100-01.json",
+      "sha256": "fab13716ee06318fef4dc217674ec1bedab9e5c12038db6a523a63a2e55a5317"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-100-02.json",
+      "sha256": "30f1480a7940d1656aa8f2a4ee731027fdc2e7233b02c7985d987a7bb6a44f18"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-100-03.json",
+      "sha256": "80ae102d81e21af128622db87a76949db2f46a6735fe6cf9c7341c29ccc81634"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-100-04.json",
+      "sha256": "8818198790145e071b884f5ca601c3b3a53a5b6afd0e5d3d3504ef1d3aab4902"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-100-05.json",
+      "sha256": "3cc25c28230fd3444a9275121fb029e9ac3f4e1b625f526c052964710c395875"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-1000-00.json",
+      "sha256": "42b67f3f4477fd9802e2839a41a836c14372b264fb93dbc698762efb6f04408b"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-1000-01.json",
+      "sha256": "868c09e5039ce2b2cba8dbcad778fecfedbbb3fb333b83525162acd167735572"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-1000-02.json",
+      "sha256": "2a830d7d6fe1824a9664162d2dc4ab24e49ac4e8f2eba49422ffe87fcb030496"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-1000-03.json",
+      "sha256": "a366acafd624e41b0113e17d0d3fe1220f6dfd78f949d645a027e48447e97156"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-1000-04.json",
+      "sha256": "600516c25efbc2200faf669c1e927b471e3aeb8e28d9789909b0ac24c4d7eaf0"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-1000-05.json",
+      "sha256": "fc5f4ce283dd7c01fb0b485aa1f37090eddb53f666635a0849635f53ba35c8f3"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-10000-00.json",
+      "sha256": "9e9381238a408f413baf668a0e3e0b5e4cc3bc6fda95dd105a378669f941451a"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-10000-01.json",
+      "sha256": "7c1ac1e95536bd51c970fa7e14412531a01498a8dac8a3a18a9962a9745a95de"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-10000-02.json",
+      "sha256": "3beee345f57befe4520fda3cea56bf5bbded4c08bfe0cebeeb3680063d21ca20"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-10000-03.json",
+      "sha256": "50e85fb5e48d421fa48677ba97193604e9b3c39f5699b57656cff6b84353e4e6"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-10000-04.json",
+      "sha256": "9a47c624f6e05047823eab111b4bc4394c5b42d26b9f0d4ec1ab9d430112d239"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar-10000-05.json",
+      "sha256": "e0d657840727e61e357147fd4242c4eaa82f0faf9358f37e26ce4cee565f8147"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar_dense_exceptions-10000-00.json",
+      "sha256": "4c3166599c212e72dff9fd0103cfe120040abd22a368148cd330f8f0bad9b945"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar_dense_exceptions-10000-01.json",
+      "sha256": "23bc759737b747c4f77a08b0996a90277aa07d81fde3ed88a81c7f4c5c09bd45"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar_dense_exceptions-10000-02.json",
+      "sha256": "31bac9debd4cb84fe82d21b766e4259fd338dfad768c4e62056da4884f99973e"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar_dense_exceptions-10000-03.json",
+      "sha256": "d6e66d4fd18ecf0d0c70ee26de540e0981be30df3d87106e9001eda849b29394"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar_dense_exceptions-10000-04.json",
+      "sha256": "cdcf94a86dc8b196991fd1ac714ac18326bd7f75ec9731681716289476aab72d"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/calendar_dense_exceptions-10000-05.json",
+      "sha256": "a199cb9490e9ded14569d7bc2c6f9de0b2b1e46152a79b56de0fd12f48be7fec"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/coverage-15000-00.json",
+      "sha256": "2501ab09c68c0dea982fc2a9f3e8195e2a62ab2cbbbcdca61ae619467dc04d67"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/coverage-15000-01.json",
+      "sha256": "4c76d6669d6bf5c7b4de70cae1eaf90832a3dd17b29d958b044dae01327b9724"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/coverage-15000-02.json",
+      "sha256": "11f1d0e78026a35db27525a89023185909bf1f1116b3fdae332526b179b02748"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/coverage-15000-03.json",
+      "sha256": "365e44d599194b979b06d8649c55f39d6a2b15def32104d92de895af3f4e703d"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/coverage-15000-04.json",
+      "sha256": "bbc832271b91989146a33ef79e25fe77837473531488db93d1c1d944bd920cf4"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/coverage-15000-05.json",
+      "sha256": "0b24f587b44c8d6d2e86c943839d9837e97c27185af1d7f7081f7bf7426c17c4"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/coverage-100000-00.json",
+      "sha256": "d6389d0c62da77d135757917c544ada22b5a7ba9164a9eeb97006fad6db3e7eb"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/coverage-100000-01.json",
+      "sha256": "5420648f19011617408cb1ef2ccc0dd573c1c15734c97dc187ebb85cfd4b6253"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/coverage-100000-02.json",
+      "sha256": "6d72d9e7c417dfcc65a278e5f8e90523267f350687f7d6c722cfb94df121385b"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/coverage-100000-03.json",
+      "sha256": "f81d6fc6137347c89c0f4b280201343c03fd86c76905d316081f7ccb9b295ac0"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/coverage-100000-04.json",
+      "sha256": "df0270b680c0953240eef06600874650c831308bd96448bd60ab538a9401f57b"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/lifecycle-algorithms-samples/coverage-100000-05.json",
+      "sha256": "63ba8772c434ba5b43470d4d404dde7d59947a94539d9fad9b7df38407cbfe57"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/capture-manifest.json",
+      "sha256": "0a9cb9b47196fadff5259c9dda57e13e001e713a8b97f36732e8fda426422d05"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/lifecycle-basis-50-trace-frontier-final.json",
+      "sha256": "98684f2a12db9aefba328a3e0fb546c27463bb4be8a7cc1bca993b497ff41072"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/lifecycle-evidence-frontier-final.json",
+      "sha256": "72bd32d658ff99daf01400a545202e33dcb74d624255c2f3a1de482d7f64c8c1"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/lifecycle-evidence-frontier-reviewed-summary.json",
+      "sha256": "138ef3b0e6ef9509dd63f5ad83e267738935cb1fe4cc2a888b27e9a6f98a405d"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/p11-current-reverse-frontier-final.json",
+      "sha256": "3760a98033ffb92a2dd4735950d1de5d6bb06cb3cace298d60d2af855200060b"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/basis-1.json",
+      "sha256": "c17281eacdd6bcc1da6bd646c2595b33033a3ec69f5f6fb2d6c6bc6738050952"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/basis-1000.json",
+      "sha256": "e84143ea68872fdbf86623c42b4b7243c0dbbfda74105f20d2ae5ad173b577f5"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/basis-4000.json",
+      "sha256": "c818b612e0345c00428fcf23af0405dce05c8bd730e94667e69b567d1751a631"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/basis-50.json",
+      "sha256": "0f6cafe27935f6640866147263eab7b0e74322bf706a2a158435dd27be32cbac"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/cold-1000.json",
+      "sha256": "0fc010da90186cb6b4bb31e3a24d2e0c0b7faddb6fbcc46a6f50482e620dd902"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/cold-10000.json",
+      "sha256": "d3d36cf4d2ceec6cc939eb313777b9cfd2d9cfed12a46c46e457b06d8e3084ed"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/cycles-120.json",
+      "sha256": "b2b131f38fae7e6abaa92791d9c70db38983361aa7d8c8594d49ccdb0428cb62"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/depth-10.json",
+      "sha256": "9d4228fec022cc01ee5e877983fdd82b7329ce4a11b656218f98d08db7765abb"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/depth-100.json",
+      "sha256": "4860f3cd3750466c539c5537045b399b93120afc8ef1981851d3cc0d6a9569bd"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/depth-1000.json",
+      "sha256": "fc7632e708bf5126592fbdca691020358b3712e0d855a227f35fbaf6b7770b0b"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/diamond-4.json",
+      "sha256": "e7274e3c7dfcfd90f8ed53fab60a760180909ce03d25f9788074c190f51bd804"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/fanout-100.json",
+      "sha256": "c76618c0351979990d7272675ece00976868081cfe69bf2cbab5d445608068ca"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/fanout-1000.json",
+      "sha256": "3acad8ac6059b0d3854c7baa48e99120c72e501103737c41b68a943ca3fdda3e"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/fanout-10000.json",
+      "sha256": "c8be2d14cfb2b591f1f4aa0f0b368a61bea60ef28ac9a86eef6fdcd1826feff9"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/storage-scale-b7c/samples/quota-recovery-1.json",
+      "sha256": "374882109c9db7d3ba8d6d52202afd2cd15b5f0fbb3f00cc3c9dbe0da4add17e"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/source-frontier-stress/manifest.json",
+      "sha256": "e8f162afe14c8196fe519581886e406fb2dbee25573f4dd2ee33b15503344063"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/source-frontier-stress/default-4m-probe.py",
+      "sha256": "105ea98be376130847600aaabc49668c418634c224304486e4bce1595e45cc3f"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/source-frontier-stress/default-4m-report.json",
+      "sha256": "63090e86a083c79e745a9de33a7f3906cfcc0231dd457e7896846a6fb3d4bca2"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/source-frontier-stress/explicit-32m-reconstruction-probe.py",
+      "sha256": "0fde1b01d12f8cbe403737229246a81f8f1476686347f0bc922d650c3af3d2fc"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/source-frontier-stress/explicit-32m-reconstruction-report.json",
+      "sha256": "80f6c028c66a1a479833d837412d7ab3f3ab8f4ffd2f167598c8a7ab8790144a"
+    },
+    {
+      "native_kind": "reviewed_exact_native_support",
+      "path": "evidence/final/full-suite.json",
+      "sha256": "dae85cbc4b3d0f88e5523d97cef049e97239657e714e3d0f8d52114b155e214a"
+    },
+    {
+      "native_kind": "reviewed_component_scope",
+      "path": "evidence/final/unchanged-components-final-scope-review.json",
+      "sha256": "151d949954df65a8038dd4e7421a739068d7f94fce2aafc80cb7a6dee78cb890",
+      "validated_native_identity": {
+        "algorithm": "root_reviewed_component_functional_support",
+        "approved_review_sha256": "151d949954df65a8038dd4e7421a739068d7f94fce2aafc80cb7a6dee78cb890",
+        "component": "legacy_currentness_recovery_and_source_frontier",
+        "not_transferred": [
+          "Old currentness/proof-byte threshold as a newly measured final limit",
+          "P11 cold/warm latency or SQLite VM timing",
+          "120 final-source cycle execution",
+          "Final relation-component performance, RSS or SLA"
+        ],
+        "original_identity": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
+        "scope": "The old captures remain evidence of their exact prior-source workloads and provide scoped structural support together with final-source compatibility checks. Root may admit only the identified no-result-relation functional assertions, not a fresh execution claim.",
+        "supporting_reports": [
+          {
+            "path": "evidence/final/source-freeze-b7c.json",
+            "sha256": "e6db49a3811eac74c02db2188b1295fa07efdad16c547d34562653f586c4b475"
+          },
+          {
+            "path": "evidence/final/source-freeze-f3bee8d.json",
+            "sha256": "6045d7e14011d445fa8d91e6a8be817a5521728165a64d7f7d3e9061dde99633"
+          },
+          {
+            "path": "evidence/final/source-freeze-f257.json",
+            "sha256": "92ffe332cef047dfa614c53fd14f7116a799b9f3a22f0c197a1eae52b0a06775"
+          },
+          {
+            "path": "evidence/final/unchanged-components-adoption-smoke.json",
+            "sha256": "9b85e087ff6eea93c930d2addf201d37f4af2eb959e1e5597cd7ab02ba198e03"
+          },
+          {
+            "path": "evidence/final/unchanged-components-adoption-smoke.py",
+            "sha256": "273bc712ba5d833a0a828928460843eb36d71090055a0835750b032a24c4ace0"
+          },
+          {
+            "path": "evidence/final/captures-b7c/lifecycle-algorithms.json",
+            "sha256": "54b20d4694d77fa06c569e13c16d3e4ab99a632bd4ace59cbdfe5a3bac65c329"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-1-00.json",
+            "sha256": "ed05237236cc240a1776fff4e6b6859a626143a3ae46b371d54337c9d9f8ef68"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-1-01.json",
+            "sha256": "81173b83396f925d5f18154db6ea20a2cf56f82ac02a99aa4be1cd1cfe313a22"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-1-02.json",
+            "sha256": "050e207fee8ffb0051c4f94cd3fd53116496a30b8301b28ffbfce82669f218a9"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-1-03.json",
+            "sha256": "d528bc1238ef4479f1afe9216c4649b8b939139c8020dc1a55ae4fd93664431e"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-1-04.json",
+            "sha256": "62a9f9a8748a0bc33a36410e391c55839c33b18f2de126c24d2e9552946e69a0"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-1-05.json",
+            "sha256": "23027abebf6023b3010527024703083ffec1b09492c1c02f68ff24d1800c7900"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-100-00.json",
+            "sha256": "19eab2037ffe98003a4218513964606b7938b88e8c16112c2ecc44796fed7a41"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-100-01.json",
+            "sha256": "fab13716ee06318fef4dc217674ec1bedab9e5c12038db6a523a63a2e55a5317"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-100-02.json",
+            "sha256": "30f1480a7940d1656aa8f2a4ee731027fdc2e7233b02c7985d987a7bb6a44f18"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-100-03.json",
+            "sha256": "80ae102d81e21af128622db87a76949db2f46a6735fe6cf9c7341c29ccc81634"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-100-04.json",
+            "sha256": "8818198790145e071b884f5ca601c3b3a53a5b6afd0e5d3d3504ef1d3aab4902"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-100-05.json",
+            "sha256": "3cc25c28230fd3444a9275121fb029e9ac3f4e1b625f526c052964710c395875"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-1000-00.json",
+            "sha256": "42b67f3f4477fd9802e2839a41a836c14372b264fb93dbc698762efb6f04408b"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-1000-01.json",
+            "sha256": "868c09e5039ce2b2cba8dbcad778fecfedbbb3fb333b83525162acd167735572"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-1000-02.json",
+            "sha256": "2a830d7d6fe1824a9664162d2dc4ab24e49ac4e8f2eba49422ffe87fcb030496"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-1000-03.json",
+            "sha256": "a366acafd624e41b0113e17d0d3fe1220f6dfd78f949d645a027e48447e97156"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-1000-04.json",
+            "sha256": "600516c25efbc2200faf669c1e927b471e3aeb8e28d9789909b0ac24c4d7eaf0"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-1000-05.json",
+            "sha256": "fc5f4ce283dd7c01fb0b485aa1f37090eddb53f666635a0849635f53ba35c8f3"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-10000-00.json",
+            "sha256": "9e9381238a408f413baf668a0e3e0b5e4cc3bc6fda95dd105a378669f941451a"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-10000-01.json",
+            "sha256": "7c1ac1e95536bd51c970fa7e14412531a01498a8dac8a3a18a9962a9745a95de"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-10000-02.json",
+            "sha256": "3beee345f57befe4520fda3cea56bf5bbded4c08bfe0cebeeb3680063d21ca20"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-10000-03.json",
+            "sha256": "50e85fb5e48d421fa48677ba97193604e9b3c39f5699b57656cff6b84353e4e6"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-10000-04.json",
+            "sha256": "9a47c624f6e05047823eab111b4bc4394c5b42d26b9f0d4ec1ab9d430112d239"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar-10000-05.json",
+            "sha256": "e0d657840727e61e357147fd4242c4eaa82f0faf9358f37e26ce4cee565f8147"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar_dense_exceptions-10000-00.json",
+            "sha256": "4c3166599c212e72dff9fd0103cfe120040abd22a368148cd330f8f0bad9b945"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar_dense_exceptions-10000-01.json",
+            "sha256": "23bc759737b747c4f77a08b0996a90277aa07d81fde3ed88a81c7f4c5c09bd45"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar_dense_exceptions-10000-02.json",
+            "sha256": "31bac9debd4cb84fe82d21b766e4259fd338dfad768c4e62056da4884f99973e"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar_dense_exceptions-10000-03.json",
+            "sha256": "d6e66d4fd18ecf0d0c70ee26de540e0981be30df3d87106e9001eda849b29394"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar_dense_exceptions-10000-04.json",
+            "sha256": "cdcf94a86dc8b196991fd1ac714ac18326bd7f75ec9731681716289476aab72d"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/calendar_dense_exceptions-10000-05.json",
+            "sha256": "a199cb9490e9ded14569d7bc2c6f9de0b2b1e46152a79b56de0fd12f48be7fec"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/coverage-15000-00.json",
+            "sha256": "2501ab09c68c0dea982fc2a9f3e8195e2a62ab2cbbbcdca61ae619467dc04d67"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/coverage-15000-01.json",
+            "sha256": "4c76d6669d6bf5c7b4de70cae1eaf90832a3dd17b29d958b044dae01327b9724"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/coverage-15000-02.json",
+            "sha256": "11f1d0e78026a35db27525a89023185909bf1f1116b3fdae332526b179b02748"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/coverage-15000-03.json",
+            "sha256": "365e44d599194b979b06d8649c55f39d6a2b15def32104d92de895af3f4e703d"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/coverage-15000-04.json",
+            "sha256": "bbc832271b91989146a33ef79e25fe77837473531488db93d1c1d944bd920cf4"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/coverage-15000-05.json",
+            "sha256": "0b24f587b44c8d6d2e86c943839d9837e97c27185af1d7f7081f7bf7426c17c4"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/coverage-100000-00.json",
+            "sha256": "d6389d0c62da77d135757917c544ada22b5a7ba9164a9eeb97006fad6db3e7eb"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/coverage-100000-01.json",
+            "sha256": "5420648f19011617408cb1ef2ccc0dd573c1c15734c97dc187ebb85cfd4b6253"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/coverage-100000-02.json",
+            "sha256": "6d72d9e7c417dfcc65a278e5f8e90523267f350687f7d6c722cfb94df121385b"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/coverage-100000-03.json",
+            "sha256": "f81d6fc6137347c89c0f4b280201343c03fd86c76905d316081f7ccb9b295ac0"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/coverage-100000-04.json",
+            "sha256": "df0270b680c0953240eef06600874650c831308bd96448bd60ab538a9401f57b"
+          },
+          {
+            "path": "evidence/final/lifecycle-algorithms-samples/coverage-100000-05.json",
+            "sha256": "63ba8772c434ba5b43470d4d404dde7d59947a94539d9fad9b7df38407cbfe57"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/capture-manifest.json",
+            "sha256": "0a9cb9b47196fadff5259c9dda57e13e001e713a8b97f36732e8fda426422d05"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/lifecycle-basis-50-trace-frontier-final.json",
+            "sha256": "98684f2a12db9aefba328a3e0fb546c27463bb4be8a7cc1bca993b497ff41072"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/lifecycle-evidence-frontier-final.json",
+            "sha256": "72bd32d658ff99daf01400a545202e33dcb74d624255c2f3a1de482d7f64c8c1"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/lifecycle-evidence-frontier-reviewed-summary.json",
+            "sha256": "138ef3b0e6ef9509dd63f5ad83e267738935cb1fe4cc2a888b27e9a6f98a405d"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/p11-current-reverse-frontier-final.json",
+            "sha256": "3760a98033ffb92a2dd4735950d1de5d6bb06cb3cace298d60d2af855200060b"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/basis-1.json",
+            "sha256": "c17281eacdd6bcc1da6bd646c2595b33033a3ec69f5f6fb2d6c6bc6738050952"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/basis-1000.json",
+            "sha256": "e84143ea68872fdbf86623c42b4b7243c0dbbfda74105f20d2ae5ad173b577f5"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/basis-4000.json",
+            "sha256": "c818b612e0345c00428fcf23af0405dce05c8bd730e94667e69b567d1751a631"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/basis-50.json",
+            "sha256": "0f6cafe27935f6640866147263eab7b0e74322bf706a2a158435dd27be32cbac"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/cold-1000.json",
+            "sha256": "0fc010da90186cb6b4bb31e3a24d2e0c0b7faddb6fbcc46a6f50482e620dd902"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/cold-10000.json",
+            "sha256": "d3d36cf4d2ceec6cc939eb313777b9cfd2d9cfed12a46c46e457b06d8e3084ed"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/cycles-120.json",
+            "sha256": "b2b131f38fae7e6abaa92791d9c70db38983361aa7d8c8594d49ccdb0428cb62"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/depth-10.json",
+            "sha256": "9d4228fec022cc01ee5e877983fdd82b7329ce4a11b656218f98d08db7765abb"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/depth-100.json",
+            "sha256": "4860f3cd3750466c539c5537045b399b93120afc8ef1981851d3cc0d6a9569bd"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/depth-1000.json",
+            "sha256": "fc7632e708bf5126592fbdca691020358b3712e0d855a227f35fbaf6b7770b0b"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/diamond-4.json",
+            "sha256": "e7274e3c7dfcfd90f8ed53fab60a760180909ce03d25f9788074c190f51bd804"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/fanout-100.json",
+            "sha256": "c76618c0351979990d7272675ece00976868081cfe69bf2cbab5d445608068ca"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/fanout-1000.json",
+            "sha256": "3acad8ac6059b0d3854c7baa48e99120c72e501103737c41b68a943ca3fdda3e"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/fanout-10000.json",
+            "sha256": "c8be2d14cfb2b591f1f4aa0f0b368a61bea60ef28ac9a86eef6fdcd1826feff9"
+          },
+          {
+            "path": "evidence/final/storage-scale-b7c/samples/quota-recovery-1.json",
+            "sha256": "374882109c9db7d3ba8d6d52202afd2cd15b5f0fbb3f00cc3c9dbe0da4add17e"
+          },
+          {
+            "path": "evidence/final/source-frontier-stress/manifest.json",
+            "sha256": "e8f162afe14c8196fe519581886e406fb2dbee25573f4dd2ee33b15503344063"
+          },
+          {
+            "path": "evidence/final/source-frontier-stress/default-4m-probe.py",
+            "sha256": "105ea98be376130847600aaabc49668c418634c224304486e4bce1595e45cc3f"
+          },
+          {
+            "path": "evidence/final/source-frontier-stress/default-4m-report.json",
+            "sha256": "63090e86a083c79e745a9de33a7f3906cfcc0231dd457e7896846a6fb3d4bca2"
+          },
+          {
+            "path": "evidence/final/source-frontier-stress/explicit-32m-reconstruction-probe.py",
+            "sha256": "0fde1b01d12f8cbe403737229246a81f8f1476686347f0bc922d650c3af3d2fc"
+          },
+          {
+            "path": "evidence/final/source-frontier-stress/explicit-32m-reconstruction-report.json",
+            "sha256": "80f6c028c66a1a479833d837412d7ab3f3ab8f4ffd2f167598c8a7ab8790144a"
+          },
+          {
+            "path": "evidence/final/full-suite.json",
+            "sha256": "dae85cbc4b3d0f88e5523d97cef049e97239657e714e3d0f8d52114b155e214a"
+          }
+        ],
+        "target_identity": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+        "timing_memory_physical_storage_transfer": false,
+        "validation_helper_sha256": "a39a49226ccbad52f1ddd00a7a71dbe78eeb1d85611ba590168ea83c6d2e4667"
+      }
+    }
+  ],
+  "reviewed_claim": "Original lifecycle quota/atomicity/lost-ack/checkpoint/suffix assertions retain reviewed legacy-route functional relevance, supplemented by fresh predecessor quota/recovery checks and final frozen regression.",
+  "schema": "stratbox.wave-iv-qualified-artifact/1",
+  "source_manifest_sha256": "6045d7e14011d445fa8d91e6a8be817a5521728165a64d7f7d3e9061dde99633",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "status": "passed"
+}

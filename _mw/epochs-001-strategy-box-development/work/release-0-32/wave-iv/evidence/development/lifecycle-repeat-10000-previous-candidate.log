@@ -1,0 +1,24 @@
+Previous candidate measurement; final-source qualification is not established by this run.
+Invocation: python scripts/qualification_wave_iv_lifecycle.py --case structures --family repeat --members 10000 --output _mw/epochs-001-strategy-box-development/work/release-0-32/wave-iv/evidence/development/lifecycle-repeat-10000.json
+Loaded source identity: be7bb157520ed51ab418c83af7cdd7f89275f3ed161d0183da71d80dbe9e777a
+Source reopened during execution for public source-asset integration. The active process retains its loaded old source-equality assertion. Exact emitted progress lines follow:
+{"case": "structures", "phase": "starting", "source_identity": "be7bb157520ed51ab418c83af7cdd7f89275f3ed161d0183da71d80dbe9e777a"}
+{"progress_pass": 1000}
+{"progress_pass": 2000}
+{"progress_pass": 3000}
+{"progress_pass": 4000}
+{"progress_pass": 5000}
+{"progress_pass": 6000}
+{"progress_pass": 7000}
+{"progress_pass": 8000}
+{"progress_pass": 9000}
+{"progress_pass": 10000}
+Terminal output captured 2026-12-01T19:48:52.151Z; process exit_code=1.
+The structural qualifier returned before the loaded main source-equality assertion. The displayed source lines come from the subsequently edited file, while the exception belongs to the loaded old assertion. This is a source-change rejection, not a structural assertion failure, and it does not establish final-source qualification.
+Traceback (most recent call last):
+  File "/workspace/scratch/1d0fc95812a6/stratbox/scripts/qualification_wave_iv_lifecycle.py", line 349, in <module>
+    
+  File "/workspace/scratch/1d0fc95812a6/stratbox/scripts/qualification_wave_iv_lifecycle.py", line 335, in main
+    final_identity = source_identity()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Source changed during measurement; rerun after freeze

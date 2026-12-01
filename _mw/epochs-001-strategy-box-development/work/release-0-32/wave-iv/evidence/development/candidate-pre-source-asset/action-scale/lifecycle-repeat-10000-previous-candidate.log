@@ -1,0 +1,13 @@
+Previous candidate measurement; final-source qualification is not established by this run.
+Invocation: python scripts/qualification_wave_iv_lifecycle.py --case structures --family repeat --members 10000 --output _mw/epochs-001-strategy-box-development/work/release-0-32/wave-iv/evidence/development/lifecycle-repeat-10000.json
+Loaded source identity: be7bb157520ed51ab418c83af7cdd7f89275f3ed161d0183da71d80dbe9e777a
+Source reopened during execution for public source-asset integration. The active process retains its loaded old source-equality assertion. Exact emitted progress lines follow:
+{"case": "structures", "phase": "starting", "source_identity": "be7bb157520ed51ab418c83af7cdd7f89275f3ed161d0183da71d80dbe9e777a"}
+{"progress_pass": 1000}
+{"progress_pass": 2000}
+{"progress_pass": 3000}
+{"progress_pass": 4000}
+{"progress_pass": 5000}
+{"progress_pass": 6000}
+{"progress_pass": 7000}
+{"progress_pass": 8000}

@@ -1,10 +1,10 @@
 {
   "schema": "stratbox.wave-iv-final-component-evidence-review/1",
-  "status": "pending_root_review",
-  "prepared_at_utc": "2026-12-01T21:39:09.324619+00:00",
-  "source_sha256": "f257192ba1abc2be85f515adc4f26bcdcbde99101e567a0eb402d8de368d30d2",
-  "source_commit": "d7a5a5554df0b98a20673f3611d55bcea54d8aa8",
-  "build_identity": "stratbox:0.32.0:e5febae4c076e8a3e494653c38fc30a40ae33b7c2011151e22e14935a27a2e96",
+  "status": "passed",
+  "prepared_at_utc": "2026-12-01T21:43:44.131019+00:00",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "source_commit": "b1c0488c908fc905f39d6b5f396d52760c13b99a",
+  "build_identity": "stratbox:0.32.0:ac4c59bed35401788041eb18fdd75ab89bf1bed6c29bb3d3ab6cafe41d85a118",
   "original_source_sha256": "b7c606bb2b903b8e6c20a7668b89e335e7c9c487833b616f9228a8943af9101d",
   "original_source_commit": "d6935ed356b1b9b882dd04b506005bb38e32d2b8",
   "source_manifests": {
@@ -13,6 +13,10 @@
       "sha256": "e6db49a3811eac74c02db2188b1295fa07efdad16c547d34562653f586c4b475"
     },
     "final": {
+      "path": "source-freeze-f3bee8d.json",
+      "sha256": "6045d7e14011d445fa8d91e6a8be817a5521728165a64d7f7d3e9061dde99633"
+    },
+    "previous_final": {
       "path": "source-freeze-f257.json",
       "sha256": "92ffe332cef047dfa614c53fd14f7116a799b9f3a22f0c197a1eae52b0a06775"
     }
@@ -42,7 +46,7 @@
     },
     "src/stratbox/core/storage/evidence/lifecycle.py": {
       "original_sha256": "5297c0a8b03d27720109883a2e6158e47540160ed807507907388fc075b0cea2",
-      "final_sha256": "1f6ed0f3e73a39d3d995f7280ea7539862624ee356ffa7576665a6556661ef79"
+      "final_sha256": "c843a2ebf1b5072ce601ae5fb3429fdab26471021206981a84856a1e51281195"
     },
     "src/stratbox/core/storage/evidence/result_relations.py": {
       "original_sha256": null,
@@ -70,7 +74,7 @@
     },
     "tests/core_target/lifecycle/test_result_relations.py": {
       "original_sha256": null,
-      "final_sha256": "7b95383f46b6d3f20c3c67b0549ef579e70de221cf77ee0cdae48f3937bd13a2"
+      "final_sha256": "65a6818a0948a1e2368d091417c0e1eafdbe53623f861db97091b5f5a8cef49e"
     },
     "tests/core_target/lifecycle/test_supersession_machine_view.py": {
       "original_sha256": null,
@@ -96,7 +100,7 @@
   "storage_owner_hash_review": {
     "src/stratbox/core/storage/evidence/lifecycle.py": {
       "original_sha256": "5297c0a8b03d27720109883a2e6158e47540160ed807507907388fc075b0cea2",
-      "final_sha256": "1f6ed0f3e73a39d3d995f7280ea7539862624ee356ffa7576665a6556661ef79",
+      "final_sha256": "c843a2ebf1b5072ce601ae5fb3429fdab26471021206981a84856a1e51281195",
       "byte_identical": false
     },
     "src/stratbox/core/storage/evidence/result_relations.py": {
@@ -173,8 +177,8 @@
     },
     "LifecycleJournal.impact": {
       "original_ast_sha256": "265786402f7fbe18ac758d502beb23443a2d565703ab22eaa49aa7888f8fdc09",
-      "final_ast_sha256": "265786402f7fbe18ac758d502beb23443a2d565703ab22eaa49aa7888f8fdc09",
-      "same_function_ast": true
+      "final_ast_sha256": "88686ed6df947eaee45b3bc556d12b9dad8443329ab110cb4a4e282ca43ca8ec",
+      "same_function_ast": false
     },
     "LifecycleJournal._change_record": {
       "original_ast_sha256": "4951394488f65f93af8865d42957ae1fe203f4a76ecf06d4ba59f74e68c3732d",
@@ -276,7 +280,7 @@
       "quantity_derivation": 0,
       "scientific_result_witness": 0
     },
-    "scope": "Small final-source functional adoption only; no original scale count or timing workload was rerun."
+    "scope": "Small functional adoption executed on the previous f257 source, preserved unchanged. The subsequent final impact delta only adds the result_superseded seed; this smoke creates no result_superseded data relations, so its ordinary legacy route is outside that new branch. It is not relabeled as a fresh f3 execution."
   },
   "component_dispositions": [
     {
@@ -350,7 +354,7 @@
       },
       "original_native_files_verified": 19,
       "original_case_count": 15,
-      "reason": "Basis row preparation, point basis reads and impact traversal function ASTs are unchanged, as are proof/object/ledger owners and the native harness. _change_record and the surrounding lifecycle owner are changed, so module-wide unchanged ownership is not asserted. The old fixture records reference changes and no result_superseded data relation; its new-kind branch is unexercised. The final-source smoke proves the ordinary path with eight children and 100 unrelated nodes, including current/stale, basis/reverse/impact and zero scientific-result witness calls.",
+      "reason": "Basis row preparation and point basis-read function ASTs remain unchanged, as do proof/object/ledger owners and the native harness. Impact is now changed: its final delta adds an exact OLD seed only for result_superseded. The original fixture uses reference changes and no scientific result relation, so that new branch is not entered; its ordinary legacy elif seed and reverse walk remain applicable by focused code review. _change_record and the lifecycle owner are also changed, so no module-wide unchanged owner claim is made. The small f257 adoption check exercises eight children and 100 unrelated nodes with zero scientific-result witness calls; it is not a fresh f3 scale measurement.",
       "eligible_support": "Prior exact-occurrence, basis-row, dependency-membership, continuation and conservative-refusal assertions may support this declared no-result-relation structural scope after root review.",
       "retained_limit": "The original fanout-10000 result remains 10000/10001 with continuation_limit, not complete.",
       "not_transferred": [
@@ -363,7 +367,7 @@
     {
       "component": "legacy_currentness_recovery_and_source_frontier",
       "proposal": "changed_owner_with_fresh_small_compatibility_evidence_and_prior_scale_support_only",
-      "reason": "Currentness and canonical change verification changed materially for exact scientific result relations. There is no byte-identical full-currentness-owner bridge. The source-frontier module and old probe harness remain byte-identical. The prior source/stress and storage cases create no scientific result relation; the new incoming relation lookup is empty. The final-source smoke exercises that ordinary route, three persistent maintenance cycles, quota atomicity/lost acknowledgement/checkpoint suffix recovery, and three typed source observations including reversion and explicit limited-query unknown.",
+      "reason": "Currentness and canonical change verification changed materially for exact scientific result relations. There is no byte-identical full-currentness-owner bridge. The source-frontier module and original probe harness remain byte-identical. The prior cases create no scientific result relation; their new incoming relation lookup is empty. The small f257 adoption smoke exercises this route, three persistent maintenance cycles, quota/recovery and three typed source observations. Final f3 differs from f257 only by the result_superseded impact seed and its regression, outside those ordinary currentness/source scenarios.",
       "original_storage_artifacts": {
         "capture_manifest": {
           "path": "storage-scale-b7c/capture-manifest.json",
@@ -489,9 +493,10 @@
       "required_evidence": [
         "Fresh final-source Q42 positive/negative SourceDataset/DerivedDataset tests",
         "Fresh stale-terminal/fork/convergence/unknown-competitor/ancestor/retirement/budget tests",
-        "Final full regression bound to the exact f257 source"
+        "Final full regression bound to the exact f3/b1 source",
+        "Fresh final-source exact OLD impact seed and paged direct-dependent traversal regression"
       ],
-      "full_suite_status_at_review": "Parent final-q42 full regression is running; the prior ad9 3193-test result is not reused as final-Q42 execution.",
+      "full_suite_status_at_review": "Final f3/b1 strict frozen regression passed:3252collected/executed,3245passed,7exactoptionalSORSskips. Previous d7/f257 raw run remains prior-source evidence.",
       "not_transferred": [
         "Earlier generic impact fanout as a scientific-result relation graph measurement",
         "Old currentness status coverage as proof of the new superseded contract"
@@ -499,14 +504,50 @@
     }
   ],
   "root_decision": {
-    "status": "pending",
+    "status": "accepted_scoped_functional_evidence",
     "reviewer": "root",
-    "scope": "Admit or decline each proposed functional-evidence applicability scope. No automatic whole-release gate closure."
+    "decision": "Accepted only the declared structural and functional relevance after exact source-delta and native-report hash review. Final f3 full suite passed3245 with7exactoptional skips. Native measurements retain their original source/status; no timing,RSS,physical-footprint,SLA,wire,scientific authority or fresh scale execution is transferred."
   },
   "global_limits": [
     "Original report bytes, source/build identities and statuses are preserved.",
     "No final runtime, RSS, allocation, physical-footprint or SLA measurement is inferred from prior captures.",
     "The small adoption smoke is explicit additional functional evidence and is not substituted for old scale sizes.",
-    "Scientific equivalence or accepted-use authority between package builds is not granted."
-  ]
+    "Scientific equivalence or accepted-use authority between package builds is not granted.",
+    "The f257 small adoption smoke and f3 focused impact review have distinct source scopes; the final impact branch relies on fresh final-source regression, not on earlier measurements."
+  ],
+  "previous_f257_review": {
+    "path": "unchanged-components-final-scope-review-f257.json",
+    "sha256": "71280c60e4ce84c1a6e14331266571fcd2fbe64ec3a36fb9c00d38b1a5dcd9d4",
+    "status": "preserved_prior_scope_review"
+  },
+  "impact_delta_review": {
+    "previous_source_sha256": "f257192ba1abc2be85f515adc4f26bcdcbde99101e567a0eb402d8de368d30d2",
+    "final_source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+    "exact_changed_files": {
+      "src/stratbox/core/storage/evidence/lifecycle.py": {
+        "previous_sha256": "1f6ed0f3e73a39d3d995f7280ea7539862624ee356ffa7576665a6556661ef79",
+        "final_sha256": "c843a2ebf1b5072ce601ae5fb3429fdab26471021206981a84856a1e51281195"
+      },
+      "tests/core_target/lifecycle/test_result_relations.py": {
+        "previous_sha256": "7b95383f46b6d3f20c3c67b0549ef579e70de221cf77ee0cdae48f3937bd13a2",
+        "final_sha256": "65a6818a0948a1e2368d091417c0e1eafdbe53623f861db97091b5f5a8cef49e"
+      }
+    },
+    "review_status": "focused_read_only_consistency_review_passed",
+    "new_behavior": "Only result_superseded seeds the exact OLD accepted occurrence directly before the existing bounded reverse walk. The previous self-data basis lookup could find direct dependents but could not include OLD itself.",
+    "bounds": [
+      "The exact OLD occurrence is already bound and qualified by canonical result-change verification.",
+      "One scan unit is charged for the seed, within the positive max_edges bound.",
+      "The authenticated continuation carries seeds_done and the queued exact OLD frontier, preventing reseeding or a false complete page when max_edges=1.",
+      "The normal node/edge/proof-byte/depth/continuation bounds remain in force.",
+      "Ordinary source/method/reference changes take the unchanged legacy elif seed path."
+    ],
+    "retirement_scope": "Legal retirement refuses an OLD occurrence while an active data dependent remains. The existing retired-node skip therefore cannot conceal an active descendant of a legally retired exact OLD seed.",
+    "fresh_required_evidence": "The new final-source public OLD-seed paging regression and final full suite establish the new result_superseded branch; earlier generic impact captures do not.",
+    "test_path": "tests/core_target/lifecycle/test_result_relations.py",
+    "test_file_sha256": "65a6818a0948a1e2368d091417c0e1eafdbe53623f861db97091b5f5a8cef49e",
+    "timing_memory_transfer": false
+  },
+  "reviewed": true,
+  "reviewer": "root"
 }

@@ -25,15 +25,15 @@
     }
   },
   "full_evidence": {
-    "compressed_size": 726567,
+    "compressed_size": 726622,
     "compression": "gzip",
     "encoding": "utf-8",
     "media_type": "application/json",
     "path": "migration-matrix.full.json.gz",
     "preserves": "The entire unabridged report object, with canonical JSON ordering.",
-    "sha256": "c020070fdb265800edc1f5a9fccffdeadbf4f30f7bf0d50126054e8482b61a49",
-    "uncompressed_sha256": "ebe333ab06b40502fcd4547cad9c8308ed286ef74b915fc0937270b757fd3579",
-    "uncompressed_size": 11414653
+    "sha256": "169540ba6143d25a67f66ccf1c5e5c399eb99121bbd25d1df602c589e8129ace",
+    "uncompressed_sha256": "83526aa96ef548d8784313160c38a7af81981e80714f63c6e9937931049ee4b2",
+    "uncompressed_size": 11414982
   },
   "limits": [
     "An in-place structural disposition does not establish scientific behavioral equivalence.",
@@ -45,7 +45,7 @@
   ],
   "report_role": "summary",
   "schema": "stratbox.wave-iv-migration/1",
-  "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
   "source_unchanged": true,
   "status": "passed",
   "unresolved": []

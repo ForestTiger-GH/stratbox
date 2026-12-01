@@ -1,24 +1,25 @@
 {
   "artifact": "architecture",
-  "assembly_helper_sha256": "bcc122aa746f9fecd51c1f4786a54d502d2b98561a27b8c7dcf73aebe74f975a",
+  "assembly_helper_sha256": "743dd6fc677a74eab0c6315d73c14254a61c90ac00d7acc60f690a41c80e9fe6",
   "limitations": [
     "A declaration, passing controlled fixture or exact arithmetic result establishes only the explicitly bound scope; unavailable historical publisher inputs stay unqualified."
   ],
   "measurement": false,
+  "measurement_scope": "declared_native_scope",
   "native_reports": [
     {
       "native_kind": "architecture",
       "path": "evidence/final/architecture.json",
-      "sha256": "46fdaff9a8ef9fba1ba1359872b9b5590d6e3f17bd1d61f53b82c49ffcba1cf7",
+      "sha256": "6c79d5e09ac620b548469066fa9e54379a3665213be4eed3590f14025a4374ff",
       "validated_native_identity": {
         "algorithm": "length_framed_source_tree",
-        "identity": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929"
+        "identity": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087"
       }
     }
   ],
-  "reviewed_claim": "Current owner/import/mutation census has zero violations and no retired consumer imports; the six existing declared cycles retain their scoped dispositions.",
+  "reviewed_claim": "Current owner/import/mutation census has zero violations and no retired consumer imports; the seven declared cycles retain their scoped dispositions.",
   "schema": "stratbox.wave-iv-qualified-artifact/1",
-  "source_manifest_sha256": "2867afede8054cd5b977893a2f8091f7950acc1b85b14d9730e2ea67a4a7b879",
-  "source_sha256": "ad9fa31531368f82fc21223828d8eaf3d37764dd694dddf8594038b6952d9929",
+  "source_manifest_sha256": "6045d7e14011d445fa8d91e6a8be817a5521728165a64d7f7d3e9061dde99633",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
   "status": "passed"
 }

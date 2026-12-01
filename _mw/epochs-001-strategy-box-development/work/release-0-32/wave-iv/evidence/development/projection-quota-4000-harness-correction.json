@@ -1,0 +1,9 @@
+{
+  "disposition": "Compare logical usage fields as recovery_metadata does. Preserve physical allocation observations separately; no physical rollback claim.",
+  "failed_check": "full storage_usage equality included physical_bytes/free_pages",
+  "observed": "Typed records quota, all normalized rows zero, cursor absent, ACK zero, canonical pending charge and exact body preserved.",
+  "script_sha256": "c7fc0bb9166717208fafd589f619bae0ae56a0c5feb4ce5c5cf6374376cbc8f6",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "status": "development_harness_assertion_failed",
+  "timing_distribution": false
+}

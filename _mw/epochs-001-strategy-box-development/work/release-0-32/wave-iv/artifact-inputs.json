@@ -10,7 +10,61 @@
         "path": "evidence/final/architecture.json"
       }
     ],
-    "reviewed_claim": "Current owner/import/mutation census has zero violations and no retired consumer imports; the six existing declared cycles retain their scoped dispositions."
+    "reviewed_claim": "Current owner/import/mutation census has zero violations and no retired consumer imports; the seven declared cycles retain their scoped dispositions."
+  },
+  "basis_scale": {
+    "limitations": [
+      "Only the root-approved functional and structural relevance is adopted; original native source/build identities and outcomes remain unchanged.",
+      "No old elapsed timing, RSS/allocation, physical SQLite/object footprint, final-build scale execution or SLA is transferred.",
+      "Fresh final Q42/OLD-impact branches rely on the final full regression, not on old generic storage captures.",
+      "No module-wide unchanged-storage claim is made: currentness/change verification and scientific result relations changed."
+    ],
+    "measurement": true,
+    "measurement_scope": "historical_native_workload_structural_support_only",
+    "reports": [
+      {
+        "component": "basis_and_generic_dependency_impact",
+        "kind": "reviewed_component_scope",
+        "path": "evidence/final/unchanged-components-final-scope-review.json"
+      }
+    ],
+    "reviewed_claim": "Original1/50/1000/4000 basis-use captures retain scoped exact-occurrence, normalized-row and shared-proof structural relevance after complete source-delta review; fresh small adoption exercises the unchanged legacy basis route."
+  },
+  "calendar_coverage": {
+    "limitations": [
+      "Only the root-approved functional and structural relevance is adopted; original native source/build identities and outcomes remain unchanged.",
+      "No old elapsed timing, RSS/allocation, physical SQLite/object footprint, final-build scale execution or SLA is transferred.",
+      "Fresh final Q42/OLD-impact branches rely on the final full regression, not on old generic storage captures.",
+      "Old35 measured algorithm samples and7warmups remain b7 measurements; their times and allocation peaks are not final-source measurements."
+    ],
+    "measurement": true,
+    "measurement_scope": "historical_native_workload_structural_support_only",
+    "reports": [
+      {
+        "component": "pure_calendar_and_coverage",
+        "kind": "reviewed_component_scope",
+        "path": "evidence/final/unchanged-components-final-scope-review.json"
+      }
+    ],
+    "reviewed_claim": "The original42 native calendar/coverage assertions retain reviewed algorithm-level relevance: finite1/100/1000/10000 calendars, dense exceptions, typed overflow, exact15000/100000 complete/partial/open and duplicate/optional membership. The small predecessor adoption is distinct from the final source."
+  },
+  "cold_queries": {
+    "limitations": [
+      "Only the root-approved functional and structural relevance is adopted; original native source/build identities and outcomes remain unchanged.",
+      "No old elapsed timing, RSS/allocation, physical SQLite/object footprint, final-build scale execution or SLA is transferred.",
+      "Fresh final Q42/OLD-impact branches rely on the final full regression, not on old generic storage captures.",
+      "Original20-query currentness/reverse/impact scan counts6/0/1 remain original-source observations, not final point-query timing or fresh final indexed-scale measurement."
+    ],
+    "measurement": true,
+    "measurement_scope": "historical_native_workload_structural_support_only",
+    "reports": [
+      {
+        "component": "legacy_currentness_recovery_and_source_frontier",
+        "kind": "reviewed_component_scope",
+        "path": "evidence/final/unchanged-components-final-scope-review.json"
+      }
+    ],
+    "reviewed_claim": "Original provider-cold P11 and1000/10000 unrelated-record captures retain reviewed legacy exact-query/scan-accounting relevance, supplemented by the100-node predecessor adoption and final regression."
   },
   "cutover": {
     "limitations": [
@@ -61,7 +115,7 @@
         },
         "path": "evidence/development/lifecycle-refresh-58.json",
         "transfer_path": "evidence/final/structural-source-transfer.json",
-        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+        "transfer_sha256": "37979678bf286d748db75bf761adbd8c39c1998d0288df06c630bf8adc16adc9"
       },
       {
         "expected": {
@@ -78,7 +132,7 @@
         },
         "path": "evidence/development/lifecycle-refresh-93.json",
         "transfer_path": "evidence/final/structural-source-transfer.json",
-        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+        "transfer_sha256": "37979678bf286d748db75bf761adbd8c39c1998d0288df06c630bf8adc16adc9"
       },
       {
         "expected": {
@@ -95,7 +149,7 @@
         },
         "path": "evidence/development/lifecycle-refresh-197.json",
         "transfer_path": "evidence/final/structural-source-transfer.json",
-        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+        "transfer_sha256": "37979678bf286d748db75bf761adbd8c39c1998d0288df06c630bf8adc16adc9"
       }
     ],
     "reviewed_claim": "Actual finite58/93/197-issue assessment\u2192ordinarycompile\u2192execution reuses unchanged originals and fetches exactly changed+missing items, under actual parallel network capacity2."
@@ -111,7 +165,26 @@
         "path": "evidence/final/full-suite.json"
       }
     ],
-    "reviewed_claim": "All3193 collected nodes reconcile to3186 passed and exactly seven explicit opt-in real SORS skips on the unchanged final executable/test tree."
+    "reviewed_claim": "All3252 collected nodes reconcile to3245passed and exactly seven explicit opt-in real SORS skips on the unchanged final executable/test tree."
+  },
+  "impact_scale": {
+    "limitations": [
+      "Only the root-approved functional and structural relevance is adopted; original native source/build identities and outcomes remain unchanged.",
+      "No old elapsed timing, RSS/allocation, physical SQLite/object footprint, final-build scale execution or SLA is transferred.",
+      "Fresh final Q42/OLD-impact branches rely on the final full regression, not on old generic storage captures.",
+      "Fanout10000 remains bounded10000of10001 with continuation_limit, never complete.",
+      "No final scientific-result supersession graph scale or old footprint/timing transfer is claimed."
+    ],
+    "measurement": true,
+    "measurement_scope": "historical_native_workload_structural_support_only",
+    "reports": [
+      {
+        "component": "basis_and_generic_dependency_impact",
+        "kind": "reviewed_component_scope",
+        "path": "evidence/final/unchanged-components-final-scope-review.json"
+      }
+    ],
+    "reviewed_claim": "Original fanout100/1000/10000, depth10/100/1000 and diamond/decoy assertions support only the reviewed ordinary dependency/reference-change route; the final exact OLD scientific-result impact seed has separate actual final tests."
   },
   "index_arithmetic": {
     "limitations": [
@@ -176,20 +249,40 @@
         "kind": "actions_scale_transfer",
         "path": "evidence/development/lifecycle-kep2-15000.json",
         "transfer_path": "evidence/final/structural-source-transfer.json",
-        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+        "transfer_sha256": "37979678bf286d748db75bf761adbd8c39c1998d0288df06c630bf8adc16adc9"
       }
     ],
     "reviewed_claim": "A controlled15000-row expectation/selection\u2192Rosstat monthlyview\u2192XLSX\u2192retain route preserves all evidence rows and exact bytes with compact acceptance; injected journal settlement refusal preserves confirmed external-save certainty without public data outputs."
   },
+  "lifecycle_recovery": {
+    "limitations": [
+      "Only the root-approved functional and structural relevance is adopted; original native source/build identities and outcomes remain unchanged.",
+      "No old elapsed timing, RSS/allocation, physical SQLite/object footprint, final-build scale execution or SLA is transferred.",
+      "Fresh final Q42/OLD-impact branches rely on the final full regression, not on old generic storage captures.",
+      "The final scientific-result relation owner is changed; no identical physical footprint or new-relation scale recovery claim is inferred."
+    ],
+    "measurement": true,
+    "measurement_scope": "historical_native_workload_structural_support_only",
+    "reports": [
+      {
+        "component": "legacy_currentness_recovery_and_source_frontier",
+        "kind": "reviewed_component_scope",
+        "path": "evidence/final/unchanged-components-final-scope-review.json"
+      }
+    ],
+    "reviewed_claim": "Original lifecycle quota/atomicity/lost-ack/checkpoint/suffix assertions retain reviewed legacy-route functional relevance, supplemented by fresh predecessor quota/recovery checks and final frozen regression."
+  },
   "mapping_boundary": {
     "limitations": [
-      "This is an expected negative admission boundary, not a successful mapping workload, a speedup or a hard process-RSS promise."
+      "The raw attempted-positive native outcome staysfailed, and its original source/build identity remains unchanged.",
+      "Only the expected negative admission boundary is reviewed; no final mapping execution, speedup, old time/RSS transfer or successful mapping support is claimed."
     ],
     "measurement": false,
     "reports": [
       {
-        "kind": "canonical",
-        "path": "evidence/final/mapping-boundary.json"
+        "kind": "reviewed_mapping_boundary",
+        "path": "evidence/final/mapping-boundary.json",
+        "review_path": "evidence/final/retained-scale-structural-review.json"
       }
     ],
     "reproduction_files": [
@@ -202,7 +295,7 @@
         "sha256": "a036417e053967f7fd92e242c83089c9e34aa963e1e13afdc4180b3ab2cc1671"
       }
     ],
-    "reviewed_claim": "The actual1M mapping input is refused by the unchanged1M plan-object ceiling before worker execution, journal facts, accepted values, source indexes or reserved obligations. Its raw attempted-positive failure is preserved verbatim."
+    "reviewed_claim": "The originalad9million-mapping attempted-positive failure and separate exact negative assessment retain reviewed admission-boundary relevance under the byte-identical inspect_plan owner and unchanged1M object limit; no worker or scientific state was produced."
   },
   "migration": {
     "limitations": [
@@ -249,6 +342,47 @@
     ],
     "reviewed_claim": "All54 fixtures prepare under admitted target contracts and cover all38 composites; all visible lifecycle metadata changes and the one added finite operation have reviewed dispositions."
   },
+  "projection_quota": {
+    "limitations": [
+      "Logical quota rollback does not roll back physical SQLite WAL growth; the native before/after physical bytes are retained.",
+      "One exact negative functional case establishes no timing distribution or physical disk ceiling."
+    ],
+    "measurement": false,
+    "reports": [
+      {
+        "expected": {
+          "observations/configured_max_records": 12000,
+          "observations/estimated_group_charge/records": 12001,
+          "observations/source_use_count": 4000
+        },
+        "kind": "canonical",
+        "path": "evidence/final/projection-quota-4000.json"
+      }
+    ],
+    "reproduction_files": [
+      {
+        "path": "probe_projection_quota.py",
+        "sha256": "24d95761cf5ae5ad6d82fc1ad10ffd6b529596230f6e8972e464093df2f87ea7"
+      }
+    ],
+    "reviewed_claim": "The actual final-source4000-link group exceeds the declared12000-record projection quota byone; all17checks verify typed atomic normalized-row rollback, unchanged cursor/ack/capacity/canonical obligations and preserved exact accepted body."
+  },
+  "retained_scale": {
+    "limitations": [
+      "No single67-sample final-source execution or mixed-source performance distribution is claimed.",
+      "Old timing, RSS, physical SQLite footprint and regression percentages remain native historical observations.",
+      "Fresh final full regression and new paired evidence are required separately; open cost flags receive no waiver."
+    ],
+    "measurement": true,
+    "measurement_scope": "historical_native_workload_structural_support_only",
+    "reports": [
+      {
+        "kind": "reviewed_retained_structure",
+        "path": "evidence/final/retained-scale-structural-review.json"
+      }
+    ],
+    "reviewed_claim": "The67 exact successful retained native samples (60b7/7ad9) retain only root-approved workload-completion, exact numeric/source-use identity, canonical reread, compact acceptance and projection structural relevance with the unchanged worker and fresh final adoption."
+  },
   "structures": {
     "limitations": [
       "Exact original source/status/start/end identities and all native raw hashes remain visible in the approved unchanged-path bridge.",
@@ -265,7 +399,7 @@
         "kind": "actions_scale_transfer",
         "path": "evidence/development/lifecycle-dispatch-10000.json",
         "transfer_path": "evidence/final/structural-source-transfer.json",
-        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+        "transfer_sha256": "37979678bf286d748db75bf761adbd8c39c1998d0288df06c630bf8adc16adc9"
       },
       {
         "expected": {
@@ -275,7 +409,7 @@
         "kind": "actions_scale_transfer",
         "path": "evidence/development/lifecycle-collect-10000.json",
         "transfer_path": "evidence/final/structural-source-transfer.json",
-        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+        "transfer_sha256": "37979678bf286d748db75bf761adbd8c39c1998d0288df06c630bf8adc16adc9"
       },
       {
         "expected": {
@@ -285,7 +419,7 @@
         "kind": "actions_scale_transfer",
         "path": "evidence/development/lifecycle-map-10000.json",
         "transfer_path": "evidence/final/structural-source-transfer.json",
-        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+        "transfer_sha256": "37979678bf286d748db75bf761adbd8c39c1998d0288df06c630bf8adc16adc9"
       },
       {
         "expected": {
@@ -295,10 +429,29 @@
         "kind": "actions_scale_transfer",
         "path": "evidence/development/lifecycle-repeat-10000.json",
         "transfer_path": "evidence/final/structural-source-transfer.json",
-        "transfer_sha256": "526aa1b42ff6d21736f6617ed983759fca4b1ce26c746ea1c7764437469705e9"
+        "transfer_sha256": "37979678bf286d748db75bf761adbd8c39c1998d0288df06c630bf8adc16adc9"
       }
     ],
     "reviewed_claim": "Actual10000-member Map/Repeat/Collect completion and declared10000-alternative Dispatch with exactly one execution preserve precise membership, direct ancestry, canonical basis/cut and compact events under unchanged bounds."
+  },
+  "sustained_cycles": {
+    "limitations": [
+      "Only the root-approved functional and structural relevance is adopted; original native source/build identities and outcomes remain unchanged.",
+      "No old elapsed timing, RSS/allocation, physical SQLite/object footprint, final-build scale execution or SLA is transferred.",
+      "Fresh final Q42/OLD-impact branches rely on the final full regression, not on old generic storage captures.",
+      "Original default4MiB first proof-budget refusal atcycle57 remains an explicit unknown boundary from b7.",
+      "The32MiB source stress is a separate reconstructed stream with16checkpoint queries, not120complete per-cycle queries or a final-source default-budget guarantee."
+    ],
+    "measurement": true,
+    "measurement_scope": "historical_native_workload_structural_support_only",
+    "reports": [
+      {
+        "component": "legacy_currentness_recovery_and_source_frontier",
+        "kind": "reviewed_component_scope",
+        "path": "evidence/final/unchanged-components-final-scope-review.json"
+      }
+    ],
+    "reviewed_claim": "Original120-cycle maintenance/cold-restart assertions and source-frontier stress provide only approved functional support for the no-scientific-result-relation route; fresh predecessor adoption executes3persistent cycles and3source observations."
   },
   "test_migration": {
     "limitations": [

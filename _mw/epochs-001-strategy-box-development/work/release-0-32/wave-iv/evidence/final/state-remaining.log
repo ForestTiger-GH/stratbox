@@ -1,0 +1,15 @@
+{"case": "W04-observations-100000", "role": "warmup", "sample": 0, "phase": "starting"}
+{"case": "W04-observations-100000", "role": "measured", "sample": 1, "phase": "starting"}
+{"case": "W04-observations-100000", "role": "measured", "sample": 2, "phase": "starting"}
+{"case": "W04-observations-100000", "role": "measured", "sample": 3, "phase": "starting"}
+{"case": "W04-observations-100000", "role": "measured", "sample": 3, "outcome": "passed", "elapsed_wall_ms": 272174.3179080004}
+{"case": "W04-observations-100000", "role": "measured", "sample": 4, "phase": "starting"}
+{"case": "W04-observations-100000", "role": "warmup", "sample": 0, "outcome": "passed", "elapsed_wall_ms": 277586.21505799965}
+{"case": "W04-observations-100000", "role": "measured", "sample": 5, "phase": "starting"}
+{"case": "W04-observations-100000", "role": "measured", "sample": 1, "outcome": "passed", "elapsed_wall_ms": 277624.8663860006}
+{"case": "W04-observations-1000000-array-produced", "role": "measured", "sample": 0, "phase": "starting"}
+{"case": "W04-observations-100000", "role": "measured", "sample": 2, "outcome": "passed", "elapsed_wall_ms": 279751.40591499984}
+{"case": "W04-observations-1000000-array-produced", "role": "measured", "sample": 0, "outcome": "passed", "elapsed_wall_ms": 65803.41158599913}
+{"case": "W04-observations-100000", "role": "measured", "sample": 4, "outcome": "passed", "elapsed_wall_ms": 258614.60232900025}
+{"case": "W04-observations-100000", "role": "measured", "sample": 5, "outcome": "passed", "elapsed_wall_ms": 260492.404341001}
+{"status": "passed", "samples": 7, "source_unchanged": true}

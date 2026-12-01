@@ -1,0 +1,62 @@
+{
+  "artifact_count": 24,
+  "build_identity": "stratbox:0.32.0:ac4c59bed35401788041eb18fdd75ab89bf1bed6c29bb3d3ab6cafe41d85a118",
+  "documents": [
+    {
+      "path": "final-decision.json",
+      "sha256": "d90c12fd5202e5bbe77e29aa0f94fc50d33fa828c0abbbff6f163dece8e8baa0"
+    },
+    {
+      "path": "qualification.md",
+      "sha256": "105d4aba8d7a23586cedd94d2442bf2413c799e5ba87e96a3a174aa74b258cdb"
+    },
+    {
+      "path": "stage-gates.md",
+      "sha256": "76ca6301f9a6bd820126ca395706160e3737b96de4b14376ca91be7355cf2833"
+    },
+    {
+      "path": "traceability.json",
+      "sha256": "1906293b8b233032ba7f47e5f68f68b57a697ef54a6ac7444bfe556a6ec86051"
+    },
+    {
+      "path": "artifact-definitions.json",
+      "sha256": "9f1981be8f7fa72a49f7800247374c34daec4f70960c1a3db22298e03f6feb76"
+    },
+    {
+      "path": "evidence/final/state-paired-impact-final-analysis.json",
+      "sha256": "10dc55e125738c968ef449d286fe6c6e9b1c59473b1be241a944ee7b4360c387"
+    }
+  ],
+  "formal_qualification_status": "incomplete",
+  "functional_outcomes": {
+    "passed": 3245,
+    "skipped": 7
+  },
+  "open_cost_flags": 5,
+  "retained_counts": {
+    "passed": 78
+  },
+  "schema": "stratbox.wave-iv-final-bundle-validation/1",
+  "scope": "Source integrity, exact execution reconciliation, approved native evidence and honest unresolved cost state. This validation does not accept those costs.",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "status": "passed",
+  "traceability_counts": {
+    "incomplete": 3,
+    "passed": 110
+  },
+  "unabridged_compressed_reports": [
+    {
+      "path": "evidence/final/inventory.full.json.gz",
+      "sha256": "d7ab88a286722b6fea0531a655cdf06537af2dbb5e79ee6927818d12ee93b6b6"
+    },
+    {
+      "path": "evidence/final/architecture.full.json.gz",
+      "sha256": "d48a4d81921506fb60596c7f58e0c6d5153e8347be41a5289d7fbaa3c4e6fead"
+    },
+    {
+      "path": "evidence/final/prepared-plans.full.json.gz",
+      "sha256": "76292bb512ae8517fd10bb32383bd5f8bf387343cb80d41903a8b38389dbeebe"
+    }
+  ],
+  "validator_sha256": "f946bfbac7d4303fb394dd767e85dd62183a768112d79f3e3d15f5d83d132de0"
+}

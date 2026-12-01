@@ -1,0 +1,197 @@
+{
+  "build_identity": "stratbox:0.32.0:ac4c59bed35401788041eb18fdd75ab89bf1bed6c29bb3d3ab6cafe41d85a118",
+  "cost_review": {
+    "decisions": [],
+    "measured_source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+    "native_full_value_comparator_preserved": true,
+    "open_flags": [
+      {
+        "baseline_median": 251.29445099992154,
+        "baseline_range": [
+          236.38104000019666,
+          254.8897240012593
+        ],
+        "case": "W01-small",
+        "cost_scope": "The measured emit/retain/index pipeline has stronger default uncertainty and lifecycle evidence; this report does not attribute the increment to an unmeasured individual function.",
+        "increase_percent": 22.14541776690082,
+        "metric": "core_pipeline_wall_ms",
+        "metric_scope": "observed complete workload or process resource metric",
+        "mitigation": "Keep the explicit bounded profile and exact proof/index obligations. Any optimization or scoped acceptance requires a separate recorded decision; scientific guarantees and quotas are unchanged.",
+        "observed_absolute_median_increase": 55.650205998972524,
+        "status": "open_release_owner_decision",
+        "target_median": 306.94465699889406,
+        "target_range": [
+          279.3158920012502,
+          336.1132690006343
+        ],
+        "target_to_baseline_ratio": 1.2214541776690082
+      },
+      {
+        "baseline_median": 454.1724940008862,
+        "baseline_range": [
+          445.43794200035336,
+          470.66104199984693
+        ],
+        "case": "W01-small",
+        "cost_scope": "The measured emit/retain/index pipeline has stronger default uncertainty and lifecycle evidence; this report does not attribute the increment to an unmeasured individual function.",
+        "increase_percent": 26.976933789878043,
+        "metric": "elapsed_wall_ms",
+        "metric_scope": "observed complete workload or process resource metric",
+        "mitigation": "Keep the explicit bounded profile and exact proof/index obligations. Any optimization or scoped acceptance requires a separate recorded decision; scientific guarantees and quotas are unchanged.",
+        "observed_absolute_median_increase": 122.52181299845688,
+        "status": "open_release_owner_decision",
+        "target_median": 576.6943069993431,
+        "target_range": [
+          543.4998799992172,
+          604.1720239991264
+        ],
+        "target_to_baseline_ratio": 1.2697693378987804
+      },
+      {
+        "baseline_median": 2250703,
+        "baseline_range": [
+          2249815,
+          2251477
+        ],
+        "case": "W01-small",
+        "cost_scope": "The measured emit/retain/index pipeline has stronger default uncertainty and lifecycle evidence; this report does not attribute the increment to an unmeasured individual function.",
+        "increase_percent": 23.015297886926888,
+        "metric": "peak_python_allocated_bytes",
+        "metric_scope": "observed complete workload or process resource metric",
+        "mitigation": "Keep the explicit bounded profile and exact proof/index obligations. Any optimization or scoped acceptance requires a separate recorded decision; scientific guarantees and quotas are unchanged.",
+        "observed_absolute_median_increase": 518006,
+        "status": "open_release_owner_decision",
+        "target_median": 2768709,
+        "target_range": [
+          2767083,
+          2769593
+        ],
+        "target_to_baseline_ratio": 1.2301529788692689
+      },
+      {
+        "baseline_median": 1123.2430580002983,
+        "baseline_range": [
+          1061.700378999376,
+          1317.110681999111
+        ],
+        "case": "W02-ports-3",
+        "cost_scope": "The measured emit/retain/index pipeline has stronger default uncertainty and lifecycle evidence; this report does not attribute the increment to an unmeasured individual function.",
+        "increase_percent": 39.480878946137565,
+        "metric": "elapsed_wall_ms",
+        "metric_scope": "observed complete workload or process resource metric",
+        "mitigation": "Keep the explicit bounded profile and exact proof/index obligations. Any optimization or scoped acceptance requires a separate recorded decision; scientific guarantees and quotas are unchanged.",
+        "observed_absolute_median_increase": 443.4662319999916,
+        "status": "open_release_owner_decision",
+        "target_median": 1566.70929000029,
+        "target_range": [
+          1226.6675410010066,
+          1605.151030998968
+        ],
+        "target_to_baseline_ratio": 1.3948087894613757
+      },
+      {
+        "baseline_median": 2852701,
+        "baseline_range": [
+          2850499,
+          2853504
+        ],
+        "case": "W02-ports-3",
+        "cost_scope": "The measured emit/retain/index pipeline has stronger default uncertainty and lifecycle evidence; this report does not attribute the increment to an unmeasured individual function.",
+        "increase_percent": 16.549368475700742,
+        "metric": "peak_python_allocated_bytes",
+        "metric_scope": "observed complete workload or process resource metric",
+        "mitigation": "Keep the explicit bounded profile and exact proof/index obligations. Any optimization or scoped acceptance requires a separate recorded decision; scientific guarantees and quotas are unchanged.",
+        "observed_absolute_median_increase": 472104,
+        "status": "open_release_owner_decision",
+        "target_median": 3324805,
+        "target_range": [
+          3321482,
+          3326632
+        ],
+        "target_to_baseline_ratio": 1.1654936847570074
+      }
+    ],
+    "status": "open_release_owner_decision"
+  },
+  "evidence": [
+    {
+      "path": "evidence/final/source-freeze.json",
+      "sha256": "6045d7e14011d445fa8d91e6a8be817a5521728165a64d7f7d3e9061dde99633"
+    },
+    {
+      "path": "evidence/final/full-suite.json",
+      "sha256": "dae85cbc4b3d0f88e5523d97cef049e97239657e714e3d0f8d52114b155e214a"
+    },
+    {
+      "path": "traceability.json",
+      "sha256": "1906293b8b233032ba7f47e5f68f68b57a697ef54a6ac7444bfe556a6ec86051"
+    },
+    {
+      "path": "criterion-specific-dispositions.json",
+      "sha256": "ed895de6203aa7e1e191932a5272c2913043e3fd8e83caf97e410817e1d167c3"
+    },
+    {
+      "path": "evidence/final/state-paired-impact-final-analysis.json",
+      "sha256": "10dc55e125738c968ef449d286fe6c6e9b1c59473b1be241a944ee7b4360c387"
+    }
+  ],
+  "executable_tree_sha256": "b5931cba5e24dfce6a87a8a5edee2b701ad6c6d9dde3f780e7a1d3f6bef9128d",
+  "external_input_acquisition_plan": [
+    "Obtain dated original35-form and197-DBF publisher archives and the seven real SORS fixtures.",
+    "Record each original URL, retrieval timestamp, publication/date scope, exact byte hash and archive member manifest before interpretation.",
+    "Execute the existing standard acquisition/intake/domain/retention routes on the originals and enable all seven opt-in real SORS cases.",
+    "Retain canonical proofs, exact executed outcomes and refused scopes, then refresh the scientific qualification matrix. This is external-input validation, not deferred route implementation."
+  ],
+  "external_scientific_inputs": [
+    {
+      "scope": "Original35-form and197-DBF historical publisher archives",
+      "status": "unavailable_unqualified"
+    },
+    {
+      "scope": "Seven opt-in real SORS fixtures",
+      "status": "retained_skipped"
+    },
+    {
+      "scope": "Unknown publisher layouts, per-bank completeness, due windows and official revision ordering",
+      "status": "outside_verified_scientific_scope"
+    }
+  ],
+  "formal_qualification": {
+    "open_reasons": [
+      "Every measured increase above 15 percent requires an explicit cost decision; none is inferred.",
+      "The exact formal traceability rows retain their explicit incomplete dispositions."
+    ],
+    "pypi_release_performed": false,
+    "release_owner_exception_assumed": false,
+    "retained_requirements": {
+      "passed": 78
+    },
+    "status": "incomplete",
+    "traceability_counts": {
+      "incomplete": 3,
+      "passed": 110
+    },
+    "traceability_status": "incomplete"
+  },
+  "implementation": {
+    "executed_nodes": 3252,
+    "functional_outcomes": {
+      "passed": 3245,
+      "skipped": 7
+    },
+    "remaining_confirmed_implementation_blockers": [],
+    "scope": "The authorized Wave IV lifecycle implementation, including exact scientific-result supersession and OLD-seeded bounded impact, is distinguished from formal release cost acceptance.",
+    "status": "completed_verified"
+  },
+  "measurement_rules": [
+    "All original source/status/harness/native hashes remain visible, including failures and interruptions.",
+    "Structural relevance never relabels historical timing, RSS, physicalSQLite bytes or SLA as final-source measurements.",
+    "The67 retained samples comprise60b7 and7ad9 native executions, not67 executions of the final source.",
+    "The source-edition default4MiB limit at cycle57 and separate32MiB reconstruction stream remain distinct.",
+    "A synthetic count or controlled fixture grants no unavailable publisher-science certification."
+  ],
+  "reporting_helper_sha256": "ea6d44ab1d65cc37f4c3dad191b5045fc62b404f108a10430cdb8f332d261290",
+  "schema": "stratbox.wave-iv-final-decision/1",
+  "source_code_commit": "b1c0488c908fc905f39d6b5f396d52760c13b99a",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087"
+}

@@ -77,7 +77,30 @@ def transferred_actions(report, item, frozen):
     for fresh in bridge['fresh_validations']:
         path = verify_entry(fresh)
         data = json.loads(path.read_text())
-        check(data, 'actions_scale', frozen)
+        if data['source_identity'] == frozen['native_lifecycle_scale_source_sha256']:
+            check(data, 'actions_scale', frozen)
+        else:
+            adoption = bridge.get('fresh_validation_source_transfer', {})
+            require(adoption.get('status') == 'passed' and adoption.get('reviewed') is True
+                and adoption.get('target_source_sha256') == frozen['source_sha256']
+                and adoption.get('target_native_identity') == frozen['native_lifecycle_scale_source_sha256'],
+                'The predecessor smoke has no independently reviewed final impact-only adoption.')
+            predecessor_path = verify_entry({'path':adoption['original_freeze_path'],
+                'sha256':adoption['original_freeze_sha256']})
+            predecessor = json.loads(predecessor_path.read_text())
+            require(predecessor['source_sha256'] == adoption['original_source_sha256']
+                and predecessor['native_lifecycle_scale_source_sha256'] == adoption['original_native_identity'],
+                'Predecessor smoke source manifest differs.')
+            delta = {name:(predecessor['files'].get(name),frozen['files'].get(name))
+                for name in set(predecessor['files'])|set(frozen['files'])
+                if predecessor['files'].get(name)!=frozen['files'].get(name)}
+            described = {row['path']:(row['original_sha256'],row['final_sha256'])
+                for row in adoption['changed_files']}
+            require(delta == described and adoption.get('reviewed_scope'),
+                'Impact-only smoke adoption omits a changed executable input or its scope.')
+            require(any(row['path']==fresh['path'] and row['sha256']==fresh['sha256']
+                for row in adoption['artifacts']), 'This exact predecessor smoke is not adopted.')
+            check(data, 'actions_scale', predecessor)
         if workload_kind(data['case']) == workload_kind(report['case']):
             matching.append(data)
     require(matching, 'No final-source executed smoke validates the transferred workload family.')
@@ -89,6 +112,12 @@ def transferred_actions(report, item, frozen):
 
 def check(report, kind, frozen, item=None):
     canonical, build = frozen['source_sha256'], frozen['build_identity']
+    if kind in {'reviewed_component_scope', 'reviewed_retained_structure', 'reviewed_mapping_boundary'}:
+        import reviewed_components
+        function = {'reviewed_component_scope': reviewed_components.component,
+            'reviewed_retained_structure': reviewed_components.retained,
+            'reviewed_mapping_boundary': reviewed_components.mapping}[kind]
+        return function(report, item, frozen)
     if kind == 'actions_scale_transfer':
         return transferred_actions(report, item, frozen)
     if kind == 'installed_release':
@@ -169,6 +198,10 @@ def collect(configuration):
                 for part in field.split('/'):
                     actual = actual[part]
                 require(actual == expected, 'Native workload dimension differs: ' + item['path'] + ':' + field)
+            for supporting in binding.get('supporting_reports', []):
+                reference = {**supporting, 'native_kind': 'reviewed_exact_native_support'}
+                if reference not in files:
+                    files.append(reference)
             for relation in ('minimum', 'maximum'):
                 for field, bound in item.get(relation, {}).items():
                     actual = report
@@ -187,7 +220,7 @@ def collect(configuration):
         require(files and group.get('reviewed_claim', '').strip(), 'A scoped artifact needs actual report inputs and a substantive reviewed claim.')
         if group.get('measurement', False):
             require(any(item['native_kind'] in {'actions_scale', 'actions_scale_transfer', 'storage_scale', 'retained_scale',
-                'calendar_coverage', 'cold_supplement'} for item in files), 'A measurement artifact needs an actual executed workload report.')
+                'calendar_coverage', 'cold_supplement', 'reviewed_component_scope', 'reviewed_retained_structure'} for item in files), 'A measurement artifact needs an actual executed workload report.')
         for reproduction in group.get('reproduction_files', []):
             verify_entry(reproduction)
             files.append({**reproduction, 'native_kind': 'exact_reproduction_source'})
@@ -195,6 +228,7 @@ def collect(configuration):
             'source_sha256': frozen['source_sha256'], 'artifact': name,
             'reviewed_claim': group['reviewed_claim'], 'measurement': group.get('measurement', False),
             'limitations': group.get('limitations', []), 'native_reports': files,
+            'measurement_scope': group.get('measurement_scope', 'declared_native_scope'),
             'source_manifest_sha256': sha256(freeze_path.read_bytes()).hexdigest(),
             'assembly_helper_sha256': sha256(Path(__file__).read_bytes()).hexdigest()}
         path = WORK / 'evidence/final' / (name + '-artifact.json')

@@ -1,0 +1,39 @@
+{
+  "artifact": "performance_review",
+  "assembly_helper_sha256": "be8de172a2850dbe86258ae4aca976a8349f11ad17021217a009f3c3ef8ae786",
+  "limitations": [
+    "Native full-value identity comparisons remain false and unmodified.",
+    "No flag, including peak Python allocation, is silently waived.",
+    "Native actual Git HEAD is preserved separately from the exact source-code commit.",
+    "Historical ad9 measurements and their interruption remain preserved as prior-source evidence.",
+    "Local controlled measurements supply no publisher certification or operational SLA."
+  ],
+  "measurement": true,
+  "native_reports": [
+    {
+      "native_kind": "source_exact_cost_analysis",
+      "path": "evidence/final/state-paired-impact-final-analysis.json",
+      "sha256": "10dc55e125738c968ef449d286fe6c6e9b1c59473b1be241a944ee7b4360c387"
+    },
+    {
+      "native_kind": "exact_metadata_delta",
+      "path": "evidence/final/state-paired-impact-final-metadata.json",
+      "sha256": "bf0c683023beda4aa3817b05a8d8ad6125f73cf8651376ad037442f6ec592c1d"
+    },
+    {
+      "native_kind": "actual_paired_native_capture",
+      "path": "evidence/final/state-paired-impact-final.json",
+      "sha256": "c0c269004b544e9fdeb8923ae986dd4c19db54f6f67ed6e76199342c4bebc475"
+    },
+    {
+      "native_kind": "cost_scope_and_open_decisions",
+      "path": "evidence/final/cost-context.md",
+      "sha256": "6a710a2c573ca8ce13037034962c65091dac7609a84e7d404ce4cb66c2a20118"
+    }
+  ],
+  "reviewed_claim": "Three matched workloads have one warmup and five fresh measurements per variant. Exact numerical and source-use identities and settings match, while the two explicit Assessment metadata changes remain visible. Cost acceptance stays incomplete until an explicit decision resolves every required flag.",
+  "schema": "stratbox.wave-iv-qualified-artifact/1",
+  "source_manifest_sha256": "6045d7e14011d445fa8d91e6a8be817a5521728165a64d7f7d3e9061dde99633",
+  "source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "status": "incomplete"
+}

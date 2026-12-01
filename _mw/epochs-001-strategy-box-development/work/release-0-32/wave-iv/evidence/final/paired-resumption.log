@@ -1,0 +1,5 @@
+{"case": "W03-sources-50", "variant": "baseline", "index": 4, "phase": "resuming_missing_worker"}
+{"index": 4, "outcome": "passed", "elapsed_wall_ms": 41975.24345999955}
+{"case": "W03-sources-50", "variant": "baseline", "index": 5, "phase": "resuming_missing_worker"}
+{"index": 5, "outcome": "passed", "elapsed_wall_ms": 38923.86532799901}
+{"status": "passed", "samples": 36, "comparisons": [{"case": "W01-small", "scientific_fixture_identity_equal": false, "same_successful_outcome": false, "relative_timing_comparable": false, "reason": "Refused, failed or scientifically different runs are not speed comparisons."}, {"case": "W02-ports-3", "scientific_fixture_identity_equal": false, "same_successful_outcome": false, "relative_timing_comparable": false, "reason": "Refused, failed or scientifically different runs are not speed comparisons."}, {"case": "W03-sources-50", "scientific_fixture_identity_equal": false, "same_successful_outcome": false, "relative_timing_comparable": false, "reason": "Refused, failed or scientifically different runs are not speed comparisons."}]}

@@ -1,0 +1,8 @@
+2026-12-01T19:33:31.710524700Z candidate-5772879a capture progress_pass=4000 (same poll as old10000)
+2026-12-01T19:36:59.453Z candidate-5772879a capture progress_pass=5000
+2026-12-01T19:45:37.144Z candidate-5772879a capture progress_pass=6000
+2026-12-01T19:50:11.815Z candidate-5772879a capture progress_pass=7000
+2026-12-01T19:54:06.444Z candidate-5772879a capture progress_pass=8000
+2026-12-01T19:59:33.762Z candidate-5772879a capture progress_pass=9000
+2026-12-01T20:05:45.595Z candidate-5772879a capture progress_pass=10000
+2026-12-01T20:13:05.947Z candidate-5772879a exit_code=0 status=source_changed assertions_passed=true elapsed_seconds=2860.930410189
