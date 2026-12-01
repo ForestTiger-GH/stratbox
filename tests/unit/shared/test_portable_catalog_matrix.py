@@ -302,15 +302,19 @@ def lifecycle_fixtures(samples):
     cut = KnowledgeCut(accepted.stream_id, 10, 0)
     basis_record = BasisUseRecord(accepted, use, 1, 0)
     basis_page = BasisPage((basis_record,), cut, None, 1, 512)
-    change = ChangeObservation('fixture.method.changed', 'method_changed', basis_key,
-        scope, 'fixture.method.identity', 'fixture.method.identity.2', accepted,
-        NOW, 'fixture.change.rule')
+    successor = type(accepted)(accepted.stream_id, 'fixture.successor',
+        fingerprint(('fixture.successor.value', SOURCE)))
+    change = ChangeObservation('fixture.result.superseded', 'result_superseded',
+        BasisKey('data', accepted.accepted_value_id), scope,
+        accepted.value_identity, successor.value_identity, successor,
+        NOW, 'fixture.relation.rule', replacement=successor, previous_evidence=accepted)
     change_proof = ObjectRef('lifecycle.change', 1, ByteIdentity.of(b'changed').sha256,
         len(b'changed'), accepted.stream_id)
     change_record = ChangeRecord(change, 2, change_proof)
     change_page = ChangePage((change_record,), cut, None, 1, 512)
-    currentness = CurrentnessAssessment(accepted, 'historical', cut, NOW, scope,
-        'pinned', reasons=('fixture.pinned_exact_basis',), complete=True, scanned=1)
+    currentness = CurrentnessAssessment(accepted, 'superseded', cut, NOW, scope,
+        'latest', reasons=('fixture.exact_successor',), complete=True, scanned=1,
+        successor=successor)
     impact = ImpactMember(accepted, 'affected', 0, 'fixture.consumed_method')
     values = (
         scope, rule_ref, rule, subject, claim, requirement, finding, assessment,

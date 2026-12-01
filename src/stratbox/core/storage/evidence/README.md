@@ -158,9 +158,25 @@ Qualification suitability also has an explicit `qualification_only` request and
 result marker. It verifies required exact positive claims and retained scoped
 negative evidence independently of ordinary version freshness. Local accepted
 membership proofs can be assessed without promising a complete temporal basis.
-Incomplete revocation queries never establish suitability. Key-level change
-observations do not establish product successor authority: replacement assertions
-are refused until an exact per-result successor contract is available.
+Incomplete revocation queries never establish suitability. A source or rule
+change cannot assert a result successor. Exact `result_superseded` observations
+instead bind two qualified `SourceDataset` or `DerivedDataset` occurrences in
+the same fully known scientific slot, producer, output and selected purpose.
+Their independently current successor cannot consume the replaced result or
+already superseded scientific operands. Scientific claim/body proofs, unique
+normalized row meaning, method settings and selected control intent are checked
+under the canonical lock; content equality supplies no occurrence authority.
+
+Latest currentness returns a unique exact terminal `successor` only for the
+queried result itself. Chains resolve within the total scan and proof allowance;
+two independently current terminal results are disputed. A proved stale branch
+does not compete with a current terminal; incomplete branch evidence prevents
+selection. Explicit convergence can establish one terminal. A consumer of an
+older operand becomes stale.
+Pinned and as-of reads preserve historical science while honoring revocation.
+Both bodies and bounded dependency proof closures remain rooted for relation
+readback, pruning and recovery. This relation supplies no publication, delivery
+or product edition authority.
 
 Source byte editions use the logical source coordinate and representation
 namespace, with exact material identity and canonical source attribution.

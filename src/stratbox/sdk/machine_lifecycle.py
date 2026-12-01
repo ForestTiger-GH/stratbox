@@ -26,7 +26,9 @@ def lifecycle_view(value, *, offset=0, limit=100, max_bytes=65536):
     if isinstance(value, CurrentnessAssessment):
         metadata.update(accepted_use=_reference(value.accepted_use), status=value.status,
             scope=_scope(value.scope), policy=value.policy, evaluated_at=value.evaluated_at.isoformat(),
-            scanned=value.scanned, assumption_count=len(value.assumptions))
+            scanned=value.scanned, bytes_read=value.bytes_used,
+            qualification_only=value.qualification_only, successor=_reference(value.successor),
+            assumption_count=len(value.assumptions))
         groups = (('reasons', value.reasons, len(value.reasons), lambda item: item),
                   ('changes', value.changes, len(value.changes), lambda item: item))
     elif isinstance(value, ImpactAssessment):

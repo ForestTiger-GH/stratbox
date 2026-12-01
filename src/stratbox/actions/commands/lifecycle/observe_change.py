@@ -10,8 +10,10 @@ DEFINITION = C(
     handler='stratbox.core.commands.processing:lifecycle_observe_change',
     providers=('lifecycle',), effects=('lifecycle.change',),
     observes_mutable_state=True, action_stage='maintain',
-    summary='Commit an exact evidenced source or rule change.',
+    summary='Commit an exact evidenced source, rule or scientific result relation.',
     direct_errors=(ErrorRef('evidence.accepted_use_invalid'),
         ErrorRef('evidence.query_invalid'), ErrorRef('evidence.authority_query_invalid'),
-        ErrorRef('evidence.commit_conflict'), ErrorRef('effect.evidence_binding_conflict')),
+        ErrorRef('evidence.commit_conflict'), ErrorRef('evidence.scan_limit'),
+        ErrorRef('evidence.relation_index_unavailable'), ErrorRef('evidence.relation_scope_unproven'),
+        ErrorRef('evidence.relation_clock_unproven'), ErrorRef('effect.evidence_binding_conflict')),
 )

@@ -158,6 +158,7 @@ currentness changes.
 | `box.evidence.qualifications(ref, ...)` | Paged claims for one exact accepted occurrence; explicit cut and continuation. |
 | `box.evidence.changes(ChangeQuery(...))` | Qualified changes for one logical basis key under a fixed horizon. |
 | `box.evidence.source_change(previous_ref, candidate_ref, ...)` | Read-only builder for an observed change between two exact qualified source-asset witnesses. |
+| `box.evidence.result_supersession(old_ref, new_ref, ...)` | Read-only builder for a qualified scientific successor in the same known analytical slot; explicit scan and byte limits. |
 | `box.evidence.currentness(CurrentnessRequest(...))` | Latest, pinned or as-of decision for a specified accepted occurrence and scope. |
 | `box.evidence.impact(ImpactRequest(...))` | Bounded reverse traversal of actual basis and direct dependencies. |
 | `box.evidence.dependencies(ref, ...)` | Paged exact direct dependency edges in either direction. |
@@ -201,6 +202,53 @@ idempotent reconciliation after lost acknowledgement. An observed byte change
 establishes neither an official revision number nor an official publication or
 effective date. Different logical assets, missing attribution and revoked or
 incomplete qualification are refused.
+
+### 4.1. Scientific result supersession
+
+A newer source observation can make an existing calculation stale. Establishing
+a scientific successor additionally requires an exact accepted result with full
+current qualification in the same known analytical slot. The comparison checks
+producer, output port, value type, source and issue, target, selection, method,
+settings, parameters and logical input bindings. Known row meaning must agree;
+equal bytes, row counts or stage labels establish no successor relation.
+
+```python
+change = box.evidence.result_supersession(
+    old_ref, new_ref, max_scan=10_000, max_bytes=4 * 1024**2)
+committed = box.invoke("command.lifecycle.observe_change", inputs={"change": change})
+assert committed.outcome == "succeeded", committed.diagnostic_codes
+```
+
+The builder performs bounded canonical reads and returns a candidate without
+changing the journal. The ordinary action admits the relation and commits its
+proof. The default comparison clock comes from the canonical acceptance facts;
+it supplies no publisher revision order or publication date. Missing evidence,
+unknown scientific meaning or an exhausted comparison budget produces a typed
+refusal.
+
+Under `policy="latest"`, the exact old result reports `superseded` and
+`CurrentnessAssessment.successor` names the unique qualified, active and current
+terminal occurrence. A proven chain A → B → C resolves A and B to C. An unresolved
+branch or incomplete chain search exposes no successor; inspect `status`,
+`reasons`, `complete`, `scanned` and `bytes_used`, then retry with explicit query
+limits when appropriate. A relation whose terminal authority has retired remains
+unknown. Retained relation proof can preserve a successor route after the old
+occurrence retires.
+
+Results consuming the old occurrence become `stale`; they receive no successor
+on its behalf. Pinned and as-of requests preserve qualified historical use and
+expose no successor. Qualification-only checks retain their separate revocation
+semantics. Original acceptance and direct dependencies remain immutable.
+
+`box.describe_lifecycle(...)` exposes the successor as an opaque
+`stream_id` / `accepted_value_id` / `value_identity` reference. It reports the
+canonical query's completeness and read cost separately from display pagination.
+Scientific bodies, acquisition locations and implementation locators remain
+outside this view. Its `max_bytes`, `offset` and `limit` bound the projection;
+they do not enlarge the underlying relation search.
+
+This relation governs accepted scientific results. Product editions, publication
+withdrawal, destination replacement and delivery remain separate lifecycles.
 
 ## 5. Selective work
 

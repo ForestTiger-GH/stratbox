@@ -57,6 +57,11 @@ class EvidenceAPI:
         return source_change(self._journal, previous_ref, candidate_ref,
             observed_at=observed_at, max_bytes=max_bytes)
 
+    def result_supersession(self, old_ref, new_ref, *, observed_at=None,max_scan=10000,max_bytes=4*1024**2):
+        """Build a qualified exact scientific successor candidate without mutation."""
+        return self._journal.supersession_candidate(old_ref,new_ref,observed_at=observed_at,
+            max_scan=max_scan,max_bytes=max_bytes)
+
     def qualifications(self, reference, *, limit=100, scan_limit=1000, max_bytes=1024**2, cursor=None, cut=None):
         """Read exact committed claims; equal content establishes no claim transfer."""
         return self._journal.qualifications(reference, limit=limit, scan_limit=scan_limit,

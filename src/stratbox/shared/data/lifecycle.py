@@ -139,7 +139,7 @@ class ChangeObservation:
                 'source_revision_observed', 'source_membership_changed', 'source_unavailable',
                 'calendar_rule_changed', 'method_changed', 'semantic_rule_changed', 'reference_changed',
                 'qualification_disputed', 'qualification_invalidated', 'representation_changed',
-                'initial_observation', 'unchanged'}
+                'initial_observation', 'unchanged', 'result_superseded'}
                 or not isinstance(self.subject_key, BasisKey) or not isinstance(self.scope, ScopeRef)
                 or self.previous_identity is not None and not _text(self.previous_identity)
                 or self.candidate_identity is not None and not _text(self.candidate_identity)
@@ -156,6 +156,13 @@ class ChangeObservation:
             raise StratboxValueError('evidence.query_invalid')
         if self.kind == 'unchanged' and (self.previous_identity is None
                 or self.previous_identity != self.candidate_identity):
+            raise StratboxValueError('evidence.query_invalid')
+        if self.kind == 'result_superseded' and (self.previous_evidence is None
+                or self.replacement != self.evidence or self.previous_evidence == self.evidence
+                or self.previous_evidence.accepted_value_id == self.evidence.accepted_value_id
+                or self.subject_key.kind != 'data' or self.subject_key.key != self.previous_evidence.accepted_value_id
+                or self.previous_identity != self.previous_evidence.value_identity
+                or self.candidate_identity != self.evidence.value_identity or self.effective_at is not None):
             raise StratboxValueError('evidence.query_invalid')
         object.__setattr__(self, 'observed_at', self.observed_at.astimezone(timezone.utc))
         if self.effective_at is not None:
@@ -264,6 +271,7 @@ class CurrentnessAssessment:
     bytes_used: int = 0
     assumptions: tuple[str, ...] = ()
     qualification_only: bool = False
+    successor: AcceptedUseRef | None = None
 
     def __post_init__(self):
         if (type(self.qualification_only) is not bool or type(self.bytes_used) is not int or not 0<=self.bytes_used<=1024**3
@@ -273,7 +281,13 @@ class CurrentnessAssessment:
                 or not _strings(self.assumptions,100) or not _strings(self.reasons,1000) or not _strings(self.changes)
                 or type(self.complete) is not bool or type(self.scanned) is not int or not 0<=self.scanned<=100000
                 or self.status not in {'current','historical','stale','superseded','disputed','invalidated','unknown'}
-                or self.status=='current' and not self.complete):
+                or self.status=='current' and not self.complete
+                or self.status=='superseded' and (self.successor is None or not self.complete)
+                or self.successor is not None and (not isinstance(self.successor,AcceptedUseRef)
+                    or self.successor.stream_id!=self.accepted_use.stream_id or self.successor==self.accepted_use
+                    or self.successor.accepted_value_id==self.accepted_use.accepted_value_id
+                    or self.status!='superseded' or not self.complete or self.policy!='latest'
+                    or self.qualification_only)):
             raise StratboxValueError('evidence.query_invalid')
         object.__setattr__(self,'evaluated_at',self.evaluated_at.astimezone(timezone.utc))
 

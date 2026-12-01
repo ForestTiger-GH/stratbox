@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS change_observations(
  subject_key TEXT NOT NULL,scope_key TEXT NOT NULL,sequence INTEGER NOT NULL UNIQUE,
  proof_ref BLOB NOT NULL,evidence_id TEXT NOT NULL REFERENCES accepted_uses(accepted_id));
 CREATE INDEX IF NOT EXISTS changes_subject ON change_observations(subject_kind,subject_key,sequence);
+CREATE INDEX IF NOT EXISTS changes_result_incoming ON change_observations(subject_kind,evidence_id,sequence);
 '''
 
 
@@ -44,6 +45,39 @@ class _ReadBudget:
     def __init__(self, objects, maximum):
         self.objects, self.remaining, self.used = objects, maximum, 0
         self.source_change_clocks = {}
+        self.result_records = {}
+        self.result_changes = {}
+        self.result_scan_used = 0
+        self.result_scan_limit = 100000
+        self.on_scan = None
+        self.on_remaining = None
+
+    @property
+    def remaining_scans(self):
+        available=self.result_scan_limit-self.result_scan_used
+        return available if self.on_remaining is None else min(available,self.on_remaining())
+
+    def scan(self, count=1):
+        if self.result_scan_used+count>self.result_scan_limit:
+            raise StratboxValueError('evidence.scan_limit')
+        if self.on_scan is not None:self.on_scan(count)
+        self.result_scan_used+=count
+
+    def spend(self, amount):
+        if amount>self.remaining:raise StratboxValueError('evidence.object_limit')
+        self.remaining-=amount;self.used+=amount
+
+    @property
+    def max_objects(self):return self.objects.max_objects
+
+    @property
+    def max_bytes(self):return self.remaining
+
+    def members(self, ref, *, max_read_bytes=None):
+        from stratbox.core.storage.evidence.objects import ImmutableObjects
+        if self.remaining<1:raise StratboxValueError('evidence.object_limit')
+        yield from ImmutableObjects.members(self,ref,max_read_bytes=min(self.remaining,
+            self.remaining if max_read_bytes is None else max_read_bytes))
 
     def get(self, ref, *, max_bytes=None):
         if ref.size>self.remaining:
@@ -273,6 +307,8 @@ class LifecycleJournal:
                 self._lifecycle_token(query,cut,position) if position<count else None,scanned,meter.used)
 
     def _change_record(self, row, maximum, *, objects=None):
+        if isinstance(objects,_ReadBudget) and row in objects.result_changes:
+            return objects.result_changes[row]
         change_id,identity,kind,key,scope,sequence,raw,evidence_id=row
         ref=decode(raw)
         change=(objects or self.objects).get(ref,max_bytes=maximum)
@@ -284,6 +320,21 @@ class LifecycleJournal:
         if evidence[3]>=sequence:
             raise StratboxValueError('evidence.ledger_corrupt')
         reader=objects or self.objects
+        if change.kind=='result_superseded':
+            from stratbox.core.storage.evidence.result_relations import verify_result_change
+            meter=reader if isinstance(reader,_ReadBudget) else _ReadBudget(reader,maximum)
+            try:
+                witness=verify_result_change(self,change,meter,historical=True,sequence=sequence)
+            except StratboxValueError as error:
+                if error.code in {'evidence.object_limit','evidence.page_limit','evidence.scan_limit'}:raise
+                raise StratboxValueError('evidence.ledger_corrupt') from error
+            for protected in (ref,*witness.roots):
+                root=self._db.execute("SELECT ref FROM roots WHERE owner_type='change' AND owner_id=? AND digest=?",
+                    (change_id,protected.digest)).fetchone()
+                if root is None or decode(root[0])!=protected:raise StratboxValueError('evidence.ledger_corrupt')
+            result=ChangeRecord(change,sequence,ref)
+            meter.result_changes[row]=result
+            return result
         compact=reader.get(decode(evidence[4]),max_bytes=maximum)
         receipt_ref=compact.get('proof_refs',{}).get('change_receipts')
         selected={name:part for name,part in compact.get('proof_refs',{}).items()
@@ -369,6 +420,12 @@ class LifecycleJournal:
                 raise StratboxValueError('evidence.commit_conflict')
             return record
 
+    def supersession_candidate(self, previous, candidate, *, observed_at=None,max_scan=10000,max_bytes=4*1024**2):
+        """Build a read-only candidate between exact qualified computations."""
+        from stratbox.core.storage.evidence.result_relations import supersession_candidate
+        return supersession_candidate(self,previous,candidate,observed_at=observed_at,
+            max_scan=max_scan,max_bytes=max_bytes)
+
     def observe_change(self, change, *, run_id='lifecycle', scope_id='', reservation_id=None):
         """Record an established change backed by an exact competent occurrence.
 
@@ -387,16 +444,21 @@ class LifecycleJournal:
                 return record
             evidence=self._accepted_row(change.evidence)
             record=self.accepted_record(change.evidence,max_bytes=self.max_value_bytes)
+            result_roots=()
+            if change.kind=='result_superseded':
+                from stratbox.core.storage.evidence.result_relations import validate_candidate
+                result_witness=validate_candidate(self,change,_ReadBudget(self.objects,self.max_value_bytes))
+                result_roots=result_witness.roots
             # The executor attests a finite selected rule receipt. Direct callers
             # cannot assign this receipt to an already accepted occurrence.
             receipts=record.get('change_receipts',())
             expected=(change.subject_key,change.scope,change.rule_identity)
-            if (not self._competent_change_candidate(change,record) or expected not in receipts
+            if change.kind!='result_superseded' and (not self._competent_change_candidate(change,record) or expected not in receipts
                     or not self._change_producer_authorized(change,evidence[2],record)):
                 raise StratboxValueError('evidence.authority_query_invalid')
             from stratbox.core.storage.evidence.source_changes import verify_asset_change,observed_asset_frontier
             source_meter=_ReadBudget(self.objects,self.max_value_bytes)
-            source_witness=verify_asset_change(self,change,source_meter)
+            source_witness=(verify_asset_change(self,change,source_meter) if change.kind!='result_superseded' else None)
             if change.subject_key.kind=='source_asset':
                 from datetime import datetime,timezone
                 from stratbox.shared.data.qualifications import QualificationRequirement
@@ -416,7 +478,7 @@ class LifecycleJournal:
                     raise StratboxValueError('evidence.authority_query_invalid')
             if change.replacement is not None:
                 self._accepted_row(change.replacement)
-                if change.replacement==change.evidence:
+                if change.kind!='result_superseded' and change.replacement==change.evidence:
                     raise StratboxValueError('evidence.accepted_use_invalid')
             ref=self.objects.put('lifecycle.change',change)
             fact=self._new_fact(kind='lifecycle.change_observed',run_id=run_id,scope_id=scope_id,
@@ -439,7 +501,9 @@ class LifecycleJournal:
                 # Preserve the exact evidence witness while the change is promised
                 # readable, independently of scientific invalidation/retirement.
                 self._root('change',change.change_id,decode(evidence[4]))
-                for source_root in source_witness.roots:self._root('change',change.change_id,source_root)
+                for source_root in (() if source_witness is None else source_witness.roots):
+                    self._root('change',change.change_id,source_root)
+                for result_root in result_roots:self._root('change',change.change_id,result_root)
                 self._insert_fact(fact,raw);self._remember_projection(fact,delta)
                 self._consume_commit(identity,envelope,before)
             self._tail,self._bytes=fact.sequence,self._bytes+len(raw)
@@ -467,20 +531,47 @@ class LifecycleJournal:
             return ChangePage(tuple(records),cut,self._lifecycle_token(identity,cut,last) if more else None,scanned,meter.used)
 
     def currentness(self, request):
+        return self._currentness(request)
+
+    def _currentness(self, request, *, _relation_stack=(), _historical=False, _skip_own_relation=False):
         """Assess exact root and operand basis under one total proof/scan budget."""
         if not isinstance(request,CurrentnessRequest):raise StratboxValueError('evidence.query_invalid')
         with self._lock:
             cut=self._lifecycle_cut(request.knowledge_cut)
             change_floor,change_tail=self._lifecycle_change_horizon()
             scanned,changed,status=0,[],None
+            successor=None
             relied_assumptions=set()
             meter=None
             def answer(outcome,reasons=(),complete=False):
                 return CurrentnessAssessment(request.accepted_use,outcome,cut,request.evaluated_at,
-                    request.scope,request.policy,tuple(reasons),tuple(dict.fromkeys(changed)),complete,scanned,0 if meter is None else meter.used,tuple(sorted(relied_assumptions)),request.qualification_only)
+                    request.scope,request.policy,tuple(reasons),tuple(dict.fromkeys(changed)),complete,scanned,0 if meter is None else meter.used,tuple(sorted(relied_assumptions)),request.qualification_only,
+                    successor if outcome=='superseded' and complete else None)
             if request.policy=='latest' and cut.sequence!=self._tail:
                 return answer('unknown',('canonical_tail_advanced',))
             meter=_ReadBudget(self.objects,request.max_bytes)
+            def charge_scan(count):
+                nonlocal scanned
+                if scanned+count>request.max_scan:raise StratboxValueError('evidence.scan_limit')
+                scanned+=count
+            meter.on_scan=charge_scan
+            meter.on_remaining=lambda:request.max_scan-scanned
+            def evaluate(reference, *, qualification_only=False, historical=False, requirements=None,
+                    intrinsic=False, scope=None, same_goal=True, allow_self=False):
+                nonlocal scanned
+                if not qualification_only and not allow_self and reference in (*_relation_stack,request.accepted_use):
+                    raise StratboxValueError('evidence.dependency_cycle')
+                if scanned>=request.max_scan or meter.remaining<1:
+                    raise StratboxValueError('evidence.scan_limit')
+                sub=replace(request,accepted_use=reference,max_scan=request.max_scan-scanned,
+                    max_bytes=meter.remaining,qualification_only=qualification_only,scope=request.scope if scope is None else scope,
+                    required_basis=() if qualification_only or not same_goal else request.required_basis,
+                    required_qualifications=(request.required_qualifications if same_goal else ()) if requirements is None else requirements)
+                result=self._currentness(sub,_relation_stack=(*_relation_stack,request.accepted_use),
+                    _historical=historical,_skip_own_relation=intrinsic)
+                charge_scan(result.scanned);meter.spend(result.bytes_used)
+                changed.extend(result.changes);relied_assumptions.update(result.assumptions)
+                return result
             pending=deque(((request.accepted_use,request.scope,0),));seen=set()
             priority={'stale':0,'superseded':1,'disputed':2,'invalidated':3}
             try:
@@ -493,7 +584,48 @@ class LifecycleJournal:
                     if scanned>=request.max_scan:return answer('unknown',('scan_limit',))
                     row=self._accepted_row(ref,allow_retired=True)
                     if row[3]>cut.sequence:return answer('unknown',('accepted_after_cut',))
-                    if row[5]:return answer('unknown',('retired_authority',))
+                    if not request.qualification_only and request.policy=='latest' and not (_skip_own_relation and depth==0):
+                        from stratbox.core.storage.evidence.result_relations import relation_component,scientific_witness
+                        relation=relation_component(self,ref,scope,cut,meter,evaluated_at=request.evaluated_at)
+                        changed.extend(relation.changes)
+                        if relation.status is not None:
+                            if relation.status=='cycle':return answer('unknown',('result_relation_cycle',))
+                            terminal_states=tuple((candidate,evaluate(candidate,intrinsic=True,scope=scope,
+                                same_goal=depth==0,allow_self=depth==0 and candidate==request.accepted_use))
+                                for candidate in relation.terminals)
+                            eligible=tuple(candidate for candidate,state in terminal_states
+                                if state.complete and state.status=='current')
+                            unresolved=any(not state.complete or state.status=='unknown' for _,state in terminal_states)
+                            if depth>0:
+                                if unresolved:return answer('unknown',('successor_not_current',))
+                                if relation.replaced or len(eligible)>1:
+                                    if status is None:status='stale'
+                            else:
+                                if ref in _relation_stack:return answer('unknown',('result_relation_cycle',))
+                                if relation.replaced or len(eligible)>1:
+                                    old=scientific_witness(self,ref,meter,historical=True,scope=scope)
+                                    from stratbox.shared.data.qualifications import QualificationRequirement
+                                    primary={}
+                                    for claim in sorted(old.claims,key=lambda item:(item.rule.rule_id,item.rule.identity)):
+                                        primary.setdefault(claim.kind,claim)
+                                    requirements=tuple(QualificationRequirement(claim.kind,scope,rule=claim.rule)
+                                        for claim in primary.values())
+                                    suitability=evaluate(ref,qualification_only=True,historical=True,requirements=requirements)
+                                    outcomes=(suitability,*(state for candidate,state in terminal_states
+                                        if not eligible and candidate in relation.reachable))
+                                    for negative in ('invalidated','disputed'):
+                                        if any(item.complete and item.status==negative for item in outcomes):
+                                            return answer(negative,('scientific_qualification_overrides_successor',),True)
+                                    if not suitability.complete or suitability.status!='current':
+                                        return answer('unknown',('result_qualification_not_proven',))
+                                    if len(eligible)>1:return answer('disputed',('competing_result_successors',),True)
+                                    if unresolved or not eligible or eligible[0] not in relation.reachable:
+                                        return answer('unknown',('successor_not_current',))
+                                    successor=eligible[0]
+                                    return answer('superseded',('qualified_exact_result_successor',),True)
+                                if unresolved:return answer('unknown',('successor_not_current',))
+                    if row[5] and not (_historical and request.qualification_only):
+                        return answer('unknown',('retired_authority',))
                     compact=meter.get(decode(row[4]))
                     if compact.get('accepted_use_ref')!=ref:
                         raise StratboxValueError('evidence.ledger_corrupt')
@@ -512,9 +644,10 @@ class LifecycleJournal:
                     negative=[claim for claim in claims if claim.outcome in {'fail','conflicted'}
                         and claim.scope.overlap_status(scope)!='disjoint' and claim not in relevant]
                     if not relevant:
+                        from stratbox.core.storage.evidence.source_changes import _authority
                         physical=(depth>0 and record.get('producer_authority') in {'acquisition','delivered_acquisition'}
-                            and record.get('acquisition_evidence_id') and self._lifecycle_authority(compact,ref,
-                                'acquisition',record['acquisition_evidence_id'],meter))
+                            and record.get('acquisition_evidence_id') and _authority(self,ref,compact,
+                                'acquisition',record['acquisition_evidence_id'],meter,retired=bool(row[5])))
                         # Freshness of an intermediate is distinct from the
                         # scientific competence established at the relying root.
                         # A neutral transformation must have its actual method
@@ -529,8 +662,9 @@ class LifecycleJournal:
                     for claim in (*relevant,*negative):
                         if scanned>=request.max_scan:return answer('unknown',('scan_limit',))
                         scanned+=1
-                        if claim.subject.accepted_use!=ref or not self._lifecycle_authority(
-                                compact,ref,'qualification_claim',fingerprint(claim),meter):
+                        from stratbox.core.storage.evidence.source_changes import _authority
+                        if claim.subject.accepted_use!=ref or not _authority(self,ref,compact,
+                                'qualification_claim',fingerprint(claim),meter,retired=bool(row[5])):
                             return answer('unknown',('qualification_authority_not_proven',))
                         if claim in negative and claim.scope.overlap_status(scope)=='unknown':
                             return answer('unknown',('negative_qualification_scope_unproven',))
@@ -584,6 +718,12 @@ class LifecycleJournal:
                                 if request.policy=='latest':
                                     return answer('unknown',('relevant_change_clock_not_qualified_for_latest',))
                                 continue
+                            if change.kind=='result_superseded':
+                                if request.policy in {'pinned','as_of'}:continue
+                                if overlap=='unknown':return answer('unknown',('basis_scope_overlap_unproven',))
+                                changed.append(change.change_id)
+                                if status is None:status='stale'
+                                continue
                             if negative_kind:
                                 if overlap=='unknown':return answer('unknown',('basis_scope_overlap_unproven',))
                                 changed.append(change.change_id)
@@ -628,7 +768,7 @@ class LifecycleJournal:
                             return answer('unknown',('basis_head_not_proven',))
                         elif head is not None and head!=use.exact_identity:
                             if not head_proven:return answer('unknown',('observed_basis_differs_without_transition_proof',))
-                            candidate='superseded' if depth==0 and head_change.replacement is not None else 'stale'
+                            candidate='stale'
                             if status is None or priority[candidate]>priority[status]:status=candidate
                         if use.kind=='source_asset' and not request.qualification_only and request.policy=='latest':
                             from stratbox.core.storage.evidence.source_changes import observed_asset_frontier
@@ -652,8 +792,14 @@ class LifecycleJournal:
                 if status:return answer(status,('relevant_basis_changed',),True)
                 return answer('current',('basis_closed_at_canonical_cut',),True)
             except StratboxValueError as error:
-                if error.code not in {'evidence.object_limit','evidence.page_limit'}:raise
-                return answer('unknown',('proof_read_budget',))
+                if error.code in {'evidence.object_limit','evidence.page_limit'}:
+                    return answer('unknown',('proof_read_budget',))
+                reasons={'evidence.scan_limit':'scan_limit','evidence.relation_index_unavailable':'result_relation_index_unavailable',
+                    'evidence.relation_scope_unproven':'result_relation_scope_unproven',
+                    'evidence.relation_clock_unproven':'result_relation_clock_unproven',
+                    'evidence.dependency_cycle':'result_relation_cycle'}
+                if error.code not in reasons:raise
+                return answer('unknown',(reasons[error.code],))
 
     def impact(self, request):
         """Breadth first reverse lineage; finite work and authenticated frontier."""
@@ -742,8 +888,13 @@ class LifecycleJournal:
             actual=tuple(self._db.execute('SELECT * FROM basis_uses WHERE accepted_id=? ORDER BY ordinal',(accepted_id,)))
             if actual!=basis_rows(record,sequence):raise StratboxValueError('evidence.ledger_corrupt')
             self._validate_basis_dependencies(record)
+        result_edges={}
         for row in self._db.execute('SELECT * FROM change_observations'):
-            self._change_record(row,self.max_value_bytes)
+            change=self._change_record(row,self.max_value_bytes).change
+            if change.kind=='result_superseded':
+                result_edges.setdefault(change.previous_evidence.accepted_value_id,set()).add(change.replacement.accepted_value_id)
+        from stratbox.core.storage.evidence.result_relations import acyclic_relations
+        if not acyclic_relations(result_edges):raise StratboxValueError('evidence.ledger_corrupt')
 
     def _validate_basis_dependencies(self, item, *, objects=None):
         basis_cut=item.get('basis_cut')
