@@ -1,6 +1,6 @@
 """Physical work reuse preserves each consumer's own canonical knowledge cut."""
 from dataclasses import replace
-from threading import Event
+from threading import Event, Thread
 from time import monotonic, sleep
 
 from stratbox.actions.model import PortContract, ReuseContract
@@ -73,3 +73,38 @@ def test_inflight_join_captures_its_cut_without_constructing_a_handler_context()
             facts = service.journal.read()
             assert sum(fact.kind == 'work.started' for fact in facts) == 1
             assert sum(fact.kind == 'work.joined' for fact in facts) == 1
+
+
+def test_delayed_cut_read_leaves_cancellation_responsive_and_never_starts_work():
+    from stratbox.core.observability.journal.stream import MemoryJournal
+    entered, release = Event(), Event()
+
+    class DelayedCut(MemoryJournal):
+        def knowledge_cut(self):
+            entered.set()
+            assert release.wait(10)
+            return super().knowledge_cut()
+
+    journal = DelayedCut()
+    work = command('echo', inputs={'value': PortContract('integer', int)})
+    prepared = plan((CommandTask('value', work, {'value': 1}),), {'value': ValueRef('value')})
+    with ExecutionService(journal=journal) as service:
+        handle = service.submit(prepared)
+        done, accepted = Event(), []
+        cancellation = None
+        def cancel():
+            accepted.append(handle.cancel())
+            done.set()
+        try:
+            assert entered.wait(5)
+            cancellation = Thread(target=cancel, daemon=True)
+            cancellation.start()
+            assert done.wait(3), 'Canonical cut read holds the coordinator condition'
+            assert accepted == [True]
+        finally:
+            release.set()
+        if cancellation is not None:
+            cancellation.join(5)
+        with handle.result(5) as result:
+            assert result.outcome == 'cancelled'
+        assert not any(fact.kind == 'work.started' for fact in journal.read())

@@ -740,6 +740,10 @@ class Coordinator:
                             try:
                                 self.admission.reserve_completion(run, task, accepted_snapshot,
                                     inputs=inputs)
+                                # A durable writer can delay this read. Keep
+                                # cancellation and status independent of it.
+                                with outside(self._condition):
+                                    basis_cut = self.journal.knowledge_cut()
                             except Exception as error:
                                 task.state, task.findings = 'failed', (self._record_failure(
                                     run, error, task, stage='admission.completion'),)
@@ -758,7 +762,7 @@ class Coordinator:
                             # Every logical consumer owns a temporal capture,
                             # including completed reuse and shared-work joins.
                             # Physical handler context is absent on those paths.
-                            task.basis_cut = self.journal.knowledge_cut()
+                            task.basis_cut = basis_cut
                             key = self.work.key(run, task, inputs, accepted_snapshot)
                             if key in self.work.completed and task.spec.command.reuse.completed_eligible:
                                 task.owned_inputs = inputs

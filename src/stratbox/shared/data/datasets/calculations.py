@@ -45,9 +45,24 @@ def _qualified_derived(dataset, rows, qualifications, *, sources=(), settings=No
                else 'unknown' if 'unknown' in outcomes else 'conditional' if 'conditional' in outcomes
                else 'pass' if outcomes else 'unknown')
     assumptions = tuple(sorted({value for item in qualifications for value in item.assumptions}))
+    rows = tuple(dict(row) for row in rows)
+    for row in rows:
+        if 'measure_kind' in row or 'quantity_kind' in row:
+            # The calculation authors its output measure. A copied secondary
+            # alias must describe that result, including an explicit unknown.
+            row['measure_kind'] = row['quantity_kind'] = row.get('measure_kind', row.get('quantity_kind'))
     semantics = {**dataset.semantics, 'applicability': qualifications,
         'applicability_outcome': outcome, 'applicability_profile': field_value(settings, 'semantic_profile', 'unqualified'),
         'assumptions': assumptions}
+    source_kind = dataset.semantics.get('measure_kind', dataset.semantics.get('quantity_kind'))
+    for name in ('measure_kind', 'quantity_kind', 'unit', 'scale', 'period_kind', 'period',
+                 'period_start', 'period_end', 'basis', 'value_basis'):
+        fallback = source_kind if name in {'measure_kind', 'quantity_kind'} else dataset.semantics.get(name)
+        facts = tuple(row.get(name, fallback) for row in rows)
+        if facts and facts[0] is not None and all(value == facts[0] for value in facts[1:]):
+            semantics[name] = facts[0]
+        else:
+            semantics.pop(name, None)
     result = _derived(dataset, rows, sources=sources, semantics=semantics)
     if outcome in {'unknown', 'conditional'}:
         from dataclasses import replace
