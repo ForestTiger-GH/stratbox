@@ -12,6 +12,25 @@ class LifecycleProvider:
     def observe_change(self, change):
         return self.__journal.observe_change(change)
 
+    def resolve_change(self, change, *, effect_id, intent, max_bytes=4*1024**2):
+        """Return scoped positive evidence only for an identical committed change."""
+        from datetime import datetime, timezone
+        from collections.abc import Mapping
+        from stratbox.core.effects.contracts import EffectEvidence
+        from stratbox.shared.data.codecs.identity import fingerprint
+        from stratbox.shared.data.lifecycle import ChangeObservation
+        from stratbox.shared.errors import StratboxValueError
+        scope = self.__journal.stream_id
+        if (not isinstance(change, ChangeObservation) or not isinstance(intent, Mapping)
+                or dict(intent) != {'change_identity': fingerprint(change), 'provider_scope': scope}
+                or effect_id != 'lifecycle:' + fingerprint((scope, change.change_id, change))):
+            raise StratboxValueError('effect.evidence_binding_conflict')
+        record = self.__journal.resolve_change(change, max_bytes=max_bytes)
+        if record is None:
+            return None
+        return EffectEvidence(effect_id, 'lifecycle.change', scope, fingerprint(intent),
+            'confirmed', 'canonical_change_record', fingerprint(record), datetime.now(timezone.utc), record)
+
     def knowledge_cut(self):
         return self.__journal.knowledge_cut()
 

@@ -12,5 +12,6 @@ DEFINITION = C(
     observes_mutable_state=True, action_stage='maintain',
     summary='Commit an exact evidenced source or rule change.',
     direct_errors=(ErrorRef('evidence.accepted_use_invalid'),
-        ErrorRef('evidence.query_invalid'), ErrorRef('evidence.authority_query_invalid')),
+        ErrorRef('evidence.query_invalid'), ErrorRef('evidence.authority_query_invalid'),
+        ErrorRef('evidence.commit_conflict'), ErrorRef('effect.evidence_binding_conflict')),
 )

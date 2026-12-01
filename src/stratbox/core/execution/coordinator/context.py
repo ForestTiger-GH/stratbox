@@ -112,8 +112,6 @@ def make_context(coordinator, run, task, inputs):
         checkpoint()
         return verify(coordinator.journal, source)
 
-    task.basis_cut = coordinator.journal.knowledge_cut()
-
     def verify_inspection(inspection, material):
         from stratbox.core.materials.access import physical_material
         if getattr(inspection, 'status', 'recognized') != 'recognized': return False

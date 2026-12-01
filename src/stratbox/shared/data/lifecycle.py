@@ -130,6 +130,7 @@ class ChangeObservation:
     rule_identity: str
     effective_at: datetime | None = None
     replacement: AcceptedUseRef | None = None
+    previous_evidence: AcceptedUseRef | None = None
 
     def __post_init__(self):
         from stratbox.shared.data.processing.basis import BasisKey
@@ -144,7 +145,9 @@ class ChangeObservation:
                 or self.candidate_identity is not None and not _text(self.candidate_identity)
                 or not isinstance(self.evidence, AcceptedUseRef) or not _time(self.observed_at)
                 or not _text(self.rule_identity) or self.effective_at is not None and not _time(self.effective_at)
-                or self.replacement is not None and not isinstance(self.replacement, AcceptedUseRef)):
+                or self.replacement is not None and not isinstance(self.replacement, AcceptedUseRef)
+                or self.previous_evidence is not None and (not isinstance(self.previous_evidence, AcceptedUseRef)
+                    or self.previous_evidence.stream_id != self.evidence.stream_id)):
             raise StratboxValueError('evidence.query_invalid')
         if self.kind in {'source_revision_observed', 'calendar_rule_changed', 'method_changed',
                 'semantic_rule_changed', 'reference_changed', 'representation_changed'} and (

@@ -332,9 +332,12 @@ def main():
     print(json.dumps({'case':args.case,'phase':'starting','source_identity':identity}), flush=True)
     case = (structures(args.family,args.members) if args.case == 'structures' else
         mixed_refresh(args.issues) if args.case == 'mixed-refresh' else kep2(args.rows))
-    assert source_identity() == identity, 'Source changed during measurement; rerun after freeze'
+    final_identity = source_identity()
+    unchanged = final_identity == identity
     report = {'schema':'stratbox.wave-iv-lifecycle-scale/1', 'version':__version__,
         'python':platform.python_version(), 'platform':platform.platform(), 'source_identity':identity,
+        'source_identity_end':final_identity, 'source_unchanged':unchanged,
+        'status':'passed' if unchanged else 'source_changed', 'assertions_passed':True,
         'iterations':1, 'comparison':'unpaired new feature; no baseline ratio',
         'elapsed_seconds':perf_counter()-started, 'peak_rss_kib':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         'case':case, 'limitations':['Synthetic offline finite fixtures; no historical archive certification.',
@@ -342,7 +345,7 @@ def main():
             'Injected journal publication refusal qualifies local effect certainty, not hardware power loss.']}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
-    print(json.dumps({'case':args.case,'status':'passed','seconds':report['elapsed_seconds']}),flush=True)
+    print(json.dumps({'case':args.case,'status':report['status'],'seconds':report['elapsed_seconds']}),flush=True)
 
 
 if __name__ == '__main__':

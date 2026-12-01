@@ -37,8 +37,11 @@ def lifecycle_observe_change(inputs, settings, context):
     change = inputs['change']
     provider = context.provider('lifecycle')
     from stratbox.shared.data.codecs.identity import fingerprint
-    effect_id = 'lifecycle:' + fingerprint((change.change_id, change))
+    scope = provider.storage_scope()
+    effect_id = 'lifecycle:' + fingerprint((scope, change.change_id, change))
+    intent = {'change_identity': fingerprint(change), 'provider_scope': scope}
     receipt = context.effect('lifecycle.change', effect_id,
         lambda: provider.observe_change(change),
-        resource=change.change_id, intent={'change_identity': fingerprint(change)})
+        reconcile=lambda previous: provider.resolve_change(change, effect_id=previous.effect_id,
+            intent=previous.intent), resource=change.change_id, intent=intent)
     return {'change': receipt.value, 'receipt': receipt}

@@ -755,6 +755,10 @@ class Coordinator:
                                 task.state = 'blocked'
                                 self.admission.release_completion(run, task)
                                 continue
+                            # Every logical consumer owns a temporal capture,
+                            # including completed reuse and shared-work joins.
+                            # Physical handler context is absent on those paths.
+                            task.basis_cut = self.journal.knowledge_cut()
                             key = self.work.key(run, task, inputs, accepted_snapshot)
                             if key in self.work.completed and task.spec.command.reuse.completed_eligible:
                                 task.owned_inputs = inputs

@@ -294,6 +294,18 @@ class LifecycleJournal:
                 or not self._change_producer_authorized(change,evidence[2],evidence_record,compact=compact,objects=objects,
                     historical=bool(evidence[5]))):
             raise StratboxValueError('evidence.ledger_corrupt')
+        from stratbox.core.storage.evidence.source_changes import verify_asset_change
+        meter=reader if isinstance(reader,_ReadBudget) else _ReadBudget(reader,maximum)
+        try:
+            source_roots=verify_asset_change(self,change,meter,historical=True)
+        except StratboxValueError as error:
+            if error.code in {'evidence.object_limit','evidence.page_limit'}:raise
+            raise StratboxValueError('evidence.ledger_corrupt') from error
+        for source_root in source_roots:
+            protected=self._db.execute("SELECT ref FROM roots WHERE owner_type='change' AND owner_id=? AND digest=?",
+                (change_id,source_root.digest)).fetchone()
+            if protected is None or decode(protected[0])!=source_root:
+                raise StratboxValueError('evidence.ledger_corrupt')
         roots=self._db.execute("SELECT ref FROM roots WHERE owner_type='change' AND owner_id=? AND digest=?",
             (change_id,ref.digest)).fetchone()
         if roots is None or decode(roots[0])!=ref:
@@ -338,6 +350,22 @@ class LifecycleJournal:
         return any(self._lifecycle_authority(compact,change.evidence,'qualification_claim',fingerprint(claim),meter)
             for claim in claims)
 
+    def resolve_change(self, change, *, max_bytes=4*1024**2):
+        """Resolve one exact canonical change, without repeating its mutation."""
+        if (not isinstance(change, ChangeObservation) or type(max_bytes) is not int
+                or not 1 <= max_bytes <= 1024**3):
+            raise StratboxValueError('evidence.query_invalid')
+        with self._lock:
+            row = self._db.execute('SELECT * FROM change_observations WHERE change_id=?',
+                (change.change_id,)).fetchone()
+            if row is None:
+                return None
+            meter = _ReadBudget(self.objects, max_bytes)
+            record = self._change_record(row, meter.remaining, objects=meter)
+            if record.change != change:
+                raise StratboxValueError('evidence.commit_conflict')
+            return record
+
     def observe_change(self, change, *, run_id='lifecycle', scope_id='', reservation_id=None):
         """Record an established change backed by an exact competent occurrence.
 
@@ -363,6 +391,19 @@ class LifecycleJournal:
             if (not self._competent_change_candidate(change,record) or expected not in receipts
                     or not self._change_producer_authorized(change,evidence[2],record)):
                 raise StratboxValueError('evidence.authority_query_invalid')
+            from stratbox.core.storage.evidence.source_changes import verify_asset_change
+            source_roots=verify_asset_change(self,change,_ReadBudget(self.objects,self.max_value_bytes))
+            if change.subject_key.kind=='source_asset':
+                from datetime import datetime,timezone
+                from stratbox.shared.data.qualifications import QualificationRequirement
+                needed=QualificationRequirement('source_attribution',change.scope)
+                for reference in (change.evidence,change.previous_evidence):
+                    if reference is None:continue
+                    suitable=self.currentness(CurrentnessRequest(reference,change.scope,self.knowledge_cut(),
+                        datetime.now(timezone.utc),qualification_only=True,required_qualifications=(needed,),
+                        max_bytes=self.max_value_bytes))
+                    if not suitable.complete or suitable.status!='current':
+                        raise StratboxValueError('evidence.authority_query_invalid')
             if change.replacement is not None:
                 self._accepted_row(change.replacement)
                 if change.replacement==change.evidence:
@@ -388,6 +429,7 @@ class LifecycleJournal:
                 # Preserve the exact evidence witness while the change is promised
                 # readable, independently of scientific invalidation/retirement.
                 self._root('change',change.change_id,decode(evidence[4]))
+                for source_root in source_roots:self._root('change',change.change_id,source_root)
                 self._insert_fact(fact,raw);self._remember_projection(fact,delta)
                 self._consume_commit(identity,envelope,before)
             self._tail,self._bytes=fact.sequence,self._bytes+len(raw)
@@ -569,6 +611,14 @@ class LifecycleJournal:
                             if not head_proven:return answer('unknown',('observed_basis_differs_without_transition_proof',))
                             candidate='superseded' if depth==0 and head_change.replacement is not None else 'stale'
                             if status is None or priority[candidate]>priority[status]:status=candidate
+                        if use.kind=='source_asset' and not request.qualification_only and request.policy=='latest':
+                            from stratbox.core.storage.evidence.source_changes import observed_asset_editions
+                            editions,work,closed=observed_asset_editions(self,use,cut,meter,request.max_scan-scanned)
+                            scanned+=work
+                            if not closed:return answer('unknown',('scan_limit',))
+                            reconciled={identity for transition in transitions for identity in transition}
+                            if len(editions)>1 and (not head_proven or not editions<=reconciled):
+                                return answer('unknown',('observed_source_editions_not_reconciled',))
                 if status in {'invalidated','disputed'}:return answer(status,('relevant_change',),True)
                 if request.qualification_only:
                     return answer('current',('qualification_suitability_closed_at_canonical_cut',),True)

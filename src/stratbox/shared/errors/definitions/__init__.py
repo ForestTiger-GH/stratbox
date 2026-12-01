@@ -86,6 +86,7 @@ from stratbox.shared.errors.definitions.scope import DEFINITIONS as _scope
 from stratbox.shared.errors.definitions.sdk import DEFINITIONS as _sdk
 from stratbox.shared.errors.definitions.selection import DEFINITIONS as _selection
 from stratbox.shared.errors.definitions.source import DEFINITIONS as _source
+from stratbox.shared.errors.definitions.source_changes import DEFINITIONS as _source_changes
 from stratbox.shared.errors.definitions.source_state import DEFINITIONS as _source_state
 from stratbox.shared.errors.definitions.stage import DEFINITIONS as _stage
 from stratbox.shared.errors.definitions.storage import DEFINITIONS as _storage
@@ -192,6 +193,7 @@ DEFINITIONS = (
     *_sdk,
     *_selection,
     *_source,
+    *_source_changes,
     *_source_state,
     *_stage,
     *_storage,

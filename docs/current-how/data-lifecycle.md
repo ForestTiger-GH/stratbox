@@ -129,10 +129,16 @@ raw tokens and withheld values retain their exact scientific representation.
 ## 4. Basis, currentness and impact
 
 `BasisManifest` records consumed `BasisUse` entries and separate build
-provenance. Typed keys distinguish data, method, semantic rule, calendar,
+provenance. Typed keys distinguish data, source asset, method, semantic rule, calendar,
 reference, selection, revision policy, format and rendering profile. Data uses
 bind exact accepted operands; selection uses can describe a set whose future
 membership changes even before a new member has a data edge.
+
+A `source_asset` use identifies the exact logical source coordinate and the
+observed byte edition within its representation namespace. Recognizing a file
+with the same name supplies no equivalent scientific attribution. Competing
+qualified byte editions remain unresolved until their relationship is
+reconciled; they cannot silently establish a latest current result.
 
 The canonical journal commits basis uses and claims with their accepted output
 group. Indexed rows point to immutable verified proof. Source-state summaries
@@ -145,6 +151,7 @@ currentness changes.
 | `box.evidence.basis(BasisQuery(...))` | Exact forward or typed reverse basis lookup; explicit row, byte and scan limits. |
 | `box.evidence.qualifications(ref, ...)` | Paged claims for one exact accepted occurrence; explicit cut and continuation. |
 | `box.evidence.changes(ChangeQuery(...))` | Qualified changes for one logical basis key under a fixed horizon. |
+| `box.evidence.source_change(previous_ref, candidate_ref, ...)` | Read-only builder for an observed change between two exact qualified source-asset witnesses. |
 | `box.evidence.currentness(CurrentnessRequest(...))` | Latest, pinned or as-of decision for a specified accepted occurrence and scope. |
 | `box.evidence.impact(ImpactRequest(...))` | Bounded reverse traversal of actual basis and direct dependencies. |
 | `box.evidence.dependencies(ref, ...)` | Paged exact direct dependency edges in either direction. |
@@ -172,6 +179,22 @@ The request scope must match the competent claim. Constructing a reference,
 scope or report does not establish that claim. Bounded traversal may return
 continuation or an explicit limit reason. A partial page supplies only its
 reported affected occurrences.
+
+For two independently accepted and qualified observations of the same logical
+source asset, build the observed change and submit it through the ordinary
+action path:
+
+```python
+change = box.evidence.source_change(previous_reference, candidate_reference)
+result = box.invoke("command.lifecycle.observe_change", inputs={"change": change})
+```
+
+The builder checks both exact witnesses and performs no mutation. The action
+commits the canonical change under its declared effect and supports exact
+idempotent reconciliation after lost acknowledgement. An observed byte change
+establishes neither an official revision number nor an official publication or
+effective date. Different logical assets, missing attribution and revoked or
+incomplete qualification are refused.
 
 ## 5. Selective work
 

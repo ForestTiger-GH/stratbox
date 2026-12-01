@@ -161,3 +161,12 @@ membership proofs can be assessed without promising a complete temporal basis.
 Incomplete revocation queries never establish suitability. Key-level change
 observations do not establish product successor authority: replacement assertions
 are refused until an exact per-result successor contract is available.
+
+Source byte editions use the logical source coordinate and representation
+namespace, with exact material identity and canonical source attribution.
+Recording a source transition verifies both accepted witnesses and their actual
+acquisition clocks, then roots those compact records and proof closures for the
+change lifetime. A changed candidate needs a later acquisition; reusing an old
+observation cannot establish a reversion. Caller observation time supplies no
+official publication date. Competing qualified byte editions remain unknown
+under latest evaluation until explicit transitions reconcile the observed set.

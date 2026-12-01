@@ -82,11 +82,30 @@ def workload(kind, size):
         unclosed = evaluate_coverage(expected, sparse, phase='accepted', observation_closed=False,
             max_members=size, examples_limit=8)
         assert unclosed.status != 'complete' and unclosed.counts.not_observed == size // 10
+        # Exercise optional membership and duplicate conflict at the measured
+        # cardinality, rather than borrowing a small unit fixture's result.
+        # The omitted optional tenth creates no obligation; the omitted
+        # required tenth remains missing even when a duplicate is observed.
+        required = tuple(member for i, member in enumerate(members) if i % 10 != 9)
+        optional = tuple(member for i, member in enumerate(members) if i % 10 == 9)
+        mixed_expectation = ExpectationSet('fixture.scope', 'controlled-mixed-fixture',
+            required, optional, closed=True)
+        mixed_actual = tuple(member for i, member in enumerate(members) if i % 10 not in (0, 9))
+        mixed = evaluate_coverage(mixed_expectation, (*mixed_actual, mixed_actual[0]),
+            phase='accepted', observation_closed=True, max_members=size, examples_limit=8)
+        assert mixed.status == 'conflicted' and mixed.counts.conflicted == 1
+        assert mixed.counts.required == size * 9 // 10
+        assert mixed.counts.satisfied == size * 8 // 10
+        assert mixed.counts.missing == size // 10 and mixed.counts.unexpected == 0
+        assert len(mixed.missing_examples) == 8 and len(mixed.conflicted_examples) == 1
         return {'required': size, 'satisfied_complete': complete.counts.satisfied,
             'missing_partial': incomplete.counts.missing,
             'unknown_unclosed': unclosed.counts.not_observed,
             'bounded_missing_examples': len(incomplete.missing_examples),
-            'examples_truncated': incomplete.examples_truncated}
+            'examples_truncated': incomplete.examples_truncated,
+            'mixed_required': mixed.counts.required, 'mixed_optional': len(optional),
+            'mixed_missing': mixed.counts.missing, 'mixed_conflicted': mixed.counts.conflicted,
+            'mixed_unexpected': mixed.counts.unexpected}
     raise ValueError('Unknown lifecycle workload.')
 
 

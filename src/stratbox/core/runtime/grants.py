@@ -98,6 +98,14 @@ def permits(grant, role, method, args, kwargs, provider, selection=None, *, guar
             and ByteIdentity.of(data).sha256 == intent.get('identity'))
     if role == 'filestore':
         return _file(grant, method, args, kwargs, provider, guarded)
+    if role == 'lifecycle':
+        from stratbox.shared.data.lifecycle import ChangeObservation
+        change = argument(args, kwargs, 0, 'change')
+        return (method == 'observe_change' and grant.kind == 'lifecycle.change'
+            and isinstance(change, ChangeObservation) and grant.resource == change.change_id
+            and isinstance(grant.intent, Mapping)
+            and grant.intent.get('change_identity') == fingerprint(change)
+            and grant.intent.get('provider_scope') == provider.storage_scope())
     if role in {'datasets', 'dataset_writer'}:
         intent, dataset = grant.intent, argument(args, kwargs, 0, 'dataset')
         destination = argument(args, kwargs, 1, 'destination')

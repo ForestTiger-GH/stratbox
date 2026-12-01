@@ -51,6 +51,12 @@ class EvidenceAPI:
     def impact(self, request):
         return self._journal.impact(request)
 
+    def source_change(self, previous_ref, candidate_ref, *, observed_at=None, max_bytes=4*1024**2):
+        """Build an observed source-content change from exact qualified uses."""
+        from stratbox.sdk.source_changes import source_change
+        return source_change(self._journal, previous_ref, candidate_ref,
+            observed_at=observed_at, max_bytes=max_bytes)
+
     def qualifications(self, reference, *, limit=100, scan_limit=1000, max_bytes=1024**2, cursor=None, cut=None):
         """Read exact committed claims; equal content establishes no claim transfer."""
         return self._journal.qualifications(reference, limit=limit, scan_limit=scan_limit,

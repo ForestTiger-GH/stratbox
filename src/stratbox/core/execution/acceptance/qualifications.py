@@ -66,6 +66,38 @@ def _coverage_candidate(command, run, value, inputs):
     return rules, expectation, actual, query.expectation_grain, evaluation
 
 
+def _source_asset_uses(value, record, rules):
+    """Capture an observed byte edition only under exact qualified attribution."""
+    if not isinstance(value, IdentifiedMaterial):
+        return ()
+    from stratbox.shared.data.materials.attribution import resolve_material_semantics
+    from stratbox.shared.data.processing.basis import source_asset_basis
+    semantic = resolve_material_semantics(value)
+    representation = getattr(semantic.carrier, 'media_type', None)
+    representation = representation.split(';', 1)[0].strip().lower() if isinstance(representation, str) else ''
+    if representation in {'', '*/*', 'unknown', 'binary/octet-stream'}:
+        representation = 'application/octet-stream'
+    uses = []
+    for rule in rules:
+        if rule.kind != 'source_attribution' or rule.scope.kind != 'source':
+            continue
+        for use in record.get('trusted_source_uses', ()):
+            coordinate = use.coordinate
+            if (coordinate.source_id != rule.scope.key or not coordinate.asset_id
+                    or coordinate.material_identity != semantic.physical_identity):
+                continue
+            try:
+                observed = source_asset_basis(use, representation=representation, scope=rule.scope)
+            except StratboxValueError as error:
+                if error.code != 'source.asset_representation_unqualified':
+                    raise
+                # Unusable transport metadata still permits an explicitly
+                # unknown byte representation; it supplies no format proof.
+                observed = source_asset_basis(use, representation='application/octet-stream', scope=rule.scope)
+            uses.append(observed)
+    return tuple({use.identity: use for use in uses}.values())
+
+
 def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_inputs, values, prepare_value, lease_id):
     """Seal actual execution choices and persist bounded scientific proof.
 
@@ -128,6 +160,8 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
     coverage_candidate = _coverage_candidate(command, run, value, inputs)
     if coverage_candidate is not None:
         applicable = (*applicable, *coverage_candidate[0])
+    source_assets = _source_asset_uses(value, record, applicable)
+    uses.extend(source_assets)
     for rule in applicable:
         uses.append(BasisUse('semantic_rule', BasisKey('semantic_rule', rule.ref.rule_id),
             rule.ref.identity, 'qualified_output', rule.scope))
@@ -171,6 +205,9 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
             raise StratboxValueError('qualification.producer_not_competent')
         claims.append(claim)
     record['qualification_claims'] = tuple(claims)
+    if any(not any(claim.kind == 'source_attribution' and claim.scope == use.relevant_scope
+            for claim in claims) for use in source_assets):
+        raise StratboxValueError('qualification.producer_not_competent')
     if any(claim.kind in {'scientific_derivation', 'calculation_applicability'} for claim in claims):
         record['required_input_qualifications'] = scientific_obligations
     receipts = []

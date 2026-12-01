@@ -272,8 +272,9 @@ def cycles_case(size):
                     box.state.advance(max_pages=32)
                     if old_ref is not None:
                         commit_id=journal.accepted_fact(old_ref).data['commit_id']
-                        assert journal.retire_accepted((old_ref,))==1
-                        box.session.invalidate_accepted_uses((old_ref,))
+                        with box.session.admission_pause(timeout=30):
+                            assert journal.retire_accepted((old_ref,))==1
+                            box.session.invalidate_accepted_uses((old_ref,))
                         box.state.advance(max_pages=32)
                     tail=journal.knowledge_cut().sequence
                     report=state.maintain(stream_id=journal.stream_id,policy=SourceStateRetention(tail,'discard',

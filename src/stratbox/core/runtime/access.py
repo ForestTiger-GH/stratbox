@@ -61,7 +61,7 @@ _CONTRACTS = MappingProxyType({
         'prepare acknowledge register', effect='notification.state', replay=('prepare', 'acknowledge')),
     'source_state': _access('read query result links checkpoint retained_references observation_proof_referenced storage_usage recovery_metadata'),
     'effect_state': _access('get page usage recovery_metadata'),
-    'lifecycle': _access('storage_scope knowledge_cut qualifications currentness accepted_record dependencies available proof source_state confirmed_effects', 'observe_change', effect='lifecycle.change'),
+    'lifecycle': _access('storage_scope resolve_change knowledge_cut qualifications currentness accepted_record dependencies available proof source_state confirmed_effects', 'observe_change', effect='lifecycle.change'),
     'http': _access('exchange exchange_into fetch'),
     'seasonal_adjustment': _access('adjust'),
     'secrets': _access('get_secret'),

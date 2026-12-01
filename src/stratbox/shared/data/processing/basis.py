@@ -4,6 +4,7 @@ from stratbox.shared.errors import StratboxValueError
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field, fields, is_dataclass, replace
+import re
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.dbf import DbfEvidence
@@ -164,8 +165,64 @@ def retained_reference_identity(reference):
 
 BASIS_KINDS = frozenset({
     'data', 'method', 'semantic_rule', 'calendar', 'reference', 'selection',
-    'revision_policy', 'format_profile', 'rendering_profile',
+    'revision_policy', 'format_profile', 'rendering_profile', 'source_asset',
 })
+
+_SOURCE_ASSET_ROLE = 'source_asset:'
+_MEDIA_TYPE = re.compile(r'[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*\Z', re.ASCII)
+
+
+def _source_representation(value):
+    if type(value) is not str or len(value) > 256:
+        raise StratboxValueError('source.asset_representation_unqualified')
+    value = value.partition(';')[0].strip().lower()
+    if value in {'', '*/*', 'unknown', 'binary/octet-stream'}:
+        value = 'application/octet-stream'
+    if not _MEDIA_TYPE.fullmatch(value):
+        raise StratboxValueError('source.asset_representation_unqualified')
+    return value
+
+
+def source_asset_representation(use):
+    """Read the declared physical representation from an exact asset basis."""
+    if (not isinstance(use, BasisUse) or use.kind != 'source_asset'
+            or not use.role.startswith(_SOURCE_ASSET_ROLE)):
+        raise StratboxValueError('source.asset_basis_unqualified')
+    representation = _source_representation(use.role[len(_SOURCE_ASSET_ROLE):])
+    if use.role != _SOURCE_ASSET_ROLE + representation:
+        raise StratboxValueError('source.asset_representation_unqualified')
+    return representation
+
+
+def source_asset_basis(use, *, representation, scope=None):
+    """Describe observed source-asset content without asserting revision order.
+
+    The logical coordinate and representation identify a source asset. Exact
+    bytes identify its observed content. The original typed coordinate remains
+    in the canonical trusted source-use witness. This pure helper supplies no
+    attribution authority: admission verifies that witness and its competent
+    source-attribution claim within the same accepted occurrence.
+
+    A generic media type names an explicitly unknown representation namespace;
+    it establishes neither format equivalence nor an official revision order.
+    """
+    from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
+    from stratbox.shared.identity import ByteIdentity
+    if not isinstance(use, SourceUse):
+        raise StratboxValueError('source.asset_basis_unqualified')
+    coordinate = use.coordinate
+    if (not coordinate.source_id or not coordinate.asset_id
+            or not isinstance(coordinate.material_identity, ByteIdentity)):
+        raise StratboxValueError('source.asset_basis_unqualified')
+    representation = _source_representation(representation)
+    scope = scope if scope is not None else ScopeRef('source', coordinate.source_id)
+    if not isinstance(scope, ScopeRef) or scope.kind != 'source' or scope.key != coordinate.source_id:
+        raise StratboxValueError('source.asset_scope_mismatch')
+    logical = SourceCoordinate(source_id=coordinate.source_id, family_id=coordinate.family_id,
+        source_group_id=coordinate.source_group_id, issue_id=coordinate.issue_id, asset_id=coordinate.asset_id)
+    key = BasisKey('source_asset', fingerprint(('source_asset', logical, representation)))
+    return BasisUse('source_asset', key, fingerprint(coordinate.material_identity),
+        _SOURCE_ASSET_ROLE + representation, scope)
 
 
 @dataclass(frozen=True, slots=True)
