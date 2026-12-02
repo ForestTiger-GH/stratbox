@@ -1,0 +1,62 @@
+{
+  "schema": "stratbox.wave-v-handoff/1",
+  "cost_flags": [
+    {
+      "id": "W01-core",
+      "baseline": 251.294451,
+      "target": 306.944657,
+      "unit": "ms",
+      "increase_percent": 22.1454,
+      "status": "open",
+      "origin": "Wave IV final paired capture",
+      "decision": null
+    },
+    {
+      "id": "W01-end-to-end",
+      "baseline": 454.172494,
+      "target": 576.694307,
+      "unit": "ms",
+      "increase_percent": 26.9769,
+      "status": "open",
+      "origin": "Wave IV final paired capture",
+      "decision": null
+    },
+    {
+      "id": "W01-allocations",
+      "baseline": 2250703,
+      "target": 2768709,
+      "unit": "bytes",
+      "increase_percent": 23.0153,
+      "status": "open",
+      "origin": "Wave IV final paired capture",
+      "decision": null
+    },
+    {
+      "id": "W02-end-to-end",
+      "baseline": 1123.243058,
+      "target": 1566.70929,
+      "unit": "ms",
+      "increase_percent": 39.4809,
+      "status": "open",
+      "origin": "Wave IV final paired capture",
+      "decision": null
+    },
+    {
+      "id": "W02-allocations",
+      "baseline": 2852701,
+      "target": 3324805,
+      "unit": "bytes",
+      "increase_percent": 16.5494,
+      "status": "open",
+      "origin": "Wave IV final paired capture",
+      "decision": null
+    }
+  ],
+  "qualification_status": "incomplete",
+  "unavailable_inputs": [
+    "original 35-form archives",
+    "original 197-DBF archives",
+    "seven opt-in real SORS fixtures"
+  ],
+  "interpretation": "Inherited measurements are historical; Wave V captures must identify their own exact source."
+}

@@ -1,0 +1,654 @@
+{
+  "schema": "stratbox.wave-v-traceability/1",
+  "status": "pending",
+  "requirements": [
+    {
+      "id": "PL-Q01",
+      "claim": "Frozen baseline and exact HEAD",
+      "success": "Source tree, version, inventory and native evidence linked; open issues preserved.",
+      "stage": "PL00",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q02",
+      "claim": "Full action/domain/product census",
+      "success": "All baseline entries enumerated with exact IDs and source hashes; 12 original product IDs.",
+      "stage": "PL00",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q03",
+      "claim": "ProductSpec/slot schema",
+      "success": "Typed normalization, fixed/rolling scopes; wrong/duplicate axes rejected.",
+      "stage": "PL01",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q04",
+      "claim": "Definition/manifest/edition identity",
+      "success": "Same bytes and independent occurrences distinct; no self-reference or destination in content identity.",
+      "stage": "PL01",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q05",
+      "claim": "Portable positive/negative matrix",
+      "success": "All new types roundtrip exact; unknown fields/types/epochs/runtime handles rejected.",
+      "stage": "PL01",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q06",
+      "claim": "Receipt distinctions",
+      "success": "Physical receipt, canonical publication and delivery aggregate cannot substitute for each other.",
+      "stage": "PL01",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q07",
+      "claim": "Pure metadata import",
+      "success": "No renderer/solver/runtime imports required for definitions and pure codecs.",
+      "stage": "PL01/02",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q08",
+      "claim": "All product declarations valid",
+      "success": "Typed contracts, rules and profiles resolve in single snapshot; no duplicate definitions.",
+      "stage": "PL02",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q09",
+      "claim": "Finite ad hoc definition",
+      "success": "Closed finite inputs accepted; arbitrary code/unsupported targets/oversize rejected.",
+      "stage": "PL02",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q10",
+      "claim": "KEP2 product/profile decision",
+      "success": "Both baseline IDs have evidenced disposition; exact CSV/XLSX semantics preserved.",
+      "stage": "PL02/12",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q11",
+      "claim": "Independent expected set",
+      "success": "Actual subset cannot redefine expectation; matching exact role keys.",
+      "stage": "PL03",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q12",
+      "claim": "Required/optional/alternative",
+      "success": "Complete required set with optional missing passes; alternatives respect minimum.",
+      "stage": "PL03",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q13",
+      "claim": "Missing required member",
+      "success": "Known closed missing \u2192 partial and strict refusal.",
+      "stage": "PL03/04",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q14",
+      "claim": "Open/failed listing",
+      "success": "Unknown, not known empty/partial or complete.",
+      "stage": "PL03",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q15",
+      "claim": "Duplicate/conflicting/unexpected members",
+      "success": "Typed conflict/refusal; no last-wins by list order.",
+      "stage": "PL03",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q16",
+      "claim": "Candidate identity binds contract",
+      "success": "Changing scope, expected membership, rules/basis changes identity even if bytes same.",
+      "stage": "PL03",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q17",
+      "claim": "Content vs representation requirements",
+      "success": "Two formats cannot satisfy two scientific roles; required internal sheets/member mapping checked.",
+      "stage": "PL03/04",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q18",
+      "claim": "Exact accepted member authority",
+      "success": "Wrong stream/producer/port/value or forged ref refused.",
+      "stage": "PL04",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q19",
+      "claim": "Same-body different accepted use",
+      "success": "No claim transfer; exact expected occurrence required.",
+      "stage": "PL04/05",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q20",
+      "claim": "Cross-member time/perimeter/unit",
+      "success": "Individually accepted incompatible members do not qualify product.",
+      "stage": "PL04",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q21",
+      "claim": "Conditional claim",
+      "success": "Explicit permitted assumption accepted; denied/unknown refused.",
+      "stage": "PL04",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q22",
+      "claim": "Known partial policy",
+      "success": "Full expected set retained; only explicit policy-permitted partial published; hard-required omission refused.",
+      "stage": "PL04/07",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q23",
+      "claim": "Scientific invalidation after evaluation",
+      "success": "Commit-time reliance check rejects new publication/use.",
+      "stage": "PL04/07",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q24",
+      "claim": "Raw archive scope",
+      "success": "Preserved original may form archive even if semantic interpretation unsupported; no false data qualification.",
+      "stage": "PL04/05",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q25",
+      "claim": "One-shot partial product retention",
+      "success": "Actual retained artifact succeeds with visible partial assessment; no managed edition.",
+      "stage": "PL05",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q26",
+      "claim": "Material carrier equivalence",
+      "success": "RAM/staged/immutable original \u2192 equivalent scientific/representation output with appropriate provenance.",
+      "stage": "PL05",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q27",
+      "claim": "Logical artifact binding under physical dedup",
+      "success": "E1 receipt reused, U2 separately bound; no forged new effect or old authority.",
+      "stage": "PL05",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q28",
+      "claim": "Physical availability observations",
+      "success": "Missing/changed/denied/unavailable/unknown correctly distinguished; historical truth unchanged.",
+      "stage": "PL05",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q29",
+      "claim": "Exact repair",
+      "success": "Same ByteIdentity restored by explicit repair, edition unchanged; wrong content refused.",
+      "stage": "PL05",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q30",
+      "claim": "Profile representation checks",
+      "success": "XLSX/CSV/ZIP/DBF qualified scope and data statuses preserved; format alone not scientific authority.",
+      "stage": "PL05/12",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q31",
+      "claim": "Edition seal",
+      "success": "Exact accepted candidate + qualification \u2192 immutable accepted edition and ref.",
+      "stage": "PL06",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q32",
+      "claim": "Unsuitable/retired/session-only candidate",
+      "success": "No durable managed edition with insufficient proof or required body unavailable.",
+      "stage": "PL06",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q33",
+      "claim": "Atomic edition acceptance",
+      "success": "Injected failure leaves no accepted/index/root prefix; lost ack resolve exact group.",
+      "stage": "PL06",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q34",
+      "claim": "Edition history/cursor",
+      "success": "Exact occurrence identity and historical pages, bounded cut, no accidental body substitution.",
+      "stage": "PL06",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q35",
+      "claim": "Initial publication",
+      "success": "Empty-slot exact token + qualified edition \u2192 confirmed canonical transition/current pointer.",
+      "stage": "PL07",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q36",
+      "claim": "No implicit publish",
+      "success": "Retained file/manifest mirror exists but no authoritative transition.",
+      "stage": "PL05/07",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q37",
+      "claim": "Concurrent publish CAS",
+      "success": "One of competing same-token commits succeeds; other conflict; no pointer fork.",
+      "stage": "PL07",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q38",
+      "claim": "Idempotent transition",
+      "success": "Same intent replay original receipt; different payload same ID rejected.",
+      "stage": "PL07",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q39",
+      "claim": "Atomicity under failure",
+      "success": "No partial pointer/transition/fact/roots or quota counters on rollback.",
+      "stage": "PL07",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q40",
+      "claim": "Lost acknowledgement after commit",
+      "success": "Reconcile exact transition; no duplicate publish/generation.",
+      "stage": "PL07",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q41",
+      "claim": "Receipt acceptance failure",
+      "success": "Canonical confirmed publication preserved while Run/receipt output can fail/unknown.",
+      "stage": "PL07",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q42",
+      "claim": "Actual effect admission",
+      "success": "Scope/provider/qualification changes after preflight refused; dynamic graph same guarantees.",
+      "stage": "PL07/11",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q43",
+      "claim": "Exact old source/result impact",
+      "success": "Affected edition and roles proved from exact old occurrence; no NEW seed confusion.",
+      "stage": "PL08",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q44",
+      "claim": "New expected member",
+      "success": "Selection/composition basis detects impact without prior exact data edge.",
+      "stage": "PL08",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q45",
+      "claim": "Pinned/as-of vs latest",
+      "success": "Historical exact use remains when valid; strict latest stale/unknown refused.",
+      "stage": "PL08",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q46",
+      "claim": "Bounded impact",
+      "success": "Depth/fanout/scan/bytes/horizon limit yields continuation/incomplete not completeness.",
+      "stage": "PL08",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q47",
+      "claim": "Template-only actual work",
+      "success": "Re-render/encode, retain new representation, no scientific recompute/acquisition.",
+      "stage": "PL08",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q48",
+      "claim": "Destination-only actual work",
+      "success": "Re-materialize exact artifact, no new scientific value/edition by default.",
+      "stage": "PL08",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q49",
+      "claim": "Mixed actual finite graph",
+      "success": "Reuse some exact retained members, acquire/process only needed branches, qualified output.",
+      "stage": "PL08",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q50",
+      "claim": "Atomic replacement",
+      "success": "Old\u2192new exact relation and pointer update in one commit; old history preserved.",
+      "stage": "PL09",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q51",
+      "claim": "Withdrawal/tombstone",
+      "success": "No current old edition, no silent fallback/deletion; historical read with reason.",
+      "stage": "PL09",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q52",
+      "claim": "Historical withdrawal",
+      "success": "Other current edition retained, generation/history consistent.",
+      "stage": "PL09",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q53",
+      "claim": "Stale token/ABA/cross-slot",
+      "success": "Rejected before mutation.",
+      "stage": "PL09",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q54",
+      "claim": "Content correction route",
+      "success": "Qualified impact\u2192recompute\u2192new edition\u2192explicit replacement; no automatic resend.",
+      "stage": "PL09",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q55",
+      "claim": "Local single-member delivery",
+      "success": "Verified exact content/destination and receipt with explicit guarantee.",
+      "stage": "PL10",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q56",
+      "claim": "Multi-member delivery",
+      "success": "Independent required set; partial/unknown effects do not become full confirmed.",
+      "stage": "PL10",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q57",
+      "claim": "Manifest marker failure",
+      "success": "Confirmed copies remain; overall marker obligation incomplete/unknown, logical publish unchanged.",
+      "stage": "PL10",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q58",
+      "claim": "Delivery lost ack",
+      "success": "Exact reconcile no duplicate unsafe write; pending intent preserved.",
+      "stage": "PL10",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q59",
+      "claim": "Withdraw/replace during delivery",
+      "success": "Existing factual effects preserved, new current-purpose writes checked/refused as appropriate.",
+      "stage": "PL10",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q60",
+      "claim": "Corrected delivery",
+      "success": "New exact edition + new intent linked to prior delivery, no claim of erasing old copy/read.",
+      "stage": "PL10",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q61",
+      "claim": "Compact facts / normalized index",
+      "success": "Large members/proofs not copied into fact or every source/member row; bounded projection.",
+      "stage": "PL11/13",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q62",
+      "claim": "Notification and observer failure",
+      "success": "Confirmed product and delivery truth remain; notification reads committed facts, no sync blocking.",
+      "stage": "PL11",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q63",
+      "claim": "Typed diagnostics propagation",
+      "success": "Root cause, exact location/attempt/edition, consequences and safe machine detail retained.",
+      "stage": "PL11",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q64",
+      "claim": "SDK bounds",
+      "success": "Metadata/manifest/history/impact/delivery reads have explicit limits, cut, cursor, truncation and no hidden writes.",
+      "stage": "PL11",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q65",
+      "claim": "Resource exhaustion",
+      "success": "Exact reserve/delta refusal, no partial canonical state, service reserve supports reconcile.",
+      "stage": "PL11/13",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q66",
+      "claim": "Retirement/GC",
+      "success": "Active edition/current/pending deliveries/downstream uses protected; historical metadata and roots valid.",
+      "stage": "PL11",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q67",
+      "claim": "Recovery/restore/suffix",
+      "success": "Exact product and effect states, roots, pointers and history recovered; conflicts/corruption refused.",
+      "stage": "PL11",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q68",
+      "claim": "Direct target schema cutover",
+      "success": "Incompatible old formats rejected pre-mutation, old state preserved; no compatibility alias.",
+      "stage": "PL12",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q69",
+      "claim": "Full migration",
+      "success": "All baseline Actions/products/bindings/composites/fixtures/examples/test nodes accounted; no active retired path.",
+      "stage": "PL12",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q70",
+      "claim": "All domains actual routes",
+      "success": "Every baseline ProductSpec disposition with actual controlled positive/negative scope; five domain entrances, scientific regressions.",
+      "stage": "PL12/13",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q71",
+      "claim": "Installed/frozen regression",
+      "success": "Clean wheel/sdist, all maintained examples, exact full collected/executed/skip nodes, architecture checks.",
+      "stage": "PL13",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    },
+    {
+      "id": "PL-Q72",
+      "claim": "Cost/real-input qualification",
+      "success": "Exact final paired evidence, scale matrix, explicit open flags and unavailable real-input scope; no silent waiver.",
+      "stage": "PL13",
+      "status": "pending",
+      "nodes": [],
+      "artifacts": []
+    }
+  ]
+}
