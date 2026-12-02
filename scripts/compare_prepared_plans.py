@@ -417,7 +417,11 @@ def main(argv=None):
         delta = differences(before.get('comparable_plan'), row.get('comparable_plan'))
         for difference in delta:
             path = difference['path']
-            if before['status'] == 'absent' and row['status'] == 'prepared' and row['fixture'] in {
+            if (path.endswith('/action_id') and (difference['before'], difference['after']) in {
+                    ('operation.product.publish', 'operation.product.retain'),
+                    ('operation.archive.publish', 'operation.archive.retain')}):
+                difference['disposition'] = 'The exact one-shot physical retention route has an explicit retention name. Its remaining prepared execution structure is compared without omitting differences.'
+            elif before['status'] == 'absent' and row['status'] == 'prepared' and row['fixture'] in {
                     'operation.product.build', 'operation.product.member', 'scenario.product.member', 'operation.delivery.deliver'}:
                 difference['disposition'] = 'An independently declared managed-product obligation is newly prepared through the ordinary compiler; it has no baseline execution counterpart.'
             elif row['fixture'] in {'operation.release.publish', 'scenario.release.publish', 'cascade.analysis.release'} and row['status'] == 'prepared' and current['package_version'] != baseline['package_version']:

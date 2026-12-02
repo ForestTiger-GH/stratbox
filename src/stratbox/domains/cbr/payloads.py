@@ -140,7 +140,8 @@ def standard_decode(data, *, max_bytes):
     except (UnicodeError, ValueError, RecursionError) as error:
         if isinstance(error, StratboxValueError):
             raise
-        raise StratboxValueError('codec.encoded_value_invalid') from error
+        raise StratboxValueError('codec.encoded_value_invalid',
+            context={'failure_kind': type(error).__name__}) from error
     return _validate(restore_tree(tree, admitted_types=ADMITTED_TYPES))
 
 
