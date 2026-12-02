@@ -11,6 +11,7 @@ from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 if __package__:
     from .qualification_inventory import source_digest
@@ -179,6 +180,48 @@ def verify_native_reports(definitions, root, source_sha256, baseline_sha256):
     return artifacts
 
 
+def verify_complete_native_run(repository, receipt, *, receipt_sha256, junit_sha256, nodes):
+    """Adopt a full native run only with its current tested-source boundaries."""
+    if __package__:
+        from .qualification_wave_vi_merge import harness_digest, test_files, working_files
+    else:
+        from qualification_wave_vi_merge import harness_digest, test_files, working_files
+    receipt = Path(receipt).resolve()
+    if sha256(receipt.read_bytes()).hexdigest() != receipt_sha256:
+        raise ValueError('The complete native run receipt is unavailable or changed.')
+    native = json.loads(receipt.read_text(encoding='utf-8'))
+    source, harness = source_digest(repository), harness_digest(test_files(repository))
+    examples = {key: sha256(value).hexdigest() for key, value in working_files(repository, 'examples').items()}
+    scripts = {key: sha256(value).hexdigest() for key, value in working_files(repository, 'scripts').items()
+        if key.endswith('.py')}
+    if (native.get('status') != 'passed' or native.get('exit_code') != 0
+            or native.get('interrupted') is not False
+            or native.get('source_before_sha256') != source or native.get('source_after_sha256') != source
+            or native.get('source_unchanged') is not True
+            or native.get('harness_before_sha256') != harness or native.get('harness_after_sha256') != harness
+            or native.get('harness_unchanged') is not True
+            or native.get('example_files_before_sha256') != examples or native.get('example_files_after_sha256') != examples
+            or native.get('examples_unchanged') is not True
+            or native.get('script_files_before_sha256') != scripts or native.get('script_files_after_sha256') != scripts
+            or native.get('scripts_unchanged') is not True):
+        raise ValueError('The complete native test run does not qualify the unchanged current source, tests, examples and scripts.')
+    native_nodes = tuple(native.get('collected_nodes', ()))
+    if (native.get('collected_executed_equal') is not True or len(set(native_nodes)) != len(native_nodes)
+            or set(native_nodes) != set(nodes) or native.get('junit_sha256') != junit_sha256):
+        raise ValueError('The complete native test run does not reconcile exact current nodes and JUnit identity.')
+    for path_field, hash_field in (('junit_path', 'junit_sha256'), ('collection_path', 'collection_sha256')):
+        path = (receipt.parent / native[path_field]).resolve()
+        if not path.is_relative_to(receipt.parent) or sha256(path.read_bytes()).hexdigest() != native[hash_field]:
+            raise ValueError('A native complete-run artifact is missing or changed.')
+    collected = tuple(line.strip() for line in (receipt.parent / native['collection_path']).read_text().splitlines()
+        if line.startswith('tests/') and '::' in line)
+    if native.get('collection_exit_code') != 0 or len(set(collected)) != len(collected) or set(collected) != set(nodes):
+        raise ValueError('The complete run did not execute its independently collected current node set.')
+    if any(case['outcome'] not in {'passed', 'skipped'} for case in junit_cases(receipt.parent / native['junit_path']).values()):
+        raise ValueError('The original complete native JUnit still contains a failure.')
+    return native
+
+
 def qualify(repository, manifest_path):
     manifest_path = manifest_path.resolve()
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
@@ -197,6 +240,29 @@ def qualify(repository, manifest_path):
             problems.append('Collected and executed exact node IDs do not reconcile.')
         if any(case['outcome'] in {'failed', 'error'} for case in cases.values()):
             problems.append('The exact regression contains failed or errored test cases.')
+        derived = any(suite.attrib.get('name') == 'wave-vi-verified-file-scope-aggregate'
+            for suite in ET.parse(path).getroot().iter('testsuite'))
+        if derived or run.get('merge_proof_path'):
+            if not run.get('merge_proof_path') or not run.get('merge_proof_sha256'):
+                raise ValueError('A derived JUnit requires its exact native whole-file merge proof.')
+            proof = (root / run['merge_proof_path']).resolve()
+            if not proof.is_relative_to(root) or sha256(proof.read_bytes()).hexdigest() != run['merge_proof_sha256']:
+                raise ValueError('The native whole-file merge proof is unavailable or changed.')
+            if __package__:
+                from .qualification_wave_vi_merge import verify_merge_report
+            else:
+                from qualification_wave_vi_merge import verify_merge_report
+            verified = verify_merge_report(repository, proof)
+            if verified['junit_sha256'] != run['junit_sha256'] or set(verified['collected_nodes']) != set(cases):
+                raise ValueError('The derived JUnit is not the exact verified native aggregate.')
+        else:
+            if not run.get('native_run_path') or not run.get('native_run_sha256'):
+                raise ValueError('The exact complete native run receipt is required for qualification.')
+            receipt = (root / run['native_run_path']).resolve()
+            if not receipt.is_relative_to(root):
+                raise ValueError('The complete native run receipt is outside its manifest.')
+            verify_complete_native_run(repository, receipt, receipt_sha256=run['native_run_sha256'],
+                junit_sha256=run['junit_sha256'], nodes=cases)
     except (OSError, KeyError, ValueError) as error:
         problems.append(str(error))
     artifacts = verify_native_reports(manifest.get('artifacts', {}), root,

@@ -101,8 +101,10 @@ def test_all_baseline_products_have_real_managed_entrances_with_explicit_limits(
             assert requirements.limits.max_proof_bytes == AUTHORED_PROOF_LIMITS[product_id]
             # Leave room for canonical headers, then exhaust the content-proof
             # budget independently of compact encoding and physical read sharing.
+            probe_bytes = (256 * 1024 if baseline_id in {
+                'fns.1yur.regional', 'rosstat.kep2.monthly.xlsx'} else 4 * 1024**2)
             insufficient_limit = replace(requirements, limits=replace(requirements.limits,
-                max_proof_bytes=256 * 1024))
+                max_proof_bytes=probe_bytes))
             _, limited = qualify(box, insufficient_limit, members)
             limited_assessment = limited.output('assessment')
             assert limited_assessment.outcome == 'unknown' and not limited_assessment.complete

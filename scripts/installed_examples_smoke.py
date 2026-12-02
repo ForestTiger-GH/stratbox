@@ -190,7 +190,47 @@ def qualify(runtime: Path, repository: Path) -> dict:
                     'tmp_path': str(root / 'notebook-roles' / role), 'arguments': {'role': role}}
                     for role in ('frank_rg', 'cbr_originals', 'dbf_csv', 'kep2',
                         'industry_apk', 'banking_forms', 'escrow_history')],
-                'scope': 'Seven actual task_request goals through common prepare/run: exact-material Frank layout, independent-inventory originals, DBF preservation, KEP2 product, APK formula, raw bank form and accepted escrow history with detached-witness refusal. The original notebook files remain unavailable.'},
+                'supplemental_profiles': [
+                    {'role': role, 'path': 'tests/integration/notebook_tasks/' + filename,
+                        'mode': 'calls', 'timeout_seconds': 1800 if role == 'industry_apk' else 600,
+                        'calls': [{'function': function, **({'tmp_path': str(root / 'full-task-goals' / role / str(index))}
+                            if needs_tmp else {}), **({'arguments': arguments} if arguments else {})}
+                            for index, (function, needs_tmp, arguments) in enumerate(calls)]}
+                    for role, filename, calls in (
+                        ('registry', 'test_task_routes.py', (
+                            ('test_full_task_routes_resolve_all_seven_reviewed_application_goals', False, {}),)),
+                        ('frank_rg', 'test_frank_directory.py', (
+                            ('test_full_frank_preview_resolves_versions_preserves_and_applies_exact_changes', True, {}),
+                            ('test_frank_preview_cannot_delete_a_file_changed_after_review', True, {}))),
+                        ('cbr_originals', 'test_originals.py', (
+                            ('test_full_collector_keeps_requested_failures_and_exact_successful_originals', True, {}),
+                            ('test_indexed_original_task_keeps_missing_asset_as_an_explicit_obligation', True, {}),
+                            ('test_indexed_original_task_preserves_conflicting_selection_evidence', True, {}))),
+                        ('dbf_csv', 'test_dbf_exports.py', (
+                            ('test_window_discovers_actual_dates_exports_every_dbf_and_preserves_lexemes', True, {}),
+                            ('test_eligible_policy_records_missing_coordinate_and_continues_after_corrupt_dbf', True, {}),
+                            ('test_strict_missing_membership_stops_before_acquisition', True, {}),
+                            ('test_window_keeps_each_unknown_forms_actual_cadence_without_cross_form_obligations', True, {}))),
+                        ('kep2', 'test_kep2.py', (
+                            ('test_original_or_physical_entrance_retains_complete_long_data_and_monthly_three_blocks', True,
+                                {'entrance': 'original'}),
+                            ('test_original_or_physical_entrance_retains_complete_long_data_and_monthly_three_blocks', True,
+                                {'entrance': 'physical'}),
+                            ('test_task_requires_one_finite_entrance_and_explicit_issue', False, {}))),
+                        ('industry_apk', 'test_industry.py', (
+                            ('test_four_distinct_workbooks_retain_source_total_and_calculated_apk_histories', False, {}),
+                            ('test_missing_family_or_policy_expectation_fails_before_sdk_execution', False, {}))),
+                        ('banking_forms', 'test_banking_forms.py', (
+                            ('test_caller_cadence_uses_explicit_anchor_and_inclusive_window', False, {}),
+                            ('test_selected_bank_financial_workbook_spans_two_issue_dates', False, {}),
+                            ('test_required_form_inventory_cannot_be_inferred_from_successful_inputs', False, {}),
+                            ('test_selected_subject_absence_is_explicit_and_never_substituted', False, {}))),
+                        ('escrow_history', 'test_escrow.py', (
+                            ('test_full_escrow_task_discovers_history_exports_ten_measures_and_reuses_accepted_issues', True, {}),
+                            ('test_escrow_task_reports_missing_requested_issue_without_promoting_full_history', True, {}),
+                            ('test_date_object_late_entrance_runs_without_discovery_or_network', True, {}))),
+                    )],
+                'scope': 'Seven primitive entrances plus complete reviewed application goals: version-aware Frank preview/preservation/apply, partial multi-source originals, actual-cadence DBF batches/manifests, three-block monthly KEP2 XLSX, four industry history workbooks, selected-bank form workbooks and discovered/reused ten-measure escrow export. Controlled inputs retain explicit scientific and historical limits.'},
         ])
 
         def execute(spec: dict, label: str) -> tuple[dict, str, str]:
@@ -199,7 +239,8 @@ def qualify(runtime: Path, repository: Path) -> dict:
                 str(repository), str(metadata), json.dumps(spec)]
             began = time.perf_counter()
             try:
-                process = subprocess.run(command, cwd=root, capture_output=True, text=True, timeout=240)
+                process = subprocess.run(command, cwd=root, capture_output=True, text=True,
+                    timeout=spec.get('timeout_seconds', 240))
                 code, stdout, stderr = process.returncode, process.stdout, process.stderr
             except subprocess.TimeoutExpired as failure:
                 code = 124
@@ -212,6 +253,7 @@ def qualify(runtime: Path, repository: Path) -> dict:
             result = {'mode': spec['mode'], 'source_path': spec['path'],
                 'arguments': spec.get('arguments'), 'calls': spec.get('calls'),
                 'exit_code': code, 'seconds': time.perf_counter() - began,
+                'timeout_seconds': spec.get('timeout_seconds', 240),
                 'stdout': captured_text(stdout), 'stderr': captured_text(stderr),
                 'source': digest(repository / spec['path']), 'installed_origins_verified': valid,
                 'loaded_module_count': origins.get('loaded_module_count', 0),
@@ -227,7 +269,12 @@ def qualify(runtime: Path, repository: Path) -> dict:
             checks = {'installed_origins_verified': execution['installed_origins_verified']}
             scope_kind = 'successful_example_route'
             if name == 'notebook_tasks.py':
-                scope_kind = 'seven_controlled_notebook_equivalent_routes'
+                scope_kind = 'seven_controlled_complete_application_goals_and_primitive_entrances'
+                for profile in spec.get('supplemental_profiles', ()):
+                    supplemental, _, _ = execute(profile, name + '.' + profile['role'])
+                    executions.append(supplemental)
+                    checks['full_goal_' + profile['role']] = (supplemental['exit_code'] == 0
+                        and supplemental['installed_origins_verified'])
             if name == 'cbr_sors_restoration.py':
                 scope_kind = 'expected_source_refusal_and_successful_numerical_routes'
                 checks['expected_source_admission_refusal'] = (execution['exit_code'] != 0

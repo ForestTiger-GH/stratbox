@@ -1,9 +1,9 @@
 # Explicit analytical tasks through the shared executor
 
-The maintained task equivalents use ordinary immutable invocation requests and
-the same preparation, acceptance and execution service as other callers. They
-cover seven notebook roles with controlled examples; the original notebook
-files have not been supplied and their compatibility remains unverified.
+The seven original analytical goals have been reviewed. Their application
+profiles use ordinary SDK Actions and the same preparation, acceptance and
+execution service as other callers. Controlled verification distinguishes
+complete task obligations from an individual primitive entrance.
 
 Source competence, accepted input authority, product completeness and delivery
 are separate obligations. A technical archive can preserve an unknown layout;
@@ -12,31 +12,46 @@ selected scope.
 
 ## Contents
 
-1. Task selection — choose one bounded application goal.
+1. Task selection — choose one complete application goal or primitive entrance.
 2. Exact inputs — preserve acceptance across separate calls.
 3. Original archives — compare retained bytes against independent inventory.
 4. Verification limits — distinguish controlled routes from publisher coverage.
 
 ## 1. Seven task selections
 
-`examples/notebook_tasks.py` supplies `task_request()` and a finite `ROLES`
-mapping. An application chooses inputs and policy; the executor owns pooling,
-resource limits, accepted evidence, effects and cancellation.
+`examples/notebook_tasks.py` supplies a primitive `task_request()` factory and
+the finite `FULL_TASK_ROUTES` map to complete application functions under
+`examples/tasks/`. An application chooses inputs and policy; the executor owns
+pooling, resource limits, accepted evidence, effects and cancellation. The
+application functions supply finite task selection and inspect exact outcomes;
+they do not implement another scheduler, retry engine or acceptance authority.
 
-| Role | Action | Explicit entrance and obligation |
+| Role | Complete task entry | Explicit obligation |
 | --- | --- | --- |
-| `frank_rg` | `scenario.series.refresh` | Delivered material and exact-material reviewed table rules |
-| `cbr_originals` | `scenario.archive.originals` | Selected source or supplied members, independent inventory and destination |
-| `dbf_csv` | `operation.dbf.export_csv` | Original DBF, explicit preservation/encoding policy and destination |
-| `kep2` | `scenario.analysis.prepare` | Interpreted KEP2 dataset, monthly product profile and destination |
-| `industry_apk` | `scenario.analysis.prepare` | Published same-period component operands and the declared APK formula |
-| `banking_forms` | `scenario.series.refresh` | Selected form, issue and supported original representation |
-| `escrow_history` | `operation.observations.history` | Exact accepted issue inputs and explicit revision policy |
+| `frank_rg` | `preview_frank_directory` / `apply_frank_directory` | Classify delivered report versions, review exact rename/copy/delete actions, preserve originals, then apply confirmed conditional transitions |
+| `cbr_originals` | `archive_original_sources` | Independently requested sources/assets, exact originals, initial obligations, partial failures and confirmed ZIP/delivery |
+| `dbf_csv` | `export_dbf_batch` | Discover actual form/date archives once, export every DBF with exact lexical/deletion/encoding evidence and per-coordinate manifests into one ZIP |
+| `kep2` | `run_kep2_task` | Retain all-frequency numerical data and the monthly XLSX with 11 indicators in three ordered blocks; optional long CSV |
+| `industry_apk` | `export_industry_histories` | Both debt and issuance across independent expected dates, published TOTAL kept separate from calculated APK, four regional workbooks |
+| `banking_forms` | `export_banking_forms` | Explicit bank/group subjects, dates, source originals and reviewed financial models, one XLSX per supported form, unsupported models reported separately |
+| `escrow_history` | `export_escrow_history` | Discover issues from a start date or reuse accepted inputs, resolve revisions, export ten measures across geographies and report source files/failures |
 
-The selected form target can be changed explicitly. Physical fields for forms
+Industry and bank-form analytical functions accept exact selected originals.
+Discovery/acquisition can precede them through the ordinary source Actions;
+local cached originals are an explicit supported entrance. Independent expected
+dates are supplied before processing. The bank date helper expands the caller's
+cadence and anchor; it does not assert a publisher calendar. A date-window DBF
+task uses each form's actual observed issue dates, while an explicit date list
+requests its declared Cartesian form/date membership.
+
+Physical fields for forms
 134 and 803 remain available independently of their unsupported financial
 models. DBF export preserves technical fields and deletion evidence without
 asserting their economic interpretation.
+
+A bank form and a consolidated group form keep different subject namespaces.
+Use separate finite calls when their subject selections differ; equal numeric
+registration tokens do not merge bank and group populations.
 
 ## 2. Carry exact accepted inputs between calls
 
@@ -103,12 +118,20 @@ unobserved universe. Optional named delivery produces a separate receipt.
 
 ## 4. Controlled and publisher verification remain separate
 
-`scripts/qualification_wave_vi_examples.py` executes the 20 maintained example
-profiles, records individual outcomes and identifies limited profiles explicitly.
-The SORS command-line contract check does not establish numerical source
-admission; the coupled numerical and publisher routes have their separate tests.
-`tests/integration/standard_routes/test_notebook_task_equivalents.py` exercises
-the seven task selections through ordinary preparation and execution.
+`tests/integration/notebook_tasks/` verifies the complete application obligations,
+including actual output artifacts, initial membership, version conflicts,
+different publication cadences, accepted reuse and explicit partial outcomes.
+`tests/integration/standard_routes/test_notebook_task_equivalents.py` separately
+checks the seven primitive entrances. Passing a single formula, DBF export or
+form refresh does not establish its larger analytical task.
+
+`scripts/installed_examples_smoke.py` qualifies these full task cases against
+both installed distribution routes, verifies module origins and keeps a separate
+outcome per task profile. Controlled data establish the stated mechanics and
+artifact semantics; they do not establish every publisher's historical layout
+or a complete production workload. The standalone 20-example runner preserves
+its earlier limited profile evidence. Its SORS CLI check is distinct from the
+successful strict numerical and crosswalk/product checks in the installed gate.
 
 `sources.describe()` reports the authored calendar, revision competence,
 scientific limits, qualification rules and retained entrances.

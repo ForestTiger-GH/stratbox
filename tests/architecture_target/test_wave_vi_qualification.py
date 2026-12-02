@@ -3,10 +3,13 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 
+import pytest
+
 from scripts.qualification_wave_vi_inventory import reconcile
 from scripts.qualification_wave_vi_traceability import (
     REQUIREMENTS, reconcile_requirements, reconcile_routes, verdicts,
     verify_native_reports,
+    verify_complete_native_run,
 )
 
 
@@ -81,3 +84,50 @@ def test_native_success_cannot_hide_a_changed_source_or_relabel_controlled_mater
     definition['native'].pop('unchanged_field')
     definition['native'].update(origin='publisher', material_identities=['publisher-bytes'])
     assert not verify_native_reports(definition, tmp_path, 'source', 'baseline')['native']['verified']
+
+
+def _native_complete_run(root):
+    from scripts.qualification_inventory import source_digest
+    from scripts.qualification_wave_vi_merge import harness_digest, test_files, working_files
+    for folder in ('tests', 'examples', 'scripts'):
+        (root / folder).mkdir()
+    (root / 'tests/exact.py').write_text('def test_actual_owner(): pass\n')
+    (root / 'scripts/a.py').write_text('value = 1\n')
+    (root / 'examples/a.py').write_text('value = 1\n')
+    xml, collection = root / 'native.xml', root / 'collection.txt'
+    xml.write_text('<testsuite><testcase classname="tests.exact" name="test_actual_owner" time="0.1"/></testsuite>')
+    collection.write_text(NODE + '\n')
+    source, harness = source_digest(root), harness_digest(test_files(root))
+    hashes = lambda folder: {key: sha256(value).hexdigest() for key, value in working_files(root, folder).items()}
+    report = dict(status='passed', exit_code=0, interrupted=False,
+        source_before_sha256=source, source_after_sha256=source, source_unchanged=True,
+        harness_before_sha256=harness, harness_after_sha256=harness, harness_unchanged=True,
+        example_files_before_sha256=hashes('examples'), example_files_after_sha256=hashes('examples'), examples_unchanged=True,
+        script_files_before_sha256=hashes('scripts'), script_files_after_sha256=hashes('scripts'), scripts_unchanged=True,
+        collected_nodes=[NODE], collected_executed_equal=True,
+        junit_path=xml.name, junit_sha256=sha256(xml.read_bytes()).hexdigest(),
+        collection_path=collection.name, collection_sha256=sha256(collection.read_bytes()).hexdigest(), collection_exit_code=0)
+    path = root / 'native.json'
+    path.write_text(json.dumps(report))
+    return path, report
+
+
+@pytest.mark.parametrize('field', ('source_unchanged', 'harness_unchanged', 'examples_unchanged', 'scripts_unchanged'))
+def test_complete_native_pass_requires_each_actual_unchanged_boundary(tmp_path, field):
+    path, report = _native_complete_run(tmp_path)
+    report[field] = False
+    path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match='unchanged current source, tests, examples and scripts'):
+        verify_complete_native_run(tmp_path, path, receipt_sha256=sha256(path.read_bytes()).hexdigest(),
+            junit_sha256=report['junit_sha256'], nodes=(NODE,))
+
+
+def test_complete_native_pass_is_invalidated_by_current_tested_script_drift(tmp_path):
+    path, report = _native_complete_run(tmp_path)
+    digest = sha256(path.read_bytes()).hexdigest()
+    assert verify_complete_native_run(tmp_path, path, receipt_sha256=digest,
+        junit_sha256=report['junit_sha256'], nodes=(NODE,))['status'] == 'passed'
+    (tmp_path / 'scripts/a.py').write_text('value = 2\n')
+    with pytest.raises(ValueError, match='unchanged current source, tests, examples and scripts'):
+        verify_complete_native_run(tmp_path, path, receipt_sha256=digest,
+            junit_sha256=report['junit_sha256'], nodes=(NODE,))

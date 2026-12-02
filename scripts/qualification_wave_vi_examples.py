@@ -136,8 +136,9 @@ def qualify(output, *, only=()):
         'evaluated_at': datetime.now(timezone.utc).isoformat(),
         'python': sys.version, 'declared_examples': len(EXAMPLES),
         'passed_profiles': sum(row['assertion_outcome'] == 'passed' for row in rows),
-        'original_notebooks': {'count': 7, 'status': 'originals_not_supplied',
-            'equivalents': 'examples/notebook_tasks.py'}, 'rows': rows}
+        'original_notebooks': {'count': 7, 'status': 'reviewed_goals_with_separate_full_task_verification',
+            'primitive_entrances': 'examples/notebook_tasks.py',
+            'full_task_profiles': 'examples/tasks'}, 'rows': rows}
     output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     return len(rows) == len(EXAMPLES) and all(row['assertion_outcome'] == 'passed' for row in rows)
 

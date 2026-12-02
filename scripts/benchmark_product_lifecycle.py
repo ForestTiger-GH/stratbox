@@ -1,8 +1,10 @@
 """Measure actual finite product routes in fresh processes and durable profiles.
 
 Default key cases use one warmup and five measured samples. The scale matrix
-contains explicitly expensive single-sample attempts under unchanged default
-limits; an admitted-limit refusal remains a refusal. Optional --baseline runs
+contains explicitly expensive single-sample attempts with declared finite
+limits; named large-proof cases author a 64 MiB ProductContract allowance while
+unchanged-default attempts remain separate. An admitted-limit refusal remains
+a refusal. Optional --baseline runs
 only the identical one-shot workload, because the old implementation has no
 equivalent managed publication obligation.
 
@@ -54,7 +56,7 @@ def harness_sources():
     root = Path(__file__).resolve().parent
     return {name: sha256((root/name).read_bytes()).hexdigest() for name in (
         'benchmark_product_lifecycle.py', 'benchmark_state_evidence.py', 'qualification_inventory.py',
-        'benchmark_progress.py')}
+        'qualification_evidence.py', 'benchmark_progress.py')}
 
 
 def environment():
@@ -81,6 +83,9 @@ class Case:
     samples: int = 5
     warmups: int = 1
     timeout: int = 600
+    product_proof_bytes: int = 4 * MIB
+    destinations: int = 1
+    repeat_delivery: bool = False
     sampling_reason: str = 'Key finite route: one warmup and five fresh-process measured samples.'
 
 
@@ -101,18 +106,30 @@ def cases(matrix):
     heavy = dict(samples=1, warmups=0,
         sampling_reason='Explicit scale attempt: one native sample limits expensive setup; no statistical latency claim.')
     scale = (
+        Case('one-shot-observations-100000', 'PL-B03', 'one_shot', rows=100000, **heavy),
+        Case('managed-observations-100000-large-proof', 'PL-B03', 'managed',
+             rows=100000, product_proof_bytes=64*MIB, **heavy),
+        Case('managed-observations-100000-large-proof-recovery', 'PL-B14', 'recovery',
+             rows=100000, product_proof_bytes=64*MIB, **heavy),
+        Case('xlsx-observations-100000-large-proof', 'PL-B03', 'delivery',
+             rows=100000, format='xlsx', product_proof_bytes=64*MIB, **heavy),
         *(Case(f'xlsx-observations-{count}', 'PL-B03', 'delivery', rows=count,
                format='xlsx', **heavy) for count in (15000, 100000)),
         *(Case(f'source-uses-{count}', 'PL-B04', 'managed', source_uses=count, **heavy)
           for count in (10, 50, 100, 1000, 4000)),
         *(Case(f'managed-members-{count}', 'PL-B05', 'managed', members=count, **heavy)
           for count in (100, 1000, 10000)),
+        Case('managed-members-1000-large-proof', 'PL-B05', 'managed', members=1000,
+             product_proof_bytes=64*MIB, **heavy),
+        Case('proof-budget-1-byte', 'PL-B13', 'managed', product_proof_bytes=1, **heavy),
         *(Case(f'history-editions-{count}', 'PL-B06', 'history', editions=count, **heavy)
           for count in (100, 1000)),
         Case('history-shared-content-editions-1000', 'PL-B06', 'history_shared', editions=1000, **heavy),
         *(Case(f'finite-members-{count}', 'PL-B07', 'finite', members=count, **heavy)
           for count in (58, 93, 197)),
         Case('archive-delivery-10', 'PL-B08', 'archive', members=10, **heavy),
+        *(Case(f'delivery-destinations-{count}', 'PL-B08', 'delivery_fanout',
+               destinations=count, repeat_delivery=True, **heavy) for count in (1, 10, 100)),
         Case('retention-reopen-cycles-120', 'PL-B11', 'cycles', editions=120, **heavy),
     )
     return core if matrix == 'core' else scale if matrix == 'scale' else (*core, *scale)
@@ -189,11 +206,95 @@ class CountedLock:
 
 
 class ProductMeasurements(Measurements):
+    def __init__(self):
+        super().__init__()
+        self._science_local = local()
+        self.scientific_objects = defaultdict(set)
+        self.scientific_counts = defaultdict(Counter)
+
+    def _wrap_aliases(self, original, label):
+        if label != 'semantic_fingerprint_calls':
+            return super()._wrap_aliases(original, label)
+        from stratbox.shared.data.datasets.models import SourceDataset
+        from stratbox.shared.data.products import View, EncodedProduct
+        def attributed(*args, **kwargs):
+            phase = self.phase
+            self.counts[phase][label] += 1
+            started = perf_counter()
+            try:
+                result = original(*args, **kwargs)
+                if args and isinstance(args[0], (SourceDataset, View, EncodedProduct)):
+                    key = getattr(type(args[0]), '__semantic_type_id__', type(args[0]).__name__) + ':' + result
+                    self.scientific_counts[phase]['fingerprint_calls:' + key] += 1
+                return result
+            finally:
+                self.times[phase][label] += (perf_counter() - started) * 1000
+        for module in tuple(sys.modules.values()):
+            if module is not None and getattr(module, '__name__', '').startswith('stratbox.'):
+                for name, value in tuple(vars(module).items()):
+                    if value is original:
+                        self._undo.append((module, name, original))
+                        setattr(module, name, attributed)
+
+    def __enter__(self):
+        super().__enter__()
+        from inspect import signature
+        from stratbox.core.storage.evidence import payloads
+        from stratbox.shared.data.datasets.models import SourceDataset
+        from stratbox.shared.data.products import View, EncodedProduct
+        from stratbox.shared.data.codecs.identity import fingerprint
+        original = payloads.prepare_payload
+        has_shared_parameter = 'shared_ref' in signature(original).parameters
+        def attributed(value, objects, *, max_value_bytes, shared_ref=None):
+            previous = getattr(self._science_local, 'identity', None)
+            if isinstance(value, (SourceDataset, View, EncodedProduct)):
+                identity = getattr(type(value), '__semantic_type_id__', type(value).__name__) + ':' + fingerprint(value)
+                self._science_local.identity = identity
+                self.scientific_counts[self.phase]['encode_attempts:' + identity] += 1
+            try:
+                options = {'max_value_bytes': max_value_bytes}
+                if has_shared_parameter:
+                    options['shared_ref'] = shared_ref
+                elif shared_ref is not None:
+                    raise ValueError('The selected historical runtime has no shared-payload encoding.')
+                return original(value, objects, **options)
+            finally:
+                self._science_local.identity = previous
+        self._undo.append((payloads, 'prepare_payload', original))
+        payloads.prepare_payload = attributed
+        return self
+
+    def report(self):
+        return {**super().report(),
+            'scientific_payload_counts_by_phase': {key: dict(value) for key, value in self.scientific_counts.items()},
+            'scientific_objects_attributed': len(self.scientific_objects),
+            'scientific_attribution_scope': 'Exact carrier semantic identities, offered encodings, newly stored objects and actual reads of their named immutable objects; shared objects may serve multiple identities. Read attribution starts after put returns a known reference; its initial internal verification reads remain unattributed.'}
+
     def attach(self, profile):
         journal, store = profile.journal, profile.providers['filestore']
         lock = CountedLock(journal._lock, self)
         self._undo.append((journal, '_lock', journal._lock))
         journal._lock = lock
+        objects = journal.objects
+        put, read = objects.put, objects._read
+        def attributed_put(kind, value):
+            before = len(objects._sizes)
+            ref = put(kind, value)
+            identity = getattr(self._science_local, 'identity', None)
+            if identity is not None:
+                self.scientific_objects[ref].add(identity)
+                self.scientific_counts[self.phase]['object_put_attempts:' + identity] += 1
+                if len(objects._sizes) > before:
+                    self.scientific_counts[self.phase]['new_object_bytes:' + identity] += ref.size
+            return ref
+        def attributed_read(ref):
+            raw = read(ref)
+            for identity in self.scientific_objects.get(ref, ()):
+                self.scientific_counts[self.phase]['object_read_calls:' + identity] += 1
+                self.scientific_counts[self.phase]['object_read_bytes:' + identity] += len(raw)
+            return raw
+        self._undo.extend(((objects, 'put', put), (objects, '_read', read)))
+        objects.put, objects._read = attributed_put, attributed_read
         for name in ('prepare_value', 'commit_acceptance', 'accepted_record', 'accepted_summary',
                      'value', 'value_size', 'qualifications', 'dependencies', 'currentness',
                      'product_token', 'product_edition', 'product_edition_record', 'product_editions',
@@ -372,7 +473,8 @@ class Fixture:
         )
         from stratbox.shared.data.qualifications import ScopeRef
         with self.phase('requirements'):
-            self.report['product_limits'] = asdict(ProductLimits())
+            limits = ProductLimits(max_proof_bytes=self.case.product_proof_bytes)
+            self.report['product_limits'] = asdict(limits)
             profile = RepresentationProfile('fixture.' + self.case.format, self.case.format,
                 'text/csv' if self.case.format == 'csv' else
                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -384,7 +486,7 @@ class Fixture:
                 for index in range(self.case.members))
             contract = ProductContract(product_id, '1', 'fixed_scope', rules, (profile,),
                 ProductPublicationPolicy(require_current=False, required_profiles=(profile.profile_id,)),
-                required_roles=tuple(rule.role for rule in rules))
+                required_roles=tuple(rule.role for rule in rules), limits=limits)
             scope = ProductScope(product_id, 'fixed_scope', (), 'selected', ScopeRef('source', 'fixture.product'),
                 knowledge_policy='pinned', evaluated_at=datetime(2026, 12, 2, tzinfo=timezone.utc))
             requirements = contract.requirements(scope, self.box.snapshot.identity)
@@ -401,6 +503,8 @@ class Fixture:
         representation = represented.references['product']
         retained = self.action('retention', 'command.artifact.commit',
             {'material': self.box.evidence.bind(representation), 'destination': 'retained'}, ports=('reference',))
+        if self.case.format == 'csv':
+            self.verify_csv(retained.outputs['reference'], number=number)
         self.report['representation_identity'] = asdict(represented.outputs['product'].identity)
         inputs = {'content': self.box.evidence.bind(content),
             'representation': self.box.evidence.bind(representation),
@@ -441,6 +545,24 @@ class Fixture:
                 **inputs, 'key': rule.key,
             }, ports=('member',)).outputs['member'] for rule in requirements.member_rules)
         return self.seal(requirements, members)
+
+    def verify_csv(self, reference, *, number=0):
+        import csv
+        from io import StringIO
+        with self.phase('csv_numeric_readback'), self.store.open_read(reference.location) as source:
+            rows = csv.DictReader(StringIO(source.read().decode('utf-8-sig')))
+            if set(rows.fieldnames or ()) != {'period', 'metric', 'subject', 'value'}:
+                raise AssertionError('The retained CSV omitted a declared scientific column.')
+            count = 0
+            for index, row in enumerate(rows):
+                if row != {'period': '2026-11', 'metric': 'fixture.value',
+                        'subject': str(index), 'value': str(index + number)}:
+                    raise AssertionError('A retained CSV scientific cell differs from the original observations.')
+                count += 1
+            if count != self.case.rows:
+                raise AssertionError('The retained CSV has a different observation count.')
+            self.report['csv_numeric_readback'] = {'rows': count, 'cells': count * 4,
+                'all_selected_cells_equal': True}
 
     def seal(self, requirements, members):
         candidate = self.action('assembly', 'command.release.assemble',
@@ -545,6 +667,8 @@ def execute(fixture):
             'dataset': f.box.evidence.bind(content), 'destination': 'retained',
         }, parameters={'format': case.format}, ports=('reference', 'product'))
         report['representation_identity'] = asdict(retained.outputs['reference'].identity)
+        if case.format == 'csv':
+            f.verify_csv(retained.outputs['reference'])
         with f.phase('physical_readback'):
             if f.store.inspect_file(retained.outputs['reference'].location).identity != retained.outputs['reference'].identity:
                 raise AssertionError('The retained one-shot bytes differ from the actual receipt.')
@@ -615,6 +739,45 @@ def execute(fixture):
         f.read(product)
         return
     publication = f.publish(product, 'publication-0')
+    if case.kind == 'delivery_fanout':
+        from stratbox.core.publication import delivery as delivery_module
+        original_copy = delivery_module.copy_named
+        copies = []
+        def counted_copy(value, named, context, **options):
+            copies.append(named.destination)
+            return original_copy(value, named, context, **options)
+        delivery_module.copy_named = counted_copy
+        try:
+            intent = None
+            for number in range(case.destinations):
+                intent = f.delivery_intent(product, identity='destination-' + str(number))
+                f.action('delivery', 'operation.delivery.deliver', {'intent': intent})
+                receipt = f.box.products.delivery(intent.delivery_id).receipt
+                if receipt.outcome != 'confirmed':
+                    raise AssertionError('The destination did not receive a confirmed exact edition.')
+                for member in intent.members:
+                    if f.store.inspect_file(member.destination).identity != member.artifact.byte_identity:
+                        raise AssertionError('A destination differs from the declared exact member bytes.')
+            before_repeat = len(copies)
+            outcomes = f.journal.usage()['product_delivery_outcomes']
+            if case.repeat_delivery:
+                f.action('delivery_repeat', 'operation.delivery.deliver', {'intent': intent})
+                if (f.meter.counts['delivery_repeat']['file_stream_write_bytes']
+                        or f.journal.usage()['product_delivery_outcomes'] != outcomes):
+                    raise AssertionError('Exact-intent redelivery created a new physical write or canonical outcome.')
+                if any(key.startswith('encode_attempts:') for key in f.meter.scientific_counts['delivery_repeat']):
+                    raise AssertionError('Exact-intent redelivery reencoded a scientific carrier.')
+            report['delivery_fanout'] = {'destinations': case.destinations,
+                'scientific_candidates': 1, 'representations': 1,
+                'initial_copy_named_calls': before_repeat,
+                'repeat_copy_named_calls': len(copies) - before_repeat,
+                'repeat_physical_write_bytes': f.meter.counts['delivery_repeat']['file_stream_write_bytes'],
+                'confirmed_intents': f.journal.usage()['product_delivery_intents'],
+                'exact_member_readback': True}
+        finally:
+            delivery_module.copy_named = original_copy
+        f.read(product)
+        return
     if case.kind == 'history_shared':
         references = [product.reference]
         for index in range(1, case.editions):
@@ -779,6 +942,8 @@ def execute(fixture):
             raise AssertionError('Physical delivery changed canonical publication.')
     elif case.kind == 'recovery':
         from stratbox.core.recovery import restore_recovery_package, validate_recovery_package
+        from stratbox.shared.data.codecs.identity import fingerprint
+        f.read(product)
         intent = f.delivery_intent(product)
         f.action('pending_registration', 'command.delivery.prepare', {'intent': intent})
         with f.phase('recovery_export'):
@@ -796,10 +961,25 @@ def execute(fixture):
         try:
             if restored['journal'].product_token(product.requirements.slot) != publication.current:
                 raise AssertionError('Restoration changed the exact publication pointer.')
+            with f.phase('recovery_exact_scientific_readback'):
+                edition = restored['journal'].value(product.reference, max_bytes=64*MIB)
+                if edition != product.edition:
+                    raise AssertionError('Restoration changed the exact sealed scientific edition.')
+                for member in edition.manifest.members:
+                    value = restored['journal'].value(member.content, max_bytes=64*MIB)
+                    identity = report['fixture_identity']
+                    if (fingerprint(value) != identity['accepted_content_identity']
+                            or fingerprint(value.rows) != identity['row_sha256']
+                            or fingerprint(value.source_uses) != identity['source_uses_identity']):
+                        raise AssertionError('Restored scientific content, numerical rows or source vector differs.')
+                    if f.store.inspect_file(member.artifact.reference.location).identity != member.artifact.byte_identity:
+                        raise AssertionError('Restored exact member names different retained representation bytes.')
             pending = restored['journal'].product_delivery(intent.delivery_id)
             if pending.receipt is not None or any(f.store.exists(member.destination) for member in intent.members):
                 raise AssertionError('Restoration silently completed a pending physical delivery.')
             report['recovery'] = {'pending_retained': True, 'pointer_exact': True,
+                                  'exact_edition_content_rows_sources_and_artifact': True,
+                                  'scientific_rows': case.rows,
                                   'package_bytes': physical(f.root/'package')['total_bytes']}
             report['storage'] = {'canonical': restored['journal'].usage(),
                                  'ledger': _db_state(restored['journal']._db)}
@@ -824,7 +1004,7 @@ def run_sample(repository, case, variant, *, allocations=True, output=None):
         'harness_sources': harness_sources(),
         'environment': environment(),
         'platform': platform.platform(), 'allocation_tracking': allocations, 'calls': [], 'phase_ms': {},
-        'profile': 'Default LocalProfile, execution and product limits, except an explicitly reduced quota case.',
+        'profile': 'Default LocalProfile/execution limits; product proof allowance is explicit in case/product_limits; the quota case reduces its transition allowance.',
         'outcome': 'not_started'}
     io_before, cpu_before = _proc_io(), resource.getrusage(resource.RUSAGE_SELF)
     if allocations:
@@ -843,6 +1023,8 @@ def run_sample(repository, case, variant, *, allocations=True, output=None):
             setup_started = perf_counter()
             fixture = Fixture(root, case, meter, report)
             report['phase_ms']['profile_setup'] = (perf_counter()-setup_started)*1000
+            report['storage_before'] = storage(fixture.profile)
+            report['physical_before'] = physical(root)
             execute(fixture)
             report['outcome'] = 'completed'
         except SampleTimeout:
@@ -912,6 +1094,9 @@ def run_sample(repository, case, variant, *, allocations=True, output=None):
         'Function cumulative times overlap; phase wall times and end-to-end wall time are separate.',
         'Pipeline time sums directly requested Action preparation/execution; the concurrent race has its separate wall phase.',
         'No independent compute/queue-wait attribution is claimed.',
+        'Scientific attribution adds one exact carrier fingerprint per encoding attempt; its cost is part of this instrumented capture.',
+        'Process I/O includes the measurement progress sidecar; profile physical sizes exclude that sidecar.',
+        'Large-proof cases explicitly admit a 64 MiB product proof scope; unchanged-default refusal attempts remain separate cases.',
     ]
     return report
 
@@ -919,7 +1104,7 @@ def run_sample(repository, case, variant, *, allocations=True, output=None):
 QUALIFICATION_MAP = {
     'PL-B01': {'existing_script': 'scripts/benchmark_state_evidence.py', 'scope': 'W01-small paired workload remains separate; this harness adds a paired one-shot retention case.'},
     'PL-B02': {'existing_script': 'scripts/benchmark_state_evidence.py', 'scope': 'W02-ports-3 and W03-sources-50 require their unchanged native paired capture.'},
-    'PL-B03': {'scope': 'Actual controlled 15k/100k row XLSX representation, retention, managed build and local delivery attempts under default limits.'},
+    'PL-B03': {'scope': 'Actual controlled 100k row one-shot and managed/XLSX routes with exact readback. Named large-proof cases explicitly admit 64 MiB proofs; unchanged-default attempts remain independently visible.'},
     'PL-B04': {'existing_script': 'scripts/benchmark_lifecycle_evidence.py', 'scope': 'Actual managed source-use vector scales plus the existing canonical basis/index probes.'},
     'PL-B05': {'scope': 'Actual member binding, independent assembly, qualification and sealing; default refusals remain visible.'},
     'PL-B06': {'scope': 'Actual accepted editions, conditional transitions and bounded canonical history pages.'},

@@ -59,6 +59,43 @@ def report(repository):
         'required_evidence': 'Comparable one-shot five-sample size capture or explicit scoped owner acceptance.'})
     if len(rows) != 33 or len({row.get('coordinate_id') for row in rows if 'coordinate_id' in row}) != 32:
         raise ValueError('The expected 33 original cost coordinates changed; review the explicit input scope.')
+    policy_path = repository / '_mw/epochs-001-strategy-box-development/work/release-0-34/wave-vi/performance/cost-decisions.json'
+    applied_decisions = []
+    if policy_path.is_file():
+        policy = json.loads(policy_path.read_text())
+        if policy.get('schema') != 'stratbox.wave-vi-engineering-cost-decisions/1':
+            raise ValueError('Unknown cost-decision schema.')
+        for item in policy['native_evidence']:
+            evidence = repository / item['path']
+            if sha256(evidence.read_bytes()).hexdigest() != item['sha256']:
+                raise ValueError('A scoped cost decision no longer matches its exact native evidence.')
+        named = {row['coordinate_id']: row for row in rows if 'coordinate_id' in row}
+        seen = set()
+        for decision in policy['decisions']:
+            if decision['disposition'] != 'accepted_scoped':
+                raise ValueError('The engineering policy contains an unknown disposition.')
+            selected = []
+            for identity in decision['coordinate_ids']:
+                if identity in seen or identity not in named:
+                    raise ValueError('Duplicate or foreign cost coordinate in the decision policy.')
+                seen.add(identity)
+                selected.append(named[identity])
+            extra = decision.get('additional_coordinate')
+            if extra is not None:
+                matched = [row for row in rows if row.get('source') == extra['source']
+                    and row.get('json_pointer') == extra['json_pointer']]
+                if len(matched) != 1 or 'additional' in seen:
+                    raise ValueError('The separately addressed one-shot coordinate is ambiguous.')
+                seen.add('additional')
+                selected.extend(matched)
+            for row in selected:
+                row.update(disposition='accepted_scoped', decision_id=decision['decision_id'],
+                    reason=decision['reason'], accepted_scope=decision['scope'],
+                    acceptance_limits=decision['limitations'], reopen_condition=decision['reopen_condition'],
+                    accepted_historical_cost_is_current_performance_claim=False)
+            applied_decisions.append(decision['decision_id'])
+        if len(seen) != 33:
+            raise ValueError('The engineering policy must preserve and address all 33 coordinates.')
     trace_path = base / 'traceability.json'
     trace = json.loads(trace_path.read_text())
     original = {row['id']: (index, row) for index, row in enumerate(trace['requirements'])}
@@ -73,6 +110,11 @@ def report(repository):
             'historical_evidence_is_current_completion': False,
             'current_completion_evidence': [],
             'limitations': ['Native final-source operational evidence is accounted separately; this row preserves the carried gate.']})
+        if applied_decisions and identifier in {'PL-B01', 'PL-B02', 'PL-Q72', 'PL13'}:
+            gates[-1]['historical_cost_decision_status'] = 'accepted_scoped'
+            gates[-1]['cost_decisions'] = applied_decisions
+            if identifier in {'PL-B01', 'PL-B02'}:
+                gates[-1]['disposition'] = 'open_current_comparable_measurement'
     if len(gates) != 10 or len({row['requirement_id'] for row in gates}) != 10:
         raise ValueError('The ten carried qualification gate IDs changed.')
     after = source_digest(repository)
@@ -83,8 +125,11 @@ def report(repository):
         'addressed_carried_gates': len(gates), 'carried_gates': gates,
         'carried_gate_dispositions': dict(Counter(row['disposition'] for row in gates)),
         'owner_cost_acceptance_inferred': False,
+        'applied_engineering_cost_decisions': applied_decisions,
+        'closed_historical_cost_coordinates': sum(row['disposition'] == 'accepted_scoped' for row in rows),
         'inputs': [{'path': path.relative_to(repository).as_posix(),
-            'sha256': sha256(path.read_bytes()).hexdigest()} for path in (review_path, product_path, trace_path)],
+            'sha256': sha256(path.read_bytes()).hexdigest()} for path in
+            ((review_path, product_path, trace_path, policy_path) if policy_path.is_file() else (review_path, product_path, trace_path))],
         'coordinates': rows}
 
 

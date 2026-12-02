@@ -1,7 +1,7 @@
-"""Finite equivalents use the same prepare/run path as every library client.
+"""Primitive role entrances use the same prepare/run path as every client.
 
-Synthetic inputs qualify these application paths, never the missing original
-notebook files or a publisher's historical universe.
+Synthetic inputs qualify these primitive paths; complete application duties
+have independent tests under integration/notebook_tasks.
 """
 from dataclasses import replace
 from decimal import Decimal
@@ -127,4 +127,4 @@ def test_notebook_equivalent_executes_an_ordinary_prepared_goal(tmp_path, role):
                         for item in refused.diagnostics)
             if role == 'dbf_csv':
                 assert all(receipt.status == 'confirmed' for receipt in result.output('receipts'))
-            assert ROLES[role].original_status == 'original_not_supplied'
+            assert ROLES[role].original_status == 'reviewed_goal_primitive_entrance'
