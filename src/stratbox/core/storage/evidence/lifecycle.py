@@ -13,7 +13,7 @@ import hmac
 import json
 
 from stratbox.core.storage.evidence.objects import encode, decode
-from stratbox.core.storage.evidence.proofs import proof_item, expand_record, AUTHORITY_FIELD
+from stratbox.core.storage.evidence.proofs import proof_item, expand_record, AUTHORITY_FIELD, ProofReadCache
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.lifecycle import (
     KnowledgeCut, BasisQuery, BasisUseRecord, BasisPage, ChangeObservation,
@@ -42,8 +42,9 @@ CREATE INDEX IF NOT EXISTS changes_result_incoming ON change_observations(subjec
 
 
 class _ReadBudget:
-    def __init__(self, objects, maximum):
+    def __init__(self, objects, maximum, *, reader=None):
         self.objects, self.remaining, self.used = objects, maximum, 0
+        self.reader = objects if reader is None else reader
         self.source_change_clocks = {}
         self.result_records = {}
         self.result_changes = {}
@@ -84,7 +85,7 @@ class _ReadBudget:
             raise StratboxValueError('evidence.object_limit')
         self.remaining-=ref.size
         self.used+=ref.size
-        return self.objects.get(ref,max_bytes=min(ref.size,max_bytes) if max_bytes is not None else ref.size)
+        return self.reader.get(ref,max_bytes=min(ref.size,max_bytes) if max_bytes is not None else ref.size)
 
 
 def basis_rows(item, sequence):
@@ -285,7 +286,7 @@ class LifecycleJournal:
             query=fingerprint(('qualifications',ref,limit,scan_limit,max_bytes))
             after=self._lifecycle_position(cursor,query,cut,0)
             if type(after) is not int or after<0:raise StratboxValueError('evidence.cursor_invalid')
-            meter=_ReadBudget(self.objects,max_bytes)
+            meter=_ReadBudget(self.objects,max_bytes,reader=ProofReadCache(self.objects))
             compact=meter.get(decode(row[4]))
             proof=compact.get('proof_refs',{}).get('qualification_claims')
             count=self._db.execute("SELECT count(*) FROM authority WHERE accepted_id=? AND kind='qualification_claim'",

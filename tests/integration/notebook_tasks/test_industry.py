@@ -1,5 +1,6 @@
 """Full industry task contracts; synthetic files establish application behavior."""
 from io import BytesIO
+from decimal import Decimal
 
 from openpyxl import load_workbook
 import pytest
@@ -45,7 +46,7 @@ def test_four_distinct_workbooks_retain_source_total_and_calculated_apk_historie
             book = load_workbook(BytesIO(output.product.data), read_only=True, data_only=True)
             try:
                 assert len(book.sheetnames) == (6 if output.family == 'debt' else 3)
-                first_values[output.family, output.metric] = book['итого']['B4'].value
+                first_values[output.family, output.metric] = Decimal(str(book['итого']['B4'].value))
                 assert book['итого']['C4'].value is not None
                 if output.family == 'issuance':
                     assert book['итого']['B3'].value == '01.2019'

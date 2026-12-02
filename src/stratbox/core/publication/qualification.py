@@ -68,7 +68,7 @@ def _member(candidate, member, rule, budget, cut, *, policy, assumptions, contex
         if assessment.status == 'partial' and (rule.completeness == 'complete'
                 or not manifest.requirements.policy.allow_known_partial):
             raise StratboxValueError('product.member_unqualified')
-    page = budget.provider.qualifications(member.content, limit=min(1000, budget.scans_left),
+    page = budget.provider.qualifications(member.content, limit=min(10000, budget.scans_left),
         scan_limit=budget.scans_left, max_bytes=budget.remaining, cut=cut)
     budget.charge(size=page.bytes_used, scanned=page.scanned)
     if not page.complete:

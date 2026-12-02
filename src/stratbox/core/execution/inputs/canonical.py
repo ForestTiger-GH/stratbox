@@ -11,6 +11,12 @@ from stratbox.shared.data.state_evidence import AcceptedUseRef, AuthorityQuery
 from stratbox.shared.errors import StratboxValueError
 
 
+# The canonical qualifications API admits one finite page of up to 10,000
+# claims. Input reference cardinality has its separate 1,000-reference bound.
+_QUALIFICATION_WINDOW = 10000
+_QUALIFICATION_MAX_BYTES = 1024**3
+
+
 def canonical_references(task, inputs, run):
     """Only authored input bindings and input guards request restoration."""
     from stratbox.core.execution.graph.expressions import resolve
@@ -142,7 +148,8 @@ def restore_canonical_inputs(journal, task, inputs, run, *, max_bytes, meter):
             meter.charge('decoded_bytes', size)
             value = journal.value(reference, max_bytes=allowance)
             remaining -= size
-            page = journal.qualifications(reference, limit=1000, scan_limit=1000, max_bytes=max(1, remaining))
+            page = journal.qualifications(reference, limit=_QUALIFICATION_WINDOW,
+                scan_limit=_QUALIFICATION_WINDOW, max_bytes=max(1, min(remaining, _QUALIFICATION_MAX_BYTES)))
             remaining -= page.bytes_used
             restored[reference] = value
             records[reference] = _runtime_record(journal, reference, record, claims=page.claims if page.complete else ())
