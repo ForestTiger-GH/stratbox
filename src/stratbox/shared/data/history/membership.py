@@ -86,7 +86,8 @@ class HistoryMembership:
             grouped.setdefault(candidate.coordinate, set()).add(candidate.identity)
         if set(rows) != {candidate.row_identity for candidate in self.candidates}:
             raise StratboxValueError("history.unbound_row_payload")
-        if not set(self.eligible_candidates) <= set(candidates):
+        eligible = set(self.eligible_candidates)
+        if not eligible <= set(candidates):
             raise StratboxValueError("history.eligible_candidate_invalid")
         decisions = {decision.coordinate: decision for decision in self.revisions}
         if len(decisions) != len(self.revisions) or set(decisions) != active:
@@ -94,7 +95,7 @@ class HistoryMembership:
         for coordinate, decision in decisions.items():
             if (set(decision.selected_candidates) | set(decision.alternative_candidates)) != grouped.get(coordinate, set()):
                 raise StratboxValueError("history.decision_evidence_incomplete")
-            if not set(decision.selected_candidates) <= set(self.eligible_candidates):
+            if not set(decision.selected_candidates) <= eligible:
                 raise StratboxValueError("history.selected_candidate_ineligible")
         for expectations in (self.expectations, self.view_expectations):
             if len({expectation.identity for expectation in expectations}) != len(expectations):

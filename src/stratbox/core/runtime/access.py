@@ -52,6 +52,7 @@ _FILE_WRITES = ('stage_write stage_content create_if_absent replace_if_revision 
 _FILE = _access(_FILE_READS, _FILE_WRITES, effect='storage.write')
 _CONTRACTS = MappingProxyType({
     'filestore': _FILE,
+    'archive_reader': _access('open'),
     'dataset_reader': _access('query storage_scope'),
     'dataset_writer': _access('query storage_scope', 'ingest', effect='dataset.write'),
     'datasets': _access('query storage_scope available', 'ingest', effect='dataset.write'),
@@ -192,6 +193,8 @@ class _ScopedStream(_Opaque):
         if name in _ScopedStream._READS:
             def read(*args, **kwargs):
                 with _get(self, '_lock'):
+                    if _get(self, '_closed'):
+                        raise ValueError('I/O operation on closed file')
                     result = getattr(stream, name)(*args, **kwargs)
                     if _get(self, '_lease') is not None:
                         if name == 'seek':
@@ -247,7 +250,9 @@ class _ScopedStream(_Opaque):
                     _set(self, '_position', size + written)
                     return written
             return mutation
-        if name in {'closed', 'name', 'mode', 'encoding', 'errors', 'newlines'}:
+        if name == 'closed':
+            return bool(_get(self, '_closed') or getattr(stream, 'closed', False))
+        if name in {'name', 'mode', 'encoding', 'errors', 'newlines'}:
             return _metadata(getattr(stream, name))
         raise AttributeError(name)
 
@@ -479,6 +484,11 @@ class ScopedProvider(_Opaque):
                     raise ExecutionFailure('provider.undeclared', context={'subject': 'filestore.open_write'})
                 return _ScopedStream(value(location, mode))
             return open_material
+        if role == 'archive_reader' and name == 'open':
+            from stratbox.core.runtime.archive_access import ScopedArchiveManager
+            def open_archive(stream, *, limits):
+                return ScopedArchiveManager(value(stream, limits=limits), limits)
+            return open_archive
         if name in contract.read_methods:
             def read(*args, **kwargs):
                 if role == 'http':
