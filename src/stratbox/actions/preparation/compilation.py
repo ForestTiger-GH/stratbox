@@ -95,6 +95,16 @@ class Compiler:
             raise StratboxValueError('parameter.unknown')
         return {**inherited, **explicit}
 
+    def recipe_parameter_contracts(self, identifier, selected_target, values, parameters, target):
+        # A concrete recipe target uses the same selected snapshot as its later
+        # bound call. Targets depending on a produced value remain deferred.
+        if _author_refs(selected_target):
+            return None
+        selected_target = _unwrap(self.resolve(selected_target, values, parameters, {}, target))
+        if selected_target is _MISSING or isinstance(selected_target, (ValueRef, TemplateInput)):
+            return None
+        return self.snapshot.parameters_for(identifier, selected_target)
+
     def resolve(self, value, inputs, parameters, results, target):
         if isinstance(value, InputRef):
             result = inputs.get(value.name, _MISSING)
@@ -168,7 +178,10 @@ class Compiler:
             raise StratboxValueError('invocation.input_required', context={'subject': sorted(missing)[0]})
         parameter_contracts = self.snapshot.parameters_for(identifier, target)
         parameters = dict(normalize_parameters(parameter_contracts, parameters, reject_unknown=False))
-        definition=resolve_recipe(definition,_unwrap(values),_unwrap(parameters),record,self.catalog)
+        definition=resolve_recipe(definition,_unwrap(values),_unwrap(parameters),record,self.catalog,
+            parameter_names=set(parameter_contracts),
+            parameter_contracts_for=lambda child, selected_target: self.recipe_parameter_contracts(
+                child, selected_target, values, parameters, target))
         if selected is None: selected=tuple(definition.outputs)
         if not set(selected)<=definition.outputs.keys(): raise StratboxValueError('invocation.unknown_output')
         requested=tuple(selected)

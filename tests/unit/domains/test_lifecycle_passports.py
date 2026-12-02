@@ -33,11 +33,16 @@ def test_all_domain_records_and_every_binding_have_explicit_lifecycle_dispositio
             for spec in record.commands.values():
                 for ref in spec.semantic_rules:
                     assert domain.rules[ref.rule_id].ref == ref
-    assert counts == [89, 20, 12, 962]
+    # KEP2 CSV and XLSX now share one monthly product and its two profiles.
+    # The former format-specific ProductSpec and its one binding are removed.
+    monthly = catalog.get('rosstat.kep2.monthly', kind='product')
+    assert {profile.format for profile in monthly.product_contract.profiles} == {'csv', 'xlsx'}
+    assert 'rosstat.kep2.monthly.xlsx' not in catalog.domains['rosstat'].products
+    assert counts == [89, 20, 11, 961]
     nested = sum(len(source.publication.commands)
         for domain in catalog.domains.values() for source in domain.series.values()
         if hasattr(source.publication, 'commands'))
-    assert counts[3] + nested == 1019
+    assert counts[3] + nested == 1018
     for domain in catalog.domains.values():
         for source in domain.series.values():
             if hasattr(source.publication, 'commands'):

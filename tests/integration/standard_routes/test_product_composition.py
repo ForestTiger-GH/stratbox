@@ -5,6 +5,7 @@ representations. Their rules assert selected membership and exact coordinate
 comparisons; they do not claim competence over a publisher's source universe.
 """
 from dataclasses import replace
+from datetime import datetime, timezone
 
 import pytest
 
@@ -14,7 +15,9 @@ from stratbox.sdk import StrategyBox
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.expectations import AlternativeGroup, MemberKey
-from stratbox.shared.data.product_lifecycle import ProductContract, ProductCrossMemberRule
+from stratbox.shared.data.product_lifecycle import (
+    ProductContract, ProductCrossMemberRule, ProductPublicationIntent,
+)
 from product_lifecycle_helpers import build_product
 
 
@@ -178,3 +181,75 @@ def test_cross_member_relationships_compare_exact_accepted_coordinates(
         outcome='fail', coverage='complete')
     assert candidate.coverage.counts.satisfied == 2
     assert [(finding.dimension, finding.outcome) for finding in assessment.findings] == [('relationship', 'fail')]
+
+
+
+def test_different_accepted_content_under_one_role_conflicts_in_both_input_orders(composition):
+    box, base = composition
+    required = requirements(box, base, required=('required',),
+        allow_partial=True, hard_required=False)
+    first = member(base, required, 'required')
+    second = accepted_member(box, base, required, 'required',
+        {'period': '2026-11', 'metric': 'balance', 'value': 13})
+    assert first.content != second.content
+    assert first.artifact.byte_identity != second.artifact.byte_identity
+    candidates = []
+    for members in ((first, second), (second, first)):
+        candidate, _ = evaluate_and_seal(box, required, members,
+            outcome='conflicted', coverage='conflicted')
+        assert len(candidate.manifest.members) == 2
+        assert {item.content for item in candidate.manifest.members} == {first.content, second.content}
+        assert candidate.coverage.counts.conflicted == 1
+        candidates.append(candidate)
+    assert candidates[0] == candidates[1]
+    assert candidates[0].identity == candidates[1].identity
+
+
+@pytest.mark.parametrize('operation', ('publish', 'replace'))
+def test_authored_known_partial_can_publish_but_strict_replacement_preserves_current(
+        composition, operation):
+    box, base = composition
+    required = requirements(box, base, required=('first', 'second'),
+        allow_partial=True, hard_required=False)
+    assert required.policy.allow_known_partial and not required.policy.allow_partial_replacement
+    first = member(base, required, 'first')
+    if operation == 'replace':
+        with box.invoke('operation.product.build', inputs={'requirements': required,
+                'members': (first, member(base, required, 'second'))}) as complete:
+            assert complete.outcome == 'succeeded', complete.diagnostics
+            current_ref = complete.accepted_use('edition')
+            assert complete.output('edition').manifest.coverage.status == 'complete'
+        initial = ProductPublicationIntent('complete-before-partial', 'publish', required.slot,
+            box.products.current(required.slot), current_ref, 'Publish the complete selected composition.',
+            datetime.now(timezone.utc))
+        with box.invoke('command.release.publish', inputs={'intent': initial}) as published:
+            assert published.outcome == 'succeeded', published.diagnostics
+    with box.invoke('operation.product.build', inputs={
+            'requirements': required, 'members': (first,)}) as built:
+        assert built.outcome == 'succeeded', built.diagnostics
+        partial_ref, edition = built.accepted_use('edition'), built.output('edition')
+    assert edition.qualification.outcome == 'pass'
+    assert edition.manifest.coverage.status == 'partial'
+    assert edition.manifest.coverage.counts.missing == 1
+    assert edition.manifest.requirements.expectation == required.expectation
+    assert len(edition.manifest.requirements.expectation.required) == 2
+    before = box.products.current(required.slot)
+    history = box.products.history(slot=required.slot).records
+    intent = ProductPublicationIntent('partial-' + operation, operation, required.slot,
+        before, partial_ref, 'Apply the authored selected-composition policy.', datetime.now(timezone.utc),
+        before.current if operation == 'replace' else None)
+    with box.invoke('command.release.' + operation, inputs={'intent': intent}) as transitioned:
+        if operation == 'publish':
+            assert transitioned.outcome == 'succeeded', transitioned.diagnostics
+            receipt = transitioned.output('publication')
+            assert receipt.confirmation == 'confirmed' and receipt.edition == partial_ref
+            assert box.products.current(required.slot) == receipt.current
+            assert receipt.current.current == partial_ref and receipt.current.generation == before.generation + 1
+            assert box.products.history(slot=required.slot).records == (*history, receipt)
+        else:
+            assert transitioned.outcome == 'failed', transitioned.diagnostics
+            assert any(item.code == 'product.qualification_required' for item in transitioned.diagnostics)
+            assert 'publication' not in transitioned.outputs
+            assert box.products.current(required.slot) == before
+            assert box.products.history(slot=required.slot).records == history
+    assert box.products.value(partial_ref) == edition

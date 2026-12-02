@@ -1,6 +1,6 @@
 """Semantic identity, independent membership and exact authority boundaries."""
 from dataclasses import replace
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
 
@@ -8,6 +8,7 @@ from product_lifecycle_fixtures import NOW, product_lifecycle_fixtures
 from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.data.expectations import evaluate_coverage
+from stratbox.shared.data.observations import PeriodRef
 from stratbox.shared.data.product_lifecycle import (
     ArtifactBinding, ProductCandidate, ProductManifest, ProductPublicationIntent,
     ProductPublicationReceipt, ProductSlotKey, PublicationToken, product_lifecycle_types,
@@ -197,3 +198,50 @@ def test_candidate_identity_binds_independent_contract_and_basis_with_identical_
     assert candidate.manifest.members[0].artifact.byte_identity == original.manifest.members[0].artifact.byte_identity
     assert candidate.manifest.identity != original.manifest.identity
     assert candidate.identity != original.identity
+
+
+@pytest.mark.parametrize('policy,first_key,next_key,same_slot', (
+    ('fixed_period', '2026-11', '2026-12', False),
+    ('fixed_scope', 'selected', 'selected', True),
+    ('rolling_window', 'latest-window', 'latest-window', True),
+))
+def test_slot_policy_separates_logical_period_from_actual_measurement_window(
+        policy, first_key, next_key, same_slot):
+    contract = replace(sample('ProductContract'), slot_policy=policy)
+    first = replace(sample('ProductScope'), slot_policy=policy, logical_period_key=first_key,
+        measurement_window=PeriodRef('interval', start=date(2026, 11, 1), end=date(2026, 11, 30)))
+    advanced = replace(first, logical_period_key=next_key,
+        measurement_window=PeriodRef('interval', start=date(2026, 12, 1), end=date(2026, 12, 31)))
+    first_requirements = contract.requirements(first, 'fixture-snapshot')
+    advanced_requirements = contract.requirements(advanced, 'fixture-snapshot')
+    assert (first.slot == advanced.slot) is same_slot
+    assert first.identity != advanced.identity
+    assert first_requirements.identity != advanced_requirements.identity
+    assert first_requirements.expectation.identity != advanced_requirements.expectation.identity
+    assert first_requirements.scope.measurement_window == first.measurement_window
+    assert advanced_requirements.scope.measurement_window == advanced.measurement_window
+    later_evaluation = replace(advanced, evaluated_at=NOW + timedelta(days=2),
+        knowledge_cut=replace(advanced.knowledge_cut, sequence=advanced.knowledge_cut.sequence + 1))
+    assert later_evaluation.slot == advanced.slot
+    assert replace(first.slot, slot_policy='fixed_scope' if policy != 'fixed_scope'
+        else 'rolling_window').identity != first.slot.identity
+
+
+def test_fixed_period_scope_requires_an_explicit_typed_measurement_window():
+    with pytest.raises(StratboxValueError, match='product.scope_invalid'):
+        replace(sample('ProductScope'), slot_policy='fixed_period', measurement_window=None)
+    with pytest.raises(StratboxValueError, match='product.scope_invalid'):
+        replace(sample('ProductScope'), slot_policy='fixed_period', measurement_window='2026-11')
+
+
+@pytest.mark.parametrize('mutation', ('missing-required-axis', 'unknown-axis', 'wrong-policy'))
+def test_product_contract_refuses_missing_unknown_axes_and_wrong_slot_policy(mutation):
+    contract, scope = sample('ProductContract'), sample('ProductScope')
+    if mutation == 'missing-required-axis':
+        scope = replace(scope, slot_axes=())
+    elif mutation == 'unknown-axis':
+        scope = replace(scope, slot_axes=(*scope.slot_axes, ('undeclared-axis', 'value')))
+    else:
+        scope = replace(scope, slot_policy='rolling_window')
+    with pytest.raises(StratboxValueError, match='product.scope_invalid'):
+        contract.requirements(scope, 'fixture-snapshot')

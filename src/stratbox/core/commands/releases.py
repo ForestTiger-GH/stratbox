@@ -33,6 +33,22 @@ def release_prepare(inputs, settings, context):
     return {'intent': intent}
 
 
+def _publication_failure_context(transition):
+    reference = transition.edition
+    values = {
+        'edition_stream_id': reference.stream_id,
+        'edition_accepted_value_id': reference.accepted_value_id,
+        'edition_value_identity': reference.value_identity,
+        'transition_identity': transition.identity,
+        'slot_identity': transition.slot.identity,
+    }
+    # The full typed identity always survives. The selected error catalog may
+    # omit a supplied transition name that is too long or contains a locator.
+    if len(transition.transition_id) <= 2048:
+        values['transition_id'] = transition.transition_id
+    return values
+
+
 def _transition(inputs, context, operation):
     transition = inputs['intent']
     if transition.operation != operation:
@@ -57,7 +73,8 @@ def _transition(inputs, context, operation):
         resource=transition.slot.identity, intent=binding)
     if receipt.status != 'confirmed':
         raise ExecutionFailure('product.publication_rejected' if receipt.status == 'rejected'
-            else 'product.publication_unknown', outcome=receipt.status if receipt.status == 'unknown' else 'failed')
+            else 'product.publication_unknown', outcome=receipt.status if receipt.status == 'unknown' else 'failed',
+            context=_publication_failure_context(transition), cause_refs=receipt.diagnostic_refs)
     return {'publication': receipt.value, 'receipt': receipt}
 
 

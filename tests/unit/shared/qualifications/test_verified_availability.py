@@ -40,7 +40,8 @@ def test_immutable_reference_verification_binds_scope_exact_bytes_and_read_limit
     store = Store()
     provider = LifecycleProvider(None, providers={'filestore': store})
     ref = reference(store)
-    assert provider.available(ref, max_bytes=5) == {'status': 'available', 'bytes_used': 4}
+    assert provider.available(ref, max_bytes=5) == {
+        'status': 'available', 'bytes_used': 4, 'observed_identity': ref.identity}
     reads = store.reads
     assert provider.available(ref, max_bytes=3)['status'] == 'unknown'
     assert provider.available(replace(ref, provider_scope='other'), max_bytes=5)['status'] == 'unknown'

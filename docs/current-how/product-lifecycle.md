@@ -326,6 +326,32 @@ and interpretation remain fulfilled by the exact prior accepted table. The new
 edition is separate from the previously published edition, and the publication
 token remains unchanged until another explicit transition.
 
+### Repair physical bytes without changing the edition
+
+When a retained member is missing or changed, the product assessment checks its
+intrinsic scientific evidence separately from its physical availability. If the
+exact edition remains intrinsically valid, it selects an explicit
+`command.artifact.commit` repair from the accepted representation and reuses the
+existing edition. Supply a deliberate `repair_id` in that command's parameters.
+The physical owner verifies the expected bytes and records a new repair effect;
+the immutable edition retains the original artifact binding and receipt.
+
+An unavailable provider or an exhausted read budget yields an incomplete decision.
+It supplies no permission to overwrite an unrelated file. A subsequent delivery
+has its own explicit intent, publication precondition and destination checks.
+
+### Correct a scientific result
+
+Use the existing source-change or result-supersession evidence to identify exact
+affected editions through `products.impact`. `products.plan_correction` returns
+the requested editions, observed publication tokens, evidence and reasons under
+one shared scan/byte budget. It is a read-only preparation step. Recompute the
+affected scientific content through its normal Actions, form and qualify the new
+edition, then submit an explicit conditional replacement. Historical exact reads
+retain the original accepted facts; strict latest use honors the observed change.
+Previously delivered files retain their original delivery history. Sending a
+correction requires a separate delivery intent linked to the prior delivery.
+
 ## 8. Retention, recovery and committed facts
 
 Current editions, unresolved transitions and pending deliveries protect their
@@ -334,6 +360,45 @@ mechanism. Historical withdrawal and delivery outcomes remain append-only facts.
 Retirement still obeys consumer acknowledgment and protected-root constraints.
 Verified recovery checks canonical product indexes and their cross-owner Effect
 evidence before admitting a recovered profile.
+
+### Native scientific content
+
+The selected domain snapshot may declare a finite `PayloadCodecSpec` vocabulary
+for scientific carriers. The local profile binds those trusted callbacks before
+opening runtime work. Stored payloads contain the codec ID, authored schema and
+declaration identity. Decoding selects only that admitted vocabulary and verifies
+the exact semantic fingerprint, dependency closure and finite byte limits.
+
+The normal accepted-value owner handles native datasets and their immediate
+`View` wrappers. CBR industry and SORS scientific values can therefore be read
+after a cold restart and included in a verified recovery package. Only codecs
+actually used become durable profile requirements. Reopening or restoring with a
+missing or changed declaration fails before writable restoration. Revise the
+codec schema/declaration when its semantics change; declaration identity does
+not hash callback implementation bytecode.
+
+Domain methods may submit bounded output evaluations through `context.qualify`.
+Acceptance verifies the selected rule, competent method, exact accepted operands
+and actual output before creating a canonical qualification claim. The supported
+evaluation kinds are scientific derivation and calculation applicability. The
+method's evaluation remains separate from source acquisition, source scope and
+currentness. An incomplete source bundle therefore retains its actual limitation
+even when its numerical calculation succeeds.
+
+Each product contract declares one aggregate proof/read budget. The general
+default is 4 MiB. The following authored products admit larger finite closures:
+
+| Product | Aggregate allowance | Included controlled scope |
+| --- | --- | --- |
+| `fns.1yur.regional` | 8 MiB | Reviewed Part I content, prepared view, CSV, canonical proof and verified bytes |
+| `rosstat.kep2.monthly` | 16 MiB | Selected monthly content, prepared view and either CSV or XLSX profile |
+| `cbr.industries.workbook` | 32 MiB | Selected native industry table and its source-evidence closure |
+
+Read requests carry their own explicit bounds. A smaller consumer budget may
+return incomplete/unknown for an otherwise valid edition. Use the resolved
+`requirements.limits.max_proof_bytes` when that declared product scope is the
+intended consumer allowance. The immutable edition and publication history retain
+their original facts when a bounded read cannot establish a complete answer.
 
 Publication emits committed `product.published`, `product.replaced` and
 `product.withdrawn` facts. Delivery registration and outcomes emit their own

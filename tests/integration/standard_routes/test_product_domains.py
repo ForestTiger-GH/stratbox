@@ -17,6 +17,13 @@ from stratbox.shared.data.selection import ObservationQuery
 from product_domain_fixtures import BASELINE_PRODUCT_PROFILES, FixtureHTTP, domain_content
 
 
+AUTHORED_PROOF_LIMITS = {
+    'cbr.industries.workbook': 32 * 1024**2,
+    'fns.1yur.regional': 8 * 1024**2,
+    'rosstat.kep2.monthly': 16 * 1024**2,
+}
+
+
 def requirements_for(box, product_id, format, *, selection='controlled-selected-source'):
     contract = box.products.definition(product_id).product_contract
     scope = ProductScope(product_id, contract.slot_policy,
@@ -84,11 +91,14 @@ def test_all_baseline_products_have_real_managed_entrances_with_explicit_limits(
             assert selected.output('dataset').native is None
             record_property('selected_decoded_bytes', local.journal.value_size(selected.accepted_use('dataset')))
             contents = {'content': selected}
+        if product_id in AUTHORED_PROOF_LIMITS and product_id != 'cbr.industries.workbook':
+            record_property('source_decoded_bytes',
+                local.journal.value_size(contents['content'].accepted_use('dataset')))
         requirements, profile = requirements_for(box, product_id, format, selection=selection)
         record_property('max_proof_bytes', requirements.limits.max_proof_bytes)
         members = form_members(box, product_id, requirements, profile, contents)
-        if product_id == 'cbr.industries.workbook':
-            assert requirements.limits.max_proof_bytes == 32 * 1024**2
+        if product_id in AUTHORED_PROOF_LIMITS:
+            assert requirements.limits.max_proof_bytes == AUTHORED_PROOF_LIMITS[product_id]
             default_limit = replace(requirements, limits=replace(requirements.limits,
                 max_proof_bytes=4 * 1024**2))
             _, limited = qualify(box, default_limit, members)
@@ -119,10 +129,10 @@ def test_all_baseline_products_have_real_managed_entrances_with_explicit_limits(
         _, missing = qualify(box, requirements, ())
         assert missing.output('assessment').outcome == 'fail'
         assert not box.products.current(requirements.slot).current
-        if product_id == 'cbr.industries.workbook':
-            intent = ProductPublicationIntent('controlled-industry-publication', 'publish',
+        if product_id in AUTHORED_PROOF_LIMITS:
+            intent = ProductPublicationIntent('controlled-selected-publication', 'publish',
                 requirements.slot, box.products.current(requirements.slot),
-                sealed.accepted_use('edition'), 'Controlled selected-industry qualification.',
+                sealed.accepted_use('edition'), 'Controlled selected-scope qualification.',
                 datetime.now(timezone.utc))
             published = box.invoke('command.release.publish', inputs={'intent': intent})
             assert published.outcome == 'succeeded', published.diagnostics
@@ -131,6 +141,8 @@ def test_all_baseline_products_have_real_managed_entrances_with_explicit_limits(
                 policy='pinned', max_bytes=requirements.limits.max_proof_bytes))
             assert use.qualification_status == 'pass' and use.complete and use.usable
             assert use.currentness.bytes_used <= requirements.limits.max_proof_bytes
+            record_property('use_currentness_bytes', use.currentness.bytes_used)
+            record_property('use_currentness_scanned', use.currentness.scanned)
 
 
 def test_sme_partial_observation_does_not_satisfy_the_authored_complete_content_rule(tmp_path):
@@ -189,3 +201,53 @@ def test_nwf_overview_requires_both_published_balances_and_exact_derived_liquid_
         for missing in members:
             _, assessed = qualify(box, requirements, tuple(member for member in members if member != missing))
             assert assessed.output('assessment').outcome == 'fail'
+
+
+@pytest.mark.parametrize('omit_sheet', (False, True), ids=('all-required-sheets', 'missing-required-sheet'))
+def test_real_escrow_rendering_is_checked_against_independent_required_sheets(tmp_path, omit_sheet):
+    from io import BytesIO
+    from xml.etree import ElementTree
+    from zipfile import ZipFile
+    from product_lifecycle_helpers import table_requirements
+    with StrategyBox(providers={'filestore': LocalFileStore(tmp_path), 'http': FixtureHTTP()}) as box:
+        product_id = 'cbr.escrow.history'
+        content = domain_content(box, product_id)['content'].accepted_use('dataset')
+        authored = box.products.definition(product_id).product_contract.profiles[0]
+        # The finite ad hoc check isolates representation-sheet membership. The
+        # unchanged built-in escrow product also requires all scientific metrics.
+        original, _ = table_requirements(box, product_id='adhoc:integration.escrow-sheets')
+        profile = replace(authored, profile_id='fixture.escrow-sheets', required_metrics=())
+        declaration = replace(original.adhoc_contract, profiles=(profile,),
+            member_rules=(replace(original.member_rules[0],
+                key=replace(original.member_rules[0].key, scope=original.definition.product_id),
+                representation_profile_id=profile.profile_id),),
+            policy=replace(original.policy, required_profiles=(profile.profile_id,)))
+        required = declaration.requirements(original.scope, box.snapshot.identity)
+        metrics = authored.required_metrics[:-1] if omit_sheet else authored.required_metrics
+        with box.invoke('operation.product.member', target=product_id, inputs={
+                'dataset': box.evidence.bind(content), 'key': required.member_rules[0].key,
+                'profile': profile, 'destination': 'required-sheets'},
+                parameters={'format': 'xlsx', 'metrics': metrics}) as formed:
+            assert formed.outcome == 'succeeded', formed.diagnostics
+            binding = formed.output('member')
+        assert binding.content == content
+        encoded = box.evidence.value(binding.representation)
+        with ZipFile(BytesIO(encoded.data)) as archive:
+            document = ElementTree.fromstring(archive.read('xl/workbook.xml'))
+        sheet_names = {node.attrib['name'] for node in document.iter() if node.tag.endswith('}sheet')}
+        assert sheet_names == set(authored.required_sheets[:-1] if omit_sheet else authored.required_sheets)
+        assembled, assessed = qualify(box, required, (binding,))
+        assessment = assessed.output('assessment')
+        assert assembled.output('candidate').coverage.status == 'complete'
+        assert assessment.outcome == ('fail' if omit_sheet else 'pass'), assessment.findings
+        with box.invoke('command.product.seal', inputs={
+                'candidate': box.evidence.bind(assembled.accepted_use('candidate')),
+                'assessment': box.evidence.bind(assessed.accepted_use('assessment'))}) as sealed:
+            if omit_sheet:
+                assert any(finding.code == 'product.artifact_binding_invalid' for finding in assessment.findings)
+                assert sealed.outcome == 'failed' and 'edition' not in sealed.outputs
+                assert not box.products.editions().records
+            else:
+                assert sealed.outcome == 'succeeded', sealed.diagnostics
+                assert box.products.value(sealed.accepted_use('edition')).manifest.members == (binding,)
+        assert box.products.current(required.slot).generation == 0

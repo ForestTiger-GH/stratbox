@@ -135,7 +135,7 @@ def _possible_types(consumer, producer):
 
 
 def _validate_body(body, actions, definition, errors, *, input_names=None, parameter_names=None,
-                   input_contracts=None, resolved=False, domain_parameters=None):
+                   input_contracts=None, resolved=False, domain_parameters=None, parameter_contracts_for=None):
     if not isinstance(body, GraphBody):
         raise StratboxTypeError('recipe.graph_required')
     input_names = set(definition.inputs) | set(definition.entrances) if input_names is None else set(input_names)
@@ -211,16 +211,20 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
             if not selected.compatible_with(producer):
                 deferred.append((owner, 'selected_port'))
 
-    def parameters(child, supplied, owner):
-        unknown = set(supplied) - _parameter_names(actions, child, domain_parameters)
-        if unknown and (domain_parameters is not None or not getattr(child, 'specification_required', False)):
+    def parameters(child, supplied, owner, target):
+        selected = parameter_contracts_for(child.id, target) if parameter_contracts_for is not None else None
+        names = set(selected) if selected is not None else _parameter_names(actions, child, domain_parameters)
+        unknown = set(supplied) - names
+        if unknown and (selected is not None or domain_parameters is not None
+                        or not getattr(child, 'specification_required', False)):
             raise StratboxValueError('parameter.unknown', context={'subject': sorted(unknown)[0]})
         if unknown:
             deferred.extend((owner + '.' + name, 'target_parameter') for name in sorted(unknown))
+        contracts = child.parameters if selected is None else selected
         for name, value in supplied.items():
-            if name in child.parameters and not tuple(_expressions(value)):
+            if name in contracts and not tuple(_expressions(value)):
                 if type(value).__name__ not in {'ValueRef', 'TemplateInput', 'TargetRef'}:
-                    child.parameters[name].validate(value)
+                    contracts[name].validate(value)
 
     def call(child, supplied, owner, *, item_input=None):
         names = set(supplied) | ({item_input} if item_input else set())
@@ -239,11 +243,12 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
                 acceptance=type(definition.acceptance)(), data_stages={})
             deferred.extend(_validate_body(step.body, actions, nested_definition, errors,
                 input_names=input_names | set(step.inputs) | {step.state_input}, parameter_names=parameter_names,
-                input_contracts=input_contracts, resolved=True, domain_parameters=domain_parameters))
+                input_contracts=input_contracts, resolved=True, domain_parameters=domain_parameters,
+                parameter_contracts_for=parameter_contracts_for))
         if isinstance(step, (Call, MapCall)):
             child = actions.get(step.action_id)
             call(child, step.inputs, name, item_input=step.item_input if isinstance(step, MapCall) else None)
-            parameters(child, step.parameters, name)
+            parameters(child, step.parameters, name, step.target)
             if isinstance(step, MapCall) and step.output_port not in child.outputs:
                 raise StratboxValueError('graph.unknown_output')
         if isinstance(step, DispatchCall):
@@ -257,7 +262,7 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
                 actual = {name: value for name, value in step.inputs.items() if name in supplied}
                 call(child, actual, name + '.' + key,
                     item_input=step.input_name if step.input_name in supplied else None)
-                parameters(child, {**step.parameters, **step.alternative_parameters.get(key, {})}, name + '.' + key)
+                parameters(child, {**step.parameters, **step.alternative_parameters.get(key, {})}, name + '.' + key, step.target)
         values = tuple(getattr(step, key, None) for key in ('inputs', 'parameters', 'alternative_parameters', 'condition', 'items', 'initial', 'selector', 'forwarded', 'target'))
         for reference in _expressions(values):
             validate_reference(reference)

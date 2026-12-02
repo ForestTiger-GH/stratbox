@@ -9,6 +9,11 @@ import subprocess
 import sys
 import tempfile
 
+if __package__:
+    from .qualification_inventory import source_digest
+else:
+    from qualification_inventory import source_digest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -24,6 +29,7 @@ def check(report_path: Path, *, full_pytest=True):
     source_build = implementation_identity()
     report={'started_at':datetime.now(timezone.utc).isoformat(),'steps':[],'result':'incomplete'}
     report['source_build_identity'] = source_build
+    report['source_before_sha256'] = source_digest(ROOT)
     report['source_commit'] = subprocess.run(['git','rev-parse','HEAD'],cwd=ROOT,
         capture_output=True,text=True,check=True).stdout.strip()
     def run(name,args,cwd=ROOT,*,capture=False):
@@ -94,13 +100,16 @@ with StrategyBox() as box:
                 str(ROOT/'scripts/installed_examples_smoke.py'),str(sdist_installed),str(ROOT)],
                 directory,capture=True)
             report['sdist_installed_example_catalog']=json.loads(catalog_examples)
-        report['source_unchanged'] = implementation_identity() == source_build
+        report['source_after_sha256'] = source_digest(ROOT)
+        report['source_unchanged'] = (implementation_identity() == source_build
+            and report['source_before_sha256'] == report['source_after_sha256'])
         if not report['source_unchanged']:
             raise RuntimeError('Source build changed during release qualification')
         report['result']='passed'
     except Exception as error:
         report['result']='failed';report['error']=str(error)
     finally:
+        report['source_after_sha256'] = source_digest(ROOT)
         report['finished_at']=datetime.now(timezone.utc).isoformat()
         report_path.parent.mkdir(parents=True,exist_ok=True)
         report_path.write_text(json.dumps(report,indent=2)+'\n')

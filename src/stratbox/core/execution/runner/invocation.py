@@ -120,8 +120,13 @@ class Runner:
             account_outputs(context.budget, {'evaluations': evidence},
                 cells_before=context.budget.used('cells'),
                 output_owner=(run.run_id, task.spec.task_id, 'evaluations'))
-        sealed, evidence = self.values.seal((outputs, evidence),
-            'producer:' + task.physical_id, detach=True, as_bundle=True)
+            sealed, evidence = self.values.seal((outputs, evidence),
+                'producer:' + task.physical_id, detach=True, as_bundle=True)
+        else:
+            # Empty evaluation metadata owns no payload. Preserve the output
+            # boundary without retaining an otherwise unused wrapper graph.
+            sealed = self.values.seal(outputs,
+                'producer:' + task.physical_id, detach=True, as_bundle=True)
         return InvocationCompletion(sealed, outcome,
             tuple(self.diagnostic(run,value,task,stage="command",outcome=outcome) for value in findings),
             evidence[0], evidence[1])

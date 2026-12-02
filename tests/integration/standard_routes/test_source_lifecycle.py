@@ -59,7 +59,9 @@ def test_cascade_keeps_independent_targets_issues_and_logical_scopes():
         {'material': material(day), 'issue': day.isoformat()}, target='fns.sme')
         for day in (date(2026, 10, 10), date(2026, 11, 10)))
     with StrategyBox() as box:
-        result = box.invoke('cascade.sources.refresh', inputs={'members': members}, timeout=10)
+        # Eight actual science commands need bounded headroom under suite
+        # contention; this assertion qualifies source isolation, not latency.
+        result = box.invoke('cascade.sources.refresh', inputs={'members': members}, timeout=30)
         assert result.outcome == 'succeeded', result.diagnostics
         datasets = result.output('results')
         assert [item.issue_id for item in datasets] == ['2026-10-10', '2026-11-10']

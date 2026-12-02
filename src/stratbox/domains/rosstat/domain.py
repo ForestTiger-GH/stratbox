@@ -12,13 +12,17 @@ from stratbox.domains.rosstat.series.regional_industry import REGIONAL_INDUSTRY
 from stratbox.domains.product_contracts import dataset_product_contract
 from dataclasses import replace
 from stratbox.shared.data.expectations import AlternativeGroup, MemberKey
-from stratbox.shared.data.product_lifecycle import RepresentationProfile
+from stratbox.shared.data.product_lifecycle import ProductLimits, RepresentationProfile
 
 
 _MONTHLY = dataset_product_contract('rosstat.kep2.monthly',
     targets=('rosstat.short_term_indicators',), slot_policy='rolling_window',
     format='csv', media_type='text/csv', renderer_id='stratbox.domains.rosstat.methods.products:render_monthly',
     intended_use='machine', allowed_axes=('selection', 'indicators', 'measures', 'start'),
+    # Exact content plus the prepared monthly view and retained representation
+    # requires 8,903,408 bytes for controlled CSV and 7,670,798 for XLSX.
+    # One finite allowance covers both profiles and canonical seal/use proofs.
+    limits=ProductLimits(max_proof_bytes=16 * 1024**2),
     required_axes=('selection',), limitations=(
         'Only selected reviewed monthly KEP2 indicators for the Russian Federation are included.',
         'The next-period display date remains distinct from the measured calendar interval.',

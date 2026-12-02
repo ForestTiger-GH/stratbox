@@ -1,7 +1,16 @@
 """Authored diagnostic vocabulary for exact product lifecycle boundaries."""
-from stratbox.shared.errors.contracts import ErrorCategory, ErrorDefinition, ErrorRef
+from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, ErrorRef
 
 _OWNER = 'stratbox.shared.data.product_lifecycle'
+
+_PUBLICATION_CONTEXT = {
+    'edition_stream_id': ContextField('reference', max_length=512),
+    'edition_accepted_value_id': ContextField('reference', max_length=512),
+    'edition_value_identity': ContextField('reference', max_length=512),
+    'transition_identity': ContextField('reference', max_length=64),
+    'transition_id': ContextField('reference', max_length=512),
+    'slot_identity': ContextField('reference', max_length=64),
+}
 
 _INPUT = (
     ('contract_invalid', 'Invalid product contract', 'A product declaration violates a typed finite contract.'),
@@ -43,7 +52,8 @@ _SEMANTIC = (
 DEFINITIONS = (
     *(ErrorDefinition('product.' + code, ErrorCategory.INPUT, title, description, _OWNER)
       for code, title, description in _INPUT),
-    *(ErrorDefinition('product.' + code, ErrorCategory.SEMANTIC, title, description, _OWNER)
+    *(ErrorDefinition('product.' + code, ErrorCategory.SEMANTIC, title, description, _OWNER,
+        context_schema=_PUBLICATION_CONTEXT if code in {'publication_rejected', 'publication_unknown'} else {})
       for code, title, description in _SEMANTIC),
     ErrorDefinition('product.capacity_exceeded', ErrorCategory.RESOURCE, 'Product capacity exceeded',
         'The exact canonical product mutation exceeds an admitted row, byte, proof or scan capacity.', _OWNER),

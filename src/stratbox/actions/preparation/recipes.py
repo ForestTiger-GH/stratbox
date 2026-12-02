@@ -31,7 +31,8 @@ def _preserve_obligations(definition, resolved, values, catalog):
                     child.outputs[reference.port].validate(value)
 
 
-def resolve_recipe(definition, values, parameters, record, catalog=None):
+def resolve_recipe(definition, values, parameters, record, catalog=None, *,
+                   parameter_names=None, parameter_contracts_for=None):
     reference = definition.recipe
     if reference is None:
         return definition
@@ -72,5 +73,6 @@ def resolve_recipe(definition, values, parameters, record, catalog=None):
         action_stage=definition.action_stage,
         data_stages={name: stage for name, stage in definition.data_stages.items() if name in resolved.body.outputs},
         recipe_bounds=definition.recipe_bounds, summary=definition.summary, description=definition.description)
-    _validate_body(checked.body, catalog, checked, None, resolved=True)
+    _validate_body(checked.body, catalog, checked, None, resolved=True,
+        parameter_names=parameter_names, parameter_contracts_for=parameter_contracts_for)
     return checked
