@@ -307,5 +307,10 @@ def test_retained_representation_preserves_partial_assessment_without_relabeling
                     assert rejected.outcome == "failed" and "product.member_invalid" in rejected.diagnostic_codes
                 changed = replace(product, assessment=Assessment())
                 with box.invoke("command.artifact.commit", inputs={"material": changed, "destination": "objects"}) as reused:
-                    assert output(reused, "reference") == reference
+                    from stratbox.core.materials.references import same_physical_reference
+                    logical_reference = output(reused, "reference")
+                    assert same_physical_reference(logical_reference, reference)
+                    assert logical_reference.assessment == changed.assessment
+                    assert not logical_reference.assessment.complete
                     assert reused.output("receipt") == receipt
+                    assert reused.output("receipt").value.assessment == partial

@@ -1,6 +1,7 @@
 """Bounded retention, conditional named delivery and qualified reconciliation."""
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from stratbox.shared.errors.failures import ExecutionFailure
@@ -35,6 +36,25 @@ def _settled(receipt):
     if receipt.status != "confirmed":
         raise ExecutionFailure('storage.outcome_unknown' if receipt.status == 'unknown' else 'storage.rejected',
             outcome="unknown" if receipt.status == "unknown" else "failed",cause_refs=receipt.diagnostic_refs)
+
+
+def _retained_assessment(previous, current):
+    """Physical reuse cannot promote either occurrence's analytical limits.
+
+    Keep an existing assessment verbatim, rather than unioning qualifications
+    or combining membership sets that may describe different logical scopes.
+    """
+    if previous == current:
+        return current
+    if current is not None and not current.complete:
+        return current
+    # None attaches no analytical claim. On a reused physical receipt it
+    # cannot support promotion to complete; on a fresh write both values
+    # already equal the current input's assessment.
+    if previous is None or not previous.complete:
+        return previous
+    return current
+
 
 def artifact_commit(inputs, settings, parameters, context):
     value, store = inputs["material"], context.provider("filestore")
@@ -100,7 +120,14 @@ def artifact_commit(inputs, settings, parameters, context):
         available = False
     if not available:
         raise ExecutionFailure("storage.retained_postcondition_changed")
-    return {"reference": receipt.value, "receipt": receipt}
+    # One physical storage receipt may serve several source/issue occurrences.
+    # Its physical seal and original assessment remain the confirmed witness;
+    # the current logical use keeps its own acquisition and source coordinates.
+    # Returning the old metadata would misattribute equal bytes from a new issue.
+    logical_reference = replace(receipt.value, lineage=reference.lineage,
+        source_uses=reference.source_uses, metadata=reference.metadata,
+        assessment=_retained_assessment(receipt.value.assessment, reference.assessment))
+    return {"reference": logical_reference, "receipt": receipt}
 
 def artifact_materialize(inputs, settings, parameters, context):
     value, store = inputs["material"], context.provider("filestore")
