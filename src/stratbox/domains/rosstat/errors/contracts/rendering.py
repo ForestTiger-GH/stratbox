@@ -2,6 +2,7 @@
 from stratbox.shared.errors import ErrorRef
 
 METHODS_PRODUCTS_RENDER_MONTHLY_WORKBOOK = (
+    ErrorRef('cells.scalar_unsupported'),
     ErrorRef('codec.cyclic_value'),
     ErrorRef('codec.invalid_limits'),
     ErrorRef('codec.invalid_semantic_type'),
@@ -30,6 +31,7 @@ METHODS_PRODUCTS_RENDER_MONTHLY_WORKBOOK = (
     ErrorRef('rosstat.kep2.product_empty'),
     ErrorRef('rosstat.kep2.sheet_name_invalid'),
     ErrorRef('rosstat.kep2.workbook_settings_invalid'),
+    ErrorRef('workbook.numeric_token_limit'),
 )
 
 METHODS_PRODUCTS_RENDER_MONTHLY = (

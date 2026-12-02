@@ -1,14 +1,41 @@
 """Render a constructed openpyxl workbook to deterministic OOXML bytes."""
 
 from datetime import datetime
+from decimal import Decimal
 from shutil import copyfileobj
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from stratbox.core.limits import BudgetMeter
 from stratbox.core.runtime.dependencies import require_extra
 from stratbox.core.storage.bytes import OutputBuffer
+from stratbox.shared.data.scalars import encode_scalar
+from stratbox.shared.errors import StratboxValueError
 
 _EPOCH = datetime(1980, 1, 1)
+_CELL_TOKEN_CHARACTERS = 32767
+
+
+def set_cell_value(cell, value):
+    """Keep finite Decimal/integer tokens exact in numeric OOXML cells.
+
+    openpyxl formats numeric Python objects with sixteen significant digits.
+    Its public value and data_type properties also admit an already encoded
+    numeric token, which preserves the original coefficient, exponent and sign.
+    Other scalar values retain the engine's ordinary cell typing. Excel clients
+    may still apply their own numeric precision when opening the workbook.
+    """
+    if isinstance(value, Decimal) or type(value) is int:
+        if type(value) is int and value.bit_length() > _CELL_TOKEN_CHARACTERS * 4:
+            raise StratboxValueError('workbook.numeric_token_limit')
+        _, token = encode_scalar(Decimal(value) if type(value) is int else value)
+        # Cell.value's string setter otherwise truncates oversized tokens.
+        if len(token) > _CELL_TOKEN_CHARACTERS:
+            raise StratboxValueError('workbook.numeric_token_limit')
+        cell.value = token
+        cell.data_type = 'n'
+    else:
+        cell.value = value
+    return cell
 
 
 class _WorkbookZip(ZipFile):

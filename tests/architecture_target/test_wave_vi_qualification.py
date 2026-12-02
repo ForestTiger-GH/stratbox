@@ -10,6 +10,7 @@ from scripts.qualification_wave_vi_traceability import (
     REQUIREMENTS, reconcile_requirements, reconcile_routes, verdicts,
     verify_native_reports,
     verify_complete_native_run,
+    qualify,
 )
 
 
@@ -38,6 +39,18 @@ def test_controlled_positive_or_refusal_cannot_close_publisher_or_workload_scope
     assert lookup['VER-03']['status'] == 'incomplete'
     assert lookup['VER-04']['status'] == 'incomplete'
     assert lookup['VER-05']['status'] == 'passed'
+
+
+def test_controlled_verdict_requires_every_declared_route_even_when_done_claims_pass():
+    requirements = reconcile_requirements({key: _requirement() for key in REQUIREMENTS},
+        {NODE: {'outcome': 'passed'}}, {})
+    routes = [{'id': 'ROUTE-01', 'controlled_verification': 'passed',
+        'publisher_verification': 'missing_material'},
+        {'id': 'ROUTE-02', 'controlled_verification': 'incomplete',
+        'publisher_verification': 'missing_material'}]
+    controlled = next(row for row in verdicts(requirements, routes,
+        regression_valid=True, release_valid=True) if row['id'] == 'VER-02')
+    assert controlled['status'] == 'incomplete' and 'ROUTE-02' in controlled['open_scope']
 
 
 def test_a_failed_late_prerequisite_propagates_through_multiple_dependencies():
@@ -131,3 +144,23 @@ def test_complete_native_pass_is_invalidated_by_current_tested_script_drift(tmp_
     with pytest.raises(ValueError, match='unchanged current source, tests, examples and scripts'):
         verify_complete_native_run(tmp_path, path, receipt_sha256=digest,
             junit_sha256=report['junit_sha256'], nodes=(NODE,))
+
+
+@pytest.mark.parametrize('invalidity', ('native-boundary', 'manifest-source'))
+def test_invalid_native_provenance_preserves_counts_but_cannot_qualify_any_node_claim(tmp_path, invalidity):
+    path, native = _native_complete_run(tmp_path)
+    run = {key: native[key] for key in ('source_before_sha256', 'source_after_sha256',
+        'junit_path', 'junit_sha256', 'collected_nodes')}
+    if invalidity == 'native-boundary':
+        native['source_unchanged'] = False
+        path.write_text(json.dumps(native))
+    else:
+        run['source_before_sha256'] = 'another-source'
+    run.update(native_run_path=path.name, native_run_sha256=sha256(path.read_bytes()).hexdigest())
+    manifest = tmp_path / 'manifest.json'
+    manifest.write_text(json.dumps({'test_run': run, 'requirements': {'DONE-01': _requirement()}}))
+    report = qualify(tmp_path, manifest)
+    assert report['executed_counts'] == {'passed': 1}
+    assert report['problems'] and not report['node_evidence_eligible']
+    assert report['eligible_node_count'] == 0
+    assert report['requirements'][0]['status'] == 'incomplete'

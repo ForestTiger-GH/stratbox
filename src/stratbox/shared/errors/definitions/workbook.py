@@ -2,6 +2,7 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
+    ErrorDefinition('workbook.numeric_token_limit', ErrorCategory.RESOURCE, 'Numeric token exceeds the cell limit', 'The exact numeric OOXML token exceeds the 32767-character bound of the public workbook cell setter.', 'stratbox.core.formats.spreadsheets.workbook_bytes'),
     ErrorDefinition('workbook.binary_column_invalid', ErrorCategory.FORMAT, 'Binary column invalid', 'The binary column invalid condition is established by _binary_sheet when not 1 <= col <= 16384 or col in row_columns.', 'stratbox.core.formats.spreadsheets.workbook_input'),
     ErrorDefinition('workbook.binary_dimension_invalid', ErrorCategory.FORMAT, 'Binary dimension invalid', 'The binary dimension invalid condition is established by _binary_sheet when len(prefix) != 16 or dimension is not None.', 'stratbox.core.formats.spreadsheets.workbook_input'),
     ErrorDefinition('workbook.binary_record_invalid', ErrorCategory.FORMAT, 'Binary record invalid', 'The binary record invalid condition is established by _binary_records when not size.', 'stratbox.core.formats.spreadsheets.workbook_input'),

@@ -136,6 +136,15 @@ allows a 4,000-source input with three legitimate roles per source; it is a
 capacity expansion, not evidence that the full workload meets a latency budget.
 Equal physical bytes do not collapse independent logical source roles.
 
+Canonical restoration and product qualification admit a finite window of up to
+10,000 qualification claims within the caller's byte and scan allowances. An
+incomplete page supplies no positive input claims and cannot qualify a product.
+Indexed reads retain one active fixed-fanout path and charge each structural
+position entered. Distinct positions naming the same object retain distinct
+charges. Reusing the active path avoids requesting its prefixes again; each
+selection still checks the exact owner stamps and canonical authority witness.
+Query-local decoding retains only deeply immutable metadata within finite bounds.
+
 Product consumers request the exact canonical proof fields they need. Scientific
 content requirements still inspect qualifications; supplied scientific bases
 still require their actual canonical uses. A representation's immediate content
@@ -181,6 +190,12 @@ process. That verification used an explicit finite libarchive provider. Its
 physical scope establishes neither a financial model nor the missing complete
 archive and SORS input envelopes.
 
+An exact 43-sheet Rosstat original was acquired from a recorded public Git blob.
+Its default 256MiB retained-value allowance refused physical table retention.
+A separate finite 2GiB profile is under validation against independently authored
+section and observation assertions. Git acquisition and capacity refusal are
+distinct from fresh publisher authentication and scientific correctness.
+
 Seven notebook goals are tracked independently from individual processing
 primitives. A primitive route supplies evidence only for that primitive; full
 task adoption requires the declared complete outputs and semantic assertions.
@@ -189,8 +204,10 @@ separate provenance and qualification. The 20 original examples and task helpers
 have explicit execution profiles, including positive routes and expected
 source-admission refusals.
 
-Cost accounting preserves 33 individually addressed coordinates and ten carried
-qualification gates. Complete accounting is distinct from resolving those costs.
+Cost accounting preserves 33 individually addressed historical coordinates and
+ten carried qualification gates. Reviewed decisions accept the measured legacy
+prices and overlapping canonical schema floors within their historical scopes.
+Those decisions establish neither current-source latency nor growth acceptance.
 A measured improvement qualifies its exact source and workload; interrupted
 workers retain phase, counter and resource evidence and remain incomplete.
 

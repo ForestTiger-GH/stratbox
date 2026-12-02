@@ -143,6 +143,12 @@ def build(repository, destination, *, probe_publisher=False, supplied_inventory=
             lookup['CORP-ARCHIVE'].update(outcome='one_archive_available_full_envelope_unestablished',
                 material_identities=archives, coverage_knowledge='selected_supplied_archive_headers',
                 limitation='One three-DBF archive does not establish the exact 35-form, 197-DBF input corpus.')
+        others = [row['sha256'] for row in originals
+            if row['source_id'].split('.', 1)[0] in {'rosstat', 'fns', 'minfin', 'frg', 'frank_rg'}]
+        if others:
+            lookup['CORP-OTHER-DOMAINS'].update(outcome='selected_originals_available_full_envelope_unestablished',
+                material_identities=others, coverage_knowledge='individually_recorded_originals',
+                limitation='Selected originals and executed finite sections do not establish all domain materials, historical layouts or independent expected coverage.')
     after = source_digest(repository)
     report = {'schema': 'stratbox.wave-vi-corpus/1', 'status': 'incomplete',
         'source_sha256': before, 'source_after_sha256': after, 'source_unchanged': before == after,

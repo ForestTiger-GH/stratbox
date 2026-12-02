@@ -144,6 +144,8 @@ def verdicts(requirements, routes, *, regression_valid, release_valid):
         reasons = [value for value in required if lookup[value]['status'] != 'passed']
         if identifier == 'VER-02' and not regression_valid:
             reasons.append('The exact current unchanged-source regression has not passed.')
+        if identifier == 'VER-02':
+            reasons.extend(row['id'] for row in routes if row['controlled_verification'] != 'passed')
         if identifier == 'VER-03':
             reasons.extend(row['id'] for row in routes if row['publisher_verification'] != 'passed_in_scope')
         if identifier == 'VER-05' and not release_valid:
@@ -267,8 +269,11 @@ def qualify(repository, manifest_path):
         problems.append(str(error))
     artifacts = verify_native_reports(manifest.get('artifacts', {}), root,
         current_source, manifest.get('baseline_source_sha256'))
-    requirements = reconcile_requirements(manifest.get('requirements', {}), cases, artifacts)
-    routes = reconcile_routes(cases, manifest.get('routes'), artifacts)
+    # Native counts remain observable after a failed provenance check, but
+    # those assertions cannot qualify the current tree in any dimension.
+    eligible_cases = {} if problems else cases
+    requirements = reconcile_requirements(manifest.get('requirements', {}), eligible_cases, artifacts)
+    routes = reconcile_routes(eligible_cases, manifest.get('routes'), artifacts)
     release_valid = any(row.get('verified') is True and row.get('role') == 'installed_release'
         and row.get('status') == 'passed' for row in artifacts.values())
     dimensions = verdicts(requirements, routes, regression_valid=not problems,
@@ -280,6 +285,8 @@ def qualify(repository, manifest_path):
             row['status'] == 'passed' for row in dimensions) else 'incomplete',
         'requirements': requirements, 'routes': routes, 'verdicts': dimensions,
         'artifacts': artifacts, 'problems': problems, 'unknown_requirement_ids': unknown,
+        'node_evidence_eligible': not problems,
+        'eligible_node_count': len(eligible_cases),
         'executed_counts': dict(Counter(case['outcome'] for case in cases.values())),
         'skipped_nodes': [case for case in cases.values() if case['outcome'] == 'skipped'],
         'counts': dict(Counter(row['status'] for row in requirements))}

@@ -17,7 +17,10 @@ from time import perf_counter
 
 def inspect(repository, sample_path):
     sys.path.insert(0, str(repository / 'src'))
-    from qualification_inventory import source_digest
+    if __package__:
+        from .qualification_inventory import source_digest
+    else:
+        from qualification_inventory import source_digest
     from stratbox.core.observability.journal import SQLiteJournal
     from stratbox.core.observability.projections.source_state import SourceStateIndex
     from stratbox.core.storage.source_state import SQLiteSourceState
@@ -58,6 +61,27 @@ def inspect(repository, sample_path):
         token = journal.product_token(edition.slot)
         if token.current != reference or token.generation != sample['reads']['current_generation']:
             raise AssertionError('Cold publication identity/generation differs from the native selected cut.')
+        artifacts = sample.get('artifact_references', ())
+        if {item['stage'] for item in artifacts} != {'view', 'render', 'retention'}:
+            raise AssertionError('The native sample omitted its exact artifact qualification occurrences.')
+        expected_scopes = {'fixture.product.' + str(i) for i in range(sample['case']['source_uses'])}
+        artifact_claims = []
+        for item in artifacts:
+            artifact = AcceptedUseRef(**item['reference'])
+            page = journal.qualifications(artifact, limit=10000, scan_limit=10000, max_bytes=1024**3)
+            if (not page.complete or len(page.claims) != sample['case']['source_uses']
+                    or len({claim.proof_ref for claim in page.claims}) != sample['case']['source_uses']
+                    or {claim.scope.key for claim in page.claims} != expected_scopes
+                    or any(claim.kind != 'artifact_representation' or claim.scope.kind != 'source'
+                        or claim.subject.accepted_use != artifact
+                        or claim.subject.value_identity != artifact.value_identity
+                        or claim.outcome != 'pass' or claim.proof_ref is None
+                        or claim.rule.rule_id != item['producer'] + '.artifact_representation'
+                        for claim in page.claims)):
+                raise AssertionError('Cold artifact qualification lost an exact source scope or accepted subject.')
+            artifact_claims.append({'stage': item['stage'], 'claims': len(page.claims),
+                'claim_set_identity': fingerprint(page.claims), 'logical_bytes': page.bytes_used,
+                'per_claim_canonical_authority_witnesses_checked': True})
         for member in edition.manifest.members:
             value = journal.value(member.content, max_bytes=64 * 1024**2)
             if not isinstance(value, SourceDataset):
@@ -100,6 +124,9 @@ def inspect(repository, sample_path):
             'source_state_usage': projected, 'projection_checkpoint': asdict(checkpoint),
             'projection_results': result_count, 'projection_links': link_count,
             'exact_scientific_rows_sources_and_retained_bytes': True,
+            'artifact_claims': artifact_claims,
+            'positive_economic_scientific_qualification_required': False,
+            'scientific_content_scope': 'Numerical content identity is exact; the empty-domain fixture does not require positive economic scientific qualification.',
             'scope': 'Exact current member readback, committed occurrence counts and normalized source-state integrity; not full canonical payload/recovery qualification.'}
     after = source_digest(repository)
     result.update(source_after_sha256=after, source_unchanged=before == after,

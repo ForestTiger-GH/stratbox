@@ -15,7 +15,7 @@ from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.processing.basis import BasisKey, BasisManifest, BasisUse
-from stratbox.shared.data.qualifications import QualificationClaim, QualificationSubject, RuleRef, ScopeRef
+from stratbox.shared.data.qualifications import QualificationClaim, QualificationRequirement, QualificationSubject, RuleRef, ScopeRef
 from stratbox.shared.data.state_evidence import AcceptedUseRef
 from stratbox.shared.errors import StratboxValueError
 
@@ -60,6 +60,11 @@ class ClaimProvider:
     def authority(self, query):
         raise AssertionError('The fixture has no independent source/certificate authority.')
 
+    def currentness(self, request):
+        assert all(any(requirement.matches(claim) for claim in self.claims)
+            for requirement in request.required_qualifications)
+        return SimpleNamespace(complete=True, status='historical', bytes_used=0, scanned=0)
+
     def pin(self, references):
         return nullcontext()
 
@@ -94,7 +99,8 @@ def member_fixture(provider):
     member = SimpleNamespace(content=provider.reference, artifact=None, representation=None)
     rule = SimpleNamespace(allowed_types=('data.source_dataset',), producer_ids=(), target_ids=(),
         required_semantics=(), native_type_id=None, completeness='complete',
-        qualifications=(), required_qualification_kinds=(), required_metrics=(), required_perimeter=None,
+        qualifications=(QualificationRequirement('valid_observations', provider.claims[-1].scope,
+            provider.claims[-1].rule),), required_qualification_kinds=(), required_metrics=(), required_perimeter=None,
         representation_profile_id=None)
     return SimpleNamespace(manifest=manifest), member, rule
 
@@ -108,9 +114,10 @@ def test_product_claim_window_preserves_exact_count_byte_and_scan_bounds(count, 
         candidate, member, rule = member_fixture(provider)
         budget = ProductReadBudget(provider, maximum, scans)
         if succeeds:
-            _member(candidate, member, rule, budget, None, policy='pinned', assumptions=(),
-                context=None, physical=False)
+            result = _member(candidate, member, rule, budget, provider.owner.knowledge_cut(),
+                policy='pinned', assumptions=(), context=None, physical=False)
             assert provider.requests[0][3] == count
+            assert result[2] == (provider.claims[-1],)
         else:
             with pytest.raises(ValueError, match='evidence.(scan|page|object)_limit'):
                 _member(candidate, member, rule, budget, None, policy='pinned', assumptions=(),
@@ -136,7 +143,7 @@ def accepted_claims(journal, count=16):
     return AcceptedUseRef(journal.stream_id, 'value', 'scientific')
 
 
-def test_query_local_decode_cache_preserves_exact_claims_and_every_logical_byte_charge(monkeypatch):
+def test_indexed_query_avoids_repeated_paths_but_preserves_exact_claim_authority(monkeypatch):
     with MemoryJournal() as journal:
         reference = accepted_claims(journal)
         reads = Counter()
@@ -145,15 +152,24 @@ def test_query_local_decode_cache_preserves_exact_claims_and_every_logical_byte_
             reads[ref] += 1
             return original(ref, **options)
         monkeypatch.setattr(journal.objects, 'get', counted)
-        cache = lifecycle.ProofReadCache
+        cache, indexed = lifecycle.ProofReadCache, lifecycle.IndexedProofReader
+        class LegacyReader:
+            def __init__(self, ref, objects, **options):
+                self.ref, self.objects = ref, objects
+            def item(self, ordinal):
+                return lifecycle.proof_item(self.ref, ordinal, self.objects, max_bytes=self.objects.remaining)
+        monkeypatch.setattr(lifecycle, 'IndexedProofReader', LegacyReader)
         monkeypatch.setattr(lifecycle, 'ProofReadCache', lambda objects: objects)
         before = journal.qualifications(reference, limit=16, scan_limit=16, max_bytes=16*1024**2)
         uncached = sum(reads.values())
         reads.clear()
         monkeypatch.setattr(lifecycle, 'ProofReadCache', cache)
+        monkeypatch.setattr(lifecycle, 'IndexedProofReader', indexed)
         after = journal.qualifications(reference, limit=16, scan_limit=16, max_bytes=16*1024**2)
-        assert after == before and after.complete and len(after.claims) == 16
-        assert after.bytes_used == before.bytes_used
+        assert after.complete and len(after.claims) == 16
+        assert (after.accepted_use, after.claims, after.knowledge_cut, after.cursor, after.scanned) == (
+            before.accepted_use, before.claims, before.knowledge_cut, before.cursor, before.scanned)
+        assert after.bytes_used < before.bytes_used
         assert sum(reads.values()) < uncached // 4
         with pytest.raises(ValueError, match='evidence.object_limit'):
             journal.qualifications(reference, limit=16, scan_limit=16, max_bytes=1)
@@ -164,9 +180,9 @@ def test_query_local_decode_cache_observes_missing_exact_immutable_object(monkey
         reference = accepted_claims(journal)
         original = journal._lifecycle_authority
         changed = False
-        def remove_after_first_authority(compact, *args):
+        def remove_after_first_authority(compact, *args, **options):
             nonlocal changed
-            result = original(compact, *args)
+            result = original(compact, *args, **options)
             if not changed:
                 changed = True
                 proof = compact['proof_refs']['qualification_claims']

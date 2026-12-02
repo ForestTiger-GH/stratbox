@@ -28,7 +28,7 @@ def render_monthly_workbook(inputs, settings, context):
     if not isinstance(view, View) or view.settings.get("view_id") != "rosstat.kep2.monthly":
         raise StratboxValueError("rosstat.kep2.monthly_view_required")
     from stratbox.core.runtime.dependencies import require_extra
-    from stratbox.core.formats.spreadsheets.workbook_bytes import openpyxl_bytes
+    from stratbox.core.formats.spreadsheets.workbook_bytes import openpyxl_bytes, set_cell_value
     openpyxl = require_extra("openpyxl", "excel")
     from openpyxl.styles import Font, PatternFill
     dataset = view.value
@@ -79,7 +79,7 @@ def render_monthly_workbook(inputs, settings, context):
                     value = observed.get("value")
                     if value is None and layout.missing_display == "source_token":
                         value = observed.get("raw_token")
-                    cell = sheet.cell(ordinal, column, value)
+                    cell = set_cell_value(sheet.cell(ordinal, column), value)
                     cell.number_format = layout.number_format
                 ordinal += 1
             ordinal += 1

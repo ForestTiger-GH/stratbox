@@ -86,6 +86,7 @@ class Case:
     product_proof_bytes: int = 4 * MIB
     destinations: int = 1
     repeat_delivery: bool = False
+    retained_bytes: int = 256 * MIB
     sampling_reason: str = 'Key finite route: one warmup and five fresh-process measured samples.'
 
 
@@ -117,6 +118,8 @@ def cases(matrix):
                format='xlsx', **heavy) for count in (15000, 100000)),
         *(Case(f'source-uses-{count}', 'PL-B04', 'managed', source_uses=count, **heavy)
           for count in (10, 50, 100, 1000, 4000)),
+        Case('source-uses-4000-large-retained', 'PL-B04', 'managed', source_uses=4000,
+             retained_bytes=2*1024*MIB, **heavy),
         *(Case(f'managed-members-{count}', 'PL-B05', 'managed', members=count, **heavy)
           for count in (100, 1000, 10000)),
         Case('managed-members-1000-large-proof', 'PL-B05', 'managed', members=1000,
@@ -382,7 +385,9 @@ class Fixture:
     def __init__(self, root, case, meter, report):
         from stratbox.actions.catalog import DomainCatalog
         from stratbox.sdk.profile import LocalProfile, PersistentLimits
+        from stratbox.core.execution.contracts import ExecutionSettings
         self.root, self.case, self.meter, self.report = root, case, meter, report
+        self.artifact_refs = {}
         limits = PersistentLimits(journal={'max_product_transitions': 1}) if case.kind == 'quota' else None
         catalog = None
         if case.kind == 'finite':
@@ -401,7 +406,8 @@ class Fixture:
                     {'members': OutputRef('members', 'items')}))
             catalog = catalog.with_definitions(operation)
         self.open_profile = lambda: LocalProfile(root/'profile', artifact_root=root/'files',
-            domains=DomainCatalog({}), providers={'renderer': renderer()}, limits=limits, catalog=catalog)
+            domains=DomainCatalog({}), providers={'renderer': renderer()}, limits=limits, catalog=catalog,
+            settings=ExecutionSettings(max_retained_bytes=case.retained_bytes))
         self.profile = self.open_profile()
         self.connect()
         self.report['configuration'] = {
@@ -413,6 +419,54 @@ class Fixture:
     def connect(self):
         self.box, self.journal, self.store = self.profile.box, self.profile.journal, self.profile.providers['filestore']
         self.meter.attach(self.profile)
+        original = self.journal.qualifications
+        def observed(reference, **options):
+            page = original(reference, **options)
+            stage = self.artifact_refs.get(reference)
+            shape = self.artifact_claim_shape(page, reference, stage[1]) if stage is not None else None
+            row = {'phase': self.meter.phase, 'reference': asdict(reference),
+                'claims': len(page.claims), 'complete': page.complete,
+                'scanned': page.scanned, 'logical_bytes': page.bytes_used,
+                'query_limits': _jsonable(options), 'artifact_stage': stage[0] if stage else None,
+                'exact_expected_artifact_scope_claims': shape}
+            self.report.setdefault('actual_canonical_qualification_reads', []).append(row)
+            self.meter.counts[self.meter.phase]['canonical_qualification_queries'] += 1
+            self.meter.counts[self.meter.phase]['canonical_qualification_logical_bytes'] += page.bytes_used
+            return page
+        self.journal.qualifications = observed
+
+    def artifact_claim_shape(self, page, reference, producer):
+        expected = {'fixture.product.' + str(i) for i in range(self.case.source_uses)}
+        return (page.complete and len(page.claims) == self.case.source_uses
+            and len({claim.proof_ref for claim in page.claims}) == self.case.source_uses
+            and {claim.scope.key for claim in page.claims} == expected
+            and all(claim.kind == 'artifact_representation' and claim.scope.kind == 'source'
+                and claim.subject.accepted_use == reference and claim.subject.value_identity == reference.value_identity
+                and claim.outcome == 'pass' and claim.proof_ref is not None
+                and claim.rule.rule_id == producer + '.artifact_representation' for claim in page.claims))
+
+    def mark_artifact(self, reference, stage, producer):
+        self.artifact_refs[reference] = stage, producer
+        self.report.setdefault('artifact_references', []).append({
+            'reference': asdict(reference), 'stage': stage, 'producer': producer})
+
+    def verify_artifact_claims(self, view, rendered, retained):
+        reads = self.report.get('actual_canonical_qualification_reads', ())
+        for reference, phase in ((view, 'render'), (rendered, 'retention')):
+            selected = [row for row in reads if row['reference'] == asdict(reference) and row['phase'] == phase]
+            if not selected or not all(row['exact_expected_artifact_scope_claims'] for row in selected):
+                raise AssertionError('The actual canonical input consumer did not restore the complete exact source-claim suffix.')
+        with self.phase('artifact_qualification_readback'):
+            for reference in (view, rendered, retained):
+                producer = self.artifact_refs[reference][1]
+                page = self.journal.qualifications(reference, limit=10000, scan_limit=10000, max_bytes=1024**3)
+                if not self.artifact_claim_shape(page, reference, producer):
+                    raise AssertionError('Canonical artifact claims omit a source scope or exact accepted subject.')
+        self.report['artifact_claim_authority'] = {
+            'sources_per_artifact': self.case.source_uses, 'complete_actual_input_restoration': True,
+            'view_render_retention_exact_claim_sets': True,
+            'per_claim_canonical_authority_witnesses_checked': True,
+            'authority_verifier': 'Canonical qualifications checks every selected claim against its indexed immutable authority witness.'}
 
     @contextmanager
     def phase(self, name):
@@ -497,12 +551,17 @@ class Fixture:
         requirements, profile = self.requirements(product_id=product_id)
         content = self.content(number=number)
         view = self.action('view', 'command.view.prepare', {'dataset': self.box.evidence.bind(content)}, refs=('view',))
+        self.mark_artifact(view.references['view'], 'view', 'command.view.prepare')
         represented = self.action('render', 'command.product.render',
             {'view': self.box.evidence.bind(view.references['view'])},
             parameters={'format': profile.format}, ports=('product',), refs=('product',))
         representation = represented.references['product']
+        self.mark_artifact(representation, 'render', 'command.product.render')
         retained = self.action('retention', 'command.artifact.commit',
-            {'material': self.box.evidence.bind(representation), 'destination': 'retained'}, ports=('reference',))
+            {'material': self.box.evidence.bind(representation), 'destination': 'retained'},
+            ports=('reference',), refs=('reference',))
+        self.mark_artifact(retained.references['reference'], 'retention', 'command.artifact.commit')
+        self.verify_artifact_claims(view.references['view'], representation, retained.references['reference'])
         if self.case.format == 'csv':
             self.verify_csv(retained.outputs['reference'], number=number)
         self.report['representation_identity'] = asdict(represented.outputs['product'].identity)
@@ -1004,6 +1063,10 @@ def run_sample(repository, case, variant, *, allocations=True, output=None):
         'harness_sources': harness_sources(),
         'environment': environment(),
         'platform': platform.platform(), 'allocation_tracking': allocations, 'calls': [], 'phase_ms': {},
+        'qualification_scope': {'canonical_control_plane': True,
+            'exact_synthetic_numerical_source_and_representation_content': True,
+            'positive_economic_scientific_qualification_required': False,
+            'reason': 'The controlled fixture uses an empty DomainCatalog; its member contract requires exact type/profile/selected scope and no economic scientific qualification.'},
         'profile': 'Default LocalProfile/execution limits; product proof allowance is explicit in case/product_limits; the quota case reduces its transition allowance.',
         'outcome': 'not_started'}
     io_before, cpu_before = _proc_io(), resource.getrusage(resource.RUSAGE_SELF)

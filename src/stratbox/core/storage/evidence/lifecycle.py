@@ -13,7 +13,7 @@ import hmac
 import json
 
 from stratbox.core.storage.evidence.objects import encode, decode
-from stratbox.core.storage.evidence.proofs import proof_item, expand_record, AUTHORITY_FIELD, ProofReadCache
+from stratbox.core.storage.evidence.proofs import proof_item, expand_record, AUTHORITY_FIELD, ProofReadCache, IndexedProofReader
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.lifecycle import (
     KnowledgeCut, BasisQuery, BasisUseRecord, BasisPage, ChangeObservation,
@@ -265,13 +265,14 @@ class LifecycleJournal:
                 records.append(record)
             return BasisPage(tuple(records),cut,self._lifecycle_token(identity,cut,last) if more else None,scanned,size)
 
-    def _lifecycle_authority(self, compact, ref, kind, subject, meter):
+    def _lifecycle_authority(self, compact, ref, kind, subject, meter, *, proof_reader=None):
         witness=self._db.execute('SELECT coordinate,witness FROM authority WHERE accepted_id=? '
             'AND kind=? AND subject=? AND value_binding=?',
             (ref.accepted_value_id,kind,subject,ref.value_identity)).fetchone()
         if witness is None:return False
-        actual=proof_item(compact.get('proof_refs',{}).get(AUTHORITY_FIELD),witness[1],meter,
-            max_bytes=meter.remaining)
+        actual=(proof_reader.item(witness[1]) if proof_reader is not None else
+            proof_item(compact.get('proof_refs',{}).get(AUTHORITY_FIELD),witness[1],meter,
+                max_bytes=meter.remaining))
         if actual!=(kind,subject,witness[0],ref.value_identity):
             raise StratboxValueError('evidence.ledger_corrupt')
         return True
@@ -293,12 +294,17 @@ class LifecycleJournal:
                 (ref.accepted_value_id,)).fetchone()[0]
             if count and proof is None or after>count:raise StratboxValueError('evidence.ledger_corrupt')
             claims,scanned=[],0
+            item_limit=min(limit,scan_limit)
+            claim_reader=(IndexedProofReader(proof,meter,max_bytes=meter.remaining,owner=self.objects,
+                max_items=item_limit) if count else None)
+            authority_reader=(IndexedProofReader(compact.get('proof_refs',{}).get(AUTHORITY_FIELD),meter,
+                max_bytes=meter.remaining,owner=self.objects,max_items=item_limit) if count else None)
             position=after
             while position<count and len(claims)<limit and scanned<scan_limit:
                 try:
-                    claim=proof_item(proof,position,meter,max_bytes=meter.remaining)
+                    claim=claim_reader.item(position)
                     if (claim.subject.accepted_use!=ref or not self._lifecycle_authority(
-                            compact,ref,'qualification_claim',fingerprint(claim),meter)):
+                            compact,ref,'qualification_claim',fingerprint(claim),meter,proof_reader=authority_reader)):
                         raise StratboxValueError('evidence.ledger_corrupt')
                 except StratboxValueError as error:
                     if error.code not in {'evidence.object_limit','evidence.page_limit'} or not claims:raise

@@ -379,6 +379,115 @@ def proof_item(ref, ordinal, objects, *, max_bytes):
     return _ProofReader(objects, max_bytes).item(ref, ordinal)
 
 
+class IndexedProofReader:
+    """One bounded active proof path, shared across exact item selections.
+
+    A structural position is a logical occurrence. Moving to another leaf
+    charges that occurrence even when both positions name the same ObjectRef.
+    Sequential items in the active leaf do not request the path again. The
+    caller independently bounds returned items and scans; this reader retains
+    only one leaf and at most one fixed-fanout prefix per supported depth.
+    Leaves must be deeply immutable canonical metadata tuples. This accessor
+    never retains a caller-mutable scientific value as a reusable leaf.
+    """
+    def __init__(self, ref, objects, *, max_bytes, owner=None, max_items=10000):
+        if (type(max_bytes) is not int or max_bytes < 0
+                or type(max_items) is not int or not 1 <= max_items <= 10000):
+            raise StratboxValueError('evidence.query_invalid')
+        if not isinstance(ref, ObjectRef) or ref.kind not in {_VALUE, _SEQUENCE}:
+            raise StratboxValueError('evidence.manifest_invalid')
+        self.ref, self.objects = ref, objects
+        self.owner = objects if owner is None else owner
+        self.remaining, self.prefixes, self.leaf, self.shape = max_bytes, [], None, None
+        self.max_items, self.items_read = max_items, 0
+
+    def _read(self, ref, kind):
+        if not isinstance(ref, ObjectRef) or ref.kind != kind:
+            raise StratboxValueError('evidence.manifest_invalid')
+        if ref.size > self.remaining:
+            raise StratboxValueError('evidence.object_limit')
+        self.remaining -= ref.size
+        before = self.owner._object_stamp(ref)
+        if before is None:
+            raise StratboxValueError('evidence.object_missing')
+        value = self.objects.get(ref, max_bytes=ref.size)
+        after = self.owner._object_stamp(ref)
+        if after is None or not self.owner._same_stamp(before, after):
+            raise StratboxValueError('evidence.object_corrupt')
+        return ref, value, after
+
+    def _reuse(self, entry):
+        ref, value, previous = entry
+        current = self.owner._object_stamp(ref)
+        if current is None:
+            raise StratboxValueError('evidence.object_missing')
+        if not self.owner._same_stamp(previous, current):
+            raise StratboxValueError('evidence.object_corrupt')
+        return value
+
+    def _prefix(self, level, key, ref, kind):
+        if level < len(self.prefixes) and self.prefixes[level][:2] == (key, ref):
+            return self._reuse(self.prefixes[level][1:])
+        del self.prefixes[level:]
+        self.leaf = None
+        entry = self._read(ref, kind)
+        self.prefixes.append((key, *entry))
+        return entry[1]
+
+    def _leaf(self, key, ref):
+        if self.leaf is not None and self.leaf[:2] == (key, ref):
+            return self._reuse(self.leaf[1:])
+        entry = self._read(ref, _VALUE)
+        if not isinstance(entry[1], tuple) or _immutable_size(entry[1], self.owner.max_bytes) is None:
+            raise StratboxValueError('evidence.manifest_invalid')
+        self.leaf = (key, *entry)
+        return entry[1]
+
+    def item(self, ordinal):
+        if self.items_read >= self.max_items:
+            raise StratboxValueError('evidence.scan_limit')
+        self.items_read += 1
+        if type(ordinal) is not int or ordinal < 0:
+            raise StratboxValueError('evidence.manifest_invalid')
+        if self.ref.kind == _VALUE:
+            values = self._leaf((), self.ref)
+            if not isinstance(values, tuple) or len(values) > _FANOUT or ordinal >= len(values):
+                raise StratboxValueError('evidence.manifest_invalid')
+            return values[ordinal]
+        manifest = self._prefix(0, (), self.ref, _SEQUENCE)
+        if self.shape is None:
+            if (not isinstance(manifest, Mapping) or set(manifest) != {'count', 'depth', 'chunks'}
+                    or type(manifest['count']) is not int or manifest['count'] < 0
+                    or type(manifest['depth']) is not int or not 0 <= manifest['depth'] <= _MAX_DEPTH
+                    or not isinstance(manifest['chunks'], tuple) or len(manifest['chunks']) > _FANOUT):
+                raise StratboxValueError('evidence.manifest_invalid')
+            count, depth, chunks = manifest['count'], manifest['depth'], manifest['chunks']
+            span = _FANOUT ** (depth + 1)
+            if (count <= _FANOUT or count > span * _FANOUT or depth > 0 and count <= span
+                    or len(chunks) != (count + span - 1) // span):
+                raise StratboxValueError('evidence.manifest_invalid')
+            self.shape = count, depth, chunks, span
+        count, depth, chunks, span = self.shape
+        if ordinal >= count:
+            raise StratboxValueError('evidence.manifest_invalid')
+        position, ordinal = divmod(ordinal, span)
+        part, path = chunks[position], (position,)
+        count = min(span, count - position * span)
+        for level in range(depth, 0, -1):
+            children = self._prefix(depth - level + 1, path, part, _BRANCH)
+            span = _FANOUT ** level
+            if not isinstance(children, tuple) or len(children) != (count + span - 1) // span:
+                raise StratboxValueError('evidence.manifest_invalid')
+            position, ordinal = divmod(ordinal, span)
+            part = children[position]
+            count = min(span, count - position * span)
+            path = (*path, position)
+        values = self._leaf(path, part)
+        if not isinstance(values, tuple) or len(values) != count or ordinal >= len(values):
+            raise StratboxValueError('evidence.manifest_invalid')
+        return values[ordinal]
+
+
 class ProofReadCache:
     """Call-local verified decoding; each logical reader keeps its byte charge."""
     def __init__(self, objects, *, max_entries=1024, max_bytes=16 * 1024**2):
