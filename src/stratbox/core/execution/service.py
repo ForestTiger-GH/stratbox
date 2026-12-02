@@ -5,7 +5,7 @@ from stratbox.core.execution.coordinator.engine import Coordinator
 
 class ExecutionService:
     def __init__(self, *, providers=None, settings=None, journal=None, observer=None, admission_guard=None,
-                 build_identity=None, error_catalog=None, catalog_identity=None):
+                 build_identity=None, error_catalog=None, catalog_identity=None, payload_codecs=None):
         from stratbox.shared.errors import StratboxTypeError, standard_error_catalog
         from stratbox.shared.build import implementation_identity
         from stratbox.core.execution.contracts import ExecutionSettings
@@ -34,6 +34,8 @@ class ExecutionService:
         providers.setdefault('notification_state', MemoryNotificationState())
         errors = error_catalog if error_catalog is not None else standard_error_catalog()
         journal = journal if journal is not None else MemoryJournal(settings.event_capacity)
+        if payload_codecs is not None:
+            journal.bind_payload_codecs(payload_codecs)
         required_journal_ports = ('append', 'commit_acceptance', 'resolve_commit',
             'authority', 'prepare_value', 'retain_prepared', 'release_prepared', 'reserve_work',
             'release_work', 'bind_source_state', 'read', 'read_page', 'checkpoint',
@@ -106,6 +108,13 @@ class ExecutionService:
             raise
 
     def submit(self, plan, *, timeout=None, expected_catalog=None, catalog_snapshot=None):
+        if catalog_snapshot is not None:
+            declared=tuple(sorted(({'codec_id':spec.codec_id,'schema':spec.schema,'identity':spec.identity}
+                for domain in catalog_snapshot.domains.domains.values() for spec in domain.payload_codecs),
+                key=lambda item:item['codec_id']))
+            if declared!=self.journal.payload_codecs.descriptors:
+                from stratbox.shared.errors import StratboxValueError
+                raise StratboxValueError('evidence.payload_codec_conflict')
         return self._coordinator.submit(plan, timeout=timeout, expected_catalog=expected_catalog, catalog_snapshot=catalog_snapshot)
 
     def run(self, plan, *, timeout=None, expected_catalog=None, catalog_snapshot=None):

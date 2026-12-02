@@ -185,17 +185,26 @@ def plan_correction(provider, request):
     """Prepare finite explicit targets; no effect, automatic replacement or send."""
     if not isinstance(request, ProductCorrectionRequest):
         raise StratboxValueError('product.query_invalid')
-    budget = ProductReadBudget(provider, 4*1024**2, 10000)
-    budget.record(request.evidence)
-    slots, work = [], []
-    for reference in request.editions:
-        provider.product_edition_record(reference, max_bytes=budget.remaining)
-        edition = budget.value(reference)
-        token = provider.product_token(edition.slot, cut=request.knowledge_cut, max_bytes=budget.remaining)
-        slots.append(token)
-        work.append({'edition': reference, 'slot': edition.slot,
-            'expected_token': token, 'reason': request.reason, 'evidence': request.evidence,
-            'requested_transition': 'withdraw' if request.withdraw else 'replace',
-            'required_action': 'command.release.withdraw' if request.withdraw else 'operation.product.build'})
-    return {'request': request, 'work': tuple(work), 'complete': True,
+    from stratbox.shared.data.codecs.canonical import canonical_tree
+    from stratbox.shared.identity import canonical_manifest_bytes
+    budget = ProductReadBudget(provider, request.max_bytes, request.max_scan)
+    work, complete, reasons = [], True, ()
+    try:
+        budget.record(request.evidence)
+        for reference in request.editions:
+            edition = _exact_edition(provider, reference, budget)
+            token = provider.product_token(edition.slot, cut=request.knowledge_cut, max_bytes=budget.remaining)
+            budget.charge(size=len(canonical_manifest_bytes(canonical_tree(token))), scanned=1)
+            work.append({'edition': reference, 'slot': edition.slot,
+                'expected_token': token, 'reason': request.reason, 'evidence': request.evidence,
+                'requested_transition': 'withdraw' if request.withdraw else 'replace',
+                'required_action': 'command.release.withdraw' if request.withdraw else 'operation.product.build'})
+    except StratboxError as error:
+        if error.code not in {'evidence.page_limit', 'evidence.object_limit', 'evidence.scan_limit',
+                'evidence.payload_unavailable'}:
+            raise
+        complete, reasons = False, (error.code,)
+    return {'request': request, 'work': tuple(work), 'complete': complete,
+            'next_offset': None if complete else len(work), 'reasons': reasons,
+            'scanned': budget.scanned, 'bytes_used': budget.used,
             'effects_performed': False, 'delivery_requested': False}

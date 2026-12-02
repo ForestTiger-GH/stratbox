@@ -41,12 +41,12 @@ def build(source: Path, issue: str, output_root: Path):
         dataset = required(box.invoke("operation.series.extract_workbook", inputs={"physical": physical},
             target=SeriesTarget(source_id)), "dataset")
         dataset = retained(dataset, "observations")
-        product_target = ProductTarget("rosstat.kep2.monthly.xlsx")
+        product_target = ProductTarget("rosstat.kep2.monthly")
         view = required(box.invoke("command.view.prepare", inputs={"dataset": dataset},
             target=product_target), "view")
         view = retained(view, "views")
         product = required(box.invoke("command.product.render", inputs={"view": view},
-            target=product_target), "product")
+            target=product_target, parameters={"format": "xlsx"}), "product")
         reference = commit(product, "products")
         return {"source_sha256": original.identity.sha256, "physical_sheets": len(physical.workbook.sheets),
             "selected_values": len(dataset.rows), "monthly_values": len(view.value.rows), "artifact": reference.location}

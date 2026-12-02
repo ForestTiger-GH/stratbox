@@ -152,6 +152,7 @@ def qualify(runtime: Path, repository: Path) -> dict:
             supplied = fixtures(repository, root)
         scopes = [
             ('data_lifecycle.py', [], 'Declared F102 calendar, controlled independent coverage, exact accepted portable representation and explicit unknown scientific currentness.'),
+            ('product_lifecycle.py', ['--workspace', root / 'product-output', '--change-profile'], 'Independent finite local table, exact retained member, qualified edition, conditional publication, verified local delivery and profile-only reform through the common processing planner.'),
             ('typed_overlay.py', [], 'Self-contained SDK success and typed rejection.'),
             ('frg_portable_route.py', [], 'Synthetic exact-decimal workbook, portable replay and rendered product; no publisher layout claim.'),
             ('rosstat_originals_offline.py', [], 'Synthetic HTML/PDF, local retention and an in-memory notification channel.'),

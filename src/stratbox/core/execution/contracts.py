@@ -68,3 +68,33 @@ class CommandCompletion:
             raise StratboxTypeError('completion.typed_findings_required')
         object.__setattr__(self,'findings',tuple(self.findings))
 
+
+@dataclass(frozen=True, slots=True)
+class OutputQualification:
+    """One method's bounded evaluation awaiting exact output acceptance."""
+    output_name: str
+    kind: str
+    evaluation: object
+    proof: object = None
+
+    def __post_init__(self):
+        from stratbox.shared.data.qualifications import QualificationAssessment
+        if (not isinstance(self.output_name, str) or not 1 <= len(self.output_name) <= 256
+                or self.kind not in {'scientific_derivation', 'calculation_applicability'}
+                or not isinstance(self.evaluation, QualificationAssessment)):
+            raise StratboxTypeError('qualification.assessment_invalid')
+
+
+@dataclass(frozen=True, slots=True)
+class InvocationCompletion:
+    """Private physical result, including evaluations shared with every consumer.
+
+    Exact logical input occurrences are rebound by acceptance. A reused physical
+    evaluation never carries another consumer's accepted subject or authority.
+    """
+    outputs: Mapping[str, object]
+    outcome: str
+    findings: tuple
+    consumed_basis: tuple = ()
+    qualifications: tuple[OutputQualification, ...] = ()
+

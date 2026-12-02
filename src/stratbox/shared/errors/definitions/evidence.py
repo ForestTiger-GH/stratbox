@@ -2,6 +2,9 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition
 
 DEFINITIONS = (
+    ErrorDefinition('evidence.payload_codec_invalid', ErrorCategory.CONFIGURATION, 'Invalid payload codec', 'A native payload codec declaration does not provide a complete trusted bounded encoding contract.', 'stratbox.core.storage.evidence'),
+    ErrorDefinition('evidence.payload_codec_conflict', ErrorCategory.STORAGE, 'Payload codec binding conflict', 'A required retained payload codec has changed its exact schema or trusted binding identity.', 'stratbox.core.storage.evidence'),
+    ErrorDefinition('evidence.payload_codec_unavailable', ErrorCategory.STORAGE, 'Payload codec unavailable', 'A retained canonical value requires an exact trusted decoder absent from this selected catalog.', 'stratbox.core.storage.evidence'),
     ErrorDefinition("evidence.payload_unavailable", ErrorCategory.STORAGE, "Payload unavailable", "This accepted occurrence retains its evidence but has no portable canonical value payload.", "stratbox.core.storage.evidence"),
     ErrorDefinition("evidence.reserved_event", ErrorCategory.STORAGE, "Reserved event", "An acceptance event requires the atomic canonical commitment operation.", "stratbox.core.storage.evidence"),
     ErrorDefinition('evidence.reference_invalid', ErrorCategory.STORAGE, 'Reference invalid', 'The immutable object reference has an invalid kind, schema, digest, size or realm.', "stratbox.core.storage.evidence"),

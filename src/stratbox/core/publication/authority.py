@@ -5,7 +5,6 @@ digests never select a replacement occurrence or confer missing authority.
 """
 from __future__ import annotations
 
-from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
@@ -25,7 +24,6 @@ class ProductReadBudget:
     scanned: int = 0
     records: dict = field(default_factory=dict)
     values: dict = field(default_factory=dict)
-    ancestry: dict = field(default_factory=dict)
 
     @property
     def remaining(self):
@@ -78,30 +76,6 @@ class ProductReadBudget:
             self.values[reference] = value
         return self.values[reference]
 
-    def descendants_from(self, reference, *, maximum_depth=32):
-        """Return exact inputs in a finite, complete canonical ancestry walk."""
-        if reference in self.ancestry:
-            return self.ancestry[reference]
-        found, queue = {reference}, deque(((reference, 0),))
-        while queue:
-            selected, depth = queue.popleft()
-            page = self.provider.dependencies(selected, limit=min(10000, self.scans_left),
-                scan_limit=self.scans_left, max_bytes=self.remaining)
-            self.charge(size=page.bytes_used, scanned=page.scanned)
-            if page.cursor is not None:
-                raise StratboxValueError('evidence.scan_limit')
-            for edge in page.edges:
-                if edge.dependent != selected:
-                    raise StratboxValueError('product.member_invalid')
-                if edge.dependency not in found:
-                    if depth >= maximum_depth:
-                        raise StratboxValueError('evidence.scan_limit')
-                    found.add(edge.dependency)
-                    queue.append((edge.dependency, depth + 1))
-        self.ancestry[reference] = frozenset(found)
-        return self.ancestry[reference]
-
-
 def accepted_input(context, name, value, budget):
     record = context.accepted_input(name)
     reference = record.get('accepted_use_ref') if isinstance(record, Mapping) else None
@@ -120,25 +94,68 @@ def representation_identity(value):
     return value.identity
 
 
+def representation_content(representation, content, budget):
+    """Resolve the actual represented operand, never an arbitrary ancestor.
+
+    Rendering may consume the exact content directly or its immediately prepared
+    View. An earlier source or sibling output cannot replace a selected or
+    calculated content occurrence just because it is somewhere in the lineage.
+    """
+    from stratbox.shared.data.products import View
+    if representation == content:
+        return None
+    record = budget.record(representation)
+    bindings = tuple(record.get('input_bindings', ()))
+    def exact(binding):
+        return (binding.get('accepted_use_ref') == content
+            and binding.get('value_identity') == content.value_identity
+            and not binding.get('field_path'))
+    if any(exact(binding) for binding in bindings):
+        return None
+    for binding in bindings:
+        reference = binding.get('accepted_use_ref')
+        if not isinstance(reference, AcceptedUseRef) or binding.get('field_path'):
+            continue
+        upstream = budget.record(reference)
+        if upstream.get('data_stage') != 'view':
+            continue
+        view = budget.value(reference)
+        if isinstance(view, View) and any(exact(item) for item in upstream.get('input_bindings', ())):
+            return view
+    raise StratboxValueError('product.artifact_binding_invalid')
+
+
 def verify_artifact(binding, *, content, budget, profile=None, context=None, physical=False):
     """Bind a new representation to the original physical retention receipt."""
     from stratbox.shared.data.product_lifecycle import ArtifactBinding
     if not isinstance(binding, ArtifactBinding):
         raise StratboxValueError('product.artifact_binding_invalid')
     value = budget.value(binding.representation)
-    if (representation_identity(value) != binding.byte_identity
-            or content not in budget.descendants_from(binding.representation)):
+    if representation_identity(value) != binding.byte_identity:
         raise StratboxValueError('product.artifact_binding_invalid')
+    view = representation_content(binding.representation, content, budget)
     if profile is not None:
         media_type = getattr(value, 'media_type', None)
         if (binding.profile_identity != profile.identity
                 or media_type is not None and media_type.split(';', 1)[0].strip().lower() != profile.media_type):
             raise StratboxValueError('product.artifact_binding_invalid')
+        if profile.required_metrics:
+            represented = view.value if view is not None else budget.value(content)
+            rows = getattr(represented, 'rows', represented if isinstance(represented, (tuple, list)) else None)
+            if rows is not None:
+                actual = set()
+                for row in rows:
+                    budget.charge(scanned=1)
+                    if isinstance(row, Mapping) and row.get('metric') is not None:
+                        actual.add(row['metric'])
+                if not set(profile.required_metrics) <= actual:
+                    raise StratboxValueError('product.artifact_binding_invalid')
     if context is not None:
         from stratbox.core.materials.references import same_physical_reference
         receipt = context.lookup_effect(binding.retention_effect_id)
         if (receipt is None or receipt.kind != 'storage.write' or receipt.status != 'confirmed'
-                or not same_physical_reference(receipt.value, binding.reference)):
+                or not same_physical_reference(receipt.value, binding.reference)
+                or fingerprint(receipt.value) != fingerprint(binding.reference)):
             raise StratboxValueError('product.retention_required')
     if physical:
         observed = budget.provider.available(binding.reference, max_bytes=budget.remaining)

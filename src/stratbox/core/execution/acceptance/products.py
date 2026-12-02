@@ -20,14 +20,11 @@ _PRODUCERS = {
 def qualify_product_record(record, *, run, task, name, value, inputs, prepare_value, lease_id):
     """Specialize verified output meaning; a caller-built value has no claims."""
     command = task.spec.command
-    if (command.id, command.method.locator)==(
-            'command.release.assemble','stratbox.core.commands.releases:release_assemble'):
-        # Every assembled output shares the explicitly consumed member basis.
-        # The manifest and coverage projections require the same exact edges
-        # even though only the candidate receives a composition claim.
-        references=tuple(use.accepted_use for use in record['basis_manifest'].uses
-            if use.kind=='data')
-        record['dependency_uses']=tuple(dict.fromkeys((*record['dependency_uses'],*references)))
+    # Every explicit semantic data basis is an exact dependency, including
+    # projections which carry no additional product qualification claim.
+    references=tuple(use.accepted_use for use in record['basis_manifest'].uses
+        if use.kind=='data')
+    record['dependency_uses']=tuple(dict.fromkeys((*record['dependency_uses'],*references)))
     expected = _PRODUCERS.get(type(value))
     if expected is None:
         return

@@ -285,11 +285,14 @@ class ProductAvailabilityRequest(Identity):
 @dataclass(frozen=True, slots=True)
 class ProductCorrectionRequest(Identity):
     __semantic_type_id__ = 'data.product_correction_request'
+    __semantic_schema__ = 2
     editions: tuple[AcceptedUseRef, ...]
     reason: str
     evidence: AcceptedUseRef
     knowledge_cut: KnowledgeCut
     withdraw: bool = False
+    max_scan: int = 10000
+    max_bytes: int = 4 * 1024**2
 
     def __post_init__(self):
         values(self.editions, AcceptedUseRef, 'product.query_invalid', 1000, distinct=True)
@@ -300,3 +303,5 @@ class ProductCorrectionRequest(Identity):
             raise StratboxValueError('product.query_invalid')
         text(self.reason, 'product.query_invalid')
         boolean(self.withdraw, 'product.query_invalid')
+        limit(self.max_scan, 'product.query_invalid')
+        limit(self.max_bytes, 'product.query_invalid', 1024**3)

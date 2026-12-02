@@ -100,8 +100,8 @@ def _conflict(value, expected):
             actual = _field(value, name)
             if actual is not _MISSING and fingerprint(actual) != fingerprint(intent.get(name)):
                 return 'effect.evidence_payload_conflict'
-    if isinstance(intent, Mapping) and expected.kind in {'dataset.write', 'publication.write'}:
-        for name in ('provider_id', 'destination', 'identity', 'expected_token'):
+    if isinstance(intent, Mapping) and expected.kind == 'dataset.write':
+        for name in ('provider_id', 'destination', 'identity'):
             actual = _field(value, name)
             if actual is not _MISSING and fingerprint(actual) != fingerprint(intent.get(name)):
                 return 'effect.evidence_payload_conflict'
@@ -124,12 +124,6 @@ def _payload_outcome(expected, value, source):
                 or not isinstance(value.snapshot_id, str) or not value.snapshot_id or len(value.snapshot_id) > 8192):
             return 'conflict', 'effect.evidence_snapshot_payload_conflict', None
         return 'confirmed', None, 'identified_action_lookup' if source == 'lookup' else 'direct_result'
-    if expected.kind == 'publication.write':
-        token = value.get('token') if isinstance(value, Mapping) else value
-        if (not isinstance(intent, Mapping) or token != intent.get('identity')
-                or source == 'lookup'):
-            return 'unknown', 'effect.conditional_publication_evidence_required', None
-        return 'confirmed', None, 'verified_causal_transition'
     if isinstance(intent, ImmutableMaterialRef):
         if not isinstance(value, ImmutableMaterialRef) or not same_effect_intent(intent, value):
             return 'conflict', 'effect.evidence_retained_payload_conflict', None

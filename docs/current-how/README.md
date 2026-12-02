@@ -10,6 +10,11 @@ Use [shared contracts](shared-semantic-contracts.md), [portable data](logical-da
 
 [Persistent operation and verified recovery](persistent-operating-profile.md) covers the owned local profile, request preflight, hot/cold retirement, settlement reserves, coordinated recovery packages and fenced restoration.
 
+[Product lifecycle](product-lifecycle.md) covers independent requirements, exact
+accepted members, immutable editions, conditional publication, real local delivery,
+bounded SDK queries and current caller migration. Its complete offline example
+executes both the managed build and the physical delivery through ordinary Actions.
+
 [Core 0.30 Functional Core qualification](core-0-30-qualification.md) connects
 functional ownership, logical acceptance, scoped effects and profile cutover to
 the local regression, installed-package and performance evidence.

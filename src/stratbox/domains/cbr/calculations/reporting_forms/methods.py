@@ -161,4 +161,21 @@ def calculate(inputs, settings, context):
     result = DerivedDataset(settings.series_id, tuple(output), {"calculation": "financial_formulas", "form": settings.code},
         dataset.issue_id, (*dataset.lineage, dataset.identity, ByteIdentity.of(formula_bytes), fingerprint(choices)), assessment,
         source_uses=dataset.source_uses)
+    qualify = getattr(context, 'qualify', None)
+    accepted = getattr(context, 'accepted_input', None)
+    if qualify is not None and accepted is not None and accepted('dataset') is not None:
+        from stratbox.shared.data.qualifications import QualificationAssessment, QualificationFinding, ScopeRef
+        outcome = 'pass' if assessment.complete else 'unknown'
+        findings = () if outcome == 'pass' else (
+            QualificationFinding('selected_model_operands', 'unknown', 'cbr.form_model_missing_operands'),)
+        evaluation = QualificationAssessment(__name__ + ':calculate',
+            ScopeRef('source', 'cbr.forms.f' + settings.code + '.model'),
+            (fingerprint(dataset),), outcome, findings)
+        qualify('dataset', evaluation, proof={
+            'form': settings.code, 'model_identity': ByteIdentity.of(formula_bytes),
+            'selection_identity': fingerprint(choices), 'selected_rows': len(selected_rows),
+            'output_rows': len(output), 'missing_subjects': tuple(missing_subjects),
+            'checked_axes': ('source_metric', 'reporting_date', 'period', 'period_kind',
+                'measure_kind', 'unit', 'scale', 'subject_namespace', 'perimeter', 'evidence_ref'),
+        })
     return {"dataset": result}

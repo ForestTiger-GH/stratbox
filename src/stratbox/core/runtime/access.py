@@ -49,8 +49,7 @@ _FILE_READS = ('read_bytes open_read exists is_file is_dir stat listdir iter_nam
                'validate_named_destination inspect_named_transition checked_file_path')
 _FILE_WRITES = ('stage_write stage_content create_if_absent replace_if_revision create_immutable '
                 'remove_expected rename_expected record_named_transition apply_named_mutation guard_directory makedirs')
-_FILE = _access(_FILE_READS, {**{name: frozenset(('storage.write',)) for name in _FILE_WRITES.split()},
-                            'compare_and_set': frozenset(('publication.write',))})
+_FILE = _access(_FILE_READS, _FILE_WRITES, effect='storage.write')
 _CONTRACTS = MappingProxyType({
     'filestore': _FILE,
     'dataset_reader': _access('query storage_scope'),
@@ -63,7 +62,7 @@ _CONTRACTS = MappingProxyType({
     'effect_state': _access('get page usage recovery_metadata'),
     'lifecycle': _access('storage_scope resolve_change knowledge_cut qualifications currentness accepted_record dependencies available proof source_state confirmed_effects', 'observe_change', effect='lifecycle.change'),
     'products': _access('storage_scope knowledge_cut product_token product_edition product_edition_record product_editions product_history '
-        'resolve_product_transition resolve_product_delivery product_delivery product_deliveries accepted_record accepted_summary '
+        'resolve_product_transition product_transition_detail resolve_product_delivery product_delivery product_deliveries accepted_record accepted_summary '
         'value value_size proof qualifications dependencies basis_uses currentness impact available confirmed_effects', {
             'commit_product_transition': frozenset(('product.publication',)),
             'register_product_delivery': frozenset(('product.delivery',)),

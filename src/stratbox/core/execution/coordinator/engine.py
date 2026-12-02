@@ -395,6 +395,8 @@ class Coordinator:
         task.accepted_snapshot = None
         task.authority_queries.clear()
         task.bound_parameters = None
+        task.consumed_basis = ()
+        task.qualification_evaluations = ()
         owner = run.run_id + ':' + task.spec.task_id
         self.staging.release('input:' + owner)
         self._values.release('input:' + owner)
@@ -444,7 +446,7 @@ class Coordinator:
                 if task.state == 'awaiting_acceptance':
                     try:
                         completion = task.future.result()
-                        task.physical_outcome = completion[1]
+                        task.physical_outcome = completion.outcome
                         generation = self.work.generations.get(task.generation_id)
                         if generation is not None:
                             task.authority_queries.update(generation.authority_queries)
@@ -487,12 +489,13 @@ class Coordinator:
                     reuse = task.spec.command.reuse
                     if (task.physical_producer and task.work_key and outcome == 'succeeded'
                             and not findings and reuse.completed_eligible and not task.persistent_authority_read):
-                        outputs, physical_outcome, physical_findings = generation.future.result()
-                        if not self._values.references(outputs):
-                            amount = self._values.size(outputs)
+                        physical = generation.future.result()
+                        cached_values = (physical.outputs, physical.consumed_basis, physical.qualifications)
+                        if not self._values.references(cached_values):
+                            amount = self._values.size(cached_values)
                             if self.work.cache_bytes + self.work.retained_bytes + amount <= self.settings.max_retained_bytes:
-                                self.work.completed[task.work_key] = (outputs, physical_outcome, physical_findings)
-                                self._values.pin(outputs, 'cache:' + task.work_key)
+                                self.work.completed[task.work_key] = physical
+                                self._values.pin_graph(cached_values, 'cache:' + task.work_key)
                                 self.work.cache_bytes += amount
                 except Exception as error:
                     owner = 'output:' + run.run_id + ':' + task.spec.task_id

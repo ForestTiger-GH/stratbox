@@ -9,12 +9,17 @@ class LocalProfile:
     def __init__(self, directory, *, artifact_root, dataset_root=None, limits=None,
                  settings=None, providers=None, catalog=None, domains=None, observer=None,
                  errors=None, snapshot=None):
+        from stratbox.actions.catalog.assembly import catalog_snapshot
+        from stratbox.sdk.bootstrap import payload_codecs
+        from stratbox.shared.errors import StratboxValueError
+        if snapshot is not None and any(value is not None for value in (catalog,domains,errors)):
+            raise StratboxValueError('sdk.snapshot_arguments')
+        selected=snapshot or catalog_snapshot(actions=catalog,domains=domains,errors=errors)
         self._runtime = OperatingProfile(directory, artifact_root=artifact_root,
-            dataset_root=dataset_root, limits=limits, providers=providers)
+            dataset_root=dataset_root, limits=limits, providers=providers,payload_codecs=payload_codecs(selected))
         try:
             self.box = StrategyBox(settings=settings, providers=self._runtime.providers,
-                journal=self._runtime.journal, observer=observer, catalog=catalog,
-                domains=domains, errors=errors, snapshot=snapshot,
+                journal=self._runtime.journal, observer=observer, snapshot=selected,
                 admission_guard=self._runtime.admit, session_factory=self._runtime.session)
         except BaseException:
             self._runtime.close()

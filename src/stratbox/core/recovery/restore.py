@@ -14,7 +14,7 @@ from stratbox.core.effects.state.recovery import verified_checkpoint as _verifie
 from stratbox.core.notifications.checkpoint import verified_checkpoint as _verified_notification_checkpoint, notification_metadata as _notification_metadata
 from stratbox.core.observability.journal.recovery import recover_suffix as _recover_journal_suffix
 
-def restore_recovery_package(directory, destination, *, providers=None, limits=None, admitted_types=None):
+def restore_recovery_package(directory, destination, *, providers=None, limits=None, admitted_types=None, payload_codecs=None):
     """Restore state only after excluding the original local journal writer.
 
     Available authoritative journal suffixes are preserved and genuinely replayed
@@ -29,7 +29,7 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
     from stratbox.core.observability.projections.source_state import SourceStateIndex
     from stratbox.core.observability.journal.stream import _atomic_json
     root, destination, limits = Path(directory).resolve(), Path(destination).resolve(), limits or RecoveryLimits()
-    manifest = validate_recovery_package(root, limits=limits, admitted_types=admitted_types)
+    manifest = validate_recovery_package(root, limits=limits, admitted_types=admitted_types,payload_codecs=payload_codecs)
     if destination.is_relative_to(root):
         raise StratboxValueError('recovery.destination_inside_package')
     marker = destination / 'restore-in-progress.json'
@@ -44,6 +44,8 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
         raise StratboxValueError('recovery.original_owner_identity_conflict')
     if destination.is_relative_to(original):
         raise StratboxValueError('recovery.destination_inside_live_owner')
+    from stratbox.core.storage.evidence.value_codecs import PayloadCodecs,read_payload_codec_requirements
+    read_payload_codec_requirements(original,PayloadCodecs(payload_codecs or ()))
     destination.parent.mkdir(parents=True, exist_ok=True)
     # Exclude the whole original operating profile before capturing separately
     # owned receipts and queues. The journal anchor also excludes direct users
@@ -76,7 +78,8 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
                         _restore_file(_relative(root, name), outgoing, limits, expected)
             progress = {**progress, 'phase': 'journal_merging'}
             _atomic_json(marker, progress)
-            recovered_tail = _recover_journal_suffix(root, original, destination / 'journal', manifest, limits)
+            recovered_tail = _recover_journal_suffix(root, original, destination / 'journal', manifest, limits,
+                payload_codecs=payload_codecs)
             progress = {**progress, 'phase': 'journal_ready', 'recovered_tail': recovered_tail}
             _atomic_json(marker, progress)
             authoritative_effects, recovered_effects = _verified_effect_checkpoint(root, manifest, temporary, limits,
@@ -134,7 +137,7 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
                     capacity=config['capacity'], history_limit=config['history_limit'])
                 if _notification_metadata(result['notification_state'].recovery_metadata()) != expected_notification:
                     raise StratboxValueError('recovery.notification_owner_conflict')
-            journal = SQLiteJournal(destination / 'journal',
+            journal = SQLiteJournal(destination / 'journal',payload_codecs=payload_codecs,
                 **manifest['owners']['journal'].get('limits', {}))
             cleanup.callback(journal.close)
             if journal.stream_id != stream_id or journal.checkpoint().tail != recovered_tail:

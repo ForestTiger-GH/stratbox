@@ -1,6 +1,8 @@
 """Independent product composition and exact logical artifact binding."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.configuration import parameter
 from stratbox.shared.data.expectations import evaluate_coverage
@@ -97,6 +99,13 @@ def product_bind(inputs, settings, parameters, context):
     reference = inputs['reference']
     artifact = ArtifactBinding(representation, reference, reference.effect_id,
         profile.identity, representation_identity(inputs['representation']))
+    receipt = context.lookup_effect(reference.effect_id)
+    if receipt is not None:
+        from stratbox.core.materials.references import same_physical_reference
+        if same_physical_reference(receipt.value, reference):
+            # Preserve the physical owner's original provenance. A caller's
+            # metadata alias cannot rewrite that receipt during logical rebinding.
+            artifact = replace(artifact, reference=receipt.value)
     verify_artifact(artifact, content=content, budget=budget, profile=profile, context=context, physical=True)
     scope = ScopeRef('product_member', inputs['key'].identity)
     for role, ref in (('content', content), ('representation', representation)):

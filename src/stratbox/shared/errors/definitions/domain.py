@@ -2,6 +2,7 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
+    ErrorDefinition('domain.invalid_payload_codec', ErrorCategory.CATALOG, 'Invalid native payload codec', 'A trusted payload codec requires an exact versioned binding and unique finite native type selectors.', 'stratbox.actions.model.domains'),
     ErrorDefinition('domain.command_required', ErrorCategory.CATALOG, 'Command required', "The command required condition is established by validate_domains when actions.get(identifier).kind != 'command'.", 'stratbox.actions.catalog.validation', context_schema={'subject': ContextField('reference')}),
     ErrorDefinition('domain.id_required', ErrorCategory.CATALOG, 'Id required', 'The id required condition is established by SeriesSpec.__post_init__ when not self.id.', 'stratbox.actions.model.domains', context_schema={'subject': ContextField('reference')}),
     ErrorDefinition('domain.invalid_command_spec', ErrorCategory.CATALOG, 'Invalid command spec', 'The invalid command spec condition is established by CommandSpec.__post_init__ when not isinstance(self.method, MethodRef) or not isinstance(self.applicability, Applicability).', 'stratbox.actions.model.domains', context_schema={'subject': ContextField('reference')}),

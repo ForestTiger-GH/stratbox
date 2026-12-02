@@ -16,7 +16,7 @@ from stratbox.core.recovery.contracts import RecoveryLimits
 from stratbox.core.recovery.io import _relative, _file_entries
 from stratbox.core.recovery.checkpoint import _validate_cut
 
-def validate_recovery_package(directory, *, limits=None, admitted_types=None):
+def validate_recovery_package(directory, *, limits=None, admitted_types=None, payload_codecs=None):
     """Verify identities and coverage before exposing any restored provider."""
     limits, root = limits or RecoveryLimits(), Path(directory).resolve()
     if any((root / name).is_symlink() or not (root / name).is_file()
@@ -115,16 +115,16 @@ def validate_recovery_package(directory, *, limits=None, admitted_types=None):
     _validate_cut(manifest['owners'])
     if (root / 'journal' / 'stream-id').read_text().strip() != manifest['owners']['journal']['checkpoint']['stream_id']:
         raise StratboxValueError('recovery.journal_identity_conflict')
-    _validate_owners(root, manifest, limits=limits, admitted_types=admitted_types)
+    _validate_owners(root, manifest, limits=limits, admitted_types=admitted_types,payload_codecs=payload_codecs)
     return manifest
 
 
-def _validate_owners(root, manifest, *, limits, admitted_types=None):
+def _validate_owners(root, manifest, *, limits, admitted_types=None, payload_codecs=None):
     """Check owner semantics independently of file hashes and manifest claims."""
     from stratbox.core.observability.journal import SQLiteJournal
     from stratbox.core.storage.source_state import SQLiteSourceState
     from stratbox.core.storage.checkpoints import metadata
-    with SQLiteJournal.checkpoint_view(root / 'journal', **manifest['owners']['journal']['limits']) as ledger, \
+    with SQLiteJournal.checkpoint_view(root / 'journal',payload_codecs=payload_codecs, **manifest['owners']['journal']['limits']) as ledger, \
             SQLiteSourceState.checkpoint_view(root / 'source-state.sqlite',
                 **manifest['owners']['source_state']['limits']) as state:
         for role, checkpoint, relocated, failure in (

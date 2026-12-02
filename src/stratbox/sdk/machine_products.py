@@ -1,16 +1,19 @@
 """Bounded deliberate product projections without destinations or scientific bodies."""
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from stratbox.sdk.machine_evidence import _pack, _reference
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.product_lifecycle import (
     AvailabilityObservation, DeliveryIntent, ProductAssessment, ProductCandidate,
     ProductContract, ProductDeliveryPage, ProductDeliveryReceipt, ProductDeliveryRecord,
     ProductEdition, ProductEditionPage, ProductEditionRecord, ProductHistoryPage,
-    ProductImpactPage, ProductManifest, ProductPublicationReceipt, ProductRequirements,
+    ProductImpactPage, ProductManifest, ProductPublicationIntent, ProductPublicationReceipt, ProductRequirements,
     ProductUseAssessment, PublicationToken,
 )
 from stratbox.shared.errors import StratboxTypeError
+from stratbox.shared.data.state_evidence import ObjectRef
 
 
 def _cut(value):
@@ -129,6 +132,15 @@ def product_view(value, *, offset=0, limit=100, max_bytes=65536):
         metadata.update(_token(value))
     elif isinstance(value, ProductPublicationReceipt):
         metadata.update(_publication(value))
+    elif isinstance(value, Mapping) and set(value) == {'intent', 'receipt', 'proof_ref'}:
+        intent, receipt, proof = value['intent'], value['receipt'], value['proof_ref']
+        if (not isinstance(intent, ProductPublicationIntent) or not isinstance(receipt, ProductPublicationReceipt)
+                or not isinstance(proof, ObjectRef) or proof.kind != 'product.transition'
+                or receipt.transition_identity != intent.identity):
+            raise StratboxTypeError('machine.unsupported_projection', context={'subject': 'product_transition_detail'})
+        metadata.update(_publication(receipt), reason=intent.reason,
+            predecessor=_reference(intent.predecessor), evaluated_at=intent.evaluated_at.isoformat(),
+            proof_ref=_reference(proof), detail_kind='canonical_transition')
     elif isinstance(value, ProductEditionRecord):
         metadata.update(_edition(value))
     elif isinstance(value, (ProductEditionPage, ProductHistoryPage, ProductDeliveryPage)):

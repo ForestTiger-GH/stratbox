@@ -574,8 +574,25 @@ def run_interval_closure(
     )
 
 
+@dataclass(init=False)
 class SorsIntervalClosureState:
-    """Persistent closure state for the RKVS fixed-point engine."""
+    """Exact data state for the RKVS fixed-point engine.
+
+    These fields are the complete retained scientific state. The compiled
+    ``_topology`` adjacency cache is derived from the exact relation grids and
+    remains an implementation detail, so rebuilding it cannot change identity.
+    """
+
+    __semantic_type_id__ = 'domain.cbr.sors.interval_closure_state'
+    _relations_grid: pd.DataFrame
+    _bindings_grid: pd.DataFrame
+    quantities_grid: pd.DataFrame
+    derivations_grid: pd.DataFrame
+    conflicts_grid: pd.DataFrame
+    tolerance: float
+    max_passes: int
+    total_passes: int
+    total_bound_updates: int
 
     def __init__(
         self,
@@ -703,7 +720,7 @@ class SorsIntervalClosureState:
             self._relations_grid,
             self._bindings_grid,
         )
-        if self._topology is None:
+        if getattr(self, '_topology', None) is None:
             self._topology = _compile_closure_topology(
                 self.quantities_grid, self._relations_grid
             )

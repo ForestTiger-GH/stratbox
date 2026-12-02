@@ -16,7 +16,7 @@ def dataset_product_contract(product_id, *, targets, slot_policy, format,
         qualification_kinds=('valid_observations',),
         allowed_types=('data.source_dataset', 'data.integrated_dataset', 'data.derived_dataset'),
         producer_ids=(), native_type_id=None, required_semantics=(), completeness='selected_scope',
-        derived_targets=()):
+        derived_targets=(), limits=None):
     """One exact content role with an independently required representation."""
     profile = RepresentationProfile(product_id + '.' + format, format, media_type,
         renderer_id, intended_use=intended_use, required_metrics=metrics,
@@ -38,4 +38,4 @@ def dataset_product_contract(product_id, *, targets, slot_policy, format,
         ProductPublicationPolicy(required_profiles=(profile.profile_id,)),
         required_roles=required_roles, alternatives=alternatives,
         allowed_axes=allowed_axes, required_axes=required_axes,
-        limits=ProductLimits(max_members=1000), limitations=limitations)
+        limits=limits if limits is not None else ProductLimits(max_members=1000), limitations=limitations)

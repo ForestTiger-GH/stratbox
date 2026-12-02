@@ -12,3 +12,11 @@ def default_catalog():
 def default_domains():
     from stratbox.actions.catalog.domains import load_domains
     return load_domains()
+
+
+def payload_codecs(snapshot):
+    """Resolve only explicit trusted catalog methods, before execution starts."""
+    from stratbox.core.storage.evidence.value_codecs import BoundPayloadCodec,PayloadCodecs
+    return PayloadCodecs(BoundPayloadCodec(spec.codec_id,spec.schema,spec.identity,
+        spec.native_type_ids,spec.encoder.resolve(),spec.decoder.resolve())
+        for domain in snapshot.domains.domains.values() for spec in domain.payload_codecs)

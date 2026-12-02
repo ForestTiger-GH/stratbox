@@ -256,13 +256,13 @@ def kep2(rows_count):
             assert coverage_claim.basis_identity == proof['basis'].identity
             assert not any(claim.kind == 'valid_observations' for claim in claims)
             started = perf_counter()
-            target = ProductTarget('rosstat.kep2.monthly.xlsx')
+            target = ProductTarget('rosstat.kep2.monthly')
             view_result = box.invoke('command.view.prepare', target=target, inputs={'dataset':selected})
             view = required(view_result,'view')
             stage['view_seconds'] = perf_counter()-started
             assert len(view.value.rows) == rows_count
             started = perf_counter()
-            product_result = box.invoke('command.product.render', target=target, inputs={'view':view})
+            product_result = box.invoke('command.product.render', target=target, inputs={'view':view}, parameters={'format':'xlsx'})
             product = required(product_result,'product')
             stage['xlsx_seconds'] = perf_counter()-started
             started = perf_counter()

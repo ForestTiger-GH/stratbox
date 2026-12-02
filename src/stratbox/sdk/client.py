@@ -164,11 +164,13 @@ class StrategyBox:
             self._check_open()
             if self._session is None:
                 from stratbox.core.execution.service import ExecutionService
+                from stratbox.sdk.bootstrap import payload_codecs
                 self._session = (self._session_factory or ExecutionService)(providers=self.providers, settings=self.settings,
                                                  observer=self.observer, journal=self.journal,
                                                  admission_guard=self.admission_guard,
                                                  build_identity=self.build_identity, error_catalog=self.snapshot.errors,
-                                                 catalog_identity=self.snapshot.identity)
+                                                 catalog_identity=self.snapshot.identity,
+                                                 payload_codecs=payload_codecs(self.snapshot))
             return self._session
 
     @property

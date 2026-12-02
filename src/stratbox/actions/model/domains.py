@@ -270,6 +270,38 @@ class ProductSpec:
             object.__setattr__(self, name, freeze(getattr(self, name)))
         _lifecycle(self)
 
+
+@dataclass(frozen=True, slots=True)
+class PayloadCodecSpec:
+    """An exact trusted codec binding for a finite set of native value types.
+
+    The selected catalog owns these method references. Retained bytes contain
+    only the binding identity and never supply executable import locations.
+    """
+
+    codec_id: str
+    schema: int
+    native_type_ids: tuple[str, ...]
+    encoder: MethodRef
+    decoder: MethodRef
+
+    def __post_init__(self):
+        selectors = tuple(self.native_type_ids)
+        if (not isinstance(self.codec_id, str) or not 1 <= len(self.codec_id) <= 256 or not self.codec_id.strip()
+                or type(self.schema) is not int or self.schema < 1
+                or not 1 <= len(selectors) <= 256
+                or any(not isinstance(value, str) or not 1 <= len(value) <= 512 or not value.strip() for value in selectors)
+                or len(selectors) != len(set(selectors))
+                or not isinstance(self.encoder, MethodRef) or not isinstance(self.decoder, MethodRef)):
+            raise StratboxValueError('domain.invalid_payload_codec')
+        object.__setattr__(self, 'native_type_ids', tuple(sorted(selectors)))
+
+    @property
+    def identity(self):
+        from stratbox.actions.model.immutable import fingerprint
+        return fingerprint(self)
+
+
 @dataclass(frozen=True, slots=True)
 class DomainSpec:
     id: str
@@ -279,6 +311,7 @@ class DomainSpec:
     products: Mapping[str, ProductSpec] = field(default_factory=dict)
     errors: tuple = field(default=(), kw_only=True)
     rules: Mapping[str, object] = field(default_factory=dict, kw_only=True)
+    payload_codecs: tuple[PayloadCodecSpec, ...] = field(default=(), kw_only=True)
 
     def __post_init__(self):
         if not self.id:
@@ -294,3 +327,11 @@ class DomainSpec:
         if any(not isinstance(value, RuleDefinition) or key != value.ref.rule_id for key, value in self.rules.items()):
             raise StratboxValueError('domain.lifecycle_rule_scope')
         object.__setattr__(self, 'rules', freeze(self.rules))
+        codecs = tuple(self.payload_codecs)
+        if any(not isinstance(codec, PayloadCodecSpec) for codec in codecs):
+            raise StratboxTypeError('domain.invalid_payload_codec')
+        identifiers = tuple(codec.codec_id for codec in codecs)
+        selectors = tuple(selector for codec in codecs for selector in codec.native_type_ids)
+        if len(identifiers) != len(set(identifiers)) or len(selectors) != len(set(selectors)):
+            raise StratboxValueError('domain.invalid_payload_codec')
+        object.__setattr__(self, 'payload_codecs', codecs)

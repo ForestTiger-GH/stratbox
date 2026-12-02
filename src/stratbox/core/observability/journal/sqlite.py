@@ -70,7 +70,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
                  max_authority_rows=1000000, max_basis_uses=1000000, max_changes=100000, max_ledger_bytes=512 * 1024**2,
                  max_product_editions=100000, max_product_slots=100000, max_product_transitions=1000000,
                  max_product_delivery_intents=100000, max_product_delivery_outcomes=1000000,
-                 settlement_reserve_records=0,
+                 settlement_reserve_records=0, payload_codecs=None,
                  minimum_free_bytes=16 * 1024**2, _readonly=False, _immutable=False):
         for value in (capacity, max_record_bytes, max_bytes, max_object_bytes,
                       max_objects_bytes, max_objects, max_value_bytes, max_payload_validation_bytes,
@@ -84,6 +84,13 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
         if settlement_reserve_records >= capacity or settlement_reserve_records * max_record_bytes >= max_bytes:
             raise StratboxValueError('evidence.reservation_invalid')
         self.directory = Path(directory) if directory is not None else None
+        from stratbox.core.storage.evidence.value_codecs import PayloadCodecs,read_payload_codec_requirements
+        self.payload_codecs=PayloadCodecs(payload_codecs or ())
+        self._payload_codecs_bound=payload_codecs is not None
+        self._payload_codec_requirements=()
+        if self.directory is not None and self.directory.exists():
+            validate_directory_schema(self.directory,'journal')
+            self._payload_codec_requirements=read_payload_codec_requirements(self.directory,self.payload_codecs)
         self.capacity, self.max_record_bytes, self.max_bytes = capacity, max_record_bytes, max_bytes
         self.max_accepted_uses, self.max_edges = max_accepted_uses, max_edges
         self.max_acceptance_groups = max_acceptance_groups
@@ -143,6 +150,9 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
                 self.stream_id, max_object_bytes=max_object_bytes, max_bytes=max_objects_bytes,
                 max_objects=max_objects, readonly=_readonly, minimum_free_bytes=minimum_free_bytes,
                 staging_guard=None if _readonly else self._staging_guard)
+            self.objects.payload_codecs=self.payload_codecs
+            self.objects.payload_codec_requirements=self._payload_codec_requirements
+            self.objects.require_payload_codec=self._require_payload_codec
         except BaseException:
             if self._writer is not None:
                 self._writer.__exit__(None, None, None)
@@ -190,6 +200,37 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
                 raise StratboxRuntimeError('journal.writer_already_owned') from error
             self._writer = guard
         yield
+
+    def bind_payload_codecs(self,codecs):
+        """Freeze trusted catalog callbacks before the service starts work."""
+        from stratbox.core.storage.evidence.value_codecs import PayloadCodecs
+        selected=PayloadCodecs(codecs)
+        with self._lock:
+            if self._payload_codecs_bound:
+                if selected.descriptors!=self.payload_codecs.descriptors:
+                    raise StratboxValueError('evidence.payload_codec_conflict')
+                return
+            selected.validate_requirements(self._payload_codec_requirements)
+            self.payload_codecs=selected
+            self.objects.payload_codecs=selected
+            self._payload_codecs_bound=True
+
+    def _require_payload_codec(self,descriptor):
+        self.payload_codecs.resolve(descriptor)
+        if descriptor in self._payload_codec_requirements:
+            return
+        self._before_mutation()
+        declared={item['codec_id']:item for item in self._payload_codec_requirements}
+        if descriptor['codec_id'] in declared:
+            raise StratboxValueError('evidence.payload_codec_conflict')
+        declared[descriptor['codec_id']]=dict(descriptor)
+        selected=tuple(declared[key] for key in sorted(declared))
+        if self.directory is not None:
+            _atomic_json(self.directory/'payload-codecs.json',
+                {'schema':'stratbox.payload-codecs/1','codecs':selected})
+        self._payload_codec_requirements=selected
+        self.objects.payload_codec_requirements=selected
+        self._payload_codecs_bound=True
 
     @classmethod
     @contextmanager
@@ -659,6 +700,11 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
             raise StratboxValueError('evidence.fact_conflict')
         return fact
 
+    def _fact_at(self, sequence):
+        """Decode one retained journal fact for canonical index validation."""
+        row = self._db.execute('SELECT payload FROM facts WHERE sequence=?', (sequence,)).fetchone()
+        return None if row is None else _fact(row[0])
+
     def resolve_fact(self, fact, *, max_bytes=None):
         with self._lock:
             self._canonical_fact(fact)
@@ -964,7 +1010,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
             return self.checkpoint()
 
     def prepare_value(self, value, *, lease_id):
-        """Stage a fixed-registry payload under a finite preparation root lease."""
+        """Stage an admitted payload under a finite preparation root lease."""
         from stratbox.core.storage.evidence.payloads import prepare_payload
         if not isinstance(lease_id, str) or not 0 < len(lease_id) <= 1024:
             raise StratboxValueError('evidence.query_invalid')
@@ -1344,12 +1390,17 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
             max_authority_rows=self.max_authority_rows, max_basis_uses=self.max_basis_uses, max_changes=self.max_changes, max_ledger_bytes=self.ledger.max_bytes,
             **{'max_'+table:getattr(self,'max_'+table) for table in PRODUCT_TABLES},
             minimum_free_bytes=self.minimum_free_bytes, settlement_reserve_records=self.settlement_reserve_records))
+        result['payload_codecs']=tuple(dict(item) for item in self._payload_codec_requirements)
         if self.directory is not None:
             result['directory'] = str(self.directory.resolve())
         return result
 
     def validate_integrity(self):
         with self._lock:
+            if self.directory is not None:
+                from stratbox.core.storage.evidence.value_codecs import read_payload_codec_requirements
+                if read_payload_codec_requirements(self.directory,self.payload_codecs)!=self._payload_codec_requirements:
+                    raise StratboxValueError('evidence.payload_codec_conflict')
             self.ledger.validate()
             self._load_state()
             self._verify_continuity()
@@ -1464,11 +1515,16 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
                 ensure_directory_schema(destination,'journal')
                 identity = destination/'stream-id'
                 identity.write_text(self.stream_id)
+                codec_files=[]
+                if self._payload_codec_requirements:
+                    codec_path=destination/'payload-codecs.json'
+                    _atomic_json(codec_path,{'schema':'stratbox.payload-codecs/1','codecs':self._payload_codec_requirements})
+                    codec_files.append(codec_path)
                 database_bytes = self._db.execute('PRAGMA page_count').fetchone()[0] * self._db.execute('PRAGMA page_size').fetchone()[0]
-                overhead = (destination/'schema.json').stat().st_size + identity.stat().st_size
+                overhead = (destination/'schema.json').stat().st_size + identity.stat().st_size + sum(path.stat().st_size for path in codec_files)
                 if (max_file_bytes is not None and database_bytes > max_file_bytes
                         or max_bytes is not None and database_bytes + overhead + sum(ref.size for ref in roots) > max_bytes
-                        or max_files is not None and len(roots) + 3 > max_files):
+                        or max_files is not None and len(roots) + 3 + len(codec_files) > max_files):
                     raise StratboxValueError('journal.checkpoint_size_limit')
                 database = sqlite3.connect(destination/'ledger.sqlite')
                 try:
@@ -1479,7 +1535,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
                     database.execute('PRAGMA journal_mode=DELETE')
                 finally:
                     database.close()
-                for path in (destination/'schema.json',identity,destination/'ledger.sqlite'):
+                for path in (destination/'schema.json',identity,destination/'ledger.sqlite',*codec_files):
                     charge(path.stat().st_size)
                     with path.open('rb') as stream:
                         os.fsync(stream.fileno())
@@ -1510,9 +1566,14 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
             raise StratboxValueError('journal.stream_identity_conflict')
         locks = sorted((self._lock, live._lock), key=id)
         with locks[0], locks[1]:
+            self.payload_codecs.validate_requirements(live._payload_codec_requirements)
+            if any(item not in live._payload_codec_requirements for item in self._payload_codec_requirements):
+                raise StratboxValueError('evidence.payload_codec_conflict')
             if self._work_reservations.entries or live._work_reservations.entries:
                 raise StratboxValueError('evidence.reservations_active')
             self._before_mutation()
+            for descriptor in live._payload_codec_requirements:
+                self._require_payload_codec(descriptor)
             self.validate_integrity()
             if live._db.in_transaction:
                 raise StratboxValueError('evidence.query_invalid')

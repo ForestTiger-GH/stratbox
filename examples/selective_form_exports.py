@@ -134,14 +134,14 @@ def export_forms_once(box, forms, issues, *, formats, policy, store, output,
         if previous is not None:
             inputs['expected_destination'] = previous.identity
             parameters['policy'] = 'replace_if_matches'
-    with box.invoke('operation.archive.publish', inputs=inputs, parameters=parameters) as published:
-        _checked(published, 'operation.archive.publish')
-        reference, delivery = published.output('reference'), published.output('delivery_receipt')
-        if delivery.status != 'confirmed' or not published.output('assessment').complete:
+    with box.invoke('operation.archive.retain', inputs=inputs, parameters=parameters) as retained:
+        _checked(retained, 'operation.archive.retain')
+        reference, delivery = retained.output('reference'), retained.output('delivery_receipt')
+        if delivery.status != 'confirmed' or not retained.output('assessment').complete:
             raise RuntimeError('The requested archive delivery is incomplete.')
         return {'query_identity': query.identity, 'selection_basis_identity': report.basis_identity,
             'selected_forms': list(asset_ids), 'selected_issues': list(issues), 'exports': exports,
-            'archive_members': [entry['name'] for entry in published.output('manifest')],
+            'archive_members': [entry['name'] for entry in retained.output('manifest')],
             'archive_sha256': reference.identity.sha256, 'archive_location': reference.location,
             'output': output, 'delivery_status': delivery.status, 'delivery_effect_id': delivery.effect_id}
 

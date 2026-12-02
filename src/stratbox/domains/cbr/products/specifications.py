@@ -7,6 +7,7 @@ from types import MappingProxyType
 from stratbox.actions.model.domains import ProductSpec, CommandSpec
 from stratbox.actions.model.methods import MethodRef
 from stratbox.domains.product_contracts import dataset_product_contract
+from stratbox.shared.data.product_lifecycle import ProductLimits
 
 _XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 _RENDERER = 'stratbox.domains.cbr.products.actions:render'
@@ -91,6 +92,10 @@ INDUSTRY_WORKBOOK = ProductSpec("cbr.industries.workbook", MappingProxyType({
     targets=_INDUSTRY_TARGETS,
     derived_targets=('cbr.corporate_lending.debt_apk', 'cbr.corporate_lending.issuance_apk'),
     slot_policy='fixed_scope', format='xlsx', media_type=_XLSX, renderer_id=_RENDERER,
+    # A selected 576-row industry retains its exact source-evidence closure
+    # (6,606,390 decoded bytes in the controlled baseline), plus its View and
+    # qualification proofs. Ordinary products retain the default 4 MiB limit.
+    limits=ProductLimits(max_proof_bytes=32 * 1024**2),
     intended_use='human', allowed_axes=_SCOPE_AXES, required_axes=('selection',), limitations=(
         'Selected industry measures preserve debt stocks, period issuance and explicit perimeter.',
         'A source-qualified table and a scientifically derived table are distinct accepted entrances.',)))

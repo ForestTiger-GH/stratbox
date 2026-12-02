@@ -26,6 +26,28 @@ deliberate paged projections without scientific payloads or destination paths.
 An immutable edition, its current publication token and its latest physical
 availability are separate values.
 
+```python
+definition = box.products.definition("rosstat.kep2.monthly")
+requirements = box.products.requirements(scope, snapshot=selected_snapshot)
+with box.invoke("operation.product.build", inputs={
+    "requirements": requirements, "members": accepted_member_bindings,
+}) as result:
+    edition_ref = result.accepted_use("edition")
+
+metadata = box.products.edition(edition_ref)
+manifest_page = box.products.manifest(edition_ref, limit=20, max_bytes=65536)
+plan = box.products.plan_delivery(explicit_delivery_intent)
+with box.run(plan) as result:
+    delivery = result.output("delivery")
+```
+
+The snippet assumes an independently selected `ProductScope`, exact accepted
+member bindings, and an eligible explicit delivery intent. Check result outcomes
+before reading required outputs. See the [complete offline example](../../../examples/product_lifecycle.py)
+for the actual content acceptance, retention, conditional publication, per-path
+provider scopes and byte verification. The [product lifecycle guide](../../../docs/current-how/product-lifecycle.md)
+documents all read methods and the unknown-effect reconciliation route.
+
 The facade delegates graph construction to [actions](../actions/)
 and lifecycle management to [core execution](../core/execution/).
 [Machine projection](machine.py) provides bounded descriptions for external clients.

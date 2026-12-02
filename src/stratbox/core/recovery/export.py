@@ -78,7 +78,8 @@ def export_recovery_package(session, destination, *, timeout=60, limits=None, re
                 'limits': _metadata(limits)}
             manifest['package_id'] = sha256(_json(manifest)).hexdigest()
             _write_json(temporary / 'manifest.json', manifest, limits.max_manifest_bytes)
-            validate_recovery_package(temporary, limits=limits, admitted_types=effects.admitted_types)
+            validate_recovery_package(temporary, limits=limits, admitted_types=effects.admitted_types,
+                payload_codecs=journal.payload_codecs)
             temporary.rename(destination)
             fsync_directory(destination.parent)
         return manifest

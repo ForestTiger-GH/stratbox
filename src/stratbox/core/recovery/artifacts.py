@@ -18,7 +18,7 @@ from stratbox.core.recovery.io import _relative
 from stratbox.core.storage.checkpoints import file_identity as _file_identity
 
 
-def restore_recovery_artifacts(directory, *, providers, state_directory, occurrence_id, limits=None, admitted_types=None):
+def restore_recovery_artifacts(directory, *, providers, state_directory, occurrence_id, limits=None, admitted_types=None, payload_codecs=None):
     """Fulfil backed-up immutable dependencies in their original provider scopes.
 
     ``occurrence_id`` is explicit authorization for this restoration occurrence.
@@ -35,7 +35,7 @@ def restore_recovery_artifacts(directory, *, providers, state_directory, occurre
     if not isinstance(occurrence_id, str) or not occurrence_id or len(occurrence_id) > 1024:
         raise StratboxValueError('recovery.occurrence_required')
     root, limits = Path(directory).resolve(), limits or RecoveryLimits()
-    manifest = validate_recovery_package(root, limits=limits, admitted_types=admitted_types)
+    manifest = validate_recovery_package(root, limits=limits, admitted_types=admitted_types,payload_codecs=payload_codecs)
     ledger = FileEffectState(state_directory)
     effects = EffectOwner(lambda: ledger, capacity=256)
     restored = existing = count = size = 0

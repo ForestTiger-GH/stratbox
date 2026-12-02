@@ -70,14 +70,14 @@ class CommandPorts:
 class CommandContext:
     """Only declared provider/effect capabilities and bounded read-only evidence."""
     __slots__ = ('run_id', 'task_id', 'action_id', 'parameters', 'target', 'inputs',
-                 'evidence', 'effect_receipts', 'budget', '_ports', 'method_identity', 'build_identity')
+                 'evidence', 'qualifications', 'effect_receipts', 'budget', '_ports', 'method_identity', 'build_identity')
     def __init__(self, *, run_id, task_id, action_id, parameters, target, inputs,
                  budget, ports, method_identity, build_identity):
         self.run_id, self.task_id, self.action_id = run_id, task_id, action_id
         self.parameters, self.target, self.inputs = parameters, target, inputs
         self.budget, self._ports = budget, ports
         self.method_identity, self.build_identity = method_identity, build_identity
-        self.evidence, self.effect_receipts = [], {}
+        self.evidence, self.qualifications, self.effect_receipts = [], [], {}
     @property
     def binding(self): return self._ports.binding()
     def spend(self, resource, amount): self.budget.charge(resource, amount)
@@ -109,6 +109,19 @@ class CommandContext:
         return self._ports.verify_journal_source(source)
     def diagnostic(self, error, *, stage='command'): return self._ports.diagnostic(error, stage=stage)
     def use(self, evidence): self.evidence.append(evidence)
+    def qualify(self, output_name, evaluation, *, kind='scientific_derivation', proof=None):
+        """Submit a method evaluation for the selected rule and exact output.
+
+        This records a candidate evaluation only. Acceptance verifies catalog
+        competence, exact accepted operands and the actual output before it can
+        create a canonical claim. Domain-native proof stays bounded and opaque
+        to the generic executor.
+        """
+        from stratbox.core.execution.contracts import OutputQualification
+        if len(self.qualifications) >= 128:
+            from stratbox.shared.errors import StratboxValueError
+            raise StratboxValueError('qualification.tokens_invalid')
+        self.qualifications.append(OutputQualification(output_name, kind, evaluation, proof))
     def stage(self, **properties): return self._ports.stage(**properties)
     def open_staged(self, value): return self._ports.open_staged(value)
     def open_material(self, value):

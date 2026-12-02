@@ -143,7 +143,8 @@ def probe(size_mib, root=None):
             source_result.close()
             committed = invoke("command.artifact.commit", inputs={"material": archive, "destination": "objects"})
             reference = committed.output("reference")
-            invoke("command.release.assemble", inputs={"members": (reference,)}, output="manifest")
+            invoke("command.artifact.materialize", inputs={"material": reference,
+                "destination": "delivered.zip"}, output="receipt")
             assessment = invoke("command.artifact.reconcile", inputs={"effect": committed.output("receipt")}, output="assessment")
             if not assessment.complete:
                 raise AssertionError("Exact retained-byte reconciliation remained incomplete")

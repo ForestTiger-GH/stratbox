@@ -96,6 +96,30 @@ not needed to build an intent. The resolver returned by `member_views` is lazy,
 so preparation can share its finite read budget across every group in the input
 page.
 
+Canonical product transitions use `product.published`, `product.replaced` and
+`product.withdrawn`. Their compact fields include `product_id`, `slot_identity`,
+the exact `edition` accepted-use reference, `transition_id`, `operation` and
+`action_id`. Delivery facts use `product.delivery_requested` and
+`product.delivery_recorded`; they add `delivery_id`, `delivery_identity` and, for
+the recorded outcome, `outcome`. The edition's canonical record supplies its
+product and slot identifiers. A selector can combine these exact fields:
+
+```python
+selector = {
+    "kind": "product.delivery_recorded",
+    "product_id": product_id,
+    "slot_identity": slot.identity,
+    "edition": edition_reference,
+    "outcome": "confirmed",
+}
+```
+
+Each intent retains the event's stream and sequence plus compact proof
+references. Publication, physical product delivery and notification handoff
+keep separate receipts. A channel failure leaves the committed product token
+and delivery outcome available for independent reads. Consuming these facts
+does not schedule another publication transition or another product delivery.
+
 | Member-read boundary | Default |
 | --- | --- |
 | Scanned members across one preparation | 10,000, including selector misses. |

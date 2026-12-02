@@ -2,6 +2,7 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
+    ErrorDefinition('minfin.calculation.liquid_contract_required', ErrorCategory.SEMANTIC, 'Reviewed liquid-assets definition required', 'The NWF method requires the authored same-date total-assets minus other-assets formula, output metric and currency.', 'stratbox.domains.minfin.methods.calculations'),
     ErrorDefinition('minfin.comparison_scope_invalid', ErrorCategory.SEMANTIC, 'Comparison scope invalid', "The comparison scope invalid condition is established by assess when scope not in {'selected', 'feed'}.", 'stratbox.domains.minfin.methods.publications'),
     ErrorDefinition('minfin.dataset.budget_balance_inconsistent', ErrorCategory.SEMANTIC, 'Dataset budget balance inconsistent', "The dataset budget balance inconsistent condition is established by validate when abs(metrics['budget.balance']['value'] - (metrics['budget.revenue']['value'] - metrics['budget.expenditure']['value'])) > Decimal('0.05').", 'stratbox.domains.minfin.methods.budget'),
     ErrorDefinition('minfin.dataset.duplicate_semantic_grain', ErrorCategory.SEMANTIC, 'Dataset duplicate semantic grain', 'The dataset duplicate semantic grain condition is established by validate when key in seen.', 'stratbox.domains.minfin.methods.budget'),

@@ -43,17 +43,28 @@ def assess_product_work(provider, snapshot, goal, *, evaluated_at):
             accepted_use=reference, prerequisites=tuple(path), action_id=action_id))
 
     aggregate_key = ProductProcessingKey(requirements.slot)
+    repair_edition = None
     if 'edition' in goal.stages and goal.edition is not None:
-        previous = provider.product_edition(goal.edition, max_bytes=budget.remaining)
+        from .products import _exact_edition
+        previous = _exact_edition(provider, goal.edition, budget)
         if (previous.manifest.requirements == requirements
                 and previous.manifest.members == goal.members):
             try:
                 validate_product_edition(provider, previous, cut=cut,
-                    verify_availability=requirements.policy.require_available)
+                    verify_availability=requirements.policy.require_available, budget=budget)
             except StratboxError as error:
                 if error.code not in {'product.edition_unqualified', 'product.retention_required',
                         'evidence.page_limit', 'evidence.object_limit', 'evidence.scan_limit'}:
                     raise
+                if error.code not in {'evidence.page_limit', 'evidence.object_limit', 'evidence.scan_limit'}:
+                    try:
+                        validate_product_edition(provider, previous, cut=cut, verify_availability=False, budget=budget)
+                    except StratboxError as inner:
+                        if inner.code not in {'product.edition_unqualified', 'product.retention_required',
+                                'evidence.page_limit', 'evidence.object_limit', 'evidence.scan_limit'}:
+                            raise
+                    else:
+                        repair_edition = goal.edition
             else:
                 decision(aggregate_key, 'edition', 'reuse', 'exact_edition_fulfilled',
                          reference=goal.edition, status='fulfilled')
@@ -116,7 +127,7 @@ def assess_product_work(provider, snapshot, goal, *, evaluated_at):
             if missing:
                 decision(coordinate, wanted, 'retain', 'explicit_exact_byte_repair_required',
                     reference=member.representation, action_id='command.artifact.commit',
-                    path=('command.product.bind',))
+                    path=() if repair_edition is not None else ('command.product.bind',))
                 continue
             record = budget.record(member.content)
             stage = record.get('data_stage')
@@ -133,6 +144,9 @@ def assess_product_work(provider, snapshot, goal, *, evaluated_at):
         if 'edition' in goal.stages:
             if any(value.status in {'blocked', 'incomplete', 'conflict'} for value in decisions):
                 decision(aggregate_key, 'edition', 'blocked', 'product_member_work_unresolved', status='blocked')
+            elif repair_edition is not None:
+                decision(aggregate_key, 'edition', 'reuse', 'exact_edition_retained_during_physical_repair',
+                    reference=repair_edition, status='fulfilled')
             else:
                 decision(aggregate_key, 'edition', 'prepare', 'independent_composition_requires_formation',
                     action_id='command.release.assemble', path=('command.product.qualify', 'command.product.seal'))

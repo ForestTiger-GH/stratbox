@@ -14,13 +14,15 @@ from stratbox.domains.cbr.methods.actions.statistics import SourceWorkbook
 from stratbox.domains.cbr.methods.actions.escrow import EscrowTable
 from stratbox.domains.cbr.methods.actions.workbook_comparison import CellChange, SheetLayout, SheetChange, WorkbookComparison
 from stratbox.domains.cbr.methods.tables.service_network.bank_offices.parser import ScannedCell, ScannedTable, ScannedSource
+from stratbox.domains.cbr.methods.alignment.corporate_lending.debt.contracts import Cbr0105ADebtCorpStreamResult
+from stratbox.domains.cbr.methods.alignment.corporate_lending.issuance.contracts import IssuanceStreamResult
 
 _TYPES = (SnapshotCoverage, SourceContentEvidence, SourceWorkbook, EscrowTable, CorporateSourceDataset,
     ParsedCbr0105ADebtCorpFile, Cbr0105ADebtCorpSheetSpec, Cbr0105ADebtCorpSourceFailure,
     ParsedIssuanceFile, IssuanceSheetSpec, IssuanceSourceFailure, IndustrySelection,
     IndustrySpec, IndustryRegionSpec, IndustryValidationIssue, Cbr0105ADebtCorpSourceLink,
     IssuanceSourceLink, CellChange, SheetLayout, SheetChange, WorkbookComparison,
-    ScannedCell, ScannedTable, ScannedSource)
+    ScannedCell, ScannedTable, ScannedSource, Cbr0105ADebtCorpStreamResult, IssuanceStreamResult)
 ADMITTED_TYPES = MappingProxyType({item.__semantic_type_id__: item for item in _TYPES})
 
 
@@ -35,7 +37,8 @@ def _validate(value):
         validate_source_dataset(native)
         if isinstance(value, SourceDataset) and value.source_id != native.series_id:
             raise StratboxValueError("cbr.retained_source_identity_mismatch")
-    elif isinstance(native, (ParsedCbr0105ADebtCorpFile, ParsedIssuanceFile)):
+    elif isinstance(native, (ParsedCbr0105ADebtCorpFile, ParsedIssuanceFile,
+                             Cbr0105ADebtCorpStreamResult, IssuanceStreamResult)):
         from stratbox.shared.data.tables import table_identity
         seal = native.evidence
         if seal is None or seal.output != table_identity((("stream", native.df_stream),)):

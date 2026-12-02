@@ -29,8 +29,10 @@ its actual table inventory and reviewed numerical geometry are supplied.
 
 Calculations operate on accepted rows or time series. The
 `rosstat.index_growth` record selects the generic percent-index calculation.
-The `rosstat.kep2.monthly` and `rosstat.kep2.monthly.xlsx` records select
-monthly presentation methods. Each can be called independently of acquisition.
+The `rosstat.kep2.monthly` record selects the monthly content. Its
+`rosstat.kep2.monthly.csv` and `rosstat.kep2.monthly.xlsx` representation profiles
+select CSV and XLSX explicitly.
+The same logical content can be formed independently of acquisition.
 
 Source facts are not duplicated in operations or scenarios. Provider instances,
 filesystem roots and output destinations stay outside the catalog. Factual

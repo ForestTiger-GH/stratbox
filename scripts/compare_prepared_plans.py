@@ -212,6 +212,8 @@ def fixtures(repository):
     generic_domains = catalogs.DomainCatalog({'fixture': model.DomainSpec('fixture', {}, {'GENERIC_ZIP': generic})})
     add('generic_archive_member_dispatch', 'operation.series.extract_archive', domains=generic_domains,
         target='GENERIC_ZIP', inputs={'material': Material(b'fixture-only', source_id='GENERIC_ZIP')})
+    standard = catalogs.standard_action_catalog() if current else catalogs.standard_catalog()
+    managed_products = 'operation.product.build' in standard.definitions
     # Every authored composite receives a concrete plan, including calculation,
     # retention, release and member-composition routes outside source refresh.
     from stratbox.shared.data.dbf import DBFPreservationPolicy
@@ -227,7 +229,7 @@ def fixtures(repository):
         ('operation.timeseries.adjust', {'series':series}, None, {}),
         ('operation.calculation.apply_table', {'table':dataset}, None, {}),
         ('operation.constraints.restore', {'datasets':()}, 'cbr.sors', {}),
-        ('operation.product.publish', {'dataset':dataset,'destination':'product.xlsx'}, 'cbr.escrow.history', {}),
+        ('operation.product.retain', {'dataset':dataset,'destination':'product.xlsx'}, 'cbr.escrow.history', {}),
         ('operation.release.publish', {'members':()}, None, {}),
         ('operation.series.extract_structured', {'material':Material(b'{}',source_id=source_id)}, source_id, {'format':'json'}),
         ('operation.observations.align', {'dataset':dataset}, None, {}),
@@ -237,7 +239,7 @@ def fixtures(repository):
         ('operation.calculate.formula', {'dataset':dataset}, None, {}),
         ('operation.calculate.index', {'observations':dataset}, None, {}),
         ('operation.calculate.flow', {'observations':dataset}, None, {}),
-        ('operation.archive.publish', {'members':(Material(b'one'),Material(b'two')),'destination':'members.zip'}, None, {}),
+        ('operation.archive.retain', {'members':(Material(b'one'),Material(b'two')),'destination':'members.zip'}, None, {}),
         ('operation.dbf.export_csv', {'material':Material(b'fixture-only'),'policy':DBFPreservationPolicy(),'destination':'export'}, None, {}),
         ('operation.observations.history', {'datasets':(dataset,),'policy':{}}, None, {}),
         ('scenario.analysis.prepare', {'dataset':dataset}, source_id, {}),
@@ -246,8 +248,18 @@ def fixtures(repository):
         ('cascade.analysis.release', {'members':({'target':source_id,'inputs':{'dataset':dataset},
             'parameters':{'product_target':'cbr.escrow.history'}},),'member_destination':'member.xlsx'}, None, {}),
     ):
-        add(identifier, identifier, inputs=inputs, target=target, parameters=parameters)
-    standard = catalogs.standard_action_catalog() if current else catalogs.standard_catalog()
+        if managed_products and identifier in {'operation.release.publish', 'scenario.release.publish', 'cascade.analysis.release'}:
+            continue
+        actual = identifier
+        if identifier in {'operation.product.retain', 'operation.archive.retain'} and identifier not in standard.definitions:
+            actual = identifier.removesuffix('retain') + 'publish'
+        add(identifier, actual, inputs=inputs, target=target, parameters=parameters)
+    if managed_products:
+        if __package__:
+            from .product_plan_fixtures import add_managed_products
+        else:
+            from product_plan_fixtures import add_managed_products
+        add_managed_products(add, catalogs, dataset, BUILD)
     identifier = 'operation.processing.apply'
     if identifier in standard.definitions:
         from stratbox.shared.data.processing import (
@@ -401,11 +413,16 @@ def main(argv=None):
     previous = {row['fixture']: row for row in baseline['fixtures']}
     comparison = []
     for row in current['fixtures']:
-        before = previous[row['fixture']]
+        before = previous.get(row['fixture'], {'status': 'absent'})
         delta = differences(before.get('comparable_plan'), row.get('comparable_plan'))
         for difference in delta:
             path = difference['path']
-            if row['fixture'] == 'processing_apply' and before['status'] == 'absent' and row['status'] == 'prepared':
+            if before['status'] == 'absent' and row['status'] == 'prepared' and row['fixture'] in {
+                    'operation.product.build', 'operation.product.member', 'scenario.product.member', 'operation.delivery.deliver'}:
+                difference['disposition'] = 'An independently declared managed-product obligation is newly prepared through the ordinary compiler; it has no baseline execution counterpart.'
+            elif row['fixture'] in {'operation.release.publish', 'scenario.release.publish', 'cascade.analysis.release'} and row['status'] == 'prepared' and current['package_version'] != baseline['package_version']:
+                difference['disposition'] = 'Canonical edition publication now replaces the previous physical manifest write; exact edition, independent requirements and publication-token obligations are deliberately visible in the plan.'
+            elif row['fixture'] == 'processing_apply' and before['status'] == 'absent' and row['status'] == 'prepared':
                 difference['disposition'] = 'The admitted finite processing-application operation compiles one explicit value-encoding decision through the ordinary compiler; it is an added contract with no baseline execution counterpart.'
             elif (reviewed := lifecycle_difference(difference, row.get('comparable_plan'))):
                 difference['disposition'] = reviewed

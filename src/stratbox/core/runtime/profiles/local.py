@@ -14,7 +14,7 @@ from stratbox.core.runtime.profiles.contracts import PersistentLimits
 class OperatingProfile:
     """Own local state independently of catalog discovery or SDK projection."""
     def __init__(self, directory, *, artifact_root, dataset_root=None, limits=None,
-                 providers=None):
+                 providers=None, payload_codecs=None):
         from stratbox.core.storage.ownership_lock import held_anchor
         from stratbox.core.storage.source_state import SQLiteSourceState
         from stratbox.core.storage.filestore import LocalFileStore
@@ -23,6 +23,8 @@ class OperatingProfile:
         from stratbox.core.observability.journal import SQLiteJournal
         from stratbox.core.notifications.state import FileNotificationState
         self.directory, self.limits = Path(directory).resolve(), limits or PersistentLimits()
+        from stratbox.core.storage.evidence.value_codecs import PayloadCodecs,read_payload_codec_requirements
+        read_payload_codec_requirements(self.directory/'journal',PayloadCodecs(payload_codecs or ()))
         from stratbox.core.storage.schema import ensure_directory_schema
         ensure_directory_schema(self.directory, 'profile', ignored=('profile.lock',))
         self.artifact_root = Path(artifact_root).resolve()
@@ -41,7 +43,7 @@ class OperatingProfile:
             self.artifact_root.mkdir(parents=True, exist_ok=True)
             state = SQLiteSourceState(self.directory / 'source-state.sqlite', **self.limits.source_state)
             self._stack.callback(state.close)
-            journal = SQLiteJournal(self.directory / 'journal', **self.limits.journal)
+            journal = SQLiteJournal(self.directory / 'journal',payload_codecs=payload_codecs, **self.limits.journal)
             self._stack.callback(journal.close)
             owned = {'source_state': state, 'effect_state': FileEffectState(self.directory / 'effects', **self.limits.effects),
                 'notification_state': FileNotificationState(self.directory / 'notifications', **self.limits.notifications),

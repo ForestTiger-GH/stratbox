@@ -37,6 +37,9 @@ class ProductsProvider:
     def product_history(self, query):
         return self.__journal.product_history(query)
 
+    def product_transition_detail(self, transition_id, **budget):
+        return self.__journal.product_transition_detail(transition_id, **budget)
+
     def commit_product_transition(self, intent, **occurrence):
         return self.__journal.commit_product_transition(intent, **occurrence)
 

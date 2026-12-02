@@ -368,6 +368,22 @@ class ProductJournal:
                 raise StratboxValueError('product.transition_conflict')
             return receipt
 
+    def product_transition_detail(self, transition_id, *, max_bytes=4*1024**2):
+        """Read exact historical intent and receipt from their one durable proof."""
+        from stratbox.shared.data.codecs.immutable import immutable
+        if (type(transition_id) is not str or not 1<=len(transition_id)<=4096
+                or '\x00' in transition_id):
+            raise StratboxValueError('product.query_invalid')
+        budget=_ProductBudget(max_bytes)
+        with self._lock:
+            self._product_horizon()
+            row=self._db.execute('SELECT * FROM product_transitions WHERE transition_id=?',
+                (transition_id,)).fetchone()
+            if row is None:
+                return None
+            intent,receipt=self._product_transition(row,budget)
+            return immutable({'intent':intent,'receipt':receipt,'proof_ref':decode(row[9])})
+
     def commit_product_transition(self, intent, *, run_id='product', scope_id='', action_id='', reservation_id=None):
         """Expose known refusals only after proving this intent did not commit."""
         try:
@@ -718,7 +734,7 @@ class ProductJournal:
                     raise StratboxValueError('product.delivery_invalid')
             used.add(outcome.effect_id)
         if receipt.marker_effect_id is not None:
-            from stratbox.core.publication.delivery import marker_material
+            from stratbox.core.publication.marker import marker_material
             budget=budget or _ProductBudget(min(self.max_value_bytes,64*1024**2))
             edition_row=self._db.execute('SELECT * FROM product_editions WHERE accepted_id=?',
                 (intent.edition.accepted_value_id,)).fetchone()
@@ -989,10 +1005,8 @@ class ProductJournal:
     def _validate_product_fact(self, sequence, kind, field, ref):
         if sequence<=self._floor:
             return
-        from stratbox.core.observability.journal.sqlite import _fact
-        row=self._db.execute('SELECT payload FROM facts WHERE sequence=?',(sequence,)).fetchone()
-        if row is None:
+        fact=self._fact_at(sequence)
+        if fact is None:
             raise StratboxValueError('evidence.ledger_corrupt')
-        fact=_fact(row[0])
         if fact.kind!=kind or fact.data.get(field)!=ref:
             raise StratboxValueError('evidence.ledger_corrupt')

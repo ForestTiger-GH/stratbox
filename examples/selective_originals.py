@@ -146,7 +146,7 @@ def collect_once(box, source_ids, *, store, output, replace_existing=False,
     if reused:
         reference = assessment.decisions[0].entrance
     else:
-        (reference,) = _outputs(box, 'operation.archive.publish', ports=('reference',),
+        (reference,) = _outputs(box, 'operation.archive.retain', ports=('reference',),
             inputs={'members': members, 'destination': 'archives'}, parameters=parameters)
     delivery_inputs = {'material': reference, 'retained_ancestor': reference, 'destination': output}
     delivery_parameters = {'policy': 'create_only'}

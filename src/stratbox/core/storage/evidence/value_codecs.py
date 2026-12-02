@@ -12,6 +12,7 @@ from types import MappingProxyType
 
 from stratbox.shared.data.codecs.schema import semantic_type_id
 from stratbox.shared.data.datasets.models import DerivedDataset, IntegratedDataset, SourceDataset
+from stratbox.shared.data.products import View
 from stratbox.shared.errors import StratboxValueError
 
 
@@ -39,8 +40,12 @@ class BoundPayloadCodec:
         return {'codec_id':self.codec_id,'schema':self.schema,'identity':self.identity}
 
 
+@dataclass(frozen=True,slots=True,init=False)
 class PayloadCodecs:
     """Immutable installed callbacks; codec IDs cannot be replaced in place."""
+    definitions:tuple[BoundPayloadCodec,...]
+    by_id:Mapping
+    by_type:Mapping
     def __init__(self, definitions=()):
         if isinstance(definitions,PayloadCodecs):
             definitions=definitions.definitions
@@ -53,15 +58,17 @@ class PayloadCodecs:
                 raise StratboxValueError('evidence.payload_codec_conflict')
             by_id[definition.codec_id]=definition
             by_type.update((item,definition) for item in definition.native_type_ids)
-        self.definitions=tuple(by_id[key] for key in sorted(by_id))
-        self.by_id,self.by_type=MappingProxyType(by_id),MappingProxyType(by_type)
+        object.__setattr__(self,'definitions',tuple(by_id[key] for key in sorted(by_id)))
+        object.__setattr__(self,'by_id',MappingProxyType(by_id))
+        object.__setattr__(self,'by_type',MappingProxyType(by_type))
 
     @property
     def descriptors(self):
         return tuple(item.descriptor for item in self.definitions)
 
     def select(self,value):
-        native=value.native if isinstance(value,(SourceDataset,IntegratedDataset,DerivedDataset)) else value
+        content=value.value if isinstance(value,View) else value
+        native=content.native if isinstance(content,(SourceDataset,IntegratedDataset,DerivedDataset)) else content
         return self.by_type.get(semantic_type_id(type(native)))
 
     def resolve(self,descriptor):
@@ -88,3 +95,23 @@ class PayloadCodecs:
 
 
 EMPTY_PAYLOAD_CODECS=PayloadCodecs()
+
+
+def read_payload_codec_requirements(directory,codecs):
+    """Admit the durable schema guard using reads only, before owner writes."""
+    path=directory/'payload-codecs.json'
+    if directory.is_symlink() or path.is_symlink():
+        raise StratboxValueError('evidence.payload_codec_invalid')
+    if not path.exists():
+        return ()
+    if path.stat().st_size>128*1024:
+        raise StratboxValueError('evidence.payload_codec_invalid')
+    import json
+    try:
+        document=json.loads(path.read_bytes())
+    except (ValueError,UnicodeError) as error:
+        raise StratboxValueError('evidence.payload_codec_invalid') from error
+    if (not isinstance(document,dict) or set(document)!={'schema','codecs'}
+            or document['schema']!='stratbox.payload-codecs/1'):
+        raise StratboxValueError('evidence.payload_codec_invalid')
+    return codecs.validate_requirements(document['codecs'])

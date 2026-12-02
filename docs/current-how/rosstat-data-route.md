@@ -90,10 +90,13 @@ coordinates, units, scale, dimensions and evidence references.
 `command.value.encode` / `command.value.decode` retain shared values without
 rerunning source parsing. `command.dataset.ingest` receives a dataset object.
 
-The product target `rosstat.kep2.monthly.xlsx` supplies
-`command.view.prepare` and `command.product.render`. It creates a retained
-monthly selection and XLSX with source evidence. Generic CSV/JSON products use
-the core renderer. Storage and final publication are separate commands.
+The product target `rosstat.kep2.monthly` supplies `command.view.prepare` and
+`command.product.render`. Its explicit `format="csv"` and `format="xlsx"`
+parameters select representations of the same monthly content with source
+evidence. Managed formation binds either the `rosstat.kep2.monthly.csv` profile or
+the `rosstat.kep2.monthly.xlsx` profile
+against its independent product requirements. Retention, canonical publication
+and named delivery have separate Action obligations.
 
 Every invocation uses the common execution service and journal. Notifications
 consume accepted-output/effect facts through separate prepare/deliver/reconcile

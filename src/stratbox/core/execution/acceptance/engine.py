@@ -67,7 +67,9 @@ class Acceptance:
             from stratbox.core.execution.acceptance.records import accepted_record, accepted_metadata
             from stratbox.core.execution.context import _LockedMeter
             from stratbox.shared.data.processing import processing_basis
-            outputs, outcome, findings = completion
+            outputs, outcome, findings = completion.outputs, completion.outcome, completion.findings
+            task.consumed_basis = completion.consumed_basis
+            task.qualification_evaluations = completion.qualifications
             required_qualifications = []
             for input_name, port in task.spec.command.inputs.items():
                 if port.qualification_requirements and input_name in task.owned_inputs:
@@ -90,6 +92,11 @@ class Acceptance:
                 cells_before = account_inputs(meter, task.owned_inputs)
                 account_outputs(meter, selected if cancelled else logical,
                     cells_before=cells_before, output_owner=(run.run_id, task.spec.task_id))
+                if completion.consumed_basis or completion.qualifications:
+                    account_outputs(meter,
+                        {'evaluations': (completion.consumed_basis, completion.qualifications)},
+                        cells_before=meter.used('cells'),
+                        output_owner=(run.run_id, task.spec.task_id, 'evaluations'))
             records = {}
             if outcome in {'succeeded', 'partial'}:
                 command = task.spec.command

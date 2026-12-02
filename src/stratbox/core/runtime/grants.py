@@ -87,15 +87,6 @@ def _file(grant, method, args, kwargs, provider, guarded):
 
 def permits(grant, role, method, args, kwargs, provider, selection=None, *, guarded=lambda grant, path: False):
     """Check exact public operation arguments before the provider is invoked."""
-    if role == 'filestore' and method == 'compare_and_set':
-        intent = grant.intent
-        destination, token, data = (argument(args, kwargs, 0, 'location'),
-            argument(args, kwargs, 1, 'expected_token'), argument(args, kwargs, 2, 'data'))
-        return (isinstance(intent, Mapping) and _same(destination, grant.resource)
-            and _same(destination, intent.get('destination'))
-            and intent.get('provider_scope') == provider_scope(provider, destination)
-            and token == intent.get('expected_token') and isinstance(data, bytes)
-            and ByteIdentity.of(data).sha256 == intent.get('identity'))
     if role == 'filestore':
         return _file(grant, method, args, kwargs, provider, guarded)
     if role == 'lifecycle':

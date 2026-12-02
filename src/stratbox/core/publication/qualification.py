@@ -146,7 +146,7 @@ def _member(candidate, member, rule, budget, cut, *, policy, assumptions, contex
 
 
 def evaluate_candidate(provider, candidate, candidate_ref, *, cut=None, policy=None,
-                       permitted_assumptions=(), context=None, verify_availability=False):
+                       permitted_assumptions=(), context=None, verify_availability=False, budget=None):
     if not isinstance(candidate, ProductCandidate):
         raise StratboxValueError('product.candidate_invalid')
     manifest, coverage = candidate.manifest, candidate.coverage
@@ -158,7 +158,7 @@ def evaluate_candidate(provider, candidate, candidate_ref, *, cut=None, policy=N
         context.product_requirements(requirements)
     if set(permitted_assumptions) - set(requirements.policy.permitted_assumptions):
         raise StratboxValueError('product.candidate_unqualified')
-    budget = ProductReadBudget(provider, requirements.limits.max_proof_bytes, requirements.limits.max_scan)
+    budget = budget or ProductReadBudget(provider, requirements.limits.max_proof_bytes, requirements.limits.max_scan)
     findings, coordinates, obligations, relied_assumptions = [], {}, [], set()
     complete = True
     actual = {member.key for member in manifest.members}
@@ -241,18 +241,18 @@ def product_qualify(inputs, settings, parameters, context):
     reference = accepted_input(context, 'candidate', candidate, budget)
     assessment = evaluate_candidate(provider, candidate, reference, context=context,
         permitted_assumptions=parameter(parameters, settings, 'permitted_assumptions', ()),
-        verify_availability=requirements.policy.require_available)
+        verify_availability=requirements.policy.require_available, budget=budget)
     for use in candidate.manifest.basis.uses:
         context.use(use)
     return {'assessment': assessment}
 
 
-def validate_product_edition(provider, edition, *, cut=None, policy=None, verify_availability=False):
+def validate_product_edition(provider, edition, *, cut=None, policy=None, verify_availability=False, budget=None):
     """Recheck canonical reliance at sealing/publication, including revocation."""
     if not isinstance(edition, ProductEdition):
         raise StratboxValueError('product.edition_invalid')
     requirements = edition.manifest.requirements
-    budget = ProductReadBudget(provider, requirements.limits.max_proof_bytes, requirements.limits.max_scan)
+    budget = budget or ProductReadBudget(provider, requirements.limits.max_proof_bytes, requirements.limits.max_scan)
     candidate = budget.value(edition.candidate)
     assessment = budget.value(edition.assessment)
     if (not isinstance(candidate, ProductCandidate) or candidate.manifest != edition.manifest
@@ -264,7 +264,7 @@ def validate_product_edition(provider, edition, *, cut=None, policy=None, verify
         raise StratboxValueError('product.edition_unqualified')
     current = evaluate_candidate(provider, candidate, edition.candidate, cut=cut, policy=policy,
         permitted_assumptions=assessment.permitted_assumptions,
-        verify_availability=verify_availability)
+        verify_availability=verify_availability, budget=budget)
     if not current.eligible:
         raise StratboxValueError('product.edition_unqualified')
     return current
@@ -281,7 +281,7 @@ def product_seal(inputs, settings, parameters, context):
         raise StratboxValueError('product.candidate_unqualified')
     edition = ProductEdition(candidate.manifest, candidate_ref, assessment_ref, assessment,
                              datetime.now(timezone.utc))
-    validate_product_edition(provider, edition, verify_availability=requirements.policy.require_available)
+    validate_product_edition(provider, edition, verify_availability=requirements.policy.require_available, budget=budget)
     for use in edition.manifest.basis.uses:
         context.use(use)
     return {'edition': edition}

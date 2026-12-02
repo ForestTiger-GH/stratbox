@@ -23,8 +23,25 @@ with StrategyBox() as box:
     escrow = box.sources.source("cbr.project_finance.escrow")
 ```
 
+Managed products have independent scope and completeness requirements. Build an
+immutable qualified edition, conditionally publish it into a logical slot, and
+deliver its exact members to explicit destinations. The `products` facade exposes
+bounded editions, publication history, suitability and delivery evidence; writes
+use the same prepared Actions as every other route.
+
+Run the complete offline example with actual local storage:
+
+```sh
+python examples/product_lifecycle.py --workspace ./product-workspace
+```
+
+For a one-shot export, `operation.product.retain` and
+`operation.archive.retain` preserve the representation's existing assessment.
+Managed publication is an explicit additional request.
+
 - [Actions, catalogs, typed parameters and sealed plans](docs/current-how/actions-and-fundamental-contracts.md)
 - [Data lifecycle and qualified selective work](docs/current-how/data-lifecycle.md)
+- [Product editions, conditional publication and exact delivery](docs/current-how/product-lifecycle.md)
 - [Current storage format cutover](docs/current-how/data-lifecycle.md#7-storage-transition-and-qualification)
 - [Core 0.31 State & Evidence](docs/current-how/core-0-31-state-and-evidence.md)
 - [Core 0.30 functional owners and qualification](docs/current-how/core-0-30-qualification.md)

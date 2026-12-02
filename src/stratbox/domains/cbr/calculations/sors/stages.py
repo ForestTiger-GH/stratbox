@@ -728,4 +728,11 @@ def observations_assemble(inputs, settings, context):
         assessment=Assessment("complete" if result.summary.strict_status == "OPTIMAL" else "partial",
                               qualifications=frozenset({"derived", "reconstructed"})), native=result,
         source_uses=tuple(result.source_bundle.source_uses))
+    qualify = getattr(context, 'qualify', None)
+    accepted = getattr(context, 'accepted_input', None)
+    record = accepted('values') if accepted is not None else None
+    if qualify is not None and record is not None:
+        from stratbox.domains.cbr.calculations.sors.qualification import assess_certified_values
+        evaluation, proof = assess_certified_values(value, record)
+        qualify('dataset', evaluation, proof=proof)
     return {"dataset": dataset}

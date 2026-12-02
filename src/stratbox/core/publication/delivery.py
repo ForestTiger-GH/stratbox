@@ -15,32 +15,16 @@ from stratbox.core.materials.references import compact_reference, provider_scope
 from stratbox.core.materials.transfers import copy_named, named_observation
 from stratbox.core.processing.products import publication_status
 from stratbox.core.publication.qualification import validate_product_edition
+from stratbox.core.publication.marker import marker_material
 from stratbox.core.runtime.products import delivery_binding
-from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.expectations import evaluate_coverage
-from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
 from stratbox.shared.data.product_lifecycle import (
     DeliveryIntent, DeliveryMember, DeliveryMemberOutcome, ProductDeliveryReceipt,
 )
 from stratbox.shared.errors import StratboxError
 from stratbox.shared.errors.failures import ExecutionFailure
-from stratbox.shared.identity import canonical_manifest_bytes
-
-
-def marker_material(intent, edition):
-    """Deterministic requested manifest; optional paths are explicitly optional."""
-    return Material(canonical_manifest_bytes(canonical_tree({
-        'schema': 'stratbox.product-delivery-marker/1',
-        'edition': intent.edition, 'manifest_identity': edition.manifest_identity,
-        'delivery_id': intent.delivery_id, 'delivery_identity': intent.identity,
-        'expectation': intent.expectation,
-        'requested_members': tuple({'key': member.key, 'destination': member.destination,
-            'identity': member.artifact.byte_identity,
-            'representation': member.artifact.representation} for member in intent.members),
-        'guarantee': 'required_member_postconditions_verified',
-    })), media_type='application/json')
 
 
 def _member_id(intent, member):

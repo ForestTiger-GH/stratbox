@@ -69,6 +69,11 @@ def apply(definition, values, parameters, record, catalog=None):
                     raise StratboxValueError('processing.requirement_invalid')
                 inputs[input_name] = local_outputs[earlier]
             for input_name, earlier in binding.get('decision_inputs', {}).items():
+                if type(earlier) is int:
+                    if input_name not in selected.inputs or input_name in inputs or not 0 <= earlier < len(outputs):
+                        raise StratboxValueError('processing.requirement_invalid')
+                    inputs[input_name] = outputs[earlier]
+                    continue
                 if (input_name not in selected.inputs or input_name in inputs
                         or not isinstance(earlier, tuple) or len(earlier) > 100
                         or any(type(item) is not int or not 0 <= item < len(outputs) for item in earlier)):

@@ -89,8 +89,12 @@ def extract(inputs, settings, context):
     material = physical.material
     if material.source_id not in {None, settings.series_id}:
         raise StratboxValueError("cbr.office_source_mismatch")
+    # Both parsers independently recognize the selected physical table and
+    # reject missing rows or unresolved table geometry. This closes that exact
+    # table only; publication history and the wider office universe stay open.
+    assessment = Assessment('complete', qualifications=frozenset({'selected_table_rows'}))
     tables = TableEvidenceSet(selected, material, settings.series_id,
-        str(context.parameters.get("issue_id", "")), metadata=metadata)
+        str(context.parameters.get("issue_id", "")), metadata=metadata, assessment=assessment)
     return {"tables": tables, "coverage": tables.assessment}
 
 

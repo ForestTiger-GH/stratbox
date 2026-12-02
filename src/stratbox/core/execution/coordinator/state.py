@@ -30,6 +30,7 @@ class _Task:
     authority_queries: dict = field(default_factory=dict)
     persistent_authority_read: bool = False
     consumed_basis: tuple = ()
+    qualification_evaluations: tuple = ()
     basis_cut: object = None
     effect_ids: set = field(default_factory=set)
     output_uses: dict = field(default_factory=dict)

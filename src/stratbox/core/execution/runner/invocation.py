@@ -4,7 +4,7 @@ from typing import Mapping
 from stratbox.shared.errors import Diagnostic, ErrorRef
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.data.codecs.isolation import isolate as _isolate
-from stratbox.core.execution.contracts import CommandCompletion
+from stratbox.core.execution.contracts import CommandCompletion, InvocationCompletion
 from stratbox.core.execution.runner.accounting import account_inputs, account_outputs
 
 from stratbox.core.execution.acceptance.validation import validate as _validate
@@ -93,7 +93,7 @@ class Runner:
         answer = method(inputs, _isolate(task.spec.command.settings,
             max_bytes=self.settings.max_retained_bytes), context)
         from stratbox.shared.data.processing.basis import BasisUse
-        task.consumed_basis = tuple(item for item in context.evidence if isinstance(item, BasisUse))
+        consumed_basis = tuple(item for item in context.evidence if isinstance(item, BasisUse))
         if isinstance(answer, CommandCompletion) or hasattr(answer, "outputs") and hasattr(answer, "outcome"):
             outputs, outcome, findings = dict(answer.outputs), answer.outcome, getattr(answer, "findings", ())
         elif isinstance(answer, Mapping):
@@ -109,10 +109,21 @@ class Runner:
             raise ExecutionFailure('completion.typed_findings_required')
         if any(receipt.status == "unknown" for receipt in context.effect_receipts.values()):
             outcome = "unknown"
+        if any(item.output_name not in outputs for item in context.qualifications):
+            raise ExecutionFailure('qualification.subject_mismatch')
         # Even a rejected/unknown result consumes its real boundary byte budget.
         account_outputs(context.budget, outputs, cells_before=cells_before,
                         output_owner=(run.run_id, task.spec.task_id))
-        sealed = self.values.seal(outputs, 'producer:' + task.physical_id, detach=True, as_bundle=True)
-        return sealed, outcome, tuple(self.diagnostic(run,value,task,stage="command",outcome=outcome) for value in findings)
+        evidence = _isolate((consumed_basis, tuple(context.qualifications)),
+            max_bytes=self.settings.max_retained_bytes)
+        if evidence[0] or evidence[1]:
+            account_outputs(context.budget, {'evaluations': evidence},
+                cells_before=context.budget.used('cells'),
+                output_owner=(run.run_id, task.spec.task_id, 'evaluations'))
+        sealed, evidence = self.values.seal((outputs, evidence),
+            'producer:' + task.physical_id, detach=True, as_bundle=True)
+        return InvocationCompletion(sealed, outcome,
+            tuple(self.diagnostic(run,value,task,stage="command",outcome=outcome) for value in findings),
+            evidence[0], evidence[1])
 
 

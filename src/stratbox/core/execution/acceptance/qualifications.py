@@ -98,6 +98,61 @@ def _source_asset_uses(value, record, rules):
     return tuple({use.identity: use for use in uses}.values())
 
 
+def _explicit_evaluations(task, name, accepted_inputs, *, scientific_inputs_qualified, inputs):
+    """Resolve native method evaluations through the admitted rule contract.
+
+    An evaluation identifies exact already accepted operands. Its numerical
+    meaning belongs to the domain method; canonical source suitability remains
+    an independently traversed requirement of every relying managed product.
+    """
+    from stratbox.shared.data.state_evidence import AcceptedUseRef
+    from stratbox.shared.data.qualifications import QualificationRequirement
+    from stratbox.core.execution.values.owned import input_values
+    command = task.spec.command
+    declared, obligations = [], []
+    identities = {}
+    for previous in accepted_inputs.evidence.records:
+        reference = previous.get('accepted_use_ref')
+        if isinstance(reference, AcceptedUseRef):
+            identities.setdefault(previous.get('component_identity', previous['value_identity']), []).append(previous)
+    for pending in getattr(task, 'qualification_evaluations', ()):
+        if pending.output_name != name:
+            continue
+        evaluation = pending.evaluation
+        rules = tuple(rule for rule in command.semantic_rules
+            if rule.kind == pending.kind and rule.scope.contains(evaluation.scope)
+            and command.method.locator in rule.producer_ids)
+        if len(rules) != 1 or evaluation.method != command.method.locator:
+            raise StratboxValueError('qualification.producer_not_competent')
+        if any(identity not in identities for identity in evaluation.operand_identities):
+            raise StratboxValueError('qualification.authority_required')
+        if any(previous[0].ref == rules[0].ref for previous in declared):
+            raise StratboxValueError('qualification.assessment_invalid')
+        positive = evaluation.outcome in {'pass', 'conditional'}
+        if positive:
+            if any(finding.outcome not in {'pass', 'conditional'} for finding in evaluation.findings):
+                raise StratboxValueError('qualification.assessment_invalid')
+            if (pending.kind in {'scientific_derivation', 'calculation_applicability'}
+                    and any(isinstance(item, SourceDataset) for item in input_values(inputs.values()))
+                    and not scientific_inputs_qualified):
+                raise StratboxValueError('qualification.authority_required')
+            for identity in evaluation.operand_identities:
+                for previous in identities[identity]:
+                    reference = previous['accepted_use_ref']
+                    for claim in previous.get('qualification_claims', ()):
+                        if (claim.kind in {'valid_observations', 'integrated_mapping',
+                                'scientific_derivation', 'calculation_applicability'}
+                                and claim.subject.accepted_use == reference
+                                and claim.outcome in {'pass', 'conditional'}
+                                and set(claim.assumptions) <= set(evaluation.assumptions)):
+                            requirement = QualificationRequirement(claim.kind, claim.scope,
+                                claim.rule, allowed_outcomes=(claim.outcome,),
+                                permitted_assumptions=claim.assumptions)
+                            obligations.append((reference, requirement, requirement.permitted_assumptions))
+        declared.append((rules[0], pending))
+    return tuple(declared), tuple(dict.fromkeys(obligations))
+
+
 def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_inputs, values, prepare_value, lease_id):
     """Seal actual execution choices and persist bounded scientific proof.
 
@@ -136,8 +191,13 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
     scientific_inputs_qualified, scientific_obligations = scientific_input_obligations(
         inputs, accepted_inputs, values,
         permitted_assumptions=tuple(getattr(value, 'semantics', {}).get('assumptions', ())))
+    explicit, native_obligations = _explicit_evaluations(task, name, accepted_inputs,
+        scientific_inputs_qualified=scientific_inputs_qualified, inputs=inputs)
+    explicit_by_rule = {rule.ref: pending for rule, pending in explicit}
     applicable = tuple(rule for rule in rules if _eligible(rule.kind, value, record, task, accepted_inputs,
         scientific_inputs_qualified))
+    applicable = (*tuple(rule for rule in applicable if rule.ref not in explicit_by_rule),
+        *(rule for rule, _ in explicit))
     if ('valid_observations' in command.qualification_producers
             and _eligible('valid_observations', value, record, task, accepted_inputs, scientific_inputs_qualified)
             and not any(rule.kind == 'valid_observations' for rule in applicable)):
@@ -183,6 +243,9 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
     claims = []
     for rule in applicable:
         coverage_proof = {}
+        pending = explicit_by_rule.get(rule.ref)
+        if pending is not None:
+            coverage_proof = {'evaluation': pending.evaluation, 'domain_proof': pending.proof}
         if rule.kind in {'expected_coverage', 'coverage_evaluated'}:
             _, expectation, actual_members, grain, evaluation = coverage_candidate
             coverage_proof = dict(expectation=expectation, actual=actual_members, grain=grain, evaluation=evaluation)
@@ -196,11 +259,13 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
         }, lease_id=lease_id)
         if proof is None:
             continue
-        assumptions = tuple(getattr(value, 'semantics', {}).get('assumptions', ())) if isinstance(value, SourceDataset) else ()
+        assumptions = (pending.evaluation.assumptions if pending is not None else
+            tuple(getattr(value, 'semantics', {}).get('assumptions', ())) if isinstance(value, SourceDataset) else ())
+        outcome = pending.evaluation.outcome if pending is not None else 'conditional' if assumptions else 'pass'
         claim = QualificationClaim(rule.kind,
             QualificationSubject(record['value_identity'], pending_member=name),
-            rule.scope, rule.ref, manifest.identity,
-            'conditional' if assumptions else 'pass', proof, assumptions)
+            pending.evaluation.scope if pending is not None else rule.scope, rule.ref, manifest.identity,
+            outcome, proof, assumptions)
         if not rule.permits(claim, method):
             raise StratboxValueError('qualification.producer_not_competent')
         claims.append(claim)
@@ -209,7 +274,7 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
             for claim in claims) for use in source_assets):
         raise StratboxValueError('qualification.producer_not_competent')
     if any(claim.kind in {'scientific_derivation', 'calculation_applicability'} for claim in claims):
-        record['required_input_qualifications'] = scientific_obligations
+        record['required_input_qualifications'] = tuple(dict.fromkeys((*scientific_obligations, *native_obligations)))
     receipts = []
     for rule in applicable:
         for use in manifest.uses:

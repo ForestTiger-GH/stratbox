@@ -582,19 +582,6 @@ class LocalFileStore(FileStore):
         with self.stage_write(str(Path(directory) / ".incoming")) as stage:
             yield _ContentStage(stage, self, directory)
 
-    def compare_and_set(self, location, expected_token, data):
-        from hashlib import sha256
-        target = self._abs(location)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with self.guard_directory(str(target.parent)):
-            current = sha256(target.read_bytes()).hexdigest() if target.exists() else None
-            if current != expected_token:
-                raise MutationRejected("Publication state changed", code="storage.state_conflict")
-            with self.stage_write(str(target)) as stage:
-                stage.stream.write(data)
-                stage.commit("best_effort_verified", None)
-            return sha256(data).hexdigest()
-
     def move(self, source, destination):
         if len(Path(source).name) == 64:
             raise MutationRejected("Retained content member is protected", code="storage.immutable_member")

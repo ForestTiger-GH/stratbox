@@ -50,6 +50,9 @@ class ProductAPI:
     def requirements(self, scope, *, snapshot=None):
         """Expand authored obligations before observing execution outcomes."""
         from stratbox.actions.catalog.product_contracts import resolve_product_requirements
+        from stratbox.shared.data.product_lifecycle import ProductScope
+        if not isinstance(scope, ProductScope):
+            raise StratboxTypeError('product.scope_invalid')
         selected = self._box._select_snapshot(snapshot)
         record = selected.domains.get(scope.product_id, kind='product')
         requirements = record.product_contract.requirements(scope, selected.identity)
@@ -95,6 +98,10 @@ class ProductAPI:
 
     def transition(self, intent, *, max_bytes=4 * 1024**2):
         return self._provider.resolve_product_transition(intent, max_bytes=max_bytes)
+
+    def transition_detail(self, transition_id, *, max_bytes=4 * 1024**2):
+        """Read historical reason, predecessor and exact proof without mutation."""
+        return self._provider.product_transition_detail(transition_id, max_bytes=max_bytes)
 
     def currentness(self, request):
         from stratbox.core.processing.products import assess_product

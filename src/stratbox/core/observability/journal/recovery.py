@@ -15,7 +15,7 @@ def _same_journal_prefix(left, right, through):
         cursor = a.scanned_through
 
 
-def recover_suffix(package, original, destination, manifest, limits):
+def recover_suffix(package, original, destination, manifest, limits, *, payload_codecs=None):
     """Merge verified canonical authority; replay the derivative owner later.
 
     The recovery coordinator already holds the original writer anchor. Its
@@ -26,9 +26,9 @@ def recover_suffix(package, original, destination, manifest, limits):
     config = manifest['owners']['journal']
     cutoff = config['checkpoint']['tail']
     settings = config.get('limits', {})
-    with SQLiteJournal.checkpoint_view(original, immutable=False, **settings) as live, \
-            SQLiteJournal.checkpoint_view(package / 'journal', **settings) as saved, \
-            SQLiteJournal(destination, **settings) as pending:
+    with SQLiteJournal.checkpoint_view(original, immutable=False,payload_codecs=payload_codecs, **settings) as live, \
+            SQLiteJournal.checkpoint_view(package / 'journal',payload_codecs=payload_codecs, **settings) as saved, \
+            SQLiteJournal(destination,payload_codecs=payload_codecs, **settings) as pending:
         current, partial = live.checkpoint(), pending.checkpoint()
         if live.stream_id != saved.stream_id or pending.stream_id != saved.stream_id:
             raise StratboxValueError('recovery.original_owner_identity_conflict')
