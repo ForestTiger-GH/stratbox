@@ -175,6 +175,11 @@ def _buffered_response(response, request):
     raise ExecutionFailure('http.invalid_response',context={**_request_context(request), 'response_kind':type(response).__name__})
 
 
+def _request_metadata(request):
+    return {'url':request.url,'filename':PurePosixPath(urlsplit(request.url).path).name,
+            **dict(request.metadata)}
+
+
 def _attempt(request, placement, context):
     provider = context.provider('http')
     context.checkpoint()
@@ -182,8 +187,7 @@ def _attempt(request, placement, context):
     before = dict(budget.usage()) if budget else {}
     if budget and not getattr(provider,'accounts_http_budget',False):
         budget.charge('requests',1)
-    metadata = {'url':request.url,'filename':PurePosixPath(urlsplit(request.url).path).name,
-                **dict(request.metadata)}
+    metadata = _request_metadata(request)
     if placement == 'staged':
         send = getattr(provider,'exchange_into',None)
         if not callable(send):
@@ -275,7 +279,15 @@ def material_fetch(inputs, settings, parameters, context, *, placement=None):
                 valid = False
         if valid:
             evidence = _evidence(effective,response,retained.reference.identity,retained=retained)
-            return {'material':retained.reference,'evidence':evidence,'request':effective}
+            # Projection references can omit logical request metadata. Bind
+            # this occurrence as the corresponding body response would,
+            # without changing its physical seal or analytical assessment.
+            # The retained body's measured properties are not caller metadata.
+            reference = retained.reference
+            logical = replace(reference, metadata={**_request_metadata(effective),
+                'source_id':effective.source_id, 'media_type':reference.media_type,
+                'charset':reference.charset})
+            return {'material':logical,'evidence':evidence,'request':effective}
         # At most one unconditional retry, including an unsolicited 304.
         effective = _conditional(request,None)
         material,response = _attempt(effective,placement,context)

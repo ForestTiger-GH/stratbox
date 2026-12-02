@@ -8,6 +8,8 @@ from zipfile import ZipFile
 from urllib.parse import urlsplit
 
 from stratbox.sdk import StrategyBox
+from stratbox.core.materials.references import same_physical_reference
+from stratbox.shared.data.materials.acquisition import FetchEvidence
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.effects.state import FileEffectState
@@ -66,12 +68,21 @@ def test_streamed_receive_conditional_304_and_new_validators_survive_restart(tmp
             assert first.outcome == 'succeeded',first.diagnostics
             reference = first.output('reference')
             original = first.output('evidence')
+            original_lineage = reference.lineage
         with box.invoke('command.material.receive',inputs={'request':request,'destination':'originals','retained':retained(reference,original)}) as second:
             assert second.outcome == 'succeeded',second.diagnostics
-            assert second.output('reference') == reference
+            current_reference = second.output('reference')
+            assert same_physical_reference(current_reference, reference)
             latest = second.output('evidence')
             latest_use = second.accepted_use('evidence')
             assert latest.headers['etag'] == '"v2"'
+            assert original.headers['etag'] == '"v1"'
+            assert reference.lineage == original_lineage
+            assert original in original_lineage
+            assert latest in current_reference.lineage
+            assert current_reference.lineage != original_lineage
+            assert all(item.headers.get('etag') == '"v2"'
+                for item in current_reference.lineage if isinstance(item, FetchEvidence))
         checkpoint = box.advance_source_state()
         state = supplied['source_state'].read((SourceStateKey('demo.table'),),stream_id=checkpoint.stream_id)
         assert state.complete
@@ -85,12 +96,12 @@ def test_streamed_receive_conditional_304_and_new_validators_survive_restart(tmp
     restarted = providers(tmp_path,next_http)
     journal = SQLiteJournal(tmp_path/'journal')
     with StrategyBox(providers=restarted,journal=journal) as box:
-        with box.invoke('command.material.fetch',inputs={'request':request,'retained':retained(reference,latest,latest_use)},parameters={'placement':'staged'}) as result:
+        with box.invoke('command.material.fetch',inputs={'request':request,'retained':retained(current_reference,latest,latest_use)},parameters={'placement':'staged'}) as result:
             assert result.outcome == 'succeeded',result.diagnostics
-            assert result.output('material') == reference
+            assert result.output('material') == current_reference
             evidence = result.output('evidence')
             assert evidence.validation_kind == 'retained_validation'
-            assert evidence.material_identity == reference.identity
+            assert evidence.material_identity == current_reference.identity
             assert result.output('request').headers['If-None-Match'] == '"v2"'
     assert next_http.requests[0].headers['if-none-match'] == '"v2"'
     journal.close()
