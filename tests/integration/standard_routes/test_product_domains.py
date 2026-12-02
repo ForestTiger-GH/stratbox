@@ -251,3 +251,61 @@ def test_real_escrow_rendering_is_checked_against_independent_required_sheets(tm
                 assert sealed.outcome == 'succeeded', sealed.diagnostics
                 assert box.products.value(sealed.accepted_use('edition')).manifest.members == (binding,)
         assert box.products.current(required.slot).generation == 0
+
+
+def test_two_formats_of_one_balance_cannot_replace_the_required_derived_scientific_role(tmp_path):
+    with StrategyBox(providers={'filestore': LocalFileStore(tmp_path), 'http': FixtureHTTP()}) as box:
+        target = 'minfin.nwf.overview'
+        contents = domain_content(box, target)
+        authored, csv = requirements_for(box, target, 'csv')
+        json = replace(csv, profile_id='fixture.nwf.liquid.json', format='json',
+            media_type='application/json',
+            intended_use='interchange')
+        product_id = 'adhoc:integration.nwf-scientific-roles'
+        contract = replace(box.products.definition(target).product_contract,
+            product_id=product_id, profiles=(csv, json),
+            member_rules=tuple(replace(rule, key=replace(rule.key, scope=product_id),
+                representation_profile_id=(csv if rule.role == 'source_balances' else json).profile_id)
+                for rule in authored.member_rules),
+            policy=replace(authored.policy, required_profiles=(csv.profile_id, json.profile_id)))
+        scope = replace(authored.scope, product_id=product_id,
+            coverage_scope=ScopeRef('product', product_id))
+        required = contract.requirements(scope, box.snapshot.identity)
+        source = contents['source_balances']
+        liquid = contents['liquid_assets']
+        assert type(source.output('dataset')).__semantic_type_id__ == 'data.source_dataset'
+        assert type(liquid.output('dataset')).__semantic_type_id__ == 'data.derived_dataset'
+        assert source.accepted_use('dataset') != liquid.accepted_use('dataset')
+        balance_csv, = form_members(box, target, required, csv, {'source_balances': source})
+        balance_json, = form_members(box, target, required, json, {'liquid_assets': source})
+        assert balance_csv.content == balance_json.content
+        assert balance_csv.key != balance_json.key
+        assert balance_csv.artifact.byte_identity != balance_json.artifact.byte_identity
+        assert balance_csv.artifact.profile_identity == csv.identity
+        assert balance_json.artifact.profile_identity == json.identity
+        assembled, assessed = qualify(box, required, (balance_csv, balance_json))
+        candidate, assessment = assembled.output('candidate'), assessed.output('assessment')
+        assert candidate.coverage.status == 'complete' and candidate.coverage.counts.satisfied == 2
+        assert assessment.outcome == 'fail'
+        assert [(finding.dimension, finding.code) for finding in assessment.findings
+            if finding.dimension == 'member'] == [('member', 'product.member_unqualified')]
+        assert not any(finding.code == 'product.artifact_binding_invalid' for finding in assessment.findings)
+        with box.invoke('command.product.seal', inputs={
+                'candidate': box.evidence.bind(assembled.accepted_use('candidate')),
+                'assessment': box.evidence.bind(assessed.accepted_use('assessment'))}) as refused:
+            assert refused.outcome == 'failed' and 'edition' not in refused.outputs
+        assert not box.products.editions().records
+        actual_liquid_json, = form_members(box, target, required, json, {'liquid_assets': liquid})
+        assert actual_liquid_json.key == balance_json.key
+        assert actual_liquid_json.artifact.profile_identity == balance_json.artifact.profile_identity
+        assert actual_liquid_json.content == liquid.accepted_use('dataset')
+        assembled, assessed = qualify(box, required, (balance_csv, actual_liquid_json))
+        assert assembled.output('candidate').coverage.counts.satisfied == 2
+        assert assessed.output('assessment').outcome == 'pass', assessed.output('assessment').findings
+        with box.invoke('command.product.seal', inputs={
+                'candidate': box.evidence.bind(assembled.accepted_use('candidate')),
+                'assessment': box.evidence.bind(assessed.accepted_use('assessment'))}) as sealed:
+            assert sealed.outcome == 'succeeded', sealed.diagnostics
+            assert {member.content for member in sealed.output('edition').manifest.members} == {
+                source.accepted_use('dataset'), liquid.accepted_use('dataset')}
+        assert box.products.current(required.slot).generation == 0
