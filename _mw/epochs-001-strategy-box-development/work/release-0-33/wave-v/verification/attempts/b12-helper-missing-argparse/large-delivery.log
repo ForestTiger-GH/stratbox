@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/qualify_large_delivery.py", line 389, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/qualify_large_delivery.py", line 342, in main
+    parser = argparse.ArgumentParser(description=__doc__)
+             ^^^^^^^^
+NameError: name 'argparse' is not defined. Did you forget to import 'argparse'?

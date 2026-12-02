@@ -1,0 +1,196 @@
+{
+  "schema": "stratbox.wave-v-root-traceability-review/1",
+  "reviewed": true,
+  "status_semantics": "Reviewed exact mapping; execution is joined only from the final source-matched native report.",
+  "rows": [
+    {
+      "id": "PL-Q01",
+      "reviewed": true,
+      "claim": "The exact 4bdc94e baseline, original source manifest/specification hash, catalog census, native regression and inherited open cost/external scopes remain pinned.",
+      "nodes": [],
+      "required_native": [
+        "baseline-source-freeze",
+        "baseline-inventory",
+        "baseline-regression",
+        "cost-review"
+      ],
+      "limitations": [],
+      "open_scopes": []
+    },
+    {
+      "id": "PL-Q02",
+      "reviewed": true,
+      "claim": "All 107 baseline Actions, five domains, 1019 bindings and 12 original product IDs are enumerated and reconciled against the target.",
+      "nodes": [],
+      "required_native": [
+        "baseline-inventory",
+        "migration",
+        "baseline-reconciliation"
+      ],
+      "limitations": [],
+      "open_scopes": []
+    },
+    {
+      "id": "PL-Q28",
+      "reviewed": true,
+      "claim": "Actual product availability distinguishes available, changed, missing, denied, unavailable and unknown observations without changing the exact edition or publication history.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_work.py::test_availability_reports_changed_and_missing_without_rewriting_history",
+        "tests/integration/standard_routes/test_product_availability_failures.py::test_physical_read_refusals_remain_distinct_without_rewriting_published_edition[denied]",
+        "tests/integration/standard_routes/test_product_availability_failures.py::test_physical_read_refusals_remain_distinct_without_rewriting_published_edition[unavailable]",
+        "tests/integration/standard_routes/test_product_availability_failures.py::test_physical_read_refusals_remain_distinct_without_rewriting_published_edition[unknown]"
+      ],
+      "required_native": [],
+      "limitations": [],
+      "open_scopes": []
+    },
+    {
+      "id": "PL-Q29",
+      "reviewed": true,
+      "claim": "Explicit physical repair restores the original ByteIdentity and location, rejects wrong content and preserves the exact edition and canonical publication.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_work.py::test_explicit_exact_byte_repair_preserves_edition_and_original_receipt",
+        "tests/integration/standard_routes/test_product_fault_completion.py::test_published_damage_blocks_delivery_until_explicit_exact_repair_without_republication[changed]",
+        "tests/integration/standard_routes/test_product_fault_completion.py::test_published_damage_blocks_delivery_until_explicit_exact_repair_without_republication[missing]"
+      ],
+      "required_native": [],
+      "limitations": [],
+      "open_scopes": []
+    },
+    {
+      "id": "PL-Q43",
+      "reviewed": true,
+      "claim": "An actual qualified scientific successor identifies the old exact content occurrence and its affected edition; the new occurrence is not used as a fictitious old seed.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_correction.py::test_actual_scientific_successor_impacts_and_replaces_exact_edition_without_resending"
+      ],
+      "required_native": [],
+      "limitations": [],
+      "open_scopes": []
+    },
+    {
+      "id": "PL-Q44",
+      "reviewed": true,
+      "claim": "A newly required independently declared member reaches the exact managed edition through its captured selection basis, without an invented data dependency to the new listing or unrelated product.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_selection_impact.py::test_new_independently_expected_member_impacts_exact_product_selection_without_data_edge"
+      ],
+      "required_native": [],
+      "limitations": [
+        "The new selection evidence is a controlled scoped canonical-writer fixture. Product formation uses real ordinary Actions; no external publisher inventory is claimed."
+      ],
+      "open_scopes": []
+    },
+    {
+      "id": "PL-Q45",
+      "reviewed": true,
+      "claim": "Ordinary scientific supersession makes latest use stale while pinned and as-of exact historical use remain valid; competent invalidation/conflict remains effective.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_correction.py::test_actual_scientific_successor_impacts_and_replaces_exact_edition_without_resending",
+        "tests/integration/standard_routes/test_product_reliance.py::test_competent_negative_science_blocks_use_without_rewriting_publication[fail-invalidated]",
+        "tests/integration/standard_routes/test_product_reliance.py::test_competent_negative_science_blocks_use_without_rewriting_publication[conflicted-disputed]"
+      ],
+      "required_native": [],
+      "limitations": [],
+      "open_scopes": []
+    },
+    {
+      "id": "PL-Q46",
+      "reviewed": true,
+      "claim": "The actual affected-product walk honors node, edge, depth, byte, cursor and horizon limits, continues without duplicate affected occurrences and preserves read-only canonical state.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_correction.py::test_actual_scientific_successor_impacts_and_replaces_exact_edition_without_resending"
+      ],
+      "required_native": [
+        "impact-fanout-10000",
+        "impact-depth-1000"
+      ],
+      "limitations": [],
+      "open_scopes": []
+    },
+    {
+      "id": "PL-Q71",
+      "reviewed": true,
+      "claim": "The final unchanged executable tree has a reconciled exact collected/executed node set, explicit skips, installed wheel/sdist contracts and all maintained example scopes.",
+      "nodes": [],
+      "required_native": [
+        "full-regression",
+        "installed-release",
+        "inventory"
+      ],
+      "limitations": [],
+      "open_scopes": []
+    },
+    {
+      "id": "PL-Q72",
+      "reviewed": true,
+      "claim": "Final source-bound paired costs and actual scale attempts retain native outcomes, cost flags and explicitly unavailable real publisher inputs without a waiver.",
+      "nodes": [],
+      "required_native": [
+        "cost-review",
+        "product-core",
+        "product-scale",
+        "impact-fanout-10000",
+        "impact-depth-1000"
+      ],
+      "limitations": [],
+      "open_scopes": [
+        "Inherited Wave IV cost owner decisions remain open until an explicit reviewed decision.",
+        "Exact original 35-form/197-DBF archives and seven opt-in real SORS inputs remain unavailable."
+      ]
+    },
+    {
+      "id": "PL-I17",
+      "reviewed": true,
+      "claim": "Product impact reuses the bounded canonical exact-basis traversal, including independent composition changes and explicit incomplete continuation.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_correction.py::test_actual_scientific_successor_impacts_and_replaces_exact_edition_without_resending",
+        "tests/integration/standard_routes/test_product_selection_impact.py::test_new_independently_expected_member_impacts_exact_product_selection_without_data_edge"
+      ],
+      "required_native": [
+        "impact-fanout-10000",
+        "impact-depth-1000"
+      ],
+      "limitations": [],
+      "open_scopes": []
+    },
+    {
+      "id": "PL-I18",
+      "reviewed": true,
+      "claim": "Ordinary supersession preserves original exact historical facts; competent negative science still invalidates or disputes its use.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_correction.py::test_actual_scientific_successor_impacts_and_replaces_exact_edition_without_resending",
+        "tests/integration/standard_routes/test_product_reliance.py::test_competent_negative_science_blocks_use_without_rewriting_publication[fail-invalidated]",
+        "tests/integration/standard_routes/test_product_reliance.py::test_competent_negative_science_blocks_use_without_rewriting_publication[conflicted-disputed]"
+      ],
+      "required_native": [],
+      "limitations": [],
+      "open_scopes": []
+    },
+    {
+      "id": "PL-I30",
+      "reviewed": true,
+      "claim": "The final decision separates implemented behavior, source-bound execution, measured costs, unresolved owner decisions and unqualified external input scopes.",
+      "nodes": [],
+      "required_native": [
+        "full-regression",
+        "installed-release",
+        "cost-review",
+        "product-core",
+        "product-scale"
+      ],
+      "limitations": [
+        "Evidence preservation does not grant release cost acceptance or real-publisher scientific qualification."
+      ],
+      "open_scopes": []
+    }
+  ],
+  "files": {
+    "tests/integration/standard_routes/test_product_availability_failures.py": "6f53dcba08ace25e46b94dc4ff5dcbcf3304e500a283b8e42f44c278aacb2633",
+    "tests/integration/standard_routes/test_product_correction.py": "515bf5ad63b37047fac6949f977a106dc06da3632c29b2815117735c7cc97d4e",
+    "tests/integration/standard_routes/test_product_fault_completion.py": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2",
+    "tests/integration/standard_routes/test_product_reliance.py": "826a59e58cd8231a576b8a61bc1190a5f96cbde109f7dcf463d3d2bdb5582d14",
+    "tests/integration/standard_routes/test_product_selection_impact.py": "ade03a467cfc30ee7214c1de196d0412ebd0214187a30bc2e497ac6e9a8354fc",
+    "tests/integration/standard_routes/test_product_work.py": "53090ddb6f792bf4a276a5a869faa8f9c5f5914eef2e6c8747466e5bc466e368"
+  }
+}

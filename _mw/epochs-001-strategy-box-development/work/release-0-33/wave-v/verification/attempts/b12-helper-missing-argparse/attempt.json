@@ -1,0 +1,19 @@
+{
+  "schema": "stratbox.wave-v-probe-startup-attempt/1",
+  "status": "failed",
+  "requirement": "PL-B12",
+  "attempt_kind": "Actual invocation failed before native worker/report creation",
+  "returncode": 1,
+  "native_report_created": false,
+  "failure": {
+    "type": "NameError",
+    "message": "name 'argparse' is not defined"
+  },
+  "probe_sha256": "dd9635cb586eb2c2eb42aabeb9d82cad66164cacc1d72f017b6db128639e2666",
+  "log_sha256": "9def8f3bbaf99a15cf111168a15e7e72fcae410bb05dbe902af7e4d4d137fa97",
+  "source_observed_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "build_observed_after_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "source_commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "recorded_at": "2026-12-02T03:39:19.973786+00:00",
+  "before_capture_limit": "The original helper failed in argument-parser setup before it could capture native before/after fields; this record preserves the actual command failure and subsequent unchanged-checkout observation."
+}

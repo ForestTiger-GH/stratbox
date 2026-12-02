@@ -1,0 +1,32 @@
+{
+  "helper_sha256": "08b80abc5eb64533947faa541bdefc8be5b7bd9d6df20e1666c35c6175c56cc1",
+  "results": [
+    {
+      "catalog": "2df6a4ecf08a8743e242bc3129c7407a1346391b3812ce38792d7b96d84aa0e3",
+      "executed": false,
+      "members": 58,
+      "scopes": 523,
+      "status": "prepared",
+      "tasks": 291
+    },
+    {
+      "catalog": "253c2c01161240562d995b1c8d0bfeef7984d8775ce7999aaba683b9ed4f5481",
+      "executed": false,
+      "members": 93,
+      "scopes": 838,
+      "status": "prepared",
+      "tasks": 466
+    },
+    {
+      "catalog": "f40cba0bd045aa5edd1dcf0342cfd619e30b74eb141812c0afdda55fa11e59d0",
+      "executed": false,
+      "members": 197,
+      "scopes": 1774,
+      "status": "prepared",
+      "tasks": 986
+    }
+  ],
+  "schema": "stratbox.work-probe-preparation/1",
+  "scope": "Graph authoring preparation only; empty unaccepted source input has no scientific/canonical authority.",
+  "source_freeze": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333"
+}

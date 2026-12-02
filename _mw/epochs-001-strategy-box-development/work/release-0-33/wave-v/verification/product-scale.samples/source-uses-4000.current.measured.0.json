@@ -1,0 +1,44 @@
+{
+  "case": {
+    "criterion": "PL-B04",
+    "editions": 1,
+    "format": "csv",
+    "kind": "managed",
+    "members": 1,
+    "name": "source-uses-4000",
+    "rows": 8,
+    "samples": 1,
+    "sampling_reason": "Explicit scale attempt: one native sample limits expensive setup; no statistical latency claim.",
+    "source_uses": 4000,
+    "timeout": 600,
+    "warmups": 0
+  },
+  "command": [
+    "/workspace/scratch/aa1669862b46/venv/bin/python",
+    "/workspace/scratch/b8e898e3e59c/stratbox/scripts/benchmark_product_lifecycle.py",
+    "--worker",
+    "--repository",
+    "/workspace/scratch/b8e898e3e59c/stratbox",
+    "--fixture",
+    "{\"name\": \"source-uses-4000\", \"criterion\": \"PL-B04\", \"kind\": \"managed\", \"members\": 1, \"rows\": 8, \"source_uses\": 4000, \"format\": \"csv\", \"editions\": 1, \"samples\": 1, \"warmups\": 0, \"timeout\": 600, \"sampling_reason\": \"Explicit scale attempt: one native sample limits expensive setup; no statistical latency claim.\"}",
+    "--variant",
+    "current",
+    "--output",
+    "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-scale.samples/source-uses-4000.current.measured.0.json",
+    "--no-allocations"
+  ],
+  "error": {
+    "message": "The explicit sample time limit expired.",
+    "stderr_tail": "",
+    "stdout_tail": "",
+    "timeout_seconds": 600
+  },
+  "exit_code": -9,
+  "outcome": "timed_out",
+  "parent_elapsed_ms": 630016.2195440062,
+  "sample_index": 0,
+  "sample_path": "product-scale.samples/source-uses-4000.current.measured.0.json",
+  "sample_role": "measured",
+  "timeout_settlement_grace_seconds": 30,
+  "variant": "current"
+}

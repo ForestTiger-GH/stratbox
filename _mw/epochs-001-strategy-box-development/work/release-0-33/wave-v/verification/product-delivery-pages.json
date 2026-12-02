@@ -1,0 +1,548 @@
+{
+  "actual_delivery_ids": [
+    "native-pages-01",
+    "native-other-01",
+    "native-pages-02",
+    "native-pages-03",
+    "native-pages-04"
+  ],
+  "build_after_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "build_before_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "build_unchanged": true,
+  "byte_limited_page": {
+    "bytes_used": 8744,
+    "complete": false,
+    "cursor_present": true,
+    "cut": {
+      "schema": "stratbox.value/2",
+      "value": {
+        "fields": {
+          "generation": 0,
+          "retained_floor": 0,
+          "sequence": 226,
+          "stream_id": "f7207554eed948db8214f0fc928fc0dc"
+        },
+        "schema": 1,
+        "type": "data.knowledge_cut"
+      }
+    },
+    "ids": [
+      "native-pages-01"
+    ],
+    "scanned": 3
+  },
+  "checks": {
+    "actual_canonical_counts": {
+      "observed": null,
+      "passed": true
+    },
+    "bounded_bytes_page.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "bounded_bytes_page.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "byte_bound_is_incomplete": {
+      "observed": null,
+      "passed": true
+    },
+    "continuation_1.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "continuation_1.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "continuation_2.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "continuation_2.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "continuation_is_read_only": {
+      "observed": null,
+      "passed": true
+    },
+    "current_page.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "current_page.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "cursor_filter_change.exact_code": {
+      "observed": "evidence.cursor_invalid",
+      "passed": true
+    },
+    "cursor_filter_change.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "cursor_filter_change.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "cursor_tamper.exact_code": {
+      "observed": "evidence.cursor_invalid",
+      "passed": true
+    },
+    "cursor_tamper.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "cursor_tamper.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "display_truncation_is_separate": {
+      "observed": null,
+      "passed": true
+    },
+    "earlier_ids_exactly_once": {
+      "observed": [
+        "native-pages-01",
+        "native-pages-02",
+        "native-pages-03"
+      ],
+      "passed": true
+    },
+    "exact_frozen_source_before": {
+      "observed": null,
+      "passed": true
+    },
+    "first_exact_edition": {
+      "observed": null,
+      "passed": true
+    },
+    "first_page.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "first_page.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "later_and_other_editions_excluded": {
+      "observed": null,
+      "passed": true
+    },
+    "later_delivery_advances_canonical_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "machine_byte_limit.exact_code": {
+      "observed": "evidence.page_limit",
+      "passed": true
+    },
+    "machine_byte_limit.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "machine_byte_limit.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "machine_complete_source_truncated_view.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "machine_complete_source_truncated_view.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "machine_first_page.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "machine_first_page.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "machine_projection_safe_and_bounded": {
+      "observed": {
+        "bytes": 1018
+      },
+      "passed": true
+    },
+    "new_query_sees_later_delivery": {
+      "observed": null,
+      "passed": true
+    },
+    "nonempty_limit_one": {
+      "observed": null,
+      "passed": true
+    },
+    "old_unfiltered.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "old_unfiltered.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "old_unfiltered_cut_is_exact": {
+      "observed": null,
+      "passed": true
+    },
+    "page_1.bounded": {
+      "observed": null,
+      "passed": true
+    },
+    "page_1.same_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "page_2.bounded": {
+      "observed": null,
+      "passed": true
+    },
+    "page_2.same_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "proof_byte_limit.exact_code": {
+      "observed": "evidence.page_limit",
+      "passed": true
+    },
+    "proof_byte_limit.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "proof_byte_limit.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "proof_scan_limit.exact_code": {
+      "observed": "evidence.scan_limit",
+      "passed": true
+    },
+    "proof_scan_limit.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "proof_scan_limit.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "publication_unchanged": {
+      "observed": null,
+      "passed": true
+    },
+    "query_completeness_preserved": {
+      "observed": null,
+      "passed": true
+    },
+    "scan_bound_continuation_exact": {
+      "observed": null,
+      "passed": true
+    },
+    "scan_page_0.bound": {
+      "observed": null,
+      "passed": true
+    },
+    "scan_page_0.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "scan_page_0.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "scan_page_1.bound": {
+      "observed": null,
+      "passed": true
+    },
+    "scan_page_1.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "scan_page_1.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "scan_page_2.bound": {
+      "observed": null,
+      "passed": true
+    },
+    "scan_page_2.read_only_cut": {
+      "observed": null,
+      "passed": true
+    },
+    "scan_page_2.read_only_usage": {
+      "observed": null,
+      "passed": true
+    },
+    "source_checkout_import": {
+      "observed": null,
+      "passed": true
+    }
+  },
+  "counts": {
+    "actual_file_writes": 5,
+    "exact_filtered_earlier_deliveries": 3,
+    "fixed_cut_pages": 3,
+    "product_delivery_intents": 5,
+    "product_delivery_outcomes": 5,
+    "product_editions": 2,
+    "product_transitions": 2,
+    "scan_limited_pages": 3,
+    "typed_refusals": 5
+  },
+  "duration_seconds": 7.75449938300153,
+  "edition": {
+    "schema": "stratbox.value/2",
+    "value": {
+      "fields": {
+        "accepted_value_id": "a1ad9854516c542d230ba971a372e137bc82e7e04b99b30e868e72b6ebc4a8c9",
+        "stream_id": "f7207554eed948db8214f0fc928fc0dc",
+        "value_identity": "c9f5889a4980491e5fd911af1bdc77ec7c754f8f83f1c8e08bf42c4e81cdca88"
+      },
+      "schema": 1,
+      "type": "data.accepted_use_ref"
+    }
+  },
+  "final_cut": {
+    "schema": "stratbox.value/2",
+    "value": {
+      "fields": {
+        "generation": 0,
+        "retained_floor": 0,
+        "sequence": 251,
+        "stream_id": "f7207554eed948db8214f0fc928fc0dc"
+      },
+      "schema": 1,
+      "type": "data.knowledge_cut"
+    }
+  },
+  "finished_at": "2026-12-02T02:17:06.185067+00:00",
+  "fixed_cut": {
+    "schema": "stratbox.value/2",
+    "value": {
+      "fields": {
+        "generation": 0,
+        "retained_floor": 0,
+        "sequence": 226,
+        "stream_id": "f7207554eed948db8214f0fc928fc0dc"
+      },
+      "schema": 1,
+      "type": "data.knowledge_cut"
+    }
+  },
+  "fixture_helper_sha256": "d17f60d80cf4703019a9fcb1299d1ec239c789503cc04f5c6ad5b74f5d92b92c",
+  "is_frozen_pytest_node": false,
+  "limitations": [
+    "Controlled local SDK profile with retained CSV bytes; no external publisher or transport qualification.",
+    "This is separate native functional evidence, not an added frozen pytest node or a scale measurement."
+  ],
+  "loaded_package": "/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/__init__.py",
+  "machine_view": {
+    "bytes_used": 34976,
+    "complete": false,
+    "disclosure": "public_summary",
+    "knowledge_cut": {
+      "generation": 0,
+      "retained_floor": 0,
+      "sequence": 251,
+      "stream_id": "f7207554eed948db8214f0fc928fc0dc"
+    },
+    "query_cursor": null,
+    "records": [
+      {
+        "confirmed_count": 1,
+        "created_sequence": 130,
+        "delivery_id": "native-pages-01",
+        "delivery_identity": "6860764be520728b6d9de16a7110d92ca9b091c1de91404de59c6a321ad1cbe3",
+        "destination_identity": "1da09cf2c356c86ccd07375d7545822927407e1aae6ec006fe5b0b47cbdb19ac",
+        "edition": {
+          "accepted_value_id": "a1ad9854516c542d230ba971a372e137bc82e7e04b99b30e868e72b6ebc4a8c9",
+          "stream_id": "f7207554eed948db8214f0fc928fc0dc",
+          "value_identity": "c9f5889a4980491e5fd911af1bdc77ec7c754f8f83f1c8e08bf42c4e81cdca88"
+        },
+        "member_count": 1,
+        "outcome": "confirmed",
+        "outcome_sequence": 142,
+        "purpose": "current",
+        "unknown_count": 0,
+        "verification": "verified_postcondition"
+      }
+    ],
+    "scanned": 8,
+    "schema": "stratbox.product/1",
+    "source_complete": true,
+    "truncated": true,
+    "view_pages": {
+      "records": {
+        "next_offset": 1,
+        "offset": 0,
+        "returned": 1,
+        "total": 4
+      }
+    },
+    "view_truncated": true
+  },
+  "measurement": false,
+  "pages": [
+    {
+      "bytes_used": 8744,
+      "complete": false,
+      "cursor_present": true,
+      "cut": {
+        "schema": "stratbox.value/2",
+        "value": {
+          "fields": {
+            "generation": 0,
+            "retained_floor": 0,
+            "sequence": 226,
+            "stream_id": "f7207554eed948db8214f0fc928fc0dc"
+          },
+          "schema": 1,
+          "type": "data.knowledge_cut"
+        }
+      },
+      "ids": [
+        "native-pages-01"
+      ],
+      "scanned": 2
+    },
+    {
+      "bytes_used": 8744,
+      "complete": false,
+      "cursor_present": true,
+      "cut": {
+        "schema": "stratbox.value/2",
+        "value": {
+          "fields": {
+            "generation": 0,
+            "retained_floor": 0,
+            "sequence": 226,
+            "stream_id": "f7207554eed948db8214f0fc928fc0dc"
+          },
+          "schema": 1,
+          "type": "data.knowledge_cut"
+        }
+      },
+      "ids": [
+        "native-pages-02"
+      ],
+      "scanned": 2
+    },
+    {
+      "bytes_used": 8744,
+      "complete": true,
+      "cursor_present": false,
+      "cut": {
+        "schema": "stratbox.value/2",
+        "value": {
+          "fields": {
+            "generation": 0,
+            "retained_floor": 0,
+            "sequence": 226,
+            "stream_id": "f7207554eed948db8214f0fc928fc0dc"
+          },
+          "schema": 1,
+          "type": "data.knowledge_cut"
+        }
+      },
+      "ids": [
+        "native-pages-03"
+      ],
+      "scanned": 2
+    }
+  ],
+  "probe_sha256": "ab85c7351909a996b29607f9853e15618d34fa871821a56feb912aea6d1674d3",
+  "probe_unchanged": true,
+  "qualification_kind": "native_functional",
+  "refusals": {
+    "cursor_filter_change": "evidence.cursor_invalid",
+    "cursor_tamper": "evidence.cursor_invalid",
+    "machine_byte_limit": "evidence.page_limit",
+    "proof_byte_limit": "evidence.page_limit",
+    "proof_scan_limit": "evidence.scan_limit"
+  },
+  "requirements": [
+    "PL-Q64",
+    "PL-I29"
+  ],
+  "scan_pages": [
+    {
+      "bytes_used": 8744,
+      "complete": false,
+      "cursor_present": true,
+      "cut": {
+        "schema": "stratbox.value/2",
+        "value": {
+          "fields": {
+            "generation": 0,
+            "retained_floor": 0,
+            "sequence": 226,
+            "stream_id": "f7207554eed948db8214f0fc928fc0dc"
+          },
+          "schema": 1,
+          "type": "data.knowledge_cut"
+        }
+      },
+      "ids": [
+        "native-pages-01"
+      ],
+      "scanned": 2
+    },
+    {
+      "bytes_used": 8744,
+      "complete": false,
+      "cursor_present": true,
+      "cut": {
+        "schema": "stratbox.value/2",
+        "value": {
+          "fields": {
+            "generation": 0,
+            "retained_floor": 0,
+            "sequence": 226,
+            "stream_id": "f7207554eed948db8214f0fc928fc0dc"
+          },
+          "schema": 1,
+          "type": "data.knowledge_cut"
+        }
+      },
+      "ids": [
+        "native-pages-02"
+      ],
+      "scanned": 2
+    },
+    {
+      "bytes_used": 8744,
+      "complete": true,
+      "cursor_present": false,
+      "cut": {
+        "schema": "stratbox.value/2",
+        "value": {
+          "fields": {
+            "generation": 0,
+            "retained_floor": 0,
+            "sequence": 226,
+            "stream_id": "f7207554eed948db8214f0fc928fc0dc"
+          },
+          "schema": 1,
+          "type": "data.knowledge_cut"
+        }
+      },
+      "ids": [
+        "native-pages-03"
+      ],
+      "scanned": 2
+    }
+  ],
+  "schema": "stratbox.wave-v-delivery-page-qualification/1",
+  "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_unchanged": true,
+  "started_at": "2026-12-02T02:16:58.308106+00:00",
+  "status": "passed"
+}

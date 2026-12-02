@@ -1,0 +1,44 @@
+{
+  "benchmark_executed": false,
+  "native_preflight": {
+    "baseline_samples_verified": 18,
+    "inherited_flags": 5,
+    "issues": [
+      {
+        "code": "evidence.file_missing",
+        "detail": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/comparable-costs.json",
+        "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/comparable-costs.json",
+        "scope": "target"
+      }
+    ],
+    "path": "/tmp/wave-v-cost-comparison-preflight-3.json",
+    "sha256": "39587eec92a8b8d009a242d69fa428db2e4830e4d4b6659946fab679020d645d"
+  },
+  "preserved_prior_helper": {
+    "path": "/tmp/wave-v-compare-costs-before-scope-adjustment.py",
+    "sha256": "0c456c4c1601e203fbf92ba5566bff0fc84d3a113fc54a4e440d7a0ebcdbb93e"
+  },
+  "repository_src_scripts_tests_modified": false,
+  "required_flag_rules": [
+    "Comparable median increase strictly above 15 percent.",
+    "Observed target maximum strictly above 115 percent of the previous native maximum; five-sample statistical limits remain explicit.",
+    "Positive-zero bytes tied to a new native canonical record/object population, or new canonical tables accompanied by at least one additional observed SQLite allocation page.",
+    "All five inherited Wave IV flags remain open independently of the current pair."
+  ],
+  "schema": "stratbox.wave-v-cost-comparator-verification/2",
+  "script": {
+    "path": "/tmp/wave-v-compare-costs.py",
+    "sha256": "46d38a29a3346e0662deb6a432c111fc6475c50c8070369efb535a9f574c8277"
+  },
+  "smaller_deltas": "Review observations retain all measured deltas without an inferred waiver or required approval.",
+  "status": "helper_verified_pending_target_capture",
+  "tests": {
+    "errors": 0,
+    "failures": 0,
+    "path": "/tmp/wave-v-cost-comparator-tests-4.xml",
+    "sha256": "bf9bb2ac5bf0e86d1c6fc882a4170251b058c3db030fcf06bc2fa69e1e19bea7",
+    "skipped": 0,
+    "tests": 16
+  },
+  "verified_at": "2026-12-02T02:13:10.483806+00:00"
+}

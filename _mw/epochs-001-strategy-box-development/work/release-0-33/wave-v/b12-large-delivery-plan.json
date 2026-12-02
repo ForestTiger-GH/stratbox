@@ -1,0 +1,64 @@
+{
+  "schema": "stratbox.wave-v-large-delivery-plan/1",
+  "status": "planned_not_executed",
+  "requirement": "PL-B12",
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "reproducer": "qualify_large_delivery.py",
+  "execution_policy": "Hold until the coordinating owner assigns quiet time after the serial product matrices.",
+  "estimated_serial_seconds": [45, 120],
+  "timeout_seconds": 180,
+  "cleanup_grace_seconds": 30,
+  "sample_count": 1,
+  "statistical_scope": "One fresh isolated process; no SLA, throughput, median or percentile claim.",
+  "fixture": {
+    "owner": "Frozen scripts/benchmark_product_lifecycle.py Fixture and ProductMeasurements",
+    "case_kind": "delivery_reconcile",
+    "members": 100,
+    "rows": 8,
+    "source_uses": 1,
+    "format": "csv",
+    "profile": "Default admitted LocalProfile, execution, product and delivery limits",
+    "membership": "One exact retained representation, 100 independently declared hard-required member keys and explicit destinations",
+    "scope_limit": "This qualifies a large finite delivery plan, not 100 distinct publisher datasets or large individual payloads."
+  },
+  "procedure": [
+    "Run actual content validation, view, rendering, retention, 100 binding Actions, assembly, qualification and exact seal.",
+    "Publish the exact edition using the normal release Action.",
+    "Prepare and run operation.delivery.deliver for all 100 independently expected members under the standard finite Map window.",
+    "Lose one acknowledgement only after the actual verified conditional copy returns for the preselected middle member.",
+    "Require 99 confirmed members, one unknown member, an unknown canonical aggregate and a durable pending root; no completion marker yet.",
+    "Read and project the actual result, diagnostic occurrence, error catalog definition, intent, receipt, manifest, delivery record and page under explicit budgets.",
+    "Close and reopen the same durable profile; verify the exact unknown record and absence of new copy calls.",
+    "Reconcile the exact uncertain member from its real physical bytes and effect identity without invoking the copy mechanism.",
+    "Aggregate all exact effects, write the previously deferred marker and verify complete independent expectation coverage.",
+    "Read and hash all 100 complete member files plus the marker, then replay the same delivery without another committed copy."
+  ],
+  "projection_bounds": {
+    "member_page_items": 7,
+    "intent_and_receipt_page_bytes": 8192,
+    "manifest_page_bytes": 16384,
+    "result_projection_bytes": 8192,
+    "diagnostic_projection_bytes": 8192,
+    "tiny_diagnostic_bytes": 128,
+    "canonical_delivery_default_read_bytes": 4194304,
+    "canonical_delivery_refusal_bytes": 1,
+    "member_projection_refusal_bytes": 256,
+    "invariants": [
+      "Exact pagination returns every declared member once.",
+      "Source completeness remains separate from display truncation.",
+      "Tiny diagnostic projection exposes a truncation marker; tiny canonical/member reads return their typed refusal.",
+      "Every tested read and projection preserves the canonical knowledge cut and complete SQLite content hash.",
+      "Machine projections disclose no actual local source or destination paths."
+    ]
+  },
+  "measurements": [
+    "Complete source/build and frozen harness identities before and after the sample",
+    "End-to-end duration, phase durations, CPU time and fresh-process peak RSS",
+    "Actual member and marker copy calls, with full per-file SHA-256 readback",
+    "Independent expected/observed coverage counts before and after reconciliation",
+    "Logical canonical counts and bytes, roots, proof-object bytes, live DB/WAL and closed-profile physical sizes",
+    "Actual bounded projection bytes, page counts, truncation/refusal observations and immutable read cuts",
+    "Literal bounded refusal, timeout, failure or incomplete outcome when the default envelope does not complete"
+  ],
+  "evidence_policy": "The earlier 10-member native lost-ack samples remain unchanged. No positive B12 result is claimed until this predeclared 100-member sample executes and all required assertions pass."
+}

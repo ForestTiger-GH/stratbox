@@ -1,0 +1,1 @@
+{"status": "passed", "family": "fanout", "size": 10000, "measurement": {"seconds": 35.84251805499662, "rss_before_kib": 20988, "peak_rss_kib": 175380, "tracemalloc_peak_bytes": null, "tracemalloc_enabled": false, "measured_iterations": 1, "warmups": 0, "comparison": "unpaired_new_feature_structural_probe"}, "error": null}

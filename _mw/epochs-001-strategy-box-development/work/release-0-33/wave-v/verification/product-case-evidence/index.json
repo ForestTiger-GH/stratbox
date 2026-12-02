@@ -1,0 +1,426 @@
+{
+  "capture_integrity": [
+    {
+      "claim_scope": "Native capture integrity only; no promotion of an attempted workload to completed.",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-core.capture-integrity.json",
+      "proposed_role": "product-core",
+      "qualification_status": "incomplete",
+      "sha256": "d1eacf94c4b55294ab7a3469fe6386e75afd42fbfb93fc1da4c714530a7463e5",
+      "status": "passed"
+    },
+    {
+      "claim_scope": "Native capture integrity only; no promotion of an attempted workload to completed.",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.capture-integrity.json",
+      "proposed_role": "product-scale",
+      "qualification_status": "incomplete",
+      "sha256": "2a0f0584961ac937a40b13a6eabdb2269f4a564bd682a4ade8928a70e3fa3cd7",
+      "status": "passed"
+    },
+    {
+      "claim_scope": "Native capture integrity only; no promotion of an attempted workload to completed.",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-allocations.capture-integrity.json",
+      "proposed_role": "product-allocations",
+      "qualification_status": "passed",
+      "sha256": "4997ab29b99bd9886f5941340cedf9c4cd693eea45d1085b25a06d83c0e54ae4",
+      "status": "passed"
+    }
+  ],
+  "capture_integrity_status": "passed",
+  "cases": [
+    {
+      "capture_integrity_status": "passed",
+      "case": "one-shot-small",
+      "criterion": "PL-B01",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 5
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-core.one-shot-small.baseline.json",
+      "sha256": "0defb3fdbf09fa9b6037fc33a10407f081eafdcd9900a27e22e4fa5fc20fafd1",
+      "status": "passed",
+      "variant": "baseline"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "one-shot-small",
+      "criterion": "PL-B01",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 5
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-core.one-shot-small.current.json",
+      "sha256": "2b975ff1c28be076622c1b1b8851cdee1ed5e8dd79de2e73bffba4a769c04492",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "managed-member-1",
+      "criterion": "PL-B05",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 5
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-core.managed-member-1.current.json",
+      "sha256": "c7a4e57eaebb2317d796d6ec59bae38098d59616fb576af03850a7feade070d2",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "managed-members-10",
+      "criterion": "PL-B05",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 5
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-core.managed-members-10.current.json",
+      "sha256": "fda0828d0c0b70bbad39fa0c625a6e8303f9599350c73e15a28bfb750a75f4d5",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "history-editions-10",
+      "criterion": "PL-B06",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 5
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-core.history-editions-10.current.json",
+      "sha256": "f648abd17e0c3d7c9145f8b92a47ea38a7be2c294e5f63bd818c0641ac000c33",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "delivery-members-10",
+      "criterion": "PL-B08",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 5
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-core.delivery-members-10.current.json",
+      "sha256": "3cfb6226d1575adb5d1c73eb9ad5eb6ca25d7f18570a586f33c7b579d4316119",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "publication-lost-ack",
+      "criterion": "PL-B10",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 5
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-core.publication-lost-ack.current.json",
+      "sha256": "a60847e139ff846d2041832538a9ccccb82b1f2ee37a33a5bb9bbda5a5011d2f",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "same-slot-publish-race",
+      "criterion": "PL-B10",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 5
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-core.same-slot-publish-race.current.json",
+      "sha256": "6ad240a633f7d258a07a8a27922683fbff5153328d1671ed930500e06ad4ece0",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "independent-slot-publish-race",
+      "criterion": "PL-B10",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 5
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-core.independent-slot-publish-race.current.json",
+      "sha256": "cd703c3068d67f2d9c7f30e4eb6198a63e9ca4550f77e6890489f8aae7397eed",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "delivery-lost-ack-10",
+      "criterion": "PL-B12",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 5
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-core.delivery-lost-ack-10.current.json",
+      "sha256": "90e1c9787c0b0d2e2829e2154dc338758b9ac8ee2d188ba718e888bb3dd94b1d",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "transition-quota",
+      "criterion": "PL-B13",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 5
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-core.transition-quota.current.json",
+      "sha256": "21f57f4cb152608aafbae2c50366c331d3be8dc156697ecf64688844f41a903c",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "recovery-pending-delivery",
+      "criterion": "PL-B14",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 5
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-core.recovery-pending-delivery.current.json",
+      "sha256": "7bf7177af9a48b8282a7a8616251fc3d8337874f06e528a21f8209a39bd9995a",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "xlsx-observations-15000",
+      "criterion": "PL-B03",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.xlsx-observations-15000.current.json",
+      "sha256": "58eaf421515c43b063c5c89a6628abe54f2be1d94908e43586dc8ee388d51d8b",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "xlsx-observations-100000",
+      "criterion": "PL-B03",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "refused": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.xlsx-observations-100000.current.json",
+      "sha256": "d3eefde07bab27a5d65d7e36a53459949259c9e5dd92bf7a29d13188edfe980c",
+      "status": "incomplete",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "source-uses-10",
+      "criterion": "PL-B04",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.source-uses-10.current.json",
+      "sha256": "b9dd87002b90ccbd9d21d7ec86d6f02725512e95ac1eaf391a610b322596f7d1",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "source-uses-50",
+      "criterion": "PL-B04",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.source-uses-50.current.json",
+      "sha256": "ba64c492c15bac158555793927def3b3298a2b81f398d97ccaae327a44bf5a41",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "source-uses-100",
+      "criterion": "PL-B04",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.source-uses-100.current.json",
+      "sha256": "4f6191a3bb3494208ba1f4ce634dfd260cd76cb0f500f83eb37fdcd46e5c10e9",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "source-uses-1000",
+      "criterion": "PL-B04",
+      "measurement_status": "incomplete",
+      "native_outcomes": {
+        "timed_out": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.source-uses-1000.current.json",
+      "sha256": "a54282c4c689fa9a7f16d7a87eecff99cfc413b668ed9cb3321283034d273b0b",
+      "status": "incomplete",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "source-uses-4000",
+      "criterion": "PL-B04",
+      "measurement_status": "incomplete",
+      "native_outcomes": {
+        "timed_out": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.source-uses-4000.current.json",
+      "sha256": "93d483ceea5a314d2d7cd1709c825dcd078e25e19c352c89b94bc3adf0ddf677",
+      "status": "incomplete",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "managed-members-100",
+      "criterion": "PL-B05",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.managed-members-100.current.json",
+      "sha256": "689512c390189b92909210cab97913d90b690ef0da6ffcfd5b3bd4f5c06d9ed2",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "managed-members-1000",
+      "criterion": "PL-B05",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "bounded_refusal": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.managed-members-1000.current.json",
+      "sha256": "81b119b69ddd2cf7da40ae8c0894578c3b39f3136a71ee9500dfed718a42f47a",
+      "status": "incomplete",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "managed-members-10000",
+      "criterion": "PL-B05",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "bounded_refusal": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.managed-members-10000.current.json",
+      "sha256": "97b4f04a10a16ae9d8db5282565d5a998fe329c36477836fab69541bc5cf7d32",
+      "status": "incomplete",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "history-editions-100",
+      "criterion": "PL-B06",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.history-editions-100.current.json",
+      "sha256": "4994514187f796d57b641903084dd6becc6fb964756ce7da6a60d1f53b9d3b16",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "history-editions-1000",
+      "criterion": "PL-B06",
+      "measurement_status": "incomplete",
+      "native_outcomes": {
+        "timed_out": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.history-editions-1000.current.json",
+      "sha256": "c66ec03e2c02b0e1bc128c4684a7d4bdc218e910a68169953c249ac80dcd24c2",
+      "status": "incomplete",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "finite-members-58",
+      "criterion": "PL-B07",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.finite-members-58.current.json",
+      "sha256": "50d827f1c51fcb48f47aca2cbf119b716371f92c0435eda76013b5092191ee35",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "finite-members-93",
+      "criterion": "PL-B07",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.finite-members-93.current.json",
+      "sha256": "a2d1a50513c28db749ab69edf5c0d0dbbb44ca8aff7b1733c8d920feba091aca",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "finite-members-197",
+      "criterion": "PL-B07",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.finite-members-197.current.json",
+      "sha256": "2955fa7cb27294c8a229374ba2bc429c9f10f7dec1c2398e01ac597aa32c33a0",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "archive-delivery-10",
+      "criterion": "PL-B08",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.archive-delivery-10.current.json",
+      "sha256": "f2b7a20ae1a26d7ec80132f843d62c72a1d55af198bde01c71b84b2e1d9e2094",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "retention-reopen-cycles-120",
+      "criterion": "PL-B11",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 1
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-scale.retention-reopen-cycles-120.current.json",
+      "sha256": "f1ef083e3a5f96c760d76f86851a1738fad45988079783a48b546e21f41578f3",
+      "status": "passed",
+      "variant": "current"
+    },
+    {
+      "capture_integrity_status": "passed",
+      "case": "managed-member-1",
+      "criterion": "PL-B05",
+      "measurement_status": "passed",
+      "native_outcomes": {
+        "completed": 5
+      },
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-case-evidence/product-allocations.managed-member-1.current.json",
+      "sha256": "074c91923c3086b003d840d476620925e616d712a0c1d78ba1b6f6b971c668b0",
+      "status": "passed",
+      "variant": "current"
+    }
+  ],
+  "measurement_status": "incomplete",
+  "schema": "stratbox.product-benchmark-case-index/1",
+  "scope": "Independent case reports preserve all native outcomes and their exact source and sample hashes.",
+  "script_sha256": "bc1d1648005e52d7601d583d30cd124d6ea94b5e0013a3475da7d033366127ed",
+  "status": "incomplete"
+}

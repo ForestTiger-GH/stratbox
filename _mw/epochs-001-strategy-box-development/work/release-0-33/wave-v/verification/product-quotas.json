@@ -1,0 +1,424 @@
+{
+  "all_five_dimensions_passed": true,
+  "build_after_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "build_before_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "build_unchanged": true,
+  "covered_dimensions": [
+    "product_editions",
+    "product_slots",
+    "product_transitions",
+    "product_delivery_intents",
+    "product_delivery_outcomes"
+  ],
+  "dimensions": {
+    "product_delivery_intents": {
+      "checks": {
+        "accepted_first_edition_survives_collection": true,
+        "audit_row_quota_survives_collection": true,
+        "boundary_one_accepted": true,
+        "exact_replay_at_limit_is_idempotent": true,
+        "first_delivery_history_unchanged": true,
+        "no_member_effect_before_intent_admission": true,
+        "publication_unchanged_after_refusal": true,
+        "quota_not_exceeded": true,
+        "real_canonical_capacity_refusal_observed": true,
+        "refused_intent_absent": true,
+        "refused_transaction_has_no_sqlite_prefix": true,
+        "temporary_work_capacity_released": true
+      },
+      "collection": {
+        "bytes_read": 417187,
+        "bytes_reclaimed": 5064,
+        "objects_deleted": 1,
+        "objects_scanned": 262,
+        "scan_complete": true
+      },
+      "configured_limit": 1,
+      "diagnostics": [
+        "acceptance.required_obligation_failed",
+        "evidence.capacity_exhausted",
+        "execution.dependency_failed",
+        "product.delivery_rejected"
+      ],
+      "duration_seconds": 1.5826446089995443,
+      "final_counts": {
+        "product_delivery_intents": 1,
+        "product_delivery_outcomes": 1,
+        "product_editions": 1,
+        "product_slots": 1,
+        "product_transitions": 1
+      },
+      "initial_counts": {
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 1,
+        "product_slots": 0,
+        "product_transitions": 0
+      },
+      "limit_name": "max_product_delivery_intents",
+      "observations": [
+        {
+          "after": {
+            "counts": {
+              "product_delivery_intents": 1,
+              "product_delivery_outcomes": 1,
+              "product_editions": 1,
+              "product_slots": 1,
+              "product_transitions": 1
+            },
+            "cut": "45625e72f4f14abc77e5314ba6fb9b895d9c80ba268d1f99d636e02894caff56",
+            "root_count": 138,
+            "sqlite_sha256": "92d32a77057c1022313b300a7e7b6a84bbb679739ab5a52759d36762fb1a6432"
+          },
+          "before": {
+            "counts": {
+              "product_delivery_intents": 1,
+              "product_delivery_outcomes": 1,
+              "product_editions": 1,
+              "product_slots": 1,
+              "product_transitions": 1
+            },
+            "cut": "45625e72f4f14abc77e5314ba6fb9b895d9c80ba268d1f99d636e02894caff56",
+            "root_count": 138,
+            "sqlite_sha256": "92d32a77057c1022313b300a7e7b6a84bbb679739ab5a52759d36762fb1a6432"
+          },
+          "code": "evidence.capacity_exhausted",
+          "complete_sqlite_unchanged": true,
+          "method": "register_product_delivery",
+          "transaction_closed": true,
+          "type": "MutationRejected"
+        }
+      ],
+      "status": "passed"
+    },
+    "product_delivery_outcomes": {
+      "checks": {
+        "accepted_first_edition_survives_collection": true,
+        "actual_member_success_is_retained_separately": true,
+        "admitted_intent_remains_pending": true,
+        "audit_row_quota_survives_collection": true,
+        "boundary_one_accepted": true,
+        "exact_replay_at_limit_is_idempotent": true,
+        "first_delivery_history_unchanged": true,
+        "pending_root_survives_refused_outcome": true,
+        "publication_unchanged_after_refusal": true,
+        "quota_not_exceeded": true,
+        "real_canonical_capacity_refusal_observed": true,
+        "refused_transaction_has_no_sqlite_prefix": true,
+        "temporary_work_capacity_released": true
+      },
+      "collection": {
+        "bytes_read": 453516,
+        "bytes_reclaimed": 3650,
+        "objects_deleted": 1,
+        "objects_scanned": 280,
+        "scan_complete": true
+      },
+      "configured_limit": 1,
+      "diagnostics": [
+        "acceptance.required_obligation_failed",
+        "evidence.capacity_exhausted",
+        "product.delivery_rejected"
+      ],
+      "duration_seconds": 1.9040216309986135,
+      "final_counts": {
+        "product_delivery_intents": 2,
+        "product_delivery_outcomes": 1,
+        "product_editions": 1,
+        "product_slots": 1,
+        "product_transitions": 1
+      },
+      "initial_counts": {
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 1,
+        "product_slots": 0,
+        "product_transitions": 0
+      },
+      "limit_name": "max_product_delivery_outcomes",
+      "observations": [
+        {
+          "after": {
+            "counts": {
+              "product_delivery_intents": 2,
+              "product_delivery_outcomes": 1,
+              "product_editions": 1,
+              "product_slots": 1,
+              "product_transitions": 1
+            },
+            "cut": "989b0224ab7b0024d6e91ec5b52fced88feabe2435ca1fddaca7ff495dc08b06",
+            "root_count": 160,
+            "sqlite_sha256": "324de286fcf1b43ae5e615108b2b45a617e4c6a7f43e79aba762033fc71d257b"
+          },
+          "before": {
+            "counts": {
+              "product_delivery_intents": 2,
+              "product_delivery_outcomes": 1,
+              "product_editions": 1,
+              "product_slots": 1,
+              "product_transitions": 1
+            },
+            "cut": "989b0224ab7b0024d6e91ec5b52fced88feabe2435ca1fddaca7ff495dc08b06",
+            "root_count": 160,
+            "sqlite_sha256": "324de286fcf1b43ae5e615108b2b45a617e4c6a7f43e79aba762033fc71d257b"
+          },
+          "code": "evidence.capacity_exhausted",
+          "complete_sqlite_unchanged": true,
+          "method": "record_product_delivery",
+          "transaction_closed": true,
+          "type": "MutationRejected"
+        }
+      ],
+      "status": "passed"
+    },
+    "product_editions": {
+      "checks": {
+        "accepted_first_edition_survives_collection": true,
+        "accepted_first_edition_unchanged": true,
+        "audit_row_quota_survives_collection": true,
+        "boundary_one_accepted": true,
+        "real_canonical_capacity_refusal_observed": true,
+        "refused_transaction_has_no_sqlite_prefix": true,
+        "second_edition_absent": true,
+        "temporary_work_capacity_released": true
+      },
+      "collection": {
+        "bytes_read": 498542,
+        "bytes_reclaimed": 43022,
+        "objects_deleted": 14,
+        "objects_scanned": 274,
+        "scan_complete": true
+      },
+      "configured_limit": 1,
+      "diagnostics": [
+        "evidence.capacity_exhausted",
+        "journal.publication_failed"
+      ],
+      "duration_seconds": 5.4370655849998,
+      "final_counts": {
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 1,
+        "product_slots": 0,
+        "product_transitions": 0
+      },
+      "initial_counts": {
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 1,
+        "product_slots": 0,
+        "product_transitions": 0
+      },
+      "limit_name": "max_product_editions",
+      "observations": [
+        {
+          "after": {
+            "counts": {
+              "product_delivery_intents": 0,
+              "product_delivery_outcomes": 0,
+              "product_editions": 1,
+              "product_slots": 0,
+              "product_transitions": 0
+            },
+            "cut": "dd7b30b98a535cd9e108577c312619fa5143fcfe58aeb6f167ee0b0dae9aa92d",
+            "root_count": 154,
+            "sqlite_sha256": "9d5e2bb39c7df1cf4846cc54c65cdf7369b341329fd137bff4c48c579acb2ac5"
+          },
+          "before": {
+            "counts": {
+              "product_delivery_intents": 0,
+              "product_delivery_outcomes": 0,
+              "product_editions": 1,
+              "product_slots": 0,
+              "product_transitions": 0
+            },
+            "cut": "dd7b30b98a535cd9e108577c312619fa5143fcfe58aeb6f167ee0b0dae9aa92d",
+            "root_count": 154,
+            "sqlite_sha256": "9d5e2bb39c7df1cf4846cc54c65cdf7369b341329fd137bff4c48c579acb2ac5"
+          },
+          "code": "evidence.capacity_exhausted",
+          "complete_sqlite_unchanged": true,
+          "method": "commit_acceptance",
+          "transaction_closed": true,
+          "type": "StratboxRuntimeError"
+        }
+      ],
+      "status": "passed"
+    },
+    "product_slots": {
+      "checks": {
+        "accepted_first_edition_survives_collection": true,
+        "audit_row_quota_survives_collection": true,
+        "both_pointers_unchanged_after_refusal": true,
+        "boundary_one_accepted": true,
+        "real_canonical_capacity_refusal_observed": true,
+        "refused_transaction_has_no_sqlite_prefix": true,
+        "temporary_work_capacity_released": true,
+        "tombstone_slot_capacity_is_not_erased": true,
+        "zero_slot_delta_mutation_allowed_at_limit": true
+      },
+      "collection": {
+        "bytes_read": 599941,
+        "bytes_reclaimed": 3232,
+        "objects_deleted": 2,
+        "objects_scanned": 333,
+        "scan_complete": true
+      },
+      "configured_limit": 1,
+      "diagnostics": [
+        "evidence.capacity_exhausted",
+        "product.publication_rejected"
+      ],
+      "duration_seconds": 1.925159779999376,
+      "final_counts": {
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 2,
+        "product_slots": 1,
+        "product_transitions": 2
+      },
+      "initial_counts": {
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 1,
+        "product_slots": 0,
+        "product_transitions": 0
+      },
+      "limit_name": "max_product_slots",
+      "observations": [
+        {
+          "after": {
+            "counts": {
+              "product_delivery_intents": 0,
+              "product_delivery_outcomes": 0,
+              "product_editions": 2,
+              "product_slots": 1,
+              "product_transitions": 1
+            },
+            "cut": "f1e641d08ca5973e7a0036e4cf69e28990f0be16e34f3003b6d7eb1fc8c4896b",
+            "root_count": 184,
+            "sqlite_sha256": "4952ffd54241f3e35dd06ce9867f1effe9fda851935a33dde7bfd51d997e3940"
+          },
+          "before": {
+            "counts": {
+              "product_delivery_intents": 0,
+              "product_delivery_outcomes": 0,
+              "product_editions": 2,
+              "product_slots": 1,
+              "product_transitions": 1
+            },
+            "cut": "f1e641d08ca5973e7a0036e4cf69e28990f0be16e34f3003b6d7eb1fc8c4896b",
+            "root_count": 184,
+            "sqlite_sha256": "4952ffd54241f3e35dd06ce9867f1effe9fda851935a33dde7bfd51d997e3940"
+          },
+          "code": "evidence.capacity_exhausted",
+          "complete_sqlite_unchanged": true,
+          "method": "commit_product_transition",
+          "transaction_closed": true,
+          "type": "MutationRejected"
+        }
+      ],
+      "status": "passed"
+    },
+    "product_transitions": {
+      "checks": {
+        "accepted_first_edition_survives_collection": true,
+        "audit_row_quota_survives_collection": true,
+        "boundary_one_accepted": true,
+        "exact_replay_at_limit_is_idempotent": true,
+        "pointer_unchanged_after_refusal": true,
+        "real_canonical_capacity_refusal_observed": true,
+        "refused_transaction_has_no_sqlite_prefix": true,
+        "temporary_work_capacity_released": true
+      },
+      "collection": {
+        "bytes_read": 321451,
+        "bytes_reclaimed": 3228,
+        "objects_deleted": 1,
+        "objects_scanned": 186,
+        "scan_complete": true
+      },
+      "configured_limit": 1,
+      "diagnostics": [
+        "evidence.capacity_exhausted",
+        "product.publication_rejected"
+      ],
+      "duration_seconds": 1.2518293379980605,
+      "final_counts": {
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 1,
+        "product_slots": 1,
+        "product_transitions": 1
+      },
+      "initial_counts": {
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 1,
+        "product_slots": 0,
+        "product_transitions": 0
+      },
+      "limit_name": "max_product_transitions",
+      "observations": [
+        {
+          "after": {
+            "counts": {
+              "product_delivery_intents": 0,
+              "product_delivery_outcomes": 0,
+              "product_editions": 1,
+              "product_slots": 1,
+              "product_transitions": 1
+            },
+            "cut": "ab20f1e2033562a363018dcc058a6c8562d99a5dbe5400b7357541cfdc829363",
+            "root_count": 99,
+            "sqlite_sha256": "4884a21d83220073f12a12b01326a64780b66a8500d340daf0c7aef270b07470"
+          },
+          "before": {
+            "counts": {
+              "product_delivery_intents": 0,
+              "product_delivery_outcomes": 0,
+              "product_editions": 1,
+              "product_slots": 1,
+              "product_transitions": 1
+            },
+            "cut": "ab20f1e2033562a363018dcc058a6c8562d99a5dbe5400b7357541cfdc829363",
+            "root_count": 99,
+            "sqlite_sha256": "4884a21d83220073f12a12b01326a64780b66a8500d340daf0c7aef270b07470"
+          },
+          "code": "evidence.capacity_exhausted",
+          "complete_sqlite_unchanged": true,
+          "method": "commit_product_transition",
+          "transaction_closed": true,
+          "type": "MutationRejected"
+        }
+      ],
+      "status": "passed"
+    }
+  },
+  "duration_seconds": 12.196584034998523,
+  "finished_at": "2026-12-02T02:27:32.219119+00:00",
+  "fixture_helper_sha256": "d17f60d80cf4703019a9fcb1299d1ec239c789503cc04f5c6ad5b74f5d92b92c",
+  "is_frozen_pytest_node": false,
+  "limitations": [
+    "The five product row dimensions retain audit history; collection does not reclaim historical row quotas.",
+    "Exact transaction atomicity permits unrooted CAS staging before a refused commit; bounded collection is inspected separately.",
+    "General journal/proof/object/physical-space ceilings and service settlement are separate common-owner contracts.",
+    "No throughput or large-scale cost claim is made by this boundary probe."
+  ],
+  "measurement": false,
+  "probe_sha256": "bd9c861379bcacb9d4d3cb0e8aefa52f2e8b4c6b50693ea8d5036b127988df30",
+  "probe_unchanged": true,
+  "qualification_kind": "native_functional",
+  "requirements": [
+    "PL-Q65",
+    "PL-I23"
+  ],
+  "schema": "stratbox.wave-v-product-quota-qualification/1",
+  "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_unchanged": true,
+  "started_at": "2026-12-02T02:27:20.022515+00:00",
+  "status": "passed"
+}

@@ -1,0 +1,1 @@
+{"status": "passed", "family": "depth", "size": 1000, "measurement": {"seconds": 4.614203183002246, "rss_before_kib": 21068, "peak_rss_kib": 59328, "tracemalloc_peak_bytes": null, "tracemalloc_enabled": false, "measured_iterations": 1, "warmups": 0, "comparison": "unpaired_new_feature_structural_probe"}, "error": null}

@@ -1,0 +1,784 @@
+{
+  "native_artifacts": {
+    "cost-review": {
+      "claim_scope": "Verified paired native cost captures and exact source binding; every open cost decision remains open.",
+      "measurement": true,
+      "path": "verification/cost-review.json",
+      "reproducer_path": "bind_cost_review.py",
+      "reproducer_sha256_field": "reproducer/sha256"
+    },
+    "final-source-and-docs": {
+      "path": "verification/final-source-and-docs.json"
+    },
+    "impact-depth-1000": {
+      "measurement": true,
+      "path": "verification/impact-depth-1000.json",
+      "source_field": "source_digest"
+    },
+    "impact-fanout-10000": {
+      "measurement": true,
+      "path": "verification/impact-fanout-10000.json",
+      "source_field": "source_digest"
+    },
+    "large-delivery-180s": {
+      "claim_scope": "Original 180-second attempt: actual 100-member initial delivery and bounded projections; durable reopen completed, but its subsequent read only establishes unchanged canonical state. Exact reconciliation and final readback remain incomplete.",
+      "measurement": true,
+      "path": "verification/large-delivery.json",
+      "reproducer_path": "qualify_large_delivery.py",
+      "reproducer_sha256_field": "probe_sha256",
+      "source_field": "source_after_sha256"
+    },
+    "large-delivery-600s": {
+      "claim_scope": "Supplemental 600-second observation of the same 100-member workload. The original 180-second timeout remains preserved.",
+      "measurement": true,
+      "path": "verification/large-delivery-600s.json",
+      "reproducer_path": "qualify_large_delivery.py",
+      "reproducer_sha256_field": "probe_sha256",
+      "source_field": "source_after_sha256"
+    },
+    "product-allocations": {
+      "claim_scope": "Native capture integrity only; no promotion of an attempted workload to completed.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-allocations.capture-integrity.json"
+    },
+    "product-allocations.managed-member-1.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-allocations.managed-member-1.current.json"
+    },
+    "product-core": {
+      "claim_scope": "Native capture integrity only; no promotion of an attempted workload to completed.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-core.capture-integrity.json"
+    },
+    "product-core.delivery-lost-ack-10.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-core.delivery-lost-ack-10.current.json"
+    },
+    "product-core.delivery-members-10.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-core.delivery-members-10.current.json"
+    },
+    "product-core.history-editions-10.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-core.history-editions-10.current.json"
+    },
+    "product-core.independent-slot-publish-race.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-core.independent-slot-publish-race.current.json"
+    },
+    "product-core.managed-member-1.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-core.managed-member-1.current.json"
+    },
+    "product-core.managed-members-10.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-core.managed-members-10.current.json"
+    },
+    "product-core.one-shot-small.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-core.one-shot-small.current.json"
+    },
+    "product-core.publication-lost-ack.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-core.publication-lost-ack.current.json"
+    },
+    "product-core.recovery-pending-delivery.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-core.recovery-pending-delivery.current.json"
+    },
+    "product-core.same-slot-publish-race.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-core.same-slot-publish-race.current.json"
+    },
+    "product-core.transition-quota.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-core.transition-quota.current.json"
+    },
+    "product-membership-scope": {
+      "claim_scope": "Reviewed finite positive/negative membership measurements and observed metadata growth; original 1,000/10,000-member refusal outcomes remain unchanged.",
+      "measurement": true,
+      "path": "verification/product-membership-scope.json",
+      "reproducer_path": "derive_membership_scope.py",
+      "reproducer_sha256_field": "reproducer/sha256"
+    },
+    "product-scale": {
+      "claim_scope": "Native capture integrity only; no promotion of an attempted workload to completed.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.capture-integrity.json"
+    },
+    "product-scale.archive-delivery-10.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.archive-delivery-10.current.json"
+    },
+    "product-scale.finite-members-197.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.finite-members-197.current.json"
+    },
+    "product-scale.finite-members-58.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.finite-members-58.current.json"
+    },
+    "product-scale.finite-members-93.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.finite-members-93.current.json"
+    },
+    "product-scale.history-editions-100.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.history-editions-100.current.json"
+    },
+    "product-scale.history-editions-1000.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.history-editions-1000.current.json"
+    },
+    "product-scale.managed-members-100.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.managed-members-100.current.json"
+    },
+    "product-scale.managed-members-1000.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.managed-members-1000.current.json"
+    },
+    "product-scale.managed-members-10000.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.managed-members-10000.current.json"
+    },
+    "product-scale.retention-reopen-cycles-120.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.retention-reopen-cycles-120.current.json"
+    },
+    "product-scale.source-uses-10.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.source-uses-10.current.json"
+    },
+    "product-scale.source-uses-100.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.source-uses-100.current.json"
+    },
+    "product-scale.source-uses-1000.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.source-uses-1000.current.json"
+    },
+    "product-scale.source-uses-4000.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.source-uses-4000.current.json"
+    },
+    "product-scale.source-uses-50.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.source-uses-50.current.json"
+    },
+    "product-scale.xlsx-observations-100000.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.xlsx-observations-100000.current.json"
+    },
+    "product-scale.xlsx-observations-15000.current": {
+      "claim_scope": "Only the declared per-case native outcome and verified original measurements; no owner cost acceptance.",
+      "measurement": true,
+      "path": "verification/product-case-evidence/product-scale.xlsx-observations-15000.current.json"
+    },
+    "real-input-scale": {
+      "measurement": true,
+      "path": "verification/real-input-scale.json",
+      "source_field": "source_sha256"
+    },
+    "refresh-shapes-finite": {
+      "claim_scope": "Actual acquired-source reuse and distinct per-date processing through four finite admission lanes; no real publisher census or Map template projection claim.",
+      "measurement": true,
+      "path": "verification/refresh-shapes-finite.json",
+      "reproducer_path": "qualify_refresh_shapes_finite.py",
+      "reproducer_sha256_field": "supplemental_harness/sha256",
+      "source_field": "source_sha256"
+    },
+    "storage-boundaries": {
+      "claim_scope": "Ten single native boundary witnesses with controlled limit/fault injection, actual canonical rollback and pending roots; separate logical/physical accounting.",
+      "measurement": true,
+      "path": "verification/storage-boundaries.json",
+      "reproducer_path": "qualify_product_storage_boundaries.py",
+      "reproducer_sha256_field": "probe_sha256",
+      "source_field": "source_after_sha256"
+    },
+    "xlsx-required-prefix-100000": {
+      "claim_scope": "Required formation, XLSX rendering, retention, full numerical and canonical payload readback. Managed build is outside this probe.",
+      "measurement": true,
+      "path": "verification/xlsx-required-prefix-100000.json",
+      "reproducer_path": "qualify_xlsx_required_prefix.py",
+      "reproducer_sha256_field": "supplemental_harness/sha256",
+      "source_field": "source_after_sha256"
+    }
+  },
+  "notes": [
+    "Individual decisions require reviewed exact claims and verified source-bound artifacts; coverage does not replace execution.",
+    "Capture-integrity aliases preserve incomplete workload outcomes and qualification_status; they establish faithful accounting only.",
+    "Cost flags, unavailable real inputs and observed timeouts remain open until their actual requirements are resolved.",
+    "Scale bindings are reviewed per case and supplemented by separately declared native probes; runtime source, scripts, tests and examples remain frozen.",
+    "Final supplemental B07, B09 and B12 claims were reviewed from their own completed native reports. Original authoring failures, the 180-second timeout and all other original outcomes are preserved."
+  ],
+  "planned_bindings": {},
+  "reviewed": true,
+  "scale_bindings": {
+    "PL-B01": {
+      "artifacts": [
+        "cost-review",
+        "product-core.one-shot-small.current"
+      ],
+      "claim": "The exact W01-small comparison and separate retained one-shot pair are valid; owner cost decisions remain open.",
+      "limitations": [
+        "The valid-measurement status is not cost acceptance.",
+        "The separate core flag does not rewrite the 32 legacy comparator flags."
+      ],
+      "open_scopes": [
+        "No release-owner cost decision has accepted or resolved the native applicable flags.",
+        "The extra one-shot ledger-file delta is 86,016 bytes (+48.84%); native attribution remains unknown."
+      ],
+      "retained_limitation_roles": [
+        "product-core.one-shot-small.baseline"
+      ],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B02": {
+      "artifacts": [
+        "cost-review"
+      ],
+      "claim": "W02-ports-3 and W03-sources-50 preserve their exact comparison scope and measured resources; all applicable owner decisions remain open.",
+      "limitations": [
+        "Overlapping logical/physical views are not independent regressions.",
+        "End-state database/WAL is not a peak-disk measurement; cumulative function times overlap."
+      ],
+      "open_scopes": [
+        "Five inherited flags and all new native flags remain open; the comparison reports qualification_status=incomplete."
+      ],
+      "retained_limitation_roles": [],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B03": {
+      "artifacts": [
+        "product-scale.xlsx-observations-15000.current",
+        "xlsx-required-prefix-100000"
+      ],
+      "claim": "Both required observation sizes completed formation, XLSX rendering, retention and full selected-cell readback; the 100k optional managed refusal remains a separate limitation.",
+      "limitations": [
+        "One fresh native sample per heavy size does not establish a latency distribution.",
+        "The 100k exact-payload read ceiling is explicitly 512 MiB, equal to existing journal.max_value_bytes; default managed proof limit remains 4 MiB.",
+        "Controlled KEP2 count shape does not certify external publisher coverage or missing-state universes."
+      ],
+      "open_scopes": [],
+      "retained_limitation_roles": [
+        "product-scale.xlsx-observations-100000.current"
+      ],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B04": {
+      "artifacts": [
+        "product-core.managed-member-1.current",
+        "product-scale.source-uses-10.current",
+        "product-scale.source-uses-50.current",
+        "product-scale.source-uses-100.current",
+        "product-scale.source-uses-1000.current",
+        "product-scale.source-uses-4000.current"
+      ],
+      "claim": "Source-use sizes 1/10/50/100 have completed measured rows, links, proof bytes and physical accounting; 1,000/4,000 worker scopes remain unknown after timeout.",
+      "limitations": [
+        "Do not apply the B05 member-budget negative interpretation to a source-use timeout.",
+        "Proof-byte counts at completed source-use sizes are nonmonotone; no linear-byte claim is made."
+      ],
+      "open_scopes": [
+        "The 1,000 and 4,000 source-use attempts have only parent timeout records and no surviving worker phase/resource/canonical evidence.",
+        "The complete requested growth and row-normalization scope is not established at those two sizes."
+      ],
+      "retained_limitation_roles": [],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B05": {
+      "artifacts": [
+        "product-membership-scope",
+        "product-core.managed-member-1.current",
+        "product-core.managed-members-10.current",
+        "product-scale.managed-members-100.current",
+        "product-allocations.managed-member-1.current"
+      ],
+      "claim": "Completed 1/10/100-member managed routes, the exact 1,000-member evidence-budget and 10,000-member declaration-cap refusals, and verified comparable-prefix growth pass the literal finite positive/negative scope.",
+      "limitations": [
+        "1,000 members completed binding and assembly before evidence-budget refusal; accepted prefix evidence is retained although managed rows are zero.",
+        "10,000 members were refused by max_members=1000 before any Action call.",
+        "Common-prefix counters must not be presented as a completed 1,000-member pipeline or universal asymptotic proof.",
+        "Allocation tracing covers only the separate one-member anchor and does not establish Python peaks for all membership sizes."
+      ],
+      "open_scopes": [],
+      "retained_limitation_roles": [
+        "product-scale.managed-members-1000.current",
+        "product-scale.managed-members-10000.current"
+      ],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B06": {
+      "artifacts": [
+        "product-core.history-editions-10.current",
+        "product-scale.history-editions-100.current",
+        "product-scale.history-editions-1000.current"
+      ],
+      "claim": "The 10- and 100-edition histories completed pointer CAS and bounded history reads; the requested 1,000-edition scope and retirement cost remain unmeasured.",
+      "limitations": [
+        "The completed history uses one slot and preserves historical editions.",
+        "Compact row/index evidence does not establish the missing 1,000-edition endpoint."
+      ],
+      "open_scopes": [
+        "The 1,000-edition attempt has only a parent timeout record; committed edition count and partial history are unknown.",
+        "Retirement and GC latency at the specified history sizes were not executed by these cases."
+      ],
+      "retained_limitation_roles": [],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B07": {
+      "artifacts": [
+        "refresh-shapes-finite"
+      ],
+      "claim": "All three controlled refresh shapes (58, 93 and 197 distinct members) completed one shared source acquisition and exact per-member selection, View, rendering, retention and binding, with full numerical/byte/dependency readback. The existing scheduler observed peak four and zero active calls at completion under the declared four finite admission lanes.",
+      "final_native_review": {
+        "claim_scope": "Controlled finite refresh through explicit i-4 dependencies; no real archive or unrestricted Map claim.",
+        "path": "verification/refresh-shapes-finite.json",
+        "status": "passed"
+      },
+      "limitations": [
+        "An i-4 finite admission graph does not establish Map template-field projection.",
+        "The original binding-only matrix shares one content/representation/retention and is not full refresh.",
+        "These are controlled shapes, not 197 real publisher DBFs."
+      ],
+      "open_scopes": [],
+      "retained_limitation_roles": [
+        "refresh-shapes-original-authoring-failure",
+        "refresh-shapes-corrected-authoring-failure"
+      ],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B08": {
+      "artifacts": [
+        "product-scale.xlsx-observations-15000.current",
+        "product-scale.archive-delivery-10.current"
+      ],
+      "claim": "Local delivery copied and read back the retained 15k XLSX and the archive with ten payload entries, including each marker; the payload-specific serialization clause remains open.",
+      "limitations": [
+        "The ten archive entries are one managed archive artifact, not ten independently formed products.",
+        "No new heavy probe or zero-serialization inference is introduced by this review."
+      ],
+      "open_scopes": [
+        "Aggregate immutable-object encoding and semantic-fingerprint counts do not identify their payloads. Existing measured copy counts do not prove the literal absence of repeated full scientific-content serialization."
+      ],
+      "retained_limitation_roles": [],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B09": {
+      "artifacts": [
+        "impact-fanout-10000",
+        "impact-depth-1000"
+      ],
+      "claim": "Both exact structural impact probes passed: a 10,000-child fanout returned 10,000 of 10,001 expected nodes with explicit continuation_limit incompleteness, while depth 1,000 returned all 1,001 nodes and completed bounded continuation. The frozen engine never labelled a bounded partial traversal complete.",
+      "final_native_review": {
+        "paths": [
+          "verification/impact-fanout-10000.json",
+          "verification/impact-depth-1000.json"
+        ],
+        "status": "passed"
+      },
+      "limitations": [
+        "The planned fixture uses explicit graph budgets and canonical graph nodes, not external publisher science.",
+        "A bounded incomplete traversal is not a complete traversal.",
+        "One fresh unpaired measurement per shape in the declared canonical memory-journal fixture; no throughput, production SLA, persistent-profile latency or publisher-science claim."
+      ],
+      "open_scopes": [],
+      "retained_limitation_roles": [],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B10": {
+      "artifacts": [
+        "product-core.same-slot-publish-race.current",
+        "product-core.independent-slot-publish-race.current"
+      ],
+      "claim": "Five measured two-writer races per shape preserve exact CAS outcomes, record lock wait/hold and execute zero external physical calls under the journal writer lock.",
+      "limitations": [
+        "One warmup precedes each five-sample set.",
+        "Measured waits are finite observations at two writers, not a hard latency guarantee or proof for arbitrary concurrency.",
+        "Cumulative lock times overlap and are distinct from race wall time."
+      ],
+      "open_scopes": [],
+      "retained_limitation_roles": [],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B11": {
+      "artifacts": [
+        "product-scale.retention-reopen-cycles-120.current"
+      ],
+      "claim": "The finite 120-cycle lifecycle completed with five durable reopens, exact generation/history, protected current roots, retained history and bounded final service reserves.",
+      "limitations": [
+        "The native report has no per-cycle reserve time series; stability is qualified only for the completed finite run and its bounded final state.",
+        "Historical editions are deliberately retained under explicit default limits. No indefinite steady-state archival retirement or GC cost is claimed."
+      ],
+      "open_scopes": [],
+      "retained_limitation_roles": [],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B12": {
+      "artifacts": [
+        "large-delivery-600s"
+      ],
+      "claim": "The fresh 600-second observation completed actual 100-member local delivery, 99 confirmed plus one unknown, durable reopen, exact same-effect reconciliation, all 100 confirmed outcomes, independently verified member and marker bytes, bounded public projections and exact replay without additional copies.",
+      "final_native_review": {
+        "measured_samples": 1,
+        "original_180_second_attempt": "preserved incomplete",
+        "path": "verification/large-delivery-600s.json",
+        "sha256": "2bd610d22ee79c5b5e083d060cd4c59ca1146ff8de7cf587259ddd4b5982ed23",
+        "status": "passed"
+      },
+      "limitations": [
+        "The second measurement envelope cannot establish a 180-second completion bound or rewrite the first timeout.",
+        "A successful read-only reopened-record read is not by itself the remaining exact equality assertion.",
+        "One eight-row CSV representation is shared across 100 independent keys/destinations."
+      ],
+      "open_scopes": [],
+      "retained_limitation_roles": [
+        "large-delivery-180s"
+      ],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B13": {
+      "artifacts": [
+        "storage-boundaries"
+      ],
+      "claim": "All ten controlled real-owner storage boundaries produced their exact refusal/rollback, retained the canonical pending obligation and released ephemeral reservations; separately named controls succeeded.",
+      "limitations": [
+        "One measured witness per boundary; no median, percentile or throughput claim.",
+        "Limits are explicitly injected inside the genuine owner call after normal Action admission.",
+        "Physical reserve floors and the after-staging ENOSPC-like error are controlled injections; the disk is not filled.",
+        "The ledger page allocation, SQLite file sizes, WAL/SHM and immutable-object bytes are reported separately.",
+        "A pending real delivery is preserved; finite service settlement under full capacity remains a separate frozen shared-owner witness."
+      ],
+      "open_scopes": [],
+      "retained_limitation_roles": [],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B14": {
+      "artifacts": [
+        "product-core.recovery-pending-delivery.current"
+      ],
+      "claim": "Five measured real recovery packages export, verify and restore an exact one-edition/one-transition history with one pending delivery and no fabricated delivery outcome.",
+      "limitations": [
+        "One warmup plus five measured samples; the observed package is about 1.18 MB.",
+        "The criterion supplies no mandatory 1,000-edition recovery size; larger histories and native scientific-package performance remain outside this finite result.",
+        "This is successful finite closure verification, not recovery-boundary exhaustion or acceptance of a flagged cost."
+      ],
+      "open_scopes": [],
+      "retained_limitation_roles": [],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    },
+    "PL-B15": {
+      "artifacts": [
+        "real-input-scale"
+      ],
+      "claim": "Real archive and opt-in SORS input qualification remains separate from controlled shapes and is open where the original inputs were unavailable.",
+      "limitations": [
+        "Passing synthetic/native type fixtures or count-shaped benchmarks does not replace publisher provenance, scientific outcomes or missing real inputs."
+      ],
+      "open_scopes": [
+        "No source-bound real-input scale artifact exists for the unavailable original archive/SORS scope.",
+        "The seven observed opt-in SORS test skips remain unexecuted tests."
+      ],
+      "retained_limitation_roles": [],
+      "review_artifact": {
+        "path": "scale-binding-review.json",
+        "sha256": "ab0ce717ddd6036d22620d664df82c074e8c08447c538528ace9e412f69febf4"
+      },
+      "reviewed": true
+    }
+  },
+  "schema": "stratbox.wave-v-manifest-review-decisions/1",
+  "scope_resolutions": [
+    {
+      "artifacts": [
+        "installed-release"
+      ],
+      "nodes": [],
+      "open_scope": "Final frozen installed-distribution metadata import must be linked from the separate release-gate capture. The inspected earlier installed wheel/sdist gate passed at e5f46434; it does not establish execution at the final b5e30a54 freeze.",
+      "reason": "The owner explicitly requires the final installed capture. The actual release gate runs wheel and sdist metadata imports and reports exact before/after source digests; only a verified final passed release discharges this execution gap.",
+      "requirement": "PL-I03",
+      "reviewed": true
+    },
+    {
+      "artifacts": [
+        "migration",
+        "baseline-reconciliation",
+        "prepared-plans",
+        "installed-examples"
+      ],
+      "nodes": [],
+      "open_scope": "Bind final source-matched migration, baseline-reconciliation, prepared-plan comparison and installed-example artifacts.",
+      "reason": "This owner scope is the missing binding of four named native reports. All four must independently verify against the exact final source and report passed before the scope is removed.",
+      "requirement": "PL-I27",
+      "reviewed": true
+    },
+    {
+      "artifacts": [
+        "migration",
+        "baseline-reconciliation",
+        "prepared-plans",
+        "installed-examples"
+      ],
+      "nodes": [],
+      "open_scope": "Bind final source-matched migration, baseline-reconciliation, prepared-plan comparison and installed-example artifacts.",
+      "reason": "This owner scope is the missing binding of four named native reports. All four must independently verify against the exact final source and report passed before the scope is removed.",
+      "requirement": "PL-Q69",
+      "reviewed": true
+    },
+    {
+      "artifacts": [
+        "inventory",
+        "migration"
+      ],
+      "nodes": [
+        "tests/architecture_target/test_final_owners.py::test_retired_runtime_owners_are_removed"
+      ],
+      "open_scope": "No compatibility-alias inventory claim is made here; parent migration/static gate owns that repository-wide check.",
+      "reason": "The storage fragment delegates repository-wide alias/caller inventory to the migration and static owners. The exact final full inventory and migration report provide that complementary check; the storage epoch refusal nodes remain mandatory.",
+      "requirement": "PL-I26",
+      "reviewed": true
+    },
+    {
+      "artifacts": [
+        "inventory",
+        "migration"
+      ],
+      "nodes": [
+        "tests/architecture_target/test_final_owners.py::test_retired_runtime_owners_are_removed"
+      ],
+      "open_scope": "No compatibility-alias inventory claim is made here; parent migration/static gate owns that repository-wide check.",
+      "reason": "The storage fragment delegates repository-wide alias/caller inventory to the migration and static owners. The exact final full inventory and migration report provide that complementary check; the storage epoch refusal nodes remain mandatory.",
+      "requirement": "PL-Q68",
+      "reviewed": true
+    },
+    {
+      "artifacts": [],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_commit_boundaries.py::test_science_invalidated_after_effect_preflight_is_refused_by_actual_commit",
+        "tests/core_target/test_binding_admission.py::test_resolved_destination_is_checked_even_after_preflight",
+        "tests/core_target/test_binding_admission.py::test_provider_changed_while_guard_runs_is_rejected_atomically",
+        "tests/core_target/test_binding_admission.py::test_dynamic_effect_observes_instance_binding_and_late_provider_refinement",
+        "tests/core_target/test_product_provider_grants.py::test_product_transition_grant_cannot_mutate_another_exact_edition"
+      ],
+      "open_scope": "Dynamic graph provider-scope substitution requires separate runtime owner evidence.",
+      "reason": "Manual review of the common admission tests confirms refusal of changed provider/destination bindings and exact dynamic member/effect refinement. The product-specific grant test binds the same admission owner to the exact edition, while actual product commit rechecks changed science. These complement the storage-owned transaction assertion without another authority owner.",
+      "requirement": "PL-Q42",
+      "reviewed": true
+    },
+    {
+      "artifacts": [
+        "delivery-pages"
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_correction.py::test_actual_scientific_successor_impacts_and_replaces_exact_edition_without_resending"
+      ],
+      "open_scope": "Delivery-page and impact scan/depth/horizon boundary combinations need additional runtime/SDK traceability.",
+      "reason": "Manual review links the native source-bound SDK probe to the literal bounded-read criterion: two real managed publications and five actual file deliveries establish three exact fixed-cut pages, later-write isolation, edition filtering, cursor tamper/filter refusal, byte/scan bounds, unchanged full canonical usage/cut, and safe machine projections. The actual scientific-successor product fixture independently covers impact node/edge/depth/byte bounds and exact immutable-cut continuation. A Cartesian repetition of all retained-horizon combinations for every read family is not specified; the reviewed common lifecycle owner witnesses preserve their narrower scope.",
+      "requirement": "PL-Q64",
+      "reviewed": true
+    },
+    {
+      "artifacts": [
+        "delivery-pages"
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_correction.py::test_actual_scientific_successor_impacts_and_replaces_exact_edition_without_resending"
+      ],
+      "open_scope": "Delivery-page and impact scan/depth/horizon boundary combinations need additional runtime/SDK traceability.",
+      "reason": "Manual review links the native source-bound SDK probe to the literal bounded-read criterion: two real managed publications and five actual file deliveries establish three exact fixed-cut pages, later-write isolation, edition filtering, cursor tamper/filter refusal, byte/scan bounds, unchanged full canonical usage/cut, and safe machine projections. The actual scientific-successor product fixture independently covers impact node/edge/depth/byte bounds and exact immutable-cut continuation. A Cartesian repetition of all retained-horizon combinations for every read family is not specified; the reviewed common lifecycle owner witnesses preserve their narrower scope.",
+      "requirement": "PL-I29",
+      "reviewed": true
+    },
+    {
+      "artifacts": [
+        "product-quotas"
+      ],
+      "nodes": [
+        "tests/core_target/test_runtime_evidence_reservations.py::test_existing_effect_uses_finite_settlement_pool_when_ordinary_journal_is_full",
+        "tests/core_target/products/test_publication_ledger.py::test_transaction_failure_leaves_no_pointer_history_root_or_usage_prefix",
+        "tests/integration/standard_routes/test_product_fault_completion.py::test_projection_quota_rolls_back_its_cursor_while_pending_delivery_remains_canonical"
+      ],
+      "open_scope": "Every new product reservation dimension is implemented; exhaustive per-dimension real delivery quota injections are not linked here.",
+      "reason": "The native frozen-source probe configures each of the five actual product row ceilings independently at one. Real Actions accept the boundary row and refuse the next with exact evidence.capacity_exhausted, unchanged complete canonical SQLite state and closed transactions. It also proves released ephemeral work/service reservations, actual bounded orphan collection, exact historical replay at capacity, preserved slot tombstones, and the pending intent/root plus real physical member proof when a second outcome cannot fit. The common finite service settlement, transaction rollback and source projection tests independently bind the existing shared dimensions; no Cartesian quota matrix or scale measurement is inferred.",
+      "requirement": "PL-Q65",
+      "reviewed": true
+    },
+    {
+      "artifacts": [
+        "product-quotas"
+      ],
+      "nodes": [
+        "tests/core_target/test_runtime_evidence_reservations.py::test_existing_effect_uses_finite_settlement_pool_when_ordinary_journal_is_full",
+        "tests/core_target/products/test_publication_ledger.py::test_transaction_failure_leaves_no_pointer_history_root_or_usage_prefix",
+        "tests/integration/standard_routes/test_product_fault_completion.py::test_projection_quota_rolls_back_its_cursor_while_pending_delivery_remains_canonical"
+      ],
+      "open_scope": "Every new product reservation dimension is implemented; exhaustive per-dimension real delivery quota injections are not linked here.",
+      "reason": "The native frozen-source probe configures each of the five actual product row ceilings independently at one. Real Actions accept the boundary row and refuse the next with exact evidence.capacity_exhausted, unchanged complete canonical SQLite state and closed transactions. It also proves released ephemeral work/service reservations, actual bounded orphan collection, exact historical replay at capacity, preserved slot tombstones, and the pending intent/root plus real physical member proof when a second outcome cannot fit. The common finite service settlement, transaction rollback and source projection tests independently bind the existing shared dimensions; no Cartesian quota matrix or scale measurement is inferred.",
+      "requirement": "PL-I23",
+      "reviewed": true
+    },
+    {
+      "artifacts": [
+        "product-membership-scope",
+        "product-core.managed-member-1.current",
+        "product-core.managed-members-10.current",
+        "product-scale.managed-members-100.current"
+      ],
+      "nodes": [],
+      "open_scope": "No large-member product-specific row-growth/performance measurement is claimed by this fragment; parent scale evidence must supply it.",
+      "reason": "The independently reviewed native membership scope binds actual 1/10/100 completion, the 1,000-member binding/assembly prefix and exact 1,000/10,000 budget refusals, unchanged defaults and observed affine metadata counters. Existing final functional nodes retain root/projection integrity coverage. No missing suffix, universal scaling, large cold recovery or cost acceptance is inferred.",
+      "requirement": "PL-Q61",
+      "reviewed": true
+    },
+    {
+      "artifacts": [
+        "product-membership-scope",
+        "product-core.managed-member-1.current",
+        "product-core.managed-members-10.current",
+        "product-scale.managed-members-100.current"
+      ],
+      "nodes": [],
+      "open_scope": "No large-member product-specific row-growth/performance measurement is claimed by this fragment; parent scale evidence must supply it.",
+      "reason": "The independently reviewed native membership scope binds actual 1/10/100 completion, the 1,000-member binding/assembly prefix and exact 1,000/10,000 budget refusals, unchanged defaults and observed affine metadata counters. Existing final functional nodes retain root/projection integrity coverage. No missing suffix, universal scaling, large cold recovery or cost acceptance is inferred.",
+      "requirement": "PL-I22",
+      "reviewed": true
+    }
+  ],
+  "supplemental_bindings": {
+    "PL-I23": {
+      "artifacts": [
+        "product-quotas"
+      ],
+      "nodes": [],
+      "reason": "All five newly named canonical product row quotas are now directly witnessed by an actual source-bound native Action probe. Common proof/object/physical-space ceilings keep their separate existing witnesses.",
+      "reviewed": true
+    },
+    "PL-I29": {
+      "artifacts": [
+        "delivery-pages"
+      ],
+      "nodes": [],
+      "reason": "The same native functional probe verifies read-only bounded SDK pages and safe machine projection, with literal pass status and exact source/build bindings.",
+      "reviewed": true
+    },
+    "PL-I30": {
+      "artifacts": [
+        "source-freeze",
+        "final-source-and-docs"
+      ],
+      "nodes": [],
+      "reason": "The final report uses the exact preserved target source manifest and distinguishes its identity evidence from functional, scale and cost decisions.",
+      "reviewed": true
+    },
+    "PL-Q64": {
+      "artifacts": [
+        "delivery-pages"
+      ],
+      "nodes": [],
+      "reason": "The native functional probe closes the previously absent nonempty delivery-list witness on the frozen source. It is separate from the collected pytest set.",
+      "reviewed": true
+    },
+    "PL-Q65": {
+      "artifacts": [
+        "product-quotas"
+      ],
+      "nodes": [],
+      "reason": "All five newly named canonical product row quotas are now directly witnessed by an actual source-bound native Action probe. Common proof/object/physical-space ceilings keep their separate existing witnesses.",
+      "reviewed": true
+    },
+    "PL-Q71": {
+      "artifacts": [
+        "source-freeze"
+      ],
+      "nodes": [],
+      "reason": "The native target source freeze preserves all 1789 source manifest files, exact specification, commit/tree and full build identity; regression and installed-release reports independently establish execution.",
+      "reviewed": true
+    }
+  },
+  "test_source_reviews": {}
+}

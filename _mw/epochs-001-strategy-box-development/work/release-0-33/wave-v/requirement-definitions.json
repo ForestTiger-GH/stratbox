@@ -1,0 +1,1287 @@
+{
+  "counts": {
+    "fault_injections": 28,
+    "functional_criteria": 72,
+    "invariants": 30,
+    "load_cases": 15,
+    "stages": 14,
+    "total": 159
+  },
+  "review_scope": "All 159 requirement, criterion and supplied stage-link cells were reviewed. English cells are preserved exactly; the six mixed-language cells are translated into English without adding an execution or completion claim. Each original requirement and criterion cell is bound by its UTF-8 SHA-256 digest. Empty stage links mean that the source row supplied no stage-link cell.",
+  "reviewed": true,
+  "rows": {
+    "FI01": {
+      "criterion": "No false confirmed immutable ref; staged orphan handled.",
+      "criterion_original_text_sha256": "c0729703b5cae9fa272044c3f000e0aa7a7d56af28740182135105d975de42d5",
+      "requirement": "Staged representation bytes interrupted before retained commit",
+      "requirement_original_text_sha256": "2e9e8bbe8de679eb9d272cc0dbb5c0835b64531cd837163bfa67132678d14c7d",
+      "stage_links": []
+    },
+    "FI02": {
+      "criterion": "Physical effect truth remains; no false accepted member/edition; reconcile/reuse requires proof.",
+      "criterion_original_text_sha256": "9100025275ee6ef64f678c9ba4aba66fb65f3d79ecce280360502f23f3a737cd",
+      "requirement": "Physical retention succeeds, logical binding/acceptance fails",
+      "requirement_original_text_sha256": "387ec025c3a563d15d99256328870e326b3f4db0c96e39597e95afa6f7be9025",
+      "stage_links": []
+    },
+    "FI03": {
+      "criterion": "Candidate assessment partial/unknown; strict publish never reaches effect.",
+      "criterion_original_text_sha256": "60a1930f8e9b7201c5b17d5f3e3b2f2ea62cc9982bf6063468f5fb5bdc311804",
+      "requirement": "Candidate missing required member",
+      "requirement_original_text_sha256": "d1cadf80592266c88e6d16c8359c34344d5fad43903c16153f1224af08131f8d",
+      "stage_links": []
+    },
+    "FI04": {
+      "criterion": "Actual acceptance/commit refuses; no pointer.",
+      "criterion_original_text_sha256": "40d67cc5f03ef8ea2ce7f0d18b41673f9e05cf7911ba75d1cbd420f371e1979f",
+      "requirement": "Qualification changed after plan/preflight",
+      "requirement_original_text_sha256": "67d780ced4b115e4ae5f0567f7106538584415ff3bb5c1b4b8b665d16d01b5c5",
+      "stage_links": []
+    },
+    "FI05": {
+      "criterion": "All canonical rows/roots/usage rollback; no accepted prefix.",
+      "criterion_original_text_sha256": "42fcfe57a14a6d2b26280f2896f58c17b8a07822dbdfc73b553da5257100116f",
+      "requirement": "Edition acceptance transaction fails after attempted first index/edge",
+      "requirement_original_text_sha256": "e7b382116b0d7e8addfeea1f47b0064ba7838b253fd02b1e5ace8cb5bca7d429",
+      "stage_links": []
+    },
+    "FI06": {
+      "criterion": "Pending effect, no proven publish; exact reconcile before retry.",
+      "criterion_original_text_sha256": "80157bddfe1b62467f26e7c65122fa85051d8e88d70abc459300c34c82d550b5",
+      "requirement": "Publication intent saved, process stops before transaction",
+      "requirement_original_text_sha256": "067507f49456770f7d64165c8043e1b17076abed90209f20b2602497d39a57f1",
+      "stage_links": []
+    },
+    "FI07": {
+      "criterion": "Rollback pointer, transition, relation, roots, counters and fact.",
+      "criterion_original_text_sha256": "fb34561bf49ddf390c1f19d969d9a65537c69e943a0f264cc23d540cca10e275",
+      "requirement": "Canonical publication transaction fails after pointer/update before fact",
+      "requirement_original_text_sha256": "af68deed6858cd12691c603d5715c488cd84a50fa804360189fcb601fd582843",
+      "stage_links": []
+    },
+    "FI08": {
+      "criterion": "Exact transition exists; reconcile confirms same occurrence; generation unchanged on replay.",
+      "criterion_original_text_sha256": "e31802e196e80ca8137c35fbe11e422897b2e9b1eb26050ce9acee00e261af66",
+      "requirement": "Canonical transaction commits, ack lost",
+      "requirement_original_text_sha256": "61ac35c0a89edb52f57dbb8f77bef231136bc47b45ad0a5e84c6ba42e4aef040",
+      "stage_links": []
+    },
+    "FI09": {
+      "criterion": "Publication proof/history preserved; Run outcome separate, no re-publish.",
+      "criterion_original_text_sha256": "77ad5882018f7fafc1c9c88f12827465a985cbc35e7ebf488b7d372c3e706188",
+      "requirement": "Receipt output acceptance fails after canonical publication",
+      "requirement_original_text_sha256": "7631892ce93e930a84bad061552d5c9844449b7e19588cfd4b8fa7971b1e2eaf",
+      "stage_links": []
+    },
+    "FI10": {
+      "criterion": "One valid CAS, others typed conflicts; no fork/ABA.",
+      "criterion_original_text_sha256": "78aa06c26a279ba06dc9b6e14dfa8a80989bb5501e4f8edb20eea48da6cb1ef3",
+      "requirement": "Competing same-slot publish/replace/withdraw",
+      "requirement_original_text_sha256": "d1ffe1e9f632b5a9dc697ba1029d83d288a3578524864984cd60c3f36ec2576b",
+      "stage_links": []
+    },
+    "FI11": {
+      "criterion": "Before: no commit; after confirmed: preserves fact, later steps can cancel.",
+      "criterion_original_text_sha256": "df45dd80ad143c40fd46d25e6aeee26c373ae51648b307d9b0024a3c65f78d35",
+      "requirement": "Cancellation before vs after publication reservation",
+      "requirement_original_text_sha256": "d668302936dedfa99246ba0d3451ec4eb0451b3491f3f12424ea93ff92c4b72c",
+      "stage_links": []
+    },
+    "FI12": {
+      "criterion": "Historical state remains; availability observation changed/missing; strict delivery refuses until explicit repair.",
+      "criterion_original_text_sha256": "cfa2a13ea364ad4ccc02cb92ef3c8cec288a3472e7c91b193f402197c354ccac",
+      "requirement": "File deleted/modified externally after publication",
+      "requirement_original_text_sha256": "d04b6d242007db895df063077881a16a52f864089b6ad6b2b95f5213113de528",
+      "stage_links": []
+    },
+    "FI13": {
+      "criterion": "Conditional provider refuses; no blind overwrite.",
+      "criterion_original_text_sha256": "7d36774d0ebbafaed9b045b8e24450be534e22381ef1dab629bfa4ec0fe5bb3a",
+      "requirement": "Materialization target changes before write",
+      "requirement_original_text_sha256": "e552ddac4061c1e4e574eefbccbaa79ded18b5c9f4ead6eb34fee93497fd2b0d",
+      "stage_links": []
+    },
+    "FI14": {
+      "criterion": "Exact effect reconcile; no unsafe repeat.",
+      "criterion_original_text_sha256": "8e5e09198c3d0afb5086e6cb7ec2acc8131fb2a8a6302e84ec8bac3627e2b0ee",
+      "requirement": "File write succeeded, delivery acknowledgement lost",
+      "requirement_original_text_sha256": "be1b6f6de79a218efb56d743092320941fe34743595013002f9772d30ebfd118",
+      "stage_links": []
+    },
+    "FI15": {
+      "criterion": "First confirmed receipt preserved; aggregate partial/unknown; no false full marker.",
+      "criterion_original_text_sha256": "910e100511da8ebdc60075a4d3f1c09fc61708d00d8f8ed4322194e98838446f",
+      "requirement": "Second required member of multi-delivery fails",
+      "requirement_original_text_sha256": "07d82d7c9bb386dd3bcd3ed4441a01cd22097aa2604198f52cae7ee289fc2134",
+      "stage_links": []
+    },
+    "FI16": {
+      "criterion": "Logical publication confirmed; physical marker/aggregate obligation incomplete.",
+      "criterion_original_text_sha256": "3e9ad3a2c99cf61541c79943d359a34881c092f4388844c0bab55d2659d93119",
+      "requirement": "Marker write fails after all copies",
+      "requirement_original_text_sha256": "8672613958cdabcc1398a7fa8d0c1aef86d7af4a5c3d01bc1a4b66bb583b32de",
+      "stage_links": []
+    },
+    "FI17": {
+      "criterion": "Factual prefix preserved; further current-purpose sends gated.",
+      "criterion_original_text_sha256": "d71115eb1eedd01092d56cd42b6e766dc892bbe58e5fcd4db82596f0dba3ed1e",
+      "requirement": "Product becomes withdrawn while member effects in progress",
+      "requirement_original_text_sha256": "39dae5d38e4ff45a3f49f50989b5cf7b548102bd4c80f0e03d1ca9ef29e335c9",
+      "stage_links": []
+    },
+    "FI18": {
+      "criterion": "Projection transaction rollback/cursor unchanged, canonical pending obligation preserved.",
+      "criterion_original_text_sha256": "dd552f13db5212778eaa520cb5719e0f5160dfeae8c8837c83f3f5f0b485b4de",
+      "requirement": "Source/product projection capacity exhausted",
+      "requirement_original_text_sha256": "2a0ad885339a7e33873e29dd5c2437962c4bc35ac545ee3299103b189e386ebd",
+      "stage_links": []
+    },
+    "FI19": {
+      "criterion": "No unproved canonical publish; emergency diagnostic and known effect refs.",
+      "criterion_original_text_sha256": "ff16c6d1406cae468ea3af1be0af3535b2a2e5cfbcb0087f49a2b0a61d40db18",
+      "requirement": "Required journal unavailable",
+      "requirement_original_text_sha256": "63c7ba2616cbcef3ea8924f8f7cf0c244bd2ca32b31cdb1e1ebf9b100dd17012",
+      "stage_links": []
+    },
+    "FI20": {
+      "criterion": "No coordinator blocking; committed product truth unchanged.",
+      "criterion_original_text_sha256": "970c5eac7ec2a13bc177d54a78b4fe2a4faa3ffc6d7265e8f1a94b82c70e1764",
+      "requirement": "Slow or crashing observer/notification channel",
+      "requirement_original_text_sha256": "f7757f12f72a41caaf9cc4ad4ddc6f161e6e183d28c5c4de0a01f8e0c4423314",
+      "stage_links": []
+    },
+    "FI21": {
+      "criterion": "Semantic validator refuses; no writable restore.",
+      "criterion_original_text_sha256": "ef2487b8b3c34fca4c1a4f4c432d1cbb87605a0f577430afeaf860b2a6c69766",
+      "requirement": "Corrupt product index or pointer in recovery package, hashes recomputed",
+      "requirement_original_text_sha256": "8ad6e4845e5c66f87603378d3d0dbde3c1021e1b7e968ac8b5df3d68b5b1cb3d",
+      "stage_links": []
+    },
+    "FI22": {
+      "criterion": "Integrity/recovery/strict reliance refuses; no same-body substitute.",
+      "criterion_original_text_sha256": "2e5977527662d6a9f56363acc1668cd676fbb63fec12fd455fdaf74a867a871a",
+      "requirement": "Missing/corrupt manifest/member proof, wrong realm or scope",
+      "requirement_original_text_sha256": "da7e86de67ad622bfcb751d55973c84efec185b7f6a202b7dcb2f5d03e7bb736",
+      "stage_links": []
+    },
+    "FI23": {
+      "criterion": "Exact final pointer/history, pending obligations and retirement match; no repeated effects.",
+      "criterion_original_text_sha256": "627e9aa0722f849862100aec408b32cae7854b5a9300de1dde4f2bfce891a701",
+      "requirement": "Restore checkpoint then replay suffix with replace/withdraw/delivery",
+      "requirement_original_text_sha256": "5fa8cfd72bc081c9c67bf8a600cbd70cc03855d2e6bc15bdfe51da40cf93b0ba",
+      "stage_links": []
+    },
+    "FI24": {
+      "criterion": "Fencing/lease refusal; no dual canonical writer.",
+      "criterion_original_text_sha256": "f8d5c152960a05e6ed0377d738eb6f2132b9e85e3895eb90c007b0cd8768c79a",
+      "requirement": "Attempt second writable owner during restore",
+      "requirement_original_text_sha256": "ee0e8bfeeb9c795b9bfa565fa67c39477ac663b2ca8daa2355fb593b457fe952",
+      "stage_links": []
+    },
+    "FI25": {
+      "criterion": "Explicit incomplete/continuation; no false complete/usable.",
+      "criterion_original_text_sha256": "88572d0ca8c75e71b7704b3239c71a860af41ad6d0d8979b25698af9ffcd7c20",
+      "requirement": "Limit exhausted during impact/manifest/proof read",
+      "requirement_original_text_sha256": "af1b4c721fcbd784a9e1c1456b32ad9de1f9c24e544b1b0a9dc723833692abed",
+      "stage_links": []
+    },
+    "FI26": {
+      "criterion": "Refused; protected closure remains.",
+      "criterion_original_text_sha256": "d1810058b1c683a759556cc14193c6333ff454663eb28e26bd458907b0097b45",
+      "requirement": "Product retirement while active pointer/downstream/pending intent",
+      "requirement_original_text_sha256": "bd7b15f4cfcae6c179c8a7cb78a5af1a5a84127dee69955d778118213c3d84a7",
+      "stage_links": []
+    },
+    "FI27": {
+      "criterion": "Refused before any physical mutation, old bytes/checksum unchanged.",
+      "criterion_original_text_sha256": "553c4de8ba08c80eb36c33232aa9389cd698fb7b9db170c264d0d4c1648b1c3d",
+      "requirement": "Old epoch opened by new package",
+      "requirement_original_text_sha256": "5fef15c7a17e306f2aa987704b6855b7b6653798f3ad8125c979ac98dcac7bb0",
+      "stage_links": []
+    },
+    "FI28": {
+      "criterion": "Reserved event/type refusal; pointer and authority unchanged.",
+      "criterion_original_text_sha256": "0956c096f051601b5d795790c8506085c655edfe944baae89a61b4cb9c1c7241",
+      "requirement": "Caller tries generic append forged product publication",
+      "requirement_original_text_sha256": "c3147a3307f4e51cdbf1c4df819f45953b4bf946867d58deeac33379a7693a37",
+      "stage_links": []
+    },
+    "PL-B01": {
+      "criterion": "Comparable small analytical/retain route, no unnecessary product overhead.",
+      "criterion_original_text_sha256": "046ad42c0771f83cb92ce706ab8419ca623cc6e74cf7601d88004f93aa9f7a4b",
+      "requirement": "Existing W01-small",
+      "requirement_original_text_sha256": "0d7e4c7d4211b241a6e8eea18537dc5193f9802a402de2d19ee187ca5f563cb6",
+      "stage_links": []
+    },
+    "PL-B02": {
+      "criterion": "Preserve previous exact workload identity scope, track five resource metrics, review open flags.",
+      "criterion_original_text_sha256": "48216782f44d226e71729d80eea7d18d3c0a989d4723ea9a9d837fba1e8b88ba",
+      "requirement": "Existing W02-ports-3 and W03-sources-50",
+      "requirement_original_text_sha256": "18819c82629ce4fd88420fb4b4d1dfc3635559681b3ee49a4c4180df3c8653c4",
+      "stage_links": []
+    },
+    "PL-B03": {
+      "criterion": "Formation, render XLSX, retention and optional managed build; journal fact bounded, full proof available.",
+      "criterion_original_text_sha256": "5aee8d3bf5d0b66a3649f14f0a4a3f8745b457bad366f22b50afc408c1e5be3e",
+      "requirement": "15,000 and 100,000 observations (KEP2 shape)",
+      "requirement_original_text_sha256": "4151fb36be332781c70cb74764a1195e712fb4e6a0b24008c60748ae9a44ad01",
+      "stage_links": []
+    },
+    "PL-B04": {
+      "criterion": "Track logical rows, proof object bytes, source/product links, physical ledger/WAL; no full source use vector repeated in each row.",
+      "criterion_original_text_sha256": "e47d7f87916199c8e826cca1377b2d47916490ea53804329abe5b0ba35b46639",
+      "requirement": "1/10/50/100/1,000/4,000 source uses",
+      "requirement_original_text_sha256": "78876183048e6e690f33197d0891c6b6429108401bef42a2bd8be33aaf032d14",
+      "stage_links": []
+    },
+    "PL-B05": {
+      "criterion": "Assemble/qualify/seal, independent expectation and typed refusal when budget exhausted; linear or bounded non-quadratic metadata growth.",
+      "criterion_original_text_sha256": "21f64bbc2ac1870d1b0fbffb3b3b445ae8b5bd1724d1c67012738d5c7e3ad7b0",
+      "requirement": "Product membership 1/10/100/1,000/10,000 (within admitted limits)",
+      "requirement_original_text_sha256": "07bd0bf45f65e989c37b958fd12790957fe5921e16b155d76cc4162c3a48f13f",
+      "stage_links": []
+    },
+    "PL-B06": {
+      "criterion": "Pointer CAS, history paging, normalized index, retirement and root growth; no full history copied each transition.",
+      "criterion_original_text_sha256": "5a08aa1bf3ed2cd5e3a6a3a0243aeec6cdcf207c22f86901a54cd0323212ea63",
+      "requirement": "10/100/1,000 editions of one or distinct slots",
+      "requirement_original_text_sha256": "9ef35545041ede018a4acdcaf0ab6e84324e02b8318cc80cb0085683e856a52a",
+      "stage_links": []
+    },
+    "PL-B07": {
+      "criterion": "Parallel independent work, reused physical acquisitions, exact member coverage; not claimed real publisher input.",
+      "criterion_original_text_sha256": "39ac9130cb5334f4a7027308f6a529cc0d0920454496bb0b3f4159924e0f47c3",
+      "requirement": "58/93/197-member finite refresh shape",
+      "requirement_original_text_sha256": "e90ba26be108b80bf979bc8e782ef53454684048f82c30a6eabcefb35e3c3358",
+      "stage_links": []
+    },
+    "PL-B08": {
+      "criterion": "Bytes/copies/effects, marker and actual readback, no repeated full content serialization.",
+      "criterion_original_text_sha256": "ac0c1ac4057958559c3a279ae2a8ee8a011a22843b53f14b5dfa5d7306d18b1c",
+      "requirement": "15k XLSX and multi-member archive local delivery",
+      "requirement_original_text_sha256": "6df4ddbf63fa9ab53fdafa42aa1f282d0bbbdc4d2b720a73a40ad36755a2f219",
+      "stage_links": []
+    },
+    "PL-B09": {
+      "criterion": "Bounded incomplete/continuation, exact scope and no false full traversal.",
+      "criterion_original_text_sha256": "236bb447c0b7182142a410695e697c3a0e45edb30e3e8195622943aead231781",
+      "requirement": "10,000 fanout / depth up to 1,000 impact within existing budget",
+      "requirement_original_text_sha256": "436a0d251fefca9ba18e70baa230f8cc29a1c4eb7e1f7775ad9287e6ef1add46",
+      "stage_links": []
+    },
+    "PL-B10": {
+      "criterion": "Correct CAS, bounded wait/lock time, no serialized external I/O under writer lock.",
+      "criterion_original_text_sha256": "5d11277bead9253abd1876c6bf3f0a78d3814758a3c72fcff3284794abb78d89",
+      "requirement": "Concurrent same-slot and independent-slot publish",
+      "requirement_original_text_sha256": "536a43719de399c4c49bdcadaf2811b21f843e76e8768b759a700d32dfcf177b",
+      "stage_links": []
+    },
+    "PL-B11": {
+      "criterion": "Stable service reserves, protected active roots, historical limits explicit, no silent retirement.",
+      "criterion_original_text_sha256": "bef740a49c1b184fefdfbc2ca8a87f3e282c3c65223b62e9e21c0d378ab2afa0",
+      "requirement": "120 lifecycle cycles with retention and reopen",
+      "requirement_original_text_sha256": "94f1a61ff0ac21bc1ebb8ae12a19d1be725092d2ed3d5968f9040d4f931a3a4a",
+      "stage_links": []
+    },
+    "PL-B12": {
+      "criterion": "Durable pending state, exact reconciliation, bounded result/diagnostic projection.",
+      "criterion_original_text_sha256": "7dcc1eac51ff5638b06d9f23b5ed902cd9c50b4bd55599fe0513169811abeb07",
+      "requirement": "Large delivery plan with partial/unknown member effects",
+      "requirement_original_text_sha256": "88b1f7337272536309388da5eb5f8f1c31e0f6883b4653f1087bacf7b459ef28",
+      "stage_links": []
+    },
+    "PL-B13": {
+      "criterion": "Atomic refusal/rollback, canonical obligation retained, report logical and physical WAL separately.",
+      "criterion_original_text_sha256": "12d91917e78c7387919d10a0fb19dc38e89e3e79fbcb619c3f6c11fc2f720469",
+      "requirement": "Quota boundary (records/bytes/proofs/objects/physical free space)",
+      "requirement_original_text_sha256": "a89a0d6e0712885952daa59bc691410bd425d3e96551a3eeb09b3d32dc058434",
+      "stage_links": []
+    },
+    "PL-B14": {
+      "criterion": "Export/verify/restore time, bounded package size/closure, exact consistency and source version.",
+      "criterion_original_text_sha256": "49cd5691efdd342c6abff28ed043f8a0132746d7b75d3636aa78d363a75036f5",
+      "requirement": "Recovery package with editions/history/pending deliveries",
+      "requirement_original_text_sha256": "62c784d94ef01b4a73313ca39ecf7b18905c4e8ed4c4de30bc4a8b46f11c7487",
+      "stage_links": []
+    },
+    "PL-B15": {
+      "criterion": "Separately measured real-input scope, scientific outcomes, exact publisher provenance; no synthetic substitution.",
+      "criterion_original_text_sha256": "a9ff2695f27b621a971765958910d3130a9aa62b4fe370066d126b49785b46e1",
+      "requirement": "Actual real archives and optional SORS fixtures when available",
+      "requirement_original_text_sha256": "287379033e99e7c01386ab103ea56ef10116a93faf63a7155f87245c024d779b",
+      "stage_links": []
+    },
+    "PL-I01": {
+      "criterion": "Architecture/import gate; no new scheduler/parallel runtime.",
+      "criterion_original_text_sha256": "a3490a79b18189b92efa236efe5cb1c668d863e57dac48bc5bf2fd4eeff321a1",
+      "requirement": "Five package owners and one executor.",
+      "requirement_original_text_sha256": "49f8443c0466555cc3c0eddbb7478ed48ec565fbead348939c184197d278edd3",
+      "stage_links": []
+    },
+    "PL-I02": {
+      "criterion": "Catalog inventory, target resolution/overlay tests.",
+      "criterion_original_text_sha256": "9a7f4bf1c66283c6ff0540734f4547d081c98e854d8cb83a2d5e9156973957d0",
+      "requirement": "One immutable domain/catalog snapshot; no second product definition registry.",
+      "requirement_original_text_sha256": "72be4ef3ac6265675cd69eb05e20d3016470d89fa208d65fbe0ffcfd5900e096",
+      "stage_links": []
+    },
+    "PL-I03": {
+      "criterion": "Static absolute/relative/local/dynamic imports, metadata-only installed import.",
+      "criterion_original_text_sha256": "3343bdf34874d85a0d018b0231266f241d005b0836f234da1f3cd5fdc7920da4",
+      "requirement": "Pure shared contracts are independent of core/domain implementations.",
+      "requirement_original_text_sha256": "936d63150b9da340d1c4af3c8d861b570f53af3d1faa1d1af02ed6852fca08bf",
+      "stage_links": []
+    },
+    "PL-I04": {
+      "criterion": "Actual SDK routes and journal counts.",
+      "criterion_original_text_sha256": "1c773f0d2ccd4ee61e0192b526c5379c403ab520630aaae4b30afd8ebc6c201a",
+      "requirement": "Every product has an explicit mode; one-shot work creates no managed edition.",
+      "requirement_original_text_sha256": "f06a661cf9c2562951f653c3523c9efeaf59dc4441fc90846289c960cc6b0a41",
+      "stage_links": []
+    },
+    "PL-I05": {
+      "criterion": "Identity tests, fixed/rolling scope matrix.",
+      "criterion_original_text_sha256": "79c29eea74f06c901e8066b6e49beecdbf28a80d0448f89f8f641460f5f425e8",
+      "requirement": "Product slot identity stable under new data, representation, destination, run; exact distinct scopes not conflated.",
+      "requirement_original_text_sha256": "57203aa49ab9d611dc40df43674dc4b82169259c7fe004722e2af41afc0e0b18",
+      "stage_links": []
+    },
+    "PL-I06": {
+      "criterion": "Graph fixture/assembly tests, failed/missing branches.",
+      "criterion_original_text_sha256": "f044e30b0ed3f5279de739b768f18549e5ca49fcc7e205dd216395c2510c1c32",
+      "requirement": "Expected membership independently declared before actual map outcomes.",
+      "requirement_original_text_sha256": "aefed082d78f2515a20a1d7015d814f377632846d682ce857c0fca2c90926986",
+      "stage_links": []
+    },
+    "PL-I07": {
+      "criterion": "Coverage negative matrix, strict product gate.",
+      "criterion_original_text_sha256": "7af9542e178712268e2daaf0fa695b503e3cd00d5c3616c321c325c481e7e543",
+      "requirement": "Unknown/open/incomplete ≠ known partial ≠ complete.",
+      "requirement_original_text_sha256": "b00283946dc967152e8e0c28c92c5e9ecb7adaff4d579da4a2ccfbb7f69ec978",
+      "stage_links": []
+    },
+    "PL-I08": {
+      "criterion": "Same-body different occurrence, forged/retired refs, revocation race.",
+      "criterion_original_text_sha256": "ca348ff627b33f767cf636eab9ade94d0c6bd70f1a0b07bb470afa1b5d4a91cb",
+      "requirement": "Claim authority bound to exact accepted use, producer, scope, rule and cut.",
+      "requirement_original_text_sha256": "17fc6adcf1182f8ba71debb606637b19755378461a364c6c8da84e26b88e22ea",
+      "stage_links": []
+    },
+    "PL-I09": {
+      "criterion": "Reuse E1 with U2 exact logical binding and negative test.",
+      "criterion_original_text_sha256": "b618f359e5c4913371f07bbb9524fcdb9957cb7c4ad5a23eea44ee350029a8d0",
+      "requirement": "Physical dedup does not transfer scientific provenance.",
+      "requirement_original_text_sha256": "7317961d701bfdc2ef199fa902dd3d6d7dc2542ff8920389ab0d98d30374c342",
+      "stage_links": []
+    },
+    "PL-I10": {
+      "criterion": "Actual seal/acceptance transaction and pointer read.",
+      "criterion_original_text_sha256": "3ddd25190d9dd4dd909e8089266fe0b43819322951f490c571fa4a175a0b5607",
+      "requirement": "Immutable edition body; accepted edition does not imply publish.",
+      "requirement_original_text_sha256": "b874d74289d868855b6adcec9c60ec84868bb08ea8c9c6e08b44318771cde7eb",
+      "stage_links": []
+    },
+    "PL-I11": {
+      "criterion": "Ledger vs mirror divergence tests, generic append refusal.",
+      "criterion_original_text_sha256": "6de723f118ae9d719566ef5df290935a5c4276fc81b8ea6e32a4c26469870635",
+      "requirement": "One canonical publication authority, external file no authority.",
+      "requirement_original_text_sha256": "9e4fbbba56ce701afb65e4af89cec88fb82745c7602829000bbc3b17344c6a2e",
+      "stage_links": []
+    },
+    "PL-I12": {
+      "criterion": "Transaction failure injection and integrity check.",
+      "criterion_original_text_sha256": "3ec6dc0ddbdbd3b9cc0645ebadee25c832555cd3043159af9c9a8575fbb3845e",
+      "requirement": "Publish transition atomic: history+pointer+relation+roots+fact+usage.",
+      "requirement_original_text_sha256": "e8026de14badf2852d3747a5ceb6c8e994c9861eb450b3ff4212d08803f77ae4",
+      "stage_links": []
+    },
+    "PL-I13": {
+      "criterion": "Concurrent and sequential race tests.",
+      "criterion_original_text_sha256": "606db3313e27ba724d9c4886483475929f6a578fc66c4350b40fd5a51c6e0609",
+      "requirement": "Exact CAS includes generation; stale token, ABA and cross-slot refused.",
+      "requirement_original_text_sha256": "2bc59f9d0586f6a6b10d5979cfdf0879a516f66754b9c6345208d2ecacffe5c4",
+      "stage_links": []
+    },
+    "PL-I14": {
+      "criterion": "Lost-ack/reconcile tests for canonical and external effects.",
+      "criterion_original_text_sha256": "8c6e378c11dc1ab54c1100d07af9401fcefd1289da20b331e7560ccb2ce051bf",
+      "requirement": "Exact idempotency; same ID different intent rejected.",
+      "requirement_original_text_sha256": "3fe9c90a5c8da6976e02f1ba5a99f4c19833ad87538bc949645320312260337e",
+      "stage_links": []
+    },
+    "PL-I15": {
+      "criterion": "Change after plan/preflight, dynamic graph/admission.",
+      "criterion_original_text_sha256": "18f6ac01977e374cc59b91e5312f17a7a86613135c5435c3901a9c9ca0945f08",
+      "requirement": "Qualification/eligibility rechecked at actual commit, provider scope at effect.",
+      "requirement_original_text_sha256": "639c3fb7219311d401d140972fd901daa86ab8f3b7591b03e6d8ea9f661ad0a9",
+      "stage_links": []
+    },
+    "PL-I16": {
+      "criterion": "Matrix of mixed states and machine projections.",
+      "criterion_original_text_sha256": "0bca01901aaaf060154a4d00d5552406335bbcc1d7712c936fe270683d5d83c1",
+      "requirement": "Publication, scientific currentness, physical availability, delivery and Run outcome independent.",
+      "requirement_original_text_sha256": "676f72878a97408e13ec955587ae00a8fb296594f0ee2e805fd74830573379a3",
+      "stage_links": []
+    },
+    "PL-I17": {
+      "criterion": "Scope/selection/old-result seed, limits and cursors.",
+      "criterion_original_text_sha256": "fb74007635070ed189dcdab9298a2f670e80417558bb58abec0c15584f0aac0b",
+      "requirement": "Product impact uses exact basis, bounded traversal; incomplete not complete.",
+      "requirement_original_text_sha256": "a4e69fe35d027d33df9f8e0ab05399f7950c87081e76252e3fad68cc37a2eb81",
+      "stage_links": []
+    },
+    "PL-I18": {
+      "criterion": "As-of/pinned vs latest and withdrawal/correction tests.",
+      "criterion_original_text_sha256": "6d3334ea81837b80e9ce0f35efdfd01ad5087dfc05d39a0209354c2475c4a218",
+      "requirement": "Historical ordinary supersession preserves original exact facts; invalidation remains competent.",
+      "requirement_original_text_sha256": "22758ee0a992d2c8a1120810aa196ec5b6212b7161a50bf597f6f2d0109f9707",
+      "stage_links": []
+    },
+    "PL-I19": {
+      "criterion": "Tombstone, historical read, delivery distinction.",
+      "criterion_original_text_sha256": "9fe929abc0a1f005b356e9493b09f4fe6f7fa997a0284bbebd66fd91d6122623",
+      "requirement": "Withdrawal does not delete history/files or implicitly fallback.",
+      "requirement_original_text_sha256": "f276c5e175ba2f347b36d2d395592c7b6bf2c3497149d6dd8b63731e48ed9c26",
+      "stage_links": []
+    },
+    "PL-I20": {
+      "criterion": "Local member effects/partial/unknown/reconcile tests.",
+      "criterion_original_text_sha256": "b92ff2a802b444202c8b7046be17866a0894d7bb3d8fc372c786c342e46eaef0",
+      "requirement": "Delivery uses exact edition and independent expected set, no duplicate unsafe retry.",
+      "requirement_original_text_sha256": "8268756f8e93887add5f8c1c3746da0aca4d897b1f3d193eb1d78abddbb44ea3",
+      "stage_links": []
+    },
+    "PL-I21": {
+      "criterion": "Manifest marker failure after copies and per-member receipts.",
+      "criterion_original_text_sha256": "88d2c132ab3fb35ea0ea4520cd226da2de45792467c61fa6c120fa324ebff20f",
+      "requirement": "Multi-file publication/delivery no invented distributed atomicity.",
+      "requirement_original_text_sha256": "151360c0d6acad6587e2ec10a441d8e987f535a1c222346f466f610628400457",
+      "stage_links": []
+    },
+    "PL-I22": {
+      "criterion": "Large-scale record size, row growth, root integrity.",
+      "criterion_original_text_sha256": "ad207e2c7a80241fdcb156816229c356d172c22cc363dbac5a9fb602015495d4",
+      "requirement": "Compact facts and normalized links; proof bodies referenced and retained.",
+      "requirement_original_text_sha256": "e752c2ff984e0dc76da778b54449a0baf98baf7fb32086b21fae2c6c951bbffd",
+      "stage_links": []
+    },
+    "PL-I23": {
+      "criterion": "Capacity delta/rollback, service reserve, GC tests.",
+      "criterion_original_text_sha256": "acd6dee645ab2eedb0c03d8c579e4a759eabc3ac5f72e790801d35b8f46c0afa",
+      "requirement": "Admission reserves enough to commit/stop/reconcile; quota exhaustion no partial canonical state.",
+      "requirement_original_text_sha256": "6357e1b4c435e6ba7b98dd00fdb1b9bc785ae0cff19ceb7f8735328de1326af7",
+      "stage_links": []
+    },
+    "PL-I24": {
+      "criterion": "Slow/failing observer and notification/outbox tests.",
+      "criterion_original_text_sha256": "78a942e48b5c809c239cf813af34aff921ab9e00a235a67d2137a98201252483",
+      "requirement": "Notifications read journal; UI/observer failures independent.",
+      "requirement_original_text_sha256": "200aa1d7d5dd521bb3f2f6058324fe2c9775319daccba41f443eabf96c3d567c",
+      "stage_links": []
+    },
+    "PL-I25": {
+      "criterion": "Export/restore/suffix/corruption/fencing matrix.",
+      "criterion_original_text_sha256": "ba67861ded6d7840f6ba6b8957fa4b2b4f2982df17070a71b7b72ce51e583f30",
+      "requirement": "Recovery preserves exact transitions, history, pending effects, roots and writer authority.",
+      "requirement_original_text_sha256": "3c099a6d7bd1de6ba78296099310333f3a85dc20e16e6fed990eef6b121bd41e",
+      "stage_links": []
+    },
+    "PL-I26": {
+      "criterion": "Strict epoch/field rejection, clean target profile and retired-ID scans.",
+      "criterion_original_text_sha256": "eb47ac5a4461109de53c9f70d1813fde9c26072216a2ebc1a3f9b239ddfab678",
+      "requirement": "New portable/storage formats reject unsupported old epochs before mutation; no runtime compatibility alias.",
+      "requirement_original_text_sha256": "479ebd456b0513f03b9c129e3ce96a7b2615470284ec0f093eb70777d87c1dd2",
+      "stage_links": []
+    },
+    "PL-I27": {
+      "criterion": "Actual inventory diff, exact migration/traceability.",
+      "criterion_original_text_sha256": "ef49c8d9b936fd4f596efb595c3684f008ee6c4d32ec04adbeb78b511763bdcd",
+      "requirement": "All baseline Actions, product IDs, domain bindings, composites, examples and test nodes accounted.",
+      "requirement_original_text_sha256": "435f0185813e8bfbe9fbd5235d80a2f52b52e890da044622add85be96294fc8a",
+      "stage_links": []
+    },
+    "PL-I28": {
+      "criterion": "Retained scientific regression, forms/SORS/missing/Decimal/coverage checks.",
+      "criterion_original_text_sha256": "a314d9e43cddf8baa4f9d86bd3407041190336f2a1abc9a65bd88c0c730508a2",
+      "requirement": "Existing scientific rules and claims are not weakened.",
+      "requirement_original_text_sha256": "1a5ce52abc0cd784352215e7e86e8fedb5df636cdb92f922908ff9ac2f622d6f",
+      "stage_links": []
+    },
+    "PL-I29": {
+      "criterion": "Page/cut/byte/scan/ref projection tests, no hidden actions.",
+      "criterion_original_text_sha256": "012e5ef3f725617fa01403b15613cf42ad0c5f3b689c9c32c8a7dfe54c82ee76",
+      "requirement": "Machine reads are bounded, explicit about truncation, read-only and safe.",
+      "requirement_original_text_sha256": "a768c400334977fd5fde76c5e78285094d2e62b3a7142d01de51154079da72c9",
+      "stage_links": []
+    },
+    "PL-I30": {
+      "criterion": "Final freeze, paired captures, scope review, decision JSON.",
+      "criterion_original_text_sha256": "efbffd597a2a86213cc43bc20ebcbf15f27ae47bdabe6cc9e8ca247ce4af3fd6",
+      "requirement": "Cost/scientific qualification truth: exact source, native evidence, open limitations preserved.",
+      "requirement_original_text_sha256": "daf70b81dd899e8477ca1f119207ac2e11661849cf1bb789732e3387caf9fe7a",
+      "stage_links": []
+    },
+    "PL-Q01": {
+      "criterion": "Source tree, version, inventory and native evidence linked; open issues preserved.",
+      "criterion_original_text_sha256": "dc4b3b827eaf8ea159b923b3ab65abc97f1f1438f0e07fc9a836c3224c55095f",
+      "requirement": "Frozen baseline and exact HEAD",
+      "requirement_original_text_sha256": "171e89cb655e264c257d4c3f4d523368ba1ac7371c8995c79b1b2d74b972c4aa",
+      "stage_links": [
+        "PL00"
+      ]
+    },
+    "PL-Q02": {
+      "criterion": "All baseline entries enumerated with exact IDs and source hashes; 12 original product IDs.",
+      "criterion_original_text_sha256": "87b80503683ec7f51e10589c47de057f1926db32c0a6c22103c1af815591fabc",
+      "requirement": "Full action/domain/product census",
+      "requirement_original_text_sha256": "c40c7c6ec983a58facc224b7d41350e06ef18ee2ad865e5b2243bfab840d961c",
+      "stage_links": [
+        "PL00"
+      ]
+    },
+    "PL-Q03": {
+      "criterion": "Typed normalization, fixed/rolling scopes; wrong/duplicate axes rejected.",
+      "criterion_original_text_sha256": "9b1892b56f818eb1ae2ec19d90cef0c77c2cba6c0560082eab02efb8f6956058",
+      "requirement": "ProductSpec/slot schema",
+      "requirement_original_text_sha256": "32b0bf13e235d0cfafcf827f991bc0cc1365e25154b055e1096926e9ce36b0f4",
+      "stage_links": [
+        "PL01"
+      ]
+    },
+    "PL-Q04": {
+      "criterion": "Same bytes and independent occurrences distinct; no self-reference or destination in content identity.",
+      "criterion_original_text_sha256": "d97ec9f46dddd698a8ba14539d08558301da2299dbe991b1088b427b497dc723",
+      "requirement": "Definition/manifest/edition identity",
+      "requirement_original_text_sha256": "9299eeab5867d3803dcc48c1d5ce207044fda680d40f68982fe4d711cb433a01",
+      "stage_links": [
+        "PL01"
+      ]
+    },
+    "PL-Q05": {
+      "criterion": "All new types roundtrip exact; unknown fields/types/epochs/runtime handles rejected.",
+      "criterion_original_text_sha256": "7ae88d5efab4ff09963dbb5b68d188abfc9f36de6d6785c4cd2571aa3d3bbc4b",
+      "requirement": "Portable positive/negative matrix",
+      "requirement_original_text_sha256": "f2bb1ca78d8a797bb531ad5ce98a966d7c61d5418cef54f3736a556da4d50322",
+      "stage_links": [
+        "PL01"
+      ]
+    },
+    "PL-Q06": {
+      "criterion": "Physical receipt, canonical publication and delivery aggregate cannot substitute for each other.",
+      "criterion_original_text_sha256": "b7125bc7713d31f03669df6a369d7b58205cfa4beced81046d4290a6a3ff395c",
+      "requirement": "Receipt distinctions",
+      "requirement_original_text_sha256": "d1b4e20cdb93ac0e11ab5a2c4ecc0cb0299de0c09ef4fa6f4e720e1c40c8deb9",
+      "stage_links": [
+        "PL01"
+      ]
+    },
+    "PL-Q07": {
+      "criterion": "No renderer/solver/runtime imports required for definitions and pure codecs.",
+      "criterion_original_text_sha256": "b25d8d090b106e8da0c1b2dc80b5d9a112fa17644337e2dfcb8516084fca60a7",
+      "requirement": "Pure metadata import",
+      "requirement_original_text_sha256": "8cab6fa6ba7f875206f56a5538b0fedfd9744e10162462e7729bf5d81bfef9a3",
+      "stage_links": [
+        "PL01",
+        "PL02"
+      ]
+    },
+    "PL-Q08": {
+      "criterion": "Typed contracts, rules and profiles resolve in single snapshot; no duplicate definitions.",
+      "criterion_original_text_sha256": "8a92317db0bf0523e6e5d640abe3747aa0d3eb7f94752763d04b50a9ff9564b4",
+      "requirement": "All product declarations valid",
+      "requirement_original_text_sha256": "74becfcf2103bbba1c5445c1fde8e2f63ae47807a10dadcd29991b0359721788",
+      "stage_links": [
+        "PL02"
+      ]
+    },
+    "PL-Q09": {
+      "criterion": "Closed finite inputs accepted; arbitrary code/unsupported targets/oversize rejected.",
+      "criterion_original_text_sha256": "28ccea22e7b9be8018f6ae14a2cb96005d3117ee6ed81398bb715552955eaab4",
+      "requirement": "Finite ad hoc definition",
+      "requirement_original_text_sha256": "7ac92db208e4eafb9be4b061fd043b7141883a0a56faf63071f43cb656946445",
+      "stage_links": [
+        "PL02"
+      ]
+    },
+    "PL-Q10": {
+      "criterion": "Both baseline IDs have evidenced disposition; exact CSV/XLSX semantics preserved.",
+      "criterion_original_text_sha256": "42a49aa2c0d36e8037955fb16793d4bbfdd36fa59d561e9338705198466366c2",
+      "requirement": "KEP2 product/profile decision",
+      "requirement_original_text_sha256": "51dea0f2591f0860e2d1f47d65450021cd3dfa6b2c7f3941bbebdbe7ed771c2d",
+      "stage_links": [
+        "PL02",
+        "PL12"
+      ]
+    },
+    "PL-Q11": {
+      "criterion": "Actual subset cannot redefine expectation; matching exact role keys.",
+      "criterion_original_text_sha256": "b445d30fe75303b1a0c7461dc2e604fdcd6cd86bdb64bc801ae06ce39a146a2a",
+      "requirement": "Independent expected set",
+      "requirement_original_text_sha256": "303af6affb7b69fbd42c5a440a75a527795d5b681540191ca27af6c79a06af3c",
+      "stage_links": [
+        "PL03"
+      ]
+    },
+    "PL-Q12": {
+      "criterion": "Complete required set with optional missing passes; alternatives respect minimum.",
+      "criterion_original_text_sha256": "af05b81c7fbc158da0fd2f252adae6d7126733d971d1c3daabcae3a64065e977",
+      "requirement": "Required/optional/alternative",
+      "requirement_original_text_sha256": "ecd9a86ad690bd8af44523ba1310c680ee6f1e40d6c36c64bb30001ed8f1bc3a",
+      "stage_links": [
+        "PL03"
+      ]
+    },
+    "PL-Q13": {
+      "criterion": "Known closed missing → partial and strict refusal.",
+      "criterion_original_text_sha256": "ae14f0fb97d0eca9a2c042797552619b63eed88f2575e22f2bbf5e9a74559a24",
+      "requirement": "Missing required member",
+      "requirement_original_text_sha256": "bafd076308b668b529be073cdcd05f8e7114543d3245bf91074fe35e71b93abe",
+      "stage_links": [
+        "PL03",
+        "PL04"
+      ]
+    },
+    "PL-Q14": {
+      "criterion": "Unknown, not known empty/partial or complete.",
+      "criterion_original_text_sha256": "ce2270e5a7ad0b3cabeb61801a3d92874cc08632500c4cc3dd93b63de0d48872",
+      "requirement": "Open/failed listing",
+      "requirement_original_text_sha256": "1a8a5d12aaddc486ea2beda4a34dbff9af2de1a85517b4ef9e40a0ce6ff2e95a",
+      "stage_links": [
+        "PL03"
+      ]
+    },
+    "PL-Q15": {
+      "criterion": "Typed conflict/refusal; no last-wins by list order.",
+      "criterion_original_text_sha256": "b9140a445e3312aa87b9663425fce044d7d852f0c228c6c2fc15c153e5de117f",
+      "requirement": "Duplicate/conflicting/unexpected members",
+      "requirement_original_text_sha256": "7eb47c5b085f098d4b3febcf87ee4e8b42fca7fc2b5dcfb6aae57898ab30e4ea",
+      "stage_links": [
+        "PL03"
+      ]
+    },
+    "PL-Q16": {
+      "criterion": "Changing scope, expected membership, rules/basis changes identity even if bytes same.",
+      "criterion_original_text_sha256": "46669d8ee86dd299f57ec4695a7d5b2ce32dbca05b261c72fb7efddeb7f78ead",
+      "requirement": "Candidate identity binds contract",
+      "requirement_original_text_sha256": "f127400d5df313208563039e766981437a71f6b485f48caf2c911b625f365b1d",
+      "stage_links": [
+        "PL03"
+      ]
+    },
+    "PL-Q17": {
+      "criterion": "Two formats cannot satisfy two scientific roles; required internal sheets/member mapping checked.",
+      "criterion_original_text_sha256": "aa2c03a4a4c03308852866fe79cf04cabd030810e08695b9e596eb820978f0d7",
+      "requirement": "Content vs representation requirements",
+      "requirement_original_text_sha256": "6f53f3746513318a07b15e9259826201874f8241eaf404c0370bf77acaa36577",
+      "stage_links": [
+        "PL03",
+        "PL04"
+      ]
+    },
+    "PL-Q18": {
+      "criterion": "Wrong stream/producer/port/value or forged ref refused.",
+      "criterion_original_text_sha256": "bd69ffc9fdc84cc2566c4715f966be1b487b5fa16dc114e0ed1b9a32ed6cbf78",
+      "requirement": "Exact accepted member authority",
+      "requirement_original_text_sha256": "3139bc55c3c9981243b713203fbc06881b69c5d32b9ee297aa830ebbbf01dde0",
+      "stage_links": [
+        "PL04"
+      ]
+    },
+    "PL-Q19": {
+      "criterion": "No claim transfer; exact expected occurrence required.",
+      "criterion_original_text_sha256": "1ce2175d0aa09a28b833b532e05a8f55a68b684edc6cd8c8965c7ffeabfd7982",
+      "requirement": "Same-body different accepted use",
+      "requirement_original_text_sha256": "9063fd3d84d9c47eb1bd77ebb764e5fb900e6db353b1d95570d97cb05d23c65c",
+      "stage_links": [
+        "PL04",
+        "PL05"
+      ]
+    },
+    "PL-Q20": {
+      "criterion": "Individually accepted incompatible members do not qualify product.",
+      "criterion_original_text_sha256": "30110d0d5148f0a10c134ec03c43c9af11bc7332768c4b801803452eb0367979",
+      "requirement": "Cross-member time/perimeter/unit",
+      "requirement_original_text_sha256": "596f8a211d6b1fc3af97d1f1d4c4a0b8cf7e33bc5e0261c35c393b39bd02fb7a",
+      "stage_links": [
+        "PL04"
+      ]
+    },
+    "PL-Q21": {
+      "criterion": "Explicit permitted assumption accepted; denied/unknown refused.",
+      "criterion_original_text_sha256": "b026018b68d593cb63427ce9a7656c6f4bb25f32f7af2ac50ce486e252b60c0a",
+      "requirement": "Conditional claim",
+      "requirement_original_text_sha256": "224516f3217d1dc821c7fa59b8b8276910720724c541384630377f817044428b",
+      "stage_links": [
+        "PL04"
+      ]
+    },
+    "PL-Q22": {
+      "criterion": "Full expected set retained; only explicit policy-permitted partial published; hard-required omission refused.",
+      "criterion_original_text_sha256": "cc4b7a6381826fa563bf81ad6cc656aaaba8dfad5469fa62cd5934726e8f8898",
+      "requirement": "Known partial policy",
+      "requirement_original_text_sha256": "a199ab2471cd7c4ceb1fb8ca11f3dea94dd002b1d2bdd9f783be56bf46224252",
+      "stage_links": [
+        "PL04",
+        "PL07"
+      ]
+    },
+    "PL-Q23": {
+      "criterion": "Commit-time reliance check rejects new publication/use.",
+      "criterion_original_text_sha256": "f6ab79bccd005255fe8b882641d4b078d641cec95931af0ec714fc60cc36a8ee",
+      "requirement": "Scientific invalidation after evaluation",
+      "requirement_original_text_sha256": "3b4a2935b7d2903bfc29991cf96b85de18a97d1f4ec5f6612df506978f520d04",
+      "stage_links": [
+        "PL04",
+        "PL07"
+      ]
+    },
+    "PL-Q24": {
+      "criterion": "Preserved original may form archive even if semantic interpretation unsupported; no false data qualification.",
+      "criterion_original_text_sha256": "808241e28418777cded868f98fc9980afaa35fd17588063a05df178315e77a56",
+      "requirement": "Raw archive scope",
+      "requirement_original_text_sha256": "3363358f08268d2d2c90770179f5b2ec04548d03443e362b73a9b5e75860bfe5",
+      "stage_links": [
+        "PL04",
+        "PL05"
+      ]
+    },
+    "PL-Q25": {
+      "criterion": "Actual retained artifact succeeds with visible partial assessment; no managed edition.",
+      "criterion_original_text_sha256": "826fab83d6726d23813fb746621900887ac58e57aa4d22638a33e088b09e5ef5",
+      "requirement": "One-shot partial product retention",
+      "requirement_original_text_sha256": "4732cdd3c7badf0ec914e6d51f2efdf2a1ba431ddc6b0798047bb13aec350703",
+      "stage_links": [
+        "PL05"
+      ]
+    },
+    "PL-Q26": {
+      "criterion": "RAM/staged/immutable original → equivalent scientific/representation output with appropriate provenance.",
+      "criterion_original_text_sha256": "370537acab90f52e144638e691db3d2daff330b827e328e0f11dec1f15e289f1",
+      "requirement": "Material carrier equivalence",
+      "requirement_original_text_sha256": "0a78597cf6761bcbe082a959433def3a5817a7a10f74a42b90d91f8228d62fc0",
+      "stage_links": [
+        "PL05"
+      ]
+    },
+    "PL-Q27": {
+      "criterion": "E1 receipt reused, U2 separately bound; no forged new effect or old authority.",
+      "criterion_original_text_sha256": "5a921456fcddb49b4a91715d515d471e3057066e99eaa4b6697bb2d1f3e6dc2a",
+      "requirement": "Logical artifact binding under physical dedup",
+      "requirement_original_text_sha256": "cdf31fd3649bda81cbc612787d1c2e68ea4bb1dd8dd917deb88b52c4d31c9861",
+      "stage_links": [
+        "PL05"
+      ]
+    },
+    "PL-Q28": {
+      "criterion": "Missing/changed/denied/unavailable/unknown correctly distinguished; historical truth unchanged.",
+      "criterion_original_text_sha256": "8a3e5325e5c465b281bf783cd5b9df421e1afb0208a524bcccff9a1a430349b6",
+      "requirement": "Physical availability observations",
+      "requirement_original_text_sha256": "08cdbc6e684b495b759891c39db7495b9b1d3504b152de8c21a7e270aa1df3c9",
+      "stage_links": [
+        "PL05"
+      ]
+    },
+    "PL-Q29": {
+      "criterion": "Same ByteIdentity restored by explicit repair, edition unchanged; wrong content refused.",
+      "criterion_original_text_sha256": "e154f2c686547b647e888e1db269e6e2cc8eb3ef59494bd0a49df97644ad36e6",
+      "requirement": "Exact repair",
+      "requirement_original_text_sha256": "b8c178bb32244b8054a7789c96d8fa7b7afa17308cc275158eeba538550f39ac",
+      "stage_links": [
+        "PL05"
+      ]
+    },
+    "PL-Q30": {
+      "criterion": "XLSX/CSV/ZIP/DBF qualified scope and data statuses preserved; format alone not scientific authority.",
+      "criterion_original_text_sha256": "4a3a48c76209b181d2017e4ecf14500219b7cb9059e7b8e55710f18bc5533188",
+      "requirement": "Profile representation checks",
+      "requirement_original_text_sha256": "4379136f12641683dbde626bc6b49c1aecda52b4eb0498aca06fcbf0bc4eea29",
+      "stage_links": [
+        "PL05",
+        "PL12"
+      ]
+    },
+    "PL-Q31": {
+      "criterion": "Exact accepted candidate + qualification → immutable accepted edition and ref.",
+      "criterion_original_text_sha256": "390b820907dec1216b75e1d07e29789dcd370fd0f962299f39df8b8a37039837",
+      "requirement": "Edition seal",
+      "requirement_original_text_sha256": "c711e5b970f71c7800ca36e40f315766a8a39f6cade8e5ff545cb4d3319c9083",
+      "stage_links": [
+        "PL06"
+      ]
+    },
+    "PL-Q32": {
+      "criterion": "No durable managed edition with insufficient proof or required body unavailable.",
+      "criterion_original_text_sha256": "56cbbb7713527a764d6cc9e22ba992950d05741853387e00078e9da61c1acdb6",
+      "requirement": "Unsuitable/retired/session-only candidate",
+      "requirement_original_text_sha256": "297d354d802acb3135991db665730b42c058f74d2b57575186e517d63bfd9f54",
+      "stage_links": [
+        "PL06"
+      ]
+    },
+    "PL-Q33": {
+      "criterion": "Injected failure leaves no accepted/index/root prefix; lost ack resolve exact group.",
+      "criterion_original_text_sha256": "2f3d07f86ba77451b0cdf2db5f968550a2541e99ed4bb95cd0d75e82439f419d",
+      "requirement": "Atomic edition acceptance",
+      "requirement_original_text_sha256": "85ada6961f82e6a264f612f6d719df5eac3ad0fe68db3b814d6f0cbee30d84f3",
+      "stage_links": [
+        "PL06"
+      ]
+    },
+    "PL-Q34": {
+      "criterion": "Exact occurrence identity and historical pages, bounded cut, no accidental body substitution.",
+      "criterion_original_text_sha256": "9c9d103f717d1c756dae23e5ab8adbbd7997c7f8946c367f836394ee8aab3b6c",
+      "requirement": "Edition history/cursor",
+      "requirement_original_text_sha256": "170dce24d7ce82ed0dfd91b9f2bd901873f4dc22fa3960e733ef7126bdecba50",
+      "stage_links": [
+        "PL06"
+      ]
+    },
+    "PL-Q35": {
+      "criterion": "Empty-slot exact token + qualified edition → confirmed canonical transition/current pointer.",
+      "criterion_original_text_sha256": "cb0cec486e91a6ae649b8521efd4fb216541ecac5e019823cf64eb1b4161153a",
+      "requirement": "Initial publication",
+      "requirement_original_text_sha256": "0cbcb6ae04f151665c758e100d5d3370a5c2610de66ac25613ca6f772ef580d4",
+      "stage_links": [
+        "PL07"
+      ]
+    },
+    "PL-Q36": {
+      "criterion": "Retained file/manifest mirror exists but no authoritative transition.",
+      "criterion_original_text_sha256": "a7e184a4cd838ba08b19295faee965586053d65dfe2a4c3a1386de03c62ed7cc",
+      "requirement": "No implicit publish",
+      "requirement_original_text_sha256": "c2e4c5b0af07dd6096916af632bf18f3445595170125e566e0bc35f89fc1d17f",
+      "stage_links": [
+        "PL05",
+        "PL07"
+      ]
+    },
+    "PL-Q37": {
+      "criterion": "One of competing same-token commits succeeds; other conflict; no pointer fork.",
+      "criterion_original_text_sha256": "f4113c6ae1b16068d5fcdd9549a74c7b360e833bc64595fb5e256565c2e46edd",
+      "requirement": "Concurrent publish CAS",
+      "requirement_original_text_sha256": "f348a8e619b545f4ba966ff230914a1e1bdbfc9d49fdb0bac807e9a37b4206a4",
+      "stage_links": [
+        "PL07"
+      ]
+    },
+    "PL-Q38": {
+      "criterion": "Same intent replay original receipt; different payload same ID rejected.",
+      "criterion_original_text_sha256": "90cb1b10856e865646255987e5de1d2ed43d011b9be05eb2916d866645a99572",
+      "requirement": "Idempotent transition",
+      "requirement_original_text_sha256": "b1d7d494d281b8ec53d6844e19505ad42a117490724447190c6a106911eeedf4",
+      "stage_links": [
+        "PL07"
+      ]
+    },
+    "PL-Q39": {
+      "criterion": "No partial pointer/transition/fact/roots or quota counters on rollback.",
+      "criterion_original_text_sha256": "81f610e76ee66dcbc89862fb8c9b574061fb50446eddeb89a515daf664d33f16",
+      "requirement": "Atomicity under failure",
+      "requirement_original_text_sha256": "44522bf914c308578b294158e953d9fd31312bf8c4ce15e76ae6b8780d8f971e",
+      "stage_links": [
+        "PL07"
+      ]
+    },
+    "PL-Q40": {
+      "criterion": "Reconcile exact transition; no duplicate publish/generation.",
+      "criterion_original_text_sha256": "8922c13e24222c5482f26f916cb3e01f48e0e1bd5542356c1e22a9447c5ed99f",
+      "requirement": "Lost acknowledgement after commit",
+      "requirement_original_text_sha256": "dcb49ff1e663287d602ef106bd80cbcb240ac3d523ce484851c02030a6f31a31",
+      "stage_links": [
+        "PL07"
+      ]
+    },
+    "PL-Q41": {
+      "criterion": "Canonical confirmed publication preserved while Run/receipt output can fail/unknown.",
+      "criterion_original_text_sha256": "5af734a959c8a3b67e1307fcb00231cf2578ccc6a2d4806d7b1eca4c7651a9ae",
+      "requirement": "Receipt acceptance failure",
+      "requirement_original_text_sha256": "6f463eb302bcc7757d73c5287c7fb7abccfc7720610c5d942e012927616fd81f",
+      "stage_links": [
+        "PL07"
+      ]
+    },
+    "PL-Q42": {
+      "criterion": "Scope/provider/qualification changes after preflight refused; dynamic graph same guarantees.",
+      "criterion_original_text_sha256": "9cbb85f81226995b99a07ef30fab71505e713de9fea71ea91290b94d392d7015",
+      "requirement": "Actual effect admission",
+      "requirement_original_text_sha256": "f1a47348a74f0daf7516f07e8ae95698bdb75155b3b4ed04a568dff2088e9891",
+      "stage_links": [
+        "PL07",
+        "PL11"
+      ]
+    },
+    "PL-Q43": {
+      "criterion": "Affected edition and roles proved from exact old occurrence; no NEW seed confusion.",
+      "criterion_original_text_sha256": "93693d40737b349c5ddf4995d7462d350918a496c994441de97ac321525e80bb",
+      "requirement": "Exact old source/result impact",
+      "requirement_original_text_sha256": "0c827313d58dcb888e0da2e77c24707540d380eb112601610487cfd8a319ed4e",
+      "stage_links": [
+        "PL08"
+      ]
+    },
+    "PL-Q44": {
+      "criterion": "Selection/composition basis detects impact without prior exact data edge.",
+      "criterion_original_text_sha256": "eaa251ce0ea72168d8bfb50115b47eb6bb6dac5c71f6c05b51d99fbf5df04354",
+      "requirement": "New expected member",
+      "requirement_original_text_sha256": "d32b1bbfc297d9f9942fcedbede1ba1e474dc96cb028dacf21f25e1c4ef2f79d",
+      "stage_links": [
+        "PL08"
+      ]
+    },
+    "PL-Q45": {
+      "criterion": "Historical exact use remains when valid; strict latest stale/unknown refused.",
+      "criterion_original_text_sha256": "8e2af599599b20281453257bd36157eb6ffab31c65769e7bda667324e3e36522",
+      "requirement": "Pinned/as-of vs latest",
+      "requirement_original_text_sha256": "19748c24ad78c2867b94eb29f3e576d50fa1e95c1d8ff435444bb91e2c2b0f2f",
+      "stage_links": [
+        "PL08"
+      ]
+    },
+    "PL-Q46": {
+      "criterion": "Depth/fanout/scan/bytes/horizon limit yields continuation/incomplete not completeness.",
+      "criterion_original_text_sha256": "faf42aa299c1754feff221113daf0548394415e0cc4e4fd46704998b98591bf7",
+      "requirement": "Bounded impact",
+      "requirement_original_text_sha256": "2ad50e2d4d7e25e60d739714e88aa36f5fa4dd6244115b2a1d6de946b3b3e1b6",
+      "stage_links": [
+        "PL08"
+      ]
+    },
+    "PL-Q47": {
+      "criterion": "Re-render/encode, retain new representation, no scientific recompute/acquisition.",
+      "criterion_original_text_sha256": "4a522e3419c421455a642df3b2ad5feb2c6367efdde3229c56f3dd27155a9b2f",
+      "requirement": "Template-only actual work",
+      "requirement_original_text_sha256": "3c5102ee07209b873cc71b9d6b9a83b19a4d7fa3ba6f7b1c3a47c1d8d168a2a6",
+      "stage_links": [
+        "PL08"
+      ]
+    },
+    "PL-Q48": {
+      "criterion": "Re-materialize exact artifact, no new scientific value/edition by default.",
+      "criterion_original_text_sha256": "c3da0d9cac10eecf654b1dece41dcc0419ddc44f0d94e0f407c98ea337fa0fc0",
+      "requirement": "Destination-only actual work",
+      "requirement_original_text_sha256": "9636c9f01bde834ef3fc1510484f6c7051d7cfd8b8f2e15fa89f68e449ca6ed3",
+      "stage_links": [
+        "PL08"
+      ]
+    },
+    "PL-Q49": {
+      "criterion": "Reuse some exact retained members, acquire/process only needed branches, qualified output.",
+      "criterion_original_text_sha256": "2cae5846a27fd77c4aebe9dbf05ac3730ce8c22bbdac52ffcd567baf968b2d1f",
+      "requirement": "Mixed actual finite graph",
+      "requirement_original_text_sha256": "aee6a270417ba94ad99e1b819d943dcca451c921417bfdc5049c25c670d1036f",
+      "stage_links": [
+        "PL08"
+      ]
+    },
+    "PL-Q50": {
+      "criterion": "Old→new exact relation and pointer update in one commit; old history preserved.",
+      "criterion_original_text_sha256": "e60c2956fa4d75f0c31fd7c5eab63b31d7420e399520bc0c9ed5f733c0e5270a",
+      "requirement": "Atomic replacement",
+      "requirement_original_text_sha256": "5ec6fc6fb81d721831c4b6a9f8729ad16b32e64f83f6819a39edeebe84b35cd8",
+      "stage_links": [
+        "PL09"
+      ]
+    },
+    "PL-Q51": {
+      "criterion": "No current old edition, no silent fallback/deletion; historical read with reason.",
+      "criterion_original_text_sha256": "41bce765358fbf3954e44d28a3235d71bb5b2ffb814dde0a9f53b8f6637b1731",
+      "requirement": "Withdrawal/tombstone",
+      "requirement_original_text_sha256": "dbc26d718423af7798e3a61141177edb01f656f07ac72cb9f71a21b522a13744",
+      "stage_links": [
+        "PL09"
+      ]
+    },
+    "PL-Q52": {
+      "criterion": "Other current edition retained, generation/history consistent.",
+      "criterion_original_text_sha256": "696d28e60a6dfb0dcef79ef4b2b86724e126f252bf899c5167d5573b3c64e12a",
+      "requirement": "Historical withdrawal",
+      "requirement_original_text_sha256": "239e23a8ea12ddb41291bb1be1a17a1d636dbe898addca583b21ebf49455b6f8",
+      "stage_links": [
+        "PL09"
+      ]
+    },
+    "PL-Q53": {
+      "criterion": "Rejected before mutation.",
+      "criterion_original_text_sha256": "5c99f49fea41218504ea6b61f9f0c24dd2c7f8eaaff90ea46aeaf390b3bd84a6",
+      "requirement": "Stale token/ABA/cross-slot",
+      "requirement_original_text_sha256": "2b366fe1d61aff94be475845134d347b45ed31c819c7e0d75f7905893ab6031f",
+      "stage_links": [
+        "PL09"
+      ]
+    },
+    "PL-Q54": {
+      "criterion": "Qualified impact→recompute→new edition→explicit replacement; no automatic resend.",
+      "criterion_original_text_sha256": "fc7acfc598b75ad0d345fa0a9ac8d1f9c7babfaa50f8901c0a7bf5a7675b97a8",
+      "requirement": "Content correction route",
+      "requirement_original_text_sha256": "19c96c34c7730d48b0b4d9a3641bb3ddfd34d6382820ca4826941244ced52da6",
+      "stage_links": [
+        "PL09"
+      ]
+    },
+    "PL-Q55": {
+      "criterion": "Verified exact content/destination and receipt with explicit guarantee.",
+      "criterion_original_text_sha256": "af21d0a4107d1a0a9ae203d90c077739041fb347fda4bfa8ac8c8eadf948e9f1",
+      "requirement": "Local single-member delivery",
+      "requirement_original_text_sha256": "7441f2c2e649b57023a357efa5d8a4c35a318a888796b70b43b834ac752a9565",
+      "stage_links": [
+        "PL10"
+      ]
+    },
+    "PL-Q56": {
+      "criterion": "Independent required set; partial/unknown effects do not become full confirmed.",
+      "criterion_original_text_sha256": "0d4d549e200cae6e4068c6eed15142f573df0b9d5ed0b404b7f908f1edae43bb",
+      "requirement": "Multi-member delivery",
+      "requirement_original_text_sha256": "8a60c18ed2c058b85d07beaa3a8bf52a720496592581c477dd3be66f9be8dcae",
+      "stage_links": [
+        "PL10"
+      ]
+    },
+    "PL-Q57": {
+      "criterion": "Confirmed copies remain; overall marker obligation incomplete/unknown, logical publish unchanged.",
+      "criterion_original_text_sha256": "945a0ecc07460f6dc8eaba0dad1fc12cccfd30371c68514ed282a5aceb4c160b",
+      "requirement": "Manifest marker failure",
+      "requirement_original_text_sha256": "4065ed056ca34662512a81c37117afd4b399f75ca3b9444a6a7a9946b5d12d0c",
+      "stage_links": [
+        "PL10"
+      ]
+    },
+    "PL-Q58": {
+      "criterion": "Exact reconcile no duplicate unsafe write; pending intent preserved.",
+      "criterion_original_text_sha256": "c46e330d585c801154ec814dd9d0ddb78666007f41903167e13e20b144c816ae",
+      "requirement": "Delivery lost ack",
+      "requirement_original_text_sha256": "71cef2ceae3910a954a5ebb5438df3fdd5dd01f1b7ae87f99a73b3de2327257a",
+      "stage_links": [
+        "PL10"
+      ]
+    },
+    "PL-Q59": {
+      "criterion": "Existing factual effects preserved, new current-purpose writes checked/refused as appropriate.",
+      "criterion_original_text_sha256": "9954cb18384393f141defe326af912356af32f8359979d33194229162ec5eb2f",
+      "requirement": "Withdraw/replace during delivery",
+      "requirement_original_text_sha256": "3ba3945b15d602d17b4de7ba2898051767a969a11b6df07504abb2fd24ddb06f",
+      "stage_links": [
+        "PL10"
+      ]
+    },
+    "PL-Q60": {
+      "criterion": "New exact edition + new intent linked to prior delivery, no claim of erasing old copy/read.",
+      "criterion_original_text_sha256": "16e529c49d3b714dfe3e64f9c3fc89f47803161096cbbfd5cb1c39e3b7fea622",
+      "requirement": "Corrected delivery",
+      "requirement_original_text_sha256": "eb317624b615837cec8087348c5c19c30f012d87dbfe6b289347a8967f275ef3",
+      "stage_links": [
+        "PL10"
+      ]
+    },
+    "PL-Q61": {
+      "criterion": "Large members/proofs not copied into fact or every source/member row; bounded projection.",
+      "criterion_original_text_sha256": "16534f223d0d083071c8607d8b63147f6671f50b682b5f6204da3e1ef83dab96",
+      "requirement": "Compact facts / normalized index",
+      "requirement_original_text_sha256": "dd2fbd90fca064c67518aa8050860df5b8488e7f17e50c156dc77703035091b2",
+      "stage_links": [
+        "PL11",
+        "PL13"
+      ]
+    },
+    "PL-Q62": {
+      "criterion": "Confirmed product and delivery truth remain; notification reads committed facts, no sync blocking.",
+      "criterion_original_text_sha256": "865bc338d95309838468636905d61eb53d89a9ec559f7feab572d15895982446",
+      "requirement": "Notification and observer failure",
+      "requirement_original_text_sha256": "b3d2d187d050637d87081eadc70d70922bd6b1ff55224a3cc57abb6470d38af0",
+      "stage_links": [
+        "PL11"
+      ]
+    },
+    "PL-Q63": {
+      "criterion": "Root cause, exact location/attempt/edition, consequences and safe machine detail retained.",
+      "criterion_original_text_sha256": "5e38e09929023d78c8b7ba8936b590086325c2b6e0357f2fe3c4f8109ed2e501",
+      "requirement": "Typed diagnostics propagation",
+      "requirement_original_text_sha256": "fe1a7342fad82565764ae9102ca517f17eb166edd1163e6bf38286cdcc3fcf3b",
+      "stage_links": [
+        "PL11"
+      ]
+    },
+    "PL-Q64": {
+      "criterion": "Metadata/manifest/history/impact/delivery reads have explicit limits, cut, cursor, truncation and no hidden writes.",
+      "criterion_original_text_sha256": "8b51d00f2112dcd4a963066df3b6b5525be489fcc7cc282f3359da93194c0d27",
+      "requirement": "SDK bounds",
+      "requirement_original_text_sha256": "9c5f6a84d785b4dac2fffa9e583c54c3ec404fc9a3d65b934d1cd274ecaf01f4",
+      "stage_links": [
+        "PL11"
+      ]
+    },
+    "PL-Q65": {
+      "criterion": "Exact reserve/delta refusal, no partial canonical state, service reserve supports reconcile.",
+      "criterion_original_text_sha256": "3521e3bc4ce4b96b362530e14fbce71769ba2fd161df2f106a2a5d1b669305ff",
+      "requirement": "Resource exhaustion",
+      "requirement_original_text_sha256": "21c0c7897fbb5f81daa822225f7fb17a02390159e8242b42b00f7d07804dd34c",
+      "stage_links": [
+        "PL11",
+        "PL13"
+      ]
+    },
+    "PL-Q66": {
+      "criterion": "Active edition/current/pending deliveries/downstream uses protected; historical metadata and roots valid.",
+      "criterion_original_text_sha256": "51f70451cbf8de50b6cc146b43def3d9df6b3987c496bebf4419c07f89e26040",
+      "requirement": "Retirement/GC",
+      "requirement_original_text_sha256": "b644ce3790af1a7c9c58cfd5f3d5921e28005af0c8cd40dbdb8068f40594ec23",
+      "stage_links": [
+        "PL11"
+      ]
+    },
+    "PL-Q67": {
+      "criterion": "Exact product and effect states, roots, pointers and history recovered; conflicts/corruption refused.",
+      "criterion_original_text_sha256": "16f1ea626dd09a54e42b52c1d88d4ae13ac240d2acaf3eba0eca3e481b36640f",
+      "requirement": "Recovery/restore/suffix",
+      "requirement_original_text_sha256": "120debdcea18b773c2f22b04c0010c25e91c1018c1175b1b22e484db4c7fb1a4",
+      "stage_links": [
+        "PL11"
+      ]
+    },
+    "PL-Q68": {
+      "criterion": "Incompatible old formats rejected pre-mutation, old state preserved; no compatibility alias.",
+      "criterion_original_text_sha256": "445ef3a7b298bfab55f1650aae4edf35851ca01dc96a2e01f2df7bf114e90658",
+      "requirement": "Direct target schema cutover",
+      "requirement_original_text_sha256": "775b29bfc7ff61b04880f98316a215cce874b64eae5cb9f0ab8a99c55b84a2d0",
+      "stage_links": [
+        "PL12"
+      ]
+    },
+    "PL-Q69": {
+      "criterion": "All baseline Actions/products/bindings/composites/fixtures/examples/test nodes accounted; no active retired path.",
+      "criterion_original_text_sha256": "1e0482f8469a60ee31ff3ea95d4de11d617a3a632217778db506da9cf8b68114",
+      "requirement": "Full migration",
+      "requirement_original_text_sha256": "b414e748303d7166fd83e6e07179d3c941bbaac9c9af5d3e732ee99d3ffe046f",
+      "stage_links": [
+        "PL12"
+      ]
+    },
+    "PL-Q70": {
+      "criterion": "Every baseline ProductSpec disposition with actual controlled positive/negative scope; five domain entrances, scientific regressions.",
+      "criterion_original_text_sha256": "2b853d4ffce10cd73419119326be9995e4281628c48746a6749bf7452531c2a8",
+      "requirement": "All domains actual routes",
+      "requirement_original_text_sha256": "a930118c9ee6dcd89818e34c13a7819aeea203b2d7eb046cab7e8391b5137294",
+      "stage_links": [
+        "PL12",
+        "PL13"
+      ]
+    },
+    "PL-Q71": {
+      "criterion": "Clean wheel/sdist, all maintained examples, exact full collected/executed/skip nodes, architecture checks.",
+      "criterion_original_text_sha256": "a822c7d6ddcba98367822587fc967ea4fa0ee1f0dc360c03dd4a7e53d6601ae0",
+      "requirement": "Installed/frozen regression",
+      "requirement_original_text_sha256": "38b2d2ac6cefe5bd47017b98f3167cfdf8ce282eafec43b808fea16641238a55",
+      "stage_links": [
+        "PL13"
+      ]
+    },
+    "PL-Q72": {
+      "criterion": "Exact final paired evidence, scale matrix, explicit open flags and unavailable real-input scope; no silent waiver.",
+      "criterion_original_text_sha256": "a277cd5508edb99634611ecb4e2aeafeac0c5c0ad3a421fcf8472e8fa38de341",
+      "requirement": "Cost/real-input qualification",
+      "requirement_original_text_sha256": "ab037e1a579d6458eda9f9d77891c29db1752f09e2a944db93c878dcfc9d3388",
+      "stage_links": [
+        "PL13"
+      ]
+    },
+    "PL00": {
+      "criterion": "Exact source/target scope and complete census; no unexplained baseline product/Action/test groups; architectural decisions recorded; open cost/scientific limits explicit. A positive result for unavailable historical data is not required before design begins, but the absence of that result must remain explicit in the final decision.",
+      "criterion_original_text_sha256": "ec91e8ed9c25b9f6ae5da29c007c826e11ceec8e953ed9fe090d86c3383445b4",
+      "requirement": "Baseline, inventory, architecture decisions and cost handoff",
+      "requirement_original_text_sha256": "b758f729beb518aeebce5bd7c156d9b1563c6086312658da99f09fa7a5c1ca37",
+      "stage_links": []
+    },
+    "PL01": {
+      "criterion": "One set of canonical types/semantic IDs, a closed positive and negative portable matrix, no UI/runtime imports, exact definition/slot/manifest identity, declared transitions and no backwards compatibility shim. A typed declaration must not be treated as actual acceptance or publication.",
+      "criterion_original_text_sha256": "78c0cb5c15cd58ce949900674eb2d734f3fd5ba55541c5b0a9b42c4351b38cde",
+      "requirement": "Canonical contracts, identities, typed schemas and transition design",
+      "requirement_original_text_sha256": "b3b437895d5b75ec7879bde50159553a176fd7afea69eeeca1b5d56266bf28e0",
+      "stage_links": []
+    },
+    "PL02": {
+      "criterion": "all baseline product IDs mapped, each actual target has valid typed definition and scope; one explicit catalog; zero unresolved active definition references. KEP2 merge decision documented by actual semantics and migration mapping; no fake product guarantees for sources lacking reviewed coverage.",
+      "criterion_original_text_sha256": "8b0a3a6ede8a66e4144a05b806e2e62195eb989f3299e192ac3b85777b9af6c2",
+      "requirement": "Product definitions and domain competence",
+      "requirement_original_text_sha256": "b787d05773cbf2ff7e4854ba0da1a72ffa814684eb337d31560a7259b2d63394",
+      "stage_links": []
+    },
+    "PL03": {
+      "criterion": "independent expected set proves exactly admitted coverage; incomplete is not hidden; all typed candidate fields are portable and immutable; no publication side effect in assembly. Existing generic retention remains usable separately.",
+      "criterion_original_text_sha256": "a5ef7958c2f92f002a0caa63343d2722c6d35f5c50ef101e58fccd77b28086ce",
+      "requirement": "Independent product composition and typed candidate assembly",
+      "requirement_original_text_sha256": "e06024deadae5da0ad61c29381dc3cf91c7bac3bac43ea2046210ad2d78b4b76",
+      "stage_links": []
+    },
+    "PL04": {
+      "criterion": "qualified candidate claim derives from exact canonical evidence; known partial/unknown/conflict correctly differentiated; product contract independent of success of subgraph. No unsupported publication. Confirm actual artifact binding from PL05 before sealing managed edition.",
+      "criterion_original_text_sha256": "8d7fdcbd8ba2446162642d56110b7bef6648d16022b9c4ab0a36fbaed1d98409",
+      "requirement": "Product qualification and exact reliance",
+      "requirement_original_text_sha256": "5409fbb9d3801eac42fbbdfa4d49b4b80d5e8c772154727646bfedc84e5a2310",
+      "stage_links": []
+    },
+    "PL05": {
+      "criterion": "actual accepted artifacts can be bound to exact product members, physical reuse and scientific authority remain separate, file-only/analytical routes are fully functional, controlled availability repair/reconcile. All active rename consumers touched by this step work with target API; no public compatibility alias.",
+      "criterion_original_text_sha256": "1b85a1dd472975f832d0cf6889f4ffc699cb9fdc33d39f648c623dfcec2511d2",
+      "requirement": "Artifact formation, representation, retention and availability",
+      "requirement_original_text_sha256": "312e31026a6f54551ae4c5a36aada3d5f1ac8a6bd15760bb273fe45186d2b041",
+      "stage_links": []
+    },
+    "PL06": {
+      "criterion": "accepted immutable editions and their exact authority/index/roots commit atomically and can be re-opened; no published status yet without transition. Durable profile retains required proof closure; retired/invalid refs cannot become newly publishable.",
+      "criterion_original_text_sha256": "5e77332d23ccc60dcfcdd9d3ae740869e06fea6b68823818c8af3edae79e69dd",
+      "requirement": "Canonical accepted editions, manifests, product indexes and roots",
+      "requirement_original_text_sha256": "f64d017d66f593a8a9bfe25968a19ac0228a90c8ef1ea23352485cf06a6892b0",
+      "stage_links": []
+    },
+    "PL07": {
+      "criterion": "authoritative publication on one ledger, exact pointer history and idempotent transition, no competing external authoritative manifest. All positive published states have verified canonical receipt. Local scoped guarantees documented; no distributed atomicity claim.",
+      "criterion_original_text_sha256": "bc5722c6ff94305e0f21cf3377784f126c93b9a99a9885ff27b58eb785825180",
+      "requirement": "Canonical publication and conditional state transitions",
+      "requirement_original_text_sha256": "564ef192668b1b8d8ab61239e397aa37b9d5595617a616ff484528b015e0e3eb",
+      "stage_links": []
+    },
+    "PL08": {
+      "criterion": "product use assessment and impact are exact, scoped, bounded, and used in actual ordinary plans; no hidden publication or automatic withdrawal. Strict latest never selects stale/invalid or unproved candidate. Product change does not invalidate underlying data by itself.",
+      "criterion_original_text_sha256": "b5d6f303de5764b701e53f561e38e036317711c335e19db591dab65cac66759e",
+      "requirement": "Product currentness, impact and selective processing",
+      "requirement_original_text_sha256": "8b5c21eabac30e4d174bf0652f4c12c0e0c8eaa93a15719b35cd7af6f0565348",
+      "stage_links": []
+    },
+    "PL09": {
+      "criterion": "actual replacement/withdrawal complete on canonical ledger with preserved immutable history, no incorrect current edition, correction uses ordinary action work, exact reason/relations and bounded read. Both scientific and product supersession semantics preserved.",
+      "criterion_original_text_sha256": "55c0fc460607e15556844429dbf17205423fa4b11b54428af5b4a08b2c939db0",
+      "requirement": "Correction, replacement, withdrawal and historical reading",
+      "requirement_original_text_sha256": "bb6fb19c80223cf40e106a9b63e2901abdc89fba144497d4e291ff601e36f1df",
+      "stage_links": []
+    },
+    "PL10": {
+      "criterion": "real local delivery path completes, verified receipt and aggregate composition; no placeholder transport; ambiguous physical outcomes remain unknown until reconciled; published state independent. Other delivery providers explicitly unsupported/unqualified unless actual capability qualification provided.",
+      "criterion_original_text_sha256": "6c863410142573156c816e8512deafff724324dc68f0ed8649ce65ec66a838b1",
+      "requirement": "Local delivery, materialization, receipts and reconciliation",
+      "requirement_original_text_sha256": "7cd945360c8d542c57949d7f39a2c249b08cfcc1048abb5e5a2fd23b4f288880",
+      "stage_links": []
+    },
+    "PL11": {
+      "criterion": "cross-cutting features and product routes work through a single runtime; recovery and notification guarantees verified in bounded local profile; compact facts, typed diagnostics, query limits and no backward path. User-facing actual contracts documented, candidate names replaced by final code names.",
+      "criterion_original_text_sha256": "afcd331420a290fde65f1a158141e29b9460cf2534b5ce64a022fbd751ebbd12",
+      "requirement": "Integration: journal, diagnostics, notifications, SDK, runtime and recovery",
+      "requirement_original_text_sha256": "328401718dd2e94b2a9795cd950f228a448b06f4bc5e60f4a021add79d48892c",
+      "stage_links": []
+    },
+    "PL12": {
+      "criterion": "no unaccounted original Action, product, binding, composite, fixture, example, or test node; new target canonical contracts adopted; no active legacy path; all five domains actual qualified controlled routes; source/format cutover safe. This is mandatory before final acceptance.",
+      "criterion_original_text_sha256": "37b9dedd21b99f1d9c01b6b1cf269984641915e0418787743946a24d981a2593",
+      "requirement": "Full repository adoption and direct target cutover",
+      "requirement_original_text_sha256": "c688bccbfb2d09118c1358797e5e2ca3a6c1f0cf4146e18d1ea461a4ab1be00e",
+      "stage_links": []
+    },
+    "PL13": {
+      "criterion": "final regression and exact evidence reconcile; no confirmed implementation blockers; all formal requirements and cost gates either passed or explicitly unresolved/owner-reviewed; real inputs scope truthful. `completed_verified` is not identical to `formal_qualification=complete`. See §18–20 for detailed acceptance matrix.",
+      "criterion_original_text_sha256": "7e91bb197ff3c7fafe1021fd28fcff0af584fdba25cb90ed12315ebf6b341fe3",
+      "requirement": "Final qualification, performance, exact evidence and release decision",
+      "requirement_original_text_sha256": "1538262f52a7e7685ddbd1153df7e900adb92c6cb459700b71e59a5ba0fa6e2f",
+      "stage_links": []
+    }
+  },
+  "schema": "stratbox.wave-v-requirement-definitions/1",
+  "specification_sha256": "56ad6de30efbe26e8c716fd579a907eebedc974de20108d2e7a9d48d1689f6c4"
+}

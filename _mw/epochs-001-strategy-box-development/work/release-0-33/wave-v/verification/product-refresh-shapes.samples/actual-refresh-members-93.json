@@ -1,0 +1,160 @@
+{
+  "allocation_tracking": false,
+  "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "build_identity_after": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "calls": [],
+  "capture_integrity_status": "passed",
+  "case": {
+    "criterion": "PL-B07",
+    "editions": 1,
+    "format": "csv",
+    "kind": "actual_refresh",
+    "members": 93,
+    "name": "actual-refresh-members-93",
+    "rows": 197,
+    "samples": 1,
+    "sampling_reason": "One fresh actual acquisition/independent refresh shape; no statistical latency claim.",
+    "source_uses": 1,
+    "timeout": 600,
+    "warmups": 0
+  },
+  "command": [
+    "/workspace/scratch/aa1669862b46/venv/bin/python",
+    "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/qualify_refresh_shapes.py",
+    "--worker",
+    "--members",
+    "93",
+    "--repository",
+    "/workspace/scratch/b8e898e3e59c/stratbox",
+    "--freeze",
+    "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/source-freeze.json",
+    "--output",
+    "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-refresh-shapes.samples/actual-refresh-members-93.json"
+  ],
+  "commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "commit_after": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "cpu_seconds": 3.491285,
+  "end_to_end_ms": 3512.9752559951157,
+  "environment": {
+    "cpu_count": 9,
+    "packages": {
+      "XlsxWriter": "3.2.9",
+      "highspy": "1.16.0",
+      "numpy": "2.3.5",
+      "openpyxl": "3.1.5",
+      "pandas": "2.2.3"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "error": {
+    "code": "graph.invalid_kind",
+    "message": "graph.invalid_kind",
+    "traceback": "Traceback (most recent call last):\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/scripts/benchmark_product_lifecycle.py\", line 748, in run_sample\n    fixture = Fixture(root, case, meter, report)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/qualify_refresh_shapes.py\", line 360, in __init__\n    self.profile = self.open_profile()\n                   ^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/qualify_refresh_shapes.py\", line 358, in <lambda>\n    self.open_profile = lambda: LocalProfile(root/'profile', artifact_root=root/'files',\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/sdk/profile.py\", line 17, in __init__\n    selected=snapshot or catalog_snapshot(actions=catalog,domains=domains,errors=errors)\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/catalog/assembly.py\", line 117, in catalog_snapshot\n    return _assemble(actions, domains, errors)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/catalog/assembly.py\", line 103, in _assemble\n    return CatalogSnapshot(actions, domains, errors)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in __init__\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/catalog/assembly.py\", line 47, in __post_init__\n    object.__setattr__(self, 'deferred_constraints', freeze(validate_catalog(self.actions, self.errors, self.domains)))\n                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/catalog/validation.py\", line 52, in validate_catalog\n    raise StratboxValueError('graph.invalid_kind')\nstratbox.shared.errors.exceptions.StratboxValueError: graph.invalid_kind\n",
+    "type": "StratboxValueError"
+  },
+  "file_stream_write_bytes": 0,
+  "finished_at": "2026-12-02T03:44:05.248531+00:00",
+  "frozen_harness_binding_verified": true,
+  "harness_sources": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "harness_sources_after": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "harness_sources_before": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "instrumentation": {
+    "counts_by_phase": {
+      "setup": {
+        "semantic_fingerprint_calls": 2,
+        "sha256_constructor_calls": 377
+      }
+    },
+    "cumulative_call_ms_by_phase": {
+      "setup": {
+        "semantic_fingerprint_calls": 0.22011100372765213,
+        "sha256_constructor_calls": 0.677339980029501
+      }
+    },
+    "notes": [
+      "Function counters count calls through imported Stratbox aliases, including their stated phase.",
+      "Cumulative call times can overlap and are not summed into wall time.",
+      "Python fsync counts exclude SQLite internal sync calls; SQLite transaction counts use its trace callback."
+    ]
+  },
+  "ledger_database_bytes": 0,
+  "ledger_wal_bytes": 0,
+  "limitations": [
+    "No publisher-wide, original 197-DBF or production SLA qualification.",
+    "No managed sealing/publication/delivery is requested by this required refresh scope.",
+    "Peak concurrency of zero or one remains unqualified for parallel work, even if all branches complete.",
+    "One native attempt has no latency distribution or Python-allocation claim."
+  ],
+  "measured_samples": 1,
+  "measurement_limits": [
+    "Controlled selected table and count shapes establish no publisher certification.",
+    "Provider stream bytes and successful identity-inspection bytes count actual instrumented reads; failed partial inspections can add uncounted read bytes.",
+    "Process I/O is reported separately; SQLite internal sync calls are absent from Python fsync counters.",
+    "Function cumulative times overlap; phase wall times and end-to-end wall time are separate.",
+    "Pipeline time sums directly requested Action preparation/execution; the concurrent race has its separate wall phase.",
+    "No independent compute/queue-wait attribution is claimed."
+  ],
+  "measurement_status": "incomplete",
+  "outcome": "failed",
+  "package_version": "0.33.0",
+  "phase_ms": {},
+  "physical_closed": {
+    "bytes": {},
+    "files": 0,
+    "ledger_files": {},
+    "total_bytes": 0
+  },
+  "pipeline_ms": 0,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "process_io_delta": {
+    "cancelled_write_bytes": 0,
+    "rchar": 2925532,
+    "read_bytes": 0,
+    "syscr": 939,
+    "syscw": 1,
+    "wchar": 4,
+    "write_bytes": 0
+  },
+  "profile": "Default LocalProfile, execution and product limits, except an explicitly reduced quota case.",
+  "profile_physical_bytes": 0,
+  "proof_object_bytes": null,
+  "python": "3.12.14",
+  "python_peak_bytes": null,
+  "rss_peak_bytes": 87785472,
+  "schema": "stratbox.product-refresh-shape-probe/1",
+  "scope": "Actual controlled acquisition plus distinct selection/View/CSV/retain/bind branches and independent membership.",
+  "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_freeze": {
+    "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/source-freeze.json",
+    "sha256": "f1f4ae113eda8a8e26276d9cbb9211e4a573d07d56e1cd5b2093634fc8777ef3"
+  },
+  "source_unchanged": true,
+  "started_at": "2026-12-02T03:44:01.631195+00:00",
+  "status": "incomplete",
+  "supplemental_frozen_helpers": {
+    "src/stratbox/core/execution/contracts.py": "54bce7c93a9f55b0229104fae54413602f41842fde973baa71bfe000e86b6507",
+    "tests/product_domain_fixtures.py": "418a205d2563e4adbb29014871c83a62d62e6866ea1f77c751bfa25c3eab8a3c"
+  },
+  "supplemental_harness": {
+    "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/qualify_refresh_shapes.py",
+    "sha256": "55e234468e2942cb1cea0b33edf757c5b6aacf435d3412543a2ffbcda43f1b47"
+  },
+  "validation_issues": [],
+  "variant": "current",
+  "verified_file_read_bytes": 0,
+  "warmups": 0
+}

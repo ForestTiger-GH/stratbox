@@ -1,0 +1,342 @@
+{
+  "baseline_source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "gates": {
+    "baseline-inventory": {
+      "checks": {
+        "exact_after_source": true,
+        "exact_before_source": true,
+        "full_report_verified": true,
+        "native_present": true,
+        "unchanged": true,
+        "zero_violations": true
+      },
+      "full_evidence": {
+        "available": true,
+        "path": "baseline/inventory.full.json.gz",
+        "sha256": "9809b25a6526f8573c92f2f72a8f2bd23253896765860d99c46d581356d3cf34",
+        "uncompressed_bytes": 27559076,
+        "uncompressed_sha256": "bc74bf8828418ce577511be31390120dd6d2f5fc3c63ac3960a280095268d1f4"
+      },
+      "native": {
+        "path": "baseline/inventory.json",
+        "sha256": "8a7b029fa21ed9c0c0b5fa687b35b4b770e92a422eb7c40057cdf0d0b6886e00"
+      },
+      "native_literal_status": null,
+      "source_scope": "baseline",
+      "status": "passed"
+    },
+    "baseline-source-freeze": {
+      "checks": {
+        "baseline_inventory_verified": true,
+        "exact_inventory_commit": true,
+        "exact_inventory_tree": true,
+        "exact_specification": true,
+        "manifest_verified": true,
+        "native_present": true
+      },
+      "full_evidence": null,
+      "native": {
+        "path": "baseline/source-freeze.json",
+        "sha256": "21757764991c9c69b1e1ffd8ec3a65c31b6b8cd69d5e2a531f091aa73bb1b05a"
+      },
+      "native_literal_status": null,
+      "source_scope": "baseline",
+      "status": "passed"
+    },
+    "installed-examples": {
+      "checks": {
+        "exact_after_source": true,
+        "exact_before_source": true,
+        "installed_example_catalog_complete_catalog": true,
+        "installed_example_catalog_passed": true,
+        "installed_example_catalog_same_build": true,
+        "native_present": true,
+        "release_passed": true,
+        "sdist_installed_example_catalog_complete_catalog": true,
+        "sdist_installed_example_catalog_passed": true,
+        "sdist_installed_example_catalog_same_build": true,
+        "source_unchanged": true
+      },
+      "full_evidence": null,
+      "native": {
+        "path": "verification/release.json",
+        "sha256": "cec48d609dbcf83c78d102054656fd82500f5d52cd7705e633fda1525bb61127"
+      },
+      "native_literal_status": "passed",
+      "source_scope": "target",
+      "status": "passed"
+    },
+    "inventory": {
+      "checks": {
+        "exact_after_source": true,
+        "exact_before_source": true,
+        "full_report_verified": true,
+        "native_present": true,
+        "unchanged": true,
+        "zero_violations": true
+      },
+      "full_evidence": {
+        "available": true,
+        "path": "verification/inventory.full.json.gz",
+        "sha256": "a5b4efdccf2d0f2a2af3cf8de6a40533228ee601cc92ff1ce7cda120c4ef6d60",
+        "uncompressed_bytes": 29114541,
+        "uncompressed_sha256": "65629132f8d665321235266b55deccb83b2edf242df5bcd4c4a8305d04309cd7"
+      },
+      "native": {
+        "path": "verification/inventory.json",
+        "sha256": "9557a012f869e1436d61a7f8e4602aa43309c626b67d2a9007c7a9cca8dd4f0e"
+      },
+      "native_literal_status": null,
+      "source_scope": "target",
+      "status": "passed"
+    },
+    "prepared-plans": {
+      "checks": {
+        "actual_finite_fixtures": true,
+        "exact_after_source": true,
+        "exact_before_source": true,
+        "full_report_verified": true,
+        "native_present": true,
+        "no_binding_failures": true,
+        "no_uncovered_composites": true,
+        "no_unexplained_differences": true,
+        "unchanged": true
+      },
+      "full_evidence": {
+        "available": true,
+        "path": "verification/prepared-plans.full.json.gz",
+        "sha256": "5816b3bfea6940d06d87353e17d522b63720b0fcd9d19867f71b7ce5e4b7e654",
+        "uncompressed_bytes": 24407833,
+        "uncompressed_sha256": "128b2ce01b920563b8b3e04a1112be562872901eb219f6a9190d0e2a5e0dd56e"
+      },
+      "native": {
+        "path": "verification/prepared-plans.json",
+        "sha256": "e34e1965d00419094424dee1ba03ff43f094463ff66a5f1b0de60fac95df6691"
+      },
+      "native_literal_status": null,
+      "source_scope": "target",
+      "status": "passed"
+    }
+  },
+  "native_inputs": {
+    "baseline/inventory.json": {
+      "path": "baseline/inventory.json",
+      "sha256": "8a7b029fa21ed9c0c0b5fa687b35b4b770e92a422eb7c40057cdf0d0b6886e00"
+    },
+    "baseline/regression.json": {
+      "path": "baseline/regression.json",
+      "sha256": "f20409fc7b99dfcab14e047daa9b88cdcf0f938097f9304cfaa8c062b566192c"
+    },
+    "baseline/source-freeze.json": {
+      "path": "baseline/source-freeze.json",
+      "sha256": "21757764991c9c69b1e1ffd8ec3a65c31b6b8cd69d5e2a531f091aa73bb1b05a"
+    },
+    "verification/baseline-reconciliation.json": {
+      "path": "verification/baseline-reconciliation.json",
+      "sha256": "cc5d6378fae1a0bd5ee8b65c0e1d56fe7f8718b8073a598f9164864adbb9e4e7"
+    },
+    "verification/cost-review.json": {
+      "path": "verification/cost-review.json",
+      "sha256": "a3e164829429eb80880a25d91d59268306ee5fe9d19851dbbadecb24c9dfb553"
+    },
+    "verification/final-source-and-docs.json": {
+      "path": "verification/final-source-and-docs.json",
+      "sha256": "34456f062abb917c9b49d95ffe7b45c805bf4b28877eeac4947cfb74a4b38956"
+    },
+    "verification/impact-depth-1000.json": {
+      "path": "verification/impact-depth-1000.json",
+      "sha256": "3a6f7dc6a0315dfad32ab0071e085469d7b91d84d0a6edc9c2fbab4195e1e9ec"
+    },
+    "verification/impact-fanout-10000.json": {
+      "path": "verification/impact-fanout-10000.json",
+      "sha256": "3e0c21429ab8c406f34e02dbc8321003f0da79af5f5ae0aebd5697bba7b760a5"
+    },
+    "verification/inventory.json": {
+      "path": "verification/inventory.json",
+      "sha256": "9557a012f869e1436d61a7f8e4602aa43309c626b67d2a9007c7a9cca8dd4f0e"
+    },
+    "verification/large-delivery-600s.json": {
+      "path": "verification/large-delivery-600s.json",
+      "sha256": "2bd610d22ee79c5b5e083d060cd4c59ca1146ff8de7cf587259ddd4b5982ed23"
+    },
+    "verification/large-delivery.json": {
+      "path": "verification/large-delivery.json",
+      "sha256": "ec1b45098b61e5797d812f591450682891928a515644025e791e2426225f8ce4"
+    },
+    "verification/migration.json": {
+      "path": "verification/migration.json",
+      "sha256": "cf1f38d8739266056f5b540fccd1b390f026aaa5da3ed198f56a84d792a8b27b"
+    },
+    "verification/prepared-plans.json": {
+      "path": "verification/prepared-plans.json",
+      "sha256": "e34e1965d00419094424dee1ba03ff43f094463ff66a5f1b0de60fac95df6691"
+    },
+    "verification/product-case-evidence/product-allocations.capture-integrity.json": {
+      "path": "verification/product-case-evidence/product-allocations.capture-integrity.json",
+      "sha256": "4997ab29b99bd9886f5941340cedf9c4cd693eea45d1085b25a06d83c0e54ae4"
+    },
+    "verification/product-case-evidence/product-allocations.managed-member-1.current.json": {
+      "path": "verification/product-case-evidence/product-allocations.managed-member-1.current.json",
+      "sha256": "074c91923c3086b003d840d476620925e616d712a0c1d78ba1b6f6b971c668b0"
+    },
+    "verification/product-case-evidence/product-core.capture-integrity.json": {
+      "path": "verification/product-case-evidence/product-core.capture-integrity.json",
+      "sha256": "d1eacf94c4b55294ab7a3469fe6386e75afd42fbfb93fc1da4c714530a7463e5"
+    },
+    "verification/product-case-evidence/product-core.delivery-lost-ack-10.current.json": {
+      "path": "verification/product-case-evidence/product-core.delivery-lost-ack-10.current.json",
+      "sha256": "90e1c9787c0b0d2e2829e2154dc338758b9ac8ee2d188ba718e888bb3dd94b1d"
+    },
+    "verification/product-case-evidence/product-core.delivery-members-10.current.json": {
+      "path": "verification/product-case-evidence/product-core.delivery-members-10.current.json",
+      "sha256": "3cfb6226d1575adb5d1c73eb9ad5eb6ca25d7f18570a586f33c7b579d4316119"
+    },
+    "verification/product-case-evidence/product-core.history-editions-10.current.json": {
+      "path": "verification/product-case-evidence/product-core.history-editions-10.current.json",
+      "sha256": "f648abd17e0c3d7c9145f8b92a47ea38a7be2c294e5f63bd818c0641ac000c33"
+    },
+    "verification/product-case-evidence/product-core.independent-slot-publish-race.current.json": {
+      "path": "verification/product-case-evidence/product-core.independent-slot-publish-race.current.json",
+      "sha256": "cd703c3068d67f2d9c7f30e4eb6198a63e9ca4550f77e6890489f8aae7397eed"
+    },
+    "verification/product-case-evidence/product-core.managed-member-1.current.json": {
+      "path": "verification/product-case-evidence/product-core.managed-member-1.current.json",
+      "sha256": "c7a4e57eaebb2317d796d6ec59bae38098d59616fb576af03850a7feade070d2"
+    },
+    "verification/product-case-evidence/product-core.managed-members-10.current.json": {
+      "path": "verification/product-case-evidence/product-core.managed-members-10.current.json",
+      "sha256": "fda0828d0c0b70bbad39fa0c625a6e8303f9599350c73e15a28bfb750a75f4d5"
+    },
+    "verification/product-case-evidence/product-core.one-shot-small.current.json": {
+      "path": "verification/product-case-evidence/product-core.one-shot-small.current.json",
+      "sha256": "2b975ff1c28be076622c1b1b8851cdee1ed5e8dd79de2e73bffba4a769c04492"
+    },
+    "verification/product-case-evidence/product-core.publication-lost-ack.current.json": {
+      "path": "verification/product-case-evidence/product-core.publication-lost-ack.current.json",
+      "sha256": "a60847e139ff846d2041832538a9ccccb82b1f2ee37a33a5bb9bbda5a5011d2f"
+    },
+    "verification/product-case-evidence/product-core.recovery-pending-delivery.current.json": {
+      "path": "verification/product-case-evidence/product-core.recovery-pending-delivery.current.json",
+      "sha256": "7bf7177af9a48b8282a7a8616251fc3d8337874f06e528a21f8209a39bd9995a"
+    },
+    "verification/product-case-evidence/product-core.same-slot-publish-race.current.json": {
+      "path": "verification/product-case-evidence/product-core.same-slot-publish-race.current.json",
+      "sha256": "6ad240a633f7d258a07a8a27922683fbff5153328d1671ed930500e06ad4ece0"
+    },
+    "verification/product-case-evidence/product-core.transition-quota.current.json": {
+      "path": "verification/product-case-evidence/product-core.transition-quota.current.json",
+      "sha256": "21f57f4cb152608aafbae2c50366c331d3be8dc156697ecf64688844f41a903c"
+    },
+    "verification/product-case-evidence/product-scale.archive-delivery-10.current.json": {
+      "path": "verification/product-case-evidence/product-scale.archive-delivery-10.current.json",
+      "sha256": "f2b7a20ae1a26d7ec80132f843d62c72a1d55af198bde01c71b84b2e1d9e2094"
+    },
+    "verification/product-case-evidence/product-scale.capture-integrity.json": {
+      "path": "verification/product-case-evidence/product-scale.capture-integrity.json",
+      "sha256": "2a0f0584961ac937a40b13a6eabdb2269f4a564bd682a4ade8928a70e3fa3cd7"
+    },
+    "verification/product-case-evidence/product-scale.finite-members-197.current.json": {
+      "path": "verification/product-case-evidence/product-scale.finite-members-197.current.json",
+      "sha256": "2955fa7cb27294c8a229374ba2bc429c9f10f7dec1c2398e01ac597aa32c33a0"
+    },
+    "verification/product-case-evidence/product-scale.finite-members-58.current.json": {
+      "path": "verification/product-case-evidence/product-scale.finite-members-58.current.json",
+      "sha256": "50d827f1c51fcb48f47aca2cbf119b716371f92c0435eda76013b5092191ee35"
+    },
+    "verification/product-case-evidence/product-scale.finite-members-93.current.json": {
+      "path": "verification/product-case-evidence/product-scale.finite-members-93.current.json",
+      "sha256": "a2d1a50513c28db749ab69edf5c0d0dbbb44ca8aff7b1733c8d920feba091aca"
+    },
+    "verification/product-case-evidence/product-scale.history-editions-100.current.json": {
+      "path": "verification/product-case-evidence/product-scale.history-editions-100.current.json",
+      "sha256": "4994514187f796d57b641903084dd6becc6fb964756ce7da6a60d1f53b9d3b16"
+    },
+    "verification/product-case-evidence/product-scale.history-editions-1000.current.json": {
+      "path": "verification/product-case-evidence/product-scale.history-editions-1000.current.json",
+      "sha256": "c66ec03e2c02b0e1bc128c4684a7d4bdc218e910a68169953c249ac80dcd24c2"
+    },
+    "verification/product-case-evidence/product-scale.managed-members-100.current.json": {
+      "path": "verification/product-case-evidence/product-scale.managed-members-100.current.json",
+      "sha256": "689512c390189b92909210cab97913d90b690ef0da6ffcfd5b3bd4f5c06d9ed2"
+    },
+    "verification/product-case-evidence/product-scale.managed-members-1000.current.json": {
+      "path": "verification/product-case-evidence/product-scale.managed-members-1000.current.json",
+      "sha256": "81b119b69ddd2cf7da40ae8c0894578c3b39f3136a71ee9500dfed718a42f47a"
+    },
+    "verification/product-case-evidence/product-scale.managed-members-10000.current.json": {
+      "path": "verification/product-case-evidence/product-scale.managed-members-10000.current.json",
+      "sha256": "97b4f04a10a16ae9d8db5282565d5a998fe329c36477836fab69541bc5cf7d32"
+    },
+    "verification/product-case-evidence/product-scale.retention-reopen-cycles-120.current.json": {
+      "path": "verification/product-case-evidence/product-scale.retention-reopen-cycles-120.current.json",
+      "sha256": "f1ef083e3a5f96c760d76f86851a1738fad45988079783a48b546e21f41578f3"
+    },
+    "verification/product-case-evidence/product-scale.source-uses-10.current.json": {
+      "path": "verification/product-case-evidence/product-scale.source-uses-10.current.json",
+      "sha256": "b9dd87002b90ccbd9d21d7ec86d6f02725512e95ac1eaf391a610b322596f7d1"
+    },
+    "verification/product-case-evidence/product-scale.source-uses-100.current.json": {
+      "path": "verification/product-case-evidence/product-scale.source-uses-100.current.json",
+      "sha256": "4f6191a3bb3494208ba1f4ce634dfd260cd76cb0f500f83eb37fdcd46e5c10e9"
+    },
+    "verification/product-case-evidence/product-scale.source-uses-1000.current.json": {
+      "path": "verification/product-case-evidence/product-scale.source-uses-1000.current.json",
+      "sha256": "a54282c4c689fa9a7f16d7a87eecff99cfc413b668ed9cb3321283034d273b0b"
+    },
+    "verification/product-case-evidence/product-scale.source-uses-4000.current.json": {
+      "path": "verification/product-case-evidence/product-scale.source-uses-4000.current.json",
+      "sha256": "93d483ceea5a314d2d7cd1709c825dcd078e25e19c352c89b94bc3adf0ddf677"
+    },
+    "verification/product-case-evidence/product-scale.source-uses-50.current.json": {
+      "path": "verification/product-case-evidence/product-scale.source-uses-50.current.json",
+      "sha256": "ba64c492c15bac158555793927def3b3298a2b81f398d97ccaae327a44bf5a41"
+    },
+    "verification/product-case-evidence/product-scale.xlsx-observations-100000.current.json": {
+      "path": "verification/product-case-evidence/product-scale.xlsx-observations-100000.current.json",
+      "sha256": "d3eefde07bab27a5d65d7e36a53459949259c9e5dd92bf7a29d13188edfe980c"
+    },
+    "verification/product-case-evidence/product-scale.xlsx-observations-15000.current.json": {
+      "path": "verification/product-case-evidence/product-scale.xlsx-observations-15000.current.json",
+      "sha256": "58eaf421515c43b063c5c89a6628abe54f2be1d94908e43586dc8ee388d51d8b"
+    },
+    "verification/product-delivery-pages.json": {
+      "path": "verification/product-delivery-pages.json",
+      "sha256": "4aa26589c3a3f8407aea8b56d5f7b80fbf86c28acc1ba6bfbd1c5d43299e8bbd"
+    },
+    "verification/product-membership-scope.json": {
+      "path": "verification/product-membership-scope.json",
+      "sha256": "35348efe9216e91fcd9463c52ab6242cc591d9594b3463ce97bfd9426dfd5458"
+    },
+    "verification/product-quotas.json": {
+      "path": "verification/product-quotas.json",
+      "sha256": "728813b0036b770f9918927a567d8bb785bb64b6103e4d13f26f752227bb25c7"
+    },
+    "verification/refresh-shapes-finite.json": {
+      "path": "verification/refresh-shapes-finite.json",
+      "sha256": "57b53a2438b9c941e081ca9e7280a6c3a648ea3b3e68de0558e328147ed5e289"
+    },
+    "verification/regression.json": {
+      "path": "verification/regression.json",
+      "sha256": "4f2e4476eb75313d6427275e427aba0a9c0184f78b8165a3e9796e49f4f1834d"
+    },
+    "verification/release.json": {
+      "path": "verification/release.json",
+      "sha256": "cec48d609dbcf83c78d102054656fd82500f5d52cd7705e633fda1525bb61127"
+    },
+    "verification/source-freeze.json": {
+      "path": "verification/source-freeze.json",
+      "sha256": "f1f4ae113eda8a8e26276d9cbb9211e4a573d07d56e1cd5b2093634fc8777ef3"
+    },
+    "verification/storage-boundaries.json": {
+      "path": "verification/storage-boundaries.json",
+      "sha256": "0c0b6f5a5c7b70a3ff7efcfd2793518f06ddba285af6362df5229c555643e593"
+    },
+    "verification/xlsx-required-prefix-100000.json": {
+      "path": "verification/xlsx-required-prefix-100000.json",
+      "sha256": "c62855fb12e5c48ddd6376faa129774b9e3dd67c98b9cbd9bb633eff1c0239a6"
+    }
+  },
+  "schema": "stratbox.wave-v-derived-gates/1",
+  "semantics": "Native reports without a status receive explicit checked gates. Literal failed/incomplete outcomes are preserved.",
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333"
+}

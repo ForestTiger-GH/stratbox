@@ -33,6 +33,12 @@ An edition is an ordinary accepted ProductEdition value and is addressed by
 AcceptedUseRef. The manifest has a content identity; this identity supplies no
 authority for a different accepted occurrence.
 
+The twelve baseline product identifiers have eleven logical product definitions.
+`rosstat.kep2.monthly` owns explicit CSV and XLSX profiles. The former
+`rosstat.kep2.monthly.xlsx` ProductSpec is removed without an alias; that spelling
+remains only where it names the explicit XLSX representation profile. Both
+formats retain the same exact scientific content requirements.
+
 ## Canonical storage and physical destinations
 
 Edition acceptance updates the existing ledger in its acceptance transaction.
@@ -46,9 +52,28 @@ aggregate receipt and optional manifest marker retain distinct evidence. A
 marker certifies only its declared verified postcondition, with no atomic
 multi-file directory or recipient-read claim.
 
+The admitted persistent format is storage epoch 4 with `stratbox.recovery.v4`.
+Incompatible formats are rejected before writable mutation. Native payload
+decoders form a finite closure resolved from the selected trusted catalog;
+package and surviving-suffix verification require the exact installed codec
+identities before restore. This format decision is separate from the measured
+size and latency of any individual recovery profile.
+
 ## Qualification and release scope
 
 All repository changes use English, direct main commits and local verification.
 GitHub Actions are excluded from this implementation. The work does not publish
-a package release or modify external applications. Unavailable original source
-archives and the five inherited cost flags remain separate qualification gates.
+a package release or modify external applications. The final
+[qualification](qualification.md) and [machine decision](final-decision.json)
+separate implementation verification from formal release qualification.
+Unavailable original source archives, open scale or attribution scopes, five
+inherited cost flags, 27 new paired storage flags and one additional core
+comparison flag remain explicit. Those 33 metric entries include overlapping
+observations of the same storage floor; they are not 33 independent regressions.
+
+The global product proof-read allowance remains 4 MiB. Explicit authored scopes
+use measured finite allowances: 8 MiB for reviewed FNS Part I, 16 MiB for KEP2
+monthly profiles and 32 MiB for the selected-industry route. Their tests preserve
+the default-bound unknown/refusal result and use the same authored allowance
+for downstream currentness after actual publication. Larger future inputs do
+not expand a contract's allowance automatically.

@@ -1,0 +1,53 @@
+{
+  "schema": "stratbox.wave-v-boundary-measurement-plan/1",
+  "status": "planned_not_executed",
+  "requirement": "PL-B13",
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "reproducer": "qualify_product_storage_boundaries.py",
+  "execution_policy": "Hold until the serial cost, core, scale and allocation captures finish and the coordinating owner assigns quiet time.",
+  "estimated_serial_seconds": [30, 45],
+  "sample_count_per_case": 1,
+  "child_timeout_seconds": 45,
+  "statistical_scope": "A measured deterministic boundary witness, with no median, percentile or throughput claim.",
+  "fixture": "Each isolated process runs real build, publication and delivery.prepare Actions, leaving an actual pending delivery and its retained exact edition.",
+  "cases": [
+    {"id": "journal_records", "owner": "JournalReservations and SQLiteJournal", "limit": "capacity", "boundary": "Committed fact count plus the exact active/service reservation minus one, checked by the actual owner before SQL mutation."},
+    {"id": "journal_bytes", "owner": "JournalReservations and SQLiteJournal", "limit": "max_bytes", "boundary": "Committed compact fact bytes plus the exact active/service reservation minus one, checked by the actual owner before SQL mutation."},
+    {"id": "object_count", "owner": "ImmutableObjects", "limit": "max_objects", "boundary": "Current immutable-object count plus competing reservations, refusing the actual new transition proof object."},
+    {"id": "object_total_bytes", "owner": "ImmutableObjects", "limit": "max_objects_bytes", "boundary": "Current immutable bytes plus competing reservations plus the actual incoming proof envelope size minus one."},
+    {"id": "single_object_bytes", "owner": "ImmutableObjects", "limit": "max_object_bytes", "boundary": "One byte below the actual serialized transition proof envelope, refused by the genuine object publication owner."},
+    {"id": "proof_read_bytes", "owner": "ProductJournal through the SDK", "limit": "ProductDeliveryQuery.max_bytes", "boundary": "Read the real pending delivery at its exact observed proof-byte budget, then one byte below it; no hidden writes."},
+    {"id": "ledger_page_bytes", "owner": "Ledger and SQLiteJournal", "limit": "max_ledger_bytes", "boundary": "Allocated SQLite page bytes plus exact reserved ledger bytes minus one. Live database, WAL and SHM file sizes are separate observations."},
+    {"id": "journal_free_floor", "owner": "SQLiteJournal", "limit": "minimum_free_bytes", "boundary": "Controlled reserve-floor injection above the actual measured filesystem free bytes. No disk filling and no claim of actual kernel ENOSPC."},
+    {"id": "object_free_floor", "owner": "ImmutableObjects", "limit": "minimum_free_bytes", "boundary": "Controlled reserve-floor injection above the actual measured filesystem free bytes at publication of the real transition proof. No disk filling."},
+    {"id": "transaction_io_rollback", "owner": "Ledger.transaction", "limit": "after-staging I/O fault", "boundary": "Call the real capacity guard after actual SQL staging, then inject a labelled ENOSPC-like OSError before commit. Preserve an unknown effect outcome and prove the staged prefix rolled back."}
+  ],
+  "measurements": [
+    "Fixture, boundary and successful-control wall durations",
+    "CPU duration, 5 ms sampled RSS and isolated-process peak RSS",
+    "Complete canonical SQLite content hash, knowledge cut, logical row and fact byte counts",
+    "Canonical root hash/count and the pending delivery root",
+    "Allocated SQLite page bytes, page size, page count and free-list count",
+    "Live database, WAL and SHM logical sizes and filesystem allocated bytes",
+    "Immutable-object count and serialized envelope bytes",
+    "Actual filesystem free bytes and the explicit configured refusal threshold",
+    "Unrooted object collection and preserved canonical obligations"
+  ],
+  "control": "Restore the original limits and execute a separately named real successful withdrawal, retaining the pending delivery. The proof-read case instead uses its exact observed accepted budget as the positive control.",
+  "existing_frozen_witnesses": [
+    "tests/core_target/test_evidence_reservation_owner.py::test_failed_commit_restores_work_minimum_and_leaves_no_pending_projection",
+    "tests/core_target/test_evidence_reservation_owner.py::test_prepared_payload_spends_own_cas_minimum_without_spending_competing_work",
+    "tests/core_target/test_evidence_reservation_owner.py::test_service_pool_remains_available_through_the_final_plan_fact",
+    "tests/core_target/test_runtime_evidence_reservations.py::test_existing_effect_uses_finite_settlement_pool_when_ordinary_journal_is_full",
+    "tests/core_target/test_runtime_evidence_reservations.py::test_full_object_store_keeps_effect_truth_and_protected_terminal_facts",
+    "tests/core_target/test_journal_retention.py::test_memory_byte_quota_is_charged_before_append_and_reclaimed_after_safe_prune",
+    "tests/core_target/test_wave_iii_metadata_limits.py::test_physical_ledger_page_budget_rolls_back_a_canonical_commit"
+  ],
+  "limitations": [
+    "The existing frozen witnesses use their declared controlled fixtures; they are not silently promoted into native B13 measurements.",
+    "Quota limits are explicitly adjusted only within the genuine canonical owner call after ordinary Action admission.",
+    "A preserved pending delivery does not establish a new service-settlement-under-full product workload; that remains a separate shared-owner witness.",
+    "Actual filesystem exhaustion, arbitrary kernel write failures, remote storage and network transport are outside this controlled measurement.",
+    "No positive measurement outcome exists until the native script executes and preserves its source-bound report."
+  ]
+}

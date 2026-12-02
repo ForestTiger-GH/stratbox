@@ -394,6 +394,15 @@ default is 4 MiB. The following authored products admit larger finite closures:
 | `rosstat.kep2.monthly` | 16 MiB | Selected monthly content, prepared view and either CSV or XLSX profile |
 | `cbr.industries.workbook` | 32 MiB | Selected native industry table and its source-evidence closure |
 
+Member counts, proof bytes, scans and durable-owner quotas are independent
+bounds. The default `ProductLimits.max_members` is 1,000. A declaration within
+that count still needs enough proof/read capacity for its exact members and
+accepted ancestry. Qualification can therefore return a bounded
+incomplete/unknown result before the member-count ceiling is reached. The
+caller should inspect the resolved limits and the actual qualification result
+before preparing a publication; each authored allowance describes its specific
+product scope.
+
 Read requests carry their own explicit bounds. A smaller consumer budget may
 return incomplete/unknown for an otherwise valid edition. Use the resolved
 `requirements.limits.max_proof_bytes` when that declared product scope is the

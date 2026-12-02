@@ -1,0 +1,47 @@
+{
+  "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "checked_at": "2026-12-02T04:12:24.778606+00:00",
+  "checks": {
+    "exact_build": true,
+    "exact_six_maintained_document_changes": true,
+    "exact_source": true,
+    "exact_unchanged_harness": true,
+    "frozen_local_commit": true,
+    "no_executable_or_packaging_delta": true
+  },
+  "executable_or_packaging_changed_paths": [],
+  "harness_sha256": "31713163be33153c87caf26a77caedfd1eaa259c67019534d497a646a3cce6b5",
+  "maintained_documentation_delta": [
+    {
+      "path": "docs/architecture/state-and-evidence.md",
+      "sha256": "ae569c7d6b641e1d71abde425f89665beb53e62b56eacd5bb62f30f7317b1c1b"
+    },
+    {
+      "path": "docs/current-how/core-0-31-state-and-evidence.md",
+      "sha256": "5d62d662195f5b5af59840bad1f55b7624a5e176d17f97cd648c8451f9fa65d7"
+    },
+    {
+      "path": "docs/current-how/data-lifecycle.md",
+      "sha256": "e8341ba910a832baea95c51986961af699cf21c0b277094fef77a3e18dcab8cc"
+    },
+    {
+      "path": "docs/current-how/persistent-operating-profile.md",
+      "sha256": "a2eff0e26b5e8bbda2e2fe7ca9a13b1691157b526ab48a37c6c0852070263a7f"
+    },
+    {
+      "path": "docs/current-how/product-lifecycle.md",
+      "sha256": "6fc5b20d8caa6f7d7d8d03ccd53776b68c08f67c80733f6118ed4b1d96e3bc37"
+    },
+    {
+      "path": "docs/current-how/selective-processing-and-restart.md",
+      "sha256": "568dc77bce11462bc0df10f610b87512bea1d4c42f1fd21fd1bad1cbd6bf1bb2"
+    }
+  ],
+  "native_execution_commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "published_documentation_parent": "19e9c313d10e8b8380c0ef4e8083c0ef68cc163d",
+  "published_equivalent_source_commit": "b9221835c8e5df935b149f729300affbae46aba8",
+  "schema": "stratbox.wave-v-final-source-delivery-check/1",
+  "scope": "Static delivery audit after all native workloads; native source identities are not relabeled to a documentation or publication commit.",
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "status": "passed"
+}

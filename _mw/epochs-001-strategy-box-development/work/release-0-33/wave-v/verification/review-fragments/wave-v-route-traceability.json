@@ -1,0 +1,497 @@
+{
+  "additional_collected_route_node_count": 19,
+  "additional_collection_sha256": "3fc5b90cb6d41396692f973e2ca828913864b058736204823b40aa97293f35f2",
+  "commit": "e030cda01060c071e3de57ca4e3760cc8cb3e744",
+  "counts": {
+    "requirements": 27,
+    "rows_with_open_scopes": 2,
+    "unique_nodes": 72
+  },
+  "frozen_collected_node_count": 3541,
+  "frozen_collection_sha256": "178c81272a03d603cce32f82a9c8c4eb016156e2378017066063161094aa8c33",
+  "node_file_sha256": {
+    "tests/actions_target/test_product_contracts.py": "96d9237aa4afdc065508795cd8109368b874a21c65f21015c203ec4ee7efcfe9",
+    "tests/actions_target/test_recipe_target_parameters.py": "63240bfbcad28203766aa504fbe6442655ebca853cbe5b5f2b72b9a4b87200e0",
+    "tests/architecture_target/test_final_owners.py": "cfe1ac83707906fb10f843c4608761cd9990de56393de229ac126e88ac47c692",
+    "tests/core_target/products/test_product_reads_and_retention.py": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+    "tests/core_target/products/test_publication_ledger.py": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+    "tests/core_target/test_binding_admission.py": "9d969307b67f00ea63c55bd23733445abe07d8f16aebc0aae56307cd252ded0d",
+    "tests/core_target/test_named_materials.py": "0248ec5a7f555f32ea0f6ee0a05c3b162bbadc3f4f8661ac74f32a505e6c52ce",
+    "tests/core_target/test_optional_observer_dispatch.py": "1721581cb8cfdce4b86750d451b5aa5dac07152ab44bbc01618f033f8df61342",
+    "tests/core_target/test_product_provider_grants.py": "47f7abe4cf6443e200769ea5b1b65733bc898c49f45453b2159ea10a9f14704d",
+    "tests/core_target/test_scope_diagnostics.py": "d09df4fdd276446bbec761f2c543987feb5bff6229a15c9fbe1b2e109afb16f2",
+    "tests/core_target/test_selective_operations.py": "296905c5e052e93fb11befef231e9617ecca376d89638652066d8a3d01fb3e85",
+    "tests/core_target/test_typed_diagnostics.py": "3c9a941b78f2e3a5b2c33b7c726e89e459287d9cee41c02c1167e896c7e7fc6d",
+    "tests/integration/standard_routes/test_lifecycle_processing_work.py": "6353abb06e63043952b51085a64bf16dcb63c6818303d2d358dfb94da4b71f26",
+    "tests/integration/standard_routes/test_product_archives_and_mirrors.py": "da387e5666633dd199beaa1811eed38ae758ec65922aae754af726bf076991d3",
+    "tests/integration/standard_routes/test_product_commit_boundaries.py": "0007d053817a5215d4c93044cae674eac75eacdbcd8c62374e0408bd20897193",
+    "tests/integration/standard_routes/test_product_correction.py": "515bf5ad63b37047fac6949f977a106dc06da3632c29b2815117735c7cc97d4e",
+    "tests/integration/standard_routes/test_product_delivery.py": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+    "tests/integration/standard_routes/test_product_diagnostics.py": "3fe6b25bd89d6120542820bcdfaf644f561a187ad0de14ee4fb8f8069042b901",
+    "tests/integration/standard_routes/test_product_fault_completion.py": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2",
+    "tests/integration/standard_routes/test_product_lifecycle.py": "5d17d1ee5a9a7fd9f34e041bd906ac246c5e052ee7d9a97909918bd7bc665251",
+    "tests/integration/standard_routes/test_product_mixed_cascade.py": "a6937e96afaa584683892cfad064f34953550118fad46afaf51d6a1b0727025d",
+    "tests/integration/standard_routes/test_product_notifications.py": "295a3673ba12a3d0cb85d2ec9883892f9dfd01888374c475f7027c075cca7e51",
+    "tests/integration/standard_routes/test_product_publication_failures.py": "f21f2ff40995eaee2148887bff2d006bdca1e208333fa23f8ce253a090a3a6d3",
+    "tests/integration/standard_routes/test_product_reliance.py": "826a59e58cd8231a576b8a61bc1190a5f96cbde109f7dcf463d3d2bdb5582d14",
+    "tests/integration/standard_routes/test_product_work.py": "53090ddb6f792bf4a276a5a869faa8f9c5f5914eef2e6c8747466e5bc466e368",
+    "tests/unit/materials/test_material_admission.py": "b40f096f2b4f4d4148f716d9dc423a6c5ebb7bf5f4b8f347bf6622bb3ef5f06e"
+  },
+  "requirements": {
+    "PL-I01": {
+      "claim": "The five package ownership boundaries remain enforced, and product processing/build/publication use the existing standard graph compiler and one execution owner.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The import and owner checks are architectural evidence; they do not establish numerical or publisher correctness."
+      ],
+      "nodes": [
+        "tests/architecture_target/test_final_owners.py::test_internal_import_and_owner_rules",
+        "tests/architecture_target/test_final_owners.py::test_retired_runtime_owners_are_removed",
+        "tests/integration/standard_routes/test_product_mixed_cascade.py::test_mixed_cascade_reuses_exact_member_and_acquires_only_explicit_missing_branch",
+        "tests/integration/standard_routes/test_product_lifecycle.py::test_cascade_builds_requested_members_against_independent_obligations",
+        "tests/integration/standard_routes/test_product_work.py::test_mixed_processing_reuses_one_exact_member_and_renders_only_changed_profile"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-I04": {
+      "claim": "Catalog products carry explicit independent contracts and modes; retained partial representations preserve their assessment, while accepted managed editions and publication remain separate obligations.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "A final native one-shot sample additionally checks zero edition/transition/delivery records on its successful path."
+      ],
+      "nodes": [
+        "tests/actions_target/test_product_contracts.py::test_all_eleven_catalog_products_cover_twelve_baseline_products_with_authored_requirements",
+        "tests/core_target/test_named_materials.py::test_retained_representation_preserves_partial_assessment_without_relabeling_physical_receipt",
+        "tests/integration/standard_routes/test_product_publication_failures.py::test_physical_retention_survives_failed_logical_acceptance_and_exact_retry",
+        "tests/integration/standard_routes/test_product_lifecycle.py::test_build_and_publish_are_separate_admitted_action_obligations"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-I11": {
+      "claim": "Canonical publication belongs exclusively to the typed journal transition owner; generic fact append cannot forge product authority, and physical delivery/materialized manifests preserve the exact publication token.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "An external manifest is a physical representation, not an independent current-pointer authority."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_archives_and_mirrors.py::test_unpublished_edition_manifest_mirror_creates_no_canonical_publication",
+        "tests/core_target/products/test_publication_ledger.py::test_generic_append_cannot_forge_product_authority",
+        "tests/integration/standard_routes/test_product_delivery.py::test_real_delivery_verifies_files_marker_replay_and_recovery",
+        "tests/integration/standard_routes/test_product_notifications.py::test_product_delivery_and_external_manifest_remain_confirmed_when_notification_fails"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-I15": {
+      "claim": "Qualification is rechecked at the actual canonical commit; live effect grants bind the exact edition and canonical delivery receipt, while inherited admission revalidates providers and dynamic bindings.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The effect-grant fixture tests the narrow authority adapter independently; the scientific commit probe exercises the real SDK/journal route."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_commit_boundaries.py::test_science_invalidated_after_effect_preflight_is_refused_by_actual_commit",
+        "tests/core_target/test_product_provider_grants.py::test_product_transition_grant_cannot_mutate_another_exact_edition",
+        "tests/core_target/test_product_provider_grants.py::test_delivery_record_grant_binds_exact_receipt_and_canonical_scope",
+        "tests/core_target/test_binding_admission.py::test_provider_changed_while_guard_runs_is_rejected_atomically",
+        "tests/core_target/test_binding_admission.py::test_dynamic_effect_observes_instance_binding_and_late_provider_refinement"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-I16": {
+      "claim": "Publication pointer, scientific suitability, physical availability, delivery aggregate and Run outcome remain independent: negative science or damaged bytes do not rewrite publication, and a failed/unknown Run can retain a confirmed canonical mutation.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The selected state combinations are actual controlled executions. They are not a claim that every Cartesian combination of states is separately tested."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_reliance.py::test_competent_negative_science_blocks_use_without_rewriting_publication[conflicted-disputed]",
+        "tests/integration/standard_routes/test_product_reliance.py::test_competent_negative_science_blocks_use_without_rewriting_publication[fail-invalidated]",
+        "tests/integration/standard_routes/test_product_work.py::test_availability_reports_changed_and_missing_without_rewriting_history",
+        "tests/integration/standard_routes/test_product_publication_failures.py::test_publication_receipt_acceptance_failure_preserves_canonical_and_effect_truth",
+        "tests/integration/standard_routes/test_product_delivery.py::test_canonical_delivery_lost_acknowledgement_replays_exact_committed_record"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-I20": {
+      "claim": "Delivery binds an exact edition, independent required members and actual effect-owner evidence; unknown writes preserve pending roots and reconcile the existing physical occurrence without blind resend.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The witnesses use actual local physical writes and controlled faults."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_delivery.py::test_aggregate_cannot_claim_physical_success_without_effect_owner_proof",
+        "tests/integration/standard_routes/test_product_delivery.py::test_multiple_members_keep_confirmed_prefix_on_destination_conflict",
+        "tests/integration/standard_routes/test_product_delivery.py::test_lost_physical_acknowledgement_reconciles_exact_bytes_after_withdrawal"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-I21": {
+      "claim": "Per-member delivery receipts preserve factual completed copies when another member or the manifest marker fails; the aggregate never invents all-or-nothing physical completion.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "Atomicity is per admitted local operation and canonical aggregate transaction, not across several files."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_delivery.py::test_multiple_members_keep_confirmed_prefix_on_destination_conflict",
+        "tests/integration/standard_routes/test_product_delivery.py::test_marker_lost_acknowledgement_preserves_members_and_reconciles_without_copy"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-I24": {
+      "claim": "Notifications consume committed journal facts through the existing outbox; notification failures and optional observer latency preserve authoritative product/work truth and bounded replay coordinates.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The notification route is product-specific; observer scheduling is inherited unchanged from the common execution owner."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_notifications.py::test_product_notifications_select_exact_committed_facts_and_do_not_republish[False]",
+        "tests/integration/standard_routes/test_product_notifications.py::test_product_notifications_select_exact_committed_facts_and_do_not_republish[True]",
+        "tests/integration/standard_routes/test_product_notifications.py::test_product_delivery_and_external_manifest_remain_confirmed_when_notification_fails",
+        "tests/core_target/test_optional_observer_dispatch.py::test_blocked_optional_callback_does_not_block_work_close_or_spawn_replacements",
+        "tests/core_target/test_optional_observer_dispatch.py::test_optional_queue_admission_failure_cannot_revoke_a_committed_group",
+        "tests/core_target/test_optional_observer_dispatch.py::test_failure_and_overflow_preserve_authoritative_fact_replay_coordinates"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-I27": {
+      "claim": "The executable migration accounts for all 107 baseline Actions, 12 baseline products, current literal callers and retired paths. The separate pinned reconciliation maps all 1,019 baseline domain bindings and 3,252 collected baseline test nodes to exact current owners and observed outcomes.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "Catalog/caller reconciliation is structural evidence, distinct from scientific equivalence and actual example execution.",
+        "Historical archives are preserved; literal dynamic-expression limitations remain explicit."
+      ],
+      "nodes": [
+        "tests/actions_target/test_product_contracts.py::test_all_eleven_catalog_products_cover_twelve_baseline_products_with_authored_requirements",
+        "tests/core_target/test_selective_operations.py::test_archive_retain_streams_selected_members_and_requires_named_delivery",
+        "tests/core_target/test_named_materials.py::test_read_pack_commit_materialize_and_reconcile_remain_bounded",
+        "tests/unit/materials/test_material_admission.py::test_product_binding_requires_exact_accepted_retention_and_rechecks_current_bytes"
+      ],
+      "open_scopes": [
+        "Bind final source-matched migration, baseline-reconciliation, prepared-plan comparison and installed-example artifacts."
+      ],
+      "required_artifact_roles": [
+        "migration",
+        "baseline-reconciliation",
+        "prepared-plans",
+        "installed-examples"
+      ],
+      "reviewed": true
+    },
+    "PL-I29": {
+      "claim": "Product metadata, history and transition detail retain exact cuts and cursor bindings; machine manifest/assessment projections expose truncation independently of source completeness. Currentness, correction and impact obey explicit byte/scan/traversal bounds and do not schedule hidden effects.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "Delivery record projections are exercised directly; nonempty delivery-list cursor pagination is not a separate collected witness.",
+        "The impact fixture uses a 32 MiB caller read budget and explicitly tests small byte, node, edge and depth limits. These are bounded contract tests, not production throughput guarantees."
+      ],
+      "nodes": [
+        "tests/core_target/products/test_product_reads_and_retention.py::test_edition_and_history_pages_keep_their_cut_after_new_publication",
+        "tests/core_target/products/test_product_reads_and_retention.py::test_historical_transition_detail_is_bounded_immutable_and_survives_edition_retirement",
+        "tests/integration/standard_routes/test_product_lifecycle.py::test_machine_product_pages_are_bounded_and_keep_source_completeness",
+        "tests/integration/standard_routes/test_product_publication_failures.py::test_sdk_transition_detail_preserves_withdrawal_reason_with_finite_read_and_projection",
+        "tests/integration/standard_routes/test_product_work.py::test_correction_preparation_has_one_global_budget_and_no_hidden_transition",
+        "tests/integration/standard_routes/test_product_correction.py::test_actual_scientific_successor_impacts_and_replaces_exact_edition_without_resending",
+        "tests/integration/standard_routes/test_product_notifications.py::test_product_delivery_and_external_manifest_remain_confirmed_when_notification_fails"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q35": {
+      "claim": "An accepted qualified edition and the exact generation-zero token produce one confirmed canonical publication and the exact current pointer.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The route fixture is a controlled selected table. It establishes canonical publication mechanics, not publisher certification."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_lifecycle.py::test_build_and_publish_are_separate_admitted_action_obligations",
+        "tests/core_target/products/test_publication_ledger.py::test_publication_idempotency_precedes_cas_and_payload_conflict"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q36": {
+      "claim": "Retained physical bytes and accepted product construction do not create a canonical publication; an explicit manifest materialization leaves the publication token unchanged.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The direct unpublished-edition mirror node is now collected; its execution must be joined to the final report.",
+        "The ordinary successful one-shot zero-managed-record guarantee also has a separately captured native benchmark obligation."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_archives_and_mirrors.py::test_unpublished_edition_manifest_mirror_creates_no_canonical_publication",
+        "tests/integration/standard_routes/test_product_publication_failures.py::test_physical_retention_survives_failed_logical_acceptance_and_exact_retry",
+        "tests/integration/standard_routes/test_product_lifecycle.py::test_originals_have_an_exact_product_occurrence_without_scientific_relabeling",
+        "tests/integration/standard_routes/test_product_notifications.py::test_product_delivery_and_external_manifest_remain_confirmed_when_notification_fails"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q42": {
+      "claim": "Scientific invalidation after effect preflight is refused by the actual canonical commit; the same admission owner rechecks resolved destinations, provider identity and dynamic member bindings.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "Provider replacement and dynamic-binding probes exercise the inherited common admission owner. The product-specific commit probe injects competent negative science at its actual mutation boundary."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_commit_boundaries.py::test_science_invalidated_after_effect_preflight_is_refused_by_actual_commit",
+        "tests/core_target/test_binding_admission.py::test_resolved_destination_is_checked_even_after_preflight",
+        "tests/core_target/test_binding_admission.py::test_provider_changed_while_guard_runs_is_rejected_atomically",
+        "tests/core_target/test_binding_admission.py::test_dynamic_effect_observes_instance_binding_and_late_provider_refinement",
+        "tests/core_target/test_product_provider_grants.py::test_product_transition_grant_cannot_mutate_another_exact_edition"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q47": {
+      "claim": "A profile change reuses the exact scientific content and executes only view/render/retain/bind plus assemble/qualify/seal, yielding the changed representation without implicit publication.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The managed probe changes CSV to JSON on controlled accepted content. Domain template and numerical representation qualification is bound separately."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_work.py::test_profile_change_renders_from_exact_content_and_builds_through_common_processing"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q48": {
+      "claim": "An explicit destination-only goal executes delivery preparation, one physical member copy and aggregation, preserving the scientific occurrence and edition count.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The witness uses the actual local file provider and one member; it does not assert remote-storage guarantees."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_work.py::test_destination_only_processing_copies_exact_artifact_without_new_science_or_edition"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q49": {
+      "claim": "One actual finite cascade reuses an exact retained member and acquires only its explicit missing scientific branch, then renders/binds the new member, assembles and qualifies independent 2/2 coverage, seals an edition and explicitly publishes it. Selected target parameters retain their exact Call/Map/Dispatch schema checks.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The controlled FNS fixture acquires two HTTP responses only for the explicit new branch. Existing member content/artifact/effect references remain exact; no live-publisher certification is inferred.",
+        "Missing scientific input intentionally remains blocked until an explicit caller-supplied scientific request is present. No automatic scientific planner is claimed."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_mixed_cascade.py::test_mixed_cascade_reuses_exact_member_and_acquires_only_explicit_missing_branch",
+        "tests/actions_target/test_recipe_target_parameters.py::test_resolved_recipe_checks_the_exact_selected_child_contract[foreign-target-call]",
+        "tests/actions_target/test_recipe_target_parameters.py::test_resolved_recipe_checks_the_exact_selected_child_contract[foreign-target-dispatch]",
+        "tests/actions_target/test_recipe_target_parameters.py::test_resolved_recipe_checks_the_exact_selected_child_contract[foreign-target-map]",
+        "tests/actions_target/test_recipe_target_parameters.py::test_resolved_recipe_checks_the_exact_selected_child_contract[selected-call]",
+        "tests/actions_target/test_recipe_target_parameters.py::test_resolved_recipe_checks_the_exact_selected_child_contract[selected-dispatch]",
+        "tests/actions_target/test_recipe_target_parameters.py::test_resolved_recipe_checks_the_exact_selected_child_contract[selected-map]",
+        "tests/actions_target/test_recipe_target_parameters.py::test_resolved_recipe_checks_the_exact_selected_child_contract[unknown-call]",
+        "tests/actions_target/test_recipe_target_parameters.py::test_resolved_recipe_checks_the_exact_selected_child_contract[unknown-dispatch]",
+        "tests/actions_target/test_recipe_target_parameters.py::test_resolved_recipe_checks_the_exact_selected_child_contract[unknown-map]",
+        "tests/actions_target/test_recipe_target_parameters.py::test_resolved_recipe_checks_the_exact_selected_child_contract[wrong-type-call]",
+        "tests/actions_target/test_recipe_target_parameters.py::test_resolved_recipe_checks_the_exact_selected_child_contract[wrong-type-dispatch]",
+        "tests/actions_target/test_recipe_target_parameters.py::test_resolved_recipe_checks_the_exact_selected_child_contract[wrong-type-map]",
+        "tests/actions_target/test_recipe_target_parameters.py::test_unselected_dispatch_branch_keeps_its_exact_target_parameter_check",
+        "tests/integration/standard_routes/test_product_work.py::test_mixed_processing_reuses_one_exact_member_and_renders_only_changed_profile",
+        "tests/integration/standard_routes/test_lifecycle_processing_work.py::test_assessed_mixed_issues_reuse_a_and_fetch_only_missing_b_in_one_plan"
+      ],
+      "open_scopes": [],
+      "resolved_defect": {
+        "candidate_success_probe": "/tmp/wave-v-mixed-cascade-candidate-probe.json",
+        "checkout_focused_junit": "/tmp/wave-v-route-fixes-checkout.xml",
+        "description": "Resolved recipe validation now uses the same selected-snapshot target parameter contracts as bound compilation.",
+        "original_probe": "/tmp/wave-v-mixed-cascade-probe.json"
+      },
+      "reviewed": true
+    },
+    "PL-Q54": {
+      "claim": "An actual qualified scientific successor and exact change evidence identify the affected edition; explicit corrected formation and conditional replacement preserve the original edition and perform no automatic delivery.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The successor scientific value is computed before the impact query in this fixture; new edition formation and explicit replacement follow correction preparation.",
+        "The scientific fixture uses controlled values and an explicitly enlarged 32 MiB read budget for traversal checks. Tiny-budget refusal is tested separately in the same node."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_correction.py::test_actual_scientific_successor_impacts_and_replaces_exact_edition_without_resending",
+        "tests/integration/standard_routes/test_product_work.py::test_correction_preparation_has_one_global_budget_and_no_hidden_transition"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q55": {
+      "claim": "A local exact-edition single-member delivery writes and verifies the declared byte identity, records a confirmed per-member aggregate and preserves canonical publication.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "Guarantees are those of LocalFileStore and its actual filesystem guard. Remote filesystem or distributed transaction semantics are not inferred."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_delivery.py::test_real_delivery_verifies_files_marker_replay_and_recovery",
+        "tests/integration/standard_routes/test_product_notifications.py::test_product_delivery_and_external_manifest_remain_confirmed_when_notification_fails"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q56": {
+      "claim": "An independent required delivery set retains its confirmed prefix when another required destination rejects; unknown effects remain unknown, and an explicitly optional failure does not invalidate required completion.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The functional mixed-outcome fixture has two members; large finite delivery costs require the separate native benchmark artifact."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_delivery.py::test_multiple_members_keep_confirmed_prefix_on_destination_conflict",
+        "tests/integration/standard_routes/test_product_delivery.py::test_optional_delivery_failure_keeps_independent_required_completion",
+        "tests/integration/standard_routes/test_product_delivery.py::test_lost_physical_acknowledgement_reconciles_exact_bytes_after_withdrawal",
+        "tests/integration/standard_routes/test_product_delivery.py::test_aggregate_cannot_claim_physical_success_without_effect_owner_proof"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q57": {
+      "claim": "A lost acknowledgement after a real marker write leaves confirmed member receipts intact and the aggregate unknown; exact marker reconciliation confirms the aggregate without copying members again.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The fault is injected after the actual local marker write. No distributed multi-file atomicity is claimed."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_delivery.py::test_marker_lost_acknowledgement_preserves_members_and_reconciles_without_copy",
+        "tests/integration/standard_routes/test_product_delivery.py::test_real_delivery_verifies_files_marker_replay_and_recovery"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q58": {
+      "claim": "Lost physical and canonical delivery acknowledgements preserve exact durable history and reconcile the existing occurrence without another unsafe member copy or duplicate canonical outcome.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The physical unknown case also proves reconciliation after withdrawal; it settles existing evidence rather than authorizing a new send."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_delivery.py::test_lost_physical_acknowledgement_reconciles_exact_bytes_after_withdrawal",
+        "tests/integration/standard_routes/test_product_delivery.py::test_canonical_delivery_lost_acknowledgement_replays_exact_committed_record"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q59": {
+      "claim": "Withdrawal between member writes preserves the confirmed first member and refuses further current-purpose sends; reconciliation of an already performed effect remains possible after withdrawal.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The explicit interleaving fixture uses withdrawal. Replacement is covered by a new corrected intent and shares the same exact current-token admission mechanism; an old-intent replacement interleaving is not separately asserted."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_delivery.py::test_withdrawal_between_member_writes_preserves_prefix_and_refuses_new_send",
+        "tests/integration/standard_routes/test_product_delivery.py::test_lost_physical_acknowledgement_reconciles_exact_bytes_after_withdrawal",
+        "tests/integration/standard_routes/test_product_delivery.py::test_conditional_correction_preserves_old_delivery_and_verifies_new_bytes"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q60": {
+      "claim": "An explicit correction delivery binds a new exact edition and prior delivery ID, conditionally replaces matching prior bytes and preserves the immutable original delivery receipt.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "Successful correction uses compare-and-replace under the local directory guard. It does not erase any historical delivery or external prior read."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_delivery.py::test_conditional_correction_preserves_old_delivery_and_verifies_new_bytes",
+        "tests/integration/standard_routes/test_product_fault_completion.py::test_destination_change_after_managed_prepare_rejects_conditional_apply_without_overwrite"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q62": {
+      "claim": "Notification preparation selects committed publication/delivery facts, exact product selectors and anti-recursion origin; failed notification delivery preserves canonical product and physical delivery truth. The common bounded observer dispatcher keeps slow or failed callbacks outside work completion.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "Both memory and durable notification states are collected. Observer isolation is qualified at the shared execution owner rather than through a product-specific observer implementation."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_notifications.py::test_product_notifications_select_exact_committed_facts_and_do_not_republish[False]",
+        "tests/integration/standard_routes/test_product_notifications.py::test_product_notifications_select_exact_committed_facts_and_do_not_republish[True]",
+        "tests/integration/standard_routes/test_product_notifications.py::test_product_delivery_and_external_manifest_remain_confirmed_when_notification_fails",
+        "tests/core_target/test_optional_observer_dispatch.py::test_blocked_optional_callback_does_not_block_work_close_or_spawn_replacements",
+        "tests/core_target/test_optional_observer_dispatch.py::test_failure_and_overflow_preserve_authoritative_fact_replay_coordinates"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q63": {
+      "claim": "Actual rejected and unknown publication consequences preserve the exact target-edition occurrence, transition identity, slot identity, run/task/attempt/physical-work coordinates and original effect causal references in a bounded safe machine view; unsafe transition names and exception details remain omitted.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "The exact product diagnostic regressions exercise canonical effect rejection and postcommit acknowledgement loss. Generic diagnostics remain supporting common-owner evidence."
+      ],
+      "nodes": [
+        "tests/integration/standard_routes/test_product_diagnostics.py::test_publication_failure_keeps_exact_edition_causal_effect_and_safe_machine_view[rejected]",
+        "tests/integration/standard_routes/test_product_diagnostics.py::test_publication_failure_keeps_exact_edition_causal_effect_and_safe_machine_view[unknown]",
+        "tests/integration/standard_routes/test_product_diagnostics.py::test_publication_failure_keeps_exact_edition_causal_effect_and_safe_machine_view[unsafe-transition-name]",
+        "tests/core_target/test_typed_diagnostics.py::test_fifteen_independent_failures_keep_fifteen_occurrences_and_locations",
+        "tests/core_target/test_typed_diagnostics.py::test_safe_cause_chain_does_not_publish_exception_messages_or_locals",
+        "tests/core_target/test_scope_diagnostics.py::test_scope_predicate_failure_records_the_exact_scope_action_and_stage",
+        "tests/core_target/test_scope_diagnostics.py::test_blocked_guard_reuses_the_original_scope_diagnostic_without_relocation",
+        "tests/integration/standard_routes/test_product_publication_failures.py::test_unavailable_required_journal_preserves_pending_effect_without_false_publication"
+      ],
+      "open_scopes": [],
+      "resolved_defect": {
+        "checkout_focused_junit": "/tmp/wave-v-route-fixes-checkout.xml",
+        "description": "The outer consequence now carries declared safe exact target/transition/slot context and receipt.diagnostic_refs as causes.",
+        "original_probe": "/tmp/wave-v-route-diagnostic-probe.json"
+      },
+      "reviewed": true
+    },
+    "PL-Q64": {
+      "claim": "Product metadata, history and transition detail retain exact cuts and cursor bindings; machine manifest/assessment projections expose truncation independently of source completeness. Currentness, correction and impact obey explicit byte/scan/traversal bounds and do not schedule hidden effects.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "Delivery record projections are exercised directly; nonempty delivery-list cursor pagination is not a separate collected witness.",
+        "The impact fixture uses a 32 MiB caller read budget and explicitly tests small byte, node, edge and depth limits. These are bounded contract tests, not production throughput guarantees."
+      ],
+      "nodes": [
+        "tests/core_target/products/test_product_reads_and_retention.py::test_edition_and_history_pages_keep_their_cut_after_new_publication",
+        "tests/core_target/products/test_product_reads_and_retention.py::test_historical_transition_detail_is_bounded_immutable_and_survives_edition_retirement",
+        "tests/integration/standard_routes/test_product_lifecycle.py::test_machine_product_pages_are_bounded_and_keep_source_completeness",
+        "tests/integration/standard_routes/test_product_publication_failures.py::test_sdk_transition_detail_preserves_withdrawal_reason_with_finite_read_and_projection",
+        "tests/integration/standard_routes/test_product_work.py::test_correction_preparation_has_one_global_budget_and_no_hidden_transition",
+        "tests/integration/standard_routes/test_product_correction.py::test_actual_scientific_successor_impacts_and_replaces_exact_edition_without_resending",
+        "tests/integration/standard_routes/test_product_notifications.py::test_product_delivery_and_external_manifest_remain_confirmed_when_notification_fails"
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    "PL-Q69": {
+      "claim": "The executable migration accounts for all 107 baseline Actions, 12 baseline products, current literal callers and retired paths. The separate pinned reconciliation maps all 1,019 baseline domain bindings and 3,252 collected baseline test nodes to exact current owners and observed outcomes.",
+      "evidence_status": "Exact node bindings reviewed; execution must be joined to the final source-matched JUnit report.",
+      "limitations": [
+        "Catalog/caller reconciliation is structural evidence, distinct from scientific equivalence and actual example execution.",
+        "Historical archives are preserved; literal dynamic-expression limitations remain explicit."
+      ],
+      "nodes": [
+        "tests/actions_target/test_product_contracts.py::test_all_eleven_catalog_products_cover_twelve_baseline_products_with_authored_requirements",
+        "tests/core_target/test_selective_operations.py::test_archive_retain_streams_selected_members_and_requires_named_delivery",
+        "tests/core_target/test_named_materials.py::test_read_pack_commit_materialize_and_reconcile_remain_bounded",
+        "tests/unit/materials/test_material_admission.py::test_product_binding_requires_exact_accepted_retention_and_rechecks_current_bytes"
+      ],
+      "open_scopes": [
+        "Bind final source-matched migration, baseline-reconciliation, prepared-plan comparison and installed-example artifacts."
+      ],
+      "required_artifact_roles": [
+        "migration",
+        "baseline-reconciliation",
+        "prepared-plans",
+        "installed-examples"
+      ],
+      "reviewed": true
+    }
+  },
+  "reviewed_at": "2026-12-02T01:51:44.168381+00:00",
+  "schema": "stratbox.wave-v-route-traceability-review/1",
+  "scope": [
+    "All bound nodes were verified against the prior frozen collection plus exact new route collection. This mapping itself does not assign execution pass status.",
+    "Full-suite outcomes, staged patch tests and final native benchmark evidence must be joined independently.",
+    "Limitations distinguish component inheritance and tested scenario breadth from confirmed implementation defects."
+  ],
+  "source_sha256": "d5d45a2b15c75ad504e1d468d8b0a8c9c5123c193d9aa9d6b063ea4c0251e6ba",
+  "status": "reviewed_bindings_pending_final_execution"
+}

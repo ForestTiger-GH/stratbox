@@ -1,0 +1,145 @@
+{
+  "counts": {
+    "incomplete": 10,
+    "passed": 149
+  },
+  "executed_counts": {
+    "passed": 3577,
+    "skipped": 7
+  },
+  "formal_qualification": "incomplete",
+  "limitations": [
+    "This generated proposal is not an owner waiver or a release decision.",
+    "Every PL-B01–15 outcome is evaluated from its own reviewed scope and verified measurement roles; incomplete attempts and open owner decisions remain explicit.",
+    "Prior focused passes and source collection do not replace the exact unchanged full regression.",
+    "Unavailable real archives and opt-in SORS input scopes remain explicit in the owner reviews."
+  ],
+  "manifest_sha256": "cbc4f5eb28d4c4dc9461d4a282e896db1dad2604e5ea5d035eff15e465bd3d15",
+  "merge_reviews": [
+    {
+      "decision": "Keep the union of exact evidence and every open scope. Manual reviewed resolution is required before any open scope is removed.",
+      "owners": [
+        "route",
+        "storage"
+      ],
+      "remaining_open_scopes": [],
+      "requirement": "PL-Q42",
+      "review_required": false,
+      "reviewed_resolution_applied": true
+    },
+    {
+      "decision": "Keep the union of exact evidence and every open scope. Manual reviewed resolution is required before any open scope is removed.",
+      "owners": [
+        "route",
+        "storage"
+      ],
+      "remaining_open_scopes": [],
+      "requirement": "PL-Q64",
+      "review_required": false,
+      "reviewed_resolution_applied": true
+    },
+    {
+      "decision": "Keep the union of exact evidence and every open scope. Manual reviewed resolution is required before any open scope is removed.",
+      "owners": [
+        "route",
+        "storage"
+      ],
+      "remaining_open_scopes": [],
+      "requirement": "PL-I29",
+      "review_required": false,
+      "reviewed_resolution_applied": true
+    }
+  ],
+  "open_requirements": [
+    {
+      "id": "PL-Q70",
+      "reasons": [
+        "Open required scope: A positive managed full-publisher-scope SORS edition is not established by the controlled kernel fixture."
+      ]
+    },
+    {
+      "id": "PL-Q72",
+      "reasons": [
+        "Open required scope: Inherited Wave IV cost owner decisions remain open until an explicit reviewed decision.",
+        "Open required scope: Exact original 35-form/197-DBF archives and seven opt-in real SORS inputs remain unavailable."
+      ]
+    },
+    {
+      "id": "PL-B01",
+      "reasons": [
+        "Open required scope: No release-owner cost decision has accepted or resolved the native applicable flags.",
+        "Open required scope: The extra one-shot ledger-file delta is 86,016 bytes (+48.84%); native attribution remains unknown."
+      ]
+    },
+    {
+      "id": "PL-B02",
+      "reasons": [
+        "Open required scope: Five inherited flags and all new native flags remain open; the comparison reports qualification_status=incomplete."
+      ]
+    },
+    {
+      "id": "PL-B04",
+      "reasons": [
+        "Native artifact remains incomplete or failed: product-scale.source-uses-1000.current",
+        "Native artifact remains incomplete or failed: product-scale.source-uses-4000.current",
+        "Open required scope: The 1,000 and 4,000 source-use attempts have only parent timeout records and no surviving worker phase/resource/canonical evidence.",
+        "Open required scope: The complete requested growth and row-normalization scope is not established at those two sizes."
+      ]
+    },
+    {
+      "id": "PL-B06",
+      "reasons": [
+        "Native artifact remains incomplete or failed: product-scale.history-editions-1000.current",
+        "Open required scope: The 1,000-edition attempt has only a parent timeout record; committed edition count and partial history are unknown.",
+        "Open required scope: Retirement and GC latency at the specified history sizes were not executed by these cases."
+      ]
+    },
+    {
+      "id": "PL-B08",
+      "reasons": [
+        "Open required scope: Aggregate immutable-object encoding and semantic-fingerprint counts do not identify their payloads. Existing measured copy counts do not prove the literal absence of repeated full scientific-content serialization."
+      ]
+    },
+    {
+      "id": "PL-B15",
+      "reasons": [
+        "Unverified native artifact: real-input-scale",
+        "Open required scope: No source-bound real-input scale artifact exists for the unavailable original archive/SORS scope.",
+        "Open required scope: The seven observed opt-in SORS test skips remain unexecuted tests."
+      ]
+    },
+    {
+      "id": "PL12",
+      "reasons": [
+        "Open required scope: PL-Q70: A positive managed full-publisher-scope SORS edition is not established by the controlled kernel fixture."
+      ]
+    },
+    {
+      "id": "PL13",
+      "reasons": [
+        "Native artifact remains incomplete or failed: product-scale.source-uses-1000.current",
+        "Native artifact remains incomplete or failed: product-scale.source-uses-4000.current",
+        "Native artifact remains incomplete or failed: product-scale.history-editions-1000.current",
+        "Unverified native artifact: real-input-scale",
+        "Open required scope: PL-Q70: A positive managed full-publisher-scope SORS edition is not established by the controlled kernel fixture.",
+        "Open required scope: PL-Q72: Inherited Wave IV cost owner decisions remain open until an explicit reviewed decision.",
+        "Open required scope: PL-Q72: Exact original 35-form/197-DBF archives and seven opt-in real SORS inputs remain unavailable.",
+        "Open required scope: PL-B01: No release-owner cost decision has accepted or resolved the native applicable flags.",
+        "Open required scope: PL-B01: The extra one-shot ledger-file delta is 86,016 bytes (+48.84%); native attribution remains unknown.",
+        "Open required scope: PL-B02: Five inherited flags and all new native flags remain open; the comparison reports qualification_status=incomplete.",
+        "Open required scope: PL-B04: The 1,000 and 4,000 source-use attempts have only parent timeout records and no surviving worker phase/resource/canonical evidence.",
+        "Open required scope: PL-B04: The complete requested growth and row-normalization scope is not established at those two sizes.",
+        "Open required scope: PL-B06: The 1,000-edition attempt has only a parent timeout record; committed edition count and partial history are unknown.",
+        "Open required scope: PL-B06: Retirement and GC latency at the specified history sizes were not executed by these cases.",
+        "Open required scope: PL-B08: Aggregate immutable-object encoding and semantic-fingerprint counts do not identify their payloads. Existing measured copy counts do not prove the literal absence of repeated full scientific-content serialization.",
+        "Open required scope: PL-B15: No source-bound real-input scale artifact exists for the unavailable original archive/SORS scope.",
+        "Open required scope: PL-B15: The seven observed opt-in SORS test skips remain unexecuted tests."
+      ]
+    }
+  ],
+  "reviewed": false,
+  "run_binding_issues": [],
+  "schema": "stratbox.wave-v-decision-proposal/1",
+  "source_review_issues": [],
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333"
+}

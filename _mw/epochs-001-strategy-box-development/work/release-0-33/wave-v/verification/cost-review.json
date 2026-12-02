@@ -1,0 +1,117 @@
+{
+  "baseline_executable_tree_sha256": "b5931cba5e24dfce6a87a8a5edee2b701ad6c6d9dde3f780e7a1d3f6bef9128d",
+  "baseline_source_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "checks": {
+    "exact_baseline_commit": true,
+    "exact_baseline_source": true,
+    "exact_target_build": true,
+    "exact_target_commit": true,
+    "exact_target_source": true,
+    "native_inputs_revalidated": true,
+    "no_native_measurement_issues": true,
+    "original_comparison_passed": true,
+    "same_comparability": true,
+    "same_comparison_rows": true,
+    "same_inherited_flags": true,
+    "same_open_flags": true,
+    "same_review_observations": true,
+    "unchanged_comparator": true
+  },
+  "inherited_open_flag_ids": [
+    "inherited-wave-iv-W01-core",
+    "inherited-wave-iv-W01-end-to-end",
+    "inherited-wave-iv-W01-allocations",
+    "inherited-wave-iv-W02-end-to-end",
+    "inherited-wave-iv-W02-allocations"
+  ],
+  "limitations": [
+    "This passed state verifies the source binding and native measurement comparison, not acceptance of its costs.",
+    "The 27 new storage flags are overlapping views of three workloads; they are not 27 independent regressions.",
+    "All native open flags and the five inherited owner decisions remain open.",
+    "The preserved native comparison is authoritative for medians, ranges, settings and attribution limits."
+  ],
+  "measurement_policy": {
+    "allocation_tracking": true,
+    "measured_samples_per_variant_per_case": 5,
+    "new_workloads_executed_by_this_review": 0,
+    "paired_cases": 3,
+    "warmups_per_variant_per_case": 1
+  },
+  "native_artifacts": [
+    {
+      "path": "verification/cost-comparison.json",
+      "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+    },
+    {
+      "path": "verification/comparable-costs.json",
+      "sha256": "4c97361197d13e61d2b9d816d85a938a622c27b82fb64f08257964d43b1375a8"
+    },
+    {
+      "path": "baseline/comparable-costs.json",
+      "sha256": "d23a7f90f48350966efe61f5426bda8bb15871c530e440aaaef98236ea77436a"
+    },
+    {
+      "path": "verification/source-freeze.json",
+      "sha256": "f1f4ae113eda8a8e26276d9cbb9211e4a573d07d56e1cd5b2093634fc8777ef3"
+    },
+    {
+      "path": "verification/regression.json",
+      "sha256": "4f2e4476eb75313d6427275e427aba0a9c0184f78b8165a3e9796e49f4f1834d"
+    },
+    {
+      "path": "verification/release.json",
+      "sha256": "cec48d609dbcf83c78d102054656fd82500f5d52cd7705e633fda1525bb61127"
+    },
+    {
+      "path": "baseline/regression.json",
+      "sha256": "f20409fc7b99dfcab14e047daa9b88cdcf0f938097f9304cfaa8c062b566192c"
+    },
+    {
+      "path": "compare_costs.py",
+      "sha256": "46d38a29a3346e0662deb6a432c111fc6475c50c8070369efb535a9f574c8277"
+    }
+  ],
+  "new_open_flag_ids": [
+    "wave-v:W01-small:physical_total_before_bytes",
+    "wave-v:W01-small:physical_database_before_bytes",
+    "wave-v:W01-small:physical_ledger_database_before_bytes",
+    "wave-v:W01-small:logical_ledger_pages_before_bytes",
+    "wave-v:W01-small:logical_ledger_encoded_cells_before_bytes",
+    "wave-v:W01-small:physical_database_after_bytes",
+    "wave-v:W01-small:physical_ledger_database_after_bytes",
+    "wave-v:W01-small:logical_ledger_pages_after_bytes",
+    "wave-v:W01-small:new-canonical-schema-floor",
+    "wave-v:W02-ports-3:physical_total_before_bytes",
+    "wave-v:W02-ports-3:physical_database_before_bytes",
+    "wave-v:W02-ports-3:physical_ledger_database_before_bytes",
+    "wave-v:W02-ports-3:logical_ledger_pages_before_bytes",
+    "wave-v:W02-ports-3:logical_ledger_encoded_cells_before_bytes",
+    "wave-v:W02-ports-3:physical_database_after_bytes",
+    "wave-v:W02-ports-3:physical_ledger_database_after_bytes",
+    "wave-v:W02-ports-3:logical_ledger_pages_after_bytes",
+    "wave-v:W02-ports-3:new-canonical-schema-floor",
+    "wave-v:W03-sources-50:physical_total_before_bytes",
+    "wave-v:W03-sources-50:physical_database_before_bytes",
+    "wave-v:W03-sources-50:physical_ledger_database_before_bytes",
+    "wave-v:W03-sources-50:logical_ledger_pages_before_bytes",
+    "wave-v:W03-sources-50:logical_ledger_encoded_cells_before_bytes",
+    "wave-v:W03-sources-50:physical_database_after_bytes",
+    "wave-v:W03-sources-50:physical_ledger_database_after_bytes",
+    "wave-v:W03-sources-50:logical_ledger_pages_after_bytes",
+    "wave-v:W03-sources-50:new-canonical-schema-floor"
+  ],
+  "open_cost_decision_count": 32,
+  "qualification_status": "incomplete",
+  "release_owner_decisions": [],
+  "reproducer": {
+    "path": "bind_cost_review.py",
+    "sha256": "036550a75a9cfb1bfae080c3241ba94fda2c628408f7cf18e8e8cfb09cf6fb14"
+  },
+  "role": "derived_source_binding_and_cost_review",
+  "schema": "stratbox.wave-v-cost-review-binding/1",
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "status": "passed",
+  "target_commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "target_executable_tree_sha256": "ee87a425c335585bc32c95e6c57d2ac0b048d3a7435652f3abeeb0f009d1c02e"
+}

@@ -1,0 +1,1793 @@
+{
+  "allocation_tracking": false,
+  "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "calls": [
+    {
+      "action": "command.observations.validate",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "content_acceptance",
+      "prepare_ms": 5.146474999492057,
+      "run_ms": 44.11686799721792,
+      "tasks": 1
+    },
+    {
+      "action": "command.view.prepare",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "view",
+      "prepare_ms": 1.9292069991934113,
+      "run_ms": 41.91681400698144,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.render",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "render",
+      "prepare_ms": 1.989999000215903,
+      "run_ms": 38.4034500020789,
+      "tasks": 1
+    },
+    {
+      "action": "command.artifact.commit",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "retention",
+      "prepare_ms": 2.405184000963345,
+      "run_ms": 68.57691700133728,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.bind",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "binding",
+      "prepare_ms": 3.0410620020120405,
+      "run_ms": 66.83054500172148,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.assemble",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "assembly",
+      "prepare_ms": 7.961748000525404,
+      "run_ms": 91.4755569974659,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.qualify",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "qualification",
+      "prepare_ms": 1.8313600012334064,
+      "run_ms": 86.41108099982375,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.seal",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "seal",
+      "prepare_ms": 1.778990997991059,
+      "run_ms": 192.80440000147792,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.publish",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "publication",
+      "prepare_ms": 2.912080002715811,
+      "run_ms": 133.44490800227504,
+      "tasks": 1
+    },
+    {
+      "action": "command.observations.validate",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "content_acceptance",
+      "prepare_ms": 3.37207100528758,
+      "run_ms": 32.75373599899467,
+      "tasks": 1
+    },
+    {
+      "action": "command.view.prepare",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "view",
+      "prepare_ms": 1.8529869994381443,
+      "run_ms": 39.19787199993152,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.render",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "render",
+      "prepare_ms": 1.84434399852762,
+      "run_ms": 37.8638559996034,
+      "tasks": 1
+    },
+    {
+      "action": "command.artifact.commit",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "retention",
+      "prepare_ms": 2.684156999748666,
+      "run_ms": 59.94263299362501,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.bind",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "binding",
+      "prepare_ms": 3.4935440053232014,
+      "run_ms": 70.8316240052227,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.assemble",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "assembly",
+      "prepare_ms": 7.798288999765646,
+      "run_ms": 91.33112400013488,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.qualify",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "qualification",
+      "prepare_ms": 1.9728670013137162,
+      "run_ms": 85.88676100043813,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.seal",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "seal",
+      "prepare_ms": 2.1269690041663125,
+      "run_ms": 166.74203200091142,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.replace",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "publication",
+      "prepare_ms": 1.996473001781851,
+      "run_ms": 134.21246200596215,
+      "tasks": 1
+    },
+    {
+      "action": "command.observations.validate",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "content_acceptance",
+      "prepare_ms": 3.5798130047624,
+      "run_ms": 33.99473700119415,
+      "tasks": 1
+    },
+    {
+      "action": "command.view.prepare",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "view",
+      "prepare_ms": 2.8816539997933432,
+      "run_ms": 40.30013099691132,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.render",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "render",
+      "prepare_ms": 1.620476999960374,
+      "run_ms": 36.184299999149516,
+      "tasks": 1
+    },
+    {
+      "action": "command.artifact.commit",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "retention",
+      "prepare_ms": 2.033318000030704,
+      "run_ms": 59.58554500102764,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.bind",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "binding",
+      "prepare_ms": 2.9134520009392872,
+      "run_ms": 68.35753800260136,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.assemble",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "assembly",
+      "prepare_ms": 6.95293700118782,
+      "run_ms": 99.36400099832099,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.qualify",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "qualification",
+      "prepare_ms": 1.4708819944644347,
+      "run_ms": 84.72820599854458,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.seal",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "seal",
+      "prepare_ms": 1.4597799963667057,
+      "run_ms": 171.80104299768573,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.replace",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "publication",
+      "prepare_ms": 2.030910000030417,
+      "run_ms": 137.16082600149093,
+      "tasks": 1
+    },
+    {
+      "action": "command.observations.validate",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "content_acceptance",
+      "prepare_ms": 3.115895000519231,
+      "run_ms": 37.385777999588754,
+      "tasks": 1
+    },
+    {
+      "action": "command.view.prepare",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "view",
+      "prepare_ms": 2.2609260049648583,
+      "run_ms": 39.36726300162263,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.render",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "render",
+      "prepare_ms": 1.5499959990847856,
+      "run_ms": 38.25683000468416,
+      "tasks": 1
+    },
+    {
+      "action": "command.artifact.commit",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "retention",
+      "prepare_ms": 2.0683370021288283,
+      "run_ms": 59.91599399567349,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.bind",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "binding",
+      "prepare_ms": 2.942623003036715,
+      "run_ms": 67.78054300229996,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.assemble",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "assembly",
+      "prepare_ms": 6.82450199383311,
+      "run_ms": 114.91774400201393,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.qualify",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "qualification",
+      "prepare_ms": 1.922856994497124,
+      "run_ms": 88.01707199745579,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.seal",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "seal",
+      "prepare_ms": 1.6369459990528412,
+      "run_ms": 170.24790799769107,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.replace",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "publication",
+      "prepare_ms": 2.25110199971823,
+      "run_ms": 140.9951540044858,
+      "tasks": 1
+    },
+    {
+      "action": "command.observations.validate",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "content_acceptance",
+      "prepare_ms": 3.0899159974069335,
+      "run_ms": 39.56434100109618,
+      "tasks": 1
+    },
+    {
+      "action": "command.view.prepare",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "view",
+      "prepare_ms": 2.066182998532895,
+      "run_ms": 42.11137299716938,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.render",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "render",
+      "prepare_ms": 2.39157400210388,
+      "run_ms": 127.01866099814652,
+      "tasks": 1
+    },
+    {
+      "action": "command.artifact.commit",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "retention",
+      "prepare_ms": 2.631604998896364,
+      "run_ms": 62.9368650043034,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.bind",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "binding",
+      "prepare_ms": 3.24360699596582,
+      "run_ms": 69.97476900141919,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.assemble",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "assembly",
+      "prepare_ms": 7.410666003124788,
+      "run_ms": 93.27410299738403,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.qualify",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "qualification",
+      "prepare_ms": 1.852080000389833,
+      "run_ms": 89.071996997518,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.seal",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "seal",
+      "prepare_ms": 1.7171669969684444,
+      "run_ms": 172.80064400256379,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.replace",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "publication",
+      "prepare_ms": 2.134515998477582,
+      "run_ms": 141.49575799820013,
+      "tasks": 1
+    },
+    {
+      "action": "command.observations.validate",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "content_acceptance",
+      "prepare_ms": 3.4242789988638833,
+      "run_ms": 35.12987000431167,
+      "tasks": 1
+    },
+    {
+      "action": "command.view.prepare",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "view",
+      "prepare_ms": 1.7027360008796677,
+      "run_ms": 42.269897006917745,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.render",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "render",
+      "prepare_ms": 1.9874050049111247,
+      "run_ms": 37.770086993987206,
+      "tasks": 1
+    },
+    {
+      "action": "command.artifact.commit",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "retention",
+      "prepare_ms": 2.763042997685261,
+      "run_ms": 64.6506880002562,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.bind",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "binding",
+      "prepare_ms": 3.7290079999365844,
+      "run_ms": 71.12411099660676,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.assemble",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "assembly",
+      "prepare_ms": 7.341992000874598,
+      "run_ms": 93.82997599459486,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.qualify",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "qualification",
+      "prepare_ms": 1.4767449974897318,
+      "run_ms": 84.34406900050817,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.seal",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "seal",
+      "prepare_ms": 1.6546229962841608,
+      "run_ms": 173.7413720038603,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.replace",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "publication",
+      "prepare_ms": 2.215988999523688,
+      "run_ms": 148.26380999875255,
+      "tasks": 1
+    },
+    {
+      "action": "command.observations.validate",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "content_acceptance",
+      "prepare_ms": 3.657560999272391,
+      "run_ms": 36.93647099862574,
+      "tasks": 1
+    },
+    {
+      "action": "command.view.prepare",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "view",
+      "prepare_ms": 1.7134209992946126,
+      "run_ms": 37.952933002088685,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.render",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "render",
+      "prepare_ms": 1.6101359942695126,
+      "run_ms": 42.3526619997574,
+      "tasks": 1
+    },
+    {
+      "action": "command.artifact.commit",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "retention",
+      "prepare_ms": 2.1056719997432083,
+      "run_ms": 59.104201005538926,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.bind",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "binding",
+      "prepare_ms": 2.890375006245449,
+      "run_ms": 88.13021899550222,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.assemble",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "assembly",
+      "prepare_ms": 7.690556994930375,
+      "run_ms": 101.5066170002683,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.qualify",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "qualification",
+      "prepare_ms": 1.940273999935016,
+      "run_ms": 90.277168994362,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.seal",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "seal",
+      "prepare_ms": 1.7338120014755987,
+      "run_ms": 180.5389940054738,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.replace",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "publication",
+      "prepare_ms": 1.9281760032754391,
+      "run_ms": 164.36840999813285,
+      "tasks": 1
+    },
+    {
+      "action": "command.observations.validate",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "content_acceptance",
+      "prepare_ms": 3.417348998482339,
+      "run_ms": 35.66193099686643,
+      "tasks": 1
+    },
+    {
+      "action": "command.view.prepare",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "view",
+      "prepare_ms": 1.8360969988862053,
+      "run_ms": 50.60422499809647,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.render",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "render",
+      "prepare_ms": 1.8907190024037845,
+      "run_ms": 39.26298599981237,
+      "tasks": 1
+    },
+    {
+      "action": "command.artifact.commit",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "retention",
+      "prepare_ms": 2.426425999146886,
+      "run_ms": 66.67756700335303,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.bind",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "binding",
+      "prepare_ms": 6.137716998637188,
+      "run_ms": 76.24618899717461,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.assemble",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "assembly",
+      "prepare_ms": 8.004199000424705,
+      "run_ms": 98.67219700390706,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.qualify",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "qualification",
+      "prepare_ms": 1.6717789985705167,
+      "run_ms": 91.72816399950534,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.seal",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "seal",
+      "prepare_ms": 2.2327149999910034,
+      "run_ms": 173.76252300164197,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.replace",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "publication",
+      "prepare_ms": 5.216879995714407,
+      "run_ms": 168.116035994899,
+      "tasks": 1
+    },
+    {
+      "action": "command.observations.validate",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "content_acceptance",
+      "prepare_ms": 4.2851369944401085,
+      "run_ms": 36.79561900207773,
+      "tasks": 1
+    },
+    {
+      "action": "command.view.prepare",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "view",
+      "prepare_ms": 1.897148998978082,
+      "run_ms": 53.13962399668526,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.render",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "render",
+      "prepare_ms": 1.6690749980625696,
+      "run_ms": 37.020178002421744,
+      "tasks": 1
+    },
+    {
+      "action": "command.artifact.commit",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "retention",
+      "prepare_ms": 2.0768390022567473,
+      "run_ms": 59.78857199806953,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.bind",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "binding",
+      "prepare_ms": 3.242145001422614,
+      "run_ms": 70.67590500082588,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.assemble",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "assembly",
+      "prepare_ms": 13.236016995506361,
+      "run_ms": 100.91273699799785,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.qualify",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "qualification",
+      "prepare_ms": 1.574873000208754,
+      "run_ms": 85.19265799986897,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.seal",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "seal",
+      "prepare_ms": 1.5752339968457818,
+      "run_ms": 175.7474439946236,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.replace",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "publication",
+      "prepare_ms": 4.10505999752786,
+      "run_ms": 150.9690809980384,
+      "tasks": 1
+    },
+    {
+      "action": "command.observations.validate",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "content_acceptance",
+      "prepare_ms": 2.971848000015598,
+      "run_ms": 32.172187995456625,
+      "tasks": 1
+    },
+    {
+      "action": "command.view.prepare",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "view",
+      "prepare_ms": 1.7612439987715334,
+      "run_ms": 39.11725200305227,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.render",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "render",
+      "prepare_ms": 2.0512499977485277,
+      "run_ms": 55.83839500468457,
+      "tasks": 1
+    },
+    {
+      "action": "command.artifact.commit",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "retention",
+      "prepare_ms": 3.6847709998255596,
+      "run_ms": 85.39319899864495,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.bind",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "binding",
+      "prepare_ms": 4.277293999621179,
+      "run_ms": 73.16148099926068,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.assemble",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "assembly",
+      "prepare_ms": 7.1820909943198785,
+      "run_ms": 94.8015849935473,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.qualify",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "qualification",
+      "prepare_ms": 1.576435002789367,
+      "run_ms": 87.37546699558152,
+      "tasks": 1
+    },
+    {
+      "action": "command.product.seal",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "seal",
+      "prepare_ms": 1.6532000008737668,
+      "run_ms": 173.6529990012059,
+      "tasks": 1
+    },
+    {
+      "action": "command.release.replace",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "publication",
+      "prepare_ms": 2.2886389997438528,
+      "run_ms": 149.1288990000612,
+      "tasks": 1
+    }
+  ],
+  "case": {
+    "criterion": "PL-B06",
+    "editions": 10,
+    "format": "csv",
+    "kind": "history",
+    "members": 1,
+    "name": "history-editions-10",
+    "rows": 8,
+    "samples": 5,
+    "sampling_reason": "Key finite route: one warmup and five fresh-process measured samples.",
+    "source_uses": 1,
+    "timeout": 600,
+    "warmups": 1
+  },
+  "commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "configuration": {
+    "execution": {
+      "active_runs": 8,
+      "capacities": {
+        "converter": 1,
+        "cpu": 4,
+        "network": 2,
+        "notification": 2,
+        "parse": 2,
+        "render": 2,
+        "solver": 1,
+        "storage_io": 4,
+        "storage_read": 4,
+        "storage_write": 2,
+        "worker": 4
+      },
+      "diagnostic_capacity": 1024,
+      "effect_capacity": 10000,
+      "event_capacity": 10000,
+      "max_accepted_values": 10000,
+      "max_admitted_nodes": 100000,
+      "max_admitted_plan_bytes": 134217728,
+      "max_diagnostic_bytes": 1048576,
+      "max_open_runs": 128,
+      "max_pending_runs": 64,
+      "max_plan_bytes": 67108864,
+      "max_plan_nodes": 10000,
+      "max_retained_bytes": 268435456,
+      "max_staged_bytes": 17179869184,
+      "max_staged_objects": 10000,
+      "max_staged_readers": 64,
+      "max_workers": 4,
+      "observer_diagnostic_capacity": 256,
+      "observer_queue_bytes": 4194304,
+      "observer_queue_capacity": 256,
+      "run_limits": {
+        "archive_depth": null,
+        "cells": null,
+        "decoded_bytes": null,
+        "input_bytes": null,
+        "objects": null,
+        "output_bytes": null,
+        "requests": null,
+        "seconds": null,
+        "temporary_bytes": null,
+        "wire_bytes": null
+      },
+      "staging_directory": null
+    },
+    "journal": {
+      "capacity": 100000,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_basis_uses": 1000000,
+      "max_bytes": 67108864,
+      "max_changes": 100000,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_product_delivery_intents": 100000,
+      "max_product_delivery_outcomes": 1000000,
+      "max_product_editions": 100000,
+      "max_product_slots": 100000,
+      "max_product_transitions": 1000000,
+      "max_record_bytes": 16384,
+      "max_value_bytes": 536870912,
+      "minimum_free_bytes": 16777216,
+      "settlement_reserve_records": 8
+    },
+    "persistent": {
+      "admission_high_watermark": 0.8,
+      "admission_low_watermark": 0.6,
+      "effects": {},
+      "journal": {
+        "settlement_reserve_records": 8
+      },
+      "max_owner_physical_bytes": 68719476736,
+      "max_projection_backlog": 100000,
+      "min_free_bytes": 67108864,
+      "notifications": {},
+      "projection_reserve_bytes": 4194304,
+      "projection_reserve_records": 100,
+      "recovery": {},
+      "source_state": {}
+    }
+  },
+  "cpu_seconds": 11.603897,
+  "end_to_end_ms": 11635.830692001036,
+  "environment": {
+    "cpu_count": 9,
+    "packages": {
+      "XlsxWriter": "3.2.9",
+      "highspy": "1.16.0",
+      "numpy": "2.3.5",
+      "openpyxl": "3.1.5",
+      "pandas": "2.2.3"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "file_stream_write_bytes": 2478,
+  "finished_at": "2026-12-02T02:38:09.910479+00:00",
+  "fixture_identity": {
+    "accepted_content_identity": "055b1d45384c407c6bb739f656a0524885f8ca641495ff5e319738e766d2dcd4",
+    "format": "csv",
+    "full_input_identity": "055b1d45384c407c6bb739f656a0524885f8ca641495ff5e319738e766d2dcd4",
+    "row_sha256": "486f57120a81c2e06e405985641e0740b8ed8115c7103779c0f95b5be70b6f17",
+    "rows": 8,
+    "source_uses": 1,
+    "source_uses_identity": "62720093546e34bbd99803b99681b447b3fab331040af36c7b48dae43bf9cd8a"
+  },
+  "guarantees": {
+    "editions": 10,
+    "protected_current": true,
+    "reopens": 0
+  },
+  "harness_sources": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "instrumentation": {
+    "counts_by_phase": {
+      "assembly": {
+        "immutable_object_encode_calls": 520,
+        "journal.accepted_record": 20,
+        "journal.commit_acceptance": 10,
+        "journal.prepare_value": 40,
+        "journal_outer_lock_acquisitions": 220,
+        "journal_record_encode_calls": 70,
+        "projection_record_encode_calls": 170,
+        "python_fsync_calls": 324,
+        "semantic_fingerprint_calls": 3700,
+        "sha256_constructor_calls": 4560,
+        "sqlite_begin": 70,
+        "sqlite_commit": 70,
+        "sqlite_statements": 5270
+      },
+      "binding": {
+        "file_stream_read_bytes": 2478,
+        "filestore.open_read": 10,
+        "immutable_object_encode_calls": 451,
+        "journal.accepted_record": 50,
+        "journal.accepted_summary": 100,
+        "journal.commit_acceptance": 10,
+        "journal.prepare_value": 30,
+        "journal.qualifications": 20,
+        "journal.value": 50,
+        "journal.value_size": 50,
+        "journal_outer_lock_acquisitions": 380,
+        "journal_record_encode_calls": 70,
+        "physical_calls_while_journal_locked": 0,
+        "projection_record_encode_calls": 70,
+        "python_fsync_calls": 284,
+        "semantic_fingerprint_calls": 2010,
+        "sha256_constructor_calls": 3453,
+        "sqlite_begin": 70,
+        "sqlite_commit": 70,
+        "sqlite_statements": 4650
+      },
+      "content_acceptance": {
+        "immutable_object_encode_calls": 451,
+        "journal.commit_acceptance": 10,
+        "journal.prepare_value": 20,
+        "journal_outer_lock_acquisitions": 180,
+        "journal_record_encode_calls": 70,
+        "projection_record_encode_calls": 120,
+        "python_fsync_calls": 172,
+        "semantic_fingerprint_calls": 954,
+        "sha256_constructor_calls": 1413,
+        "sqlite_begin": 70,
+        "sqlite_commit": 70,
+        "sqlite_statements": 4150
+      },
+      "fixture": {
+        "semantic_fingerprint_calls": 30,
+        "sha256_constructor_calls": 40
+      },
+      "measurement": {
+        "journal_outer_lock_acquisitions": 2,
+        "sqlite_statements": 78
+      },
+      "publication": {
+        "file_stream_read_bytes": 2478,
+        "filestore.open_read": 10,
+        "immutable_object_encode_calls": 648,
+        "journal._commit_product_transition": 10,
+        "journal.accepted_record": 150,
+        "journal.accepted_summary": 300,
+        "journal.commit_acceptance": 10,
+        "journal.commit_product_transition": 10,
+        "journal.prepare_value": 20,
+        "journal.product_edition": 20,
+        "journal.product_token": 20,
+        "journal.qualifications": 30,
+        "journal.resolve_product_transition": 20,
+        "journal.value": 150,
+        "journal.value_size": 150,
+        "journal_outer_lock_acquisitions": 410,
+        "journal_record_encode_calls": 90,
+        "physical_calls_while_journal_locked": 0,
+        "projection_record_encode_calls": 40,
+        "python_fsync_calls": 210,
+        "semantic_fingerprint_calls": 2892,
+        "sha256_constructor_calls": 5580,
+        "sqlite_begin": 110,
+        "sqlite_commit": 110,
+        "sqlite_statements": 7046
+      },
+      "qualification": {
+        "file_stream_read_bytes": 2478,
+        "filestore.open_read": 10,
+        "immutable_object_encode_calls": 440,
+        "journal.accepted_record": 50,
+        "journal.accepted_summary": 100,
+        "journal.commit_acceptance": 10,
+        "journal.prepare_value": 30,
+        "journal.qualifications": 20,
+        "journal.value": 50,
+        "journal.value_size": 50,
+        "journal_outer_lock_acquisitions": 390,
+        "journal_record_encode_calls": 70,
+        "physical_calls_while_journal_locked": 0,
+        "projection_record_encode_calls": 70,
+        "python_fsync_calls": 282,
+        "semantic_fingerprint_calls": 2570,
+        "sha256_constructor_calls": 3950,
+        "sqlite_begin": 70,
+        "sqlite_commit": 70,
+        "sqlite_statements": 4660
+      },
+      "reads": {
+        "file_stream_read_bytes": 252,
+        "filestore.open_read": 1,
+        "immutable_object_encode_calls": 12,
+        "journal.accepted_record": 1,
+        "journal.accepted_summary": 2,
+        "journal.product_edition": 1,
+        "journal.product_edition_record": 2,
+        "journal.product_history": 3,
+        "journal.product_token": 1,
+        "journal.value": 1,
+        "journal.value_size": 1,
+        "journal_outer_lock_acquisitions": 12,
+        "physical_calls_while_journal_locked": 0,
+        "semantic_fingerprint_calls": 138,
+        "sha256_constructor_calls": 227,
+        "sqlite_statements": 167
+      },
+      "render": {
+        "immutable_object_encode_calls": 460,
+        "journal.accepted_record": 10,
+        "journal.accepted_summary": 20,
+        "journal.commit_acceptance": 10,
+        "journal.prepare_value": 20,
+        "journal.qualifications": 10,
+        "journal.value": 10,
+        "journal.value_size": 10,
+        "journal_outer_lock_acquisitions": 240,
+        "journal_record_encode_calls": 70,
+        "projection_record_encode_calls": 70,
+        "python_fsync_calls": 264,
+        "semantic_fingerprint_calls": 842,
+        "sha256_constructor_calls": 1714,
+        "sqlite_begin": 70,
+        "sqlite_commit": 70,
+        "sqlite_statements": 4270
+      },
+      "requirements": {
+        "semantic_fingerprint_calls": 80,
+        "sha256_constructor_calls": 80
+      },
+      "retention": {
+        "file_stream_read_bytes": 7434,
+        "file_stream_write_bytes": 2478,
+        "filestore.open_read": 20,
+        "filestore.stage_write": 10,
+        "immutable_object_encode_calls": 680,
+        "journal.accepted_record": 10,
+        "journal.accepted_summary": 20,
+        "journal.commit_acceptance": 10,
+        "journal.prepare_value": 40,
+        "journal.qualifications": 10,
+        "journal.value": 10,
+        "journal.value_size": 10,
+        "journal_outer_lock_acquisitions": 290,
+        "journal_record_encode_calls": 80,
+        "physical_calls_while_journal_locked": 0,
+        "projection_record_encode_calls": 140,
+        "python_fsync_calls": 384,
+        "semantic_fingerprint_calls": 1440,
+        "sha256_constructor_calls": 2562,
+        "sqlite_begin": 100,
+        "sqlite_commit": 100,
+        "sqlite_statements": 5480
+      },
+      "retention_protection": {
+        "journal.retire_accepted": 1,
+        "journal_outer_lock_acquisitions": 1,
+        "sqlite_statements": 2
+      },
+      "seal": {
+        "file_stream_read_bytes": 2478,
+        "filestore.open_read": 10,
+        "immutable_object_encode_calls": 480,
+        "journal.accepted_record": 170,
+        "journal.accepted_summary": 340,
+        "journal.commit_acceptance": 10,
+        "journal.prepare_value": 20,
+        "journal.qualifications": 50,
+        "journal.value": 170,
+        "journal.value_size": 170,
+        "journal_outer_lock_acquisitions": 450,
+        "journal_record_encode_calls": 70,
+        "physical_calls_while_journal_locked": 0,
+        "projection_record_encode_calls": 70,
+        "python_fsync_calls": 282,
+        "semantic_fingerprint_calls": 3770,
+        "sha256_constructor_calls": 6890,
+        "sqlite_begin": 70,
+        "sqlite_commit": 70,
+        "sqlite_statements": 5200
+      },
+      "setup": {
+        "immutable_object_encode_calls": 9,
+        "journal.product_token": 10,
+        "journal_outer_lock_acquisitions": 13,
+        "python_fsync_calls": 8,
+        "semantic_fingerprint_calls": 104,
+        "sha256_constructor_calls": 1204,
+        "sqlite_begin": 5,
+        "sqlite_commit": 5,
+        "sqlite_statements": 448
+      },
+      "view": {
+        "immutable_object_encode_calls": 460,
+        "journal.accepted_record": 10,
+        "journal.accepted_summary": 20,
+        "journal.commit_acceptance": 10,
+        "journal.prepare_value": 20,
+        "journal.qualifications": 10,
+        "journal.value": 10,
+        "journal.value_size": 10,
+        "journal_outer_lock_acquisitions": 240,
+        "journal_record_encode_calls": 70,
+        "projection_record_encode_calls": 70,
+        "python_fsync_calls": 264,
+        "semantic_fingerprint_calls": 842,
+        "sha256_constructor_calls": 1574,
+        "sqlite_begin": 70,
+        "sqlite_commit": 70,
+        "sqlite_statements": 4260
+      }
+    },
+    "cumulative_call_ms_by_phase": {
+      "assembly": {
+        "immutable_object_encode_calls": 25.729776978550944,
+        "journal.accepted_record": 26.99873901292449,
+        "journal.commit_acceptance": 202.91173600708134,
+        "journal.prepare_value": 101.14802301541204,
+        "journal_outer_lock_hold_ms": 384.5615330283181,
+        "journal_outer_lock_wait_ms": 0.1421789565938525,
+        "journal_record_encode_calls": 4.708939988631755,
+        "projection_record_encode_calls": 6.903013876581099,
+        "python_fsync_calls": 0.4532889579422772,
+        "semantic_fingerprint_calls": 386.92548307881225,
+        "sha256_constructor_calls": 3.62541477807099
+      },
+      "binding": {
+        "immutable_object_encode_calls": 22.3222629429074,
+        "journal.accepted_record": 62.19014397356659,
+        "journal.accepted_summary": 47.14326996327145,
+        "journal.commit_acceptance": 117.84036899189232,
+        "journal.prepare_value": 52.20343298424268,
+        "journal.qualifications": 15.977144976204727,
+        "journal.value": 52.371986967045814,
+        "journal.value_size": 26.48927797417855,
+        "journal_outer_lock_hold_ms": 404.3120421411004,
+        "journal_outer_lock_wait_ms": 0.14026692224433646,
+        "journal_record_encode_calls": 4.292056997655891,
+        "projection_record_encode_calls": 3.0493420126731507,
+        "python_fsync_calls": 0.1737579732434824,
+        "semantic_fingerprint_calls": 164.1057271626778,
+        "sha256_constructor_calls": 3.767209687794093
+      },
+      "content_acceptance": {
+        "immutable_object_encode_calls": 15.469013946130872,
+        "journal.commit_acceptance": 103.13464199134614,
+        "journal.prepare_value": 15.989834013453219,
+        "journal_outer_lock_hold_ms": 175.06749200401828,
+        "journal_outer_lock_wait_ms": 0.06495804700534791,
+        "journal_record_encode_calls": 4.1257550328737125,
+        "projection_record_encode_calls": 5.152152982191183,
+        "python_fsync_calls": 0.11652300599962473,
+        "semantic_fingerprint_calls": 81.51383096992504,
+        "sha256_constructor_calls": 1.08388109219959
+      },
+      "fixture": {
+        "semantic_fingerprint_calls": 5.441284025437199,
+        "sha256_constructor_calls": 0.023475964553654194
+      },
+      "measurement": {
+        "journal_outer_lock_hold_ms": 2.7212899949518032,
+        "journal_outer_lock_wait_ms": 0.0012610034900717437
+      },
+      "publication": {
+        "immutable_object_encode_calls": 19.124793958326336,
+        "journal._commit_product_transition": 660.9643439951469,
+        "journal.accepted_record": 200.30731096630916,
+        "journal.accepted_summary": 145.04666098946473,
+        "journal.commit_acceptance": 86.98617699701572,
+        "journal.commit_product_transition": 661.0234859908815,
+        "journal.prepare_value": 7.825230015441775,
+        "journal.product_edition": 161.36327998538036,
+        "journal.product_token": 51.22622101043817,
+        "journal.qualifications": 20.281527984479908,
+        "journal.resolve_product_transition": 1.7179199858219363,
+        "journal.value": 276.38252299220767,
+        "journal.value_size": 84.04966500529554,
+        "journal_outer_lock_hold_ms": 1113.6389290331863,
+        "journal_outer_lock_wait_ms": 0.15545400674454868,
+        "journal_record_encode_calls": 5.096073968161363,
+        "projection_record_encode_calls": 2.785760967526585,
+        "python_fsync_calls": 0.15724498371127993,
+        "semantic_fingerprint_calls": 355.7482300529955,
+        "sha256_constructor_calls": 7.829383292119019
+      },
+      "qualification": {
+        "immutable_object_encode_calls": 19.481830997392535,
+        "journal.accepted_record": 67.60637898696586,
+        "journal.accepted_summary": 46.91945699596545,
+        "journal.commit_acceptance": 112.84609399444889,
+        "journal.prepare_value": 40.784522010653745,
+        "journal.qualifications": 19.302526998217218,
+        "journal.value": 132.00783498905366,
+        "journal.value_size": 26.52779596974142,
+        "journal_outer_lock_hold_ms": 467.74324898433406,
+        "journal_outer_lock_wait_ms": 0.15048908244352788,
+        "journal_record_encode_calls": 4.567253963614348,
+        "projection_record_encode_calls": 3.131928991933819,
+        "python_fsync_calls": 0.17231201491085812,
+        "semantic_fingerprint_calls": 273.6987996759126,
+        "sha256_constructor_calls": 4.267278825864196
+      },
+      "reads": {
+        "immutable_object_encode_calls": 0.24324600235559046,
+        "journal.accepted_record": 1.5737409994471818,
+        "journal.accepted_summary": 0.9691989980638027,
+        "journal.product_edition": 7.507420996262226,
+        "journal.product_edition_record": 2.0538350072456524,
+        "journal.product_history": 21.536629006732255,
+        "journal.product_token": 3.080852002312895,
+        "journal.value": 5.179072999453638,
+        "journal.value_size": 0.5474749996210448,
+        "journal_outer_lock_hold_ms": 43.53821899712784,
+        "journal_outer_lock_wait_ms": 0.0035940029192715883,
+        "semantic_fingerprint_calls": 15.472738021344412,
+        "sha256_constructor_calls": 0.33060298301279545
+      },
+      "render": {
+        "immutable_object_encode_calls": 18.86125890450785,
+        "journal.accepted_record": 17.940820987860207,
+        "journal.accepted_summary": 9.531809999316465,
+        "journal.commit_acceptance": 187.30871800653404,
+        "journal.prepare_value": 19.006798007467296,
+        "journal.qualifications": 11.60900697868783,
+        "journal.value": 14.572598003724124,
+        "journal.value_size": 5.340104005881585,
+        "journal_outer_lock_hold_ms": 326.2934170415974,
+        "journal_outer_lock_wait_ms": 0.08880098903318867,
+        "journal_record_encode_calls": 4.179965006187558,
+        "projection_record_encode_calls": 3.3965089969569817,
+        "python_fsync_calls": 0.15191400598268956,
+        "semantic_fingerprint_calls": 62.134458996297326,
+        "sha256_constructor_calls": 1.7822290974436328
+      },
+      "requirements": {
+        "semantic_fingerprint_calls": 9.688824022305198,
+        "sha256_constructor_calls": 0.06068401853553951
+      },
+      "retention": {
+        "immutable_object_encode_calls": 29.1638070193585,
+        "journal.accepted_record": 15.623202001734171,
+        "journal.accepted_summary": 10.032011021394283,
+        "journal.commit_acceptance": 165.7247559996904,
+        "journal.prepare_value": 30.909495028026868,
+        "journal.qualifications": 10.836491986992769,
+        "journal.value": 9.285083993745502,
+        "journal.value_size": 5.116997010190971,
+        "journal_outer_lock_hold_ms": 327.66755397460656,
+        "journal_outer_lock_wait_ms": 0.10421597107779235,
+        "journal_record_encode_calls": 4.672280978411436,
+        "projection_record_encode_calls": 10.412216033728328,
+        "python_fsync_calls": 0.22918499598745257,
+        "semantic_fingerprint_calls": 85.92573890928179,
+        "sha256_constructor_calls": 2.6247801433783025
+      },
+      "retention_protection": {
+        "journal.retire_accepted": 0.18162299966206774,
+        "journal_outer_lock_hold_ms": 0.17225000192411244,
+        "journal_outer_lock_wait_ms": 0.00035999983083456755
+      },
+      "seal": {
+        "immutable_object_encode_calls": 27.441603153420147,
+        "journal.accepted_record": 229.99748402071418,
+        "journal.accepted_summary": 162.47999400366098,
+        "journal.commit_acceptance": 732.9420820096857,
+        "journal.prepare_value": 62.70902999676764,
+        "journal.qualifications": 43.23253400798421,
+        "journal.value": 345.67521996359574,
+        "journal.value_size": 94.70707197033335,
+        "journal_outer_lock_hold_ms": 1191.9686499240925,
+        "journal_outer_lock_wait_ms": 0.19994804461020976,
+        "journal_record_encode_calls": 5.445649010653142,
+        "projection_record_encode_calls": 2.8051199988112785,
+        "python_fsync_calls": 0.19419300224399194,
+        "semantic_fingerprint_calls": 535.7852983579505,
+        "sha256_constructor_calls": 9.829088055994362
+      },
+      "setup": {
+        "immutable_object_encode_calls": 0.22009199165040627,
+        "journal.product_token": 40.57190899766283,
+        "journal_outer_lock_hold_ms": 40.50627997639822,
+        "journal_outer_lock_wait_ms": 0.009906005288939923,
+        "python_fsync_calls": 0.014980993000790477,
+        "semantic_fingerprint_calls": 15.833004021260422,
+        "sha256_constructor_calls": 4.075560013006907
+      },
+      "view": {
+        "immutable_object_encode_calls": 17.839053965872154,
+        "journal.accepted_record": 11.325340004987083,
+        "journal.accepted_summary": 8.80270798370475,
+        "journal.commit_acceptance": 100.08075599762378,
+        "journal.prepare_value": 26.515486992138904,
+        "journal.qualifications": 7.342441000218969,
+        "journal.value": 11.922849000256974,
+        "journal.value_size": 4.809012985788286,
+        "journal_outer_lock_hold_ms": 226.7041549202986,
+        "journal_outer_lock_wait_ms": 0.08768399857217446,
+        "journal_record_encode_calls": 3.7545110390055925,
+        "projection_record_encode_calls": 3.2727390571380965,
+        "python_fsync_calls": 0.15310596791096032,
+        "semantic_fingerprint_calls": 67.36582999292295,
+        "sha256_constructor_calls": 1.5197410757537
+      }
+    },
+    "notes": [
+      "Function counters count calls through imported Stratbox aliases, including their stated phase.",
+      "Cumulative call times can overlap and are not summed into wall time.",
+      "Python fsync counts exclude SQLite internal sync calls; SQLite transaction counts use its trace callback."
+    ]
+  },
+  "ledger_database_bytes": 2490368,
+  "ledger_wal_bytes": 4404312,
+  "measurement_limits": [
+    "Controlled selected table and count shapes establish no publisher certification.",
+    "Provider stream bytes and successful identity-inspection bytes count actual instrumented reads; failed partial inspections can add uncounted read bytes.",
+    "Process I/O is reported separately; SQLite internal sync calls are absent from Python fsync counters.",
+    "Function cumulative times overlap; phase wall times and end-to-end wall time are separate.",
+    "Pipeline time sums directly requested Action preparation/execution; the concurrent race has its separate wall phase.",
+    "No independent compute/queue-wait attribution is claimed."
+  ],
+  "outcome": "completed",
+  "package_version": "0.33.0",
+  "phase_ms": {
+    "assembly": 1061.6774020090816,
+    "binding": 761.7965279932832,
+    "content_acceptance": 403.1794709881069,
+    "fixture": 6.32532499730587,
+    "profile_setup": 3317.5224570004502,
+    "publication": 1497.1361680145492,
+    "qualification": 892.6281109888805,
+    "reads": 49.7989309951663,
+    "render": 510.58160701359157,
+    "requirements": 12.255280002136715,
+    "retention": 673.7394309893716,
+    "retention_protection": 0.19112799782305956,
+    "seal": 1776.7281160122366,
+    "view": 446.66153300204314
+  },
+  "physical_closed": {
+    "bytes": {
+      "database": 2957312,
+      "material_files": 2478,
+      "other": 212,
+      "proof_objects": 2759041
+    },
+    "files": 1243,
+    "ledger_files": {
+      "profile/journal/ledger.sqlite": 2609152
+    },
+    "total_bytes": 5719043
+  },
+  "physical_live": {
+    "bytes": {
+      "database": 2707456,
+      "material_files": 2478,
+      "other": 212,
+      "proof_objects": 2759041,
+      "shared_memory": 65536,
+      "wal": 4655664
+    },
+    "files": 1247,
+    "ledger_files": {
+      "profile/journal/ledger.sqlite": 2490368,
+      "profile/journal/ledger.sqlite-shm": 32768,
+      "profile/journal/ledger.sqlite-wal": 4404312
+    },
+    "total_bytes": 10190387
+  },
+  "pipeline_ms": 8000.95793496439,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "process_io_delta": {
+    "cancelled_write_bytes": 0,
+    "rchar": 48693224,
+    "read_bytes": 0,
+    "syscr": 27947,
+    "syscw": 23610,
+    "wchar": 53295808,
+    "write_bytes": 0
+  },
+  "product_assessment": "pass",
+  "product_assessment_detail": {
+    "accepted_reference": {
+      "accepted_value_id": "c3a89530a6d973799e1049a5cfdbaca5554b04dcb465ba0a30127dacd528ca28",
+      "stream_id": "83a397fc074246d8844e5e629fdd58cf",
+      "value_identity": "cc2d1b7dbc59375cb3221da2f3677a4e59cf52d5c8127ece92b069b45fcfb75a"
+    },
+    "complete": true,
+    "coverage": {
+      "conflicted": 0,
+      "missing": 0,
+      "not_observed": 0,
+      "observed": 1,
+      "required": 1,
+      "satisfied": 1,
+      "unexpected": 0,
+      "unsatisfied_groups": 0
+    },
+    "findings": []
+  },
+  "product_limits": {
+    "max_bytes": 67108864,
+    "max_members": 1000,
+    "max_proof_bytes": 4194304,
+    "max_scan": 10000
+  },
+  "profile": "Default LocalProfile, execution and product limits, except an explicitly reduced quota case.",
+  "profile_physical_bytes": 10190387,
+  "proof_object_bytes": 2759041,
+  "python": "3.12.14",
+  "python_peak_bytes": null,
+  "reads": {
+    "availability": [
+      "available"
+    ],
+    "current_generation": 10,
+    "history_bytes": 205475,
+    "history_pages": 3,
+    "history_records": 10,
+    "history_scanned": 29,
+    "manifest_view_truncated": false
+  },
+  "representation_identity": {
+    "sha256": "b24dda48ba1489bc15443fdda8ac407d9935008677ad100444e8639a26d193d5",
+    "size": 252
+  },
+  "rss_peak_bytes": 74166272,
+  "schema": "stratbox.product-benchmark-sample/1",
+  "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_unchanged": true,
+  "started_at": "2026-12-02T02:37:58.164290+00:00",
+  "storage": {
+    "active_roots": [
+      [
+        "accepted",
+        140
+      ],
+      [
+        "fact",
+        390
+      ],
+      [
+        "group",
+        270
+      ],
+      [
+        "product.current",
+        1
+      ],
+      [
+        "product.header",
+        10
+      ],
+      [
+        "product.slot",
+        1
+      ],
+      [
+        "product.transition",
+        10
+      ]
+    ],
+    "canonical": {
+      "acceptance_groups": 90,
+      "acceptance_groups_retired": 0,
+      "accepted_uses": 140,
+      "accepted_uses_retired": 0,
+      "accepted_uses_total": 140,
+      "authority_rows": 100,
+      "basis_uses": 580,
+      "bytes": 556704,
+      "changes": 0,
+      "edges": 230,
+      "ledger_bytes": 2609152,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_basis_uses": 1000000,
+      "max_bytes": 67108864,
+      "max_changes": 100000,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_product_delivery_intents": 100000,
+      "max_product_delivery_outcomes": 1000000,
+      "max_product_editions": 100000,
+      "max_product_slots": 100000,
+      "max_product_transitions": 1000000,
+      "max_records": 100000,
+      "max_value_bytes": 536870912,
+      "object_bytes": 2759041,
+      "objects": 1223,
+      "pending_projection_bytes": 499915,
+      "pending_projection_records": 470,
+      "product_delivery_intents": 0,
+      "product_delivery_outcomes": 0,
+      "product_editions": 10,
+      "product_slots": 1,
+      "product_transitions": 10,
+      "projection_backlog": 660,
+      "projection_binding_status": "ready",
+      "projection_reservation_bytes": 499915,
+      "projection_reservation_records": 470,
+      "proof_plan_bytes": 2487556,
+      "proof_plan_entries": 632,
+      "proof_plan_max_bytes": 16777216,
+      "proof_plan_max_entries": 1024,
+      "proof_plan_max_objects": 4096,
+      "proof_plan_objects": 632,
+      "records": 660,
+      "reserved_acceptance_groups": 0,
+      "reserved_accepted_uses": 0,
+      "reserved_authority_rows": 0,
+      "reserved_basis_uses": 0,
+      "reserved_bytes": 0,
+      "reserved_edges": 0,
+      "reserved_ledger_bytes": 0,
+      "reserved_object_bytes": 0,
+      "reserved_objects": 0,
+      "reserved_product_delivery_intents": 0,
+      "reserved_product_delivery_outcomes": 0,
+      "reserved_product_editions": 0,
+      "reserved_product_slots": 0,
+      "reserved_product_transitions": 0,
+      "reserved_projection_bytes": 0,
+      "reserved_projection_records": 0,
+      "reserved_records": 0,
+      "settlement_reserve_bytes": 131072,
+      "settlement_reserve_records": 8,
+      "work_reservations": 0
+    },
+    "largest_fact_bytes": 1621,
+    "ledger": {
+      "encoded_cell_bytes": {
+        "acceptance_groups": 179540,
+        "accepted_uses": 57927,
+        "authority": 27600,
+        "basis_uses": 160900,
+        "change_observations": 0,
+        "consumers": 13,
+        "edges": 30590,
+        "facts": 590787,
+        "ledger_meta": 276,
+        "ledger_usage": 217,
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 5189,
+        "product_slots": 395,
+        "product_transitions": 5936,
+        "projection_charges": 725,
+        "roots": 292342,
+        "stratbox_schema": 15
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 637,
+      "rows": {
+        "acceptance_groups": 90,
+        "accepted_uses": 140,
+        "authority": 100,
+        "basis_uses": 580,
+        "change_observations": 0,
+        "consumers": 1,
+        "edges": 230,
+        "facts": 660,
+        "ledger_meta": 12,
+        "ledger_usage": 12,
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 10,
+        "product_slots": 1,
+        "product_transitions": 10,
+        "projection_charges": 90,
+        "roots": 822,
+        "stratbox_schema": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 0
+    }
+  },
+  "variant": "current",
+  "verified_file_read_bytes": 0
+}

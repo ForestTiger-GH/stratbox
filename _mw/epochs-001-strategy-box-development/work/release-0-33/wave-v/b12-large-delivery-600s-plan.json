@@ -1,0 +1,58 @@
+{
+  "schema": "stratbox.wave-v-large-delivery-supplemental-plan/1",
+  "status": "planned_not_executed",
+  "requirement": "PL-B12",
+  "authorized_observation_envelope": {
+    "worker_timeout_seconds": 600,
+    "cleanup_grace_seconds": 30,
+    "scope": "Same predeclared workload and unchanged production limits; only the outer observation envelope is extended."
+  },
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "probe": {
+    "path": "qualify_large_delivery.py",
+    "sha256": "829838ec01cd87b0a57ce18811cd30091377348991de211df3d232781ef8b9f4",
+    "unchanged_from_original_executed_180s_worker": true
+  },
+  "harness_sources": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "workload": {
+    "members": 100,
+    "rows": 8,
+    "source_uses": 1,
+    "samples": 1,
+    "warmups": 0,
+    "profile": "Default admitted local profile",
+    "lost_acknowledgements": 1,
+    "same_fixture_and_assertions": true
+  },
+  "original_180s_capture": {
+    "summary": "verification/large-delivery.json",
+    "summary_sha256": "ec1b45098b61e5797d812f591450682891928a515644025e791e2426225f8ce4",
+    "sample": "verification/large-delivery.sample.json",
+    "sample_sha256": "eb9aa01c0a6218b2f05582179ddf8600eb49734a9430cd6e359145b944db1417",
+    "log": "verification/large-delivery.log",
+    "log_sha256": "4b9444090921b08ca9e353282964baec21f07ed1db841c1d3682b5be4a6a7245",
+    "status": "incomplete",
+    "duration_seconds": 179.78671931199642,
+    "checks_completed_true": 211,
+    "retained_unchanged": true
+  },
+  "outputs": {
+    "summary": "verification/large-delivery-600s.json",
+    "sample": "verification/large-delivery-600s.sample.json",
+    "log": "verification/large-delivery-600s.log"
+  },
+  "command": "PYTHONPATH=src python _mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/qualify_large_delivery.py --timeout 600 --output _mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/large-delivery-600s.json > _mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/large-delivery-600s.log 2>&1",
+  "execution_policy": "Hold until the coordinating owner assigns the next exclusive heavy slot. No run overlaps the model or root captures.",
+  "qualification_policy": [
+    "The original 180-second capture remains incomplete, with immutable native bytes and no retrospective promotion.",
+    "Only the actual supplemental outcome may establish the remaining large reconciliation, final readback, marker and replay scope.",
+    "The 600-second envelope is a qualification capture limit, not a production default, performance budget, SLA or statistical latency claim.",
+    "No product code, runtime budget, default limit, member count or assertion is changed."
+  ]
+}

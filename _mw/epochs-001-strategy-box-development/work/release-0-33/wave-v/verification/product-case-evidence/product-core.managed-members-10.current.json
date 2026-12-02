@@ -1,0 +1,328 @@
+{
+  "actual_sample_counts": {
+    "measured": 5,
+    "warmup": 1
+  },
+  "all_declared_workers_completed": true,
+  "allocation_tracking": false,
+  "baseline_inventory_artifact": null,
+  "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "capture_integrity_status": "passed",
+  "case": {
+    "criterion": "PL-B05",
+    "editions": 1,
+    "format": "csv",
+    "kind": "managed",
+    "members": 10,
+    "name": "managed-members-10",
+    "rows": 8,
+    "samples": 5,
+    "sampling_reason": "Key finite route: one warmup and five fresh-process measured samples.",
+    "source_uses": 1,
+    "timeout": 600,
+    "warmups": 1
+  },
+  "criterion": "PL-B05",
+  "derived_at": "2026-12-02T03:35:37.017609+00:00",
+  "environment": {
+    "cpu_count": 9,
+    "packages": {
+      "XlsxWriter": "3.2.9",
+      "highspy": "1.16.0",
+      "numpy": "2.3.5",
+      "openpyxl": "3.1.5",
+      "pandas": "2.2.3"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "evidence_gaps": [],
+  "freeze_artifact": {
+    "bytes": 1852,
+    "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/source-freeze.json",
+    "sha256": "f1f4ae113eda8a8e26276d9cbb9211e4a573d07d56e1cd5b2093634fc8777ef3"
+  },
+  "harness_sources": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "literal_matrix_status": "measured",
+  "matrix_artifact": {
+    "bytes": 2860339,
+    "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.json",
+    "sha256": "0531c3e7c32dd9d24c24730ecd45d4bb652a3b6060da767305d56358a8d4f8b5"
+  },
+  "measured_metrics_by_literal_outcome": {
+    "completed": {
+      "cpu_seconds": {
+        "count": 5,
+        "max": 6.284494,
+        "median": 5.909035,
+        "min": 5.881361,
+        "values": [
+          6.284494,
+          5.881361,
+          5.886212,
+          5.97247,
+          5.909035
+        ]
+      },
+      "end_to_end_ms": {
+        "count": 5,
+        "max": 6313.162965998345,
+        "median": 5937.994521002111,
+        "min": 5904.8379530067905,
+        "values": [
+          6313.162965998345,
+          5917.030317999888,
+          5904.8379530067905,
+          6002.876006001316,
+          5937.994521002111
+        ]
+      },
+      "file_stream_write_bytes": {
+        "count": 5,
+        "max": 245,
+        "median": 245,
+        "min": 245,
+        "values": [
+          245,
+          245,
+          245,
+          245,
+          245
+        ]
+      },
+      "ledger_database_bytes": {
+        "count": 5,
+        "max": 765952,
+        "median": 761856,
+        "min": 757760,
+        "values": [
+          757760,
+          765952,
+          757760,
+          765952,
+          761856
+        ]
+      },
+      "ledger_wal_bytes": {
+        "count": 5,
+        "max": 4457872,
+        "median": 4453752,
+        "min": 4433152,
+        "values": [
+          4433152,
+          4457872,
+          4445512,
+          4457872,
+          4453752
+        ]
+      },
+      "pipeline_ms": {
+        "count": 5,
+        "max": 2609.0083819872234,
+        "median": 2346.5575449808966,
+        "min": 2301.536938022764,
+        "values": [
+          2609.0083819872234,
+          2301.536938022764,
+          2345.1631690113572,
+          2347.455210998305,
+          2346.5575449808966
+        ]
+      },
+      "profile_physical_bytes": {
+        "count": 5,
+        "max": 6355386,
+        "median": 6347217,
+        "min": 6322569,
+        "values": [
+          6322569,
+          6355301,
+          6334841,
+          6355386,
+          6347217
+        ]
+      },
+      "proof_object_bytes": {
+        "count": 5,
+        "max": 707816,
+        "median": 707728,
+        "min": 707636,
+        "values": [
+          707816,
+          707636,
+          707728,
+          707721,
+          707768
+        ]
+      },
+      "python_peak_bytes": null,
+      "rss_peak_bytes": {
+        "count": 5,
+        "max": 71421952,
+        "median": 71368704,
+        "min": 70983680,
+        "values": [
+          71397376,
+          71368704,
+          71421952,
+          71196672,
+          70983680
+        ]
+      },
+      "verified_file_read_bytes": {
+        "count": 5,
+        "max": 0,
+        "median": 0,
+        "min": 0,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "measurement_status": "passed",
+  "native_outcomes_all_workers": {
+    "completed": 6
+  },
+  "native_outcomes_measured": {
+    "completed": 5
+  },
+  "native_samples": [
+    {
+      "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+      "bytes": 34725,
+      "error": null,
+      "exit_code": 0,
+      "finished_at": "2026-12-02T02:36:37.159234+00:00",
+      "guarantees": null,
+      "outcome": "completed",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.samples/managed-members-10.current.warmup.0.json",
+      "producer": "worker_report",
+      "refusal": null,
+      "refusal_scope": null,
+      "role": "warmup",
+      "sample_index": 0,
+      "sha256": "5d3894e0e9054faf79604536f868ef6d3d241f2b1188b15c3adb71913c622174",
+      "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "started_at": "2026-12-02T02:36:30.555616+00:00"
+    },
+    {
+      "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+      "bytes": 34727,
+      "error": null,
+      "exit_code": 0,
+      "finished_at": "2026-12-02T02:36:44.021669+00:00",
+      "guarantees": null,
+      "outcome": "completed",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.samples/managed-members-10.current.measured.0.json",
+      "producer": "worker_report",
+      "refusal": null,
+      "refusal_scope": null,
+      "role": "measured",
+      "sample_index": 0,
+      "sha256": "640727550439df5ab5ff982fff75866296ee0abb7ce2879ccc9f9b85341cf569",
+      "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "started_at": "2026-12-02T02:36:37.503544+00:00"
+    },
+    {
+      "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+      "bytes": 34720,
+      "error": null,
+      "exit_code": 0,
+      "finished_at": "2026-12-02T02:36:50.384080+00:00",
+      "guarantees": null,
+      "outcome": "completed",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.samples/managed-members-10.current.measured.1.json",
+      "producer": "worker_report",
+      "refusal": null,
+      "refusal_scope": null,
+      "role": "measured",
+      "sample_index": 1,
+      "sha256": "2bc80c11a094e659ee1cbddc03172940413b99e088b1e199954a16f7765c99ef",
+      "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "started_at": "2026-12-02T02:36:44.296814+00:00"
+    },
+    {
+      "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+      "bytes": 34739,
+      "error": null,
+      "exit_code": 0,
+      "finished_at": "2026-12-02T02:36:56.735222+00:00",
+      "guarantees": null,
+      "outcome": "completed",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.samples/managed-members-10.current.measured.2.json",
+      "producer": "worker_report",
+      "refusal": null,
+      "refusal_scope": null,
+      "role": "measured",
+      "sample_index": 2,
+      "sha256": "d77d8cc52fe3cb954b57db61e5efa6c25e5c1fc9e336a706e23f26596cba34cf",
+      "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "started_at": "2026-12-02T02:36:50.641669+00:00"
+    },
+    {
+      "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+      "bytes": 34715,
+      "error": null,
+      "exit_code": 0,
+      "finished_at": "2026-12-02T02:37:03.253385+00:00",
+      "guarantees": null,
+      "outcome": "completed",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.samples/managed-members-10.current.measured.3.json",
+      "producer": "worker_report",
+      "refusal": null,
+      "refusal_scope": null,
+      "role": "measured",
+      "sample_index": 3,
+      "sha256": "0f08d19706299bd53024df58398ec967a3677bc6af6f1f8ce6f0593cf0af6c09",
+      "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "started_at": "2026-12-02T02:36:57.081508+00:00"
+    },
+    {
+      "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+      "bytes": 34726,
+      "error": null,
+      "exit_code": 0,
+      "finished_at": "2026-12-02T02:37:09.621604+00:00",
+      "guarantees": null,
+      "outcome": "completed",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.samples/managed-members-10.current.measured.4.json",
+      "producer": "worker_report",
+      "refusal": null,
+      "refusal_scope": null,
+      "role": "measured",
+      "sample_index": 4,
+      "sha256": "669ed31cd78ec115b5a8def75304b9caf028b596e5c0da0064cdf6c72836fade",
+      "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "started_at": "2026-12-02T02:37:03.508219+00:00"
+    }
+  ],
+  "open_cost_flags": [],
+  "qualification_status": "passed",
+  "schema": "stratbox.product-benchmark-case-evidence/1",
+  "scope": [
+    "Derived only from the referenced original native parent and worker reports.",
+    "Native outcomes are retained literally; refusal and timeout are not positive completion.",
+    "A parent-wide incomplete result does not replace a different case's observed result.",
+    "Passing this case establishes only the workload and limits declared by this case.",
+    "No release-owner cost decision, publisher certification or unmeasured scale is inferred."
+  ],
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "status": "passed",
+  "validation_issues": [],
+  "variant": "current"
+}

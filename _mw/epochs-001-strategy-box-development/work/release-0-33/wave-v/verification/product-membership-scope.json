@@ -1,0 +1,1379 @@
+{
+  "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "checks": {
+    "all_native_and_review_inputs_unchanged": true,
+    "artifact_digest:verification/product-core.json": true,
+    "artifact_digest:verification/product-core.samples/managed-member-1.current.measured.0.json": true,
+    "artifact_digest:verification/product-core.samples/managed-member-1.current.measured.1.json": true,
+    "artifact_digest:verification/product-core.samples/managed-member-1.current.measured.2.json": true,
+    "artifact_digest:verification/product-core.samples/managed-member-1.current.measured.3.json": true,
+    "artifact_digest:verification/product-core.samples/managed-member-1.current.measured.4.json": true,
+    "artifact_digest:verification/product-core.samples/managed-member-1.current.warmup.0.json": true,
+    "artifact_digest:verification/product-core.samples/managed-members-10.current.measured.0.json": true,
+    "artifact_digest:verification/product-core.samples/managed-members-10.current.measured.1.json": true,
+    "artifact_digest:verification/product-core.samples/managed-members-10.current.measured.2.json": true,
+    "artifact_digest:verification/product-core.samples/managed-members-10.current.measured.3.json": true,
+    "artifact_digest:verification/product-core.samples/managed-members-10.current.measured.4.json": true,
+    "artifact_digest:verification/product-core.samples/managed-members-10.current.warmup.0.json": true,
+    "artifact_digest:verification/product-scale.json": true,
+    "artifact_digest:verification/product-scale.samples/managed-members-100.current.measured.0.json": true,
+    "artifact_digest:verification/product-scale.samples/managed-members-1000.current.measured.0.json": true,
+    "artifact_digest:verification/product-scale.samples/managed-members-10000.current.measured.0.json": true,
+    "artifact_digest:verification/source-freeze.json": true,
+    "artifact_size:verification/product-core.json": true,
+    "artifact_size:verification/product-core.samples/managed-member-1.current.measured.0.json": true,
+    "artifact_size:verification/product-core.samples/managed-member-1.current.measured.1.json": true,
+    "artifact_size:verification/product-core.samples/managed-member-1.current.measured.2.json": true,
+    "artifact_size:verification/product-core.samples/managed-member-1.current.measured.3.json": true,
+    "artifact_size:verification/product-core.samples/managed-member-1.current.measured.4.json": true,
+    "artifact_size:verification/product-core.samples/managed-member-1.current.warmup.0.json": true,
+    "artifact_size:verification/product-core.samples/managed-members-10.current.measured.0.json": true,
+    "artifact_size:verification/product-core.samples/managed-members-10.current.measured.1.json": true,
+    "artifact_size:verification/product-core.samples/managed-members-10.current.measured.2.json": true,
+    "artifact_size:verification/product-core.samples/managed-members-10.current.measured.3.json": true,
+    "artifact_size:verification/product-core.samples/managed-members-10.current.measured.4.json": true,
+    "artifact_size:verification/product-core.samples/managed-members-10.current.warmup.0.json": true,
+    "artifact_size:verification/product-scale.json": true,
+    "artifact_size:verification/product-scale.samples/managed-members-100.current.measured.0.json": true,
+    "artifact_size:verification/product-scale.samples/managed-members-1000.current.measured.0.json": true,
+    "artifact_size:verification/product-scale.samples/managed-members-10000.current.measured.0.json": true,
+    "artifact_size:verification/source-freeze.json": true,
+    "derivation_source_unchanged": true,
+    "exact_total_sampling": true,
+    "freeze_compressed_digest": true,
+    "freeze_full_digest": true,
+    "freeze_summary_exact": true,
+    "identical_all_native_fixture_values": true,
+    "identical_all_native_operating_configurations": true,
+    "managed-member-1:case_capture_valid": true,
+    "managed-member-1:case_members": true,
+    "managed-member-1:distinct_sample:('measured', 0)": true,
+    "managed-member-1:distinct_sample:('measured', 1)": true,
+    "managed-member-1:distinct_sample:('measured', 2)": true,
+    "managed-member-1:distinct_sample:('measured', 3)": true,
+    "managed-member-1:distinct_sample:('measured', 4)": true,
+    "managed-member-1:distinct_sample:('warmup', 0)": true,
+    "managed-member-1:matrix_source": true,
+    "managed-member-1:measured:0:bounded_fact": true,
+    "managed-member-1:measured:0:complete_prefix": true,
+    "managed-member-1:measured:0:default_product_limits": true,
+    "managed-member-1:measured:0:exact_parent_copy": true,
+    "managed-member-1:measured:0:frozen_harness": true,
+    "managed-member-1:measured:0:independent_member_calls": true,
+    "managed-member-1:measured:0:literal_outcome": true,
+    "managed-member-1:measured:0:native_build": true,
+    "managed-member-1:measured:0:native_case": true,
+    "managed-member-1:measured:0:native_source": true,
+    "managed-member-1:measured:0:one_parent_row": true,
+    "managed-member-1:measured:0:positive_canonical": true,
+    "managed-member-1:measured:0:positive_complete": true,
+    "managed-member-1:measured:0:positive_normalized_counts": true,
+    "managed-member-1:measured:0:positive_suffix": true,
+    "managed-member-1:measured:0:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-member-1:measured:0:prefix:assembly.sqlite_statements": true,
+    "managed-member-1:measured:0:prefix:binding.journal.commit_acceptance": true,
+    "managed-member-1:measured:0:prefix:binding.journal.prepare_value": true,
+    "managed-member-1:measured:0:prefix:binding.journal_record_encode_calls": true,
+    "managed-member-1:measured:0:prefix:binding.sqlite_statements": true,
+    "managed-member-1:measured:1:bounded_fact": true,
+    "managed-member-1:measured:1:complete_prefix": true,
+    "managed-member-1:measured:1:default_product_limits": true,
+    "managed-member-1:measured:1:exact_parent_copy": true,
+    "managed-member-1:measured:1:frozen_harness": true,
+    "managed-member-1:measured:1:independent_member_calls": true,
+    "managed-member-1:measured:1:literal_outcome": true,
+    "managed-member-1:measured:1:native_build": true,
+    "managed-member-1:measured:1:native_case": true,
+    "managed-member-1:measured:1:native_source": true,
+    "managed-member-1:measured:1:one_parent_row": true,
+    "managed-member-1:measured:1:positive_canonical": true,
+    "managed-member-1:measured:1:positive_complete": true,
+    "managed-member-1:measured:1:positive_normalized_counts": true,
+    "managed-member-1:measured:1:positive_suffix": true,
+    "managed-member-1:measured:1:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-member-1:measured:1:prefix:assembly.sqlite_statements": true,
+    "managed-member-1:measured:1:prefix:binding.journal.commit_acceptance": true,
+    "managed-member-1:measured:1:prefix:binding.journal.prepare_value": true,
+    "managed-member-1:measured:1:prefix:binding.journal_record_encode_calls": true,
+    "managed-member-1:measured:1:prefix:binding.sqlite_statements": true,
+    "managed-member-1:measured:2:bounded_fact": true,
+    "managed-member-1:measured:2:complete_prefix": true,
+    "managed-member-1:measured:2:default_product_limits": true,
+    "managed-member-1:measured:2:exact_parent_copy": true,
+    "managed-member-1:measured:2:frozen_harness": true,
+    "managed-member-1:measured:2:independent_member_calls": true,
+    "managed-member-1:measured:2:literal_outcome": true,
+    "managed-member-1:measured:2:native_build": true,
+    "managed-member-1:measured:2:native_case": true,
+    "managed-member-1:measured:2:native_source": true,
+    "managed-member-1:measured:2:one_parent_row": true,
+    "managed-member-1:measured:2:positive_canonical": true,
+    "managed-member-1:measured:2:positive_complete": true,
+    "managed-member-1:measured:2:positive_normalized_counts": true,
+    "managed-member-1:measured:2:positive_suffix": true,
+    "managed-member-1:measured:2:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-member-1:measured:2:prefix:assembly.sqlite_statements": true,
+    "managed-member-1:measured:2:prefix:binding.journal.commit_acceptance": true,
+    "managed-member-1:measured:2:prefix:binding.journal.prepare_value": true,
+    "managed-member-1:measured:2:prefix:binding.journal_record_encode_calls": true,
+    "managed-member-1:measured:2:prefix:binding.sqlite_statements": true,
+    "managed-member-1:measured:3:bounded_fact": true,
+    "managed-member-1:measured:3:complete_prefix": true,
+    "managed-member-1:measured:3:default_product_limits": true,
+    "managed-member-1:measured:3:exact_parent_copy": true,
+    "managed-member-1:measured:3:frozen_harness": true,
+    "managed-member-1:measured:3:independent_member_calls": true,
+    "managed-member-1:measured:3:literal_outcome": true,
+    "managed-member-1:measured:3:native_build": true,
+    "managed-member-1:measured:3:native_case": true,
+    "managed-member-1:measured:3:native_source": true,
+    "managed-member-1:measured:3:one_parent_row": true,
+    "managed-member-1:measured:3:positive_canonical": true,
+    "managed-member-1:measured:3:positive_complete": true,
+    "managed-member-1:measured:3:positive_normalized_counts": true,
+    "managed-member-1:measured:3:positive_suffix": true,
+    "managed-member-1:measured:3:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-member-1:measured:3:prefix:assembly.sqlite_statements": true,
+    "managed-member-1:measured:3:prefix:binding.journal.commit_acceptance": true,
+    "managed-member-1:measured:3:prefix:binding.journal.prepare_value": true,
+    "managed-member-1:measured:3:prefix:binding.journal_record_encode_calls": true,
+    "managed-member-1:measured:3:prefix:binding.sqlite_statements": true,
+    "managed-member-1:measured:4:bounded_fact": true,
+    "managed-member-1:measured:4:complete_prefix": true,
+    "managed-member-1:measured:4:default_product_limits": true,
+    "managed-member-1:measured:4:exact_parent_copy": true,
+    "managed-member-1:measured:4:frozen_harness": true,
+    "managed-member-1:measured:4:independent_member_calls": true,
+    "managed-member-1:measured:4:literal_outcome": true,
+    "managed-member-1:measured:4:native_build": true,
+    "managed-member-1:measured:4:native_case": true,
+    "managed-member-1:measured:4:native_source": true,
+    "managed-member-1:measured:4:one_parent_row": true,
+    "managed-member-1:measured:4:positive_canonical": true,
+    "managed-member-1:measured:4:positive_complete": true,
+    "managed-member-1:measured:4:positive_normalized_counts": true,
+    "managed-member-1:measured:4:positive_suffix": true,
+    "managed-member-1:measured:4:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-member-1:measured:4:prefix:assembly.sqlite_statements": true,
+    "managed-member-1:measured:4:prefix:binding.journal.commit_acceptance": true,
+    "managed-member-1:measured:4:prefix:binding.journal.prepare_value": true,
+    "managed-member-1:measured:4:prefix:binding.journal_record_encode_calls": true,
+    "managed-member-1:measured:4:prefix:binding.sqlite_statements": true,
+    "managed-member-1:sample_roles": true,
+    "managed-member-1:sampling": true,
+    "managed-member-1:selected_freeze": true,
+    "managed-member-1:source_build": true,
+    "managed-member-1:warmup:0:bounded_fact": true,
+    "managed-member-1:warmup:0:complete_prefix": true,
+    "managed-member-1:warmup:0:default_product_limits": true,
+    "managed-member-1:warmup:0:exact_parent_copy": true,
+    "managed-member-1:warmup:0:frozen_harness": true,
+    "managed-member-1:warmup:0:independent_member_calls": true,
+    "managed-member-1:warmup:0:literal_outcome": true,
+    "managed-member-1:warmup:0:native_build": true,
+    "managed-member-1:warmup:0:native_case": true,
+    "managed-member-1:warmup:0:native_source": true,
+    "managed-member-1:warmup:0:one_parent_row": true,
+    "managed-member-1:warmup:0:positive_canonical": true,
+    "managed-member-1:warmup:0:positive_complete": true,
+    "managed-member-1:warmup:0:positive_normalized_counts": true,
+    "managed-member-1:warmup:0:positive_suffix": true,
+    "managed-member-1:warmup:0:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-member-1:warmup:0:prefix:assembly.sqlite_statements": true,
+    "managed-member-1:warmup:0:prefix:binding.journal.commit_acceptance": true,
+    "managed-member-1:warmup:0:prefix:binding.journal.prepare_value": true,
+    "managed-member-1:warmup:0:prefix:binding.journal_record_encode_calls": true,
+    "managed-member-1:warmup:0:prefix:binding.sqlite_statements": true,
+    "managed-members-10000:case_capture_valid": true,
+    "managed-members-10000:case_members": true,
+    "managed-members-10000:distinct_sample:('measured', 0)": true,
+    "managed-members-10000:matrix_source": true,
+    "managed-members-10000:measured:0:declaration_bound": true,
+    "managed-members-10000:measured:0:default_product_limits": true,
+    "managed-members-10000:measured:0:exact_parent_copy": true,
+    "managed-members-10000:measured:0:frozen_harness": true,
+    "managed-members-10000:measured:0:literal_outcome": true,
+    "managed-members-10000:measured:0:native_build": true,
+    "managed-members-10000:measured:0:native_case": true,
+    "managed-members-10000:measured:0:native_source": true,
+    "managed-members-10000:measured:0:one_parent_row": true,
+    "managed-members-10000:measured:0:zero_action_and_managed_state": true,
+    "managed-members-10000:sample_roles": true,
+    "managed-members-10000:sampling": true,
+    "managed-members-10000:selected_freeze": true,
+    "managed-members-10000:source_build": true,
+    "managed-members-1000:case_capture_valid": true,
+    "managed-members-1000:case_members": true,
+    "managed-members-1000:distinct_sample:('measured', 0)": true,
+    "managed-members-1000:matrix_source": true,
+    "managed-members-1000:measured:0:bounded_fact": true,
+    "managed-members-1000:measured:0:complete_prefix": true,
+    "managed-members-1000:measured:0:default_product_limits": true,
+    "managed-members-1000:measured:0:evidence_bound": true,
+    "managed-members-1000:measured:0:exact_parent_copy": true,
+    "managed-members-1000:measured:0:frozen_harness": true,
+    "managed-members-1000:measured:0:independent_member_calls": true,
+    "managed-members-1000:measured:0:literal_outcome": true,
+    "managed-members-1000:measured:0:native_build": true,
+    "managed-members-1000:measured:0:native_case": true,
+    "managed-members-1000:measured:0:native_source": true,
+    "managed-members-1000:measured:0:no_partial_managed_state": true,
+    "managed-members-1000:measured:0:one_parent_row": true,
+    "managed-members-1000:measured:0:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-members-1000:measured:0:prefix:assembly.sqlite_statements": true,
+    "managed-members-1000:measured:0:prefix:binding.journal.commit_acceptance": true,
+    "managed-members-1000:measured:0:prefix:binding.journal.prepare_value": true,
+    "managed-members-1000:measured:0:prefix:binding.journal_record_encode_calls": true,
+    "managed-members-1000:measured:0:prefix:binding.sqlite_statements": true,
+    "managed-members-1000:measured:0:qualified_suffix_absent": true,
+    "managed-members-1000:sample_roles": true,
+    "managed-members-1000:sampling": true,
+    "managed-members-1000:selected_freeze": true,
+    "managed-members-1000:source_build": true,
+    "managed-members-100:case_capture_valid": true,
+    "managed-members-100:case_members": true,
+    "managed-members-100:distinct_sample:('measured', 0)": true,
+    "managed-members-100:matrix_source": true,
+    "managed-members-100:measured:0:bounded_fact": true,
+    "managed-members-100:measured:0:complete_prefix": true,
+    "managed-members-100:measured:0:default_product_limits": true,
+    "managed-members-100:measured:0:exact_parent_copy": true,
+    "managed-members-100:measured:0:frozen_harness": true,
+    "managed-members-100:measured:0:independent_member_calls": true,
+    "managed-members-100:measured:0:literal_outcome": true,
+    "managed-members-100:measured:0:native_build": true,
+    "managed-members-100:measured:0:native_case": true,
+    "managed-members-100:measured:0:native_source": true,
+    "managed-members-100:measured:0:one_parent_row": true,
+    "managed-members-100:measured:0:positive_canonical": true,
+    "managed-members-100:measured:0:positive_complete": true,
+    "managed-members-100:measured:0:positive_normalized_counts": true,
+    "managed-members-100:measured:0:positive_suffix": true,
+    "managed-members-100:measured:0:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-members-100:measured:0:prefix:assembly.sqlite_statements": true,
+    "managed-members-100:measured:0:prefix:binding.journal.commit_acceptance": true,
+    "managed-members-100:measured:0:prefix:binding.journal.prepare_value": true,
+    "managed-members-100:measured:0:prefix:binding.journal_record_encode_calls": true,
+    "managed-members-100:measured:0:prefix:binding.sqlite_statements": true,
+    "managed-members-100:sample_roles": true,
+    "managed-members-100:sampling": true,
+    "managed-members-100:selected_freeze": true,
+    "managed-members-100:source_build": true,
+    "managed-members-10:case_capture_valid": true,
+    "managed-members-10:case_members": true,
+    "managed-members-10:distinct_sample:('measured', 0)": true,
+    "managed-members-10:distinct_sample:('measured', 1)": true,
+    "managed-members-10:distinct_sample:('measured', 2)": true,
+    "managed-members-10:distinct_sample:('measured', 3)": true,
+    "managed-members-10:distinct_sample:('measured', 4)": true,
+    "managed-members-10:distinct_sample:('warmup', 0)": true,
+    "managed-members-10:matrix_source": true,
+    "managed-members-10:measured:0:bounded_fact": true,
+    "managed-members-10:measured:0:complete_prefix": true,
+    "managed-members-10:measured:0:default_product_limits": true,
+    "managed-members-10:measured:0:exact_parent_copy": true,
+    "managed-members-10:measured:0:frozen_harness": true,
+    "managed-members-10:measured:0:independent_member_calls": true,
+    "managed-members-10:measured:0:literal_outcome": true,
+    "managed-members-10:measured:0:native_build": true,
+    "managed-members-10:measured:0:native_case": true,
+    "managed-members-10:measured:0:native_source": true,
+    "managed-members-10:measured:0:one_parent_row": true,
+    "managed-members-10:measured:0:positive_canonical": true,
+    "managed-members-10:measured:0:positive_complete": true,
+    "managed-members-10:measured:0:positive_normalized_counts": true,
+    "managed-members-10:measured:0:positive_suffix": true,
+    "managed-members-10:measured:0:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-members-10:measured:0:prefix:assembly.sqlite_statements": true,
+    "managed-members-10:measured:0:prefix:binding.journal.commit_acceptance": true,
+    "managed-members-10:measured:0:prefix:binding.journal.prepare_value": true,
+    "managed-members-10:measured:0:prefix:binding.journal_record_encode_calls": true,
+    "managed-members-10:measured:0:prefix:binding.sqlite_statements": true,
+    "managed-members-10:measured:1:bounded_fact": true,
+    "managed-members-10:measured:1:complete_prefix": true,
+    "managed-members-10:measured:1:default_product_limits": true,
+    "managed-members-10:measured:1:exact_parent_copy": true,
+    "managed-members-10:measured:1:frozen_harness": true,
+    "managed-members-10:measured:1:independent_member_calls": true,
+    "managed-members-10:measured:1:literal_outcome": true,
+    "managed-members-10:measured:1:native_build": true,
+    "managed-members-10:measured:1:native_case": true,
+    "managed-members-10:measured:1:native_source": true,
+    "managed-members-10:measured:1:one_parent_row": true,
+    "managed-members-10:measured:1:positive_canonical": true,
+    "managed-members-10:measured:1:positive_complete": true,
+    "managed-members-10:measured:1:positive_normalized_counts": true,
+    "managed-members-10:measured:1:positive_suffix": true,
+    "managed-members-10:measured:1:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-members-10:measured:1:prefix:assembly.sqlite_statements": true,
+    "managed-members-10:measured:1:prefix:binding.journal.commit_acceptance": true,
+    "managed-members-10:measured:1:prefix:binding.journal.prepare_value": true,
+    "managed-members-10:measured:1:prefix:binding.journal_record_encode_calls": true,
+    "managed-members-10:measured:1:prefix:binding.sqlite_statements": true,
+    "managed-members-10:measured:2:bounded_fact": true,
+    "managed-members-10:measured:2:complete_prefix": true,
+    "managed-members-10:measured:2:default_product_limits": true,
+    "managed-members-10:measured:2:exact_parent_copy": true,
+    "managed-members-10:measured:2:frozen_harness": true,
+    "managed-members-10:measured:2:independent_member_calls": true,
+    "managed-members-10:measured:2:literal_outcome": true,
+    "managed-members-10:measured:2:native_build": true,
+    "managed-members-10:measured:2:native_case": true,
+    "managed-members-10:measured:2:native_source": true,
+    "managed-members-10:measured:2:one_parent_row": true,
+    "managed-members-10:measured:2:positive_canonical": true,
+    "managed-members-10:measured:2:positive_complete": true,
+    "managed-members-10:measured:2:positive_normalized_counts": true,
+    "managed-members-10:measured:2:positive_suffix": true,
+    "managed-members-10:measured:2:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-members-10:measured:2:prefix:assembly.sqlite_statements": true,
+    "managed-members-10:measured:2:prefix:binding.journal.commit_acceptance": true,
+    "managed-members-10:measured:2:prefix:binding.journal.prepare_value": true,
+    "managed-members-10:measured:2:prefix:binding.journal_record_encode_calls": true,
+    "managed-members-10:measured:2:prefix:binding.sqlite_statements": true,
+    "managed-members-10:measured:3:bounded_fact": true,
+    "managed-members-10:measured:3:complete_prefix": true,
+    "managed-members-10:measured:3:default_product_limits": true,
+    "managed-members-10:measured:3:exact_parent_copy": true,
+    "managed-members-10:measured:3:frozen_harness": true,
+    "managed-members-10:measured:3:independent_member_calls": true,
+    "managed-members-10:measured:3:literal_outcome": true,
+    "managed-members-10:measured:3:native_build": true,
+    "managed-members-10:measured:3:native_case": true,
+    "managed-members-10:measured:3:native_source": true,
+    "managed-members-10:measured:3:one_parent_row": true,
+    "managed-members-10:measured:3:positive_canonical": true,
+    "managed-members-10:measured:3:positive_complete": true,
+    "managed-members-10:measured:3:positive_normalized_counts": true,
+    "managed-members-10:measured:3:positive_suffix": true,
+    "managed-members-10:measured:3:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-members-10:measured:3:prefix:assembly.sqlite_statements": true,
+    "managed-members-10:measured:3:prefix:binding.journal.commit_acceptance": true,
+    "managed-members-10:measured:3:prefix:binding.journal.prepare_value": true,
+    "managed-members-10:measured:3:prefix:binding.journal_record_encode_calls": true,
+    "managed-members-10:measured:3:prefix:binding.sqlite_statements": true,
+    "managed-members-10:measured:4:bounded_fact": true,
+    "managed-members-10:measured:4:complete_prefix": true,
+    "managed-members-10:measured:4:default_product_limits": true,
+    "managed-members-10:measured:4:exact_parent_copy": true,
+    "managed-members-10:measured:4:frozen_harness": true,
+    "managed-members-10:measured:4:independent_member_calls": true,
+    "managed-members-10:measured:4:literal_outcome": true,
+    "managed-members-10:measured:4:native_build": true,
+    "managed-members-10:measured:4:native_case": true,
+    "managed-members-10:measured:4:native_source": true,
+    "managed-members-10:measured:4:one_parent_row": true,
+    "managed-members-10:measured:4:positive_canonical": true,
+    "managed-members-10:measured:4:positive_complete": true,
+    "managed-members-10:measured:4:positive_normalized_counts": true,
+    "managed-members-10:measured:4:positive_suffix": true,
+    "managed-members-10:measured:4:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-members-10:measured:4:prefix:assembly.sqlite_statements": true,
+    "managed-members-10:measured:4:prefix:binding.journal.commit_acceptance": true,
+    "managed-members-10:measured:4:prefix:binding.journal.prepare_value": true,
+    "managed-members-10:measured:4:prefix:binding.journal_record_encode_calls": true,
+    "managed-members-10:measured:4:prefix:binding.sqlite_statements": true,
+    "managed-members-10:sample_roles": true,
+    "managed-members-10:sampling": true,
+    "managed-members-10:selected_freeze": true,
+    "managed-members-10:source_build": true,
+    "managed-members-10:warmup:0:bounded_fact": true,
+    "managed-members-10:warmup:0:complete_prefix": true,
+    "managed-members-10:warmup:0:default_product_limits": true,
+    "managed-members-10:warmup:0:exact_parent_copy": true,
+    "managed-members-10:warmup:0:frozen_harness": true,
+    "managed-members-10:warmup:0:independent_member_calls": true,
+    "managed-members-10:warmup:0:literal_outcome": true,
+    "managed-members-10:warmup:0:native_build": true,
+    "managed-members-10:warmup:0:native_case": true,
+    "managed-members-10:warmup:0:native_source": true,
+    "managed-members-10:warmup:0:one_parent_row": true,
+    "managed-members-10:warmup:0:positive_canonical": true,
+    "managed-members-10:warmup:0:positive_complete": true,
+    "managed-members-10:warmup:0:positive_normalized_counts": true,
+    "managed-members-10:warmup:0:positive_suffix": true,
+    "managed-members-10:warmup:0:prefix:assembly.semantic_fingerprint_calls": true,
+    "managed-members-10:warmup:0:prefix:assembly.sqlite_statements": true,
+    "managed-members-10:warmup:0:prefix:binding.journal.commit_acceptance": true,
+    "managed-members-10:warmup:0:prefix:binding.journal.prepare_value": true,
+    "managed-members-10:warmup:0:prefix:binding.journal_record_encode_calls": true,
+    "managed-members-10:warmup:0:prefix:binding.sqlite_statements": true,
+    "required_positive_negative_scope": true,
+    "reviewed_requirement_map": true,
+    "stable_read:requirement-definitions.json": true,
+    "stable_read:verification/product-case-evidence/product-core.managed-member-1.current.json": true,
+    "stable_read:verification/product-case-evidence/product-core.managed-members-10.current.json": true,
+    "stable_read:verification/product-case-evidence/product-scale.managed-members-100.current.json": true,
+    "stable_read:verification/product-case-evidence/product-scale.managed-members-1000.current.json": true,
+    "stable_read:verification/product-case-evidence/product-scale.managed-members-10000.current.json": true,
+    "stable_read:verification/product-core.json": true,
+    "stable_read:verification/product-core.samples/managed-member-1.current.measured.0.json": true,
+    "stable_read:verification/product-core.samples/managed-member-1.current.measured.1.json": true,
+    "stable_read:verification/product-core.samples/managed-member-1.current.measured.2.json": true,
+    "stable_read:verification/product-core.samples/managed-member-1.current.measured.3.json": true,
+    "stable_read:verification/product-core.samples/managed-member-1.current.measured.4.json": true,
+    "stable_read:verification/product-core.samples/managed-member-1.current.warmup.0.json": true,
+    "stable_read:verification/product-core.samples/managed-members-10.current.measured.0.json": true,
+    "stable_read:verification/product-core.samples/managed-members-10.current.measured.1.json": true,
+    "stable_read:verification/product-core.samples/managed-members-10.current.measured.2.json": true,
+    "stable_read:verification/product-core.samples/managed-members-10.current.measured.3.json": true,
+    "stable_read:verification/product-core.samples/managed-members-10.current.measured.4.json": true,
+    "stable_read:verification/product-core.samples/managed-members-10.current.warmup.0.json": true,
+    "stable_read:verification/product-scale.json": true,
+    "stable_read:verification/product-scale.samples/managed-members-100.current.measured.0.json": true,
+    "stable_read:verification/product-scale.samples/managed-members-1000.current.measured.0.json": true,
+    "stable_read:verification/product-scale.samples/managed-members-10000.current.measured.0.json": true,
+    "stable_read:verification/source-freeze.json": true
+  },
+  "common_prefix_growth": [
+    {
+      "metric": "journal.commit_acceptance",
+      "observed_affine_coefficient": 1,
+      "observed_fixed_term": 0,
+      "observed_member_sizes": [
+        1,
+        10,
+        100,
+        1000
+      ],
+      "phase": "binding"
+    },
+    {
+      "metric": "journal.prepare_value",
+      "observed_affine_coefficient": 3,
+      "observed_fixed_term": 0,
+      "observed_member_sizes": [
+        1,
+        10,
+        100,
+        1000
+      ],
+      "phase": "binding"
+    },
+    {
+      "metric": "journal_record_encode_calls",
+      "observed_affine_coefficient": 7,
+      "observed_fixed_term": 0,
+      "observed_member_sizes": [
+        1,
+        10,
+        100,
+        1000
+      ],
+      "phase": "binding"
+    },
+    {
+      "metric": "sqlite_statements",
+      "observed_affine_coefficient": 465,
+      "observed_fixed_term": 0,
+      "observed_member_sizes": [
+        1,
+        10,
+        100,
+        1000
+      ],
+      "phase": "binding"
+    },
+    {
+      "metric": "sqlite_statements",
+      "observed_affine_coefficient": 57,
+      "observed_fixed_term": 470,
+      "observed_member_sizes": [
+        1,
+        10,
+        100,
+        1000
+      ],
+      "phase": "assembly"
+    },
+    {
+      "metric": "semantic_fingerprint_calls",
+      "observed_affine_coefficient": 135,
+      "observed_fixed_term": 235,
+      "observed_member_sizes": [
+        1,
+        10,
+        100,
+        1000
+      ],
+      "phase": "assembly"
+    }
+  ],
+  "configuration": {
+    "execution": {
+      "active_runs": 8,
+      "capacities": {
+        "converter": 1,
+        "cpu": 4,
+        "network": 2,
+        "notification": 2,
+        "parse": 2,
+        "render": 2,
+        "solver": 1,
+        "storage_io": 4,
+        "storage_read": 4,
+        "storage_write": 2,
+        "worker": 4
+      },
+      "diagnostic_capacity": 1024,
+      "effect_capacity": 10000,
+      "event_capacity": 10000,
+      "max_accepted_values": 10000,
+      "max_admitted_nodes": 100000,
+      "max_admitted_plan_bytes": 134217728,
+      "max_diagnostic_bytes": 1048576,
+      "max_open_runs": 128,
+      "max_pending_runs": 64,
+      "max_plan_bytes": 67108864,
+      "max_plan_nodes": 10000,
+      "max_retained_bytes": 268435456,
+      "max_staged_bytes": 17179869184,
+      "max_staged_objects": 10000,
+      "max_staged_readers": 64,
+      "max_workers": 4,
+      "observer_diagnostic_capacity": 256,
+      "observer_queue_bytes": 4194304,
+      "observer_queue_capacity": 256,
+      "run_limits": {
+        "archive_depth": null,
+        "cells": null,
+        "decoded_bytes": null,
+        "input_bytes": null,
+        "objects": null,
+        "output_bytes": null,
+        "requests": null,
+        "seconds": null,
+        "temporary_bytes": null,
+        "wire_bytes": null
+      },
+      "staging_directory": null
+    },
+    "journal": {
+      "capacity": 100000,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_basis_uses": 1000000,
+      "max_bytes": 67108864,
+      "max_changes": 100000,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_product_delivery_intents": 100000,
+      "max_product_delivery_outcomes": 1000000,
+      "max_product_editions": 100000,
+      "max_product_slots": 100000,
+      "max_product_transitions": 1000000,
+      "max_record_bytes": 16384,
+      "max_value_bytes": 536870912,
+      "minimum_free_bytes": 16777216,
+      "settlement_reserve_records": 8
+    },
+    "persistent": {
+      "admission_high_watermark": 0.8,
+      "admission_low_watermark": 0.6,
+      "effects": {},
+      "journal": {
+        "settlement_reserve_records": 8
+      },
+      "max_owner_physical_bytes": 68719476736,
+      "max_projection_backlog": 100000,
+      "min_free_bytes": 67108864,
+      "notifications": {},
+      "projection_reserve_bytes": 4194304,
+      "projection_reserve_records": 100,
+      "recovery": {},
+      "source_state": {}
+    }
+  },
+  "configuration_sha256": "08d83dc6486f15aa9e62567dd35643ffb3e75db6d5138e708f15de5fe11433a8",
+  "cost_acceptance": "not_decided",
+  "default_product_limits": {
+    "max_bytes": 67108864,
+    "max_members": 1000,
+    "max_proof_bytes": 4194304,
+    "max_scan": 10000
+  },
+  "derived_at": "2026-12-02T03:54:44.114886+00:00",
+  "fixture_identity": {
+    "accepted_content_identity": "606b135011800fae70eee6f5873e36a1236228842dcbe270a4a4dfaedb90bbcd",
+    "format": "csv",
+    "full_input_identity": "606b135011800fae70eee6f5873e36a1236228842dcbe270a4a4dfaedb90bbcd",
+    "row_sha256": "520b8b9774ff6310f3c98c8188a11d3b3174464b0ece5b92d38a7eb771e4e812",
+    "rows": 8,
+    "source_uses": 1,
+    "source_uses_identity": "62720093546e34bbd99803b99681b447b3fab331040af36c7b48dae43bf9cd8a"
+  },
+  "harness_sources": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "limitations": [
+    "This is a reviewed finite positive/negative B05 scope, not a completed 1000- or 10000-member managed build.",
+    "The 1000-member raw report records evidence.page_limit under 4 MiB proof and 10000 scan limits; it does not identify the rejected sub-read or its exact body size.",
+    "The 1000-member terminal snapshot omits qualification/seal/publication suffixes; only its binding and assembly counters are directly compared with completed smaller pipelines.",
+    "The 10000-member declaration refusal executes no Action and measures no 10000-member binding or metadata population.",
+    "Counter formulas and bounded fact sizes describe the observed finite fixture. They are not universal asymptotic or publisher-data guarantees.",
+    "Logical canonical rows/bytes, physical database/WAL, proof objects and total profile storage remain distinct; their overlaps are not added into a new total.",
+    "No large-member cold recovery or additional root/projection integrity assertion is inferred from size counters.",
+    "No latency, allocation, storage-cost flag or release decision is accepted by this derivation."
+  ],
+  "matrices": {
+    "product-core": {
+      "bytes": 2860339,
+      "path": "verification/product-core.json",
+      "sha256": "0531c3e7c32dd9d24c24730ecd45d4bb652a3b6060da767305d56358a8d4f8b5"
+    },
+    "product-scale": {
+      "bytes": 1474324,
+      "path": "verification/product-scale.json",
+      "sha256": "24362489e8f5370d1866aa0efbc559129c59b21091d4892b8da85d08650888c9"
+    }
+  },
+  "original_native_outcomes_preserved": true,
+  "positive_endpoint_growth": {
+    "accepted_uses": "N+13",
+    "basis_uses": "24N+34",
+    "canonical_records": "7N+59",
+    "edges": "6N+17",
+    "member_sizes": [
+      1,
+      10,
+      100
+    ]
+  },
+  "qualification_status": "passed_for_declared_positive_negative_scope",
+  "release_owner_decisions": [],
+  "reproducer": {
+    "path": "derive_membership_scope.py",
+    "sha256": "7e69ec6cfccdfd1b80125ec563a02f49b7087b8f535ab25970f810df93a7ecd7"
+  },
+  "requirement": {
+    "criterion": "Assemble/qualify/seal, independent expectation and typed refusal when budget exhausted; linear or bounded non-quadratic metadata growth.",
+    "criterion_original_text_sha256": "21f64bbc2ac1870d1b0fbffb3b3b445ae8b5bd1724d1c67012738d5c7e3ad7b0",
+    "requirement": "Product membership 1/10/100/1,000/10,000 (within admitted limits)",
+    "requirement_original_text_sha256": "07bd0bf45f65e989c37b958fd12790957fe5921e16b155d76cc4162c3a48f13f",
+    "stage_links": []
+  },
+  "requirement_definitions": {
+    "bytes": 74330,
+    "path": "requirement-definitions.json",
+    "sha256": "9507f9f1098ba8f664c1b634082d61581bed329f97b335356c0538adb6c57db9"
+  },
+  "requirements": [
+    "PL-B05"
+  ],
+  "reviewed": true,
+  "role": "product-membership-scope",
+  "rows": [
+    {
+      "case_evidence": {
+        "bytes": 11569,
+        "path": "verification/product-case-evidence/product-core.managed-member-1.current.json",
+        "sha256": "c7a4e57eaebb2317d796d6ec59bae38098d59616fb576af03850a7feade070d2"
+      },
+      "common_prefix_counters_measured": {
+        "assembly.semantic_fingerprint_calls": {
+          "maximum": 370,
+          "minimum": 370
+        },
+        "assembly.sqlite_statements": {
+          "maximum": 527,
+          "minimum": 527
+        },
+        "binding.journal.commit_acceptance": {
+          "maximum": 1,
+          "minimum": 1
+        },
+        "binding.journal.prepare_value": {
+          "maximum": 3,
+          "minimum": 3
+        },
+        "binding.journal_record_encode_calls": {
+          "maximum": 7,
+          "minimum": 7
+        },
+        "binding.sqlite_statements": {
+          "maximum": 465,
+          "minimum": 465
+        }
+      },
+      "largest_fact_bytes_measured": {
+        "maximum": 1619,
+        "minimum": 1619
+      },
+      "literal_case_status": "passed",
+      "native_outcomes_all_workers": {
+        "completed": 6
+      },
+      "native_reports": [
+        {
+          "bytes": 32444,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          "end_to_end_ms": 4370.8647649982595,
+          "ledger_database_bytes": 262144,
+          "ledger_wal_bytes": 2558552,
+          "literal_outcome": "completed",
+          "path": "verification/product-core.samples/managed-member-1.current.warmup.0.json",
+          "profile_physical_bytes": 3528220,
+          "role": "warmup",
+          "rss_peak_bytes": 70234112,
+          "sample_index": 0,
+          "sha256": "76c9e6d509afb3d4e9e450a92eac463e8089747a41a67189e7082eab72bedfdf"
+        },
+        {
+          "bytes": 32449,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          "end_to_end_ms": 4392.084339997382,
+          "ledger_database_bytes": 262144,
+          "ledger_wal_bytes": 2595632,
+          "literal_outcome": "completed",
+          "path": "verification/product-core.samples/managed-member-1.current.measured.0.json",
+          "profile_physical_bytes": 3565300,
+          "role": "measured",
+          "rss_peak_bytes": 69898240,
+          "sample_index": 0,
+          "sha256": "9ef1a818ed412939e29fdd7016eecec44a669426060de891a85d2cbd58435c6e"
+        },
+        {
+          "bytes": 32446,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          "end_to_end_ms": 4747.756949996983,
+          "ledger_database_bytes": 262144,
+          "ledger_wal_bytes": 2570912,
+          "literal_outcome": "completed",
+          "path": "verification/product-core.samples/managed-member-1.current.measured.1.json",
+          "profile_physical_bytes": 3540580,
+          "role": "measured",
+          "rss_peak_bytes": 70246400,
+          "sample_index": 1,
+          "sha256": "b1ad41d4a53339bfe5edf9a512bcad4add5c264228070d8a9d8d43115c253bc5"
+        },
+        {
+          "bytes": 32451,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          "end_to_end_ms": 4841.641990999051,
+          "ledger_database_bytes": 262144,
+          "ledger_wal_bytes": 2587392,
+          "literal_outcome": "completed",
+          "path": "verification/product-core.samples/managed-member-1.current.measured.2.json",
+          "profile_physical_bytes": 3557060,
+          "role": "measured",
+          "rss_peak_bytes": 70197248,
+          "sample_index": 2,
+          "sha256": "1e2f63a6f77dcc2cce0634980aae1f67adfefa92be13bd446b52598b1422acd9"
+        },
+        {
+          "bytes": 32474,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          "end_to_end_ms": 4521.9891169981565,
+          "ledger_database_bytes": 262144,
+          "ledger_wal_bytes": 2575032,
+          "literal_outcome": "completed",
+          "path": "verification/product-core.samples/managed-member-1.current.measured.3.json",
+          "profile_physical_bytes": 3544700,
+          "role": "measured",
+          "rss_peak_bytes": 69976064,
+          "sample_index": 3,
+          "sha256": "493e78d8f0864ea94a0da8d97760a977bd53e7b594a87cb8eb1fc1c2e1c164e2"
+        },
+        {
+          "bytes": 32443,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          "end_to_end_ms": 4568.183991999831,
+          "ledger_database_bytes": 262144,
+          "ledger_wal_bytes": 2587392,
+          "literal_outcome": "completed",
+          "path": "verification/product-core.samples/managed-member-1.current.measured.4.json",
+          "profile_physical_bytes": 3557060,
+          "role": "measured",
+          "rss_peak_bytes": 70361088,
+          "sample_index": 4,
+          "sha256": "5a965c5df167d4d473ae3b082fb9f7ec403f33e5c091e873ab03af50b61e06c2"
+        }
+      ],
+      "observed_scope": "completed_managed_edition_and_publication",
+      "requested_members": 1,
+      "sampling": {
+        "measured": 5,
+        "warmup": 1
+      },
+      "terminal_canonical_metadata_measured": {
+        "accepted_uses": {
+          "maximum": 14,
+          "minimum": 14
+        },
+        "basis_uses": {
+          "maximum": 58,
+          "minimum": 58
+        },
+        "bytes": {
+          "maximum": 55607,
+          "minimum": 55607
+        },
+        "edges": {
+          "maximum": 23,
+          "minimum": 23
+        },
+        "ledger_bytes": {
+          "maximum": 475136,
+          "minimum": 475136
+        },
+        "object_bytes": {
+          "maximum": 283683,
+          "minimum": 283683
+        },
+        "objects": {
+          "maximum": 141,
+          "minimum": 141
+        },
+        "records": {
+          "maximum": 66,
+          "minimum": 66
+        }
+      }
+    },
+    {
+      "case_evidence": {
+        "bytes": 11555,
+        "path": "verification/product-case-evidence/product-core.managed-members-10.current.json",
+        "sha256": "fda0828d0c0b70bbad39fa0c625a6e8303f9599350c73e15a28bfb750a75f4d5"
+      },
+      "common_prefix_counters_measured": {
+        "assembly.semantic_fingerprint_calls": {
+          "maximum": 1585,
+          "minimum": 1585
+        },
+        "assembly.sqlite_statements": {
+          "maximum": 1040,
+          "minimum": 1040
+        },
+        "binding.journal.commit_acceptance": {
+          "maximum": 10,
+          "minimum": 10
+        },
+        "binding.journal.prepare_value": {
+          "maximum": 30,
+          "minimum": 30
+        },
+        "binding.journal_record_encode_calls": {
+          "maximum": 70,
+          "minimum": 70
+        },
+        "binding.sqlite_statements": {
+          "maximum": 4650,
+          "minimum": 4650
+        }
+      },
+      "largest_fact_bytes_measured": {
+        "maximum": 1619,
+        "minimum": 1619
+      },
+      "literal_case_status": "passed",
+      "native_outcomes_all_workers": {
+        "completed": 6
+      },
+      "native_reports": [
+        {
+          "bytes": 34725,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          "end_to_end_ms": 6381.172467998113,
+          "ledger_database_bytes": 757760,
+          "ledger_wal_bytes": 4445512,
+          "literal_outcome": "completed",
+          "path": "verification/product-core.samples/managed-members-10.current.warmup.0.json",
+          "profile_physical_bytes": 6334913,
+          "role": "warmup",
+          "rss_peak_bytes": 71233536,
+          "sample_index": 0,
+          "sha256": "5d3894e0e9054faf79604536f868ef6d3d241f2b1188b15c3adb71913c622174"
+        },
+        {
+          "bytes": 34727,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          "end_to_end_ms": 6313.162965998345,
+          "ledger_database_bytes": 757760,
+          "ledger_wal_bytes": 4433152,
+          "literal_outcome": "completed",
+          "path": "verification/product-core.samples/managed-members-10.current.measured.0.json",
+          "profile_physical_bytes": 6322569,
+          "role": "measured",
+          "rss_peak_bytes": 71397376,
+          "sample_index": 0,
+          "sha256": "640727550439df5ab5ff982fff75866296ee0abb7ce2879ccc9f9b85341cf569"
+        },
+        {
+          "bytes": 34720,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          "end_to_end_ms": 5917.030317999888,
+          "ledger_database_bytes": 765952,
+          "ledger_wal_bytes": 4457872,
+          "literal_outcome": "completed",
+          "path": "verification/product-core.samples/managed-members-10.current.measured.1.json",
+          "profile_physical_bytes": 6355301,
+          "role": "measured",
+          "rss_peak_bytes": 71368704,
+          "sample_index": 1,
+          "sha256": "2bc80c11a094e659ee1cbddc03172940413b99e088b1e199954a16f7765c99ef"
+        },
+        {
+          "bytes": 34739,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          "end_to_end_ms": 5904.8379530067905,
+          "ledger_database_bytes": 757760,
+          "ledger_wal_bytes": 4445512,
+          "literal_outcome": "completed",
+          "path": "verification/product-core.samples/managed-members-10.current.measured.2.json",
+          "profile_physical_bytes": 6334841,
+          "role": "measured",
+          "rss_peak_bytes": 71421952,
+          "sample_index": 2,
+          "sha256": "d77d8cc52fe3cb954b57db61e5efa6c25e5c1fc9e336a706e23f26596cba34cf"
+        },
+        {
+          "bytes": 34715,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          "end_to_end_ms": 6002.876006001316,
+          "ledger_database_bytes": 765952,
+          "ledger_wal_bytes": 4457872,
+          "literal_outcome": "completed",
+          "path": "verification/product-core.samples/managed-members-10.current.measured.3.json",
+          "profile_physical_bytes": 6355386,
+          "role": "measured",
+          "rss_peak_bytes": 71196672,
+          "sample_index": 3,
+          "sha256": "0f08d19706299bd53024df58398ec967a3677bc6af6f1f8ce6f0593cf0af6c09"
+        },
+        {
+          "bytes": 34726,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          "end_to_end_ms": 5937.994521002111,
+          "ledger_database_bytes": 761856,
+          "ledger_wal_bytes": 4453752,
+          "literal_outcome": "completed",
+          "path": "verification/product-core.samples/managed-members-10.current.measured.4.json",
+          "profile_physical_bytes": 6347217,
+          "role": "measured",
+          "rss_peak_bytes": 70983680,
+          "sample_index": 4,
+          "sha256": "669ed31cd78ec115b5a8def75304b9caf028b596e5c0da0064cdf6c72836fade"
+        }
+      ],
+      "observed_scope": "completed_managed_edition_and_publication",
+      "requested_members": 10,
+      "sampling": {
+        "measured": 5,
+        "warmup": 1
+      },
+      "terminal_canonical_metadata_measured": {
+        "accepted_uses": {
+          "maximum": 23,
+          "minimum": 23
+        },
+        "basis_uses": {
+          "maximum": 274,
+          "minimum": 274
+        },
+        "bytes": {
+          "maximum": 107756,
+          "minimum": 107756
+        },
+        "edges": {
+          "maximum": 77,
+          "minimum": 77
+        },
+        "ledger_bytes": {
+          "maximum": 888832,
+          "minimum": 872448
+        },
+        "object_bytes": {
+          "maximum": 707816,
+          "minimum": 707636
+        },
+        "objects": {
+          "maximum": 260,
+          "minimum": 260
+        },
+        "records": {
+          "maximum": 129,
+          "minimum": 129
+        }
+      }
+    },
+    {
+      "case_evidence": {
+        "bytes": 5934,
+        "path": "verification/product-case-evidence/product-scale.managed-members-100.current.json",
+        "sha256": "689512c390189b92909210cab97913d90b690ef0da6ffcfd5b3bd4f5c06d9ed2"
+      },
+      "common_prefix_counters_measured": {
+        "assembly.semantic_fingerprint_calls": {
+          "maximum": 13735,
+          "minimum": 13735
+        },
+        "assembly.sqlite_statements": {
+          "maximum": 6170,
+          "minimum": 6170
+        },
+        "binding.journal.commit_acceptance": {
+          "maximum": 100,
+          "minimum": 100
+        },
+        "binding.journal.prepare_value": {
+          "maximum": 300,
+          "minimum": 300
+        },
+        "binding.journal_record_encode_calls": {
+          "maximum": 700,
+          "minimum": 700
+        },
+        "binding.sqlite_statements": {
+          "maximum": 46500,
+          "minimum": 46500
+        }
+      },
+      "largest_fact_bytes_measured": {
+        "maximum": 1619,
+        "minimum": 1619
+      },
+      "literal_case_status": "passed",
+      "native_outcomes_all_workers": {
+        "completed": 1
+      },
+      "native_reports": [
+        {
+          "bytes": 56986,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          "end_to_end_ms": 23926.343038001505,
+          "ledger_database_bytes": 4796416,
+          "ledger_wal_bytes": 4614432,
+          "literal_outcome": "completed",
+          "path": "verification/product-scale.samples/managed-members-100.current.measured.0.json",
+          "profile_physical_bytes": 14115410,
+          "role": "measured",
+          "rss_peak_bytes": 85942272,
+          "sample_index": 0,
+          "sha256": "0546681dd578141484e721a3aa7870514b44dc3ab087dc8f438cf90cfbd6a6df"
+        }
+      ],
+      "observed_scope": "completed_managed_edition_and_publication",
+      "requested_members": 100,
+      "sampling": {
+        "measured": 1,
+        "warmup": 0
+      },
+      "terminal_canonical_metadata_measured": {
+        "accepted_uses": {
+          "maximum": 113,
+          "minimum": 113
+        },
+        "basis_uses": {
+          "maximum": 2434,
+          "minimum": 2434
+        },
+        "bytes": {
+          "maximum": 629576,
+          "minimum": 629576
+        },
+        "edges": {
+          "maximum": 617,
+          "minimum": 617
+        },
+        "ledger_bytes": {
+          "maximum": 4816896,
+          "minimum": 4816896
+        },
+        "object_bytes": {
+          "maximum": 4280721,
+          "minimum": 4280721
+        },
+        "objects": {
+          "maximum": 1363,
+          "minimum": 1363
+        },
+        "records": {
+          "maximum": 759,
+          "minimum": 759
+        }
+      }
+    },
+    {
+      "case_evidence": {
+        "bytes": 6167,
+        "path": "verification/product-case-evidence/product-scale.managed-members-1000.current.json",
+        "sha256": "81b119b69ddd2cf7da40ae8c0894578c3b39f3136a71ee9500dfed718a42f47a"
+      },
+      "common_prefix_counters_measured": {
+        "assembly.semantic_fingerprint_calls": {
+          "maximum": 135235,
+          "minimum": 135235
+        },
+        "assembly.sqlite_statements": {
+          "maximum": 57470,
+          "minimum": 57470
+        },
+        "binding.journal.commit_acceptance": {
+          "maximum": 1000,
+          "minimum": 1000
+        },
+        "binding.journal.prepare_value": {
+          "maximum": 3000,
+          "minimum": 3000
+        },
+        "binding.journal_record_encode_calls": {
+          "maximum": 7000,
+          "minimum": 7000
+        },
+        "binding.sqlite_statements": {
+          "maximum": 465000,
+          "minimum": 465000
+        }
+      },
+      "largest_fact_bytes_measured": {
+        "maximum": 1619,
+        "minimum": 1619
+      },
+      "literal_case_status": "incomplete",
+      "native_outcomes_all_workers": {
+        "bounded_refusal": 1
+      },
+      "native_reports": [
+        {
+          "bytes": 271548,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 0,
+            "product_slots": 0,
+            "product_transitions": 0
+          },
+          "end_to_end_ms": 122669.43773099774,
+          "ledger_database_bytes": 38318080,
+          "ledger_wal_bytes": 17514152,
+          "literal_outcome": "bounded_refusal",
+          "path": "verification/product-scale.samples/managed-members-1000.current.measured.0.json",
+          "profile_physical_bytes": 92633903,
+          "role": "measured",
+          "rss_peak_bytes": 162697216,
+          "sample_index": 0,
+          "sha256": "75e6592332e567e4e2705aa7d33866504c95319f1f0e4b2a5c9eb956e3e6c4c5"
+        }
+      ],
+      "observed_scope": "completed_binding_assembly_then_typed_evidence_budget_refusal",
+      "requested_members": 1000,
+      "sampling": {
+        "measured": 1,
+        "warmup": 0
+      },
+      "terminal_canonical_metadata_measured": {
+        "accepted_uses": {
+          "maximum": 1009,
+          "minimum": 1009
+        },
+        "basis_uses": {
+          "maximum": 18023,
+          "minimum": 18023
+        },
+        "bytes": {
+          "maximum": 5839508,
+          "minimum": 5839508
+        },
+        "edges": {
+          "maximum": 6010,
+          "minimum": 6010
+        },
+        "ledger_bytes": {
+          "maximum": 38330368,
+          "minimum": 38330368
+        },
+        "object_bytes": {
+          "maximum": 36353254,
+          "minimum": 36353254
+        },
+        "objects": {
+          "maximum": 12153,
+          "minimum": 12153
+        },
+        "records": {
+          "maximum": 7043,
+          "minimum": 7043
+        }
+      }
+    },
+    {
+      "case_evidence": {
+        "bytes": 7795,
+        "path": "verification/product-case-evidence/product-scale.managed-members-10000.current.json",
+        "sha256": "97b4f04a10a16ae9d8db5282565d5a998fe329c36477836fab69541bc5cf7d32"
+      },
+      "common_prefix_counters_measured": {},
+      "largest_fact_bytes_measured": {
+        "maximum": 0,
+        "minimum": 0
+      },
+      "literal_case_status": "incomplete",
+      "native_outcomes_all_workers": {
+        "bounded_refusal": 1
+      },
+      "native_reports": [
+        {
+          "bytes": 13521,
+          "canonical_product_counts": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 0,
+            "product_slots": 0,
+            "product_transitions": 0
+          },
+          "end_to_end_ms": 4141.101182001876,
+          "ledger_database_bytes": 262144,
+          "ledger_wal_bytes": 16512,
+          "literal_outcome": "bounded_refusal",
+          "path": "verification/product-scale.samples/managed-members-10000.current.measured.0.json",
+          "profile_physical_bytes": 689964,
+          "role": "measured",
+          "rss_peak_bytes": 69857280,
+          "sample_index": 0,
+          "sha256": "90bd50bdea2523e473e3e4f29b89de37b3a1e977e31ffa06e9a798cbff336bd9"
+        }
+      ],
+      "observed_scope": "typed_member_count_refusal_before_any_action",
+      "requested_members": 10000,
+      "sampling": {
+        "measured": 1,
+        "warmup": 0
+      },
+      "terminal_canonical_metadata_measured": {
+        "accepted_uses": {
+          "maximum": 0,
+          "minimum": 0
+        },
+        "basis_uses": {
+          "maximum": 0,
+          "minimum": 0
+        },
+        "bytes": {
+          "maximum": 0,
+          "minimum": 0
+        },
+        "edges": {
+          "maximum": 0,
+          "minimum": 0
+        },
+        "ledger_bytes": {
+          "maximum": 262144,
+          "minimum": 262144
+        },
+        "object_bytes": {
+          "maximum": 0,
+          "minimum": 0
+        },
+        "objects": {
+          "maximum": 0,
+          "minimum": 0
+        },
+        "records": {
+          "maximum": 0,
+          "minimum": 0
+        }
+      }
+    }
+  ],
+  "schema": "stratbox.product-membership-scope/1",
+  "source_commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "source_freeze": {
+    "bytes": 1852,
+    "path": "verification/source-freeze.json",
+    "sha256": "f1f4ae113eda8a8e26276d9cbb9211e4a573d07d56e1cd5b2093634fc8777ef3"
+  },
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_unchanged": true,
+  "status": "passed",
+  "supports_scopes": {
+    "PL-I22": "Source-bound large-member metadata/fact measurements; bounded projections and root integrity retain their separate functional witnesses.",
+    "PL-Q61": "Observed compact journal facts and normalized metadata growth through a 1000-member accepted binding/assembly prefix."
+  },
+  "validation_issues": []
+}

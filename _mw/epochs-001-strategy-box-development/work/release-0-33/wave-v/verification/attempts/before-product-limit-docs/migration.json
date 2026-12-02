@@ -1,0 +1,1208 @@
+{
+  "actions": [
+    {
+      "baseline_id": "cascade.analysis.release",
+      "baseline_sha256": "7f4f70e76c528531a8163a03f54269d83216198057d897a6bee87e86a76773ac",
+      "disposition": "replaced_in_place",
+      "reason": "Explicit scenario branches form exact members, then satisfy independent build requirements before publication.",
+      "target_id": "cascade.analysis.release",
+      "target_sha256": "d1da1ff0ce5e8d52b08265391fa485cb4c4bd75fe5c8397755d545a37fb63380"
+    },
+    {
+      "baseline_id": "cascade.sources.refresh",
+      "baseline_sha256": "1d92ab758d23272b60f7714f6e531b40dc14509eb48fda8b0e52ad365c73d98c",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "cascade.sources.refresh",
+      "target_sha256": "1d92ab758d23272b60f7714f6e531b40dc14509eb48fda8b0e52ad365c73d98c"
+    },
+    {
+      "baseline_id": "command.archive.inspect",
+      "baseline_sha256": "cb5b3c40f71d6eb9f64cf6337268c40ca3bed9a078728663f356fc3f1233ce95",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.archive.inspect",
+      "target_sha256": "cb5b3c40f71d6eb9f64cf6337268c40ca3bed9a078728663f356fc3f1233ce95"
+    },
+    {
+      "baseline_id": "command.archive.pack",
+      "baseline_sha256": "7035c6bd123f40366e90757d265196ade83ee83e4fc9ab0ac068ee4822f15363",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.archive.pack",
+      "target_sha256": "7035c6bd123f40366e90757d265196ade83ee83e4fc9ab0ac068ee4822f15363"
+    },
+    {
+      "baseline_id": "command.archive.unpack",
+      "baseline_sha256": "06dbe3202208b7ab8ec1c22d61c547aeed56fbe783b9c4e34198e5df9af662d8",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.archive.unpack",
+      "target_sha256": "06dbe3202208b7ab8ec1c22d61c547aeed56fbe783b9c4e34198e5df9af662d8"
+    },
+    {
+      "baseline_id": "command.artifact.commit",
+      "baseline_sha256": "fb6f0f5fddf3b5dc51cb40bc369229f199a9a789d45f6a34872b67d9ca10bc5c",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.artifact.commit",
+      "target_sha256": "fb6f0f5fddf3b5dc51cb40bc369229f199a9a789d45f6a34872b67d9ca10bc5c"
+    },
+    {
+      "baseline_id": "command.artifact.materialize",
+      "baseline_sha256": "8aa78287b9e9b9e1078052c580c9c0ab1f4cab88a10d96759f55ba04a5561685",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.artifact.materialize",
+      "target_sha256": "8aa78287b9e9b9e1078052c580c9c0ab1f4cab88a10d96759f55ba04a5561685"
+    },
+    {
+      "baseline_id": "command.artifact.reconcile",
+      "baseline_sha256": "a7d8e767c6bbe44c7defb3aa0f946838fb2e2e875c61fe9c5530195c4e88c1a5",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.artifact.reconcile",
+      "target_sha256": "a7d8e767c6bbe44c7defb3aa0f946838fb2e2e875c61fe9c5530195c4e88c1a5"
+    },
+    {
+      "baseline_id": "command.bounds.optimize",
+      "baseline_sha256": "d50686363e5fa43530005382209aadfae49688a513d33769a51057e58dd2e60b",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.bounds.optimize",
+      "target_sha256": "d50686363e5fa43530005382209aadfae49688a513d33769a51057e58dd2e60b"
+    },
+    {
+      "baseline_id": "command.bounds.propagate",
+      "baseline_sha256": "29662418af80add627f4d80e58288f41d50a97aaefa593a3b79dab1eee1da707",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.bounds.propagate",
+      "target_sha256": "29662418af80add627f4d80e58288f41d50a97aaefa593a3b79dab1eee1da707"
+    },
+    {
+      "baseline_id": "command.calculate.change",
+      "baseline_sha256": "768faf5117bc7c6041e20972e243c8922fa6e265e3a7c5e58bb9d5609b1617de",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.calculate.change",
+      "target_sha256": "768faf5117bc7c6041e20972e243c8922fa6e265e3a7c5e58bb9d5609b1617de"
+    },
+    {
+      "baseline_id": "command.calculate.flow",
+      "baseline_sha256": "555d15fc48c92ebb4f4d085887d23371ee9e43ae0e3f61de07b5f47c5ebba086",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.calculate.flow",
+      "target_sha256": "555d15fc48c92ebb4f4d085887d23371ee9e43ae0e3f61de07b5f47c5ebba086"
+    },
+    {
+      "baseline_id": "command.calculate.formula",
+      "baseline_sha256": "61ac04800ee3130a2998e014f593a34e49c670a6e35ca9d7bbbcce04ed008938",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.calculate.formula",
+      "target_sha256": "61ac04800ee3130a2998e014f593a34e49c670a6e35ca9d7bbbcce04ed008938"
+    },
+    {
+      "baseline_id": "command.calculate.index",
+      "baseline_sha256": "98268dd285d082bfdf32b86798c00fd5816b708ba76da4ce39bf8840b1965568",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.calculate.index",
+      "target_sha256": "98268dd285d082bfdf32b86798c00fd5816b708ba76da4ce39bf8840b1965568"
+    },
+    {
+      "baseline_id": "command.calculate.ratio",
+      "baseline_sha256": "a06d3965053c1d30f214008f6cc3335950d7c3dac9a667a7a105779a84d8a26d",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.calculate.ratio",
+      "target_sha256": "a06d3965053c1d30f214008f6cc3335950d7c3dac9a667a7a105779a84d8a26d"
+    },
+    {
+      "baseline_id": "command.constraints.build",
+      "baseline_sha256": "5e040bbb12ace91b02e61f1b9ef760389b0e3dea423d8fe65173358ac8de7efa",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.constraints.build",
+      "target_sha256": "5e040bbb12ace91b02e61f1b9ef760389b0e3dea423d8fe65173358ac8de7efa"
+    },
+    {
+      "baseline_id": "command.csv.decode",
+      "baseline_sha256": "9c9d4c13525d68e6223144daf4c62602265170ee2e0f743e934a84b4bfd9b7bc",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.csv.decode",
+      "target_sha256": "9c9d4c13525d68e6223144daf4c62602265170ee2e0f743e934a84b4bfd9b7bc"
+    },
+    {
+      "baseline_id": "command.dataset.ingest",
+      "baseline_sha256": "a9e7c32f546244c187bedabdebc2cef92b056ff71116f837a28b8c9ff9517e3c",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.dataset.ingest",
+      "target_sha256": "a9e7c32f546244c187bedabdebc2cef92b056ff71116f837a28b8c9ff9517e3c"
+    },
+    {
+      "baseline_id": "command.dataset.query",
+      "baseline_sha256": "fd5a74d45289d3184f6ed36711bd2b7bdcf813297b59482f6ccca721aa905111",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.dataset.query",
+      "target_sha256": "fd5a74d45289d3184f6ed36711bd2b7bdcf813297b59482f6ccca721aa905111"
+    },
+    {
+      "baseline_id": "command.dbf.decode",
+      "baseline_sha256": "90e00311a3d51b086f1a417a9db242053882c32b5f27a042e093638678e343fb",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.dbf.decode",
+      "target_sha256": "90e00311a3d51b086f1a417a9db242053882c32b5f27a042e093638678e343fb"
+    },
+    {
+      "baseline_id": "command.dbf.export_csv",
+      "baseline_sha256": "9d67eca672ee06012bb1a5e5aff58ae27ed846ca1f7f8baf7fea2231a8065c2a",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.dbf.export_csv",
+      "target_sha256": "9d67eca672ee06012bb1a5e5aff58ae27ed846ca1f7f8baf7fea2231a8065c2a"
+    },
+    {
+      "baseline_id": "command.document.convert",
+      "baseline_sha256": "7b72e449a970851ea01fbb046ef620e00d80fbceba033a6cad803e7be3ea1ec8",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.document.convert",
+      "target_sha256": "7b72e449a970851ea01fbb046ef620e00d80fbceba033a6cad803e7be3ea1ec8"
+    },
+    {
+      "baseline_id": "command.document.decode",
+      "baseline_sha256": "0ff84fa2c9b41a9b0f11c09eb6e43133641093d55e66f00882760028911d4c94",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.document.decode",
+      "target_sha256": "0ff84fa2c9b41a9b0f11c09eb6e43133641093d55e66f00882760028911d4c94"
+    },
+    {
+      "baseline_id": "command.facts.inherit",
+      "baseline_sha256": "a061c0ff5dddaa408e275583ba2a2ebcd2441ece25f605d8d4d3ef303309708a",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.facts.inherit",
+      "target_sha256": "a061c0ff5dddaa408e275583ba2a2ebcd2441ece25f605d8d4d3ef303309708a"
+    },
+    {
+      "baseline_id": "command.facts.reconcile",
+      "baseline_sha256": "cc4bc14bb9209afe7d00e2e9dd1423c7ad09d6b13a73a54c1019fd9ab767fa5d",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.facts.reconcile",
+      "target_sha256": "cc4bc14bb9209afe7d00e2e9dd1423c7ad09d6b13a73a54c1019fd9ab767fa5d"
+    },
+    {
+      "baseline_id": "command.issue.select",
+      "baseline_sha256": "69f572c15b118a2ed0fab30dcb917682d4d300bd0c9806d859e7eb743a6c47af",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.issue.select",
+      "target_sha256": "69f572c15b118a2ed0fab30dcb917682d4d300bd0c9806d859e7eb743a6c47af"
+    },
+    {
+      "baseline_id": "command.json.decode",
+      "baseline_sha256": "3da4a4c6540d912bdc673b7b6d6fc1ac63e7e8597f658322b38e159b54c42c5b",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.json.decode",
+      "target_sha256": "3da4a4c6540d912bdc673b7b6d6fc1ac63e7e8597f658322b38e159b54c42c5b"
+    },
+    {
+      "baseline_id": "command.lifecycle.observe_change",
+      "baseline_sha256": "9d02ecb609bee2b326e98770054e2615e5421545cde9f7f86937bb929f2e00e0",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.lifecycle.observe_change",
+      "target_sha256": "9d02ecb609bee2b326e98770054e2615e5421545cde9f7f86937bb929f2e00e0"
+    },
+    {
+      "baseline_id": "command.material.fetch",
+      "baseline_sha256": "aa30a349acd4fe4a1ea683fbef9b4bcbbc88fa3b66d6a426d155d5bd9cb80009",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.material.fetch",
+      "target_sha256": "aa30a349acd4fe4a1ea683fbef9b4bcbbc88fa3b66d6a426d155d5bd9cb80009"
+    },
+    {
+      "baseline_id": "command.material.identify",
+      "baseline_sha256": "565f118a10514b1ae06efe240c6048f7273281d35a6ec92cf88f142e8feeade9",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.material.identify",
+      "target_sha256": "565f118a10514b1ae06efe240c6048f7273281d35a6ec92cf88f142e8feeade9"
+    },
+    {
+      "baseline_id": "command.material.inspect",
+      "baseline_sha256": "063b2c49ff10add6eabf4dd3148a46a7dd357d0edcc22ab85c4aa1ca40a1f485",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.material.inspect",
+      "target_sha256": "063b2c49ff10add6eabf4dd3148a46a7dd357d0edcc22ab85c4aa1ca40a1f485"
+    },
+    {
+      "baseline_id": "command.material.list",
+      "baseline_sha256": "ece3d852b1ca42b652f7f3c6a52698318201b438a3eb34a8ee3061d920f64ed9",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.material.list",
+      "target_sha256": "ece3d852b1ca42b652f7f3c6a52698318201b438a3eb34a8ee3061d920f64ed9"
+    },
+    {
+      "baseline_id": "command.material.maintenance_apply",
+      "baseline_sha256": "744e45b0e9b1953e0e8b41444ee5de48b4667d5da981b24736b5eef1ea69e3d1",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.material.maintenance_apply",
+      "target_sha256": "744e45b0e9b1953e0e8b41444ee5de48b4667d5da981b24736b5eef1ea69e3d1"
+    },
+    {
+      "baseline_id": "command.material.maintenance_plan",
+      "baseline_sha256": "e9dd29eb0099759d18c8c03ad87c038e5357900553e7f79b81dc01998a837427",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.material.maintenance_plan",
+      "target_sha256": "e9dd29eb0099759d18c8c03ad87c038e5357900553e7f79b81dc01998a837427"
+    },
+    {
+      "baseline_id": "command.material.read",
+      "baseline_sha256": "3cead3780d61caf7717b241b40bb6bffb6c0e513aab11824141d55b7f2117045",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.material.read",
+      "target_sha256": "3cead3780d61caf7717b241b40bb6bffb6c0e513aab11824141d55b7f2117045"
+    },
+    {
+      "baseline_id": "command.material.receive",
+      "baseline_sha256": "5c2509c1fc0c0f124f20c235bb450b8ab5a6afd0cec18d10b417712bdc65b4d8",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.material.receive",
+      "target_sha256": "5c2509c1fc0c0f124f20c235bb450b8ab5a6afd0cec18d10b417712bdc65b4d8"
+    },
+    {
+      "baseline_id": "command.material.select",
+      "baseline_sha256": "d28ddc3e74eb875093b0677961732c6b404944d337244fdc152a707d738d7567",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.material.select",
+      "target_sha256": "d28ddc3e74eb875093b0677961732c6b404944d337244fdc152a707d738d7567"
+    },
+    {
+      "baseline_id": "command.model.compile",
+      "baseline_sha256": "ad84d2607134f0cbcc4668ea83f0cdc31f708f73d46b82a2ef8a8b2ee0e765bc",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.model.compile",
+      "target_sha256": "ad84d2607134f0cbcc4668ea83f0cdc31f708f73d46b82a2ef8a8b2ee0e765bc"
+    },
+    {
+      "baseline_id": "command.model.feasibility",
+      "baseline_sha256": "a54b1f39c576f995d098f96fe5cf5eef583d753bbe62901b12cdeb68d18df45d",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.model.feasibility",
+      "target_sha256": "a54b1f39c576f995d098f96fe5cf5eef583d753bbe62901b12cdeb68d18df45d"
+    },
+    {
+      "baseline_id": "command.model.inputs",
+      "baseline_sha256": "ee4f481f751415c5cab4afce40b669d0403e2a677a7eb7c8190d5810ca7fb083",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.model.inputs",
+      "target_sha256": "ee4f481f751415c5cab4afce40b669d0403e2a677a7eb7c8190d5810ca7fb083"
+    },
+    {
+      "baseline_id": "command.notification.deliver",
+      "baseline_sha256": "e8b919d580f427b005c766f436489ed39ef910c14e0e467c5297422c5394e7a6",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.notification.deliver",
+      "target_sha256": "e8b919d580f427b005c766f436489ed39ef910c14e0e467c5297422c5394e7a6"
+    },
+    {
+      "baseline_id": "command.notification.prepare",
+      "baseline_sha256": "b327b2fedd39da3920ffe21e357baeaea34972b2c647424213496b017e712755",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.notification.prepare",
+      "target_sha256": "b327b2fedd39da3920ffe21e357baeaea34972b2c647424213496b017e712755"
+    },
+    {
+      "baseline_id": "command.notification.reconcile",
+      "baseline_sha256": "fadbac5f24af2cef4003457d3f068df0ef816d84b71b643971bd6535394fcab5",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.notification.reconcile",
+      "target_sha256": "fadbac5f24af2cef4003457d3f068df0ef816d84b71b643971bd6535394fcab5"
+    },
+    {
+      "baseline_id": "command.observations.align",
+      "baseline_sha256": "0765716ee66a9483f277bcb48e6702865a91597a6a00cde56c951c8ac0e52c74",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.observations.align",
+      "target_sha256": "0765716ee66a9483f277bcb48e6702865a91597a6a00cde56c951c8ac0e52c74"
+    },
+    {
+      "baseline_id": "command.observations.assemble",
+      "baseline_sha256": "f727bc7b2ad882454fc62f3afd6eca2c363243ac1be6ad9771d2d2c6923726e0",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.observations.assemble",
+      "target_sha256": "f727bc7b2ad882454fc62f3afd6eca2c363243ac1be6ad9771d2d2c6923726e0"
+    },
+    {
+      "baseline_id": "command.observations.compare",
+      "baseline_sha256": "80a044296d0ab5d4f281e15ec149a888d4cab4449e19c8628db57bf867c4f060",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.observations.compare",
+      "target_sha256": "80a044296d0ab5d4f281e15ec149a888d4cab4449e19c8628db57bf867c4f060"
+    },
+    {
+      "baseline_id": "command.observations.merge",
+      "baseline_sha256": "c5ca8dd23562468f9cf94938311beff51128a088d4e12e9182d9a00e87c64039",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.observations.merge",
+      "target_sha256": "c5ca8dd23562468f9cf94938311beff51128a088d4e12e9182d9a00e87c64039"
+    },
+    {
+      "baseline_id": "command.observations.resolve_revisions",
+      "baseline_sha256": "f8d25f1912ac86962d62510b1f7582fc875e0375cc27d310d9a59f8dcfb6216e",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.observations.resolve_revisions",
+      "target_sha256": "f8d25f1912ac86962d62510b1f7582fc875e0375cc27d310d9a59f8dcfb6216e"
+    },
+    {
+      "baseline_id": "command.observations.select",
+      "baseline_sha256": "6b68a1b9836cd8e63c982e522eb4a28de739838d7617e8a43b3f2a8858a9dea8",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.observations.select",
+      "target_sha256": "6b68a1b9836cd8e63c982e522eb4a28de739838d7617e8a43b3f2a8858a9dea8"
+    },
+    {
+      "baseline_id": "command.observations.validate",
+      "baseline_sha256": "147bbac063d2064985e3039d16522060ded53a24c118c7540cd7d8124150e745",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.observations.validate",
+      "target_sha256": "147bbac063d2064985e3039d16522060ded53a24c118c7540cd7d8124150e745"
+    },
+    {
+      "baseline_id": "command.processing.assess",
+      "baseline_sha256": "b759a8d42d137ea38ed6f5343429d78312cf5d763dbd31521e122d2af4dfe728",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.processing.assess",
+      "target_sha256": "b759a8d42d137ea38ed6f5343429d78312cf5d763dbd31521e122d2af4dfe728"
+    },
+    {
+      "baseline_id": "command.product.render",
+      "baseline_sha256": "8566848eea0cfb8a07afeaea31b719f6573d4f65e4ac8585f8c37414872763f3",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.product.render",
+      "target_sha256": "8566848eea0cfb8a07afeaea31b719f6573d4f65e4ac8585f8c37414872763f3"
+    },
+    {
+      "baseline_id": "command.publication.scan",
+      "baseline_sha256": "1e5d6b00d5d1f20fbd65571f31c22035733e3f6b8d3d1e14f2f115a5ce0a56f1",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.publication.scan",
+      "target_sha256": "1e5d6b00d5d1f20fbd65571f31c22035733e3f6b8d3d1e14f2f115a5ce0a56f1"
+    },
+    {
+      "baseline_id": "command.publication.transcribe",
+      "baseline_sha256": "61399e4b3a3ce4829d33dd3c1c911909689a1508a63f6cde6d55b85b5120e511",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.publication.transcribe",
+      "target_sha256": "61399e4b3a3ce4829d33dd3c1c911909689a1508a63f6cde6d55b85b5120e511"
+    },
+    {
+      "baseline_id": "command.release.assemble",
+      "baseline_sha256": "c4bf5db361af120dbe0f576554bf2a2a35875e7dbd3f4f49e4efad33f8b75c94",
+      "disposition": "replaced_in_place",
+      "reason": "Independent requirements and exact accepted member bindings produce a logical candidate, manifest and coverage.",
+      "target_id": "command.release.assemble",
+      "target_sha256": "8784fa2b3e2ab0805a2fc51e8a64bf3b379bad561f8ae26b9dbb9fff24299dda"
+    },
+    {
+      "baseline_id": "command.release.publish",
+      "baseline_sha256": "4618b011df8d88d5febed2b1dc703131702f1679e60b413d26d48b3d300626c5",
+      "disposition": "replaced_in_place",
+      "reason": "Canonical conditional publication replaces physical JSON writing; command.release.materialize_manifest owns the explicit physical export.",
+      "target_id": "command.release.publish",
+      "target_sha256": "2b7e495bf45a89f2ea690acf0c5bea50f8e088321e2f39e09971eeda84bb5036"
+    },
+    {
+      "baseline_id": "command.request.prepare",
+      "baseline_sha256": "974b791dbdff5b73df5f0c23c6522c7ec415177d629cd4fa7ed38e78471b72fd",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.request.prepare",
+      "target_sha256": "974b791dbdff5b73df5f0c23c6522c7ec415177d629cd4fa7ed38e78471b72fd"
+    },
+    {
+      "baseline_id": "command.source.assess",
+      "baseline_sha256": "d0dffd2b1cd0a29426c3102a31b244cc5e56616eb7dc46712a9d076f136636c7",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.source.assess",
+      "target_sha256": "d0dffd2b1cd0a29426c3102a31b244cc5e56616eb7dc46712a9d076f136636c7"
+    },
+    {
+      "baseline_id": "command.source.state.read",
+      "baseline_sha256": "92ea9340408a88c1057b2323e81ad578b760f6f4a0dc8c66f5bb00903fd51001",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.source.state.read",
+      "target_sha256": "92ea9340408a88c1057b2323e81ad578b760f6f4a0dc8c66f5bb00903fd51001"
+    },
+    {
+      "baseline_id": "command.table.extract",
+      "baseline_sha256": "67498bc3fa0d3675773cf6613560f8a0b871a57f31d4fb6680f3524d3c4e2d98",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.table.extract",
+      "target_sha256": "67498bc3fa0d3675773cf6613560f8a0b871a57f31d4fb6680f3524d3c4e2d98"
+    },
+    {
+      "baseline_id": "command.table.interpret",
+      "baseline_sha256": "09d9958dd0e01b44a52d6a69ac8f377b6a15f794e3118cebd44659be07c88225",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.table.interpret",
+      "target_sha256": "09d9958dd0e01b44a52d6a69ac8f377b6a15f794e3118cebd44659be07c88225"
+    },
+    {
+      "baseline_id": "command.timeseries.adjust",
+      "baseline_sha256": "04f7c43549de2372f445dbffba2beb58a16eb66a73ed3ad32619529415af373c",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.timeseries.adjust",
+      "target_sha256": "04f7c43549de2372f445dbffba2beb58a16eb66a73ed3ad32619529415af373c"
+    },
+    {
+      "baseline_id": "command.timeseries.diagnose",
+      "baseline_sha256": "678a982742b9cf9c7fa5ea72b8639e264d371e84d62dc32398f44472b80eba86",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.timeseries.diagnose",
+      "target_sha256": "678a982742b9cf9c7fa5ea72b8639e264d371e84d62dc32398f44472b80eba86"
+    },
+    {
+      "baseline_id": "command.timeseries.partition",
+      "baseline_sha256": "3dfd378bc822adff0f0ce4329209e7983c21c17eadd7645f8273de51f6a70943",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.timeseries.partition",
+      "target_sha256": "3dfd378bc822adff0f0ce4329209e7983c21c17eadd7645f8273de51f6a70943"
+    },
+    {
+      "baseline_id": "command.timeseries.prepare",
+      "baseline_sha256": "dedfec378d63355267079bc48441882741cb09cf48087c0b750e0284fb7d4254",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.timeseries.prepare",
+      "target_sha256": "dedfec378d63355267079bc48441882741cb09cf48087c0b750e0284fb7d4254"
+    },
+    {
+      "baseline_id": "command.timeseries.validate",
+      "baseline_sha256": "0a82e110caaa6db196b847271e25ebab5a8fe028b9d1d315805ca621ff285b02",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.timeseries.validate",
+      "target_sha256": "0a82e110caaa6db196b847271e25ebab5a8fe028b9d1d315805ca621ff285b02"
+    },
+    {
+      "baseline_id": "command.value.decode",
+      "baseline_sha256": "ac841c6ea27a0f12e499e73ff1aa2589f4131d578b75260b775c70cfc3aff426",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.value.decode",
+      "target_sha256": "ac841c6ea27a0f12e499e73ff1aa2589f4131d578b75260b775c70cfc3aff426"
+    },
+    {
+      "baseline_id": "command.value.encode",
+      "baseline_sha256": "7c56fa32141914db626c16694f9c1a7c9d1590ee50ecd54d24b33f96dd2ec1d3",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.value.encode",
+      "target_sha256": "7c56fa32141914db626c16694f9c1a7c9d1590ee50ecd54d24b33f96dd2ec1d3"
+    },
+    {
+      "baseline_id": "command.values.certify",
+      "baseline_sha256": "422b7593365fdf785f10b86a0547d98b5422d732db8f787aa00e16c01f1ff6ea",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.values.certify",
+      "target_sha256": "422b7593365fdf785f10b86a0547d98b5422d732db8f787aa00e16c01f1ff6ea"
+    },
+    {
+      "baseline_id": "command.view.prepare",
+      "baseline_sha256": "cdd6f4ffc55c788c4bea5f05399ff851ca35db6335a43ebe153929aa6b2565fe",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.view.prepare",
+      "target_sha256": "cdd6f4ffc55c788c4bea5f05399ff851ca35db6335a43ebe153929aa6b2565fe"
+    },
+    {
+      "baseline_id": "command.workbook.decode",
+      "baseline_sha256": "ea3af81cd22887a10522e43bad74e0ad0fb06655996ee64135f179d39b48ae2b",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "command.workbook.decode",
+      "target_sha256": "ea3af81cd22887a10522e43bad74e0ad0fb06655996ee64135f179d39b48ae2b"
+    },
+    {
+      "baseline_id": "operation.archive.publish",
+      "baseline_sha256": "075b422348f94e4e3c93b1cc77095eb585b86c79948aae7804cf32bc7bc41de0",
+      "disposition": "renamed_retention",
+      "reason": "One-shot retention keeps its physical and partial assessment semantics under an explicit retention name.",
+      "target_id": "operation.archive.retain",
+      "target_sha256": "f78694998fe227212f655e464054a4e610fbdd3de4527b152854d9822b81ea3d"
+    },
+    {
+      "baseline_id": "operation.calculate.change",
+      "baseline_sha256": "464c4dd502e510292723350623e9bfd753b6280fcd098a811fc672a11fe38e55",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.calculate.change",
+      "target_sha256": "464c4dd502e510292723350623e9bfd753b6280fcd098a811fc672a11fe38e55"
+    },
+    {
+      "baseline_id": "operation.calculate.flow",
+      "baseline_sha256": "a6deca07d2a58da2605a02ab370afe9ef821f4a2b0ee50f2da5a4ae347256541",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.calculate.flow",
+      "target_sha256": "a6deca07d2a58da2605a02ab370afe9ef821f4a2b0ee50f2da5a4ae347256541"
+    },
+    {
+      "baseline_id": "operation.calculate.formula",
+      "baseline_sha256": "79d59605e27beebb121a9540481fd1421e1ee67421a6ff8cf11003a9354b59ef",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.calculate.formula",
+      "target_sha256": "79d59605e27beebb121a9540481fd1421e1ee67421a6ff8cf11003a9354b59ef"
+    },
+    {
+      "baseline_id": "operation.calculate.index",
+      "baseline_sha256": "8e9eccdb3a444dabd823122ac611862facfcd4bf2eb04063b88a8768b9692777",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.calculate.index",
+      "target_sha256": "8e9eccdb3a444dabd823122ac611862facfcd4bf2eb04063b88a8768b9692777"
+    },
+    {
+      "baseline_id": "operation.calculate.ratio",
+      "baseline_sha256": "228e081ba9652f34aa9b632f3b436ba917d36ba06a07dc4fb524d404c356dd7e",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.calculate.ratio",
+      "target_sha256": "228e081ba9652f34aa9b632f3b436ba917d36ba06a07dc4fb524d404c356dd7e"
+    },
+    {
+      "baseline_id": "operation.calculation.apply_table",
+      "baseline_sha256": "3956abbc40eca4e66d4ab1baf26e66c8a4f3a662d214c9f63307683e0604d7ec",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.calculation.apply_table",
+      "target_sha256": "3956abbc40eca4e66d4ab1baf26e66c8a4f3a662d214c9f63307683e0604d7ec"
+    },
+    {
+      "baseline_id": "operation.constraints.restore",
+      "baseline_sha256": "51e7febf6f54f188bf75dc4084275a2b03b2040ea9038914825f55de7faa30eb",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.constraints.restore",
+      "target_sha256": "51e7febf6f54f188bf75dc4084275a2b03b2040ea9038914825f55de7faa30eb"
+    },
+    {
+      "baseline_id": "operation.dataset.ingest",
+      "baseline_sha256": "e86d2515d9db78615d026b5a7620c9744f0ba55c12bd824a3b16c2508a9e9a99",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.dataset.ingest",
+      "target_sha256": "e86d2515d9db78615d026b5a7620c9744f0ba55c12bd824a3b16c2508a9e9a99"
+    },
+    {
+      "baseline_id": "operation.dataset.retain",
+      "baseline_sha256": "7a8179d31dc3d2a6a51543d9bd676b5b85c2da688b28102fab920582a5e144ae",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.dataset.retain",
+      "target_sha256": "7a8179d31dc3d2a6a51543d9bd676b5b85c2da688b28102fab920582a5e144ae"
+    },
+    {
+      "baseline_id": "operation.dbf.export_csv",
+      "baseline_sha256": "cd294f5244f02f64ab18fccb8af19b95dec346ae3d18d22f84959596ef77439f",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.dbf.export_csv",
+      "target_sha256": "cd294f5244f02f64ab18fccb8af19b95dec346ae3d18d22f84959596ef77439f"
+    },
+    {
+      "baseline_id": "operation.material.acquire",
+      "baseline_sha256": "0e066f40fd3bd8d61d5a538948d6741bbe1ca4762c55701f693201ad20bb6194",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.material.acquire",
+      "target_sha256": "0e066f40fd3bd8d61d5a538948d6741bbe1ca4762c55701f693201ad20bb6194"
+    },
+    {
+      "baseline_id": "operation.material.acquire_file",
+      "baseline_sha256": "39a1208c9dbd303ba973c317529fa71df331bd974ee0d058692e32c7986aa094",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.material.acquire_file",
+      "target_sha256": "39a1208c9dbd303ba973c317529fa71df331bd974ee0d058692e32c7986aa094"
+    },
+    {
+      "baseline_id": "operation.material.acquire_http",
+      "baseline_sha256": "d5b3ebaa335656a6a6dccae912630849917101e2548c2deff30cd545666cdf1e",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.material.acquire_http",
+      "target_sha256": "d5b3ebaa335656a6a6dccae912630849917101e2548c2deff30cd545666cdf1e"
+    },
+    {
+      "baseline_id": "operation.material.receive",
+      "baseline_sha256": "ba46b9511b5e22c74f832999c2c4a5b68c2df6be1efe6c7459d0de80aeb18898",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.material.receive",
+      "target_sha256": "ba46b9511b5e22c74f832999c2c4a5b68c2df6be1efe6c7459d0de80aeb18898"
+    },
+    {
+      "baseline_id": "operation.observations.align",
+      "baseline_sha256": "8e092abf0fab19f28403e395410acc51c63a80d2c00a183d49a023800ae5dffa",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.observations.align",
+      "target_sha256": "8e092abf0fab19f28403e395410acc51c63a80d2c00a183d49a023800ae5dffa"
+    },
+    {
+      "baseline_id": "operation.observations.history",
+      "baseline_sha256": "2f85afabd3adaf39e97578c727193991544ec6d321b1fcafc58b2470f23191c8",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.observations.history",
+      "target_sha256": "2f85afabd3adaf39e97578c727193991544ec6d321b1fcafc58b2470f23191c8"
+    },
+    {
+      "baseline_id": "operation.observations.merge",
+      "baseline_sha256": "93117b5e64f012a3e94ae68da566f4c7eebbb7c2ef1f0a841093c020434b19cb",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.observations.merge",
+      "target_sha256": "93117b5e64f012a3e94ae68da566f4c7eebbb7c2ef1f0a841093c020434b19cb"
+    },
+    {
+      "baseline_id": "operation.observations.validate",
+      "baseline_sha256": "d35f81465a56aad037c1059a5d247695dccc7b5c125f771ef31c66a986108231",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.observations.validate",
+      "target_sha256": "d35f81465a56aad037c1059a5d247695dccc7b5c125f771ef31c66a986108231"
+    },
+    {
+      "baseline_id": "operation.processing.apply",
+      "baseline_sha256": "808cc91b7450b5927626e4b8de5f51d769dc9a1f994bb19317da0027892c1496",
+      "disposition": "adapted_in_place",
+      "reason": "The common finite processing mechanism accepts product work and exact prior output bindings.",
+      "target_id": "operation.processing.apply",
+      "target_sha256": "e2a574102b51b1cd4494bdb4d5bc6017aeee45e65f9284d6551ca7de7fcc2e80"
+    },
+    {
+      "baseline_id": "operation.product.publish",
+      "baseline_sha256": "1b133ed830be8f1993318a5b658afea6cac65c320857fae834f5774b7caada26",
+      "disposition": "renamed_retention",
+      "reason": "One-shot retention keeps its physical and partial assessment semantics under an explicit retention name.",
+      "target_id": "operation.product.retain",
+      "target_sha256": "313a5cd9a88b620c168af4cdffa2ffc25932c245ce809dcd9fc6b3c2ffcafe20"
+    },
+    {
+      "baseline_id": "operation.release.publish",
+      "baseline_sha256": "11926c69a240152b8ef3179ccb0d0437093987381d00c1f296145cf02dcc8c88",
+      "disposition": "replaced_in_place",
+      "reason": "An accepted edition and exact token are bound into an immutable intent before canonical publication.",
+      "target_id": "operation.release.publish",
+      "target_sha256": "7a7281f0999c19ef9d55ef3c8c3cfd6d4bc4676565dd2f4cf72a7add68a57010"
+    },
+    {
+      "baseline_id": "operation.series.acquire",
+      "baseline_sha256": "dc248df02390de680e80ca3fd0131acaeb705d7484ae044853cd40e3aba3f14f",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.series.acquire",
+      "target_sha256": "dc248df02390de680e80ca3fd0131acaeb705d7484ae044853cd40e3aba3f14f"
+    },
+    {
+      "baseline_id": "operation.series.extract_any",
+      "baseline_sha256": "f7939383ec738e138aadc5a8fdae07e2e6058488ab158911e95bf29b2eed6ccf",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.series.extract_any",
+      "target_sha256": "f7939383ec738e138aadc5a8fdae07e2e6058488ab158911e95bf29b2eed6ccf"
+    },
+    {
+      "baseline_id": "operation.series.extract_archive",
+      "baseline_sha256": "fa12684464eca50a8740a57b91d1bef89e5cb9820f0b19cf3a637e30edaf1484",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.series.extract_archive",
+      "target_sha256": "fa12684464eca50a8740a57b91d1bef89e5cb9820f0b19cf3a637e30edaf1484"
+    },
+    {
+      "baseline_id": "operation.series.extract_document",
+      "baseline_sha256": "9e0e28610ea0e4f6a116418b6d4a7299ea53be01502febdd14fe982635c6ed50",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.series.extract_document",
+      "target_sha256": "9e0e28610ea0e4f6a116418b6d4a7299ea53be01502febdd14fe982635c6ed50"
+    },
+    {
+      "baseline_id": "operation.series.extract_structured",
+      "baseline_sha256": "452cc422877b5352167c5e83ef11924cc901a4c5633e2ad202473f70cf7717e8",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.series.extract_structured",
+      "target_sha256": "452cc422877b5352167c5e83ef11924cc901a4c5633e2ad202473f70cf7717e8"
+    },
+    {
+      "baseline_id": "operation.series.extract_structured.csv",
+      "baseline_sha256": "59d95fc706b7bc96cbda41f1774278cad30a8ec18b2951a61e6c881e50226df7",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.series.extract_structured.csv",
+      "target_sha256": "59d95fc706b7bc96cbda41f1774278cad30a8ec18b2951a61e6c881e50226df7"
+    },
+    {
+      "baseline_id": "operation.series.extract_structured.dbf",
+      "baseline_sha256": "dc5493122eb2614d0c4bbef90ebdabbaf3ef661a7d8f38dd28fc179fd935568a",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.series.extract_structured.dbf",
+      "target_sha256": "dc5493122eb2614d0c4bbef90ebdabbaf3ef661a7d8f38dd28fc179fd935568a"
+    },
+    {
+      "baseline_id": "operation.series.extract_structured.json",
+      "baseline_sha256": "d2ba29924c49911f3a142ac5d1ffcd86538958c03883a50c4fe8909bc5a2b256",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.series.extract_structured.json",
+      "target_sha256": "d2ba29924c49911f3a142ac5d1ffcd86538958c03883a50c4fe8909bc5a2b256"
+    },
+    {
+      "baseline_id": "operation.series.extract_workbook",
+      "baseline_sha256": "12e2d2acfe144bbf2d6a6e442a7ae95c674392be2bef3a9f5916c5a9410c5a59",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.series.extract_workbook",
+      "target_sha256": "12e2d2acfe144bbf2d6a6e442a7ae95c674392be2bef3a9f5916c5a9410c5a59"
+    },
+    {
+      "baseline_id": "operation.source.check",
+      "baseline_sha256": "61c40933e1b49c879153bf3a8dbba3adc69fc0ca67e971e08649dcbe80eee8e2",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.source.check",
+      "target_sha256": "61c40933e1b49c879153bf3a8dbba3adc69fc0ca67e971e08649dcbe80eee8e2"
+    },
+    {
+      "baseline_id": "operation.timeseries.adjust",
+      "baseline_sha256": "33e701d98e83048ade840e23d0a5d0979dcbd341d4da829c30e8b2a9b8cea2e2",
+      "disposition": "retained_exact",
+      "reason": "The complete declared Action contract is unchanged.",
+      "target_id": "operation.timeseries.adjust",
+      "target_sha256": "33e701d98e83048ade840e23d0a5d0979dcbd341d4da829c30e8b2a9b8cea2e2"
+    },
+    {
+      "baseline_id": "scenario.analysis.prepare",
+      "baseline_sha256": "9f68983c5f27776a5fd1326674e90e0d9e0792a54a32c45ece39e77e9c9190f4",
+      "disposition": "adapted_in_place",
+      "reason": "Explicit analysis, retain or managed formation selects the requested ordinary operation.",
+      "target_id": "scenario.analysis.prepare",
+      "target_sha256": "f7db58d806e1edde63e8a1e55bc1ed56cfb8501cee7889b82fe9673924874415"
+    },
+    {
+      "baseline_id": "scenario.release.publish",
+      "baseline_sha256": "ba54ba6fcafdd45af2865455a1fa35504147a3bbb8f42b70ab704414e9891a20",
+      "disposition": "replaced_in_place",
+      "reason": "The scenario composes the standard canonical publication operation through the existing hierarchy.",
+      "target_id": "scenario.release.publish",
+      "target_sha256": "f694d695013247026a80e277cb3e60663ffd0a8a4569871c5f442e7e6cfbd49e"
+    },
+    {
+      "baseline_id": "scenario.series.refresh",
+      "baseline_sha256": "edaf449f94fa4b87c6582663a7572de49e56821cf464fa2c7bf915558599765d",
+      "disposition": "adapted_in_place",
+      "reason": "The same Action remains the owner; full before/after declared contracts record its exact changes.",
+      "target_id": "scenario.series.refresh",
+      "target_sha256": "ca74fc1007aa33359401ad1a8ef9988c54b5a059a8e6be287b3814e00b8cf80d"
+    }
+  ],
+  "added_actions": [
+    {
+      "id": "command.delivery.aggregate",
+      "sha256": "c541924d845c0cfe7094580ac7fb51f0d5b20ec6a50fdb8b983f94e16c23c2e1"
+    },
+    {
+      "id": "command.delivery.apply",
+      "sha256": "a4221b4f30378e6764005528d810cf92592a5c82ce6a1dda77405be163d33301"
+    },
+    {
+      "id": "command.delivery.prepare",
+      "sha256": "a12833060895d5f13bf282b25bc13efc08af06f9dfd402011073ea0fcb77c12b"
+    },
+    {
+      "id": "command.delivery.reconcile",
+      "sha256": "26c93ff5fcc183d06e66fcf99a2f0e0c84fddb45e89696c441d7e01db7fd51e6"
+    },
+    {
+      "id": "command.product.bind",
+      "sha256": "00358b08cec88fe34a680dae88508642bd2bd080867fe2c0f60c19017ecc0cf8"
+    },
+    {
+      "id": "command.product.qualify",
+      "sha256": "76a18d974601bee7ab18a1b4308ea03dc535d4dbc68942b6b7ff307e5e600d52"
+    },
+    {
+      "id": "command.product.seal",
+      "sha256": "3e177be5f5d3f9f2853867ee6554e9a755634d70e7b251fdfbe3d75facbeefea"
+    },
+    {
+      "id": "command.release.materialize_manifest",
+      "sha256": "836ab5a1da8a3a6607e6f89422db25fc62146fa85cc06e0ee0db6f7eb76f9bd9"
+    },
+    {
+      "id": "command.release.prepare",
+      "sha256": "40dada1e5eca05bff375796c0ccac4787ccc064d97aa941e7bd0f3d338d066ba"
+    },
+    {
+      "id": "command.release.reconcile",
+      "sha256": "3505ef67117a636c6015c1a1bcbcc2e18643e5a81065ee3713c5b1a16ab27bf0"
+    },
+    {
+      "id": "command.release.replace",
+      "sha256": "1c91a4b669e1f8a4ee20f868c62cf4fadfafb9912180f7251d52c5d6cd667fb9"
+    },
+    {
+      "id": "command.release.withdraw",
+      "sha256": "4dbdba626d4caff8e7e21bcc6296150c5eda7755fd0d82542eb3868affe7d394"
+    },
+    {
+      "id": "operation.delivery.deliver",
+      "sha256": "7cba1948d0977ec18368d735b4aa144bfbd3e2f5c52fa64d03d75e87f0e2498b"
+    },
+    {
+      "id": "operation.product.build",
+      "sha256": "5697bfe51afce3c984e2a386459585147abf31d929847fb6c2d50a362698fff9"
+    },
+    {
+      "id": "operation.product.member",
+      "sha256": "5b2662242d8141f52989433ea0205d051c02519437192b5578fc65ea228146dd"
+    },
+    {
+      "id": "scenario.product.member",
+      "sha256": "42694b816d516d5ca0162e1eda94d0b2927421ac189850c6dd42bfa68648915a"
+    }
+  ],
+  "baseline": {
+    "full_evidence": {
+      "compressed_size": 1640263,
+      "compression": "gzip",
+      "encoding": "utf-8",
+      "media_type": "application/json",
+      "path": "inventory.full.json.gz",
+      "preserves": "The entire unabridged report object, with canonical JSON ordering.",
+      "sha256": "9809b25a6526f8573c92f2f72a8f2bd23253896765860d99c46d581356d3cf34",
+      "uncompressed_sha256": "bc74bf8828418ce577511be31390120dd6d2f5fc3c63ac3960a280095268d1f4",
+      "uncompressed_size": 27559076
+    },
+    "inventory_summary_sha256": "8a7b029fa21ed9c0c0b5fa687b35b4b770e92a422eb7c40057cdf0d0b6886e00",
+    "source": {
+      "build": "stratbox:0.32.0:ac4c59bed35401788041eb18fdd75ab89bf1bed6c29bb3d3ab6cafe41d85a118",
+      "commit": "4bdc94e59ec2c3f5d879129d039b59c1ae8f8a6a",
+      "dirty": false,
+      "package_version": "0.32.0",
+      "source_after_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+      "source_before_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+      "tree": "5b873093011cbc71dcdeeba926bdfd79f00f5398",
+      "unchanged": true
+    }
+  },
+  "caller_scan": {
+    "files_after_sha256": "add7226185691158113e636eb42d1007a05554efd7d6aecc7c84efcc21656959",
+    "files_sha256": "add7226185691158113e636eb42d1007a05554efd7d6aecc7c84efcc21656959",
+    "limits": [
+      "The scan records literal references and their lexical contexts.",
+      "Dynamic expressions require the separately executed route and catalog admission checks."
+    ],
+    "scope": [
+      "All Python files under src, examples, tests and scripts.",
+      "Root README and maintained top-level Current HOW articles.",
+      "Dated core-0-* qualification articles and historical Work remain historical evidence."
+    ],
+    "unchanged": true,
+    "violations": []
+  },
+  "counts": {
+    "action_dispositions": {
+      "adapted_in_place": 3,
+      "renamed_retention": 2,
+      "replaced_in_place": 5,
+      "retained_exact": 97
+    },
+    "added_actions": 16,
+    "baseline_actions": 107,
+    "baseline_products": 12,
+    "caller_dispositions": {
+      "current_action_reference": 2670,
+      "current_product_reference": 112,
+      "migration_documentation": 3,
+      "negative_catalog_assertion": 4,
+      "representation_profile_documentation": 2,
+      "representation_profile_identifier": 1,
+      "reviewed_migration_reference": 11
+    },
+    "caller_files": 1493,
+    "caller_references": 2803,
+    "current_actions": 123,
+    "current_products": 11,
+    "product_dispositions": {
+      "authored_contract": 11,
+      "merged_representation": 1
+    },
+    "unresolved": 0
+  },
+  "full_evidence": {
+    "compressed_size": 233573,
+    "compression": "gzip",
+    "encoding": "utf-8",
+    "media_type": "application/json",
+    "path": "migration.full.json.gz",
+    "preserves": "The entire unabridged report object, with canonical JSON ordering.",
+    "sha256": "a98454f562938c69b45e6493587b53c0a7c3e65a91d07606d0b8dcaafb3b9220",
+    "uncompressed_sha256": "338808bff0f0a8ff5a844786aebc15f25b65c15d0244e3d9346d334e9650dcf0",
+    "uncompressed_size": 3591214
+  },
+  "limits": [
+    "Contract migration and caller inventory are structural evidence.",
+    "Scientific eligibility, exact Effects, physical bytes and recovery require separately executed tests.",
+    "Historical evidence is preserved; no compatibility alias is installed."
+  ],
+  "omissions": [
+    "Every complete before/after Action and ProductSpec contract is preserved in compressed evidence.",
+    "All maintained caller files, exact literal reference locations and their dispositions are preserved in compressed evidence."
+  ],
+  "products": [
+    {
+      "baseline_id": "cbr.escrow.history",
+      "baseline_sha256": "760bb64565556fdf99eb5cef774b2459fc7e0afcd0bd5b3b7854f6e39fa6b5ae",
+      "disposition": "authored_contract",
+      "formats": [
+        "xlsx"
+      ],
+      "profile_ids": [
+        "cbr.escrow.history.xlsx"
+      ],
+      "reason": "The same logical product now declares independent scoped obligations, competent member rules and explicit profiles.",
+      "target_id": "cbr.escrow.history",
+      "target_sha256": "94f90fb46fe3905abbcdcd4e8367b3ab5b59ecd0f8af94c2c8a9e13ec1c4fb6b"
+    },
+    {
+      "baseline_id": "cbr.forms.workbook",
+      "baseline_sha256": "a18a8ab8881f5141ada2ec7f234402ee29348abf5effbd691a7a3d7375381d79",
+      "disposition": "authored_contract",
+      "formats": [
+        "xlsx"
+      ],
+      "profile_ids": [
+        "cbr.forms.workbook.xlsx"
+      ],
+      "reason": "The same logical product now declares independent scoped obligations, competent member rules and explicit profiles.",
+      "target_id": "cbr.forms.workbook",
+      "target_sha256": "ec87342959c75b6c5db551924156660fceb80eeaf0268bac3e7e3e9e829ff940"
+    },
+    {
+      "baseline_id": "cbr.industries.workbook",
+      "baseline_sha256": "3889f939ee83e95dcb75083047a51c638e4feb06564c2e36b26cb4f7ce685b5b",
+      "disposition": "authored_contract",
+      "formats": [
+        "xlsx"
+      ],
+      "profile_ids": [
+        "cbr.industries.workbook.xlsx"
+      ],
+      "reason": "The same logical product now declares independent scoped obligations, competent member rules and explicit profiles.",
+      "target_id": "cbr.industries.workbook",
+      "target_sha256": "e9879883bd83d76746cf6eff3ad44d3d4a3225c232f3f84a54ba1a93b06c44d3"
+    },
+    {
+      "baseline_id": "cbr.offices.table",
+      "baseline_sha256": "12d4644eabc330f70e437a2f059baf329327ffbdca2c3c0a959cbe1843fe926d",
+      "disposition": "authored_contract",
+      "formats": [
+        "xlsx"
+      ],
+      "profile_ids": [
+        "cbr.offices.table.xlsx"
+      ],
+      "reason": "The same logical product now declares independent scoped obligations, competent member rules and explicit profiles.",
+      "target_id": "cbr.offices.table",
+      "target_sha256": "0a758d4213104d047c7a5e55f3b7765c79bfaa198906d07770cac9e6fe4f2337"
+    },
+    {
+      "baseline_id": "cbr.sors.workbook",
+      "baseline_sha256": "f13291cd880f88639105c3034e667b98de4103469c8b7c5eedae00127182a5f4",
+      "disposition": "authored_contract",
+      "formats": [
+        "xlsx"
+      ],
+      "profile_ids": [
+        "cbr.sors.workbook.xlsx"
+      ],
+      "reason": "The same logical product now declares independent scoped obligations, competent member rules and explicit profiles.",
+      "target_id": "cbr.sors.workbook",
+      "target_sha256": "823dda39b5c0dc8772cc1c0c8dba1700bfe057c598db7521d596fdbced746d2d"
+    },
+    {
+      "baseline_id": "cbr.statistics.table",
+      "baseline_sha256": "740fb614d4b30d51c0a21fca191c4764fe3c707105ee2a0f4be78ef13fa84713",
+      "disposition": "authored_contract",
+      "formats": [
+        "xlsx"
+      ],
+      "profile_ids": [
+        "cbr.statistics.table.xlsx"
+      ],
+      "reason": "The same logical product now declares independent scoped obligations, competent member rules and explicit profiles.",
+      "target_id": "cbr.statistics.table",
+      "target_sha256": "ca66cef825e32e64beb1255adaa984daeb3afe56a6765c746bc64d46611b7f85"
+    },
+    {
+      "baseline_id": "fns.1yur.regional",
+      "baseline_sha256": "43ee443e26f13360dffa7832bb534b72c19d18a91fcc0e76f27d4cb5a979ab87",
+      "disposition": "authored_contract",
+      "formats": [
+        "csv"
+      ],
+      "profile_ids": [
+        "fns.1yur.regional.csv"
+      ],
+      "reason": "The same logical product now declares independent scoped obligations, competent member rules and explicit profiles.",
+      "target_id": "fns.1yur.regional",
+      "target_sha256": "1c9326ad8b715441a45b12731c92a7814e1bdc9c6933f132811a2c6838cb12ed"
+    },
+    {
+      "baseline_id": "fns.sme.regional",
+      "baseline_sha256": "e52ab4bfcd38f91a1d335cfadb852892b7e859d9eec952f117e4e5ad7145faba",
+      "disposition": "authored_contract",
+      "formats": [
+        "csv"
+      ],
+      "profile_ids": [
+        "fns.sme.regional.csv"
+      ],
+      "reason": "The same logical product now declares independent scoped obligations, competent member rules and explicit profiles.",
+      "target_id": "fns.sme.regional",
+      "target_sha256": "6073df9da8f88b68a1eb04e872f6c0a6bf8670a9bd046c21ac8c26198d70dd04"
+    },
+    {
+      "baseline_id": "minfin.budget.overview",
+      "baseline_sha256": "ad26360d62ad008bb26990321801e7924eafdf94d707655d31ea742cb18cb01c",
+      "disposition": "authored_contract",
+      "formats": [
+        "csv"
+      ],
+      "profile_ids": [
+        "minfin.budget.overview.csv"
+      ],
+      "reason": "The same logical product now declares independent scoped obligations, competent member rules and explicit profiles.",
+      "target_id": "minfin.budget.overview",
+      "target_sha256": "0ccbf2eabe5755c58ed412dd7d9c1b811a523b9af27b93ad167b7b1a851d5055"
+    },
+    {
+      "baseline_id": "minfin.nwf.overview",
+      "baseline_sha256": "3039d404cd31329c7f4d4fdca793d180b966deb8c0f44c2803abf983b85a1ec1",
+      "disposition": "authored_contract",
+      "formats": [
+        "csv"
+      ],
+      "profile_ids": [
+        "minfin.nwf.overview.csv"
+      ],
+      "reason": "The same logical product now declares independent scoped obligations, competent member rules and explicit profiles.",
+      "target_id": "minfin.nwf.overview",
+      "target_sha256": "672615f7676efd8eccd0001f4c5b11c96f8775be09faefdfee6ae89a69b0c4d3"
+    },
+    {
+      "baseline_id": "rosstat.kep2.monthly",
+      "baseline_sha256": "f525d039f929118912bbd40984268f0a56d9cd205870f6f30edd28802e5438a2",
+      "disposition": "authored_contract",
+      "formats": [
+        "csv",
+        "xlsx"
+      ],
+      "profile_ids": [
+        "rosstat.kep2.monthly.csv",
+        "rosstat.kep2.monthly.xlsx"
+      ],
+      "reason": "The same logical product now declares independent scoped obligations, competent member rules and explicit profiles.",
+      "target_id": "rosstat.kep2.monthly",
+      "target_sha256": "c69d2dbb37b0d3021f82e9a9e1913e056e5875d0d4ea073942276eb20f96ec5b"
+    },
+    {
+      "baseline_id": "rosstat.kep2.monthly.xlsx",
+      "baseline_sha256": "bdff03966a402944b530f59e7569b1edea7c2bec3be071f4ac308f7c8d40be49",
+      "disposition": "merged_representation",
+      "formats": [
+        "csv",
+        "xlsx"
+      ],
+      "profile_ids": [
+        "rosstat.kep2.monthly.csv",
+        "rosstat.kep2.monthly.xlsx"
+      ],
+      "reason": "The same KEP2 monthly scientific content is one logical product with explicit CSV and XLSX profiles.",
+      "target_id": "rosstat.kep2.monthly",
+      "target_sha256": "c69d2dbb37b0d3021f82e9a9e1913e056e5875d0d4ea073942276eb20f96ec5b"
+    }
+  ],
+  "report_role": "summary",
+  "retired_physical_protocol": {
+    "canonical_publication_owner": "ProductPublicationIntent with product.publication",
+    "filestore_compare_and_set_grant_removed": true,
+    "filestore_compare_and_set_removed": true,
+    "obsolete_error_definitions_removed": true,
+    "physical_replacement_owner": "NamedEffectIntent with storage.write"
+  },
+  "schema": "stratbox.wave-v-migration/1",
+  "source": {
+    "caller_files_sha256": "add7226185691158113e636eb42d1007a05554efd7d6aecc7c84efcc21656959",
+    "catalog_identity": "0fcba48926bc9af028f75daff8eb5452c1390e263350deda881044f6efce8658",
+    "commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+    "package_version": "0.33.0",
+    "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+    "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+    "unchanged": true
+  },
+  "status": "passed",
+  "unresolved": []
+}

@@ -1,0 +1,401 @@
+[
+  {
+    "product_id": "fns.1yur.regional",
+    "format": "csv",
+    "catalog_identity": "16c3f3f843946921ffb9b605bf724de7d6daed500799f9d69700effb532afeb4",
+    "candidate_ref": {
+      "stream_id": "c562e32e77624b23b0d544624a52b68f",
+      "accepted_value_id": "24ac5c095530171b4b88d2e6a5734fae325b7fd73521325e2b99675e415839cb",
+      "value_identity": "61fde07456771f160b3d992e6d58ce69939ee9605f293173e6cf444732c9c9cf"
+    },
+    "default_limit": 4194304,
+    "default_outcome": "unknown",
+    "default_findings": [
+      [
+        "budget",
+        "unknown",
+        "evidence.page_limit"
+      ]
+    ],
+    "expanded_probe_limit": 67108864,
+    "expanded_outcome": "pass",
+    "expanded_findings": [],
+    "total_bytes": 6293590,
+    "total_scanned": 44,
+    "bytes_by_method": {
+      "record": 40283,
+      "value": 5502481,
+      "_member": 121128,
+      "verify_artifact": 629698
+    },
+    "bodies": [
+      {
+        "accepted_id": "24ac5c095530171b4b88d2e6a5734fae325b7fd73521325e2b99675e415839cb",
+        "kind": "data.product_candidate",
+        "decoded_bytes": 13889
+      },
+      {
+        "accepted_id": "67849e0bf993f49b1b7efd454936a8153b4100ed81d12799797dfe1a74403e2c",
+        "kind": "data.source_dataset",
+        "decoded_bytes": 2112418
+      },
+      {
+        "accepted_id": "9bcfdf1fdabebff83054ab8dc435db0cd7b54dbe675cc227c073d6f0b1a71b08",
+        "kind": "data.encoded_product",
+        "decoded_bytes": 1261611
+      },
+      {
+        "accepted_id": "892db35502da890414a6ec666321c689b5ce59e92f965fd8c2ac6fc11a95a5b8",
+        "kind": "data.view",
+        "decoded_bytes": 2114563
+      }
+    ],
+    "events": [
+      {
+        "method": "record",
+        "line": 60,
+        "bytes": 11228,
+        "scanned": 1,
+        "before": 0
+      },
+      {
+        "method": "value",
+        "line": 75,
+        "bytes": 13889,
+        "scanned": 0,
+        "before": 11228
+      },
+      {
+        "method": "record",
+        "line": 60,
+        "bytes": 9769,
+        "scanned": 1,
+        "before": 25117
+      },
+      {
+        "method": "value",
+        "line": 75,
+        "bytes": 2112418,
+        "scanned": 0,
+        "before": 34886
+      },
+      {
+        "method": "_member",
+        "line": 73,
+        "bytes": 8268,
+        "scanned": 1,
+        "before": 2147304
+      },
+      {
+        "method": "_member",
+        "line": 93,
+        "bytes": 112860,
+        "scanned": 39,
+        "before": 2155572
+      },
+      {
+        "method": "record",
+        "line": 60,
+        "bytes": 9680,
+        "scanned": 1,
+        "before": 2268432
+      },
+      {
+        "method": "value",
+        "line": 75,
+        "bytes": 1261611,
+        "scanned": 0,
+        "before": 2278112
+      },
+      {
+        "method": "record",
+        "line": 60,
+        "bytes": 9606,
+        "scanned": 1,
+        "before": 3539723
+      },
+      {
+        "method": "value",
+        "line": 75,
+        "bytes": 2114563,
+        "scanned": 0,
+        "before": 3549329
+      },
+      {
+        "method": "verify_artifact",
+        "line": 162,
+        "bytes": 629698,
+        "scanned": 0,
+        "before": 5663892
+      }
+    ],
+    "profile": "/tmp/wave-v-domain-budget-inputs/fresh-fns-1yur/profile",
+    "artifacts": "/tmp/wave-v-domain-budget-inputs/fresh-fns-1yur/artifacts"
+  },
+  {
+    "product_id": "rosstat.kep2.monthly",
+    "format": "csv",
+    "catalog_identity": "16c3f3f843946921ffb9b605bf724de7d6daed500799f9d69700effb532afeb4",
+    "candidate_ref": {
+      "stream_id": "c55f58a3d0e641588930ecaadafddc67",
+      "accepted_value_id": "d99d0e63f46720a2ee56b2da860cc35bed7eeb87dda208edd236f58e6444f60c",
+      "value_identity": "ea801ba2cf03e236668c136b3b1fe76e8b62e1a131df65d941b028962cd11033"
+    },
+    "default_limit": 4194304,
+    "default_outcome": "unknown",
+    "default_findings": [
+      [
+        "budget",
+        "unknown",
+        "evidence.page_limit"
+      ]
+    ],
+    "expanded_probe_limit": 67108864,
+    "expanded_outcome": "pass",
+    "expanded_findings": [],
+    "total_bytes": 8903408,
+    "total_scanned": 44,
+    "bytes_by_method": {
+      "record": 440591,
+      "value": 7877486,
+      "_member": 120344,
+      "verify_artifact": 464987
+    },
+    "bodies": [
+      {
+        "accepted_id": "d99d0e63f46720a2ee56b2da860cc35bed7eeb87dda208edd236f58e6444f60c",
+        "kind": "data.product_candidate",
+        "decoded_bytes": 215444
+      },
+      {
+        "accepted_id": "a4e98723fd1dbc7780324296f2b305c9d923bf9f7eca9858ce30d7ce9acd3952",
+        "kind": "data.source_dataset",
+        "decoded_bytes": 2172408
+      },
+      {
+        "accepted_id": "771cbda1f7dc8d4474cc0bc0d0e3adcc644f3417a7ce4c4d208c3a3f5275ee29",
+        "kind": "data.encoded_product",
+        "decoded_bytes": 1131714
+      },
+      {
+        "accepted_id": "c6e53ced243141cbe833dbd0ac23962adb62d32926e5ddee835fc9cf625c3bc3",
+        "kind": "data.view",
+        "decoded_bytes": 4357920
+      }
+    ],
+    "events": [
+      {
+        "method": "record",
+        "line": 60,
+        "bytes": 11334,
+        "scanned": 1,
+        "before": 0
+      },
+      {
+        "method": "value",
+        "line": 75,
+        "bytes": 215444,
+        "scanned": 0,
+        "before": 11334
+      },
+      {
+        "method": "record",
+        "line": 60,
+        "bytes": 9202,
+        "scanned": 1,
+        "before": 226778
+      },
+      {
+        "method": "value",
+        "line": 75,
+        "bytes": 2172408,
+        "scanned": 0,
+        "before": 235980
+      },
+      {
+        "method": "_member",
+        "line": 73,
+        "bytes": 8329,
+        "scanned": 1,
+        "before": 2408388
+      },
+      {
+        "method": "_member",
+        "line": 93,
+        "bytes": 112015,
+        "scanned": 39,
+        "before": 2416717
+      },
+      {
+        "method": "record",
+        "line": 60,
+        "bytes": 211093,
+        "scanned": 1,
+        "before": 2528732
+      },
+      {
+        "method": "value",
+        "line": 75,
+        "bytes": 1131714,
+        "scanned": 0,
+        "before": 2739825
+      },
+      {
+        "method": "record",
+        "line": 60,
+        "bytes": 208962,
+        "scanned": 1,
+        "before": 3871539
+      },
+      {
+        "method": "value",
+        "line": 75,
+        "bytes": 4357920,
+        "scanned": 0,
+        "before": 4080501
+      },
+      {
+        "method": "verify_artifact",
+        "line": 162,
+        "bytes": 464987,
+        "scanned": 0,
+        "before": 8438421
+      }
+    ],
+    "profile": "/tmp/wave-v-domain-budget-inputs/fresh-kep2/profile",
+    "artifacts": "/tmp/wave-v-domain-budget-inputs/fresh-kep2/artifacts"
+  },
+  {
+    "product_id": "rosstat.kep2.monthly",
+    "format": "xlsx",
+    "catalog_identity": "16c3f3f843946921ffb9b605bf724de7d6daed500799f9d69700effb532afeb4",
+    "candidate_ref": {
+      "stream_id": "c55f58a3d0e641588930ecaadafddc67",
+      "accepted_value_id": "cb0b673404e2f34e0866bbd5d29f682952e9c7825138c83d040efd166455a703",
+      "value_identity": "c40bb2e6dc606de993dbee82baff0e60c531a9fac40c5a3234ffc5493fec0804"
+    },
+    "default_limit": 4194304,
+    "default_outcome": "unknown",
+    "default_findings": [
+      [
+        "budget",
+        "unknown",
+        "evidence.page_limit"
+      ]
+    ],
+    "expanded_probe_limit": 67108864,
+    "expanded_outcome": "pass",
+    "expanded_findings": [],
+    "total_bytes": 7670798,
+    "total_scanned": 44,
+    "bytes_by_method": {
+      "record": 440596,
+      "value": 7055921,
+      "_member": 120344,
+      "verify_artifact": 53937
+    },
+    "bodies": [
+      {
+        "accepted_id": "cb0b673404e2f34e0866bbd5d29f682952e9c7825138c83d040efd166455a703",
+        "kind": "data.product_candidate",
+        "decoded_bytes": 215715
+      },
+      {
+        "accepted_id": "a4e98723fd1dbc7780324296f2b305c9d923bf9f7eca9858ce30d7ce9acd3952",
+        "kind": "data.source_dataset",
+        "decoded_bytes": 2172408
+      },
+      {
+        "accepted_id": "4b8a3683b0f1e310e2a4ad42c217e6286484f70a91c605513c5dfcec325ef473",
+        "kind": "data.encoded_product",
+        "decoded_bytes": 309878
+      },
+      {
+        "accepted_id": "d95ed899fbfff02c4ce82c9fcf24bf422b5a00f555187eb8d546831562bf673c",
+        "kind": "data.view",
+        "decoded_bytes": 4357920
+      }
+    ],
+    "events": [
+      {
+        "method": "record",
+        "line": 60,
+        "bytes": 11339,
+        "scanned": 1,
+        "before": 0
+      },
+      {
+        "method": "value",
+        "line": 75,
+        "bytes": 215715,
+        "scanned": 0,
+        "before": 11339
+      },
+      {
+        "method": "record",
+        "line": 60,
+        "bytes": 9202,
+        "scanned": 1,
+        "before": 227054
+      },
+      {
+        "method": "value",
+        "line": 75,
+        "bytes": 2172408,
+        "scanned": 0,
+        "before": 236256
+      },
+      {
+        "method": "_member",
+        "line": 73,
+        "bytes": 8329,
+        "scanned": 1,
+        "before": 2408664
+      },
+      {
+        "method": "_member",
+        "line": 93,
+        "bytes": 112015,
+        "scanned": 39,
+        "before": 2416993
+      },
+      {
+        "method": "record",
+        "line": 60,
+        "bytes": 211093,
+        "scanned": 1,
+        "before": 2529008
+      },
+      {
+        "method": "value",
+        "line": 75,
+        "bytes": 309878,
+        "scanned": 0,
+        "before": 2740101
+      },
+      {
+        "method": "record",
+        "line": 60,
+        "bytes": 208962,
+        "scanned": 1,
+        "before": 3049979
+      },
+      {
+        "method": "value",
+        "line": 75,
+        "bytes": 4357920,
+        "scanned": 0,
+        "before": 3258941
+      },
+      {
+        "method": "verify_artifact",
+        "line": 162,
+        "bytes": 53937,
+        "scanned": 0,
+        "before": 7616861
+      }
+    ],
+    "profile": "/tmp/wave-v-domain-budget-inputs/fresh-kep2/profile",
+    "artifacts": "/tmp/wave-v-domain-budget-inputs/fresh-kep2/artifacts"
+  }
+]

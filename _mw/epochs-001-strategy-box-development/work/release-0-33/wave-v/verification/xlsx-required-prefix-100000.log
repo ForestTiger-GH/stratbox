@@ -1,0 +1,1 @@
+{"end_to_end_ms": 130543.09247499623, "outcome": "completed", "rss_peak_bytes": 434913280, "source_unchanged": true, "status": "passed", "validation_issues": [], "xlsx_numeric_readback": {"all_selected_cells_equal": true, "cells": 400000, "rows": 100000}}

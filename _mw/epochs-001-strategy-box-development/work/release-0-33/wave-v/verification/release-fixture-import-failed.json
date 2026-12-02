@@ -1,0 +1,54 @@
+{
+  "started_at": "2026-12-02T01:13:36.954318+00:00",
+  "steps": [
+    {
+      "name": "check_release_integrity",
+      "exit_code": 0
+    },
+    {
+      "name": "check_internal_imports",
+      "exit_code": 0
+    },
+    {
+      "name": "check_readme_links",
+      "exit_code": 0
+    },
+    {
+      "name": "check_pinned_source_links",
+      "exit_code": 0
+    },
+    {
+      "name": "build",
+      "exit_code": 0
+    },
+    {
+      "name": "archive:stratbox-0.33.0-py3-none-any.whl",
+      "exit_code": 0
+    },
+    {
+      "name": "archive:stratbox-0.33.0.tar.gz",
+      "exit_code": 0
+    },
+    {
+      "name": "install",
+      "exit_code": 0
+    },
+    {
+      "name": "installed_metadata",
+      "exit_code": 0
+    },
+    {
+      "name": "zip_metadata",
+      "exit_code": 0
+    },
+    {
+      "name": "installed_contract_smoke",
+      "exit_code": 1
+    }
+  ],
+  "result": "failed",
+  "source_build_identity": "stratbox:0.33.0:5c79ef139e593e52e2be1aca17a16d9f707d8f5d530e82876626fc6730e2a1b2",
+  "source_commit": "f2a8c2714eb5299df2e1b9c5880218d8e566865a",
+  "error": "installed_contract_smoke failed",
+  "finished_at": "2026-12-02T01:14:16.928604+00:00"
+}

@@ -1,0 +1,389 @@
+Frozen source 34b08f1912e6cebcd765c007eee6cdfd5073b6741cd16f9765765ca79bc2c559 collected 3541
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+.....................................................F.................. [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+.............................................................s.......... [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+...............................................................F........ [ 50%]
+........................................................................ [ 52%]
+.........................ss............................................. [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+.......................................................ss............... [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+...........................F............................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+................................F.....ss................................ [ 75%]
+........................................................................ [ 77%]
+...........................................................F............ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+...........F..FF...F.................................................... [ 99%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+_ test_live_retained_output_fails_new_admission_promptly_then_close_releases_capacity _
+[gw0] linux -- Python 3.12.14 /workspace/scratch/aa1669862b46/venv/bin/python
+
+    def test_live_retained_output_fails_new_admission_promptly_then_close_releases_capacity():
+        work = command("bytes_result", settings={"size": 600}, outputs={"value": PortContract("bytes", bytes)})
+        task = plan((CommandTask("bytes", work, {"value": 1}),))
+        # The limit includes the private input and both physical/logical output
+        # containers as well as retained bytes. One result fits; overlapping live
+        # ownership of a second independent 600-byte result does not.
+        with ExecutionService(settings=ExecutionSettings(max_workers=1, max_retained_bytes=1800)) as service:
+            first = service.run(task, timeout=2)
+>           assert first.outcome == "succeeded", first.diagnostics
+E           AssertionError: (Diagnostic(code='value.retention_capacity_exhausted', location=DiagnosticLocation(action_id='command.test.bytes_resul...by its cause reference.', diagnostic_id='2ec83a963d5a4e3d9bba0bbb49b88474', safe_cause=None, omitted_context_fields=0))
+E           assert 'failed' == 'succeeded'
+E             
+E             - succeeded
+E             + failed
+
+tests/core_target/test_scheduling.py:350: AssertionError
+__ test_live_result_capacity_cannot_be_reused_before_the_actual_owner_closes ___
+[gw3] linux -- Python 3.12.14 /workspace/scratch/aa1669862b46/venv/bin/python
+
+    def test_live_result_capacity_cannot_be_reused_before_the_actual_owner_closes():
+        settings=ExecutionSettings(max_workers=1,max_retained_bytes=2048)
+        task=CommandTask('blob',command('blob',inputs={'size':PortContract('size',int)},outputs={'value':PortContract('bytes',bytes)}),{'size':1024})
+        with ExecutionService(settings=settings) as service:
+            first=service.run(plan((task,)))
+>           assert first.outcome=='succeeded',first.diagnostics
+E           AssertionError: (Diagnostic(code='value.retention_capacity_exhausted', location=DiagnosticLocation(action_id='command.test.blob', run_...by its cause reference.', diagnostic_id='39d73435473d4e7dad7fa392e7e77158', safe_cause=None, omitted_context_fields=0))
+E           assert 'failed' == 'succeeded'
+E             
+E             - succeeded
+E             + failed
+
+tests/core_target/test_value_lifecycle.py:184: AssertionError
+_ test_all_domain_records_and_every_binding_have_explicit_lifecycle_dispositions _
+[gw1] linux -- Python 3.12.14 /workspace/scratch/aa1669862b46/venv/bin/python
+
+    def test_all_domain_records_and_every_binding_have_explicit_lifecycle_dispositions():
+        catalog = load_domains()
+        counts = [0, 0, 0, 0]
+        for domain in catalog.domains.values():
+            for index, records in enumerate((domain.series, domain.calculations, domain.products)):
+                counts[index] += len(records)
+                for record in records.values():
+                    assert record.lifecycle.target_id == record.id
+                    assert record.lifecycle.measurement and record.lifecycle.scientific_scope
+                    assert record.lifecycle.limitations
+                    for spec in record.commands.values():
+                        counts[3] += 1
+                        for ref in spec.semantic_rules:
+                            assert domain.rules[ref.rule_id].ref == ref
+                            assert spec.method.locator in domain.rules[ref.rule_id].producer_ids
+                    for ref in record.lifecycle.qualification_rules:
+                        assert domain.rules[ref.rule_id].ref == ref
+            rows = lifecycle_rows(domain)
+            assert len(rows) == len(domain.series) + len(domain.calculations) + len(domain.products) + len(domain.common.get('publications', {}))
+            for record in domain.common.get('publications', {}).values():
+                counts[3] += len(record.commands)
+                for spec in record.commands.values():
+                    for ref in spec.semantic_rules:
+                        assert domain.rules[ref.rule_id].ref == ref
+>       assert counts == [89, 20, 12, 962]
+E       assert [89, 20, 11, 961] == [89, 20, 12, 962]
+E         
+E         At index 2 diff: 11 != 12
+E         Use -v to get more diff
+
+tests/unit/domains/test_lifecycle_passports.py:36: AssertionError
+_______ test_cascade_keeps_independent_targets_issues_and_logical_scopes _______
+[gw3] linux -- Python 3.12.14 /workspace/scratch/aa1669862b46/venv/bin/python
+
+    def test_cascade_keeps_independent_targets_issues_and_logical_scopes():
+        members = tuple(InvocationRequest('scenario.series.refresh',
+            {'material': material(day), 'issue': day.isoformat()}, target='fns.sme')
+            for day in (date(2026, 10, 10), date(2026, 11, 10)))
+        with StrategyBox() as box:
+            result = box.invoke('cascade.sources.refresh', inputs={'members': members}, timeout=10)
+>           assert result.outcome == 'succeeded', result.diagnostics
+E           AssertionError: (Diagnostic(code='acceptance.required_obligation_failed', location=DiagnosticLocation(action_id='operation.series.extr...ception_type='ExecutionFailure', origin='stratbox.core.execution.acceptance.scopes:assess'), omitted_context_fields=0))
+E           assert 'cancelled' == 'succeeded'
+E             
+E             - succeeded
+E             + cancelled
+
+tests/integration/standard_routes/test_source_lifecycle.py:63: AssertionError
+_ test_immutable_reference_verification_binds_scope_exact_bytes_and_read_limit _
+[gw2] linux -- Python 3.12.14 /workspace/scratch/aa1669862b46/venv/bin/python
+
+    def test_immutable_reference_verification_binds_scope_exact_bytes_and_read_limit():
+        store = Store()
+        provider = LifecycleProvider(None, providers={'filestore': store})
+        ref = reference(store)
+>       assert provider.available(ref, max_bytes=5) == {'status': 'available', 'bytes_used': 4}
+E       AssertionError: assert {'status': 'a...589', size=4)} == {'status': 'a...ytes_used': 4}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'observed_identity': ByteIdentity(sha256='88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589',
+E                                            size=4)}
+E         Use -v to get more diff
+
+tests/unit/shared/qualifications/test_verified_availability.py:43: AssertionError
+_ test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[fns.1yur.regional] _
+[gw0] linux -- Python 3.12.14 /workspace/scratch/aa1669862b46/venv/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-99/popen-gw0/test_all_baseline_products_hav7')
+record_property = <function record_property.<locals>.append_property at 0x7fc0885c9f80>
+baseline_id = 'fns.1yur.regional', product_id = 'fns.1yur.regional'
+format = 'csv'
+
+    @pytest.mark.parametrize('baseline_id,product_id,format', BASELINE_PRODUCT_PROFILES,
+        ids=[item[0] for item in BASELINE_PRODUCT_PROFILES])
+    def test_all_baseline_products_have_real_managed_entrances_with_explicit_limits(
+            tmp_path, record_property, baseline_id, product_id, format):
+        with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'artifacts',
+                providers={'http': FixtureHTTP()}) as local:
+            box = local.box
+            contents = domain_content(box, product_id)
+            selection = 'controlled-selected-source'
+            if product_id == 'cbr.industries.workbook':
+                # The workbook promises one selected industry. The complete native
+                # publisher table remains available through its exact parent ref.
+                source = contents['content']
+                record_property('source_decoded_bytes', local.journal.value_size(source.accepted_use('dataset')))
+                selection = 'agriculture_hunting_forestry'
+                selected = box.invoke('command.observations.select',
+                    target='cbr.corporate_lending.debt_0105a', inputs={
+                        'dataset': box.evidence.bind(source.accepted_use('dataset')),
+                        'query': ObservationQuery(metrics=(selection,), max_items=20000)})
+                assert selected.outcome == 'succeeded', selected.diagnostics
+                assert len(source.output('dataset').rows) == 14976
+                assert len(selected.output('dataset').rows) == 576
+                assert selected.output('dataset').native is None
+                record_property('selected_decoded_bytes', local.journal.value_size(selected.accepted_use('dataset')))
+                contents = {'content': selected}
+            requirements, profile = requirements_for(box, product_id, format, selection=selection)
+            record_property('max_proof_bytes', requirements.limits.max_proof_bytes)
+            members = form_members(box, product_id, requirements, profile, contents)
+            if product_id == 'cbr.industries.workbook':
+                assert requirements.limits.max_proof_bytes == 32 * 1024**2
+                default_limit = replace(requirements, limits=replace(requirements.limits,
+                    max_proof_bytes=4 * 1024**2))
+                _, limited = qualify(box, default_limit, members)
+                limited_assessment = limited.output('assessment')
+                assert limited_assessment.outcome == 'unknown' and not limited_assessment.complete
+                assert any(finding.code == 'evidence.page_limit' for finding in limited_assessment.findings)
+                assert not box.products.editions().records
+            assembled, assessed = qualify(box, requirements, members)
+            assessment = assessed.output('assessment')
+            assert assembled.output('candidate').coverage.status == 'complete'
+            expected = 'fail' if product_id == 'cbr.sors.workbook' else 'pass'
+>           assert assessment.outcome == expected, (baseline_id, assessment.findings,
+                tuple((role, result.output('dataset').assessment) for role, result in contents.items()))
+E           AssertionError: ('fns.1yur.regional', (QualificationFinding(dimension='budget', outcome='unknown', code='evidence.page_limit'),), (('c...'c12_1140', 'c12_1141', 'c12_1142', 'c12_1143', 'c12_1144', 'c12_1200'), qualifications=frozenset(), coverage=None)),))
+E           assert 'unknown' == 'pass'
+E             
+E             - pass
+E             + unknown
+
+tests/integration/standard_routes/test_product_domains.py:103: AssertionError
+_ test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[rosstat.kep2.monthly] _
+[gw0] linux -- Python 3.12.14 /workspace/scratch/aa1669862b46/venv/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-99/popen-gw0/test_all_baseline_products_hav10')
+record_property = <function record_property.<locals>.append_property at 0x7fc08815e700>
+baseline_id = 'rosstat.kep2.monthly', product_id = 'rosstat.kep2.monthly'
+format = 'csv'
+
+    @pytest.mark.parametrize('baseline_id,product_id,format', BASELINE_PRODUCT_PROFILES,
+        ids=[item[0] for item in BASELINE_PRODUCT_PROFILES])
+    def test_all_baseline_products_have_real_managed_entrances_with_explicit_limits(
+            tmp_path, record_property, baseline_id, product_id, format):
+        with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'artifacts',
+                providers={'http': FixtureHTTP()}) as local:
+            box = local.box
+            contents = domain_content(box, product_id)
+            selection = 'controlled-selected-source'
+            if product_id == 'cbr.industries.workbook':
+                # The workbook promises one selected industry. The complete native
+                # publisher table remains available through its exact parent ref.
+                source = contents['content']
+                record_property('source_decoded_bytes', local.journal.value_size(source.accepted_use('dataset')))
+                selection = 'agriculture_hunting_forestry'
+                selected = box.invoke('command.observations.select',
+                    target='cbr.corporate_lending.debt_0105a', inputs={
+                        'dataset': box.evidence.bind(source.accepted_use('dataset')),
+                        'query': ObservationQuery(metrics=(selection,), max_items=20000)})
+                assert selected.outcome == 'succeeded', selected.diagnostics
+                assert len(source.output('dataset').rows) == 14976
+                assert len(selected.output('dataset').rows) == 576
+                assert selected.output('dataset').native is None
+                record_property('selected_decoded_bytes', local.journal.value_size(selected.accepted_use('dataset')))
+                contents = {'content': selected}
+            requirements, profile = requirements_for(box, product_id, format, selection=selection)
+            record_property('max_proof_bytes', requirements.limits.max_proof_bytes)
+            members = form_members(box, product_id, requirements, profile, contents)
+            if product_id == 'cbr.industries.workbook':
+                assert requirements.limits.max_proof_bytes == 32 * 1024**2
+                default_limit = replace(requirements, limits=replace(requirements.limits,
+                    max_proof_bytes=4 * 1024**2))
+                _, limited = qualify(box, default_limit, members)
+                limited_assessment = limited.output('assessment')
+                assert limited_assessment.outcome == 'unknown' and not limited_assessment.complete
+                assert any(finding.code == 'evidence.page_limit' for finding in limited_assessment.findings)
+                assert not box.products.editions().records
+            assembled, assessed = qualify(box, requirements, members)
+            assessment = assessed.output('assessment')
+            assert assembled.output('candidate').coverage.status == 'complete'
+            expected = 'fail' if product_id == 'cbr.sors.workbook' else 'pass'
+>           assert assessment.outcome == expected, (baseline_id, assessment.findings,
+                tuple((role, result.output('dataset').assessment) for role, result in contents.items()))
+E           AssertionError: ('rosstat.kep2.monthly', (QualificationFinding(dimension='budget', outcome='unknown', code='evidence.page_limit'),), (... expected=(), observed=(), qualifications=frozenset({'source_native_geography', 'reported_values'}), coverage=None)),))
+E           assert 'unknown' == 'pass'
+E             
+E             - pass
+E             + unknown
+
+tests/integration/standard_routes/test_product_domains.py:103: AssertionError
+_ test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[rosstat.kep2.monthly.xlsx] _
+[gw0] linux -- Python 3.12.14 /workspace/scratch/aa1669862b46/venv/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-99/popen-gw0/test_all_baseline_products_hav11')
+record_property = <function record_property.<locals>.append_property at 0x7fc086630f40>
+baseline_id = 'rosstat.kep2.monthly.xlsx', product_id = 'rosstat.kep2.monthly'
+format = 'xlsx'
+
+    @pytest.mark.parametrize('baseline_id,product_id,format', BASELINE_PRODUCT_PROFILES,
+        ids=[item[0] for item in BASELINE_PRODUCT_PROFILES])
+    def test_all_baseline_products_have_real_managed_entrances_with_explicit_limits(
+            tmp_path, record_property, baseline_id, product_id, format):
+        with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'artifacts',
+                providers={'http': FixtureHTTP()}) as local:
+            box = local.box
+            contents = domain_content(box, product_id)
+            selection = 'controlled-selected-source'
+            if product_id == 'cbr.industries.workbook':
+                # The workbook promises one selected industry. The complete native
+                # publisher table remains available through its exact parent ref.
+                source = contents['content']
+                record_property('source_decoded_bytes', local.journal.value_size(source.accepted_use('dataset')))
+                selection = 'agriculture_hunting_forestry'
+                selected = box.invoke('command.observations.select',
+                    target='cbr.corporate_lending.debt_0105a', inputs={
+                        'dataset': box.evidence.bind(source.accepted_use('dataset')),
+                        'query': ObservationQuery(metrics=(selection,), max_items=20000)})
+                assert selected.outcome == 'succeeded', selected.diagnostics
+                assert len(source.output('dataset').rows) == 14976
+                assert len(selected.output('dataset').rows) == 576
+                assert selected.output('dataset').native is None
+                record_property('selected_decoded_bytes', local.journal.value_size(selected.accepted_use('dataset')))
+                contents = {'content': selected}
+            requirements, profile = requirements_for(box, product_id, format, selection=selection)
+            record_property('max_proof_bytes', requirements.limits.max_proof_bytes)
+            members = form_members(box, product_id, requirements, profile, contents)
+            if product_id == 'cbr.industries.workbook':
+                assert requirements.limits.max_proof_bytes == 32 * 1024**2
+                default_limit = replace(requirements, limits=replace(requirements.limits,
+                    max_proof_bytes=4 * 1024**2))
+                _, limited = qualify(box, default_limit, members)
+                limited_assessment = limited.output('assessment')
+                assert limited_assessment.outcome == 'unknown' and not limited_assessment.complete
+                assert any(finding.code == 'evidence.page_limit' for finding in limited_assessment.findings)
+                assert not box.products.editions().records
+            assembled, assessed = qualify(box, requirements, members)
+            assessment = assessed.output('assessment')
+            assert assembled.output('candidate').coverage.status == 'complete'
+            expected = 'fail' if product_id == 'cbr.sors.workbook' else 'pass'
+>           assert assessment.outcome == expected, (baseline_id, assessment.findings,
+                tuple((role, result.output('dataset').assessment) for role, result in contents.items()))
+E           AssertionError: ('rosstat.kep2.monthly.xlsx', (QualificationFinding(dimension='budget', outcome='unknown', code='evidence.page_limit')... expected=(), observed=(), qualifications=frozenset({'source_native_geography', 'reported_values'}), coverage=None)),))
+E           assert 'unknown' == 'pass'
+E             
+E             - pass
+E             + unknown
+
+tests/integration/standard_routes/test_product_domains.py:103: AssertionError
+_ test_one_kep2_content_proof_supports_two_profiles_and_a_required_profile_cannot_be_substituted _
+[gw0] linux -- Python 3.12.14 /workspace/scratch/aa1669862b46/venv/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-99/popen-gw0/test_one_kep2_content_proof_su0')
+
+    def test_one_kep2_content_proof_supports_two_profiles_and_a_required_profile_cannot_be_substituted(tmp_path):
+        with StrategyBox(providers={'filestore': LocalFileStore(tmp_path), 'http': FixtureHTTP()}) as box:
+            product_id = 'rosstat.kep2.monthly'
+            contents = domain_content(box, product_id)
+            csv_requirements, csv_profile = requirements_for(box, product_id, 'csv')
+            xlsx_requirements, xlsx_profile = requirements_for(box, product_id, 'xlsx')
+            csv_members = form_members(box, product_id, csv_requirements, csv_profile, contents)
+            xlsx_members = form_members(box, product_id, xlsx_requirements, xlsx_profile, contents)
+            assert csv_members[0].content == xlsx_members[0].content
+            assert csv_members[0].artifact.byte_identity != xlsx_members[0].artifact.byte_identity
+            assert csv_members[0].artifact.profile_identity != xlsx_members[0].artifact.profile_identity
+            _, qualified = qualify(box, xlsx_requirements, xlsx_members)
+>           assert qualified.output('assessment').outcome == 'pass'
+E           AssertionError: assert 'unknown' == 'pass'
+E             
+E             - pass
+E             + unknown
+
+tests/integration/standard_routes/test_product_domains.py:177: AssertionError
+=============================== warnings summary ===============================
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/unit/shared/test_bank_names.py::test_bank_registry_preserves_expected_columns_and_four_inputs
+tests/unit/shared/test_bank_names.py::test_bank_registry_preserves_expected_columns_and_four_inputs
+tests/unit/shared/test_bank_names.py::test_registered_bank_entity_is_distinct_from_display_name_policy
+tests/unit/shared/test_bank_names.py::test_registered_bank_entity_is_distinct_from_display_name_policy
+tests/unit/shared/test_bank_names.py::test_registered_bank_entity_is_distinct_from_display_name_policy
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+    warn("Workbook contains no default style, apply openpyxl's default")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/core_target/test_scheduling.py::test_live_retained_output_fails_new_admission_promptly_then_close_releases_capacity
+FAILED tests/core_target/test_value_lifecycle.py::test_live_result_capacity_cannot_be_reused_before_the_actual_owner_closes
+FAILED tests/unit/domains/test_lifecycle_passports.py::test_all_domain_records_and_every_binding_have_explicit_lifecycle_dispositions
+FAILED tests/integration/standard_routes/test_source_lifecycle.py::test_cascade_keeps_independent_targets_issues_and_logical_scopes
+FAILED tests/unit/shared/qualifications/test_verified_availability.py::test_immutable_reference_verification_binds_scope_exact_bytes_and_read_limit
+FAILED tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[fns.1yur.regional]
+FAILED tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[rosstat.kep2.monthly]
+FAILED tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[rosstat.kep2.monthly.xlsx]
+FAILED tests/integration/standard_routes/test_product_domains.py::test_one_kep2_content_proof_supports_two_profiles_and_a_required_profile_cannot_be_substituted
+9 failed, 3525 passed, 7 skipped, 10 warnings in 1516.02s (0:25:16)
+{"status": "failed", "returncode": 1, "source_before_sha256": "34b08f1912e6cebcd765c007eee6cdfd5073b6741cd16f9765765ca79bc2c559", "source_after_sha256": "34b08f1912e6cebcd765c007eee6cdfd5073b6741cd16f9765765ca79bc2c559", "harness_before_sha256": "7329f7251d734b0b0073993cb13627bfbd8f3af71274cc0ffbbe8e5e1aaf05f6", "harness_after_sha256": "7329f7251d734b0b0073993cb13627bfbd8f3af71274cc0ffbbe8e5e1aaf05f6"}

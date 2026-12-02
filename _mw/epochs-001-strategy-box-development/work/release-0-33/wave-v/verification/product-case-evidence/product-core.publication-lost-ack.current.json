@@ -1,0 +1,346 @@
+{
+  "actual_sample_counts": {
+    "measured": 5,
+    "warmup": 1
+  },
+  "all_declared_workers_completed": true,
+  "allocation_tracking": false,
+  "baseline_inventory_artifact": null,
+  "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "capture_integrity_status": "passed",
+  "case": {
+    "criterion": "PL-B10",
+    "editions": 1,
+    "format": "csv",
+    "kind": "publication_reconcile",
+    "members": 1,
+    "name": "publication-lost-ack",
+    "rows": 8,
+    "samples": 5,
+    "sampling_reason": "Key finite route: one warmup and five fresh-process measured samples.",
+    "source_uses": 1,
+    "timeout": 600,
+    "warmups": 1
+  },
+  "criterion": "PL-B10",
+  "derived_at": "2026-12-02T03:35:37.034960+00:00",
+  "environment": {
+    "cpu_count": 9,
+    "packages": {
+      "XlsxWriter": "3.2.9",
+      "highspy": "1.16.0",
+      "numpy": "2.3.5",
+      "openpyxl": "3.1.5",
+      "pandas": "2.2.3"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "evidence_gaps": [],
+  "freeze_artifact": {
+    "bytes": 1852,
+    "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/source-freeze.json",
+    "sha256": "f1f4ae113eda8a8e26276d9cbb9211e4a573d07d56e1cd5b2093634fc8777ef3"
+  },
+  "harness_sources": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "literal_matrix_status": "measured",
+  "matrix_artifact": {
+    "bytes": 2860339,
+    "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.json",
+    "sha256": "0531c3e7c32dd9d24c24730ecd45d4bb652a3b6060da767305d56358a8d4f8b5"
+  },
+  "measured_metrics_by_literal_outcome": {
+    "completed": {
+      "cpu_seconds": {
+        "count": 5,
+        "max": 4.478815,
+        "median": 4.349658,
+        "min": 4.246384000000001,
+        "values": [
+          4.478815,
+          4.279033,
+          4.349658,
+          4.389447,
+          4.246384000000001
+        ]
+      },
+      "end_to_end_ms": {
+        "count": 5,
+        "max": 4491.150422996725,
+        "median": 4370.750633999705,
+        "min": 4285.072578000836,
+        "values": [
+          4491.150422996725,
+          4309.046428999864,
+          4370.750633999705,
+          4392.803321999963,
+          4285.072578000836
+        ]
+      },
+      "file_stream_write_bytes": {
+        "count": 5,
+        "max": 245,
+        "median": 245,
+        "min": 245,
+        "values": [
+          245,
+          245,
+          245,
+          245,
+          245
+        ]
+      },
+      "ledger_database_bytes": {
+        "count": 5,
+        "max": 262144,
+        "median": 262144,
+        "min": 262144,
+        "values": [
+          262144,
+          262144,
+          262144,
+          262144,
+          262144
+        ]
+      },
+      "ledger_wal_bytes": {
+        "count": 5,
+        "max": 2818112,
+        "median": 2809872,
+        "min": 2805752,
+        "values": [
+          2809872,
+          2809872,
+          2818112,
+          2805752,
+          2813992
+        ]
+      },
+      "pipeline_ms": {
+        "count": 5,
+        "max": 871.3636829997995,
+        "median": 812.6918070120155,
+        "min": 792.0876999996835,
+        "values": [
+          867.0871879949118,
+          803.2256660153507,
+          792.0876999996835,
+          871.3636829997995,
+          812.6918070120155
+        ]
+      },
+      "profile_physical_bytes": {
+        "count": 5,
+        "max": 3798565,
+        "median": 3790325,
+        "min": 3786205,
+        "values": [
+          3790325,
+          3790325,
+          3798565,
+          3786205,
+          3794445
+        ]
+      },
+      "proof_object_bytes": {
+        "count": 5,
+        "max": 294468,
+        "median": 294468,
+        "min": 294468,
+        "values": [
+          294468,
+          294468,
+          294468,
+          294468,
+          294468
+        ]
+      },
+      "python_peak_bytes": null,
+      "rss_peak_bytes": {
+        "count": 5,
+        "max": 70541312,
+        "median": 70311936,
+        "min": 70234112,
+        "values": [
+          70311936,
+          70410240,
+          70234112,
+          70541312,
+          70287360
+        ]
+      },
+      "verified_file_read_bytes": {
+        "count": 5,
+        "max": 0,
+        "median": 0,
+        "min": 0,
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "measurement_status": "passed",
+  "native_outcomes_all_workers": {
+    "completed": 6
+  },
+  "native_outcomes_measured": {
+    "completed": 5
+  },
+  "native_samples": [
+    {
+      "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+      "bytes": 33950,
+      "error": null,
+      "exit_code": 0,
+      "finished_at": "2026-12-02T02:39:23.261966+00:00",
+      "guarantees": {
+        "canonical_transitions": 1,
+        "settled_without_second_commit": true
+      },
+      "outcome": "completed",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.samples/publication-lost-ack.current.warmup.0.json",
+      "producer": "worker_report",
+      "refusal": null,
+      "refusal_scope": null,
+      "role": "warmup",
+      "sample_index": 0,
+      "sha256": "8f5fffe8f2649b12af48404da02bc3a7543b2034f0e3f7bf5aa69f5c77224110",
+      "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "started_at": "2026-12-02T02:39:18.742982+00:00"
+    },
+    {
+      "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+      "bytes": 33939,
+      "error": null,
+      "exit_code": 0,
+      "finished_at": "2026-12-02T02:39:28.239891+00:00",
+      "guarantees": {
+        "canonical_transitions": 1,
+        "settled_without_second_commit": true
+      },
+      "outcome": "completed",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.samples/publication-lost-ack.current.measured.0.json",
+      "producer": "worker_report",
+      "refusal": null,
+      "refusal_scope": null,
+      "role": "measured",
+      "sample_index": 0,
+      "sha256": "93f197c470d1dc84c7080e74375ce955caf7ea8583c04d72237a4e2c56e43a51",
+      "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "started_at": "2026-12-02T02:39:23.635457+00:00"
+    },
+    {
+      "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+      "bytes": 33943,
+      "error": null,
+      "exit_code": 0,
+      "finished_at": "2026-12-02T02:39:32.947906+00:00",
+      "guarantees": {
+        "canonical_transitions": 1,
+        "settled_without_second_commit": true
+      },
+      "outcome": "completed",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.samples/publication-lost-ack.current.measured.1.json",
+      "producer": "worker_report",
+      "refusal": null,
+      "refusal_scope": null,
+      "role": "measured",
+      "sample_index": 1,
+      "sha256": "ef2becebd71bbc438615bddbe091c4eb59f3b86a8da60475681523d7ecd53736",
+      "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "started_at": "2026-12-02T02:39:28.510750+00:00"
+    },
+    {
+      "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+      "bytes": 33930,
+      "error": null,
+      "exit_code": 0,
+      "finished_at": "2026-12-02T02:39:37.730603+00:00",
+      "guarantees": {
+        "canonical_transitions": 1,
+        "settled_without_second_commit": true
+      },
+      "outcome": "completed",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.samples/publication-lost-ack.current.measured.2.json",
+      "producer": "worker_report",
+      "refusal": null,
+      "refusal_scope": null,
+      "role": "measured",
+      "sample_index": 2,
+      "sha256": "67eb50bba047982954501dcc0f62f76c733871db0254dc8eb8e07048dded5743",
+      "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "started_at": "2026-12-02T02:39:33.251482+00:00"
+    },
+    {
+      "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+      "bytes": 33942,
+      "error": null,
+      "exit_code": 0,
+      "finished_at": "2026-12-02T02:39:42.616979+00:00",
+      "guarantees": {
+        "canonical_transitions": 1,
+        "settled_without_second_commit": true
+      },
+      "outcome": "completed",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.samples/publication-lost-ack.current.measured.3.json",
+      "producer": "worker_report",
+      "refusal": null,
+      "refusal_scope": null,
+      "role": "measured",
+      "sample_index": 3,
+      "sha256": "97381ff3f98a33c6d98fd10cd8d67cc2a4e691dbaf1034d63b79087431cebed5",
+      "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "started_at": "2026-12-02T02:39:38.107604+00:00"
+    },
+    {
+      "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+      "bytes": 33935,
+      "error": null,
+      "exit_code": 0,
+      "finished_at": "2026-12-02T02:39:47.313373+00:00",
+      "guarantees": {
+        "canonical_transitions": 1,
+        "settled_without_second_commit": true
+      },
+      "outcome": "completed",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-core.samples/publication-lost-ack.current.measured.4.json",
+      "producer": "worker_report",
+      "refusal": null,
+      "refusal_scope": null,
+      "role": "measured",
+      "sample_index": 4,
+      "sha256": "42ab948003afa68564f4aa7ea618e24713ab792da08ae14f793420f5a0c082d6",
+      "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "started_at": "2026-12-02T02:39:42.912558+00:00"
+    }
+  ],
+  "open_cost_flags": [],
+  "qualification_status": "passed",
+  "schema": "stratbox.product-benchmark-case-evidence/1",
+  "scope": [
+    "Derived only from the referenced original native parent and worker reports.",
+    "Native outcomes are retained literally; refusal and timeout are not positive completion.",
+    "A parent-wide incomplete result does not replace a different case's observed result.",
+    "Passing this case establishes only the workload and limits declared by this case.",
+    "No release-owner cost decision, publisher certification or unmeasured scale is inferred."
+  ],
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "status": "passed",
+  "validation_issues": [],
+  "variant": "current"
+}

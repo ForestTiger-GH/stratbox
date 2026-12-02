@@ -1,0 +1,2773 @@
+{
+  "artifact_roles": {
+    "cost-review": {
+      "available": true,
+      "bytes": 5141,
+      "measurement_status": null,
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/cost-review.json",
+      "qualification_status": "incomplete",
+      "registered_in_current_decisions": true,
+      "sha256": "a3e164829429eb80880a25d91d59268306ee5fe9d19851dbbadecb24c9dfb553",
+      "source_field": "source_sha256"
+    },
+    "impact-depth-1000": {
+      "available": false,
+      "native_status": "not_captured_in_review_snapshot",
+      "path": "verification/impact-depth-1000.json",
+      "registered_in_current_decisions": true,
+      "source_field": "source_digest"
+    },
+    "impact-fanout-10000": {
+      "available": false,
+      "native_status": "not_captured_in_review_snapshot",
+      "path": "verification/impact-fanout-10000.json",
+      "registered_in_current_decisions": true,
+      "source_field": "source_digest"
+    },
+    "large-delivery-180s": {
+      "available": true,
+      "bytes": 111091,
+      "measurement_status": null,
+      "native_status": "incomplete",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/large-delivery.json",
+      "qualification_status": null,
+      "registered_in_current_decisions": true,
+      "sha256": "ec1b45098b61e5797d812f591450682891928a515644025e791e2426225f8ce4",
+      "source_field": "source_after_sha256"
+    },
+    "large-delivery-600s": {
+      "available": false,
+      "native_status": "not_captured_in_review_snapshot",
+      "path": "verification/large-delivery-600s.json",
+      "registered_in_current_decisions": false,
+      "source_field": "source_after_sha256"
+    },
+    "product-allocations": {
+      "available": true,
+      "bytes": 8603,
+      "measurement_status": null,
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-allocations.capture-integrity.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "4997ab29b99bd9886f5941340cedf9c4cd693eea45d1085b25a06d83c0e54ae4",
+      "source_field": "source_sha256"
+    },
+    "product-allocations.managed-member-1.current": {
+      "available": true,
+      "bytes": 11871,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-allocations.managed-member-1.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "074c91923c3086b003d840d476620925e616d712a0c1d78ba1b6f6b971c668b0",
+      "source_field": "source_sha256"
+    },
+    "product-core": {
+      "available": true,
+      "bytes": 81451,
+      "measurement_status": null,
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-core.capture-integrity.json",
+      "qualification_status": "incomplete",
+      "registered_in_current_decisions": true,
+      "sha256": "d1eacf94c4b55294ab7a3469fe6386e75afd42fbfb93fc1da4c714530a7463e5",
+      "source_field": "source_sha256"
+    },
+    "product-core.delivery-lost-ack-10.current": {
+      "available": true,
+      "bytes": 11690,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-core.delivery-lost-ack-10.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "90e1c9787c0b0d2e2829e2154dc338758b9ac8ee2d188ba718e888bb3dd94b1d",
+      "source_field": "source_sha256"
+    },
+    "product-core.delivery-members-10.current": {
+      "available": true,
+      "bytes": 11621,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-core.delivery-members-10.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "3cfb6226d1575adb5d1c73eb9ad5eb6ca25d7f18570a586f33c7b579d4316119",
+      "source_field": "source_sha256"
+    },
+    "product-core.history-editions-10.current": {
+      "available": true,
+      "bytes": 12177,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-core.history-editions-10.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "f648abd17e0c3d7c9145f8b92a47ea38a7be2c294e5f63bd818c0641ac000c33",
+      "source_field": "source_sha256"
+    },
+    "product-core.independent-slot-publish-race.current": {
+      "available": true,
+      "bytes": 11656,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-core.independent-slot-publish-race.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "cd703c3068d67f2d9c7f30e4eb6198a63e9ca4550f77e6890489f8aae7397eed",
+      "source_field": "source_sha256"
+    },
+    "product-core.managed-member-1.current": {
+      "available": true,
+      "bytes": 11569,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-core.managed-member-1.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "c7a4e57eaebb2317d796d6ec59bae38098d59616fb576af03850a7feade070d2",
+      "source_field": "source_sha256"
+    },
+    "product-core.managed-members-10.current": {
+      "available": true,
+      "bytes": 11555,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-core.managed-members-10.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "fda0828d0c0b70bbad39fa0c625a6e8303f9599350c73e15a28bfb750a75f4d5",
+      "source_field": "source_sha256"
+    },
+    "product-core.one-shot-small.baseline": {
+      "available": true,
+      "bytes": 12957,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+      "path": "verification/product-case-evidence/product-core.one-shot-small.baseline.json",
+      "qualification_status": "incomplete",
+      "registered_in_current_decisions": false,
+      "sha256": "0defb3fdbf09fa9b6037fc33a10407f081eafdcd9900a27e22e4fa5fc20fafd1",
+      "source_field": "source_sha256"
+    },
+    "product-core.one-shot-small.current": {
+      "available": true,
+      "bytes": 12665,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-core.one-shot-small.current.json",
+      "qualification_status": "incomplete",
+      "registered_in_current_decisions": true,
+      "sha256": "2b975ff1c28be076622c1b1b8851cdee1ed5e8dd79de2e73bffba4a769c04492",
+      "source_field": "source_sha256"
+    },
+    "product-core.publication-lost-ack.current": {
+      "available": true,
+      "bytes": 12116,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-core.publication-lost-ack.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "a60847e139ff846d2041832538a9ccccb82b1f2ee37a33a5bb9bbda5a5011d2f",
+      "source_field": "source_sha256"
+    },
+    "product-core.recovery-pending-delivery.current": {
+      "available": true,
+      "bytes": 11620,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-core.recovery-pending-delivery.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "7bf7177af9a48b8282a7a8616251fc3d8337874f06e528a21f8209a39bd9995a",
+      "source_field": "source_sha256"
+    },
+    "product-core.same-slot-publish-race.current": {
+      "available": true,
+      "bytes": 11597,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-core.same-slot-publish-race.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "6ad240a633f7d258a07a8a27922683fbff5153328d1671ed930500e06ad4ece0",
+      "source_field": "source_sha256"
+    },
+    "product-core.transition-quota.current": {
+      "available": true,
+      "bytes": 11547,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-core.transition-quota.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "21f57f4cb152608aafbae2c50366c331d3be8dc156697ecf64688844f41a903c",
+      "source_field": "source_sha256"
+    },
+    "product-membership-scope": {
+      "available": true,
+      "bytes": 59398,
+      "measurement_status": null,
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-membership-scope.json",
+      "qualification_status": "passed_for_declared_positive_negative_scope",
+      "registered_in_current_decisions": true,
+      "sha256": "35348efe9216e91fcd9463c52ab6242cc591d9594b3463ce97bfd9426dfd5458",
+      "source_field": "source_sha256"
+    },
+    "product-quotas": {
+      "available": true,
+      "bytes": 15438,
+      "measurement_status": null,
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-quotas.json",
+      "qualification_status": null,
+      "registered_in_current_decisions": false,
+      "sha256": "728813b0036b770f9918927a567d8bb785bb64b6103e4d13f26f752227bb25c7",
+      "source_field": "source_after_sha256"
+    },
+    "product-scale": {
+      "available": true,
+      "bytes": 32379,
+      "measurement_status": null,
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.capture-integrity.json",
+      "qualification_status": "incomplete",
+      "registered_in_current_decisions": true,
+      "sha256": "2a0f0584961ac937a40b13a6eabdb2269f4a564bd682a4ade8928a70e3fa3cd7",
+      "source_field": "source_sha256"
+    },
+    "product-scale.archive-delivery-10.current": {
+      "available": true,
+      "bytes": 5965,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.archive-delivery-10.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "f2b7a20ae1a26d7ec80132f843d62c72a1d55af198bde01c71b84b2e1d9e2094",
+      "source_field": "source_sha256"
+    },
+    "product-scale.finite-members-197.current": {
+      "available": true,
+      "bytes": 5927,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.finite-members-197.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "2955fa7cb27294c8a229374ba2bc429c9f10f7dec1c2398e01ac597aa32c33a0",
+      "source_field": "source_sha256"
+    },
+    "product-scale.finite-members-58.current": {
+      "available": true,
+      "bytes": 5960,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.finite-members-58.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "50d827f1c51fcb48f47aca2cbf119b716371f92c0435eda76013b5092191ee35",
+      "source_field": "source_sha256"
+    },
+    "product-scale.finite-members-93.current": {
+      "available": true,
+      "bytes": 5928,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.finite-members-93.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "a2d1a50513c28db749ab69edf5c0d0dbbb44ca8aff7b1733c8d920feba091aca",
+      "source_field": "source_sha256"
+    },
+    "product-scale.history-editions-100.current": {
+      "available": true,
+      "bytes": 6035,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.history-editions-100.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "4994514187f796d57b641903084dd6becc6fb964756ce7da6a60d1f53b9d3b16",
+      "source_field": "source_sha256"
+    },
+    "product-scale.history-editions-1000.current": {
+      "available": true,
+      "bytes": 4556,
+      "measurement_status": "incomplete",
+      "native_status": "incomplete",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.history-editions-1000.current.json",
+      "qualification_status": "incomplete",
+      "registered_in_current_decisions": true,
+      "sha256": "c66ec03e2c02b0e1bc128c4684a7d4bdc218e910a68169953c249ac80dcd24c2",
+      "source_field": "source_sha256"
+    },
+    "product-scale.managed-members-100.current": {
+      "available": true,
+      "bytes": 5934,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.managed-members-100.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "689512c390189b92909210cab97913d90b690ef0da6ffcfd5b3bd4f5c06d9ed2",
+      "source_field": "source_sha256"
+    },
+    "product-scale.managed-members-1000.current": {
+      "available": true,
+      "bytes": 6167,
+      "measurement_status": "passed",
+      "native_status": "incomplete",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.managed-members-1000.current.json",
+      "qualification_status": "incomplete",
+      "registered_in_current_decisions": true,
+      "sha256": "81b119b69ddd2cf7da40ae8c0894578c3b39f3136a71ee9500dfed718a42f47a",
+      "source_field": "source_sha256"
+    },
+    "product-scale.managed-members-10000.current": {
+      "available": true,
+      "bytes": 7795,
+      "measurement_status": "passed",
+      "native_status": "incomplete",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.managed-members-10000.current.json",
+      "qualification_status": "incomplete",
+      "registered_in_current_decisions": true,
+      "sha256": "97b4f04a10a16ae9d8db5282565d5a998fe329c36477836fab69541bc5cf7d32",
+      "source_field": "source_sha256"
+    },
+    "product-scale.retention-reopen-cycles-120.current": {
+      "available": true,
+      "bytes": 6056,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.retention-reopen-cycles-120.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "f1ef083e3a5f96c760d76f86851a1738fad45988079783a48b546e21f41578f3",
+      "source_field": "source_sha256"
+    },
+    "product-scale.source-uses-10.current": {
+      "available": true,
+      "bytes": 5911,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.source-uses-10.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "b9dd87002b90ccbd9d21d7ec86d6f02725512e95ac1eaf391a610b322596f7d1",
+      "source_field": "source_sha256"
+    },
+    "product-scale.source-uses-100.current": {
+      "available": true,
+      "bytes": 5962,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.source-uses-100.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "4f6191a3bb3494208ba1f4ce634dfd260cd76cb0f500f83eb37fdcd46e5c10e9",
+      "source_field": "source_sha256"
+    },
+    "product-scale.source-uses-1000.current": {
+      "available": true,
+      "bytes": 4541,
+      "measurement_status": "incomplete",
+      "native_status": "incomplete",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.source-uses-1000.current.json",
+      "qualification_status": "incomplete",
+      "registered_in_current_decisions": true,
+      "sha256": "a54282c4c689fa9a7f16d7a87eecff99cfc413b668ed9cb3321283034d273b0b",
+      "source_field": "source_sha256"
+    },
+    "product-scale.source-uses-4000.current": {
+      "available": true,
+      "bytes": 4541,
+      "measurement_status": "incomplete",
+      "native_status": "incomplete",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.source-uses-4000.current.json",
+      "qualification_status": "incomplete",
+      "registered_in_current_decisions": true,
+      "sha256": "93d483ceea5a314d2d7cd1709c825dcd078e25e19c352c89b94bc3adf0ddf677",
+      "source_field": "source_sha256"
+    },
+    "product-scale.source-uses-50.current": {
+      "available": true,
+      "bytes": 5963,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.source-uses-50.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "ba64c492c15bac158555793927def3b3298a2b81f398d97ccaae327a44bf5a41",
+      "source_field": "source_sha256"
+    },
+    "product-scale.xlsx-observations-100000.current": {
+      "available": true,
+      "bytes": 6121,
+      "measurement_status": "passed",
+      "native_status": "incomplete",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.xlsx-observations-100000.current.json",
+      "qualification_status": "incomplete",
+      "registered_in_current_decisions": true,
+      "sha256": "d3eefde07bab27a5d65d7e36a53459949259c9e5dd92bf7a29d13188edfe980c",
+      "source_field": "source_sha256"
+    },
+    "product-scale.xlsx-observations-15000.current": {
+      "available": true,
+      "bytes": 5970,
+      "measurement_status": "passed",
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-case-evidence/product-scale.xlsx-observations-15000.current.json",
+      "qualification_status": "passed",
+      "registered_in_current_decisions": true,
+      "sha256": "58eaf421515c43b063c5c89a6628abe54f2be1d94908e43586dc8ee388d51d8b",
+      "source_field": "source_sha256"
+    },
+    "real-input-scale": {
+      "available": false,
+      "native_status": "not_captured_in_review_snapshot",
+      "path": "verification/real-input-scale.json",
+      "registered_in_current_decisions": false,
+      "source_field": "source_sha256"
+    },
+    "refresh-shapes-corrected-authoring-failure": {
+      "available": true,
+      "bytes": 8544,
+      "measurement_status": "incomplete",
+      "native_status": "incomplete",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/refresh-shapes.json",
+      "qualification_status": null,
+      "registered_in_current_decisions": false,
+      "sha256": "a77ac26fcc04ff9b6eed467585282db45db3e4462aa76634611fb4b2540238cc",
+      "source_field": "source_sha256"
+    },
+    "refresh-shapes-finite": {
+      "available": false,
+      "native_status": "not_captured_in_review_snapshot",
+      "path": "verification/refresh-shapes-finite.json",
+      "registered_in_current_decisions": false,
+      "source_field": "source_sha256"
+    },
+    "refresh-shapes-original-authoring-failure": {
+      "available": true,
+      "bytes": 7482,
+      "measurement_status": "incomplete",
+      "native_status": "incomplete",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/product-refresh-shapes.json",
+      "qualification_status": null,
+      "registered_in_current_decisions": false,
+      "sha256": "f922d51b4f936af521129ceef8ab7e08538fb44bce0676b22e38cd8f84777cff",
+      "source_field": "source_sha256"
+    },
+    "storage-boundaries": {
+      "available": true,
+      "bytes": 278910,
+      "measurement_status": null,
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/storage-boundaries.json",
+      "qualification_status": null,
+      "registered_in_current_decisions": true,
+      "sha256": "0c0b6f5a5c7b70a3ff7efcfd2793518f06ddba285af6362df5229c555643e593",
+      "source_field": "source_after_sha256"
+    },
+    "xlsx-required-prefix-100000": {
+      "available": true,
+      "bytes": 29651,
+      "measurement_status": null,
+      "native_status": "passed",
+      "observed_source": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "path": "verification/xlsx-required-prefix-100000.json",
+      "qualification_status": null,
+      "registered_in_current_decisions": true,
+      "sha256": "c62855fb12e5c48ddd6376faa129774b9e3dd67c98b9cbd9bb633eff1c0239a6",
+      "source_field": "source_after_sha256"
+    }
+  },
+  "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "created_at": "2026-12-02T03:56:42.359618+00:00",
+  "proposed_status_counts": {
+    "incomplete": 9,
+    "passed": 6
+  },
+  "qualification_status": "incomplete",
+  "review_checks": {
+    "cost_binding_referenced_inputs_rehashed": 8,
+    "derived_case_primary_statuses": {
+      "incomplete": 6,
+      "passed": 24
+    },
+    "derived_cases_reviewed": 30,
+    "final_decision_mutations": 0,
+    "frozen_source_test_script_mutations": 0,
+    "integrity_issues": [],
+    "membership_scope_referenced_inputs_rehashed": 25,
+    "membership_scope_reported_checks_verified": 423,
+    "native_report_producers": {
+      "parent_timeout_record": 3,
+      "worker_report": 92
+    },
+    "new_workload_executions": 0,
+    "original_native_sample_files_rehashed": 95,
+    "storage_boundary_children_rehashed": 10
+  },
+  "review_inputs": [
+    {
+      "bytes": 74330,
+      "path": "requirement-definitions.json",
+      "sha256": "9507f9f1098ba8f664c1b634082d61581bed329f97b335356c0538adb6c57db9"
+    },
+    {
+      "bytes": 1852,
+      "path": "verification/source-freeze.json",
+      "sha256": "f1f4ae113eda8a8e26276d9cbb9211e4a573d07d56e1cd5b2093634fc8777ef3"
+    },
+    {
+      "bytes": 24639,
+      "path": "traceability-decisions.json",
+      "sha256": "4f296d0778f7b69d1e1221bd91bf8b716957a1df6ed29dcc6659dbb18b45b95d"
+    },
+    {
+      "bytes": 18999,
+      "path": "product-measurement-bindings.json",
+      "sha256": "fca8aa52b13ddc53b12071e0e6cce5275751e75838c2c5458c766932df934441"
+    },
+    {
+      "bytes": 18835,
+      "path": "verification/product-case-evidence/index.json",
+      "sha256": "65e6e45cce242e83cbf330b5c652ef61fe066cd45ea80fd33b278012ef923bfc"
+    },
+    {
+      "bytes": 5141,
+      "path": "verification/cost-review.json",
+      "sha256": "a3e164829429eb80880a25d91d59268306ee5fe9d19851dbbadecb24c9dfb553"
+    },
+    {
+      "bytes": 947437,
+      "path": "verification/cost-comparison.json",
+      "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+    },
+    {
+      "bytes": 615578,
+      "path": "verification/pytest.xml",
+      "sha256": "cdbf7ffdac1604bb190cb64726487893f5afba1d6ef5cccb1f4312c43237226a"
+    }
+  ],
+  "review_kind": "Independent read-only artifact and literal-requirement binding review",
+  "reviewed": true,
+  "reviewer": "product_routes",
+  "rows": {
+    "PL-B01": {
+      "criterion": "Comparable small analytical/retain route, no unnecessary product overhead.",
+      "criterion_original_text_sha256": "046ad42c0771f83cb92ce706ab8419ca623cc6e74cf7601d88004f93aa9f7a4b",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "The exact W01-small comparison and separate retained one-shot pair are valid; owner cost decisions remain open.",
+      "limitations": [
+        "The valid-measurement status is not cost acceptance.",
+        "The separate core flag does not rewrite the 32 legacy comparator flags."
+      ],
+      "mandatory_role_snapshot": {
+        "cost-review": {
+          "available": true,
+          "measurement_status": null,
+          "native_status": "passed",
+          "path": "verification/cost-review.json",
+          "qualification_status": "incomplete",
+          "sha256": "a3e164829429eb80880a25d91d59268306ee5fe9d19851dbbadecb24c9dfb553",
+          "source_field": "source_sha256"
+        },
+        "product-core.one-shot-small.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-core.one-shot-small.current.json",
+          "qualification_status": "incomplete",
+          "sha256": "2b975ff1c28be076622c1b1b8851cdee1ed5e8dd79de2e73bffba4a769c04492",
+          "source_field": "source_sha256"
+        }
+      },
+      "open_scopes": [
+        "No release-owner cost decision has accepted or resolved the native applicable flags.",
+        "The extra one-shot ledger-file delta is 86,016 bytes (+48.84%); native attribution remains unknown."
+      ],
+      "proposed_mandatory_roles": [
+        "cost-review",
+        "product-core.one-shot-small.current"
+      ],
+      "proposed_status": "incomplete",
+      "requirement": "Existing W01-small",
+      "requirement_original_text_sha256": "0d7e4c7d4211b241a6e8eea18537dc5193f9802a402de2d19ee187ca5f563cb6",
+      "retained_limitation_roles": [
+        "product-core.one-shot-small.baseline"
+      ],
+      "reviewed_observations": {
+        "extra_core_flag": [
+          {
+            "absolute_delta": 86016,
+            "attribution": "Unknown; measured nested call counters and phase timings are available.",
+            "baseline": {
+              "count": 5,
+              "max": 176128,
+              "median": 176128,
+              "min": 176128
+            },
+            "case": "one-shot-small",
+            "current": {
+              "count": 5,
+              "max": 262144,
+              "median": 262144,
+              "min": 262144
+            },
+            "metric": "ledger_database_bytes",
+            "mitigation": "Profile the exact flagged phase while preserving its functional and evidence obligations.",
+            "relative_delta": 0.4883720930232558,
+            "status": "open_release_owner_decision"
+          }
+        ],
+        "legacy_measurement_validation": "passed",
+        "legacy_open_cost_decisions_all_three_cases": 32,
+        "one_shot_managed_rows": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "paired_legacy_samples": "one warmup plus five measured fresh workers for each build"
+      },
+      "supporting_roles": []
+    },
+    "PL-B02": {
+      "criterion": "Preserve previous exact workload identity scope, track five resource metrics, review open flags.",
+      "criterion_original_text_sha256": "48216782f44d226e71729d80eea7d18d3c0a989d4723ea9a9d837fba1e8b88ba",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "W02-ports-3 and W03-sources-50 preserve their exact comparison scope and measured resources; all applicable owner decisions remain open.",
+      "limitations": [
+        "Overlapping logical/physical views are not independent regressions.",
+        "End-state database/WAL is not a peak-disk measurement; cumulative function times overlap."
+      ],
+      "mandatory_role_snapshot": {
+        "cost-review": {
+          "available": true,
+          "measurement_status": null,
+          "native_status": "passed",
+          "path": "verification/cost-review.json",
+          "qualification_status": "incomplete",
+          "sha256": "a3e164829429eb80880a25d91d59268306ee5fe9d19851dbbadecb24c9dfb553",
+          "source_field": "source_sha256"
+        }
+      },
+      "open_scopes": [
+        "Five inherited flags and all new native flags remain open; the comparison reports qualification_status=incomplete."
+      ],
+      "proposed_mandatory_roles": [
+        "cost-review"
+      ],
+      "proposed_status": "incomplete",
+      "requirement": "Existing W02-ports-3 and W03-sources-50",
+      "requirement_original_text_sha256": "18819c82629ce4fd88420fb4b4d1dfc3635559681b3ee49a4c4180df3c8653c4",
+      "retained_limitation_roles": [],
+      "reviewed_observations": {
+        "checks": {
+          "exact_baseline_commit": true,
+          "exact_baseline_source": true,
+          "exact_target_build": true,
+          "exact_target_commit": true,
+          "exact_target_source": true,
+          "native_inputs_revalidated": true,
+          "no_native_measurement_issues": true,
+          "original_comparison_passed": true,
+          "same_comparability": true,
+          "same_comparison_rows": true,
+          "same_inherited_flags": true,
+          "same_open_flags": true,
+          "same_review_observations": true,
+          "unchanged_comparator": true
+        },
+        "inherited_open_flag_ids": [
+          "inherited-wave-iv-W01-core",
+          "inherited-wave-iv-W01-end-to-end",
+          "inherited-wave-iv-W01-allocations",
+          "inherited-wave-iv-W02-end-to-end",
+          "inherited-wave-iv-W02-allocations"
+        ],
+        "legacy_measurement_policy": {
+          "allocation_tracking": true,
+          "measured_samples_per_variant_per_case": 5,
+          "new_workloads_executed_by_this_review": 0,
+          "paired_cases": 3,
+          "warmups_per_variant_per_case": 1
+        },
+        "new_open_flag_ids": [
+          "wave-v:W01-small:physical_total_before_bytes",
+          "wave-v:W01-small:physical_database_before_bytes",
+          "wave-v:W01-small:physical_ledger_database_before_bytes",
+          "wave-v:W01-small:logical_ledger_pages_before_bytes",
+          "wave-v:W01-small:logical_ledger_encoded_cells_before_bytes",
+          "wave-v:W01-small:physical_database_after_bytes",
+          "wave-v:W01-small:physical_ledger_database_after_bytes",
+          "wave-v:W01-small:logical_ledger_pages_after_bytes",
+          "wave-v:W01-small:new-canonical-schema-floor",
+          "wave-v:W02-ports-3:physical_total_before_bytes",
+          "wave-v:W02-ports-3:physical_database_before_bytes",
+          "wave-v:W02-ports-3:physical_ledger_database_before_bytes",
+          "wave-v:W02-ports-3:logical_ledger_pages_before_bytes",
+          "wave-v:W02-ports-3:logical_ledger_encoded_cells_before_bytes",
+          "wave-v:W02-ports-3:physical_database_after_bytes",
+          "wave-v:W02-ports-3:physical_ledger_database_after_bytes",
+          "wave-v:W02-ports-3:logical_ledger_pages_after_bytes",
+          "wave-v:W02-ports-3:new-canonical-schema-floor",
+          "wave-v:W03-sources-50:physical_total_before_bytes",
+          "wave-v:W03-sources-50:physical_database_before_bytes",
+          "wave-v:W03-sources-50:physical_ledger_database_before_bytes",
+          "wave-v:W03-sources-50:logical_ledger_pages_before_bytes",
+          "wave-v:W03-sources-50:logical_ledger_encoded_cells_before_bytes",
+          "wave-v:W03-sources-50:physical_database_after_bytes",
+          "wave-v:W03-sources-50:physical_ledger_database_after_bytes",
+          "wave-v:W03-sources-50:logical_ledger_pages_after_bytes",
+          "wave-v:W03-sources-50:new-canonical-schema-floor"
+        ]
+      },
+      "supporting_roles": []
+    },
+    "PL-B03": {
+      "criterion": "Formation, render XLSX, retention and optional managed build; journal fact bounded, full proof available.",
+      "criterion_original_text_sha256": "5aee8d3bf5d0b66a3649f14f0a4a3f8745b457bad366f22b50afc408c1e5be3e",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "Both required observation sizes completed formation, XLSX rendering, retention and full selected-cell readback; the 100k optional managed refusal remains a separate limitation.",
+      "limitations": [
+        "One fresh native sample per heavy size does not establish a latency distribution.",
+        "The 100k exact-payload read ceiling is explicitly 512 MiB, equal to existing journal.max_value_bytes; default managed proof limit remains 4 MiB.",
+        "Controlled KEP2 count shape does not certify external publisher coverage or missing-state universes."
+      ],
+      "mandatory_role_snapshot": {
+        "product-scale.xlsx-observations-15000.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-scale.xlsx-observations-15000.current.json",
+          "qualification_status": "passed",
+          "sha256": "58eaf421515c43b063c5c89a6628abe54f2be1d94908e43586dc8ee388d51d8b",
+          "source_field": "source_sha256"
+        },
+        "xlsx-required-prefix-100000": {
+          "available": true,
+          "measurement_status": null,
+          "native_status": "passed",
+          "path": "verification/xlsx-required-prefix-100000.json",
+          "qualification_status": null,
+          "sha256": "c62855fb12e5c48ddd6376faa129774b9e3dd67c98b9cbd9bb633eff1c0239a6",
+          "source_field": "source_after_sha256"
+        }
+      },
+      "open_scopes": [],
+      "proposed_mandatory_roles": [
+        "product-scale.xlsx-observations-15000.current",
+        "xlsx-required-prefix-100000"
+      ],
+      "proposed_status": "passed",
+      "requirement": "15,000 and 100,000 observations (KEP2 shape)",
+      "requirement_original_text_sha256": "4151fb36be332781c70cb74764a1195e712fb4e6a0b24008c60748ae9a44ad01",
+      "retained_limitation_roles": [
+        "product-scale.xlsx-observations-100000.current"
+      ],
+      "reviewed_observations": {
+        "100000": {
+          "bounded_facts": {
+            "largest_fact_bytes": 1619,
+            "recorded_max_record_bytes": 16384,
+            "within_recorded_limit": true
+          },
+          "canonical_proof_readback": {
+            "all_exact_payloads_available": true,
+            "budget_source": "One global explicit read ceiling equal to the existing journal max_value_bytes; no profile or managed proof limit was changed.",
+            "metadata_read_budget_bytes": 4194304,
+            "read_budget_bytes": 536870912,
+            "used_decoded_bytes": 23918204,
+            "values": [
+              {
+                "accepted_use": {
+                  "accepted_value_id": "94828e2f4f6374a49c47acbe3e444f7fdacacc888db4540a5aa6655bcdda7a53",
+                  "stream_id": "23f62a0d254f4a908ba5b83af33e4056",
+                  "value_identity": "ad06b4ffe8b79cba60412f51126bdfd2371ec2270d8ad514d88bca9e1f19a733"
+                },
+                "decoded_bytes": 9778806,
+                "exact_identity_verified": true,
+                "role": "content"
+              },
+              {
+                "accepted_use": {
+                  "accepted_value_id": "b88a0c4ab382c7ac6c5cf2c06dfd096186fc0bcb55f22bffdce41ed65857c015",
+                  "stream_id": "23f62a0d254f4a908ba5b83af33e4056",
+                  "value_identity": "810964a94d0a4acf4a5b8ad90006b193d705771061f9ccb33ef18c908f59a552"
+                },
+                "decoded_bytes": 9779716,
+                "exact_identity_verified": true,
+                "role": "view"
+              },
+              {
+                "accepted_use": {
+                  "accepted_value_id": "250b54fd3679c27b3868fdff6306841b96c79a198ef8c35746ce970bd2dafc10",
+                  "stream_id": "23f62a0d254f4a908ba5b83af33e4056",
+                  "value_identity": "922c7a2fc44f384a083ae086ae032b076c550f3f0a0e48dd1451f8402e3118b4"
+                },
+                "decoded_bytes": 4357835,
+                "exact_identity_verified": true,
+                "role": "representation"
+              },
+              {
+                "accepted_use": {
+                  "accepted_value_id": "c791905cc2f0c126b751a6a8741bcbd6edfeeebac8b840a58eb8950f9195a5d9",
+                  "stream_id": "23f62a0d254f4a908ba5b83af33e4056",
+                  "value_identity": "6b44f644e50e62712cdd5705854db95f4c86aee99a1aa17e470b388fbfd17cb7"
+                },
+                "decoded_bytes": 1847,
+                "exact_identity_verified": true,
+                "role": "retained_reference"
+              }
+            ]
+          },
+          "end_to_end_ms": 130543.09247499623,
+          "native_outcome": "completed",
+          "numeric_readback": {
+            "all_selected_cells_equal": true,
+            "cells": 400000,
+            "rows": 100000
+          },
+          "rss_peak_bytes": 434913280,
+          "status": "passed"
+        },
+        "15000": {
+          "availability": [
+            "available"
+          ],
+          "delivery": {
+            "canonical_outcomes": 1,
+            "initial_actual_copy_calls": 2,
+            "marker": true,
+            "member_bytes": 324506,
+            "members": 1,
+            "outcome": "confirmed"
+          },
+          "largest_fact_bytes": 1628,
+          "max_record_bytes": 16384,
+          "native_outcome": "completed",
+          "numeric_readback": {
+            "all_selected_cells_equal": true,
+            "cells": 60000,
+            "rows": 15000
+          },
+          "phase_ms": {
+            "assembly": 127.56476199865574,
+            "binding": 6007.088755999575,
+            "content_acceptance": 5660.469071000989,
+            "delivery": 10096.479081003054,
+            "fixture": 515.8020230010152,
+            "physical_readback": 0.44697299745166674,
+            "profile_setup": 3617.501494001772,
+            "publication": 6001.339668000583,
+            "qualification": 2276.296640004148,
+            "reads": 28.274021002289373,
+            "render": 3360.7991430035327,
+            "requirements": 1.4815440008533187,
+            "retention": 89.00349299801746,
+            "seal": 6221.558695004205,
+            "view": 6324.339474005683,
+            "xlsx_numeric_readback": 234.81043599895202
+          },
+          "product_assessment": "pass"
+        }
+      },
+      "supporting_roles": []
+    },
+    "PL-B04": {
+      "criterion": "Track logical rows, proof object bytes, source/product links, physical ledger/WAL; no full source use vector repeated in each row.",
+      "criterion_original_text_sha256": "e47d7f87916199c8e826cca1377b2d47916490ea53804329abe5b0ba35b46639",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "Source-use sizes 1/10/50/100 have completed measured rows, links, proof bytes and physical accounting; 1,000/4,000 worker scopes remain unknown after timeout.",
+      "limitations": [
+        "Do not apply the B05 member-budget negative interpretation to a source-use timeout.",
+        "Proof-byte counts at completed source-use sizes are nonmonotone; no linear-byte claim is made."
+      ],
+      "mandatory_role_snapshot": {
+        "product-core.managed-member-1.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-core.managed-member-1.current.json",
+          "qualification_status": "passed",
+          "sha256": "c7a4e57eaebb2317d796d6ec59bae38098d59616fb576af03850a7feade070d2",
+          "source_field": "source_sha256"
+        },
+        "product-scale.source-uses-10.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-scale.source-uses-10.current.json",
+          "qualification_status": "passed",
+          "sha256": "b9dd87002b90ccbd9d21d7ec86d6f02725512e95ac1eaf391a610b322596f7d1",
+          "source_field": "source_sha256"
+        },
+        "product-scale.source-uses-100.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-scale.source-uses-100.current.json",
+          "qualification_status": "passed",
+          "sha256": "4f6191a3bb3494208ba1f4ce634dfd260cd76cb0f500f83eb37fdcd46e5c10e9",
+          "source_field": "source_sha256"
+        },
+        "product-scale.source-uses-1000.current": {
+          "available": true,
+          "measurement_status": "incomplete",
+          "native_status": "incomplete",
+          "path": "verification/product-case-evidence/product-scale.source-uses-1000.current.json",
+          "qualification_status": "incomplete",
+          "sha256": "a54282c4c689fa9a7f16d7a87eecff99cfc413b668ed9cb3321283034d273b0b",
+          "source_field": "source_sha256"
+        },
+        "product-scale.source-uses-4000.current": {
+          "available": true,
+          "measurement_status": "incomplete",
+          "native_status": "incomplete",
+          "path": "verification/product-case-evidence/product-scale.source-uses-4000.current.json",
+          "qualification_status": "incomplete",
+          "sha256": "93d483ceea5a314d2d7cd1709c825dcd078e25e19c352c89b94bc3adf0ddf677",
+          "source_field": "source_sha256"
+        },
+        "product-scale.source-uses-50.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-scale.source-uses-50.current.json",
+          "qualification_status": "passed",
+          "sha256": "ba64c492c15bac158555793927def3b3298a2b81f398d97ccaae327a44bf5a41",
+          "source_field": "source_sha256"
+        }
+      },
+      "open_scopes": [
+        "The 1,000 and 4,000 source-use attempts have only parent timeout records and no surviving worker phase/resource/canonical evidence.",
+        "The complete requested growth and row-normalization scope is not established at those two sizes."
+      ],
+      "proposed_mandatory_roles": [
+        "product-core.managed-member-1.current",
+        "product-scale.source-uses-10.current",
+        "product-scale.source-uses-50.current",
+        "product-scale.source-uses-100.current",
+        "product-scale.source-uses-1000.current",
+        "product-scale.source-uses-4000.current"
+      ],
+      "proposed_status": "incomplete",
+      "requirement": "1/10/50/100/1,000/4,000 source uses",
+      "requirement_original_text_sha256": "78876183048e6e690f33197d0891c6b6429108401bef42a2bd8be33aaf032d14",
+      "retained_limitation_roles": [],
+      "reviewed_observations": {
+        "1": {
+          "basis_uses": 58,
+          "encoded_cell_bytes": {
+            "acceptance_groups": 17937,
+            "accepted_uses": 5779,
+            "authority": 2760,
+            "basis_uses": 16038,
+            "change_observations": 0,
+            "consumers": 13,
+            "edges": 3059,
+            "facts": 58952,
+            "ledger_meta": 273,
+            "ledger_usage": 208,
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 518,
+            "product_slots": 393,
+            "product_transitions": 535,
+            "projection_charges": 64,
+            "roots": 29904,
+            "stratbox_schema": 15
+          },
+          "largest_fact_bytes": 1619,
+          "ledger_database_bytes": 262144,
+          "ledger_wal_bytes": 2595632,
+          "logical_rows": {
+            "acceptance_groups": 9,
+            "accepted_uses": 14,
+            "authority": 10,
+            "basis_uses": 58,
+            "change_observations": 0,
+            "consumers": 1,
+            "edges": 23,
+            "facts": 66,
+            "ledger_meta": 12,
+            "ledger_usage": 12,
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1,
+            "projection_charges": 9,
+            "roots": 84,
+            "stratbox_schema": 1
+          },
+          "outcome": "completed",
+          "proof_object_bytes": 283683
+        },
+        "10": {
+          "basis_uses": 211,
+          "encoded_cell_bytes": {
+            "acceptance_groups": 17937,
+            "accepted_uses": 5780,
+            "authority": 12696,
+            "basis_uses": 58526,
+            "change_observations": 0,
+            "consumers": 13,
+            "edges": 3059,
+            "facts": 58952,
+            "ledger_meta": 273,
+            "ledger_usage": 209,
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 518,
+            "product_slots": 393,
+            "product_transitions": 535,
+            "projection_charges": 78,
+            "roots": 29905,
+            "stratbox_schema": 15
+          },
+          "largest_fact_bytes": 1619,
+          "ledger_database_bytes": 262144,
+          "ledger_wal_bytes": 3110632,
+          "logical_rows": {
+            "acceptance_groups": 9,
+            "accepted_uses": 14,
+            "authority": 46,
+            "basis_uses": 211,
+            "change_observations": 0,
+            "consumers": 1,
+            "edges": 23,
+            "facts": 66,
+            "ledger_meta": 12,
+            "ledger_usage": 12,
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1,
+            "projection_charges": 9,
+            "roots": 84,
+            "stratbox_schema": 1
+          },
+          "outcome": "completed",
+          "proof_object_bytes": 1115023
+        },
+        "100": {
+          "basis_uses": 1741,
+          "encoded_cell_bytes": {
+            "acceptance_groups": 17937,
+            "accepted_uses": 5780,
+            "authority": 112416,
+            "basis_uses": 484603,
+            "change_observations": 0,
+            "consumers": 13,
+            "edges": 3059,
+            "facts": 58952,
+            "ledger_meta": 273,
+            "ledger_usage": 211,
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 518,
+            "product_slots": 393,
+            "product_transitions": 535,
+            "projection_charges": 94,
+            "roots": 29905,
+            "stratbox_schema": 15
+          },
+          "largest_fact_bytes": 1619,
+          "ledger_database_bytes": 2154496,
+          "ledger_wal_bytes": 4152992,
+          "logical_rows": {
+            "acceptance_groups": 9,
+            "accepted_uses": 14,
+            "authority": 406,
+            "basis_uses": 1741,
+            "change_observations": 0,
+            "consumers": 1,
+            "edges": 23,
+            "facts": 66,
+            "ledger_meta": 12,
+            "ledger_usage": 12,
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1,
+            "projection_charges": 9,
+            "roots": 84,
+            "stratbox_schema": 1
+          },
+          "outcome": "completed",
+          "proof_object_bytes": 4210876
+        },
+        "50": {
+          "basis_uses": 891,
+          "encoded_cell_bytes": {
+            "acceptance_groups": 17937,
+            "accepted_uses": 5780,
+            "authority": 57016,
+            "basis_uses": 247629,
+            "change_observations": 0,
+            "consumers": 13,
+            "edges": 3059,
+            "facts": 58952,
+            "ledger_meta": 273,
+            "ledger_usage": 210,
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 518,
+            "product_slots": 393,
+            "product_transitions": 535,
+            "projection_charges": 89,
+            "roots": 29905,
+            "stratbox_schema": 15
+          },
+          "largest_fact_bytes": 1619,
+          "ledger_database_bytes": 1458176,
+          "ledger_wal_bytes": 4120032,
+          "logical_rows": {
+            "acceptance_groups": 9,
+            "accepted_uses": 14,
+            "authority": 206,
+            "basis_uses": 891,
+            "change_observations": 0,
+            "consumers": 1,
+            "edges": 23,
+            "facts": 66,
+            "ledger_meta": 12,
+            "ledger_usage": 12,
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1,
+            "projection_charges": 9,
+            "roots": 84,
+            "stratbox_schema": 1
+          },
+          "outcome": "completed",
+          "proof_object_bytes": 14361982
+        }
+      },
+      "supporting_roles": []
+    },
+    "PL-B05": {
+      "criterion": "Assemble/qualify/seal, independent expectation and typed refusal when budget exhausted; linear or bounded non-quadratic metadata growth.",
+      "criterion_original_text_sha256": "21f64bbc2ac1870d1b0fbffb3b3b445ae8b5bd1724d1c67012738d5c7e3ad7b0",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "Completed 1/10/100-member managed routes, the exact 1,000-member evidence-budget and 10,000-member declaration-cap refusals, and verified comparable-prefix growth pass the literal finite positive/negative scope.",
+      "limitations": [
+        "1,000 members completed binding and assembly before evidence-budget refusal; accepted prefix evidence is retained although managed rows are zero.",
+        "10,000 members were refused by max_members=1000 before any Action call.",
+        "Common-prefix counters must not be presented as a completed 1,000-member pipeline or universal asymptotic proof.",
+        "Allocation tracing covers only the separate one-member anchor and does not establish Python peaks for all membership sizes."
+      ],
+      "mandatory_role_snapshot": {
+        "product-allocations.managed-member-1.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-allocations.managed-member-1.current.json",
+          "qualification_status": "passed",
+          "sha256": "074c91923c3086b003d840d476620925e616d712a0c1d78ba1b6f6b971c668b0",
+          "source_field": "source_sha256"
+        },
+        "product-core.managed-member-1.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-core.managed-member-1.current.json",
+          "qualification_status": "passed",
+          "sha256": "c7a4e57eaebb2317d796d6ec59bae38098d59616fb576af03850a7feade070d2",
+          "source_field": "source_sha256"
+        },
+        "product-core.managed-members-10.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-core.managed-members-10.current.json",
+          "qualification_status": "passed",
+          "sha256": "fda0828d0c0b70bbad39fa0c625a6e8303f9599350c73e15a28bfb750a75f4d5",
+          "source_field": "source_sha256"
+        },
+        "product-membership-scope": {
+          "available": true,
+          "measurement_status": null,
+          "native_status": "passed",
+          "path": "verification/product-membership-scope.json",
+          "qualification_status": "passed_for_declared_positive_negative_scope",
+          "sha256": "35348efe9216e91fcd9463c52ab6242cc591d9594b3463ce97bfd9426dfd5458",
+          "source_field": "source_sha256"
+        },
+        "product-scale.managed-members-100.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-scale.managed-members-100.current.json",
+          "qualification_status": "passed",
+          "sha256": "689512c390189b92909210cab97913d90b690ef0da6ffcfd5b3bd4f5c06d9ed2",
+          "source_field": "source_sha256"
+        }
+      },
+      "open_scopes": [],
+      "proposed_mandatory_roles": [
+        "product-membership-scope",
+        "product-core.managed-member-1.current",
+        "product-core.managed-members-10.current",
+        "product-scale.managed-members-100.current",
+        "product-allocations.managed-member-1.current"
+      ],
+      "proposed_status": "passed",
+      "requirement": "Product membership 1/10/100/1,000/10,000 (within admitted limits)",
+      "requirement_original_text_sha256": "07bd0bf45f65e989c37b958fd12790957fe5921e16b155d76cc4162c3a48f13f",
+      "retained_limitation_roles": [
+        "product-scale.managed-members-1000.current",
+        "product-scale.managed-members-10000.current"
+      ],
+      "reviewed_observations": {
+        "common_prefix_growth": [
+          {
+            "metric": "journal.commit_acceptance",
+            "observed_affine_coefficient": 1,
+            "observed_fixed_term": 0,
+            "observed_member_sizes": [
+              1,
+              10,
+              100,
+              1000
+            ],
+            "phase": "binding"
+          },
+          {
+            "metric": "journal.prepare_value",
+            "observed_affine_coefficient": 3,
+            "observed_fixed_term": 0,
+            "observed_member_sizes": [
+              1,
+              10,
+              100,
+              1000
+            ],
+            "phase": "binding"
+          },
+          {
+            "metric": "journal_record_encode_calls",
+            "observed_affine_coefficient": 7,
+            "observed_fixed_term": 0,
+            "observed_member_sizes": [
+              1,
+              10,
+              100,
+              1000
+            ],
+            "phase": "binding"
+          },
+          {
+            "metric": "sqlite_statements",
+            "observed_affine_coefficient": 465,
+            "observed_fixed_term": 0,
+            "observed_member_sizes": [
+              1,
+              10,
+              100,
+              1000
+            ],
+            "phase": "binding"
+          },
+          {
+            "metric": "sqlite_statements",
+            "observed_affine_coefficient": 57,
+            "observed_fixed_term": 470,
+            "observed_member_sizes": [
+              1,
+              10,
+              100,
+              1000
+            ],
+            "phase": "assembly"
+          },
+          {
+            "metric": "semantic_fingerprint_calls",
+            "observed_affine_coefficient": 135,
+            "observed_fixed_term": 235,
+            "observed_member_sizes": [
+              1,
+              10,
+              100,
+              1000
+            ],
+            "phase": "assembly"
+          }
+        ],
+        "derived_artifact": "verification/product-membership-scope.json",
+        "derived_check_count": 423,
+        "derived_scope_owner": "product_model",
+        "independently_reviewed_helper": {
+          "path": "derive_membership_scope.py",
+          "sha256": "7e69ec6cfccdfd1b80125ec563a02f49b7087b8f535ab25970f810df93a7ecd7"
+        },
+        "negative_native_sizes": [
+          1000,
+          10000
+        ],
+        "negative_outcomes": {
+          "1000": {
+            "bounded_refusal": 1
+          },
+          "10000": {
+            "bounded_refusal": 1
+          }
+        },
+        "positive_endpoint_growth": {
+          "accepted_uses": "N+13",
+          "basis_uses": "24N+34",
+          "canonical_records": "7N+59",
+          "edges": "6N+17",
+          "member_sizes": [
+            1,
+            10,
+            100
+          ]
+        },
+        "positive_native_sizes": [
+          1,
+          10,
+          100
+        ]
+      },
+      "supporting_roles": []
+    },
+    "PL-B06": {
+      "criterion": "Pointer CAS, history paging, normalized index, retirement and root growth; no full history copied each transition.",
+      "criterion_original_text_sha256": "5a08aa1bf3ed2cd5e3a6a3a0243aeec6cdcf207c22f86901a54cd0323212ea63",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "The 10- and 100-edition histories completed pointer CAS and bounded history reads; the requested 1,000-edition scope and retirement cost remain unmeasured.",
+      "limitations": [
+        "The completed history uses one slot and preserves historical editions.",
+        "Compact row/index evidence does not establish the missing 1,000-edition endpoint."
+      ],
+      "mandatory_role_snapshot": {
+        "product-core.history-editions-10.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-core.history-editions-10.current.json",
+          "qualification_status": "passed",
+          "sha256": "f648abd17e0c3d7c9145f8b92a47ea38a7be2c294e5f63bd818c0641ac000c33",
+          "source_field": "source_sha256"
+        },
+        "product-scale.history-editions-100.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-scale.history-editions-100.current.json",
+          "qualification_status": "passed",
+          "sha256": "4994514187f796d57b641903084dd6becc6fb964756ce7da6a60d1f53b9d3b16",
+          "source_field": "source_sha256"
+        },
+        "product-scale.history-editions-1000.current": {
+          "available": true,
+          "measurement_status": "incomplete",
+          "native_status": "incomplete",
+          "path": "verification/product-case-evidence/product-scale.history-editions-1000.current.json",
+          "qualification_status": "incomplete",
+          "sha256": "c66ec03e2c02b0e1bc128c4684a7d4bdc218e910a68169953c249ac80dcd24c2",
+          "source_field": "source_sha256"
+        }
+      },
+      "open_scopes": [
+        "The 1,000-edition attempt has only a parent timeout record; committed edition count and partial history are unknown.",
+        "Retirement and GC latency at the specified history sizes were not executed by these cases."
+      ],
+      "proposed_mandatory_roles": [
+        "product-core.history-editions-10.current",
+        "product-scale.history-editions-100.current",
+        "product-scale.history-editions-1000.current"
+      ],
+      "proposed_status": "incomplete",
+      "requirement": "10/100/1,000 editions of one or distinct slots",
+      "requirement_original_text_sha256": "9ef35545041ede018a4acdcaf0ab6e84324e02b8318cc80cb0085683e856a52a",
+      "retained_limitation_roles": [],
+      "reviewed_observations": {
+        "100_editions": {
+          "guarantees": {
+            "editions": 100,
+            "protected_current": true,
+            "reopens": 0
+          },
+          "largest_fact_bytes": 1622,
+          "product_rows": {
+            "product_delivery_intents": 0,
+            "product_delivery_outcomes": 0,
+            "product_editions": 100,
+            "product_slots": 1,
+            "product_transitions": 100
+          },
+          "reads": {
+            "availability": [
+              "available"
+            ],
+            "current_generation": 100,
+            "history_bytes": 2143158,
+            "history_pages": 25,
+            "history_records": 100,
+            "history_scanned": 299,
+            "manifest_view_truncated": false
+          }
+        }
+      },
+      "supporting_roles": []
+    },
+    "PL-B07": {
+      "criterion": "Parallel independent work, reused physical acquisitions, exact member coverage; not claimed real publisher input.",
+      "criterion_original_text_sha256": "39ac9130cb5334f4a7027308f6a529cc0d0920454496bb0b3f4159924e0f47c3",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "Binding/composition at 58/93/197 members is observed; full acquisition reuse plus distinct refresh branches requires the separately declared finite-graph result.",
+      "limitations": [
+        "An i-4 finite admission graph does not establish Map template-field projection.",
+        "The original binding-only matrix shares one content/representation/retention and is not full refresh.",
+        "These are controlled shapes, not 197 real publisher DBFs."
+      ],
+      "mandatory_role_snapshot": {
+        "refresh-shapes-finite": {
+          "available": false,
+          "native_status": "not_captured_in_review_snapshot",
+          "path": "verification/refresh-shapes-finite.json",
+          "source_field": "source_sha256"
+        }
+      },
+      "open_scopes": [
+        "The fresh finite graph must actually complete all three shapes, one acquired-source reuse, exact distinct CSV/readback/dependencies and observed peak 2..4 with active_after_run=0."
+      ],
+      "proposed_mandatory_roles": [
+        "refresh-shapes-finite"
+      ],
+      "proposed_status": "incomplete",
+      "requirement": "58/93/197-member finite refresh shape",
+      "requirement_original_text_sha256": "e90ba26be108b80bf979bc8e782ef53454684048f82c30a6eabcefb35e3c3358",
+      "retained_limitation_roles": [
+        "refresh-shapes-original-authoring-failure",
+        "refresh-shapes-corrected-authoring-failure"
+      ],
+      "reviewed_observations": {
+        "binding_only_peak_active": {
+          "197": 3,
+          "58": 2,
+          "93": 3
+        },
+        "declared_worker_lanes": 4,
+        "default_max_workers": 4,
+        "first_authoring_attempt": "original graph.invalid_kind; no refresh scope completed",
+        "pending_supported_graph": "Operation -> Scenario -> Cascade with concrete per-date inputs and branch i depends_on i-4",
+        "second_authoring_attempt": "corrected helper workers failed before measured branch delegates; observed branch peak zero"
+      },
+      "supporting_roles": [
+        "product-scale.finite-members-58.current",
+        "product-scale.finite-members-93.current",
+        "product-scale.finite-members-197.current"
+      ]
+    },
+    "PL-B08": {
+      "criterion": "Bytes/copies/effects, marker and actual readback, no repeated full content serialization.",
+      "criterion_original_text_sha256": "ac0c1ac4057958559c3a279ae2a8ee8a011a22843b53f14b5dfa5d7306d18b1c",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "Local delivery copied and read back the retained 15k XLSX and the archive with ten payload entries, including each marker; the payload-specific serialization clause remains open.",
+      "limitations": [
+        "The ten archive entries are one managed archive artifact, not ten independently formed products.",
+        "No new heavy probe or zero-serialization inference is introduced by this review."
+      ],
+      "mandatory_role_snapshot": {
+        "product-scale.archive-delivery-10.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-scale.archive-delivery-10.current.json",
+          "qualification_status": "passed",
+          "sha256": "f2b7a20ae1a26d7ec80132f843d62c72a1d55af198bde01c71b84b2e1d9e2094",
+          "source_field": "source_sha256"
+        },
+        "product-scale.xlsx-observations-15000.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-scale.xlsx-observations-15000.current.json",
+          "qualification_status": "passed",
+          "sha256": "58eaf421515c43b063c5c89a6628abe54f2be1d94908e43586dc8ee388d51d8b",
+          "source_field": "source_sha256"
+        }
+      },
+      "open_scopes": [
+        "Aggregate immutable-object encoding and semantic-fingerprint counts do not identify their payloads. Existing measured copy counts do not prove the literal absence of repeated full scientific-content serialization."
+      ],
+      "proposed_mandatory_roles": [
+        "product-scale.xlsx-observations-15000.current",
+        "product-scale.archive-delivery-10.current"
+      ],
+      "proposed_status": "incomplete",
+      "requirement": "15k XLSX and multi-member archive local delivery",
+      "requirement_original_text_sha256": "6df4ddbf63fa9ab53fdafa42aa1f282d0bbbdc4d2b720a73a40ad36755a2f219",
+      "retained_limitation_roles": [],
+      "reviewed_observations": {
+        "archive": {
+          "delivery": {
+            "canonical_outcomes": 1,
+            "initial_actual_copy_calls": 2,
+            "marker": true,
+            "member_bytes": 1332,
+            "members": 1,
+            "outcome": "confirmed"
+          },
+          "delivery_counts": {
+            "file_stream_read_bytes": 5972,
+            "file_stream_write_bytes": 3308,
+            "filestore.open_read": 5,
+            "filestore.stage_write": 2,
+            "immutable_object_encode_calls": 240,
+            "journal.accepted_record": 15,
+            "journal.accepted_summary": 30,
+            "journal.commit_acceptance": 4,
+            "journal.prepare_value": 4,
+            "journal.product_delivery": 3,
+            "journal.product_edition": 5,
+            "journal.product_edition_record": 1,
+            "journal.product_token": 5,
+            "journal.qualifications": 5,
+            "journal.record_product_delivery": 1,
+            "journal.register_product_delivery": 1,
+            "journal.resolve_product_delivery": 3,
+            "journal.value": 15,
+            "journal.value_size": 15,
+            "journal_outer_lock_acquisitions": 104,
+            "journal_record_encode_calls": 26,
+            "physical_calls_while_journal_locked": 0,
+            "projection_record_encode_calls": 8,
+            "python_fsync_calls": 100,
+            "semantic_fingerprint_calls": 725,
+            "sha256_constructor_calls": 1166,
+            "sqlite_begin": 34,
+            "sqlite_commit": 34,
+            "sqlite_statements": 1969
+          },
+          "physical_readback_bytes": 1332
+        },
+        "xlsx": {
+          "delivery": {
+            "canonical_outcomes": 1,
+            "initial_actual_copy_calls": 2,
+            "marker": true,
+            "member_bytes": 324506,
+            "members": 1,
+            "outcome": "confirmed"
+          },
+          "delivery_counts": {
+            "file_stream_read_bytes": 975507,
+            "file_stream_write_bytes": 326495,
+            "filestore.open_read": 5,
+            "filestore.stage_write": 2,
+            "immutable_object_encode_calls": 240,
+            "journal.accepted_record": 25,
+            "journal.accepted_summary": 50,
+            "journal.commit_acceptance": 4,
+            "journal.prepare_value": 4,
+            "journal.product_delivery": 3,
+            "journal.product_edition": 5,
+            "journal.product_edition_record": 1,
+            "journal.product_token": 5,
+            "journal.qualifications": 5,
+            "journal.record_product_delivery": 1,
+            "journal.register_product_delivery": 1,
+            "journal.resolve_product_delivery": 3,
+            "journal.value": 25,
+            "journal.value_size": 25,
+            "journal_outer_lock_acquisitions": 122,
+            "journal_record_encode_calls": 26,
+            "physical_calls_while_journal_locked": 0,
+            "projection_record_encode_calls": 8,
+            "python_fsync_calls": 100,
+            "semantic_fingerprint_calls": 740,
+            "sha256_constructor_calls": 1381,
+            "sqlite_begin": 34,
+            "sqlite_commit": 34,
+            "sqlite_statements": 1994
+          },
+          "physical_readback_bytes": 324506
+        }
+      },
+      "supporting_roles": [
+        "product-core.delivery-members-10.current"
+      ]
+    },
+    "PL-B09": {
+      "criterion": "Bounded incomplete/continuation, exact scope and no false full traversal.",
+      "criterion_original_text_sha256": "236bb447c0b7182142a410695e697c3a0e45edb30e3e8195622943aead231781",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "The prescribed 10,000-fanout and 1,000-depth canonical impact probes need their own final source-bound native outcomes.",
+      "limitations": [
+        "The planned fixture uses explicit graph budgets and canonical graph nodes, not external publisher science.",
+        "A bounded incomplete traversal is not a complete traversal."
+      ],
+      "mandatory_role_snapshot": {
+        "impact-depth-1000": {
+          "available": false,
+          "native_status": "not_captured_in_review_snapshot",
+          "path": "verification/impact-depth-1000.json",
+          "source_field": "source_digest"
+        },
+        "impact-fanout-10000": {
+          "available": false,
+          "native_status": "not_captured_in_review_snapshot",
+          "path": "verification/impact-fanout-10000.json",
+          "source_field": "source_digest"
+        }
+      },
+      "open_scopes": [
+        "Both final impact captures were pending in this review snapshot; no traversal or continuation outcome is inferred."
+      ],
+      "proposed_mandatory_roles": [
+        "impact-fanout-10000",
+        "impact-depth-1000"
+      ],
+      "proposed_status": "incomplete",
+      "requirement": "10,000 fanout / depth up to 1,000 impact within existing budget",
+      "requirement_original_text_sha256": "436a0d251fefca9ba18e70baa230f8cc29a1c4eb7e1f7775ad9287e6ef1add46",
+      "retained_limitation_roles": [],
+      "reviewed_observations": {
+        "expected_source_field": "source_digest",
+        "requested_shapes": {
+          "depth": 1000,
+          "fanout": 10000
+        }
+      },
+      "supporting_roles": []
+    },
+    "PL-B10": {
+      "criterion": "Correct CAS, bounded wait/lock time, no serialized external I/O under writer lock.",
+      "criterion_original_text_sha256": "5d11277bead9253abd1876c6bf3f0a78d3814758a3c72fcff3284794abb78d89",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "Five measured two-writer races per shape preserve exact CAS outcomes, record lock wait/hold and execute zero external physical calls under the journal writer lock.",
+      "limitations": [
+        "One warmup precedes each five-sample set.",
+        "Measured waits are finite observations at two writers, not a hard latency guarantee or proof for arbitrary concurrency.",
+        "Cumulative lock times overlap and are distinct from race wall time."
+      ],
+      "mandatory_role_snapshot": {
+        "product-core.independent-slot-publish-race.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-core.independent-slot-publish-race.current.json",
+          "qualification_status": "passed",
+          "sha256": "cd703c3068d67f2d9c7f30e4eb6198a63e9ca4550f77e6890489f8aae7397eed",
+          "source_field": "source_sha256"
+        },
+        "product-core.same-slot-publish-race.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-core.same-slot-publish-race.current.json",
+          "qualification_status": "passed",
+          "sha256": "6ad240a633f7d258a07a8a27922683fbff5153328d1671ed930500e06ad4ece0",
+          "source_field": "source_sha256"
+        }
+      },
+      "open_scopes": [],
+      "proposed_mandatory_roles": [
+        "product-core.same-slot-publish-race.current",
+        "product-core.independent-slot-publish-race.current"
+      ],
+      "proposed_status": "passed",
+      "requirement": "Concurrent same-slot and independent-slot publish",
+      "requirement_original_text_sha256": "536a43719de399c4c49bdcadaf2811b21f843e76e8768b759a700d32dfcf177b",
+      "retained_limitation_roles": [],
+      "reviewed_observations": {
+        "independent-slot-publish-race": {
+          "cumulative_lock_hold_ms": {
+            "count": 5,
+            "max": 314.5790939524886,
+            "median": 249.4994169610436,
+            "min": 237.47483499028021
+          },
+          "cumulative_lock_wait_ms": {
+            "count": 5,
+            "max": 263.0306530263624,
+            "median": 200.32792002166389,
+            "min": 181.4523240100243
+          },
+          "observed_races": [
+            {
+              "external_physical_calls_under_journal_lock": 0,
+              "results": [
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                },
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                }
+              ],
+              "successful_transitions": 2,
+              "writers": 2
+            },
+            {
+              "external_physical_calls_under_journal_lock": 0,
+              "results": [
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                },
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                }
+              ],
+              "successful_transitions": 2,
+              "writers": 2
+            },
+            {
+              "external_physical_calls_under_journal_lock": 0,
+              "results": [
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                },
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                }
+              ],
+              "successful_transitions": 2,
+              "writers": 2
+            },
+            {
+              "external_physical_calls_under_journal_lock": 0,
+              "results": [
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                },
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                }
+              ],
+              "successful_transitions": 2,
+              "writers": 2
+            },
+            {
+              "external_physical_calls_under_journal_lock": 0,
+              "results": [
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                },
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                }
+              ],
+              "successful_transitions": 2,
+              "writers": 2
+            }
+          ],
+          "wall_ms": {
+            "count": 5,
+            "max": 395.5207649996737,
+            "median": 301.56219900527503,
+            "min": 282.95737400185317
+          }
+        },
+        "same-slot-publish-race": {
+          "cumulative_lock_hold_ms": {
+            "count": 5,
+            "max": 182.58171500929166,
+            "median": 179.20438297005603,
+            "min": 162.90484603814548
+          },
+          "cumulative_lock_wait_ms": {
+            "count": 5,
+            "max": 145.3207499725977,
+            "median": 132.8395460441243,
+            "min": 131.12823797564488
+          },
+          "observed_races": [
+            {
+              "external_physical_calls_under_journal_lock": 0,
+              "results": [
+                {
+                  "diagnostics": [
+                    "product.publication_rejected",
+                    "product.publication_conflict",
+                    "product.publication_conflict"
+                  ],
+                  "outcome": "failed"
+                },
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                }
+              ],
+              "successful_transitions": 1,
+              "writers": 2
+            },
+            {
+              "external_physical_calls_under_journal_lock": 0,
+              "results": [
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                },
+                {
+                  "diagnostics": [
+                    "product.publication_rejected",
+                    "product.publication_conflict",
+                    "product.publication_conflict"
+                  ],
+                  "outcome": "failed"
+                }
+              ],
+              "successful_transitions": 1,
+              "writers": 2
+            },
+            {
+              "external_physical_calls_under_journal_lock": 0,
+              "results": [
+                {
+                  "diagnostics": [
+                    "product.publication_rejected",
+                    "product.publication_conflict",
+                    "product.publication_conflict"
+                  ],
+                  "outcome": "failed"
+                },
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                }
+              ],
+              "successful_transitions": 1,
+              "writers": 2
+            },
+            {
+              "external_physical_calls_under_journal_lock": 0,
+              "results": [
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                },
+                {
+                  "diagnostics": [
+                    "product.publication_rejected",
+                    "product.publication_conflict",
+                    "product.publication_conflict"
+                  ],
+                  "outcome": "failed"
+                }
+              ],
+              "successful_transitions": 1,
+              "writers": 2
+            },
+            {
+              "external_physical_calls_under_journal_lock": 0,
+              "results": [
+                {
+                  "diagnostics": [
+                    "product.publication_rejected",
+                    "product.publication_conflict",
+                    "product.publication_conflict"
+                  ],
+                  "outcome": "failed"
+                },
+                {
+                  "diagnostics": [],
+                  "outcome": "succeeded"
+                }
+              ],
+              "successful_transitions": 1,
+              "writers": 2
+            }
+          ],
+          "wall_ms": {
+            "count": 5,
+            "max": 238.49974600307178,
+            "median": 227.93160000583157,
+            "min": 211.16262299619848
+          }
+        }
+      },
+      "supporting_roles": [
+        "product-core.publication-lost-ack.current"
+      ]
+    },
+    "PL-B11": {
+      "criterion": "Stable service reserves, protected active roots, historical limits explicit, no silent retirement.",
+      "criterion_original_text_sha256": "bef740a49c1b184fefdfbc2ca8a87f3e282c3c65223b62e9e21c0d378ab2afa0",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "The finite 120-cycle lifecycle completed with five durable reopens, exact generation/history, protected current roots, retained history and bounded final service reserves.",
+      "limitations": [
+        "The native report has no per-cycle reserve time series; stability is qualified only for the completed finite run and its bounded final state.",
+        "Historical editions are deliberately retained under explicit default limits. No indefinite steady-state archival retirement or GC cost is claimed."
+      ],
+      "mandatory_role_snapshot": {
+        "product-scale.retention-reopen-cycles-120.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-scale.retention-reopen-cycles-120.current.json",
+          "qualification_status": "passed",
+          "sha256": "f1ef083e3a5f96c760d76f86851a1738fad45988079783a48b546e21f41578f3",
+          "source_field": "source_sha256"
+        }
+      },
+      "open_scopes": [],
+      "proposed_mandatory_roles": [
+        "product-scale.retention-reopen-cycles-120.current"
+      ],
+      "proposed_status": "passed",
+      "requirement": "120 lifecycle cycles with retention and reopen",
+      "requirement_original_text_sha256": "94f1a61ff0ac21bc1ebb8ae12a19d1be725092d2ed3d5968f9040d4f931a3a4a",
+      "retained_limitation_roles": [],
+      "reviewed_observations": {
+        "bounded_proof_cache": {
+          "proof_plan_bytes": 4042727,
+          "proof_plan_entries": 1024,
+          "proof_plan_max_bytes": 16777216,
+          "proof_plan_max_entries": 1024,
+          "proof_plan_max_objects": 4096,
+          "proof_plan_objects": 1024
+        },
+        "end_state_reservations": {
+          "reserved_acceptance_groups": 0,
+          "reserved_accepted_uses": 0,
+          "reserved_authority_rows": 0,
+          "reserved_basis_uses": 0,
+          "reserved_bytes": 0,
+          "reserved_edges": 0,
+          "reserved_ledger_bytes": 0,
+          "reserved_object_bytes": 0,
+          "reserved_objects": 0,
+          "reserved_product_delivery_intents": 0,
+          "reserved_product_delivery_outcomes": 0,
+          "reserved_product_editions": 0,
+          "reserved_product_slots": 0,
+          "reserved_product_transitions": 0,
+          "reserved_projection_bytes": 0,
+          "reserved_projection_records": 0,
+          "reserved_records": 0,
+          "settlement_reserve_bytes": 131072,
+          "settlement_reserve_records": 8,
+          "work_reservations": 0
+        },
+        "guarantees": {
+          "editions": 120,
+          "protected_current": true,
+          "reopens": 5
+        },
+        "historical_product_editions": 120,
+        "historical_product_transitions": 120,
+        "reads": {
+          "availability": [
+            "available"
+          ],
+          "current_generation": 120,
+          "history_bytes": 2573916,
+          "history_pages": 30,
+          "history_records": 120,
+          "history_scanned": 359,
+          "manifest_view_truncated": false
+        },
+        "retired_acceptance_groups": 0,
+        "retired_accepted_uses": 0
+      },
+      "supporting_roles": []
+    },
+    "PL-B12": {
+      "criterion": "Durable pending state, exact reconciliation, bounded result/diagnostic projection.",
+      "criterion_original_text_sha256": "7dcc1eac51ff5638b06d9f23b5ed902cd9c50b4bd55599fe0513169811abeb07",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "The ten-member repeated case proves reconciliation mechanics; the first large 100-member attempt proves copies, mixed effects, bounded views and reopen but stops before its complete reconciliation/readback suffix.",
+      "limitations": [
+        "The second measurement envelope cannot establish a 180-second completion bound or rewrite the first timeout.",
+        "A successful read-only reopened-record read is not by itself the remaining exact equality assertion.",
+        "One eight-row CSV representation is shared across 100 independent keys/destinations."
+      ],
+      "mandatory_role_snapshot": {
+        "large-delivery-600s": {
+          "available": false,
+          "native_status": "not_captured_in_review_snapshot",
+          "path": "verification/large-delivery-600s.json",
+          "source_field": "source_after_sha256"
+        }
+      },
+      "open_scopes": [
+        "The original large attempt lacks completed exact reconciliation, full member/marker readback and replay.",
+        "The separately authorized 600-second attempt was pending in this snapshot; its literal outcome must be reviewed independently."
+      ],
+      "proposed_mandatory_roles": [
+        "large-delivery-600s"
+      ],
+      "proposed_status": "incomplete",
+      "requirement": "Large delivery plan with partial/unknown member effects",
+      "requirement_original_text_sha256": "88b1f7337272536309388da5eb5f8f1c31e0f6883b4653f1087bacf7b459ef28",
+      "retained_limitation_roles": [
+        "large-delivery-180s"
+      ],
+      "reviewed_observations": {
+        "completed_checks": [
+          "actual_diagnostic.canonical_read_only",
+          "actual_diagnostic_exists",
+          "actual_error_definition.canonical_read_only",
+          "bounded_actual_delivery_page",
+          "bounded_manifest.canonical_read_only",
+          "compact_delivery_record_exact_counts",
+          "delivery_intent.0.canonical_read_only",
+          "delivery_intent.14.canonical_read_only",
+          "delivery_intent.21.canonical_read_only",
+          "delivery_intent.28.canonical_read_only",
+          "delivery_intent.35.canonical_read_only",
+          "delivery_intent.42.canonical_read_only",
+          "delivery_intent.49.canonical_read_only",
+          "delivery_intent.56.canonical_read_only",
+          "delivery_intent.63.canonical_read_only",
+          "delivery_intent.7.canonical_read_only",
+          "delivery_intent.70.canonical_read_only",
+          "delivery_intent.77.canonical_read_only",
+          "delivery_intent.84.canonical_read_only",
+          "delivery_intent.91.canonical_read_only",
+          "delivery_intent.98.canonical_read_only",
+          "delivery_intent.advances.0",
+          "delivery_intent.advances.14",
+          "delivery_intent.advances.21",
+          "delivery_intent.advances.28",
+          "delivery_intent.advances.35",
+          "delivery_intent.advances.42",
+          "delivery_intent.advances.49",
+          "delivery_intent.advances.56",
+          "delivery_intent.advances.63",
+          "delivery_intent.advances.7",
+          "delivery_intent.advances.70",
+          "delivery_intent.advances.77",
+          "delivery_intent.advances.84",
+          "delivery_intent.advances.91",
+          "delivery_intent.byte_bound.0",
+          "delivery_intent.byte_bound.14",
+          "delivery_intent.byte_bound.21",
+          "delivery_intent.byte_bound.28",
+          "delivery_intent.byte_bound.35",
+          "delivery_intent.byte_bound.42",
+          "delivery_intent.byte_bound.49",
+          "delivery_intent.byte_bound.56",
+          "delivery_intent.byte_bound.63",
+          "delivery_intent.byte_bound.7",
+          "delivery_intent.byte_bound.70",
+          "delivery_intent.byte_bound.77",
+          "delivery_intent.byte_bound.84",
+          "delivery_intent.byte_bound.91",
+          "delivery_intent.byte_bound.98",
+          "delivery_intent.display_truncated",
+          "delivery_intent.exact_members_once",
+          "delivery_intent.exact_total.0",
+          "delivery_intent.exact_total.14",
+          "delivery_intent.exact_total.21",
+          "delivery_intent.exact_total.28",
+          "delivery_intent.exact_total.35",
+          "delivery_intent.exact_total.42",
+          "delivery_intent.exact_total.49",
+          "delivery_intent.exact_total.56",
+          "delivery_intent.exact_total.63",
+          "delivery_intent.exact_total.7",
+          "delivery_intent.exact_total.70",
+          "delivery_intent.exact_total.77",
+          "delivery_intent.exact_total.84",
+          "delivery_intent.exact_total.91",
+          "delivery_intent.exact_total.98",
+          "delivery_intent.item_bound.0",
+          "delivery_intent.item_bound.14",
+          "delivery_intent.item_bound.21",
+          "delivery_intent.item_bound.28",
+          "delivery_intent.item_bound.35",
+          "delivery_intent.item_bound.42",
+          "delivery_intent.item_bound.49",
+          "delivery_intent.item_bound.56",
+          "delivery_intent.item_bound.63",
+          "delivery_intent.item_bound.7",
+          "delivery_intent.item_bound.70",
+          "delivery_intent.item_bound.77",
+          "delivery_intent.item_bound.84",
+          "delivery_intent.item_bound.91",
+          "delivery_intent.item_bound.98",
+          "delivery_intent.source_complete.0",
+          "delivery_intent.source_complete.14",
+          "delivery_intent.source_complete.21",
+          "delivery_intent.source_complete.28",
+          "delivery_intent.source_complete.35",
+          "delivery_intent.source_complete.42",
+          "delivery_intent.source_complete.49",
+          "delivery_intent.source_complete.56",
+          "delivery_intent.source_complete.63",
+          "delivery_intent.source_complete.7",
+          "delivery_intent.source_complete.70",
+          "delivery_intent.source_complete.77",
+          "delivery_intent.source_complete.84",
+          "delivery_intent.source_complete.91",
+          "delivery_intent.source_complete.98",
+          "delivery_page.canonical_read_only",
+          "delivery_record_projection.canonical_read_only",
+          "diagnostic_projection_is_bounded",
+          "diagnostic_truncation_is_explicit",
+          "durable_pending_root",
+          "durable_unknown_receipt",
+          "exact_frozen_source_before",
+          "exact_initial_member_states",
+          "initial_expected_coverage_is_exact",
+          "initial_run_is_unknown",
+          "live_result_projection_is_bounded",
+          "live_result_view.canonical_read_only",
+          "machine_projections_do_not_expose_paths",
+          "manifest_projection_is_bounded",
+          "marker_is_deferred",
+          "one_actual_copy_per_initial_member",
+          "predeclared_member_count_admitted",
+          "reopened_delivery.canonical_read_only",
+          "tiny_actual_diagnostic.canonical_read_only",
+          "tiny_canonical_delivery.canonical_read_only",
+          "tiny_canonical_delivery.exact_refusal",
+          "tiny_member_projection.canonical_read_only",
+          "tiny_member_projection.exact_refusal",
+          "unknown_receipt.0.canonical_read_only",
+          "unknown_receipt.14.canonical_read_only",
+          "unknown_receipt.21.canonical_read_only",
+          "unknown_receipt.28.canonical_read_only",
+          "unknown_receipt.35.canonical_read_only",
+          "unknown_receipt.42.canonical_read_only",
+          "unknown_receipt.49.canonical_read_only",
+          "unknown_receipt.56.canonical_read_only",
+          "unknown_receipt.63.canonical_read_only",
+          "unknown_receipt.7.canonical_read_only",
+          "unknown_receipt.70.canonical_read_only",
+          "unknown_receipt.77.canonical_read_only",
+          "unknown_receipt.84.canonical_read_only",
+          "unknown_receipt.91.canonical_read_only",
+          "unknown_receipt.98.canonical_read_only",
+          "unknown_receipt.advances.0",
+          "unknown_receipt.advances.14",
+          "unknown_receipt.advances.21",
+          "unknown_receipt.advances.28",
+          "unknown_receipt.advances.35",
+          "unknown_receipt.advances.42",
+          "unknown_receipt.advances.49",
+          "unknown_receipt.advances.56",
+          "unknown_receipt.advances.63",
+          "unknown_receipt.advances.7",
+          "unknown_receipt.advances.70",
+          "unknown_receipt.advances.77",
+          "unknown_receipt.advances.84",
+          "unknown_receipt.advances.91",
+          "unknown_receipt.byte_bound.0",
+          "unknown_receipt.byte_bound.14",
+          "unknown_receipt.byte_bound.21",
+          "unknown_receipt.byte_bound.28",
+          "unknown_receipt.byte_bound.35",
+          "unknown_receipt.byte_bound.42",
+          "unknown_receipt.byte_bound.49",
+          "unknown_receipt.byte_bound.56",
+          "unknown_receipt.byte_bound.63",
+          "unknown_receipt.byte_bound.7",
+          "unknown_receipt.byte_bound.70",
+          "unknown_receipt.byte_bound.77",
+          "unknown_receipt.byte_bound.84",
+          "unknown_receipt.byte_bound.91",
+          "unknown_receipt.byte_bound.98",
+          "unknown_receipt.display_truncated",
+          "unknown_receipt.exact_members_once",
+          "unknown_receipt.exact_total.0",
+          "unknown_receipt.exact_total.14",
+          "unknown_receipt.exact_total.21",
+          "unknown_receipt.exact_total.28",
+          "unknown_receipt.exact_total.35",
+          "unknown_receipt.exact_total.42",
+          "unknown_receipt.exact_total.49",
+          "unknown_receipt.exact_total.56",
+          "unknown_receipt.exact_total.63",
+          "unknown_receipt.exact_total.7",
+          "unknown_receipt.exact_total.70",
+          "unknown_receipt.exact_total.77",
+          "unknown_receipt.exact_total.84",
+          "unknown_receipt.exact_total.91",
+          "unknown_receipt.exact_total.98",
+          "unknown_receipt.item_bound.0",
+          "unknown_receipt.item_bound.14",
+          "unknown_receipt.item_bound.21",
+          "unknown_receipt.item_bound.28",
+          "unknown_receipt.item_bound.35",
+          "unknown_receipt.item_bound.42",
+          "unknown_receipt.item_bound.49",
+          "unknown_receipt.item_bound.56",
+          "unknown_receipt.item_bound.63",
+          "unknown_receipt.item_bound.7",
+          "unknown_receipt.item_bound.70",
+          "unknown_receipt.item_bound.77",
+          "unknown_receipt.item_bound.84",
+          "unknown_receipt.item_bound.91",
+          "unknown_receipt.item_bound.98",
+          "unknown_receipt.source_complete.0",
+          "unknown_receipt.source_complete.14",
+          "unknown_receipt.source_complete.21",
+          "unknown_receipt.source_complete.28",
+          "unknown_receipt.source_complete.35",
+          "unknown_receipt.source_complete.42",
+          "unknown_receipt.source_complete.49",
+          "unknown_receipt.source_complete.56",
+          "unknown_receipt.source_complete.63",
+          "unknown_receipt.source_complete.7",
+          "unknown_receipt.source_complete.70",
+          "unknown_receipt.source_complete.77",
+          "unknown_receipt.source_complete.84",
+          "unknown_receipt.source_complete.91",
+          "unknown_receipt.source_complete.98"
+        ],
+        "initial_coverage": {
+          "conflicted": 0,
+          "missing": 1,
+          "not_observed": 0,
+          "observed": 99,
+          "required": 100,
+          "satisfied": 99,
+          "unexpected": 0,
+          "unsatisfied_groups": 0
+        },
+        "initial_member_states": {
+          "confirmed": 99,
+          "unknown": 1
+        },
+        "original_duration_seconds": 179.78671931199642,
+        "original_envelope_seconds": 180,
+        "original_large_outcome": "timed_out",
+        "original_large_status": "incomplete",
+        "supplemental_envelope_seconds": 600,
+        "supplemental_runtime_profile_change": false
+      },
+      "supporting_roles": [
+        "product-core.delivery-lost-ack-10.current"
+      ]
+    },
+    "PL-B13": {
+      "criterion": "Atomic refusal/rollback, canonical obligation retained, report logical and physical WAL separately.",
+      "criterion_original_text_sha256": "12d91917e78c7387919d10a0fb19dc38e89e3e79fbcb619c3f6c11fc2f720469",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "All ten controlled real-owner storage boundaries produced their exact refusal/rollback, retained the canonical pending obligation and released ephemeral reservations; separately named controls succeeded.",
+      "limitations": [
+        "One measured witness per boundary; no median, percentile or throughput claim.",
+        "Limits are explicitly injected inside the genuine owner call after normal Action admission.",
+        "Physical reserve floors and the after-staging ENOSPC-like error are controlled injections; the disk is not filled.",
+        "The ledger page allocation, SQLite file sizes, WAL/SHM and immutable-object bytes are reported separately.",
+        "A pending real delivery is preserved; finite service settlement under full capacity remains a separate frozen shared-owner witness."
+      ],
+      "mandatory_role_snapshot": {
+        "storage-boundaries": {
+          "available": true,
+          "measurement_status": null,
+          "native_status": "passed",
+          "path": "verification/storage-boundaries.json",
+          "qualification_status": null,
+          "sha256": "0c0b6f5a5c7b70a3ff7efcfd2793518f06ddba285af6362df5229c555643e593",
+          "source_field": "source_after_sha256"
+        }
+      },
+      "open_scopes": [],
+      "proposed_mandatory_roles": [
+        "storage-boundaries"
+      ],
+      "proposed_status": "passed",
+      "requirement": "Quota boundary (records/bytes/proofs/objects/physical free space)",
+      "requirement_original_text_sha256": "a89a0d6e0712885952daa59bc691410bd425d3e96551a3eeb09b3d32dc058434",
+      "retained_limitation_roles": [],
+      "reviewed_observations": {
+        "cases": [
+          {
+            "case": "journal_records",
+            "checks": {
+              "actual_owner_boundary_reached": true,
+              "ephemeral_reservations_released": true,
+              "exact_boundary_diagnostic": true,
+              "exact_edition_retained": true,
+              "normal_control_succeeds": true,
+              "pending_edition_root_preserved": true,
+              "pending_intent_preserved": true,
+              "pending_member_not_copied": true,
+              "publication_pointer_unchanged": true,
+              "refused_canonical_transaction_unchanged": true,
+              "transaction_closed_after_refusal": true
+            },
+            "native_artifact": {
+              "path": "verification/storage-boundaries-cases/journal_records.json",
+              "sha256": "661a6902b14a332a6e192d112d90313ef3d36847b43369d3b0754a6aed94eaca"
+            },
+            "status": "passed"
+          },
+          {
+            "case": "journal_bytes",
+            "checks": {
+              "actual_owner_boundary_reached": true,
+              "ephemeral_reservations_released": true,
+              "exact_boundary_diagnostic": true,
+              "exact_edition_retained": true,
+              "normal_control_succeeds": true,
+              "pending_edition_root_preserved": true,
+              "pending_intent_preserved": true,
+              "pending_member_not_copied": true,
+              "publication_pointer_unchanged": true,
+              "refused_canonical_transaction_unchanged": true,
+              "transaction_closed_after_refusal": true
+            },
+            "native_artifact": {
+              "path": "verification/storage-boundaries-cases/journal_bytes.json",
+              "sha256": "af95c3fde0f634ffdb50a3e282cd7beedde0973f1026541f3e9ed67372f2f8da"
+            },
+            "status": "passed"
+          },
+          {
+            "case": "object_count",
+            "checks": {
+              "actual_owner_boundary_reached": true,
+              "ephemeral_reservations_released": true,
+              "exact_boundary_diagnostic": true,
+              "exact_edition_retained": true,
+              "normal_control_succeeds": true,
+              "pending_edition_root_preserved": true,
+              "pending_intent_preserved": true,
+              "pending_member_not_copied": true,
+              "publication_pointer_unchanged": true,
+              "refused_canonical_transaction_unchanged": true,
+              "transaction_closed_after_refusal": true
+            },
+            "native_artifact": {
+              "path": "verification/storage-boundaries-cases/object_count.json",
+              "sha256": "5f735c36d0dc0885f2283cd7e746ba8bc8a7d568988004c5cab78a7d26adc1de"
+            },
+            "status": "passed"
+          },
+          {
+            "case": "object_total_bytes",
+            "checks": {
+              "actual_owner_boundary_reached": true,
+              "ephemeral_reservations_released": true,
+              "exact_boundary_diagnostic": true,
+              "exact_edition_retained": true,
+              "normal_control_succeeds": true,
+              "pending_edition_root_preserved": true,
+              "pending_intent_preserved": true,
+              "pending_member_not_copied": true,
+              "publication_pointer_unchanged": true,
+              "refused_canonical_transaction_unchanged": true,
+              "transaction_closed_after_refusal": true
+            },
+            "native_artifact": {
+              "path": "verification/storage-boundaries-cases/object_total_bytes.json",
+              "sha256": "17a11c809dca65d880edaa63ef6e89882194e39cafbe61977909087d25e84938"
+            },
+            "status": "passed"
+          },
+          {
+            "case": "single_object_bytes",
+            "checks": {
+              "actual_owner_boundary_reached": true,
+              "ephemeral_reservations_released": true,
+              "exact_boundary_diagnostic": true,
+              "exact_edition_retained": true,
+              "normal_control_succeeds": true,
+              "pending_edition_root_preserved": true,
+              "pending_intent_preserved": true,
+              "pending_member_not_copied": true,
+              "publication_pointer_unchanged": true,
+              "refused_canonical_transaction_unchanged": true,
+              "transaction_closed_after_refusal": true
+            },
+            "native_artifact": {
+              "path": "verification/storage-boundaries-cases/single_object_bytes.json",
+              "sha256": "71cb17b8def25993281faf6f0271eda963f89460d0f7c45d8d17f937c92bd4d2"
+            },
+            "status": "passed"
+          },
+          {
+            "case": "proof_read_bytes",
+            "checks": {
+              "ephemeral_reservations_released": true,
+              "exact_edition_retained": true,
+              "exact_proof_budget_accepted": true,
+              "exact_proof_refusal": true,
+              "pending_edition_root_preserved": true,
+              "pending_intent_preserved": true,
+              "pending_member_not_copied": true,
+              "proof_read_is_canonically_read_only": true
+            },
+            "native_artifact": {
+              "path": "verification/storage-boundaries-cases/proof_read_bytes.json",
+              "sha256": "601f77d243a9a92bd9a47114b1f1a8186a0a5365453c69fc58afc2fc9357b24b"
+            },
+            "status": "passed"
+          },
+          {
+            "case": "ledger_page_bytes",
+            "checks": {
+              "actual_owner_boundary_reached": true,
+              "ephemeral_reservations_released": true,
+              "exact_boundary_diagnostic": true,
+              "exact_edition_retained": true,
+              "normal_control_succeeds": true,
+              "pending_edition_root_preserved": true,
+              "pending_intent_preserved": true,
+              "pending_member_not_copied": true,
+              "publication_pointer_unchanged": true,
+              "refused_canonical_transaction_unchanged": true,
+              "transaction_closed_after_refusal": true
+            },
+            "native_artifact": {
+              "path": "verification/storage-boundaries-cases/ledger_page_bytes.json",
+              "sha256": "f17fbaec0ffa44963a9be59376eb5745f7eadfa60d8fb02869fa0c09d86a6262"
+            },
+            "status": "passed"
+          },
+          {
+            "case": "journal_free_floor",
+            "checks": {
+              "actual_owner_boundary_reached": true,
+              "ephemeral_reservations_released": true,
+              "exact_boundary_diagnostic": true,
+              "exact_edition_retained": true,
+              "normal_control_succeeds": true,
+              "pending_edition_root_preserved": true,
+              "pending_intent_preserved": true,
+              "pending_member_not_copied": true,
+              "publication_pointer_unchanged": true,
+              "refused_canonical_transaction_unchanged": true,
+              "transaction_closed_after_refusal": true
+            },
+            "native_artifact": {
+              "path": "verification/storage-boundaries-cases/journal_free_floor.json",
+              "sha256": "c8be731d6a9625438a8715a902e041cf09dd6721dd3d475d10c2d25d5899de94"
+            },
+            "status": "passed"
+          },
+          {
+            "case": "object_free_floor",
+            "checks": {
+              "actual_owner_boundary_reached": true,
+              "ephemeral_reservations_released": true,
+              "exact_boundary_diagnostic": true,
+              "exact_edition_retained": true,
+              "normal_control_succeeds": true,
+              "pending_edition_root_preserved": true,
+              "pending_intent_preserved": true,
+              "pending_member_not_copied": true,
+              "publication_pointer_unchanged": true,
+              "refused_canonical_transaction_unchanged": true,
+              "transaction_closed_after_refusal": true
+            },
+            "native_artifact": {
+              "path": "verification/storage-boundaries-cases/object_free_floor.json",
+              "sha256": "f6b064f76f0ea9ca55fd7e0c065114c3d47e212e14dd83340756ee80801b6fc6"
+            },
+            "status": "passed"
+          },
+          {
+            "case": "transaction_io_rollback",
+            "checks": {
+              "actual_owner_boundary_reached": true,
+              "ephemeral_reservations_released": true,
+              "exact_boundary_diagnostic": true,
+              "exact_edition_retained": true,
+              "normal_control_succeeds": true,
+              "pending_edition_root_preserved": true,
+              "pending_intent_preserved": true,
+              "pending_member_not_copied": true,
+              "publication_pointer_unchanged": true,
+              "real_staged_prefix_was_rolled_back": true,
+              "refused_canonical_transaction_unchanged": true,
+              "transaction_closed_after_refusal": true
+            },
+            "native_artifact": {
+              "path": "verification/storage-boundaries-cases/transaction_io_rollback.json",
+              "sha256": "15474eb4736edd843619c56eaa0b88bd126a6e4a1d13d84f13c11876931dd460"
+            },
+            "status": "passed"
+          }
+        ],
+        "duration_seconds": 54.769923756000935,
+        "separate_accounting": [
+          "logical canonical rows/bytes",
+          "SQLite pages",
+          "immutable object bytes/count",
+          "database file bytes",
+          "WAL bytes",
+          "SHM bytes",
+          "filesystem free bytes"
+        ]
+      },
+      "supporting_roles": [
+        "product-core.transition-quota.current",
+        "product-quotas"
+      ]
+    },
+    "PL-B14": {
+      "criterion": "Export/verify/restore time, bounded package size/closure, exact consistency and source version.",
+      "criterion_original_text_sha256": "49cd5691efdd342c6abff28ed043f8a0132746d7b75d3636aa78d363a75036f5",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "Five measured real recovery packages export, verify and restore an exact one-edition/one-transition history with one pending delivery and no fabricated delivery outcome.",
+      "limitations": [
+        "One warmup plus five measured samples; the observed package is about 1.18 MB.",
+        "The criterion supplies no mandatory 1,000-edition recovery size; larger histories and native scientific-package performance remain outside this finite result.",
+        "This is successful finite closure verification, not recovery-boundary exhaustion or acceptance of a flagged cost."
+      ],
+      "mandatory_role_snapshot": {
+        "product-core.recovery-pending-delivery.current": {
+          "available": true,
+          "measurement_status": "passed",
+          "native_status": "passed",
+          "path": "verification/product-case-evidence/product-core.recovery-pending-delivery.current.json",
+          "qualification_status": "passed",
+          "sha256": "7bf7177af9a48b8282a7a8616251fc3d8337874f06e528a21f8209a39bd9995a",
+          "source_field": "source_sha256"
+        }
+      },
+      "open_scopes": [],
+      "proposed_mandatory_roles": [
+        "product-core.recovery-pending-delivery.current"
+      ],
+      "proposed_status": "passed",
+      "requirement": "Recovery package with editions/history/pending deliveries",
+      "requirement_original_text_sha256": "62c784d94ef01b4a73313ca39ecf7b18905c4e8ed4c4de30bc4a8b46f11c7487",
+      "retained_limitation_roles": [],
+      "reviewed_observations": {
+        "package_bytes": {
+          "count": 5,
+          "max": 1182287,
+          "median": 1178191,
+          "min": 1178191
+        },
+        "phase_ms": {
+          "recovery_export": {
+            "count": 5,
+            "max": 793.449327997223,
+            "median": 762.7554290011176,
+            "min": 733.992073997797
+          },
+          "recovery_restore": {
+            "count": 5,
+            "max": 1848.5595860038302,
+            "median": 1749.7773419963778,
+            "min": 1695.8263049964444
+          },
+          "recovery_verify": {
+            "count": 5,
+            "max": 403.971421001188,
+            "median": 368.0570959986653,
+            "min": 324.19544699951075
+          }
+        },
+        "recovery_assertions": [
+          {
+            "package_bytes": 1178191,
+            "pending_retained": true,
+            "pointer_exact": true
+          },
+          {
+            "package_bytes": 1182287,
+            "pending_retained": true,
+            "pointer_exact": true
+          },
+          {
+            "package_bytes": 1178191,
+            "pending_retained": true,
+            "pointer_exact": true
+          },
+          {
+            "package_bytes": 1178191,
+            "pending_retained": true,
+            "pointer_exact": true
+          },
+          {
+            "package_bytes": 1178191,
+            "pending_retained": true,
+            "pointer_exact": true
+          }
+        ],
+        "restored_product_rows": [
+          {
+            "product_delivery_intents": 1,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          {
+            "product_delivery_intents": 1,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          {
+            "product_delivery_intents": 1,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          {
+            "product_delivery_intents": 1,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          },
+          {
+            "product_delivery_intents": 1,
+            "product_delivery_outcomes": 0,
+            "product_editions": 1,
+            "product_slots": 1,
+            "product_transitions": 1
+          }
+        ]
+      },
+      "supporting_roles": []
+    },
+    "PL-B15": {
+      "criterion": "Separately measured real-input scope, scientific outcomes, exact publisher provenance; no synthetic substitution.",
+      "criterion_original_text_sha256": "a9ff2695f27b621a971765958910d3130a9aa62b4fe370066d126b49785b46e1",
+      "decision_scope": "Independent scope/binding recommendation only; no release or cost acceptance.",
+      "exact_claim": "Real archive and opt-in SORS input qualification remains separate from controlled shapes and is open where the original inputs were unavailable.",
+      "limitations": [
+        "Passing synthetic/native type fixtures or count-shaped benchmarks does not replace publisher provenance, scientific outcomes or missing real inputs."
+      ],
+      "mandatory_role_snapshot": {
+        "real-input-scale": {
+          "available": false,
+          "native_status": "not_captured_in_review_snapshot",
+          "path": "verification/real-input-scale.json",
+          "source_field": "source_sha256"
+        }
+      },
+      "open_scopes": [
+        "No source-bound real-input scale artifact exists for the unavailable original archive/SORS scope.",
+        "The seven observed opt-in SORS test skips remain unexecuted tests."
+      ],
+      "proposed_mandatory_roles": [
+        "real-input-scale"
+      ],
+      "proposed_status": "incomplete",
+      "requirement": "Actual real archives and optional SORS fixtures when available",
+      "requirement_original_text_sha256": "287379033e99e7c01386ab103ea56ef10116a93faf63a7155f87245c024d779b",
+      "retained_limitation_roles": [],
+      "reviewed_observations": {
+        "observed_final_pytest_skips": [
+          {
+            "classname": "tests.cbr_sors_restoration.test_real_20260701_multiscope",
+            "name": "test_real_20260701_sme_constraints_restore_corporate_udmurtia_47_overdue_fx",
+            "reason": "real 01.07.2026 fixture directory is opt-in"
+          },
+          {
+            "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+            "name": "test_full_structural_pass_and_workbook",
+            "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+          },
+          {
+            "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+            "name": "test_strict_target_budget[100-1800]",
+            "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+          },
+          {
+            "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+            "name": "test_strict_target_budget[1000-10800]",
+            "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+          },
+          {
+            "classname": "tests.performance.cbr_sors_restoration.test_real_performance",
+            "name": "test_crosswalk_feasibility_gate",
+            "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates"
+          },
+          {
+            "classname": "tests.integration.cbr_sors_restoration.test_real_snapshot",
+            "name": "test_real_2026_06_snapshot",
+            "reason": "real SORS files are not configured"
+          },
+          {
+            "classname": "tests.integration.cbr_sors_restoration.test_real_snapshot",
+            "name": "test_real_2026_07_snapshot",
+            "reason": "real SORS files are not configured"
+          }
+        ],
+        "original_input_scope_from_parent": [
+          "35-form archive",
+          "197-DBF archive",
+          "seven real SORS input scopes"
+        ]
+      },
+      "supporting_roles": []
+    }
+  },
+  "schema": "stratbox.wave-v-scale-binding-review/1",
+  "source_commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "specification_sha256": "56ad6de30efbe26e8c716fd579a907eebedc974de20108d2e7a9d48d1689f6c4",
+  "status": "reviewed",
+  "status_policy": [
+    "This review is not an executable workload result and must not be registered as a passed benchmark role.",
+    "Proposed statuses are criterion-specific and preserve mandatory-role completion, literal open scopes and cost decisions.",
+    "Capture-integrity aliases product-core/product-scale/product-allocations do not establish the full workload clauses of B01-B15.",
+    "A refused optional managed B03 attempt or reviewed negative B05 boundary is retained as limitation evidence, not required as a positive-completion role.",
+    "Parent-only timeout records establish launch/deadline/exit/hash accounting; worker phases, RSS, canonical state and source-after are unavailable.",
+    "Pending artifacts remain pending in this snapshot. Final binding must re-read their native status and immutable path/hash after execution.",
+    "No cost flag is accepted, waived, attributed without evidence or removed by this review."
+  ]
+}

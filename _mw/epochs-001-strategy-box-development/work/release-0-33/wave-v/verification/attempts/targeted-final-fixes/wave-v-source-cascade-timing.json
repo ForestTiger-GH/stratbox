@@ -1,0 +1,170 @@
+{
+  "probe_sha256": "340b7ef02cb6a5737356b4453e87573046f31078d8629c13b8274ad462d0c67e",
+  "samples": [
+    {
+      "command_count": 8,
+      "diagnostic_codes": [],
+      "event_counts": {
+        "acceptance.committed": 15,
+        "collection.completed": 1,
+        "run.admitted": 1,
+        "run.finished": 1,
+        "run.started": 1,
+        "scope.completed": 15,
+        "work.finished": 8,
+        "work.started": 8
+      },
+      "independent_identities": true,
+      "independent_scopes": true,
+      "issue_ids": [
+        "2026-10-10",
+        "2026-11-10"
+      ],
+      "ordinal": 0,
+      "outcome": "succeeded",
+      "physical_work": [
+        {
+          "command": "command.json.decode",
+          "outcome": "succeeded",
+          "scope": "root/member0/extract/extract/decode",
+          "seconds": 0.682252
+        },
+        {
+          "command": "command.json.decode",
+          "outcome": "succeeded",
+          "scope": "root/member1/extract/extract/decode",
+          "seconds": 0.615214
+        },
+        {
+          "command": "command.table.extract",
+          "outcome": "succeeded",
+          "scope": "root/member0/extract/extract/select",
+          "seconds": 0.368724
+        },
+        {
+          "command": "command.table.extract",
+          "outcome": "succeeded",
+          "scope": "root/member1/extract/extract/select",
+          "seconds": 0.325735
+        },
+        {
+          "command": "command.table.interpret",
+          "outcome": "succeeded",
+          "scope": "root/member1/extract/extract/interpret",
+          "seconds": 1.048288
+        },
+        {
+          "command": "command.table.interpret",
+          "outcome": "succeeded",
+          "scope": "root/member0/extract/extract/interpret",
+          "seconds": 1.464725
+        },
+        {
+          "command": "command.observations.validate",
+          "outcome": "succeeded",
+          "scope": "root/member1/extract/extract/validate",
+          "seconds": 3.27538
+        },
+        {
+          "command": "command.observations.validate",
+          "outcome": "succeeded",
+          "scope": "root/member0/extract/extract/validate",
+          "seconds": 2.736167
+        }
+      ],
+      "prepare_seconds": 3.8443949459979194,
+      "rows": [
+        804,
+        804
+      ],
+      "run_seconds": 5.607306678997702,
+      "scope_count": 15,
+      "session_construct_seconds": 0.16008477099967422
+    },
+    {
+      "command_count": 8,
+      "diagnostic_codes": [],
+      "event_counts": {
+        "acceptance.committed": 15,
+        "collection.completed": 1,
+        "run.admitted": 1,
+        "run.finished": 1,
+        "run.started": 1,
+        "scope.completed": 15,
+        "work.finished": 8,
+        "work.started": 8
+      },
+      "independent_identities": true,
+      "independent_scopes": true,
+      "issue_ids": [
+        "2026-10-10",
+        "2026-11-10"
+      ],
+      "ordinal": 1,
+      "outcome": "succeeded",
+      "physical_work": [
+        {
+          "command": "command.json.decode",
+          "outcome": "succeeded",
+          "scope": "root/member0/extract/extract/decode",
+          "seconds": 0.480135
+        },
+        {
+          "command": "command.json.decode",
+          "outcome": "succeeded",
+          "scope": "root/member1/extract/extract/decode",
+          "seconds": 0.364169
+        },
+        {
+          "command": "command.table.extract",
+          "outcome": "succeeded",
+          "scope": "root/member0/extract/extract/select",
+          "seconds": 0.369834
+        },
+        {
+          "command": "command.table.extract",
+          "outcome": "succeeded",
+          "scope": "root/member1/extract/extract/select",
+          "seconds": 0.342848
+        },
+        {
+          "command": "command.table.interpret",
+          "outcome": "succeeded",
+          "scope": "root/member0/extract/extract/interpret",
+          "seconds": 1.116233
+        },
+        {
+          "command": "command.table.interpret",
+          "outcome": "succeeded",
+          "scope": "root/member1/extract/extract/interpret",
+          "seconds": 0.885257
+        },
+        {
+          "command": "command.observations.validate",
+          "outcome": "succeeded",
+          "scope": "root/member0/extract/extract/validate",
+          "seconds": 3.199333
+        },
+        {
+          "command": "command.observations.validate",
+          "outcome": "succeeded",
+          "scope": "root/member1/extract/extract/validate",
+          "seconds": 3.021464
+        }
+      ],
+      "prepare_seconds": 0.08732621799936169,
+      "rows": [
+        804,
+        804
+      ],
+      "run_seconds": 5.306064094998874,
+      "scope_count": 15,
+      "session_construct_seconds": 4.790200182469562e-05
+    }
+  ],
+  "source_after_sha256": "d5d45a2b15c75ad504e1d468d8b0a8c9c5123c193d9aa9d6b063ea4c0251e6ba",
+  "source_before_sha256": "d5d45a2b15c75ad504e1d468d8b0a8c9c5123c193d9aa9d6b063ea4c0251e6ba",
+  "source_unchanged": true,
+  "status": "passed",
+  "timeout_seconds": 10
+}

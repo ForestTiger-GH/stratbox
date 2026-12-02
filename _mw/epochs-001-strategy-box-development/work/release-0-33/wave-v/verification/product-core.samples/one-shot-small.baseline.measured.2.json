@@ -1,0 +1,466 @@
+{
+  "allocation_tracking": false,
+  "build_identity": "stratbox:0.32.0:ac4c59bed35401788041eb18fdd75ab89bf1bed6c29bb3d3ab6cafe41d85a118",
+  "calls": [
+    {
+      "action": "command.observations.validate",
+      "diagnostics": [],
+      "effects": {},
+      "outcome": "succeeded",
+      "phase": "content_acceptance",
+      "prepare_ms": 4.93769899912877,
+      "run_ms": 42.01953000301728,
+      "tasks": 1
+    },
+    {
+      "action": "operation.product.publish",
+      "diagnostics": [],
+      "effects": {
+        "confirmed": 1
+      },
+      "outcome": "succeeded",
+      "phase": "one_shot_retention",
+      "prepare_ms": 8.04642300499836,
+      "run_ms": 146.23319700331194,
+      "tasks": 3
+    }
+  ],
+  "case": {
+    "criterion": "PL-B01",
+    "editions": 1,
+    "format": "csv",
+    "kind": "one_shot",
+    "members": 1,
+    "name": "one-shot-small",
+    "rows": 8,
+    "samples": 5,
+    "sampling_reason": "Key finite route: one warmup and five fresh-process measured samples.",
+    "source_uses": 1,
+    "timeout": 600,
+    "warmups": 1
+  },
+  "commit": "4bdc94e59ec2c3f5d879129d039b59c1ae8f8a6a",
+  "configuration": {
+    "execution": {
+      "active_runs": 8,
+      "capacities": {
+        "converter": 1,
+        "cpu": 4,
+        "network": 2,
+        "notification": 2,
+        "parse": 2,
+        "render": 2,
+        "solver": 1,
+        "storage_io": 4,
+        "storage_read": 4,
+        "storage_write": 2,
+        "worker": 4
+      },
+      "diagnostic_capacity": 1024,
+      "effect_capacity": 10000,
+      "event_capacity": 10000,
+      "max_accepted_values": 10000,
+      "max_admitted_nodes": 100000,
+      "max_admitted_plan_bytes": 134217728,
+      "max_diagnostic_bytes": 1048576,
+      "max_open_runs": 128,
+      "max_pending_runs": 64,
+      "max_plan_bytes": 67108864,
+      "max_plan_nodes": 10000,
+      "max_retained_bytes": 268435456,
+      "max_staged_bytes": 17179869184,
+      "max_staged_objects": 10000,
+      "max_staged_readers": 64,
+      "max_workers": 4,
+      "observer_diagnostic_capacity": 256,
+      "observer_queue_bytes": 4194304,
+      "observer_queue_capacity": 256,
+      "run_limits": {
+        "archive_depth": null,
+        "cells": null,
+        "decoded_bytes": null,
+        "input_bytes": null,
+        "objects": null,
+        "output_bytes": null,
+        "requests": null,
+        "seconds": null,
+        "temporary_bytes": null,
+        "wire_bytes": null
+      },
+      "staging_directory": null
+    },
+    "journal": {
+      "capacity": 100000,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_basis_uses": 1000000,
+      "max_bytes": 67108864,
+      "max_changes": 100000,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_record_bytes": 16384,
+      "max_value_bytes": 536870912,
+      "minimum_free_bytes": 16777216,
+      "settlement_reserve_records": 8
+    },
+    "persistent": {
+      "admission_high_watermark": 0.8,
+      "admission_low_watermark": 0.6,
+      "effects": {},
+      "journal": {
+        "settlement_reserve_records": 8
+      },
+      "max_owner_physical_bytes": 68719476736,
+      "max_projection_backlog": 100000,
+      "min_free_bytes": 67108864,
+      "notifications": {},
+      "projection_reserve_bytes": 4194304,
+      "projection_reserve_records": 100,
+      "recovery": {},
+      "source_state": {}
+    }
+  },
+  "cpu_seconds": 3.626023,
+  "end_to_end_ms": 3649.3048629999976,
+  "environment": {
+    "cpu_count": 9,
+    "packages": {
+      "XlsxWriter": "3.2.9",
+      "highspy": "1.16.0",
+      "numpy": "2.3.5",
+      "openpyxl": "3.1.5",
+      "pandas": "2.2.3"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "file_stream_write_bytes": 245,
+  "finished_at": "2026-12-02T02:35:26.590271+00:00",
+  "fixture_identity": {
+    "accepted_content_identity": "606b135011800fae70eee6f5873e36a1236228842dcbe270a4a4dfaedb90bbcd",
+    "format": "csv",
+    "full_input_identity": "606b135011800fae70eee6f5873e36a1236228842dcbe270a4a4dfaedb90bbcd",
+    "row_sha256": "520b8b9774ff6310f3c98c8188a11d3b3174464b0ece5b92d38a7eb771e4e812",
+    "rows": 8,
+    "source_uses": 1,
+    "source_uses_identity": "62720093546e34bbd99803b99681b447b3fab331040af36c7b48dae43bf9cd8a"
+  },
+  "guarantees": {
+    "exact_retained_bytes": true,
+    "managed_records": 0
+  },
+  "harness_sources": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "instrumentation": {
+    "counts_by_phase": {
+      "content_acceptance": {
+        "immutable_object_encode_calls": 46,
+        "journal.commit_acceptance": 1,
+        "journal.prepare_value": 2,
+        "journal_outer_lock_acquisitions": 18,
+        "journal_record_encode_calls": 7,
+        "projection_record_encode_calls": 12,
+        "python_fsync_calls": 28,
+        "semantic_fingerprint_calls": 99,
+        "sha256_constructor_calls": 153,
+        "sqlite_begin": 7,
+        "sqlite_commit": 7,
+        "sqlite_statements": 330
+      },
+      "fixture": {
+        "semantic_fingerprint_calls": 3,
+        "sha256_constructor_calls": 4
+      },
+      "measurement": {
+        "journal_outer_lock_acquisitions": 2,
+        "sqlite_statements": 58
+      },
+      "one_shot_retention": {
+        "file_stream_read_bytes": 735,
+        "file_stream_write_bytes": 245,
+        "filestore.open_read": 2,
+        "filestore.stage_write": 1,
+        "immutable_object_encode_calls": 191,
+        "journal.accepted_record": 3,
+        "journal.accepted_summary": 6,
+        "journal.commit_acceptance": 4,
+        "journal.prepare_value": 8,
+        "journal.qualifications": 3,
+        "journal.value": 3,
+        "journal.value_size": 3,
+        "journal_outer_lock_acquisitions": 65,
+        "journal_record_encode_calls": 18,
+        "physical_calls_while_journal_locked": 0,
+        "projection_record_encode_calls": 28,
+        "python_fsync_calls": 120,
+        "semantic_fingerprint_calls": 299,
+        "sha256_constructor_calls": 581,
+        "sqlite_begin": 20,
+        "sqlite_commit": 20,
+        "sqlite_statements": 934
+      },
+      "physical_readback": {
+        "filestore.inspect_file": 1,
+        "physical_calls_while_journal_locked": 0,
+        "verified_file_read_bytes": 245
+      },
+      "setup": {
+        "journal_outer_lock_acquisitions": 3,
+        "python_fsync_calls": 8,
+        "semantic_fingerprint_calls": 4,
+        "sha256_constructor_calls": 992,
+        "sqlite_begin": 5,
+        "sqlite_commit": 5,
+        "sqlite_statements": 221
+      }
+    },
+    "cumulative_call_ms_by_phase": {
+      "content_acceptance": {
+        "immutable_object_encode_calls": 1.7643890023464337,
+        "journal.commit_acceptance": 12.534274996141903,
+        "journal.prepare_value": 2.505896001821384,
+        "journal_outer_lock_hold_ms": 20.639277987356763,
+        "journal_outer_lock_wait_ms": 0.0072590046329423785,
+        "journal_record_encode_calls": 0.3944529962609522,
+        "projection_record_encode_calls": 1.0681699786800891,
+        "python_fsync_calls": 0.018849008483812213,
+        "semantic_fingerprint_calls": 7.225603025290184,
+        "sha256_constructor_calls": 0.21313400065992028
+      },
+      "fixture": {
+        "semantic_fingerprint_calls": 0.6123929997556843,
+        "sha256_constructor_calls": 0.0049679947551339865
+      },
+      "measurement": {
+        "journal_outer_lock_hold_ms": 0.8603159949416295,
+        "journal_outer_lock_wait_ms": 0.0005410038284026086
+      },
+      "one_shot_retention": {
+        "immutable_object_encode_calls": 7.7167850322439335,
+        "journal.accepted_record": 3.0389580060727894,
+        "journal.accepted_summary": 2.6037220013677143,
+        "journal.commit_acceptance": 47.51150399533799,
+        "journal.prepare_value": 7.263532002980355,
+        "journal.qualifications": 1.5819229956832714,
+        "journal.value": 3.3208540044142865,
+        "journal.value_size": 1.3825530040776357,
+        "journal_outer_lock_hold_ms": 82.30187000299338,
+        "journal_outer_lock_wait_ms": 0.03664799442049116,
+        "journal_record_encode_calls": 1.794280018657446,
+        "projection_record_encode_calls": 2.4757790015428327,
+        "python_fsync_calls": 0.07121197268133983,
+        "semantic_fingerprint_calls": 18.896532004873734,
+        "sha256_constructor_calls": 0.5615869595203549
+      },
+      "setup": {
+        "journal_outer_lock_hold_ms": 0.17082799604395404,
+        "journal_outer_lock_wait_ms": 0.003854998794849962,
+        "python_fsync_calls": 0.013689998013433069,
+        "semantic_fingerprint_calls": 0.5145739924046211,
+        "sha256_constructor_calls": 3.6109850989305414
+      }
+    },
+    "notes": [
+      "Function counters count calls through imported Stratbox aliases, including their stated phase.",
+      "Cumulative call times can overlap and are not summed into wall time.",
+      "Python fsync counts exclude SQLite internal sync calls; SQLite transaction counts use its trace callback."
+    ]
+  },
+  "ledger_database_bytes": 176128,
+  "ledger_wal_bytes": 1021792,
+  "measurement_limits": [
+    "Controlled selected table and count shapes establish no publisher certification.",
+    "Provider stream bytes and successful identity-inspection bytes count actual instrumented reads; failed partial inspections can add uncounted read bytes.",
+    "Process I/O is reported separately; SQLite internal sync calls are absent from Python fsync counters.",
+    "Function cumulative times overlap; phase wall times and end-to-end wall time are separate.",
+    "Pipeline time sums directly requested Action preparation/execution; the concurrent race has its separate wall phase.",
+    "No independent compute/queue-wait attribution is claimed."
+  ],
+  "outcome": "completed",
+  "package_version": "0.32.0",
+  "phase_ms": {
+    "content_acceptance": 47.2093490025145,
+    "fixture": 0.7128939978429116,
+    "one_shot_retention": 154.52379799535265,
+    "physical_readback": 0.3096060027019121,
+    "profile_setup": 3331.8785689989454
+  },
+  "physical_closed": {
+    "bytes": {
+      "database": 479232,
+      "material_files": 245,
+      "other": 212,
+      "proof_objects": 94581
+    },
+    "files": 84,
+    "ledger_files": {
+      "profile/journal/ledger.sqlite": 249856
+    },
+    "total_bytes": 574270
+  },
+  "physical_live": {
+    "bytes": {
+      "database": 274432,
+      "material_files": 245,
+      "other": 212,
+      "proof_objects": 94581,
+      "shared_memory": 65536,
+      "wal": 1273144
+    },
+    "files": 88,
+    "ledger_files": {
+      "profile/journal/ledger.sqlite": 176128,
+      "profile/journal/ledger.sqlite-shm": 32768,
+      "profile/journal/ledger.sqlite-wal": 1021792
+    },
+    "total_bytes": 1708150
+  },
+  "pipeline_ms": 201.23684901045635,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "process_io_delta": {
+    "cancelled_write_bytes": 0,
+    "rchar": 11722309,
+    "read_bytes": 0,
+    "syscr": 3790,
+    "syscw": 974,
+    "wchar": 2157119,
+    "write_bytes": 0
+  },
+  "profile": "Default LocalProfile, execution and product limits, except an explicitly reduced quota case.",
+  "profile_physical_bytes": 1708150,
+  "proof_object_bytes": 94581,
+  "python": "3.12.14",
+  "python_peak_bytes": null,
+  "representation_identity": {
+    "sha256": "c04b15f019d76c261564eea376f2ed39dc32e952cf90f21b997e123731265485",
+    "size": 245
+  },
+  "rss_peak_bytes": 71643136,
+  "schema": "stratbox.product-benchmark-sample/1",
+  "source_after_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "source_before_sha256": "f3bee8d766e0be0f6517a8f1596b997829c5aec34bd9ab5f9980645f3f9e7087",
+  "source_unchanged": true,
+  "started_at": "2026-12-02T02:35:22.826024+00:00",
+  "storage": {
+    "active_roots": [
+      [
+        "accepted",
+        6
+      ],
+      [
+        "fact",
+        20
+      ],
+      [
+        "group",
+        14
+      ]
+    ],
+    "canonical": {
+      "acceptance_groups": 5,
+      "acceptance_groups_retired": 0,
+      "accepted_uses": 6,
+      "accepted_uses_retired": 0,
+      "accepted_uses_total": 6,
+      "authority_rows": 4,
+      "basis_uses": 14,
+      "bytes": 23073,
+      "changes": 0,
+      "edges": 4,
+      "ledger_bytes": 249856,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_basis_uses": 1000000,
+      "max_bytes": 67108864,
+      "max_changes": 100000,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_records": 100000,
+      "max_value_bytes": 536870912,
+      "object_bytes": 94581,
+      "objects": 73,
+      "pending_projection_bytes": 24422,
+      "pending_projection_records": 23,
+      "projection_backlog": 25,
+      "projection_binding_status": "ready",
+      "projection_reservation_bytes": 24422,
+      "projection_reservation_records": 23,
+      "proof_plan_bytes": 109089,
+      "proof_plan_entries": 35,
+      "proof_plan_max_bytes": 16777216,
+      "proof_plan_max_entries": 1024,
+      "proof_plan_max_objects": 4096,
+      "proof_plan_objects": 35,
+      "records": 25,
+      "reserved_acceptance_groups": 0,
+      "reserved_accepted_uses": 0,
+      "reserved_authority_rows": 0,
+      "reserved_basis_uses": 0,
+      "reserved_bytes": 0,
+      "reserved_edges": 0,
+      "reserved_ledger_bytes": 0,
+      "reserved_object_bytes": 0,
+      "reserved_objects": 0,
+      "reserved_projection_bytes": 0,
+      "reserved_projection_records": 0,
+      "reserved_records": 0,
+      "settlement_reserve_bytes": 131072,
+      "settlement_reserve_records": 8,
+      "work_reservations": 0
+    },
+    "largest_fact_bytes": 1619,
+    "ledger": {
+      "encoded_cell_bytes": {
+        "acceptance_groups": 9586,
+        "accepted_uses": 2494,
+        "authority": 1104,
+        "basis_uses": 3857,
+        "change_observations": 0,
+        "consumers": 13,
+        "edges": 532,
+        "facts": 24354,
+        "ledger_meta": 161,
+        "ledger_usage": 98,
+        "projection_charges": 27,
+        "roots": 14148,
+        "stratbox_schema": 15
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 61,
+      "rows": {
+        "acceptance_groups": 5,
+        "accepted_uses": 6,
+        "authority": 4,
+        "basis_uses": 14,
+        "change_observations": 0,
+        "consumers": 1,
+        "edges": 4,
+        "facts": 25,
+        "ledger_meta": 8,
+        "ledger_usage": 7,
+        "projection_charges": 4,
+        "roots": 40,
+        "stratbox_schema": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 0
+    }
+  },
+  "variant": "baseline",
+  "verified_file_read_bytes": 245
+}

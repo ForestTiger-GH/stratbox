@@ -1,0 +1,60 @@
+{
+  "allocation_tracking": true,
+  "created_at": "2026-12-02T00:44:53.863336+00:00",
+  "fixtures": [
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W01-small",
+      "observations": 8,
+      "ports": 1,
+      "repetitions": 5,
+      "source_uses": 1,
+      "warmups": 1,
+      "workload": "W01"
+    },
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W02-ports-3",
+      "observations": 32,
+      "ports": 3,
+      "repetitions": 5,
+      "source_uses": 10,
+      "warmups": 1,
+      "workload": "W02"
+    },
+    {
+      "carrier": "source_dataset",
+      "generated_output": false,
+      "name": "W03-sources-50",
+      "observations": 15000,
+      "ports": 1,
+      "repetitions": 5,
+      "source_uses": 50,
+      "warmups": 1,
+      "workload": "W03"
+    }
+  ],
+  "measurement_notes": [
+    "Fresh subprocess and fresh local durable stores for each warmup and measured sample.",
+    "Warmups are stored as raw evidence and excluded from distribution summaries.",
+    "The million-row fixture has one full measured run per implementation and no warmup.",
+    "The million-row numeric-array case uses a bounded selector plus source context; actual 1M rows/2M int64 cells and full reread are verified.",
+    "Mapping-row SourceDataset million-row attempts retain their finite plan/copy object-limit refusals as separate evidence.",
+    "Tracemalloc, SQLite trace callbacks and function counters are enabled identically in compared variants.",
+    "Plan and runtime retained-value budgets are declared at 1 GiB before every fixture; journal record16KiB and source row4KiB remain fixed.",
+    "This offline Linux matrix does not claim remote filesystems, hardware power-loss safety or live publisher performance."
+  ],
+  "quick": false,
+  "raw_directory": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/baseline/comparable-costs-samples",
+  "schema": "stratbox.state-evidence-matrix/1",
+  "status": "running",
+  "variants": {
+    "baseline": {
+      "executable_tree_sha256": "b5931cba5e24dfce6a87a8a5edee2b701ad6c6d9dde3f780e7a1d3f6bef9128d",
+      "git_revision": "4bdc94e59ec2c3f5d879129d039b59c1ae8f8a6a",
+      "repository": "/workspace/scratch/1d0fc95812a6/stratbox"
+    }
+  }
+}

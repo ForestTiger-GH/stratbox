@@ -1,0 +1,198 @@
+{
+  "schema": "stratbox.wave-v-native-role-proposals/1",
+  "reviewed_at": "2026-12-02T04:11:07.622484+00:00",
+  "status": "reviewed_proposals_for_coordinating_owner",
+  "artifact_roles": {
+    "storage-boundaries": {
+      "path": "verification/storage-boundaries.json",
+      "source_field": "source_after_sha256",
+      "status_field": "status",
+      "measurement": true,
+      "reproducer_path": "qualify_product_storage_boundaries.py",
+      "reproducer_sha256_field": "probe_sha256"
+    },
+    "large-delivery-180s": {
+      "path": "verification/large-delivery.json",
+      "source_field": "source_after_sha256",
+      "status_field": "status",
+      "measurement": true,
+      "reproducer_path": "qualify_large_delivery.py",
+      "reproducer_sha256_field": "probe_sha256"
+    },
+    "large-delivery-600s": {
+      "path": "verification/large-delivery-600s.json",
+      "source_field": "source_after_sha256",
+      "status_field": "status",
+      "measurement": true,
+      "reproducer_path": "qualify_large_delivery.py",
+      "reproducer_sha256_field": "probe_sha256"
+    }
+  },
+  "observed": {
+    "storage-boundaries": {
+      "status": "passed",
+      "sha256": "0c0b6f5a5c7b70a3ff7efcfd2793518f06ddba285af6362df5229c555643e593",
+      "probe_sha256": "74eb827eecc38055a453db6fcb89172ac2fe23ffb245ceda9de4753d18a27931",
+      "source_unchanged": true,
+      "build_unchanged": true,
+      "all_ten_cases_passed": true,
+      "fixture_helper_sha256": "d17f60d80cf4703019a9fcb1299d1ec239c789503cc04f5c6ad5b74f5d92b92c",
+      "children": [
+        {
+          "case": "journal_records",
+          "path": "storage-boundaries-cases/journal_records.json",
+          "sha256": "661a6902b14a332a6e192d112d90313ef3d36847b43369d3b0754a6aed94eaca",
+          "status": "passed"
+        },
+        {
+          "case": "journal_bytes",
+          "path": "storage-boundaries-cases/journal_bytes.json",
+          "sha256": "af95c3fde0f634ffdb50a3e282cd7beedde0973f1026541f3e9ed67372f2f8da",
+          "status": "passed"
+        },
+        {
+          "case": "object_count",
+          "path": "storage-boundaries-cases/object_count.json",
+          "sha256": "5f735c36d0dc0885f2283cd7e746ba8bc8a7d568988004c5cab78a7d26adc1de",
+          "status": "passed"
+        },
+        {
+          "case": "object_total_bytes",
+          "path": "storage-boundaries-cases/object_total_bytes.json",
+          "sha256": "17a11c809dca65d880edaa63ef6e89882194e39cafbe61977909087d25e84938",
+          "status": "passed"
+        },
+        {
+          "case": "single_object_bytes",
+          "path": "storage-boundaries-cases/single_object_bytes.json",
+          "sha256": "71cb17b8def25993281faf6f0271eda963f89460d0f7c45d8d17f937c92bd4d2",
+          "status": "passed"
+        },
+        {
+          "case": "proof_read_bytes",
+          "path": "storage-boundaries-cases/proof_read_bytes.json",
+          "sha256": "601f77d243a9a92bd9a47114b1f1a8186a0a5365453c69fc58afc2fc9357b24b",
+          "status": "passed"
+        },
+        {
+          "case": "ledger_page_bytes",
+          "path": "storage-boundaries-cases/ledger_page_bytes.json",
+          "sha256": "f17fbaec0ffa44963a9be59376eb5745f7eadfa60d8fb02869fa0c09d86a6262",
+          "status": "passed"
+        },
+        {
+          "case": "journal_free_floor",
+          "path": "storage-boundaries-cases/journal_free_floor.json",
+          "sha256": "c8be731d6a9625438a8715a902e041cf09dd6721dd3d475d10c2d25d5899de94",
+          "status": "passed"
+        },
+        {
+          "case": "object_free_floor",
+          "path": "storage-boundaries-cases/object_free_floor.json",
+          "sha256": "f6b064f76f0ea9ca55fd7e0c065114c3d47e212e14dd83340756ee80801b6fc6",
+          "status": "passed"
+        },
+        {
+          "case": "transaction_io_rollback",
+          "path": "storage-boundaries-cases/transaction_io_rollback.json",
+          "sha256": "15474eb4736edd843619c56eaa0b88bd126a6e4a1d13d84f13c11876931dd460",
+          "status": "passed"
+        }
+      ],
+      "scope": "Ten actual-owner controlled boundaries, separate successful controls, canonical rollback and pending obligation preservation; physical free-space pressure is explicitly injected through reserve floors and a labelled I/O failure."
+    },
+    "large-delivery-180s": {
+      "status": "incomplete",
+      "sha256": "ec1b45098b61e5797d812f591450682891928a515644025e791e2426225f8ce4",
+      "native_sample": {
+        "path": "large-delivery.sample.json",
+        "sha256": "eb9aa01c0a6218b2f05582179ddf8600eb49734a9430cd6e359145b944db1417",
+        "status": "incomplete"
+      },
+      "probe_sha256": "829838ec01cd87b0a57ce18811cd30091377348991de211df3d232781ef8b9f4",
+      "source_unchanged": true,
+      "build_unchanged": true,
+      "duration_seconds": 179.78671931199642,
+      "observed_true_checks": 211,
+      "initial_member_states": {
+        "confirmed": 99,
+        "unknown": 1
+      },
+      "initial_coverage": {
+        "conflicted": 0,
+        "missing": 1,
+        "not_observed": 0,
+        "observed": 99,
+        "required": 100,
+        "satisfied": 99,
+        "unexpected": 0,
+        "unsatisfied_groups": 0
+      },
+      "completed_scope": [
+        "Real 100-member initial delivery with each requested member copied once.",
+        "Canonical 99 confirmed and one unknown member outcome, with a retained pending root and deferred marker.",
+        "Bounded result, diagnostic, error, manifest, intent and unknown-receipt projections and actual tiny-budget refusals.",
+        "Durable profile reopen completed and the subsequent canonical delivery read attempt preserved the knowledge cut and database contents."
+      ],
+      "unexecuted_scope": [
+        "The exact reopened-record equality assertion.",
+        "Exact uncertain-member reconciliation and complete final aggregation.",
+        "Final independent full hashes for all members and marker.",
+        "Final replay without duplicate committed copy and the confirmed-receipt projections."
+      ],
+      "read_attempt_limit": "The readonly helper writes its canonical-state assertion in finally, so its successful read-only check alone does not establish that the interrupted reopened-delivery lookup returned.",
+      "physical_copy_counts_field_present": false,
+      "full_readback_field_present": false
+    },
+    "large-delivery-600s": {
+      "status": "passed",
+      "sha256": "2bd610d22ee79c5b5e083d060cd4c59ca1146ff8de7cf587259ddd4b5982ed23",
+      "native_sample": {
+        "path": "large-delivery-600s.sample.json",
+        "sha256": "1a0eead4cd9276376030538d21f0d58ab4b53a40928e7791b511621c72a138a6",
+        "status": "passed"
+      },
+      "probe_sha256": "829838ec01cd87b0a57ce18811cd30091377348991de211df3d232781ef8b9f4",
+      "source_unchanged": true,
+      "build_unchanged": true,
+      "duration_seconds": 246.66315756800032,
+      "cpu_seconds": 247.681449,
+      "rss_peak_bytes": 124985344,
+      "observed_true_checks": 416,
+      "physical_copy_counts": {
+        "all_copy_calls": 101,
+        "marker_copy_calls": 1,
+        "member_copy_calls": 100,
+        "unique_member_destinations": 100
+      },
+      "initial_member_states": {
+        "confirmed": 99,
+        "unknown": 1
+      },
+      "final_coverage": {
+        "conflicted": 0,
+        "missing": 0,
+        "not_observed": 0,
+        "observed": 100,
+        "required": 100,
+        "satisfied": 100,
+        "unexpected": 0,
+        "unsatisfied_groups": 0
+      },
+      "full_member_readback_count": 100,
+      "full_member_readback_bytes": 24500,
+      "marker_readback": {
+        "sha256": "498c35bff48e39388ecbfe7928ddb8bc50cfec05c393285f794378a0aa2dccd7",
+        "size": 98022
+      },
+      "declared_plan": "b12-large-delivery-600s-plan.json",
+      "scope": "One fresh 100-member delivery under unchanged default profile limits, with one real lost acknowledgement, durable reopen, exact effect reconciliation, 100/100 coverage, independent complete member and marker hashes, exact replay without duplicate copy, and bounded read-only projections.",
+      "limits": [
+        "One fresh sample in an explicitly extended 600-second observation envelope; no latency distribution or SLA is established.",
+        "The original 180-second capture remains incomplete and byte-for-byte unchanged.",
+        "One exact eight-row CSV is shared by the 100 independently declared member keys and destinations; this does not establish 100 independent publisher payloads."
+      ]
+    }
+  },
+  "decision_policy": "Preserve native passed/incomplete status. A blob, partial assertion set or proposed role does not close an unexecuted requirement scope."
+}

@@ -1,0 +1,198 @@
+{
+  "actual_sample_counts": {
+    "measured": 1
+  },
+  "all_declared_workers_completed": false,
+  "allocation_tracking": false,
+  "baseline_inventory_artifact": null,
+  "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "capture_integrity_status": "passed",
+  "case": {
+    "criterion": "PL-B05",
+    "editions": 1,
+    "format": "csv",
+    "kind": "managed",
+    "members": 1000,
+    "name": "managed-members-1000",
+    "rows": 8,
+    "samples": 1,
+    "sampling_reason": "Explicit scale attempt: one native sample limits expensive setup; no statistical latency claim.",
+    "source_uses": 1,
+    "timeout": 600,
+    "warmups": 0
+  },
+  "criterion": "PL-B05",
+  "derived_at": "2026-12-02T03:35:37.123258+00:00",
+  "environment": {
+    "cpu_count": 9,
+    "packages": {
+      "XlsxWriter": "3.2.9",
+      "highspy": "1.16.0",
+      "numpy": "2.3.5",
+      "openpyxl": "3.1.5",
+      "pandas": "2.2.3"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "evidence_gaps": [],
+  "freeze_artifact": {
+    "bytes": 1852,
+    "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/source-freeze.json",
+    "sha256": "f1f4ae113eda8a8e26276d9cbb9211e4a573d07d56e1cd5b2093634fc8777ef3"
+  },
+  "harness_sources": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "literal_matrix_status": "incomplete",
+  "matrix_artifact": {
+    "bytes": 1474324,
+    "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-scale.json",
+    "sha256": "24362489e8f5370d1866aa0efbc559129c59b21091d4892b8da85d08650888c9"
+  },
+  "measured_metrics_by_literal_outcome": {
+    "bounded_refusal": {
+      "cpu_seconds": {
+        "count": 1,
+        "max": 122.48748000000002,
+        "median": 122.48748000000002,
+        "min": 122.48748000000002,
+        "values": [
+          122.48748000000002
+        ]
+      },
+      "end_to_end_ms": {
+        "count": 1,
+        "max": 122669.43773099774,
+        "median": 122669.43773099774,
+        "min": 122669.43773099774,
+        "values": [
+          122669.43773099774
+        ]
+      },
+      "file_stream_write_bytes": {
+        "count": 1,
+        "max": 245,
+        "median": 245,
+        "min": 245,
+        "values": [
+          245
+        ]
+      },
+      "ledger_database_bytes": {
+        "count": 1,
+        "max": 38318080,
+        "median": 38318080,
+        "min": 38318080,
+        "values": [
+          38318080
+        ]
+      },
+      "ledger_wal_bytes": {
+        "count": 1,
+        "max": 17514152,
+        "median": 17514152,
+        "min": 17514152,
+        "values": [
+          17514152
+        ]
+      },
+      "pipeline_ms": {
+        "count": 1,
+        "max": 117551.1763362374,
+        "median": 117551.1763362374,
+        "min": 117551.1763362374,
+        "values": [
+          117551.1763362374
+        ]
+      },
+      "profile_physical_bytes": {
+        "count": 1,
+        "max": 92633903,
+        "median": 92633903,
+        "min": 92633903,
+        "values": [
+          92633903
+        ]
+      },
+      "proof_object_bytes": {
+        "count": 1,
+        "max": 36353254,
+        "median": 36353254,
+        "min": 36353254,
+        "values": [
+          36353254
+        ]
+      },
+      "python_peak_bytes": null,
+      "rss_peak_bytes": {
+        "count": 1,
+        "max": 162697216,
+        "median": 162697216,
+        "min": 162697216,
+        "values": [
+          162697216
+        ]
+      },
+      "verified_file_read_bytes": {
+        "count": 1,
+        "max": 0,
+        "median": 0,
+        "min": 0,
+        "values": [
+          0
+        ]
+      }
+    }
+  },
+  "measurement_status": "passed",
+  "native_outcomes_all_workers": {
+    "bounded_refusal": 1
+  },
+  "native_outcomes_measured": {
+    "bounded_refusal": 1
+  },
+  "native_samples": [
+    {
+      "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+      "bytes": 271548,
+      "error": null,
+      "exit_code": 0,
+      "finished_at": "2026-12-02T03:11:17.932164+00:00",
+      "guarantees": null,
+      "outcome": "bounded_refusal",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-scale.samples/managed-members-1000.current.measured.0.json",
+      "producer": "worker_report",
+      "refusal": {
+        "action": "command.product.qualify",
+        "codes": [
+          "evidence.page_limit"
+        ],
+        "run_outcome": "failed"
+      },
+      "refusal_scope": null,
+      "role": "measured",
+      "sample_index": 0,
+      "sha256": "75e6592332e567e4e2705aa7d33866504c95319f1f0e4b2a5c9eb956e3e6c4c5",
+      "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+      "started_at": "2026-12-02T03:09:15.122171+00:00"
+    }
+  ],
+  "open_cost_flags": [],
+  "qualification_status": "incomplete",
+  "schema": "stratbox.product-benchmark-case-evidence/1",
+  "scope": [
+    "Derived only from the referenced original native parent and worker reports.",
+    "Native outcomes are retained literally; refusal and timeout are not positive completion.",
+    "A parent-wide incomplete result does not replace a different case's observed result.",
+    "Passing this case establishes only the workload and limits declared by this case.",
+    "No release-owner cost decision, publisher certification or unmeasured scale is inferred."
+  ],
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "status": "incomplete",
+  "validation_issues": [],
+  "variant": "current"
+}

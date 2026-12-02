@@ -1,0 +1,2724 @@
+{
+  "schema": "stratbox.wave-v.storage-traceability/1",
+  "owner": "product_storage",
+  "specification": {
+    "path": "/workspace/scratch/b8e898e3e59c/inputs/chat_files/4a975cca13e83d5930cbea289e0170ee4065e2ded0346e3e634dbfbf3f30eed1/Stratbox_Wave_V_Product_Lifecycle_Architecture_and_Implementation_RU_2026-12-02.md",
+    "sha256": "56ad6de30efbe26e8c716fd579a907eebedc974de20108d2e7a9d48d1689f6c4"
+  },
+  "scope": "Canonical editions/publication/delivery, bounded retention/recovery, catalog-native durable payload integration.",
+  "status_semantics": {
+    "covered": "Linked executable assertions cover the requirement scope stated in claim; execution status is tracked independently.",
+    "partial": "Linked executable assertions cover only the stated subset; remaining_scope is explicit.",
+    "missing": "No linked executable proof."
+  },
+  "execution_scope": "Focused local runs, not final frozen full qualification. Never infer a pass from collection or source existence.",
+  "reports": [
+    {
+      "path": "/tmp/wave-v-storage-faults.xml",
+      "sha256": "75c25fe80bda72d4f6728d0a8e9b1a516804b922bf82cc55be55a6fbdb43aac8",
+      "tests": 19,
+      "results": {
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "/tmp/wave-v-storage-core.xml",
+      "sha256": "719cd9ef07efe914175d8b7cce1383503ce21f6a37896b42e60ffd731b4e9e54",
+      "tests": 37,
+      "results": {
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "/tmp/wave-v-storage-cas.xml",
+      "sha256": "d7307d2544f437ebd886a1e232422911279adc503abbc85298460436a434feda",
+      "tests": 13,
+      "results": {
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "/tmp/wave-v-storage-details.xml",
+      "sha256": "a23147062424d536d7300e71cb5fbf48774a3fd7ed9a765713b9348ae6cd438e",
+      "tests": 18,
+      "results": {
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "/tmp/wave-v-storage-native-view.xml",
+      "sha256": "9baeaa92210266757fe0a2a46698c5e8fa26ea6542b9a5e7a094b6b55d788486",
+      "tests": 5,
+      "results": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "path": "/tmp/wave-v-storage-fault-completion.xml",
+      "sha256": "ef19d7a9cb4a8be5e08d84ebcb9fc9d57f3230a8c3149c6400f98ab167259f45",
+      "tests": 9,
+      "results": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "unique_junit_nodes": 70,
+  "requirements": {
+    "FI01": {
+      "requirement": "Staged representation bytes interrupted before retained commit",
+      "criterion": "No false confirmed immutable ref; staged orphan handled.",
+      "status": "covered",
+      "claim": "A real subprocess creates a staged archive through its Action, enters managed original retention, then exits before retained staging/commit. Restart has only an unknown physical effect, no accepted member or edition, no target; actual bounded abandoned-staging cleanup reclaims its marked private directory while preserving caller-owned bytes. Reconcile does not invent a successful write.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_fault_completion.py::test_process_death_before_staged_managed_retention_leaves_no_member_and_reclaims_private_orphan",
+          "test_path": "tests/integration/standard_routes/test_product_fault_completion.py",
+          "source_sha256": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-fault-completion.xml",
+            "duration_seconds": 7.992
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_streaming.py::test_receive_temporary_limit_rejects_private_copy_before_immutable_mutation",
+          "test_path": "tests/core_target/test_streaming.py",
+          "source_sha256": "23c25ae3bb33e485b468dfe848cc24e1e1041abd0ac411503d78625c617875fb",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.051
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_streaming.py::test_stream_response_limit_rejects_before_immutable_commit",
+          "test_path": "tests/core_target/test_streaming.py",
+          "source_sha256": "23c25ae3bb33e485b468dfe848cc24e1e1041abd0ac411503d78625c617875fb",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.042
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_scoped_provider_authority.py::test_failed_resource_finalization_cannot_publish_confirmed_receipt",
+          "test_path": "tests/core_target/test_scoped_provider_authority.py",
+          "source_sha256": "cb4724127abae56003677d2cb7fcc4c06a62969b11a95a163e1f1d5255d0ada1",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.001
+          }
+        }
+      ]
+    },
+    "FI02": {
+      "requirement": "Physical retention succeeds, logical binding/acceptance fails",
+      "criterion": "Physical effect truth remains; no false accepted member/edition; reconcile/reuse requires proof.",
+      "status": "covered",
+      "claim": "A real artifact retention succeeds before acceptance is injected to fail; no accepted output/edition appears; exact retry reuses the confirmed physical receipt and creates legitimate logical acceptance.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_publication_failures.py::test_physical_retention_survives_failed_logical_acceptance_and_exact_retry",
+          "test_path": "tests/integration/standard_routes/test_product_publication_failures.py",
+          "source_sha256": "f21f2ff40995eaee2148887bff2d006bdca1e208333fa23f8ce253a090a3a6d3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.118
+          }
+        }
+      ]
+    },
+    "FI03": {
+      "requirement": "Candidate missing required member",
+      "criterion": "Candidate assessment partial/unknown; strict publish never reaches effect.",
+      "status": "covered",
+      "claim": "Actual assemble of one of two independently required members accepts an exact partial closed candidate; qualification retains that partial coverage with failed eligibility, seal refuses, edition count and empty token remain unchanged, and no publication effect is admitted. Empty actual execution also cannot weaken independently required membership.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_fault_completion.py::test_missing_required_member_has_exact_partial_candidate_and_failed_assessment_before_seal",
+          "test_path": "tests/integration/standard_routes/test_product_fault_completion.py",
+          "source_sha256": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-fault-completion.xml",
+            "duration_seconds": 1.025
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_lifecycle.py::test_empty_execution_cannot_weaken_independently_required_members",
+          "test_path": "tests/integration/standard_routes/test_product_lifecycle.py",
+          "source_sha256": "5d17d1ee5a9a7fd9f34e041bd906ac246c5e052ee7d9a97909918bd7bc665251",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ]
+    },
+    "FI04": {
+      "requirement": "Qualification changed after plan/preflight",
+      "criterion": "Actual acceptance/commit refuses; no pointer.",
+      "status": "covered",
+      "claim": "Parent-authored boundary fixture adds competent scientific invalidation after publication preflight and before the canonical mutation; transaction refuses with unchanged token.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_commit_boundaries.py::test_science_invalidated_after_effect_preflight_is_refused_by_actual_commit",
+          "test_path": "tests/integration/standard_routes/test_product_commit_boundaries.py",
+          "source_sha256": "0007d053817a5215d4c93044cae674eac75eacdbcd8c62374e0408bd20897193",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ]
+    },
+    "FI05": {
+      "requirement": "Edition acceptance transaction fails after attempted first index/edge",
+      "criterion": "All canonical rows/roots/usage rollback; no accepted prefix.",
+      "status": "covered",
+      "claim": "Injected acceptance failure after edition index installation rolls back accepted occurrence, edition index, header root and canonical usage; integrity remains valid.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_edition_index_failure_rolls_back_the_whole_accepted_occurrence",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.059
+          }
+        }
+      ]
+    },
+    "FI06": {
+      "requirement": "Publication intent saved, process stops before transaction",
+      "criterion": "Pending effect, no proven publish; exact reconcile before retry.",
+      "status": "covered",
+      "claim": "A real process exits after durable publication effect intent and before canonical transaction; restart retains unknown effect, no pointer, and reconcile/retry does not re-execute without positive evidence.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_publication_failures.py::test_process_exit_preserves_pending_publication_and_reconciles_exact_commit[before-commit]",
+          "test_path": "tests/integration/standard_routes/test_product_publication_failures.py",
+          "source_sha256": "f21f2ff40995eaee2148887bff2d006bdca1e208333fa23f8ce253a090a3a6d3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 4.758
+          }
+        }
+      ]
+    },
+    "FI07": {
+      "requirement": "Canonical publication transaction fails after pointer/update before fact",
+      "criterion": "Rollback pointer, transition, relation, roots, counters and fact.",
+      "status": "covered",
+      "claim": "Injected fact insertion failure after canonical pointer/history/root writes rolls back the transaction and counters.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_transaction_failure_leaves_no_pointer_history_root_or_usage_prefix",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.086
+          }
+        }
+      ]
+    },
+    "FI08": {
+      "requirement": "Canonical transaction commits, ack lost",
+      "criterion": "Exact transition exists; reconcile confirms same occurrence; generation unchanged on replay.",
+      "status": "covered",
+      "claim": "Actual process exit after canonical transaction and before effect acknowledgement resolves the exact committed transition; replay keeps one generation and never re-enters commit.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_publication_failures.py::test_process_exit_preserves_pending_publication_and_reconciles_exact_commit[after-commit]",
+          "test_path": "tests/integration/standard_routes/test_product_publication_failures.py",
+          "source_sha256": "f21f2ff40995eaee2148887bff2d006bdca1e208333fa23f8ce253a090a3a6d3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 4.853
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_lost_acknowledgement_resolves_committed_truth_without_republishing",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.067
+          }
+        }
+      ]
+    },
+    "FI09": {
+      "requirement": "Receipt output acceptance fails after canonical publication",
+      "criterion": "Publication proof/history preserved; Run outcome separate, no re-publish.",
+      "status": "covered",
+      "claim": "Receipt output acceptance refusal leaves confirmed publication and confirmed effect truth; exact retry returns original receipt with one transition.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_publication_failures.py::test_publication_receipt_acceptance_failure_preserves_canonical_and_effect_truth",
+          "test_path": "tests/integration/standard_routes/test_product_publication_failures.py",
+          "source_sha256": "f21f2ff40995eaee2148887bff2d006bdca1e208333fa23f8ce253a090a3a6d3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 4.783
+          }
+        }
+      ]
+    },
+    "FI10": {
+      "requirement": "Competing same-slot publish/replace/withdraw",
+      "criterion": "One valid CAS, others typed conflicts; no fork/ABA.",
+      "status": "covered",
+      "claim": "Concurrent same-token publishers and all replacement/withdrawal pairs have one winner; explicit empty-slot ABA and cross-slot edition inputs are refused before mutation.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_two_same_token_writers_produce_one_publication",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.159
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_competing_replacement_and_withdrawal_share_one_generation[operations0]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.208
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_competing_replacement_and_withdrawal_share_one_generation[operations1]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.19
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_competing_replacement_and_withdrawal_share_one_generation[operations2]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.186
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_empty_slot_aba_and_cross_slot_edition_are_refused_before_mutation",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.16
+          }
+        }
+      ]
+    },
+    "FI11": {
+      "requirement": "Cancellation before vs after publication reservation",
+      "criterion": "Before: no commit; after confirmed: preserves fact, later steps can cancel.",
+      "status": "covered",
+      "claim": "Parent-authored cancellation fixture gates real publication before effect admission or after canonical commit; first has no effect, second keeps confirmed fact and effect.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_commit_boundaries.py::test_cancellation_respects_publication_reservation_and_preserves_committed_fact[after-commit]",
+          "test_path": "tests/integration/standard_routes/test_product_commit_boundaries.py",
+          "source_sha256": "0007d053817a5215d4c93044cae674eac75eacdbcd8c62374e0408bd20897193",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_commit_boundaries.py::test_cancellation_respects_publication_reservation_and_preserves_committed_fact[before-effect]",
+          "test_path": "tests/integration/standard_routes/test_product_commit_boundaries.py",
+          "source_sha256": "0007d053817a5215d4c93044cae674eac75eacdbcd8c62374e0408bd20897193",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ]
+    },
+    "FI12": {
+      "requirement": "File deleted/modified externally after publication",
+      "criterion": "Historical state remains; availability observation changed/missing; strict delivery refuses until explicit repair.",
+      "status": "covered",
+      "claim": "After actual publication and durable delivery preparation, changed or missing retained bytes produce exact availability observations and refuse confirmed delivery with no destination. Wrong-byte repair refuses; explicit exact repair restores the original identity/location under a new effect while preserving old proof. A new delivery succeeds without another edition or publication transition.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_fault_completion.py::test_published_damage_blocks_delivery_until_explicit_exact_repair_without_republication[changed]",
+          "test_path": "tests/integration/standard_routes/test_product_fault_completion.py",
+          "source_sha256": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-fault-completion.xml",
+            "duration_seconds": 1.884
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_fault_completion.py::test_published_damage_blocks_delivery_until_explicit_exact_repair_without_republication[missing]",
+          "test_path": "tests/integration/standard_routes/test_product_fault_completion.py",
+          "source_sha256": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-fault-completion.xml",
+            "duration_seconds": 1.839
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_work.py::test_availability_reports_changed_and_missing_without_rewriting_history",
+          "test_path": "tests/integration/standard_routes/test_product_work.py",
+          "source_sha256": "53090ddb6f792bf4a276a5a869faa8f9c5f5914eef2e6c8747466e5bc466e368",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ]
+    },
+    "FI13": {
+      "requirement": "Materialization target changes before write",
+      "criterion": "Conditional provider refuses; no blind overwrite.",
+      "status": "covered",
+      "claim": "A real corrected edition and conditional delivery are prepared against prior confirmed delivery bytes, then an independent writer changes the destination. Actual apply and aggregate reject, preserve third-party bytes, prior receipt and current edition; ordinary conditional materialization also rejects stale expectations.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_fault_completion.py::test_destination_change_after_managed_prepare_rejects_conditional_apply_without_overwrite",
+          "test_path": "tests/integration/standard_routes/test_product_fault_completion.py",
+          "source_sha256": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-fault-completion.xml",
+            "duration_seconds": 2.482
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_named_materials.py::test_named_create_and_compare_replace_preserve_conflicting_destinations",
+          "test_path": "tests/core_target/test_named_materials.py",
+          "source_sha256": "0248ec5a7f555f32ea0f6ee0a05c3b162bbadc3f4f8661ac74f32a505e6c52ce",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_conditional_correction_preserves_old_delivery_and_verifies_new_bytes",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 2.681
+          }
+        }
+      ]
+    },
+    "FI14": {
+      "requirement": "File write succeeded, delivery acknowledgement lost",
+      "criterion": "Exact effect reconcile; no unsafe repeat.",
+      "status": "covered",
+      "claim": "Real member copy completes then acknowledgement fails; explicit reconcile after withdrawal confirms exact bytes without another copy and preserves older unknown aggregate.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_lost_physical_acknowledgement_reconciles_exact_bytes_after_withdrawal",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 3.335
+          }
+        }
+      ]
+    },
+    "FI15": {
+      "requirement": "Second required member of multi-delivery fails",
+      "criterion": "First confirmed receipt preserved; aggregate partial/unknown; no false full marker.",
+      "status": "covered",
+      "claim": "Second required destination conflicts; first actual copy and receipt remain confirmed, aggregate is partial, marker absent and pending roots protected.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_multiple_members_keep_confirmed_prefix_on_destination_conflict",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.807
+          }
+        }
+      ]
+    },
+    "FI16": {
+      "requirement": "Marker write fails after all copies",
+      "criterion": "Logical publication confirmed; physical marker/aggregate obligation incomplete.",
+      "status": "covered",
+      "claim": "Real marker write loses acknowledgement after copies; members remain confirmed, aggregate/marker are unknown and reconcile confirms without copy replay.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_marker_lost_acknowledgement_preserves_members_and_reconciles_without_copy",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.473
+          }
+        }
+      ]
+    },
+    "FI17": {
+      "requirement": "Product becomes withdrawn while member effects in progress",
+      "criterion": "Factual prefix preserved; further current-purpose sends gated.",
+      "status": "covered",
+      "claim": "Withdrawal between ordinary member commands preserves confirmed first copy; second new current-purpose send refuses, aggregate retains factual prefix and marker remains absent.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_withdrawal_between_member_writes_preserves_prefix_and_refuses_new_send",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.426
+          }
+        }
+      ]
+    },
+    "FI18": {
+      "requirement": "Source/product projection capacity exhausted",
+      "criterion": "Projection transaction rollback/cursor unchanged, canonical pending obligation preserved.",
+      "status": "covered",
+      "claim": "With an actual durable pending delivery and subsequently withdrawn publication, source-state projection capacity exhaustion rolls back every projection row, cursor and journal acknowledgement while the exact pending record/root remains. Restoring capacity catches up without physical delivery; canonical transition reservation refusal also preserves slot truth.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_fault_completion.py::test_projection_quota_rolls_back_its_cursor_while_pending_delivery_remains_canonical",
+          "test_path": "tests/integration/standard_routes/test_product_fault_completion.py",
+          "source_sha256": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-fault-completion.xml",
+            "duration_seconds": 1.536
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_source_state_projection.py::test_projection_capacity_failure_keeps_every_row_cursor_and_ack_unchanged",
+          "test_path": "tests/core_target/test_source_state_projection.py",
+          "source_sha256": "c6ae50a74f1ad25af933e4d0853b1f300d59e6826a28379141adbdf915b229fd",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.009
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_transition_capacity_refusal_preserves_slot_and_service_truth",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.085
+          }
+        }
+      ]
+    },
+    "FI19": {
+      "requirement": "Required journal unavailable",
+      "criterion": "No unproved canonical publish; emergency diagnostic and known effect refs.",
+      "status": "covered",
+      "claim": "Injected journal outage starts at canonical product fact and persists through emergency fact attempts; no publication is proven, durable effect remains unknown and diagnostic reports journal failure.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_publication_failures.py::test_unavailable_required_journal_preserves_pending_effect_without_false_publication",
+          "test_path": "tests/integration/standard_routes/test_product_publication_failures.py",
+          "source_sha256": "f21f2ff40995eaee2148887bff2d006bdca1e208333fa23f8ce253a090a3a6d3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.904
+          }
+        }
+      ]
+    },
+    "FI20": {
+      "requirement": "Slow or crashing observer/notification channel",
+      "criterion": "No coordinator blocking; committed product truth unchanged.",
+      "status": "covered",
+      "claim": "Common observer dispatcher proves bounded nonblocking behavior; actual product publication/delivery remain confirmed through notification channel acknowledgement failure.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/test_optional_observer_dispatch.py::test_blocked_optional_callback_does_not_block_work_close_or_spawn_replacements",
+          "test_path": "tests/core_target/test_optional_observer_dispatch.py",
+          "source_sha256": "1721581cb8cfdce4b86750d451b5aa5dac07152ab44bbc01618f033f8df61342",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.087
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_notifications.py::test_product_notifications_select_exact_committed_facts_and_do_not_republish[False]",
+          "test_path": "tests/integration/standard_routes/test_product_notifications.py",
+          "source_sha256": "295a3673ba12a3d0cb85d2ec9883892f9dfd01888374c475f7027c075cca7e51",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_notifications.py::test_product_notifications_select_exact_committed_facts_and_do_not_republish[True]",
+          "test_path": "tests/integration/standard_routes/test_product_notifications.py",
+          "source_sha256": "295a3673ba12a3d0cb85d2ec9883892f9dfd01888374c475f7027c075cca7e51",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_notifications.py::test_product_delivery_and_external_manifest_remain_confirmed_when_notification_fails",
+          "test_path": "tests/integration/standard_routes/test_product_notifications.py",
+          "source_sha256": "295a3673ba12a3d0cb85d2ec9883892f9dfd01888374c475f7027c075cca7e51",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ]
+    },
+    "FI21": {
+      "requirement": "Corrupt product index or pointer in recovery package, hashes recomputed",
+      "criterion": "Semantic validator refuses; no writable restore.",
+      "status": "covered",
+      "claim": "Recovery package pointer/index bytes are corrupted and all file/index/package hashes recomputed; semantic verifier refuses before destination or transfer fence appears, with package bytes unchanged.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_recovery_effects.py::test_repacked_product_corruption_refuses_before_writable_restore[edition-index]",
+          "test_path": "tests/integration/standard_routes/test_product_recovery_effects.py",
+          "source_sha256": "21b31e673c99eabcbebd13dffa37d0b5bc90b7125d3ac8371db38f3121de5791",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.95
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_recovery_effects.py::test_repacked_product_corruption_refuses_before_writable_restore[pointer]",
+          "test_path": "tests/integration/standard_routes/test_product_recovery_effects.py",
+          "source_sha256": "21b31e673c99eabcbebd13dffa37d0b5bc90b7125d3ac8371db38f3121de5791",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.995
+          }
+        }
+      ]
+    },
+    "FI22": {
+      "requirement": "Missing/corrupt manifest/member proof, wrong realm or scope",
+      "criterion": "Integrity/recovery/strict reliance refuses; no same-body substitute.",
+      "status": "covered",
+      "claim": "Managed assembly rejects foreign-stream exact accepted references; actual binding rejects a foreign physical provider scope against the real retained effect; wrong-realm proof refs fail typed binding validation. All preserve original edition/effects and admit no publication. Missing proof closure, coherent false value/dependency bindings and product header/transition root corruption are independently rejected.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_fault_completion.py::test_managed_member_rejects_foreign_stream_scope_or_proof_realm_without_authority_transfer[accepted-stream]",
+          "test_path": "tests/integration/standard_routes/test_product_fault_completion.py",
+          "source_sha256": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-fault-completion.xml",
+            "duration_seconds": 0.78
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_fault_completion.py::test_managed_member_rejects_foreign_stream_scope_or_proof_realm_without_authority_transfer[physical-scope]",
+          "test_path": "tests/integration/standard_routes/test_product_fault_completion.py",
+          "source_sha256": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-fault-completion.xml",
+            "duration_seconds": 0.851
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_fault_completion.py::test_managed_member_rejects_foreign_stream_scope_or_proof_realm_without_authority_transfer[proof-realm]",
+          "test_path": "tests/integration/standard_routes/test_product_fault_completion.py",
+          "source_sha256": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-fault-completion.xml",
+            "duration_seconds": 0.773
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_wave_iii_recovery.py::test_repacked_package_with_missing_canonical_proof_fails_before_destination_creation",
+          "test_path": "tests/core_target/test_wave_iii_recovery.py",
+          "source_sha256": "d8c6c33baf9bde2306fc33d7404d8483c338e1b3bb06892e136bf46d9833f7ad",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_evidence_payload_integrity.py::test_coherent_false_value_binding_is_rejected_by_reads_verification_and_export[False]",
+          "test_path": "tests/core_target/test_evidence_payload_integrity.py",
+          "source_sha256": "c6839807a0fa753e85f9ba7f4578e6dae920d4601025b59a16dbb97bc2efa89b",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_evidence_payload_integrity.py::test_coherent_false_value_binding_is_rejected_by_reads_verification_and_export[True]",
+          "test_path": "tests/core_target/test_evidence_payload_integrity.py",
+          "source_sha256": "c6839807a0fa753e85f9ba7f4578e6dae920d4601025b59a16dbb97bc2efa89b",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_evidence_payload_integrity.py::test_coherent_omitted_dependency_manifest_cannot_be_exported",
+          "test_path": "tests/core_target/test_evidence_payload_integrity.py",
+          "source_sha256": "c6839807a0fa753e85f9ba7f4578e6dae920d4601025b59a16dbb97bc2efa89b",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[header_root]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.102
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[transition_root]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.112
+          }
+        }
+      ]
+    },
+    "FI23": {
+      "requirement": "Restore checkpoint then replay suffix with replace/withdraw/delivery",
+      "criterion": "Exact final pointer/history, pending obligations and retirement match; no repeated effects.",
+      "status": "covered",
+      "claim": "An older actual profile checkpoint merges replacements, historical/current withdrawal and partial pending delivery; exact effects/history/pointers/root obligations survive without physical stage writes.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_restore_product_suffix_keeps_replacement_withdrawal_and_pending_delivery_without_writes",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 8.529
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_recovery.py::test_checkpoint_and_suffix_restore_exact_replacement_and_withdrawal",
+          "test_path": "tests/core_target/products/test_product_recovery.py",
+          "source_sha256": "ed0dbf6f80f5396792886aa88d490853e4af1ac91fd116be42d999a959a52771",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.404
+          }
+        }
+      ]
+    },
+    "FI24": {
+      "requirement": "Attempt second writable owner during restore",
+      "criterion": "Fencing/lease refusal; no dual canonical writer.",
+      "status": "covered",
+      "claim": "Restoring a published product while the original profile writer remains held fails before destination/fence; canonical token remains unchanged.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_recovery_effects.py::test_product_restore_cannot_acquire_a_second_live_profile_writer",
+          "test_path": "tests/integration/standard_routes/test_product_recovery_effects.py",
+          "source_sha256": "21b31e673c99eabcbebd13dffa37d0b5bc90b7125d3ac8371db38f3121de5791",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.977
+          }
+        }
+      ]
+    },
+    "FI25": {
+      "requirement": "Limit exhausted during impact/manifest/proof read",
+      "criterion": "Explicit incomplete/continuation; no false complete/usable.",
+      "status": "covered",
+      "claim": "Actual scientific successor/product impact fixture returns incomplete at one-node, one-edge and depth-one limits; exact bounded continuation has no duplicates and retains the affected edition. Tiny byte budget, tampered cursor and future cut refuse explicitly. Edition/history/detail proof budgets and strict reliance also avoid false completeness or usability. This covers practical fault limits, not large-fanout performance measurements.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_correction.py::test_actual_scientific_successor_impacts_and_replaces_exact_edition_without_resending",
+          "test_path": "tests/integration/standard_routes/test_product_correction.py",
+          "source_sha256": "515bf5ad63b37047fac6949f977a106dc06da3632c29b2815117735c7cc97d4e",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_edition_and_history_pages_keep_their_cut_after_new_publication",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.139
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_publication_failures.py::test_sdk_transition_detail_preserves_withdrawal_reason_with_finite_read_and_projection",
+          "test_path": "tests/integration/standard_routes/test_product_publication_failures.py",
+          "source_sha256": "f21f2ff40995eaee2148887bff2d006bdca1e208333fa23f8ce253a090a3a6d3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.787
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_reliance.py::test_competent_negative_science_blocks_use_without_rewriting_publication[conflicted-disputed]",
+          "test_path": "tests/integration/standard_routes/test_product_reliance.py",
+          "source_sha256": "826a59e58cd8231a576b8a61bc1190a5f96cbde109f7dcf463d3d2bdb5582d14",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_reliance.py::test_competent_negative_science_blocks_use_without_rewriting_publication[fail-invalidated]",
+          "test_path": "tests/integration/standard_routes/test_product_reliance.py",
+          "source_sha256": "826a59e58cd8231a576b8a61bc1190a5f96cbde109f7dcf463d3d2bdb5582d14",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ]
+    },
+    "FI26": {
+      "requirement": "Product retirement while active pointer/downstream/pending intent",
+      "criterion": "Refused; protected closure remains.",
+      "status": "covered",
+      "claim": "Current edition and exact candidate/assessment dependency batches cannot retire; withdrawn edition with pending partial delivery remains protected; older unreferenced edition can retire/GC with exact history retained.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_current_and_pending_dependencies_cannot_retire_with_a_batch",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.047
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_multiple_members_keep_confirmed_prefix_on_destination_conflict",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.807
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_retired_history_keeps_compact_proof_after_payload_collection",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.121
+          }
+        }
+      ]
+    },
+    "FI27": {
+      "requirement": "Old epoch opened by new package",
+      "criterion": "Refused before any physical mutation, old bytes/checksum unchanged.",
+      "status": "covered",
+      "claim": "Previous journal epoch and prior profile/schema formats refuse before writable open, artifact-root creation or byte changes.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_product_recovery.py::test_previous_storage_epoch_is_rejected_before_any_file_changes",
+          "test_path": "tests/core_target/products/test_product_recovery.py",
+          "source_sha256": "ed0dbf6f80f5396792886aa88d490853e4af1ac91fd116be42d999a959a52771",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.004
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_storage_schema_cutover.py::test_unmarked_sqlite_is_rejected_before_writes_or_sidecars[effects]",
+          "test_path": "tests/core_target/test_storage_schema_cutover.py",
+          "source_sha256": "f65808baa12de7984cf1f9fda9432de7e4e24380dd0921f9beffcb4441c54909",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_storage_schema_cutover.py::test_unmarked_sqlite_is_rejected_before_writes_or_sidecars[notifications]",
+          "test_path": "tests/core_target/test_storage_schema_cutover.py",
+          "source_sha256": "f65808baa12de7984cf1f9fda9432de7e4e24380dd0921f9beffcb4441c54909",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_storage_schema_cutover.py::test_unmarked_sqlite_is_rejected_before_writes_or_sidecars[source_state]",
+          "test_path": "tests/core_target/test_storage_schema_cutover.py",
+          "source_sha256": "f65808baa12de7984cf1f9fda9432de7e4e24380dd0921f9beffcb4441c54909",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_storage_schema_cutover.py::test_profile_refuses_old_state_before_creating_artifact_roots",
+          "test_path": "tests/core_target/test_storage_schema_cutover.py",
+          "source_sha256": "f65808baa12de7984cf1f9fda9432de7e4e24380dd0921f9beffcb4441c54909",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ]
+    },
+    "FI28": {
+      "requirement": "Caller tries generic append forged product publication",
+      "criterion": "Reserved event/type refusal; pointer and authority unchanged.",
+      "status": "covered",
+      "claim": "Generic append refuses every reserved product publication/delivery event and leaves canonical sequence zero.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_generic_append_cannot_forge_product_authority",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.004
+          }
+        }
+      ]
+    },
+    "PL-Q31": {
+      "requirement": "Edition seal",
+      "criterion": "Exact accepted candidate + qualification → immutable accepted edition and ref.",
+      "status": "covered",
+      "claim": "Ordinary accepted candidate/assessment seal exact immutable edition; accepted edition does not publish.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_accepted_edition_is_immutable_and_does_not_publish[False]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.145
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_accepted_edition_is_immutable_and_does_not_publish[True]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.09
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_lifecycle.py::test_build_and_publish_are_separate_admitted_action_obligations",
+          "test_path": "tests/integration/standard_routes/test_product_lifecycle.py",
+          "source_sha256": "5d17d1ee5a9a7fd9f34e041bd906ac246c5e052ee7d9a97909918bd7bc665251",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ]
+    },
+    "PL-Q32": {
+      "requirement": "Unsuitable/retired/session-only candidate",
+      "criterion": "No durable managed edition with insufficient proof or required body unavailable.",
+      "status": "covered",
+      "claim": "Unsuitable independent membership and requalified partial content refuse managed editions. Retired exact candidate/assessment cannot borrow an equal retained occurrence; a real session-only candidate cannot qualify or seal through either live value input or exact canonical binding.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_lifecycle.py::test_empty_execution_cannot_weaken_independently_required_members",
+          "test_path": "tests/integration/standard_routes/test_product_lifecycle.py",
+          "source_sha256": "5d17d1ee5a9a7fd9f34e041bd906ac246c5e052ee7d9a97909918bd7bc665251",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_reliance.py::test_same_bytes_keep_original_retention_provenance_and_requalify_new_partial_content",
+          "test_path": "tests/integration/standard_routes/test_product_reliance.py",
+          "source_sha256": "826a59e58cd8231a576b8a61bc1190a5f96cbde109f7dcf463d3d2bdb5582d14",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_native_payload_codecs.py::test_runtime_codec_vocabulary_freezes_before_work_and_unknown_types_stay_session_only",
+          "test_path": "tests/core_target/products/test_native_payload_codecs.py",
+          "source_sha256": "50f0b0ee06e9c03061bd16da2b01d2501ed74483997d70f74ef89e34bdf04fd3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-native-view.xml",
+            "duration_seconds": 0.004
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_seal_boundaries.py::test_retired_candidate_cannot_be_substituted_by_an_equal_retained_occurrence_when_sealing",
+          "test_path": "tests/integration/standard_routes/test_product_seal_boundaries.py",
+          "source_sha256": "45afbc663a12fa14ecc7ea66e2ce1a226154b368a896d97a462148201aa45b6f",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_seal_boundaries.py::test_session_only_candidate_cannot_borrow_equal_retained_payload_when_sealing[canonical-input]",
+          "test_path": "tests/integration/standard_routes/test_product_seal_boundaries.py",
+          "source_sha256": "45afbc663a12fa14ecc7ea66e2ce1a226154b368a896d97a462148201aa45b6f",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_seal_boundaries.py::test_session_only_candidate_cannot_borrow_equal_retained_payload_when_sealing[live-input]",
+          "test_path": "tests/integration/standard_routes/test_product_seal_boundaries.py",
+          "source_sha256": "45afbc663a12fa14ecc7ea66e2ce1a226154b368a896d97a462148201aa45b6f",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ]
+    },
+    "PL-Q33": {
+      "requirement": "Atomic edition acceptance",
+      "criterion": "Injected failure leaves no accepted/index/root prefix; lost ack resolve exact group.",
+      "status": "covered",
+      "claim": "Acceptance failure after edition index insertion rolls back all canonical edition/accepted roots and counts. Actual seal acknowledgement loss resolves one exact group/edition with one handler invocation; exact replay preserves every SQLite row and reopening recovers the same accepted occurrence.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_edition_index_failure_rolls_back_the_whole_accepted_occurrence",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.059
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_seal_boundaries.py::test_seal_commit_lost_acknowledgement_resolves_one_exact_edition_without_handler_reexecution",
+          "test_path": "tests/integration/standard_routes/test_product_seal_boundaries.py",
+          "source_sha256": "45afbc663a12fa14ecc7ea66e2ce1a226154b368a896d97a462148201aa45b6f",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ]
+    },
+    "PL-Q34": {
+      "requirement": "Edition history/cursor",
+      "criterion": "Exact occurrence identity and historical pages, bounded cut, no accidental body substitution.",
+      "status": "covered",
+      "claim": "Exact equal-body occurrences stay distinct; stable-cut bounded edition/history pages authenticate cursors and preserve history after body retirement.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_accepted_edition_is_immutable_and_does_not_publish[False]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.145
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_accepted_edition_is_immutable_and_does_not_publish[True]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.09
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_edition_and_history_pages_keep_their_cut_after_new_publication",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.139
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_retired_history_keeps_compact_proof_after_payload_collection",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.121
+          }
+        }
+      ]
+    },
+    "PL-Q35": {
+      "requirement": "Initial publication",
+      "criterion": "Empty-slot exact token + qualified edition → confirmed canonical transition/current pointer.",
+      "status": "covered",
+      "claim": "Real SDK managed build then explicit empty-token publication confirms exact canonical edition pointer.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_lifecycle.py::test_build_and_publish_are_separate_admitted_action_obligations",
+          "test_path": "tests/integration/standard_routes/test_product_lifecycle.py",
+          "source_sha256": "5d17d1ee5a9a7fd9f34e041bd906ac246c5e052ee7d9a97909918bd7bc665251",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_recovery_effects.py::test_real_product_backup_verifies_canonical_and_effect_truth",
+          "test_path": "tests/integration/standard_routes/test_product_recovery_effects.py",
+          "source_sha256": "21b31e673c99eabcbebd13dffa37d0b5bc90b7125d3ac8371db38f3121de5791",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 2.317
+          }
+        }
+      ]
+    },
+    "PL-Q36": {
+      "requirement": "No implicit publish",
+      "criterion": "Retained file/manifest mirror exists but no authoritative transition.",
+      "status": "covered",
+      "claim": "Physical originals and accepted editions do not implicitly publish; reserved product fact forging is refused.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_lifecycle.py::test_originals_have_an_exact_product_occurrence_without_scientific_relabeling",
+          "test_path": "tests/integration/standard_routes/test_product_lifecycle.py",
+          "source_sha256": "5d17d1ee5a9a7fd9f34e041bd906ac246c5e052ee7d9a97909918bd7bc665251",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_accepted_edition_is_immutable_and_does_not_publish[False]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.145
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_accepted_edition_is_immutable_and_does_not_publish[True]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.09
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_generic_append_cannot_forge_product_authority",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.004
+          }
+        }
+      ]
+    },
+    "PL-Q37": {
+      "requirement": "Concurrent publish CAS",
+      "criterion": "One of competing same-token commits succeeds; other conflict; no pointer fork.",
+      "status": "covered",
+      "claim": "Concurrent same-token publishers and all replacement/withdrawal pairs have one winner; explicit empty-slot ABA and cross-slot edition inputs are refused before mutation.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_two_same_token_writers_produce_one_publication",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.159
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_competing_replacement_and_withdrawal_share_one_generation[operations0]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.208
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_competing_replacement_and_withdrawal_share_one_generation[operations1]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.19
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_competing_replacement_and_withdrawal_share_one_generation[operations2]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.186
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_empty_slot_aba_and_cross_slot_edition_are_refused_before_mutation",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.16
+          }
+        }
+      ]
+    },
+    "PL-Q38": {
+      "requirement": "Idempotent transition",
+      "criterion": "Same intent replay original receipt; different payload same ID rejected.",
+      "status": "covered",
+      "claim": "Exact original transition is returned before CAS; same ID with altered reason refuses and creates no second history row.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_publication_idempotency_precedes_cas_and_payload_conflict",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.068
+          }
+        }
+      ]
+    },
+    "PL-Q39": {
+      "requirement": "Atomicity under failure",
+      "criterion": "No partial pointer/transition/fact/roots or quota counters on rollback.",
+      "status": "covered",
+      "claim": "Injected fact insertion failure after canonical pointer/history/root writes rolls back the transaction and counters.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_transaction_failure_leaves_no_pointer_history_root_or_usage_prefix",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.086
+          }
+        }
+      ]
+    },
+    "PL-Q40": {
+      "requirement": "Lost acknowledgement after commit",
+      "criterion": "Reconcile exact transition; no duplicate publish/generation.",
+      "status": "covered",
+      "claim": "Actual process exit after canonical transaction and before effect acknowledgement resolves the exact committed transition; replay keeps one generation and never re-enters commit.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_publication_failures.py::test_process_exit_preserves_pending_publication_and_reconciles_exact_commit[after-commit]",
+          "test_path": "tests/integration/standard_routes/test_product_publication_failures.py",
+          "source_sha256": "f21f2ff40995eaee2148887bff2d006bdca1e208333fa23f8ce253a090a3a6d3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 4.853
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_lost_acknowledgement_resolves_committed_truth_without_republishing",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.067
+          }
+        }
+      ]
+    },
+    "PL-Q41": {
+      "requirement": "Receipt acceptance failure",
+      "criterion": "Canonical confirmed publication preserved while Run/receipt output can fail/unknown.",
+      "status": "covered",
+      "claim": "Receipt output acceptance refusal leaves confirmed publication and confirmed effect truth; exact retry returns original receipt with one transition.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_publication_failures.py::test_publication_receipt_acceptance_failure_preserves_canonical_and_effect_truth",
+          "test_path": "tests/integration/standard_routes/test_product_publication_failures.py",
+          "source_sha256": "f21f2ff40995eaee2148887bff2d006bdca1e208333fa23f8ce253a090a3a6d3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 4.783
+          }
+        }
+      ]
+    },
+    "PL-Q42": {
+      "requirement": "Actual effect admission",
+      "criterion": "Scope/provider/qualification changes after preflight refused; dynamic graph same guarantees.",
+      "status": "partial",
+      "claim": "Commit-time scientific invalidation and per-member withdrawal gate are exercised after prior checks.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_commit_boundaries.py::test_science_invalidated_after_effect_preflight_is_refused_by_actual_commit",
+          "test_path": "tests/integration/standard_routes/test_product_commit_boundaries.py",
+          "source_sha256": "0007d053817a5215d4c93044cae674eac75eacdbcd8c62374e0408bd20897193",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_withdrawal_between_member_writes_preserves_prefix_and_refuses_new_send",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.426
+          }
+        }
+      ],
+      "remaining_scope": "Dynamic graph provider-scope substitution requires separate runtime owner evidence."
+    },
+    "PL-Q50": {
+      "requirement": "Atomic replacement",
+      "criterion": "Old→new exact relation and pointer update in one commit; old history preserved.",
+      "status": "covered",
+      "claim": "Canonical replacement commits exact old/new relation and pointer; immutable old history survives suffix recovery.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_replace_historical_withdrawal_and_tombstone_have_monotonic_generations",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.256
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_recovery.py::test_checkpoint_and_suffix_restore_exact_replacement_and_withdrawal",
+          "test_path": "tests/core_target/products/test_product_recovery.py",
+          "source_sha256": "ed0dbf6f80f5396792886aa88d490853e4af1ac91fd116be42d999a959a52771",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.404
+          }
+        }
+      ]
+    },
+    "PL-Q51": {
+      "requirement": "Withdrawal/tombstone",
+      "criterion": "No current old edition, no silent fallback/deletion; historical read with reason.",
+      "status": "covered",
+      "claim": "Withdrawal tombstones current without fallback/deletion; bounded historical detail exposes exact reason/predecessor/time/proof even after body retirement and GC.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_replace_historical_withdrawal_and_tombstone_have_monotonic_generations",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.256
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_historical_transition_detail_is_bounded_immutable_and_survives_edition_retirement",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.146
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_publication_failures.py::test_sdk_transition_detail_preserves_withdrawal_reason_with_finite_read_and_projection",
+          "test_path": "tests/integration/standard_routes/test_product_publication_failures.py",
+          "source_sha256": "f21f2ff40995eaee2148887bff2d006bdca1e208333fa23f8ce253a090a3a6d3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.787
+          }
+        }
+      ]
+    },
+    "PL-Q52": {
+      "requirement": "Historical withdrawal",
+      "criterion": "Other current edition retained, generation/history consistent.",
+      "status": "covered",
+      "claim": "Withdrawal of old historical edition preserves another current edition while advancing generation and retaining history.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_replace_historical_withdrawal_and_tombstone_have_monotonic_generations",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.256
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_lifecycle.py::test_conditional_replacement_historical_withdrawal_and_replay_use_exact_occurrences",
+          "test_path": "tests/integration/standard_routes/test_product_lifecycle.py",
+          "source_sha256": "5d17d1ee5a9a7fd9f34e041bd906ac246c5e052ee7d9a97909918bd7bc665251",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ]
+    },
+    "PL-Q53": {
+      "requirement": "Stale token/ABA/cross-slot",
+      "criterion": "Rejected before mutation.",
+      "status": "covered",
+      "claim": "Stale nonempty token, empty-slot ABA and different-slot accepted edition are rejected before canonical state changes.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_replace_historical_withdrawal_and_tombstone_have_monotonic_generations",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.256
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_empty_slot_aba_and_cross_slot_edition_are_refused_before_mutation",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.16
+          }
+        }
+      ]
+    },
+    "PL-Q55": {
+      "requirement": "Local single-member delivery",
+      "criterion": "Verified exact content/destination and receipt with explicit guarantee.",
+      "status": "covered",
+      "claim": "Real single-member delivery verifies exact path-scoped bytes, explicit verified postcondition, marker bytes, immutable intent and idempotent aggregate.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_real_delivery_verifies_files_marker_replay_and_recovery",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 3.439
+          }
+        }
+      ]
+    },
+    "PL-Q56": {
+      "requirement": "Multi-member delivery",
+      "criterion": "Independent required set; partial/unknown effects do not become full confirmed.",
+      "status": "covered",
+      "claim": "Required multiple members retain partial/unknown truth; independently optional failure still permits required completion and marker.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_multiple_members_keep_confirmed_prefix_on_destination_conflict",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.807
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_optional_delivery_failure_keeps_independent_required_completion",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.521
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_lost_physical_acknowledgement_reconciles_exact_bytes_after_withdrawal",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 3.335
+          }
+        }
+      ]
+    },
+    "PL-Q57": {
+      "requirement": "Manifest marker failure",
+      "criterion": "Confirmed copies remain; overall marker obligation incomplete/unknown, logical publish unchanged.",
+      "status": "covered",
+      "claim": "Real marker write loses acknowledgement after copies; members remain confirmed, aggregate/marker are unknown and reconcile confirms without copy replay.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_marker_lost_acknowledgement_preserves_members_and_reconciles_without_copy",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.473
+          }
+        }
+      ]
+    },
+    "PL-Q58": {
+      "requirement": "Delivery lost ack",
+      "criterion": "Exact reconcile no duplicate unsafe write; pending intent preserved.",
+      "status": "covered",
+      "claim": "Real member copy completes then acknowledgement fails; explicit reconcile after withdrawal confirms exact bytes without another copy and preserves older unknown aggregate.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_lost_physical_acknowledgement_reconciles_exact_bytes_after_withdrawal",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 3.335
+          }
+        }
+      ]
+    },
+    "PL-Q59": {
+      "requirement": "Withdraw/replace during delivery",
+      "criterion": "Existing factual effects preserved, new current-purpose writes checked/refused as appropriate.",
+      "status": "covered",
+      "claim": "Withdrawal between ordinary member commands preserves confirmed first copy; second new current-purpose send refuses, aggregate retains factual prefix and marker remains absent.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_withdrawal_between_member_writes_preserves_prefix_and_refuses_new_send",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.426
+          }
+        }
+      ]
+    },
+    "PL-Q60": {
+      "requirement": "Corrected delivery",
+      "criterion": "New exact edition + new intent linked to prior delivery, no claim of erasing old copy/read.",
+      "status": "covered",
+      "claim": "Real correction references exact new edition and prior delivery ID, conditionally changes expected old bytes, preserves original delivery proof and causal replacement guarantee.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_conditional_correction_preserves_old_delivery_and_verifies_new_bytes",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 2.681
+          }
+        }
+      ]
+    },
+    "PL-Q61": {
+      "requirement": "Compact facts / normalized index",
+      "criterion": "Large members/proofs not copied into fact or every source/member row; bounded projection.",
+      "status": "partial",
+      "claim": "Schema normalizes editions/slots/transitions/intents/outcomes and compact header retention; semantic root/counter validation and SDK bounded detail are exercised.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_retired_history_keeps_compact_proof_after_payload_collection",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.121
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[generation]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.117
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[header_root]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.102
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[history_gap]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.1
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[manifest]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.098
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[pointer]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.115
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[transition_root]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.112
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[usage]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.083
+          }
+        }
+      ],
+      "remaining_scope": "No large-member product-specific row-growth/performance measurement is claimed by this fragment; parent scale evidence must supply it."
+    },
+    "PL-Q62": {
+      "requirement": "Notification and observer failure",
+      "criterion": "Confirmed product and delivery truth remain; notification reads committed facts, no sync blocking.",
+      "status": "covered",
+      "claim": "Common observer dispatcher proves bounded nonblocking behavior; actual product publication/delivery remain confirmed through notification channel acknowledgement failure.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/test_optional_observer_dispatch.py::test_blocked_optional_callback_does_not_block_work_close_or_spawn_replacements",
+          "test_path": "tests/core_target/test_optional_observer_dispatch.py",
+          "source_sha256": "1721581cb8cfdce4b86750d451b5aa5dac07152ab44bbc01618f033f8df61342",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.087
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_notifications.py::test_product_notifications_select_exact_committed_facts_and_do_not_republish[False]",
+          "test_path": "tests/integration/standard_routes/test_product_notifications.py",
+          "source_sha256": "295a3673ba12a3d0cb85d2ec9883892f9dfd01888374c475f7027c075cca7e51",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_notifications.py::test_product_notifications_select_exact_committed_facts_and_do_not_republish[True]",
+          "test_path": "tests/integration/standard_routes/test_product_notifications.py",
+          "source_sha256": "295a3673ba12a3d0cb85d2ec9883892f9dfd01888374c475f7027c075cca7e51",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_notifications.py::test_product_delivery_and_external_manifest_remain_confirmed_when_notification_fails",
+          "test_path": "tests/integration/standard_routes/test_product_notifications.py",
+          "source_sha256": "295a3673ba12a3d0cb85d2ec9883892f9dfd01888374c475f7027c075cca7e51",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ]
+    },
+    "PL-Q64": {
+      "requirement": "SDK bounds",
+      "criterion": "Metadata/manifest/history/impact/delivery reads have explicit limits, cut, cursor, truncation and no hidden writes.",
+      "status": "partial",
+      "claim": "Canonical edition/history/detail and SDK detail reads enforce budgets, exact cut/cursor and read-only semantics; display truncation is separate from source completeness.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_edition_and_history_pages_keep_their_cut_after_new_publication",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.139
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_publication_failures.py::test_sdk_transition_detail_preserves_withdrawal_reason_with_finite_read_and_projection",
+          "test_path": "tests/integration/standard_routes/test_product_publication_failures.py",
+          "source_sha256": "f21f2ff40995eaee2148887bff2d006bdca1e208333fa23f8ce253a090a3a6d3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.787
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_lifecycle.py::test_machine_product_pages_are_bounded_and_keep_source_completeness",
+          "test_path": "tests/integration/standard_routes/test_product_lifecycle.py",
+          "source_sha256": "5d17d1ee5a9a7fd9f34e041bd906ac246c5e052ee7d9a97909918bd7bc665251",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ],
+      "remaining_scope": "Delivery-page and impact scan/depth/horizon boundary combinations need additional runtime/SDK traceability."
+    },
+    "PL-Q65": {
+      "requirement": "Resource exhaustion",
+      "criterion": "Exact reserve/delta refusal, no partial canonical state, service reserve supports reconcile.",
+      "status": "partial",
+      "claim": "Canonical transition quota refusal, injected atomic rollback, source projection rollback and common settlement reserve under full journal are executed.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_transition_capacity_refusal_preserves_slot_and_service_truth",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.085
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_transaction_failure_leaves_no_pointer_history_root_or_usage_prefix",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.086
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_runtime_evidence_reservations.py::test_existing_effect_uses_finite_settlement_pool_when_ordinary_journal_is_full",
+          "test_path": "tests/core_target/test_runtime_evidence_reservations.py",
+          "source_sha256": "b5d715b640569bc02223336efed6e7bee21f6aa8eb4b2eb441f8cf21421a823c",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.101
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_fault_completion.py::test_projection_quota_rolls_back_its_cursor_while_pending_delivery_remains_canonical",
+          "test_path": "tests/integration/standard_routes/test_product_fault_completion.py",
+          "source_sha256": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-fault-completion.xml",
+            "duration_seconds": 1.536
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_source_state_projection.py::test_projection_capacity_failure_keeps_every_row_cursor_and_ack_unchanged",
+          "test_path": "tests/core_target/test_source_state_projection.py",
+          "source_sha256": "c6ae50a74f1ad25af933e4d0853b1f300d59e6826a28379141adbdf915b229fd",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.009
+          }
+        }
+      ],
+      "remaining_scope": "Every new product reservation dimension is implemented; exhaustive per-dimension real delivery quota injections are not linked here."
+    },
+    "PL-Q66": {
+      "requirement": "Retirement/GC",
+      "criterion": "Active edition/current/pending deliveries/downstream uses protected; historical metadata and roots valid.",
+      "status": "covered",
+      "claim": "Current edition and exact candidate/assessment dependency batches cannot retire; withdrawn edition with pending partial delivery remains protected; older unreferenced edition can retire/GC with exact history retained.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_current_and_pending_dependencies_cannot_retire_with_a_batch",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.047
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_multiple_members_keep_confirmed_prefix_on_destination_conflict",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.807
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_retired_history_keeps_compact_proof_after_payload_collection",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.121
+          }
+        }
+      ]
+    },
+    "PL-Q67": {
+      "requirement": "Recovery/restore/suffix",
+      "criterion": "Exact product and effect states, roots, pointers and history recovered; conflicts/corruption refused.",
+      "status": "covered",
+      "claim": "Actual profile backup independently verifies product/effect proof correspondence; checkpoint suffix restores exact final publication and pending delivery; divergent/corrupt histories and competing writer refuse.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_recovery_effects.py::test_real_product_backup_verifies_canonical_and_effect_truth",
+          "test_path": "tests/integration/standard_routes/test_product_recovery_effects.py",
+          "source_sha256": "21b31e673c99eabcbebd13dffa37d0b5bc90b7125d3ac8371db38f3121de5791",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 2.317
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_real_delivery_verifies_files_marker_replay_and_recovery",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 3.439
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_restore_product_suffix_keeps_replacement_withdrawal_and_pending_delivery_without_writes",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 8.529
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_recovery.py::test_divergent_product_history_is_refused_even_when_both_ledgers_are_valid",
+          "test_path": "tests/core_target/products/test_product_recovery.py",
+          "source_sha256": "ed0dbf6f80f5396792886aa88d490853e4af1ac91fd116be42d999a959a52771",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.33
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_recovery_effects.py::test_repacked_product_corruption_refuses_before_writable_restore[edition-index]",
+          "test_path": "tests/integration/standard_routes/test_product_recovery_effects.py",
+          "source_sha256": "21b31e673c99eabcbebd13dffa37d0b5bc90b7125d3ac8371db38f3121de5791",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.95
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_recovery_effects.py::test_repacked_product_corruption_refuses_before_writable_restore[pointer]",
+          "test_path": "tests/integration/standard_routes/test_product_recovery_effects.py",
+          "source_sha256": "21b31e673c99eabcbebd13dffa37d0b5bc90b7125d3ac8371db38f3121de5791",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.995
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_recovery_effects.py::test_product_restore_cannot_acquire_a_second_live_profile_writer",
+          "test_path": "tests/integration/standard_routes/test_product_recovery_effects.py",
+          "source_sha256": "21b31e673c99eabcbebd13dffa37d0b5bc90b7125d3ac8371db38f3121de5791",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.977
+          }
+        }
+      ]
+    },
+    "PL-Q68": {
+      "requirement": "Direct target schema cutover",
+      "criterion": "Incompatible old formats rejected pre-mutation, old state preserved; no compatibility alias.",
+      "status": "partial",
+      "claim": "Target storage epoch4 and recoveryv4 refuse previous journal/profile/package formats before mutation; unknown or changed native codec declarations also refuse existing native owner before writes.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_product_recovery.py::test_previous_storage_epoch_is_rejected_before_any_file_changes",
+          "test_path": "tests/core_target/products/test_product_recovery.py",
+          "source_sha256": "ed0dbf6f80f5396792886aa88d490853e4af1ac91fd116be42d999a959a52771",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.004
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_storage_schema_cutover.py::test_unmarked_sqlite_is_rejected_before_writes_or_sidecars[effects]",
+          "test_path": "tests/core_target/test_storage_schema_cutover.py",
+          "source_sha256": "f65808baa12de7984cf1f9fda9432de7e4e24380dd0921f9beffcb4441c54909",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_storage_schema_cutover.py::test_unmarked_sqlite_is_rejected_before_writes_or_sidecars[notifications]",
+          "test_path": "tests/core_target/test_storage_schema_cutover.py",
+          "source_sha256": "f65808baa12de7984cf1f9fda9432de7e4e24380dd0921f9beffcb4441c54909",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_storage_schema_cutover.py::test_unmarked_sqlite_is_rejected_before_writes_or_sidecars[source_state]",
+          "test_path": "tests/core_target/test_storage_schema_cutover.py",
+          "source_sha256": "f65808baa12de7984cf1f9fda9432de7e4e24380dd0921f9beffcb4441c54909",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_storage_schema_cutover.py::test_profile_refuses_old_state_before_creating_artifact_roots",
+          "test_path": "tests/core_target/test_storage_schema_cutover.py",
+          "source_sha256": "f65808baa12de7984cf1f9fda9432de7e4e24380dd0921f9beffcb4441c54909",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_native_payload_codecs.py::test_native_codec_roundtrip_and_missing_or_changed_schema_refuse_before_write",
+          "test_path": "tests/core_target/products/test_native_payload_codecs.py",
+          "source_sha256": "50f0b0ee06e9c03061bd16da2b01d2501ed74483997d70f74ef89e34bdf04fd3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-native-view.xml",
+            "duration_seconds": 4.277
+          }
+        }
+      ],
+      "remaining_scope": "No compatibility-alias inventory claim is made here; parent migration/static gate owns that repository-wide check."
+    },
+    "PL-I10": {
+      "requirement": "Immutable edition body; accepted edition does not imply publish.",
+      "criterion": "Actual seal/acceptance transaction and pointer read.",
+      "status": "covered",
+      "claim": "Ordinary accepted candidate/assessment seal exact immutable edition; accepted edition does not publish.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_accepted_edition_is_immutable_and_does_not_publish[False]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.145
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_accepted_edition_is_immutable_and_does_not_publish[True]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.09
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_lifecycle.py::test_build_and_publish_are_separate_admitted_action_obligations",
+          "test_path": "tests/integration/standard_routes/test_product_lifecycle.py",
+          "source_sha256": "5d17d1ee5a9a7fd9f34e041bd906ac246c5e052ee7d9a97909918bd7bc665251",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ]
+    },
+    "PL-I11": {
+      "requirement": "One canonical publication authority, external file no authority.",
+      "criterion": "Ledger vs mirror divergence tests, generic append refusal.",
+      "status": "covered",
+      "claim": "Physical originals and accepted editions do not implicitly publish; reserved product fact forging is refused.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_lifecycle.py::test_originals_have_an_exact_product_occurrence_without_scientific_relabeling",
+          "test_path": "tests/integration/standard_routes/test_product_lifecycle.py",
+          "source_sha256": "5d17d1ee5a9a7fd9f34e041bd906ac246c5e052ee7d9a97909918bd7bc665251",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_accepted_edition_is_immutable_and_does_not_publish[False]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.145
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_accepted_edition_is_immutable_and_does_not_publish[True]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.09
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_generic_append_cannot_forge_product_authority",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.004
+          }
+        }
+      ]
+    },
+    "PL-I12": {
+      "requirement": "Publish transition atomic: history+pointer+relation+roots+fact+usage.",
+      "criterion": "Transaction failure injection and integrity check.",
+      "status": "covered",
+      "claim": "Injected fact insertion failure after canonical pointer/history/root writes rolls back the transaction and counters.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_transaction_failure_leaves_no_pointer_history_root_or_usage_prefix",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.086
+          }
+        }
+      ]
+    },
+    "PL-I13": {
+      "requirement": "Exact CAS includes generation; stale token, ABA and cross-slot refused.",
+      "criterion": "Concurrent and sequential race tests.",
+      "status": "covered",
+      "claim": "Concurrent same-token publishers and all replacement/withdrawal pairs have one winner; explicit empty-slot ABA and cross-slot edition inputs are refused before mutation.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_two_same_token_writers_produce_one_publication",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.159
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_competing_replacement_and_withdrawal_share_one_generation[operations0]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.208
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_competing_replacement_and_withdrawal_share_one_generation[operations1]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.19
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_competing_replacement_and_withdrawal_share_one_generation[operations2]",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.186
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_empty_slot_aba_and_cross_slot_edition_are_refused_before_mutation",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.16
+          }
+        }
+      ]
+    },
+    "PL-I14": {
+      "requirement": "Exact idempotency; same ID different intent rejected.",
+      "criterion": "Lost-ack/reconcile tests for canonical and external effects.",
+      "status": "covered",
+      "claim": "Exact original transition is returned before CAS; same ID with altered reason refuses and creates no second history row.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_publication_idempotency_precedes_cas_and_payload_conflict",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.068
+          }
+        }
+      ]
+    },
+    "PL-I19": {
+      "requirement": "Withdrawal does not delete history/files or implicitly fallback.",
+      "criterion": "Tombstone, historical read, delivery distinction.",
+      "status": "covered",
+      "claim": "Withdrawal tombstones current without fallback/deletion; bounded historical detail exposes exact reason/predecessor/time/proof even after body retirement and GC.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_replace_historical_withdrawal_and_tombstone_have_monotonic_generations",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.256
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_historical_transition_detail_is_bounded_immutable_and_survives_edition_retirement",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.146
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_publication_failures.py::test_sdk_transition_detail_preserves_withdrawal_reason_with_finite_read_and_projection",
+          "test_path": "tests/integration/standard_routes/test_product_publication_failures.py",
+          "source_sha256": "f21f2ff40995eaee2148887bff2d006bdca1e208333fa23f8ce253a090a3a6d3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.787
+          }
+        }
+      ]
+    },
+    "PL-I20": {
+      "requirement": "Delivery uses exact edition and independent expected set, no duplicate unsafe retry.",
+      "criterion": "Local member effects/partial/unknown/reconcile tests.",
+      "status": "covered",
+      "claim": "Required multiple members retain partial/unknown truth; independently optional failure still permits required completion and marker.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_multiple_members_keep_confirmed_prefix_on_destination_conflict",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.807
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_optional_delivery_failure_keeps_independent_required_completion",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.521
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_lost_physical_acknowledgement_reconciles_exact_bytes_after_withdrawal",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 3.335
+          }
+        }
+      ]
+    },
+    "PL-I21": {
+      "requirement": "Multi-file publication/delivery no invented distributed atomicity.",
+      "criterion": "Manifest marker failure after copies and per-member receipts.",
+      "status": "covered",
+      "claim": "Real marker write loses acknowledgement after copies; members remain confirmed, aggregate/marker are unknown and reconcile confirms without copy replay.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_marker_lost_acknowledgement_preserves_members_and_reconciles_without_copy",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.473
+          }
+        }
+      ]
+    },
+    "PL-I22": {
+      "requirement": "Compact facts and normalized links; proof bodies referenced and retained.",
+      "criterion": "Large-scale record size, row growth, root integrity.",
+      "status": "partial",
+      "claim": "Schema normalizes editions/slots/transitions/intents/outcomes and compact header retention; semantic root/counter validation and SDK bounded detail are exercised.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_retired_history_keeps_compact_proof_after_payload_collection",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.121
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[generation]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.117
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[header_root]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.102
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[history_gap]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.1
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[manifest]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.098
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[pointer]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.115
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[transition_root]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.112
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_semantic_product_corruption_is_detected_independently_of_outer_hashes[usage]",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.083
+          }
+        }
+      ],
+      "remaining_scope": "No large-member product-specific row-growth/performance measurement is claimed by this fragment; parent scale evidence must supply it."
+    },
+    "PL-I23": {
+      "requirement": "Admission reserves enough to commit/stop/reconcile; quota exhaustion no partial canonical state.",
+      "criterion": "Capacity delta/rollback, service reserve, GC tests.",
+      "status": "partial",
+      "claim": "Canonical transition quota refusal, injected atomic rollback, source projection rollback and common settlement reserve under full journal are executed.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_transition_capacity_refusal_preserves_slot_and_service_truth",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.085
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_publication_ledger.py::test_transaction_failure_leaves_no_pointer_history_root_or_usage_prefix",
+          "test_path": "tests/core_target/products/test_publication_ledger.py",
+          "source_sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-cas.xml",
+            "duration_seconds": 0.086
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_runtime_evidence_reservations.py::test_existing_effect_uses_finite_settlement_pool_when_ordinary_journal_is_full",
+          "test_path": "tests/core_target/test_runtime_evidence_reservations.py",
+          "source_sha256": "b5d715b640569bc02223336efed6e7bee21f6aa8eb4b2eb441f8cf21421a823c",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.101
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_fault_completion.py::test_projection_quota_rolls_back_its_cursor_while_pending_delivery_remains_canonical",
+          "test_path": "tests/integration/standard_routes/test_product_fault_completion.py",
+          "source_sha256": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-fault-completion.xml",
+            "duration_seconds": 1.536
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_source_state_projection.py::test_projection_capacity_failure_keeps_every_row_cursor_and_ack_unchanged",
+          "test_path": "tests/core_target/test_source_state_projection.py",
+          "source_sha256": "c6ae50a74f1ad25af933e4d0853b1f300d59e6826a28379141adbdf915b229fd",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.009
+          }
+        }
+      ],
+      "remaining_scope": "Every new product reservation dimension is implemented; exhaustive per-dimension real delivery quota injections are not linked here."
+    },
+    "PL-I25": {
+      "requirement": "Recovery preserves exact transitions, history, pending effects, roots and writer authority.",
+      "criterion": "Export/restore/suffix/corruption/fencing matrix.",
+      "status": "covered",
+      "claim": "Actual profile backup independently verifies product/effect proof correspondence; checkpoint suffix restores exact final publication and pending delivery; divergent/corrupt histories and competing writer refuse.",
+      "evidence": [
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_recovery_effects.py::test_real_product_backup_verifies_canonical_and_effect_truth",
+          "test_path": "tests/integration/standard_routes/test_product_recovery_effects.py",
+          "source_sha256": "21b31e673c99eabcbebd13dffa37d0b5bc90b7125d3ac8371db38f3121de5791",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 2.317
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_real_delivery_verifies_files_marker_replay_and_recovery",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 3.439
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_delivery.py::test_restore_product_suffix_keeps_replacement_withdrawal_and_pending_delivery_without_writes",
+          "test_path": "tests/integration/standard_routes/test_product_delivery.py",
+          "source_sha256": "773ac5d3d54e8c20ff1d83e5cc9765f19d850847450b2a5eea2a75a11c49565a",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 8.529
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_product_recovery.py::test_divergent_product_history_is_refused_even_when_both_ledgers_are_valid",
+          "test_path": "tests/core_target/products/test_product_recovery.py",
+          "source_sha256": "ed0dbf6f80f5396792886aa88d490853e4af1ac91fd116be42d999a959a52771",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.33
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_recovery_effects.py::test_repacked_product_corruption_refuses_before_writable_restore[edition-index]",
+          "test_path": "tests/integration/standard_routes/test_product_recovery_effects.py",
+          "source_sha256": "21b31e673c99eabcbebd13dffa37d0b5bc90b7125d3ac8371db38f3121de5791",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.95
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_recovery_effects.py::test_repacked_product_corruption_refuses_before_writable_restore[pointer]",
+          "test_path": "tests/integration/standard_routes/test_product_recovery_effects.py",
+          "source_sha256": "21b31e673c99eabcbebd13dffa37d0b5bc90b7125d3ac8371db38f3121de5791",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.995
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_recovery_effects.py::test_product_restore_cannot_acquire_a_second_live_profile_writer",
+          "test_path": "tests/integration/standard_routes/test_product_recovery_effects.py",
+          "source_sha256": "21b31e673c99eabcbebd13dffa37d0b5bc90b7125d3ac8371db38f3121de5791",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-faults.xml",
+            "duration_seconds": 1.977
+          }
+        }
+      ]
+    },
+    "PL-I26": {
+      "requirement": "New portable/storage formats reject unsupported old epochs before mutation; no runtime compatibility alias.",
+      "criterion": "Strict epoch/field rejection, clean target profile and retired-ID scans.",
+      "status": "partial",
+      "claim": "Target storage epoch4 and recoveryv4 refuse previous journal/profile/package formats before mutation; unknown or changed native codec declarations also refuse existing native owner before writes.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_product_recovery.py::test_previous_storage_epoch_is_rejected_before_any_file_changes",
+          "test_path": "tests/core_target/products/test_product_recovery.py",
+          "source_sha256": "ed0dbf6f80f5396792886aa88d490853e4af1ac91fd116be42d999a959a52771",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-core.xml",
+            "duration_seconds": 0.004
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_storage_schema_cutover.py::test_unmarked_sqlite_is_rejected_before_writes_or_sidecars[effects]",
+          "test_path": "tests/core_target/test_storage_schema_cutover.py",
+          "source_sha256": "f65808baa12de7984cf1f9fda9432de7e4e24380dd0921f9beffcb4441c54909",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_storage_schema_cutover.py::test_unmarked_sqlite_is_rejected_before_writes_or_sidecars[notifications]",
+          "test_path": "tests/core_target/test_storage_schema_cutover.py",
+          "source_sha256": "f65808baa12de7984cf1f9fda9432de7e4e24380dd0921f9beffcb4441c54909",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_storage_schema_cutover.py::test_unmarked_sqlite_is_rejected_before_writes_or_sidecars[source_state]",
+          "test_path": "tests/core_target/test_storage_schema_cutover.py",
+          "source_sha256": "f65808baa12de7984cf1f9fda9432de7e4e24380dd0921f9beffcb4441c54909",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/test_storage_schema_cutover.py::test_profile_refuses_old_state_before_creating_artifact_roots",
+          "test_path": "tests/core_target/test_storage_schema_cutover.py",
+          "source_sha256": "f65808baa12de7984cf1f9fda9432de7e4e24380dd0921f9beffcb4441c54909",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        },
+        {
+          "nodeid": "tests/core_target/products/test_native_payload_codecs.py::test_native_codec_roundtrip_and_missing_or_changed_schema_refuse_before_write",
+          "test_path": "tests/core_target/products/test_native_payload_codecs.py",
+          "source_sha256": "50f0b0ee06e9c03061bd16da2b01d2501ed74483997d70f74ef89e34bdf04fd3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-native-view.xml",
+            "duration_seconds": 4.277
+          }
+        }
+      ],
+      "remaining_scope": "No compatibility-alias inventory claim is made here; parent migration/static gate owns that repository-wide check."
+    },
+    "PL-I29": {
+      "requirement": "Machine reads are bounded, explicit about truncation, read-only and safe.",
+      "criterion": "Page/cut/byte/scan/ref projection tests, no hidden actions.",
+      "status": "partial",
+      "claim": "Canonical edition/history/detail and SDK detail reads enforce budgets, exact cut/cursor and read-only semantics; display truncation is separate from source completeness.",
+      "evidence": [
+        {
+          "nodeid": "tests/core_target/products/test_product_reads_and_retention.py::test_edition_and_history_pages_keep_their_cut_after_new_publication",
+          "test_path": "tests/core_target/products/test_product_reads_and_retention.py",
+          "source_sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.139
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_publication_failures.py::test_sdk_transition_detail_preserves_withdrawal_reason_with_finite_read_and_projection",
+          "test_path": "tests/integration/standard_routes/test_product_publication_failures.py",
+          "source_sha256": "f21f2ff40995eaee2148887bff2d006bdca1e208333fa23f8ce253a090a3a6d3",
+          "execution": {
+            "status": "passed",
+            "report": "/tmp/wave-v-storage-details.xml",
+            "duration_seconds": 0.787
+          }
+        },
+        {
+          "nodeid": "tests/integration/standard_routes/test_product_lifecycle.py::test_machine_product_pages_are_bounded_and_keep_source_completeness",
+          "test_path": "tests/integration/standard_routes/test_product_lifecycle.py",
+          "source_sha256": "5d17d1ee5a9a7fd9f34e041bd906ac246c5e052ee7d9a97909918bd7bc665251",
+          "execution": {
+            "status": "not_observed_in_storage_agent_junit",
+            "note": "Source and collected node verified; parent qualification must link its actual execution report."
+          }
+        }
+      ],
+      "remaining_scope": "Delivery-page and impact scan/depth/horizon boundary combinations need additional runtime/SDK traceability."
+    }
+  },
+  "implementation_sources": [
+    {
+      "path": "src/stratbox/core/storage/evidence/products.py",
+      "sha256": "15daa321356e961db816af7f5ab70764bf866062b8557a9a84c24bf7eee1c655"
+    },
+    {
+      "path": "src/stratbox/core/storage/evidence/value_codecs.py",
+      "sha256": "f14148b28d6c172d7307d4d849c14e6397693ef0721a9ec11fac1e5da77099cc"
+    },
+    {
+      "path": "src/stratbox/core/storage/evidence/payloads.py",
+      "sha256": "c3ecad4390972de2afa79e4b2454eea78f0a5f0a3593ee7133d372600b1d9ac4"
+    },
+    {
+      "path": "src/stratbox/core/storage/evidence/ledger.py",
+      "sha256": "536c56c204d560cc0af09c5e6e4689df0e38938a92f11bc34d23537090dd9438"
+    },
+    {
+      "path": "src/stratbox/core/storage/evidence/reservations.py",
+      "sha256": "aa070032d7e1330a060fb0300ec720b06c594ed2ade1dda347b47b3e2d864fc2"
+    },
+    {
+      "path": "src/stratbox/core/observability/journal/sqlite.py",
+      "sha256": "3fc8794decbc6b177dcebb17f851e0a39cf9e7b319f2947008d90324f244b739"
+    },
+    {
+      "path": "src/stratbox/core/observability/journal/recovery.py",
+      "sha256": "06348ee91b0b12397097e898e20021d443df377f5b9fcef872b97ef1dbe83944"
+    },
+    {
+      "path": "src/stratbox/core/publication/delivery.py",
+      "sha256": "a0c7d6cf8a5a43d47efafdaff95dd28176601f5f7971ab5064d065cb7c61dc90"
+    },
+    {
+      "path": "src/stratbox/core/publication/marker.py",
+      "sha256": "02b71a5673ef4b02e9d6fc3ae734c119322b544925db95169025a3c44d7ab702"
+    },
+    {
+      "path": "src/stratbox/core/recovery/owner_validation.py",
+      "sha256": "23fcb78d5ecfcf4217f4cbb17cd142293f7ab1fce8a6ac78ab4e9e5dfcf0e8b9"
+    },
+    {
+      "path": "src/stratbox/core/recovery/verification.py",
+      "sha256": "cd55c1b45cacf56f3947741bae55df2ee608f08332faaf1d4cc97b53f196a2e0"
+    },
+    {
+      "path": "src/stratbox/core/recovery/restore.py",
+      "sha256": "6b164852796c42a03c6a01b966fecf2f7dd80afb7607238d6ebecf485dd49f02"
+    },
+    {
+      "path": "src/stratbox/core/runtime/products.py",
+      "sha256": "314a34afb1c448d58551fa841c4e81bdab64520a23c3b6c5caba6f941e308f3e"
+    },
+    {
+      "path": "src/stratbox/core/runtime/access.py",
+      "sha256": "2beaf2d786bcb880e7c873f129a3a22b66ecdddc9bc7ab2f1a7f4769aacbcb40"
+    },
+    {
+      "path": "src/stratbox/sdk/products.py",
+      "sha256": "d234d24199a8dc2c21bbc106f2e49101a63b587767b8f87d6432930b1397f851"
+    },
+    {
+      "path": "src/stratbox/sdk/machine_products.py",
+      "sha256": "b1a536fa2760c34ee2c3d402b79f0bf39e54d5485abc067a004f5c5d07566108"
+    }
+  ],
+  "additional_native_evidence": [
+    {
+      "nodeid": "tests/integration/standard_routes/test_product_native_payloads.py::test_native_accepted_content_reopens_in_fresh_process_and_verified_package[sors]",
+      "observed_status": "passed",
+      "duration_seconds": 36.0,
+      "report": "functions tool output session9517; no JUnit captured",
+      "claim": "Actual accepted native SORS body; full package verification; fresh source subprocess read; checkpoint before native codecs plus full suffix restore; missing decoder refuses before destination/fence."
+    },
+    {
+      "nodeid": "tests/integration/standard_routes/test_product_native_payloads.py::test_native_accepted_content_reopens_in_fresh_process_and_verified_package[industries]",
+      "observed_status": "passed",
+      "duration_seconds": 217.86,
+      "report": "functions tool output session36720; no JUnit captured",
+      "claim": "Actual accepted native industries body; full package verification and fresh source subprocess exact read. Later test changes affected SORS-only restore branch."
+    }
+  ],
+  "codec_integrity_boundary": [
+    "Core has no domain imports. Trusted selected-catalog declarations bind finite native selectors to encoder/decoder callbacks before work.",
+    "Payload manifest contains codec id/schema/declaration identity, not import paths or arbitrary constructors; explicit reviewed domain decoders own native vocabulary.",
+    "Only used codecs become durable requirements; unknown or changed declarations refuse normal reopen and verified recovery before writable restoration.",
+    "Chunk hashes, bounded decompression and decoded size, exact external dependency closure, restored root/native selector and accepted semantic fingerprint are checked.",
+    "Descriptor identity binds authored schema/selectors/locators; it is not a hash of Python implementation bytecode. Semantic decoder changes require authored codec schema/identity change.",
+    "Shared View.value and Dataset.native carriers select only the exact declared native codec; scientific table bounds/dtypes roundtrip through owner reopen.",
+    "Runtime codec vocabulary cannot be replaced after binding; pending publication and delivery evidence remains in the existing journal/effect owners."
+  ]
+}

@@ -1,0 +1,1001 @@
+{
+  "artifact_integrity": {
+    "existing_artifact_roles_verified": 55,
+    "expected_missing_artifact_roles": [
+      "real-input-scale"
+    ],
+    "maintained_documentation_changed_paths": [
+      {
+        "path": "docs/architecture/state-and-evidence.md",
+        "sha256": "ae569c7d6b641e1d71abde425f89665beb53e62b56eacd5bb62f30f7317b1c1b"
+      },
+      {
+        "path": "docs/current-how/core-0-31-state-and-evidence.md",
+        "sha256": "5d62d662195f5b5af59840bad1f55b7624a5e176d17f97cd648c8451f9fa65d7"
+      },
+      {
+        "path": "docs/current-how/data-lifecycle.md",
+        "sha256": "e8341ba910a832baea95c51986961af699cf21c0b277094fef77a3e18dcab8cc"
+      },
+      {
+        "path": "docs/current-how/persistent-operating-profile.md",
+        "sha256": "a2eff0e26b5e8bbda2e2fe7ca9a13b1691157b526ab48a37c6c0852070263a7f"
+      },
+      {
+        "path": "docs/current-how/product-lifecycle.md",
+        "sha256": "6fc5b20d8caa6f7d7d8d03ccd53776b68c08f67c80733f6118ed4b1d96e3bc37"
+      },
+      {
+        "path": "docs/current-how/selective-processing-and-restart.md",
+        "sha256": "568dc77bce11462bc0df10f610b87512bea1d4c42f1fd21fd1bad1cbd6bf1bb2"
+      }
+    ],
+    "regression_binding_issues": [],
+    "test_source_review_issues": [],
+    "traceability_problems": []
+  },
+  "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "cost": {
+    "additional_core_open_entries": 1,
+    "entries": [
+      {
+        "case": "W01-small",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W01-small:physical_total_before_bytes",
+        "metric": "physical_total_before_bytes",
+        "native": {
+          "json_pointer": "/flags/0",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W01-small",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W01-small:physical_database_before_bytes",
+        "metric": "physical_database_before_bytes",
+        "native": {
+          "json_pointer": "/flags/1",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W01-small",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W01-small:physical_ledger_database_before_bytes",
+        "metric": "physical_ledger_database_before_bytes",
+        "native": {
+          "json_pointer": "/flags/2",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W01-small",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W01-small:logical_ledger_pages_before_bytes",
+        "metric": "logical_ledger_pages_before_bytes",
+        "native": {
+          "json_pointer": "/flags/3",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W01-small",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W01-small:logical_ledger_encoded_cells_before_bytes",
+        "metric": "logical_ledger_encoded_cells_before_bytes",
+        "native": {
+          "json_pointer": "/flags/4",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W01-small",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W01-small:physical_database_after_bytes",
+        "metric": "physical_database_after_bytes",
+        "native": {
+          "json_pointer": "/flags/5",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W01-small",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W01-small:physical_ledger_database_after_bytes",
+        "metric": "physical_ledger_database_after_bytes",
+        "native": {
+          "json_pointer": "/flags/6",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W01-small",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W01-small:logical_ledger_pages_after_bytes",
+        "metric": "logical_ledger_pages_after_bytes",
+        "native": {
+          "json_pointer": "/flags/7",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W01-small",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W01-small:new-canonical-schema-floor",
+        "metric": "new_canonical_schema_floor_bytes",
+        "native": {
+          "json_pointer": "/flags/8",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W02-ports-3",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W02-ports-3:physical_total_before_bytes",
+        "metric": "physical_total_before_bytes",
+        "native": {
+          "json_pointer": "/flags/9",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W02-ports-3",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W02-ports-3:physical_database_before_bytes",
+        "metric": "physical_database_before_bytes",
+        "native": {
+          "json_pointer": "/flags/10",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W02-ports-3",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W02-ports-3:physical_ledger_database_before_bytes",
+        "metric": "physical_ledger_database_before_bytes",
+        "native": {
+          "json_pointer": "/flags/11",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W02-ports-3",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W02-ports-3:logical_ledger_pages_before_bytes",
+        "metric": "logical_ledger_pages_before_bytes",
+        "native": {
+          "json_pointer": "/flags/12",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W02-ports-3",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W02-ports-3:logical_ledger_encoded_cells_before_bytes",
+        "metric": "logical_ledger_encoded_cells_before_bytes",
+        "native": {
+          "json_pointer": "/flags/13",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W02-ports-3",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W02-ports-3:physical_database_after_bytes",
+        "metric": "physical_database_after_bytes",
+        "native": {
+          "json_pointer": "/flags/14",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W02-ports-3",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W02-ports-3:physical_ledger_database_after_bytes",
+        "metric": "physical_ledger_database_after_bytes",
+        "native": {
+          "json_pointer": "/flags/15",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W02-ports-3",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W02-ports-3:logical_ledger_pages_after_bytes",
+        "metric": "logical_ledger_pages_after_bytes",
+        "native": {
+          "json_pointer": "/flags/16",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W02-ports-3",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W02-ports-3:new-canonical-schema-floor",
+        "metric": "new_canonical_schema_floor_bytes",
+        "native": {
+          "json_pointer": "/flags/17",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W03-sources-50",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W03-sources-50:physical_total_before_bytes",
+        "metric": "physical_total_before_bytes",
+        "native": {
+          "json_pointer": "/flags/18",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W03-sources-50",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W03-sources-50:physical_database_before_bytes",
+        "metric": "physical_database_before_bytes",
+        "native": {
+          "json_pointer": "/flags/19",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W03-sources-50",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W03-sources-50:physical_ledger_database_before_bytes",
+        "metric": "physical_ledger_database_before_bytes",
+        "native": {
+          "json_pointer": "/flags/20",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W03-sources-50",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W03-sources-50:logical_ledger_pages_before_bytes",
+        "metric": "logical_ledger_pages_before_bytes",
+        "native": {
+          "json_pointer": "/flags/21",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W03-sources-50",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W03-sources-50:logical_ledger_encoded_cells_before_bytes",
+        "metric": "logical_ledger_encoded_cells_before_bytes",
+        "native": {
+          "json_pointer": "/flags/22",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W03-sources-50",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W03-sources-50:physical_database_after_bytes",
+        "metric": "physical_database_after_bytes",
+        "native": {
+          "json_pointer": "/flags/23",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W03-sources-50",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W03-sources-50:physical_ledger_database_after_bytes",
+        "metric": "physical_ledger_database_after_bytes",
+        "native": {
+          "json_pointer": "/flags/24",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W03-sources-50",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W03-sources-50:logical_ledger_pages_after_bytes",
+        "metric": "logical_ledger_pages_after_bytes",
+        "native": {
+          "json_pointer": "/flags/25",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W03-sources-50",
+        "decision": null,
+        "group": "paired_new",
+        "id": "wave-v:W03-sources-50:new-canonical-schema-floor",
+        "metric": "new_canonical_schema_floor_bytes",
+        "native": {
+          "json_pointer": "/flags/26",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W01-small",
+        "decision": null,
+        "group": "inherited_wave_iv",
+        "id": "inherited-wave-iv-W01-core",
+        "metric": "core_pipeline_wall_ms",
+        "native": {
+          "json_pointer": "/inherited_wave_iv_flags/0",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W01-small",
+        "decision": null,
+        "group": "inherited_wave_iv",
+        "id": "inherited-wave-iv-W01-end-to-end",
+        "metric": "elapsed_wall_ms",
+        "native": {
+          "json_pointer": "/inherited_wave_iv_flags/1",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W01-small",
+        "decision": null,
+        "group": "inherited_wave_iv",
+        "id": "inherited-wave-iv-W01-allocations",
+        "metric": "peak_python_allocated_bytes",
+        "native": {
+          "json_pointer": "/inherited_wave_iv_flags/2",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W02-ports-3",
+        "decision": null,
+        "group": "inherited_wave_iv",
+        "id": "inherited-wave-iv-W02-end-to-end",
+        "metric": "elapsed_wall_ms",
+        "native": {
+          "json_pointer": "/inherited_wave_iv_flags/3",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "case": "W02-ports-3",
+        "decision": null,
+        "group": "inherited_wave_iv",
+        "id": "inherited-wave-iv-W02-allocations",
+        "metric": "peak_python_allocated_bytes",
+        "native": {
+          "json_pointer": "/inherited_wave_iv_flags/4",
+          "path": "verification/cost-comparison.json",
+          "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+        },
+        "status": "open_release_owner_decision"
+      },
+      {
+        "absolute_delta_bytes": 86016,
+        "attribution": "Unknown; measured nested call counters and phase timings are available.",
+        "case": "one-shot-small",
+        "decision": null,
+        "group": "additional_core_pair",
+        "id": "product-core:one-shot-small:ledger_database_bytes",
+        "id_kind": "derived_coordinate_not_native_id",
+        "metric": "ledger_database_bytes",
+        "native": {
+          "json_pointer": "/open_cost_flags/0",
+          "path": "verification/product-core.json",
+          "sha256": "0531c3e7c32dd9d24c24730ecd45d4bb652a3b6060da767305d56358a8d4f8b5"
+        },
+        "relative_delta": 0.4883720930232558,
+        "status": "open_release_owner_decision"
+      }
+    ],
+    "interpretation": "The 27 new paired storage entries and additional core ledger entry include overlapping measurements of the same observed 86,016-byte ledger allocation floor. They are not independent regressions. Five inherited Wave IV decisions remain separate; causal attribution and cost acceptance are not inferred.",
+    "native_paired_comparison_status": "passed",
+    "native_paired_open_entries": 32,
+    "native_paired_qualification_status": "incomplete",
+    "release_owner_decisions": [],
+    "total_open_metric_entries": 33
+  },
+  "cost_review": "open_release_owner_decisions",
+  "counts": {
+    "exact_collected_executed_nodes": 3584,
+    "regression": {
+      "passed": 3577,
+      "skipped": 7
+    },
+    "requirement_groups": {
+      "fault_injections": {
+        "passed": 28
+      },
+      "functional_criteria": {
+        "incomplete": 2,
+        "passed": 70
+      },
+      "invariants": {
+        "passed": 30
+      },
+      "load_criteria": {
+        "incomplete": 6,
+        "passed": 9
+      },
+      "stages": {
+        "incomplete": 2,
+        "passed": 12
+      }
+    },
+    "requirements": {
+      "incomplete": 10,
+      "passed": 149
+    },
+    "sdist_examples": 20,
+    "wheel_examples": 20
+  },
+  "decided_at": "2026-12-02T04:14:44.178694+00:00",
+  "evidence": [
+    {
+      "path": "verification/source-freeze.json",
+      "sha256": "f1f4ae113eda8a8e26276d9cbb9211e4a573d07d56e1cd5b2093634fc8777ef3"
+    },
+    {
+      "path": "verification/regression.json",
+      "sha256": "4f2e4476eb75313d6427275e427aba0a9c0184f78b8165a3e9796e49f4f1834d"
+    },
+    {
+      "path": "verification/pytest.xml",
+      "sha256": "cdbf7ffdac1604bb190cb64726487893f5afba1d6ef5cccb1f4312c43237226a"
+    },
+    {
+      "path": "verification/release.json",
+      "sha256": "cec48d609dbcf83c78d102054656fd82500f5d52cd7705e633fda1525bb61127"
+    },
+    {
+      "path": "verification/inventory.json",
+      "sha256": "9557a012f869e1436d61a7f8e4602aa43309c626b67d2a9007c7a9cca8dd4f0e"
+    },
+    {
+      "path": "verification/migration.json",
+      "sha256": "cf1f38d8739266056f5b540fccd1b390f026aaa5da3ed198f56a84d792a8b27b"
+    },
+    {
+      "path": "verification/prepared-plans.json",
+      "sha256": "e34e1965d00419094424dee1ba03ff43f094463ff66a5f1b0de60fac95df6691"
+    },
+    {
+      "path": "verification/baseline-reconciliation.json",
+      "sha256": "cc5d6378fae1a0bd5ee8b65c0e1d56fe7f8718b8073a598f9164864adbb9e4e7"
+    },
+    {
+      "path": "baseline/regression.json",
+      "sha256": "f20409fc7b99dfcab14e047daa9b88cdcf0f938097f9304cfaa8c062b566192c"
+    },
+    {
+      "path": "verification/cost-comparison.json",
+      "sha256": "6a458f969549e82e597f21a320627053cf6425922722bf6265254710749f2bd0"
+    },
+    {
+      "path": "verification/cost-review.json",
+      "sha256": "a3e164829429eb80880a25d91d59268306ee5fe9d19851dbbadecb24c9dfb553"
+    },
+    {
+      "path": "verification/product-core.json",
+      "sha256": "0531c3e7c32dd9d24c24730ecd45d4bb652a3b6060da767305d56358a8d4f8b5"
+    },
+    {
+      "path": "verification/product-scale.json",
+      "sha256": "24362489e8f5370d1866aa0efbc559129c59b21091d4892b8da85d08650888c9"
+    },
+    {
+      "path": "verification/product-allocations.json",
+      "sha256": "a6b8782e66dbade4f96d58907874bf19b1ee51c6da7a92e1ad821dfc1bee8367"
+    },
+    {
+      "path": "verification/xlsx-required-prefix-100000.json",
+      "sha256": "c62855fb12e5c48ddd6376faa129774b9e3dd67c98b9cbd9bb633eff1c0239a6"
+    },
+    {
+      "path": "verification/product-membership-scope.json",
+      "sha256": "35348efe9216e91fcd9463c52ab6242cc591d9594b3463ce97bfd9426dfd5458"
+    },
+    {
+      "path": "verification/refresh-shapes-finite.json",
+      "sha256": "57b53a2438b9c941e081ca9e7280a6c3a648ea3b3e68de0558e328147ed5e289"
+    },
+    {
+      "path": "verification/storage-boundaries.json",
+      "sha256": "0c0b6f5a5c7b70a3ff7efcfd2793518f06ddba285af6362df5229c555643e593"
+    },
+    {
+      "path": "verification/large-delivery.json",
+      "sha256": "ec1b45098b61e5797d812f591450682891928a515644025e791e2426225f8ce4"
+    },
+    {
+      "path": "verification/large-delivery-600s.json",
+      "sha256": "2bd610d22ee79c5b5e083d060cd4c59ca1146ff8de7cf587259ddd4b5982ed23"
+    },
+    {
+      "path": "verification/impact-fanout-10000.json",
+      "sha256": "3e0c21429ab8c406f34e02dbc8321003f0da79af5f5ae0aebd5697bba7b760a5"
+    },
+    {
+      "path": "verification/impact-depth-1000.json",
+      "sha256": "3a6f7dc6a0315dfad32ab0071e085469d7b91d84d0a6edc9c2fbab4195e1e9ec"
+    },
+    {
+      "path": "verification/product-delivery-pages.json",
+      "sha256": "4aa26589c3a3f8407aea8b56d5f7b80fbf86c28acc1ba6bfbd1c5d43299e8bbd"
+    },
+    {
+      "path": "verification/product-quotas.json",
+      "sha256": "728813b0036b770f9918927a567d8bb785bb64b6103e4d13f26f752227bb25c7"
+    },
+    {
+      "path": "verification/traceability.json",
+      "sha256": "b855697418801c9bc2af1100655ccba0270e6374b0f0a9c5dd055566a777fb2e"
+    },
+    {
+      "path": "traceability-manifest.json",
+      "sha256": "cbc4f5eb28d4c4dc9461d4a282e896db1dad2604e5ea5d035eff15e465bd3d15"
+    },
+    {
+      "path": "traceability-decisions.json",
+      "sha256": "5bcb03e5c86059f5ddeea1e1ec4e69623c4780cc496e7100a65ebb06b4631403"
+    },
+    {
+      "path": "requirement-definitions.json",
+      "sha256": "9507f9f1098ba8f664c1b634082d61581bed329f97b335356c0538adb6c57db9"
+    },
+    {
+      "path": "verification/final-source-and-docs.json",
+      "sha256": "34456f062abb917c9b49d95ffe7b45c805bf4b28877eeac4947cfb74a4b38956"
+    },
+    {
+      "path": "verification/source-publication.json",
+      "sha256": "407fc0f7c0dc12b64d7854f3a4c7eca56a7d9a7a9f4bf9f29cee828663405963"
+    },
+    {
+      "path": "verification/github-object-transfer.json",
+      "sha256": "f831605cb900e14e9c0165e4ccfe291d8ff7f0b5502995e56b29d7c9f3aaa1a2"
+    },
+    {
+      "path": "verification/source-commits-4bdc94e5-b5e30a54.bundle",
+      "sha256": "ba0e38ccfc9a7a8850336c9217553a4fbcb107c75eb34b2702eacd8795367ee1"
+    }
+  ],
+  "formal_qualification": "incomplete",
+  "functional_regression": "passed",
+  "implementation_scope": "Core implementation and controlled functional behavior at the exact frozen source; formal scientific, cost and scale qualification is separately incomplete.",
+  "implementation_status": "completed_verified",
+  "installed_distribution_gate": "passed",
+  "native_execution_commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "native_harness_sha256": "31713163be33153c87caf26a77caedfd1eaa259c67019534d497a646a3cce6b5",
+  "open_requirements": [
+    {
+      "artifacts": [],
+      "claim": "All twelve baseline product dispositions execute controlled managed routes, five source domains execute concrete validity routes, and native industries/SORS content survives a fresh-process durable read.",
+      "id": "PL-Q70",
+      "limitations": [
+        "Eleven logical definitions cover twelve baseline IDs. Frank has a source entrance rather than a baseline ProductSpec. Industries, FNS Part I and KEP2 use measured authored 32/8/16 MiB proof budgets and directly test default 4 MiB refusal plus published currentness under the exact authored bound.",
+        "SORS numerical certification is exercised on a bounded synthetic kernel; managed full-source publication is correctly refused because the source bundle is partial. Real 35-form/bank and 197-DBF corpus qualification are not inferred from controlled fixtures."
+      ],
+      "reasons": [
+        "Open required scope: A positive managed full-publisher-scope SORS edition is not established by the controlled kernel fixture."
+      ]
+    },
+    {
+      "artifacts": [
+        "cost-review",
+        "product-core",
+        "product-scale",
+        "impact-fanout-10000",
+        "impact-depth-1000"
+      ],
+      "claim": "Final source-bound paired costs and actual scale attempts retain native outcomes, cost flags and explicitly unavailable real publisher inputs without a waiver.",
+      "id": "PL-Q72",
+      "limitations": [],
+      "reasons": [
+        "Open required scope: Inherited Wave IV cost owner decisions remain open until an explicit reviewed decision.",
+        "Open required scope: Exact original 35-form/197-DBF archives and seven opt-in real SORS inputs remain unavailable."
+      ]
+    },
+    {
+      "artifacts": [
+        "cost-review",
+        "product-core.one-shot-small.current"
+      ],
+      "claim": "The exact W01-small comparison and separate retained one-shot pair are valid; owner cost decisions remain open.",
+      "id": "PL-B01",
+      "limitations": [
+        "The valid-measurement status is not cost acceptance.",
+        "The separate core flag does not rewrite the 32 legacy comparator flags."
+      ],
+      "reasons": [
+        "Open required scope: No release-owner cost decision has accepted or resolved the native applicable flags.",
+        "Open required scope: The extra one-shot ledger-file delta is 86,016 bytes (+48.84%); native attribution remains unknown."
+      ]
+    },
+    {
+      "artifacts": [
+        "cost-review"
+      ],
+      "claim": "W02-ports-3 and W03-sources-50 preserve their exact comparison scope and measured resources; all applicable owner decisions remain open.",
+      "id": "PL-B02",
+      "limitations": [
+        "Overlapping logical/physical views are not independent regressions.",
+        "End-state database/WAL is not a peak-disk measurement; cumulative function times overlap."
+      ],
+      "reasons": [
+        "Open required scope: Five inherited flags and all new native flags remain open; the comparison reports qualification_status=incomplete."
+      ]
+    },
+    {
+      "artifacts": [
+        "product-core.managed-member-1.current",
+        "product-scale.source-uses-10.current",
+        "product-scale.source-uses-50.current",
+        "product-scale.source-uses-100.current",
+        "product-scale.source-uses-1000.current",
+        "product-scale.source-uses-4000.current"
+      ],
+      "claim": "Source-use sizes 1/10/50/100 have completed measured rows, links, proof bytes and physical accounting; 1,000/4,000 worker scopes remain unknown after timeout.",
+      "id": "PL-B04",
+      "limitations": [
+        "Do not apply the B05 member-budget negative interpretation to a source-use timeout.",
+        "Proof-byte counts at completed source-use sizes are nonmonotone; no linear-byte claim is made."
+      ],
+      "reasons": [
+        "Native artifact remains incomplete or failed: product-scale.source-uses-1000.current",
+        "Native artifact remains incomplete or failed: product-scale.source-uses-4000.current",
+        "Open required scope: The 1,000 and 4,000 source-use attempts have only parent timeout records and no surviving worker phase/resource/canonical evidence.",
+        "Open required scope: The complete requested growth and row-normalization scope is not established at those two sizes."
+      ]
+    },
+    {
+      "artifacts": [
+        "product-core.history-editions-10.current",
+        "product-scale.history-editions-100.current",
+        "product-scale.history-editions-1000.current"
+      ],
+      "claim": "The 10- and 100-edition histories completed pointer CAS and bounded history reads; the requested 1,000-edition scope and retirement cost remain unmeasured.",
+      "id": "PL-B06",
+      "limitations": [
+        "The completed history uses one slot and preserves historical editions.",
+        "Compact row/index evidence does not establish the missing 1,000-edition endpoint."
+      ],
+      "reasons": [
+        "Native artifact remains incomplete or failed: product-scale.history-editions-1000.current",
+        "Open required scope: The 1,000-edition attempt has only a parent timeout record; committed edition count and partial history are unknown.",
+        "Open required scope: Retirement and GC latency at the specified history sizes were not executed by these cases."
+      ]
+    },
+    {
+      "artifacts": [
+        "product-scale.xlsx-observations-15000.current",
+        "product-scale.archive-delivery-10.current"
+      ],
+      "claim": "Local delivery copied and read back the retained 15k XLSX and the archive with ten payload entries, including each marker; the payload-specific serialization clause remains open.",
+      "id": "PL-B08",
+      "limitations": [
+        "The ten archive entries are one managed archive artifact, not ten independently formed products.",
+        "No new heavy probe or zero-serialization inference is introduced by this review."
+      ],
+      "reasons": [
+        "Open required scope: Aggregate immutable-object encoding and semantic-fingerprint counts do not identify their payloads. Existing measured copy counts do not prove the literal absence of repeated full scientific-content serialization."
+      ]
+    },
+    {
+      "artifacts": [
+        "real-input-scale"
+      ],
+      "claim": "Real archive and opt-in SORS input qualification remains separate from controlled shapes and is open where the original inputs were unavailable.",
+      "id": "PL-B15",
+      "limitations": [
+        "Passing synthetic/native type fixtures or count-shaped benchmarks does not replace publisher provenance, scientific outcomes or missing real inputs."
+      ],
+      "reasons": [
+        "Unverified native artifact: real-input-scale",
+        "Open required scope: No source-bound real-input scale artifact exists for the unavailable original archive/SORS scope.",
+        "Open required scope: The seven observed opt-in SORS test skips remain unexecuted tests."
+      ]
+    },
+    {
+      "artifacts": [
+        "inventory",
+        "migration",
+        "baseline-reconciliation",
+        "prepared-plans",
+        "installed-examples"
+      ],
+      "claim": "The specification gate is evaluated through the linked reviewed constituent requirements. no unaccounted original Action, product, binding, composite, fixture, example, or test node; new target canonical contracts adopted; no active legacy path; all five domains actual qualified controlled routes; source/format cutover safe. This is mandatory before final acceptance.",
+      "id": "PL12",
+      "limitations": [
+        "The older .xlsx ID survives only as a baseline test label; catalog lookup for that target is explicitly refused.",
+        "CSV/XLSX are the authored scientific representation profiles in the baseline matrix. DBF and ZIP are exercised through their existing physical preservation, source interpretation and originals-only product owners.",
+        "The literal criterion requires qualified scope/status preservation across these formats. It does not require inventing a scientific DBF renderer or a full positive/negative managed profile matrix for every carrier; those additional combinations are not claimed.",
+        "Catalog/caller reconciliation is structural evidence, distinct from scientific equivalence and actual example execution.",
+        "Historical archives are preserved; literal dynamic-expression limitations remain explicit.",
+        "Eleven logical definitions cover twelve baseline IDs. Frank has a source entrance rather than a baseline ProductSpec. Industries, FNS Part I and KEP2 use measured authored 32/8/16 MiB proof budgets and directly test default 4 MiB refusal plus published currentness under the exact authored bound.",
+        "SORS numerical certification is exercised on a bounded synthetic kernel; managed full-source publication is correctly refused because the source bundle is partial. Real 35-form/bank and 197-DBF corpus qualification are not inferred from controlled fixtures.",
+        "SORS numerical tests enter after publisher-scope admission on a bounded kernel. They prove the stated numerical/provenance checks, not full publisher-scope scientific completeness."
+      ],
+      "reasons": [
+        "Open required scope: PL-Q70: A positive managed full-publisher-scope SORS edition is not established by the controlled kernel fixture."
+      ]
+    },
+    {
+      "artifacts": [
+        "product-membership-scope",
+        "product-core.managed-member-1.current",
+        "product-core.managed-members-10.current",
+        "product-scale.managed-members-100.current",
+        "product-quotas",
+        "full-regression",
+        "installed-release",
+        "inventory",
+        "source-freeze",
+        "cost-review",
+        "product-core",
+        "product-scale",
+        "impact-fanout-10000",
+        "impact-depth-1000",
+        "final-source-and-docs",
+        "product-core.one-shot-small.current",
+        "product-scale.xlsx-observations-15000.current",
+        "xlsx-required-prefix-100000",
+        "product-scale.source-uses-10.current",
+        "product-scale.source-uses-50.current",
+        "product-scale.source-uses-100.current",
+        "product-scale.source-uses-1000.current",
+        "product-scale.source-uses-4000.current",
+        "product-allocations.managed-member-1.current",
+        "product-core.history-editions-10.current",
+        "product-scale.history-editions-100.current",
+        "product-scale.history-editions-1000.current",
+        "refresh-shapes-finite",
+        "product-scale.archive-delivery-10.current",
+        "product-core.same-slot-publish-race.current",
+        "product-core.independent-slot-publish-race.current",
+        "product-scale.retention-reopen-cycles-120.current",
+        "large-delivery-600s",
+        "storage-boundaries",
+        "product-core.recovery-pending-delivery.current",
+        "real-input-scale"
+      ],
+      "claim": "The specification gate is evaluated through the linked reviewed constituent requirements. final regression and exact evidence reconcile; no confirmed implementation blockers; all formal requirements and cost gates either passed or explicitly unresolved/owner-reviewed; real inputs scope truthful. `completed_verified` is not identical to `formal_qualification=complete`. See \u00a718\u201320 for detailed acceptance matrix.",
+      "id": "PL13",
+      "limitations": [
+        "Eleven logical definitions cover twelve baseline IDs. Frank has a source entrance rather than a baseline ProductSpec. Industries, FNS Part I and KEP2 use measured authored 32/8/16 MiB proof budgets and directly test default 4 MiB refusal plus published currentness under the exact authored bound.",
+        "SORS numerical certification is exercised on a bounded synthetic kernel; managed full-source publication is correctly refused because the source bundle is partial. Real 35-form/bank and 197-DBF corpus qualification are not inferred from controlled fixtures.",
+        "Evidence preservation does not grant release cost acceptance or real-publisher scientific qualification.",
+        "The valid-measurement status is not cost acceptance.",
+        "The separate core flag does not rewrite the 32 legacy comparator flags.",
+        "Overlapping logical/physical views are not independent regressions.",
+        "End-state database/WAL is not a peak-disk measurement; cumulative function times overlap.",
+        "One fresh native sample per heavy size does not establish a latency distribution.",
+        "The 100k exact-payload read ceiling is explicitly 512 MiB, equal to existing journal.max_value_bytes; default managed proof limit remains 4 MiB.",
+        "Controlled KEP2 count shape does not certify external publisher coverage or missing-state universes.",
+        "Do not apply the B05 member-budget negative interpretation to a source-use timeout.",
+        "Proof-byte counts at completed source-use sizes are nonmonotone; no linear-byte claim is made.",
+        "1,000 members completed binding and assembly before evidence-budget refusal; accepted prefix evidence is retained although managed rows are zero.",
+        "10,000 members were refused by max_members=1000 before any Action call.",
+        "Common-prefix counters must not be presented as a completed 1,000-member pipeline or universal asymptotic proof.",
+        "Allocation tracing covers only the separate one-member anchor and does not establish Python peaks for all membership sizes.",
+        "The completed history uses one slot and preserves historical editions.",
+        "Compact row/index evidence does not establish the missing 1,000-edition endpoint.",
+        "An i-4 finite admission graph does not establish Map template-field projection.",
+        "The original binding-only matrix shares one content/representation/retention and is not full refresh.",
+        "These are controlled shapes, not 197 real publisher DBFs.",
+        "The ten archive entries are one managed archive artifact, not ten independently formed products.",
+        "No new heavy probe or zero-serialization inference is introduced by this review.",
+        "The planned fixture uses explicit graph budgets and canonical graph nodes, not external publisher science.",
+        "A bounded incomplete traversal is not a complete traversal.",
+        "One fresh unpaired measurement per shape in the declared canonical memory-journal fixture; no throughput, production SLA, persistent-profile latency or publisher-science claim.",
+        "One warmup precedes each five-sample set.",
+        "Measured waits are finite observations at two writers, not a hard latency guarantee or proof for arbitrary concurrency.",
+        "Cumulative lock times overlap and are distinct from race wall time.",
+        "The native report has no per-cycle reserve time series; stability is qualified only for the completed finite run and its bounded final state.",
+        "Historical editions are deliberately retained under explicit default limits. No indefinite steady-state archival retirement or GC cost is claimed.",
+        "The second measurement envelope cannot establish a 180-second completion bound or rewrite the first timeout.",
+        "A successful read-only reopened-record read is not by itself the remaining exact equality assertion.",
+        "One eight-row CSV representation is shared across 100 independent keys/destinations.",
+        "One measured witness per boundary; no median, percentile or throughput claim.",
+        "Limits are explicitly injected inside the genuine owner call after normal Action admission.",
+        "Physical reserve floors and the after-staging ENOSPC-like error are controlled injections; the disk is not filled.",
+        "The ledger page allocation, SQLite file sizes, WAL/SHM and immutable-object bytes are reported separately.",
+        "A pending real delivery is preserved; finite service settlement under full capacity remains a separate frozen shared-owner witness.",
+        "One warmup plus five measured samples; the observed package is about 1.18 MB.",
+        "The criterion supplies no mandatory 1,000-edition recovery size; larger histories and native scientific-package performance remain outside this finite result.",
+        "This is successful finite closure verification, not recovery-boundary exhaustion or acceptance of a flagged cost.",
+        "Passing synthetic/native type fixtures or count-shaped benchmarks does not replace publisher provenance, scientific outcomes or missing real inputs."
+      ],
+      "reasons": [
+        "Native artifact remains incomplete or failed: product-scale.source-uses-1000.current",
+        "Native artifact remains incomplete or failed: product-scale.source-uses-4000.current",
+        "Native artifact remains incomplete or failed: product-scale.history-editions-1000.current",
+        "Unverified native artifact: real-input-scale",
+        "Open required scope: PL-Q70: A positive managed full-publisher-scope SORS edition is not established by the controlled kernel fixture.",
+        "Open required scope: PL-Q72: Inherited Wave IV cost owner decisions remain open until an explicit reviewed decision.",
+        "Open required scope: PL-Q72: Exact original 35-form/197-DBF archives and seven opt-in real SORS inputs remain unavailable.",
+        "Open required scope: PL-B01: No release-owner cost decision has accepted or resolved the native applicable flags.",
+        "Open required scope: PL-B01: The extra one-shot ledger-file delta is 86,016 bytes (+48.84%); native attribution remains unknown.",
+        "Open required scope: PL-B02: Five inherited flags and all new native flags remain open; the comparison reports qualification_status=incomplete.",
+        "Open required scope: PL-B04: The 1,000 and 4,000 source-use attempts have only parent timeout records and no surviving worker phase/resource/canonical evidence.",
+        "Open required scope: PL-B04: The complete requested growth and row-normalization scope is not established at those two sizes.",
+        "Open required scope: PL-B06: The 1,000-edition attempt has only a parent timeout record; committed edition count and partial history are unknown.",
+        "Open required scope: PL-B06: Retirement and GC latency at the specified history sizes were not executed by these cases.",
+        "Open required scope: PL-B08: Aggregate immutable-object encoding and semantic-fingerprint counts do not identify their payloads. Existing measured copy counts do not prove the literal absence of repeated full scientific-content serialization.",
+        "Open required scope: PL-B15: No source-bound real-input scale artifact exists for the unavailable original archive/SORS scope.",
+        "Open required scope: PL-B15: The seven observed opt-in SORS test skips remain unexecuted tests."
+      ]
+    }
+  ],
+  "package_version": "0.33.0",
+  "preserved_attempt_policy": "Earlier failed, refused and timed-out reports retain their original bytes and literal outcomes; later scoped success does not rewrite them. The 600-second B12 observation changes no production limit and does not establish a 180-second completion bound.",
+  "publication_scope": {
+    "deployment": "not_performed",
+    "github_actions_started": false,
+    "new_branches_or_pull_requests_created": false,
+    "next_wave_started": false,
+    "package_registry_release": "not_performed",
+    "qualification_evidence": "the repository commit containing this record",
+    "source": "delivered_to_main"
+  },
+  "published_documentation_parent": "19e9c313d10e8b8380c0ef4e8083c0ef68cc163d",
+  "published_equivalent_source_commit": "b9221835c8e5df935b149f729300affbae46aba8",
+  "real_input_scope": {
+    "actual_skipped_nodes": [
+      {
+        "nodeid": "tests/cbr_sors_restoration/test_real_20260701_multiscope.py::test_real_20260701_sme_constraints_restore_corporate_udmurtia_47_overdue_fx",
+        "outcome": "skipped",
+        "reason": "real 01.07.2026 fixture directory is opt-in",
+        "seconds": 0.0
+      },
+      {
+        "nodeid": "tests/performance/cbr_sors_restoration/test_real_performance.py::test_full_structural_pass_and_workbook",
+        "outcome": "skipped",
+        "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates",
+        "seconds": 0.0
+      },
+      {
+        "nodeid": "tests/performance/cbr_sors_restoration/test_real_performance.py::test_strict_target_budget[100-1800]",
+        "outcome": "skipped",
+        "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates",
+        "seconds": 0.0
+      },
+      {
+        "nodeid": "tests/performance/cbr_sors_restoration/test_real_performance.py::test_strict_target_budget[1000-10800]",
+        "outcome": "skipped",
+        "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates",
+        "seconds": 0.0
+      },
+      {
+        "nodeid": "tests/performance/cbr_sors_restoration/test_real_performance.py::test_crosswalk_feasibility_gate",
+        "outcome": "skipped",
+        "reason": "set STRATBOX_SORS_REAL_DATA_DIR and STRATBOX_SORS_RUN_PERFORMANCE=1 to run real performance gates",
+        "seconds": 0.0
+      },
+      {
+        "nodeid": "tests/integration/cbr_sors_restoration/test_real_snapshot.py::test_real_2026_06_snapshot",
+        "outcome": "skipped",
+        "reason": "real SORS files are not configured",
+        "seconds": 0.0
+      },
+      {
+        "nodeid": "tests/integration/cbr_sors_restoration/test_real_snapshot.py::test_real_2026_07_snapshot",
+        "outcome": "skipped",
+        "reason": "real SORS files are not configured",
+        "seconds": 0.0
+      }
+    ],
+    "controlled_sors_managed_scope": "expected_refusal_for_partial_source_basis",
+    "full_publisher_sors_positive_managed_edition": "not_established",
+    "unavailable": [
+      "original 35-form archive",
+      "original 197-DBF archive",
+      "seven opt-in real SORS test inputs"
+    ]
+  },
+  "reviewed": true,
+  "schema": "stratbox.wave-v-final-decision/1",
+  "scientific_qualification": "controlled_scopes_verified_external_scope_incomplete",
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "stage_decisions": {
+    "PL00": "passed",
+    "PL01": "passed",
+    "PL02": "passed",
+    "PL03": "passed",
+    "PL04": "passed",
+    "PL05": "passed",
+    "PL06": "passed",
+    "PL07": "passed",
+    "PL08": "passed",
+    "PL09": "passed",
+    "PL10": "passed",
+    "PL11": "passed",
+    "PL12": "incomplete",
+    "PL13": "incomplete"
+  },
+  "unqualified_release_ready_claim": false
+}

@@ -1,0 +1,119 @@
+{
+  "actual_sample_counts": {
+    "measured": 1
+  },
+  "all_declared_workers_completed": false,
+  "allocation_tracking": null,
+  "baseline_inventory_artifact": null,
+  "build_identity": null,
+  "capture_integrity_status": "passed",
+  "case": {
+    "criterion": "PL-B06",
+    "editions": 1000,
+    "format": "csv",
+    "kind": "history",
+    "members": 1,
+    "name": "history-editions-1000",
+    "rows": 8,
+    "samples": 1,
+    "sampling_reason": "Explicit scale attempt: one native sample limits expensive setup; no statistical latency claim.",
+    "source_uses": 1,
+    "timeout": 600,
+    "warmups": 0
+  },
+  "criterion": "PL-B06",
+  "derived_at": "2026-12-02T03:35:37.133624+00:00",
+  "environment": null,
+  "evidence_gaps": [
+    {
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-scale.samples/history-editions-1000.current.measured.0.json",
+      "producer": "parent_timeout_record",
+      "scope": "Only controller source/harness guards, exact launch command, deadline, exit code and retained file hash are available.",
+      "unavailable": [
+        "worker source-before/source-after/build confirmation",
+        "phase timings",
+        "RSS and allocations",
+        "canonical state",
+        "completed physical or scientific prefix"
+      ]
+    }
+  ],
+  "freeze_artifact": {
+    "bytes": 1852,
+    "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/source-freeze.json",
+    "sha256": "f1f4ae113eda8a8e26276d9cbb9211e4a573d07d56e1cd5b2093634fc8777ef3"
+  },
+  "harness_sources": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "literal_matrix_status": "incomplete",
+  "matrix_artifact": {
+    "bytes": 1474324,
+    "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-scale.json",
+    "sha256": "24362489e8f5370d1866aa0efbc559129c59b21091d4892b8da85d08650888c9"
+  },
+  "measured_metrics_by_literal_outcome": {
+    "timed_out": {
+      "cpu_seconds": null,
+      "end_to_end_ms": null,
+      "file_stream_write_bytes": null,
+      "ledger_database_bytes": null,
+      "ledger_wal_bytes": null,
+      "pipeline_ms": null,
+      "profile_physical_bytes": null,
+      "proof_object_bytes": null,
+      "python_peak_bytes": null,
+      "rss_peak_bytes": null,
+      "verified_file_read_bytes": null
+    }
+  },
+  "measurement_status": "incomplete",
+  "native_outcomes_all_workers": {
+    "timed_out": 1
+  },
+  "native_outcomes_measured": {
+    "timed_out": 1
+  },
+  "native_samples": [
+    {
+      "build_identity": null,
+      "bytes": 1707,
+      "error": {
+        "message": "The explicit sample time limit expired.",
+        "stderr_tail": "",
+        "stdout_tail": "",
+        "timeout_seconds": 600
+      },
+      "exit_code": -9,
+      "finished_at": null,
+      "guarantees": null,
+      "outcome": "timed_out",
+      "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/product-scale.samples/history-editions-1000.current.measured.0.json",
+      "producer": "parent_timeout_record",
+      "refusal": null,
+      "refusal_scope": null,
+      "role": "measured",
+      "sample_index": 0,
+      "sha256": "239390a2c311d8ea9d73a2b8acca4071e29779283e615219b0da60017c8641b8",
+      "source_after_sha256": null,
+      "source_before_sha256": null,
+      "started_at": null
+    }
+  ],
+  "open_cost_flags": [],
+  "qualification_status": "incomplete",
+  "schema": "stratbox.product-benchmark-case-evidence/1",
+  "scope": [
+    "Derived only from the referenced original native parent and worker reports.",
+    "Native outcomes are retained literally; refusal and timeout are not positive completion.",
+    "A parent-wide incomplete result does not replace a different case's observed result.",
+    "Passing this case establishes only the workload and limits declared by this case.",
+    "No release-owner cost decision, publisher certification or unmeasured scale is inferred."
+  ],
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "status": "incomplete",
+  "validation_issues": [],
+  "variant": "current"
+}

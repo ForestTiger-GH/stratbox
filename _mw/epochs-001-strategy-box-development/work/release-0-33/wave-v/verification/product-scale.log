@@ -1,0 +1,17 @@
+xlsx-observations-15000 current measured 0: completed
+xlsx-observations-100000 current measured 0: refused
+source-uses-10 current measured 0: completed
+source-uses-50 current measured 0: completed
+source-uses-100 current measured 0: completed
+source-uses-1000 current measured 0: timed_out
+source-uses-4000 current measured 0: timed_out
+managed-members-100 current measured 0: completed
+managed-members-1000 current measured 0: bounded_refusal
+managed-members-10000 current measured 0: bounded_refusal
+history-editions-100 current measured 0: completed
+history-editions-1000 current measured 0: timed_out
+finite-members-58 current measured 0: completed
+finite-members-93 current measured 0: completed
+finite-members-197 current measured 0: completed
+archive-delivery-10 current measured 0: completed
+retention-reopen-cycles-120 current measured 0: completed

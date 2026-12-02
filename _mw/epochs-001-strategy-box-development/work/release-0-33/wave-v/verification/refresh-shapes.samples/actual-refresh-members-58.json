@@ -1,0 +1,795 @@
+{
+  "acquisition": {
+    "accepted_source": {
+      "accepted_value_id": "e274a5b32d7d82094620b48df98c37d8347396ac1aecca82810058a4a1a7dc1f",
+      "stream_id": "c66885ca313d4f84b0f7686ed673b6f5",
+      "value_identity": "94b2d717dc69da5f772528e545b8921df43e6d4858b420ce7e9b76dd693c7ee3"
+    },
+    "assessment": "complete",
+    "content_identity": "94b2d717dc69da5f772528e545b8921df43e6d4858b420ce7e9b76dd693c7ee3",
+    "diagnostics": [],
+    "effects": {},
+    "exchange_counts": {
+      "exchange": 1
+    },
+    "outcome": "succeeded",
+    "physical_exchanges": 1,
+    "physical_exchanges_after_branches": 1,
+    "rows": 197,
+    "scope_count": 10,
+    "source_claims": {
+      "accepted_use": {
+        "accepted_value_id": "e274a5b32d7d82094620b48df98c37d8347396ac1aecca82810058a4a1a7dc1f",
+        "stream_id": "c66885ca313d4f84b0f7686ed673b6f5",
+        "value_identity": "94b2d717dc69da5f772528e545b8921df43e6d4858b420ce7e9b76dd693c7ee3"
+      },
+      "bytes_used": 8369,
+      "claims": [
+        {
+          "assumptions": [],
+          "basis_identity": "30673fca4f0f159923803b5e08ecb81ebdc64ff4e1bb656629df8abbb431a9ce",
+          "kind": "valid_observations",
+          "outcome": "pass",
+          "proof_ref": {
+            "digest": "e976b1780fd3096ffe5f5730ade9cd6bdbd86ff7354a4ba83a6f4f37882ae481",
+            "kind": "value.canonical",
+            "realm": "c66885ca313d4f84b0f7686ed673b6f5",
+            "schema": 1,
+            "size": 3268
+          },
+          "rule": {
+            "identity": "a7e8e21f18bc917a7c7a0f62970d0249c4eb982965d5dd17e5ec77b57b02d50d",
+            "rule_id": "cbr.monetary_statistics.monetary_agg.observations.validate"
+          },
+          "scope": {
+            "key": "cbr.monetary_statistics.monetary_agg",
+            "kind": "source",
+            "members": []
+          },
+          "subject": {
+            "accepted_use": {
+              "accepted_value_id": "e274a5b32d7d82094620b48df98c37d8347396ac1aecca82810058a4a1a7dc1f",
+              "stream_id": "c66885ca313d4f84b0f7686ed673b6f5",
+              "value_identity": "94b2d717dc69da5f772528e545b8921df43e6d4858b420ce7e9b76dd693c7ee3"
+            },
+            "pending_member": null,
+            "session_id": null,
+            "value_identity": "94b2d717dc69da5f772528e545b8921df43e6d4858b420ce7e9b76dd693c7ee3"
+          }
+        }
+      ],
+      "cursor": null,
+      "knowledge_cut": {
+        "generation": 0,
+        "retained_floor": 0,
+        "sequence": 39,
+        "stream_id": "c66885ca313d4f84b0f7686ed673b6f5"
+      },
+      "scanned": 1
+    },
+    "source_run_id": "25e58bae664f4bfb8990e0506991b512"
+  },
+  "actual_parallel_work": {
+    "active_after_run": 0,
+    "attempts": {},
+    "cumulative_stage_seconds": {},
+    "declared_window": 4,
+    "measurement_scope": "Overlapping actual selection/View/render/retain/bind delegates; retention includes physical effect settlement, and cumulative times overlap.",
+    "peak_active_actual_calls": 0,
+    "peak_active_by_stage": {},
+    "worker_thread_count": 0
+  },
+  "allocation_tracking": false,
+  "build_identity": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "build_identity_after": "stratbox:0.33.0:8b4e622630db946c8d668531e8bfc63028d4c4ba16eac824250135101a0432b2",
+  "calls": [],
+  "capture_integrity_status": "passed",
+  "case": {
+    "criterion": "PL-B07",
+    "editions": 1,
+    "format": "csv",
+    "kind": "actual_refresh",
+    "members": 58,
+    "name": "actual-refresh-members-58",
+    "rows": 197,
+    "samples": 1,
+    "sampling_reason": "One fresh actual acquisition/independent refresh shape; no statistical latency claim.",
+    "source_uses": 1,
+    "timeout": 600,
+    "warmups": 0
+  },
+  "command": [
+    "/workspace/scratch/aa1669862b46/venv/bin/python",
+    "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/qualify_refresh_shapes_corrected.py",
+    "--worker",
+    "--members",
+    "58",
+    "--repository",
+    "/workspace/scratch/b8e898e3e59c/stratbox",
+    "--freeze",
+    "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/source-freeze.json",
+    "--output",
+    "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/refresh-shapes.samples/actual-refresh-members-58.json"
+  ],
+  "commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "commit_after": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "configuration": {
+    "catalog_identity": "b151ac089fe6daa7f3d2b858bd00895c81512b1894376bcff400b3db7e230901",
+    "execution": {
+      "active_runs": 8,
+      "capacities": {
+        "converter": 1,
+        "cpu": 4,
+        "network": 2,
+        "notification": 2,
+        "parse": 2,
+        "render": 2,
+        "solver": 1,
+        "storage_io": 4,
+        "storage_read": 4,
+        "storage_write": 2,
+        "worker": 4
+      },
+      "diagnostic_capacity": 1024,
+      "effect_capacity": 10000,
+      "event_capacity": 10000,
+      "max_accepted_values": 10000,
+      "max_admitted_nodes": 100000,
+      "max_admitted_plan_bytes": 134217728,
+      "max_diagnostic_bytes": 1048576,
+      "max_open_runs": 128,
+      "max_pending_runs": 64,
+      "max_plan_bytes": 67108864,
+      "max_plan_nodes": 10000,
+      "max_retained_bytes": 268435456,
+      "max_staged_bytes": 17179869184,
+      "max_staged_objects": 10000,
+      "max_staged_readers": 64,
+      "max_workers": 4,
+      "observer_diagnostic_capacity": 256,
+      "observer_queue_bytes": 4194304,
+      "observer_queue_capacity": 256,
+      "run_limits": {
+        "archive_depth": null,
+        "cells": null,
+        "decoded_bytes": null,
+        "input_bytes": null,
+        "objects": null,
+        "output_bytes": null,
+        "requests": null,
+        "seconds": null,
+        "temporary_bytes": null,
+        "wire_bytes": null
+      },
+      "staging_directory": null
+    },
+    "journal": {
+      "capacity": 100000,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_basis_uses": 1000000,
+      "max_bytes": 67108864,
+      "max_changes": 100000,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_product_delivery_intents": 100000,
+      "max_product_delivery_outcomes": 1000000,
+      "max_product_editions": 100000,
+      "max_product_slots": 100000,
+      "max_product_transitions": 1000000,
+      "max_record_bytes": 16384,
+      "max_value_bytes": 536870912,
+      "minimum_free_bytes": 16777216,
+      "settlement_reserve_records": 8
+    },
+    "persistent": {
+      "admission_high_watermark": 0.8,
+      "admission_low_watermark": 0.6,
+      "effects": {},
+      "journal": {
+        "settlement_reserve_records": 8
+      },
+      "max_owner_physical_bytes": 68719476736,
+      "max_projection_backlog": 100000,
+      "min_free_bytes": 67108864,
+      "notifications": {},
+      "projection_reserve_bytes": 4194304,
+      "projection_reserve_records": 100,
+      "recovery": {},
+      "source_state": {}
+    }
+  },
+  "cpu_seconds": 7.2812100000000015,
+  "end_to_end_ms": 7308.741152999573,
+  "environment": {
+    "cpu_count": 9,
+    "packages": {
+      "XlsxWriter": "3.2.9",
+      "highspy": "1.16.0",
+      "numpy": "2.3.5",
+      "openpyxl": "3.1.5",
+      "pandas": "2.2.3"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "error": {
+    "code": null,
+    "message": "'TemplateInput' object has no attribute 'query'",
+    "traceback": "Traceback (most recent call last):\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/scripts/benchmark_product_lifecycle.py\", line 750, in run_sample\n    execute(fixture)\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/qualify_refresh_shapes_corrected.py\", line 261, in execute_refresh\n    members = f.action('refresh_members', f.cascade_id, {\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/scripts/benchmark_product_lifecycle.py\", line 325, in action\n    plan = self.box.prepare(action, inputs=inputs, parameters=parameters)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/sdk/client.py\", line 325, in prepare\n    plan = prepare(intent, snapshot=selected, build_identity=self.build_identity)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/preparation/compilation.py\", line 449, in prepare\n    result = compiler.compile(request.action_id, dict(request.inputs), dict(request.parameters),\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/preparation/compilation.py\", line 234, in compile\n    outputs=self.graph(definition,values,parameters,target,selected,prefix,parent,required)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/preparation/compilation.py\", line 345, in graph\n    out=nested.compile(step.action_id,args,self.call_parameters(step.action_id,parameters,resolve(step.parameters),resolve(step.target)),resolve(step.target),None,'template')\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/preparation/compilation.py\", line 234, in compile\n    outputs=self.graph(definition,values,parameters,target,selected,prefix,parent,required)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/preparation/compilation.py\", line 312, in graph\n    results[name]=self.compile(step.action_id,args,params,child_target,tuple(used),path,prefix,required and step.required)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/preparation/compilation.py\", line 234, in compile\n    outputs=self.graph(definition,values,parameters,target,selected,prefix,parent,required)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/preparation/compilation.py\", line 296, in graph\n    args=resolve(step.inputs);params=self.call_parameters(step.action_id, parameters, resolve(step.parameters), child_target)\n         ^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/preparation/compilation.py\", line 288, in <lambda>\n    resolve=lambda v:self.resolve(v,values,parameters,results,target)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/preparation/compilation.py\", line 128, in resolve\n    values={k:self.resolve(v,inputs,parameters,results,target) for k,v in value.items()}\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/preparation/compilation.py\", line 112, in resolve\n    return _path(result,value.path)\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/preparation/compilation.py\", line 41, in _path\n    return field(value,path)\n           ^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/b8e898e3e59c/stratbox/src/stratbox/actions/model/contracts.py\", line 11, in field\n    value = value[part] if isinstance(value, Mapping) else getattr(value, part)\n                                                           ^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'TemplateInput' object has no attribute 'query'\n",
+    "type": "AttributeError"
+  },
+  "file_stream_write_bytes": 0,
+  "finished_at": "2026-12-02T03:48:41.019651+00:00",
+  "fixture_identity": {
+    "expected_dates_identity": "45f6722360de9020280acf52274a0048b0e81b3df15d786443cf3f9a8e830ce6",
+    "external_publisher_qualified": false,
+    "input_bytes": 7110,
+    "input_identity": {
+      "sha256": "e9ba5dc9c59f7568b8cc0576f70357fc0a13eccaf350bee27116e256e3a23c55",
+      "size": 7110
+    },
+    "rows": 197,
+    "selected_rows": 58,
+    "source": "cbr.monetary_statistics.monetary_agg"
+  },
+  "frozen_harness_binding_verified": true,
+  "harness_sources": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "harness_sources_after": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "harness_sources_before": {
+    "benchmark_product_lifecycle.py": "013f4717e98bc08ada73e586320a1b98c3d49d82348193d5630bc0a04ad5bd61",
+    "benchmark_state_evidence.py": "9faeec47903d85dbbd428c03765e427e84fa61f9f0387f0a4bdf5e0ab2562252",
+    "qualification_inventory.py": "842c8fe307ba01711b1f3420974d14f65b2c94fcb2d38ebcaf5fbcd3c440bdd3"
+  },
+  "independent_expectation": {
+    "declared_before_acquisition": true,
+    "identity": "6787cfae33b8e3e164f505cb2a9f1ad6644c4667a3985dd9a439221f8713c05b",
+    "keys": [
+      "011ffd3714c6c5cf15e9dd425cafbcee2b9a14ec14772ceb2d3d990b15234575",
+      "02cdd08a2c6ac49895ee49f90fc4954cf4b5dd880e15ce4efec2b1c8b02beffe",
+      "067f14996c49628f049f4d3a5841211c604b603ed708b1cf0c5aeaf4fae2ff67",
+      "08c8495ef188e64d150da47599e59f667b3246b0e7f6addcae61540f41e9fee4",
+      "0e07d426803f817af34213123adae2ebb10e1fbc9ef8cd3cddcdbb58a9b2efcc",
+      "0f4c0021982718b86b410b4c9708852d68cc2fe72e549795cc1375d668d67d35",
+      "15e56bd8b4b3218440cde86b3dd34a8062a573acb10738704cc943933db37363",
+      "165b37891186c60f76670561b367ed08de52829f04c7b4f1837c44a7a079b2d3",
+      "1b61138403cd7ab71bfaae81d29c72d75f668f10522710b5d5df19aae124e4a3",
+      "200140163dead1984b21c9cbe2882046857a94e713cef7efd00e5cbc4c9181df",
+      "2a2aad0f276e287993eecc48de395a077927dd069d2cd361df32f990eda5c21e",
+      "304c112487829cce9aa55c96ee21e0231e402c8060088107e53cbec9b127995a",
+      "3fb6ff94b6eafb287a2cb1bdcebe0ab820b1744a2e5f91515e279c27c7596511",
+      "50513d1f058d5f5cd3e501a33ce141975a72eddafac4a1bacb86c55b5b63f673",
+      "51bcee5addcde40acac84f920d66cc6de6e45d5236a21181d3330f5b4cedf81b",
+      "5720dec4cfe3c06816abe6e3d18cf8bbce0bc1b630d9580f86ae41e0380132cc",
+      "58b4d181ac83788ed6b8b5abc25614feb792287c8d58d477047802619dbeb038",
+      "591b12b2844930efc92a1a79fb59d4929cfa3f3ad2c1a4171e721f488912011a",
+      "5afe7a1314fa486510429d5b2c72c1c1112a782b527f6fb18e0c9826cc268088",
+      "63b6915b9584e31daf1980ebf0f94081757472b84565fe2a25d45c1dbbbca869",
+      "63f8b28b069bfe30d802ac967d0d0d153d831efebcfafb2fbcb784cd722cb985",
+      "66e3cc450b65a5f2c4b028b2f416a9c0e24c0a5e282d83140fdf1fcd9580dceb",
+      "695f1b7f4520e2c1c5d26408cd8662848a82472b86de58da84aef4f01ffb6cf5",
+      "717ca47e7858f347d812d95529ed88622f223fc6d81372c08b41de1f34dd30d7",
+      "7bc24d0916cae8f2b909a353b8d2f562adf73472e414a3e61439dcd5db76efc9",
+      "7bdfc5b1a8127912cd9735ba46923590f487792b4a38b7a1553503fe730dde4e",
+      "7bed7561fa35454b4f7b4cb623837afb34da2a8c3bfc06afe5017b59bd8b8148",
+      "80d92561fc298fe78934fcfcc56798f99091e38beb4daa62c50b1d02d582e21e",
+      "82282eaab9afc6547ba9d4a790fddca4a440fb3467ebd94dc1aabec0cae0f756",
+      "898a3d08a8e8afddac8e0e7d83e867942a49674999327b55c2c8b9f79eaebc07",
+      "8e917c12dfbfb4b0e30df3e24d5fdbf0f222f6006dc0b0bb82a3757560565c3a",
+      "8f27898bf740c02ff71bc6f9e926baedb7679d79d74c80f6041a2a6d8347cc06",
+      "929a873b55eab49cb71c91c17bfe17059027069af9b8b32aede5d2756a9b9b52",
+      "9a618699b2548e9b3a0553522bc72fb8dee4b81eecfa5ea612bc24e0787f4e38",
+      "9ca9e811b7bc1bbf3f4cbc3e63f6db7e7d93c42ab1f2b160618cc99f370a948b",
+      "a23c2592ca2506843f1172f5a1a66ecc5997321513ceecb65a0a74771eb798f7",
+      "a7571138c249977e8212ce575852696e1cf70442c5c248cb3ea406f2a579f7ae",
+      "b3ab483f85733b2e91b2022dd45c5ffacb9657715551bb58751ed2b6aaa03665",
+      "b7198989df1825b3f93d7cc740622c666b3a1b95fac3570cdbcaff5fad0b4fbe",
+      "ba05303b02a2b976ebf4b1b6865ceb6c6690ed1ced1bd25fafde7ad525155b30",
+      "bacd7f7001a999ee183e9454c765ba147c06a386fe9546b28bad666de6a550b0",
+      "bc3d7de3b767ba2d831ba8fca4c1c6d42b6edd54b500d9986601eb52fc682e9a",
+      "be710d3a505ad7db13c16b351e7ac6e415a306356c1a09db5b673a9e89b3beac",
+      "c29d287004c61b4a8ca885c684eaf47d086533dc567e4472fc90637d693aaa11",
+      "c3c1f00a5d927963b7fb0e78eb2b665aebef101317f8ce19fecea365874b8dfb",
+      "c3c7f4b313572cabf765ca63f9cec773bf68296ba003e6346b2503069257b631",
+      "d358e764e02a41cffdea4880b69c0895a3a863ff7b1a35a81b53b20f11f90453",
+      "d469b43ea670775157746bb5316e1d09f54e2fec3450c0ab89195764574eb5c1",
+      "d4c38ee1efcc19649fd491a308720329734ba4a5c76d454e1a131728bad2e257",
+      "db72f9a28760bab10dcbfb66ab2380eb5553aa030c723629fbe7c04441264997",
+      "dc021698226edc84a3840f937a3a42f0e2870fbf6245d826ad9335b869496f48",
+      "e31100789b8c30d2f66a9f3c0e1a867fcaaef5288d84193fa3e003b9acfb5c98",
+      "f017e1b3d8acbfe93d37374ad71bf9023269c3f9883395e88eb87c1595f3d6d8",
+      "f6f2910449ec1915ffa57a87e3e684c439ce22b82e566ab4b08ea6be645750df",
+      "f7351fd52dc1057f889bb768219c2480f28a5a782b7b94b0869a46c59b994613",
+      "fc1a316abc374c89c81035e86ce5cd2715cc934e0e8c119b956a4170556302dd",
+      "fd3697bbe68937d8b54b9c329ebfde4a86dffcea20233f73802940780e8e78bb",
+      "fdfd60d825939481ff8301c5f1ddd29b98d626e10b5428e3668a2c0645f9b884"
+    ],
+    "members": 58
+  },
+  "instrumentation": {
+    "counts_by_phase": {
+      "actual_acquisition_and_interpretation": {
+        "immutable_object_encode_calls": 436,
+        "journal.commit_acceptance": 10,
+        "journal.prepare_value": 16,
+        "journal.qualifications": 1,
+        "journal_outer_lock_acquisitions": 100,
+        "journal_record_encode_calls": 39,
+        "projection_record_encode_calls": 62,
+        "python_fsync_calls": 258,
+        "semantic_fingerprint_calls": 3595,
+        "sha256_constructor_calls": 4165,
+        "sqlite_begin": 39,
+        "sqlite_commit": 39,
+        "sqlite_statements": 2422
+      },
+      "measurement": {
+        "journal_outer_lock_acquisitions": 2,
+        "sqlite_statements": 78
+      },
+      "prework_metrics": {
+        "journal_outer_lock_acquisitions": 1,
+        "sqlite_statements": 78
+      },
+      "refresh_members": {
+        "semantic_fingerprint_calls": 6,
+        "sha256_constructor_calls": 8
+      },
+      "requirements": {
+        "semantic_fingerprint_calls": 181,
+        "sha256_constructor_calls": 181
+      },
+      "setup": {
+        "journal_outer_lock_acquisitions": 3,
+        "python_fsync_calls": 8,
+        "semantic_fingerprint_calls": 1274,
+        "sha256_constructor_calls": 2692,
+        "sqlite_begin": 5,
+        "sqlite_commit": 5,
+        "sqlite_statements": 261
+      },
+      "source_fixture": {
+        "semantic_fingerprint_calls": 1,
+        "sha256_constructor_calls": 2
+      }
+    },
+    "cumulative_call_ms_by_phase": {
+      "actual_acquisition_and_interpretation": {
+        "immutable_object_encode_calls": 14.318218934931792,
+        "journal.commit_acceptance": 98.63146299903747,
+        "journal.prepare_value": 283.08470099727856,
+        "journal.qualifications": 1.5209850025712512,
+        "journal_outer_lock_hold_ms": 413.7701970030321,
+        "journal_outer_lock_wait_ms": 0.04139797965763137,
+        "journal_record_encode_calls": 2.9469380096998066,
+        "projection_record_encode_calls": 3.226782981073484,
+        "python_fsync_calls": 0.1792639886843972,
+        "semantic_fingerprint_calls": 630.9788627986563,
+        "sha256_constructor_calls": 8.746207953663543
+      },
+      "measurement": {
+        "journal_outer_lock_hold_ms": 1.132808996771928,
+        "journal_outer_lock_wait_ms": 0.0018130012904293835
+      },
+      "prework_metrics": {
+        "journal_outer_lock_hold_ms": 0.25919100153259933,
+        "journal_outer_lock_wait_ms": 0.0002800006768666208
+      },
+      "refresh_members": {
+        "semantic_fingerprint_calls": 8.837014996970538,
+        "sha256_constructor_calls": 0.013758988643530756
+      },
+      "requirements": {
+        "semantic_fingerprint_calls": 16.290485044009984,
+        "sha256_constructor_calls": 0.046268964069895446
+      },
+      "setup": {
+        "journal_outer_lock_hold_ms": 0.05925900040892884,
+        "journal_outer_lock_wait_ms": 0.0033859978429973125,
+        "python_fsync_calls": 0.026150992198381573,
+        "semantic_fingerprint_calls": 133.92369807843352,
+        "sha256_constructor_calls": 9.59525426151231
+      },
+      "source_fixture": {
+        "semantic_fingerprint_calls": 0.23196000256575644,
+        "sha256_constructor_calls": 0.0077219956438057125
+      }
+    },
+    "notes": [
+      "Function counters count calls through imported Stratbox aliases, including their stated phase.",
+      "Cumulative call times can overlap and are not summed into wall time.",
+      "Python fsync counts exclude SQLite internal sync calls; SQLite transaction counts use its trace callback."
+    ]
+  },
+  "ledger_database_bytes": 262144,
+  "ledger_wal_bytes": 1878752,
+  "limitations": [
+    "No publisher-wide, original 197-DBF or production SLA qualification.",
+    "No managed sealing/publication/delivery is requested by this required refresh scope.",
+    "Peak concurrency of zero or one remains unqualified for parallel work, even if all branches complete.",
+    "One native attempt has no latency distribution or Python-allocation claim."
+  ],
+  "measured_samples": 1,
+  "measurement_limits": [
+    "Controlled selected table and count shapes establish no publisher certification.",
+    "Provider stream bytes and successful identity-inspection bytes count actual instrumented reads; failed partial inspections can add uncounted read bytes.",
+    "Process I/O is reported separately; SQLite internal sync calls are absent from Python fsync counters.",
+    "Function cumulative times overlap; phase wall times and end-to-end wall time are separate.",
+    "Pipeline time sums directly requested Action preparation/execution; the concurrent race has its separate wall phase.",
+    "No independent compute/queue-wait attribution is claimed."
+  ],
+  "measurement_status": "incomplete",
+  "outcome": "failed",
+  "package_version": "0.33.0",
+  "phase_ms": {
+    "actual_acquisition_and_interpretation": 3351.903401002346,
+    "prework_metrics": 1.7685390048427507,
+    "profile_setup": 3855.9360219951486,
+    "refresh_members": 21.052276002592407,
+    "requirements": 19.406573999731336,
+    "source_fixture": 7.03314300335478
+  },
+  "physical_before": {
+    "bytes": {
+      "database": 356352,
+      "other": 212,
+      "shared_memory": 65536,
+      "wal": 267864
+    },
+    "files": 14,
+    "ledger_files": {
+      "profile/journal/ledger.sqlite": 262144,
+      "profile/journal/ledger.sqlite-shm": 32768,
+      "profile/journal/ledger.sqlite-wal": 16512
+    },
+    "total_bytes": 689964
+  },
+  "physical_closed": {
+    "bytes": {
+      "database": 647168,
+      "other": 212,
+      "proof_objects": 190503
+    },
+    "files": 139,
+    "ledger_files": {
+      "profile/journal/ledger.sqlite": 421888
+    },
+    "total_bytes": 837883
+  },
+  "physical_live": {
+    "bytes": {
+      "database": 356352,
+      "other": 212,
+      "proof_objects": 190503,
+      "shared_memory": 65536,
+      "wal": 2130104
+    },
+    "files": 143,
+    "ledger_files": {
+      "profile/journal/ledger.sqlite": 262144,
+      "profile/journal/ledger.sqlite-shm": 32768,
+      "profile/journal/ledger.sqlite-wal": 1878752
+    },
+    "total_bytes": 2742707
+  },
+  "pipeline_ms": 0,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "process_io_delta": {
+    "cancelled_write_bytes": 0,
+    "rchar": 11770734,
+    "read_bytes": 1847296,
+    "syscr": 3852,
+    "syscw": 1438,
+    "wchar": 3192532,
+    "write_bytes": 0
+  },
+  "product_limits": {
+    "max_bytes": 67108864,
+    "max_members": 1000,
+    "max_proof_bytes": 4194304,
+    "max_scan": 10000
+  },
+  "profile": "Default LocalProfile, execution and product limits, except an explicitly reduced quota case.",
+  "profile_physical_bytes": 2742707,
+  "proof_object_bytes": 190503,
+  "python": "3.12.14",
+  "python_peak_bytes": null,
+  "rss_peak_bytes": 139112448,
+  "schema": "stratbox.product-refresh-shape-probe/1",
+  "scope": "Actual controlled acquisition plus distinct selection/View/CSV/retain/bind branches and independent membership.",
+  "source_after_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_before_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "source_freeze": {
+    "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/source-freeze.json",
+    "sha256": "f1f4ae113eda8a8e26276d9cbb9211e4a573d07d56e1cd5b2093634fc8777ef3"
+  },
+  "source_unchanged": true,
+  "started_at": "2026-12-02T03:48:33.603729+00:00",
+  "status": "incomplete",
+  "storage": {
+    "active_roots": [
+      [
+        "accepted",
+        14
+      ],
+      [
+        "fact",
+        38
+      ],
+      [
+        "group",
+        28
+      ]
+    ],
+    "canonical": {
+      "acceptance_groups": 10,
+      "acceptance_groups_retired": 0,
+      "accepted_uses": 14,
+      "accepted_uses_retired": 0,
+      "accepted_uses_total": 14,
+      "authority_rows": 4,
+      "basis_uses": 35,
+      "bytes": 39196,
+      "changes": 0,
+      "edges": 19,
+      "ledger_bytes": 421888,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_basis_uses": 1000000,
+      "max_bytes": 67108864,
+      "max_changes": 100000,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_product_delivery_intents": 100000,
+      "max_product_delivery_outcomes": 1000000,
+      "max_product_editions": 100000,
+      "max_product_slots": 100000,
+      "max_product_transitions": 1000000,
+      "max_records": 100000,
+      "max_value_bytes": 536870912,
+      "object_bytes": 190503,
+      "objects": 129,
+      "pending_projection_bytes": 42043,
+      "pending_projection_records": 35,
+      "product_delivery_intents": 0,
+      "product_delivery_outcomes": 0,
+      "product_editions": 0,
+      "product_slots": 0,
+      "product_transitions": 0,
+      "projection_backlog": 39,
+      "projection_binding_status": "ready",
+      "projection_reservation_bytes": 42043,
+      "projection_reservation_records": 35,
+      "proof_plan_bytes": 159184,
+      "proof_plan_entries": 49,
+      "proof_plan_max_bytes": 16777216,
+      "proof_plan_max_entries": 1024,
+      "proof_plan_max_objects": 4096,
+      "proof_plan_objects": 49,
+      "records": 39,
+      "reserved_acceptance_groups": 0,
+      "reserved_accepted_uses": 0,
+      "reserved_authority_rows": 0,
+      "reserved_basis_uses": 0,
+      "reserved_bytes": 0,
+      "reserved_edges": 0,
+      "reserved_ledger_bytes": 0,
+      "reserved_object_bytes": 0,
+      "reserved_objects": 0,
+      "reserved_product_delivery_intents": 0,
+      "reserved_product_delivery_outcomes": 0,
+      "reserved_product_editions": 0,
+      "reserved_product_slots": 0,
+      "reserved_product_transitions": 0,
+      "reserved_projection_bytes": 0,
+      "reserved_projection_records": 0,
+      "reserved_records": 0,
+      "settlement_reserve_bytes": 131072,
+      "settlement_reserve_records": 8,
+      "work_reservations": 0
+    },
+    "largest_fact_bytes": 1637,
+    "ledger": {
+      "encoded_cell_bytes": {
+        "acceptance_groups": 19262,
+        "accepted_uses": 5819,
+        "authority": 971,
+        "basis_uses": 9626,
+        "change_observations": 0,
+        "consumers": 13,
+        "edges": 2527,
+        "facts": 41225,
+        "ledger_meta": 273,
+        "ledger_usage": 208,
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 0,
+        "product_slots": 0,
+        "product_transitions": 0,
+        "projection_charges": 54,
+        "roots": 28438,
+        "stratbox_schema": 15
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 103,
+      "rows": {
+        "acceptance_groups": 10,
+        "accepted_uses": 14,
+        "authority": 4,
+        "basis_uses": 35,
+        "change_observations": 0,
+        "consumers": 1,
+        "edges": 19,
+        "facts": 39,
+        "ledger_meta": 12,
+        "ledger_usage": 12,
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 0,
+        "product_slots": 0,
+        "product_transitions": 0,
+        "projection_charges": 8,
+        "roots": 80,
+        "stratbox_schema": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 1
+    }
+  },
+  "storage_before": {
+    "active_roots": [],
+    "canonical": {
+      "acceptance_groups": 0,
+      "acceptance_groups_retired": 0,
+      "accepted_uses": 0,
+      "accepted_uses_retired": 0,
+      "accepted_uses_total": 0,
+      "authority_rows": 0,
+      "basis_uses": 0,
+      "bytes": 0,
+      "changes": 0,
+      "edges": 0,
+      "ledger_bytes": 262144,
+      "max_acceptance_groups": 100000,
+      "max_accepted_uses": 100000,
+      "max_authority_rows": 1000000,
+      "max_basis_uses": 1000000,
+      "max_bytes": 67108864,
+      "max_changes": 100000,
+      "max_edges": 1000000,
+      "max_ledger_bytes": 536870912,
+      "max_object_bytes": 67108864,
+      "max_objects": 100000,
+      "max_objects_bytes": 536870912,
+      "max_payload_validation_bytes": 4294967296,
+      "max_product_delivery_intents": 100000,
+      "max_product_delivery_outcomes": 1000000,
+      "max_product_editions": 100000,
+      "max_product_slots": 100000,
+      "max_product_transitions": 1000000,
+      "max_records": 100000,
+      "max_value_bytes": 536870912,
+      "object_bytes": 0,
+      "objects": 0,
+      "pending_projection_bytes": 0,
+      "pending_projection_records": 0,
+      "product_delivery_intents": 0,
+      "product_delivery_outcomes": 0,
+      "product_editions": 0,
+      "product_slots": 0,
+      "product_transitions": 0,
+      "projection_backlog": 0,
+      "projection_binding_status": "ready",
+      "projection_reservation_bytes": 0,
+      "projection_reservation_records": 0,
+      "proof_plan_bytes": 0,
+      "proof_plan_entries": 0,
+      "proof_plan_max_bytes": 16777216,
+      "proof_plan_max_entries": 1024,
+      "proof_plan_max_objects": 4096,
+      "proof_plan_objects": 0,
+      "records": 0,
+      "reserved_acceptance_groups": 0,
+      "reserved_accepted_uses": 0,
+      "reserved_authority_rows": 0,
+      "reserved_basis_uses": 0,
+      "reserved_bytes": 0,
+      "reserved_edges": 0,
+      "reserved_ledger_bytes": 0,
+      "reserved_object_bytes": 0,
+      "reserved_objects": 0,
+      "reserved_product_delivery_intents": 0,
+      "reserved_product_delivery_outcomes": 0,
+      "reserved_product_editions": 0,
+      "reserved_product_slots": 0,
+      "reserved_product_transitions": 0,
+      "reserved_projection_bytes": 0,
+      "reserved_projection_records": 0,
+      "reserved_records": 0,
+      "settlement_reserve_bytes": 131072,
+      "settlement_reserve_records": 8,
+      "work_reservations": 0
+    },
+    "largest_fact_bytes": 0,
+    "ledger": {
+      "encoded_cell_bytes": {
+        "acceptance_groups": 0,
+        "accepted_uses": 0,
+        "authority": 0,
+        "basis_uses": 0,
+        "change_observations": 0,
+        "consumers": 13,
+        "edges": 0,
+        "facts": 0,
+        "ledger_meta": 272,
+        "ledger_usage": 199,
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 0,
+        "product_slots": 0,
+        "product_transitions": 0,
+        "projection_charges": 0,
+        "roots": 0,
+        "stratbox_schema": 15
+      },
+      "free_pages": 0,
+      "journal_mode": "wal",
+      "page_size": 4096,
+      "pages": 64,
+      "rows": {
+        "acceptance_groups": 0,
+        "accepted_uses": 0,
+        "authority": 0,
+        "basis_uses": 0,
+        "change_observations": 0,
+        "consumers": 1,
+        "edges": 0,
+        "facts": 0,
+        "ledger_meta": 12,
+        "ledger_usage": 12,
+        "product_delivery_intents": 0,
+        "product_delivery_outcomes": 0,
+        "product_editions": 0,
+        "product_slots": 0,
+        "product_transitions": 0,
+        "projection_charges": 0,
+        "roots": 0,
+        "stratbox_schema": 1
+      },
+      "synchronous": 2,
+      "temporary_pages": 0
+    }
+  },
+  "supplemental_frozen_helpers": {
+    "src/stratbox/core/execution/contracts.py": "54bce7c93a9f55b0229104fae54413602f41842fde973baa71bfe000e86b6507",
+    "tests/product_domain_fixtures.py": "418a205d2563e4adbb29014871c83a62d62e6866ea1f77c751bfa25c3eab8a3c"
+  },
+  "supplemental_harness": {
+    "path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/qualify_refresh_shapes_corrected.py",
+    "sha256": "45413e7d0906a1b8f353b1eb2e51a84c4c29e9d6c27a64a4510f8ca384111894"
+  },
+  "validation_issues": [],
+  "variant": "current",
+  "verified_file_read_bytes": 0,
+  "warmups": 0
+}

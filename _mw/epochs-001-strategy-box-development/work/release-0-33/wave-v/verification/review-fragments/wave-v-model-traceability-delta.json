@@ -1,0 +1,574 @@
+{
+  "schema": 1,
+  "reviewed": true,
+  "kind": "replacement_rows_after_final_freeze_review",
+  "head_at_review": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "source_binding_notice": "Reviewed exact current files at final frozen commit b5e30a54. Collection establishes node existence only; targeted execution captures do not imply a final full-suite pass.",
+  "review_method": "Actual assertions and directly relevant recipe/contract paths were inspected. Exact parameterized nodeids were collected from final b5e30a54. Cross-owner evidence is separated from unexecuted all-in-one permutations, with substantive scope rationale in each affected limitation. This is coverage review, not a claim that the final full regression has completed or passed.",
+  "collection": {
+    "path": "/tmp/wave-v-model-b5e30a54-collected.txt",
+    "sha256": "55cfd8cf86067e96a712398dfbb3bb2e56bd735ef291331c9250704c1dab8f5e",
+    "node_count": 3584,
+    "execution_claim": false
+  },
+  "execution": {
+    "path": "/tmp/wave-v-domain-budget-fixes.xml",
+    "sha256": "1f193889783af3dac7d6d4089b19e378d96e90dc470b53065c5588189459cad6",
+    "tests": 60,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "new_nodes": [
+      "tests/integration/standard_routes/test_product_composition.py::test_authored_known_partial_can_publish_but_strict_replacement_preserves_current[publish]",
+      "tests/integration/standard_routes/test_product_composition.py::test_authored_known_partial_can_publish_but_strict_replacement_preserves_current[replace]",
+      "tests/integration/standard_routes/test_product_composition.py::test_different_accepted_content_under_one_role_conflicts_in_both_input_orders",
+      "tests/integration/standard_routes/test_product_domains.py::test_real_escrow_rendering_is_checked_against_independent_required_sheets[all-required-sheets]",
+      "tests/integration/standard_routes/test_product_domains.py::test_real_escrow_rendering_is_checked_against_independent_required_sheets[missing-required-sheet]",
+      "tests/unit/shared/test_product_lifecycle_contracts.py::test_fixed_period_scope_requires_an_explicit_typed_measurement_window",
+      "tests/unit/shared/test_product_lifecycle_contracts.py::test_product_contract_refuses_missing_unknown_axes_and_wrong_slot_policy[missing-required-axis]",
+      "tests/unit/shared/test_product_lifecycle_contracts.py::test_product_contract_refuses_missing_unknown_axes_and_wrong_slot_policy[unknown-axis]",
+      "tests/unit/shared/test_product_lifecycle_contracts.py::test_product_contract_refuses_missing_unknown_axes_and_wrong_slot_policy[wrong-policy]",
+      "tests/unit/shared/test_product_lifecycle_contracts.py::test_slot_policy_separates_logical_period_from_actual_measurement_window[fixed_period-2026-11-2026-12-False]",
+      "tests/unit/shared/test_product_lifecycle_contracts.py::test_slot_policy_separates_logical_period_from_actual_measurement_window[fixed_scope-selected-selected-True]",
+      "tests/unit/shared/test_product_lifecycle_contracts.py::test_slot_policy_separates_logical_period_from_actual_measurement_window[rolling_window-latest-window-latest-window-True]"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/stratbox/actions/cascades/analysis/_recipe.py",
+      "sha256": "0f03b749f79456ac65176e89aa166f6861576e318c15d752823f4c365caadc00"
+    },
+    {
+      "path": "src/stratbox/actions/scenarios/analysis/_recipe.py",
+      "sha256": "cfa296374f9dfd9ecc9a308c0916363456de4b18e10f8a9dca2110daf1deaa44"
+    },
+    {
+      "path": "src/stratbox/core/publication/assembly.py",
+      "sha256": "fdf9366b5084338fc6c7f07416ea83628146388ac6d60baf20e71827c141dd2b"
+    },
+    {
+      "path": "src/stratbox/shared/data/product_lifecycle/definitions.py",
+      "sha256": "e51d7ef82fef255147ba8ba341fa937a6d59c298e1fd9f2479adc2105aad2597"
+    },
+    {
+      "path": "tests/actions_target/test_product_contracts.py",
+      "sha256": "96d9237aa4afdc065508795cd8109368b874a21c65f21015c203ec4ee7efcfe9"
+    },
+    {
+      "path": "tests/architecture_target/test_final_owners.py",
+      "sha256": "cfe1ac83707906fb10f843c4608761cd9990de56393de229ac126e88ac47c692"
+    },
+    {
+      "path": "tests/architecture_target/test_wave_ii_boundaries.py",
+      "sha256": "5b92d484813c6d16f252cfc615a45eb0631fb6b042219e7acc8e3e3fb214d557"
+    },
+    {
+      "path": "tests/cbr_sors_restoration/test_staged_route.py",
+      "sha256": "fe4e03e4c5a09f13b9e4f40d3d62139a26ac80cfc406bb76519e9cca7b5466b0"
+    },
+    {
+      "path": "tests/core_target/products/conftest.py",
+      "sha256": "0b04fef1ecfc4f73d26ca7176bdeab31d8b84f7fa8e723bd9f826f1e2b78bc95"
+    },
+    {
+      "path": "tests/core_target/products/test_native_payload_codecs.py",
+      "sha256": "50f0b0ee06e9c03061bd16da2b01d2501ed74483997d70f74ef89e34bdf04fd3"
+    },
+    {
+      "path": "tests/core_target/products/test_product_reads_and_retention.py",
+      "sha256": "1420c0e0ebcb78575e1afcb00f738fd13810d3714d7e901978b839cdb3c3faed"
+    },
+    {
+      "path": "tests/core_target/products/test_publication_ledger.py",
+      "sha256": "c4241de2ba9a30741d8ded712190105006c493a4f59b2940f39775dd1fe7b7ca"
+    },
+    {
+      "path": "tests/core_target/test_carrier_format_matrix.py",
+      "sha256": "d566c42123b8f7f33e76e84f34b4d2413823a9b788896f05e9d94ab4697f1f6f"
+    },
+    {
+      "path": "tests/core_target/test_logical_acceptance.py",
+      "sha256": "ffe3db8f0a7e65f357912db1cbc9b800f927639a1a6fed157af9f4265f4cb87d"
+    },
+    {
+      "path": "tests/core_target/test_member_outcomes.py",
+      "sha256": "d510ae6a2fc6b69e8d49cd8b78d63e7cf9e7aee3d5b09fc020dc6b4f1d6f10bf"
+    },
+    {
+      "path": "tests/core_target/test_named_materials.py",
+      "sha256": "0248ec5a7f555f32ea0f6ee0a05c3b162bbadc3f4f8661ac74f32a505e6c52ce"
+    },
+    {
+      "path": "tests/core_target/test_native_qualification_evaluations.py",
+      "sha256": "82e87aa280188875153897962b0dd243b7431b935e0d778c48e3fefcfa1dcb7a"
+    },
+    {
+      "path": "tests/core_target/test_physical_streaming.py",
+      "sha256": "dabf4788e5004206fbf9b05f3cfa9a8f29d6830f8c482ae3b1b89a0864f016e0"
+    },
+    {
+      "path": "tests/core_target/test_product_provider_grants.py",
+      "sha256": "47f7abe4cf6443e200769ea5b1b65733bc898c49f45453b2159ea10a9f14704d"
+    },
+    {
+      "path": "tests/domains_target/minfin/test_static_domain.py",
+      "sha256": "888b28d7591cfab891a8528e243e722a58870cc257bab116541ba4d7d3c6091a"
+    },
+    {
+      "path": "tests/domains_target/rosstat/test_publications.py",
+      "sha256": "b3ea68c503a7cc2c933775401f6121c73d408ac4d93005080184326e35f38ef6"
+    },
+    {
+      "path": "tests/domains_target/rosstat/test_selected_products.py",
+      "sha256": "e60121991c059677b67103f4c7a5612ffb2ab0c81838c2d9c6b4febc881a1688"
+    },
+    {
+      "path": "tests/domains_target/sors/test_state_serialization.py",
+      "sha256": "a35d03c0668a49eeb5ad5897fcfc29a3d52c63477d5b578126e016ebc4038aa4"
+    },
+    {
+      "path": "tests/domains_target/test_selective_comparison.py",
+      "sha256": "45ff9a25800252d45471704c07d4bd99ec3a0be6ec9605aa7d48f794083265bc"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_domain_lifecycle_qualification.py",
+      "sha256": "16d1499f8f8be075d449e98ff7fa953aaf74e481f61b47b212a61c50d00d6bc4"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_expected_coverage_authority.py",
+      "sha256": "7c491c4d4fb3caf2b0a28e4bfec9711acfe275b739d30a094b9b721f9956165a"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_lifecycle_science.py",
+      "sha256": "a0d6caa1719da9da93557a93ba1c8770cd4cad5b4cbcaebaee55b463588c4ad5"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_archives_and_mirrors.py",
+      "sha256": "da387e5666633dd199beaa1811eed38ae758ec65922aae754af726bf076991d3"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_commit_boundaries.py",
+      "sha256": "0007d053817a5215d4c93044cae674eac75eacdbcd8c62374e0408bd20897193"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_composition.py",
+      "sha256": "74e2b1c8c8780eb57b0f7eb466f4207bc7ee1fd9ddcf1f69413d2bd5f30a487a"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_conditional.py",
+      "sha256": "383aee8da2127e96498091d4ce6c3c5b128f2ea63ad9ee3bab2fa38f3b13a6be"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_coverage.py",
+      "sha256": "4051a9380ac73ab2accb6d7ba540af4c36e16b94cb2e5cb85a881e7d90358729"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_domains.py",
+      "sha256": "a8882454a93674e2afb845bcbe088d5a197f80f23d3b1e40140afc4e6626f6d0"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_fault_completion.py",
+      "sha256": "5aad48747d32eae043911d719a8b8b9ab6eec4155a24114c7809a1d94edec2e2"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_lifecycle.py",
+      "sha256": "5d17d1ee5a9a7fd9f34e041bd906ac246c5e052ee7d9a97909918bd7bc665251"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_member_authority.py",
+      "sha256": "efd129d9cf782c7379de158ffcbb29dbeaab9b40b73cc295cbd5e3515f5a9642"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_mixed_cascade.py",
+      "sha256": "a6937e96afaa584683892cfad064f34953550118fad46afaf51d6a1b0727025d"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_native_payloads.py",
+      "sha256": "9c444fcec3cb3a504ae6c5d37a8bb85532a8657a6e46afa3e0b43c3b86280c72"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_reliance.py",
+      "sha256": "826a59e58cd8231a576b8a61bc1190a5f96cbde109f7dcf463d3d2bdb5582d14"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_seal_boundaries.py",
+      "sha256": "45afbc663a12fa14ecc7ea66e2ce1a226154b368a896d97a462148201aa45b6f"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_product_work.py",
+      "sha256": "53090ddb6f792bf4a276a5a869faa8f9c5f5914eef2e6c8747466e5bc466e368"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_selected_cbr_forms.py",
+      "sha256": "ca247999908501eb4b6525680cfcc9bb0a8a22854bc2954bd10b5d2a32234af3"
+    },
+    {
+      "path": "tests/integration/standard_routes/test_selective_collector_example.py",
+      "sha256": "0f522b2493abbaab2c9dd21d31ea0f1f4974e7a855c34a34a5543c52341e7d39"
+    },
+    {
+      "path": "tests/product_domain_fixtures.py",
+      "sha256": "418a205d2563e4adbb29014871c83a62d62e6866ea1f77c751bfa25c3eab8a3c"
+    },
+    {
+      "path": "tests/product_lifecycle_helpers.py",
+      "sha256": "d17f60d80cf4703019a9fcb1299d1ec239c789503cc04f5c6ad5b74f5d92b92c"
+    },
+    {
+      "path": "tests/unit/cbr_actions/test_sors_canonical.py",
+      "sha256": "66df959c2921d092b0ede2500cc5b0e12bed752872bf2acf8f7f9079fd36cf10"
+    },
+    {
+      "path": "tests/unit/macrobanks/cbr_forms/test_form802.py",
+      "sha256": "5201cf0eb3c502253c07615f16718da874d7ffeb9d9e7be31c65ee1ebdf76fc4"
+    },
+    {
+      "path": "tests/unit/macrobanks/cbr_forms/test_models.py",
+      "sha256": "3bfa3718308f73bec3c0250c25ee495fa8892f3445b8b0b9fa18de84b45c25e9"
+    },
+    {
+      "path": "tests/unit/macrobanks/cbr_forms/test_optional_dbf_fields.py",
+      "sha256": "ed4bea2e6c6f708ad7f2f5dcb9dc82cad99a65e0d256c7404714b96810bc9bdf"
+    },
+    {
+      "path": "tests/unit/macrobanks/cbr_forms/test_retained_model_inputs.py",
+      "sha256": "458ada8409036d71b78993322400adae61d626521fbd6c0fb9ab2d6e3150c9f5"
+    },
+    {
+      "path": "tests/unit/macrobanks/cbr_forms/test_semantic_boundaries.py",
+      "sha256": "d6dfa70bf3384607cdede8cf1c0c177bc28c0635b4555c520584903f745779db"
+    },
+    {
+      "path": "tests/unit/macrobanks/test_industry_source_uses.py",
+      "sha256": "baafd4939c1f79781e445eddc69007e7b9f450cdc30ef5804e0bf183d9ef63fc"
+    },
+    {
+      "path": "tests/unit/minfin/test_semantics.py",
+      "sha256": "e3bfd35d1f23e407a8f6415a806ef98ead3f176ae2e5a911a5d2e05b46a32822"
+    },
+    {
+      "path": "tests/unit/shared/product_lifecycle_fixtures.py",
+      "sha256": "4c4e972f58ea50aba178026f88eb5d458ffc6b4473e2c9d4358d5ab02c671cc9"
+    },
+    {
+      "path": "tests/unit/shared/test_portable_catalog_matrix.py",
+      "sha256": "004ae8c90fe9648e28a79547087f13fefca6ed6f4a8738e52ebfd8c26ccc2ef2"
+    },
+    {
+      "path": "tests/unit/shared/test_portable_type_registry.py",
+      "sha256": "06e589c1ffd151afc5aa956a9d85851d41d04cbca95a4136fef9277a48b6522f"
+    },
+    {
+      "path": "tests/unit/shared/test_product_lifecycle_contracts.py",
+      "sha256": "b5ef9a64a139f3ef9b958bd0fad4da7ad41f978eb698c9a2a8204c4cf69eff12"
+    }
+  ],
+  "rows": [
+    {
+      "id": "PL-I03",
+      "claim": "Whole-source import guards include relative/local/dynamic imports and the shared product registry/metadata load without optional execution backends.",
+      "nodes": [
+        "tests/architecture_target/test_final_owners.py::test_internal_import_and_owner_rules",
+        "tests/architecture_target/test_wave_ii_boundaries.py::test_functional_core_has_no_forbidden_implementation_boundaries",
+        "tests/architecture_target/test_wave_ii_boundaries.py::test_relative_local_and_aliased_dynamic_imports_cannot_bypass_owner_boundaries",
+        "tests/architecture_target/test_wave_ii_boundaries.py::test_runtime_composition_exceptions_do_not_admit_other_execution_internals",
+        "tests/architecture_target/test_final_owners.py::test_metadata_imports_do_not_require_optional_numerical_backends",
+        "tests/unit/shared/test_portable_type_registry.py::test_registry_and_plain_temporal_replay_do_not_import_optional_backends"
+      ],
+      "limitations": [
+        "Import-adversary fixtures test the scanner; a separate node scans the actual checkout. The registry imports every product portable type."
+      ],
+      "open_scopes": [
+        "Final frozen installed-distribution metadata import must be linked from the separate release-gate capture. The inspected earlier installed wheel/sdist gate passed at e5f46434; it does not establish execution at the final b5e30a54 freeze."
+      ],
+      "reviewed": true
+    },
+    {
+      "id": "PL-I05",
+      "claim": "Fixed-period, fixed-scope and rolling-window slots separate logical period policy from actual measurement windows. Evaluation cut/time do not move a slot; scope, requirements and expectation identities retain changed measurement windows.",
+      "nodes": [
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_slot_normalization_ignores_evaluation_cut_and_uses_semantic_axes",
+        "tests/integration/standard_routes/test_product_lifecycle.py::test_conditional_replacement_historical_withdrawal_and_replay_use_exact_occurrences",
+        "tests/integration/standard_routes/test_product_work.py::test_profile_change_renders_from_exact_content_and_builds_through_common_processing",
+        "tests/integration/standard_routes/test_product_work.py::test_destination_only_processing_copies_exact_artifact_without_new_science_or_edition",
+        "tests/core_target/products/test_publication_ledger.py::test_empty_slot_aba_and_cross_slot_edition_are_refused_before_mutation",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_slot_policy_separates_logical_period_from_actual_measurement_window[fixed_period-2026-11-2026-12-False]",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_slot_policy_separates_logical_period_from_actual_measurement_window[fixed_scope-selected-selected-True]",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_slot_policy_separates_logical_period_from_actual_measurement_window[rolling_window-latest-window-latest-window-True]",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_fixed_period_scope_requires_an_explicit_typed_measurement_window",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_product_contract_refuses_missing_unknown_axes_and_wrong_slot_policy[missing-required-axis]",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_product_contract_refuses_missing_unknown_axes_and_wrong_slot_policy[unknown-axis]",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_product_contract_refuses_missing_unknown_axes_and_wrong_slot_policy[wrong-policy]"
+      ],
+      "limitations": [
+        "The explicit policy/axis/window matrix is a typed-contract test; the separately mapped SDK routes establish managed content/profile/destination separation."
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    {
+      "id": "PL-I06",
+      "claim": "Product requirements exist before requested branch execution and retain the independent full role set when actual results are missing. Managed mixed composition forwards those same requirements; the common collect/map owner preserves exact failure/unknown outcomes and retained earlier stages.",
+      "nodes": [
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_requirements_are_independent_of_actual_members_and_missing_is_visible",
+        "tests/integration/standard_routes/test_product_lifecycle.py::test_cascade_builds_requested_members_against_independent_obligations",
+        "tests/integration/standard_routes/test_product_lifecycle.py::test_empty_execution_cannot_weaken_independently_required_members",
+        "tests/integration/standard_routes/test_product_fault_completion.py::test_missing_required_member_has_exact_partial_candidate_and_failed_assessment_before_seal",
+        "tests/integration/standard_routes/test_product_mixed_cascade.py::test_mixed_cascade_reuses_exact_member_and_acquires_only_explicit_missing_branch",
+        "tests/core_target/test_member_outcomes.py::test_collect_reports_every_required_member_including_failure_and_unknown[values0-failed-None]",
+        "tests/core_target/test_member_outcomes.py::test_collect_reports_every_required_member_including_failure_and_unknown[values1-unknown-unknown]",
+        "tests/core_target/test_member_outcomes.py::test_collect_optional_failure_preserves_success_and_full_outcomes",
+        "tests/core_target/test_member_outcomes.py::test_map_preserves_retained_earlier_stage_when_a_member_later_fails[all_selected-failed]",
+        "tests/core_target/test_member_outcomes.py::test_map_preserves_retained_earlier_stage_when_a_member_later_fails[eligible_subset-succeeded]"
+      ],
+      "limitations": [
+        "The actual managed mixed cascade is positive. Managed missing-member assembly and common collect/map failure tests separately exercise the two owners; no single combined managed-cascade failure is claimed.",
+        "The reviewed analysis_release recipe requires ProductRequirements before constructing optional branch calls, collects the eligible subset, and forwards InputRef(requirements) unchanged into build. This directly supports the literal independent-before-outcomes invariant without requiring an additional all-in-one fault permutation."
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    {
+      "id": "PL-Q03",
+      "claim": "Product slots normalize semantic axes deterministically. Explicit fixed-period/fixed-scope/rolling-window matrices retain measured-window identity; missing typed fixed-period windows, missing required axes, unknown axes and mismatched policies are refused.",
+      "nodes": [
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_slot_normalization_ignores_evaluation_cut_and_uses_semantic_axes",
+        "tests/actions_target/test_product_contracts.py::test_all_eleven_catalog_products_cover_twelve_baseline_products_with_authored_requirements",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[cbr.escrow.history]",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_slot_policy_separates_logical_period_from_actual_measurement_window[fixed_period-2026-11-2026-12-False]",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_slot_policy_separates_logical_period_from_actual_measurement_window[fixed_scope-selected-selected-True]",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_slot_policy_separates_logical_period_from_actual_measurement_window[rolling_window-latest-window-latest-window-True]",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_fixed_period_scope_requires_an_explicit_typed_measurement_window",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_product_contract_refuses_missing_unknown_axes_and_wrong_slot_policy[missing-required-axis]",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_product_contract_refuses_missing_unknown_axes_and_wrong_slot_policy[unknown-axis]",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_product_contract_refuses_missing_unknown_axes_and_wrong_slot_policy[wrong-policy]"
+      ],
+      "limitations": [
+        "The explicit policy/axis/window matrix is a typed-contract test; the separately mapped SDK routes establish managed content/profile/destination separation."
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    {
+      "id": "PL-Q14",
+      "claim": "An explicitly open product observation remains unknown with not_observed rather than missing counts and cannot seal; incomplete publisher listings cannot prove absence or latest-publisher closure.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_composition.py::test_missing_closed_member_and_open_observation_have_distinct_accepted_meanings[False-unknown-unknown-0-1]",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_open_observation_never_becomes_known_partial_or_complete",
+        "tests/integration/standard_routes/test_expected_coverage_authority.py::test_open_or_partial_expectation_cannot_establish_complete_accepted_coverage",
+        "tests/domains_target/rosstat/test_publications.py::test_partial_listing_never_proves_absence_unchanged_bytes_or_latest_publisher_issue",
+        "tests/domains_target/test_selective_comparison.py::test_missing_member_in_incomplete_index_cannot_be_certified_as_removed"
+      ],
+      "limitations": [
+        "The managed assembly test directly sets observation_closed=False; actual publisher scan/selection/comparison methods separately preserve partial/open inventory meaning. No single failed HTTP listing plus managed seal is claimed.",
+        "Managed formation accepts predeclared ProductRequirements and never derives a closed expected set from successful listing/map output. An open contract retains closed=False in its ExpectationSet, while assembly uses the explicit observation_closed input. These owner boundaries establish the required unknown meaning; one combined physical-listing fault is additional coverage, not a missing semantic mechanism."
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    {
+      "id": "PL-Q15",
+      "claim": "Repeated role keys produce conflicted composition even for different exact accepted contents. Both input orders retain both occurrences and produce the same conflicted candidate identity; unexpected roles also refuse seal.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_composition.py::test_duplicate_and_unexpected_members_cannot_be_sealed_even_with_partial_permission[duplicate-conflicted-conflicted]",
+        "tests/integration/standard_routes/test_product_composition.py::test_duplicate_and_unexpected_members_cannot_be_sealed_even_with_partial_permission[unexpected-fail-partial]",
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_duplicate_member_does_not_disappear_when_candidate_is_sealed",
+        "tests/integration/standard_routes/test_product_composition.py::test_different_accepted_content_under_one_role_conflicts_in_both_input_orders"
+      ],
+      "limitations": [
+        "The two order permutations use actual accepted contents with different values and artifact byte identities under one required role."
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    {
+      "id": "PL-Q17",
+      "claim": "Two physical formats of the same accepted NWF balance fill both role keys and complete 2/2 membership but fail the required derived scientific role. The real liquid-assets replacement under the same second profile qualifies and seals. Independent required XLSX sheets are also checked by actual rendering.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_domains.py::test_one_kep2_content_proof_supports_two_profiles_and_a_required_profile_cannot_be_substituted",
+        "tests/integration/standard_routes/test_product_domains.py::test_nwf_overview_requires_both_published_balances_and_exact_derived_liquid_assets",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[cbr.escrow.history]",
+        "tests/unit/macrobanks/cbr_forms/test_optional_dbf_fields.py::test_financial_model_and_workbook_execute_through_standard_named_ports",
+        "tests/integration/standard_routes/test_product_domains.py::test_real_escrow_rendering_is_checked_against_independent_required_sheets[all-required-sheets]",
+        "tests/integration/standard_routes/test_product_domains.py::test_real_escrow_rendering_is_checked_against_independent_required_sheets[missing-required-sheet]",
+        "tests/integration/standard_routes/test_product_domains.py::test_two_formats_of_one_balance_cannot_replace_the_required_derived_scientific_role"
+      ],
+      "limitations": [
+        "The role-separation control uses admitted CSV and JSON representations with actual acquired NWF source balances and competent liquid-assets derivation. It asserts a member scientific failure and explicitly excludes artifact/profile failure.",
+        "The XLSX missing-sheet case uses a finite declared ad hoc representation profile to isolate sheet membership; the built-in escrow product retains its additional metric requirements."
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    {
+      "id": "PL-Q18",
+      "claim": "Managed binding/qualification refuses wrong exact digest, a real accepted output from the wrong port, an otherwise accepted producer outside the member rule, foreign accepted stream, physical provider scope and proof realm. Complete membership and valid physical retention cannot transfer scientific authority.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_fault_completion.py::test_managed_member_rejects_foreign_stream_scope_or_proof_realm_without_authority_transfer[accepted-stream]",
+        "tests/integration/standard_routes/test_product_fault_completion.py::test_managed_member_rejects_foreign_stream_scope_or_proof_realm_without_authority_transfer[physical-scope]",
+        "tests/integration/standard_routes/test_product_fault_completion.py::test_managed_member_rejects_foreign_stream_scope_or_proof_realm_without_authority_transfer[proof-realm]",
+        "tests/integration/standard_routes/test_product_reliance.py::test_representation_binds_selected_occurrence_not_an_earlier_same_body_ancestor",
+        "tests/core_target/test_named_materials.py::test_retained_representation_preserves_partial_assessment_without_relabeling_physical_receipt",
+        "tests/core_target/test_native_qualification_evaluations.py::test_native_evaluation_cannot_mint_catalog_or_operand_authority[settings0-True-qualification.producer_not_competent]",
+        "tests/core_target/test_native_qualification_evaluations.py::test_native_evaluation_cannot_mint_catalog_or_operand_authority[settings1-True-qualification.producer_not_competent]",
+        "tests/core_target/test_native_qualification_evaluations.py::test_native_evaluation_cannot_mint_catalog_or_operand_authority[settings2-True-qualification.authority_required]",
+        "tests/core_target/test_native_qualification_evaluations.py::test_native_evaluation_cannot_mint_catalog_or_operand_authority[settings3-True-qualification.subject_mismatch]",
+        "tests/core_target/test_native_qualification_evaluations.py::test_native_evaluation_cannot_mint_catalog_or_operand_authority[settings4-True-qualification.assessment_invalid]",
+        "tests/core_target/test_native_qualification_evaluations.py::test_native_evaluation_cannot_mint_catalog_or_operand_authority[settings5-False-qualification.producer_not_competent]",
+        "tests/integration/standard_routes/test_product_member_authority.py::test_managed_qualification_refuses_wrong_exact_member_authority[accepted-producer]",
+        "tests/integration/standard_routes/test_product_member_authority.py::test_managed_qualification_refuses_wrong_exact_member_authority[output-port]",
+        "tests/integration/standard_routes/test_product_member_authority.py::test_managed_qualification_refuses_wrong_exact_member_authority[value-digest]"
+      ],
+      "limitations": [
+        "Native method/scope/operand cases exercise the common authority owner; the wrong digest/port/producer and stream/provider/realm cases invoke actual managed product Actions."
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    {
+      "id": "PL-Q22",
+      "claim": "Authored known partial preserves the full expected set and can qualify, seal and publish when no hard obligation is omitted. A strict partial-replacement policy refuses the effect while preserving the previous current token and history. FNS Part I stays explicitly partial; stricter source policy refuses it.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_composition.py::test_known_partial_requires_authored_permission_and_cannot_drop_a_hard_obligation[False-False-fail]",
+        "tests/integration/standard_routes/test_product_composition.py::test_known_partial_requires_authored_permission_and_cannot_drop_a_hard_obligation[True-False-pass]",
+        "tests/integration/standard_routes/test_product_composition.py::test_known_partial_requires_authored_permission_and_cannot_drop_a_hard_obligation[True-True-fail]",
+        "tests/integration/standard_routes/test_product_domains.py::test_reviewed_part_i_remains_explicitly_partial_and_strict_policy_refuses_it",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[fns.1yur.regional]",
+        "tests/actions_target/test_product_contracts.py::test_part_i_known_partial_scope_is_authored_and_source_sme_remains_strict",
+        "tests/integration/standard_routes/test_product_composition.py::test_authored_known_partial_can_publish_but_strict_replacement_preserves_current[publish]",
+        "tests/integration/standard_routes/test_product_composition.py::test_authored_known_partial_can_publish_but_strict_replacement_preserves_current[replace]"
+      ],
+      "limitations": [
+        "The effect cases execute a finite declared composition through actual operation.product.build and command.release.publish/replace; the FNS row separately proves the authored source-scope exception."
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    {
+      "id": "PL-Q24",
+      "claim": "An actual ZIP original qualifies and seals for the finite originals-preservation purpose after its semantic decode branch fails. Exact retained bytes remain readable and the content acquires no observation-validity, scientific-derivation or calculation-applicability claim.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_lifecycle.py::test_originals_have_an_exact_product_occurrence_without_scientific_relabeling",
+        "tests/integration/standard_routes/test_selective_collector_example.py::test_explicit_rolling_originals_restart_uses_304_and_retained_archive",
+        "tests/integration/standard_routes/test_domain_lifecycle_qualification.py::test_frank_unknown_layout_preserves_raw_material_and_does_not_claim_validity",
+        "tests/integration/standard_routes/test_product_archives_and_mirrors.py::test_zip_originals_remain_qualified_for_preservation_after_semantic_decode_refusal"
+      ],
+      "limitations": [
+        "This is an explicitly scoped originals-only edition of a controlled ZIP; it establishes physical preservation and does not claim understood scientific contents or a complete publisher corpus."
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    {
+      "id": "PL-Q26",
+      "claim": "RAM, staged and confirmed retained originals produce equal supported physical format meaning and exact source/byte attribution. Debt and issuance domain interpretation of retained/staged physical evidence matches the RAM baseline rows, source uses and native source digest; subsequent calculation, view/replay and XLSX rendering retain the same source coordinates.",
+      "nodes": [
+        "tests/core_target/test_carrier_format_matrix.py::test_real_sdk_decode_agrees_for_ram_staged_and_confirmed_retention[xlsx]",
+        "tests/core_target/test_carrier_format_matrix.py::test_real_sdk_decode_agrees_for_ram_staged_and_confirmed_retention[csv]",
+        "tests/core_target/test_carrier_format_matrix.py::test_real_sdk_decode_agrees_for_ram_staged_and_confirmed_retention[json]",
+        "tests/core_target/test_carrier_format_matrix.py::test_real_sdk_decode_agrees_for_ram_staged_and_confirmed_retention[dbf]",
+        "tests/core_target/test_carrier_format_matrix.py::test_real_sdk_decode_agrees_for_ram_staged_and_confirmed_retention[docx]",
+        "tests/core_target/test_carrier_format_matrix.py::test_real_sdk_decode_agrees_for_ram_staged_and_confirmed_retention[zip]",
+        "tests/core_target/test_named_materials.py::test_read_pack_commit_materialize_and_reconcile_remain_bounded",
+        "tests/unit/macrobanks/test_industry_source_uses.py::test_decoded_industry_entrance_needs_identity_without_original_byte_buffer[debt-retained]",
+        "tests/unit/macrobanks/test_industry_source_uses.py::test_decoded_industry_entrance_needs_identity_without_original_byte_buffer[debt-staged]",
+        "tests/unit/macrobanks/test_industry_source_uses.py::test_decoded_industry_entrance_needs_identity_without_original_byte_buffer[issuance-retained]",
+        "tests/unit/macrobanks/test_industry_source_uses.py::test_decoded_industry_entrance_needs_identity_without_original_byte_buffer[issuance-staged]",
+        "tests/unit/macrobanks/test_industry_source_uses.py::test_source_bound_apk_products_and_replays_keep_actual_publication[debt]",
+        "tests/unit/macrobanks/test_industry_source_uses.py::test_source_bound_apk_products_and_replays_keep_actual_publication[issuance]"
+      ],
+      "limitations": [
+        "The six-format carrier matrix invokes the real SDK and actual staged/filestore reads. Domain debt/issuance equivalence uses the real extract/interpret methods over the resulting physical evidence with each exact carrier identity; it explicitly rejects conflicting original bytes.",
+        "Scientific equivalence and product rendering are established at their existing owner boundaries. A single three-carrier managed build/seal plus every domain calculation is an additional cross-product combination, not required by the literal material-carrier equivalence criterion."
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    {
+      "id": "PL-Q30",
+      "claim": "CSV/XLSX selected representations preserve measured scope, zero/blank statuses and partial assessment while requiring the requested profile. DBF preservation retains exact lexemes, deleted rows, headers and original identity; real form interpretation distinguishes blank, zero and absent channels through ZIP membership. Originals-only ZIP qualification never grants scientific authority from format alone.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_domains.py::test_one_kep2_content_proof_supports_two_profiles_and_a_required_profile_cannot_be_substituted",
+        "tests/domains_target/rosstat/test_selected_products.py::test_monthly_projection_records_parent_scope_and_qualifies_selected_members",
+        "tests/domains_target/rosstat/test_selected_products.py::test_layout_and_empty_period_policy_do_not_change_underlying_scientific_values",
+        "tests/core_target/test_physical_streaming.py::test_dbf_csv_preserves_exact_lexemes_deleted_rows_header_and_source[buffered]",
+        "tests/core_target/test_physical_streaming.py::test_dbf_csv_preserves_exact_lexemes_deleted_rows_header_and_source[staged]",
+        "tests/core_target/test_physical_streaming.py::test_sdk_staged_dbf_export_is_composable_with_csv_and_archive_commands",
+        "tests/integration/standard_routes/test_product_domains.py::test_sme_partial_observation_does_not_satisfy_the_authored_complete_content_rule",
+        "tests/integration/standard_routes/test_product_archives_and_mirrors.py::test_zip_originals_remain_qualified_for_preservation_after_semantic_decode_refusal",
+        "tests/unit/macrobanks/cbr_forms/test_optional_dbf_fields.py::test_historical_form802_keeps_absent_adjustment_distinct_from_empty_and_proves_archive_member",
+        "tests/unit/macrobanks/cbr_forms/test_semantic_boundaries.py::test_interpretation_distinguishes_blank_zero_and_absent_optional_measure",
+        "tests/integration/standard_routes/test_selected_cbr_forms.py::test_selected_feed_form_retains_parent_authority_through_unpack_and_decode",
+        "tests/core_target/test_named_materials.py::test_retained_representation_preserves_partial_assessment_without_relabeling_physical_receipt"
+      ],
+      "limitations": [
+        "CSV/XLSX are the authored scientific representation profiles in the baseline matrix. DBF and ZIP are exercised through their existing physical preservation, source interpretation and originals-only product owners.",
+        "The literal criterion requires qualified scope/status preservation across these formats. It does not require inventing a scientific DBF renderer or a full positive/negative managed profile matrix for every carrier; those additional combinations are not claimed."
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    {
+      "id": "PL-Q32",
+      "claim": "Unsuitable, retired and session-only exact candidates cannot produce a durable managed edition. An equal retained occurrence cannot lend authority or payload to the retired/session-only candidate; live and canonical input routes refuse and preserve edition/seal/transition counts. A separately retained exact replacement can seal.",
+      "nodes": [
+        "tests/unit/shared/test_product_lifecycle_contracts.py::test_assessment_is_exact_and_unknown_cannot_seal_edition",
+        "tests/integration/standard_routes/test_product_fault_completion.py::test_missing_required_member_has_exact_partial_candidate_and_failed_assessment_before_seal",
+        "tests/core_target/products/test_product_reads_and_retention.py::test_retired_history_keeps_compact_proof_after_payload_collection",
+        "tests/core_target/products/test_native_payload_codecs.py::test_runtime_codec_vocabulary_freezes_before_work_and_unknown_types_stay_session_only",
+        "tests/integration/standard_routes/test_product_seal_boundaries.py::test_retired_candidate_cannot_be_substituted_by_an_equal_retained_occurrence_when_sealing",
+        "tests/integration/standard_routes/test_product_seal_boundaries.py::test_session_only_candidate_cannot_borrow_equal_retained_payload_when_sealing[canonical-input]",
+        "tests/integration/standard_routes/test_product_seal_boundaries.py::test_session_only_candidate_cannot_borrow_equal_retained_payload_when_sealing[live-input]"
+      ],
+      "limitations": [
+        "Candidate body unavailability is directly exercised by session-only materialization with no durable value_payload_ref and an equal retained sibling. Retired and unsuitable named candidate classes are separately executed through real sealing.",
+        "Deliberately deleting a previously retained body immediately before seal is an additional physical-corruption permutation, not needed to establish the three expressly named Q32 candidate classes; no such direct deletion test is claimed."
+      ],
+      "open_scopes": [],
+      "reviewed": true
+    },
+    {
+      "id": "PL-Q70",
+      "claim": "All twelve baseline product dispositions execute controlled managed routes, five source domains execute concrete validity routes, and native industries/SORS content survives a fresh-process durable read.",
+      "nodes": [
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[cbr.escrow.history]",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[cbr.forms.workbook]",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[cbr.industries.workbook]",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[cbr.offices.table]",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[cbr.statistics.table]",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[cbr.sors.workbook]",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[fns.sme.regional]",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[fns.1yur.regional]",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[minfin.budget.overview]",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[minfin.nwf.overview]",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[rosstat.kep2.monthly]",
+        "tests/integration/standard_routes/test_product_domains.py::test_all_baseline_products_have_real_managed_entrances_with_explicit_limits[rosstat.kep2.monthly.xlsx]",
+        "tests/integration/standard_routes/test_product_domains.py::test_sme_partial_observation_does_not_satisfy_the_authored_complete_content_rule",
+        "tests/integration/standard_routes/test_product_domains.py::test_reviewed_part_i_remains_explicitly_partial_and_strict_policy_refuses_it",
+        "tests/integration/standard_routes/test_product_domains.py::test_one_kep2_content_proof_supports_two_profiles_and_a_required_profile_cannot_be_substituted",
+        "tests/integration/standard_routes/test_product_domains.py::test_nwf_overview_requires_both_published_balances_and_exact_derived_liquid_assets",
+        "tests/integration/standard_routes/test_domain_lifecycle_qualification.py::test_domain_route_commits_exact_validity_without_inventing_closed_source_coverage[cbr]",
+        "tests/integration/standard_routes/test_domain_lifecycle_qualification.py::test_domain_route_commits_exact_validity_without_inventing_closed_source_coverage[fns]",
+        "tests/integration/standard_routes/test_domain_lifecycle_qualification.py::test_domain_route_commits_exact_validity_without_inventing_closed_source_coverage[rosstat]",
+        "tests/integration/standard_routes/test_domain_lifecycle_qualification.py::test_domain_route_commits_exact_validity_without_inventing_closed_source_coverage[minfin]",
+        "tests/integration/standard_routes/test_domain_lifecycle_qualification.py::test_domain_route_commits_exact_validity_without_inventing_closed_source_coverage[frank_rg]",
+        "tests/integration/standard_routes/test_domain_lifecycle_qualification.py::test_form102_contradictory_interval_preserves_original_and_creates_no_validity_claim",
+        "tests/integration/standard_routes/test_domain_lifecycle_qualification.py::test_frank_unknown_layout_preserves_raw_material_and_does_not_claim_validity",
+        "tests/integration/standard_routes/test_product_native_payloads.py::test_native_accepted_content_reopens_in_fresh_process_and_verified_package[sors]",
+        "tests/integration/standard_routes/test_product_native_payloads.py::test_native_accepted_content_reopens_in_fresh_process_and_verified_package[industries]",
+        "tests/integration/standard_routes/test_product_domains.py::test_two_formats_of_one_balance_cannot_replace_the_required_derived_scientific_role"
+      ],
+      "limitations": [
+        "Eleven logical definitions cover twelve baseline IDs. Frank has a source entrance rather than a baseline ProductSpec. Industries, FNS Part I and KEP2 use measured authored 32/8/16 MiB proof budgets and directly test default 4 MiB refusal plus published currentness under the exact authored bound.",
+        "SORS numerical certification is exercised on a bounded synthetic kernel; managed full-source publication is correctly refused because the source bundle is partial. Real 35-form/bank and 197-DBF corpus qualification are not inferred from controlled fixtures."
+      ],
+      "open_scopes": [
+        "A positive managed full-publisher-scope SORS edition is not established by the controlled kernel fixture."
+      ],
+      "reviewed": true
+    }
+  ],
+  "commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "execution_scope_notice": "The embedded sixty-case execution block covers the original twelve new acceptance nodes only. The final scientific-role and authority node captures are separately recorded in the primary fragment updates; all other listed rows remain assertion-review mappings until joined with exact native execution."
+}

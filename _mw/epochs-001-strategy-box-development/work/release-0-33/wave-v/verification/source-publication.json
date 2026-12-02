@@ -1,0 +1,46 @@
+{
+  "branch": "main",
+  "checks": {
+    "all_seven_source_trees_verified": true,
+    "connector_update_succeeded": true,
+    "documentation_subtrees_unchanged": true,
+    "independent_ls_remote_matches_prepared_head": true,
+    "local_frozen_head_preserved": true,
+    "working_executable_tree_unchanged": true
+  },
+  "native_evidence_policy": "Original execution reports retain their original commit identities; connector commit metadata is separate, and every corresponding Git tree is identical.",
+  "observed_at": "2026-12-02T03:12:12.686140+00:00",
+  "observed_remote_command": [
+    "git",
+    "ls-remote",
+    "origin",
+    "refs/heads/main"
+  ],
+  "observed_remote_main": "19e9c313d10e8b8380c0ef4e8083c0ef68cc163d",
+  "original_execution_commit": "b5e30a546d859b2d826262b4eae76e8694906ef3",
+  "original_execution_tree": "08873aeda05bb070429e8a7c48e24fab086c3ae4",
+  "prepublication_transfer_receipt": {
+    "path": "verification/github-object-transfer.json",
+    "sha256": "f831605cb900e14e9c0165e4ccfe291d8ff7f0b5502995e56b29d7c9f3aaa1a2"
+  },
+  "previous_remote_commit": "4bdc94e59ec2c3f5d879129d039b59c1ae8f8a6a",
+  "published_documentation_commit": "19e9c313d10e8b8380c0ef4e8083c0ef68cc163d",
+  "published_source_commit": "b9221835c8e5df935b149f729300affbae46aba8",
+  "repository": "ForestTiger-GH/stratbox",
+  "schema": "stratbox.wave-v-source-publication/1",
+  "scope": "Source implementation and five maintained documentation corrections are published. Qualification evidence and remaining native scale captures will be committed separately.",
+  "source_bundle": {
+    "bytes": 2044558,
+    "heads": [
+      "b5e30a546d859b2d826262b4eae76e8694906ef3 HEAD"
+    ],
+    "path": "verification/source-commits-4bdc94e5-b5e30a54.bundle",
+    "prerequisite_commit": "4bdc94e59ec2c3f5d879129d039b59c1ae8f8a6a",
+    "sha256": "ba0e38ccfc9a7a8850336c9217553a4fbcb107c75eb34b2702eacd8795367ee1",
+    "verified": true
+  },
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "status": "passed",
+  "update_method": "authorized GitHub connector update_ref with exact expected_sha and force=false",
+  "workflow_policy": "All transferred source and documentation commit messages retain [skip ci]; no workflow dispatch or package release was performed."
+}

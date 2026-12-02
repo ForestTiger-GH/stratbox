@@ -1,0 +1,12 @@
+{
+  "bytes": 11400,
+  "existing_validation_metadata_rewritten": false,
+  "locator_scope": "Original test module contains absolute paths to the captured helper and Work checkout. Reproduction requires those observed inputs at those paths, or an explicitly recorded derived locator-only test copy.",
+  "original_path": "/tmp/test_wave_v_compare_costs.py",
+  "preserved_at": "2026-12-02T02:28:22.211486+00:00",
+  "preserved_path": "/workspace/scratch/b8e898e3e59c/stratbox/_mw/epochs-001-strategy-box-development/work/release-0-33/wave-v/verification/attempts/cost-comparator-validation/test_compare_costs_original.py",
+  "role": "Unmodified helper-test source for the already captured sixteen-test validation.",
+  "schema": "stratbox.qualification-helper-source-preservation/1",
+  "sha256": "4de1cb8b11b1dfb5c1813ed4281d4f5166377192341677f4384b2d35c7633789",
+  "tests_rerun": false
+}

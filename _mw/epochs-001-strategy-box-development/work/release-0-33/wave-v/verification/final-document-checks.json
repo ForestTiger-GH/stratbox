@@ -1,0 +1,63 @@
+{
+  "checked_at": "2026-12-02T04:17:23.690342+00:00",
+  "checks": {
+    "maintained_docs_independent_of_work": true,
+    "maintained_links": true,
+    "public_boundary_and_credential_pattern_scan": true,
+    "tracked_whitespace": true,
+    "work_helper_syntax": true,
+    "work_links": true
+  },
+  "editorial_review": {
+    "changed_paths": [
+      "qualification.md"
+    ],
+    "checked_at": "2026-12-02T04:20:28.456441+00:00",
+    "corrections": [
+      "Scope native b5e30a54 provenance to final target captures; baseline and earlier failed identities stay distinct.",
+      "Replace three residual draft labels."
+    ],
+    "native_decision_and_evidence_unchanged": true,
+    "status": "passed",
+    "work_links_rechecked": true
+  },
+  "final_documents": [
+    {
+      "path": "qualification.md",
+      "sha256": "08917171fe9315af5b23f59b4df95b6161d354c8e6cd8f1415c825325dc591d8"
+    },
+    {
+      "path": "final-decision.json",
+      "sha256": "004326ffef00041190b12d677de9eaa4e9c43101883f49a2544d57e7ef3fe4dc"
+    },
+    {
+      "path": "README.md",
+      "sha256": "8512ef8b8d2866a79837581f57a5354d46cdb01eed5fd59f16acf467eed4c85b"
+    },
+    {
+      "path": "stage-gates.md",
+      "sha256": "a6eecb382c82f5dfe9629660f8a31534d2ce4854c5244105298c82b88592cae9"
+    },
+    {
+      "path": "architecture-decisions.md",
+      "sha256": "3a48eb6b2eefb927befd8aecdb8a9fbc274530d59993c0595bcd082f4f52fe51"
+    },
+    {
+      "path": "domain-qualification-review.md",
+      "sha256": "a12e291683bd6f0daae9fa81d8e10203369e26f6e12a386d2df214c8898133bc"
+    }
+  ],
+  "findings": {
+    "maintained_links": [],
+    "maintained_work_links": [],
+    "public_boundary": [],
+    "whitespace": "",
+    "work_links": []
+  },
+  "scanned_text_artifacts": 372,
+  "schema": "stratbox.wave-v-final-document-checks/1",
+  "scope": "Static delivery checks only; no runtime regression or measurement is re-labelled or rerun.",
+  "source_sha256": "4024ffc43a429948dcdb53ae812923d8a008a8a9950a17cfb643743bb2b35333",
+  "status": "passed",
+  "syntax_checked_work_files": 19
+}
