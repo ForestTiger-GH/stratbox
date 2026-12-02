@@ -1,46 +1,35 @@
-"""command.release.assemble: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+"""Assemble an independently required, exactly bound product candidate."""
+from stratbox.actions.commands._contracts import C, P, PortContract
+from stratbox.shared.data.product_lifecycle import (
+    ProductCandidate, ProductManifest, ProductMemberBinding, ProductRequirements,
+)
+from stratbox.shared.data.processing.basis import BasisManifest
+from stratbox.shared.data.expectations import CoverageEvaluation
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
-from stratbox.actions.commands._contracts import C, P, PortContract
+
+from stratbox.actions.model import SourceBindingPolicy
 
 DEFINITION = C(
     'command.release.assemble',
-    {'members': PortContract('accepted_members', tuple, alternatives=frozenset({'result_collection'}))},
-    {'manifest': P('release_manifest')},
-    providers=('filestore',),
-    observes_mutable_state=True,
+    {'requirements': P('product_requirements', ProductRequirements),
+     'members': PortContract('product_members', tuple, element_types=(ProductMemberBinding,),
+                             alternatives=frozenset({'result_collection'})),
+     'basis': P('basis_manifest', BasisManifest, required=False)},
+    {'candidate': P('product_candidate', ProductCandidate),
+     'manifest': P('product_manifest', ProductManifest),
+     'coverage': P('coverage_evaluation', CoverageEvaluation)},
+    providers=('products',), observes_mutable_state=True,
+    qualification_producers=frozenset({'product_composition'}),
+    source_binding=SourceBindingPolicy(bind_target=False),
     handler='stratbox.core.commands.releases:release_assemble',
-    summary='Assemble accepted retained members into a release manifest.',
-    description='Assemble accepted retained members into a release manifest.',
-    parameters=parameter_contracts(('basis', 'format', 'issue_id', 'source_id')),
-    source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
-    data_stages={},
-    action_stage='release',
-    direct_errors=(
-        ErrorRef('codec.cyclic_value'),
-        ErrorRef('codec.invalid_limits'),
-        ErrorRef('codec.invalid_semantic_type'),
-        ErrorRef('codec.invalid_type_schema'),
-        ErrorRef('codec.ndarray_dtype_not_admitted'),
-        ErrorRef('codec.structure_limit'),
-        ErrorRef('dataframe.dtype_unsupported'),
-        ErrorRef('dataframe.scalar_unsupported'),
-        ErrorRef('dataframe.timezone_unsupported'),
-        ErrorRef('identity.cyclic_value'),
-        ErrorRef('identity.decimal_nan'),
-        ErrorRef('identity.opaque_value'),
-        ErrorRef('identity.structure_limit'),
-        ErrorRef('release.accepted_lineage_required'),
-        ErrorRef('release.assessment_conflict'),
-        ErrorRef('release.caller_derivation_conflict'),
-        ErrorRef('release.confirmed_retention_required'),
-        ErrorRef('release.empty_members'),
-        ErrorRef('release.immutable_provider_required'),
-        ErrorRef('release.logical_lineage_conflict'),
-        ErrorRef('release.member_basis_mismatch'),
-        ErrorRef('release.member_identity_mismatch'),
-        ErrorRef('storage.read_limit'),
-        ErrorRef('storage.streaming_read_required'),
-    ),
+    parameters=parameter_contracts(('observation_closed',)),
+    summary='Compose exact accepted members against independent product requirements.',
+    data_stages={'candidate': 'candidate'}, action_stage='prepare',
+    direct_errors=tuple(ErrorRef(code) for code in (
+        'product.requirements_invalid', 'product.definition_mismatch', 'product.member_invalid',
+        'product.member_unqualified', 'product.artifact_binding_invalid', 'product.manifest_invalid',
+        'product.retention_required', 'product.capacity_exceeded', 'evidence.accepted_use_invalid',
+        'evidence.payload_unavailable', 'evidence.object_limit', 'evidence.scan_limit', 'evidence.query_invalid',
+    )),
 )

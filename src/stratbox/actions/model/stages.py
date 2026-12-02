@@ -2,5 +2,5 @@
 
 ACTION_STAGES = frozenset({
     'locate', 'inspect', 'acquire', 'decode', 'readable', 'extract', 'validate',
-    'align', 'calculate', 'prepare', 'render', 'retain', 'release', 'maintain', 'notify',
+    'align', 'calculate', 'prepare', 'render', 'retain', 'release', 'deliver', 'maintain', 'notify',
 })

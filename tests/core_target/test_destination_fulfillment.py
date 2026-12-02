@@ -129,23 +129,21 @@ def test_lost_conditional_replacement_needs_causal_evidence_even_when_bytes_matc
         assert state.get(receipt.effect_id).status == 'unknown'
 
 
-def test_explicit_publication_occurrence_can_repeat_a_conditional_transition(tmp_path):
+def test_explicit_materialization_occurrence_can_repeat_a_conditional_transition(tmp_path):
     store, state = LocalFileStore(tmp_path), FileEffectState(tmp_path / 'effects')
     with StrategyBox(providers={'filestore': store, 'effect_state': state}) as box:
-        encoded = box.invoke('command.value.encode', inputs={'value': {'series': (1, 2)}})
-        retained = box.invoke('command.artifact.commit', inputs={'material': encoded.output('representation'),
-            'destination': 'objects'})
-        assembled = box.invoke('command.release.assemble', inputs={'members': (retained.output('reference'),)})
-        inputs = {'manifest': assembled.output('manifest'), 'expected_token': ByteIdentity.of(b'A').sha256}
+        inputs = {'material': Material(b'exact manifest bytes'), 'destination': 'release.json',
+                  'expected_destination': ByteIdentity.of(b'A')}
+        parameters = {'policy': 'replace_if_matches', 'delivery_id': 'repeat-transition-1'}
         store.write_bytes('release.json', b'A')
-        first = box.invoke('command.release.publish', inputs=inputs, parameters={'destination': 'release.json'})
+        first = box.invoke('command.artifact.materialize', inputs=inputs, parameters=parameters)
         assert first.outcome == 'succeeded', first.diagnostics
         old = first.output('receipt')
         store.write_bytes('release.json', b'A')
-        repeated = box.invoke('command.release.publish', inputs=inputs, parameters={'destination': 'release.json'})
+        repeated = box.invoke('command.artifact.materialize', inputs=inputs, parameters=parameters)
         assert repeated.outcome == 'failed' and store.read_bytes('release.json') == b'A'
-        current = box.invoke('command.release.publish', inputs=inputs,
-            parameters={'destination': 'release.json', 'publication_id': 'repeat-transition-2'})
+        current = box.invoke('command.artifact.materialize', inputs=inputs,
+            parameters={**parameters, 'delivery_id': 'repeat-transition-2'})
         assert current.outcome == 'succeeded', current.diagnostics
         assert current.output('receipt').effect_id != old.effect_id
         assert state.get(old.effect_id) == old

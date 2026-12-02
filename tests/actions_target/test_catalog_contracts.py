@@ -48,7 +48,10 @@ def test_standard_manifest_owns_exactly_one_definition_per_action_module():
                 value = __import__(module, fromlist=['DEFINITION']).DEFINITION
                 assert catalog.get(value.id) == value
                 owners.append(value.id)
-    assert len(owners) == len(set(owners)) == len(catalog.definitions) == 107
+    assert len(owners) == len(set(owners)) == len(catalog.definitions)
+    assert {'operation.product.retain', 'operation.archive.retain', 'operation.product.build',
+            'command.product.bind', 'command.release.withdraw', 'operation.delivery.deliver'} <= set(owners)
+    assert {'operation.product.publish', 'operation.archive.publish'}.isdisjoint(owners)
     assert importlib.util.find_spec('stratbox.capabilities') is None
 
 
@@ -174,6 +177,6 @@ def test_unbounded_potential_recipe_cycle_is_rejected():
 def test_conditional_recipe_ports_are_discoverable_before_preparation():
     catalog = standard_action_catalog()
     assert {'reference', 'product'} <= catalog.get('scenario.analysis.prepare').outputs.keys()
-    assert {'delivery_receipt'} <= catalog.get('operation.product.publish').outputs.keys()
+    assert {'delivery_receipt'} <= catalog.get('operation.product.retain').outputs.keys()
     assert {'material', 'listing', 'report'} <= catalog.get('operation.source.check').outputs.keys()
-    assert {'reference', 'named_destination'} <= catalog.get('operation.product.publish').inputs.keys()
+    assert {'reference', 'named_destination'} <= catalog.get('operation.product.retain').inputs.keys()

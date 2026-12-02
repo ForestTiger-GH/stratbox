@@ -233,6 +233,11 @@ def validate_catalog_binding(plan, snapshot, *, _iteration=None):
     for task in plan.tasks:
         if hasattr(task, 'command'):
             actual = task.command
+            from stratbox.shared.data.product_lifecycle import ProductRequirements
+            from stratbox.actions.catalog.product_contracts import resolve_product_requirements
+            for value in task.inputs.values():
+                if isinstance(value, ProductRequirements):
+                    resolve_product_requirements(snapshot, value)
             definition = snapshot.actions.get(actual.id)
             if not isinstance(definition, CommandDefinition):
                 raise StratboxValueError('plan.catalog_mismatch')

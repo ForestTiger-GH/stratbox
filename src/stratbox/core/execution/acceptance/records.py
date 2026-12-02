@@ -208,6 +208,10 @@ def accepted_metadata(record, value, *, inputs, outputs):
         'selection_identity':fingerprint(inputs['query']) if 'query' in inputs else None}
     if isinstance(value, EncodedProduct):
         result['represents_value_identity'] = value.descriptor.get('value_identity')
+    from stratbox.shared.data.product_lifecycle import ProductEdition
+    if isinstance(value, ProductEdition):
+        from stratbox.core.storage.evidence.products import edition_selectors
+        result['product_edition'] = edition_selectors(value)
     if 'represents_accepted_id' in record:
         result.update(represents_accepted_id=record['represents_accepted_id'],
             represents_value_identity=record['represents_value_identity'])

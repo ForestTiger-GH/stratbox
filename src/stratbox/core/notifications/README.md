@@ -15,6 +15,13 @@ A channel provider supplies delivery and exact confirmation lookup.
 Confirmed acknowledgement retires a matching pending intent; uncertain delivery
 remains recoverable through the execution effect ledger.
 
+Committed product publication and delivery facts expose compact product, slot,
+exact edition, transition or delivery identifiers and the producing Action.
+Selectors consume those fields through the same verified page and atomic
+outbox transaction. Failed notification handoff cannot change the confirmed
+product token or trigger a replacement. Notification-origin facts remain
+excluded unless a subscription explicitly opts into that origin.
+
 The [journal](../observability/journal/) owns source facts.
 [Dispatch](dispatch.py) owns preparation, delivery and acknowledgement;
 [command handlers](../commands/) bind the declared inputs and scoped ports.

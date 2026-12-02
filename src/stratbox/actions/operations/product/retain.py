@@ -1,4 +1,4 @@
-"""operation.product.publish: authored operation contract."""
+"""operation.product.retain: authored operation contract."""
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from dataclasses import replace
@@ -9,7 +9,7 @@ from stratbox.actions.commands.artifact.commit import DEFINITION as COMMAND_ARTI
 from stratbox.actions.commands.product.render import DEFINITION as COMMAND_PRODUCT_RENDER
 
 DEFINITION = op(
-    'operation.product.publish',
+    'operation.product.retain',
     {
         **{'dataset': replace(DATASET, required=False), 'destination': P('destination', required=False)},
         'view': P('view', required=False),

@@ -214,7 +214,7 @@ def test_archive_publish_streams_selected_members_and_requires_named_delivery(tm
     first = Material(b'001\n',metadata={'filename':'first.csv'})
     second = Material(b'002\n',metadata={'filename':'second.csv'})
     with StrategyBox(providers={'filestore':LocalFileStore(str(tmp_path))}) as box:
-        with box.invoke('operation.archive.publish',inputs={'members':(first,second),
+        with box.invoke('operation.archive.retain',inputs={'members':(first,second),
                 'destination':'archives','named_destination':'out/selected.zip'},parameters={'placement':'staged'}) as result:
             assert result.outcome == 'succeeded',result.diagnostics
             assert len(result.output('manifest')) == 2

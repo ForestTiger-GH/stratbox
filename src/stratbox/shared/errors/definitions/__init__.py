@@ -67,6 +67,7 @@ from stratbox.shared.errors.definitions.predicate import DEFINITIONS as _predica
 from stratbox.shared.errors.definitions.prepare import DEFINITIONS as _prepare
 from stratbox.shared.errors.definitions.processing import DEFINITIONS as _processing
 from stratbox.shared.errors.definitions.product import DEFINITIONS as _product
+from stratbox.shared.errors.definitions.product_lifecycle import DEFINITIONS as _product_lifecycle
 from stratbox.shared.errors.definitions.profile import DEFINITIONS as _profile
 from stratbox.shared.errors.definitions.provider import DEFINITIONS as _provider
 from stratbox.shared.errors.definitions.publication import DEFINITIONS as _publication
@@ -174,6 +175,7 @@ DEFINITIONS = (
     *_prepare,
     *_processing,
     *_product,
+    *_product_lifecycle,
     *_profile,
     *_provider,
     *_publication,

@@ -61,7 +61,7 @@ class EffectAdmission:
             or operation in {'replace', 'overwrite'}
             or any(member(name) is not None for name in (
                 'expected_destination', 'expected_destination_revision', 'expected_token')))
-        deletion = operation in {'delete', 'move'} or kind.endswith(('.delete', '.remove', '.move'))
+        deletion = operation in {'delete', 'move', 'withdraw'} or kind.endswith(('.delete', '.remove', '.move'))
         return cls(effect_id, kind, resource, fingerprint(intent), operation, policy,
             fingerprint(expected) if any(value is not None for value in expected) else None,
             replacement, deletion)

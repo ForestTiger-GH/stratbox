@@ -65,18 +65,28 @@ def test_lost_write_ack_stays_unknown_and_has_no_accepted_reference(tmp_path):
     assert store.read_bytes('objects/'+ByteIdentity.of(b'exact').sha256) == b'exact'
 
 
-def test_release_requires_runtime_confirmed_retention_and_rechecks_current_bytes(tmp_path):
+def test_product_binding_requires_exact_accepted_retention_and_rechecks_current_bytes(tmp_path):
+    from stratbox.shared.data.expectations import MemberKey
+    from stratbox.shared.data.product_lifecycle import RepresentationProfile
     store = LocalFileStore(tmp_path)
+    key = MemberKey('product_content', 'fixture', (('role', 'originals'),))
+    profile = RepresentationProfile('fixture.originals', 'bin', 'application/octet-stream',
+        'command.artifact.commit', intended_use='originals')
     with StrategyBox(providers={'filestore':store}) as box:
         fabricated = ImmutableMaterialRef('objects/not-written',ByteIdentity.of(b'x'))
-        rejected = box.invoke('command.release.assemble',inputs={'members':(fabricated,)})
+        rejected = box.invoke('command.product.bind',inputs={
+            'content': fabricated, 'representation': fabricated, 'reference': fabricated,
+            'key': key, 'profile': profile})
         assert rejected.outcome == 'failed'
-        encoded = box.invoke('command.value.encode',inputs={'value':Material(b'exact')}).output('representation')
-        retained = box.invoke('command.artifact.commit',inputs={'material':encoded,'destination':'objects'})
-        assert retained.outcome == 'succeeded',retained.diagnostics
-        reference = retained.output('reference')
-        assembled = box.invoke('command.release.assemble',inputs={'members':(reference,)})
-        assert assembled.outcome == 'succeeded',assembled.diagnostics
+        with box.invoke('command.artifact.commit',inputs={
+                'material': Material(b'exact'), 'destination':'objects'}) as retained:
+            assert retained.outcome == 'succeeded', retained.diagnostics
+            reference = retained.output('reference')
+            exact = box.evidence.bind(retained.accepted_use('reference'))
+        inputs = {'content': exact, 'representation': exact, 'reference': reference,
+                  'key': key, 'profile': profile}
+        bound = box.invoke('command.product.bind',inputs=inputs)
+        assert bound.outcome == 'succeeded',bound.diagnostics
         store.checked_file_path(reference.location).write_bytes(b'changed')
-        tampered = box.invoke('command.release.assemble',inputs={'members':(reference,)})
+        tampered = box.invoke('command.product.bind',inputs=inputs)
         assert tampered.outcome == 'failed'

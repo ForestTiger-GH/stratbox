@@ -112,19 +112,28 @@ class LifecycleProvider:
             if candidate is not None and (reference.provider_id == 'filestore'
                     or getattr(candidate, 'provider_id', None) == reference.provider_id):
                 store = candidate
-        if (store is None or reference.guarantee != 'immutable_content'
+        if store is None:
+            return {'status': 'unavailable', 'bytes_used': 0}
+        if (reference.guarantee != 'immutable_content'
                 or not getattr(store, 'immutable_content', False) or not reference.provider_scope
                 or reference.provider_scope != provider_scope(store, reference.location)
                 or reference.identity.size + 1 > max_bytes):
             return {'status': 'unknown', 'bytes_used': 0}
         try:
-            actual = read_identity(store, reference.location, reference.identity)
+            from stratbox.core.storage.streams import scan_identity
+            opener = getattr(store, 'open_read', None)
+            if not callable(opener):
+                return {'status': 'unavailable', 'bytes_used': 0}
+            with opener(reference.location) as stream:
+                actual = scan_identity(stream, limit=max_bytes - 1)
         except FileNotFoundError:
             return {'status': 'missing', 'bytes_used': 0}
+        except PermissionError:
+            return {'status': 'denied', 'bytes_used': 0}
         except (OSError, StratboxError):
-            return {'status': 'unknown', 'bytes_used': min(max_bytes, reference.identity.size + 1)}
-        return {'status': 'available' if actual == reference.identity else 'unknown',
-                'bytes_used': reference.identity.size}
+            return {'status': 'unknown', 'bytes_used': max_bytes}
+        return {'status': 'available' if actual == reference.identity else 'changed',
+                'bytes_used': actual.size, 'observed_identity': actual}
 
 
     def source_state(self, keys, *, stream_id, minimum_applied_through=0,

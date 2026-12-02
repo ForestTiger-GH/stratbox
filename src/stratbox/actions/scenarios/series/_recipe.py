@@ -43,7 +43,7 @@ def refresh(definition, values, parameters, record, catalog=None):
         outputs['reference'] = OutputRef('ingest', 'reference')
         obligations.append('ingest')
     if parameters.get('product', False):
-        steps.append(Call('product', 'operation.product.publish', {'dataset': dataset, 'destination': InputRef('product_destination')}))
+        steps.append(Call('product', 'operation.product.retain', {'dataset': dataset, 'destination': InputRef('product_destination')}))
         outputs['product'] = OutputRef('product', 'product')
         outputs['product_reference'] = OutputRef('product', 'reference')
         obligations.append('product')

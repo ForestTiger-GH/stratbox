@@ -11,8 +11,10 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.errors import StratboxValueError
 
 MAX_MEMBERS = 1000000
-MEMBER_KINDS = frozenset({"issue", "asset", "archive_member", "table", "coordinate", "operand", "scope_output"})
-PHASES = frozenset({"observed", "acquired", "retained", "interpreted", "validated", "accepted", "published", "selected"})
+MEMBER_KINDS = frozenset({"issue", "asset", "archive_member", "table", "coordinate", "operand", "scope_output",
+                          "product_content", "product_representation", "product_delivery"})
+PHASES = frozenset({"observed", "acquired", "retained", "interpreted", "validated", "accepted", "published", "selected",
+                    "composed", "qualified", "delivered"})
 
 
 def _token(value, code="expectation.invalid_identity"):

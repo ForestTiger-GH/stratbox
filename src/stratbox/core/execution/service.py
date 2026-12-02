@@ -46,6 +46,9 @@ class ExecutionService:
             providers['source_state'] = bound_state if bound_state is not None else MemorySourceState()
         from stratbox.core.runtime.lifecycle import LifecycleProvider
         providers.setdefault('lifecycle', LifecycleProvider(journal, providers=providers, effect_lookup=lambda identity: coordinator.effects.lookup(identity)))
+        from stratbox.core.runtime.products import ProductsProvider
+        providers.setdefault('products', ProductsProvider(journal, lifecycle=providers['lifecycle'],
+            effect_lookup=lambda identity: coordinator.effects.lookup(identity)))
         from stratbox.core.runtime.capabilities import available_provider
         journal.bind_source_state(available_provider(providers.get('source_state')))
         build = build_identity if build_identity is not None else implementation_identity()

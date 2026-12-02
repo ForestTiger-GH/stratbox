@@ -17,6 +17,15 @@ plans and results retain that selection, and explicit capacities bound the regis
 `describe_plan()` supplies paged prepared contracts and nested template details.
 Use `describe_diagnostic()` or `format_result()` to inspect retained typed causes.
 
+`products` discovers authored product contracts and resolves independent scoped
+requirements against the same selected snapshot. Its bounded reads expose
+exact editions, current tokens, history, currentness, availability, impact and
+delivery records. `products.plan_delivery()` prepares the normal finite Action
+graph; execution remains an explicit `run()` call. Use `describe_product()` for
+deliberate paged projections without scientific payloads or destination paths.
+An immutable edition, its current publication token and its latest physical
+availability are separate values.
+
 The facade delegates graph construction to [actions](../actions/)
 and lifecycle management to [core execution](../core/execution/).
 [Machine projection](machine.py) provides bounded descriptions for external clients.

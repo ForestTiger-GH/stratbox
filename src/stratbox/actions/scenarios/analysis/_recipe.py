@@ -6,6 +6,18 @@ from stratbox.actions.commands._contracts import P, DATASET
 
 
 def analysis(definition, values, parameters, record, catalog=None):
+    formation = parameters.get('formation', 'analysis')
+    if formation == 'managed':
+        if parameters.get('calculation'):
+            raise StratboxValueError('product.requirements_invalid')
+        child = catalog.get('operation.product.build')
+        if set(values) - child.inputs.keys():
+            raise StratboxValueError('product.requirements_invalid')
+        return replace(definition, inputs={**definition.inputs, **child.inputs}, outputs=child.outputs,
+            body=GraphBody((Call('build', child.id,
+                {name: InputRef(name) for name in child.inputs}),),
+                {name: OutputRef('build', name) for name in child.outputs},
+                required_completions=('build',)))
     method = parameters.get('calculation')
     steps = []
     if method:
@@ -26,10 +38,10 @@ def analysis(definition, values, parameters, record, catalog=None):
         outputs = {'dataset': OutputRef('validate', 'dataset')}
         ports = {'dataset': DATASET}
     obligations = []
-    if parameters.get('product', False) or 'destination' in values:
+    if formation == 'retain':
         if 'dataset' not in outputs:
             raise StratboxValueError('analysis.product_requires_dataset_result')
-        steps.append(Call('product', 'operation.product.publish', {'dataset': outputs['dataset'], 'destination': InputRef('destination')}, target=parameters.get('product_target', TargetRef())))
+        steps.append(Call('product', 'operation.product.retain', {'dataset': outputs['dataset'], 'destination': InputRef('destination')}, target=parameters.get('product_target', TargetRef())))
         outputs['product'] = OutputRef('product', 'product')
         outputs['reference'] = OutputRef('product', 'reference')
         ports.update(product=P('product'), reference=P('artifact'))

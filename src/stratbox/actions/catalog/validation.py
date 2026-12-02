@@ -175,7 +175,9 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
         if isinstance(step, DispatchCall):
             return tuple(actions.get(identifier).outputs[value.port] for identifier in step.alternatives.values())
         if isinstance(step, (MapCall, CollectCall)):
-            return (PortContract('result_collection' if value.port == 'items' else 'unit_outcomes', tuple),)
+            return (PortContract('result_collection' if value.port == 'items' else 'unit_outcomes', tuple,
+                role='diagnostic' if value.port == 'outcomes'
+                    or isinstance(step, CollectCall) and step.completion == 'diagnostic' else None),)
         return ()
 
     def connection(value, consumer, owner, *, semantic_edge=True):

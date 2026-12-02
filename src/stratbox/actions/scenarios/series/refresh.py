@@ -57,7 +57,7 @@ DEFINITION = ScenarioDefinition(
             'operation.observations.align',
             'operation.observations.merge',
             'operation.observations.validate',
-            'operation.product.publish',
+            'operation.product.retain',
             'operation.series.acquire',
             'operation.series.extract_any',
             'operation.source.check',

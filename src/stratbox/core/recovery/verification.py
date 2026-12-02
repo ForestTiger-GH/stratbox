@@ -37,7 +37,7 @@ def validate_recovery_package(directory, *, limits=None, admitted_types=None):
             or manifest['completeness'] != 'verified_at_cut'):
         raise StratboxValueError('recovery.manifest_identity_invalid')
     claimed = manifest.get('package_id')
-    if (manifest.get('format') != 'stratbox.recovery.v3'
+    if (manifest.get('format') != 'stratbox.recovery.v4'
             or manifest.get('restore_effect_policy') != 'close_prior_occurrence_namespace'
             or manifest.get('artifact_policy') != 'verify_original_provider_scopes'
             or manifest.get('guarantee') not in {'self-contained', 'external-dependent'}
@@ -138,9 +138,10 @@ def _validate_owners(root, manifest, *, limits, admitted_types=None):
                 raise StratboxValueError(failure)
         state.validate_against(ledger, max_bytes=limits.max_bytes,
             max_object_bytes=min(limits.max_file_bytes, ledger.objects.max_object_bytes))
-        from stratbox.core.recovery.owner_validation import validate_effects
+        from stratbox.core.recovery.owner_validation import validate_effects, validate_products
         from stratbox.core.recovery.dependencies import _validate_dependency_closure
         effects = validate_effects(root, manifest['owners']['effect_state'], admitted_types=admitted_types)
+        validate_products(ledger,effects)
         _validate_dependency_closure(root, state, effects, limits, journal=ledger)
     # Independent SQLite checks include cold receipt indexes and the pending
     # queue; their exact authority is reconciled again before writer transfer.

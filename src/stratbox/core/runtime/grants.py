@@ -106,6 +106,32 @@ def permits(grant, role, method, args, kwargs, provider, selection=None, *, guar
             and isinstance(grant.intent, Mapping)
             and grant.intent.get('change_identity') == fingerprint(change)
             and grant.intent.get('provider_scope') == provider.storage_scope())
+    if role == 'products':
+        from stratbox.shared.data.product_lifecycle import DeliveryIntent, ProductPublicationIntent, ProductDeliveryReceipt
+        submitted = argument(args, kwargs, 0, 'intent')
+        if method == 'commit_product_transition':
+            from stratbox.core.runtime.products import publication_binding
+            return (grant.kind == 'product.publication'
+                and isinstance(submitted, ProductPublicationIntent)
+                and isinstance(grant.intent, Mapping)
+                and grant.intent == publication_binding(provider.storage_scope(), submitted)
+                and grant.resource == submitted.slot.identity
+                and grant.effect_id == 'product:' + fingerprint((provider.storage_scope(), submitted)))
+        if method in {'register_product_delivery', 'record_product_delivery'}:
+            from stratbox.core.runtime.products import delivery_binding
+            phase = 'register' if method == 'register_product_delivery' else 'record'
+            receipt = argument(args, kwargs, 1, 'receipt') if phase == 'record' else None
+            if phase == 'record' and not isinstance(receipt, ProductDeliveryReceipt):
+                return False
+            if (grant.kind != 'product.delivery' or not isinstance(submitted, DeliveryIntent)
+                    or grant.resource != submitted.delivery_id
+                    or grant.intent != delivery_binding(provider.storage_scope(), submitted, phase, receipt)):
+                return False
+            parts = ('product.delivery.' + phase, provider.storage_scope(), submitted.identity)
+            if phase == 'record':
+                parts = (*parts, receipt.identity)
+            return grant.effect_id == fingerprint(parts)
+        return False
     if role in {'datasets', 'dataset_writer'}:
         intent, dataset = grant.intent, argument(args, kwargs, 0, 'dataset')
         destination = argument(args, kwargs, 1, 'destination')

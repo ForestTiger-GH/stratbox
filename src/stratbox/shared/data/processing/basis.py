@@ -166,6 +166,7 @@ def retained_reference_identity(reference):
 BASIS_KINDS = frozenset({
     'data', 'method', 'semantic_rule', 'calendar', 'reference', 'selection',
     'revision_policy', 'format_profile', 'rendering_profile', 'source_asset',
+    'product_definition', 'product_composition',
 })
 
 _SOURCE_ASSET_ROLE = 'source_asset:'

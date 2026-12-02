@@ -55,8 +55,24 @@ SORS = CalculationSpec(
 )
 
 
+from stratbox.domains.product_contracts import dataset_product_contract
+
 SORS_WORKBOOK = ProductSpec(
     id="cbr.sors.workbook",
+    product_contract=dataset_product_contract('cbr.sors.workbook', targets=('cbr.sors',),
+        slot_policy='fixed_scope', format='xlsx',
+        media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        renderer_id='stratbox.domains.cbr.calculations.sors.products:product_render',
+        intended_use='human', allowed_axes=('selection', 'portfolio', 'regions', 'classes'),
+        required_axes=('selection',), qualification_kinds=('scientific_derivation',),
+        allowed_types=('data.derived_dataset',),
+        producer_ids=('stratbox.domains.cbr.calculations.sors.stages:observations_assemble',),
+        native_type_id='domain.cbr.calculations.sors.results.sors_restoration_result',
+        required_semantics=(('input_topology', 'coupled'), ('measure_kind', 'stock'), ('unit', 'million_rubles')),
+        completeness='complete', limitations=(
+            'Managed publication requires the exact certified full coupled SORS result and native proof grids.',
+            'Published, derived, latent and conditionally reconstructed quantities retain their evidence tiers.',
+            'A view selection never creates scientific completeness outside the qualified full result.')),
     inputs={"dataset": {"calculation": "cbr.sors", "scope": "certified_full_result"}},
     commands={
         "command.view.prepare": CommandSpec(MethodRef(

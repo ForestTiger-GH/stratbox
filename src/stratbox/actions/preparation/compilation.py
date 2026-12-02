@@ -147,6 +147,10 @@ class Compiler:
                 from stratbox.actions.model.contracts import canonical_input_refs
                 if not canonical_input_refs(value, contract):
                     contract.validate(value)
+                    from stratbox.shared.data.product_lifecycle import ProductRequirements
+                    if isinstance(value, ProductRequirements):
+                        from stratbox.actions.catalog.product_contracts import resolve_product_requirements
+                        resolve_product_requirements(self.snapshot, value)
 
     def compile(self, identifier, values, parameters, target, selected, prefix, parent=None, required=True):
         definition=self.catalog.get(identifier)
@@ -316,8 +320,9 @@ class Compiler:
                     optional_items=step.optional_items,min_items=step.min_items,item_guards=item_guards,
                     completion=step.completion))
                 results[name]={'items':ValueRef(path,'items'),'outcomes':ValueRef(path,'outcomes')}
-                self.ports[(path,'items')]=PortContract('result_collection',tuple)
-                self.ports[(path,'outcomes')]=PortContract('unit_outcomes',tuple)
+                self.ports[(path,'items')]=PortContract('result_collection',tuple,
+                    role='diagnostic' if step.completion == 'diagnostic' else None)
+                self.ports[(path,'outcomes')]=PortContract('unit_outcomes',tuple,role='diagnostic')
             elif isinstance(step,MapCall):
                 allowed={'operation':{'command','operation'},'scenario':{'operation','scenario'},'cascade':{'scenario'}}[definition.kind]
                 if self.catalog.get(step.action_id).kind not in allowed: raise StratboxValueError('graph.invalid_map_kind')
@@ -333,7 +338,7 @@ class Compiler:
                 if window<1 or max_items<0 or completion not in {'all_selected','eligible_subset'}:
                     raise StratboxValueError('graph.invalid_map_limits')
                 self.tasks.append(MapTask(path,template,_unwrap(items),step.item_input,step.output_port,window,max_items,completion,tuple(sorted(_refs(items)|_refs(resolve(step.inputs))|_refs(resolve(step.condition)))),prefix,required and step.required,_unwrap(resolve(step.condition)),tuple(sorted(_guards(items),key=lambda g:(g.scope_id,g.port)))))
-                results[name]={'items':ValueRef(path,'items'),'outcomes':ValueRef(path,'outcomes')};self.ports[(path,'items')]=PortContract('result_collection',tuple);self.ports[(path,'outcomes')]=PortContract('unit_outcomes',tuple)
+                results[name]={'items':ValueRef(path,'items'),'outcomes':ValueRef(path,'outcomes')};self.ports[(path,'items')]=PortContract('result_collection',tuple);self.ports[(path,'outcomes')]=PortContract('unit_outcomes',tuple,role='diagnostic')
             elif isinstance(step,DispatchCall):
                 selector=resolve(step.selector)
                 forwarded=resolve(step.forwarded)

@@ -2,6 +2,10 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
+    ErrorDefinition('rosstat.kep2.format_unsupported', ErrorCategory.SEMANTIC,
+        'Monthly representation format unsupported',
+        'The monthly KEP2 product supports its authored CSV and XLSX profiles.',
+        'stratbox.domains.rosstat.methods.products'),
     ErrorDefinition('rosstat.archive_members_invalid', ErrorCategory.SEMANTIC, 'Archive members invalid', 'The archive members invalid condition is established by detect_envelope when not names or len(names) > 20000.', 'stratbox.domains.rosstat.methods.materials'),
     ErrorDefinition('rosstat.asset_identity_conflict', ErrorCategory.SEMANTIC, 'Asset identity conflict', 'The asset identity conflict condition is established by request when locator is not None and locator != selection.entries[0].', 'stratbox.domains.rosstat.methods.publications'),
     ErrorDefinition('rosstat.asset_source_conflict', ErrorCategory.SEMANTIC, 'Asset source conflict', 'The asset source conflict condition is established by request when locator.source_id != settings.source_id or locator.format not in settings.formats.', 'stratbox.domains.rosstat.methods.publications'),

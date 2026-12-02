@@ -184,9 +184,9 @@ class ProcessingRoute:
 
 @dataclass(frozen=True, slots=True)
 class ProcessingDecision:
-    __semantic_schema__ = 2
+    __semantic_schema__ = 3
     __semantic_type_id__ = 'data.processing_decision'
-    key: SourceStateKey
+    key: object
     stage: str
     action: str
     reasons: tuple[str, ...]
@@ -212,7 +212,8 @@ class ProcessingDecision:
         if self.status not in {'fulfilled', 'needs_work', 'blocked', 'incomplete', 'conflict'}:
             raise StratboxValueError('processing.action_invalid')
         from stratbox.shared.data.state_evidence import AcceptedUseRef, ObjectRef
-        if (not isinstance(self.key, SourceStateKey) or self.stage not in STAGES
+        from stratbox.shared.data.product_lifecycle.processing import ProductProcessingKey
+        if (not isinstance(self.key, (SourceStateKey, ProductProcessingKey)) or self.stage not in STAGES
                 or self.accepted_use is not None and not isinstance(self.accepted_use, AcceptedUseRef)
                 or len(self.proof_refs) > 100 or any(not isinstance(value, ObjectRef) for value in self.proof_refs)
                 or self.action_id is not None and (not isinstance(self.action_id, str) or not self.action_id.startswith('command.'))
@@ -224,18 +225,20 @@ class ProcessingDecision:
 
 @dataclass(frozen=True, slots=True)
 class ProcessingAssessment:
+    __semantic_schema__ = 2
     __semantic_type_id__ = 'data.processing_assessment'
     goal_identity: str
     evaluation_time: datetime
     decisions: tuple[ProcessingDecision, ...]
-    checkpoint: StateProjectionCheckpoint
+    checkpoint: object
 
     def __post_init__(self):
         object.__setattr__(self, 'evaluation_time', utc_instant(self.evaluation_time))
         object.__setattr__(self, 'decisions', tuple(self.decisions))
+        from stratbox.shared.data.lifecycle import KnowledgeCut
         if (not isinstance(self.goal_identity, str) or not self.goal_identity or len(self.decisions) > 100
                 or any(not isinstance(value, ProcessingDecision) for value in self.decisions)
-                or not isinstance(self.checkpoint, StateProjectionCheckpoint)):
+                or not isinstance(self.checkpoint, (StateProjectionCheckpoint, KnowledgeCut))):
             raise StratboxValueError('processing.goal_invalid')
 
     @property

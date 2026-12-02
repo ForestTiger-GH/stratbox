@@ -34,7 +34,7 @@ def _repack(package):
 def test_v3_readonly_verifier_keeps_exact_package_and_declares_dependency_guarantee(tmp_path):
     with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files') as profile:
         empty = profile.export_recovery(tmp_path / 'self-contained')
-        assert empty['format'] == 'stratbox.recovery.v3'
+        assert empty['format'] == 'stratbox.recovery.v4'
         assert empty['guarantee'] == 'self-contained'
         with profile.box.invoke('command.artifact.commit', inputs={
                 'material': Material(b'exact immutable dependency', source_id='fixture'),

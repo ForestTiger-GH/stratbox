@@ -1,4 +1,4 @@
-"""operation.archive.publish: authored operation contract."""
+"""operation.archive.retain: authored operation contract."""
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model import Call, InputRef, MethodRef, OutputRef
@@ -8,7 +8,7 @@ from stratbox.actions.commands.archive.pack import DEFINITION as COMMAND_ARCHIVE
 from stratbox.actions.commands.artifact.commit import DEFINITION as COMMAND_ARTIFACT_COMMIT
 
 DEFINITION = op(
-    'operation.archive.publish',
+    'operation.archive.retain',
     {
         **{'members': P('materials', tuple), 'destination': P('destination')},
         'named_destination': P('destination', required=False),

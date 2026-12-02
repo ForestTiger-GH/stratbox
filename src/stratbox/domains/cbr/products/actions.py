@@ -225,8 +225,9 @@ def render(inputs, settings, context):
             tuple(row.get(column) for column in selected[0]) for row in selected))
         for ordinal, values in enumerate(content, 4):
             for column, value in enumerate(values, 1):
-                if isinstance(value, (tuple, list, dict)):
-                    value = json.dumps(value, ensure_ascii=False, default=str)
+                if isinstance(value, (tuple, list, Mapping)):
+                    value = json.dumps(value, ensure_ascii=False,
+                        default=lambda item: dict(item) if isinstance(item, Mapping) else str(item))
                 if view.settings.get("kind") in {"statistics", "offices"} and isinstance(value, Decimal):
                     value = str(value)
                 cell = sheet.cell(ordinal, column, value)

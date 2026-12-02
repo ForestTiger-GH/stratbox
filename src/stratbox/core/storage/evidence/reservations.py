@@ -22,6 +22,11 @@ class CapacityEnvelope:
     authority_rows: int = 0
     edges: int = 0
     basis_uses: int = 0
+    product_editions: int = 0
+    product_slots: int = 0
+    product_transitions: int = 0
+    product_delivery_intents: int = 0
+    product_delivery_outcomes: int = 0
     ledger_bytes: int = 0
     projection_records: int = 0
     projection_bytes: int = 0

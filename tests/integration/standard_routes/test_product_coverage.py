@@ -24,7 +24,7 @@ def test_partial_product_retention_requires_explicit_partial_acceptance(tmp_path
     with SQLiteSourceState(tmp_path / "state.sqlite") as state:
         providers = {"filestore": LocalFileStore(str(tmp_path / "objects")), "source_state": state}
         with StrategyBox(domains=DomainCatalog({}), journal=journal, providers=providers) as box:
-            result = box.invoke("operation.product.publish", inputs={"dataset": dataset, "destination": "products"},
+            result = box.invoke("operation.product.retain", inputs={"dataset": dataset, "destination": "products"},
                 parameters={"format": "csv"})
             assert result.outcome == "succeeded", result.diagnostics
             assert not result.output("product").assessment.complete

@@ -87,7 +87,7 @@ class StreamingOnlyStore(LocalFileStore):
             yield Bounded()
 
 
-def test_read_pack_commit_release_and_reconcile_remain_bounded(tmp_path):
+def test_read_pack_commit_materialize_and_reconcile_remain_bounded(tmp_path):
     # The payload exceeds the entire service's retained-RAM allowance.
     data = b"complete source\n" * 200000
     path = tmp_path / "original.bin"
@@ -104,16 +104,15 @@ def test_read_pack_commit_release_and_reconcile_remain_bounded(tmp_path):
         retained = box.invoke("command.artifact.commit", inputs={"material": archive, "destination": "objects"})
         reference = output(retained, "reference")
         assert reference.identity.size > len(data)
-        assembled = box.invoke("command.release.assemble", inputs={"members": (reference,)})
-        output(assembled, "manifest")
+        delivered = box.invoke("command.artifact.materialize", inputs={"material": reference,
+            "destination": "delivered.zip"})
+        assert output(delivered, "receipt").status == "confirmed"
+        assert ByteIdentity.of((tmp_path / "delivered.zip").read_bytes()) == reference.identity
         reconciled = box.invoke("command.artifact.reconcile", inputs={"effect": retained.output("receipt")})
         assert output(reconciled, "assessment").complete
         compact = replace(reference, lineage=(), source_uses=(), metadata={})
         inspected = box.invoke("command.archive.inspect", inputs={"material": compact})
         assert output(inspected, "inventory").parent_identity == reference.identity
-        forged = replace(reference, lineage=(*reference.lineage, "invented-derivation"))
-        rejected = box.invoke("command.release.assemble", inputs={"members": (forged,)})
-        assert rejected.outcome == "failed" and "release.logical_lineage_conflict" in rejected.diagnostic_codes
 
 
 def test_named_create_and_compare_replace_preserve_conflicting_destinations(tmp_path):
@@ -296,8 +295,16 @@ def test_retained_representation_preserves_partial_assessment_without_relabeling
                 with box.invoke("command.value.decode", inputs={"representation": alias}) as decoded:
                     restored = output(decoded, "value")
                     assert restored.assessment == partial
-                with box.invoke("command.release.assemble", inputs={"members": (alias,)}) as rejected:
-                    assert rejected.outcome == "failed" and "release.assessment_conflict" in rejected.diagnostic_codes
+                from stratbox.shared.data.expectations import MemberKey
+                from stratbox.shared.data.product_lifecycle import RepresentationProfile
+                profile = RepresentationProfile('partial.original', 'json', product.media_type,
+                    'command.artifact.commit', intended_use='originals')
+                # A physically identical caller alias has no accepted logical occurrence.
+                with box.invoke("command.product.bind", inputs={"content": alias,
+                        "representation": alias, "reference": alias,
+                        "key": MemberKey('product_content', 'partial', (('role', 'original'),)),
+                        "profile": profile}) as rejected:
+                    assert rejected.outcome == "failed" and "product.member_invalid" in rejected.diagnostic_codes
                 changed = replace(product, assessment=Assessment())
                 with box.invoke("command.artifact.commit", inputs={"material": changed, "destination": "objects"}) as reused:
                     assert output(reused, "reference") == reference

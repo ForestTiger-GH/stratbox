@@ -158,6 +158,10 @@ def make_context(coordinator, run, task, inputs):
     scope = EffectScope(scope_id,
         checkpoint, effect_admission, verify_providers, fact, failure, occurrence, retain, pin)
     effects = coordinator.effects
+    def product_requirements(requirements):
+        from stratbox.actions.catalog.product_contracts import resolve_product_requirements
+        return resolve_product_requirements(run.catalog_snapshot, requirements)
+
     ports = CommandPorts(binding=lambda: task.binding or run.binding, checkpoint=checkpoint, remaining=remaining,
         provider=provider, provider_binding=provider_binding, accepted_input=accepted_input,
         verify_source_use=lambda use, **options: verify_record(use, 'trusted_source_use_ids', 'source_use', **options),
@@ -173,7 +177,8 @@ def make_context(coordinator, run, task, inputs):
         lookup_effect=effects.lookup,
         reconcile_effect=lambda effect_id, lookup: effects.reconcile(effect_id, lookup, scope=scope),
         update_intent=lambda effect_id, intent: effects.update_intent(scope, effect_id, intent),
-        journal_members=journal_members, verify_journal_source=verify_journal_source)
+        journal_members=journal_members, verify_journal_source=verify_journal_source,
+        product_requirements=product_requirements)
     return CommandContext(run_id=run.run_id, task_id=task.spec.task_id, action_id=command.id,
         parameters=isolate(task.bound_parameters, max_bytes=coordinator.settings.max_retained_bytes),
         target=isolate(command.target if command.target is not None else run.plan.target, max_bytes=coordinator.settings.max_retained_bytes),

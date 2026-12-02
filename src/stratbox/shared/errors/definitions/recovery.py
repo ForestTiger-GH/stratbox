@@ -2,6 +2,12 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
+    ErrorDefinition('recovery.product_effect_conflict', ErrorCategory.STORAGE, 'Product effect recovery conflict',
+        'The recovered canonical publication proof conflicts with its exact durable effect identity, scope or outcome.',
+        'stratbox.core.recovery'),
+    ErrorDefinition('recovery.product_delivery_conflict', ErrorCategory.STORAGE, 'Product delivery recovery conflict',
+        'The recovered delivery intent or member proof conflicts with the exact recovered physical effects.',
+        'stratbox.core.recovery'),
     ErrorDefinition('recovery.effect_checkpoint_conflict', ErrorCategory.STORAGE, 'Effect checkpoint conflict', 'The exact receipt inventory, settlement reservations or namespace differs from its declared saved cut.', 'stratbox.core.recovery.owner_validation'),
     ErrorDefinition('recovery.guarantee_conflict', ErrorCategory.STORAGE, 'Recovery guarantee conflict', 'The declared package guarantee disagrees with its exact external dependency inventory.', 'stratbox.core.recovery.verification'),
     ErrorDefinition('recovery.journal_checkpoint_conflict', ErrorCategory.STORAGE, 'Ledger checkpoint conflict', 'The verified ledger snapshot differs from its declared stream, horizon, counters or limits.', 'stratbox.core.recovery.verification'),

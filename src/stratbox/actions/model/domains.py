@@ -258,8 +258,13 @@ class ProductSpec:
     settings: object = None
     semantics: object = None
     lifecycle: DataLifecycleSpec | None = field(default=None, kw_only=True)
+    product_contract: 'ProductContract' = field(kw_only=True)
 
     def __post_init__(self):
+        from stratbox.shared.data.product_lifecycle import ProductContract
+        if (not isinstance(self.product_contract, ProductContract)
+                or self.product_contract.product_id != self.id):
+            raise StratboxValueError('product.definition_contract_required')
         _commands(self)
         for name in ('inputs', 'settings', 'semantics'):
             object.__setattr__(self, name, freeze(getattr(self, name)))

@@ -12,7 +12,7 @@ from stratbox.actions.operations.series.extract_structured.dbf import DEFINITION
 from stratbox.actions.operations.timeseries.adjust import DEFINITION as _10
 from stratbox.actions.operations.calculation.apply_table import DEFINITION as _11
 from stratbox.actions.operations.constraints.restore import DEFINITION as _12
-from stratbox.actions.operations.product.publish import DEFINITION as _13
+from stratbox.actions.operations.product.retain import DEFINITION as _13
 from stratbox.actions.operations.release.publish import DEFINITION as _14
 from stratbox.actions.operations.series.acquire import DEFINITION as _15
 from stratbox.actions.operations.series.extract_any import DEFINITION as _16
@@ -28,10 +28,15 @@ from stratbox.actions.operations.calculate.ratio import DEFINITION as _25
 from stratbox.actions.operations.calculate.formula import DEFINITION as _26
 from stratbox.actions.operations.calculate.index import DEFINITION as _27
 from stratbox.actions.operations.calculate.flow import DEFINITION as _28
-from stratbox.actions.operations.archive.publish import DEFINITION as _29
+from stratbox.actions.operations.archive.retain import DEFINITION as _29
 from stratbox.actions.operations.dbf.export_csv import DEFINITION as _30
 from stratbox.actions.operations.observations.history import DEFINITION as _31
 
 from stratbox.actions.operations.processing.apply import DEFINITION as _32
 
-DEFINITIONS = (_0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, _31, _32,)
+from stratbox.actions.operations.product.build import DEFINITION as _33
+from stratbox.actions.operations.delivery.deliver import DEFINITION as _34
+
+from stratbox.actions.operations.product.member import DEFINITION as _35
+
+DEFINITIONS = (_0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, _31, _32, _33, _34, _35,)

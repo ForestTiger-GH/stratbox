@@ -89,6 +89,21 @@ def monthly(inputs, settings, context):
             for field in fields(layout)}}, (*dataset.lineage, dataset.identity), source_uses=selected.source_uses)}
 
 
+def render_monthly(inputs, settings, context):
+    """Render one logical monthly selection through its admitted profile."""
+    from stratbox.shared.data.configuration import parameter
+    format = parameter(context.parameters, settings, 'format', 'csv')
+    view = inputs['view']
+    if not isinstance(view, View) or view.settings.get('view_id') != 'rosstat.kep2.monthly':
+        raise StratboxValueError('rosstat.kep2.monthly_view_required')
+    if format == 'xlsx':
+        return render_monthly_workbook(inputs, settings, context)
+    if format == 'csv':
+        from stratbox.core.commands.products import product_render
+        return product_render(inputs, {'format': 'csv'}, context)
+    raise StratboxValueError('rosstat.kep2.format_unsupported')
+
+
 def render_monthly_workbook(inputs, settings, context):
     view = inputs["view"]
     if not isinstance(view, View) or view.settings.get("view_id") != "rosstat.kep2.monthly":

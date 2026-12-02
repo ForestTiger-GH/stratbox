@@ -64,6 +64,7 @@ class CommandPorts:
     update_intent: Callable
     journal_members: Callable
     verify_journal_source: Callable
+    product_requirements: Callable | None = None
 
 
 class CommandContext:
@@ -88,6 +89,12 @@ class CommandContext:
     def provider(self, role): return self._ports.provider(role)
     def provider_binding(self, role): return self._ports.provider_binding(role)
     def accepted_input(self, name): return self._ports.accepted_input(name)
+    def product_requirements(self, requirements):
+        """Resolve product obligations in this run's admitted catalog snapshot."""
+        if self._ports.product_requirements is None:
+            from stratbox.shared.errors import StratboxValueError
+            raise StratboxValueError('product.definition_unavailable')
+        return self._ports.product_requirements(requirements)
     def verify_source_use(self, use, *, accepted_use_ref=None, value_identity=None):
         return self._ports.verify_source_use(use, accepted_use_ref=accepted_use_ref, value_identity=value_identity)
     def verify_acquisition_evidence(self, evidence, *, accepted_use_ref=None, value_identity=None):

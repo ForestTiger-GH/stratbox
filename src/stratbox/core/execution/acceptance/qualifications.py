@@ -216,3 +216,6 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
             if use.kind != 'data' and use.relevant_scope == rule.scope:
                 receipts.append((use.subject_key, use.relevant_scope, rule.ref.identity))
     record['change_receipts'] = tuple(dict.fromkeys(receipts))
+    from stratbox.core.execution.acceptance.products import qualify_product_record
+    qualify_product_record(record, run=run, task=task, name=name, value=value,
+        inputs=inputs, prepare_value=prepare_value, lease_id=lease_id)

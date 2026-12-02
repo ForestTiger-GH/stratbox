@@ -140,6 +140,8 @@ class StrategyBox:
         self._closed = False
         self._lock = RLock()
         self.sources = SourceAPI(self)
+        from stratbox.sdk.products import ProductAPI
+        self.products = ProductAPI(self)
         from stratbox.sdk.state import EvidenceAPI, StateAPI
         self.evidence, self.state = EvidenceAPI(self), StateAPI(self)
 
@@ -425,6 +427,11 @@ class StrategyBox:
     def describe_lifecycle(self, value, *, offset=0, limit=100, max_bytes=65536):
         from stratbox.sdk.machine_lifecycle import lifecycle_view
         return lifecycle_view(value, offset=offset, limit=limit, max_bytes=max_bytes)
+
+    def describe_product(self, value, *, offset=0, limit=100, max_bytes=65536):
+        self._check_open()
+        from stratbox.sdk.machine_products import product_view
+        return product_view(value, offset=offset, limit=limit, max_bytes=max_bytes)
 
     def describe_error(self, code, *, snapshot=None):
         return self._select_snapshot(snapshot).errors.describe(code)

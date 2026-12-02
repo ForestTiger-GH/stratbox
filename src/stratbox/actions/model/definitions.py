@@ -34,7 +34,9 @@ class ActionDefinition:
 
     def __post_init__(self):
         producers = frozenset(self.qualification_producers)
-        if producers - {'expected_coverage', 'coverage_evaluated', 'artifact_representation', 'valid_observations'}:
+        if producers - {'expected_coverage', 'coverage_evaluated', 'artifact_representation', 'valid_observations',
+                'product_composition', 'product_publication_eligibility', 'product_content_suitability',
+                'product_member_binding', 'product_representation_binding'}:
             raise StratboxTypeError('qualification.producer_not_competent')
         object.__setattr__(self, 'qualification_producers', producers)
         if not self.id: raise StratboxValueError('definition.id_required')

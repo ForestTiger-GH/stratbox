@@ -24,6 +24,7 @@ _BLOCK = 65536
 _ENVELOPE = 64
 _DESCRIPTOR_LIMIT = 16384
 _ENCODING = 'canonical-json+zlib/1'
+_CODEC_ENCODING = 'catalog-codec+zlib/1'
 _EXTERNAL = (ImmutableMaterialRef, SnapshotRef)
 _FORBIDDEN = (RequestSpec, FetchEvidence, ReadEvidence)
 _UNSUPPORTED = frozenset({
@@ -41,8 +42,8 @@ def _limit(value):
     return value
 
 
-def _scan(value, maximum):
-    """Inspect only fixed semantic types and collect direct external refs."""
+def _scan(value, maximum, *, portable_only=True):
+    """Collect explicit dependencies; transport carriers remain session-local."""
     registry = standard_type_registry()
     dependencies, active, visited = {}, set(), set()
     nodes = 0
@@ -63,7 +64,7 @@ def _scan(value, maximum):
             raise CodecError('codec.cyclic_value')
         if (marker, direct) in visited:
             return True
-        if is_dataclass(item) and type(item) not in registry.by_class:
+        if portable_only and is_dataclass(item) and type(item) not in registry.by_class:
             return False
         if isinstance(item, _EXTERNAL) and direct:
             dependencies.setdefault(fingerprint(item), item)
@@ -98,27 +99,44 @@ def _fragments(tree):
 
 
 def prepare_payload(value, objects, *, max_value_bytes):
-    """Store a fixed-registry value within its decoded canonical byte limit.
+    """Store an admitted value within its decoded representation byte limit.
 
     Unsupported runtime values and nested transport carriers are session-only.
     Quota, integrity and structure failures propagate to the acceptance owner.
     The owner protects returned roots until its acceptance decision completes.
     """
     maximum = _limit(max_value_bytes)
-    try:
-        dependencies = _scan(value, objects.max_objects)
+    from stratbox.core.storage.evidence.value_codecs import EMPTY_PAYLOAD_CODECS
+    codecs=getattr(objects,'payload_codecs',EMPTY_PAYLOAD_CODECS)
+    codec=codecs.select(value)
+    if codec is not None:
+        dependencies=_scan(value,objects.max_objects,portable_only=False)
         if dependencies is None:
             return None
-        tree = canonical_tree(value)
-        validate_portable_tree(tree)
-    except StratboxError as error:
-        if error.code in _UNSUPPORTED:
-            return None
-        raise
+        encoded=codec.encoder(value,max_bytes=maximum)
+        if type(encoded) is not bytes or not 1<=len(encoded)<=maximum:
+            raise StratboxValueError('evidence.object_limit')
+        require=getattr(objects,'require_payload_codec',None)
+        if not callable(require):
+            raise StratboxValueError('evidence.payload_codec_unavailable')
+        require(codec.descriptor)
+        fragments=(encoded[offset:offset+_BLOCK] for offset in range(0,len(encoded),_BLOCK))
+    else:
+        try:
+            dependencies = _scan(value, objects.max_objects)
+            if dependencies is None:
+                return None
+            tree = canonical_tree(value)
+            validate_portable_tree(tree)
+        except StratboxError as error:
+            if error.code in _UNSUPPORTED:
+                return None
+            raise
+        fragments=_fragments(tree)
     chunk_size = min(_BLOCK, objects.max_object_bytes - _ENVELOPE)
     if chunk_size < 1:
         raise StratboxValueError('evidence.object_limit')
-    small, packed, chunks = bytearray(), bytearray(), []
+    small, packed, chunks = (None if codec is not None else bytearray()), bytearray(), []
     compressor, digest, size = zlib.compressobj(level=1), sha256(), 0
 
     def put_chunk(data):
@@ -135,7 +153,7 @@ def prepare_payload(value, objects, *, max_value_bytes):
             put_chunk(bytes(packed))
             packed.clear()
 
-    for block in _fragments(tree):
+    for block in fragments:
         size += len(block)
         if size > maximum:
             raise StratboxValueError('evidence.object_limit')
@@ -156,10 +174,11 @@ def prepare_payload(value, objects, *, max_value_bytes):
     fanout = max(2, min(128, (objects.max_object_bytes - 512) // 512))
     chunk_manifest = objects.manifest('value.chunks', chunks, chunk_size=fanout)
     dependency_manifest = objects.manifest('value.dependencies', dependencies, chunk_size=fanout)
-    return objects.put('value.manifest', {
-        'encoding':_ENCODING, 'size':size, 'digest':digest.hexdigest(),
-        'chunks':chunk_manifest, 'dependencies':dependency_manifest,
-    })
+    descriptor={'encoding':_ENCODING if codec is None else _CODEC_ENCODING,
+        'size':size,'digest':digest.hexdigest(),'chunks':chunk_manifest,'dependencies':dependency_manifest}
+    if codec is not None:
+        descriptor['codec']=codec.descriptor
+    return objects.put('value.manifest',descriptor)
 
 
 def _descriptor(ref, objects):
@@ -167,8 +186,10 @@ def _descriptor(ref, objects):
         raise StratboxValueError('evidence.manifest_invalid')
     value = objects.get(ref, max_bytes=_DESCRIPTOR_LIMIT)
     if (not isinstance(value, Mapping)
-            or set(value) != {'encoding', 'size', 'digest', 'chunks', 'dependencies'}
-            or value['encoding'] != _ENCODING or type(value['size']) is not int or value['size'] < 1
+            or set(value) not in ({'encoding','size','digest','chunks','dependencies'},
+                {'encoding','size','digest','chunks','dependencies','codec'})
+            or value['encoding'] != (_CODEC_ENCODING if 'codec' in value else _ENCODING)
+            or type(value['size']) is not int or value['size'] < 1
             or not isinstance(value['digest'], str) or re.fullmatch('[a-f0-9]{64}', value['digest']) is None
             or not isinstance(value['chunks'], ObjectRef) or value['chunks'].kind != 'value.chunks'
             or not isinstance(value['dependencies'], ObjectRef) or value['dependencies'].kind != 'value.dependencies'):
@@ -176,10 +197,20 @@ def _descriptor(ref, objects):
     return value
 
 
-def _restore(raw, objects):
+def _restore(raw, objects, codec=None):
     try:
-        value = restore_tree(json.loads(raw))
-        dependencies = _scan(value, objects.max_objects)
+        if codec is None:
+            value=restore_tree(json.loads(raw))
+        else:
+            from stratbox.core.storage.evidence.value_codecs import EMPTY_PAYLOAD_CODECS
+            codecs=getattr(objects,'payload_codecs',EMPTY_PAYLOAD_CODECS)
+            selected=codecs.resolve(codec)
+            if codec not in getattr(objects,'payload_codec_requirements',()):
+                raise StratboxValueError('evidence.payload_codec_conflict')
+            value=selected.decoder(bytes(raw),max_bytes=len(raw))
+            if codecs.select(value) is not selected:
+                raise StratboxValueError('evidence.payload_codec_conflict')
+        dependencies = _scan(value, objects.max_objects,portable_only=codec is None)
         if dependencies is None:
             raise StratboxValueError('evidence.object_corrupt')
         return value, dependencies
@@ -263,7 +294,7 @@ def _read_payload(ref, objects, *, max_bytes):
             raise StratboxValueError('evidence.object_corrupt')
     except zlib.error as error:
         raise StratboxValueError('evidence.object_corrupt') from error
-    value, actual_dependencies = _restore(raw, objects)
+    value, actual_dependencies = _restore(raw, objects,descriptor.get('codec'))
     declared = tuple(_dependencies(descriptor, objects, budget=manifest_budget))
     if tuple(map(fingerprint, actual_dependencies)) != tuple(map(fingerprint, declared)):
         raise StratboxValueError('evidence.object_corrupt')

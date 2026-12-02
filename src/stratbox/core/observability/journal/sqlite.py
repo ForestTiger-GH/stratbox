@@ -21,6 +21,7 @@ from stratbox.core.observability.journal.stream import _Retention, _record_bytes
 from stratbox.core.observability.journal.reservations import JournalReservations
 from stratbox.core.storage.evidence.ledger import Ledger
 from stratbox.core.storage.evidence.lifecycle import LifecycleJournal, basis_rows, prepare_basis
+from stratbox.core.storage.evidence.products import ProductJournal, PRODUCT_TABLES, PRODUCT_EVENTS
 from stratbox.core.storage.evidence.objects import ImmutableObjects, encode, decode, references, sync_directory
 from stratbox.core.storage.evidence.proofs import (
     AUTHORITY_FIELD, ProofPlanner, ProofReadCache, expand_record, proof_item)
@@ -55,7 +56,7 @@ def _bounded_items(values, maximum):
     return result
 
 
-class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
+class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJournal):
     """Single cooperating writer, durable CAS, one acceptance transaction.
 
     Journal pages are compact. Rich metadata is read explicitly through verified
@@ -67,12 +68,16 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                  max_payload_validation_bytes=4 * 1024**3,
                  max_accepted_uses=100000, max_acceptance_groups=100000, max_edges=1000000,
                  max_authority_rows=1000000, max_basis_uses=1000000, max_changes=100000, max_ledger_bytes=512 * 1024**2,
+                 max_product_editions=100000, max_product_slots=100000, max_product_transitions=1000000,
+                 max_product_delivery_intents=100000, max_product_delivery_outcomes=1000000,
                  settlement_reserve_records=0,
                  minimum_free_bytes=16 * 1024**2, _readonly=False, _immutable=False):
         for value in (capacity, max_record_bytes, max_bytes, max_object_bytes,
                       max_objects_bytes, max_objects, max_value_bytes, max_payload_validation_bytes,
                       max_accepted_uses, max_acceptance_groups,
-                      max_edges, max_authority_rows, max_basis_uses, max_changes, max_ledger_bytes):
+                      max_edges, max_authority_rows, max_basis_uses, max_changes, max_ledger_bytes,
+                      max_product_editions, max_product_slots, max_product_transitions,
+                      max_product_delivery_intents, max_product_delivery_outcomes):
             _integer(value, 'journal.invalid_limits', minimum=1)
         _integer(minimum_free_bytes, 'journal.invalid_limits')
         _integer(settlement_reserve_records, 'journal.invalid_limits')
@@ -84,6 +89,10 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
         self.max_acceptance_groups = max_acceptance_groups
         self.max_authority_rows = max_authority_rows
         self.max_basis_uses, self.max_changes = max_basis_uses, max_changes
+        self.max_product_editions, self.max_product_slots = max_product_editions, max_product_slots
+        self.max_product_transitions = max_product_transitions
+        self.max_product_delivery_intents = max_product_delivery_intents
+        self.max_product_delivery_outcomes = max_product_delivery_outcomes
         self.max_value_bytes = max_value_bytes
         self.max_payload_validation_bytes = max_payload_validation_bytes
         self.minimum_free_bytes = minimum_free_bytes
@@ -148,7 +157,8 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                 self._db.executemany('INSERT INTO ledger_meta VALUES(?,?)', (
                     ('stream_id', self.stream_id), ('tail', '0'), ('floor', '0'),
                     ('archived', '0'), ('generation', '0'), ('cursor_key', uuid4().hex),
-                    ('lifecycle_change_floor','0'),('lifecycle_change_count','0')))
+                    ('lifecycle_change_floor','0'),('lifecycle_change_count','0'),
+                    *((table + '_count','0') for table in PRODUCT_TABLES if table!='product_slots')))
         try:
             self._load_state()
             self._verify_continuity()
@@ -233,7 +243,8 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
         for table, maximum, held in (('accepted_uses', self.max_accepted_uses, reserved.accepted_uses),
                 ('acceptance_groups', self.max_acceptance_groups, reserved.acceptance_groups),
                 ('authority', self.max_authority_rows, reserved.authority_rows), ('edges', self.max_edges, reserved.edges),
-                ('basis_uses', self.max_basis_uses, reserved.basis_uses), ('change_observations', self.max_changes, 0)):
+                ('basis_uses', self.max_basis_uses, reserved.basis_uses), ('change_observations', self.max_changes, 0),
+                *((table,getattr(self,'max_'+table),getattr(reserved,table)) for table in PRODUCT_TABLES)):
             if self.ledger.usage(table)[0] + held > maximum:
                 raise StratboxRuntimeError('evidence.capacity_exhausted')
 
@@ -334,7 +345,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                physical_work_id=None, attempt_id=None, data=None, reservation_id=None):
         with self._lock, self._reservation_scope(reservation_id), self._object_allocation() as charge_objects:
             self._before_mutation()
-            if kind in {'acceptance.committed', 'output.reported', 'accepted.retired', 'output.accepted', 'lifecycle.change_observed'}:
+            if kind in {'acceptance.committed', 'output.reported', 'accepted.retired', 'output.accepted', 'lifecycle.change_observed', *PRODUCT_EVENTS}:
                 raise StratboxValueError('evidence.reserved_event')
             if kind == 'source.observed':
                 data = dict(data or {})
@@ -562,6 +573,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                     max_bytes=self.objects.max_object_bytes-record_ref.size)
                 refs.append(record_ref)
                 prepared.append((item, record_ref))
+            product_editions = self._prepare_product_editions(prepared)
             manifest = self.objects.manifest('acceptance.manifest', refs)
             context_ref = self.objects.put('commit.context', self._commit_context(**{key:value for key,value in expected.items() if key != 'records'}))
             digest = fingerprint((tuple(refs), context_ref))
@@ -581,6 +593,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                     if item.get('accepted_value_id') and not item.get('forwarded') for dep in item.get('dependency_uses', ())}),
                 basis_uses=sum(len(item.get('basis_uses', ())) for item, _ in prepared
                     if item.get('accepted_value_id') and not item.get('forwarded')),
+                product_editions=len(product_editions),
                 projection_records=delta['records'], projection_bytes=delta['bytes'])
             physical_before = self.ledger.physical_bytes()
             try:
@@ -621,6 +634,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                         if item.get('accepted_value_id') and not item.get('forwarded'):
                             self._validate_basis_dependencies(item)
                             self._db.executemany('INSERT INTO basis_uses VALUES(?,?,?,?,?,?,?,?,?)', basis_rows(item, fact.sequence))
+                    self._install_product_editions(product_editions,fact.sequence)
                     self._insert_fact(fact, raw)
                     self._remember_projection(fact, delta)
                     self._db.execute('INSERT INTO acceptance_groups VALUES(?,?,?,?,?,0)',
@@ -1131,6 +1145,8 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                 row = self._accepted_row(ref,allow_retired=True)
                 if row[5]:
                     continue
+                if self._product_retirement_protected(ref):
+                    raise StratboxValueError('evidence.retention_protected')
                 if (not self._consumers or min(self._consumers.values()) < row[3]
                         or decode(row[4]).digest in pinned):
                     raise StratboxValueError('evidence.retention_protected')
@@ -1305,6 +1321,8 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                 accepted_uses_total=accepted_total, accepted_uses_retired=accepted_total-accepted,
                 authority_rows=authority, basis_uses=self.ledger.usage('basis_uses')[0],
                 changes=self.ledger.usage('change_observations')[0], ledger_bytes=self.ledger.physical_bytes(),
+                **{table:self.ledger.usage(table)[0] for table in PRODUCT_TABLES},
+                **{'max_'+table:getattr(self,'max_'+table) for table in PRODUCT_TABLES},
                 acceptance_groups=groups, acceptance_groups_retired=retired_groups,
                 max_records=self.capacity, max_bytes=self.max_bytes, max_objects=self.objects.max_objects,
                 max_object_bytes=self.objects.max_object_bytes, max_objects_bytes=self.objects.max_bytes,
@@ -1324,6 +1342,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
             max_payload_validation_bytes=self.max_payload_validation_bytes,
             max_acceptance_groups=self.max_acceptance_groups,
             max_authority_rows=self.max_authority_rows, max_basis_uses=self.max_basis_uses, max_changes=self.max_changes, max_ledger_bytes=self.ledger.max_bytes,
+            **{'max_'+table:getattr(self,'max_'+table) for table in PRODUCT_TABLES},
             minimum_free_bytes=self.minimum_free_bytes, settlement_reserve_records=self.settlement_reserve_records))
         if self.directory is not None:
             result['directory'] = str(self.directory.resolve())
@@ -1417,6 +1436,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                     if dependency_row[3] >= sequence:
                         raise StratboxValueError('evidence.ledger_corrupt')
             self._validate_lifecycle_integrity()
+            self._validate_product_integrity()
             return {'stream_id':self.stream_id,'tail':self._tail,'verified_objects':len(closure),
                 'verified_payloads':len(payloads),'validated_payload_bytes':payload_bytes}
 
@@ -1496,7 +1516,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
             self.validate_integrity()
             if live._db.in_transaction:
                 raise StratboxValueError('evidence.query_invalid')
-            tables = ('accepted_uses', 'acceptance_groups', 'authority', 'edges', 'roots', 'facts', 'consumers', 'projection_charges', 'basis_uses', 'change_observations')
+            tables = ('accepted_uses', 'acceptance_groups', 'authority', 'edges', 'roots', 'facts', 'consumers', 'projection_charges', 'basis_uses', 'change_observations', *PRODUCT_TABLES)
             temporary = {table: 'recovery_suffix_' + table for table in tables}
             live._db.execute('BEGIN')
             try:
@@ -1517,7 +1537,10 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                     while page := rows.fetchmany(256):
                         self._db.executemany(statement, page)
                 for table, columns in (('accepted_uses', 'accepted_id'), ('acceptance_groups', 'commit_id'),
-                        ('facts', 'sequence'), ('consumers', 'name'), ('roots', 'owner_type,owner_id,digest')):
+                        ('facts', 'sequence'), ('consumers', 'name'), ('roots', 'owner_type,owner_id,digest'),
+                        ('product_editions','accepted_id'),('product_transitions','transition_id'),
+                        ('product_slots','slot_key'),('product_delivery_intents','delivery_id'),
+                        ('product_delivery_outcomes','delivery_id,identity')):
                     self._db.execute('CREATE UNIQUE INDEX temp.' + temporary[table] + '_identity ON ' +
                         temporary[table] + '(' + columns + ')')
                 for table, identity in (('accepted_uses', 'accepted_id'), ('acceptance_groups', 'commit_id')):
@@ -1529,6 +1552,17 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                             ' WHERE b.' + identity + ' IS NULL OR (' + conflict + ') OR a.retired>b.retired LIMIT 1').fetchone()
                             or self._db.execute('SELECT 1 FROM ' + name + ' b LEFT JOIN main.' + table + ' a ON a.' + identity + '=b.' + identity +
                                 ' WHERE b.retired NOT IN (0,1) OR (a.' + identity + ' IS NULL AND b.sequence<=?) LIMIT 1', (after,)).fetchone()):
+                        raise StratboxValueError('evidence.commit_conflict')
+                for table,keys in (('product_editions',('accepted_id',)),('product_transitions',('transition_id',)),
+                        ('product_delivery_intents',('delivery_id',)),('product_delivery_outcomes',('delivery_id','identity'))):
+                    name=temporary[table]
+                    columns=[row[1] for row in self._db.execute('PRAGMA main.table_info('+table+')')]
+                    match=' AND '.join('a."'+key+'"=b."'+key+'"' for key in keys)
+                    conflict=' OR '.join('a."'+column+'" IS NOT b."'+column+'"' for column in columns)
+                    if (self._db.execute('SELECT 1 FROM main.'+table+' a LEFT JOIN '+name+' b ON '+match+
+                            ' WHERE b."'+keys[0]+'" IS NULL OR ('+conflict+') LIMIT 1').fetchone()
+                            or self._db.execute('SELECT 1 FROM '+name+' b LEFT JOIN main.'+table+' a ON '+match+
+                                ' WHERE a."'+keys[0]+'" IS NULL AND b.sequence<=? LIMIT 1',(after,)).fetchone()):
                         raise StratboxValueError('evidence.commit_conflict')
                 if self._db.execute('''SELECT 1 FROM main.facts a LEFT JOIN recovery_suffix_facts b USING(sequence)
                         WHERE a.sequence>? AND a.sequence<=? AND
@@ -1551,6 +1585,9 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                 if (accepted_count > self.max_accepted_uses or group_count > self.max_acceptance_groups or edge_count > self.max_edges
                         or authority_count > self.max_authority_rows
                         or live._tail - self._floor > self.capacity or fact_bytes > self.max_bytes):
+                    raise StratboxRuntimeError('evidence.capacity_exhausted')
+                if any(self._db.execute('SELECT count(*) FROM '+temporary[table]).fetchone()[0]>
+                        getattr(self,'max_'+table) for table in PRODUCT_TABLES):
                     raise StratboxRuntimeError('evidence.capacity_exhausted')
                 refs = tuple(live.objects.closure(live._roots()))
                 additions = tuple(ref for ref in refs if ref.digest not in self.objects._sizes)
@@ -1580,6 +1617,13 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                         for table in ('authority', 'edges', 'basis_uses', 'change_observations'):
                             self._db.execute('DELETE FROM main.' + table)
                             self._db.execute('INSERT INTO main.' + table + ' SELECT * FROM ' + temporary[table])
+                        for table,keys in (('product_editions',('accepted_id',)),('product_transitions',('transition_id',)),
+                                ('product_delivery_intents',('delivery_id',)),('product_delivery_outcomes',('delivery_id','identity'))):
+                            match=' AND '.join('a."'+key+'"=b."'+key+'"' for key in keys)
+                            self._db.execute('INSERT INTO main.'+table+' SELECT b.* FROM '+temporary[table]+
+                                ' b WHERE NOT EXISTS(SELECT 1 FROM main.'+table+' a WHERE '+match+')')
+                        self._db.execute('DELETE FROM main.product_slots')
+                        self._db.execute('INSERT INTO main.product_slots SELECT * FROM recovery_suffix_product_slots')
                         self._db.execute("DELETE FROM roots WHERE owner_type<>'fact' OR CAST(owner_id AS INTEGER)>?", (after,))
                         self._db.execute('INSERT OR IGNORE INTO roots SELECT * FROM recovery_suffix_roots')
                         self._db.execute('INSERT INTO facts SELECT * FROM recovery_suffix_facts WHERE sequence>? ORDER BY sequence', (after,))
@@ -1590,7 +1634,8 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal):
                         self._db.execute("UPDATE ledger_meta SET value=? WHERE key='tail'", (str(live._tail),))
                         self._db.execute("UPDATE ledger_meta SET value=? WHERE key='archived'", (str(max(self._archived, live._archived)),))
                         self._db.execute("UPDATE ledger_meta SET value=? WHERE key='generation'", (str(live._generation),))
-                        for key in ('lifecycle_change_floor','lifecycle_change_count'):
+                        for key in ('lifecycle_change_floor','lifecycle_change_count',
+                                *(table+'_count' for table in PRODUCT_TABLES if table!='product_slots')):
                             value=live._db.execute('SELECT value FROM ledger_meta WHERE key=?',(key,)).fetchone()
                             if value is None:raise StratboxValueError('evidence.ledger_corrupt')
                             self._db.execute('UPDATE ledger_meta SET value=? WHERE key=?',(value[0],key))

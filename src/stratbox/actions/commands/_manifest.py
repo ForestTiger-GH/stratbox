@@ -70,4 +70,19 @@ from stratbox.actions.commands.notification.reconcile import DEFINITION as _67
 
 from stratbox.actions.commands.lifecycle.observe_change import DEFINITION as _68
 
-DEFINITIONS = (_0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, _31, _32, _33, _34, _35, _36, _37, _38, _39, _40, _41, _42, _43, _44, _45, _46, _47, _48, _49, _50, _51, _52, _53, _54, _55, _56, _57, _58, _59, _60, _61, _62, _63, _64, _65, _66, _67, _68,)
+from stratbox.actions.commands.product.qualify import DEFINITION as _69
+from stratbox.actions.commands.product.seal import DEFINITION as _70
+from stratbox.actions.commands.release.prepare import DEFINITION as _71
+from stratbox.actions.commands.release.replace import DEFINITION as _72
+from stratbox.actions.commands.release.withdraw import DEFINITION as _73
+from stratbox.actions.commands.release.reconcile import DEFINITION as _74
+from stratbox.actions.commands.delivery.prepare import DEFINITION as _75
+from stratbox.actions.commands.delivery.apply import DEFINITION as _76
+from stratbox.actions.commands.delivery.reconcile import DEFINITION as _77
+from stratbox.actions.commands.delivery.aggregate import DEFINITION as _78
+
+from stratbox.actions.commands.product.bind import DEFINITION as _79
+
+from stratbox.actions.commands.release.materialize_manifest import DEFINITION as _80
+
+DEFINITIONS = (_0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, _31, _32, _33, _34, _35, _36, _37, _38, _39, _40, _41, _42, _43, _44, _45, _46, _47, _48, _49, _50, _51, _52, _53, _54, _55, _56, _57, _58, _59, _60, _61, _62, _63, _64, _65, _66, _67, _68, _69, _70, _71, _72, _73, _74, _75, _76, _77, _78, _79, _80,)

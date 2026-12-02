@@ -7,6 +7,7 @@ import sqlite3
 
 from stratbox.core.storage.schema import validate_sqlite_schema, claim_sqlite_schema
 from stratbox.core.storage.evidence.lifecycle import SCHEMA as LIFECYCLE_SCHEMA
+from stratbox.core.storage.evidence.products import SCHEMA as PRODUCT_SCHEMA, PRODUCT_TABLES
 from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError
 
 SCHEMA = '''
@@ -72,10 +73,10 @@ class Ledger:
                 # all later canonical mutations, including a new empty owner.
                 self.db.execute('BEGIN IMMEDIATE')
                 claim_sqlite_schema(self.db, 'state_evidence')
-                for statement in (SCHEMA + LIFECYCLE_SCHEMA).split(';'):
+                for statement in (SCHEMA + LIFECYCLE_SCHEMA + PRODUCT_SCHEMA).split(';'):
                     if statement.strip():
                         self.db.execute(statement)
-                for table in ('facts', 'accepted_uses', 'acceptance_groups', 'authority', 'edges', 'basis_uses', 'change_observations'):
+                for table in ('facts', 'accepted_uses', 'acceptance_groups', 'authority', 'edges', 'basis_uses', 'change_observations', *PRODUCT_TABLES):
                     size = 'coalesce(sum(size),0)' if table == 'facts' else '0'
                     self.db.execute("INSERT OR IGNORE INTO ledger_usage SELECT ?,count(*)," + size + ' FROM ' + table, (table,))
                     added_size = 'new.size' if table == 'facts' else '0'
@@ -123,7 +124,7 @@ class Ledger:
         return row
 
     def validate_usage(self):
-        for table in ('facts', 'accepted_uses', 'acceptance_groups', 'authority', 'edges', 'basis_uses', 'change_observations'):
+        for table in ('facts', 'accepted_uses', 'acceptance_groups', 'authority', 'edges', 'basis_uses', 'change_observations', *PRODUCT_TABLES):
             size = 'coalesce(sum(size),0)' if table == 'facts' else '0'
             if self.usage(table) != self.db.execute('SELECT count(*),' + size + ' FROM ' + table).fetchone():
                 raise StratboxValueError('evidence.ledger_corrupt')

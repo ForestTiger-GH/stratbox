@@ -17,6 +17,8 @@ QUALIFICATION_KINDS = frozenset({
     'valid_observations', 'expected_coverage', 'coverage_evaluated', 'integrated_mapping',
     'semantic_comparability', 'calculation_applicability', 'historical_selection',
     'reference_competence', 'scientific_derivation', 'artifact_representation',
+    'product_member_binding', 'product_composition', 'product_content_suitability',
+    'product_representation_binding', 'product_publication_eligibility',
 })
 QUALIFICATION_OUTCOMES = frozenset({'pass', 'fail', 'conditional', 'unknown', 'conflicted'})
 

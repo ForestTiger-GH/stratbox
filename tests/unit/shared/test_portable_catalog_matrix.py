@@ -341,6 +341,10 @@ def lifecycle_fixtures(samples):
 SAMPLES = standard_fixtures()
 LIFECYCLE_SAMPLES = lifecycle_fixtures(SAMPLES)
 SAMPLES.update(LIFECYCLE_SAMPLES)
+from product_lifecycle_fixtures import product_lifecycle_fixtures
+PRODUCT_LIFECYCLE_SAMPLES = product_lifecycle_fixtures()
+SAMPLES.update(PRODUCT_LIFECYCLE_SAMPLES)
+LIFECYCLE_SAMPLES.update(PRODUCT_LIFECYCLE_SAMPLES)
 
 
 def test_fixture_matrix_exactly_matches_the_standard_portable_registry():

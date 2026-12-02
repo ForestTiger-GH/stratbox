@@ -157,6 +157,11 @@ METHODS_PRODUCTS_RENDER_MONTHLY_WORKBOOK = (
     ErrorRef('rosstat.kep2.workbook_settings_invalid'),
 )
 
+METHODS_PRODUCTS_RENDER_MONTHLY = (
+    *METHODS_PRODUCTS_RENDER_MONTHLY_WORKBOOK,
+    ErrorRef('rosstat.kep2.format_unsupported'),
+)
+
 METHODS_PUBLICATIONS_ASSESS = (
     ErrorRef('codec.cyclic_value'),
     ErrorRef('codec.invalid_limits'),

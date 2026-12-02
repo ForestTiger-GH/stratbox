@@ -1,0 +1,149 @@
+"""Semantic identity, independent membership and exact authority boundaries."""
+from dataclasses import replace
+from datetime import timedelta
+
+import pytest
+
+from product_lifecycle_fixtures import NOW, product_lifecycle_fixtures
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.portable import restore_tree
+from stratbox.shared.data.expectations import evaluate_coverage
+from stratbox.shared.data.product_lifecycle import (
+    ArtifactBinding, ProductCandidate, ProductManifest, ProductPublicationIntent,
+    ProductPublicationReceipt, ProductSlotKey, PublicationToken, product_lifecycle_types,
+)
+from stratbox.shared.data.state_evidence import AcceptedUseRef
+from stratbox.shared.errors import StratboxValueError
+
+SAMPLES = product_lifecycle_fixtures()
+
+
+def sample(name):
+    return next(value for value in SAMPLES.values() if type(value).__name__ == name)
+
+
+def test_every_product_portable_type_has_a_nonempty_authored_witness():
+    assert {type(value) for value in SAMPLES.values()} == set(product_lifecycle_types())
+    for value in SAMPLES.values():
+        assert canonical_tree(restore_tree(canonical_tree(value))) == canonical_tree(value)
+
+
+def test_slot_normalization_ignores_evaluation_cut_and_uses_semantic_axes():
+    scope = sample('ProductScope')
+    later = replace(scope, evaluated_at=NOW + timedelta(days=1),
+        knowledge_cut=replace(scope.knowledge_cut, sequence=scope.knowledge_cut.sequence + 1))
+    assert scope.slot == later.slot
+    assert scope.identity != later.identity
+    left = ProductSlotKey('fixture', (('region', 'RU'), ('measure', 'stock')))
+    right = ProductSlotKey('fixture', (('measure', 'stock'), ('region', 'RU')))
+    assert left == right and left.identity == right.identity
+    assert replace(left, logical_period_key='next').identity != left.identity
+    with pytest.raises(StratboxValueError, match='scope_invalid'):
+        ProductSlotKey('fixture', (('region', 'RU'), ('region', 'US')))
+
+
+def test_requirements_are_independent_of_actual_members_and_missing_is_visible():
+    manifest = sample('ProductManifest')
+    comparison = evaluate_coverage(manifest.requirements.expectation, (), phase='composed', observation_closed=True)
+    missing = replace(manifest, members=(), coverage=comparison)
+    assert missing.coverage.status == 'partial'
+    assert missing.requirements == manifest.requirements
+    assert missing.coverage.counts.missing == 1
+    with pytest.raises(StratboxValueError, match='manifest_invalid'):
+        replace(manifest, members=())
+
+
+def test_duplicate_member_does_not_disappear_when_candidate_is_sealed():
+    manifest = sample('ProductManifest')
+    members = manifest.members * 2
+    coverage = evaluate_coverage(manifest.requirements.expectation, (member.key for member in members),
+        phase='composed', observation_closed=True)
+    candidate = ProductCandidate(replace(manifest, members=members, coverage=coverage))
+    assert candidate.coverage.status == 'conflicted'
+    assert len(candidate.manifest.members) == 2
+
+
+def test_open_observation_never_becomes_known_partial_or_complete():
+    manifest = sample('ProductManifest')
+    coverage = evaluate_coverage(manifest.requirements.expectation, (), phase='composed')
+    candidate = ProductCandidate(replace(manifest, members=(), coverage=coverage), observation_closed=False)
+    assert candidate.coverage.status == 'unknown'
+    assert candidate.coverage.counts.not_observed == 1
+    with pytest.raises(StratboxValueError, match='candidate_invalid'):
+        replace(candidate, observation_closed=True)
+
+
+def test_physical_dedup_never_replaces_logical_accepted_occurrence():
+    original = sample('ArtifactBinding')
+    new_use = replace(original.representation, accepted_value_id='new-logical-representation')
+    reused = replace(original, representation=new_use)
+    assert reused.reference == original.reference
+    assert reused.retention_effect_id == original.retention_effect_id
+    assert reused.identity != original.identity
+    member = sample('ProductMemberBinding')
+    with pytest.raises(StratboxValueError, match='member_invalid'):
+        replace(member, artifact=reused)
+    assert replace(member, artifact=reused, representation=new_use).identity != member.identity
+
+
+def test_physical_binding_rejects_receipt_and_bytes_substitution():
+    binding = sample('ArtifactBinding')
+    with pytest.raises(StratboxValueError, match='artifact_binding_invalid'):
+        replace(binding, retention_effect_id='foreign-effect')
+    with pytest.raises(StratboxValueError, match='artifact_binding_invalid'):
+        replace(binding, byte_identity=type(binding.byte_identity).of(b'other'))
+
+
+def test_assessment_is_exact_and_unknown_cannot_seal_edition():
+    assessment, edition = sample('ProductAssessment'), sample('ProductEdition')
+    other = replace(assessment.candidate, accepted_value_id='same-bytes-other-occurrence')
+    with pytest.raises(StratboxValueError, match='assessment_invalid'):
+        replace(assessment, candidate=other)
+    unknown = replace(assessment, outcome='unknown', claims=(), complete=False)
+    with pytest.raises(StratboxValueError, match='edition_invalid'):
+        replace(edition, qualification=unknown)
+    with pytest.raises(StratboxValueError, match='assessment_invalid'):
+        replace(assessment, complete=False)
+
+
+def test_transition_identity_binds_payload_and_full_generation_token():
+    intent = sample('ProductPublicationIntent')
+    changed = replace(intent, reason='A different reason.')
+    assert intent.transition_id == changed.transition_id and intent.identity != changed.identity
+    current = sample('PublicationToken')
+    later = replace(current, generation=3, last_transition_id='later')
+    assert current.current == later.current and current.identity != later.identity
+    with pytest.raises(StratboxValueError, match='token_invalid'):
+        replace(current, generation=0)
+
+
+def test_historical_withdrawal_preserves_another_current_edition():
+    token = sample('PublicationToken')
+    historical = AcceptedUseRef(token.stream_id, 'old-edition', 'old-identity')
+    intent = ProductPublicationIntent('withdraw-old', 'withdraw', token.slot, token, historical,
+        'Historical source correction.', NOW)
+    current = replace(token, generation=token.generation + 1, last_transition_id=intent.transition_id)
+    receipt = ProductPublicationReceipt(intent.identity, intent.transition_id, 'withdraw', token,
+        current, historical, 25, 'confirmed')
+    assert receipt.current.current == token.current
+    with pytest.raises(StratboxValueError, match='receipt_invalid'):
+        replace(receipt, current=replace(current, current=None))
+
+
+def test_delivery_defaults_to_current_and_cannot_silently_drop_members():
+    intent = sample('DeliveryIntent')
+    assert intent.purpose == 'current'
+    with pytest.raises(StratboxValueError, match='delivery_invalid'):
+        replace(intent, expected=None)
+    with pytest.raises(StratboxValueError, match='delivery_invalid'):
+        replace(intent, members=())
+    assert replace(intent, purpose='historical', expected=None).edition == intent.edition
+
+
+def test_withdrawn_or_incomplete_is_never_an_ordinary_usable_product():
+    assessment = sample('ProductUseAssessment')
+    with pytest.raises(StratboxValueError, match='query_invalid'):
+        replace(assessment, publication_status='withdrawn')
+    incomplete = replace(assessment.currentness, status='unknown', complete=False)
+    with pytest.raises(StratboxValueError, match='query_invalid'):
+        replace(assessment, currentness=incomplete)

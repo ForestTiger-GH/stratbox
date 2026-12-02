@@ -135,6 +135,7 @@ def standard_type_registry():
     from stratbox.shared.data.publications import PublicationObservation
     from stratbox.shared.data.lifecycle import QualificationPage
     from stratbox.shared.data.qualifications import qualification_types
+    from stratbox.shared.data.product_lifecycle import product_lifecycle_types
     from stratbox.shared.data.processing.basis import basis_types
     from stratbox.shared.data.processing.contracts import ProcessingRoute
     from stratbox.shared.data.expectations import MemberKey, AlternativeGroup, ExpectationSet, CoverageCounts, CoverageEvaluation
@@ -142,7 +143,7 @@ def standard_type_registry():
     from stratbox.shared.data.lifecycle import (KnowledgeCut, BasisQuery, BasisUseRecord, BasisPage,
         ChangeObservation, ChangeQuery, ChangeRecord, ChangePage, CurrentnessRequest,
         CurrentnessAssessment, ImpactRequest, ImpactMember, ImpactAssessment)
-    lifecycle_types = (*qualification_types(), *basis_types(), ProcessingRoute,
+    lifecycle_types = (*qualification_types(), *basis_types(), *product_lifecycle_types(), ProcessingRoute,
         RevisionChronology, RevisionRule, PublicationObservation, QualificationPage,
         MemberKey, AlternativeGroup, ExpectationSet, CoverageCounts, CoverageEvaluation,
         CalendarSegment, CalendarException, CalendarRule, ExpectedIssue, CalendarExpectation,

@@ -68,7 +68,7 @@ def export_recovery_package(session, destination, *, timeout=60, limits=None, re
                 raise StratboxValueError('recovery.owner_changed_during_export')
             count, total, index = _index_files(temporary, limits)
             from stratbox import __version__
-            manifest = {'format': 'stratbox.recovery.v3', 'core_version': __version__,
+            manifest = {'format': 'stratbox.recovery.v4', 'core_version': __version__,
                 'created_at': datetime.now(timezone.utc).isoformat(), 'profile': 'local_single_coordinator',
                 'owners': owners, 'files': count, 'bytes': total, 'index_sha256': index.sha256,
                 'index_bytes': index.size, 'dependencies': dependencies, 'dependency_bytes': dependency_bytes,
