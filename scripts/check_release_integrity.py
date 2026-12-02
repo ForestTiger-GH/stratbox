@@ -21,6 +21,53 @@ RETIRED = (
     'src/stratbox/domains/cbr/calculations/catalog.py',
     'src/stratbox/domains/cbr/products/specifications.py',
 )
+RETIRED_MODULES = (
+    'stratbox.domains.cbr._error_contracts',
+    'stratbox.domains.cbr._model_error_definitions',
+    'stratbox.domains.cbr._publication_error_definitions',
+    'stratbox.domains.cbr._sors_error_definitions',
+    'stratbox.domains.cbr.calculations.catalog',
+    'stratbox.domains.cbr.calculations.sors.catalog',
+    'stratbox.domains.cbr.methods.actions',
+    'stratbox.domains.cbr.methods.actions.escrow',
+    'stratbox.domains.cbr.methods.actions.forms',
+    'stratbox.domains.cbr.methods.actions.industries',
+    'stratbox.domains.cbr.methods.actions.network',
+    'stratbox.domains.cbr.methods.actions.observations',
+    'stratbox.domains.cbr.methods.actions.publications',
+    'stratbox.domains.cbr.methods.actions.serialization',
+    'stratbox.domains.cbr.methods.actions.statistics',
+    'stratbox.domains.cbr.methods.actions.workbook_comparison',
+    'stratbox.domains.cbr.products.actions',
+    'stratbox.domains.cbr.products.industry',
+    'stratbox.domains.cbr.products.specifications',
+    'stratbox.domains.fns._error_contracts',
+    'stratbox.domains.fns.calculations.rules',
+    'stratbox.domains.fns.common.lifecycle',
+    'stratbox.domains.fns.methods.legal_entities',
+    'stratbox.domains.fns.methods.legal_numbers',
+    'stratbox.domains.fns.methods.legal_rows',
+    'stratbox.domains.fns.methods.sme',
+    'stratbox.domains.fns.products.specifications',
+    'stratbox.domains.frank_rg._error_contracts',
+    'stratbox.domains.frank_rg.common.lifecycle',
+    'stratbox.domains.minfin._error_contracts',
+    'stratbox.domains.minfin.common.lifecycle',
+    'stratbox.domains.minfin.methods.budget',
+    'stratbox.domains.minfin.methods.calculations',
+    'stratbox.domains.minfin.methods.cards',
+    'stratbox.domains.minfin.methods.documents',
+    'stratbox.domains.minfin.products.specifications',
+    'stratbox.domains.rosstat._error_contracts',
+    'stratbox.domains.rosstat.common.lifecycle',
+    'stratbox.domains.rosstat.methods.documents',
+    'stratbox.domains.rosstat.methods.editions',
+    'stratbox.domains.rosstat.methods.kep2',
+    'stratbox.domains.rosstat.methods.links',
+    'stratbox.domains.rosstat.methods.materials',
+    'stratbox.domains.rosstat.methods.products',
+    'stratbox.domains.rosstat.methods.types',
+)
 REQUIRED = (
     'README.md', 'pyproject.toml', 'src/stratbox/py.typed',
     'src/stratbox/actions/model/domains.py',
@@ -32,6 +79,18 @@ REQUIRED = (
     'src/stratbox/sdk/client.py',
 )
 COMPONENT_COUNTERS = {'schema_version', 'profile_version', 'method_version', 'rules_version', 'definition_revision', 'contract_version'}
+
+
+def retired_module_references(tree):
+    """Reject live locator and owner metadata naming explicitly retired modules."""
+    found = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Constant) or not isinstance(node.value, str):
+            continue
+        module = node.value.split(':', 1)[0]
+        if any(module == retired or module.startswith(retired + '.') for retired in RETIRED_MODULES):
+            found.append((node.lineno, node.value))
+    return tuple(sorted(found))
 
 
 def main() -> int:
@@ -50,6 +109,8 @@ def main() -> int:
         except SyntaxError as error:
             errors.append(f'{path.relative_to(ROOT)}: {error}')
             continue
+        errors.extend(f'Retired module reference: {path.relative_to(ROOT)}:{line}: {value}'
+            for line, value in retired_module_references(tree))
         for node in ast.walk(tree):
             if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id in COMPONENT_COUNTERS:
                 errors.append(f'{path.relative_to(ROOT)}:{node.lineno}: component counter {node.target.id}')

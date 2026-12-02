@@ -605,7 +605,8 @@ def _summary(samples):
             continue
         same_fixture = {value.get('value_identity') for value in (*target, *baseline)}
         comparable = (len(same_fixture) == 1 and None not in same_fixture
-            and all(value['outcome'] == 'passed' for value in (*target, *baseline)))
+            and all(value['outcome'] == 'passed' and value.get('process_returncode') == 0
+                for value in (*target, *baseline)))
         comparison = {'case': name, 'scientific_fixture_identity_equal': len(same_fixture) == 1,
             'same_successful_outcome': comparable, 'relative_timing_comparable': comparable}
         if comparable:
@@ -673,13 +674,15 @@ def orchestrate(args):
                         'variant': variant, 'outcome': 'process_failed', 'process_returncode': completed.returncode,
                         'elapsed_wall_ms': (perf_counter() - started) * 1000, 'log_path': str(log_path)}
                     _write(sample_path, sample)
-                sample.update(sample_role=role, sample_index=index, raw_path=str(sample_path))
+                sample.update(sample_role=role, sample_index=index, raw_path=str(sample_path),
+                    process_returncode=completed.returncode)
                 samples.append(sample)
                 print(json.dumps({'case': case.name, 'variant': variant, 'role': role,
                     'outcome': sample['outcome'], 'elapsed_wall_ms': sample.get('elapsed_wall_ms')}), flush=True)
     summary, comparisons = _summary(samples)
-    target_passed = all(sample['outcome'] == 'passed' if sample['variant'] == 'target'
-        else sample['outcome'] in {'passed', 'refused'} for sample in samples)
+    target_passed = all(sample.get('process_returncode') == 0 and
+        (sample['outcome'] == 'passed' if sample['variant'] == 'target'
+         else sample['outcome'] in {'passed', 'refused'}) for sample in samples)
     frozen = all(sample.get('executable_tree_sha256') == manifest['variants'][sample['variant']]['executable_tree_sha256']
         for sample in samples)
     target_passed = target_passed and frozen

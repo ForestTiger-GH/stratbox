@@ -1,4 +1,5 @@
 """Architecture acceptance is independent of the existence of old declarations."""
+import ast
 from dataclasses import fields, is_dataclass
 from importlib import import_module
 import json
@@ -75,3 +76,30 @@ def test_no_component_release_counters_in_authored_public_models():
     banned = {'revision','version','schema_version','profile_version','method_version','rules_version'}
     for cls in (DomainSpec,SeriesSpec,CommandSpec,CommandDefinition):
         assert not {field.name for field in fields(cls)} & banned
+
+
+@pytest.mark.parametrize('expression', (
+    "ErrorDefinition('example.failure', category, 'Title', 'Description', 'stratbox.domains.cbr.methods.actions.workbook_comparison')",
+    "ErrorDefinition(code='example.failure', owner='stratbox.domains.cbr.products.industry')",
+    "MethodRef('stratbox.domains.fns.methods.sme:interpret_counters')",
+))
+def test_retired_locator_guard_includes_error_owners_and_method_references(expression):
+    from scripts.check_release_integrity import retired_module_references
+    findings = retired_module_references(ast.parse(expression))
+    assert len(findings) == 1 and findings[0][0] == 1
+
+
+def test_retired_locator_guard_matches_module_boundaries_and_accepts_current_owners():
+    from scripts.check_release_integrity import retired_module_references
+    current = """ErrorDefinition(owner='stratbox.domains.cbr.methods.comparison.workbooks')
+ErrorDefinition(owner='stratbox.domains.cbr.methods.views.industries')
+MethodRef('stratbox.domains.cbr.calculations.catalogue:example')
+ErrorDefinition(owner='stratbox.shared.source')
+"""
+    assert retired_module_references(ast.parse(current)) == ()
+
+
+def test_current_source_metadata_contains_no_retired_owners_or_locators():
+    from scripts.check_release_integrity import retired_module_references
+    for path in PACKAGE.rglob('*.py'):
+        assert retired_module_references(ast.parse(path.read_text(encoding='utf-8'))) == (), str(path.relative_to(ROOT))
