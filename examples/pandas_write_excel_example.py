@@ -1,12 +1,7 @@
-"""
-Пример: запись Excel через классический pandas.
+"""Write a small workbook through the optional dataframe backend.
 
-Назначение:
-- использовать вне контура, локально
-- показать "базовый" способ записи без stratbox-инфраструктуры
-
-Запуск:
-  python scripts/pandas_write_excel_example.py --out "data/output.xlsx"
+Run: python examples/pandas_write_excel_example.py --out data/output.xlsx
+This comparison example performs a technical write without library acceptance.
 """
 
 from __future__ import annotations

@@ -1,11 +1,14 @@
 # Bank of Russia source methods
 
-[Publication methods](publications/) interpret publisher links and issue evidence.
-[Table methods](tables/) supply source geometry and scientific interpretation.
-[Alignment methods](alignment/) apply explicit identity and geography mappings.
+[Publications](publications/) owns requests, discovery, selection and source
+assessment. [Materials](materials/) attributes originals and adapts territorial
+documents. [Tables](tables/) extracts source geometry;
+[interpretation](interpretation/) assigns published measures, units and periods.
 
-The [action methods](actions/) connect those scientific mechanisms to standard
-named input/output contracts. Their specifications are selected by the
-[domain catalog](../domain.py); physical decoding and execution remain common.
+[Validation](validation/) checks source-local observations and
+[alignment](alignment/) applies explicit identity mappings. [Views](views/) and
+[rendering](rendering/) prepare and encode selected product content.
+[Comparison](comparison/) compares physical workbook evidence.
 
-See [the source processing route](../../../../../docs/current-how/cbr-data-pipeline.md).
+The [domain catalog](../domain.py) binds these methods to standard named
+input/output contracts. Physical decoding and execution use common providers.

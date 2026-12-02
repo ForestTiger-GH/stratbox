@@ -14,7 +14,7 @@ from stratbox.core.commands import decoding as technical_decoding
 from stratbox.core.commands import publications as technical_publications
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
 from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.domains.cbr.methods.actions.workbook_comparison import compare_workbooks, validate_workbook
+from stratbox.domains.cbr.methods.comparison.workbooks import compare_workbooks, validate_workbook
 from stratbox.shared.data.materials.carriers import Material
 
 SERIES="cbr.monetary_statistics.monetary_agg"

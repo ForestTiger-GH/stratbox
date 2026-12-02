@@ -245,7 +245,7 @@ def lifecycle_fixtures(samples):
     from stratbox.shared.data.qualifications import (
         ScopeRef, RuleRef, RuleDefinition, QualificationSubject, QualificationClaim,
         QualificationRequirement, QualificationFinding, QualificationAssessment,
-        OperandSemantics,
+        OperandSemantics, OperandRole, RatioSignature,
     )
     from stratbox.shared.data.processing.basis import BasisKey, BasisUse, BasisManifest
     from stratbox.shared.data.processing.contracts import ProcessingRoute
@@ -319,6 +319,9 @@ def lifecycle_fixtures(samples):
     values = (
         scope, rule_ref, rule, subject, claim, requirement, finding, assessment,
         operand, basis_key, use, manifest, route, first, alternative, expectation,
+        OperandRole('balance', 'stock', 'RUB'),
+        RatioSignature('fixture.balance_per_subject', OperandRole('balance', 'stock', 'RUB'),
+            OperandRole('subjects', 'count', 'person'), 'RUB/person'),
         coverage.counts, coverage, segment, exception, calendar,
         calendar_expectation.issues[0], calendar_expectation, cut,
         BasisQuery(subject_key=basis_key, scope=scope, cut=cut), basis_record, basis_page,

@@ -47,7 +47,7 @@ def _case(domain):
             (BUDGET_ROWS[1].code,BUDGET_ROWS[1].label,'120','135'),
             (BUDGET_ROWS[2].code,BUDGET_ROWS[2].label,'-20','-25')))
         return source, 'operation.series.extract_workbook', Material(data, source_id=source), {}, 'fiscal-42'
-    from stratbox.domains.frank_rg.methods.tables import TableRules, CellRule
+    from stratbox.domains.frank_rg.common.layouts import TableRules, CellRule
     source = 'frg.express.issuance'
     data = _book((('Subject','Amount'),('Fixture bank','10.1234567890123456789012345')), sheet='Supplied fixture')
     rules = TableRules(source, (CellRule('Supplied fixture',2,2,'fixture.amount','fixture-bank',

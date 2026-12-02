@@ -223,6 +223,15 @@ def _assess(method, operands, *, scope, numeric_only, permitted_assumptions, sam
                     add('period', 'fail', 'accumulation_window_mismatch')
         if method == 'flow' and any(item.quantity_kind != 'flow' or item.basis not in {'ytd', 'cumulative'} for item in operands):
             add('quantity_kind', 'fail', 'cumulative_flow_required')
+        if method == 'flow' and all(item.period is not None for item in operands):
+            periods = [item.period for item in operands]
+            if any(item.kind != 'interval' for item in periods):
+                add('period', 'fail', 'cumulative_interval_required')
+            elif len({item.start for item in periods}) != 1:
+                add('period', 'fail', 'accumulation_start_mismatch')
+            elif any(operand.basis == 'ytd' and period.start != date(period.end.year, 1, 1)
+                     for operand, period in zip(operands, periods)):
+                add('period', 'fail', 'accumulation_start_mismatch')
         if method == 'index' and any(item.quantity_kind != 'index' for item in operands):
             add('quantity_kind', 'fail', 'index_required')
         if method == 'aggregate':

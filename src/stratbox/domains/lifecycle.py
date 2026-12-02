@@ -1,4 +1,4 @@
-"""Attach authored lifecycle meaning to the sole immutable domain catalog.
+"""Build authored records and mechanically assemble their semantic rules.
 
 Profiles describe competence, never observations or accepted qualifications.
 Each method declaration has its own identity and scope in the selected snapshot.
@@ -6,13 +6,15 @@ Each method declaration has its own identity and scope in the selected snapshot.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from collections.abc import Mapping
 
-from stratbox.actions.model.domains import DataLifecycleSpec, PublicationSpec
+from stratbox.actions.model.domains import (
+    DataLifecycleSpec, PublicationSpec, CalculationSpec, ProductSpec,
+)
 from stratbox.actions.model.immutable import fingerprint
 from stratbox.shared.data.history.policy import RevisionRule
 from stratbox.shared.data.qualifications import RuleDefinition, RuleRef, ScopeRef
 from stratbox.shared.time.calendars import CalendarRule
+from stratbox.shared.errors import StratboxValueError, StratboxTypeError
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,6 +28,7 @@ class SourceProfile:
     calendar: CalendarRule | None = None
     status: str = 'partial_scope'
     expected_scope: str = 'observed_only'
+    revision: RevisionRule | None = None
 
 
 _RULE_KINDS = {
@@ -60,84 +63,130 @@ _ENTRANCES = {
 }
 
 
-def _commands(record, profile, rules):
+def _commands(record, declaration_identity):
     commands = {}
     refs = []
     for action_id, spec in record.commands.items():
         kind = _RULE_KINDS.get(action_id)
         if kind is None:
             commands[action_id] = spec
+            refs.extend(spec.semantic_rules)
             continue
         rule_id = record.id + '.' + action_id.removeprefix('command.')
-        identity = fingerprint((record.id, action_id, spec.method, spec.settings, profile))
+        identity = _rule_identity(record.id, action_id, spec, declaration_identity)
         ref = RuleRef(rule_id, identity)
-        rules[rule_id] = RuleDefinition(ref, kind, ScopeRef('source', record.id),
-            (spec.method.locator,), ('value.canonical', 'value.manifest'))
         refs.append(ref)
         commands[action_id] = replace(spec, semantic_rules=(ref,))
     return commands, tuple(refs)
 
 
-def _source(record, profile, rules):
-    commands, refs = _commands(record, profile, rules)
+def _rule_identity(record_id, action_id, spec, declaration_identity):
+    return fingerprint((record_id, action_id, spec.method, spec.settings,
+        spec.applicability, spec.parameters, declaration_identity))
+
+
+def _declaration_identity(record, lifecycle):
+    return fingerprint((lifecycle.declaration_identity, getattr(record, 'semantics', None),
+        getattr(record, 'inputs', None), getattr(record, 'settings', None)))
+
+
+def author_source(record, profile):
+    """Complete one declaration using explicit facts supplied by its owner.
+
+    Calendar and revision unknowns are explicit competence limits. This helper
+    never chooses economic meaning by interpreting a record identifier.
+    """
+    if not isinstance(profile, SourceProfile):
+        raise StratboxTypeError('domain.invalid_lifecycle')
     calendar = profile.calendar or CalendarRule(record.id + '.calendar', record.id,
         status='observed_only')
-    revision = RevisionRule(record.id + '.revision', record.id, scope='asset',
+    revision = profile.revision or RevisionRule(record.id + '.revision', record.id, scope='asset',
         ordering='unknown', status='unknown')
     lifecycle = DataLifecycleSpec(record.id, 'source', profile.status, profile.measurement,
         profile.expected_scope, profile.scientific_scope, profile.limitations,
         calendar=calendar, revision=revision, expected_members=profile.expected_members,
-        qualification_rules=refs, reference_dependencies=profile.references,
-        retained_entrances=tuple(sorted({_ENTRANCES[key] for key in commands if key in _ENTRANCES})),
+        reference_dependencies=profile.references,
+        retained_entrances=tuple(sorted({_ENTRANCES[key] for key in record.commands if key in _ENTRANCES})),
         quantity_kinds=profile.quantities)
-    return replace(record, commands=commands, lifecycle=lifecycle)
+    commands, refs = _commands(record, _declaration_identity(record, lifecycle))
+    return replace(record, commands=commands, lifecycle=replace(lifecycle, qualification_rules=refs))
 
 
-def _consumer(record, responsibility, rules):
-    semantics = getattr(record, 'semantics', None)
-    profile = (record.id, semantics, record.settings, record.inputs)
-    commands, refs = _commands(record, profile, rules)
-    limitations = (
-        'Exact accepted operands, method scope, units, periods and perimeter are required for use.',
-        'A declaration does not establish input completeness or scientific validity.',
-    )
+def _author_consumer(record, responsibility, *, scientific_scope, limitations, status, mode):
     if responsibility == 'product':
-        scope = 'Representations of explicitly qualified selected input; display does not establish source truth.'
         measurement = 'inherited_from_exact_operands'
     else:
-        scope = 'Declared numerical purpose with operand-specific applicability and retained assumptions.'
         measurement = 'declared_calculation_and_exact_operands'
-        if isinstance(semantics, Mapping) and semantics.get('readiness') == 'requires_publisher_financial_model':
-            scope = 'Published fields are preserved; an independently reviewed financial model is required.'
-    lifecycle = DataLifecycleSpec(record.id, responsibility, 'partial_scope', measurement,
-        'not_applicable', scope, limitations, qualification_rules=refs,
-        retained_entrances=tuple(sorted({_ENTRANCES[key] for key in commands if key in _ENTRANCES})))
-    return replace(record, commands=commands, lifecycle=lifecycle)
+    lifecycle = DataLifecycleSpec(record.id, responsibility, status, measurement,
+        'not_applicable', scientific_scope, tuple(limitations),
+        retained_entrances=tuple(sorted({_ENTRANCES[key] for key in record.commands if key in _ENTRANCES})),
+        applicability_mode=mode)
+    commands, refs = _commands(record, _declaration_identity(record, lifecycle))
+    return replace(record, commands=commands, lifecycle=replace(lifecycle, qualification_rules=refs))
 
 
-def qualify_catalog(domain, source_profile):
-    """Construct the domain's single records without importing scientific parsers."""
+def author_calculation(record, *, scientific_scope, limitations, status='partial_scope', mode='unqualified'):
+    """Declare a calculation's actual mode without granting operand authority."""
+    if not isinstance(record, CalculationSpec) or mode == 'not_applicable':
+        raise StratboxTypeError('domain.invalid_lifecycle')
+    return _author_consumer(record, 'calculation', scientific_scope=scientific_scope,
+        limitations=limitations, status=status, mode=mode)
+
+
+def author_product(record, *, scientific_scope, limitations, status='partial_scope'):
+    """Declare representation competence separately from source qualification."""
+    if not isinstance(record, ProductSpec):
+        raise StratboxTypeError('domain.invalid_lifecycle')
+    return _author_consumer(record, 'product', scientific_scope=scientific_scope,
+        limitations=limitations, status=status, mode='not_applicable')
+
+
+def assemble_domain(domain):
+    """Collect authored rule references; never repair or enrich declarations."""
     rules = dict(domain.rules)
-    common = dict(domain.common)
-    publications = common.get('publications')
-    if publications is not None:
-        common['publications'] = {
-            key: _source(value, source_profile(value), rules) for key, value in publications.items()
-        }
-    series = {}
-    for key, value in domain.series.items():
-        # A series and its feed refer to one definition in this snapshot. The
-        # nested reference must not retain an unqualified copy of the feed.
-        publication = common.get('publications', {}).get(getattr(value.publication, 'id', None))
-        if publication is not None:
-            value = replace(value, publication=publication)
-        elif isinstance(value.publication, PublicationSpec):
-            publication = _source(value.publication, source_profile(value), rules)
-            value = replace(value, publication=publication)
-        series[key] = _source(value, source_profile(value), rules)
-    calculations = {key: _consumer(value, 'calculation', rules) for key, value in domain.calculations.items()}
-    products = {key: _consumer(value, 'product', rules) for key, value in domain.products.items()}
-    return replace(domain, series=series, common=common, calculations=calculations, products=products, rules=rules)
+    publications = domain.common.get('publications', {})
+    records = (*publications.values(), *domain.series.values(),
+        *domain.calculations.values(), *domain.products.values())
+    seen = {}
+    for record in records:
+        if record.lifecycle is None:
+            raise StratboxValueError('domain.invalid_lifecycle')
+        publication = getattr(record, 'publication', None)
+        if isinstance(publication, PublicationSpec):
+            canonical = publications.get(publication.id)
+            if canonical is not None and publication != canonical:
+                raise StratboxValueError('domain.lifecycle_rule_scope')
+            if publication.lifecycle is None:
+                raise StratboxValueError('domain.invalid_lifecycle')
+            seen[(type(publication), publication.id)] = publication
+        key = (type(record), record.id)
+        previous = seen.get(key)
+        if previous is not None and previous != record:
+            raise StratboxValueError('domain.record_identity')
+        seen[key] = record
+    for record in seen.values():
+        refs = set()
+        for action_id, spec in record.commands.items():
+            kind = _RULE_KINDS.get(action_id)
+            for ref in spec.semantic_rules:
+                refs.add(ref)
+                if kind is None:
+                    if ref.rule_id not in rules:
+                        raise StratboxValueError('domain.lifecycle_rule_scope')
+                    continue
+                if (ref.rule_id != record.id + '.' + action_id.removeprefix('command.')
+                        or ref.identity != _rule_identity(record.id, action_id, spec,
+                            _declaration_identity(record, record.lifecycle))):
+                    raise StratboxValueError('domain.lifecycle_rule_scope')
+                definition = RuleDefinition(ref, kind, ScopeRef('source', record.id),
+                    (spec.method.locator,), ('value.canonical', 'value.manifest'))
+                existing = rules.get(ref.rule_id)
+                if existing is not None and existing != definition:
+                    raise StratboxValueError('domain.lifecycle_rule_scope')
+                rules[ref.rule_id] = definition
+        if set(record.lifecycle.qualification_rules) != refs:
+            raise StratboxValueError('domain.lifecycle_rule_scope')
+    return replace(domain, rules=rules)
 
 
 def lifecycle_rows(domain):
@@ -154,6 +203,7 @@ def lifecycle_rows(domain):
                 'calendar_status': lifecycle.calendar.status if lifecycle.calendar else 'not_applicable',
                 'revision_ordering': lifecycle.revision.ordering if lifecycle.revision else 'not_applicable',
                 'scientific_scope': lifecycle.scientific_scope, 'limitations': lifecycle.limitations,
+                'applicability_mode': lifecycle.applicability_mode,
                 'methods': tuple((action, spec.method.locator,
                     tuple(ref.rule_id for ref in spec.semantic_rules)) for action, spec in record.commands.items())})
     return tuple(rows)
@@ -167,6 +217,18 @@ def certify_observed_rows(dataset, settings, context, *, producer):
     """
     from stratbox.shared.data.assessment import Assessment
     from stratbox.shared.data.history import make_validation_certificate
+    if dataset.history_membership is not None:
+        # A local check of the displayed view cannot replace the exact member
+        # certificates referenced by its historical candidates. Preserve those
+        # witnesses unchanged; validation acceptance independently verifies
+        # every inherited certificate against the exact admitted input uses.
+        verify = getattr(context, 'verify_validation_certificate', None)
+        if callable(verify):
+            from stratbox.shared.data.history import verify_history_certificates
+            from stratbox.shared.errors import StratboxValueError
+            if not verify_history_certificates(dataset, verify):
+                raise StratboxValueError('validation.history_evidence_unverified')
+        return dataset
     if not dataset.rows:
         return dataset
     material_identities = tuple(dict.fromkeys(use.coordinate.material_identity

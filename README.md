@@ -53,6 +53,8 @@ Managed publication is an explicit additional request.
 - [Selective processing, retained state and a finite collector](docs/current-how/selective-processing-and-restart.md)
 - [Persistent operation, readiness and verified recovery](docs/current-how/persistent-operating-profile.md)
 - [Static domain catalogs and scientific coverage](docs/current-how/independent-domain-data-routes.md)
+- [Authored definitions and scoped readiness](docs/current-how/domain-definitions-and-readiness.md)
+- [Notebook task routes and retained inputs](docs/current-how/notebook-task-routes.md)
 - [Installation and local verification](docs/how/install-and-run-core.md)
 - [Maintained analytical knowledge](docs/README.md)
 

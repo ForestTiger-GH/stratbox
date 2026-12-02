@@ -105,22 +105,25 @@ def test_delivered_filename_identity_does_not_grant_business_layout_support():
 
 
 def test_semantic_rule_identity_changes_with_actual_method_settings():
-    from stratbox.domains.lifecycle import qualify_catalog
-    from stratbox.domains.fns.common.lifecycle import source_profile
+    from stratbox.domains.lifecycle import SourceProfile, author_source
     domain = load_domains(('fns',)).domains['fns']
     source = domain.series['fns.sme']
     name = 'command.table.extract'
     spec = source.commands[name]
     changed = replace(source, commands={**source.commands, name: replace(spec, settings={'changed': True})})
-    rebuilt = qualify_catalog(replace(domain, series={**domain.series, source.id: changed}), source_profile)
-    assert rebuilt.series[source.id].commands[name].semantic_rules != spec.semantic_rules
-    assert rebuilt.series['fns.1yur'].commands['command.table.extract'].semantic_rules == domain.series['fns.1yur'].commands['command.table.extract'].semantic_rules
+    lifecycle = source.lifecycle
+    profile = SourceProfile(lifecycle.measurement, lifecycle.scientific_scope, lifecycle.limitations,
+        lifecycle.quantity_kinds, lifecycle.expected_members, lifecycle.reference_dependencies,
+        lifecycle.calendar, lifecycle.status, lifecycle.expected_scope, lifecycle.revision)
+    rebuilt = author_source(changed, profile)
+    assert rebuilt.commands[name].semantic_rules != spec.semantic_rules
+    assert author_source(source, profile) == source
 
 
 def test_alignment_records_only_the_reference_edition_actually_used():
     from types import SimpleNamespace
     from stratbox.domains.cbr.common.contracts import MappingRules, SubjectBinding
-    from stratbox.domains.cbr.methods.actions.observations import align
+    from stratbox.domains.cbr.methods.alignment.observations import align
     from stratbox.shared.data.assessment import Assessment
     from stratbox.shared.data.datasets.models import SourceDataset
     source_id = 'cbr.example'

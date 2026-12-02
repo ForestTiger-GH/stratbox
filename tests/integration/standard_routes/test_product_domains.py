@@ -99,12 +99,15 @@ def test_all_baseline_products_have_real_managed_entrances_with_explicit_limits(
         members = form_members(box, product_id, requirements, profile, contents)
         if product_id in AUTHORED_PROOF_LIMITS:
             assert requirements.limits.max_proof_bytes == AUTHORED_PROOF_LIMITS[product_id]
-            default_limit = replace(requirements, limits=replace(requirements.limits,
-                max_proof_bytes=4 * 1024**2))
-            _, limited = qualify(box, default_limit, members)
+            # Leave room for canonical headers, then exhaust the content-proof
+            # budget independently of compact encoding and physical read sharing.
+            insufficient_limit = replace(requirements, limits=replace(requirements.limits,
+                max_proof_bytes=256 * 1024))
+            _, limited = qualify(box, insufficient_limit, members)
             limited_assessment = limited.output('assessment')
             assert limited_assessment.outcome == 'unknown' and not limited_assessment.complete
-            assert any(finding.code == 'evidence.page_limit' for finding in limited_assessment.findings)
+            assert any(finding.code in {'evidence.page_limit', 'evidence.object_limit'}
+                for finding in limited_assessment.findings)
             assert not box.products.editions().records
         assembled, assessed = qualify(box, requirements, members)
         assessment = assessed.output('assessment')
@@ -113,6 +116,8 @@ def test_all_baseline_products_have_real_managed_entrances_with_explicit_limits(
         assert assessment.outcome == expected, (baseline_id, assessment.findings,
             tuple((role, result.output('dataset').assessment) for role, result in contents.items()))
         if expected == 'pass':
+            assert assessment.complete
+            assert not any(finding.code == 'evidence.page_limit' for finding in assessment.findings)
             sealed = box.invoke('command.product.seal', inputs={
                 'candidate': box.evidence.bind(assembled.accepted_use('candidate')),
                 'assessment': box.evidence.bind(assessed.accepted_use('assessment'))})

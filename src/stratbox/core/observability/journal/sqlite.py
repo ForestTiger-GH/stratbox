@@ -111,6 +111,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
         self._source_state, self._projection_binding_status = None, 'unavailable'
         self._lock, self._writer, self._closed, self._readonly = RLock(), None, False, _readonly
         self._pins, self._prepared = {}, {}
+        self._shared_payload_feature = False
         self._gc_state = None
         if self.directory is not None:
             if _readonly:
@@ -744,11 +745,31 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
             raise StratboxValueError('evidence.accepted_use_missing')
         return row
 
-    def accepted_record(self, ref, *, max_bytes=None):
+    def accepted_record(self, ref, *, max_bytes=None, proof_fields=None):
+        """Resolve one exact occurrence and only explicitly requested proofs.
+
+        Omitted proof fields are not negative evidence. Consumers needing a
+        qualification use its canonical query rather than unrelated metadata.
+        """
         with self._lock:
             row = self._accepted_row(ref)
             record_ref = decode(row[4])
-            return {**self._record_body(record_ref, max_bytes=max_bytes), 'record_ref': record_ref}
+            if proof_fields is None:
+                record = self._record_body(record_ref, max_bytes=max_bytes)
+            else:
+                from stratbox.core.storage.evidence.proofs import PROOF_FIELDS
+                if (not isinstance(proof_fields, tuple)
+                        or any(not isinstance(name, str) or name not in PROOF_FIELDS for name in proof_fields)
+                        or len(proof_fields) != len(set(proof_fields))):
+                    raise StratboxValueError('evidence.query_invalid')
+                maximum = self.objects.max_object_bytes if max_bytes is None else max_bytes
+                _integer(maximum, 'journal.invalid_limits', minimum=1)
+                compact = self._public_record(self.objects.get(record_ref, max_bytes=maximum))
+                selected = {name: proof for name, proof in compact.get('proof_refs', {}).items()
+                    if name in proof_fields}
+                record = expand_record({**compact, 'proof_refs': selected}, self.objects,
+                    max_bytes=maximum - record_ref.size)
+            return {**record, 'record_ref': record_ref}
 
     def accepted_summary(self, ref, *, max_bytes=1024**2):
         """Read the compact occurrence and proof references without expanding them."""
@@ -1009,18 +1030,24 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
             self._load_state()
             return self.checkpoint()
 
-    def prepare_value(self, value, *, lease_id):
+    def prepare_value(self, value, *, lease_id, shared_ref=None):
         """Stage an admitted payload under a finite preparation root lease."""
         from stratbox.core.storage.evidence.payloads import prepare_payload
         if not isinstance(lease_id, str) or not 0 < len(lease_id) <= 1024:
             raise StratboxValueError('evidence.query_invalid')
         with self._lock:
             self._before_mutation()
+            if shared_ref is not None and not self._shared_payload_feature:
+                if self.directory is not None:
+                    from stratbox.core.storage.schema import require_directory_feature
+                    require_directory_feature(self.directory, 'journal', 'disjoint-mapping/1')
+                self._shared_payload_feature = True
             if lease_id not in self._prepared and len(self._prepared) >= 1000:
                 raise StratboxRuntimeError('evidence.capacity_exhausted')
             active = lease_id if lease_id in self._work_reservations.entries else None
             with self._reservation_scope(active), self._object_allocation():
-                ref = prepare_payload(value, self.objects, max_value_bytes=self.max_value_bytes)
+                ref = prepare_payload(value, self.objects, max_value_bytes=self.max_value_bytes,
+                    shared_ref=shared_ref)
             if ref is None:
                 return None
             roots = self._prepared.get(lease_id, set())
@@ -1513,6 +1540,11 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
                     raise StratboxValueError('journal.checkpoint_size_limit')
             try:
                 ensure_directory_schema(destination,'journal')
+                source_features = (json.loads((self.directory/'schema.json').read_bytes()).get('features', ())
+                    if self.directory is not None else ())
+                if self._shared_payload_feature or 'disjoint-mapping/1' in source_features:
+                    from stratbox.core.storage.schema import require_directory_feature
+                    require_directory_feature(destination, 'journal', 'disjoint-mapping/1')
                 identity = destination/'stream-id'
                 identity.write_text(self.stream_id)
                 codec_files=[]

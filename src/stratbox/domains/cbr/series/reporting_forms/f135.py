@@ -1,0 +1,75 @@
+"""cbr.reporting_forms.f135 source definition and explicit competence scope."""
+from stratbox.domains.cbr.errors.bindings.reporting_forms import METHODS_TABLES_REPORTING_FORMS_EXTRACTION_EXTRACT, METHODS_INTERPRETATION_REPORTING_FORMS_INTERPRET
+from stratbox.domains.cbr.errors.bindings.statistics import METHODS_ALIGNMENT_OBSERVATIONS_ALIGN, METHODS_VALIDATION_OBSERVATIONS_VALIDATE, CODECS_DECODE, CODECS_ENCODE
+from stratbox.domains.cbr.errors.bindings.publications import METHODS_PUBLICATIONS_ASSESSMENT_ASSESS, METHODS_MATERIALS_IDENTIFICATION_IDENTIFY, METHODS_PUBLICATIONS_REQUESTS_PREPARE_REQUEST, METHODS_PUBLICATIONS_DISCOVERY_SCAN, METHODS_PUBLICATIONS_SELECTION_SELECT
+from stratbox.actions.model.parameter_profiles import parameter_contracts
+from types import MappingProxyType
+from stratbox.actions.model.domains import SeriesSpec, CommandSpec, Applicability
+from stratbox.actions.model.methods import MethodRef
+from stratbox.domains.cbr.common.contracts import Publication, Semantics, SourceRequirement, MappingRules
+from stratbox.domains.cbr.common.publications import FORMS_INDEX
+from stratbox.domains.lifecycle import SourceProfile, author_source
+from ._common import FAMILY_ID
+from stratbox.domains.cbr.common.reporting_forms import F135_TABLE
+
+F135_PUBLICATION = Publication(
+    'cbr.reporting_forms.f135', FAMILY_ID, 'Credit institution reporting form 135',
+    'dated', ('rar', 'zip', 'dbf'), 'index', FORMS_INDEX, '135-(?P<date>\\d{8})\\.(?:rar|zip)',
+    archive_mode="dbf_collection",
+    feed_id="cbr.reporting_forms.publications", feed_asset_id="form-0409135",
+)
+
+F135 = author_source(SeriesSpec(
+    id=F135_PUBLICATION.series_id,
+    publication=F135_PUBLICATION,
+    semantics=Semantics('reporting_period', ('report_date', 'credit_institution', 'form', 'record', 'field'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
+    commands=MappingProxyType({
+        "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.codecs:encode"), direct_errors=CODECS_ENCODE),
+        "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.codecs:decode"), direct_errors=CODECS_DECODE),
+        "command.request.prepare": CommandSpec(
+            MethodRef("stratbox.domains.cbr.methods.publications.requests:prepare_request"),
+            F135_PUBLICATION, Applicability(source_ids=frozenset({F135_PUBLICATION.series_id})),
+         direct_errors=METHODS_PUBLICATIONS_REQUESTS_PREPARE_REQUEST),
+        "command.publication.scan": CommandSpec(
+            MethodRef("stratbox.domains.cbr.methods.publications.discovery:scan"),
+            F135_PUBLICATION, Applicability(source_ids=frozenset({F135_PUBLICATION.series_id})),
+         parameters=parameter_contracts(('max_links',)), direct_errors=METHODS_PUBLICATIONS_DISCOVERY_SCAN),
+        "command.issue.select": CommandSpec(
+            MethodRef("stratbox.domains.cbr.methods.publications.selection:select"),
+            F135_PUBLICATION, Applicability(source_ids=frozenset({F135_PUBLICATION.series_id})),
+         direct_errors=METHODS_PUBLICATIONS_SELECTION_SELECT),
+        "command.source.assess": CommandSpec(
+            MethodRef("stratbox.domains.cbr.methods.publications.assessment:assess"),
+            F135_PUBLICATION, Applicability(source_ids=frozenset({F135_PUBLICATION.series_id})),
+         parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESSMENT_ASSESS),
+        "command.material.identify": CommandSpec(
+            MethodRef("stratbox.domains.cbr.methods.materials.identification:identify"),
+            SourceRequirement(F135_PUBLICATION.series_id, F135_PUBLICATION.formats, issue_required=F135_PUBLICATION.issue_model == 'dated', feed_id=F135_PUBLICATION.feed_id, feed_asset_id=F135_PUBLICATION.feed_asset_id, locator=F135_PUBLICATION.locator, filename_pattern=F135_PUBLICATION.filename_pattern, publication_kind=F135_PUBLICATION.kind), Applicability(source_ids=frozenset({F135_PUBLICATION.series_id})),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_MATERIALS_IDENTIFICATION_IDENTIFY),
+        "command.observations.validate": CommandSpec(
+            MethodRef("stratbox.domains.cbr.methods.validation.observations:validate"),
+            SourceRequirement(F135_PUBLICATION.series_id, F135_PUBLICATION.formats, issue_required=F135_PUBLICATION.issue_model == 'dated', feed_id=F135_PUBLICATION.feed_id, feed_asset_id=F135_PUBLICATION.feed_asset_id, locator=F135_PUBLICATION.locator, filename_pattern=F135_PUBLICATION.filename_pattern, publication_kind=F135_PUBLICATION.kind), Applicability(source_ids=frozenset({F135_PUBLICATION.series_id})),
+         direct_errors=METHODS_VALIDATION_OBSERVATIONS_VALIDATE),
+        "command.observations.align": CommandSpec(
+            MethodRef("stratbox.domains.cbr.methods.alignment.observations:align"),
+            MappingRules(F135_PUBLICATION.series_id), Applicability(source_ids=frozenset({F135_PUBLICATION.series_id})),
+         direct_errors=METHODS_ALIGNMENT_OBSERVATIONS_ALIGN),
+        "command.table.extract": CommandSpec(
+            MethodRef("stratbox.domains.cbr.methods.tables.reporting_forms.extraction:extract"),
+            F135_TABLE, Applicability(source_ids=frozenset({F135_PUBLICATION.series_id})),
+         parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_TABLES_REPORTING_FORMS_EXTRACTION_EXTRACT),
+        "command.table.interpret": CommandSpec(
+            MethodRef("stratbox.domains.cbr.methods.interpretation.reporting_forms:interpret"),
+            F135_TABLE, Applicability(source_ids=frozenset({F135_PUBLICATION.series_id})),
+         parameters=parameter_contracts(('issue_id', 'period', 'scale', 'unit')), direct_errors=METHODS_INTERPRETATION_REPORTING_FORMS_INTERPRET),
+    }),
+), SourceProfile(
+    measurement='published_stock_at_reporting_date',
+    scientific_scope='Declared DBF geometry and published fields for form 135; per-bank membership is separately qualified.',
+    limitations=('Public issue absence requires independent closed membership and a current complete observation.', 'No publication due window or authoritative revision ordering is declared for this source.', 'Current reference contents do not prove historical subject or classification membership.', 'Ratio definitions and consolidated bank-group perimeters require exact compatible rule scope.'),
+    quantities=('ratio',),
+    expected_members=('form-0409135',),
+    references=('banks',),
+    status='partial_scope',
+    expected_scope='observed_only',
+ ))

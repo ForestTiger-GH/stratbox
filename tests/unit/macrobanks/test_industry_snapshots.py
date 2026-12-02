@@ -9,7 +9,7 @@ from openpyxl import load_workbook
 from stratbox.sdk import StrategyBox
 from stratbox.actions.model.targets import SeriesTarget, CalculationTarget, ProductTarget
 from stratbox.shared.data.materials.carriers import Material
-from stratbox.domains.cbr.methods.actions.serialization import encode, decode
+from stratbox.domains.cbr.codecs import encode, decode
 from stratbox.domains.cbr.methods.tables.corporate_lending.observations import validate_source_dataset
 from test_industry_source_uses import checked, publication
 from test_cbr_industries_0104a_issuance import _book as issuance_workbook

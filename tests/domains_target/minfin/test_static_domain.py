@@ -14,8 +14,16 @@ from stratbox.domains.minfin.domain import DOMAIN
 from stratbox.domains.minfin.common.numbers import numeric_value
 from stratbox.domains.minfin.common.periods import normalize_period
 from stratbox.domains.minfin.common.semantics import DocumentField, DocumentRules, RowRule
-from stratbox.domains.minfin.methods import budget, documents, publications
-from stratbox.domains.minfin.calculations.fund import FUND_LIQUID_ASSETS
+from stratbox.domains.minfin.methods.alignment.budget import align as _budget_align
+from stratbox.domains.minfin.methods.tables.budget import extract as _budget_extract
+from stratbox.domains.minfin.methods.interpretation.budget import interpret as _budget_interpret
+from stratbox.domains.minfin.methods.validation.budget import validate as _budget_validate
+from stratbox.domains.minfin.methods.tables.documents import extract as _documents_extract
+from stratbox.domains.minfin.methods.interpretation.documents import interpret as _documents_interpret
+from stratbox.domains.minfin.methods.publications.requests import prepare_request as _publications_prepare_request
+from stratbox.domains.minfin.methods.publications.discovery import scan as _publications_scan
+from stratbox.domains.minfin.methods.publications.selection import select as _publications_select
+from stratbox.domains.minfin.calculations.fund.definition_liquid_assets import FUND_LIQUID_ASSETS
 from stratbox.shared.data.materials.carriers import Material
 
 
@@ -42,8 +50,8 @@ def budget_dataset(*, values=("110", "135", "-25")):
     settings = DOMAIN.series[material.source_id].commands["command.table.extract"].settings
     physical = workbook_decode({"material": material}, None, context())["physical"]
     physical = replace(physical, material=material)
-    tables = budget.extract({"physical": physical}, settings, context())["tables"]
-    return budget.interpret({"tables": tables}, settings, context())["dataset"], settings
+    tables = _budget_extract({"physical": physical}, settings, context())["tables"]
+    return _budget_interpret({"tables": tables}, settings, context())["dataset"], settings
 
 
 def test_all_thirteen_records_are_explicit_immutable_and_lazy_methods_resolve():
@@ -79,20 +87,20 @@ def test_budget_ytd_intervals_exact_values_and_source_coordinates():
     assert first["scale"] == Decimal("1e9") and first["unit"] == "RUB"
     assert first["value"] == Decimal("100.0000")
     assert "row=2&column=3" in first["evidence_ref"]
-    validated = budget.validate({"dataset": dataset}, settings, context())["dataset"]
+    validated = _budget_validate({"dataset": dataset}, settings, context())["dataset"]
     assert validated.rows == dataset.rows and validated.validation_certificates
-    aligned = budget.align({"dataset": dataset}, settings, context())["dataset"]
+    aligned = _budget_align({"dataset": dataset}, settings, context())["dataset"]
     assert aligned.rows == dataset.rows
 
 
 def test_inconsistent_budget_balance_and_wrong_units_are_rejected():
     dataset, settings = budget_dataset(values=("110", "135", "999"))
     with pytest.raises(ValueError, match="balance_inconsistent"):
-        budget.validate({"dataset": dataset}, settings, context())
+        _budget_validate({"dataset": dataset}, settings, context())
     dataset, settings = budget_dataset()
     wrong = replace(dataset, rows=({**dataset.rows[0], "unit": "USD"}, *dataset.rows[1:]))
     with pytest.raises(ValueError, match="unit_mismatch"):
-        budget.validate({"dataset": wrong}, settings, context())
+        _budget_validate({"dataset": wrong}, settings, context())
 
 
 def test_nwf_stock_dates_and_same_date_liquid_formula():
@@ -101,8 +109,8 @@ def test_nwf_stock_dates_and_same_date_liquid_formula():
         headers=("01.10.2025", "01.10.2026"), source="minfin.nwf.flows")
     settings = DOMAIN.series[material.source_id].commands["command.table.extract"].settings
     physical = workbook_decode({"material": material}, None, context())["physical"]
-    tables = budget.extract({"physical": physical}, settings, context())["tables"]
-    dataset = budget.interpret({"tables": tables}, settings, context())["dataset"]
+    tables = _budget_extract({"physical": physical}, settings, context())["tables"]
+    dataset = _budget_interpret({"tables": tables}, settings, context())["dataset"]
     assert {row["period"] for row in dataset.rows} == {"2025-10-01", "2026-10-01"}
     assert all(row["measure_kind"] == "stock" for row in dataset.rows)
     result = calculate_formula({"dataset": dataset}, FUND_LIQUID_ASSETS.settings, context())["dataset"]
@@ -114,30 +122,30 @@ def test_nwf_mixed_rows_need_explicit_individual_semantics():
     material = workbook((("9", "Caller identified flow", "—", "0"),), source="minfin.nwf.flows")
     settings = DOMAIN.series[material.source_id].commands["command.table.extract"].settings
     ctx = context(row_rules=(RowRule("9", "nwf.explicit_flow", "Caller identified flow", "period_flow", "USD", Decimal(1)),))
-    tables = budget.extract({"physical": workbook_decode({"material": material}, None, ctx)["physical"]}, settings, ctx)["tables"]
-    dataset = budget.interpret({"tables": tables}, settings, ctx)["dataset"]
+    tables = _budget_extract({"physical": workbook_decode({"material": material}, None, ctx)["physical"]}, settings, ctx)["tables"]
+    dataset = _budget_interpret({"tables": tables}, settings, ctx)["dataset"]
     assert dataset.rows[0]["value_status"] == "dash" and dataset.rows[0]["value"] is None
     assert dataset.rows[1]["value"] == 0 and dataset.rows[1]["period"] == ("2026-10-01", "2026-10-31")
     assert dataset.rows[1]["unit"] == "USD" and dataset.rows[1]["measure_kind"] == "flow"
-    budget.validate({"dataset": dataset}, settings, ctx)
+    _budget_validate({"dataset": dataset}, settings, ctx)
 
 
 def test_cards_use_attachment_date_and_stable_document_identity_after_rename():
     html = '''<div class="document_card" data-href="/ru/?id_57=80042"><span class="date">Изменено: 12.11.2026</span><a class="file_item" href="/common/upload/library/renamed.xlsx">New name</a></div><div class="document_card" data-href="/ru/?id_57=80039"><span class="date">Изменено: 01.10.2026</span><a class="file_item" href="/common/upload/library/quarter.xlsx">Other</a></div>'''
     rules = DOMAIN.series["minfin.fedbud.annex3.monthly"].commands["command.publication.scan"].settings
-    listing = publications.scan({"index": Material(html.encode(), "text/html")}, rules, context())["listing"]
+    listing = _publications_scan({"index": Material(html.encode(), "text/html")}, rules, context())["listing"]
     entries = {entry.source_id: entry for entry in listing.entries}
     assert entries["minfin.fedbud.annex3.monthly"].issue_id == "2026-11-12"
     assert entries["minfin.fedbud.annex3.quarterly"].issue_id == "2026-10-01"
-    selected = publications.select({"listing": listing}, rules, context())["selection"]
-    request = publications.prepare_request({"locator": selected.entries[0]}, rules, context())["request"]
+    selected = _publications_select({"listing": listing}, rules, context())["selection"]
+    request = _publications_prepare_request({"locator": selected.entries[0]}, rules, context())["request"]
     assert request.url.endswith("renamed.xlsx") and request.metadata["document_id"] == "id_57:80042"
 
 
 def test_conflicting_document_and_filename_evidence_stays_unresolved():
     html = '''<div class="document_card" data-href="/ru/?id_57=80042"><a class="file_item" href="/common/upload/library/Prilozhenie_3_dannye_109-111_demo_kvartal.xlsx">file</a></div>'''
     rules = DOMAIN.series["minfin.fedbud.annex3.monthly"].commands["command.publication.scan"].settings
-    listing = publications.scan({"index": Material(html.encode(), "text/html")}, rules, context())["listing"]
+    listing = _publications_scan({"index": Material(html.encode(), "text/html")}, rules, context())["listing"]
     assert not listing.entries and any("conflicting_identity" in value for value in listing.assessment.findings)
 
 
@@ -155,14 +163,14 @@ def test_document_geometry_fields_and_actual_currency_remain_explicit():
     settings = DocumentRules(material.source_id,
         (DocumentField(1, 1, 1, "nwf.volume_usd", "USD", Decimal(1), "2026-05-01", "Остаток"),),
         ("ФНБ на 01.05.2026",))
-    tables = documents.extract({"physical": physical}, settings, context())["tables"]
-    dataset = documents.interpret({"tables": tables}, settings, context())["dataset"]
+    tables = _documents_extract({"physical": physical}, settings, context())["tables"]
+    dataset = _documents_interpret({"tables": tables}, settings, context())["dataset"]
     assert dataset.rows[0]["unit"] == "USD" and dataset.rows[0]["value"] == Decimal("10.2500")
     assert dataset.rows[0]["period"] == "2026-05-01"
     with pytest.raises(ValueError, match="reviewed_fields_required"):
-        documents.interpret({"tables": tables}, DocumentRules(material.source_id), context())
+        _documents_interpret({"tables": tables}, DocumentRules(material.source_id), context())
     with pytest.raises(ValueError, match="layout_unsupported"):
-        documents.interpret({"tables": tables}, replace(settings, required_text=("different date",)), context())
+        _documents_interpret({"tables": tables}, replace(settings, required_text=("different date",)), context())
 
 
 @pytest.mark.parametrize("source_id", tuple(source.id for source in DOMAIN.series.values() if source.publication.formats == {"xlsx"}))
@@ -196,7 +204,7 @@ def test_fiscal_dataset_portable_roundtrip_retains_exact_values_periods_and_prov
     assert use.qualification == "domain_validated" and use.coordinate.source_id == value.source_id
     assert use.coordinate.issue_id == "issue-42"
     assert len(use.coordinate.layout_identity) == len(use.coordinate.semantic_identity) == 64
-    aligned = budget.align({"dataset": value}, DOMAIN.series[value.source_id].commands["command.observations.align"].settings,
+    aligned = _budget_align({"dataset": value}, DOMAIN.series[value.source_id].commands["command.observations.align"].settings,
         context())["dataset"]
     assert aligned.source_uses == value.source_uses
 
@@ -207,8 +215,8 @@ def test_formula_without_cache_is_unparsed_and_never_fabricated():
         ("3", "Дефицит (-)/Профицит (+)", "-20", "-25")))
     settings = DOMAIN.series[material.source_id].commands["command.table.extract"].settings
     physical = workbook_decode({"material": material}, None, context())["physical"]
-    tables = budget.extract({"physical": physical}, settings, context())["tables"]
-    value = budget.interpret({"tables": tables}, settings, context())["dataset"]
+    tables = _budget_extract({"physical": physical}, settings, context())["tables"]
+    value = _budget_interpret({"tables": tables}, settings, context())["dataset"]
     missing = next(row for row in value.rows if row["metric"] == "budget.revenue" and row["period_end"] == "2026-10-31")
     assert missing["value"] is None and missing["value_status"] == "unparsed"
     assert "minfin.table.formula_without_cache" in value.assessment.findings
@@ -217,7 +225,7 @@ def test_formula_without_cache_is_unparsed_and_never_fabricated():
 def test_budget_change_compares_matching_accumulation_windows_and_rejects_different_months():
     from stratbox.core.commands.calculations import calculate_change
     from stratbox.shared.errors.failures import ExecutionFailure
-    from stratbox.domains.minfin.calculations.budget import BUDGET_CHANGES
+    from stratbox.domains.minfin.calculations.budget.changes import BUDGET_CHANGES
     value, _ = budget_dataset()
     revenue = replace(value, rows=tuple(row for row in value.rows if row["metric"] == "budget.revenue"))
     difference = calculate_change({"observations": revenue}, BUDGET_CHANGES.settings, context())["dataset"]
@@ -234,13 +242,13 @@ def test_explicit_issue_context_reaches_source_uses_and_conflicting_context_is_r
         ("2", "Расходы, всего", "120", "135"), ("3", "Дефицит (-)/Профицит (+)", "-20", "-25")))
     material = replace(material, metadata={})
     physical = workbook_decode({"material": material}, None, context())["physical"]
-    tables = budget.extract({"physical": physical}, settings, context())["tables"]
-    interpreted = budget.interpret({"tables": tables, "issue": {"issue_id": "explicit-publication"}},
+    tables = _budget_extract({"physical": physical}, settings, context())["tables"]
+    interpreted = _budget_interpret({"tables": tables, "issue": {"issue_id": "explicit-publication"}},
         settings, context())["dataset"]
     assert interpreted.issue_id == "explicit-publication"
     assert interpreted.source_uses[0].coordinate.issue_id == "explicit-publication"
     with pytest.raises(ValueError, match="issue_context_conflict"):
-        budget.interpret({"tables": replace(tables, issue_id="retained-publication"),
+        _budget_interpret({"tables": replace(tables, issue_id="retained-publication"),
             "issue": {"issue_id": "different-publication"}}, settings, context())
 
 
@@ -260,7 +268,9 @@ def test_sdk_deaccumulation_returns_actual_period_intervals_resets_year_and_cann
         "measure_kind": "flow", "value_basis": "ytd", "period_kind": "interval",
         "period": (end[:4] + "-01-01", end), "period_start": end[:4] + "-01-01", "period_end": end,
         "value": Decimal(amount), "value_status": "reported", "raw_token": str(amount),
-        "evidence_ref": "synthetic:ytd:" + end} for end, amount in windows)
+        "evidence_ref": "synthetic:ytd:" + end, "dimensions": (),
+        "definition_identity": "synthetic:revenue", "methodology_identity": "synthetic:reviewed-ytd-map",
+        "reference_identity": "synthetic:RU-geography"} for end, amount in windows)
     original = SourceDataset("minfin.fedbud.annex3." + frequency, rows)
     with StrategyBox() as box:
         result = box.invoke("command.calculate.flow", target="minfin.budget.period_flows",

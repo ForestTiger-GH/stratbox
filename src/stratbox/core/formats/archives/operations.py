@@ -13,6 +13,7 @@ from stratbox.core.formats.archives.members import (
 from stratbox.core.formats.archives.store import ArchiveEntry, ArchiveWriteLimits, encode_zip
 from stratbox.shared.data.archives import ArchiveInventory, ArchiveInventoryMember, ArchiveMemberSelection
 from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.expectations import ExpectationSet, MemberKey, evaluate_coverage
 from stratbox.shared.identity import ByteIdentity
 from stratbox.core.materials.access import material_properties, open_material, physical_material
 from stratbox.core.materials.representations import representation_writer
@@ -181,6 +182,19 @@ def archive_pack(inputs, settings, parameters, context):
         for use in properties["source_uses"]:
             if use not in uses:
                 uses.append(use)
+    expected = inputs.get('expected')
+    coverage = None
+    if expected is not None:
+        if not isinstance(expected, ExpectationSet):
+            raise ArchiveError('expectation.invalid_members')
+        declared = (*expected.required, *expected.optional,
+                    *(member for group in expected.alternatives for member in group.members))
+        if any(member.kind != 'archive_member' or tuple(key for key, _ in member.coordinate) != ('name',)
+               for member in declared):
+            raise ArchiveError('expectation.invalid_coordinate')
+        coverage = evaluate_coverage(expected,
+            (MemberKey('archive_member', expected.scope, (('name', entry.name),)) for entry in entries),
+            phase='composed', observation_closed=True, max_members=max(1, limits.members))
     if any(entry.identity.size > limits.member_bytes for entry in entries):
         raise ArchiveError("archive.member_size_limit")
     max_bytes = parameter(parameters, settings, "max_bytes", 64 * 1024**3 if placement == "staged" else 128 * 1024**2)
@@ -195,5 +209,10 @@ def archive_pack(inputs, settings, parameters, context):
         material = writer.seal()
         if material.identity != encoded.identity:
             raise ArchiveError("archive.verification_failed")
-    return {"material": material, "manifest": tuple(manifest), "assessment": Assessment("complete",
-        qualifications=frozenset({"all_members_verified", "deterministic_zip_metadata"}))}
+    result = {"material": material, "manifest": tuple(manifest),
+        "assessment": Assessment(coverage.status if coverage is not None else 'complete',
+            qualifications=frozenset({"all_members_verified", "deterministic_zip_metadata"}),
+            coverage=coverage)}
+    if coverage is not None:
+        result['coverage'] = coverage
+    return result

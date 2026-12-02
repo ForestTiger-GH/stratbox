@@ -9,9 +9,10 @@ from openpyxl import load_workbook
 
 from stratbox.domains.cbr.common.contracts import FamilySettings, SourceRequirement
 from stratbox.domains.cbr.common.provenance import source_use
-from stratbox.domains.cbr.methods.actions.industries import validate
+from stratbox.domains.cbr.methods.validation.industries import validate
 from stratbox.domains.cbr.calculations.industry.actions import calculate, REQUIRED
-from stratbox.domains.cbr.products import industry
+from stratbox.domains.cbr.methods.views.industries import prepare as industry_prepare
+from stratbox.domains.cbr.methods.rendering.industries import render as industry_render
 from stratbox.shared.data.history import RevisionPolicy, resolve_revisions
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.datasets.models import SourceDataset
@@ -81,15 +82,15 @@ def geography_rows():
 def test_geography_display_edition_preserves_actual_historical_descriptors_and_values():
     rows = geography_rows()
     with pytest.raises(ValueError, match="geography_conflict"):
-        industry.prepare(rows)
-    prepared = industry.prepare(rows, {"geography_policy": "latest", "include_metadata": True})
+        industry_prepare(rows)
+    prepared = industry_prepare(rows, {"geography_policy": "latest", "include_metadata": True})
     assert len(prepared["sheets"]) == 6
     assert all(sheet[3][0][1] == "Later label" and sheet[3][0][-2:] == (Decimal(10), Decimal(20))
         for sheet in prepared["sheets"])
     assert {row[2] for row in prepared["geography_history"]} == {"Earlier label", "Later label"}
-    earlier = industry.prepare(rows, {"geography_policy": "as_of", "geography_date": "2026-01-01"})
+    earlier = industry_prepare(rows, {"geography_policy": "as_of", "geography_date": "2026-01-01"})
     assert earlier["sheets"][0][3][0][1] == "Earlier label"
-    book = load_workbook(BytesIO(industry.render(prepared, lambda: None)))
+    book = load_workbook(BytesIO(industry_render(prepared, lambda: None)))
     try:
         assert len(book.sheetnames) == 7 and "Metadata" in book.sheetnames
     finally:
@@ -114,3 +115,18 @@ def test_apk_requires_entire_operand_closure_and_keeps_missing_distinct_from_zer
     missing = replace(source, rows=({**rows[0], "value": None, "value_status": "blank"}, *rows[1:]))
     output = calculate({"dataset": missing}, settings, context())["dataset"]
     assert not output.assessment.complete and all(row["value"] is None for row in output.rows)
+
+
+def test_partial_source_assessment_keeps_exact_observed_row_validity_separate():
+    original = source_dataset('2026-01-01', '10')
+    partial = replace(original,
+        rows=({**original.rows[0], 'value': None, 'value_status': 'blank'},),
+        assessment=Assessment('partial', ('source_numeric_cell_missing',)))
+    checked = validate({'dataset': partial}, RULES, context())['dataset']
+    assert checked.assessment == partial.assessment and not checked.assessment.complete
+    assert checked.rows == partial.rows
+    certificate, = checked.validation_certificates
+    assert certificate.assessment.complete
+    assert certificate.assessment.qualifications == {'validated_observed_rows'}
+    replayed = replace(checked, native=None)
+    assert validate({'dataset': replayed}, RULES, context({certificate.identity}))['dataset'] == replayed

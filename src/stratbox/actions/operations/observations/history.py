@@ -22,8 +22,7 @@ DEFINITION = op(
             'command.observations.resolve_revisions',
             {'datasets': InputRef('datasets'), 'policy': InputRef('policy')},
         ),
-        Call('merge', 'command.observations.merge', {'datasets': OutputRef('revisions', 'datasets')}),
-        Call('validate', 'command.observations.validate', {'dataset': OutputRef('merge', 'dataset')}),
+        Call('validate', 'command.observations.validate', {'dataset': OutputRef('revisions', 'dataset')}),
     ),
     {
         'dataset': OutputRef('validate', 'dataset'),
@@ -42,7 +41,6 @@ DEFINITION = op(
     parameters=parameter_contracts(()),
     possible_calls=frozenset(
         (
-            'command.observations.merge',
             'command.observations.resolve_revisions',
             'command.observations.select',
             'command.observations.validate',

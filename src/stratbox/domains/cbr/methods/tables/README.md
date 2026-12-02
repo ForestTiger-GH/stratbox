@@ -1,12 +1,10 @@
-# Bank of Russia table interpretation
+# Bank of Russia table geometry
 
-This package owns source-specific table geometry, row and column meaning,
-measurement semantics and scientific evidence. Methods consume physical values
-from common decoders and preserve source-local identities and qualifications.
+Table methods extract reviewed sheets, rows, columns and DBF field structures
+from already decoded physical evidence. Source-local identities and exact
+material attribution remain attached to the resulting tables.
 
-[Action methods](../actions/) expose these mechanisms through standard extraction
-and interpretation ports. The [domain catalog](../../domain.py) supplies the exact
-series settings. Explicit identifier mappings belong to [alignment](../alignment/);
-numerical models belong to [calculations](../../calculations/).
-
-See [statistical workbook semantics](../../../../../../docs/current-how/cbr-statistical-workbooks.md).
+The [domain catalog](../../domain.py) selects exact series settings.
+[Interpretation](../interpretation/) assigns economic meaning and periods;
+[alignment](../alignment/) maps identities; [calculations](../../calculations/)
+own numerical models.

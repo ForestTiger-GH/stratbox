@@ -14,6 +14,9 @@ Use `overlay()` to assemble actions, errors and domain additions into one immuta
 selection; pass its `snapshot` handle to preparation or discovery. Live intents,
 plans and results retain that selection, and explicit capacities bound the registry.
 `preflight()` reports bounded checked/deferred conditions before execution.
+`sources.describe()` projects the authored scientific scope, calendar,
+revision limits and retained entrances. `sources.readiness()` pages independent
+binding-verification scopes; runtime provider checks remain in `preflight()`.
 `describe_plan()` supplies paged prepared contracts and nested template details.
 Use `describe_diagnostic()` or `format_result()` to inspect retained typed causes.
 

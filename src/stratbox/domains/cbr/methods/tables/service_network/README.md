@@ -1,11 +1,9 @@
 # Office-network source tables
 
-Bank-office HTML and territorial-office workbooks have separate source geometry
-and observation rules. Capture dates, official reference dates, selected scope
-and unresolved formula or field evidence remain distinct.
+Bank-office HTML and territorial-office workbooks have separate source geometry.
+Extraction consumes already decoded documents or workbooks and retains selected
+scope, formula lineage and unresolved field evidence.
 
-The [network action adapter](../../actions/network.py) consumes already decoded
-physical evidence and returns qualified source datasets. Caller-supplied mapping
-belongs to [alignment](../../alignment/); storage and replay use common commands.
-
-See [office-network semantics](../../../../../../../docs/current-how/cbr-service-network.md).
+[Interpretation](../../interpretation/) distinguishes capture and official dates
+and assigns published office categories. [Alignment](../../alignment/) applies
+explicit mappings; common commands own storage and replay.

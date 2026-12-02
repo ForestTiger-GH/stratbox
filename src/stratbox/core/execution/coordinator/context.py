@@ -73,6 +73,17 @@ def make_context(coordinator, run, task, inputs):
                 return immutable(record)
         return None
 
+    def scientific_inputs_qualified(*, permitted_assumptions=()):
+        if qualification_neutral:
+            return False
+        from stratbox.core.execution.acceptance.reliance import scientific_input_obligations
+        with condition:
+            # Isolated handler views are not registered value-store objects.
+            # Use the exact owned inputs whose occurrences the snapshot binds.
+            qualified, _ = scientific_input_obligations(task.owned_inputs, accepted_snapshot, values,
+                permitted_assumptions=permitted_assumptions)
+        return qualified
+
     def verify_record(value, field, kind, *, role=None, accepted_use_ref=None, value_identity=None):
         if qualification_neutral:
             return False
@@ -178,7 +189,8 @@ def make_context(coordinator, run, task, inputs):
         reconcile_effect=lambda effect_id, lookup: effects.reconcile(effect_id, lookup, scope=scope),
         update_intent=lambda effect_id, intent: effects.update_intent(scope, effect_id, intent),
         journal_members=journal_members, verify_journal_source=verify_journal_source,
-        product_requirements=product_requirements)
+        product_requirements=product_requirements,
+        scientific_inputs_qualified=scientific_inputs_qualified)
     return CommandContext(run_id=run.run_id, task_id=task.spec.task_id, action_id=command.id,
         parameters=isolate(task.bound_parameters, max_bytes=coordinator.settings.max_retained_bytes),
         target=isolate(command.target if command.target is not None else run.plan.target, max_bytes=coordinator.settings.max_retained_bytes),

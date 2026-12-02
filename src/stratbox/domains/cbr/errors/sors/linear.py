@@ -1,0 +1,13 @@
+"""Sors linear failures."""
+from stratbox.shared.errors import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
+from stratbox.domains.cbr.errors._fields import _FORM_PERIOD, _refs, _counts
+
+DEFINITIONS = (
+        ErrorDefinition('sors.solver_model_rejected', ErrorCategory.SEMANTIC, 'Solver model rejected', 'HiGHS rejected the prepared SORS linear model before solving.', 'stratbox.domains.cbr.calculations.sors.linear.highs', context_schema={'solver_status': ContextField('reference', required=False)}),
+        ErrorDefinition('sors.solver_column_lengths', ErrorCategory.SEMANTIC, 'Solver column lengths', 'Column lower/upper bound arrays must have equal length. The rejecting condition is len(lower) != len(upper).', 'stratbox.domains.cbr.calculations.sors.linear.highs', context_schema={'lower_count': ContextField('int', required=True, minimum=0), 'upper_count': ContextField('int', required=True, minimum=0)}),
+        ErrorDefinition('sors.solver_bounds_rejected', ErrorCategory.SEMANTIC, 'Solver bounds rejected', 'HiGHS rejected the requested column-bound update.', 'stratbox.domains.cbr.calculations.sors.linear.highs', context_schema={'solver_status': ContextField('reference', required=False)}),
+        ErrorDefinition('sors.solver_objective_cap_rejected', ErrorCategory.SEMANTIC, 'Solver objective cap rejected', 'HiGHS rejected an objective cap required to retain the selected optimal face.', 'stratbox.domains.cbr.calculations.sors.linear.highs', context_schema={'solver_status': ContextField('reference', required=False)}),
+        ErrorDefinition('sors.solver_constraint_lengths', ErrorCategory.SEMANTIC, 'Solver constraint lengths', 'Constraint indices and coefficients must have equal length. The rejecting condition is len(indices) != len(coefficients).', 'stratbox.domains.cbr.calculations.sors.linear.highs', context_schema={'index_count': ContextField('int', required=True, minimum=0), 'coefficient_count': ContextField('int', required=True, minimum=0)}),
+        ErrorDefinition('sors.solver_constraint_rejected', ErrorCategory.SEMANTIC, 'Solver constraint rejected', 'HiGHS rejected the supplied linear constraint.', 'stratbox.domains.cbr.calculations.sors.linear.highs', context_schema={'solver_status': ContextField('reference', required=False)}),
+        ErrorDefinition('sors.solver_time_limit_rejected', ErrorCategory.SEMANTIC, 'Solver time limit rejected', "HiGHS rejected the execution time limit. The rejecting condition is 'kOk' not in str(status).", 'stratbox.domains.cbr.calculations.sors.linear.highs', context_schema={'solver_status': ContextField('reference', required=False)}),
+)

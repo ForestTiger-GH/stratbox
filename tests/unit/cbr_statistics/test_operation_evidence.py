@@ -94,7 +94,7 @@ def test_renderer_reads_only_prepared_view_and_retention_bound_is_enforced(mater
     def forbidden(*args,**kwargs):
         raise AssertionError("Rendering must not decode or interpret source material")
     monkeypatch.setattr("stratbox.core.formats.spreadsheets.cells.read_workbook_cells",forbidden)
-    monkeypatch.setattr("stratbox.domains.cbr.methods.actions.statistics.interpret",forbidden)
+    monkeypatch.setattr("stratbox.domains.cbr.methods.interpretation.statistics.interpret",forbidden)
     identifier,inputs,output=materials["render"]
     with StrategyBox() as box:
         result=box.invoke(identifier,target="cbr.statistics.table",inputs=inputs,parameters={"format":"csv"})
@@ -115,7 +115,7 @@ def test_physical_evidence_encoding_checks_cancellation_before_work(materials):
         parameters={}
         def checkpoint(self):
             raise ExecutionFailure("execution.cancelled",outcome="cancelled")
-    from stratbox.domains.cbr.methods.actions.serialization import encode
+    from stratbox.domains.cbr.codecs import encode
     with pytest.raises(ExecutionFailure,match="execution.cancelled"):
         encode({"value":inputs["physical"]},None,Cancelled())
 

@@ -7,8 +7,9 @@ import pytest
 from openpyxl import load_workbook
 
 from stratbox.domains.cbr.common.contracts import MappingRules, SubjectBinding
-from stratbox.domains.cbr.methods.actions import observations, publications
-from stratbox.domains.cbr.products.specifications import ESCROW_CONTENT
+from stratbox.domains.cbr.methods.alignment.observations import align as observations_align
+from stratbox.domains.cbr.methods.publications.assessment import assess as publications_assess
+from stratbox.domains.cbr.products._common import ESCROW_CONTENT
 from stratbox.shared.data.assessment import Assessment
 
 from .test_replay import SERIES, context, decoded, encoded, history, prepared, publication, rendered, source
@@ -48,8 +49,8 @@ def test_prepared_product_replays_custom_style_without_source_or_calculation(mon
     def unexpected(*args, **kwargs):
         raise AssertionError("A saved view must render independently")
     monkeypatch.setattr("stratbox.domains.cbr.methods.tables.project_finance.parser.parse_escrow_excel_bytes", unexpected)
-    monkeypatch.setattr("stratbox.domains.cbr.methods.actions.escrow.interpret", unexpected)
-    monkeypatch.setattr("stratbox.domains.cbr.products.actions.prepare", unexpected)
+    monkeypatch.setattr("stratbox.domains.cbr.methods.interpretation.project_finance.interpret", unexpected)
+    monkeypatch.setattr("stratbox.domains.cbr.methods.views.products.prepare", unexpected)
     assert rendered(restored) == rendered(view)
 
 
@@ -58,8 +59,8 @@ def test_revision_comparison_distinguishes_lexical_representation_and_facts():
     same = source(publication(amount="12.25"))[2]
     changed = source(publication(amount="13.25"))[2]
     settings = __import__("stratbox.domains.cbr.domain", fromlist=["DOMAIN"]).DOMAIN.series[SERIES].commands["command.source.assess"].settings
-    assert publications.assess({"baseline": before, "evidence": same}, settings, context())["assessment"].status == "representation_changed"
-    assert publications.assess({"baseline": before, "evidence": changed}, settings, context())["assessment"].status == "facts_changed"
+    assert publications_assess({"baseline": before, "evidence": same}, settings, context())["assessment"].status == "representation_changed"
+    assert publications_assess({"baseline": before, "evidence": changed}, settings, context())["assessment"].status == "facts_changed"
     later = source(publication(period="01072026"))[2]
     assert {row["period"] for row in later.rows} != {row["period"] for row in before.rows}
 
@@ -67,7 +68,7 @@ def test_revision_comparison_distinguishes_lexical_representation_and_facts():
 def test_source_geography_remains_local_until_explicit_dated_reference_mapping():
     dataset = history(publication())
     settings = MappingRules(SERIES)
-    original = observations.align({"dataset": dataset}, settings, context())["dataset"]
+    original = observations_align({"dataset": dataset}, settings, context())["dataset"]
     assert any(row["subject_namespace"] == "cbr.published_territory" and row["subject"] == "Example region" for row in original.rows)
     money = next(row for row in original.rows if row["metric"] == "escrow_balance_mln_rub")
     assert money["unit"] == "RUB" and money["scale"] == 1_000_000
@@ -77,15 +78,15 @@ def test_source_geography_remains_local_until_explicit_dated_reference_mapping()
     assert dict(cumulative["dimensions"])["source_period_basis"] == "cumulative_start_unspecified"
     binding = SubjectBinding("cbr.published_territory", "Example region", "reference.geography", "example",
         "sha256:reference-content", date(2026, 1, 1), date(2026, 12, 31))
-    mapped = observations.align({"dataset": dataset}, replace(settings, bindings=(binding,)), context())["dataset"]
+    mapped = observations_align({"dataset": dataset}, replace(settings, bindings=(binding,)), context())["dataset"]
     row = next(row for row in mapped.rows if row["subject"] == "example")
     assert row["subject_namespace"] == "reference.geography"
     assert row["source_subject"] == "Example region"
     assert mapped.identity != original.identity and mapped.source_uses == original.source_uses
     with pytest.raises(ValueError, match="mapping_ambiguous"):
-        observations.align({"dataset": dataset}, replace(settings, bindings=(binding, binding)), context())
+        observations_align({"dataset": dataset}, replace(settings, bindings=(binding, binding)), context())
     expired = replace(binding, valid_until=date(2025, 12, 31))
-    unmatched = observations.align({"dataset": dataset}, replace(settings, bindings=(expired,)), context())["dataset"]
+    unmatched = observations_align({"dataset": dataset}, replace(settings, bindings=(expired,)), context())["dataset"]
     assert not any(row["subject"] == "example" for row in unmatched.rows)
 
 

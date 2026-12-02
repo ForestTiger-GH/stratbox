@@ -10,7 +10,14 @@ from stratbox.core.commands.decoding import json_decode, workbook_decode
 from stratbox.domains.fns.domain import DOMAIN
 from stratbox.domains.fns.common.publications import LEGAL_PUBLICATION, SME_PUBLICATION
 from stratbox.domains.fns.common.semantics import LEGAL_RULES, SME_RULES
-from stratbox.domains.fns.methods import legal_entities, publications, sme
+from stratbox.domains.fns.methods.tables.legal_entities import _selected_member as _legal_entities__selected_member
+from stratbox.domains.fns.methods.alignment.legal_entities import align as _legal_entities_align
+from stratbox.domains.fns.methods.interpretation.legal_entities import interpret as _legal_entities_interpret
+from stratbox.domains.fns.methods.tables.legal_entities import select_tables as _legal_entities_select_tables
+from stratbox.domains.fns.methods.publications.requests import prepare_request as _publications_prepare_request
+from stratbox.domains.fns.methods.alignment.sme import align_observations as _sme_align_observations
+from stratbox.domains.fns.methods.interpretation.sme import interpret_counters as _sme_interpret_counters
+from stratbox.domains.fns.methods.tables.sme import select_records as _sme_select_records
 from stratbox.shared.data.publications import AssetSelection, PublicationAsset
 from stratbox.shared.data.physical import JsonEvidence
 from stratbox.shared.data.materials.carriers import Material
@@ -25,8 +32,8 @@ def sme_value(day=date(2026, 11, 10), *, payload=None):
     material = Material(payload or encoded(fixture(day)), "application/json", "fns.sme")
     ctx = context(as_of=day.isoformat())
     physical = json_decode({"material": material}, None, ctx)["physical"]
-    tables = sme.select_records({"physical": physical}, SME_RULES, ctx)["tables"]
-    return sme.interpret_counters({"tables": tables}, SME_RULES, ctx)["dataset"]
+    tables = _sme_select_records({"physical": physical}, SME_RULES, ctx)["tables"]
+    return _sme_interpret_counters({"tables": tables}, SME_RULES, ctx)["dataset"]
 
 
 def test_catalog_is_exact_immutable_and_every_method_resolves():
@@ -42,20 +49,20 @@ def test_catalog_is_exact_immutable_and_every_method_resolves():
 
 def test_readonly_post_and_asset_locator_preserve_the_published_date():
     asset = PublicationAsset("fns.sme", "2026-11-10", "statistics", SME_PUBLICATION.data_url, "json")
-    request = publications.prepare_request({"locator": asset}, SME_PUBLICATION, context(role="asset"))["request"]
+    request = _publications_prepare_request({"locator": asset}, SME_PUBLICATION, context(role="asset"))["request"]
     assert request.method == "POST" and request.read_only
     assert dict(request.form) == {"statDate": "10.11.2026"}
     assert request.metadata["issue_id"] == "2026-11-10"
-    index = publications.prepare_request({}, SME_PUBLICATION, context(role="index"))["request"]
+    index = _publications_prepare_request({}, SME_PUBLICATION, context(role="index"))["request"]
     assert index.method == "GET" and index.url == SME_PUBLICATION.index_url
 
 
 def test_legal_asset_request_is_dated_get_and_rejects_wrong_source():
     asset = PublicationAsset("fns.1yur", "2026-11-01", "main", "https://www.nalog.gov.ru/files/docs/gosreg/release.xlsx", "xlsx")
-    request = publications.prepare_request({"locator": asset}, LEGAL_PUBLICATION, context(role="asset"))["request"]
+    request = _publications_prepare_request({"locator": asset}, LEGAL_PUBLICATION, context(role="asset"))["request"]
     assert request.method == "GET" and request.form is None
     with pytest.raises(ValueError, match="source_mismatch"):
-        publications.prepare_request({"locator": replace(asset, source_id="fns.sme")}, LEGAL_PUBLICATION, context())
+        _publications_prepare_request({"locator": replace(asset, source_id="fns.sme")}, LEGAL_PUBLICATION, context())
 
 
 def test_sme_all_present_counters_levels_and_unknown_fields_have_exact_coverage():
@@ -66,7 +73,7 @@ def test_sme_all_present_counters_levels_and_unknown_fields_have_exact_coverage(
     assert len([row for row in dataset.rows if row["geographic_level"] == 0]) == 3 * 9
     assert any("unmapped_field:unknown" in item for item in dataset.assessment.findings)
     assert dataset.assessment.status == "partial"
-    aligned = sme.align_observations({"dataset": dataset}, SME_RULES, context())["dataset"]
+    aligned = _sme_align_observations({"dataset": dataset}, SME_RULES, context())["dataset"]
     assert {row["metric"] for row in aligned.rows} >= {"total", "ul_total", "ip_total"}
     assert all(row["measure_kind"] == "stock" for row in aligned.rows)
 
@@ -96,9 +103,9 @@ def test_sme_rejects_date_boolean_total_and_duplicate_contradictions(damage):
 def test_historical_legal_fields_use_cells_and_preserve_source_perimeter(day, source_epoch, indicators, kinds):
     ctx = context(as_of=day.isoformat())
     physical = workbook_decode({"material": Material(form_workbook(indicators, kinds, legacy=source_epoch == "A"))}, None, ctx)["physical"]
-    tables = legal_entities.select_tables({"physical": physical}, LEGAL_RULES, ctx)["tables"]
-    dataset = legal_entities.interpret({"tables": tables}, LEGAL_RULES, ctx)["dataset"]
-    aligned = legal_entities.align({"dataset": dataset}, LEGAL_RULES, ctx)["dataset"]
+    tables = _legal_entities_select_tables({"physical": physical}, LEGAL_RULES, ctx)["tables"]
+    dataset = _legal_entities_interpret({"tables": tables}, LEGAL_RULES, ctx)["dataset"]
+    aligned = _legal_entities_align({"dataset": dataset}, LEGAL_RULES, ctx)["dataset"]
     assert len(dataset.rows) > 100
     assert {row["perimeter"] for row in dataset.rows} == {"published_national", "published_district", "published_territory"}
     assert any(row["metric"] == "not_ceased" and row["measure_kind"] == "stock" for row in aligned.rows)
@@ -113,13 +120,13 @@ def test_historical_legal_fields_use_cells_and_preserve_source_perimeter(day, so
 def test_json_physical_source_conflict_does_not_change_requested_series():
     physical = JsonEvidence(Material(b"[]", source_id="fns.1yur"), ({},))
     with pytest.raises(ValueError, match="source_mismatch"):
-        sme.select_records({"physical": physical}, SME_RULES, context())
+        _sme_select_records({"physical": physical}, SME_RULES, context())
 
 
 def test_legal_part_two_cannot_masquerade_as_part_one():
-    assert legal_entities._selected_member(("release_I.xlsx", "release_II.xlsx")) == "release_I.xlsx"
+    assert _legal_entities__selected_member(("release_I.xlsx", "release_II.xlsx")) == "release_I.xlsx"
     with pytest.raises(ValueError) as failure:
-        legal_entities._selected_member(("release_II.xlsx",))
+        _legal_entities__selected_member(("release_II.xlsx",))
     assert failure.value.code=='fns.source.source_only_part_ii_present'
 
 
@@ -157,13 +164,13 @@ def test_reviewed_sparse_2019_release_retains_geography_and_excluded_kind_eviden
     book.save(output)
     ctx = context(as_of="2019-06-01")
     physical = workbook_decode({"material": Material(output.getvalue())}, None, ctx)["physical"]
-    tables = legal_entities.select_tables({"physical": physical}, LEGAL_RULES, ctx)["tables"]
-    value = legal_entities.interpret({"tables": tables}, LEGAL_RULES, ctx)["dataset"]
+    tables = _legal_entities_select_tables({"physical": physical}, LEGAL_RULES, ctx)["tables"]
+    value = _legal_entities_interpret({"tables": tables}, LEGAL_RULES, ctx)["dataset"]
     assert {row["source_legal_kind"] for row in value.rows} == {"1000"}
     assert len(value.semantics["coverage"]["excluded_incomplete_kind_sheets"]) == 32
     assert len(tables.tables[0].sheets) > 33
     with pytest.raises(ValueError):
-        legal_entities.interpret({"tables": tables, "issue": "2019-07-01"}, LEGAL_RULES, ctx)
+        _legal_entities_interpret({"tables": tables, "issue": "2019-07-01"}, LEGAL_RULES, ctx)
 
 
 def test_source_dataset_roundtrip_preserves_native_fields_exact_values_and_evidence():
@@ -184,7 +191,7 @@ def test_source_dataset_roundtrip_preserves_native_fields_exact_values_and_evide
 def test_stock_change_never_promotes_unknown_event_accumulation_to_stock():
     from stratbox.core.commands.calculations import calculate_change
     from stratbox.shared.errors.failures import ExecutionFailure
-    from stratbox.domains.fns.calculations.rules import STOCK_CHANGE
+    from stratbox.domains.fns.calculations.stock_change import STOCK_CHANGE
     from stratbox.shared.data.datasets.models import SourceDataset
     before = sme_value(date(2026, 10, 10))
     after = sme_value(date(2026, 11, 10))

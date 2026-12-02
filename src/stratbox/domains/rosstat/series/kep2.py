@@ -1,23 +1,38 @@
 """One continuing reviewed logical table, directly specialized by methods."""
-from stratbox.domains.rosstat._error_contracts import METHODS_MATERIALS_IDENTIFY, METHODS_TABLES_ALIGN, METHODS_TABLES_EXTRACT, METHODS_TABLES_INTERPRET, METHODS_TABLES_VALIDATE
+from stratbox.domains.lifecycle import SourceProfile, author_source
+from stratbox.domains.rosstat.errors.contracts.identification import METHODS_MATERIALS_IDENTIFY
+from stratbox.domains.rosstat.errors.contracts.alignment import METHODS_TABLES_ALIGN
+from stratbox.domains.rosstat.errors.contracts.tables import METHODS_TABLES_EXTRACT
+from stratbox.domains.rosstat.errors.contracts.interpretation import METHODS_TABLES_INTERPRET
+from stratbox.domains.rosstat.errors.contracts.validation import METHODS_TABLES_VALIDATE
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, SeriesSpec
 from stratbox.actions.model.methods import MethodRef
 from stratbox.domains.rosstat.common.publications import KEP2_PUBLICATION
-from stratbox.domains.rosstat.methods.types import TableRules
+from stratbox.domains.rosstat.common.tables import TableRules
+
+from stratbox.domains.rosstat.common.kep2 import KEP2_INDICATORS
 
 RULES = TableRules('rosstat.short_term_indicators', 'rosstat.short_term_indicators.publications', 'kep2')
-KEP2 = SeriesSpec(id='rosstat.short_term_indicators', publication=KEP2_PUBLICATION,
+
+PROFILE = SourceProfile("source_month_quarter_year_intervals_and_native_index_base", "The eleven reviewed KEP2 indicators and declared physical layouts.", (
+    "A rolling workbook and observation grid do not imply a monthly public issue calendar.",
+    "Index comparison bases remain explicit; indices retain their native comparison base.",
+    "Unreviewed indicators, layouts and historical classification bridges remain unsupported.",
+    "Revision ordering and public due windows require additional competent evidence."),
+    quantities=("index", "flow", "ratio"), expected_members=tuple(item.id for item in KEP2_INDICATORS), references=("geography", "okved2"))
+
+KEP2 = author_source(SeriesSpec(id='rosstat.short_term_indicators', publication=KEP2_PUBLICATION,
     semantics=ObservationSemantics(("metric", "subject_namespace", "subject", "period", "frequency", "perimeter"), 'source intervals; annual, quarterly and monthly; native percent index bases'),
     commands={
-        "command.material.identify": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.materials:identify"),
+        "command.material.identify": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.identification.materials:identify"),
             RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators', 'rosstat.short_term_indicators.publications'})), parameters=parameter_contracts(('format', 'issue_id')), direct_errors=METHODS_MATERIALS_IDENTIFY),
-        "command.table.extract": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.tables:extract"),
+        "command.table.extract": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.tables.extraction:extract"),
             RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators', 'rosstat.short_term_indicators.publications'})), parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_TABLES_EXTRACT),
-        "command.table.interpret": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.tables:interpret"),
+        "command.table.interpret": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.interpretation.tables:interpret"),
             RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators', 'rosstat.short_term_indicators.publications'})), parameters=parameter_contracts(('duplicate_year_policy', 'issue_id', 'required_indicators', 'selected_rows', 'selected_years')), direct_errors=METHODS_TABLES_INTERPRET),
-        "command.observations.validate": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.tables:validate"),
+        "command.observations.validate": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.validation.observations:validate"),
             RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators', 'rosstat.short_term_indicators.publications'})), direct_errors=METHODS_TABLES_VALIDATE),
-        "command.observations.align": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.tables:align"),
+        "command.observations.align": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.alignment.geography:align"),
             RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators', 'rosstat.short_term_indicators.publications'})), parameters=parameter_contracts(('require_canonical_geography',)), direct_errors=METHODS_TABLES_ALIGN),
-    })
+    }), PROFILE)

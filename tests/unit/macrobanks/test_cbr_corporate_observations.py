@@ -15,8 +15,8 @@ from stratbox.shared.evidence import SourcePayload
 
 from types import SimpleNamespace
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-from stratbox.domains.cbr.methods.actions.statistics import SourceWorkbook
-from stratbox.domains.cbr.methods.actions.serialization import encode, decode
+from stratbox.domains.cbr.methods.tables.statistics.extraction import SourceWorkbook
+from stratbox.domains.cbr.codecs import encode, decode
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.evidence import UsedInputReceipt

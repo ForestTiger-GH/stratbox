@@ -17,6 +17,9 @@ RETIRED = (
     'src/stratbox/shared/data/value_identity.py',
     'src/stratbox/actions/commands/standard.py', 'src/stratbox/actions/operations/standard.py',
     'src/stratbox/actions/scenarios/standard.py', 'src/stratbox/actions/cascades/standard.py',
+    'src/stratbox/domains/cbr/methods/actions',
+    'src/stratbox/domains/cbr/calculations/catalog.py',
+    'src/stratbox/domains/cbr/products/specifications.py',
 )
 REQUIRED = (
     'README.md', 'pyproject.toml', 'src/stratbox/py.typed',
@@ -65,6 +68,17 @@ def main() -> int:
             for domain_id, domain in domains.domains.items():
                 if domain.id != domain_id or not domain.series:
                     errors.append(f'Domain identity/scope invalid: {domain_id}')
+                records = (*domain.series.values(), *domain.calculations.values(),
+                           *domain.products.values(), *domain.common.get('publications', {}).values())
+                for record in records:
+                    if record.lifecycle is None:
+                        errors.append(f'Missing authored lifecycle: {record.id}')
+                    for specification in record.commands.values():
+                        module, _ = specification.method.locator.split(':', 1)
+                        if module.startswith('stratbox.'):
+                            path = SRC.joinpath(*module.split('.'))
+                            if not path.with_suffix('.py').is_file() and not (path / '__init__.py').is_file():
+                                errors.append(f'Missing method owner: {specification.method.locator}')
                 for series_id, series in domain.series.items():
                     if series.id != series_id:
                         errors.append(f'Series identity mismatch: {series_id}')

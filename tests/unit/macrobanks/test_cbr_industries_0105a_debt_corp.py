@@ -298,7 +298,8 @@ def test_region_names_are_normalized_to_current_local_layout() -> None:
 
 
 def test_parse_uses_exact_bytes_read_from_explicit_store(tmp_path: Path) -> None:
-    from stratbox.domains.cbr.methods.actions.industries import extract, interpret
+    from stratbox.domains.cbr.methods.tables.corporate_lending.extraction import extract
+    from stratbox.domains.cbr.methods.interpretation.industries import interpret
     from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
     from stratbox.shared.data.materials.carriers import Material
     from stratbox.shared.data.physical import WorkbookEvidence
@@ -729,7 +730,8 @@ def test_industry_workbook_rejects_unknown_industry() -> None:
 
 
 def test_public_debt_chain_checks_tables_and_preserves_the_original_identity():
-    from stratbox.domains.cbr.methods.actions.industries import extract, interpret
+    from stratbox.domains.cbr.methods.tables.corporate_lending.extraction import extract
+    from stratbox.domains.cbr.methods.interpretation.industries import interpret
     from stratbox.domains.cbr.calculations.industry.actions import calculate
     from stratbox.domains.cbr.domain import DOMAIN
     from stratbox.core.formats.spreadsheets.cells import read_workbook_cells

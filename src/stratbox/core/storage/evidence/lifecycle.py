@@ -94,7 +94,7 @@ def basis_rows(item, sequence):
 
 
 def prepare_basis(item):
-    from stratbox.shared.data.processing.basis import BasisManifest, BasisUse
+    from stratbox.shared.data.processing.basis import BasisManifest, BasisUse, MAX_BASIS_USES
     manifest = item.pop('basis_manifest', None)
     if manifest is not None:
         if not isinstance(manifest, BasisManifest) or 'basis_uses' in item:
@@ -103,7 +103,7 @@ def prepare_basis(item):
         item['basis_manifest_identity'] = manifest.identity
         item['basis_build_identity'] = manifest.build_identity
     uses = item.get('basis_uses', ())
-    if not isinstance(uses, tuple) or len(uses) > 10000 or any(not isinstance(use, BasisUse) for use in uses):
+    if not isinstance(uses, tuple) or len(uses) > MAX_BASIS_USES or any(not isinstance(use, BasisUse) for use in uses):
         raise StratboxValueError('evidence.manifest_invalid')
     if len({fingerprint(use) for use in uses}) != len(uses):
         raise StratboxValueError('evidence.manifest_invalid')

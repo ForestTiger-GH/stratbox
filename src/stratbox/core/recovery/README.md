@@ -15,8 +15,12 @@ verifying the exact package, surviving owner history and immutable dependencies.
   explicitly identified immutable repair occurrence.
 
 Journal, effect and notification owners verify their own checkpoint histories.
-Recovery v3 contains the canonical ledger, immutable evidence closure and
-normalized projection. Packages declare their external provider requirements;
+Recovery v4 contains the canonical ledger, immutable evidence closure,
+normalized projection and exact payload codec requirements. Packages declare
+their storage epoch and external provider requirements;
 old package formats fail closed before destination publication.
+Journal markers declare any required shared-proof encoding feature. Recovery
+preserves that marker, and readers reject unsupported features before writable
+access. Exact scientific values and proof authority survive shared storage.
 See [persistent operating profiles](../../../../docs/current-how/persistent-operating-profile.md)
 for the public usage and qualified local environment.

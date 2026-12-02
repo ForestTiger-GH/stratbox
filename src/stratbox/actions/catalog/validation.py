@@ -300,10 +300,20 @@ def validate_domains(actions, domains, errors):
                    *domain.common.get('publications', {}).values())
         for record in records:
             lifecycle = getattr(record, 'lifecycle', None)
+            declared_rules = set(getattr(lifecycle, 'qualification_rules', ()))
+            command_rules = {ref for specification in record.commands.values()
+                             for ref in specification.semantic_rules}
+            if lifecycle is not None and declared_rules != command_rules:
+                raise StratboxValueError('qualification.rule_unresolved')
             for ref in getattr(lifecycle, 'qualification_rules', ()):
                 selected = domain.rules.get(ref.rule_id)
-                if selected is None or selected.ref != ref:
+                if (selected is None or selected.ref != ref
+                        or selected.scope.key != record.id):
                     raise StratboxValueError('qualification.rule_unresolved')
+            publication = getattr(record, 'publication', None)
+            canonical = domain.common.get('publications', {}).get(getattr(publication, 'id', None))
+            if canonical is not None and publication != canonical:
+                raise StratboxValueError('catalog.feed_identity')
             owners = (record, getattr(record, 'publication', None))
             for owner in owners:
                 for identifier, specification in getattr(owner, 'commands', {}).items():

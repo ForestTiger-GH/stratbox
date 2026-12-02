@@ -23,6 +23,7 @@ class ProductReadBudget:
     used: int = 0
     scanned: int = 0
     records: dict = field(default_factory=dict)
+    record_fields: dict = field(default_factory=dict)
     values: dict = field(default_factory=dict)
 
     @property
@@ -45,12 +46,19 @@ class ProductReadBudget:
         self.used += size
         self.scanned += scanned
 
-    def record(self, reference):
+    def record(self, reference, *, proof_fields=('input_bindings',)):
         if not isinstance(reference, AcceptedUseRef):
             raise StratboxValueError('product.member_invalid')
-        if reference not in self.records:
+        requested = frozenset(proof_fields)
+        if reference not in self.records or not requested <= self.record_fields[reference]:
             self.scans_left
-            record = self.provider.accepted_record(reference, max_bytes=self.remaining)
+            # Product binding consumes exact input edges, producer selectors
+            # and payload references. Source/basis vectors and every unrelated
+            # qualification proof are independent canonical queries, so reading
+            # them here would amplify the budget with source count and roles.
+            fields = requested | self.record_fields.get(reference, frozenset())
+            record = self.provider.accepted_record(reference, max_bytes=self.remaining,
+                proof_fields=tuple(sorted(fields)))
             if (record.get('accepted_use_ref') != reference
                     or record.get('value_identity') != reference.value_identity
                     or record.get('payload_status') != 'retained'
@@ -59,6 +67,7 @@ class ProductReadBudget:
             size = len(canonical_manifest_bytes(canonical_tree(record)))
             self.charge(size=size, scanned=1)
             self.records[reference] = record
+            self.record_fields[reference] = fields
         return self.records[reference]
 
     def value(self, reference):
@@ -94,7 +103,7 @@ def representation_identity(value):
     return value.identity
 
 
-def representation_content(representation, content, budget):
+def representation_content(representation, content, budget, *, inspect_view=False):
     """Resolve the actual represented operand, never an arbitrary ancestor.
 
     Rendering may consume the exact content directly or its immediately prepared
@@ -119,9 +128,16 @@ def representation_content(representation, content, budget):
         upstream = budget.record(reference)
         if upstream.get('data_stage') != 'view':
             continue
-        view = budget.value(reference)
-        if isinstance(view, View) and any(exact(item) for item in upstream.get('input_bindings', ())):
-            return view
+        if (upstream.get('value_kind') == View.__module__ + ':' + View.__qualname__
+                and any(exact(item) for item in upstream.get('input_bindings', ()))):
+            # Canonical acceptance establishes the runtime value type and
+            # exact operand edge. Read the View body separately when a profile
+            # actually inspects represented metrics or scientific values.
+            if not inspect_view:
+                return None
+            view = budget.value(reference)
+            if isinstance(view, View):
+                return view
     raise StratboxValueError('product.artifact_binding_invalid')
 
 
@@ -133,7 +149,8 @@ def verify_artifact(binding, *, content, budget, profile=None, context=None, phy
     value = budget.value(binding.representation)
     if representation_identity(value) != binding.byte_identity:
         raise StratboxValueError('product.artifact_binding_invalid')
-    view = representation_content(binding.representation, content, budget)
+    view = representation_content(binding.representation, content, budget,
+        inspect_view=bool(profile is not None and profile.required_metrics))
     if profile is not None:
         media_type = getattr(value, 'media_type', None)
         if (binding.profile_identity != profile.identity

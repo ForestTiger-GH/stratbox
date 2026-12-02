@@ -7,7 +7,8 @@ from types import SimpleNamespace
 import pytest
 from openpyxl import load_workbook
 
-from stratbox.domains.rosstat.methods import products
+from stratbox.domains.rosstat.methods.views.monthly import monthly as _products_monthly
+from stratbox.domains.rosstat.methods.rendering.monthly import render_monthly_workbook as _products_render_monthly_workbook
 from stratbox.shared.data.selection import ObservationQuery
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import SourceDataset
@@ -36,14 +37,14 @@ def dataset(assessment=Assessment('complete')):
 
 def test_monthly_projection_records_parent_scope_and_qualifies_selected_members():
     original = dataset()
-    view = products.monthly({"dataset": original}, None, context())["view"]
+    view = _products_monthly({"dataset": original}, None, context())["view"]
     assert len(view.value.rows) == 2 and view.value.assessment.complete
     assert view.value.assessment.coverage.parent_identity == original.identity
     assert "selected_scope" in view.value.assessment.qualifications
-    partial = products.monthly({"dataset": dataset(Assessment("partial", ("publisher field unresolved",)))}, None, context())["view"]
+    partial = _products_monthly({"dataset": dataset(Assessment("partial", ("publisher field unresolved",)))}, None, context())["view"]
     assert not partial.value.assessment.complete
     with pytest.raises(ValueError, match="monthly_query_required"):
-        products.monthly({"dataset": original}, None,
+        _products_monthly({"dataset": original}, None,
             context(observation_query=ObservationQuery(filters={"frequency": ("annual",)})))
 
 
@@ -52,8 +53,8 @@ def test_layout_and_empty_period_policy_do_not_change_underlying_scientific_valu
     ctx = context(workbook_settings={"sheet_name": "Selected data", "headers": ("Item", "Unit"),
         "header_row": 3, "freeze_panes": "C4", "number_format": "0.000", "date_cells": "date",
         "include_evidence": False, "include_metadata": False, "include_empty_periods": True})
-    view = products.monthly({"dataset": original}, None, ctx)["view"]
-    encoded = products.render_monthly_workbook({"view": view}, None, context())["product"]
+    view = _products_monthly({"dataset": original}, None, ctx)["view"]
+    encoded = _products_render_monthly_workbook({"view": view}, None, context())["product"]
     book = load_workbook(BytesIO(encoded.data), data_only=True)
     try:
         assert book.sheetnames == ["Selected data"]
@@ -66,4 +67,4 @@ def test_layout_and_empty_period_policy_do_not_change_underlying_scientific_valu
         book.close()
     assert original.rows[0]["value"] == Decimal(0) and original.rows[1]["value"] is None
     with pytest.raises(ValueError, match="boolean_setting_required"):
-        products.monthly({"dataset": original}, None, context(include_metadata="false"))
+        _products_monthly({"dataset": original}, None, context(include_metadata="false"))

@@ -13,7 +13,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.utils.dataframe import dataframe_to_rows
 
-from stratbox.domains.cbr.products.specifications import Sheet
+from stratbox.domains.cbr.products._common import Sheet
 
 
 HEADER_FONT = Font(name="Arial", size=10, bold=True, color="000000")

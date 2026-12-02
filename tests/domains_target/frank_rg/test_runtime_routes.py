@@ -7,7 +7,7 @@ from openpyxl import Workbook
 from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.domains.frank_rg.domain import DOMAIN
-from stratbox.domains.frank_rg.methods.tables import CellRule, TableRules
+from stratbox.domains.frank_rg.common.layouts import CellRule, TableRules
 from stratbox.sdk import StrategyBox
 from stratbox.shared.identity import ByteIdentity
 

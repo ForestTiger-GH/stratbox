@@ -218,7 +218,8 @@ def test_render_optional_metadata_and_unknown_industry() -> None:
 
 
 def test_public_issuance_chain_keeps_parents_and_accepts_layout_changes():
-    from stratbox.domains.cbr.methods.actions.industries import extract, interpret
+    from stratbox.domains.cbr.methods.tables.corporate_lending.extraction import extract
+    from stratbox.domains.cbr.methods.interpretation.industries import interpret
     from stratbox.domains.cbr.calculations.industry.actions import calculate
     from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
     from stratbox.domains.cbr.domain import DOMAIN

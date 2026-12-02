@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 from stratbox.shared.data.codecs.immutable import immutable
+from stratbox.shared.errors import StratboxValueError
 
 
 
@@ -16,6 +17,9 @@ class FormulaSpec:
     output_metric: str
     unit: str
     group_by: tuple[str, ...] = ("period", "subject", "perimeter")
+    semantic_profile: str = 'unqualified'
 
     def __post_init__(self):
+        if self.semantic_profile not in {'unqualified', 'scientific', 'numeric_only'}:
+            raise StratboxValueError('calculation.semantic_profile_invalid')
         object.__setattr__(self, "operands", immutable(self.operands))

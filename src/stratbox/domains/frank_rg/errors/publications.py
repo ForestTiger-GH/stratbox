@@ -1,0 +1,15 @@
+"""frank rg publications failure concepts."""
+from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
+
+DEFINITIONS = (
+    ErrorDefinition('frg.comparison_scope_invalid', ErrorCategory.SEMANTIC, 'Comparison scope invalid', "The comparison scope invalid condition is established by assess when scope not in {'selected', 'feed'}.", 'stratbox.domains.frank_rg.errors.publications'),
+    ErrorDefinition('frg.inventory_limit', ErrorCategory.SEMANTIC, 'Inventory limit', 'The inventory limit condition is established by scan when type(limit) is not int or limit < 1 or len(entries) > limit.', 'stratbox.domains.frank_rg.errors.publications'),
+    ErrorDefinition('frg.inventory_path_invalid', ErrorCategory.SEMANTIC, 'Inventory path invalid', 'The inventory path invalid condition is established by scan when not path or path in seen.', 'stratbox.domains.frank_rg.errors.publications'),
+    ErrorDefinition('frg.publication_issue_required', ErrorCategory.SEMANTIC, 'Publication issue required', 'The publication issue required condition is established by interpret when not issue.', 'stratbox.domains.frank_rg.errors.publications'),
+    ErrorDefinition('frg.publication_listing_required', ErrorCategory.SEMANTIC, 'Publication listing required', "The publication listing required condition is established by select when not isinstance(listing, PublicationListing) or listing.domain_id != 'frank_rg'.", 'stratbox.domains.frank_rg.errors.publications'),
+    ErrorDefinition('frg.publication_period_mismatch', ErrorCategory.SEMANTIC, 'Publication period mismatch', "The publication period mismatch condition is established by canonical_filename when (period.week_no is not None) != (rule.periodicity == 'month_week').", 'stratbox.domains.frank_rg.errors.publications'),
+    ErrorDefinition('frg.publication_week_invalid', ErrorCategory.SEMANTIC, 'Publication week invalid', 'The publication week invalid condition is established by ReportPeriod.__post_init__ when self.week_no is not None and (type(self.week_no) is not int or not 1 <= self.week_no <= 6).', 'stratbox.domains.frank_rg.errors.publications'),
+    ErrorDefinition('frg.source_comparison_conflict', ErrorCategory.SEMANTIC, 'Source comparison conflict', 'The source comparison conflict condition is established by assess when isinstance(value, materials) and settings.source_id and (value.source_id not in {None, settings.source_id}).', 'stratbox.domains.frank_rg.errors.publications'),
+    ErrorDefinition('frg.source_evidence_required', ErrorCategory.SEMANTIC, 'Source evidence required', 'The source evidence required condition is established by assess when not isinstance(evidence, PublicationListing).', 'stratbox.domains.frank_rg.errors.publications'),
+    ErrorDefinition('frg.source_selection_required', ErrorCategory.SEMANTIC, 'Source selection required', 'The source selection required condition is established by select when not settings.source_id and (not query.source_ids).', 'stratbox.domains.frank_rg.errors.publications'),
+)

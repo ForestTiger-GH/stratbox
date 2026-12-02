@@ -8,7 +8,7 @@ from stratbox.shared.data.workbook_cells import SheetCells, WorkbookCell
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import TableEvidenceSet
 from stratbox.shared.data.codecs.identity import fingerprint
-from stratbox.domains.cbr.methods.actions.workbook_comparison import compare_workbooks, validate_workbook
+from stratbox.domains.cbr.methods.comparison.workbooks import compare_workbooks, validate_workbook
 
 
 def _flake(*, token="123", formula=None, original=b"before", issue="capture-1", sheets=None):

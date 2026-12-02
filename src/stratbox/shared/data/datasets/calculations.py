@@ -6,8 +6,11 @@ from decimal import Decimal, localcontext
 import ast
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.data.datasets.models import SourceDataset
-from stratbox.shared.data.qualifications import assess_applicability, assess_comparability, operand_semantics
+from stratbox.shared.data.qualifications import (
+    RatioSignature, assess_ratio, assess_applicability, assess_comparability, operand_semantics,
+)
 from stratbox.shared.data.configuration import field_value, parameter
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.derivation import OBSERVATION_GRAIN, derivation_assessment as _derivation_assessment, derived as _derived, grain_key as _grain_key, rows as _rows
 
 
@@ -16,11 +19,18 @@ def _applicability(method, rows, datasets, settings):
     profile = field_value(settings, 'semantic_profile', 'unqualified')
     if profile not in {'unqualified', 'scientific', 'numeric_only'}:
         raise ExecutionFailure('calculation.semantic_profile_invalid')
-    assessment = assess_applicability(method,
-        tuple(operand_semantics(row, dataset.semantics) for row, dataset in zip(rows, datasets)),
-        numeric_only=profile == 'numeric_only',
-        permitted_assumptions=tuple(field_value(settings, 'permitted_assumptions', ())),
-        same_window=field_value(settings, 'same_window', field_value(settings, 'same_accumulation_window', False)))
+    operands = tuple(operand_semantics(row, dataset.semantics) for row, dataset in zip(rows, datasets))
+    relation = field_value(settings, 'relation_signature')
+    if relation is not None:
+        if method != 'ratio' or not isinstance(relation, RatioSignature) or profile == 'numeric_only':
+            raise ExecutionFailure('calculation.semantic_profile_invalid')
+        assessment = assess_ratio(relation, operands,
+            permitted_assumptions=tuple(field_value(settings, 'permitted_assumptions', ())))
+    else:
+        assessment = assess_applicability(method, operands,
+            numeric_only=profile == 'numeric_only',
+            permitted_assumptions=tuple(field_value(settings, 'permitted_assumptions', ())),
+            same_window=field_value(settings, 'same_window', field_value(settings, 'same_accumulation_window', False)))
     if assessment.outcome in {'fail', 'conflicted'}:
         raise ExecutionFailure('calculation.semantic_mismatch', context={'reason': next(item.code for item in assessment.findings if item.outcome in {'fail', 'conflicted'})})
     if profile == 'scientific' and assessment.outcome not in {'pass', 'conditional'}:
@@ -34,7 +44,19 @@ def _record_applicability(target, method, rows, datasets, settings):
         raise ExecutionFailure('calculation.applicability_limit')
     target.append(_applicability(method, rows, datasets, settings))
 
-def _qualified_derived(dataset, rows, qualifications, *, sources=(), settings=None):
+def _derivation_row(row, operands, datasets):
+    """Retain the exact source meanings before authoring the output meaning."""
+    basis = []
+    for operand, dataset in zip(operands, datasets):
+        semantics = operand_semantics(operand, dataset.semantics)
+        basis.append({'operand_identity': semantics.identity,
+            'metric': semantics.metric, 'definition_identity': semantics.definition_identity,
+            'methodology_identity': semantics.methodology_identity,
+            'reference_identity': semantics.reference_identity})
+    return {**row, 'derivation_basis': {'operands': tuple(basis)}}
+
+
+def _qualified_derived(dataset, rows, qualifications, *, operation, sources=(), settings=None):
     """Retain diagnostic applicability separately from accepted qualification."""
     qualifications = tuple(qualifications)
     maximum = field_value(settings, 'max_applicability_assessments', 100000)
@@ -46,17 +68,30 @@ def _qualified_derived(dataset, rows, qualifications, *, sources=(), settings=No
                else 'pass' if outcomes else 'unknown')
     assumptions = tuple(sorted({value for item in qualifications for value in item.assumptions}))
     rows = tuple(dict(row) for row in rows)
+    settings_identity = fingerprint(settings)
     for row in rows:
         if 'measure_kind' in row or 'quantity_kind' in row:
             # The calculation authors its output measure. A copied secondary
             # alias must describe that result, including an explicit unknown.
             row['measure_kind'] = row['quantity_kind'] = row.get('measure_kind', row.get('quantity_kind'))
+        operands = row['derivation_basis']['operands']
+        row['derivation_basis'] = {'operation': operation, 'settings_identity': settings_identity,
+            'operands': operands}
+        for field, role in (('definition_identity', 'derived_definition'),
+                            ('methodology_identity', 'derived_methodology')):
+            meanings = tuple(dict.fromkeys(operand[field] for operand in operands))
+            # Unknown source meaning stays unknown in a subsequent consumer.
+            row[field] = (fingerprint((role, operation, settings_identity, meanings,
+                row.get('metric'), row.get('measure_kind'), row.get('unit'), row.get('scale')))
+                if meanings and None not in meanings else None)
     semantics = {**dataset.semantics, 'applicability': qualifications,
         'applicability_outcome': outcome, 'applicability_profile': field_value(settings, 'semantic_profile', 'unqualified'),
-        'assumptions': assumptions}
+        'assumptions': assumptions, 'derivation_operation': operation,
+        'derivation_settings_identity': settings_identity}
     source_kind = dataset.semantics.get('measure_kind', dataset.semantics.get('quantity_kind'))
     for name in ('measure_kind', 'quantity_kind', 'unit', 'scale', 'period_kind', 'period',
-                 'period_start', 'period_end', 'basis', 'value_basis'):
+                 'period_start', 'period_end', 'basis', 'value_basis',
+                 'definition_identity', 'methodology_identity'):
         fallback = source_kind if name in {'measure_kind', 'quantity_kind'} else dataset.semantics.get(name)
         facts = tuple(row.get(name, fallback) for row in rows)
         if facts and facts[0] is not None and all(value == facts[0] for value in facts[1:]):
@@ -173,9 +208,9 @@ def calculate_change(inputs, settings, parameters):
                     period_start=first["period"], period_end=last["period"], source_measure_kind="stock")
             else:
                 row["measure_kind"] = "difference"
-            result.append(row)
+            result.append(_derivation_row(row, (first, last), (dataset, dataset)))
     if not result: raise ExecutionFailure("calculation.no_comparable_pair")
-    return {"dataset": _qualified_derived(dataset, result, applicability, settings=settings)}
+    return {"dataset": _qualified_derived(dataset, result, applicability, operation='change', settings=settings)}
 
 
 def calculate_index(inputs, settings, parameters):
@@ -184,9 +219,9 @@ def calculate_index(inputs, settings, parameters):
         if row.get("measure_kind") != "index":
             raise ExecutionFailure("calculation.index_required")
         _record_applicability(applicability, 'index', (row,), (dataset,), settings)
-        rows.append({**dict(row), "metric": field_value(settings, "output_metric", str(row.get("metric")) + ".growth"),
-                     "value": _number(row) - Decimal(field_value(settings, "base", 100)), "value_status": "derived", "measure_kind": "rate"})
-    return {"dataset": _qualified_derived(dataset, rows, applicability, settings=settings)}
+        rows.append(_derivation_row({**dict(row), "metric": field_value(settings, "output_metric", str(row.get("metric")) + ".growth"),
+                     "value": _number(row) - Decimal(field_value(settings, "base", 100)), "value_status": "derived", "measure_kind": "rate"}, (row,), (dataset,)))
+    return {"dataset": _qualified_derived(dataset, rows, applicability, operation='index_growth', settings=settings)}
 
 
 def calculate_flow(inputs, settings, parameters):
@@ -198,7 +233,12 @@ def calculate_flow(inputs, settings, parameters):
     for row in dataset.rows:
         groups[_grain_key(row, grain)].append(row)
     def end(row):
+        from stratbox.shared.data.observations import PeriodRef
         period = row.get("period_end", row["period"])
+        if isinstance(period, PeriodRef):
+            if period.kind != 'interval' or period.end is None:
+                raise ExecutionFailure('calculation.explicit_flow_period_required')
+            period = period.end
         period = period[-1] if isinstance(period, tuple) else period
         raw = str(period)
         if "Q" in raw:
@@ -207,7 +247,6 @@ def calculate_flow(inputs, settings, parameters):
         return int(raw[:4]), int(raw[5:7])
     for rows in groups.values():
         rows.sort(key=lambda row: str(row["period"]))
-        _record_applicability(applicability, 'flow', rows, (dataset,) * len(rows), settings)
         previous = None
         for row in rows:
             year, month = end(row)
@@ -217,9 +256,18 @@ def calculate_flow(inputs, settings, parameters):
             if not 1 <= month <= 12 or month % step:
                 raise ExecutionFailure('calculation.flow_period_invalid')
             first = month == step
+            same_year = previous is not None and end(previous)[0] == year
+            operands = (previous, row) if same_year else (row,)
+            _record_applicability(applicability, 'flow', operands, (dataset,) * len(operands), settings)
             if previous is None or end(previous)[0] != year:
                 if not first:
                     raise ExecutionFailure("calculation.preceding_ytd_required")
+                actual_period = operand_semantics(row, dataset.semantics).period
+                if actual_period is not None and (actual_period.kind != 'interval'
+                        or actual_period.start != date(year, 1, 1)):
+                    # A lifetime cumulative amount does not reset merely
+                    # because its current measurement ends in January.
+                    raise ExecutionFailure('calculation.preceding_ytd_required')
                 value = _number(row)
             else:
                 if end(previous)[1] + step != month:
@@ -228,19 +276,24 @@ def calculate_flow(inputs, settings, parameters):
             import calendar
             end_day = date(year, month, calendar.monthrange(year, month)[1])
             start_day = date(year, month - step + 1, 1)
-            result.append({**dict(row), "value": value, "value_status": "derived", "basis": "period_flow",
+            result.append(_derivation_row({**dict(row), "value": value, "value_status": "derived", "basis": "period_flow",
                 "value_basis": "period_flow", "period_kind": "interval", "period": (start_day.isoformat(), end_day.isoformat()),
                 "period_start": start_day.isoformat(), "period_end": end_day.isoformat(),
                 "cumulative_evidence_ref": row.get("evidence_ref"),
-                "preceding_cumulative_evidence_ref": previous.get("evidence_ref") if previous is not None and end(previous)[0] == year else None})
+                "preceding_cumulative_evidence_ref": previous.get("evidence_ref") if previous is not None and end(previous)[0] == year else None},
+                operands, (dataset,) * len(operands)))
             previous = row
-    return {"dataset": _qualified_derived(dataset, result, applicability, settings=settings)}
+    return {"dataset": _qualified_derived(dataset, result, applicability, operation='period_flow', settings=settings)}
 
 
 def calculate_ratio(inputs, settings, parameters):
     numerator, denominator = inputs["numerator"], inputs["denominator"]
+    relation = field_value(settings, 'relation_signature')
+    if relation is not None and not isinstance(relation, RatioSignature):
+        raise ExecutionFailure('calculation.semantic_profile_invalid')
+    excluded = {'metric', 'unit', 'scale'} | ({'measure_kind'} if relation is not None else set())
     group = field_value(settings, "group_by", ('period', *(name for name in OBSERVATION_GRAIN
-        if name not in {'metric', 'unit', 'scale'})))
+        if name not in excluded)))
     required_kind = field_value(settings, "required_measure_kind")
     if required_kind and any(row.get("measure_kind") != required_kind for item in (numerator, denominator) for row in item.rows):
         raise ExecutionFailure("ratio.measure_kind_mismatch")
@@ -253,22 +306,33 @@ def calculate_ratio(inputs, settings, parameters):
     result, applicability = [], []
     for row in _rows(numerator):
         matching = right.get(_grain_key(row,group))
-        if matching is None or row.get("unit") != matching.get("unit") or row.get("scale", 1) != matching.get("scale", 1):
+        if matching is None or relation is None and (row.get("unit") != matching.get("unit") or row.get("scale", 1) != matching.get("scale", 1)):
             raise ExecutionFailure("ratio.incompatible_inputs")
         if any(row.get(key) != matching.get(key) for key in OBSERVATION_GRAIN
-               if key not in {'metric', 'unit', 'scale'}):
+               if key not in excluded):
             raise ExecutionFailure("ratio.semantic_mismatch")
         _record_applicability(applicability, 'ratio', (row, matching), (numerator, denominator), settings)
         den = _number(matching)
-        value = _number(row) / den * Decimal(field_value(settings, "multiplier", 1)) if den else None
-        result.append({**dict(row), "metric": field_value(settings, "output_metric", "ratio"), "unit": "ratio", "scale": 1,
-            "value": value, "value_status": "derived" if value is not None else "undefined", "measure_kind": "ratio",
+        multiplier = Decimal(field_value(settings, 'multiplier', relation.multiplier if relation is not None else 1))
+        if relation is not None and multiplier != relation.multiplier:
+            raise ExecutionFailure('ratio.incompatible_inputs')
+        conversion = (relation.numerator.scale / relation.denominator.scale / relation.output_scale
+            if relation is not None else Decimal(1))
+        value = _number(row) / den * conversion * multiplier if den else None
+        result.append(_derivation_row({**dict(row), "metric": field_value(settings, "output_metric", "ratio"),
+            "unit": relation.output_unit if relation is not None else "ratio",
+            "scale": relation.output_scale if relation is not None else 1,
+            "value": value, "value_status": "derived" if value is not None else "undefined",
+            "measure_kind": relation.output_quantity_kind if relation is not None else "ratio",
             "denominator_evidence_ref": matching.get("evidence_ref"), "denominator_metric": matching.get("metric"),
-            "denominator_annotations": matching.get("annotations", ()), "denominator_value": matching.get("value")})
+            "denominator_annotations": matching.get("annotations", ()), "denominator_value": matching.get("value")},
+            (row, matching), (numerator, denominator)))
     from dataclasses import replace
-    result = _qualified_derived(numerator,result,applicability,sources=(denominator.identity,),settings=settings)
-    return {"dataset":replace(result,
-        assessment=_derivation_assessment(numerator, denominator),
+    result = _qualified_derived(numerator,result,applicability,operation='ratio',sources=(denominator.identity,),settings=settings)
+    assessment = _derivation_assessment(numerator, denominator)
+    if result.assessment.status in {'unknown', 'conditional'}:
+        assessment = replace(assessment, status=result.assessment.status)
+    return {"dataset":replace(result, assessment=assessment,
         source_uses=tuple(dict.fromkeys((*numerator.source_uses,*denominator.source_uses))))}
 
 
@@ -315,10 +379,11 @@ def calculate_formula(inputs, settings, parameters):
         value, dimensions = evaluate(expression, {name: (_number(row), {row["unit"]: 1}) for name, row in rows.items()})
         expected = {} if field_value(settings, "unit") in {"ratio", "percent", "1"} else {field_value(settings, "unit"): 1}
         if dimensions != expected: raise ExecutionFailure("formula.output_dimension_mismatch")
-        result.append({**dict(next(iter(rows.values()))), "metric": field_value(settings, "output_metric"),
-                       "value": value, "value_status": "derived", "formula_inputs": tuple(operands.values())})
+        result.append(_derivation_row({**dict(next(iter(rows.values()))), "metric": field_value(settings, "output_metric"),
+                       "value": value, "value_status": "derived", "formula_inputs": tuple(operands.values())},
+            tuple(rows.values()), (dataset,) * len(rows)))
     if not result: raise ExecutionFailure("formula.no_eligible_group")
-    return {"dataset": _qualified_derived(dataset, result, applicability, settings=settings)}
+    return {"dataset": _qualified_derived(dataset, result, applicability, operation='formula', settings=settings)}
 
 
 def _exact_calculation(method):

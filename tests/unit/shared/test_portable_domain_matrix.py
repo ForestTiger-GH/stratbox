@@ -14,10 +14,10 @@ from openpyxl import Workbook
 
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
 from stratbox.domains.cbr.common.contracts import CorporateMeaning, SourceContentEvidence
-from stratbox.domains.cbr.methods.actions.escrow import EscrowTable
-from stratbox.domains.cbr.methods.actions.serialization import ADMITTED_TYPES, _validate
-from stratbox.domains.cbr.methods.actions.statistics import SourceWorkbook
-from stratbox.domains.cbr.methods.actions.workbook_comparison import compare_workbooks
+from stratbox.domains.cbr.methods.tables.project_finance.evidence import EscrowTable
+from stratbox.domains.cbr.codecs import ADMITTED_TYPES, _validate
+from stratbox.domains.cbr.methods.tables.statistics.extraction import SourceWorkbook
+from stratbox.domains.cbr.methods.comparison.workbooks import compare_workbooks
 from stratbox.domains.cbr.methods.alignment.corporate_lending.debt.contracts import Cbr0105ADebtCorpStreamResult
 from stratbox.domains.cbr.methods.alignment.corporate_lending.issuance.contracts import IssuanceStreamResult
 from stratbox.domains.cbr.methods.publications.corporate_lending.contracts import (

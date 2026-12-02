@@ -42,12 +42,13 @@ try:
     else:
         namespace = runpy.run_path(str(path))
         for call in spec['calls']:
+            arguments = call.get('arguments', {})
             if 'tmp_path' in call:
                 target = pathlib.Path(call['tmp_path'])
                 target.mkdir(parents=True)
-                namespace[call['function']](target)
+                namespace[call['function']](target, **arguments)
             else:
-                namespace[call['function']]()
+                namespace[call['function']](**arguments)
 finally:
     origins = {}
     violations = []
@@ -183,6 +184,13 @@ def qualify(runtime: Path, repository: Path) -> dict:
                 'calls': [{'function': 'test_selected_form_export_publishes_each_csv_with_full_evidence',
                     'tmp_path': str(root / 'selective-forms')}],
                 'scope': 'Actual export_forms_once function: explicit DBF selection, full preservation sidecars, exact CSV lexemes and archive bytes.'},
+            {'path': 'tests/integration/standard_routes/test_notebook_task_equivalents.py',
+                'mode': 'calls', 'example': 'notebook_tasks.py',
+                'calls': [{'function': 'test_notebook_equivalent_executes_an_ordinary_prepared_goal',
+                    'tmp_path': str(root / 'notebook-roles' / role), 'arguments': {'role': role}}
+                    for role in ('frank_rg', 'cbr_originals', 'dbf_csv', 'kep2',
+                        'industry_apk', 'banking_forms', 'escrow_history')],
+                'scope': 'Seven actual task_request goals through common prepare/run: exact-material Frank layout, independent-inventory originals, DBF preservation, KEP2 product, APK formula, raw bank form and accepted escrow history with detached-witness refusal. The original notebook files remain unavailable.'},
         ])
 
         def execute(spec: dict, label: str) -> tuple[dict, str, str]:
@@ -218,6 +226,8 @@ def qualify(runtime: Path, repository: Path) -> dict:
             executions = [execution]
             checks = {'installed_origins_verified': execution['installed_origins_verified']}
             scope_kind = 'successful_example_route'
+            if name == 'notebook_tasks.py':
+                scope_kind = 'seven_controlled_notebook_equivalent_routes'
             if name == 'cbr_sors_restoration.py':
                 scope_kind = 'expected_source_refusal_and_successful_numerical_routes'
                 checks['expected_source_admission_refusal'] = (execution['exit_code'] != 0

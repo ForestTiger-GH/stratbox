@@ -28,6 +28,7 @@ class DataLifecycleSpec:
     quantity_kinds: tuple[str, ...] = ()
     unit_policy: str = 'published_per_measure'
     perimeter_policy: str = 'published_per_measure'
+    applicability_mode: str = 'not_applicable'
 
     def __post_init__(self):
         from stratbox.shared.time.calendars import CalendarRule
@@ -36,7 +37,9 @@ class DataLifecycleSpec:
         if (not self.target_id or self.responsibility not in {'source', 'calculation', 'product'}
                 or self.status not in {'qualified', 'partial_scope', 'observed_only', 'unknown'}
                 or self.expected_scope not in {'closed_rule', 'selected_assets', 'observed_only', 'unknown', 'not_applicable'}
-                or not self.measurement or not self.scientific_scope or not self.limitations):
+                or not self.measurement or not self.scientific_scope or not self.limitations
+                or self.applicability_mode not in {'not_applicable', 'unqualified', 'scientific', 'native_proof', 'unsupported'}
+                or self.responsibility != 'calculation' and self.applicability_mode != 'not_applicable'):
             raise StratboxValueError('domain.invalid_lifecycle')
         if self.responsibility == 'source':
             if not isinstance(self.calendar, CalendarRule) or not isinstance(self.revision, RevisionRule):
@@ -54,6 +57,13 @@ class DataLifecycleSpec:
         if any(not isinstance(item, RuleRef) for item in rules):
             raise StratboxTypeError('domain.lifecycle_rules_required')
         object.__setattr__(self, 'qualification_rules', rules)
+
+    @property
+    def declaration_identity(self):
+        """Identity of authored meaning, independent of generated method refs."""
+        from stratbox.actions.model.immutable import fingerprint
+        return fingerprint(tuple((name, getattr(self, name))
+            for name in self.__dataclass_fields__ if name != 'qualification_rules'))
 
 @dataclass(frozen=True, slots=True)
 class Applicability:

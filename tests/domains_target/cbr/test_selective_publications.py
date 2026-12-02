@@ -11,8 +11,12 @@ import pytest
 from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.actions.catalog.selection import resolve_sources
 from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.domains.cbr.methods.actions import publications
-from stratbox.domains.cbr.series.reporting_forms import PUBLICATIONS, PUBLICATIONS_SETTINGS, F101
+from stratbox.domains.cbr.methods.publications.selection import select as publications_select
+from stratbox.domains.cbr.methods.publications.discovery import scan as publications_scan
+from stratbox.domains.cbr.methods.publications.requests import prepare_request as publications_prepare_request
+from stratbox.domains.cbr.methods.materials.identification import identify as publications_identify
+from stratbox.domains.cbr.series.reporting_forms.publications import PUBLICATIONS, PUBLICATIONS_SETTINGS
+from stratbox.domains.cbr.series.reporting_forms.f101 import F101
 from stratbox.shared.data.materials.inspection import MaterialInspection
 from stratbox.shared.data.selection import IssueQuery, SourceQuery
 from stratbox.shared.data.assessment import Assessment
@@ -62,29 +66,29 @@ def test_caller_selects_rolling_workbooks_using_intrinsic_facets():
 def test_forms_feed_discovers_unknown_numeric_form_without_semantic_declaration():
     original = Material(b'<a href="/vfs/credit/forms/101-20260401.zip">Known</a>'
         b'<a href="/vfs/credit/forms/999-20260401.rar">Physical only</a>', "text/html", FEED + ".index")
-    listing = publications.scan({"index": original}, PUBLICATIONS_SETTINGS, context())["listing"]
+    listing = publications_scan({"index": original}, PUBLICATIONS_SETTINGS, context())["listing"]
     unknown = next(asset for asset in listing.entries if asset.asset_id == "form-0409999")
     assert "known_series_id" not in unknown.metadata
     assert unknown.metadata["discovery"] == "observed_index"
     assert listing.lineage == (original.identity,)
-    result = publications.select({"listing": listing,
+    result = publications_select({"listing": listing,
         "query": IssueQuery(asset_ids=(unknown.asset_id,), issues=(ISSUE,), mode="exact")}, PUBLICATIONS_SETTINGS, context())
     assert result["selection"].entries == (unknown,)
     assert "cbr.reporting_forms.f999" not in DOMAIN.series
     with pytest.raises(ValueError, match="explicit_form_selection"):
-        publications.select({"listing": listing}, PUBLICATIONS_SETTINGS, context())
+        publications_select({"listing": listing}, PUBLICATIONS_SETTINGS, context())
 
 
 def test_index_role_ignores_asset_date_and_direct_request_remains_unobserved():
-    request = publications.prepare_request({"query": {"issue_id": ISSUE, "form_code": "999"}},
+    request = publications_prepare_request({"query": {"issue_id": ISSUE, "form_code": "999"}},
         PUBLICATIONS_SETTINGS, context(role="index"))["request"]
     assert request.url == PUBLICATIONS_SETTINGS.locator and request.metadata["role"] == "index"
-    direct = publications.prepare_request({"query": {"issue_id": ISSUE, "form_code": "999", "role": "asset"}},
+    direct = publications_prepare_request({"query": {"issue_id": ISSUE, "form_code": "999", "role": "asset"}},
         PUBLICATIONS_SETTINGS, context())["request"]
     assert direct.url.endswith("999-20260401.rar")
     assert direct.metadata["discovery"] == "explicit_locator"
     with pytest.raises(ValueError, match="explicit_form_code"):
-        publications.prepare_request({"query": {"issue_id": ISSUE}}, PUBLICATIONS_SETTINGS, context())
+        publications_prepare_request({"query": {"issue_id": ISSUE}}, PUBLICATIONS_SETTINGS, context())
 
 
 def test_ambiguity_is_per_form_and_issue_across_multidate_selection():
@@ -93,12 +97,12 @@ def test_ambiguity_is_per_form_and_issue_across_multidate_selection():
     later = replace(one, issue_id="2026-05-01", locator=URL.replace("0401", "0501"))
     listing = PublicationListing("cbr", (one, conflict, later))
     with pytest.raises(ValueError, match="ambiguous_asset"):
-        publications.select({"listing": listing, "query": IssueQuery()}, PUBLICATIONS_SETTINGS, context())
-    result = publications.select({"listing": listing,
+        publications_select({"listing": listing, "query": IssueQuery()}, PUBLICATIONS_SETTINGS, context())
+    result = publications_select({"listing": listing,
         "query": IssueQuery(ambiguity="report")}, PUBLICATIONS_SETTINGS, context())
     assert result["selection"].entries == (later,)
     assert result["report"].ambiguous
-    resolved = publications.select({"listing": listing,
+    resolved = publications_select({"listing": listing,
         "query": IssueQuery(locators=(URL,))}, PUBLICATIONS_SETTINGS, context())
     assert resolved["selection"].entries == (one,)
 
@@ -108,7 +112,7 @@ def test_wrong_real_format_never_becomes_a_fixed_xlsx_original(body):
     series = DOMAIN.series["cbr.funding.funds_all"]
     settings = series.commands["command.material.identify"].settings
     with pytest.raises(ValueError, match="format_unavailable"):
-        publications.identify({"material": Material(body, source_id=series.id)}, settings, context())
+        publications_identify({"material": Material(body, source_id=series.id)}, settings, context())
 
 
 def test_forged_inspection_does_not_override_buffered_bytes_or_retained_authority():
@@ -116,11 +120,11 @@ def test_forged_inspection_does_not_override_buffered_bytes_or_retained_authorit
     material = Material(b"<html>error</html>", source_id=settings.series_id)
     descriptor = MaterialInspection(material.identity, "xlsx")
     with pytest.raises(ValueError, match="inspection_mismatch"):
-        publications.identify({"material": material, "inspection": descriptor}, settings, context())
+        publications_identify({"material": material, "inspection": descriptor}, settings, context())
     retained = ImmutableMaterialRef("objects/body", material.identity,
         metadata={"source_id": settings.series_id})
     with pytest.raises(ValueError, match="accepted_material_inspection_required"):
-        publications.identify({"material": retained, "inspection": descriptor}, settings, context())
+        publications_identify({"material": retained, "inspection": descriptor}, settings, context())
 
 
 def test_macro_enabled_envelope_is_distinct_even_without_a_vba_project():
@@ -128,7 +132,7 @@ def test_macro_enabled_envelope_is_distinct_even_without_a_vba_project():
     body = zip_data({"[Content_Types].xml": b'<Types ContentType="application/vnd.ms-excel.sheet.macroEnabled.main+xml"/>',
         "xl/workbook.xml": b"<workbook/>"})
     with pytest.raises(ValueError, match="format_unavailable"):
-        publications.identify({"material": Material(body, source_id=settings.series_id)}, settings, context())
+        publications_identify({"material": Material(body, source_id=settings.series_id)}, settings, context())
 
 
 def test_verified_feed_origin_adds_exact_form_use_without_relabeling_original():
@@ -137,16 +141,16 @@ def test_verified_feed_origin_adds_exact_form_use_without_relabeling_original():
     asset = PublicationAsset(FEED, ISSUE, "form-0409101", URL, "zip")
     request = RequestSpec(URL, source_id=FEED)
     settings = F101.commands["command.material.identify"].settings
-    result = publications.identify({"material": material, "asset": asset, "request": request,
+    result = publications_identify({"material": material, "asset": asset, "request": request,
         "evidence": fetch_for(request, material)}, settings, context(trusted=True))["material"]
     assert result.claim.source_id == FEED and result.material is material
     assert {use.coordinate.source_id for use in result.source_uses} == {FEED, F101.id}
     assert all(use.coordinate.material_identity == material.identity for use in result.source_uses)
     bad_settings = DOMAIN.series["cbr.reporting_forms.f802"].commands["command.material.identify"].settings
     with pytest.raises(ValueError, match="asset_mismatch"):
-        publications.identify({"material": material, "asset": asset}, bad_settings, context())
+        publications_identify({"material": material, "asset": asset}, bad_settings, context())
     with pytest.raises(ValueError, match="verified_origin_required"):
-        publications.identify({"material": material, "asset": asset, "request": request,
+        publications_identify({"material": material, "asset": asset, "request": request,
             "evidence": fetch_for(request, material)}, settings, context())
 
 
@@ -159,12 +163,12 @@ def test_retained_validation_reuses_identity_with_qualified_core_evidence():
     evidence = fetch_for(request, reference, status_code=304, validation_kind="retained_validation",
         retained_effect_id="retention", representation_identity="core-verified-request-basis")
     descriptor = MaterialInspection(reference.identity, "xlsx", provider_scope="fixture")
-    result = publications.identify({"material": reference, "inspection": descriptor,
+    result = publications_identify({"material": reference, "inspection": descriptor,
         "request": request, "evidence": evidence}, source.commands["command.material.identify"].settings,
         context(trusted=True, inspection=True))["material"]
     assert result.material is reference and result.claim.attribution == "verified"
     wrong = replace(evidence, actual_target_identity="0" * 64)
     with pytest.raises(ValueError, match="verified_attribution_requires_evidence"):
-        publications.identify({"material": reference, "inspection": descriptor,
+        publications_identify({"material": reference, "inspection": descriptor,
             "request": request, "evidence": wrong, "claim": SourceClaim(source.id, attribution="verified")},
             source.commands["command.material.identify"].settings, context(trusted=True, inspection=True))

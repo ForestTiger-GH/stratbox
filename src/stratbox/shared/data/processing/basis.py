@@ -270,6 +270,9 @@ class BasisUse:
         return fingerprint(self)
 
 
+MAX_BASIS_USES = 20000
+
+
 @dataclass(frozen=True, slots=True)
 class BasisManifest:
     """The selected exact basis vector, with build provenance kept separate.
@@ -283,10 +286,10 @@ class BasisManifest:
     build_identity: str | None = None
 
     def __post_init__(self):
-        if not isinstance(self.uses, (tuple, list)) or len(self.uses) > 10000:
+        if not isinstance(self.uses, (tuple, list)) or len(self.uses) > MAX_BASIS_USES:
             raise StratboxValueError('processing.basis_manifest_invalid')
         uses = tuple(self.uses)
-        if (len(uses) > 10000 or any(not isinstance(item, BasisUse) for item in uses)
+        if (len(uses) > MAX_BASIS_USES or any(not isinstance(item, BasisUse) for item in uses)
                 or len({item.identity for item in uses}) != len(uses)
                 or self.build_identity is not None and (not isinstance(self.build_identity, str)
                     or not 0 < len(self.build_identity) <= 4096)):

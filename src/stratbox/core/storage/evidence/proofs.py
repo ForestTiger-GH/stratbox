@@ -27,6 +27,7 @@ _FIELDS = (
     'input_bindings', 'structural_binding', 'basis_uses', 'qualification_claims', 'change_receipts',
     'required_input_qualifications', AUTHORITY_FIELD,
 )
+PROOF_FIELDS = frozenset(_FIELDS)
 _FANOUT = 128
 _MAX_DEPTH = 8
 _VALUE = 'proof.value'
@@ -162,6 +163,7 @@ class ProofPlanner:
         self.max_objects = min(max_objects, objects.max_objects)
         self.max_bytes = min(max_bytes, objects.max_bytes)
         self._memo, self._bytes, self._objects = OrderedDict(), 0, 0
+        self._hits = self._misses = self._evictions = self._encoded_bytes = 0
 
     def clear(self):
         self._memo.clear()
@@ -169,7 +171,9 @@ class ProofPlanner:
 
     def usage(self):
         return dict(entries=len(self._memo), objects=self._objects, bytes=self._bytes,
-            max_entries=self.max_entries, max_objects=self.max_objects, max_bytes=self.max_bytes)
+            max_entries=self.max_entries, max_objects=self.max_objects, max_bytes=self.max_bytes,
+            hits=self._hits, misses=self._misses, evictions=self._evictions,
+            encoded_bytes=self._encoded_bytes)
 
     def _forget(self, key):
         previous = self._memo.pop(key, None)
@@ -183,8 +187,10 @@ class ProofPlanner:
         key = key_for(original)
         cached = self._memo.get(key) if key is not None else None
         if cached is not None and same(original, cached.value):
+            self._hits += 1
             self._memo.move_to_end(key)
             return cached.root, cached.bodies
+        self._misses += 1
         retained_size = _immutable_size(original, self.max_bytes) if key is not None else None
         value = original if retained_size is not None else immutable(original)
         planned, local = {}, {}
@@ -195,6 +201,7 @@ class ProofPlanner:
             if previous is not None and same(body, previous.value):
                 return previous.ref
             ref, raw = self.objects.prepare_object(kind, body)
+            self._encoded_bytes += len(raw)
             if ref not in planned:
                 if len(planned) >= self.objects.max_objects:
                     raise StratboxRuntimeError('evidence.capacity_exhausted')
@@ -230,6 +237,7 @@ class ProofPlanner:
                 self._forget(key)
                 while self._memo and (len(self._memo) >= self.max_entries
                         or self._bytes + size > self.max_bytes or self._objects + len(bodies) > self.max_objects):
+                    self._evictions += 1
                     self._forget(next(iter(self._memo)))
                 self._memo[key] = _Memo(original, root, bodies, size)
                 self._bytes += size

@@ -1,0 +1,111 @@
+"""Methods interpretation reporting_forms."""
+from __future__ import annotations
+from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.context import reference_context
+from decimal import Decimal, InvalidOperation
+from stratbox.domains.cbr.common.provenance import source_use
+from stratbox.domains.cbr.common.issues import issue_parameters, resolve_form_period, period_context
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.physical import TableEvidenceSet
+from stratbox.domains.cbr.methods.tables.reporting_forms.geometry import FIELDS, _shape
+
+
+def _number(token):
+    if token is None or not str(token).strip():
+        return None, "blank"
+    text = str(token).strip()
+    if text in {"-", "—", "–"}:
+        return None, "dash"
+    if text in {"...", "…", "н/д"}:
+        return None, "missing"
+    try:
+        value = Decimal(text.replace(" ", "").replace(",", "."))
+    except InvalidOperation:
+        return None, "unparsed"
+    return (value, "reported") if value.is_finite() else (None, "unparsed")
+
+
+def interpret(inputs, settings, context):
+    tables = inputs["tables"]
+    if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.series_id:
+        raise StratboxValueError("cbr.form_tables_required")
+    parameters = issue_parameters(inputs, context, tables.issue_id)
+    issue = str(parameters.get("issue_id") or tables.issue_id)
+    period, period_kind = resolve_form_period(settings, parameters, issue)
+    if settings.code == "102" and (period_kind != "interval" or period[1] >= issue):
+        raise StratboxValueError("cbr.form_flow_period_invalid", context=period_context(settings, issue,
+            rule='interval_required' if period_kind != 'interval' else 'period_must_precede_issue',
+            period=period, kind=period_kind))
+    if settings.code in {"101", "123", "135", "802", "805"} and (period_kind != "as_of" or str(period) != issue):
+        raise StratboxValueError("cbr.form_stock_date_mismatch", context=period_context(settings, issue,
+            rule='stock_date_mismatch', period=period, kind=period_kind))
+    if settings.require_measurement and ("unit" not in parameters or "scale" not in parameters):
+        raise StratboxValueError("cbr.form_published_measurement_required", context=period_context(
+            settings, issue, rule='measurement_required', period=period, kind=period_kind))
+    unit, scale = parameters.get("unit", settings.unit), Decimal(str(parameters.get("scale", settings.scale)))
+    if not scale.is_finite() or scale <= 0:
+        raise StratboxValueError("cbr.form_scale_invalid")
+    if settings.code == "134" and (period_kind != "as_of" or str(period) != issue):
+        raise StratboxValueError("cbr.form_stock_date_mismatch", context=period_context(settings, issue,
+            rule='stock_date_mismatch', period=period, kind=period_kind))
+    if settings.code == "803" and (period_kind != "interval" or issue and period[1] >= issue):
+        raise StratboxValueError("cbr.form_flow_period_required", context=period_context(settings, issue,
+            rule='interval_required' if period_kind != 'interval' else 'period_must_precede_issue',
+            period=period, kind=period_kind))
+    rows, findings, lineage = [], set(), []
+    for physical in tables.tables:
+        shape = _shape(physical, settings)
+        if shape is None:
+            raise StratboxValueError("cbr.form_fields_unsupported", context={
+            **reference_context(form=settings.code, source_ref=settings.series_id),
+            'format': 'dbf', 'required_subject_fields': FIELDS[settings.code][0],
+            'required_code_fields': FIELDS[settings.code][1],
+            'required_value_fields': tuple(name for _, names in FIELDS[settings.code][2] for name in names)})
+        subject_field, code_fields, channels, extras, dataset = shape
+        names = [field.name for field in physical.fields]
+        lineage.append(physical.material.identity)
+        for record in physical.records:
+            context.checkpoint()
+            if record.deleted:
+                continue
+            values = dict(zip(names, record.values))
+            subject = str(values[subject_field]).strip().lstrip("0") or "0"
+            if not subject.isdecimal() or subject == "0":
+                findings.add("cbr.form_subject_unparsed")
+                continue
+            codes = tuple(str(values[name]).strip() for name in code_fields)
+            if not all(codes):
+                continue
+            code = ":".join(codes)
+            if settings.code in {"135", "805"}:
+                code = code.upper().replace("Н", "H").replace(" ", "")
+                if code in {"H20.2", "H20.4"}:
+                    code = code.replace(".", "_")
+            for channel, field in channels:
+                value, status = _number(values[field])
+                if status == "unparsed":
+                    findings.add("cbr.form_numeric_token_unparsed")
+                namespace = "cbr.banking_group.registration" if subject_field == "REGN_GKO" else "cbr.bank.registration"
+                quantity = "ratio" if settings.code in {"135", "805"} else "flow" if settings.code in {"102", "803"} else "stock"
+                row = {"subject_namespace": namespace, "subject": subject,
+                    "metric": f"cbr.forms.{settings.code}.{dataset}.{code}.{channel}",
+                    "unit": "percent" if quantity == "ratio" else unit,
+                    "scale": Decimal(1) if quantity == "ratio" else scale,
+                    "measure_kind": quantity, "period": period, "period_kind": period_kind,
+                    "perimeter": "consolidated_group" if subject_field == "REGN_GKO" else "credit_institution",
+                    "value": value, "value_status": status, "raw_token": values[field],
+                    "form": settings.code, "source_dataset": dataset, "source_code": code,
+                    "measure": channel, "reporting_date": issue,
+                    "evidence_ref": f"sha256:{physical.material.identity.sha256}#record={record.ordinal}&field={field}",
+                    "dimensions": tuple((key, str(values[key])) for key in extras if key in values)}
+                rows.append(row)
+    if not rows:
+        raise StratboxValueError("cbr.form_no_observations")
+    assessment = Assessment("partial" if findings else "complete", tuple(sorted(findings)),
+        qualifications=frozenset({"published_fields_only"}) if settings.code in {"134", "803"} else frozenset())
+    uses = (*tuple(tables.metadata.get("source_uses", ())),
+        *(source_use(settings.series_id, issue, identity, role="source_dbf") for identity in lineage))
+    dataset = SourceDataset(settings.series_id, tuple(rows), {"form": settings.code}, issue,
+        tuple(lineage), assessment, source_uses=tuple(dict.fromkeys(uses)))
+    return {"dataset": dataset, "assessment": assessment}

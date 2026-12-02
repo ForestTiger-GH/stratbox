@@ -25,6 +25,7 @@ _ENVELOPE = 64
 _DESCRIPTOR_LIMIT = 16384
 _ENCODING = 'canonical-json+zlib/1'
 _CODEC_ENCODING = 'catalog-codec+zlib/1'
+_SHARED_ENCODING = 'disjoint-mapping/1'
 _EXTERNAL = (ImmutableMaterialRef, SnapshotRef)
 _FORBIDDEN = (RequestSpec, FetchEvidence, ReadEvidence)
 _UNSUPPORTED = frozenset({
@@ -98,7 +99,7 @@ def _fragments(tree):
             yield fragment[offset:offset + _BLOCK].encode('ascii')
 
 
-def prepare_payload(value, objects, *, max_value_bytes):
+def prepare_payload(value, objects, *, max_value_bytes, shared_ref=None):
     """Store an admitted value within its decoded representation byte limit.
 
     Unsupported runtime values and nested transport carriers are session-only.
@@ -106,6 +107,22 @@ def prepare_payload(value, objects, *, max_value_bytes):
     The owner protects returned roots until its acceptance decision completes.
     """
     maximum = _limit(max_value_bytes)
+    if shared_ref is not None:
+        # A qualification keeps its distinct rule/scope/occurrence proof while
+        # sharing the output's exact large basis. References are visible to
+        # ordinary object closure, GC, recovery and canonical verification.
+        if (not isinstance(value, Mapping) or not isinstance(shared_ref, ObjectRef)
+                or shared_ref.kind not in {'value.canonical', 'value.manifest'}):
+            raise StratboxValueError('evidence.manifest_invalid')
+        common_size = decoded_size(shared_ref, objects)
+        specific = prepare_payload(value, objects, max_value_bytes=maximum)
+        if specific is None:
+            return None
+        size = common_size + decoded_size(specific, objects)
+        if size > maximum:
+            raise StratboxValueError('evidence.object_limit')
+        return objects.put('value.manifest', {'encoding': _SHARED_ENCODING,
+            'size': size, 'common': shared_ref, 'specific': specific})
     from stratbox.core.storage.evidence.value_codecs import EMPTY_PAYLOAD_CODECS
     codecs=getattr(objects,'payload_codecs',EMPTY_PAYLOAD_CODECS)
     codec=codecs.select(value)
@@ -185,6 +202,14 @@ def _descriptor(ref, objects):
     if not isinstance(ref, ObjectRef) or ref.kind != 'value.manifest':
         raise StratboxValueError('evidence.manifest_invalid')
     value = objects.get(ref, max_bytes=_DESCRIPTOR_LIMIT)
+    if isinstance(value, Mapping) and value.get('encoding') == _SHARED_ENCODING:
+        if (set(value) != {'encoding', 'size', 'common', 'specific'}
+                or type(value['size']) is not int or value['size'] < 1
+                or any(not isinstance(value[key], ObjectRef)
+                    or value[key].kind not in {'value.canonical', 'value.manifest'}
+                    for key in ('common', 'specific'))):
+            raise StratboxValueError('evidence.manifest_invalid')
+        return value
     if (not isinstance(value, Mapping)
             or set(value) not in ({'encoding','size','digest','chunks','dependencies'},
                 {'encoding','size','digest','chunks','dependencies','codec'})
@@ -243,14 +268,41 @@ def _dependencies(descriptor, objects, *, budget):
 
 def payload_dependencies(ref, objects):
     """Read direct external references without expanding a large value."""
-    if isinstance(ref, ObjectRef) and ref.kind == 'value.canonical':
-        yield from _canonical(ref, objects, _BLOCK)[1]
-        return
-    descriptor = _descriptor(ref, objects)
-    yield from _dependencies(descriptor, objects, budget=objects.max_bytes)
+    pending, visited, values = [(ref, 0)], set(), {}
+    remaining = objects.max_bytes
+    while pending:
+        current, depth = pending.pop()
+        if depth > 32:
+            raise StratboxValueError('evidence.object_limit')
+        if not isinstance(current, ObjectRef):
+            raise StratboxValueError('evidence.manifest_invalid')
+        if current in visited:
+            continue
+        if len(visited) >= objects.max_objects or current.size > remaining:
+            raise StratboxValueError('evidence.object_limit')
+        visited.add(current)
+        remaining -= current.size
+        if current.kind == 'value.canonical':
+            dependencies = _canonical(current, objects, _BLOCK)[1]
+        else:
+            descriptor = _descriptor(current, objects)
+            if descriptor['encoding'] == _SHARED_ENCODING:
+                left, right = descriptor['common'], descriptor['specific']
+                if decoded_size(left, objects) + decoded_size(right, objects) != descriptor['size']:
+                    raise StratboxValueError('evidence.object_corrupt')
+                pending.extend(((left, depth + 1), (right, depth + 1)))
+                continue
+            dependencies = _dependencies(descriptor, objects, budget=max(1, remaining))
+        for item in dependencies:
+            values[fingerprint(item)] = item
+            if len(values) > objects.max_objects:
+                raise StratboxValueError('evidence.object_limit')
+    yield from (values[key] for key in sorted(values))
 
 
-def _read_payload(ref, objects, *, max_bytes):
+def _read_payload(ref, objects, *, max_bytes, _depth=0):
+    if _depth > 32:
+        raise StratboxValueError('evidence.object_limit')
     maximum = _limit(max_bytes)
     if isinstance(ref, ObjectRef) and ref.kind == 'value.canonical':
         return _canonical(ref, objects, maximum)
@@ -258,6 +310,19 @@ def _read_payload(ref, objects, *, max_bytes):
     expected = descriptor['size']
     if expected > maximum:
         raise StratboxValueError('evidence.object_limit')
+    if descriptor['encoding'] == _SHARED_ENCODING:
+        common_size = decoded_size(descriptor['common'], objects)
+        specific_size = decoded_size(descriptor['specific'], objects)
+        if common_size + specific_size != expected:
+            raise StratboxValueError('evidence.object_corrupt')
+        common, left = _read_payload(descriptor['common'], objects,
+            max_bytes=common_size, _depth=_depth + 1)
+        specific, right = _read_payload(descriptor['specific'], objects,
+            max_bytes=specific_size, _depth=_depth + 1)
+        if not isinstance(common, Mapping) or not isinstance(specific, Mapping) or set(common) & set(specific):
+            raise StratboxValueError('evidence.object_corrupt')
+        dependencies = {fingerprint(item): item for item in (*left, *right)}
+        return {**common, **specific}, tuple(dependencies[key] for key in sorted(dependencies))
     # Manifests and data chunks have separate finite allowances. Both charge
     # repeated references, so deduplication never defeats traversal bounds.
     manifest_budget = min(objects.max_bytes, 2 * expected + _BLOCK)

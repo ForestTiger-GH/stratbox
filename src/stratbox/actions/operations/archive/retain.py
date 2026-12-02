@@ -10,12 +10,13 @@ from stratbox.actions.commands.artifact.commit import DEFINITION as COMMAND_ARTI
 DEFINITION = op(
     'operation.archive.retain',
     {
-        **{'members': P('materials', tuple), 'destination': P('destination')},
+        **{'members': COMMAND_ARCHIVE_PACK.inputs['members'], 'destination': P('destination')},
         'named_destination': P('destination', required=False),
         'expected_destination': P('byte_identity', required=False),
+        'expected': COMMAND_ARCHIVE_PACK.inputs['expected'],
     },
     (
-        Call('pack', 'command.archive.pack', {'members': InputRef('members')}),
+        Call('pack', 'command.archive.pack', {'members': InputRef('members'), 'expected': InputRef('expected')}),
         Call(
             'save',
             'command.artifact.commit',
@@ -27,6 +28,7 @@ DEFINITION = op(
         'manifest': OutputRef('pack', 'manifest'),
         'assessment': OutputRef('pack', 'assessment'),
         'receipt': OutputRef('save', 'receipt'),
+        'coverage': OutputRef('pack', 'coverage'),
     },
     effects=('save',),
     recipe=MethodRef('stratbox.actions.operations.archive._recipe:archive'),
@@ -36,6 +38,7 @@ DEFINITION = op(
             'manifest': COMMAND_ARCHIVE_PACK.outputs['manifest'],
             'assessment': COMMAND_ARCHIVE_PACK.outputs['assessment'],
             'receipt': COMMAND_ARTIFACT_COMMIT.outputs['receipt'],
+            'coverage': COMMAND_ARCHIVE_PACK.outputs['coverage'],
         },
         'delivery_receipt': P('receipt', required=False),
     },

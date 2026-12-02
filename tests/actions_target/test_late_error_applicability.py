@@ -5,12 +5,17 @@ import pytest
 
 from stratbox.actions.catalog import catalog_snapshot
 from stratbox.actions.model.targets import CalculationTarget, SeriesTarget
-from stratbox.domains.cbr.calculations.catalog import FORM_101, DEBT_APK
-from stratbox.domains.cbr.calculations.sors.catalog import SORS, SORS_CROSSWALK
+from stratbox.domains.cbr.calculations.reporting_forms.form_101 import FORM_101
+from stratbox.domains.cbr.calculations.industry.debt_apk import DEBT_APK
+from stratbox.domains.cbr.calculations.sors.definition import SORS
+from stratbox.domains.cbr.calculations.sors.crosswalk_definition import SORS_CROSSWALK
 from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig, SorsCrosswalkConfig
 from stratbox.domains.cbr.calculations.sors.serialization import encode
-from stratbox.domains.cbr.series.service_network import BANK_OFFICES, TERRITORIAL_OFFICES
-from stratbox.domains.cbr.products.specifications import FORM_WORKBOOK, INDUSTRY_WORKBOOK, ESCROW_HISTORY
+from stratbox.domains.cbr.series.service_network.bank_offices import BANK_OFFICES
+from stratbox.domains.cbr.series.service_network.territorial_offices import TERRITORIAL_OFFICES
+from stratbox.domains.cbr.products.form_workbook import FORM_WORKBOOK
+from stratbox.domains.cbr.products.industry_workbook import INDUSTRY_WORKBOOK
+from stratbox.domains.cbr.products.escrow_history import ESCROW_HISTORY
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.codecs.frames import _atom

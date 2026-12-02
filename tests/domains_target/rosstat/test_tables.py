@@ -9,10 +9,15 @@ import json
 import pytest
 
 from stratbox.domains.rosstat.domain import DOMAIN
-from stratbox.domains.rosstat.methods.editions import extract_population, extract_regional_industrial_indices
-from stratbox.domains.rosstat.methods.kep2 import extract_kep2, numeric_token
-from stratbox.domains.rosstat.methods.types import BoundWorkbook, Kep2Settings, as_dataset
-from stratbox.domains.rosstat.methods import tables, products
+from stratbox.domains.rosstat.methods.interpretation.population import extract_population
+from stratbox.domains.rosstat.methods.interpretation.regional_industry import extract_regional_industrial_indices
+from stratbox.domains.rosstat.methods.interpretation.kep2 import extract_kep2, numeric_token
+from stratbox.domains.rosstat.common.tables import BoundWorkbook, Kep2Settings, as_dataset
+from stratbox.domains.rosstat.methods.alignment.geography import align as _tables_align
+from stratbox.domains.rosstat.methods.tables.extraction import extract as _tables_extract
+from stratbox.domains.rosstat.methods.interpretation.tables import interpret as _tables_interpret
+from stratbox.domains.rosstat.methods.views.monthly import monthly as _products_monthly
+from stratbox.domains.rosstat.methods.rendering.monthly import render_monthly_workbook as _products_render_monthly_workbook
 from stratbox.domains.rosstat.series.kep2 import RULES
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.materials.carriers import Material
@@ -35,8 +40,8 @@ def physical():
     material = Material(synthetic_kep2_bytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "rosstat.short_term_indicators", metadata={"issue_id": "2025-01"})
     evidence = WorkbookEvidence(material, read_workbook_cells(material.data))
-    selected = tables.extract({"physical": evidence}, RULES, context())["tables"]
-    from stratbox.domains.rosstat.methods.types import bind_workbook
+    selected = _tables_extract({"physical": evidence}, RULES, context())["tables"]
+    from stratbox.domains.rosstat.common.tables import bind_workbook
     return evidence, selected, bind_workbook(selected, RULES)
 
 
@@ -53,8 +58,8 @@ def test_physical_cells_cannot_be_rebound_to_different_original_bytes(physical):
     evidence, selected, _ = physical
     unrelated = replace(evidence, material=replace(evidence.material, data=b"unrelated bytes"))
     with pytest.raises(ValueError, match="physical_material_identity_conflict"):
-        tables.extract({"physical": unrelated}, RULES, context())
-    from stratbox.domains.rosstat.methods.types import bind_workbook
+        _tables_extract({"physical": unrelated}, RULES, context())
+    from stratbox.domains.rosstat.common.tables import bind_workbook
     with pytest.raises(ValueError, match="physical_material_identity_conflict"):
         bind_workbook(replace(selected, tables=(unrelated,), material=unrelated.material), RULES)
 
@@ -76,7 +81,7 @@ def test_kep2_semantics_preserve_all_frequencies_raw_tokens_and_row_decisions(ph
     freight = next(row for row in result.values if row.indicator_id == "freight_turnover"
         and row.measure == "year_on_year_index" and row.frequency == "monthly" and row.period_start.year == 2024)
     assert freight.value == Decimal("105.1") and freight.unit == "percent" and freight.quantity_kind == "index"
-    dataset = tables.interpret({"tables": selected}, RULES, context())["dataset"]
+    dataset = _tables_interpret({"tables": selected}, RULES, context())["dataset"]
     assert dataset.source_id == RULES.source_id
     assert len(dataset.semantics["row_decisions"]) == len(result.row_decisions)
     assert dataset.native is None
@@ -84,14 +89,14 @@ def test_kep2_semantics_preserve_all_frequencies_raw_tokens_and_row_decisions(ph
     assert use.coordinate.source_id == RULES.source_id and use.coordinate.issue_id == "2025-01"
     assert use.coordinate.material_identity == evidence.material.identity
     assert use.qualification == "domain_validated"
-    aligned = tables.align({"dataset": dataset}, RULES, context())["dataset"]
+    aligned = _tables_align({"dataset": dataset}, RULES, context())["dataset"]
     assert aligned.source_uses == dataset.source_uses
     from stratbox.core.commands.serialization import value_decode, value_encode
     retained = value_encode({"value": aligned}, None, context())["representation"]
     assert value_decode({"representation": retained}, None, context())["value"] == aligned
-    view = products.monthly({"dataset": dataset}, None, context())["view"]
+    view = _products_monthly({"dataset": dataset}, None, context())["view"]
     assert {row["frequency"] for row in view.value.rows} == {"monthly"}
-    encoded = products.render_monthly_workbook({"view": view}, None, context())["product"]
+    encoded = _products_render_monthly_workbook({"view": view}, None, context())["product"]
     from openpyxl import load_workbook
     from io import BytesIO
     book = load_workbook(BytesIO(encoded.data), data_only=True)

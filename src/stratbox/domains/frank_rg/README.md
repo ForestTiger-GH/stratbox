@@ -1,14 +1,13 @@
 # Frank RG delivered reports
 
-The [domain catalog](domain.py) binds continuing report identities to standard
-commands. [Common facts](common/) own naming rules and the delivered-file channel;
-[series specifications](series/) select the corresponding [methods](methods/).
+The [domain catalog](domain.py) assembles the independent delivered-report
+[series](series/). [Common facts](common/) own naming rules, delivered-file
+settings and reviewed layout contracts. [Methods](methods/) separate inventory,
+recognition, selection, identification, source assessment, extraction,
+interpretation, validation and alignment.
 
-Acquisition uses caller-delivered files or supplied bytes. Numerical
-interpretation requires explicit reviewed `TableRules`; a report's filename
-date, week or Q marker establishes publication identity rather than economic meaning.
-
-Use the standard SDK route for listing, local reading, decoding, interpretation
-and validation. Archive and maintenance actions belong to common core.
+Supplied bytes can be preserved before a reviewed numerical layout is available.
+Caller-supplied cell maps keep their own evidence scope. Filename dates, weeks
+and quarter markers establish conditional publication identity.
 
 See [the data route and layout prerequisites](../../../../docs/current-how/frank-rg-data-route.md).

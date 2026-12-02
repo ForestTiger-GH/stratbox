@@ -13,7 +13,7 @@ from stratbox.shared.data.materials.carriers import Material
 
 def test_explicit_future_family_reuses_a_command_method_without_a_builder():
     rules = replace(SME_RULES, source_id="fns.fixture")
-    specification = CommandSpec(MethodRef("stratbox.domains.fns.methods.sme:select_records"), rules)
+    specification = CommandSpec(MethodRef("stratbox.domains.fns.methods.tables.sme:select_records"), rules)
     series = SeriesSpec("fns.fixture", SME.publication, SME.semantics,
         {"command.table.extract": specification})
     domain = DomainSpec("fns", {}, {series.id: series})

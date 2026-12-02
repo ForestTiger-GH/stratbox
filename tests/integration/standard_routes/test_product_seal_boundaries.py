@@ -71,11 +71,11 @@ def test_session_only_candidate_cannot_borrow_equal_retained_payload_when_sealin
         assessment, _ = _qualify(profile, retained)
     prepare = payloads.prepare_payload
     unsupported = []
-    def leave_candidate_session_only(value, objects, *, max_value_bytes):
+    def leave_candidate_session_only(value, objects, *, max_value_bytes, shared_ref=None):
         if isinstance(value, ProductCandidate):
             unsupported.append(value)
             return None
-        return prepare(value, objects, max_value_bytes=max_value_bytes)
+        return prepare(value, objects, max_value_bytes=max_value_bytes, shared_ref=shared_ref)
     monkeypatch.setattr(payloads, 'prepare_payload', leave_candidate_session_only)
     with LocalProfile(directory, artifact_root=files) as profile:
         with profile.box.invoke('command.release.assemble', inputs={

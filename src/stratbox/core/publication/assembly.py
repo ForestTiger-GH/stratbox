@@ -59,20 +59,21 @@ def release_assemble(inputs, settings, parameters, context):
     members = tuple(members)
     budget = ProductReadBudget(context.provider('products'), requirements.limits.max_proof_bytes,
                                requirements.limits.max_scan)
+    supplied = inputs.get('basis')
     admitted_basis, member_scopes = {}, {}
     for member in members:
         context.checkpoint()
         for reference in (member.content, member.representation):
             if reference is not None:
-                record = budget.record(reference)
+                requested = ('qualification_claims',) if reference == member.content else ()
+                if supplied is not None:
+                    requested = (*requested, 'basis_uses')
+                record = budget.record(reference, proof_fields=requested)
                 member_scopes[reference] = tuple(dict.fromkeys(
                     claim.scope for claim in record.get('qualification_claims', ())
                     if claim.subject.accepted_use == reference and claim.outcome in {'pass', 'conditional'})) or (
                     requirements.scope.coverage_scope,)
-                basis = record.get('basis_manifest')
-                if basis is not None:
-                    admitted_basis.update((use.identity, use) for use in basis.uses)
-    supplied = inputs.get('basis')
+                admitted_basis.update((use.identity, use) for use in record.get('basis_uses', ()))
     if supplied is not None and (not isinstance(supplied, BasisManifest)
             or any(use.identity not in admitted_basis for use in supplied.uses)):
         raise StratboxValueError('product.manifest_invalid')

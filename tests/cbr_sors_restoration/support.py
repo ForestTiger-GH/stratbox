@@ -12,7 +12,7 @@ from stratbox.domains.cbr.calculations.sors.identity import seal_content
 def interpreted_sources(files):
     from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
     from stratbox.domains.cbr.domain import DOMAIN
-    from stratbox.domains.cbr.methods.actions.statistics import SourceWorkbook
+    from stratbox.domains.cbr.methods.tables.statistics.extraction import SourceWorkbook
     from stratbox.domains.cbr.methods.tables.corporate_lending.observations import extract_observations
     from stratbox.domains.cbr.methods.tables.corporate_lending.debt.parser import parse_cbr_0105a_debt_corp_excel_bytes
     from stratbox.domains.cbr.common.contracts import SourceContentEvidence

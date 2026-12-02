@@ -19,7 +19,8 @@ def histories(publisher):
             for day in (date(2026, 10, 10), date(2026, 11, 10)))
     from stratbox.core.commands.decoding import workbook_decode
     from stratbox.domains.minfin.domain import DOMAIN
-    from stratbox.domains.minfin.methods import budget
+    from stratbox.domains.minfin.methods.tables.budget import extract as _budget_extract
+    from stratbox.domains.minfin.methods.interpretation.budget import interpret as _budget_interpret
     from tests.domains_target.minfin.test_static_domain import context, workbook
     values = []
     settings = DOMAIN.series['minfin.fedbud.annex3.monthly'].commands['command.table.extract'].settings
@@ -29,8 +30,8 @@ def histories(publisher):
             headers=('2025-' + month, '2026-' + month))
         material = replace(material, metadata={'issue_id': '2026-' + month})
         physical = workbook_decode({'material': material}, None, context())['physical']
-        tables = budget.extract({'physical': physical}, settings, context())['tables']
-        values.append(budget.interpret({'tables': tables}, settings, context())['dataset'])
+        tables = _budget_extract({'physical': physical}, settings, context())['tables']
+        values.append(_budget_interpret({'tables': tables}, settings, context())['dataset'])
     return tuple(values)
 
 

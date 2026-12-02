@@ -2,15 +2,18 @@
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
-from stratbox.actions.commands._contracts import ASSESSMENT, C, P, READABLE
+from stratbox.actions.commands._contracts import ASSESSMENT, C, P, READABLE, PortContract
+from stratbox.shared.data.expectations import CoverageEvaluation, ExpectationSet
 
 DEFINITION = C(
     'command.archive.pack',
-    {'members': P('materials', tuple)},
+    {'members': PortContract('materials', tuple, alternatives=frozenset({'result_collection'})),
+     'expected': P('expectation_set', ExpectationSet, required=False)},
     {
         'material': READABLE,
         'manifest': P('archive_manifest', tuple, required=False),
         'assessment': ASSESSMENT,
+        'coverage': P('coverage_evaluation', CoverageEvaluation, required=False),
     },
     optional_providers=('filestore',),
     handler='stratbox.core.commands.archives:archive_pack',
@@ -82,5 +85,12 @@ DEFINITION = C(
         ErrorRef('source.claim_required'),
         ErrorRef('source.context_conflict'),
         ErrorRef('source.typed_uses_required'),
+        ErrorRef('expectation.invalid_members'),
+        ErrorRef('expectation.invalid_coordinate'),
+        ErrorRef('expectation.invalid_evaluation_request'),
+        ErrorRef('expectation.invalid_budget'),
+        ErrorRef('expectation.member_limit'),
+        ErrorRef('expectation.observation_limit'),
+        ErrorRef('expectation.scope_mismatch'),
     ),
 )

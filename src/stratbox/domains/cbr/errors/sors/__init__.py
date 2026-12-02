@@ -1,0 +1,1 @@
+"""Finite CBR diagnostic declarations."""

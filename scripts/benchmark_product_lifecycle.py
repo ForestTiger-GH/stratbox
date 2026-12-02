@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -39,9 +39,11 @@ from types import SimpleNamespace
 if __package__:
     from .benchmark_state_evidence import Measurements, _db_state, _difference, _jsonable, _proc_io
     from .qualification_inventory import git, source_digest
+    from .benchmark_progress import WorkerProgress, atomic_json, cold_prefix, sample_directory
 else:
     from benchmark_state_evidence import Measurements, _db_state, _difference, _jsonable, _proc_io
     from qualification_inventory import git, source_digest
+    from benchmark_progress import WorkerProgress, atomic_json, cold_prefix, sample_directory
 
 
 REPOSITORY = Path(__file__).resolve().parents[1]
@@ -51,7 +53,8 @@ MIB = 1024**2
 def harness_sources():
     root = Path(__file__).resolve().parent
     return {name: sha256((root/name).read_bytes()).hexdigest() for name in (
-        'benchmark_product_lifecycle.py', 'benchmark_state_evidence.py', 'qualification_inventory.py')}
+        'benchmark_product_lifecycle.py', 'benchmark_state_evidence.py', 'qualification_inventory.py',
+        'benchmark_progress.py')}
 
 
 def environment():
@@ -106,6 +109,7 @@ def cases(matrix):
           for count in (100, 1000, 10000)),
         *(Case(f'history-editions-{count}', 'PL-B06', 'history', editions=count, **heavy)
           for count in (100, 1000)),
+        Case('history-shared-content-editions-1000', 'PL-B06', 'history_shared', editions=1000, **heavy),
         *(Case(f'finite-members-{count}', 'PL-B07', 'finite', members=count, **heavy)
           for count in (58, 93, 197)),
         Case('archive-delivery-10', 'PL-B08', 'archive', members=10, **heavy),
@@ -317,6 +321,9 @@ class Fixture:
             yield
         finally:
             self.report['phase_ms'][name] = self.report['phase_ms'].get(name, 0) + (perf_counter()-start)*1000
+            progress = getattr(self.meter, 'progress', None)
+            if progress is not None and sys.exc_info()[0] is None:
+                progress.completed(name)
             self.meter.phase = previous
 
     def action(self, phase, action, inputs, *, parameters=None, ports=(), refs=(), allowed=('succeeded',)):
@@ -453,7 +460,16 @@ class Fixture:
             'assessment': self.box.evidence.bind(assessment.references['assessment']),
         }, ports=('edition',), refs=('edition',))
         return SimpleNamespace(requirements=requirements, members=members,
-            reference=edition.references['edition'], edition=edition.outputs['edition'])
+            reference=edition.references['edition'], edition=edition.outputs['edition'],
+            candidate=candidate.references['candidate'], assessment=assessment.references['assessment'])
+
+    def reseal(self, previous):
+        edition = self.action('seal', 'command.product.seal', {
+            'candidate': self.box.evidence.bind(previous.candidate),
+            'assessment': self.box.evidence.bind(previous.assessment),
+        }, ports=('edition',), refs=('edition',))
+        return SimpleNamespace(**{**vars(previous),
+            'reference': edition.references['edition'], 'edition': edition.outputs['edition']})
 
     def transition(self, product, identity, *, operation=None, token=None):
         from stratbox.shared.data.product_lifecycle import ProductPublicationIntent
@@ -599,6 +615,79 @@ def execute(fixture):
         f.read(product)
         return
     publication = f.publish(product, 'publication-0')
+    if case.kind == 'history_shared':
+        references = [product.reference]
+        for index in range(1, case.editions):
+            product = f.reseal(product)
+            references.append(product.reference)
+            publication = f.publish(product, f'publication-{index}')
+        if len(set(references)) != case.editions:
+            raise AssertionError('Resealing reused an edition occurrence instead of creating exact distinct editions.')
+        if f.journal.usage()['product_transitions'] != case.editions:
+            raise AssertionError('The canonical transition history has a different cardinality.')
+        f.read(product)
+        if report['reads']['history_records'] != case.editions:
+            raise AssertionError('The complete history page traversal omitted an edition.')
+        with f.phase('retirement_gc'):
+            from stratbox.core.observability.projections.source_state import SourceStateIndex
+            orphan = f.reseal(product)
+            indexer = SourceStateIndex(f.profile.providers['source_state'])
+            indexer.advance(f.journal, max_pages=1000, page_limit=1000)
+            try:
+                f.journal.retire_accepted((references[-1],))
+            except ValueError as error:
+                if 'retention_protected' not in str(error):
+                    raise
+            else:
+                raise AssertionError('The current published edition was retired.')
+            if f.journal.retire_accepted((orphan.reference,)) != 1:
+                raise AssertionError('The unpublished cleanup witness was not retired.')
+            indexer.advance(f.journal, max_pages=1000, page_limit=1000)
+            abandoned = f.journal.prepare_value(('abandoned-preparation', case.name),
+                lease_id='history.gc.witness')
+            f.journal.release_prepared('history.gc.witness')
+            collected = f.journal.collect_objects(limit=10000)
+            if collected['objects_deleted'] < 1:
+                raise AssertionError('The unreachable preparation witness was not collected.')
+            report['retirement_gc'] = {'retired_unpublished_editions': 1,
+                'published_current_protected': True, 'abandoned_preparation': _jsonable(abandoned),
+                'collection': collected}
+        f.reopen()
+        f.read(product)
+        if report['reads']['history_records'] != case.editions:
+            raise AssertionError('Cold reopen changed the complete edition history.')
+        from stratbox.core.recovery import validate_recovery_package, restore_recovery_package
+        with f.phase('recovery_export'):
+            manifest = f.profile.export_recovery(f.root/'package')
+        with f.phase('recovery_verify'):
+            if validate_recovery_package(f.root/'package') != manifest:
+                raise AssertionError('The exact history recovery manifest differs.')
+        providers = {'filestore': f.store, 'datasets': f.profile.providers['datasets']}
+        payload_codecs = getattr(f.journal, 'payload_codecs', None)
+        report['storage'] = storage(f.profile)
+        report['physical_live'] = physical(f.root)
+        f.profile.close()
+        with f.phase('recovery_restore'):
+            restored = restore_recovery_package(f.root/'package', f.root/'restored',
+                providers=providers, **({'payload_codecs': payload_codecs} if payload_codecs is not None else {}))
+        try:
+            journal = restored['journal']
+            if journal.product_token(product.requirements.slot) != publication.current:
+                raise AssertionError('History restoration changed the exact current edition.')
+            if journal.usage()['product_editions'] != case.editions + 1:
+                raise AssertionError('Restoration changed historical edition membership.')
+            restored_body = journal.value(product.reference, max_bytes=4*1024**2)
+            if restored_body != product.edition:
+                raise AssertionError('The restored exact current scientific edition differs.')
+            report['history_axis'] = {'distinct_editions': len(set(references)),
+                'committed_transitions': case.editions, 'scientific_candidates': 1,
+                'scientific_assessments': 1, 'physical_representations': 1,
+                'additional_retired_unpublished_editions': 1,
+                'cold_complete_history': True, 'retirement_gc_and_exact_recovery': True}
+        finally:
+            restored['providers']['source_state'].close()
+            restored['journal'].close()
+        return
     if case.kind in {'history', 'cycles'}:
         for index in range(1, case.editions):
             product = f.build(number=index)
@@ -721,7 +810,7 @@ def execute(fixture):
     f.read(product)
 
 
-def run_sample(repository, case, variant, *, allocations=True):
+def run_sample(repository, case, variant, *, allocations=True, output=None):
     sys.path.insert(0, str(repository/'src'))
     import stratbox
     from stratbox.shared.build import implementation_identity
@@ -741,8 +830,15 @@ def run_sample(repository, case, variant, *, allocations=True):
     if allocations:
         tracemalloc.start(1)
     started = perf_counter()
-    with ProductMeasurements() as meter, tempfile.TemporaryDirectory(prefix='stratbox-product-benchmark-') as temporary:
-        root, fixture = Path(temporary), None
+    retained_profile = output.with_suffix('.profile') if output is not None else None
+    with ProductMeasurements() as meter, sample_directory(retained_profile) as root, ExitStack() as observations:
+        fixture = None
+        if output is not None:
+            progress_path = output.with_suffix('.progress.json')
+            meter.progress = observations.enter_context(WorkerProgress(progress_path,
+                report=report, meter=meter, profile_root=root))
+            report['surviving_observations'] = {'progress_path': str(progress_path),
+                'profile_root': str(root), 'stack_path': str(meter.progress.stack_path)}
         try:
             setup_started = perf_counter()
             fixture = Fixture(root, case, meter, report)
@@ -884,6 +980,8 @@ def capture(args):
                             'outcome': 'failed', 'error': {'message': stderr[-12000:]}, 'case': asdict(case), 'variant': variant}
                         native['exit_code'] = process.returncode
                     except subprocess.TimeoutExpired:
+                        if hasattr(signal, 'SIGUSR1'):
+                            process.send_signal(signal.SIGUSR1)
                         process.terminate()
                         try:
                             stdout, stderr = process.communicate(timeout=30)
@@ -896,10 +994,17 @@ def capture(args):
                                       'stdout_tail': stdout[-12000:], 'stderr_tail': stderr[-12000:]}}
                         native['exit_code'] = process.returncode
                         native['timeout_settlement_grace_seconds'] = 30
+                        progress = path.with_suffix('.progress.json')
+                        if progress.is_file():
+                            native['last_observation'] = json.loads(progress.read_text())
+                        profile_root = path.with_suffix('.profile')
+                        if profile_root.is_dir():
+                            native['cold_committed_prefix'] = cold_prefix(profile_root)
+                        native['termination'] = {'requested': True, 'exit_code': process.returncode,
+                            'forced_kill': process.returncode == -getattr(signal, 'SIGKILL', 9)}
                     native.update(sample_role=role, sample_index=index, parent_elapsed_ms=(perf_counter()-started)*1000,
                                   command=command, sample_path=str(path.relative_to(args.output.parent)))
-                    if not path.exists():
-                        path.write_text(json.dumps(native, indent=2, sort_keys=True)+'\n')
+                    atomic_json(path, native)
                     native['sample_sha256'] = sha256(path.read_bytes()).hexdigest()
                     reports.append(native)
                     print(f'{case.name} {variant} {role} {index}: {native["outcome"]}', flush=True)
@@ -995,7 +1100,7 @@ def main(argv=None):
             raise SampleTimeout()
         signal.signal(signal.SIGTERM, terminate_sample)
         report = run_sample(args.repository.resolve(), Case(**json.loads(args.fixture)), args.variant,
-                            allocations=not args.no_allocations)
+                            allocations=not args.no_allocations, output=args.output)
         with args.output.open('x') as stream:
             json.dump(report, stream, indent=2, sort_keys=True)
             stream.write('\n')

@@ -21,9 +21,11 @@ def refresh(definition, values, parameters, record, catalog=None):
         dataset = OutputRef('extract', 'dataset')
     else:
         publication = getattr(record, 'publication', record)
-        kind = getattr(publication, 'kind', None)
+        descriptor = getattr(publication, 'descriptor', None)
+        direct = (getattr(descriptor, 'delivery_mode', None) == 'fixed_url'
+                  and not {'index', 'listing', 'location'} & values.keys())
         steps.append(Call('check', 'operation.source.check', {k: InputRef(k) for k in ('locator', 'query', 'baseline', 'index', 'listing', 'location')}))
-        if kind in {'fixed', 'direct'}:
+        if direct:
             steps.append(Call('extract', 'operation.series.extract_any', {'material': OutputRef('check', 'evidence'), 'issue': InputRef('issue')}))
             dataset = OutputRef('extract', 'dataset')
         else:

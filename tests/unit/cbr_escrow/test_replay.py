@@ -16,9 +16,13 @@ from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
 from stratbox.core.commands.observations import observations_merge
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.domains.cbr.common.escrow import required_indicators
-from stratbox.domains.cbr.methods.actions import escrow, observations, serialization
-from stratbox.domains.cbr.products import actions
-from stratbox.domains.cbr.products.specifications import ESCROW_CONTENT
+from stratbox.domains.cbr.methods.tables.project_finance.extraction import extract as escrow_extract
+from stratbox.domains.cbr.methods.interpretation.project_finance import interpret as escrow_interpret
+from stratbox.domains.cbr.codecs import encode as serialization_encode
+from stratbox.domains.cbr.codecs import decode as serialization_decode
+from stratbox.domains.cbr.methods.views.products import prepare as actions_prepare
+from stratbox.domains.cbr.methods.rendering.products import render as actions_render
+from stratbox.domains.cbr.products._common import ESCROW_CONTENT
 from stratbox.domains.cbr.methods.tables.project_finance.columns import resolve_indicator_spec_by_header
 from stratbox.domains.cbr.products.project_finance.pivots import build_escrow_pivot
 from stratbox.shared.data.assessment import Assessment
@@ -40,24 +44,24 @@ def source(request):
     material = Material(request.payload.data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", SERIES)
     physical = WorkbookEvidence(material, read_workbook_cells(material.data))
     commands = DOMAIN.series[SERIES].commands
-    tables = escrow.extract({"physical": physical}, commands["command.table.extract"].settings, ctx)["tables"]
-    dataset = escrow.interpret({"tables": tables}, commands["command.table.interpret"].settings, ctx)["dataset"]
+    tables = escrow_extract({"physical": physical}, commands["command.table.extract"].settings, ctx)["tables"]
+    dataset = escrow_interpret({"tables": tables}, commands["command.table.interpret"].settings, ctx)["dataset"]
     return physical, tables, dataset
 
 def history(*requests):
     return observations_merge({"datasets": tuple(source(request)[2] for request in requests)}, {}, context())["dataset"]
 
 def prepared(dataset, settings=ESCROW_CONTENT, **parameters):
-    return actions.prepare({"dataset": dataset}, settings, context(**parameters))["view"]
+    return actions_prepare({"dataset": dataset}, settings, context(**parameters))["view"]
 
 def rendered(view):
-    return actions.render({"view": view}, ESCROW_CONTENT, context())["product"]
+    return actions_render({"view": view}, ESCROW_CONTENT, context())["product"]
 
 def encoded(value):
-    return serialization.encode({"value": value}, None, context())["representation"]
+    return serialization_encode({"value": value}, None, context())["representation"]
 
 def decoded(value):
-    return serialization.decode({"representation": value}, None, context())["value"]
+    return serialization_decode({"representation": value}, None, context())["value"]
 
 def publication(*, period="01062026", region="Example region", amount="0012.2500", extra=True):
     book = Workbook()
@@ -84,7 +88,6 @@ def test_source_table_and_observations_replay_preserve_precision_and_unknown_cel
     physical, table, dataset = source(publication())
     restored = decoded(encoded(table))
     assert restored == table
-    cells = [escrow.decode_cell(item) for row in table.tables[0].rows for item in row] if hasattr(escrow, "decode_cell") else None
     from stratbox.domains.cbr.methods.tables.project_finance.parser import decode_cell
     states = {decode_cell(item)[2] for row in table.tables[0].rows for item in row}
     assert {"blank", "marker", "unparsed", "formula_unresolved", "numeric"} <= states
@@ -109,9 +112,9 @@ def test_prepared_product_renders_in_fresh_process_without_source_parser(tmp_pat
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from stratbox.domains.cbr.methods.actions.serialization import decode
-from stratbox.domains.cbr.products.actions import render
-from stratbox.domains.cbr.products.specifications import ESCROW_CONTENT
+from stratbox.domains.cbr.codecs import decode
+from stratbox.domains.cbr.methods.rendering.products import render
+from stratbox.domains.cbr.products._common import ESCROW_CONTENT
 ctx=SimpleNamespace(parameters={},checkpoint=lambda:None)
 view=decode({"representation":Path(sys.argv[1]).read_bytes()},None,ctx)["value"]
 product=render({"view":view},ESCROW_CONTENT,ctx)["product"]

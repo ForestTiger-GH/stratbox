@@ -8,10 +8,11 @@ import pytest
 from openpyxl import load_workbook
 
 from stratbox.domains.cbr.calculations.reporting_forms.methods import calculate
-from stratbox.domains.cbr.methods.actions.forms import extract
-from stratbox.domains.cbr.products import actions
-from stratbox.domains.cbr.products.specifications import ProductSettings
-from stratbox.domains.cbr.series.reporting_forms import F101_TABLE, F135_TABLE, F805_TABLE
+from stratbox.domains.cbr.methods.tables.reporting_forms.extraction import extract
+from stratbox.domains.cbr.methods.views.products import prepare as actions_prepare
+from stratbox.domains.cbr.methods.rendering.products import render as actions_render
+from stratbox.domains.cbr.products._common import ProductSettings
+from stratbox.domains.cbr.common.reporting_forms import F101_TABLE, F135_TABLE, F805_TABLE
 from stratbox.shared.data.selection import SubjectChoice
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
 from stratbox.shared.data.dbf import DBFField, DBFRecord, DbfEvidence
@@ -62,8 +63,8 @@ def test_external_subject_order_and_labels_reach_form_workbook_without_resource_
     calculated = calculate({"dataset": dataset}, F135_TABLE, ctx)["dataset"]
     assert calculated.rows[0]["subject"] == "2000"
     assert calculated.rows[0]["subject_reference"] == "external-reference-basis"
-    view = actions.prepare({"dataset": calculated}, ProductSettings("forms"), ctx)["view"]
-    product = actions.render({"view": view}, ProductSettings("forms"), ctx)["product"]
+    view = actions_prepare({"dataset": calculated}, ProductSettings("forms"), ctx)["view"]
+    product = actions_render({"view": view}, ProductSettings("forms"), ctx)["product"]
     book = load_workbook(BytesIO(product.data), data_only=True)
     try:
         labels = [cell.value for row in book.active for cell in row

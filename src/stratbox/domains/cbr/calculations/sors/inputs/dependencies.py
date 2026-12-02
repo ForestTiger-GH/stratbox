@@ -79,7 +79,7 @@ def original_input(value, role):
     """Resolve exact original evidence from original bytes or a complete debt flake."""
     if isinstance(value, SourcePayload):
         return UsedInputReceipt.for_payload(value, role)
-    from stratbox.domains.cbr.methods.actions.statistics import SourceWorkbook
+    from stratbox.domains.cbr.methods.tables.statistics.extraction import SourceWorkbook
     from stratbox.domains.cbr.methods.tables.corporate_lending.observations import CorporateSourceDataset
     if isinstance(value, (SourceWorkbook, CorporateSourceDataset)):
         source_id = next((item.source_id for item in value.lineage if item.identity == value.source_identity and item.source_id), value.series_id)

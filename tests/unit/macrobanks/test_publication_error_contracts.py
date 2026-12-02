@@ -16,7 +16,8 @@ from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.domains.cbr.common.escrow import required_indicators
-from stratbox.domains.cbr.methods.actions import escrow, industries
+from stratbox.domains.cbr.methods.tables.project_finance.extraction import extract as escrow_extract
+from stratbox.domains.cbr.methods.tables.corporate_lending.extraction import extract as industries_extract
 from stratbox.domains.cbr.methods.tables.project_finance import columns as ec, rows as er, parser as ep
 from stratbox.domains.cbr.methods.tables.corporate_lending.industry import parsing as ip, schema as isc, geography as ig
 from stratbox.domains.cbr.methods.tables.corporate_lending.industry.selection import resolve_industry_codes
@@ -171,7 +172,7 @@ def test_actual_escrow_sdk_interpretation_preserves_exact_failure_and_no_output(
     material=Material(buffer.getvalue(),source_id=series)
     context=SimpleNamespace(parameters={'issue_id':'2026-06-01'},checkpoint=lambda:None)
     specification=DOMAIN.series[series].commands['command.table.extract']
-    tables=escrow.extract({'physical':WorkbookEvidence(material,read_workbook_cells(material.data))},specification.settings,context)['tables']
+    tables=escrow_extract({'physical':WorkbookEvidence(material,read_workbook_cells(material.data))},specification.settings,context)['tables']
     with StrategyBox() as box:
         issue={'issue_id':'2026-06-01','as_of':'bad-date'} if bad_date else '2026-06-01'
         with box.invoke('command.table.interpret',inputs={'tables':tables,'issue':issue},target=SeriesTarget(series)) as result:
@@ -203,7 +204,7 @@ def test_actual_industry_sdk_interpretation_preserves_source_failure(defect,code
     material=Material(buffer.getvalue(),source_id=series,metadata={'filename':'01_05_A_Debt_corp_20260601.xlsx'})
     context=SimpleNamespace(parameters={'issue_id':'2026-06-01'},checkpoint=lambda:None)
     specification=DOMAIN.series[series].commands['command.table.extract']
-    tables=industries.extract({'physical':WorkbookEvidence(material,read_workbook_cells(material.data))},specification.settings,context)['tables']
+    tables=industries_extract({'physical':WorkbookEvidence(material,read_workbook_cells(material.data))},specification.settings,context)['tables']
     with StrategyBox() as box:
         with box.invoke('command.table.interpret',inputs={'tables':tables,'issue':'2026-06-01'},target=SeriesTarget(series)) as result:
             assert result.outcome=='failed' and not result.outputs

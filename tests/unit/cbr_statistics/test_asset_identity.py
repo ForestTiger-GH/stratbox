@@ -4,7 +4,7 @@ from dataclasses import replace
 import pytest
 
 from stratbox.shared.data.codecs.identity import fingerprint
-from stratbox.domains.cbr.methods.actions.workbook_comparison import compare_workbooks
+from stratbox.domains.cbr.methods.comparison.workbooks import compare_workbooks
 from .test_workbook_replay import action, flake, interpret, prepare, replay, workbook
 
 

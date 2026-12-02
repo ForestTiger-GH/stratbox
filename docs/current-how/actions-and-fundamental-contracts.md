@@ -1,7 +1,8 @@
 # Actions and fundamental contracts
 
 Stratbox exposes one action language and one execution path. The authored
-catalog contains 68 commands, 32 operations, three scenarios and two cascades.
+catalog contains commands, operations, scenarios and cascades; bounded discovery
+reports the actual selection and its counts.
 Publisher specializations come from the five explicit domain catalogs. Error
 meaning comes from the shared and domain error definitions. A `CatalogSnapshot`
 validates and identifies this complete selection before preparation.

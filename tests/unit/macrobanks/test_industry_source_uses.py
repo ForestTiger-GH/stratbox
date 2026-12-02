@@ -81,7 +81,8 @@ def test_decoded_industry_entrance_needs_identity_without_original_byte_buffer(p
     from types import SimpleNamespace
     from stratbox.core.commands.decoding import workbook_decode
     from stratbox.domains.cbr.common.contracts import FamilySettings
-    from stratbox.domains.cbr.methods.actions import industries
+    from stratbox.domains.cbr.methods.tables.corporate_lending.extraction import extract as industries_extract
+    from stratbox.domains.cbr.methods.interpretation.industries import interpret as industries_interpret
     from stratbox.shared.data.materials.carriers import StagedMaterialRef
     from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
     from stratbox.shared.identity import ByteIdentity
@@ -96,11 +97,11 @@ def test_decoded_industry_entrance_needs_identity_without_original_byte_buffer(p
             source_id=source_id, metadata=metadata)
     assert not hasattr(reference, "data")
     settings = FamilySettings(source_id, "industry_" + family)
-    tables = industries.extract({"physical": replace(physical, material=reference)}, settings, context)["tables"]
-    interpreted = industries.interpret({"tables": tables}, settings, context)["dataset"]
+    tables = industries_extract({"physical": replace(physical, material=reference)}, settings, context)["tables"]
+    interpreted = industries_interpret({"tables": tables}, settings, context)["dataset"]
     assert interpreted.rows == baseline.rows
     assert interpreted.source_uses == baseline.source_uses
     assert interpreted.native.source_sha256 == original.identity.sha256
     bad_workbook = replace(physical.workbook, identity=ByteIdentity.of(b"other publication"))
     with pytest.raises(ValueError, match="original_identity_mismatch"):
-        industries.extract({"physical": replace(physical, material=reference, workbook=bad_workbook)}, settings, context)
+        industries_extract({"physical": replace(physical, material=reference, workbook=bad_workbook)}, settings, context)

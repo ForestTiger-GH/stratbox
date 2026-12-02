@@ -165,9 +165,15 @@ def calculate(inputs, settings, context):
     accepted = getattr(context, 'accepted_input', None)
     if qualify is not None and accepted is not None and accepted('dataset') is not None:
         from stratbox.shared.data.qualifications import QualificationAssessment, QualificationFinding, ScopeRef
-        outcome = 'pass' if assessment.complete else 'unknown'
-        findings = () if outcome == 'pass' else (
-            QualificationFinding('selected_model_operands', 'unknown', 'cbr.form_model_missing_operands'),)
+        scientific_authority = getattr(context, 'scientific_inputs_qualified', None)
+        qualified_input = scientific_authority is not None and scientific_authority()
+        outcome = 'pass' if assessment.complete and qualified_input else 'unknown'
+        findings = (
+            *((QualificationFinding('selected_model_operands', 'unknown', 'cbr.form_model_missing_operands'),)
+                if not assessment.complete else ()),
+            *((QualificationFinding('scientific_operand_authority', 'unknown', 'qualification.authority_required'),)
+                if not qualified_input else ()),
+        )
         evaluation = QualificationAssessment(__name__ + ':calculate',
             ScopeRef('source', 'cbr.forms.f' + settings.code + '.model'),
             (fingerprint(dataset),), outcome, findings)

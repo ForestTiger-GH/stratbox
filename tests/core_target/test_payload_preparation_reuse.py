@@ -33,9 +33,9 @@ def encodings(monkeypatch):
     calls = []
     original = payloads.prepare_payload
 
-    def counted(value, objects, *, max_value_bytes):
+    def counted(value, objects, *, max_value_bytes, shared_ref=None):
         calls.append(id(value))
-        return original(value, objects, max_value_bytes=max_value_bytes)
+        return original(value, objects, max_value_bytes=max_value_bytes, shared_ref=shared_ref)
 
     monkeypatch.setattr(payloads, 'prepare_payload', counted)
     return calls
@@ -146,11 +146,11 @@ def test_singleflight_staging_keeps_exact_entry_alive_outside_the_values_lock(mo
             if len(preparation_owners) == 2:
                 second_pinned.set()
 
-    def blocked(value, objects, *, max_value_bytes):
+    def blocked(value, objects, *, max_value_bytes, shared_ref=None):
         calls.append(id(value))
         entered.set()
         assert finish.wait(5)
-        return original(value, objects, max_value_bytes=max_value_bytes)
+        return original(value, objects, max_value_bytes=max_value_bytes, shared_ref=shared_ref)
 
     monkeypatch.setattr(payloads, 'prepare_payload', blocked)
     monkeypatch.setattr(values, '_pin', observed_pin)

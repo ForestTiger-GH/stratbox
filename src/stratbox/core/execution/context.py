@@ -65,6 +65,7 @@ class CommandPorts:
     journal_members: Callable
     verify_journal_source: Callable
     product_requirements: Callable | None = None
+    scientific_inputs_qualified: Callable | None = None
 
 
 class CommandContext:
@@ -89,6 +90,14 @@ class CommandContext:
     def provider(self, role): return self._ports.provider(role)
     def provider_binding(self, role): return self._ports.provider_binding(role)
     def accepted_input(self, name): return self._ports.accepted_input(name)
+    def scientific_inputs_qualified(self, *, permitted_assumptions=()):
+        """Check exact scientific input witnesses before proposing a claim.
+
+        This read-only check creates no authority. Acceptance still verifies
+        the actual output, declared rule and live reliance obligations.
+        """
+        check = self._ports.scientific_inputs_qualified
+        return bool(check(permitted_assumptions=permitted_assumptions)) if check is not None else False
     def product_requirements(self, requirements):
         """Resolve product obligations in this run's admitted catalog snapshot."""
         if self._ports.product_requirements is None:

@@ -1,13 +1,14 @@
 # Rosstat statistical publications
 
-The [domain catalog](domain.py) separates publication channels from reviewed
-numerical series. [Common facts](common/) own publication rules and reusable
-vocabularies; [series](series/) bind standard actions to [methods](methods/).
+The [domain catalog](domain.py) assembles publication feeds and independent
+[series](series/), [calculation](calculations/) and [product](products/)
+definitions. [Common facts](common/) own publication rules, layout contracts and
+source-value evidence. [Methods](methods/) separate physical selection,
+interpretation, validation, native geography, views and rendering.
 
-KEP2, population and regional industrial interpretation have explicit scientific
-scopes. Other national or regional tables require their own reviewed mappings.
-Publication discovery, physical decoding, numerical interpretation and products
-retain separate evidence boundaries.
+KEP2, population and regional industry preserve their reviewed scopes and
+historical limits. The growth calculation requires native percent indices and
+preserves each observation's comparison base.
 
 See [publication evidence](../../../../docs/current-how/rosstat-publications.md)
 and [table interpretation](../../../../docs/current-how/rosstat-data-route.md).

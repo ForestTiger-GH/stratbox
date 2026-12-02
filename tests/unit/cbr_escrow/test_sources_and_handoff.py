@@ -3,7 +3,7 @@ from dataclasses import replace
 
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.domains.cbr.methods.actions import publications
+from stratbox.domains.cbr.methods.publications.discovery import scan as publications_scan
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material
 
@@ -18,7 +18,7 @@ def test_historical_html_is_discoverable_without_false_semantic_layout_support()
 <a href="https://other.example/analytics/finansirovanie-dolevogo-stroitelstva/2019-08-26/">external</a>
 ''', "text/html")
     settings = DOMAIN.series[SERIES].commands["command.publication.scan"].settings
-    listing = publications.scan({"index": original}, settings, context())["listing"]
+    listing = publications_scan({"index": original}, settings, context())["listing"]
     assert [entry.format for entry in listing.entries] == ["html", "html", "xlsx"]
     assert [entry.issue_id for entry in listing.entries] == ["2019-08-26", "2020-01-01", "2026-07-01"]
     content = b"<html><table><tr><td>Original historical material</td></tr></table></html>"

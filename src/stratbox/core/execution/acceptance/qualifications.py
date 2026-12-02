@@ -226,6 +226,7 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
         uses.append(BasisUse('semantic_rule', BasisKey('semantic_rule', rule.ref.rule_id),
             rule.ref.identity, 'qualified_output', rule.scope))
     manifest = BasisManifest(tuple({use.identity: use for use in uses}.values()), run.plan.build_identity)
+    manifest_identity = manifest.identity
     record['basis_manifest'] = manifest
     record['basis_cut'] = getattr(task, 'basis_cut', None)
     from stratbox.shared.data.materials.acquisition import RequestSpec
@@ -241,6 +242,14 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
         for item in input_values(inputs.values()))
     record['basis_complete'] = not unbound and record['basis_cut'] is not None
     claims = []
+    shared_proof = {
+        'subject_identity': record['value_identity'], 'output_name': name,
+        'producer': method, 'basis': manifest,
+        'input_uses': tuple(record.get('dependency_uses', ())),
+        'assessment': getattr(value, 'assessment', None),
+        'certificate_ids': record.get('trusted_validation_certificates', ()),
+    }
+    shared_ref = prepare_value(shared_proof, lease_id=lease_id) if len(applicable) > 1 else None
     for rule in applicable:
         coverage_proof = {}
         pending = explicit_by_rule.get(rule.ref)
@@ -249,14 +258,10 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
         if rule.kind in {'expected_coverage', 'coverage_evaluated'}:
             _, expectation, actual_members, grain, evaluation = coverage_candidate
             coverage_proof = dict(expectation=expectation, actual=actual_members, grain=grain, evaluation=evaluation)
-        proof = prepare_value({
-            **coverage_proof,
-            'subject_identity': record['value_identity'], 'output_name': name,
-            'producer': method, 'rule': rule.ref, 'scope': rule.scope,
-            'basis': manifest, 'input_uses': tuple(record.get('dependency_uses', ())),
-            'assessment': getattr(value, 'assessment', None),
-            'certificate_ids': record.get('trusted_validation_certificates', ()),
-        }, lease_id=lease_id)
+        specific_proof = {**coverage_proof, 'rule': rule.ref, 'scope': rule.scope}
+        proof = (prepare_value(specific_proof, lease_id=lease_id, shared_ref=shared_ref)
+            if shared_ref is not None else
+            prepare_value({**shared_proof, **specific_proof}, lease_id=lease_id))
         if proof is None:
             continue
         assumptions = (pending.evaluation.assumptions if pending is not None else
@@ -264,7 +269,7 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
         outcome = pending.evaluation.outcome if pending is not None else 'conditional' if assumptions else 'pass'
         claim = QualificationClaim(rule.kind,
             QualificationSubject(record['value_identity'], pending_member=name),
-            pending.evaluation.scope if pending is not None else rule.scope, rule.ref, manifest.identity,
+            pending.evaluation.scope if pending is not None else rule.scope, rule.ref, manifest_identity,
             outcome, proof, assumptions)
         if not rule.permits(claim, method):
             raise StratboxValueError('qualification.producer_not_competent')

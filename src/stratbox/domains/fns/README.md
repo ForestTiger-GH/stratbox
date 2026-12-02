@@ -1,13 +1,13 @@
 # FNS statistical publications
 
-The [domain catalog](domain.py) declares the SME register and Form 1-YUR.
-[Common facts](common/) own publication access and reviewed semantics;
-[series specifications](series/) bind standard commands to [methods](methods/).
+The [domain catalog](domain.py) assembles explicitly authored [series](series/),
+[calculations](calculations/) and [products](products/). Each series owns its full
+competence and lifecycle limits. [Common facts](common/) own access, native
+reference vocabularies and reviewed row definitions.
 
-Source methods preserve published geography, date attribution, raw categories
-and incomplete-coverage findings. Calculations and [products](products/) consume
-the resulting observations. HTTP, physical decoding, execution and retention
-use common core actions.
+[Methods](methods/) separate publication discovery, table selection,
+interpretation, validation and alignment. Stock differences and stock ratios
+require explicit comparable operands; event accumulation limits remain visible.
 
 See [source interpretation and coverage](../../../../docs/current-how/fns-data-pipeline.md)
 and [standard command bindings](../../../../docs/current-how/fns-action-migration.md).

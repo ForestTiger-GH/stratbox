@@ -12,8 +12,8 @@ from stratbox.actions.model.methods import MethodRef
 
 CBR_NATIVE_TYPES = (
     'domain.cbr.common.contracts.source_content_evidence',
-    'domain.cbr.methods.actions.statistics.source_workbook',
-    'domain.cbr.methods.actions.escrow.escrow_table',
+    'domain.cbr.methods.tables.statistics.extraction.source_workbook',
+    'domain.cbr.methods.tables.project_finance.evidence.escrow_table',
     'domain.cbr.methods.tables.corporate_lending.observations.corporate_source_dataset',
     'domain.cbr.methods.tables.corporate_lending.debt.contracts.parsed_cbr0105_a_debt_corp_file',
     'domain.cbr.methods.tables.corporate_lending.debt.contracts.cbr0105_a_debt_corp_sheet_spec',
@@ -27,10 +27,10 @@ CBR_NATIVE_TYPES = (
     'domain.cbr.methods.tables.corporate_lending.industry.contracts.industry_validation_issue',
     'domain.cbr.methods.publications.corporate_lending.contracts.cbr0105_a_debt_corp_source_link',
     'domain.cbr.methods.publications.corporate_lending.contracts.issuance_source_link',
-    'domain.cbr.methods.actions.workbook_comparison.cell_change',
-    'domain.cbr.methods.actions.workbook_comparison.sheet_layout',
-    'domain.cbr.methods.actions.workbook_comparison.sheet_change',
-    'domain.cbr.methods.actions.workbook_comparison.workbook_comparison',
+    'domain.cbr.methods.comparison.workbooks.cell_change',
+    'domain.cbr.methods.comparison.workbooks.sheet_layout',
+    'domain.cbr.methods.comparison.workbooks.sheet_change',
+    'domain.cbr.methods.comparison.workbooks.workbook_comparison',
     'domain.cbr.methods.tables.service_network.bank_offices.parser.scanned_cell',
     'domain.cbr.methods.tables.service_network.bank_offices.parser.scanned_table',
     'domain.cbr.methods.tables.service_network.bank_offices.parser.scanned_source',
@@ -104,7 +104,7 @@ def standard_encode(value, *, max_bytes):
     from stratbox.shared.data.codecs.canonical import canonical_tree
     from stratbox.shared.data.codecs.portable import validate_portable_tree
     from stratbox.shared.errors import StratboxValueError
-    from stratbox.domains.cbr.methods.actions.serialization import ADMITTED_TYPES, _validate
+    from stratbox.domains.cbr.codecs import ADMITTED_TYPES, _validate
     _limit(max_bytes)
     tree = validate_portable_tree(canonical_tree(_validate(value)), admitted_types=ADMITTED_TYPES)
     data = bytearray()
@@ -122,7 +122,7 @@ def standard_decode(data, *, max_bytes):
     import json
     from stratbox.shared.data.codecs.portable import restore_tree
     from stratbox.shared.errors import StratboxValueError
-    from stratbox.domains.cbr.methods.actions.serialization import ADMITTED_TYPES, _validate
+    from stratbox.domains.cbr.codecs import ADMITTED_TYPES, _validate
     _limit(max_bytes)
     if type(data) is not bytes or len(data) > max_bytes:
         raise StratboxValueError('codec.output_limit')

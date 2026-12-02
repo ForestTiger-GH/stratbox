@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     import pandas as pd
     from stratbox.domains.cbr.methods.tables.corporate_lending.debt.contracts import ParsedCbr0105ADebtCorpFile
     from stratbox.domains.cbr.methods.tables.corporate_lending.observations import CorporateSourceDataset
-    from stratbox.domains.cbr.methods.actions.statistics import SourceWorkbook
+    from stratbox.domains.cbr.methods.tables.statistics.extraction import SourceWorkbook
 
 
 @dataclass(frozen=True, slots=True)

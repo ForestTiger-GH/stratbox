@@ -1,0 +1,14 @@
+"""rosstat observations failure concepts."""
+from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
+
+DEFINITIONS = (
+    ErrorDefinition('rosstat.dataset_source_conflict', ErrorCategory.SEMANTIC, 'Dataset source conflict', 'The dataset source conflict condition is established by validate when not isinstance(dataset, SourceDataset) or dataset.source_id != settings.source_id.', 'stratbox.domains.rosstat.errors.observations'),
+    ErrorDefinition('rosstat.duplicate_semantic_key', ErrorCategory.SEMANTIC, 'Duplicate semantic key', 'The duplicate semantic key condition is established by validate when key in seen.', 'stratbox.domains.rosstat.errors.observations'),
+    ErrorDefinition('rosstat.index_asset_conflict', ErrorCategory.SEMANTIC, 'Index asset conflict', "The index asset conflict condition is established by request when role == 'index' and isinstance(locator, PublicationAsset).", 'stratbox.domains.rosstat.errors.observations'),
+    ErrorDefinition('rosstat.index_material_required', ErrorCategory.SEMANTIC, 'Index material required', 'The index material required condition is established by scan when not isinstance(material, Material).', 'stratbox.domains.rosstat.errors.observations'),
+    ErrorDefinition('rosstat.index_media_type_invalid', ErrorCategory.SEMANTIC, 'Index media type invalid', "The index media type invalid condition is established by scan when material.media_type not in {'text/html', 'application/xhtml+xml', 'application/octet-stream'}.", 'stratbox.domains.rosstat.errors.observations'),
+    ErrorDefinition('rosstat.index_source_conflict', ErrorCategory.SEMANTIC, 'Index source conflict', "The index source conflict condition is established by scan when material.source_id not in {None, settings.source_id, settings.source_id + '.index'}.", 'stratbox.domains.rosstat.errors.observations'),
+    ErrorDefinition('rosstat.index_unit_invalid', ErrorCategory.SEMANTIC, 'Index unit invalid', 'The observed index uses an unsupported unit or scale. Reviewed numerical growth requires native percent values with unit scale one.', 'stratbox.domains.rosstat.errors.observations'),
+    ErrorDefinition('rosstat.reviewed_geography_crosswalk_required', ErrorCategory.SEMANTIC, 'Reviewed geography crosswalk required', "The reviewed geography crosswalk required condition is established by align when context.parameters.get('require_canonical_geography') and any((row.get('subject_namespace', '').startswith('rosstat.') for row in dataset.rows)).", 'stratbox.domains.rosstat.errors.observations'),
+    ErrorDefinition('rosstat.unresolved_semantics', ErrorCategory.SEMANTIC, 'Unresolved semantics', "The unresolved semantics condition is established by validate when row['value_status'] == 'unparsed' or row['unit'] is None.", 'stratbox.domains.rosstat.errors.observations'),
+)

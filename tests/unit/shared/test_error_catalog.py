@@ -15,7 +15,7 @@ def test_common_catalog_and_explicit_domain_extensions_are_unique():
     catalog = standard_error_catalog()
     assert len(catalog)>1000
     for name in ('cbr','fns','minfin','frank_rg','rosstat'):
-        definitions = importlib.import_module('stratbox.domains.'+name+'.errors').DEFINITIONS
+        definitions = importlib.import_module('stratbox.domains.'+name+'.errors._manifest').DEFINITIONS
         assert not set(catalog).intersection(item.code for item in definitions)
         catalog = catalog.with_definitions(definitions)
     assert len(catalog)>1600

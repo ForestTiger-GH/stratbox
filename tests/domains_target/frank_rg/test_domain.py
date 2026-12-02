@@ -8,9 +8,16 @@ import pytest
 
 from stratbox.domains.frank_rg.domain import DOMAIN
 from stratbox.domains.frank_rg.common.naming import canonical_filename
-from stratbox.domains.frank_rg.methods import publications, tables
-from stratbox.domains.frank_rg.methods.publications import DeliverySettings, recognize
-from stratbox.domains.frank_rg.methods.tables import CellAnchor, CellRule, TableRules
+from stratbox.domains.frank_rg.methods.publications.assessment import assess as _publications_assess
+from stratbox.domains.frank_rg.methods.identification.workbooks import identify as _publications_identify
+from stratbox.domains.frank_rg.methods.publications.inventory import scan as _publications_scan
+from stratbox.domains.frank_rg.methods.publications.selection import select as _publications_select
+from stratbox.domains.frank_rg.methods.alignment.observations import align as _tables_align
+from stratbox.domains.frank_rg.methods.tables.extraction import extract as _tables_extract
+from stratbox.domains.frank_rg.methods.interpretation.cells import interpret as _tables_interpret
+from stratbox.domains.frank_rg.common.delivery_settings import DeliverySettings
+from stratbox.domains.frank_rg.methods.publications.recognition import recognize
+from stratbox.domains.frank_rg.common.layouts import CellAnchor, CellRule, TableRules
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.attribution import SourceClaim
 from stratbox.shared.data.physical import WorkbookEvidence
@@ -80,20 +87,20 @@ def test_listing_selection_keeps_competing_same_period_materials_and_week_order(
     names = ("FRG. Экспресс-мониторинг рынка. Выдачи. Апрель 2026 5 неделя.xlsx",
              "FRG. Экспресс-мониторинг рынка. Выдачи. Май 2026 1 неделя.xlsx")
     inventory = tuple({"path": "/delivery/" + name, "filename": name, "size": 10, "mtime": 1} for name in names)
-    listing = publications.scan({"index": inventory}, weekly, context())["listing"]
-    selected = publications.select({"listing": listing, "query": {"mode": "latest"}}, weekly, context())["selection"]
+    listing = _publications_scan({"index": inventory}, weekly, context())["listing"]
+    selected = _publications_select({"listing": listing, "query": {"mode": "latest"}}, weekly, context())["selection"]
     assert selected.entries[0].issue_id == "2026-05 week 1"
     assert all("publication_date" not in entry.metadata and entry.metadata["filename_date"] is None
         for entry in listing.entries)
     with pytest.raises(ValueError, match="date_axis_unavailable"):
-        publications.select({"listing": listing, "query": {"mode": "range", "date_axis": "publication_date",
+        _publications_select({"listing": listing, "query": {"mode": "range", "date_axis": "publication_date",
             "date_from": "2026-04-01", "date_to": "2026-05-31"}}, weekly, context())
     duplicate = replace(listing.entries[0], locator="/another.xlsx")
-    ambiguous = publications.select({"listing": replace(listing, entries=(listing.entries[0], duplicate)),
+    ambiguous = _publications_select({"listing": replace(listing, entries=(listing.entries[0], duplicate)),
         "query": {"ambiguity": "report"}}, weekly, context())
     assert not ambiguous["selection"].assessment.complete and not ambiguous["selection"].entries
     assert ambiguous["report"].ambiguous
-    metadata = publications.assess({"evidence": listing, "baseline": listing}, weekly, context())["assessment"]
+    metadata = _publications_assess({"evidence": listing, "baseline": listing}, weekly, context())["assessment"]
     assert metadata.status == "indeterminate" and metadata.basis == "delivered_metadata_only"
 
 
@@ -103,15 +110,15 @@ def test_exact_supplied_rules_work_for_each_identity_without_builtin_layout_clai
     explicit = rules_for(physical, source_id)
     defaults = TableRules(source_id)
     ctx = context(table_rules=explicit)
-    selected = tables.extract({"physical": physical}, defaults, ctx)["tables"]
-    dataset = tables.interpret({"tables": selected}, defaults, ctx)["dataset"]
+    selected = _tables_extract({"physical": physical}, defaults, ctx)["tables"]
+    dataset = _tables_interpret({"tables": selected}, defaults, ctx)["dataset"]
     assert physical.workbook.sheets[0].merged_ranges == ("D1:E1",)
     assert dataset.rows[0]["value"] == Decimal("123.456789012345678901234567890")
     assert dataset.rows[1]["value"] is None and dataset.rows[1]["value_status"] == "dash"
     assert dataset.rows[0]["period"] == "2026-04-30"
     assert dataset.rows[0]["source_sheet"] == "Supplied layout"
     assert "caller_supplied_exact_material_rules" in dataset.assessment.qualifications
-    aligned = tables.align({"dataset": dataset}, defaults, ctx)["dataset"]
+    aligned = _tables_align({"dataset": dataset}, defaults, ctx)["dataset"]
     assert aligned.rows == dataset.rows and aligned.source_uses == dataset.source_uses
     use, = dataset.source_uses
     assert use.coordinate.source_id == source_id
@@ -126,14 +133,14 @@ def test_exact_supplied_rules_work_for_each_identity_without_builtin_layout_clai
 def test_unreviewed_builtin_semantics_and_wrong_bytes_or_source_are_rejected():
     physical = workbook()
     defaults = TableRules("frg.express.issuance")
-    selected = tables.extract({"physical": physical}, defaults, context())["tables"]
+    selected = _tables_extract({"physical": physical}, defaults, context())["tables"]
     assert selected.assessment.status == "unknown"
     with pytest.raises(ValueError, match="reviewed_table_rules_required"):
-        tables.interpret({"tables": selected}, defaults, context())
+        _tables_interpret({"tables": selected}, defaults, context())
     with pytest.raises(ValueError, match="material_conflict"):
-        tables.extract({"physical": workbook("10")}, defaults, context(table_rules=rules_for(physical, defaults.source_id)))
+        _tables_extract({"physical": workbook("10")}, defaults, context(table_rules=rules_for(physical, defaults.source_id)))
     with pytest.raises(ValueError, match="source_conflict"):
-        tables.extract({"physical": physical}, TableRules("frg.express.passives"), context())
+        _tables_extract({"physical": physical}, TableRules("frg.express.passives"), context())
 
 
 def test_supplied_rule_geometry_anchor_period_and_precision_checks():
@@ -142,10 +149,10 @@ def test_supplied_rule_geometry_anchor_period_and_precision_checks():
     shape = tuple((sheet.name, sheet.rows, sheet.columns) for sheet in physical.workbook.sheets)
     reviewed = replace(rules, sheet_shapes=shape, anchors=(CellAnchor("Supplied layout", 1, 2, "Reported amount"),),
         reviewed_originals=(physical.material.identity,), review_evidence="Synthetic test scope only")
-    selected = tables.extract({"physical": physical}, reviewed, context())["tables"]
-    assert "reviewed_layout" in tables.interpret({"tables": selected}, reviewed, context())["dataset"].assessment.qualifications
+    selected = _tables_extract({"physical": physical}, reviewed, context())["tables"]
+    assert "reviewed_layout" in _tables_interpret({"tables": selected}, reviewed, context())["dataset"].assessment.qualifications
     with pytest.raises(ValueError, match="anchor_mismatch"):
-        tables.extract({"physical": physical}, replace(reviewed, anchors=(CellAnchor("Supplied layout", 1, 2, "Wrong"),)), context())
+        _tables_extract({"physical": physical}, replace(reviewed, anchors=(CellAnchor("Supplied layout", 1, 2, "Wrong"),)), context())
     with pytest.raises(ValueError, match="stock_date_required"):
         replace(rules.cells[0], period=("2026-01-01", "2026-01-31"))
     with pytest.raises(ValueError, match="flow_interval_required"):
@@ -153,26 +160,26 @@ def test_supplied_rule_geometry_anchor_period_and_precision_checks():
     with pytest.raises(ValueError, match="duplicate_semantic_key"):
         duplicate = replace(rules.cells[1], subject=rules.cells[0].subject)
         custom = replace(rules, cells=(rules.cells[0], duplicate))
-        tables.interpret({"tables": selected}, custom, context())
+        _tables_interpret({"tables": selected}, custom, context())
 
 
 def test_identification_and_exact_changes_do_not_overwrite_known_provenance():
     material = workbook(source_id="frg.express.issuance").material
     settings = DeliverySettings("frg.express.issuance")
-    result = publications.identify({"material": material, "claim": SourceClaim(settings.source_id, "2026-05-01")}, settings, context())
+    result = _publications_identify({"material": material, "claim": SourceClaim(settings.source_id, "2026-05-01")}, settings, context())
     assert result["material"].material is material
     with pytest.raises(ValueError, match="source_conflict"):
-        publications.identify({"material": replace(material, source_id="frg.express.passives"), "claim": SourceClaim(settings.source_id, "2026-05-01")}, settings, context())
-    assert publications.assess({"evidence": material, "baseline": material}, settings, context())["assessment"].status == "unchanged"
-    assert publications.assess({"evidence": Material(b"two"), "baseline": material}, settings, context())["assessment"].status == "changed"
-    assert publications.assess({"evidence": material}, settings, context())["assessment"].status == "first_seen"
+        _publications_identify({"material": replace(material, source_id="frg.express.passives"), "claim": SourceClaim(settings.source_id, "2026-05-01")}, settings, context())
+    assert _publications_assess({"evidence": material, "baseline": material}, settings, context())["assessment"].status == "unchanged"
+    assert _publications_assess({"evidence": Material(b"two"), "baseline": material}, settings, context())["assessment"].status == "changed"
+    assert _publications_assess({"evidence": material}, settings, context())["assessment"].status == "first_seen"
 
 
 def test_physical_cells_cannot_claim_a_different_original():
     physical = workbook()
     altered = replace(physical, material=replace(physical.material, data=b"unrelated original"))
     with pytest.raises(ValueError, match="physical_material_identity_conflict"):
-        tables.extract({"physical": altered}, TableRules("frg.express.issuance"), context())
+        _tables_extract({"physical": altered}, TableRules("frg.express.issuance"), context())
 
 
 def test_standard_sdk_route_accepts_explicit_rules_and_retains_their_qualification():

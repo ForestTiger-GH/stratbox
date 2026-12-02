@@ -86,6 +86,7 @@ class SQLiteSourceState(SQLiteQuery, SQLiteRetention, SQLiteValidation, Projecti
         self.max_records, self.max_bytes, self.max_record_bytes = max_records, max_bytes, max_record_bytes
         self.max_archive_records, self.max_archive_bytes = max_archive_records, max_archive_bytes
         self._lock, self._readonly = RLock(), _readonly
+        self._page_usage = None
         if self.path is not None:
             validate_sqlite_schema(self.path, 'source_state')
             if not _readonly:
@@ -116,15 +117,19 @@ class SQLiteSourceState(SQLiteQuery, SQLiteRetention, SQLiteValidation, Projecti
     def _reserve(self, old_size, new_size, *, added=False, tier=0):
         if new_size > self.max_record_bytes:
             raise SourceStateCapacityExceeded('record_bytes', current=0, required=new_size, limit=self.max_record_bytes)
-        count, size = self._db.execute('SELECT count,bytes FROM usage WHERE tier=?', (tier,)).fetchone()
+        count, size = (self._page_usage[tier] if self._page_usage is not None else
+            self._db.execute('SELECT count,bytes FROM usage WHERE tier=?', (tier,)).fetchone())
         max_count, max_size = (self.max_records, self.max_bytes) if tier == 0 else (self.max_archive_records, self.max_archive_bytes)
         prefix = '' if tier == 0 else 'archive_'
         if count + int(added) > max_count:
             raise SourceStateCapacityExceeded(prefix + 'records', current=count, required=int(added), limit=max_count)
         if size + new_size - old_size > max_size:
             raise SourceStateCapacityExceeded(prefix + 'bytes', current=size, required=new_size - old_size, limit=max_size)
-        self._db.execute('UPDATE usage SET count=?,bytes=? WHERE tier=?',
-            (count + int(added), size + new_size - old_size, tier))
+        updated = (count + int(added), size + new_size - old_size)
+        if self._page_usage is not None:
+            self._page_usage[tier] = updated
+        else:
+            self._db.execute('UPDATE usage SET count=?,bytes=? WHERE tier=?', (*updated, tier))
 
     def _insert(self, table, stream, identity, payload, fields):
         """Immutable identity conflicts refuse the entire projection transaction."""
@@ -168,6 +173,11 @@ class SQLiteSourceState(SQLiteQuery, SQLiteRetention, SQLiteValidation, Projecti
         with self._lock:
             self._db.execute('BEGIN IMMEDIATE')
             try:
+                # The writer lock and SQLite transaction protect this exact
+                # budget snapshot. Every row still checks quota before insert;
+                # only redundant usage-table traffic is amortized per page.
+                self._page_usage = {tier: (count, size) for tier, count, size in
+                    self._db.execute('SELECT tier,count,bytes FROM usage')}
                 previous = self.checkpoint(page.stream_id)
                 applied = validate_page(page, previous)
                 stream = page.stream_id
@@ -265,11 +275,15 @@ class SQLiteSourceState(SQLiteQuery, SQLiteRetention, SQLiteValidation, Projecti
                 checkpoint = next_checkpoint(page, previous)
                 if checkpoint != previous:
                     self._set_checkpoint(checkpoint)
+                self._db.executemany('UPDATE usage SET count=?,bytes=? WHERE tier=?',
+                    ((*totals, tier) for tier, totals in self._page_usage.items()))
                 self._db.execute('COMMIT')
                 return checkpoint
             except BaseException:
                 self._db.execute('ROLLBACK')
                 raise
+            finally:
+                self._page_usage = None
 
 
     def _apply_retirements(self, page, retired, applied, *, max_records=100000):
@@ -319,7 +333,11 @@ class SQLiteSourceState(SQLiteQuery, SQLiteRetention, SQLiteValidation, Projecti
         if row is None:
             return
         self._db.execute(f'DELETE FROM {table} WHERE stream=? AND id=?', (stream, identity))
-        self._db.execute('UPDATE usage SET count=count-1,bytes=bytes-? WHERE tier=?', row)
+        if self._page_usage is not None:
+            count, size = self._page_usage[row[1]]
+            self._page_usage[row[1]] = (count - 1, size - row[0])
+        else:
+            self._db.execute('UPDATE usage SET count=count-1,bytes=bytes-? WHERE tier=?', row)
 
     def observation_proof_referenced(self, reference):
         """Exact compact proof references remain protected across hot/cold tiers."""

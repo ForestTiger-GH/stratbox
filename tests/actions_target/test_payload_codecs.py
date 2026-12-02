@@ -37,7 +37,7 @@ def test_domain_cannot_bind_two_decoders_to_one_selector():
 
 
 def test_declared_native_selectors_match_supported_scientific_vocabularies():
-    from stratbox.domains.cbr.methods.actions.serialization import _TYPES
+    from stratbox.domains.cbr.codecs import _TYPES
     from stratbox.domains.cbr.calculations.sors.serialization import _CLASSES
     assert set(CBR_NATIVE_TYPES) == {semantic_type_id(cls) for cls in _TYPES
         if semantic_type_id(cls).startswith('domain.cbr.')}

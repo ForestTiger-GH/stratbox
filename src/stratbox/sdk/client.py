@@ -70,7 +70,8 @@ class SourceAPI:
         from stratbox.sdk.machine import project
         record = self.source(series_id, snapshot=snapshot)
         semantics = getattr(record, 'semantics', None)
-        names = ('grain', 'period_model', 'measure_kind', 'units', 'readiness')
+        names = ('grain', 'period_model', 'measure_kind', 'units', 'readiness',
+                 'quantity_kind', 'time_axes', 'perimeter', 'limitations')
         public_semantics = {name: semantics[name] for name in names if name in semantics} if isinstance(semantics, Mapping) else {
             name: getattr(semantics, name) for name in names if hasattr(semantics, name)}
         lifecycle = getattr(record, 'lifecycle', None)
@@ -79,8 +80,34 @@ class SourceAPI:
             'lifecycle': None if lifecycle is None else {
                 'status': lifecycle.status, 'measurement': lifecycle.measurement,
                 'expected_scope': lifecycle.expected_scope, 'scientific_scope': lifecycle.scientific_scope,
-                'limitations': lifecycle.limitations}},
+                'applicability_mode': lifecycle.applicability_mode,
+                'limitations': lifecycle.limitations,
+                'calendar': lifecycle.calendar, 'revision': lifecycle.revision,
+                'expected_members': lifecycle.expected_members,
+                'quantity_kinds': lifecycle.quantity_kinds,
+                'reference_dependencies': lifecycle.reference_dependencies,
+                'retained_entrances': lifecycle.retained_entrances,
+                'qualification_rules': tuple({'rule_id': rule.rule_id, 'identity': rule.identity}
+                    for rule in lifecycle.qualification_rules)}},
             max_items=1000, max_bytes=max_bytes)
+
+    def readiness(self, target_id, *, snapshot=None, limit=100, after=None,
+                  source_digest=None, evidence=(), facts=None, resolve_methods=False, max_bytes=65536):
+        """Page exact binding scopes without turning declarations into acceptance.
+
+        Runtime provider availability belongs to ``box.preflight``. Engineering
+        verification rows here remain scoped to their catalog, implementation
+        digest, method binding and explicitly supplied finite material scope.
+        """
+        from stratbox.domains.readiness import readiness_page
+        from stratbox.sdk.machine import project
+        selected = self._box._select_snapshot(snapshot)
+        selected.domains.get(target_id)
+        page = readiness_page(selected, target_id=target_id, limit=limit, after=after,
+            source_digest=source_digest, evidence=evidence, facts=facts, resolve_methods=resolve_methods)
+        public = {**page, 'rows': tuple({name: value for name, value in row.items()
+            if name != 'method'} for row in page['rows'])}
+        return project(public, max_items=20000, max_bytes=max_bytes)
 
     def calendar(self, series_id, *, snapshot=None):
         """Return the immutable declared calendar, including explicit unknowns."""
