@@ -306,17 +306,30 @@ manufacturing a cadence, zero, period or complete membership.
 
 ## 7. Storage transition and qualification
 
-Storage epoch **3** identifies lifecycle-aware persisted owners. An older
-incompatible directory or SQLite owner fails admission before writes. Preserve
-the old closed profile, originals, explicitly exported values, exact receipts
-and matching package so its own evidence remains readable.
+Storage epoch **4** identifies the current lifecycle-aware persisted owners.
+The canonical ledger includes exact product edition indexes, monotonic logical
+publication slots and transitions, and product delivery intents/outcomes.
+Current editions and pending deliveries protect their accepted evidence and
+payload dependencies. Recovery packages use **`stratbox.recovery.v4`** and verify
+those indexes and roots together with the independent effect receipts,
+source-state projection and required native payload closure.
+
+An incompatible directory, SQLite owner or older recovery package fails
+admission before writes. Preserve the old closed profile, originals, explicitly
+exported values, exact receipts and matching package so its own evidence remains
+readable through the matching historical runtime. Native payloads require the
+exact trusted codec declarations installed for the selected catalog; package
+bytes cannot select executable decoders. Missing required codecs, unavailable
+payloads and unresolved delivery obligations retain their explicit boundaries.
 
 Create a fresh profile and prepare requests against the current catalog. Admit
 preserved material through ordinary supported actions to establish current
 accepted references, scientific claims and consumed basis. Reconcile unresolved
 external effects using their original evidence before authorizing a repeat.
 Validate the new profile and its recovery package, cold restart and writer
-fencing. Schema-marker editing cannot convert historical evidence.
+fencing. Schema-marker editing cannot convert historical evidence. See the
+[persistent profile recovery guide](persistent-operating-profile.md#4-export-a-coordinated-recovery-package)
+for the exact package, codec and writer-transfer obligations.
 
 Local verification includes semantic and portable contracts, actual SDK routes,
 bounded canonical queries, atomic fault cases, retention, recovery, installed

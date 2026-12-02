@@ -1,6 +1,6 @@
 # Canonical state and immutable evidence
 
-Core 0.31 keeps accepted occurrences, immutable proof, execution facts and derived
+Stratbox keeps accepted occurrences, immutable proof, execution facts and derived
 source indexes under separate responsibilities. The canonical ledger commits
 acceptance. A Source State query reports a bounded projection cut. An observer
 receives only a compact committed event.
@@ -10,7 +10,7 @@ receives only a compact committed event.
 | Owner | Responsibility | Persistent representation |
 | --- | --- | --- |
 | `core.storage.evidence` | SQLite transaction boundary and immutable object publication | `ledger.sqlite`, verified content-addressed objects |
-| `core.observability.journal` | Compact fact stream, acceptance groups, exact authority, direct dependency indexes and retention | Facts, groups, accepted uses, authority rows, edges, roots and consumer cursors in one ledger |
+| `core.observability.journal` | Compact fact stream, acceptance groups, exact authority, product publication/delivery, direct dependency indexes and retention | Facts, groups, accepted uses, product editions/slots/transitions/delivery records, authority rows, edges, roots and consumer cursors in one ledger |
 | `core.observability.projections` | Replay of canonical groups and retirement events | Durable apply, then acknowledgement |
 | `core.storage.source_state` | Unique result summaries, distinct source links, observations, current pointers and query horizons | Separate normalized SQLite projection |
 | `core.effects` | External intent, uncertainty and confirmed receipt | Independent effect owner |
@@ -22,6 +22,14 @@ bytes. Reads verify all five fields. The fixed portable registry admits semantic
 types; decoding imports no types from a stored module name and executes no
 serialized code. Large value encodings use fixed-size chunks and bounded-fanout
 manifests. A reference alone establishes no source or validation authority.
+
+Declared native scientific payloads use a separate finite registry of trusted
+codecs bound from the selected catalog before execution. Stored descriptors bind
+the codec ID, schema and declaration identity; they select only an installed
+matching codec. They never name an arbitrary import or serialized callable.
+Only codecs actually used become durable journal/recovery requirements. Native
+payload chunks and their exact retained dependencies remain inside the verified
+immutable closure.
 
 An `AcceptedUseRef(stream_id, accepted_value_id, value_identity)` identifies the
 exact committed producing occurrence. Equal content in another occurrence can
@@ -177,26 +185,33 @@ unread consumer coverage. Its canonical change and retirement event are atomic.
 
 A typed `MaintenancePolicy` names the requested history and canonical retirement.
 The profile previews the actual cut and rechecks it under a quiescent admission
-barrier. Current projection references, explicit pins, unknown effects and pending
-notification intents block unsafe canonical retirement. Automatic maintenance
+barrier. Current projection references, explicit pins, unknown effects, pending
+notification intents, current product editions and pending product deliveries
+block unsafe canonical retirement. Automatic maintenance
 archives derived history and collects orphans; it never silently retires scientific
 authority. Owner quotas, physical volume reserve and projection backlog are
 separate admission constraints. Same-volume paths share one free-space measure.
 
-Recovery v3 exports a verified ledger snapshot, the complete required immutable
-closure, projection seed, effect/notification evidence and scoped physical
-references. The independent verifier checks SQLite integrity, owner schemas,
-logical counters, exact file inventory, roots and semantic consistency. A package
-with external physical dependencies declares that guarantee explicitly.
+Recovery **`stratbox.recovery.v4`** exports a verified ledger snapshot, product
+edition/publication/delivery indexes, the complete required immutable and native
+payload closure, projection seed, effect/notification evidence and scoped
+physical references. The independent verifier checks SQLite integrity, owner
+schemas, logical counters, exact file inventory, roots and semantic consistency.
+It also reconciles canonical publication and delivery proofs with their exact
+Effects receipts and physical member outcomes. A package with external physical
+dependencies declares that guarantee explicitly.
 
 Restore holds the original profile and journal writer fences. It compares the
 saved cut with the authoritative original suffix, preserves later effect receipts
-and uncertainty, and replays later acceptance and retirement facts. Retired
-canonical rows and removed authority stay retired. Provider scope and immutable
-byte identity remain part of every external dependency check.
+and uncertainty, and replays later acceptance and retirement facts. Later product
+editions, slot transitions and delivery outcomes retain their exact canonical
+identities and protected roots. Required native codecs are admitted before
+destination mutation, including requirements introduced by the surviving suffix.
+Retired canonical rows and removed authority stay retired. Provider scope and
+immutable byte identity remain part of every external dependency check.
 
-The storage epoch is 2. Older profiles and recovery v2 packages are rejected before
-mutation. They remain intact for separate historical handling. There is no
+The storage epoch is **4**. Older profiles and recovery v2/v3 packages are rejected
+before mutation. They remain intact for their matching historical runtime. There is no
 in-place migration, compatibility journal reader or automatic old-format import.
 Subprocess interruption tests establish process-crash behavior; they do not
 establish a hardware power-loss guarantee or distributed writer semantics.

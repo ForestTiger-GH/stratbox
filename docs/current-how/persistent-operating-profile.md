@@ -32,7 +32,7 @@ remain independent of SDK imports and catalog presentation.
 | --- | --- |
 | Operating limits and state lifecycle | `core.runtime.profiles` |
 | Capacity admission and bounded maintenance | `core.runtime.maintenance` |
-| Canonical accepted uses, compact journal and immutable object roots | `core.observability.journal.SQLiteJournal` |
+| Canonical accepted uses, product editions/publication/delivery indexes, compact journal and immutable object roots | `core.observability.journal.SQLiteJournal` |
 | Normalized source, result, representation and current-state indexes | `core.storage.source_state` |
 | External mutation authority and durable receipts | `core.effects` |
 | Notification preparation, delivery and queue checkpoints | `core.notifications` |
@@ -84,9 +84,12 @@ handles still have their ordinary explicit lifetime; consume or retain required
 outputs and call `result.close()`. The profile is a host convenience over the
 existing execution service and independently owned durable stores.
 
-The profile uses storage epoch 3. A directory from an earlier epoch is rejected before
-the new runtime writes into it. Preserve the old directory with its evidence,
-receipts and unsettled obligations; open a fresh target profile for the new
+The profile uses storage epoch **4** and exports **`stratbox.recovery.v4`**
+packages. Its canonical ledger includes exact accepted product editions,
+logical slots and their publication transitions, plus product delivery intents
+and outcomes. A directory or SQLite owner from an earlier epoch is rejected
+before the runtime writes into it. Preserve the old directory with its evidence,
+receipts and unsettled obligations; open a fresh target profile for the current
 schema. Reusing a new path does not establish that an older uncertain action is
 safe to repeat.
 
@@ -137,6 +140,8 @@ that every alternative will execute.
 | ST08 | Terminal effect receipts | Exact cold receipt plus durable identity row | Retries still find the original confirmation or rejection. |
 | ST09 | Pending notifications | Transactional subscription/outbox state | Advancing a source cursor does not erase its undelivered intent. |
 | ST10 | Immutable manifests and evidence chunks | Ledger roots, read protection and bounded object collection | Shared proof remains until every protecting root permits retirement. |
+| ST11 | Product editions and publication history | Canonical product indexes, finite owner quotas and exact accepted-use roots | Slot generation and historical transitions remain distinct from physical file availability. |
+| ST12 | Pending product deliveries | Canonical intent/outcome records and protected edition dependencies | An unfinished delivery keeps its edition and required evidence live until a confirmed or rejected aggregate settles it. |
 
 ### 3.1. Source-state maintenance
 
@@ -227,8 +232,9 @@ exact `retire_accepted_uses` and optional `retire_groups` in the same typed
 policy, obtain `preview = profile.preview_maintenance(policy=policy)`, and execute
 with `expected_preview=preview["preview_id"]`. A changed owner cut expires the
 preview. Execution rechecks every root after projection maintenance. Surviving
-projection rows, explicit pins, unknown effects, pending notifications, active
-read protection and live scientific dependents block canonical retirement.
+projection rows, explicit pins, unknown effects, pending notifications, current
+product editions, pending product deliveries, active read protection and live
+scientific dependents block canonical retirement.
 Open result handles and exact proofs used by running physical work remain
 protected. After retirement, the paused session removes the retired qualification
 from its accepted-use index and releases completed-work cache entries before
@@ -316,6 +322,7 @@ and pending-notification obligations.
 ## 4. Export a coordinated recovery package
 
 ```python
+trusted_payload_codecs = profile.journal.payload_codecs
 manifest = profile.export_recovery(
     "backups/run-2026-11-27",
     timeout=60,
@@ -328,14 +335,26 @@ the service admission pause, waits for physical generations to settle and brings
 the source projection to the journal tail. Open results remain owned by their
 callers. The pause does not manufacture confirmation for unresolved effects.
 
-The `stratbox.recovery.v3` package contains the exact canonical acceptance ledger,
-its retained compact journal/cursors, the required immutable object closure, a
-consistent normalized source-state snapshot, effect ledger and cold receipt bodies, notification state
-when configured, and retained immutable dependencies. Canonical accepted references, projected references,
-durable confirmed-retention receipts and unresolved retained ancestors contribute
-dependencies. A confirmation which survived a later journal failure therefore
-keeps its artifact in the package. The caller adds any independent application
-reference obligations explicitly.
+The `stratbox.recovery.v4` package contains the exact canonical acceptance ledger,
+its product edition/slot/transition and delivery intent/outcome indexes, retained
+compact journal/cursors, required immutable object closure, a consistent
+normalized source-state snapshot, effect ledger and cold receipt bodies,
+notification state when configured, and retained immutable dependencies.
+Canonical accepted references, current product and pending delivery roots,
+projected references, durable confirmed-retention receipts and unresolved
+retained ancestors contribute dependencies. A confirmation which survived a
+later journal failure therefore keeps its artifact in the package. The caller
+adds any independent application reference obligations explicitly.
+
+Native scientific values remain part of that required payload closure. The
+journal records the exact ID, schema and declaration identity of each trusted
+payload codec actually used, including codecs first required by a surviving
+suffix after the backup cut. The SDK binds codecs from its selected catalog
+before opening the profile. Low-level verification and restoration require the
+matching installed `payload_codecs` registry; a package supplies no executable
+decoder or import path. Missing or conflicting codec requirements refuse
+admission before destination mutation. A package without native payloads adds
+no native codec requirement.
 
 The manifest binds format/core identity, journal and provider namespaces,
 watermarks, retained floors, pending counts, snapshot hashes, dependency inventory,
@@ -351,7 +370,12 @@ scientific or effect authority.
 Only an independently verified package is published at its final destination.
 The verifier opens owner snapshots read-only, checks relational and acceptance
 integrity, required object closure, exact file coverage, receipt reservations,
-notification cursors and pending delivery authority. At the same cut, it also
+notification cursors and pending notification authority. Product validation
+independently reconstructs edition indexes and publication tokens from their
+canonical proofs, then reconciles publication and delivery records with the
+exact Effects receipts and physical member outcomes. An unknown acknowledgement
+can coexist with a proved canonical commit; it supplies no new confirmation.
+At the same cut, verification also
 reconstructs each retained source-state row and relationship from the canonical
 accepted record or observation proof. A source seed with coherent SQL indexes
 and recomputed file hashes still has to satisfy those exact bindings. Missing retained
@@ -359,14 +383,14 @@ content, a dependency in the wrong provider scope, a changed owner cut, an excee
 limit or a corrupted snapshot prevents a complete export. Immutable packages can
 then be copied to an independently chosen backup location by the host.
 
-Journal suffix comparison belongs to the journal owner, exact receipt checkpoint
-comparison belongs to Effects, and pending delivery validation belongs to
-Notifications. Recovery coordinates those independent decisions and the source
-projection cut. Effect receipt identities and uncertainty semantics remain
-preserved. Recovery v2 packages require their original runtime and are rejected
-by the epoch-3 recovery reader. A recovery-v3 container from an earlier storage
-epoch also requires its original owner; its format name alone cannot authorize
-opening incompatible owner snapshots.
+Journal suffix comparison and product index/root integrity belong to the
+canonical journal owner. Exact receipt checkpoint comparison belongs to Effects;
+notification cursor/outbox validation belongs to Notifications. Recovery checks
+their shared publication and delivery bindings and the source projection cut.
+Effect receipt identities and uncertainty semantics remain preserved. Recovery
+v2/v3 packages require their matching historical runtime and are rejected by the
+current v4 reader. The package format and each owner's storage epoch are checked
+separately; changing a marker cannot authorize incompatible owner snapshots.
 
 The export applies the remaining aggregate budget before copying each owner.
 SQLite backup page counts, immutable objects, cold receipt files and dependency
@@ -384,7 +408,9 @@ from stratbox.core.recovery import (
     restore_recovery_package,
 )
 
-manifest = validate_recovery_package("backups/run-2026-11-27")
+manifest = validate_recovery_package(
+    "backups/run-2026-11-27", payload_codecs=trusted_payload_codecs,
+)
 
 # Required only when immutable dependencies need physical restoration.
 restore_recovery_artifacts(
@@ -392,12 +418,14 @@ restore_recovery_artifacts(
     providers=original_artifact_providers,
     state_directory="recovery-operations",
     occurrence_id="approved-recovery-2026-11-27",
+    payload_codecs=trusted_payload_codecs,
 )
 
 restored = restore_recovery_package(
     "backups/run-2026-11-27",
     "restored-state",
     providers=original_artifact_providers,
+    payload_codecs=trusted_payload_codecs,
 )
 ```
 
@@ -408,6 +436,13 @@ replays the source projection to the recovered tail. The returned `recovery`
 metadata distinguishes `original_cut_tail`, `recovered_tail` and
 `source_state_applied_through`. Host-defined live journal consumer names and
 their retention barriers survive the transfer.
+
+The recovered suffix also preserves exact product editions, monotonic slot
+generations, publication transitions and delivery intents/outcomes. Current
+edition and pending delivery roots continue to protect their required payloads.
+The complete native codec requirement set is checked against the installed
+registry before copying the destination; restore does not rerun scientific
+methods or fabricate settlement for a pending delivery.
 
 The restore also captures the surviving effect ledger when available, checks its
 scope and monotonic agreement with the backup, and preserves its exact receipts.

@@ -2,7 +2,9 @@
 
 This guide records the 0.31 storage and evidence contract. The
 [data lifecycle guide](data-lifecycle.md) describes the current lifecycle
-interfaces and epoch-3 storage transition.
+interfaces and epoch-4 storage transition, including recovery v4 and managed
+product dependencies. The version-specific storage and recovery details below
+remain the historical 0.31 contract.
 
 Core 0.31 replaces rich per-output journal facts and duplicated source records
 with atomic acceptance groups, a canonical SQLite ledger and verified immutable

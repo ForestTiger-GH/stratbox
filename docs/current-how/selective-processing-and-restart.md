@@ -148,12 +148,15 @@ State reads carry stream ID, applied sequence, retained horizon and the caller's
 The host owns storage maintenance and recovery policy. It can export a SQLite checkpoint, archive completed effect receipts and advance/prune the journal under their existing contracts. Unknown effects remain authoritative until resolved. The state provider's compaction retires eligible historical groups under explicit policy while current pointers and protected accepted IDs remain live. Configured capacity limits and incomplete-page results remain observable operational conditions.
 
 `acceptance.committed` facts carry compact immutable manifest references. The
-projection resolves each accepted record once, validates producer epoch 3, and
+projection resolves each accepted record once, validates output-authority epoch
+2 and its declared producer, and
 writes one `AcceptedUseSummary` plus distinct `SourceLink` rows. Repeated source
 coordinates retain separate roles and proof identities. Family-only uses remain
 visible through an exact accepted-use link query. Complete assessments,
 certificates and scientific bodies stay behind immutable references; summaries
 carry qualification booleans, counts and exact binding identities.
+The output-authority epoch is a separate contract from the profile's storage
+epoch 4 and its recovery-v4 package format.
 
 A read returns `results`, `matching_links`, `observations` and `checkpoint`.
 Results are unique within each page; a result may occur again when a later page
