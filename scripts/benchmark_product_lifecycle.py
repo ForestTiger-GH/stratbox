@@ -694,7 +694,8 @@ class Fixture:
         with self.phase('reads'):
             token = self.box.products.current(product.requirements.slot)
             metadata = self.box.products.edition(product.reference)
-            manifest = self.box.products.manifest(product.reference, limit=1, max_bytes=65536)
+            manifest = self.box.products.manifest(product.reference, limit=1, max_bytes=65536,
+                max_read_bytes=product.requirements.limits.max_bytes)
             if metadata.accepted_use != product.reference:
                 raise AssertionError('Compact metadata returned another edition.')
             request = ProductHistoryQuery(product.requirements.slot, cut=self.journal.knowledge_cut(), limit=4)

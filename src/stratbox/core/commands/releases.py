@@ -59,7 +59,7 @@ def _transition(inputs, context, operation):
         raise ExecutionFailure('product.token_invalid')
     if operation in {'publish', 'replace'} and provider.resolve_product_transition(transition) is None:
         from stratbox.core.publication.qualification import validate_product_edition
-        edition = provider.product_edition(transition.edition)
+        edition = provider.product_edition(transition.edition, max_bytes=64 * 1024**2)
         context.product_requirements(edition.manifest.requirements)
         validate_product_edition(provider, edition,
             verify_availability=edition.manifest.requirements.policy.require_available)
