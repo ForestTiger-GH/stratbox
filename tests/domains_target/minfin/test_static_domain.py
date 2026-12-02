@@ -277,3 +277,14 @@ def test_sdk_deaccumulation_returns_actual_period_intervals_resets_year_and_cann
         assert any("cumulative_flow_required" in str(item) for item in repeated.diagnostics)
     assert tuple(original.rows) == rows
     assert all(row["value_basis"] == "ytd" for row in original.rows)
+
+
+@pytest.mark.parametrize('rows', ((), ({'metric': 'unrelated', 'period': '2026-01-01', 'value': 12},)))
+def test_liquid_assets_requires_actual_reviewed_stock_operands(rows):
+    from stratbox.sdk import StrategyBox
+    from stratbox.shared.data.datasets.models import SourceDataset
+    with StrategyBox() as box:
+        with box.invoke('command.calculate.formula', target='minfin.nwf.liquid_assets',
+                inputs={'dataset': SourceDataset('minfin.nwf.flows', rows)}) as result:
+            assert result.outcome == 'failed' and not result.outputs
+            assert 'minfin.dataset.fund_balance_invalid' in {item.code for item in result.diagnostics}

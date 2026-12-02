@@ -60,6 +60,50 @@ def test_two_same_token_writers_produce_one_publication(product_fixture):
         journal.validate_integrity()
 
 
+@pytest.mark.parametrize('operations', [('replace', 'replace'), ('replace', 'withdraw'), ('withdraw', 'withdraw')])
+def test_competing_replacement_and_withdrawal_share_one_generation(operations, product_fixture):
+    with MemoryJournal() as journal:
+        first = product_fixture.edition(journal, 'edition-a')
+        alternatives = (product_fixture.edition(journal, 'edition-b'),
+            product_fixture.edition(journal, 'edition-c'))
+        published = journal.commit_product_transition(product_fixture.transition(journal, first, 'publish-a'))
+        intents = tuple(product_fixture.transition(journal,
+            first if operation == 'withdraw' else alternatives[index], 'race-' + str(index), operation,
+            expected=published.current) for index, operation in enumerate(operations))
+        def apply(intent):
+            try:
+                return journal.commit_product_transition(intent)
+            except MutationRejected as error:
+                return error
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = tuple(pool.map(apply, intents))
+        assert sum(isinstance(value, MutationRejected) for value in outcomes) == 1
+        assert journal.product_token(first.slot).generation == 2
+        assert journal.usage()['product_transitions'] == 2
+        journal.validate_integrity()
+
+
+def test_empty_slot_aba_and_cross_slot_edition_are_refused_before_mutation(product_fixture):
+    with MemoryJournal() as journal:
+        first = product_fixture.edition(journal, 'edition-a')
+        second = product_fixture.edition(journal, 'edition-b')
+        foreign = product_fixture.edition(journal, 'edition-foreign', product_id='adhoc:another-slot')
+        empty = journal.product_token(first.slot)
+        journal.commit_product_transition(product_fixture.transition(journal, first, 'publish-a'))
+        tombstone = journal.commit_product_transition(product_fixture.transition(journal, first, 'withdraw-a', 'withdraw'))
+        assert tombstone.current.current is None and empty.current is None
+        before = journal.knowledge_cut().sequence
+        with pytest.raises(MutationRejected, match='publication_conflict'):
+            journal.commit_product_transition(product_fixture.transition(journal, second, 'aba', expected=empty))
+        cross_slot = replace(product_fixture.transition(journal, second, 'cross-slot'), edition=foreign.reference)
+        with pytest.raises(MutationRejected, match='edition_invalid'):
+            journal.commit_product_transition(cross_slot)
+        assert journal.knowledge_cut().sequence == before
+        assert journal.product_token(first.slot) == tombstone.current
+        assert journal.product_token(foreign.slot).generation == 0
+        journal.validate_integrity()
+
+
 def test_replace_historical_withdrawal_and_tombstone_have_monotonic_generations(product_fixture):
     with MemoryJournal() as journal:
         first=product_fixture.edition(journal,'edition-a')

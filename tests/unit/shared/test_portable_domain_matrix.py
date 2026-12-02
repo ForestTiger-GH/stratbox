@@ -18,6 +18,8 @@ from stratbox.domains.cbr.methods.actions.escrow import EscrowTable
 from stratbox.domains.cbr.methods.actions.serialization import ADMITTED_TYPES, _validate
 from stratbox.domains.cbr.methods.actions.statistics import SourceWorkbook
 from stratbox.domains.cbr.methods.actions.workbook_comparison import compare_workbooks
+from stratbox.domains.cbr.methods.alignment.corporate_lending.debt.contracts import Cbr0105ADebtCorpStreamResult
+from stratbox.domains.cbr.methods.alignment.corporate_lending.issuance.contracts import IssuanceStreamResult
 from stratbox.domains.cbr.methods.publications.corporate_lending.contracts import (
     Cbr0105ADebtCorpSourceLink, IssuanceSourceLink,
 )
@@ -124,6 +126,16 @@ def domain_fixtures():
         identity.sha256, REPORT_DATE, '2026-10', (issuance_sheet,), (industry,), (region,), (finding,),
         issuance_stream, 1, SourceContentEvidence(table_identity((('stream', issuance_stream),)),
         (issuance_receipt,)), selection=selection, source_validation_scope='selected')
+    debt_link = Cbr0105ADebtCorpSourceLink(debt_source, debt_url, debt_row['source_name'], REPORT_DATE)
+    issuance_link = IssuanceSourceLink(issuance_source, issuance_url, issuance_row['source_name'], REPORT_DATE, '2026-10')
+    debt_history = Cbr0105ADebtCorpStreamResult((debt_link,), (), (debt,), (finding,),
+        debt_stream, (REPORT_DATE,), REPORT_DATE, REPORT_DATE, REPORT_DATE, True,
+        (region,), (industry,), len(debt_stream), evidence=debt.evidence,
+        selection=selection, source_validation_scope='selected')
+    issuance_history = IssuanceStreamResult((issuance_link,), (), (issuance,), (finding,),
+        issuance_stream, (REPORT_DATE,), ('2026-10',), REPORT_DATE, REPORT_DATE, REPORT_DATE, True,
+        (region,), (industry,), len(issuance_stream), evidence=issuance.evidence,
+        selection=selection, source_validation_scope='selected')
     header = ScannedCell('th', (('scope', 'col'),), ('Region',), 1, 1)
     cell = ScannedCell('td', (('class', 'region'),), ('Russian ', 'Federation'), 1, 1)
     table = ScannedTable(((header,), (cell,)), frozenset({1}))
@@ -138,8 +150,7 @@ def domain_fixtures():
         issuance, issuance_sheet,
         IssuanceSourceFailure('parse', issuance_source, issuance_row['source_name'], 'fixture.invalid_header'),
         selection, industry, region, finding,
-        Cbr0105ADebtCorpSourceLink(debt_source, debt_url, debt_row['source_name'], REPORT_DATE),
-        IssuanceSourceLink(issuance_source, issuance_url, issuance_row['source_name'], REPORT_DATE, '2026-10'),
+        debt_link, issuance_link, debt_history, issuance_history,
         comparison.changes[0], comparison.layout_changes[0].before, comparison.layout_changes[0], comparison,
         cell, table, scanned,
     )
@@ -188,10 +199,12 @@ def test_real_domain_types_require_explicit_extension_admission(type_id):
     'domain.cbr.methods.tables.corporate_lending.observations.corporate_source_dataset',
     'domain.cbr.methods.tables.corporate_lending.debt.contracts.parsed_cbr0105_a_debt_corp_file',
     'domain.cbr.methods.tables.corporate_lending.issuance.contracts.parsed_issuance_file',
+    'domain.cbr.methods.alignment.corporate_lending.debt.contracts.cbr0105_a_debt_corp_stream_result',
+    'domain.cbr.methods.alignment.corporate_lending.issuance.contracts.issuance_stream_result',
 ))
 def test_domain_native_values_preserve_their_neutral_dataset_wrapper_and_lineage(type_id):
     native = SAMPLES[type_id]
-    source_id = getattr(native, 'series_id', None) or native.source_id
+    source_id = getattr(native, 'series_id', None) or getattr(native, 'source_id', None) or native.parsed_files[0].source_id
     data = getattr(native, 'observations', None)
     if data is None:
         data = native.df_stream

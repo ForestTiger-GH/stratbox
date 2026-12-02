@@ -47,6 +47,8 @@ def test_partial_product_retention_requires_explicit_partial_acceptance(tmp_path
                 return checked.output("assessment")
             assert not assess(False).no_work
             assert assess(True).no_work
+            assert not box.products.editions().records
+            assert journal.usage()['product_editions'] == journal.usage()['product_transitions'] == 0
 
 
 @pytest.mark.parametrize('parent_status',('complete','partial'))

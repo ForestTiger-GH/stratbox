@@ -31,6 +31,7 @@ def witness_module(relative, name):
 
 def installed_type_and_carrier_matrix():
     """Repeat exact portable witnesses and all eighteen carrier routes installed."""
+    witness_module('tests/unit/shared/product_lifecycle_fixtures.py', 'product_lifecycle_fixtures')
     neutral = witness_module('tests/unit/shared/test_portable_catalog_matrix.py',
         'installed_neutral_witnesses')
     domain = witness_module('tests/unit/shared/test_portable_domain_matrix.py',
@@ -83,6 +84,26 @@ def installed_profile_recovery():
             restored['providers']['source_state'].close()
             restored['journal'].close()
     return {'single_session': True, 'unknown_preserved': True, 'restored_namespace_fenced': True}
+
+
+def installed_native_payload_matrix():
+    """Exercise the installed finite codec vocabulary and scientific View bodies."""
+    native = witness_module('tests/core_target/products/test_native_payload_codecs.py',
+        'installed_native_payload_witnesses')
+    checks = (
+        ('roundtrip_and_schema_refusal', native.test_native_codec_roundtrip_and_missing_or_changed_schema_refuse_before_write, ()),
+        ('immutable_vocabulary', native.test_runtime_codec_vocabulary_freezes_before_work_and_unknown_types_stay_session_only, ()),
+        ('durable_guard', native.test_codec_guard_changes_are_detected_without_reinterpreting_payloads, ()),
+        ('native_view', native.test_native_scientific_view_keeps_exact_payload_across_owner_reopen, (False,)),
+        ('dataset_native_view', native.test_native_scientific_view_keeps_exact_payload_across_owner_reopen, (True,)),
+    )
+    completed = []
+    for name, function, arguments in checks:
+        with tempfile.TemporaryDirectory(prefix='stratbox-installed-native-') as directory:
+            function(Path(directory), *arguments)
+        completed.append(name)
+    return {'status': 'passed', 'checks': completed, 'scientific_values':
+        ['declared_sors_configuration', 'nullable_integer_series', 'positive_and_negative_infinite_bounds']}
 
 
 def qualify(package_root):
@@ -164,6 +185,7 @@ def qualify(package_root):
 
     matrices = installed_type_and_carrier_matrix()
     profile = installed_profile_recovery()
+    native_payloads = installed_native_payload_matrix()
     for name, module in tuple(sys.modules.items()):
         location = getattr(module, '__file__', None)
         if name == 'stratbox' or name.startswith('stratbox.'):
@@ -173,7 +195,7 @@ def qualify(package_root):
         'catalog_identity': snapshot.identity, 'resolved_locators': len(resolved),
         'locators': resolved, 'routes': ['portable_exact_decimal', 'dbf_csv_preservation',
             'csv_physical_evidence'], 'portable_and_carrier_matrix': matrices,
-        'operating_profile': profile, 'status': 'passed'}
+        'operating_profile': profile, 'native_payloads': native_payloads, 'status': 'passed'}
 
 
 if __name__ == '__main__':

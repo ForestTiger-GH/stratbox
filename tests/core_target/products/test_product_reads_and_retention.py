@@ -64,6 +64,37 @@ def test_retired_history_keeps_compact_proof_after_payload_collection(product_fi
         journal.validate_integrity()
 
 
+def test_historical_transition_detail_is_bounded_immutable_and_survives_edition_retirement(product_fixture):
+    with MemoryJournal() as journal:
+        first=product_fixture.edition(journal,'edition-a')
+        second=product_fixture.edition(journal,'edition-b')
+        journal.commit_product_transition(product_fixture.transition(journal,first,'publish-a'))
+        replacement=product_fixture.transition(journal,second,'replace-b','replace')
+        journal.commit_product_transition(replacement)
+        withdrawal=replace(product_fixture.transition(journal,first,'withdraw-a','withdraw'),
+            reason='Historical edition withdrawn after a source correction.')
+        receipt=journal.commit_product_transition(withdrawal)
+        journal.register_consumer('fixture')
+        journal.acknowledge('fixture',journal.read_page())
+        journal.prune(journal.knowledge_cut().sequence)
+        assert journal.retire_accepted((first.reference,))==1
+        assert journal.retire_group('edition-a')
+        journal.collect_objects()
+        before=journal.usage()
+        detail=journal.product_transition_detail('withdraw-a')
+        assert detail['intent']==withdrawal and detail['receipt']==receipt
+        assert detail['proof_ref'].kind=='product.transition'
+        assert journal.product_transition_detail('replace-b')['intent'].predecessor==first.reference
+        assert journal.product_token(first.slot).current==second.reference
+        with pytest.raises(TypeError):
+            detail['intent']=replacement
+        with pytest.raises(ValueError,match='page_limit'):
+            journal.product_transition_detail('withdraw-a',max_bytes=1)
+        assert journal.product_transition_detail('not-observed') is None
+        assert journal.usage()==before
+        journal.validate_integrity()
+
+
 @pytest.mark.parametrize('corruption',[
     'pointer','generation','manifest','header_root','transition_root','history_gap','usage',
 ])

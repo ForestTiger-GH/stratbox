@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from stratbox.core.materials.references import provider_scope
-from stratbox.core.publication.delivery import marker_material
+from stratbox.core.publication.marker import marker_material
 from stratbox.core.recovery.owner_validation import validate_products
 from stratbox.core.recovery.verification import validate_recovery_package
 from stratbox.sdk.profile import LocalProfile
@@ -322,5 +322,85 @@ def test_delivery_namespace_refuses_member_outside_declared_target_before_regist
             assert any(item.code == 'product.delivery_invalid' for item in result.diagnostics)
         assert profile.box.products.delivery(intent.delivery_id) is None
         assert not profile.providers['filestore'].exists(outside)
+
+
+def test_withdrawal_between_member_writes_preserves_prefix_and_refuses_new_send(tmp_path):
+    with LocalProfile(tmp_path/'profile', artifact_root=tmp_path/'files') as profile:
+        product = _multiple_product(profile.box)
+        _publish(profile.box, product)
+        intent = _intent(profile, product, marker='deliveries/complete.json')
+        _call(profile.box, 'command.delivery.prepare', {'intent': intent}, 'intent')
+        first = _call(profile.box, 'command.delivery.apply', {
+            'intent': intent, 'member': intent.members[0]}, 'outcome')
+        assert first.status == 'confirmed'
+        _publish(profile.box, product, 'withdraw-between-members', operation='withdraw')
+        with profile.box.invoke('command.delivery.apply', inputs={
+                'intent': intent, 'member': intent.members[1]}) as result:
+            assert result.outcome == 'failed', result.diagnostics
+            assert any(item.code == 'product.publication_conflict' for item in result.diagnostics)
+        receipt = _call(profile.box, 'command.delivery.aggregate', {
+            'intent': intent, 'outcomes': ()}, 'delivery')
+        assert receipt.outcome == 'partial'
+        assert receipt.members[0] == first
+        assert receipt.members[1].status == 'not_attempted'
+        store = profile.providers['filestore']
+        assert store.inspect_file(intent.members[0].destination).identity == intent.members[0].artifact.byte_identity
+        assert not store.exists(intent.members[1].destination)
+        assert not store.exists(intent.marker_destination)
+        assert profile.box.products.current(product.scope.slot).current is None
+        profile.journal.validate_integrity()
+
+
+def test_restore_product_suffix_keeps_replacement_withdrawal_and_pending_delivery_without_writes(tmp_path, monkeypatch):
+    from stratbox.core.recovery import restore_recovery_package
+    from stratbox.shared.data.product_lifecycle import ProductHistoryQuery
+    with LocalProfile(tmp_path/'profile', artifact_root=tmp_path/'files') as profile:
+        first = build_product(profile.box)
+        initial = _publish(profile.box, first)
+        profile.export_recovery(tmp_path/'package')
+        second = _multiple_product(profile.box)
+        # Use the same slot as the first fixture for an actual replacement.
+        replacement = build_product(profile.box, value=13)
+        replaced = _publish(profile.box, replacement, 'replace-after-backup', operation='replace')
+        _publish(profile.box, first, 'withdraw-historical-after-backup', operation='withdraw')
+        _publish(profile.box, second, 'publish-delivery-after-backup')
+        intent = _intent(profile, second, identity='pending-after-backup')
+        blocked = intent.members[1]
+        store = profile.providers['filestore']
+        store.write_bytes(blocked.destination, b'preserved independent destination')
+        receipt = _call(profile.box, 'operation.delivery.deliver', {'intent': intent}, 'delivery')
+        assert receipt.outcome == 'partial'
+        final = _publish(profile.box, second, 'withdraw-pending-after-backup', operation='withdraw')
+        history = profile.journal.product_history(ProductHistoryQuery(first.scope.slot))
+        pending = profile.journal.product_delivery(intent.delivery_id)
+        tail = profile.journal.checkpoint().tail
+        effect_records = tuple((item['effect_id'], profile.providers['effect_state'].get(item['effect_id']))
+            for item in profile.providers['effect_state'].page(limit=1000))
+        providers = {'filestore': store, 'datasets': profile.providers['datasets']}
+        codecs = profile.journal.payload_codecs
+    def refuse_physical_write(*args, **options):
+        raise AssertionError('Recovery must not repeat a physical delivery.')
+    monkeypatch.setattr(store, 'stage_write', refuse_physical_write)
+    restored = restore_recovery_package(tmp_path/'package', tmp_path/'restored',
+        providers=providers, payload_codecs=codecs)
+    try:
+        journal = restored['journal']
+        assert journal.checkpoint().tail == tail
+        assert journal.product_token(first.scope.slot).current == replacement.reference
+        assert journal.product_token(first.scope.slot).generation == replaced.current.generation + 1
+        assert journal.product_token(second.scope.slot) == final.current
+        assert journal.product_history(ProductHistoryQuery(first.scope.slot)) == history
+        assert journal.product_history(ProductHistoryQuery(first.scope.slot)).records[0] == initial
+        assert journal.product_delivery(intent.delivery_id) == pending
+        assert journal._db.execute("SELECT 1 FROM roots WHERE owner_type='product.delivery.pending' AND owner_id=?",
+            (intent.delivery_id,)).fetchone() is not None
+        for identity, effect in effect_records:
+            assert restored['providers']['effect_state'].get(identity) == effect
+        assert store.inspect_file(intent.members[0].destination).identity == intent.members[0].artifact.byte_identity
+        journal.validate_integrity()
+        validate_products(journal, restored['providers']['effect_state'])
+    finally:
+        restored['providers']['source_state'].close()
+        restored['journal'].close()
 
 

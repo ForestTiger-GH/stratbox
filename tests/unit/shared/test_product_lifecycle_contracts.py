@@ -147,3 +147,53 @@ def test_withdrawn_or_incomplete_is_never_an_ordinary_usable_product():
     incomplete = replace(assessment.currentness, status='unknown', complete=False)
     with pytest.raises(StratboxValueError, match='query_invalid'):
         replace(assessment, currentness=incomplete)
+
+
+@pytest.mark.parametrize('expected,supplied', (
+    ('physical', 'publication'), ('physical', 'delivery'),
+    ('publication', 'physical'), ('publication', 'delivery'),
+    ('delivery', 'physical'), ('delivery', 'publication'),
+))
+def test_physical_publication_and_delivery_proofs_have_distinct_typed_boundaries(expected, supplied):
+    binding = sample('ArtifactBinding')
+    publication = sample('ProductHistoryPage')
+    delivery = sample('ProductDeliveryRecord')
+    proofs = {'physical': binding.reference, 'publication': publication.records[0],
+        'delivery': delivery.receipt}
+    assert replace(binding, reference=proofs['physical']) == binding
+    assert replace(publication, records=(proofs['publication'],)) == publication
+    assert replace(delivery, receipt=proofs['delivery']) == delivery
+    with pytest.raises(StratboxValueError):
+        if expected == 'physical':
+            replace(binding, reference=proofs[supplied])
+        elif expected == 'publication':
+            replace(publication, records=(proofs[supplied],))
+        else:
+            replace(delivery, receipt=proofs[supplied])
+
+
+@pytest.mark.parametrize('change', ('scope', 'expectation', 'rules', 'basis'))
+def test_candidate_identity_binds_independent_contract_and_basis_with_identical_content(change):
+    original = sample('ProductCandidate')
+    contract, scope = sample('ProductContract'), original.manifest.scope
+    basis = original.manifest.basis
+    if change == 'scope':
+        scope = replace(scope, slot_axes=(('selection', 'another-reviewed-selection'),))
+    elif change == 'expectation':
+        contract = replace(contract, required_roles=(), optional_roles=('content',))
+    elif change == 'rules':
+        contract = replace(contract, member_rules=(replace(contract.member_rules[0],
+            required_metrics=('balance', 'interest')),))
+    else:
+        basis = replace(basis, build_identity='another-exact-build')
+    requirements = contract.requirements(scope, original.manifest.definition.catalog_snapshot_identity)
+    member = replace(original.manifest.members[0], key=requirements.member_rules[0].key)
+    coverage = evaluate_coverage(requirements.expectation, (member.key,),
+        phase=original.coverage.phase, observation_closed=True)
+    candidate = ProductCandidate(ProductManifest(requirements.definition, scope,
+        requirements, (member,), basis, coverage))
+    assert candidate.manifest.members[0].content == original.manifest.members[0].content
+    assert candidate.manifest.members[0].representation == original.manifest.members[0].representation
+    assert candidate.manifest.members[0].artifact.byte_identity == original.manifest.members[0].artifact.byte_identity
+    assert candidate.manifest.identity != original.manifest.identity
+    assert candidate.identity != original.identity

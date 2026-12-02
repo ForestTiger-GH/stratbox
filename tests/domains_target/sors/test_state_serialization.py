@@ -40,6 +40,34 @@ def test_state_snapshot_resumes_same_next_scientific_action():
     assert left.fingerprint == right.fingerprint
 
 
+def test_shared_exact_identity_hashes_scientific_state_and_ignores_only_derived_cache():
+    from copy import deepcopy
+    from stratbox.shared.data.codecs.identity import fingerprint
+    from stratbox.domains.cbr.calculations.sors.strict.interval_closure import _compile_closure_topology
+    state = _state()
+    original = fingerprint(state)
+    state._closure._topology = _compile_closure_topology(
+        state._closure.quantities_grid, state._closure._relations_grid)
+    assert fingerprint(state) == original
+    assert fingerprint(decode(encode(state))) == original
+    changed = deepcopy(state)
+    changed._closure.total_bound_updates += 1
+    assert fingerprint(changed) != original
+    changed = deepcopy(state)
+    changed._ledger.feasibility_confirmed = True
+    assert fingerprint(changed) != original
+
+
+def test_owned_scientific_copy_rebuilds_omitted_derived_cache_before_next_action():
+    from stratbox.shared.data.codecs.isolation import isolate
+    original = _state()
+    copied = isolate(original)
+    assert not hasattr(copied._closure, '_topology')
+    expected = stages.bounds_propagate({'state': original}, None, None)['state']
+    actual = stages.bounds_propagate({'state': copied}, None, None)['state']
+    assert actual.fingerprint == expected.fingerprint
+
+
 def test_snapshot_preserves_open_bounds_exact_scalars_and_nullable_dtypes():
     frame = pd.DataFrame({"value": pd.Series([None, 0], dtype="Float64"),
                           "bound": [float("inf"), -float("inf")],

@@ -210,7 +210,7 @@ def test_fixed_source_check_exposes_one_acquired_body_and_qualified_304(tmp_path
     supplied['source_state'].close()
 
 
-def test_archive_publish_streams_selected_members_and_requires_named_delivery(tmp_path):
+def test_archive_retain_streams_selected_members_and_requires_named_delivery(tmp_path):
     first = Material(b'001\n',metadata={'filename':'first.csv'})
     second = Material(b'002\n',metadata={'filename':'second.csv'})
     with StrategyBox(providers={'filestore':LocalFileStore(str(tmp_path))}) as box:

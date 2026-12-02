@@ -10,6 +10,7 @@ from stratbox.core.notifications import MemoryNotificationState
 from stratbox.core.observability.journal import MemoryJournal
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
+from stratbox.shared.data.datasets.models import SnapshotRef
 from stratbox.shared.identity import ByteIdentity
 
 
@@ -82,13 +83,14 @@ def test_current_bytes_cannot_prove_a_conditional_replacement_or_its_preconditio
     assert admit_evidence(expected, wrong, source='action').outcome == 'conflict'
 
 
-@pytest.mark.parametrize('provider_id, outcome', (('qualified.files', 'confirmed'), ('foreign.files', 'conflict')))
-def test_publication_provider_identity_echo_must_match_the_sealed_owner(provider_id, outcome):
-    intent = {'provider_id': 'qualified.files', 'provider_scope': 'scope', 'destination': 'release.json',
-        'expected_token': 'old-token', 'identity': 'new-token'}
-    expected = EffectReceipt('publish', 'publication.write', 'unknown', resource='release.json', intent=intent)
-    observed = {'status': 'confirmed', 'provider_id': provider_id, 'token': 'new-token'}
-    assert admit_evidence(expected, observed).outcome == outcome
+@pytest.mark.parametrize('provider_id, outcome', (('qualified.datasets', 'confirmed'), ('foreign.datasets', 'conflict')))
+@pytest.mark.parametrize('source', ('action', 'lookup'))
+def test_snapshot_provider_identity_echo_must_match_the_sealed_owner(provider_id, outcome, source):
+    intent = {'provider_id': 'qualified.datasets', 'provider_scope': 'scope',
+        'destination': 'selected-table', 'identity': 'new-snapshot'}
+    expected = EffectReceipt('ingest', 'dataset.write', 'unknown', resource='selected-table', intent=intent)
+    observed = SnapshotRef('snapshot', provider_id, 'new-snapshot', 'scope')
+    assert admit_evidence(expected, observed, source=source).outcome == outcome
 
 
 def test_typed_evidence_cannot_be_rebound_to_another_occurrence():
