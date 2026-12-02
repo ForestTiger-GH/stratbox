@@ -41,15 +41,19 @@ from types import SimpleNamespace
 if __package__:
     from .benchmark_state_evidence import Measurements, _db_state, _difference, _jsonable, _proc_io
     from .qualification_inventory import git, source_digest
-    from .benchmark_progress import WorkerProgress, atomic_json, cold_prefix, sample_directory
+    from .benchmark_progress import (WorkerProgress, FixedBudgetUnits, atomic_json, cold_prefix,
+        sample_directory, wait_for_budgeted_worker)
 else:
     from benchmark_state_evidence import Measurements, _db_state, _difference, _jsonable, _proc_io
     from qualification_inventory import git, source_digest
-    from benchmark_progress import WorkerProgress, atomic_json, cold_prefix, sample_directory
+    from benchmark_progress import (WorkerProgress, FixedBudgetUnits, atomic_json, cold_prefix,
+        sample_directory, wait_for_budgeted_worker)
 
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 MIB = 1024**2
+HISTORY_BUDGET_UNITS = ('core_history', 'maintenance', 'recovery_export',
+    'recovery_verify', 'recovery_restore', 'restored_readback')
 
 
 def harness_sources():
@@ -83,6 +87,7 @@ class Case:
     samples: int = 5
     warmups: int = 1
     timeout: int = 600
+    budget_units: tuple[str, ...] = ()
     product_proof_bytes: int = 4 * MIB
     destinations: int = 1
     repeat_delivery: bool = False
@@ -128,6 +133,8 @@ def cases(matrix):
         *(Case(f'history-editions-{count}', 'PL-B06', 'history', editions=count, **heavy)
           for count in (100, 1000)),
         Case('history-shared-content-editions-1000', 'PL-B06', 'history_shared', editions=1000, **heavy),
+        Case('history-shared-content-editions-1000-phased', 'PL-B06', 'history_shared_phased',
+             editions=1000, budget_units=HISTORY_BUDGET_UNITS, **heavy),
         *(Case(f'finite-members-{count}', 'PL-B07', 'finite', members=count, **heavy)
           for count in (58, 93, 197)),
         Case('archive-delivery-10', 'PL-B08', 'archive', members=10, **heavy),
@@ -715,8 +722,157 @@ class Fixture:
             self.connect()
 
 
+def execute_phased_history(f):
+    """Six independently bounded units on one exact durable history state."""
+    from stratbox.core.observability.projections.source_state import SourceStateIndex
+    from stratbox.core.recovery import validate_recovery_package, restore_recovery_package
+    from stratbox.shared.data.codecs.identity import fingerprint
+    from stratbox.shared.data.product_lifecycle import ProductHistoryQuery
+    from stratbox.shared.data.state_evidence import AcceptedUseRef
+    case, report = f.case, f.report
+    if tuple(case.budget_units) != HISTORY_BUDGET_UNITS:
+        raise ValueError('The phased history case requires its fixed six-unit declaration.')
+
+    def advance(name):
+        f.budget_units.advance(name)
+        if getattr(f.meter, 'progress', None) is not None:
+            f.meter.progress._write()
+
+    product = f.build()
+    publication = f.publish(product, 'publication-0')
+    references = [product.reference]
+    for index in range(1, case.editions):
+        product = f.reseal(product)
+        references.append(product.reference)
+        publication = f.publish(product, f'publication-{index}')
+    if (len(set(references)) != case.editions
+            or f.journal.usage()['product_transitions'] != case.editions):
+        raise AssertionError('The exact distinct editions and transition history cardinalities differ.')
+    f.read(product)
+    if report['reads']['history_records'] != case.editions:
+        raise AssertionError('The complete history traversal omitted an edition.')
+    f.reopen()
+    f.read(product)
+    if report['reads']['history_records'] != case.editions:
+        raise AssertionError('Cold reopen changed the complete edition history.')
+    report['history_state_identity'] = {'stream_id': f.journal.stream_id,
+        'ordered_published_editions_sha256': fingerprint(tuple(references)),
+        'current_edition': asdict(product.reference), 'current_token': _jsonable(publication.current),
+        'candidate': asdict(product.candidate), 'assessment': asdict(product.assessment),
+        'core_cut': asdict(f.journal.knowledge_cut())}
+
+    advance('maintenance')
+    with f.phase('retirement_gc'):
+        orphan = f.reseal(product)
+        indexer = SourceStateIndex(f.profile.providers['source_state'])
+        indexer.advance(f.journal, max_pages=1000, page_limit=1000)
+        try:
+            f.journal.retire_accepted((references[-1],))
+        except ValueError as error:
+            if 'retention_protected' not in str(error):
+                raise
+        else:
+            raise AssertionError('The current published edition was retired.')
+        if f.journal.retire_accepted((orphan.reference,)) != 1:
+            raise AssertionError('The unpublished cleanup witness was not retired.')
+        indexer.advance(f.journal, max_pages=1000, page_limit=1000)
+        abandoned = f.journal.prepare_value(('abandoned-preparation', case.name),
+            lease_id='history.gc.witness')
+        f.journal.release_prepared('history.gc.witness')
+        collection_pages = []
+        for _ in range(64):
+            page = f.journal.collect_objects(limit=10000)
+            collection_pages.append(page)
+            if page['scan_complete']:
+                break
+        else:
+            raise AssertionError('The finite incremental collection did not complete.')
+        collected = {key: sum(page[key] for page in collection_pages)
+            for key in ('objects_deleted', 'objects_scanned', 'bytes_read', 'bytes_reclaimed')}
+        collected['scan_complete'] = collection_pages[-1]['scan_complete']
+        if collected['objects_deleted'] < 1:
+            raise AssertionError('The unreachable preparation witness was not collected.')
+        report['retirement_gc'] = {'retired_unpublished_editions': 1,
+            'published_current_protected': True, 'abandoned_preparation': _jsonable(abandoned),
+            'collection': collected, 'collection_pages': collection_pages}
+    report['history_state_identity']['recovery_cut'] = asdict(f.journal.knowledge_cut())
+    report['history_state_identity']['retired_unpublished_edition'] = asdict(orphan.reference)
+    providers = {'filestore': f.store, 'datasets': f.profile.providers['datasets']}
+    payload_codecs = getattr(f.journal, 'payload_codecs', None)
+    report['storage'] = storage(f.profile)
+    report['physical_live'] = physical(f.root)
+
+    advance('recovery_export')
+    with f.phase('recovery_export'):
+        manifest = f.profile.export_recovery(f.root/'package')
+    report['history_state_identity']['recovery_manifest_sha256'] = fingerprint(manifest)
+    advance('recovery_verify')
+    with f.phase('recovery_verify'):
+        if validate_recovery_package(f.root/'package') != manifest:
+            raise AssertionError('The exact history recovery manifest differs.')
+    f.profile.close()
+    advance('recovery_restore')
+    with f.phase('recovery_restore'):
+        restored = restore_recovery_package(f.root/'package', f.root/'restored',
+            providers=providers, **({'payload_codecs': payload_codecs} if payload_codecs is not None else {}))
+    advance('restored_readback')
+    try:
+        with f.phase('recovery_exact_history_readback'):
+            journal = restored['journal']
+            if (journal.product_token(product.requirements.slot) != publication.current
+                    or journal.usage()['product_editions'] != case.editions+1
+                    or not journal.product_edition_record(orphan.reference).retired
+                    or journal.value(product.reference, max_bytes=4*MIB) != product.edition
+                    or journal.value(product.candidate, max_bytes=4*MIB).manifest != product.edition.manifest
+                    or journal.value(product.assessment, max_bytes=4*MIB) != product.edition.qualification):
+                raise AssertionError('Restoration changed an exact edition, candidate, assessment or retired witness.')
+            query = ProductHistoryQuery(product.requirements.slot, cut=journal.knowledge_cut(), limit=4)
+            restored_references, pages = [], 0
+            while True:
+                page = journal.product_history(query)
+                restored_references.extend(record.current.current for record in page.records)
+                pages += 1
+                if page.complete:
+                    break
+                query = replace(query, cursor=page.cursor)
+            if tuple(restored_references) != tuple(references):
+                raise AssertionError('Restoration changed an exact ordered publication history member.')
+            expected_scopes = {'fixture.product.'+str(i) for i in range(case.source_uses)}
+            for item in report['artifact_references']:
+                reference = AcceptedUseRef(**item['reference'])
+                claims = journal.qualifications(reference, limit=10000, scan_limit=10000, max_bytes=1024**3)
+                if (not claims.complete or len(claims.claims) != case.source_uses
+                        or {claim.scope.key for claim in claims.claims} != expected_scopes
+                        or len({claim.proof_ref for claim in claims.claims}) != case.source_uses
+                        or any(claim.kind != 'artifact_representation' or claim.scope.kind != 'source'
+                            or claim.subject.accepted_use != reference
+                            or claim.subject.value_identity != reference.value_identity
+                            or claim.outcome != 'pass' or claim.proof_ref is None
+                            or claim.rule.rule_id != item['producer']+'.artifact_representation'
+                            for claim in claims.claims)):
+                    raise AssertionError('Restoration changed an exact artifact qualification claim.')
+            for member in product.members:
+                value = journal.value(member.content, max_bytes=64*MIB)
+                if (fingerprint(value) != report['fixture_identity']['accepted_content_identity']
+                        or fingerprint(value.rows) != report['fixture_identity']['row_sha256']
+                        or fingerprint(value.source_uses) != report['fixture_identity']['source_uses_identity']
+                        or f.store.inspect_file(member.artifact.reference.location).identity != member.artifact.byte_identity):
+                    raise AssertionError('Restoration changed scientific content, source identities or retained bytes.')
+            report['history_axis'] = {'distinct_editions': len(set(references)),
+                'committed_transitions': case.editions, 'scientific_candidates': 1,
+                'scientific_assessments': 1, 'physical_representations': 1,
+                'additional_retired_unpublished_editions': 1, 'cold_complete_history': True,
+                'retirement_gc_and_exact_recovery': True, 'restored_history_records': len(restored_references),
+                'restored_history_pages': pages, 'exact_restored_claims_and_scientific_content': True}
+    finally:
+        restored['providers']['source_state'].close()
+        restored['journal'].close()
+
+
 def execute(fixture):
     f, case, report = fixture, fixture.case, fixture.report
+    if case.kind == 'history_shared_phased':
+        return execute_phased_history(f)
     if case.kind == 'one_shot':
         content = f.content()
         catalog = f.box.snapshot.actions.definitions
@@ -868,12 +1024,22 @@ def execute(fixture):
             abandoned = f.journal.prepare_value(('abandoned-preparation', case.name),
                 lease_id='history.gc.witness')
             f.journal.release_prepared('history.gc.witness')
-            collected = f.journal.collect_objects(limit=10000)
+            collection_pages = []
+            for _ in range(64):
+                page = f.journal.collect_objects(limit=10000)
+                collection_pages.append(page)
+                if page['scan_complete']:
+                    break
+            else:
+                raise AssertionError('The finite incremental collection did not complete.')
+            collected = {key: sum(page[key] for page in collection_pages)
+                for key in ('objects_deleted', 'objects_scanned', 'bytes_read', 'bytes_reclaimed')}
+            collected['scan_complete'] = collection_pages[-1]['scan_complete']
             if collected['objects_deleted'] < 1:
                 raise AssertionError('The unreachable preparation witness was not collected.')
             report['retirement_gc'] = {'retired_unpublished_editions': 1,
                 'published_current_protected': True, 'abandoned_preparation': _jsonable(abandoned),
-                'collection': collected}
+                'collection': collected, 'collection_pages': collection_pages}
         f.reopen()
         f.read(product)
         if report['reads']['history_records'] != case.editions:
@@ -1073,6 +1239,12 @@ def run_sample(repository, case, variant, *, allocations=True, output=None):
     if allocations:
         tracemalloc.start(1)
     started = perf_counter()
+    budget_units = FixedBudgetUnits(case.budget_units, case.timeout) if case.budget_units else None
+    if budget_units is not None:
+        report['budget_units'] = budget_units.state
+        report['budget_scope'] = ('Six fixed independent units on the same exact durable history; '
+            'the complete core build/seal/publish/history/reopen route is one unit. '
+            'Each unit is bounded by the declared timeout; total round trip remains reported.')
     retained_profile = output.with_suffix('.profile') if output is not None else None
     with ProductMeasurements() as meter, sample_directory(retained_profile) as root, ExitStack() as observations:
         fixture = None
@@ -1085,6 +1257,7 @@ def run_sample(repository, case, variant, *, allocations=True, output=None):
         try:
             setup_started = perf_counter()
             fixture = Fixture(root, case, meter, report)
+            fixture.budget_units = budget_units
             report['phase_ms']['profile_setup'] = (perf_counter()-setup_started)*1000
             report['storage_before'] = storage(fixture.profile)
             report['physical_before'] = physical(root)
@@ -1150,6 +1323,10 @@ def run_sample(repository, case, variant, *, allocations=True, output=None):
     report['source_after_sha256'] = source_digest(repository)
     report['source_unchanged'] = source_before == report['source_after_sha256']
     report['finished_at'] = datetime.now(timezone.utc).isoformat()
+    if budget_units is not None and report['outcome'] == 'completed':
+        budget_units.complete()
+        if getattr(meter, 'progress', None) is not None:
+            meter.progress._write()
     report['measurement_limits'] = [
         'Controlled selected table and count shapes establish no publisher certification.',
         'Provider stream bytes and successful identity-inspection bytes count actual instrumented reads; failed partial inspections can add uncounted read bytes.',
@@ -1223,11 +1400,18 @@ def capture(args):
                     process = subprocess.Popen(command, cwd=checkout, stdout=subprocess.PIPE,
                                                stderr=subprocess.PIPE, text=True)
                     try:
-                        stdout, stderr = process.communicate(timeout=case.timeout)
+                        watchdog = None
+                        if case.budget_units:
+                            stdout, stderr, watchdog = wait_for_budgeted_worker(process,
+                                path.with_suffix('.progress.json'), case.budget_units, case.timeout, started)
+                        else:
+                            stdout, stderr = process.communicate(timeout=case.timeout)
                         native = json.loads(path.read_text()) if path.is_file() else {
                             'outcome': 'failed', 'error': {'message': stderr[-12000:]}, 'case': asdict(case), 'variant': variant}
                         native['exit_code'] = process.returncode
-                    except subprocess.TimeoutExpired:
+                        if watchdog is not None:
+                            native['budget_watchdog'] = watchdog
+                    except subprocess.TimeoutExpired as timeout_error:
                         if hasattr(signal, 'SIGUSR1'):
                             process.send_signal(signal.SIGUSR1)
                         process.terminate()
@@ -1241,7 +1425,10 @@ def capture(args):
                             'error': {'message': 'The explicit sample time limit expired.', 'timeout_seconds': case.timeout,
                                       'stdout_tail': stdout[-12000:], 'stderr_tail': stderr[-12000:]}}
                         native['exit_code'] = process.returncode
+                        native['outcome'] = 'timed_out'
                         native['timeout_settlement_grace_seconds'] = 30
+                        if hasattr(timeout_error, 'budget_watchdog'):
+                            native['budget_watchdog'] = timeout_error.budget_watchdog
                         progress = path.with_suffix('.progress.json')
                         if progress.is_file():
                             native['last_observation'] = json.loads(progress.read_text())

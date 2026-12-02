@@ -225,7 +225,9 @@ def _descriptor(ref, objects):
 def _restore(raw, objects, codec=None):
     try:
         if codec is None:
-            value=restore_tree(json.loads(raw))
+            from stratbox.core.storage.evidence.validation_reads import ValidationReads
+            restorer=objects.restore_dataclass if isinstance(objects,ValidationReads) else None
+            value=restore_tree(json.loads(raw),dataclass_restorer=restorer)
         else:
             from stratbox.core.storage.evidence.value_codecs import EMPTY_PAYLOAD_CODECS
             codecs=getattr(objects,'payload_codecs',EMPTY_PAYLOAD_CODECS)

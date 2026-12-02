@@ -1423,6 +1423,24 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
         return result
 
     def validate_integrity(self):
+        """Verify every relation with private reads scoped to one locked cut."""
+        from stratbox.core.storage.evidence.validation_reads import ValidationReads
+        with self._lock:
+            self._load_state()
+            original = self.objects
+            reads = ValidationReads(original, current_cut=lambda: (
+                self.stream_id, self._tail, self._generation, self._floor))
+            self.objects = reads
+            try:
+                result = self._validate_integrity()
+                reads._check_cut()
+                if self.objects is not reads:
+                    raise StratboxValueError('evidence.ledger_corrupt')
+                return result
+            finally:
+                self.objects = original
+
+    def _validate_integrity(self):
         with self._lock:
             if self.directory is not None:
                 from stratbox.core.storage.evidence.value_codecs import read_payload_codec_requirements

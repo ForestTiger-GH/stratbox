@@ -30,7 +30,7 @@ def inspect(repository, sample_path):
     from stratbox.shared.data.state_evidence import AcceptedUseRef
     from stratbox.shared.identity import ByteIdentity
     sample = json.loads(sample_path.read_text())
-    if sample.get('case', {}).get('kind') not in {'managed', 'history_shared', 'recovery'}:
+    if sample.get('case', {}).get('kind') not in {'managed', 'history_shared', 'history_shared_phased', 'recovery'}:
         raise ValueError('This finite inspector supports controlled managed/source-use, shared-history and restored-recovery cases only.')
     if sample.get('outcome') != 'completed' or not sample.get('source_unchanged'):
         raise ValueError('Positive cold inspection requires a completed source-unchanged native sample.')

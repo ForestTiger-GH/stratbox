@@ -71,11 +71,22 @@ def validate_portable_tree(tree, *, admitted_types=None, max_nodes=10_000_000, m
     return tree
 
 
-def restore_tree(value, *, admitted_types=None, max_nodes=10_000_000, max_depth=128):
-    """Restore trusted schema entries; artifact bytes never select Python imports."""
+def restore_tree(value, *, admitted_types=None, max_nodes=10_000_000, max_depth=128,
+                 dataclass_restorer=None):
+    """Restore trusted schema entries; artifact bytes never select Python imports.
+
+    An owned validation pass may wrap dataclass construction to reuse an exact
+    subtree it has already restored. The optional trusted callback receives the
+    resolved descriptor, raw typed node, default constructor and immutable
+    registry identity. Reuse must come from its own prior successful restoration
+    of the exact canonical subtree under the same registry. It owns bounded,
+    private reuse; this decoder retains full grammar and structure validation
+    before consulting it.
+    """
     validate_portable_tree(value, admitted_types=admitted_types, max_nodes=max_nodes, max_depth=max_depth)
     payload = _payload(value)
     registry = standard_type_registry().with_types(admitted_types)
+    registry_identity = tuple(registry.by_id.values()) if dataclass_restorer is not None else ()
     nodes = 0
     def decode(item, depth=0):
         nonlocal nodes
@@ -155,7 +166,14 @@ def restore_tree(value, *, admitted_types=None, max_nodes=10_000_000, max_depth=
             return result
         if set(item) == {"type", "schema", "fields"}:
             descriptor = registry.resolve(item["type"], item["schema"])
-            result = descriptor.decode_fields(item["fields"], child)
+            if dataclass_restorer is None:
+                result = descriptor.decode_fields(item["fields"], child)
+            else:
+                result = dataclass_restorer(descriptor, item,
+                    lambda: descriptor.decode_fields(item["fields"], child),
+                    registry_identity=registry_identity)
+                if type(result) is not descriptor.cls:
+                    raise CodecError("codec.type_mismatch", type_id=descriptor.type_id)
             from stratbox.shared.data.datasets.models import SourceDataset
             if isinstance(result, SourceDataset) and result.history_membership is not None:
                 from stratbox.shared.data.history.validation import validate_history_view

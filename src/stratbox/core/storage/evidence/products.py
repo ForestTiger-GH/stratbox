@@ -113,9 +113,19 @@ class ProductJournal:
             raise StratboxValueError('product.edition_invalid')
         size = decoded_size(payload, self.objects)
         budget.spend(size)
+        from stratbox.core.storage.evidence.validation_reads import ValidationReads
+        reader = self.objects if isinstance(self.objects, ValidationReads) else None
+        if reader is not None and payload.kind == 'value.canonical':
+            cached = reader.product_value(payload, reference.value_identity)
+            if not reader.missing(cached):
+                return cached, compact
         value = read_payload(payload, self.objects, max_bytes=size)
         if fingerprint(value) != reference.value_identity:
             raise StratboxValueError('evidence.object_corrupt')
+        if reader is not None:
+            from stratbox.shared.data.product_lifecycle import ProductCandidate, ProductAssessment
+            if isinstance(value, (ProductCandidate, ProductAssessment)):
+                reader.remember_product_value(payload, reference.value_identity, value)
         return value, compact
 
     def _prepare_product_editions(self, prepared):
@@ -224,14 +234,18 @@ class ProductJournal:
     def product_edition_record(self, reference, *, max_bytes=4*1024**2):
         with self._lock:
             self._product_horizon()
-            row=self._db.execute('SELECT * FROM product_editions WHERE accepted_id=?',
-                (reference.accepted_value_id if isinstance(reference,AcceptedUseRef) else None,)).fetchone()
-            if row is None:
-                raise StratboxValueError('product.edition_missing')
-            record=self._product_header(row,_ProductBudget(max_bytes))
-            if record.accepted_use!=reference:
-                raise StratboxValueError('product.edition_missing')
-            return record
+            return self._product_edition_record(reference, max_bytes=max_bytes)
+
+    def _product_edition_record(self, reference, *, max_bytes):
+        """Read exact header after the caller has checked its locked horizon."""
+        row=self._db.execute('SELECT * FROM product_editions WHERE accepted_id=?',
+            (reference.accepted_value_id if isinstance(reference,AcceptedUseRef) else None,)).fetchone()
+        if row is None:
+            raise StratboxValueError('product.edition_missing')
+        record=self._product_header(row,_ProductBudget(max_bytes))
+        if record.accepted_use!=reference:
+            raise StratboxValueError('product.edition_missing')
+        return record
 
     def product_editions(self, query):
         from stratbox.shared.data.product_lifecycle import ProductEditionQuery, ProductEditionPage
@@ -926,7 +940,7 @@ class ProductJournal:
             for ref in (intent.edition,receipt.previous.current,receipt.current.current,intent.predecessor):
                 if ref is None:
                     continue
-                header=self.product_edition_record(ref,max_bytes=min(self.max_value_bytes,4*1024**2))
+                header=self._product_edition_record(ref,max_bytes=min(self.max_value_bytes,4*1024**2))
                 if header.slot!=intent.slot or header.sequence>=receipt.sequence:
                     raise StratboxValueError('evidence.ledger_corrupt')
             previously=self._db.execute("SELECT 1 FROM product_transitions WHERE current_id=? "
