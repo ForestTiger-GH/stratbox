@@ -7,7 +7,7 @@ from dataclasses import replace
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.products import EncodedProduct
-from stratbox.shared.data.materials.acquisition import FetchEvidence, ReadEvidence
+from stratbox.shared.data.materials.acquisition import FetchEvidence, ReadEvidence, RetainedRepresentation
 from stratbox.shared.data.materials.attribution import IdentifiedMaterial
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 from stratbox.shared.data.datasets.models import SnapshotRef
@@ -50,8 +50,16 @@ def accepted_record(values, persistent_authority, run, task, name, value, inputs
             evidence = inputs.get('evidence')
             provenance = accepted_index.single('evidence', values.identity(evidence)) if evidence is not None else None
             acquired = provenance and provenance.get('authority') in {'acquisition', 'delivered_acquisition'}
+            retained = inputs.get('retained')
+            replayed_acquisition = (isinstance(retained, RetainedRepresentation)
+                and isinstance(retained.evidence, FetchEvidence) and retained.evidence_use is not None
+                and retained.reference == physical and physical.effect_id is not None
+                and retained.evidence.material_identity == physical.identity
+                and any(query.kind == 'acquisition' and query.accepted_use == retained.evidence_use
+                    and query.subject_identity == fingerprint(retained.evidence)
+                    for query in getattr(task, 'authority_queries', {}).values()))
             competent = command.qualified_method
-            if acquired and competent:
+            if (acquired or replayed_acquisition) and competent:
                 # Identification can preserve caller-supplied uses. Grant new
                 # authority only to the exact claim the competent method has
                 # checked; an unrelated "verified" use remains caller data.
@@ -60,7 +68,7 @@ def accepted_record(values, persistent_authority, run, task, name, value, inputs
                     material_identity=value.identity)
                 qualifications = value.assessment.qualifications
                 verified = value.claim.attribution == 'verified' and 'verified_source' in qualifications
-                delivered = (provenance.get('authority') == 'delivered_acquisition'
+                delivered = (provenance is not None and provenance.get('authority') == 'delivered_acquisition'
                     and value.claim.attribution == 'recognized' and 'filename_attribution' in qualifications)
                 trusted.extend(use for use in uses if use.coordinate == coordinate
                     and use.evidence_ref in {None, 'sha256:' + value.identity.sha256}

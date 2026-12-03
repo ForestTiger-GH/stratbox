@@ -18,8 +18,8 @@ def _csv(rows):
     return stream.getvalue().encode("utf-8")
 
 
-def _pivot(rows, *, region_order=(), missing_display="source_token"):
-    periods = sorted({str(row["period"]) for row in rows})
+def _pivot(rows, *, region_order=(), period_order=(), missing_display="source_token"):
+    periods = period_order or sorted({str(row["period"]) for row in rows})
     subjects = tuple(region_order) or sorted({str(row["subject"]) for row in rows})
     cells = {}
     for row in rows:
@@ -66,17 +66,15 @@ def render(inputs, settings, context):
         from stratbox.domains.cbr.products._common import Sheet
         from stratbox.core.formats.spreadsheets.workbook_bytes import openpyxl_bytes
         sheets = tuple(Sheet(**dict(item)) for item in view.settings["sheets"])
+        periods = view.settings.get("period_order", ())
         pivots = {}
         for spec in sheets:
             selected = tuple(row for row in rows if row["metric"] == spec.metric)
-            if not selected:
-                continue
             content = _pivot(selected, region_order=view.settings.get("region_order", ()),
-                missing_display=view.settings.get("missing_display", "source_token"))
+                period_order=periods, missing_display=view.settings.get("missing_display", "source_token"))
             frame = pd.DataFrame(content[1:], columns=content[0], dtype=object).set_index("Subject")
             frame.index.name = "Регион"
             pivots[spec.metric] = frame
-        sheets = tuple(spec for spec in sheets if spec.metric in pivots)
         metadata = tuple(dict.fromkeys((row["subject"], dict(row.get("dimensions", ())).get("row_kind", ""),
             dict(row.get("dimensions", ())).get("federal_district")) for row in rows))
         workbook = build_escrow_workbook(pivots, sheets, checkpoint=context.checkpoint, row_metadata=metadata)

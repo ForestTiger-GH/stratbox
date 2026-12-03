@@ -108,4 +108,5 @@ METHODS_RENDERING_PRODUCTS_RENDER = (
     ErrorRef('provider.binding_conflict'),
     ErrorRef('provider.configuration_invalid'),
     ErrorRef('provider.optional_dependency_missing'),
+    ErrorRef('workbook.numeric_token_limit'),
 )

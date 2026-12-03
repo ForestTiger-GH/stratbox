@@ -5,6 +5,7 @@ from stratbox.shared.errors.context import reference_context
 from decimal import Decimal, InvalidOperation
 from stratbox.domains.cbr.common.provenance import source_use
 from stratbox.domains.cbr.common.issues import issue_parameters, resolve_form_period, period_context
+from stratbox.domains.cbr.common.subjects import subject_choices
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.physical import TableEvidenceSet
@@ -53,7 +54,15 @@ def interpret(inputs, settings, context):
         raise StratboxValueError("cbr.form_flow_period_required", context=period_context(settings, issue,
             rule='interval_required' if period_kind != 'interval' else 'period_must_precede_issue',
             period=period, kind=period_kind))
+    choices = subject_choices((), parameters)
+    if choices == ():
+        raise StratboxValueError("cbr.subject_selection_invalid")
+    selected = None if choices is None else {
+        (choice.namespace, choice.subject_id): (ordinal, choice)
+        for ordinal, choice in enumerate(choices)
+    }
     rows, findings, lineage = [], set(), []
+    usable, observed = False, set()
     for physical in tables.tables:
         shape = _shape(physical, settings)
         if shape is None:
@@ -63,6 +72,7 @@ def interpret(inputs, settings, context):
             'required_code_fields': FIELDS[settings.code][1],
             'required_value_fields': tuple(name for _, names in FIELDS[settings.code][2] for name in names)})
         subject_field, code_fields, channels, extras, dataset = shape
+        namespace = "cbr.banking_group.registration" if subject_field == "REGN_GKO" else "cbr.bank.registration"
         names = [field.name for field in physical.fields]
         lineage.append(physical.material.identity)
         for record in physical.records:
@@ -77,6 +87,11 @@ def interpret(inputs, settings, context):
             codes = tuple(str(values[name]).strip() for name in code_fields)
             if not all(codes):
                 continue
+            usable = True
+            subject_key = namespace, subject
+            if selected is not None and subject_key not in selected:
+                continue
+            observed.add(subject_key)
             code = ":".join(codes)
             if settings.code in {"135", "805"}:
                 code = code.upper().replace("Н", "H").replace(" ", "")
@@ -86,7 +101,6 @@ def interpret(inputs, settings, context):
                 value, status = _number(values[field])
                 if status == "unparsed":
                     findings.add("cbr.form_numeric_token_unparsed")
-                namespace = "cbr.banking_group.registration" if subject_field == "REGN_GKO" else "cbr.bank.registration"
                 quantity = "ratio" if settings.code in {"135", "805"} else "flow" if settings.code in {"102", "803"} else "stock"
                 row = {"subject_namespace": namespace, "subject": subject,
                     "metric": f"cbr.forms.{settings.code}.{dataset}.{code}.{channel}",
@@ -99,13 +113,23 @@ def interpret(inputs, settings, context):
                     "measure": channel, "reporting_date": issue,
                     "evidence_ref": f"sha256:{physical.material.identity.sha256}#record={record.ordinal}&field={field}",
                     "dimensions": tuple((key, str(values[key])) for key in extras if key in values)}
+                if selected is not None:
+                    ordinal, choice = selected[subject_key]
+                    row.update(subject_order=ordinal, subject_label=choice.label or subject)
+                    if choice.reference_identity is not None:
+                        row["subject_reference"] = choice.reference_identity
                 rows.append(row)
-    if not rows:
+    if not usable:
         raise StratboxValueError("cbr.form_no_observations")
+    semantics = {"form": settings.code}
+    if selected is not None:
+        semantics["subject_selection"] = tuple(selected)
+        findings.update("cbr.selected_subject_not_observed:" + namespace + ":" + subject
+            for namespace, subject in selected.keys() - observed)
     assessment = Assessment("partial" if findings else "complete", tuple(sorted(findings)),
         qualifications=frozenset({"published_fields_only"}) if settings.code in {"134", "803"} else frozenset())
     uses = (*tuple(tables.metadata.get("source_uses", ())),
         *(source_use(settings.series_id, issue, identity, role="source_dbf") for identity in lineage))
-    dataset = SourceDataset(settings.series_id, tuple(rows), {"form": settings.code}, issue,
+    dataset = SourceDataset(settings.series_id, tuple(rows), semantics, issue,
         tuple(lineage), assessment, source_uses=tuple(dict.fromkeys(uses)))
     return {"dataset": dataset, "assessment": assessment}

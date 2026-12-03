@@ -50,7 +50,10 @@ def test_escrow_history_is_offline_and_renders_views_to_exact_bytes():
     output = _HELPERS["rendered"](view)
     assert output == _HELPERS["rendered"](view)
     verified = load_workbook(BytesIO(output.data), read_only=True)
-    assert "КДКД" in verified.sheetnames
+    assert len(verified.sheetnames) == 10
+    assert verified["КДКД"]["B6"].value == 0
+    assert verified["КСЭИО"]["B4"].value == "2026-06-01"
+    assert verified["КСЭИО"]["B6"].value is None
     verified.close()
 
 

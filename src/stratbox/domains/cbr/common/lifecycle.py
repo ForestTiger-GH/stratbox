@@ -10,6 +10,21 @@ F102_CALENDAR = CalendarRule('cbr.reporting_forms.f102.calendar', 'cbr.reporting
         CalendarSegment(date(2025, 1, 1), date(2026, 12, 1), 'month', evidence_ref=FORMS_ARCHIVE),
     ), status='partial_scope', evidence_ref=FORMS_ARCHIVE)
 
+
+def reporting_forms_calendar(code, cadence, until):
+    """Declare the reviewed public archive cadence, with no inferred due dates."""
+    source_id = 'cbr.reporting_forms.f' + code
+    return CalendarRule(source_id + '.calendar', source_id,
+        segments=(CalendarSegment(date(2024, 1, 1), until, cadence, evidence_ref=FORMS_ARCHIVE),),
+        status='partial_scope', evidence_ref=FORMS_ARCHIVE)
+
+
+F101_CALENDAR = reporting_forms_calendar('101', 'month', date(2026, 12, 1))
+F123_CALENDAR = reporting_forms_calendar('123', 'month', date(2026, 12, 1))
+F135_CALENDAR = reporting_forms_calendar('135', 'month', date(2026, 12, 1))
+F802_CALENDAR = reporting_forms_calendar('802', 'quarter', date(2027, 1, 1))
+F805_CALENDAR = reporting_forms_calendar('805', 'quarter', date(2027, 1, 1))
+
 def consume_calendar_selection(query, publication, context):
     """Verify a requested calendar membership against the selected declaration."""
     from stratbox.shared.data.selection import issue_query

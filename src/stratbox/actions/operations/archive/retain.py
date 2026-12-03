@@ -44,7 +44,10 @@ DEFINITION = op(
     },
     summary='Pack and retain an archive, with optional requested delivery.',
     description='Pack and retain an archive, with optional requested delivery.',
-    parameters=parameter_contracts(()),
+    parameters=parameter_contracts((
+        'compression', 'max_bytes', 'max_member_bytes', 'max_members',
+        'max_metadata_bytes', 'max_packed_bytes', 'max_unpacked_bytes', 'placement',
+    )),
     possible_calls=frozenset(('command.archive.pack', 'command.artifact.commit', 'command.artifact.materialize')),
     source_binding=SourceBindingPolicy(
         asserted_inputs=('material', 'physical', 'tables'),

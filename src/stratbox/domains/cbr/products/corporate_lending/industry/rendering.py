@@ -12,11 +12,13 @@ from stratbox.shared.errors.context import reference_context, safe_reference
 
 import math
 from datetime import date, datetime
+from decimal import Decimal
 
 import pandas as pd
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+from stratbox.core.formats.spreadsheets.workbook_bytes import set_cell_value
 
 
 def _excel_value(value: object) -> object:
@@ -24,7 +26,7 @@ def _excel_value(value: object) -> object:
         return None
     if isinstance(value, pd.Timestamp):
         return value.to_pydatetime()
-    if isinstance(value, (date, datetime, str, int, float, bool)):
+    if isinstance(value, (date, datetime, str, int, float, bool, Decimal)):
         if isinstance(value, float) and not math.isfinite(value):
             return None
         return value
@@ -149,7 +151,7 @@ def _write_cbr_industry_sheet(
             row_values[data_start_index:],
             start=2,
         ):
-            worksheet.cell(row_offset, column_index, _excel_value(value))
+            set_cell_value(worksheet.cell(row_offset, column_index), _excel_value(value))
 
         is_country = region_kind == "country_total"
         is_district = region_kind == "federal_district_total"

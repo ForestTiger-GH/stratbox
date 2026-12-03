@@ -5,7 +5,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import PurePosixPath
 from hashlib import sha256
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.errors.context import reference_context
@@ -28,11 +28,14 @@ def _vary(headers):
 
 
 def _exchange(request, context):
-    from stratbox.core.network.contracts import HttpRequest, HttpsEndpoint
-    parts = urlsplit(request.url)
+    from stratbox.core.network.contracts import HttpRequest, HttpsEndpoint, public_https_parts
+    try:
+        parts = public_https_parts(request.url)
+        endpoint = HttpsEndpoint(parts.hostname, unquote(parts.path, errors='strict') or '/', allow_query=True)
+    except ValueError as error:
+        raise ExecutionFailure('http.destination_forbidden') from error
     remaining = context.remaining_seconds() if hasattr(context,'remaining_seconds') else request.timeout
-    return HttpRequest(request.method, request.url,
-        (HttpsEndpoint(parts.hostname, parts.path or '/', allow_query=True),),
+    return HttpRequest(request.method, request.url, (endpoint,),
         headers=request.headers, body=request.body, form_fields=request.form,
         deadline_seconds=min(request.timeout, remaining), max_response_bytes=request.max_bytes,
         read_only_post=request.method == 'POST' and request.read_only, budget=getattr(context,'budget',None))

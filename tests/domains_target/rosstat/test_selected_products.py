@@ -68,3 +68,24 @@ def test_layout_and_empty_period_policy_do_not_change_underlying_scientific_valu
     assert original.rows[0]["value"] == Decimal(0) and original.rows[1]["value"] is None
     with pytest.raises(ValueError, match="boolean_setting_required"):
         _products_monthly({"dataset": original}, None, context(include_metadata="false"))
+
+
+def test_requested_indicator_without_source_section_is_visible_as_an_empty_row():
+    original = dataset(Assessment("partial", ("rosstat.kep2.section_missing:wages",)))
+    view = _products_monthly({"dataset": original}, None, context(
+        observation_query=ObservationQuery(filters={"indicator_id": ("investment", "wages"),
+                                                    "measure": ("absolute",)}),
+        workbook_settings={"title": "Title", "subtitle": "Monthly indicators", "header_row": 4},
+    ))["view"]
+    product = _products_render_monthly_workbook({"view": view}, None, context())["product"]
+    book = load_workbook(BytesIO(product.data), data_only=True)
+    try:
+        assert book.active["A2"].value == "Title"
+        assert book.active["A3"].value == "Monthly indicators"
+        assert book.active["A6"].value == "Заработная плата"
+        assert book.active["C6"].value is None
+        assert book.active["C5"].value == 0
+        assert len(view.value.rows) == 2
+        assert view.value.assessment.status == "partial"
+    finally:
+        book.close()

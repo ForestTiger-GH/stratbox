@@ -19,6 +19,8 @@ class MonthlyWorkbookSettings:
     include_metadata: bool = True
     include_empty_periods: bool = False
     missing_display: str = "blank"
+    title: str | None = None
+    subtitle: str | None = None
 
     def __post_init__(self):
         if (not isinstance(self.sheet_name, str) or not self.sheet_name or len(self.sheet_name) > 31
@@ -43,6 +45,10 @@ class MonthlyWorkbookSettings:
             from re import fullmatch
             if not isinstance(self.freeze_panes, str) or fullmatch(r"[A-Z]{1,3}[1-9][0-9]{0,6}", self.freeze_panes) is None:
                 raise StratboxValueError("rosstat.kep2.freeze_panes_invalid")
+        titles = tuple(text for text in (self.title, self.subtitle) if text is not None)
+        if self.header_row <= len(titles) or any(not isinstance(text, str) or not text.strip()
+                or len(text) > 160 for text in titles):
+            raise StratboxValueError("rosstat.kep2.workbook_settings_invalid")
 
 
 def _settings(parameters):

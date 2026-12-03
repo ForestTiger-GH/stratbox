@@ -7,16 +7,13 @@ No live discovery, source calendar or missing publication is inferred here.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import date
 from types import MappingProxyType
 
-from stratbox.actions.commands.view.prepare import DEFINITION as PREPARE
-from stratbox.actions.model import MethodRef, ParameterContract
 from stratbox.shared.data.history import RevisionPolicy
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.selection import ObservationQuery
-from stratbox.domains.cbr.errors.bindings.products import METHODS_VIEWS_PRODUCTS_PREPARE
 
 
 SOURCES = MappingProxyType({
@@ -59,28 +56,8 @@ class IndustryTaskResult:
     originals: tuple
 
 
-def prepare_history_view(inputs, settings, context):
-    """Expose existing explicit geography choices through a finite overlay."""
-    from stratbox.domains.cbr.methods.views.products import prepare
-    from stratbox.domains.cbr.products._common import ProductSettings
-    return prepare(inputs, ProductSettings('industries'), context)
-
-
-HISTORY_VIEW = replace(PREPARE,
-    id='command.example.industry_history.prepare',
-    method=MethodRef(__name__ + ':prepare_history_view'),
-    direct_errors=tuple(dict.fromkeys((*PREPARE.direct_errors, *METHODS_VIEWS_PRODUCTS_PREPARE))),
-    parameters={**PREPARE.parameters,
-        'metrics': ParameterContract(tuple, required=True),
-        'geography_policy': ParameterContract(str, default='strict', choices=('strict', 'latest', 'as_of')),
-        'geography_date': ParameterContract(str, nullable=True),
-        'include_metadata': ParameterContract(bool, default=False)},
-    summary='Prepare one selected industry history with an explicit geography edition.')
-
-
-def _accepted(box, action, output, *, inputs, target=None, parameters=None, snapshot=None):
-    with box.invoke(action, inputs=inputs, target=target,
-            parameters=parameters or {}, snapshot=snapshot) as result:
+def _accepted(box, action, output, *, inputs, target=None, parameters=None):
+    with box.invoke(action, inputs=inputs, target=target, parameters=parameters or {}) as result:
         if result.outcome != 'succeeded':
             raise RuntimeError(f'{action}: {result.diagnostics}')
         return result.output(output), box.evidence.bind(result.accepted_use(output))
@@ -123,7 +100,6 @@ def export_industry_histories(box, issues, *, expected_issues,
     required = {(family, issue) for family in SOURCES for issue in expected}
     if len(keys) != len(set(keys)) or set(keys) != required:
         raise ValueError('The industry originals must exactly cover debt and issuance for every required issue')
-    snapshot = box.overlay(HISTORY_VIEW)
     originals, workbooks = [], []
     for family, source in SOURCES.items():
         source_inputs, calculation_inputs, source_refs, calculation_refs = [], [], [], []
@@ -156,8 +132,8 @@ def export_industry_histories(box, issues, *, expected_issues,
             parameters = {'metrics': (metric,), 'geography_policy': geography_policy}
             if geography_date is not None:
                 parameters['geography_date'] = geography_date
-            view, accepted_view = _accepted(box, HISTORY_VIEW.id, 'view',
-                inputs={'dataset': accepted_history}, parameters=parameters, snapshot=snapshot)
+            view, accepted_view = _accepted(box, 'command.view.prepare', 'view',
+                target='cbr.industries.workbook', inputs={'dataset': accepted_history}, parameters=parameters)
             product, _ = _accepted(box, 'command.product.render', 'product',
                 target='cbr.industries.workbook', inputs={'view': accepted_view}, parameters={'format': 'xlsx'})
             name = metric.upper() + '_' + family + '.xlsx'

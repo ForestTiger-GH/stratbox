@@ -6,7 +6,7 @@ from stratbox.sdk.client import StrategyBox
 class LocalProfile:
     """Expose one operating owner set through the ordinary StrategyBox API."""
 
-    def __init__(self, directory, *, artifact_root, dataset_root=None, limits=None,
+    def __init__(self, directory, *, artifact_root, dataset_root=None, file_locations=(), limits=None,
                  settings=None, providers=None, catalog=None, domains=None, observer=None,
                  errors=None, snapshot=None):
         from stratbox.actions.catalog.assembly import catalog_snapshot
@@ -16,7 +16,8 @@ class LocalProfile:
             raise StratboxValueError('sdk.snapshot_arguments')
         selected=snapshot or catalog_snapshot(actions=catalog,domains=domains,errors=errors)
         self._runtime = OperatingProfile(directory, artifact_root=artifact_root,
-            dataset_root=dataset_root, limits=limits, providers=providers,payload_codecs=payload_codecs(selected))
+            dataset_root=dataset_root, file_locations=file_locations, limits=limits, providers=providers,
+            payload_codecs=payload_codecs(selected))
         try:
             self.box = StrategyBox(settings=settings, providers=self._runtime.providers,
                 journal=self._runtime.journal, observer=observer, snapshot=selected,

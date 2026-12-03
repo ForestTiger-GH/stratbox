@@ -39,6 +39,18 @@ For a one-shot export, `operation.product.retain` and
 `operation.archive.retain` preserve the representation's existing assessment.
 Managed publication is an explicit additional request.
 
+Run the supported analytical workflows from the installed package with
+`stratbox.sdk.analytical.AnalyticalWorkspace`. The workspace owns the local
+profile, and each invocation returns a run manifest and verified output paths.
+
+```python
+from stratbox.sdk.analytical import AnalyticalWorkspace
+
+workspace = AnalyticalWorkspace(".stratbox", output_root="exports")
+result = workspace.run("frank_rg", input_dir="reports", cleanup_mode="archive_only")
+print(result.manifest_path)
+```
+
 - [Actions, catalogs, typed parameters and sealed plans](docs/current-how/actions-and-fundamental-contracts.md)
 - [Data lifecycle and qualified selective work](docs/current-how/data-lifecycle.md)
 - [Product editions, conditional publication and exact delivery](docs/current-how/product-lifecycle.md)

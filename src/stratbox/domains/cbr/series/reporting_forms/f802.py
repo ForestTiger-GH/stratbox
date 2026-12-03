@@ -8,6 +8,7 @@ from stratbox.actions.model.domains import SeriesSpec, CommandSpec, Applicabilit
 from stratbox.actions.model.methods import MethodRef
 from stratbox.domains.cbr.common.contracts import Publication, Semantics, SourceRequirement, MappingRules
 from stratbox.domains.cbr.common.publications import FORMS_INDEX
+from stratbox.domains.cbr.common.lifecycle import F802_CALENDAR
 from stratbox.domains.lifecycle import SourceProfile, author_source
 from ._common import FAMILY_ID
 from stratbox.domains.cbr.common.reporting_forms import F802_TABLE
@@ -15,7 +16,7 @@ from stratbox.domains.cbr.common.reporting_forms import F802_TABLE
 F802_PUBLICATION = Publication(
     'cbr.reporting_forms.f802', FAMILY_ID, 'Credit institution reporting form 802',
     'dated', ('rar', 'zip', 'dbf'), 'index', FORMS_INDEX, '802-(?P<date>\\d{8})\\.(?:rar|zip)',
-    archive_mode="dbf_collection",
+    archive_mode="dbf_collection", calendar_rule=F802_CALENDAR,
     feed_id="cbr.reporting_forms.publications", feed_asset_id="form-0409802",
 )
 
@@ -61,7 +62,7 @@ F802 = author_source(SeriesSpec(
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.interpretation.reporting_forms:interpret"),
             F802_TABLE, Applicability(source_ids=frozenset({F802_PUBLICATION.series_id})),
-         parameters=parameter_contracts(('issue_id', 'period', 'scale', 'unit')), direct_errors=METHODS_INTERPRETATION_REPORTING_FORMS_INTERPRET),
+         parameters=parameter_contracts(('issue_id', 'period', 'scale', 'unit', 'subject_selection')), direct_errors=METHODS_INTERPRETATION_REPORTING_FORMS_INTERPRET),
     }),
 ), SourceProfile(
     measurement='published_stock_at_reporting_date',
@@ -72,4 +73,5 @@ F802 = author_source(SeriesSpec(
     references=('banks',),
     status='partial_scope',
     expected_scope='observed_only',
+    calendar=F802_CALENDAR,
  ))

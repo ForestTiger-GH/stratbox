@@ -77,12 +77,13 @@ def prepare(inputs, settings, context):
             (*dataset.lineage, dataset.identity, selected_dataset.identity), source_uses=dataset.source_uses,
             assessment=selected_dataset.assessment)}
     if settings.kind == "escrow":
+        periods = tuple(sorted({str(row["period"]) for row in rows}))
         require_complete = context.parameters.get("require_complete_history", True)
         if type(require_complete) is not bool:
             raise StratboxValueError("cbr.product_history_requirement_boolean_required")
         if require_complete:
             membership = getattr(dataset, "history_membership", None)
-            if not selected_dataset.assessment.complete or (len({str(row["period"]) for row in rows}) > 1
+            if not selected_dataset.assessment.complete or (len(periods) > 1
                     and (membership is None or not membership.complete)):
                 raise StratboxValueError("cbr.product_history_incomplete")
         latest = max(str(row["period"]) for row in rows)
@@ -97,7 +98,9 @@ def prepare(inputs, settings, context):
     # Source and calculation content is sealed independently of product styling.
     return {"view": View(rows, {"kind": settings.kind, "sheets": tuple(
         {"metric": sheet.metric, "title": sheet.title, "name": sheet.name, "number_format": sheet.number_format}
-        for sheet in settings.sheets), "region_order": selected if settings.kind == "escrow" else (),
+        for sheet in settings.sheets if metrics is None or sheet.metric in metrics),
+        "region_order": selected if settings.kind == "escrow" else (),
+        "period_order": periods if settings.kind == "escrow" else (),
         "missing_display": missing_display,
         "coverage": selected_dataset.assessment}, (*dataset.lineage, dataset.identity, selected_dataset.identity),
         source_uses=dataset.source_uses, assessment=selected_dataset.assessment)}

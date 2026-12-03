@@ -29,5 +29,8 @@ def monthly(inputs, settings, context):
         raise StratboxValueError("rosstat.kep2.monthly_values_required")
     layout = _settings(context.parameters)
     return {"view": View(selected, {"view_id": "rosstat.kep2.monthly",
-        "date_convention": "next_period_start", "workbook_settings": {field.name: getattr(layout, field.name)
+        "date_convention": "next_period_start",
+        "requested_indicators": query.filters.get("indicator_id", ()),
+        "requested_measures": query.filters.get("measure", ()),
+        "workbook_settings": {field.name: getattr(layout, field.name)
             for field in fields(layout)}}, (*dataset.lineage, dataset.identity), source_uses=selected.source_uses)}

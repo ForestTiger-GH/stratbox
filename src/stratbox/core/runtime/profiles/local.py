@@ -13,7 +13,7 @@ from stratbox.core.runtime.profiles.contracts import PersistentLimits
 
 class OperatingProfile:
     """Own local state independently of catalog discovery or SDK projection."""
-    def __init__(self, directory, *, artifact_root, dataset_root=None, limits=None,
+    def __init__(self, directory, *, artifact_root, dataset_root=None, file_locations=(), limits=None,
                  providers=None, payload_codecs=None):
         from stratbox.core.storage.ownership_lock import held_anchor
         from stratbox.core.storage.source_state import SQLiteSourceState
@@ -47,7 +47,8 @@ class OperatingProfile:
             self._stack.callback(journal.close)
             owned = {'source_state': state, 'effect_state': FileEffectState(self.directory / 'effects', **self.limits.effects),
                 'notification_state': FileNotificationState(self.directory / 'notifications', **self.limits.notifications),
-                'filestore': LocalFileStore(str(self.artifact_root)), 'datasets': FileDatasetStore(self.dataset_root)}
+                'filestore': LocalFileStore(str(self.artifact_root), locations=file_locations),
+                'datasets': FileDatasetStore(self.dataset_root)}
             owned['dataset_reader'] = owned['dataset_writer'] = owned['datasets']
             extra = dict(providers or {})
             if extra.keys() & owned.keys():

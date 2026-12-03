@@ -30,11 +30,13 @@ def render_monthly_workbook(inputs, settings, context):
     from stratbox.core.runtime.dependencies import require_extra
     from stratbox.core.formats.spreadsheets.workbook_bytes import openpyxl_bytes, set_cell_value
     openpyxl = require_extra("openpyxl", "excel")
-    from openpyxl.styles import Font, PatternFill
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
     dataset = view.value
     layout = _settings(view.settings)
     index, dates = {}, set()
-    selected_indicators, selected_measures = set(), set()
+    selected_indicators = set(view.settings.get("requested_indicators", ()))
+    selected_measures = set(view.settings.get("requested_measures", ()))
     for row in dataset.rows:
         context.checkpoint()
         display = row["display_date"]
@@ -58,6 +60,13 @@ def render_monthly_workbook(inputs, settings, context):
     try:
         sheet = book.active
         sheet.title = layout.sheet_name
+        sheet.sheet_view.showGridLines = False
+        titles = tuple((text, bold) for text, bold in ((layout.title, True), (layout.subtitle, False))
+                       if text is not None)
+        for row, (text, bold) in enumerate(titles, layout.header_row - len(titles)):
+            sheet.cell(row, 1, text).font = Font(bold=bold, size=13 if bold else 11)
+        sheet.column_dimensions["A"].width = 45
+        sheet.column_dimensions["B"].width = 28
         headings = tuple(period.isoformat() for period in periods) if layout.date_cells == "iso" else periods
         for column, value in enumerate((*layout.headers, *headings), 1):
             cell = sheet.cell(layout.header_row, column, value)
@@ -65,6 +74,7 @@ def render_monthly_workbook(inputs, settings, context):
             cell.fill = PatternFill("solid", fgColor="DAE3F3")
             if column > 2:
                 cell.number_format = layout.date_format
+                sheet.column_dimensions[get_column_letter(column)].width = 13
         ordinal = layout.header_row + 1
         for measure, label, _ in KEP2_MEASURES:
             if measure not in selected_measures:
@@ -72,7 +82,7 @@ def render_monthly_workbook(inputs, settings, context):
             for indicator in KEP2_INDICATORS:
                 if indicator.id not in selected_indicators:
                     continue
-                sheet.cell(ordinal, 1, indicator.label)
+                sheet.cell(ordinal, 1, indicator.label).alignment = Alignment(wrap_text=True)
                 sheet.cell(ordinal, 2, label)
                 for column, period in enumerate(periods, 3):
                     observed = index.get((indicator.id, measure, period), {})

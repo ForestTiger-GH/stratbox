@@ -10,7 +10,7 @@ from stratbox.domains.cbr.products._common import ProductSettings, _RENDERER, _S
 from stratbox.domains.lifecycle import author_product
 
 FORM_WORKBOOK = author_product(ProductSpec("cbr.forms.workbook", MappingProxyType({
-    "command.view.prepare": CommandSpec(MethodRef("stratbox.domains.cbr.methods.views.products:prepare"), ProductSettings("forms"), parameters=parameter_contracts(('metrics', 'missing_display', 'observation_query', 'regions', 'require_complete_history')), direct_errors=METHODS_VIEWS_PRODUCTS_FORMS_PREPARE),
+    "command.view.prepare": CommandSpec(MethodRef("stratbox.domains.cbr.methods.views.products:prepare"), ProductSettings("forms"), parameters=parameter_contracts(('metrics', 'missing_display', 'observation_query', 'regions', 'require_complete_history', 'subject_selection')), direct_errors=METHODS_VIEWS_PRODUCTS_FORMS_PREPARE),
     "command.product.render": CommandSpec(MethodRef("stratbox.domains.cbr.methods.rendering.products:render"), ProductSettings("forms"), parameters=parameter_contracts(('format',)), direct_errors=METHODS_RENDERING_PRODUCTS_RENDER),
 }), product_contract=dataset_product_contract('cbr.forms.workbook',
     targets=tuple('cbr.forms.f' + code + '.model' for code in ('101', '102', '123', '134', '135', '802', '803', '805')),

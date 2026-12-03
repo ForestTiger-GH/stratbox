@@ -4,13 +4,24 @@ from stratbox.actions.model.parameter_profiles import parameter_contracts
 from types import MappingProxyType
 from stratbox.actions.model.domains import ProductSpec, CommandSpec
 from stratbox.actions.model.methods import MethodRef
+from stratbox.actions.model.parameters import ParameterContract
 from stratbox.domains.product_contracts import dataset_product_contract
 from stratbox.shared.data.product_lifecycle import ProductLimits
 from stratbox.domains.cbr.products._common import ProductSettings, _INDUSTRY_TARGETS, _RENDERER, _SCOPE_AXES, _XLSX
 from stratbox.domains.lifecycle import author_product
 
 INDUSTRY_WORKBOOK = author_product(ProductSpec("cbr.industries.workbook", MappingProxyType({
-    "command.view.prepare": CommandSpec(MethodRef("stratbox.domains.cbr.methods.views.products:prepare"), ProductSettings("industries"), parameters=parameter_contracts(('metrics', 'missing_display', 'observation_query', 'regions', 'require_complete_history')), direct_errors=METHODS_VIEWS_PRODUCTS_PREPARE),
+    "command.view.prepare": CommandSpec(
+        MethodRef("stratbox.domains.cbr.methods.views.products:prepare"),
+        ProductSettings("industries"),
+        parameters={
+            **parameter_contracts(('metrics', 'missing_display', 'observation_query', 'regions', 'require_complete_history')),
+            'geography_policy': ParameterContract(str, choices=('strict', 'latest', 'as_of')),
+            'geography_date': ParameterContract(str, nullable=True),
+            'include_metadata': ParameterContract(bool),
+        },
+        direct_errors=METHODS_VIEWS_PRODUCTS_PREPARE,
+    ),
     "command.product.render": CommandSpec(MethodRef("stratbox.domains.cbr.methods.rendering.products:render"), ProductSettings("industries"), parameters=parameter_contracts(('format',)), direct_errors=METHODS_RENDERING_PRODUCTS_RENDER),
 }), product_contract=dataset_product_contract('cbr.industries.workbook',
     targets=_INDUSTRY_TARGETS,

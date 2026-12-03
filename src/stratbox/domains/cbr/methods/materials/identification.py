@@ -9,7 +9,9 @@ from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.publications import PublicationAsset
 from stratbox.shared.data.materials.attribution import IdentifiedMaterial, SourceClaim
 from stratbox.shared.data.materials.carriers import Material
-from stratbox.shared.data.materials.acquisition import RequestSpec, FetchEvidence, request_identity
+from stratbox.shared.data.materials.acquisition import (
+    RequestSpec, FetchEvidence, RetainedRepresentation, representation_identity, request_identity,
+)
 from stratbox.domains.cbr.common.access import CBR_ACCESS
 from stratbox.domains.cbr.methods.publications._shared import _allowed, _asset_matches, _date, _escrow_issue, _parameters
 
@@ -102,6 +104,11 @@ def identify(inputs, settings, context):
     if not isinstance(value, (Material, ImmutableMaterialRef, StagedMaterialRef)):
         raise StratboxValueError("cbr.material_claim_required")
     asset, request, fetch = inputs.get("asset"), inputs.get("request"), inputs.get("evidence")
+    retained = inputs.get("retained")
+    retained_use = None
+    if (fetch is None and isinstance(value, ImmutableMaterialRef) and isinstance(retained, RetainedRepresentation)
+            and retained.reference == value and value.effect_id is not None):
+        fetch, retained_use = retained.evidence, retained.evidence_use
     if asset is not None and (not isinstance(asset, PublicationAsset) or not _asset_matches(asset, settings)
             or asset.format not in settings.formats):
         raise StratboxValueError("cbr.material_asset_mismatch")
@@ -140,17 +147,26 @@ def identify(inputs, settings, context):
             fmt = PurePosixPath(path).suffix.lstrip(".").lower()
             if _escrow_issue(path, fmt) != issue:
                 raise StratboxValueError("cbr.material_issue_mismatch")
-    verified = (isinstance(request, RequestSpec) and isinstance(fetch, FetchEvidence)
-        and fetch.request_identity == request_identity(request) and fetch.material_identity == value.identity
+    request_matches = (isinstance(request, RequestSpec) and isinstance(fetch, FetchEvidence)
+        and fetch.request_identity == request_identity(request))
+    if retained_use is not None and isinstance(request, RequestSpec) and isinstance(fetch, FetchEvidence):
+        if fetch.status_code == 304 and '*' not in retained.vary:
+            request_matches = representation_identity(request, vary=retained.vary) == fetch.representation_identity
+    verified = (request_matches and fetch.material_identity == value.identity
         and (200 <= fetch.status_code < 300 or fetch.status_code == 304
             and getattr(fetch, "validation_kind", "body") == "retained_validation"
             and bool(getattr(fetch, "retained_effect_id", None))
             and bool(getattr(fetch, "representation_identity", None))))
     if verified:
-        accepted = getattr(context, "accepted_input", None)
-        record = accepted("evidence") if accepted is not None else None
-        producer = record.get("produced_by") if isinstance(record, Mapping) else getattr(record, "produced_by", None)
-        verified = producer in {"command.material.fetch", "command.material.receive"}
+        if retained_use is not None:
+            verify = getattr(context, "verify_acquisition_evidence", None)
+            verified = (verify is not None and fetch.retained_effect_id in {None, value.effect_id}
+                and verify(fetch, accepted_use_ref=retained_use))
+        else:
+            accepted = getattr(context, "accepted_input", None)
+            record = accepted("evidence") if accepted is not None else None
+            producer = record.get("produced_by") if isinstance(record, Mapping) else getattr(record, "produced_by", None)
+            verified = producer in {"command.material.fetch", "command.material.receive"}
     observed_locator = _observed_locator(fetch, request) if isinstance(fetch, FetchEvidence) else None
     if verified and observed_locator != request.url:
         verified = False

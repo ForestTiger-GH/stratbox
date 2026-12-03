@@ -116,8 +116,9 @@ class LocalFileStore(FileStore):
 
     store_id = "local"
 
-    def __init__(self, root: str | None = None):
+    def __init__(self, root: str | None = None, *, locations=()):
         self._root = Path(root).expanduser().resolve() if root is not None else None
+        self._locations = tuple(Path(location).expanduser().resolve() for location in locations)
 
     def _mutable(self, path):
         if Path(path).name == DIRECTORY_GUARD_NAME or ".stratbox-transitions" in Path(path).parts:
@@ -153,10 +154,10 @@ class LocalFileStore(FileStore):
         candidate = Path(value)
         if self._root is None:
             return candidate
+        roots = (self._root, *self._locations) if candidate.is_absolute() else (self._root,)
         candidate = candidate if candidate.is_absolute() else self._root / candidate
-        if ".." in candidate.parts or not candidate.resolve().is_relative_to(
-            self._root
-        ):
+        resolved = candidate.resolve()
+        if ".." in candidate.parts or not any(resolved.is_relative_to(root) for root in roots):
             raise PermissionError("Path is outside the store root")
         return candidate
 

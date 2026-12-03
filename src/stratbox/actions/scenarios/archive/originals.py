@@ -31,7 +31,7 @@ DEFINITION = ScenarioDefinition(
     recipe=MethodRef('stratbox.actions.scenarios.archive.recipe:originals'),
     possible_calls=frozenset({RETAIN.id, ACQUIRE.id, 'operation.source.check'}),
     recipe_bounds={'graph_nodes': 8, 'map_items': 10000, 'map_window': 4},
-    parameters=parameter_contracts(('window', 'max_items', 'completion')),
+    parameters={**RETAIN.parameters, **parameter_contracts(('window', 'max_items', 'completion'))},
     summary='Acquire selected originals and retain a bounded archive against an independent inventory.',
     description='Preserve exact selected bytes, report independent member coverage and confirmed retention; '
                 'scientific interpretation is outside this goal.',
