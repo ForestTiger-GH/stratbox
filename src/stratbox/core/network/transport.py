@@ -20,6 +20,7 @@ import zlib
 from stratbox import __version__
 from stratbox.core.limits import BudgetMeter
 from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.execution import DEFAULT_PARALLELISM
 
 from stratbox.core.network.contracts import (
     HttpFailure,
@@ -351,7 +352,7 @@ class RequestsTransport:
     accounts_http_budget = True
 
     def __init__(self, *, ca_bundle: str | None = None, session=None,
-                 own_session: bool | None = None, per_origin: int = 2):
+                 own_session: bool | None = None, per_origin: int = DEFAULT_PARALLELISM):
         if ca_bundle is not None and (not isinstance(ca_bundle, str) or not ca_bundle.strip()):
             raise ValueError("CA bundle must be a nonempty path")
         if type(per_origin) is not int or per_origin < 1:
@@ -369,6 +370,31 @@ class RequestsTransport:
         self._per_origin = per_origin
         self._closing = False
         self._closed = False
+        self._active_requests = self._peak_requests = 0
+        self._active_streams = self._peak_streams = 0
+        self._active_writes = self._peak_writes = 0
+        self._completed_requests = 0
+        self._request_seconds = 0.0
+
+    def statistics(self):
+        """Measure admitted network hops separately from queued exchanges.
+
+        A streaming hop retains its slot through response consumption. Write
+        counters measure calls into the sink; they do not imply disk flushes.
+        Only bounded aggregate counters survive completed requests.
+        """
+        with self._condition:
+            return {
+                'configured_per_origin': self._per_origin,
+                'active_requests': self._active_requests,
+                'peak_active_requests': self._peak_requests,
+                'active_streams': self._active_streams,
+                'peak_active_streams': self._peak_streams,
+                'active_writes': self._active_writes,
+                'peak_active_writes': self._peak_writes,
+                'completed_requests': self._completed_requests,
+                'request_seconds': self._request_seconds,
+            }
 
     def __enter__(self):
         with self._condition:
@@ -408,6 +434,10 @@ class RequestsTransport:
                 import requests
                 session = requests.Session()
                 session.trust_env = False
+                session.mount('https://', requests.adapters.HTTPAdapter(
+                    pool_connections=self._per_origin, pool_maxsize=self._per_origin,
+                    pool_block=True,
+                ))
                 self._session = session
             self._active += 1
             session = self._session
@@ -419,7 +449,7 @@ class RequestsTransport:
                 self._condition.notify_all()
 
     @contextmanager
-    def _origin(self, url, seconds, cancelled):
+    def _origin(self, url, seconds, cancelled, *, streaming=False):
         # Every hop leases its own origin after the preceding response was
         # closed. Cross-origin redirects cannot hold two permits and deadlock.
         host = public_https_parts(url).hostname
@@ -437,7 +467,15 @@ class RequestsTransport:
                 self._condition.wait(min(0.05, remaining))
             if deadline <= monotonic():
                 raise _ReadFailure("timeout")
+            if cancelled is not None and cancelled():
+                raise _ReadFailure("cancelled")
             self._origins[host] = self._origins.get(host, 0) + 1
+            self._active_requests += 1
+            self._peak_requests = max(self._peak_requests, self._active_requests)
+            if streaming:
+                self._active_streams += 1
+                self._peak_streams = max(self._peak_streams, self._active_streams)
+            started = monotonic()
         try:
             yield max(0.001, deadline - monotonic())
         finally:
@@ -447,7 +485,22 @@ class RequestsTransport:
                     self._origins[host] = count
                 else:
                     del self._origins[host]
+                self._active_requests -= 1
+                if streaming:
+                    self._active_streams -= 1
+                self._completed_requests += 1
+                self._request_seconds += monotonic() - started
                 self._condition.notify_all()
+
+    def _write(self, sink, data):
+        with self._condition:
+            self._active_writes += 1
+            self._peak_writes = max(self._peak_writes, self._active_writes)
+        try:
+            return sink.write(data)
+        finally:
+            with self._condition:
+                self._active_writes -= 1
 
     def exchange(
         self, request: HttpRequest, *, cancelled: Callable[[], bool] | None = None
@@ -486,7 +539,7 @@ class RequestsTransport:
                     ).prepare()
                     if not request.permits(prepared.url):
                         raise _ReadFailure("destination_forbidden")
-                    with self._origin(prepared.url, remaining, cancelled) as available:
+                    with self._origin(prepared.url, remaining, cancelled, streaming=sink is not None) as available:
                         # Session.send may consume a redirect body even when
                         # redirects are disabled. Adapter.send leaves it closed
                         # by this context before the next hop is admitted.
@@ -498,7 +551,14 @@ class RequestsTransport:
                                 lambda size: response.raw.read1(size, decode_content=False),
                             )
 
-                return _follow(request, open_response, cancelled, "tls_host", sink)
+                if sink is None:
+                    return _follow(request, open_response, cancelled, "tls_host")
+                # The body reader only uses write; all positioning remains
+                # owned by exchange_into and its caller.
+                class ObservedSink:
+                    def write(_self, data):
+                        return self._write(sink, data)
+                return _follow(request, open_response, cancelled, "tls_host", ObservedSink())
         except _ReadFailure as error:
             return HttpFailure(error.reason, "admission")
         except (requests.Timeout, urllib_errors.TimeoutError):

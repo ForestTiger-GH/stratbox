@@ -1,20 +1,24 @@
 """Immutable execution configuration and command completion contracts."""
 from __future__ import annotations
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Mapping
 from types import MappingProxyType
 from stratbox.shared.errors import Diagnostic, ErrorRef, StratboxTypeError, StratboxValueError
 from stratbox.core.limits import ExecutionBudget
+from stratbox.shared.execution import DEFAULT_PARALLELISM
+
+_CONCURRENCY_RESOURCES = (
+    'worker', 'network', 'parse', 'cpu', 'solver', 'render', 'storage_io',
+    'storage_read', 'storage_write', 'converter', 'notification',
+)
 
 
 @dataclass(frozen=True)
 class ExecutionSettings:
-    max_workers: int = 4
-    active_runs: int = 8
+    max_workers: int = DEFAULT_PARALLELISM
+    active_runs: int = DEFAULT_PARALLELISM
     capacities: Mapping[str, int] = field(default_factory=lambda: {
-        "worker": 4, "network": 2, "parse": 2, "cpu": 4, "solver": 1,
-        "render": 2, "storage_io": 4, "storage_read": 4, "storage_write": 2,
-        "converter": 1, "notification": 2,
+        name: DEFAULT_PARALLELISM for name in _CONCURRENCY_RESOURCES
     })
     max_retained_bytes: int = 256 * 1024 * 1024
     event_capacity: int = 10000
@@ -53,6 +57,18 @@ class ExecutionSettings:
             object.__setattr__(self, "run_limits", ExecutionBudget(**self.run_limits))
         if not isinstance(self.run_limits, ExecutionBudget):
             raise StratboxTypeError("execution.invalid_run_limits")
+
+    def with_parallelism(self, parallelism: int):
+        """Set uniform concurrency while preserving byte, queue and work budgets.
+
+        Explicitly named custom resources retain their existing capacities;
+        only standard execution resources participate in the common profile.
+        """
+        if type(parallelism) is not int or parallelism < 1:
+            raise StratboxValueError('execution.invalid_settings')
+        capacities = {**self.capacities, **dict.fromkeys(_CONCURRENCY_RESOURCES, parallelism)}
+        return replace(self, max_workers=parallelism, active_runs=parallelism,
+                       capacities=capacities)
 
 
 

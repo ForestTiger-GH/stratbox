@@ -185,6 +185,9 @@ class Coordinator:
         with self._values._lock:
             return {'resident_bytes': self._values.resident_bytes,
                 'working_bytes': self._values.working_bytes,
+                'peak_resident_bytes': self._values.peak_resident_bytes,
+                'peak_working_bytes': self._values.peak_working_bytes,
+                'peak_owned_bytes': self._values.peak_owned_bytes,
                 'sealed_values': self._values.sealed_values,
                 'exact_identity_passes': self._values.identity_passes,
                 'live_values': len(self._values._entries), 'owners': len(self._values._owners)}
@@ -460,7 +463,7 @@ class Coordinator:
                     self.scheduler.used['worker'] = self.scheduler.used.get('worker', 0) + 1
                     task.claims = {'worker': 1}
                     task.state = 'accepting'
-                    task.future = self.scheduler.pool.submit(self.acceptance.prepare, run, task,
+                    task.future = self.scheduler.submit('acceptance', task.claims, self.acceptance.prepare, run, task,
                         completion, self.acceptance.snapshot_for(run, task))
                     task.future.add_done_callback(lambda _future: self._wake())
                     continue
@@ -736,7 +739,8 @@ class Coordinator:
                                     continue
                                 self.scheduler.used['worker'] = self.scheduler.used.get('worker', 0) + 1
                                 task.claims, task.state = {'worker': 1}, 'preparing_inputs'
-                                task.future = self.scheduler.pool.submit(self.runner.prepare_inputs, run, task, inputs, task.bound_parameters)
+                                task.future = self.scheduler.submit('input_preparation', task.claims,
+                                    self.runner.prepare_inputs, run, task, inputs, task.bound_parameters)
                                 task.future.add_done_callback(lambda _future: self._wake())
                                 continue
                             accepted_snapshot = self.acceptance.snapshot_for(run, task, inputs)
@@ -835,7 +839,8 @@ class Coordinator:
                                 consumers={(run.run_id, task.spec.task_id)})
                             task.physical_producer = True
                             self.work.generations[task.physical_id] = generation
-                            task.future = self.scheduler.pool.submit(self.runner.execute, run, task, task.owned_inputs)
+                            task.future = self.scheduler.submit(task.spec.command.action_stage, task.claims,
+                                self.runner.execute, run, task, task.owned_inputs)
                             generation.future = task.future
                             task.future.add_done_callback(lambda _future: self._wake())
                             if key is not None:
@@ -857,6 +862,10 @@ class Coordinator:
             # Only the coordinator owns pool shutdown. No accepted dependency
             # chain loses its executor when close(wait=False) begins draining.
             self.scheduler.pool.shutdown(wait=True)
+            try:
+                self.admission.close()
+            except Exception as error:
+                self._begin_failure(error)
             if self._observer_dispatcher is not None: self._observer_dispatcher.close()
             with self._condition:
                 for key in self.work.completed:
@@ -1142,4 +1151,5 @@ class Coordinator:
             'active_physical_work': self.active_physical_count, 'resource_claims': dict(self.scheduler.used),
             'retained_bytes': self.work.retained_bytes, 'cache_bytes': self.work.cache_bytes,
             'accepted_values': len(self.acceptance.records), 'completed_work': len(self.work.completed),
-            'effects': self.effects.statistics(), 'journal': dict(self.facts.statistics)}
+            'effects': self.effects.statistics(), 'journal': dict(self.facts.statistics),
+            'parallelism': self.scheduler.statistics()}

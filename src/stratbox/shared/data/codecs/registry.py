@@ -107,7 +107,7 @@ def standard_type_registry():
     from stratbox.shared.data.datasets.models import SourceDataset, IntegratedDataset, DerivedDataset, SnapshotRef
     from stratbox.shared.data.dbf import DBFHeaderEvidence, DBFEncodingOverride, DBFPreservationPolicy, DbfEvidence, DBFField, DBFRecord
     from stratbox.shared.data.history.membership import HistoryMembership
-    from stratbox.shared.data.history.models import ValidationCertificate, PublicationRevision, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision
+    from stratbox.shared.data.history.models import ValidationCertificate, PublicationRevision, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision, RevisionDecisions
     from stratbox.shared.data.history.policy import RevisionPolicy
     from stratbox.shared.data.journal import JournalFact, JournalPage, JournalCheckpoint
     from stratbox.shared.data.state_evidence import ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage
@@ -160,7 +160,7 @@ def standard_type_registry():
         SourceDataset, IntegratedDataset, DerivedDataset, SnapshotRef,
         DBFHeaderEvidence, DBFEncodingOverride, DBFPreservationPolicy, DbfEvidence, DBFField, DBFRecord,
         HistoryMembership,
-        ValidationCertificate, PublicationRevision, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision,
+        ValidationCertificate, PublicationRevision, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision, RevisionDecisions,
         RevisionPolicy,
         JournalFact, JournalPage, JournalCheckpoint,
         ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage,

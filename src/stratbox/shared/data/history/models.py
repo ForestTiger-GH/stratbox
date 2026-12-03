@@ -294,3 +294,36 @@ class RevisionDecision:
                 or (self.selected_candidates and self.representative not in self.selected_candidates)
                 or (not self.selected_candidates and self.representative is not None)):
             raise StratboxValueError("history.revision_decision_invalid")
+
+
+@dataclass(frozen=True, slots=True)
+class RevisionDecisions:
+    """One scientific payload containing the complete finite revision ledger.
+
+    Coordinates are bounded by the history policy. Their number does not create
+    execution-graph members or independent acceptance authorities.
+    """
+    __semantic_type_id__ = 'data.revision_decisions'
+    items: tuple[RevisionDecision, ...]
+    limits: HistoryLimits = HistoryLimits()
+
+    def __post_init__(self):
+        if not isinstance(self.limits, HistoryLimits):
+            raise StratboxValueError('history.typed_limits_required')
+        items = tuple(self.items)
+        if len(items) > self.limits.max_coordinates:
+            raise StratboxValueError('history.coordinate_limit')
+        if any(not isinstance(item, RevisionDecision) for item in items):
+            raise StratboxValueError('history.typed_ledger_required')
+        if len({item.coordinate for item in items}) != len(items):
+            raise StratboxValueError('history.revision_decision_invalid')
+        object.__setattr__(self, 'items', items)
+
+    def __len__(self):
+        return len(self.items)
+
+    def __iter__(self):
+        return iter(self.items)
+
+    def __getitem__(self, index):
+        return self.items[index]

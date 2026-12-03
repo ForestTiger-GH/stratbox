@@ -13,6 +13,9 @@ from stratbox.shared.data.publications import PublicationAsset
 from stratbox.shared.data.selection import ObservationQuery
 from stratbox.shared.errors import StratboxValueError
 
+from ._measurements import phase
+from ._parallel import completed, parallelism
+
 
 SOURCE = "rosstat.short_term_indicators"
 PRODUCT = "rosstat.kep2.monthly"
@@ -100,16 +103,22 @@ def _deliver(context, reference, output_filename, include_evidence, include_meta
                    "title": "КРАТКОСРОЧНАЯ СТАТИСТИКА РОССТАТА", "subtitle": "Ежемесячные показатели",
                    "include_evidence": include_evidence, "include_metadata": include_metadata,
                    "include_empty_periods": True}}
-    with box.invoke("command.view.prepare", inputs={"dataset": box.evidence.bind(reference)},
+    with phase(context, 'rendering'), box.invoke("command.view.prepare", inputs={"dataset": box.evidence.bind(reference)},
                     target=PRODUCT, parameters=options) as prepared:
         view = box.evidence.bind(prepared.require().accepted_use("view"))
     outputs = [("xlsx", output_filename)]
     if include_csv:
         outputs.append(("csv", Path(output_filename).with_suffix(".csv").name))
-    for extension, name in outputs:
-        with box.invoke("command.product.render", inputs={"view": view}, target=PRODUCT,
-                        parameters={"format": extension}) as product:
-            context.materialize(product.require().output("product"), name)
+    destination = context.relative(context.workspace / 'retained' / 'products' / 'kep2')
+    jobs = tuple((name, 'operation.product.retain', {
+                  'inputs': {'view': view, 'destination': destination}, 'target': PRODUCT,
+                  'parameters': {'format': extension}}) for extension, name in outputs)
+    retained = {}
+    with phase(context, 'rendering'), completed(box, jobs, window=parallelism(context)) as results:
+        for name, product in results:
+            retained[name] = product.require().output('reference')
+    for _, name in outputs:
+        context.materialize(retained[name], name)
 
 
 def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
@@ -134,13 +143,14 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
     saved = originals[0] if originals else None
     local = None
     if context.mode == "refresh" or path.is_file() and (context.mode != "rebuild" or saved is None):
-        local = _read_original(box, path, issue)
+        with phase(context, 'acquisition'):
+            local = _read_original(box, path, issue)
         saved = next((ref for ref in originals if ref.identity == local.identity), None)
     if local is None and saved is None:
         raise FileNotFoundError(f"Missing KEP2 workbook for {issue}: {path}")
 
     if saved is None:
-        with box.invoke("command.artifact.commit", inputs={"material": local,
+        with phase(context, 'acquisition'), box.invoke("command.artifact.commit", inputs={"material": local,
                 "destination": context.relative(context.workspace / "retained" / "originals" / issue)}) as original:
             saved = original.require().output("reference")
 
@@ -149,7 +159,8 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
         reference, dataset, data_digest = _matching_dataset(box, key, state_results, saved.identity)
     reused = reference is not None
     if reference is None:
-        reference, dataset, data_digest = _extract(context, local or saved, issue)
+        with phase(context, 'extraction'):
+            reference, dataset, data_digest = _extract(context, local or saved, issue)
 
     _record_coverage(context, dataset)
     _deliver(context, reference, output_filename, include_evidence, include_metadata, include_csv)

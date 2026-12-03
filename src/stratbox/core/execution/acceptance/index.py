@@ -174,7 +174,9 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
         while isinstance(reference, ValueRef):
             key = (reference.task_id, reference.port, reference.path)
             if key in seen or len(seen) >= 100000:
-                raise ExecutionFailure('value.input_metadata_limit')
+                raise ExecutionFailure('value.input_metadata_limit', context={
+                    'dimension': 'reference_chain', 'current': len(seen) + 1,
+                    'limit': 100000, 'subject': 'accepted_reference_chain'})
             seen.add(key)
             producer = run.tasks.get(reference.task_id)
             if producer is None:

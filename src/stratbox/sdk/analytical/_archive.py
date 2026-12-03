@@ -7,6 +7,8 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.expectations import ExpectationSet, MemberKey
 from stratbox.shared.data.materials.carriers import Material
 
+from ._measurements import phase
+
 
 def json_material(value, name):
     body = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n'
@@ -28,7 +30,7 @@ def archive(context, members, *, scope, expected_names, compression='deflated', 
         MemberKey('archive_member', scope, (('name', name),)) for name in expected_names
     ), closed=True)
     destination = context.relative(context.workspace / 'retained' / 'archives')
-    with context.box.invoke('scenario.archive.originals', inputs={
+    with phase(context, 'rendering'), context.box.invoke('scenario.archive.originals', inputs={
         'members': tuple({'name': name, 'material': value} for name, value in members.items()),
         'expected': expected,
         'destination': destination,

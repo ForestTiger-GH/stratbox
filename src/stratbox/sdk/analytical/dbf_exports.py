@@ -1,7 +1,6 @@
 """Physical exports of Bank of Russia form publications for Tabularium."""
 from collections import defaultdict
 from collections.abc import Mapping
-from contextlib import ExitStack, suppress
 from dataclasses import dataclass, field
 from datetime import date
 from itertools import islice, product
@@ -23,6 +22,10 @@ from stratbox.shared.errors.failures import error_code
 
 from ._publication_index import observed_publications
 from ._retained import _available, retained_materials
+from ._parallel import completed, parallelism
+from ._measurements import phase
+from ._dbf_plan import RETAIN_MEMBERS
+from ._file_originals import RETAIN_FILE, retained_material
 
 
 _FEED = FeedTarget('cbr.reporting_forms.publications')
@@ -54,23 +57,6 @@ def _batches(items, count):
     stream = iter(items)
     while batch := tuple(islice(stream, count)):
         yield batch
-
-
-def _close_run(handle):
-    if not handle.done():
-        handle.cancel()
-    with suppress(Exception):
-        handle.result().close()
-
-
-def _submit(box, scope, jobs):
-    handles = []
-    for key, action, kwargs in jobs:
-        handle = box.submit(action, **kwargs)
-        scope.callback(_close_run, handle)
-        handles.append((key, handle))
-    for key, handle in handles:
-        yield key, handle.result()
 
 
 def _discover_local(context, directory):
@@ -112,8 +98,9 @@ def _source_key(asset):
 def _new_receive(context, asset, retained):
     local = asset.metadata['discovery'] == 'caller_local'
     if local:
-        return ('operation.material.acquire_file', {'target': _FEED, 'inputs': {'locator': asset},
-                                                   'parameters': {'placement': 'staged'}})
+        destination = context.workspace / 'retained' / 'dbf' / 'supplied_originals'
+        return (RETAIN_FILE.id, {'target': _FEED, 'inputs': {'locator': asset,
+                'destination': context.relative(destination)}})
     destination = context.workspace / 'retained' / 'dbf' / 'originals' / fingerprint(_source_key(asset))
     inputs = {'locator': asset, 'destination': context.relative(destination)}
     if retained is not None and retained.baseline is not None:
@@ -171,6 +158,7 @@ class _FormExport:
         result.require()
         self.material = result.output('material')
         if self.local:
+            self.material, self.reference = retained_material(result)
             if not self.material.assessment.complete:
                 raise RuntimeError('Local source attribution is incomplete.')
         else:
@@ -217,8 +205,9 @@ class _FormExport:
             'receipt_ids': [csv_ref.effect_id, evidence_ref.effect_id], **summary})
 
 
-def _receive_batch(context, forms, retained, scope):
+def _receive_all(context, forms, retained, window):
     jobs = []
+    snapshot = context.box.overlay(RETAIN_FILE) if any(form.local for form in forms) else None
     for form in forms:
         cached = retained.get(_source_key(form.asset))
         if not form.local and context.mode in {'offline', 'rebuild'}:
@@ -231,45 +220,74 @@ def _receive_batch(context, forms, retained, scope):
                 form.evidence = cached.baseline.evidence if cached.baseline is not None else None
             continue
         action, kwargs = _new_receive(context, form.asset, cached)
+        if form.local:
+            kwargs['snapshot'] = snapshot
         jobs.append((form, action, kwargs))
-    for form, result in _submit(context.box, scope, jobs):
-        try:
-            form.receive(result)
-        except Exception as error:
-            form.material = None
-            form.failure(error, result=result)
-            if (form.asset.metadata['discovery'] == 'explicit_locator'
-                    and any(item.code == 'http.not_found' for item in result.diagnostics)):
-                form.status = 'missing'
+    with completed(context.box, jobs, window=window) as results:
+        for form, result in results:
+            try:
+                form.receive(result)
+            except Exception as error:
+                form.material = None
+                form.failure(error, result=result)
+                if (form.asset.metadata['discovery'] == 'explicit_locator'
+                        and any(item.code == 'http.not_found' for item in result.diagnostics)):
+                    form.status = 'missing'
     for form in forms:
         if form.material is not None:
             form.source()
 
 
-def _unpack_batch(box, forms, scope, max_bytes):
-    located = {}
-    jobs = []
+def _unpack_all(context, forms, window, max_bytes, max_members):
+    located, jobs = {}, []
+    member_count = member_bytes = 0
+    snapshot = context.box.overlay(RETAIN_MEMBERS)
+
+    def account(members):
+        nonlocal member_count, member_bytes
+        member_count += len(members)
+        member_bytes += sum(member.identity.size for member in members)
+        if member_count > max_members:
+            raise ValueError('The selected DBF member count exceeds max_dbf_members.')
+        if member_bytes > max_bytes:
+            raise ValueError('The selected unpacked DBF bytes exceed max_archive_bytes.')
+
     for form in forms:
         if form.material is None:
             continue
         if form.asset.format == 'dbf':
             located[form.asset.issue_id, form.asset.asset_id] = (form.material,)
+            account((form.material,))
         else:
-            jobs.append((form, 'command.archive.unpack', {'inputs': {'material': form.material, 'selection': _DBF_MEMBERS},
-                            'parameters': {'placement': 'staged', 'max_packed_bytes': form.material.identity.size,
-                                           'max_unpacked_bytes': max_bytes}}))
-    for form, result in _submit(box, scope, jobs):
-        try:
-            result.require()
-            inventory = result.output('inventory')
-            if inventory.format != form.asset.format or not result.output('assessment').complete:
-                raise RuntimeError('The unpacked archive format or verified member set differs from the submission.')
-            located[form.asset.issue_id, form.asset.asset_id] = tuple(result.output('members'))
-            form.manifest['excluded_archive_members'] = [item.name for item in inventory.members
-                if item.disposition == 'excluded']
-        except Exception as error:
-            form.failure(error, result=result)
-    return located
+            destination = context.workspace / 'retained' / 'dbf' / 'members' / fingerprint(_source_key(form.asset))
+            jobs.append((form, RETAIN_MEMBERS.id, {'snapshot': snapshot,
+                'inputs': {'material': form.material, 'selection': _DBF_MEMBERS,
+                           'destination': context.relative(destination)},
+                'parameters': {'window': window, 'max_packed_bytes': form.material.identity.size,
+                               'max_unpacked_bytes': max_bytes}}))
+    with completed(context.box, jobs, window=window) as results:
+        for form, result in results:
+            try:
+                if 'members' not in result.outputs:
+                    result.require()
+                inventory = result.output('inventory')
+                if inventory.format != form.asset.format or not result.output('assessment').complete:
+                    raise RuntimeError('The unpacked archive format or verified member set differs from the submission.')
+                members = tuple(result.output('members'))
+                selected = tuple(item for item in inventory.members if item.disposition == 'verified')
+                for outcome in result.output('outcomes'):
+                    if outcome.outcome != 'succeeded':
+                        form.manifest['failures'].append({'code': 'dbf.member_retention_failed',
+                            'source_dbf': selected[outcome.ordinal].name, 'outcome': outcome.outcome,
+                            'diagnostic_refs': list(outcome.diagnostic_refs)})
+                form.manifest['excluded_archive_members'] = [item.name for item in inventory.members
+                    if item.disposition == 'excluded']
+            except Exception as error:
+                form.failure(error, result=result)
+                continue
+            account(selected)
+            located[form.asset.issue_id, form.asset.asset_id] = members
+    return located, member_count
 
 
 def _accepted_exports(context, assets):
@@ -354,15 +372,7 @@ def _export_jobs(context, forms, located, policy, previous):
                 'policy': member_policy, 'destination': context.relative(destination)}, 'parameters': {'placement': 'staged'}})
 
 
-def _retain_original(context, form):
-    if form.reference is None:
-        destination = context.workspace / 'retained' / 'dbf' / 'supplied_originals'
-        with context.box.invoke('command.artifact.commit', inputs={'material': form.material,
-                            'destination': context.relative(destination)}) as result:
-            result.require()
-            if result.output('receipt').status != 'confirmed':
-                raise RuntimeError('Original retention has no confirmed receipt.')
-            form.reference = result.output('reference')
+def _retain_original(form):
     form.exported['_original/' + _source_filename(form.asset)] = form.reference
 
 
@@ -370,16 +380,17 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         form_codes=None, probe_missing_selected_forms=False, format_preference=_FORMATS,
         series_dir_name='regulatory-reporting', include_year_dir=True, default_text_encoding='cp866',
         encoding_overrides=None, strict=True, keep_source_archives=False, zip_compression='deflated',
-        originals_dir=None, max_parallel=4, max_publications=5000, max_dbf_members=20000,
+        originals_dir=None, max_parallel=None, max_publications=5000, max_dbf_members=20000,
         max_archive_bytes=16 * 1024**3):
     """Export selected forms by issue date and preserve physical DBF order and values."""
     if not re.fullmatch(r'[A-Za-z0-9_-]+', series_dir_name):
         raise ValueError('The series directory must be a single safe path segment.')
+    max_parallel = parallelism(context, max_parallel)
     if any(type(value) is not int or value < 1 for value in (max_parallel, max_publications, max_dbf_members,
                                                             max_archive_bytes)):
         raise ValueError('Parallelism and capacity limits must be positive integers.')
-    if max_parallel > 16 or max_publications > 10_000 or max_dbf_members > 100_000:
-        raise ValueError('Maximum capacities are 16 concurrent runs, 10,000 publications and 100,000 DBF members.')
+    if max_publications > 10_000 or max_dbf_members > 100_000:
+        raise ValueError('Maximum capacities are 10,000 publications and 100,000 DBF members.')
     if zip_compression not in {'deflated', 'stored'}:
         raise ValueError('ZIP compression must be deflated or stored.')
     formats = tuple(dict.fromkeys(format_preference))
@@ -400,79 +411,80 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     policy = DBFPreservationPolicy(encoding=default_text_encoding, encoding_basis='caller', include_deleted=True,
         overrides=tuple(DBFEncodingOverride(_FEED.id, _day(issue).isoformat(), member, encoding, 'caller', _asset_id(code))
             for (code, issue, member), encoding in (encoding_overrides or {}).items()))
-    supplied = _discover_local(context, originals_dir) if originals_dir is not None else None
-    selection, report, listing = observed_publications(context, _FEED, query, listing=supplied)
-    exact_ids = frozenset(day.isoformat() for day in exact)
-    selected = [asset for asset in selection.entries if not exact_ids or asset.issue_id in exact_ids]
-    ambiguous = {publication_key(asset): f'{asset.issue_id}/{asset.asset_id}' for asset in listing.entries
-        if publication_key(asset) in report.ambiguous and (not exact_ids or asset.issue_id in exact_ids)}
-    for coordinate in sorted(ambiguous.values()):
-        context.record(coordinate, status='failed', detail={'code': 'dbf.ambiguous_publication'})
-    if ambiguous and (strict or probe_missing_selected_forms):
-        raise RuntimeError('The publication index contains ambiguous archive coordinates.')
-    if probe_missing_selected_forms and originals_dir is None:
-        today = date.today()
-        dates = sorted(exact_ids) if exact_ids else _months(first, min(last or today, today))
-        selected.extend(_probe(context, selected, forms, dates, formats[0], max_publications))
-    selected.sort(key=lambda asset: (asset.issue_id, asset.asset_id))
-    missing_dates = sorted(exact_ids - {asset.issue_id for asset in selected})
-    for day in missing_dates:
-        context.record(day, status='missing', detail={'code': 'dbf.requested_date_not_observed'})
-    unobserved_forms = sorted(set(forms) - {asset.asset_id for asset in selected})
-    for asset_id in unobserved_forms:
-        context.record(asset_id, status='missing', detail={'code': 'dbf.requested_form_not_observed'})
-    if not selected:
-        raise RuntimeError('No regulatory form publications match the requested scope.')
-    if len(selected) > max_publications:
-        raise ValueError('The selected publication count exceeds max_publications.')
-    retained = retained_materials(context.box, tuple(map(_source_key, selected))) \
-        if context.mode != 'refresh' and originals_dir is None else {}
-    previous = _accepted_exports(context, selected) if originals_dir is None else {}
+    with phase(context, 'discovery'):
+        supplied = _discover_local(context, originals_dir) if originals_dir is not None else None
+        selection, report, listing = observed_publications(context, _FEED, query, listing=supplied)
+        exact_ids = frozenset(day.isoformat() for day in exact)
+        selected = [asset for asset in selection.entries if not exact_ids or asset.issue_id in exact_ids]
+        ambiguous = {publication_key(asset): f'{asset.issue_id}/{asset.asset_id}' for asset in listing.entries
+            if publication_key(asset) in report.ambiguous and (not exact_ids or asset.issue_id in exact_ids)}
+        for coordinate in sorted(ambiguous.values()):
+            context.record(coordinate, status='failed', detail={'code': 'dbf.ambiguous_publication'})
+        if ambiguous and (strict or probe_missing_selected_forms):
+            raise RuntimeError('The publication index contains ambiguous archive coordinates.')
+        if probe_missing_selected_forms and originals_dir is None:
+            today = date.today()
+            dates = sorted(exact_ids) if exact_ids else _months(first, min(last or today, today))
+            selected.extend(_probe(context, selected, forms, dates, formats[0], max_publications))
+        selected.sort(key=lambda asset: (asset.issue_id, asset.asset_id))
+        missing_dates = sorted(exact_ids - {asset.issue_id for asset in selected})
+        for day in missing_dates:
+            context.record(day, status='missing', detail={'code': 'dbf.requested_date_not_observed'})
+        unobserved_forms = sorted(set(forms) - {asset.asset_id for asset in selected})
+        for asset_id in unobserved_forms:
+            context.record(asset_id, status='missing', detail={'code': 'dbf.requested_form_not_observed'})
+        if not selected:
+            raise RuntimeError('No regulatory form publications match the requested scope.')
+        if len(selected) > max_publications:
+            raise ValueError('The selected publication count exceeds max_publications.')
+        retained = retained_materials(context.box, tuple(map(_source_key, selected))) \
+            if context.mode != 'refresh' and originals_dir is None else {}
+        previous = _accepted_exports(context, selected) if originals_dir is None else {}
     root = PurePosixPath(series_dir_name)
     members = {}
     date_manifests = defaultdict(list)
     exported_dates = set()
     successful = failed = missing = dbf_members = reused_dbfs = 0
-    for batch in _batches(selected, max_parallel):
-        exports = tuple(_FormExport(asset) for asset in batch)
-        with ExitStack() as acquired:
-            _receive_batch(context, exports, retained, acquired)
-            located = _unpack_batch(context.box, exports, acquired, max_archive_bytes)
-            dbf_members += sum(map(len, located.values()))
-            if dbf_members > max_dbf_members:
-                raise ValueError('The selected DBF member count exceeds max_dbf_members.')
-            for work in _batches(_export_jobs(context, exports, located, policy, previous), max_parallel):
-                with ExitStack() as decoded:
-                    for (form, name, csv_name), result in _submit(context.box, decoded, work):
-                        try:
-                            form.retain_export(result, name, csv_name)
-                        except Exception as error:
-                            form.failure(error, result=result, member=name)
-            for form in exports:
-                day, asset_id = form.asset.issue_id, form.asset.asset_id
-                date_root = root / day[:4] / day if include_year_dir else root / day
-                form_root = date_root / asset_id
-                if keep_source_archives and form.material is not None:
-                    try:
-                        _retain_original(context, form)
-                    except Exception as error:
-                        form.failure(error)
-                if form.manifest['files']:
-                    exported_dates.add(day)
-                if not form.manifest['failures'] and form.manifest['files']:
-                    form.status = 'processed'
-                status = form.status
-                form.manifest['status'] = 'partial' if status == 'failed' and form.manifest['files'] else status
-                date_manifests[date_root].append(form.manifest)
-                members.update({(form_root / path).as_posix(): ref for path, ref in form.exported.items()})
-                members[(form_root / '_manifest.json').as_posix()] = _manifest(form.manifest)
-                context.record(f'{day}/{asset_id}', status=status, detail=form.manifest)
-                successful += status == 'processed'
-                failed += status == 'failed'
-                missing += status == 'missing'
-                reused_dbfs += form.reused_members
-        if strict and failed:
-            raise RuntimeError('A selected form publication failed physical export. See the run diagnostics.')
+    selected_exports = tuple(_FormExport(asset) for asset in selected)
+    with phase(context, 'acquisition'):
+        _receive_all(context, selected_exports, retained, max_parallel)
+    with phase(context, 'extraction'):
+        located, dbf_members = _unpack_all(context, selected_exports, max_parallel,
+                                         max_archive_bytes, max_dbf_members)
+    with phase(context, 'rendering'):
+        jobs = _export_jobs(context, selected_exports, located, policy, previous)
+        with completed(context.box, jobs, window=max_parallel, max_jobs=max_dbf_members) as results:
+            for (form, name, csv_name), result in results:
+                try:
+                    form.retain_export(result, name, csv_name)
+                except Exception as error:
+                    form.failure(error, result=result, member=name)
+    for form in selected_exports:
+        day, asset_id = form.asset.issue_id, form.asset.asset_id
+        date_root = root / day[:4] / day if include_year_dir else root / day
+        form_root = date_root / asset_id
+        if keep_source_archives and form.material is not None:
+            try:
+                _retain_original(form)
+            except Exception as error:
+                form.failure(error)
+        form.manifest['files'].sort(key=lambda entry: entry['source_dbf'])
+        if form.manifest['files']:
+            exported_dates.add(day)
+        if not form.manifest['failures'] and form.manifest['files']:
+            form.status = 'processed'
+        status = form.status
+        form.manifest['status'] = 'partial' if status == 'failed' and form.manifest['files'] else status
+        date_manifests[date_root].append(form.manifest)
+        members.update({(form_root / path).as_posix(): ref for path, ref in form.exported.items()})
+        members[(form_root / '_manifest.json').as_posix()] = _manifest(form.manifest)
+        context.record(f'{day}/{asset_id}', status=status, detail=form.manifest)
+        successful += status == 'processed'
+        failed += status == 'failed'
+        missing += status == 'missing'
+        reused_dbfs += form.reused_members
+    if strict and failed:
+        raise RuntimeError('A selected form publication failed physical export. See the run diagnostics.')
     if not exported_dates:
         raise RuntimeError('No DBF table was exported. See the run diagnostics.')
     for directory, entries in sorted(date_manifests.items()):

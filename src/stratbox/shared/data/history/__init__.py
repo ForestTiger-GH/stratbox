@@ -1,5 +1,5 @@
 """Qualified history models and transformations."""
-from stratbox.shared.data.history.models import dataset_content_identity, history_value_identity, ValidationCertificate, PublicationRevision, RevisionChronology, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision
+from stratbox.shared.data.history.models import dataset_content_identity, history_value_identity, ValidationCertificate, PublicationRevision, RevisionChronology, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision, RevisionDecisions
 from stratbox.shared.data.history.membership import HistoryMembership
 from stratbox.shared.data.history.policy import RevisionPolicy, RevisionRule, revision_policy
 from stratbox.shared.data.history.ledger import stable_semantics, history_grain, member_for, history_members, history_certificates, history_certificate_dependencies, history_view_labels, history_for, bind_publication_revision

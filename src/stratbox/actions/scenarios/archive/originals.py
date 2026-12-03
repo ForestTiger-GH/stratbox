@@ -1,4 +1,5 @@
 """Preserve originals independently of scientific layout competence."""
+from stratbox.shared.execution import DEFAULT_PARALLELISM
 from dataclasses import replace
 
 from stratbox.actions.commands._contracts import P
@@ -30,7 +31,7 @@ DEFINITION = ScenarioDefinition(
           if name != 'delivery_receipt'}, required_completions=('archive',)),
     recipe=MethodRef('stratbox.actions.scenarios.archive.recipe:originals'),
     possible_calls=frozenset({RETAIN.id, ACQUIRE.id, 'operation.source.check'}),
-    recipe_bounds={'graph_nodes': 8, 'map_items': 10000, 'map_window': 4},
+    recipe_bounds={'graph_nodes': 8, 'map_items': 10000, 'map_window': DEFAULT_PARALLELISM},
     parameters={**RETAIN.parameters, **parameter_contracts(('window', 'max_items', 'completion'))},
     summary='Acquire selected originals and retain a bounded archive against an independent inventory.',
     description='Preserve exact selected bytes, report independent member coverage and confirmed retention; '

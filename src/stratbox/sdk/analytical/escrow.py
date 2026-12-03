@@ -38,7 +38,7 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         source_inputs=source_inputs)
     regions = tuple(custom_regions) if regions_mode == 'custom' else ()
     geographic_issue = max(requested, default=None) if regions_mode == 'latest' else None
-    references, originals, source_report = [], {}, []
+    references, originals, source_report = {}, {}, []
     for item in found:
         publication = issue_summary(item)
         observed_indicators = {row['metric'] for row in item.dataset.rows}
@@ -52,8 +52,10 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
             else:
                 originals[f'sources/{item.issue}/{item.filename or "escrow.xlsx"}'] = item.original
         context.record(item.issue, status='processed')
-        references.append(item.accepted)
+        references[item.issue] = item.accepted
         source_report.append(publication)
+
+    source_report.sort(key=lambda item: item['issue'])
 
     details = {'requested_issues': requested, 'coverage_scope': scope, 'regions_mode': regions_mode,
         'regions': regions, 'geography_issue': geographic_issue, 'sources': source_report}
@@ -71,7 +73,8 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         return details
 
     try:
-        history, ref = resolved_history(context, SOURCE, tuple(references), requested, revision_policy)
+        history, ref = resolved_history(context, SOURCE,
+            tuple(references[issue] for issue in sorted(references)), requested, revision_policy)
         book = product_reference(context, PRODUCT, ref,
             {'regions': regions, 'require_complete_history': not allow_partial})
         name = f'{output_basename}.xlsx'

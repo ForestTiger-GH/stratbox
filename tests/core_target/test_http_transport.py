@@ -46,6 +46,10 @@ def install_responses(monkeypatch, *responses):
     calls = []
 
     class Session:
+        def mount(self, prefix, adapter):
+            assert prefix == 'https://'
+            adapter.close()
+
         def __enter__(self):
             return self
 

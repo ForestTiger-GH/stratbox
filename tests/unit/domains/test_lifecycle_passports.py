@@ -53,6 +53,16 @@ def test_all_domain_records_and_every_binding_have_explicit_lifecycle_dispositio
 
 
 def test_source_calendar_and_revision_competence_cannot_be_inferred_from_frequency():
+    from stratbox.domains.cbr.common.lifecycle import FORMS_ARCHIVE
+
+    reviewed_cadences = {
+        'cbr.reporting_forms.f101': ('month',),
+        'cbr.reporting_forms.f102': ('quarter', 'month'),
+        'cbr.reporting_forms.f123': ('month',),
+        'cbr.reporting_forms.f135': ('month',),
+        'cbr.reporting_forms.f802': ('quarter',),
+        'cbr.reporting_forms.f805': ('quarter',),
+    }
     catalog = load_domains()
     for domain in catalog.domains.values():
         for record in (*domain.series.values(), *domain.common.get('publications', {}).values()):
@@ -60,7 +70,15 @@ def test_source_calendar_and_revision_competence_cannot_be_inferred_from_frequen
             assert lifecycle.calendar.source_id == record.id
             assert lifecycle.revision.source_id == record.id
             assert lifecycle.revision.ordering == 'unknown'
-            if record.id != 'cbr.reporting_forms.f102':
+            if record.id in reviewed_cadences:
+                calendar = lifecycle.calendar
+                assert calendar.status == 'partial_scope'
+                assert tuple(segment.cadence for segment in calendar.segments) == reviewed_cadences[record.id]
+                assert calendar.evidence_ref == FORMS_ARCHIVE
+                assert all(segment.evidence_ref == FORMS_ARCHIVE
+                    and segment.due_after_days is None for segment in calendar.segments)
+                assert lifecycle.expected_scope == 'observed_only'
+            else:
                 assert lifecycle.calendar.status == 'observed_only'
                 assert lifecycle.calendar.segments == ()
             assert record.descriptor.calendar_rule_ref == lifecycle.calendar.identity

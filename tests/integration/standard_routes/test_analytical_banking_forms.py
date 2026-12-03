@@ -1,10 +1,12 @@
 """Public form run using individual calendars and namespaced selections."""
 from datetime import date, datetime, timezone
+from threading import Barrier
 
 from openpyxl import load_workbook
 
 from stratbox.sdk import StrategyBox
-from stratbox.sdk.analytical import AnalyticalWorkspace
+from stratbox.sdk.analytical import AnalyticalWorkspace, banking_forms
+from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.unit.macrobanks.cbr_forms.support import character_dbf
 
 
@@ -119,3 +121,56 @@ def test_feed_rebuild_restores_exact_qualified_archive_after_304(tmp_path):
     assert replay.manifest['outcome'] == {'execution': 'succeeded', 'coverage': 'complete'}, replay.manifest
     assert replay.manifest['metrics']['forms']['135']['issues'][issue]['cache_hit'] is False
     assert len(replay.files()) == 1
+
+
+def test_selected_forms_share_acquisition_before_any_form_is_extracted(tmp_path, monkeypatch):
+    from stratbox.domains.cbr.methods.rendering import products
+
+    issue = '2026-10-01'
+    root = 'https://www.cbr.ru/vfs/credit/forms/'
+    first, second = root + '135-20261001.dbf', root + '802-20261001.dbf'
+    resources = {
+        first: (character_dbf(('REGN', 'C1_3', 'C2_3'), (('2000', 'H1.0', '10'),)),
+                'application/octet-stream'),
+        second: (character_dbf(('REGN_GKO', 'STR', 'VSEGO'), (('2000', '1', '123456789'),)),
+                 'application/octet-stream'),
+    }
+
+    class ConcurrentFormsHTTP(ResourceHTTP):
+        def __init__(self):
+            super().__init__(resources)
+            self.arrived = Barrier(2, timeout=20)
+
+        def exchange(self, request, **_):
+            assert request.url.endswith('/otchetnost-kreditnykh-organizaciy/')
+            body = f'<a href="{first}">135</a><a href="{second}">802</a>'.encode()
+            return self._response(request, body, 'text/html')
+
+        def exchange_into(self, request, sink, **options):
+            self.arrived.wait()
+            return super().exchange_into(request, sink, **options)
+
+    provider = ConcurrentFormsHTTP()
+    process = banking_forms._process_forms
+    render = products.render
+    rendering = Barrier(2, timeout=20)
+
+    def render_together(inputs, settings, context):
+        rendering.wait()
+        return render(inputs, settings, context)
+
+    def verify_complete_acquisition(context, *arguments):
+        assert set(provider.requests) == {first, second}
+        return process(context, *arguments)
+
+    monkeypatch.setattr(banking_forms, '_process_forms', verify_complete_acquisition)
+    monkeypatch.setattr(products, 'render', render_together)
+    workspace = AnalyticalWorkspace(tmp_path / 'profile', output_root=tmp_path / 'outputs',
+                                    providers={'http': provider}, parallelism=2)
+    result = workspace.run('banking_forms', form_codes=('135', '802'), date_from=issue, date_to=issue,
+        banks=(('2000', 'Selected bank'),), banking_groups=(('2000', 'Selected group'),),
+        format_preference=('dbf',), zip_output=False)
+    assert result.outcome == 'succeeded', result.manifest
+    assert len(result.files()) == 2
+    assert all(value['status'] == 'complete_requested_scope'
+               for value in result.manifest['metrics']['forms'].values())

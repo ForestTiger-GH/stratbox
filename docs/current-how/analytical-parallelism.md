@@ -1,0 +1,189 @@
+# Analytical execution with a shared parallelism profile
+
+## 1. Configure one execution profile
+
+Stratbox 0.35 uses `DEFAULT_PARALLELISM = 20` for the standard execution
+profile. The installed analytical SDK and the generated Colab clients use that
+profile throughout a finite task:
+
+```python
+from stratbox.sdk.analytical import AnalyticalWorkspace
+
+workspace = AnalyticalWorkspace(
+    ".stratbox", output_root="exports", parallelism=20,
+)
+result = workspace.run("escrow_history", date_from="2025-01-01")
+print(result.manifest["parallelism"])
+```
+
+`parallelism` must be a positive integer. Omitting it preserves an explicitly
+supplied `ExecutionSettings`; otherwise the default is 20. A supplied value
+uses `settings.with_parallelism(value)`, retaining byte, queue, staging and
+work budgets and custom resource capacities while updating the standard
+concurrency resources.
+
+| Setting | Default | Scope |
+| --- | ---: | --- |
+| Executor workers | 20 | Physical command, input preparation and acceptance workers |
+| Active runs | 20 | Concurrently admitted execution graphs |
+| Standard resource capacities | 20 each | Worker, network, parse, CPU, solver, render, storage I/O/read/write, converter and notification |
+| Default HTTP origin limit | 20 | Admitted HTTPS hops per origin, including body consumption |
+| Default HTTPS adapter pool | 20 | Connections retained per origin; blocking bounded pool |
+| Default Map window and authored recipe bounds | 20 | Independent finite map entries |
+| Analytical admission window | 20 | Heterogeneous requests over the existing SDK service |
+
+The default HTTP provider derives its limit from the actual configured
+`network` capacity. A caller-supplied transport keeps its own configuration and
+lifetime. The service closes only the default transport it created itself.
+
+Twenty is a capacity. A task with one workbook, a dependency on an unfinished
+calculation, a narrower explicit resource allowance, or a smaller finite input
+set can have fewer active workers. The output manifest reports both configured
+and observed values.
+
+## 2. Acquire originals before scientific processing
+
+Analytical routes first establish their finite obligations. Source acquisition
+then fills a bounded admission window and replaces completed work as slots
+become available. Heterogeneous targets keep their ordinary prepared plans,
+acceptance authority, diagnostics, cancellation and effect receipts.
+
+The SDK adapter owns no worker pool or retry engine. `RunHandle.wait_any()`
+waits in the caller thread for a completed run. Results are consumed and closed
+promptly; early iterator exit cancels and drains admitted work. Persistent
+references carry originals and scientific evidence between phases.
+
+| Task | Acquisition boundary and subsequent work |
+| --- | --- |
+| `cbr_originals` | Receive all selected originals before composing the final archive; names and coverage retain the original requested order |
+| `escrow_history` | Receive all selected issues, extract independent issues, then resolve one history and render the ten-measure workbook |
+| `industry_apk` | Receive debt and issuance in one shared acquisition phase, preserving separate issue inventories and scientific targets |
+| `dbf_csv` | Receive selected form/date originals before unpacking and CSV conversion; retain exact members before releasing staged archive results |
+| `banking_forms` | Receive originals for all requested forms in one phase, then extract issues and calculate models with bounded independent work |
+| `frank_rg` | Retain selected report versions concurrently before archive construction and any explicitly confirmed maintenance transition |
+| `kep2` | Retain the single original, reuse or extract accepted observations, then independently encode requested representations |
+
+Local history paths in `original_inputs`, including nested industry-family
+maps, are mounted as explicit file inputs. They are read through staged
+acquisition and retained before the acquisition result closes. Keeping the
+complete original inventory therefore keeps durable references, rather than a
+Python byte string for every workbook.
+
+Dependency barriers remain where they express the task: all original requests
+finish before heavy processing; history resolution requires its selected
+accepted issues; the final ZIP requires its members. A single scientific
+workbook is still produced by its ordinary rendering Action.
+
+Banking archive-format alternatives form finite conditional recovery rounds.
+A subsequent format is tried after the preceding format returns HTTP 404;
+work within each round refills continuously. The next recovery round starts
+after the previous round settles. Archive packing and retention share one
+ordinary plan, so final delivery can proceed after that plan releases its
+result, including configurations allowing only one open result.
+
+## 3. Preserve bounded scientific payloads
+
+Revision resolution returns a typed immutable `RevisionDecisions` collection.
+It carries the complete per-coordinate ledger as one scientific payload,
+with canonical serialization and replay. `HistoryLimits.max_coordinates`
+bounds the collection; owned-value and working-byte budgets account for its
+body.
+
+The motivating regression contains 58 accepted issues with 175 coordinates
+per issue, giving 10,150 revision decisions. A bare tuple incorrectly exposed
+those decisions as execution metadata and crossed the 10,000-node metadata
+limit. The scientific carrier fixes that boundary while keeping metadata
+limits intact. Error occurrences for actual metadata overflow include the
+dimension, observed count, limit and bounded structural location.
+
+`RevisionDecisions` is iterable and supports length and indexing. Its public
+contract is a scientific value, including its finite policy limits. It is not
+an independently expandable execution graph.
+
+## 4. Read the manifest measurements
+
+Analytical manifests use `schema_version = 2` and include the following
+measurements, including failed task outcomes when the profile remains usable:
+
+| Field | Meaning |
+| --- | --- |
+| `request.parallelism` | Requested workspace worker profile |
+| `parallelism.configured_workers` / `configured_active_runs` | Worker and graph capacities |
+| `parallelism.configured_resources` | Actual standard and custom resource capacities |
+| `parallelism.configured_http_per_origin` | Transport's reported origin capacity, or null |
+| `parallelism.peak_active_workers` | Maximum physically executing worker claims |
+| `parallelism.peak_resource_claims` | Resources held by physically executing work; distinct from transport counters |
+| `parallelism.peak_active_downloads` | Maximum admitted HTTP hops measured by the transport, including response consumption |
+| `parallelism.peak_streaming_downloads` | Maximum admitted streaming receives |
+| `parallelism.peak_download_sink_writes` | Maximum simultaneous `sink.write` calls; this does not assert disk flush completion |
+| `parallelism.http_measurement` | `transport_counters`, `unavailable`, `invalid`, or `error` |
+| `parallelism.http_measurement_scope` | `transport_lifetime` when counters are available |
+| `timing.*_seconds` | Wall-clock intervals for discovery, acquisition, extraction, calculation, rendering, delivery, reporting and state update |
+| `timing.worker_time` | Summed physical worker occupation by action phase, input preparation and acceptance preparation |
+| `resources.values` | Current and peak resident/working/combined bytes owned by the execution value store |
+| `resources.process_memory_before` / `process_memory_after` | Available process-lifetime RSS high-water marks and their measurement method |
+
+The profile creates a new scheduler per analytical run. A supplied HTTP
+provider may survive several runs, so its lifetime peak can include earlier
+requests. Missing transport instrumentation yields null measurements.
+Malformed or failing optional provider instrumentation leaves the analytical
+outcome report available.
+
+Phase timers measure the union of same-phase intervals, including nested
+calls. Different phases can overlap; for example, output delivery can occur
+inside a rendering interval. Their values must not be added as if they were
+disjoint. Worker occupation is a sum across workers and can exceed total
+elapsed time. Acceptance worker time covers preparation; coordinator commit
+work remains part of task elapsed time.
+
+Owned-value peaks cover the execution value store. Process RSS has a wider
+scope, including interpreter and parser allocations, and can predate the run.
+An unavailable platform counter is null. No process-lifetime value is labeled
+as a peak isolated to this run.
+
+## 5. Keep byte budgets independent of concurrency
+
+Uniform parallelism changes concurrency capacities. It preserves the separate
+limits governing scientific values, staged files, input size, work, open runs
+and persistence. The default analytical workspace allows 2 GiB of retained
+owned values; the generic execution default is 256 MiB. Staging retains its
+16 GiB, 10,000-object and 64-reader defaults.
+
+Durable unknown effects reserve room for terminal evidence before external
+work. The persistent profile's default hot effect allowance is 640 MiB,
+providing room for twenty 16 MiB reservations and settled evidence under its
+admission watermarks. The analytical workspace scales this default with an
+explicit parallelism value. Reservation is logical: filesystem bytes are
+allocated when evidence is written, rather than reserved as an in-memory
+buffer. Explicit effect limits remain authoritative, including smaller limits.
+
+These are resource protections. A workload reaching a byte or scientific
+limit remains a bounded failure with diagnostics; changing its worker count
+does not authorize an unlimited workload.
+
+## 6. Build and verify the Colab clients
+
+The repository includes one reproducible builder for all seven notebooks:
+
+```sh
+python scripts/build_analytical_notebooks.py \
+  --revision COMPLETE_40_CHARACTER_COMMIT \
+  --output /tmp/stratbox-notebooks \
+  --archive /tmp/Stratbox_Colab.zip
+```
+
+Each notebook has `MAX_PARALLEL = 20`, passes it to `AnalyticalWorkspace`,
+installs an exact public source commit and displays both capacity and observed
+measurements. It also exposes `LOCAL_WHEEL` for a deliberately selected local
+distribution. Generated notebooks contain no executed output. The archive is
+deterministic for an identical revision and builder.
+
+Local concurrency qualification is exercised by
+`tests/core_target/test_parallelism_profile.py`,
+`tests/core_target/test_http_parallelism.py`,
+`tests/core_target/test_analytical_measurements.py`,
+`tests/core_target/test_history_payload_boundaries.py`, and the analytical
+integration tests. Their controlled cases establish actual concurrency,
+continuous refill, ownership, failure cleanup, preserved coverage and the
+58-issue payload boundary. Publisher-wide elapsed-time improvements depend on
+the selected history, actual source availability and the execution host.

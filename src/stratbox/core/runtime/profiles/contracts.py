@@ -2,6 +2,7 @@
 from dataclasses import dataclass, field
 from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.data.state_evidence import AcceptedUseRef, ObjectRef
+from stratbox.shared.execution import DEFAULT_PARALLELISM
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,6 +55,9 @@ class PersistentLimits:
     admission_high_watermark: float = 0.8
     admission_low_watermark: float = 0.6
     source_state: dict = field(default_factory=dict)
+    # Unknown effects reserve a complete terminal receipt before external work.
+    # The logical hot-ledger allowance admits the default worker population and
+    # leaves room for settled evidence; bytes are allocated only when written.
     effects: dict = field(default_factory=dict)
     notifications: dict = field(default_factory=dict)
     journal: dict = field(default_factory=lambda: {'settlement_reserve_records': 8})
@@ -73,6 +77,8 @@ class PersistentLimits:
             raise StratboxValueError('profile.watermark_invalid')
         for name in ('source_state', 'effects', 'notifications', 'journal', 'recovery'):
             values = dict(getattr(self, name))
+            if name == 'effects':
+                values.setdefault('max_hot_bytes', 2 * DEFAULT_PARALLELISM * 16 * 1024**2)
             if name == 'journal':
                 values.setdefault('settlement_reserve_records', 8)
                 if (type(values['settlement_reserve_records']) is not int

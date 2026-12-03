@@ -10,9 +10,11 @@ from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.selection import ObservationQuery
 
 from ._cbr_history import (
-    FAILURES, cached_dataset, collect_issues, issue_summary, product_reference, record_failure,
-    remember_dataset, resolved_history,
+    FAILURES, acquire_issues, cached_dataset, history_request, issue_summary,
+    iter_acquired_selections, product_request, record_failure, remember_dataset, select_issues,
 )
+from ._measurements import phase
+from ._parallel import completed, parallelism
 
 
 SOURCES = {'debt': 'cbr.corporate_lending.debt_0105a',
@@ -22,91 +24,145 @@ _LABELS = {'apk': 'АПК', 'lpk': 'ЛПК', 'total': 'ВСЕГО'}
 _DERIVED = frozenset({'apk', 'lpk'})
 
 
-def _dataset_action(context, action, target, ref, **inputs):
+def _dataset_job(context, key, action, target, ref, **inputs):
     basis = action, target, ref, inputs
-    cached = cached_dataset(context, basis)
-    if cached is not None:
-        return cached
-    box = context.box
-    with box.invoke(action, target=target,
-            inputs={'dataset': box.evidence.bind(ref), **inputs}) as result:
-        result.require()
-        value, accepted = result.output('dataset'), result.accepted_use('dataset')
-    remember_dataset(context, basis, accepted)
-    return value, accepted
+    arguments = {'target': target, 'inputs': {'dataset': context.box.evidence.bind(ref), **inputs}}
+    return key, action, arguments, basis
 
 
-def _collect_series(context, family, source, calculated, items, codes, allow_missing_values):
-    buckets = defaultdict(list)
-    publications = []
-    published_codes = tuple(code for code in codes if code not in _DERIVED)
+def _dataset_jobs(context, specifications, consume, failed):
+    """Consume each accepted value briefly, keeping only durable continuation refs."""
+    jobs, bases = [], {}
+    with phase(context, 'calculation'):
+        for key, action, arguments, basis in specifications:
+            try:
+                cached = cached_dataset(context, basis)
+                if cached is not None:
+                    consume(key, *cached)
+                else:
+                    jobs.append((key, action, arguments))
+                    bases[key] = basis
+            except FAILURES as error:
+                failed(key, error)
+        with completed(context.box, jobs, window=parallelism(context)) as results:
+            for key, result in results:
+                try:
+                    result.require()
+                    value, reference = result.output('dataset'), result.accepted_use('dataset')
+                    remember_dataset(context, bases[key], reference)
+                    consume(key, value, reference)
+                except FAILURES as error:
+                    failed(key, error)
+
+
+def _collect_series(context, selections, acquired, codes, allow_missing_values):
+    """Extract both source inventories, then refill independent calculation work."""
+    by_source = {selected.target: family for family, selected in selections.items()}
+    references, publications, failures = {}, {}, defaultdict(list)
+    try:
+        for source, item in iter_acquired_selections(context, selections.values(), acquired):
+            key = by_source[source], item.issue
+            references[key] = item.accepted
+            publications[key] = issue_summary(item)
+    except FAILURES as error:
+        for family in selections:
+            record_failure(context, f'{family}/publications', error)
+
     derived_codes = tuple(code for code in codes if code in _DERIVED)
-    for item in items:
-        key = f'{family}/{item.issue}'
-        report = issue_summary(item)
-        publications.append(report)
-        failures = []
-        for derived, group in ((False, published_codes), (True, derived_codes)):
-            if not group:
-                continue
-            target = calculated if derived else source
-            ref = item.accepted
-            if derived:
-                try:
-                    _, ref = _dataset_action(context, 'command.calculate.formula', calculated, ref)
-                except FAILURES as error:
-                    failures.append(error)
-                    report.setdefault('unavailable_metrics', []).extend(group)
-                    continue
-            for code in group:
-                try:
-                    selected, selected_ref = _dataset_action(context, 'command.observations.select', target,
-                        ref, query=ObservationQuery(metrics=(code,)))
-                    if not selected.rows:
-                        raise ValueError(f'No observations for the selected metric {code}.')
-                    missing_cells = sum(row['value'] is None for row in selected.rows)
-                    report.setdefault('missing_cells', {})[code] = missing_cells
-                    if missing_cells and not allow_missing_values:
-                        raise ValueError(f'{missing_cells} missing numeric cells for {code}.')
-                    buckets[code].append((item.issue, selected_ref))
-                except FAILURES as error:
-                    failures.append(error)
-                    report.setdefault('unavailable_metrics', []).append(code)
-        if failures:
-            context.record(key, status='failed',
+    published_codes = tuple(code for code in codes if code not in _DERIVED)
+    derived, buckets = {}, defaultdict(list)
+
+    def fail(key, error, unavailable):
+        failures[key].append(error)
+        publications[key].setdefault('unavailable_metrics', []).extend(unavailable)
+
+    if derived_codes:
+        jobs = (_dataset_job(context, key, 'command.calculate.formula',
+            f'cbr.corporate_lending.{key[0]}_apk', reference)
+            for key, reference in sorted(references.items()))
+        _dataset_jobs(context, jobs, lambda key, value, ref: derived.__setitem__(key, ref),
+            lambda key, error: fail(key, error, derived_codes))
+
+    jobs = []
+    for key, reference in sorted(references.items()):
+        family, issue = key
+        for code in published_codes:
+            jobs.append(_dataset_job(context, (family, issue, code), 'command.observations.select',
+                selections[family].target, reference, query=ObservationQuery(metrics=(code,))))
+        if key in derived:
+            for code in derived_codes:
+                jobs.append(_dataset_job(context, (family, issue, code), 'command.observations.select',
+                    f'cbr.corporate_lending.{family}_apk', derived[key], query=ObservationQuery(metrics=(code,))))
+
+    def selected(key, value, reference):
+        family, issue, code = key
+        if not value.rows:
+            raise ValueError(f'No observations for the selected metric {code}.')
+        missing = sum(row['value'] is None for row in value.rows)
+        publications[family, issue].setdefault('missing_cells', {})[code] = missing
+        if missing and not allow_missing_values:
+            raise ValueError(f'{missing} missing numeric cells for {code}.')
+        buckets[family, code].append((issue, reference))
+
+    _dataset_jobs(context, jobs, selected, lambda key, error: fail(key[:2], error, (key[2],)))
+    for (family, issue), report in sorted(publications.items()):
+        errors = failures[family, issue]
+        if errors:
+            context.record(f'{family}/{issue}', status='failed',
                 diagnostic=tuple(getattr(error, 'diagnostic', None)
-                    or getattr(error, 'code', type(error).__name__) for error in failures),
-                detail=tuple(map(str, failures)))
+                    or getattr(error, 'code', type(error).__name__) for error in errors),
+                detail=tuple(map(str, errors)))
         else:
-            context.record(key, status='processed')
-    return buckets, publications
+            context.record(f'{family}/{issue}', status='processed')
+    return {key: tuple(sorted(values)) for key, values in buckets.items()}, publications
 
 
-def _write_series(context, family, source, calculated, requested, buckets, codes, *,
+def _write_series(context, selections, buckets, codes, *,
                   variant, revision_policy, max_history_rows, zip_output):
-    outputs, members = {}, {}
-    for code in codes:
-        key = f'{family}/{code}/workbook'
-        accepted = buckets.get(code)
-        if not accepted:
-            context.record(key, status='missing', diagnostic='no_qualified_metric')
-            continue
-        target = calculated if code in _DERIVED else source
+    """Build independent histories together, then retain their workbooks together."""
+    jobs, histories, books, outputs, members = [], {}, {}, defaultdict(dict), {}
+    for family, selection in selections.items():
+        for code in codes:
+            key = family, code
+            accepted = buckets.get(key)
+            if not accepted:
+                context.record(f'{family}/{code}/workbook', status='missing', diagnostic='no_qualified_metric')
+                continue
+            target = f'cbr.corporate_lending.{family}_apk' if code in _DERIVED else selection.target
+            basis, arguments = history_request(context, target, tuple(ref for _, ref in accepted),
+                selection.requested, revision_policy, max_rows=max_history_rows)
+            jobs.append((key, 'operation.observations.history', arguments, basis))
+
+    def history_ready(key, value, ref):
+        histories[key] = ref, {'rows': len(value.rows), 'coverage': value.assessment.status,
+                              'findings': value.assessment.findings}
+
+    def workbook_failed(key, error):
+        family, code = key
+        record_failure(context, f'{family}/{code}/workbook', error)
+
+    _dataset_jobs(context, jobs, history_ready, workbook_failed)
+    jobs = [(key, 'operation.product.retain', product_request(context,
+        'cbr.industries.workbook', ref, {'metrics': (key[1],), **variant}))
+        for key, (ref, _) in sorted(histories.items())]
+    with phase(context, 'rendering'), completed(context.box, jobs, window=parallelism(context)) as results:
+        for key, result in results:
+            try:
+                books[key] = result.require().output('reference')
+            except FAILURES as error:
+                workbook_failed(key, error)
+    for (family, code), book in sorted(books.items()):
+        name = f'{_PREFIXES[family]}_{_LABELS.get(code, code)}_по_регионам.xlsx'
         try:
-            history, ref = resolved_history(context, target, tuple(ref for _, ref in accepted),
-                requested, revision_policy, max_rows=max_history_rows)
-            book = product_reference(context, 'cbr.industries.workbook', ref, {'metrics': (code,), **variant})
-            name = f'{_PREFIXES[family]}_{_LABELS.get(code, code)}_по_регионам.xlsx'
             context.materialize(book, name, role='workbook' if zip_output else 'result')
         except FAILURES as error:
-            record_failure(context, key, error)
+            workbook_failed((family, code), error)
             continue
         members[name] = book
-        outputs[code] = {'name': name,
+        outputs[family][code] = {'name': name,
             'origin': 'derived' if code in _DERIVED else 'published',
-            'included_issues': tuple(issue for issue, _ in accepted), 'rows': len(history.rows),
-            'coverage': history.assessment.status, 'findings': history.assessment.findings,
-            'sha256': book.identity.sha256}
+            'included_issues': tuple(issue for issue, _ in buckets[family, code]),
+            **histories[family, code][1], 'sha256': book.identity.sha256}
     return outputs, members
 
 
@@ -137,28 +193,29 @@ def run(context, *, date_from='2019-02-01', date_to=None, series=('debt', 'issua
     if type(max_history_rows) is not int or not 1 <= max_history_rows <= 10_000_000:
         raise ValueError('max_history_rows must be between 1 and 10000000.')
 
-    reports, archives, index_pool = {}, {}, {}
+    reports, archives, index_pool, selections = {}, {}, {}, {}
     for family in families:
         source = SOURCES[family]
-        calculated = f'cbr.corporate_lending.{family}_apk'
         try:
-            requested, scope, found = collect_issues(context, source, date_from=date_from, date_to=date_to,
+            selected = select_issues(context, source, date_from=date_from, date_to=date_to,
                 issues=(issues or {}).get(family, ()), original_inputs=(original_inputs or {}).get(family),
                 accepted_issues=(accepted_issues or {}).get(family), source_inputs=(source_inputs or {}).get(family),
                 coverage_prefix=family + '/', pool=index_pool)
-            if not requested:
+            if not selected.requested:
                 context.record(f'{family}/publications', status='missing', diagnostic='no_industry_publications')
                 continue
-            buckets, publications = _collect_series(context, family, source, calculated, found,
-                codes, allow_missing_values)
+            selections[family] = selected
         except FAILURES as error:
             record_failure(context, f'{family}/publications', error)
-            continue
-        products, members = _write_series(context, family, source, calculated, requested, buckets, codes,
-            variant=variant, revision_policy=revision_policy, max_history_rows=max_history_rows, zip_output=zip_output)
-        archives.update(members)
-        reports[family] = {'source': source, 'requested_issues': requested, 'coverage_scope': scope,
-            'sources': publications, 'products': products}
+    acquired = acquire_issues(context, selections.values())
+    buckets, publications = _collect_series(context, selections, acquired, codes, allow_missing_values)
+    products, archives = _write_series(context, selections, buckets, codes,
+        variant=variant, revision_policy=revision_policy, max_history_rows=max_history_rows, zip_output=zip_output)
+    for family, selected in selections.items():
+        reports[family] = {'source': selected.target, 'requested_issues': selected.requested,
+            'coverage_scope': selected.coverage_scope,
+            'sources': [report for (owner, _), report in sorted(publications.items()) if owner == family],
+            'products': products[family]}
     details = {'geography': variant, 'series': reports}
     if zip_output and archives:
         archives['industry-report.json'] = Material(

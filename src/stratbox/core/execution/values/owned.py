@@ -29,20 +29,24 @@ from stratbox.shared.data.codecs.isolation import (
 
 def input_values(values, *, max_nodes=100000):
     """Visit only graph containers, keeping scientific payloads as one value."""
-    seen, pending = set(), list(values)
+    from stratbox.shared.errors.context import safe_reference
+    seen, pending = set(), [(value, f'input.{index}') for index, value in enumerate(values)]
     visited = 0
     while pending:
-        value = pending.pop()
+        value, path = pending.pop()
         if id(value) in seen:
             continue
         seen.add(id(value)); visited += 1
         if visited > max_nodes:
-            raise StratboxValueError('value.input_metadata_limit')
+            raise StratboxValueError('value.input_metadata_limit', context={
+                'dimension': 'nodes', 'current': visited, 'limit': max_nodes,
+                'subject': 'input_values', 'path': safe_reference(path)})
         yield value
         if isinstance(value, Mapping):
-            pending.extend(value.values())
+            pending.extend((item, safe_reference(f'{path}.member.{index}'))
+                for index, item in enumerate(value.values()))
         elif isinstance(value,(tuple,list)):
-            pending.extend(value)
+            pending.extend((item, safe_reference(f'{path}.{index}')) for index, item in enumerate(value))
 
 
 def _value_keys(values):
@@ -100,6 +104,7 @@ class OwnedValues:
         self._working = {}
         self.max_bytes, self.max_objects = max_bytes, max_objects
         self.resident_bytes = self.working_bytes = 0
+        self.peak_resident_bytes = self.peak_working_bytes = self.peak_owned_bytes = 0
         self.identity_passes = self.sealed_values = 0
 
     def descriptor(self, value):
@@ -161,6 +166,8 @@ class OwnedValues:
                 raise StratboxValueError('value.duplicate_working_owner')
             self._working[owner] = amount
             self.working_bytes += amount
+            self.peak_working_bytes = max(self.peak_working_bytes, self.working_bytes)
+            self.peak_owned_bytes = max(self.peak_owned_bytes, self.resident_bytes + self.working_bytes)
 
     def release_working(self, owner):
         with self._lock:
@@ -301,6 +308,8 @@ class OwnedValues:
                     raise StratboxValueError('value.retention_capacity_exhausted')
                 self._entries.update(incoming)
                 self.resident_bytes += amount
+                self.peak_resident_bytes = max(self.peak_resident_bytes, self.resident_bytes)
+                self.peak_owned_bytes = max(self.peak_owned_bytes, self.resident_bytes + self.working_bytes)
                 self.sealed_values += len(incoming)
                 self._pin(value, owner)
             return value

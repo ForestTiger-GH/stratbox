@@ -20,7 +20,7 @@ from stratbox.shared.data.coverage import SelectedScopeCoverage, CoverageDimensi
 from stratbox.shared.data.datasets.models import SourceDataset, IntegratedDataset, DerivedDataset, SnapshotRef
 from stratbox.shared.data.dbf import DBFHeaderEvidence, DBFEncodingOverride, DBFPreservationPolicy, DbfEvidence, DBFField, DBFRecord
 from stratbox.shared.data.history.membership import HISTORY_SCHEMA, HistoryMembership
-from stratbox.shared.data.history.models import ValidationCertificate, PublicationRevision, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision, dataset_content_identity
+from stratbox.shared.data.history.models import ValidationCertificate, PublicationRevision, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision, RevisionDecisions, dataset_content_identity
 from stratbox.shared.data.history.policy import RevisionPolicy
 from stratbox.shared.data.journal import JournalFact, JournalPage, JournalCheckpoint
 from stratbox.shared.data.state_evidence import ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage
@@ -197,6 +197,7 @@ def standard_fixtures():
         SnapshotRef('snapshot-1', 'datasets', dataset.identity, 'fixture-store'),
         dbf_header, dbf_override, DBFPreservationPolicy(overrides=(dbf_override,)), dbf, dbf_field, dbf_record,
         membership, certificate, revision, limits, member, row, candidate, expectation, decision,
+        RevisionDecisions((decision,), limits),
         RevisionPolicy(expected_members=(expectation,), limits=limits),
         fact, JournalPage('fixture-stream', 0, 1, (fact,), 1), JournalCheckpoint('fixture-stream', 0, 0, 1, {'source-state': 1}),
         request, fetch, read, RetainedRepresentation(material_ref, representation_identity(request), {'etag': 'fixture-1'}, NOW,

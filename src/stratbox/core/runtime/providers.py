@@ -5,9 +5,12 @@ from stratbox.core.runtime.discovery import active_providers
 from stratbox.core.storage.filestore import FileStore, LocalFileStore
 from stratbox.core.network.transport import RequestsTransport
 from stratbox.core.runtime.secrets import EnvSecretProvider, SecretProvider
+from stratbox.shared.execution import DEFAULT_PARALLELISM
 
-def local_providers(*, root: str | None = None, secret_prefix: str = "STRATBOX_") -> Providers:
-    return Providers(LocalFileStore(root), RequestsTransport(), EnvSecretProvider(prefix=secret_prefix))
+def local_providers(*, root: str | None = None, secret_prefix: str = "STRATBOX_",
+                    network_parallelism: int = DEFAULT_PARALLELISM) -> Providers:
+    return Providers(LocalFileStore(root), RequestsTransport(per_origin=network_parallelism),
+                     EnvSecretProvider(prefix=secret_prefix))
 
 
 def default_filestore(store: FileStore | None = None) -> FileStore:

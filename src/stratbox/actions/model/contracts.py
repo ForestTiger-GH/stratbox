@@ -339,6 +339,7 @@ def canonical_input_refs(value, contract, *, max_nodes=10000):
     Scientific dataclasses remain opaque so embedded evidence refs stay data.
     """
     from stratbox.shared.data.state_evidence import AcceptedUseRef
+    from stratbox.shared.errors.context import safe_reference
     from stratbox.actions.plan.models import CanonicalValueRef
     from stratbox.shared.data.datasets.models import SourceDataset
     from stratbox.shared.data.products import View, EncodedProduct
@@ -355,21 +356,25 @@ def canonical_input_refs(value, contract, *, max_nodes=10000):
         isinstance(candidate, type) and candidate is not object
         and any(issubclass(candidate, body_type) for body_type in body_types) for candidate in admitted))
     if type(max_nodes) is not int or not 1 <= max_nodes <= 100000:
-        raise StratboxValueError('value.input_metadata_limit')
-    pending, seen, found = [value], set(), []
+        raise StratboxValueError('value.input_metadata_limit', context={
+            'dimension': 'nodes', 'limit': 100000, 'subject': 'canonical_input_refs.max_nodes'})
+    pending, seen, found = [(value, 'input')], set(), []
     while pending:
-        item = pending.pop()
+        item, path = pending.pop()
         if id(item) in seen:
             continue
         seen.add(id(item))
         if len(seen) > max_nodes:
-            raise StratboxValueError('value.input_metadata_limit')
+            raise StratboxValueError('value.input_metadata_limit', context={
+                'dimension': 'nodes', 'current': len(seen), 'limit': max_nodes,
+                'subject': 'canonical_input_refs', 'path': safe_reference(path)})
         if isinstance(item, CanonicalValueRef):
             found.append(item.reference)
         elif isinstance(item, AcceptedUseRef) and bare_bindings:
             found.append(item)
         elif isinstance(item, Mapping):
-            pending.extend(item.values())
+            pending.extend((part, safe_reference(f'{path}.member.{index}'))
+                for index, part in enumerate(item.values()))
         elif isinstance(item, (tuple, list)):
-            pending.extend(item)
+            pending.extend((part, safe_reference(f'{path}.{index}')) for index, part in enumerate(item))
     return tuple(dict.fromkeys(found))

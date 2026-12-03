@@ -11,6 +11,8 @@ from stratbox.shared.data.selection import IssueQuery, SourceQuery
 
 from ._archive import archive, json_material
 from ._retained import retained_materials
+from ._parallel import completed, parallelism
+from ._measurements import phase
 
 
 _REPORT = 'collection_report.json'
@@ -70,61 +72,60 @@ def _capture(result, *, local=False):
 
 
 def _retained_results(context, planned, candidates):
+    jobs, captured = [], {}
     for source_id in planned:
         candidate = candidates.get(SourceStateKey(source_id, '', 'main'))
         if candidate is None:
-            yield source_id, (None, None, None, 'missing', ())
+            captured[source_id] = None, None, None, 'missing', ()
             continue
-        with context.box.invoke('command.material.inspect', inputs={'material': candidate.reference}) as result:
+        jobs.append((source_id, 'command.material.inspect', {'inputs': {'material': candidate.reference}}))
+    with completed(context.box, jobs, window=parallelism(context)) as results:
+        for source_id, result in results:
+            candidate = candidates[SourceStateKey(source_id, '', 'main')]
             _, inspection, _, status, diagnostics = _capture(result, local=True)
-        evidence = candidate.baseline.evidence if candidate.baseline is not None else None
-        yield source_id, (candidate.reference if status == 'processed' else None, inspection,
-                          evidence, status, diagnostics)
+            evidence = candidate.baseline.evidence if candidate.baseline is not None else None
+            captured[source_id] = (candidate.reference if status == 'processed' else None, inspection,
+                                   evidence, status, diagnostics)
+    for source_id in planned:
+        yield source_id, captured[source_id]
 
 
 def _remote_results(context, planned, candidates, window):
-    source_ids = tuple(planned)
     destination = context.workspace / 'retained' / 'cbr-originals'
-    for offset in range(0, len(source_ids), window):
-        pending = {}
-        try:
-            for source_id in source_ids[offset:offset + window]:
-                candidate = candidates.get(SourceStateKey(source_id, '', 'main'))
-                inputs = {'query': IssueQuery(mode='rolling'),
-                          'destination': context.relative(destination / source_id)}
-                if candidate is not None and candidate.baseline is not None:
-                    inputs['retained'] = candidate.baseline
-                pending[source_id] = context.box.submit('operation.material.receive',
-                                                       target=SeriesTarget(source_id), inputs=inputs)
-            for source_id in tuple(pending):
-                result = pending[source_id].result()
-                del pending[source_id]
-                with result:
-                    value = _capture(result)
-                yield source_id, value
-        finally:
-            for handle in pending.values():
-                handle.cancel()
-            for handle in pending.values():
-                handle.result().close()
+    jobs = []
+    for source_id in planned:
+        candidate = candidates.get(SourceStateKey(source_id, '', 'main'))
+        inputs = {'query': IssueQuery(mode='rolling'),
+                  'destination': context.relative(destination / source_id)}
+        if candidate is not None and candidate.baseline is not None:
+            inputs['retained'] = candidate.baseline
+        jobs.append((source_id, 'operation.material.receive',
+                     {'target': SeriesTarget(source_id), 'inputs': inputs}))
+    captured = {}
+    with completed(context.box, jobs, window=window) as results:
+        for source_id, result in results:
+            captured[source_id] = _capture(result)
+    for source_id in planned:
+        yield source_id, captured[source_id]
 
 
-def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR Collected Files.zip', window=4):
+def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR Collected Files.zip', window=None):
     """Freeze workbook obligations before receiving any publication bytes."""
     if (not isinstance(archive_filename, str) or Path(archive_filename).name != archive_filename
             or '\\' in archive_filename or not archive_filename.lower().endswith('.zip')):
         raise ValueError('Choose a ZIP filename without a directory.')
-    if type(window) is not int or not 1 <= window <= 32:
-        raise ValueError('Choose an integer acquisition window from 1 to 32.')
-    selection = _selection(context.box, source_ids)
-    if not selection.source_ids:
-        raise ValueError('Select at least one rolling fixed-URL CBR workbook.')
-    planned = _planned_sources(context.box, selection)
-    keys = tuple(SourceStateKey(source_id, '', 'main') for source_id in planned)
-    candidates = {} if context.mode == 'refresh' else retained_materials(context.box, keys)
+    window = parallelism(context, window)
+    with phase(context, 'discovery'):
+        selection = _selection(context.box, source_ids)
+        if not selection.source_ids:
+            raise ValueError('Select at least one rolling fixed-URL CBR workbook.')
+        planned = _planned_sources(context.box, selection)
+        keys = tuple(SourceStateKey(source_id, '', 'main') for source_id in planned)
+        candidates = {} if context.mode == 'refresh' else retained_materials(context.box, keys)
     local = context.mode in {'offline', 'rebuild'}
-    received = (_retained_results(context, planned, candidates) if local else
-                _remote_results(context, planned, candidates, window))
+    with phase(context, 'acquisition'):
+        received = tuple(_retained_results(context, planned, candidates) if local else
+                         _remote_results(context, planned, candidates, window))
     expected_names = {source_id: name for source_id, (_, name) in planned.items()}
     used = {name.casefold() for name in expected_names.values()} | {_REPORT.casefold()}
     members, outcomes = {}, []

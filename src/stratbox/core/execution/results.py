@@ -1,6 +1,7 @@
 """Public result snapshots, scoped handles and independently releasable values."""
 from __future__ import annotations
 from collections.abc import Mapping
+from concurrent.futures import FIRST_COMPLETED, wait
 from threading import RLock
 from types import MappingProxyType
 from stratbox.shared.errors import DiagnosticLocation
@@ -103,5 +104,19 @@ class RunHandle:
         self._cancel, self._snapshot = cancel, snapshot
     def result(self, timeout=None): return self._future.result(timeout=timeout)
     def done(self): return self._future.done()
+    @staticmethod
+    def wait_any(handles, timeout=None):
+        """Wait in the caller's thread for at least one settled run.
+
+        Return every currently completed handle in the supplied selection. An
+        empty result means the timeout expired, or the selection was empty.
+        Observing completion does not consume, close or cancel any result.
+        """
+        selected = tuple(handles)
+        if not selected:
+            return ()
+        completed, _ = wait((handle._future for handle in selected),
+                            timeout=timeout, return_when=FIRST_COMPLETED)
+        return tuple(handle for handle in selected if handle._future in completed)
     def cancel(self, scope_id=None): return self._cancel(scope_id)
     def snapshot(self): return self._snapshot()

@@ -1,4 +1,5 @@
 """cascade.sources.refresh: authored cascade contract."""
+from stratbox.shared.execution import DEFAULT_PARALLELISM
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
@@ -36,7 +37,7 @@ DEFINITION = CascadeDefinition(
         identified_inputs=('dataset', 'view'),
         specialization_inputs=('dataset', 'view'),
     ),
-    recipe_bounds={'graph_nodes': 10002, 'map_items': 10000, 'map_window': 4},
+    recipe_bounds={'graph_nodes': 10002, 'map_items': 10000, 'map_window': DEFAULT_PARALLELISM},
     direct_errors=(
         ErrorRef('acceptance.assessment_required'),
         ErrorRef('acceptance.collection_element_type_mismatch'),

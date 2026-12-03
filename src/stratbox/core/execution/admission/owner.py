@@ -23,6 +23,16 @@ class Admission:
         self.effect_lookup = effect_lookup
         self.plan_bytes = self.plan_nodes = 0
         self.namespace = uuid4().hex
+        self._owned_http = None
+        self._closed = False
+
+    def close(self):
+        """Release only the local transport constructed by this service."""
+        with self.condition:
+            self._closed = True
+            owned, self._owned_http = self._owned_http, None
+        if owned is not None:
+            owned.close()
 
     def reserve(self,nodes,size,run=None):
         if run is not None and run.admission_nodes+nodes > self.settings.max_plan_nodes:
@@ -314,6 +324,8 @@ class Admission:
 
     def resolve_provider(self, role):
         with self.condition:
+            if self._closed:
+                raise ExecutionFailure('execution.service_closed')
             if role in self.providers:
                 from stratbox.core.runtime.capabilities import ProviderBinding, CapabilityRequirement, select_provider
                 value = self.providers[role]
@@ -325,7 +337,13 @@ class Admission:
             if role in {"http", "filestore", "secrets"}:
                 from stratbox.core.runtime.discovery import active_providers
                 from stratbox.core.runtime.providers import local_providers
-                bundle = active_providers() or local_providers()
+                bundle = active_providers()
+                if bundle is None:
+                    bundle = local_providers(network_parallelism=self.settings.capacities.get('network', 1))
+                    if 'http' not in self.providers:
+                        self._owned_http = bundle.http
+                    else:
+                        bundle.http.close()
                 for name in ("http", "filestore", "secrets"):
                     self.providers.setdefault(name, getattr(bundle, name))
                 return self.providers[role]

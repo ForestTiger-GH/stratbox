@@ -21,6 +21,7 @@ from stratbox.sdk.profile import LocalProfile, PersistentLimits
 from stratbox.shared.errors import StratboxError, diagnostic_view
 
 from ._context import TaskContext
+from ._measurements import execution_measurements, process_memory
 
 _TASKS = {
     'frank_rg': 'frank_directory',
@@ -33,6 +34,27 @@ _TASKS = {
 }
 _LOCAL_INPUTS = ('input_dir', 'source', 'originals_dir', 'index')
 _MODES = frozenset({'update', 'rebuild', 'refresh', 'offline'})
+
+
+def _original_locations(value):
+    """Authorize only explicitly supplied original paths, including family maps."""
+    if isinstance(value, (str, Path)):
+        yield value
+    elif isinstance(value, Mapping):
+        for item in value.values():
+            yield from _original_locations(item)
+    elif isinstance(value, (tuple, list)):
+        for item in value:
+            yield from _original_locations(item)
+
+
+def _index_locations(value):
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            if key == 'index' and isinstance(item, (str, Path)):
+                yield item
+            elif isinstance(item, Mapping):
+                yield from _index_locations(item)
 
 
 class _OfflineHttp:
@@ -123,18 +145,21 @@ class AnalyticalWorkspace:
     """Open a local profile per task and deliver each run into a new directory."""
 
     def __init__(self, directory, *, output_root, mode='update', limits=None, settings=None,
-                 providers=None):
+                 providers=None, parallelism=None):
         if mode not in _MODES:
             raise ValueError(f'Choose a run mode from {", ".join(sorted(_MODES))}.')
         self.directory = Path(directory).expanduser().resolve()
         self.output_root = Path(output_root).expanduser().resolve()
         self.mode = mode
+        self.settings = settings if settings is not None else ExecutionSettings(max_retained_bytes=2 * 1024**3)
+        if parallelism is not None:
+            self.settings = self.settings.with_parallelism(parallelism)
+        self.parallelism = self.settings.max_workers
         self.limits = limits or PersistentLimits(journal={
             'capacity': 500_000, 'max_bytes': 512 * 1024**2, 'max_objects': 500_000,
             'max_objects_bytes': 4 * 1024**3, 'max_ledger_bytes': 4 * 1024**3,
             'max_accepted_uses': 500_000, 'max_acceptance_groups': 500_000,
-        })
-        self.settings = settings or ExecutionSettings(max_retained_bytes=2 * 1024**3)
+        }, effects={'max_hot_bytes': max(64 * 1024**2, 2 * self.parallelism * 16 * 1024**2)})
         self.providers = dict(providers or {})
         self.providers.setdefault('archive_reader', RarArchiveReader())
         if mode in {'offline', 'rebuild'}:
@@ -149,9 +174,12 @@ class AnalyticalWorkspace:
         output = self.output_root / task / run_id
         output.mkdir(parents=True, exist_ok=False)
         started = monotonic()
+        initial_memory = process_memory()
         metrics, failure, outcome = {}, None, 'succeeded'
         locations = (output, *file_locations, *(options[key] for key in _LOCAL_INPUTS
-            if isinstance(options.get(key), (str, Path))))
+            if isinstance(options.get(key), (str, Path))),
+            *_original_locations(options.get('original_inputs')),
+            *_index_locations(options.get('source_inputs')))
         with LocalProfile(workspace / 'profile', artifact_root=workspace / 'retained',
                 file_locations=locations, providers=self.providers, observer=observe,
                 settings=self.settings, limits=self.limits) as profile:
@@ -163,12 +191,15 @@ class AnalyticalWorkspace:
                 outcome = error.outcome if isinstance(error, StratboxError) else 'failed'
                 failure = _exception(error, catalog=profile.box.snapshot.errors)
             build = profile.box.build_identity
-            journal, diagnostics = _journal_report(profile.box, initial)
+            with context.phase('reporting'):
+                journal, diagnostics = _journal_report(profile.box, initial)
             try:
-                applied = profile.box.state.advance(max_pages=1000, page_limit=1000)
+                with context.phase('state_update'):
+                    applied = profile.box.state.advance(max_pages=1000, page_limit=1000)
                 journal['source_state_applied_through'] = applied.applied_through
             except (OSError, StratboxError) as error:
                 journal['source_state_failure'] = _exception(error, catalog=profile.box.snapshot.errors)
+            parallelism, worker_time, values = execution_measurements(profile.box, self.settings)
         counts = Counter(unit['status'] for unit in context.coverage.values())
         expected = len(context.coverage)
         processed = counts['processed']
@@ -177,15 +208,21 @@ class AnalyticalWorkspace:
             outcome = 'partial' if any(item['role'] == 'workbook' for item in context.artifacts.values()) else 'failed'
         coverage = ('complete' if processed == expected and expected else 'partial' if processed
                     else 'none' if expected else 'unknown' if failure else 'not_applicable')
+        elapsed = round(monotonic() - started, 6)
         manifest = _json_value({
-            'schema_version': 1,
+            'schema_version': 2,
             'task': {'name': task, 'stratbox_version': __version__, 'build_identity': build, 'run_id': run_id},
-            'request': {'mode': self.mode, 'parameters': options},
+            'request': {'mode': self.mode, 'parallelism': self.parallelism, 'parameters': options},
             'outcome': {'execution': outcome, 'coverage': coverage},
             'coverage': {'expected': expected, 'processed': processed, 'missing': counts['missing'],
                          'failed': counts['failed'], 'units': context.coverage},
             'artifacts': list(context.artifacts.values()),
-            'metrics': {**metrics, 'elapsed_seconds': round(monotonic() - started, 3)},
+            'metrics': {**metrics, 'elapsed_seconds': elapsed},
+            'parallelism': parallelism,
+            'timing': {**context.timings.snapshot(), 'total_seconds': elapsed,
+                       'phase_intervals_may_overlap': True, 'worker_time': worker_time},
+            'resources': {'values': values, 'process_memory_before': initial_memory,
+                          'process_memory_after': process_memory()},
             'journal': journal, 'diagnostics': diagnostics, 'failure': failure,
         })
         temporary = output / '.manifest.tmp'

@@ -29,7 +29,9 @@ def canonical_references(task, inputs, run):
         found.extend(canonical_input_refs(resolve(run, guard.value), guard.contract))
     refs = tuple(dict.fromkeys(found))
     if len(refs) > 1000:
-        raise StratboxValueError('value.input_metadata_limit')
+        raise StratboxValueError('value.input_metadata_limit', context={
+            'dimension': 'references', 'current': len(refs), 'limit': 1000,
+            'subject': 'canonical_references'})
     return refs
 
 
@@ -40,11 +42,16 @@ def restore_binding(value, contract, restored, *, max_nodes=10000):
     if not refs:
         return value
     nodes = 0
-    def visit(item, depth=0):
+    def visit(item, depth=0, path='input'):
         nonlocal nodes
         nodes += 1
         if nodes > max_nodes or depth > 64:
-            raise StratboxValueError('value.input_metadata_limit')
+            from stratbox.shared.errors.context import safe_reference
+            raise StratboxValueError('value.input_metadata_limit', context={
+                'dimension': 'nodes' if nodes > max_nodes else 'depth',
+                'current': nodes if nodes > max_nodes else depth,
+                'limit': max_nodes if nodes > max_nodes else 64,
+                'subject': 'restore_binding', 'path': safe_reference(path)})
         if isinstance(item, CanonicalValueRef):
             if item.reference not in restored:
                 raise StratboxValueError('evidence.accepted_use_missing')
@@ -54,9 +61,10 @@ def restore_binding(value, contract, restored, *, max_nodes=10000):
                 raise StratboxValueError('evidence.accepted_use_missing')
             return restored[item]
         if isinstance(item, Mapping):
-            return {key: visit(part, depth + 1) for key, part in item.items()}
+            return {key: visit(part, depth + 1, f'{path}.member.{index}')
+                for index, (key, part) in enumerate(item.items())}
         if isinstance(item, (tuple, list)):
-            return tuple(visit(part, depth + 1) for part in item)
+            return tuple(visit(part, depth + 1, f'{path}.{index}') for index, part in enumerate(item))
         return item
     return visit(value)
 

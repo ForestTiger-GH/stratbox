@@ -43,3 +43,29 @@ def test_local_store_additional_location_is_exact_for_a_file(tmp_path):
         assert stream.read() == b'body'
     with pytest.raises(PermissionError), store.open_read(str(unmounted)):
         pytest.fail('A file mount must not implicitly mount its parent directory.')
+
+
+def test_bundle_retains_path_members_and_delivers_with_one_open_result(tmp_path):
+    from stratbox.core.execution.contracts import ExecutionSettings
+    from stratbox.sdk.analytical._context import TaskContext
+    from stratbox.sdk.profile import LocalProfile
+    from stratbox.shared.data.materials.carriers import Material
+
+    original = tmp_path / 'source.bin'
+    original.write_bytes(b'exact local input')
+    outputs = tmp_path / 'outputs'
+    outputs.mkdir()
+    workspace = tmp_path / 'state'
+    with LocalProfile(workspace / 'profile', artifact_root=workspace / 'retained',
+            file_locations=(original, outputs), settings=ExecutionSettings(max_open_runs=1)) as profile:
+        context = TaskContext(profile, workspace, outputs, 'offline')
+        path = context.bundle('result.zip', {
+            'sources/source.bin': original,
+            'report.txt': Material(b'exact report', 'text/plain'),
+        })
+        assert profile.box.session.statistics()['open_runs'] == 0
+        assert context.artifacts['result.zip']['delivery'] == 'confirmed'
+    with ZipFile(path) as archive:
+        assert archive.read('sources/source.bin') == b'exact local input'
+        assert archive.read('report.txt') == b'exact report'
+        assert archive.testzip() is None

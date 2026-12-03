@@ -3,6 +3,7 @@ from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
 from stratbox.actions.model.immutable import freeze, freeze_bindings
+from stratbox.shared.execution import DEFAULT_PARALLELISM
 
 @dataclass(frozen=True, slots=True)
 class InputRef:
@@ -56,7 +57,7 @@ class MapCall:
     parameters: Mapping[str, object] = field(default_factory=dict)
     target: object = field(default_factory=TargetRef)
     max_items: int = 10000
-    window: int = 4
+    window: int = DEFAULT_PARALLELISM
     completion: str = 'all_selected'
     output_port: str = 'dataset'
     required: bool = True

@@ -13,19 +13,21 @@ from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.history import HistoryLimits, RevisionPolicy
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.processing.state import SourceStateKey
+from stratbox.shared.data.publications import PublicationAsset
 from stratbox.shared.data.selection import IssueQuery, publication_key
 from stratbox.shared.data.state_evidence import AcceptedUseRef
 from stratbox.shared.errors import StratboxError
 
+from ._file_originals import RETAIN_FILE, retained_material
+from ._measurements import phase
+from ._parallel import completed, parallelism
 from ._publication_index import observed_publications
 from ._retained import retained_materials
 
 
 FAILURES = (StratboxError, OSError, ValueError, RuntimeError)
 _CACHE_ERRORS = (*FAILURES, TypeError)
-_XLSX_MEDIA = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 _REPLAY_LIMIT = 256 * 1024**2
-_WINDOW = 4
 
 
 @dataclass(frozen=True)
@@ -75,7 +77,7 @@ def remember_dataset(context, basis, ref):
             temporary.unlink(missing_ok=True)
 
 
-def resolved_history(context, target, refs, requested, revision_policy, *, max_rows=1_000_000):
+def history_request(context, target, refs, requested, revision_policy, *, max_rows=1_000_000):
     requested = tuple(sorted(requested))
     policy = RevisionPolicy(expected_issues=requested, conflicts=revision_policy,
         ordered_issues=requested if revision_policy != 'reject' else (),
@@ -83,12 +85,17 @@ def resolved_history(context, target, refs, requested, revision_policy, *, max_r
         max_rows=max_rows, limits=HistoryLimits(max_candidates=max_rows,
             max_coordinates=max_rows, max_witnesses=max_rows))
     basis = 'operation.observations.history', target, refs, policy
+    arguments = {'target': target, 'inputs': {
+        'datasets': tuple(context.box.evidence.bind(ref) for ref in refs), 'policy': policy}}
+    return basis, arguments
+
+
+def resolved_history(context, target, refs, requested, revision_policy, *, max_rows=1_000_000):
+    basis, arguments = history_request(context, target, refs, requested, revision_policy, max_rows=max_rows)
     cached = cached_dataset(context, basis)
     if cached is not None:
         return cached
-    box = context.box
-    with box.invoke('operation.observations.history', target=target,
-            inputs={'datasets': tuple(box.evidence.bind(ref) for ref in refs), 'policy': policy}) as history:
+    with phase(context, 'calculation'), context.box.invoke('operation.observations.history', **arguments) as history:
         history.require()
         data = history.output('dataset')
         reference = history.accepted_use('dataset')
@@ -96,12 +103,15 @@ def resolved_history(context, target, refs, requested, revision_policy, *, max_r
     return data, reference
 
 
-def product_reference(context, target, ref, parameters):
-    box = context.box
+def product_request(context, target, ref, parameters):
     destination = context.relative(context.workspace / 'retained' / 'workbooks')
-    with box.invoke('operation.product.retain', target=target,
-            inputs={'dataset': box.evidence.bind(ref), 'destination': destination},
-            parameters={'format': 'xlsx', **parameters}) as rendered:
+    return {'target': target, 'inputs': {'dataset': context.box.evidence.bind(ref), 'destination': destination},
+            'parameters': {'format': 'xlsx', **parameters}}
+
+
+def product_reference(context, target, ref, parameters):
+    with phase(context, 'rendering'), context.box.invoke('operation.product.retain',
+            **product_request(context, target, ref, parameters)) as rendered:
         return rendered.require().output('reference')
 
 
@@ -158,21 +168,16 @@ def _filename(asset):
     return PurePosixPath(urlsplit(asset.locator).path).name
 
 
-def _start_receive(context, asset, retained):
+def _receive_request(context, asset, retained):
     destination = context.workspace / 'retained' / 'originals' / fingerprint(
         (asset.source_id, asset.issue_id, asset.asset_id))
     inputs = {'locator': asset, 'destination': context.relative(destination)}
     if retained is not None and retained.baseline is not None:
         inputs['retained'] = retained.baseline
-    return context.box.submit('operation.material.receive', target=asset.source_id, inputs=inputs)
+    return {'target': asset.source_id, 'inputs': inputs}
 
 
-def _local_original(target, issue, supplied):
-    if isinstance(supplied, (str, Path)):
-        path = Path(supplied).expanduser()
-        material = Material(path.read_bytes(), _XLSX_MEDIA, target,
-            metadata={'issue_id': issue, 'name': path.name})
-        return {'material': material}, path.name
+def _supplied_original(supplied):
     if isinstance(supplied, Material):
         return {'material': supplied}, supplied.metadata.get('name')
     entrances = dict(supplied)
@@ -180,108 +185,200 @@ def _local_original(target, issue, supplied):
     return entrances, getattr(material, 'metadata', {}).get('name')
 
 
-def _start_refresh(context, target, issue, entrances, filename, original, entrance):
-    material = entrances.get('material')
-    name = filename or getattr(material, 'metadata', {}).get('name')
+@dataclass(frozen=True)
+class HistorySelection:
+    target: str
+    requested: tuple[str, ...]
+    coverage_scope: str
+    assets: dict
+    ambiguous: set
+    originals: dict
+    accepted: dict
+    coverage_prefix: str = ''
+
+
+@dataclass(frozen=True)
+class _IssueEntrance:
+    entrances: dict
+    filename: str | None
+    original: object | None
+    entrance: str
+
+
+def select_issues(context, target, *, date_from, date_to, issues, original_inputs, accepted_issues,
+                  source_inputs=None, coverage_prefix='', pool=None):
+    """Freeze a series' independent obligations before any original is received."""
+    originals = _normalize_inputs(original_inputs)
+    accepted = _normalize_inputs(accepted_issues)
+    with phase(context, 'discovery'):
+        requested, assets, ambiguous, coverage_scope = _select_issues(
+            context, target, date_from, date_to, issues, originals.keys() | accepted.keys(), source_inputs, pool)
+    return HistorySelection(target, requested, coverage_scope, assets, ambiguous, originals,
+                            accepted, coverage_prefix)
+
+
+def acquire_issues(context, selections):
+    """Receive the whole selected multi-series inventory before extraction.
+
+    Completed remote originals are represented by retained references and exact
+    attribution envelopes, so waiting for the acquisition phase holds no file
+    bodies or open execution results.
+    """
+    selections = tuple(selections)
+    by_key, jobs, acquired, local_assets = {}, [], {}, {}
+    local_snapshot = None
+    def asset_key(asset):
+        return SourceStateKey(asset.source_id, asset.issue_id, asset.asset_id)
+    keys = tuple(dict.fromkeys(asset_key(asset) for selected in selections
+                              for asset in selected.assets.values()))
+    with phase(context, 'acquisition'):
+        retained = retained_materials(context.box, keys) if keys and context.mode != 'refresh' else {}
+        for selected in selections:
+            for issue in selected.requested:
+                key = selected.target, issue
+                coverage_key = selected.coverage_prefix + issue
+                by_key[key] = selected
+                try:
+                    if issue in selected.accepted:
+                        # Hydration belongs to the later extraction/replay phase.
+                        continue
+                    if issue in selected.originals:
+                        supplied = selected.originals[issue]
+                        if isinstance(supplied, (str, Path)):
+                            path = Path(supplied).expanduser()
+                            asset = PublicationAsset(selected.target, issue, 'main',
+                                context.relative(path), 'xlsx', {'discovery': 'caller_local'})
+                            local_assets[key] = asset
+                            if local_snapshot is None:
+                                local_snapshot = context.box.overlay(RETAIN_FILE)
+                            destination = context.workspace / 'retained' / 'originals' / fingerprint(key)
+                            jobs.append((key, RETAIN_FILE.id, {
+                                'target': selected.target, 'inputs': {'locator': asset,
+                                    'destination': context.relative(destination)}, 'snapshot': local_snapshot}))
+                        else:
+                            entrances, filename = _supplied_original(supplied)
+                            acquired[key] = _IssueEntrance(entrances, filename,
+                                entrances.get('material'), 'supplied_original')
+                    elif issue in selected.ambiguous:
+                        context.record(coverage_key, status='failed', diagnostic='publication.ambiguous_asset',
+                            detail='The issue has multiple unqualified alternatives.')
+                    elif issue in selected.assets:
+                        asset = selected.assets[issue]
+                        saved = retained.get(asset_key(asset))
+                        if context.mode in {'rebuild', 'offline'}:
+                            if saved is None:
+                                context.record(coverage_key, status='missing', diagnostic='original_not_retained')
+                            else:
+                                acquired[key] = _IssueEntrance({'material': saved.reference},
+                                    _filename(asset), saved.reference, 'retained_original')
+                        else:
+                            jobs.append((key, 'operation.material.receive', _receive_request(context, asset, saved)))
+                    else:
+                        context.record(coverage_key, status='missing', diagnostic='publication_not_observed')
+                except FAILURES as error:
+                    record_failure(context, coverage_key, error)
+        with completed(context.box, jobs, window=parallelism(context)) as results:
+            for key, result in results:
+                selected, issue = by_key[key], key[1]
+                try:
+                    result.require()
+                    material = result.output('material')
+                    if key in local_assets:
+                        material, original = retained_material(result)
+                        filename, entrance = _filename(local_assets[key]), 'supplied_original'
+                    else:
+                        original = result.output('reference')
+                        filename, entrance = _filename(selected.assets[issue]), 'observed_source_asset'
+                    acquired[key] = _IssueEntrance({'material': material}, filename, original, entrance)
+                except FAILURES as error:
+                    record_failure(context, selected.coverage_prefix + issue, error)
+    return acquired
+
+
+def _refresh_request(context, selected, issue, prepared):
+    material = prepared.entrances.get('material')
+    name = prepared.filename or getattr(material, 'metadata', {}).get('name')
     if material is not None:
-        basis = 'scenario.series.refresh', target, issue, material.identity, name
+        basis = 'scenario.series.refresh', selected.target, issue, material.identity, name
         cached = cached_dataset(context, basis)
         if cached is not None:
             data, ref = cached
-            return IssueResult(issue, data, ref, original, filename, entrance, cache_hit=True)
+            return IssueResult(issue, data, ref, prepared.original, prepared.filename,
+                               prepared.entrance, cache_hit=True)
     else:
         basis = None
-    params = {'format': 'xlsx'}
-    if name and target.startswith('cbr.corporate_lending.'):
-        params['source_name'] = name
-    handle = context.box.submit('scenario.series.refresh', target=target,
-        inputs={**entrances, 'issue': issue}, parameters=params)
-    return handle, basis, original, filename, entrance
+    parameters = {'format': 'xlsx'}
+    if name and selected.target.startswith('cbr.corporate_lending.'):
+        parameters['source_name'] = name
+    return {'target': selected.target, 'inputs': {**prepared.entrances, 'issue': issue},
+            'parameters': parameters}, basis
 
 
-def _finish_refresh(context, target, issue, pending):
-    if isinstance(pending, IssueResult):
-        return pending
-    handle, basis, original, filename, entrance = pending
-    with handle.result() as result:
-        result.require()
-        data, ref = result.output('dataset'), result.accepted_use('dataset')
-    if data.issue_id != issue or data.source_id != target:
-        raise ValueError('The accepted data belong to another source or issue.')
-    if basis is not None:
-        remember_dataset(context, basis, ref)
-    return IssueResult(issue, data, ref, original, filename, entrance)
-
-
-def iter_issues(context, target, requested, assets, ambiguous, originals, accepted, *, coverage_prefix=''):
-    """Yield per-issue results while keeping only one bounded window active."""
-    def asset_key(asset):
-        return SourceStateKey(asset.source_id, asset.issue_id, asset.asset_id)
-
-    keys = [asset_key(asset) for asset in assets.values()]
-    retained = retained_materials(context.box, keys) if keys and context.mode != 'refresh' else {}
-    for start in range(0, len(requested), _WINDOW):
-        receives, pending = {}, {}
-        window = requested[start:start + _WINDOW]
-        for issue in window:
-            key = coverage_prefix + issue
+def iter_acquired_selections(context, selections, acquired):
+    """Refill extraction slots across independent source inventories."""
+    jobs, metadata = [], {}
+    selection_by_key = {(selected.target, issue): selected for selected in selections for issue in selected.requested}
+    for key, selected in selection_by_key.items():
+        issue = key[1]
+        value = None
+        with phase(context, 'extraction'):
             try:
-                if issue in accepted:
-                    ref = accepted[issue]
+                if issue in selected.accepted:
+                    ref = selected.accepted[issue]
                     data = context.box.evidence.value(ref, max_bytes=_REPLAY_LIMIT)
-                    if not isinstance(data, SourceDataset) or data.source_id != target or data.issue_id != issue:
+                    if not isinstance(data, SourceDataset) or data.source_id != selected.target or data.issue_id != issue:
                         raise ValueError('The supplied accepted data belong to another source or issue.')
-                    pending[issue] = IssueResult(issue, data, ref, None, None, 'accepted_dataset', cache_hit=True)
-                elif issue in originals:
-                    entrances, filename = _local_original(target, issue, originals[issue])
-                    pending[issue] = _start_refresh(context, target, issue, entrances, filename,
-                        entrances.get('material'), 'supplied_original')
-                elif issue in ambiguous:
-                    context.record(key, status='failed', diagnostic='publication.ambiguous_asset',
-                        detail='The issue has multiple unqualified alternatives.')
-                elif issue in assets:
-                    asset = assets[issue]
-                    saved = retained.get(asset_key(asset))
-                    if context.mode in {'rebuild', 'offline'}:
-                        if saved is None:
-                            context.record(key, status='missing', diagnostic='original_not_retained')
-                        else:
-                            pending[issue] = _start_refresh(context, target, issue,
-                                {'material': saved.reference}, _filename(asset), saved.reference, 'retained_original')
+                    value = IssueResult(issue, data, ref, None, None, 'accepted_dataset', cache_hit=True)
+                elif key in acquired:
+                    prepared = acquired[key]
+                    request = _refresh_request(context, selected, issue, prepared)
+                    if isinstance(request, IssueResult):
+                        value = request
                     else:
-                        receives[issue] = (asset, _start_receive(context, asset, saved))
-                else:
-                    context.record(key, status='missing', diagnostic='publication_not_observed')
+                        kwargs, basis = request
+                        jobs.append((key, 'scenario.series.refresh', kwargs))
+                        metadata[key] = basis, prepared
             except FAILURES as error:
-                record_failure(context, key, error)
-        for issue, (asset, handle) in receives.items():
-            try:
-                with handle.result() as result:
+                record_failure(context, selected.coverage_prefix + issue, error)
+        if value is not None:
+            yield selected.target, value
+    with completed(context.box, jobs, window=parallelism(context)) as results:
+        while True:
+            value = None
+            with phase(context, 'extraction'):
+                try:
+                    key, result = next(results)
+                except StopIteration:
+                    return
+                selected, issue = selection_by_key[key], key[1]
+                basis, prepared = metadata[key]
+                try:
                     result.require()
-                    pending[issue] = _start_refresh(context, target, issue,
-                        {'material': result.output('material')}, _filename(asset),
-                        result.output('reference'), 'observed_source_asset')
-            except FAILURES as error:
-                record_failure(context, coverage_prefix + issue, error)
-        for issue in window:
-            if issue not in pending:
-                continue
-            try:
-                value = _finish_refresh(context, target, issue, pending[issue])
-            except FAILURES as error:
-                record_failure(context, coverage_prefix + issue, error)
-            else:
-                yield value
+                    data, ref = result.output('dataset'), result.accepted_use('dataset')
+                    if data.issue_id != issue or data.source_id != selected.target:
+                        raise ValueError('The accepted data belong to another source or issue.')
+                    if basis is not None:
+                        remember_dataset(context, basis, ref)
+                    value = IssueResult(issue, data, ref, prepared.original, prepared.filename, prepared.entrance)
+                except FAILURES as error:
+                    record_failure(context, selected.coverage_prefix + issue, error)
+            if value is not None:
+                yield selected.target, value
+
+
+def iter_acquired_issues(context, selected, acquired):
+    """Yield one selected series through the shared finite extraction phase."""
+    for _, value in iter_acquired_selections(context, (selected,), acquired):
+        yield value
 
 
 def collect_issues(context, target, *, date_from, date_to, issues, original_inputs, accepted_issues,
                    source_inputs=None, coverage_prefix='', pool=None):
-    originals = _normalize_inputs(original_inputs)
-    accepted = _normalize_inputs(accepted_issues)
-    requested, assets, ambiguous, coverage_scope = _select_issues(
-        context, target, date_from, date_to, issues, originals.keys() | accepted.keys(), source_inputs, pool)
-    return requested, coverage_scope, iter_issues(
-        context, target, requested, assets, ambiguous, originals, accepted, coverage_prefix=coverage_prefix)
+    selected = select_issues(context, target, date_from=date_from, date_to=date_to, issues=issues,
+        original_inputs=original_inputs, accepted_issues=accepted_issues,
+        source_inputs=source_inputs, coverage_prefix=coverage_prefix, pool=pool)
+    acquired = acquire_issues(context, (selected,))
+    return selected.requested, selected.coverage_scope, iter_acquired_issues(context, selected, acquired)
 
 
 def issue_summary(result):

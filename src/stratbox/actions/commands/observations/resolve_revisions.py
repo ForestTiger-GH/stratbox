@@ -2,6 +2,7 @@
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
+from stratbox.shared.data.history import RevisionDecisions
 from stratbox.actions.commands._contracts import ASSESSMENT, C, DATASET, Mapping, P, PortContract, RevisionPolicy
 
 DEFINITION = C(
@@ -13,7 +14,7 @@ DEFINITION = C(
     {
         'dataset': DATASET,
         'datasets': P('datasets', tuple),
-        'decisions': P('revision_decisions', tuple),
+        'decisions': P('revision_decisions', RevisionDecisions),
         'assessment': ASSESSMENT,
     },
     handler='stratbox.core.commands.observations:observations_resolve_revisions',

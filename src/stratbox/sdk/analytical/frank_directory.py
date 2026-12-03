@@ -10,7 +10,10 @@ from stratbox.actions.model.targets import FeedTarget
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import Material
 
-from ._archive import archive, json_material, retain
+from ._archive import archive, json_material
+from ._measurements import phase
+from ._parallel import completed, parallelism
+from ._file_originals import RETAIN_BYTES
 
 
 _FEED = FeedTarget('frank_rg.delivered_reports')
@@ -81,11 +84,21 @@ def _planned_actions(assets, selected, conflicts, mode, observe):
     return actions
 
 
-def _retain_file(context, asset, identity, max_bytes):
-    with context.box.invoke('command.material.read', inputs={'location': asset.locator}, parameters={
-        'placement': 'staged', 'expected_identity': identity, 'max_bytes': max_bytes,
-    }) as read:
-        return retain(context, read.require().output('material'), 'frank-originals', max_bytes=max_bytes)
+def _retain_files(context, assets, observe, max_bytes):
+    """Keep dependent read and retention steps inside each ordinary plan."""
+    selected = {observe(asset).identity: asset for asset in assets}
+    snapshot = context.box.overlay(RETAIN_BYTES)
+    destination = context.relative(context.workspace / 'retained' / 'frank-originals')
+    jobs = tuple((identity, RETAIN_BYTES.id, {
+        'inputs': {'location': asset.locator, 'destination': destination},
+        'parameters': {'expected_identity': identity, 'max_bytes': max_bytes},
+        'snapshot': snapshot,
+    }) for identity, asset in selected.items())
+    references = {}
+    with phase(context, 'acquisition'), completed(context.box, jobs, window=parallelism(context)) as results:
+        for identity, result in results:
+            references[identity] = result.require().output('reference')
+    return references
 
 
 def _publish_catalog(context, recognized, selected):
@@ -139,7 +152,8 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
     if not folder.is_dir():
         raise NotADirectoryError(folder)
     location = context.relative(folder)
-    inventory, recognized = _catalog(context.box, location, max_files)
+    with phase(context, 'discovery'):
+        inventory, recognized = _catalog(context.box, location, max_files)
     recognized_by_path = {asset.locator: asset for asset in recognized}
     versions = {}
 
@@ -186,12 +200,11 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
         return {'phase': 'blocked' if conflicts else 'awaiting_confirmation',
                 'confirmation': digest, 'planned_actions': len(actions)}
 
-    references, members = {}, {}
+    references = _retain_files(context, selected.values(), observe, max_bytes)
+    members = {}
     for asset in selected.values():
         identity = observe(asset).identity
-        reference = _retain_file(context, asset, identity, max_bytes)
-        references[identity] = reference
-        members[asset.metadata['canonical_filename']] = reference
+        members[asset.metadata['canonical_filename']] = references[identity]
     if include_report_in_zip:
         members[_REPORT] = json_material(report, _REPORT)
     reference, _, _ = archive(context, members, scope='frank_rg.latest', expected_names=members,
@@ -201,10 +214,10 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
 
     errors = dict(conflicts)
     if actions:
-        for action in actions:
-            identity = action['expected_identity']
-            if identity not in references:
-                references[identity] = _retain_file(context, recognized_by_path[action['source']], identity, max_bytes)
+        remaining = tuple(recognized_by_path[action['source']] for action in actions
+                          if action['expected_identity'] not in references)
+        if remaining:
+            references.update(_retain_files(context, remaining, observe, max_bytes))
         outcome, outcomes, diagnostic_ids = _apply(context, location, inventory, actions, references)
         backup_paths = {action['source']: references[action['expected_identity']].location for action in actions
                         if action['operation'] in {'move', 'delete'}}

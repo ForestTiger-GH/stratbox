@@ -5,6 +5,10 @@ from pathlib import Path
 
 from stratbox.shared.errors import Diagnostic, diagnostic_view
 
+from ._measurements import PhaseTimings
+from ._file_originals import RETAIN_BYTES
+from ._parallel import completed
+
 
 class TaskContext:
     def __init__(self, profile, workspace, output_dir, mode):
@@ -13,8 +17,13 @@ class TaskContext:
         self.workspace = workspace
         self.output_dir = output_dir
         self.mode = mode
+        self.parallelism = self.box.session.settings.max_workers
+        self.timings = PhaseTimings()
         self.artifacts = {}
         self.coverage = {}
+
+    def phase(self, name):
+        return self.timings.measure(name)
 
     @staticmethod
     def relative(path):
@@ -55,7 +64,7 @@ class TaskContext:
 
     def materialize(self, material, relative_name, *, role='result'):
         destination = self._output_path(relative_name)
-        with self.box.invoke('command.artifact.materialize', inputs={
+        with self.phase('delivery'), self.box.invoke('command.artifact.materialize', inputs={
                 'material': material, 'destination': self.relative(destination)}) as result:
             receipt = result.require().output('receipt')
             if receipt.status != 'confirmed':
@@ -71,16 +80,25 @@ class TaskContext:
         parameters = {'placement': 'staged', 'compression': compression, 'max_bytes': max_bytes,
                       'max_members': limit, 'max_member_bytes': max_bytes,
                       'max_unpacked_bytes': max_bytes if max_unpacked_bytes is None else max_unpacked_bytes}
-        entries = []
-        for name, material in members.items():
-            if isinstance(material, (str, Path)):
-                with self.box.invoke('command.material.read', inputs={'location': self.relative(material)},
-                        parameters={'placement': 'staged', 'max_bytes': max_bytes}) as opened:
-                    with self.box.invoke('command.artifact.commit', inputs={
-                            'material': opened.require().output('material'),
-                            'destination': 'bundle-members'}, parameters={'max_bytes': max_bytes}) as retained:
-                        material = retained.require().output('reference')
-            entries.append({'name': str(name), 'material': material})
-        with self.box.invoke('command.archive.pack', inputs={'members': tuple(entries)},
-                             parameters=parameters) as packed:
-            return self.materialize(packed.require().output('material'), relative_name, role=role)
+        with self.phase('rendering'):
+            inputs = dict(members)
+            snapshot = self.box.overlay(RETAIN_BYTES)
+            jobs = tuple((name, RETAIN_BYTES.id, {
+                'snapshot': snapshot,
+                'inputs': {'location': self.relative(material), 'destination': 'bundle-members'},
+                'parameters': {'max_bytes': max_bytes},
+            }) for name, material in inputs.items() if isinstance(material, (str, Path)))
+            with completed(self.box, jobs, window=self.parallelism) as results:
+                for name, retained in results:
+                    retained.require()
+                    if retained.output('receipt').status != 'confirmed':
+                        raise RuntimeError(f'Archive member retention remains unconfirmed: {name}')
+                    inputs[name] = retained.output('reference')
+            entries = tuple({'name': str(name), 'material': material} for name, material in inputs.items())
+            with self.box.invoke('operation.archive.retain', inputs={
+                    'members': entries, 'destination': 'bundles'}, parameters=parameters) as packed:
+                packed.require()
+                if packed.output('receipt').status != 'confirmed':
+                    raise RuntimeError('Archive retention remains unconfirmed.')
+                reference = packed.output('reference')
+        return self.materialize(reference, relative_name, role=role)

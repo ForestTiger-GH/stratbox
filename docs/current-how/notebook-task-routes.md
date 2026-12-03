@@ -19,6 +19,12 @@ selected scope.
 
 ## 1. Seven task selections
 
+The installed public entry is
+`stratbox.sdk.analytical.AnalyticalWorkspace`. Its `run()` accepts the seven
+task keys below and returns confirmed output paths and a run manifest.
+[Analytical parallelism](analytical-parallelism.md) documents the shared
+twenty-worker profile, phase boundaries, measurements and Colab builder.
+
 `examples/notebook_tasks.py` supplies a primitive `task_request()` factory and
 the finite `FULL_TASK_ROUTES` map to complete application functions under
 `examples/tasks/`. An application chooses inputs and policy; the executor owns

@@ -46,7 +46,7 @@ profile, and each invocation returns a run manifest and verified output paths.
 ```python
 from stratbox.sdk.analytical import AnalyticalWorkspace
 
-workspace = AnalyticalWorkspace(".stratbox", output_root="exports")
+workspace = AnalyticalWorkspace(".stratbox", output_root="exports", parallelism=20)
 result = workspace.run("frank_rg", input_dir="reports", cleanup_mode="archive_only")
 print(result.manifest_path)
 ```
@@ -68,6 +68,7 @@ print(result.manifest_path)
 - [Static domain catalogs and scientific coverage](docs/current-how/independent-domain-data-routes.md)
 - [Authored definitions and scoped readiness](docs/current-how/domain-definitions-and-readiness.md)
 - [Notebook task routes and retained inputs](docs/current-how/notebook-task-routes.md)
+- [Shared parallelism, analytical phases and Colab clients](docs/current-how/analytical-parallelism.md)
 - [Installation and local verification](docs/how/install-and-run-core.md)
 - [Maintained analytical knowledge](docs/README.md)
 

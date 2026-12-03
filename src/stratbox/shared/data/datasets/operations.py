@@ -5,7 +5,7 @@ from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.data.datasets.models import IntegratedDataset, SourceDataset
 from stratbox.shared.data.physical import TableEvidenceSet
 from stratbox.shared.data.selection import select_observations
-from stratbox.shared.data.history import (HistoryLimits, history_grain, merge_histories, resolve_revisions,
+from stratbox.shared.data.history import (HistoryLimits, RevisionDecisions, history_grain, merge_histories, resolve_revisions,
     set_history_expectations, validate_history_view, verify_history_certificates)
 from stratbox.shared.data.configuration import field_value, parameter
 from stratbox.shared.data.datasets.derivation import OBSERVATION_GRAIN, grain_key as _grain_key, rows as _rows
@@ -59,7 +59,9 @@ def observations_resolve_revisions(inputs, settings, parameters, *, verify_certi
     if policy is None:
         raise ExecutionFailure("history.explicit_policy_required")
     result, decisions = resolve_revisions(inputs["datasets"], policy)
-    return {"dataset": result, "datasets": (result,), "decisions": decisions, "assessment": result.assessment}
+    return {"dataset": result, "datasets": (result,),
+        "decisions": RevisionDecisions(decisions, result.history_membership.limits),
+        "assessment": result.assessment}
 
 
 def observations_align(inputs, settings, parameters, *, verify_certificate=None):

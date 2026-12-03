@@ -1,4 +1,5 @@
 """operation.series.extract_archive: authored operation contract."""
+from stratbox.shared.execution import DEFAULT_PARALLELISM
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
@@ -39,7 +40,7 @@ DEFINITION = OperationDefinition(
         identified_inputs=('dataset', 'view'),
         specialization_inputs=('dataset', 'view'),
     ),
-    recipe_bounds={'graph_nodes': 64, 'map_items': 10000, 'map_window': 4, 'archive_depth': 8, 'recursion_depth': 8},
+    recipe_bounds={'graph_nodes': 64, 'map_items': 10000, 'map_window': DEFAULT_PARALLELISM, 'archive_depth': 8, 'recursion_depth': 8},
     direct_errors=(
         ErrorRef('graph.duplicate_step'),
         ErrorRef('graph.invalid_map'),

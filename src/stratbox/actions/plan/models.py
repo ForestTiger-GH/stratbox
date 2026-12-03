@@ -7,6 +7,7 @@ from stratbox.actions.model.immutable import freeze, freeze_bindings, WeaklyRefe
 from stratbox.actions.model.invocation import ExecutionConstraints
 from stratbox.shared.errors import DiagnosticContract
 from stratbox.actions.model.binding import LogicalOutputPolicy
+from stratbox.shared.execution import DEFAULT_PARALLELISM
 
 
 def _freeze_controls(task):
@@ -129,7 +130,7 @@ class MapTask:
     items: object
     item_input: str = 'item'
     item_output: str = 'dataset'
-    window: int = 4
+    window: int = DEFAULT_PARALLELISM
     max_items: int = 10000
     completion: str = 'all_selected'
     deps: tuple[str, ...] = ()

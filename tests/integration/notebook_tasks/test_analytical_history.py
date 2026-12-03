@@ -1,11 +1,14 @@
 """The installed history routes preserve exact source and workbook behavior."""
 
+from collections import Counter
 from decimal import Decimal
 from io import BytesIO
+from threading import Event, Lock
 from zipfile import ZipFile
 
 from openpyxl import load_workbook
 
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.sdk import StrategyBox
 from stratbox.sdk.analytical import AnalyticalWorkspace
 from stratbox.sdk.analytical.escrow import SOURCE
@@ -100,7 +103,8 @@ def test_industry_shares_a_publisher_index_without_joining_series_inventories(tm
     http = ResourceHTTP({debt_index: (index.encode(), 'text/html'), debt_url: malformed, issuance_url: malformed})
     workspace = AnalyticalWorkspace(tmp_path / 'work', output_root=tmp_path / 'out', providers={'http': http})
     result = workspace.run('industry_apk')
-    assert http.requests == [debt_index, debt_url, issuance_url]
+    assert http.requests[0] == debt_index
+    assert Counter(http.requests[1:]) == Counter((debt_url, issuance_url))
     assert result.manifest['metrics']['series']['debt']['requested_issues'] == ['2026-01-01']
     assert result.manifest['metrics']['series']['issuance']['requested_issues'] == ['2026-08-01']
     units = result.manifest['coverage']['units']
@@ -120,3 +124,131 @@ def test_industry_product_keeps_decimal_financial_values_numeric_in_excel():
             assert cell.data_type == 'n' and cell.value == 5279810.125
         finally:
             book.close()
+
+
+class _HistoryAcquisitionHTTP(ResourceHTTP):
+    def __init__(self, resources, originals, *, refill_after=None):
+        super().__init__(resources)
+        self.originals = tuple(originals)
+        self.finished = set()
+        self.lock = Lock()
+        self.refill_after = refill_after
+        self.refilled = Event()
+
+    def exchange_into(self, request, sink, *, cancelled=None):
+        if self.refill_after is not None:
+            if request.url == self.originals[self.refill_after]:
+                self.refilled.set()
+            if request.url == self.originals[0]:
+                assert self.refilled.wait(30), 'A completed slot did not admit the next original.'
+        response = super().exchange_into(request, sink, cancelled=cancelled)
+        if request.url in self.originals:
+            with self.lock:
+                self.finished.add(request.url)
+        return response
+
+
+def test_escrow_receives_complete_selection_and_refills_before_slow_first_issue(tmp_path, monkeypatch):
+    from stratbox.domains.cbr.methods.tables.project_finance import extraction
+
+    issues = tuple(f'2026-{month:02d}-01' for month in range(1, 7))
+    urls = tuple('https://www.cbr.ru/Collection/Collection/File/62109/'
+        + f'01{month:02d}2026.xlsx' for month in range(1, 7))
+    with StrategyBox() as box:
+        index = box.sources.source(SOURCE).publication.locator
+    raw = _ten_measure_publication()
+    media = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    listing = ''.join(f'<a href="{url}">Escrow</a>' for url in urls).encode()
+    http = _HistoryAcquisitionHTTP({index: (listing, 'text/html'),
+        **{url: (raw, media) for url in urls}}, urls, refill_after=4)
+    observed, extract = [], extraction.extract
+
+    def after_acquisition(inputs, settings, context):
+        assert http.finished == set(urls), 'Extraction started before the selected originals arrived.'
+        observed.append(inputs['physical'].material.identity)
+        return extract(inputs, settings, context)
+
+    monkeypatch.setattr(extraction, 'extract', after_acquisition)
+    workspace = AnalyticalWorkspace(tmp_path / 'work', output_root=tmp_path / 'out',
+        providers={'http': http}, parallelism=4)
+    report = workspace.run('escrow_history', issues=issues, output_format='xlsx')
+    assert report.manifest['outcome'] == {'execution': 'succeeded', 'coverage': 'complete'}, report.manifest
+    assert http.refilled.is_set() and len(observed) == len(issues)
+    assert Counter(http.requests) == Counter((index, *urls))
+    assert report.manifest['metrics']['observations'] == len(issues) * 30
+
+
+def test_industry_receives_both_families_before_extracting_either(tmp_path, monkeypatch):
+    from stratbox.domains.cbr.methods.tables.corporate_lending import extraction
+
+    urls = tuple('https://www.cbr.ru/vfs/statistics/bank_sector/sors/' + name
+        for name in ('01_05_A_Debt_corp_20260601.xlsx', '01_04_A_New_loans_corp_20260601.xlsx'))
+    with StrategyBox() as box:
+        index = box.sources.source(SOURCES['debt']).publication.locator
+    listing = ''.join(f'<a href="{url}">Industry</a>' for url in urls).encode()
+    media = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    raw = _ten_measure_publication()
+    http = _HistoryAcquisitionHTTP({index: (listing, 'text/html'),
+        **{url: (raw, media) for url in urls}}, urls)
+    observed = set()
+
+    def after_acquisition(inputs, settings, context):
+        assert http.finished == set(urls), 'A family was extracted before both acquisition inventories finished.'
+        observed.add(settings.series_id)
+        raise ValueError('Controlled stop after the acquisition boundary.')
+
+    monkeypatch.setattr(extraction, 'extract', after_acquisition)
+    workspace = AnalyticalWorkspace(tmp_path / 'work', output_root=tmp_path / 'out', providers={'http': http})
+    report = workspace.run('industry_apk')
+    assert report.manifest['outcome']['execution'] == 'failed', report.manifest
+    assert observed == set(SOURCES.values())
+    assert Counter(http.requests) == Counter((index, *urls))
+
+
+def test_local_history_path_is_retained_and_exported_as_exact_original(tmp_path):
+    issues = ('2026-06-01', '2026-07-01')
+    paths = tuple(tmp_path / 'incoming' / filename for filename in ('01062026.xlsx', '01072026.xlsx'))
+    paths[0].parent.mkdir()
+    raw = _ten_measure_publication()
+    for path in paths:
+        path.write_bytes(raw)
+    workspace = AnalyticalWorkspace(tmp_path / 'work', output_root=tmp_path / 'out', mode='offline',
+        settings=ExecutionSettings(max_open_runs=2, max_pending_runs=2))
+    report = workspace.run('escrow_history', issues=issues, original_inputs=dict(zip(issues, paths, strict=True)))
+    assert report.manifest['outcome'] == {'execution': 'succeeded', 'coverage': 'complete'}, report.manifest
+    assert report.manifest['metrics']['sources'][0]['entrance'] == 'supplied_original'
+    with ZipFile(report.files()[0]) as bundle:
+        for issue, path in zip(issues, paths, strict=True):
+            assert bundle.read(f'sources/{issue}/{path.name}') == raw
+
+
+def test_escrow_history_science_and_identity_are_equal_at_one_and_twenty_workers():
+    from stratbox.sdk.analytical._parallel import completed
+    from stratbox.shared.data.history import RevisionPolicy
+
+    issues = ('2026-04-01', '2026-05-01', '2026-06-01')
+    original = _ten_measure_publication()
+    results, builds = [], []
+    for workers in (1, 20):
+        order = issues if workers == 1 else tuple(reversed(issues))
+        with StrategyBox(settings=ExecutionSettings().with_parallelism(workers)) as box:
+            builds.append(box.build_identity)
+            jobs = tuple((issue, 'scenario.series.refresh', {'target': SOURCE,
+                'inputs': {'material': Material(original, source_id=SOURCE, metadata={'issue_id': issue}),
+                    'issue': issue}, 'parameters': {'format': 'xlsx'}}) for issue in order)
+            references = {}
+            with completed(box, jobs, window=workers) as finished:
+                for issue, item in finished:
+                    references[issue] = item.require().accepted_use('dataset')
+            with box.invoke('operation.observations.history', target=SOURCE, inputs={
+                    'datasets': tuple(box.evidence.bind(references[issue]) for issue in issues),
+                    'policy': RevisionPolicy(expected_issues=issues)}) as history:
+                history.require()
+                data, decisions = history.output('dataset'), history.output('decisions')
+                assert len(data.rows) == 90 and len(data.source_uses) == 3
+                assert data.assessment.complete
+                results.append((data.rows, data.history_membership, decisions,
+                    history.accepted_use('dataset').value_identity,
+                    history.accepted_use('decisions').value_identity))
+    assert builds[0] == builds[1], 'A source edit changed the build between the compared profiles.'
+    assert results[0] == results[1]

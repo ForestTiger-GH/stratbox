@@ -1,4 +1,5 @@
 """Deliver independently requested members through the ordinary bounded engine."""
+from stratbox.shared.execution import DEFAULT_PARALLELISM
 from stratbox.actions.model import Call, CollectCall, InputRef, MapCall, OutputRef
 from stratbox.actions.operations._builders import op
 from stratbox.actions.commands.delivery.prepare import DEFINITION as PREPARE
@@ -10,7 +11,7 @@ DEFINITION = op(
     (Call('prepare', PREPARE.id, {'intent': InputRef('intent')}),
      MapCall('members', APPLY.id, OutputRef('prepare', 'members'), item_input='member',
         inputs={'intent': OutputRef('prepare', 'intent')}, output_port='outcome',
-        completion='eligible_subset', max_items=10000, window=4, required=False),
+        completion='eligible_subset', max_items=10000, window=DEFAULT_PARALLELISM, required=False),
      CollectCall('settled', (OutputRef('members', 'outcomes'),),
         optional_items=frozenset({0}), completion='diagnostic'),
      Call('aggregate', AGGREGATE.id, {'intent': OutputRef('prepare', 'intent'),

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from threading import Condition, Event
 from zipfile import ZIP_STORED, ZipFile
 
 from stratbox.domains.frank_rg.common.naming import canonical_filename
@@ -102,3 +103,62 @@ def test_collector_accepts_encoded_publisher_path_and_marks_partial_and_offline(
         assert len(http.requests) == 2
         with ZipFile(next(offline.output_dir.glob('*.zip'))) as zipped:
             assert zipped.read('obs_tabl20с.xlsx') == original
+
+
+class _HeldOriginalHTTP(ResourceHTTP):
+    def __init__(self):
+        super().__init__({})
+        self.indices = {}
+        self.condition = Condition()
+        self.started, self.finished = set(), set()
+        self.refilled = Event()
+        self.active = self.peak = 0
+        self.refilled_before_first_completed = False
+
+    def exchange_into(self, request, sink, *, cancelled=None):
+        index = self.indices[request.url]
+        with self.condition:
+            self.started.add(index)
+            self.active += 1
+            self.peak = max(self.peak, self.active)
+            self.condition.notify_all()
+        try:
+            if index < 20:
+                with self.condition:
+                    assert self.condition.wait_for(lambda: len(self.started) >= 20, timeout=30)
+            else:
+                with self.condition:
+                    self.refilled_before_first_completed |= 0 not in self.finished
+                self.refilled.set()
+            if index == 0:
+                assert self.refilled.wait(30), 'A completed later original must refill the download window.'
+            return super().exchange_into(request, sink, cancelled=cancelled)
+        finally:
+            with self.condition:
+                self.finished.add(index)
+                self.active -= 1
+
+
+def test_collector_keeps_twenty_actual_receives_active_and_refills_past_a_slow_first_original(tmp_path):
+    http = _HeldOriginalHTTP()
+    media = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    body = workbook_bytes('An unknown scientific layout is a valid original workbook.')
+    with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path, providers={'http': http}) as profile:
+        source_ids = originals._selection(profile.box, None).source_ids[:25]
+        assert len(source_ids) == 25
+        urls = tuple(profile.box.sources.source(source).publication.locator for source in source_ids)
+        assert len(set(urls)) == 25
+        http.indices = {url: index for index, url in enumerate(urls)}
+        http.resources = {url: (body, media) for url in urls}
+        context = _context(profile, tmp_path, 'twenty')
+        assert originals.run(context, source_ids=source_ids)['coverage'] == 'complete'
+        assert http.peak == 20 and http.refilled_before_first_completed
+        assert http.started == http.finished == set(range(25))
+        assert set(http.requests) == set(urls)
+        assert profile.box.session.statistics()['open_runs'] == 0
+        assert profile.box.session.staging.status()['objects'] == 0
+    with ZipFile(next(context.output_dir.glob('*.zip'))) as zipped:
+        report = json.loads(zipped.read('collection_report.json'))
+        assert report['selected_sources'] == list(source_ids)
+        assert [row['source_id'] for row in report['sources']] == list(source_ids)
+        assert report['expected'] == report['processed'] == 25

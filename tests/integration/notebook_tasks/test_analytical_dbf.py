@@ -6,11 +6,16 @@ import json
 from threading import Barrier
 from zipfile import ZIP_STORED, ZipFile
 
+import pytest
+
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.network.contracts import HttpStreamResponse
 from stratbox.sdk import LocalProfile
+from stratbox.sdk.analytical import dbf_exports
 from stratbox.sdk.analytical._context import TaskContext
 from stratbox.sdk.analytical.dbf_exports import run
 from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.errors.failures import ExecutionFailure
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.integration.notebook_tasks.test_dbf_exports import INDEX, archive_bytes
 from tests.integration.standard_routes.test_selective_form_exports_example import dbf_bytes
@@ -112,3 +117,75 @@ def test_partial_dbf_archive_preserves_success_and_reports_typed_probe_404(tmp_p
         assert archive.read(success + 'ok.csv') == b'CODE,VALUE\n001,0.00\n002,0002.30\n'
         assert json.loads(archive.read(success + '_manifest.json'))['status'] == 'partial'
         assert json.loads(archive.read(missing + '_manifest.json'))['status'] == 'missing'
+
+
+def test_every_selected_original_is_received_before_the_first_dbf_is_unpacked(tmp_path, monkeypatch):
+    urls = tuple(_url(f'101-2026{month:02}01.zip') for month in range(4, 8))
+    body = archive_bytes({'VALUES.DBF': dbf_bytes(b'1.00')})
+    http = ResourceHTTP({INDEX: _index(*urls), **{url: (body, 'application/zip') for url in urls}})
+    unpack = dbf_exports._unpack_all
+    extracted = []
+
+    def verify_complete_acquisition(context, forms, window, max_bytes, max_members):
+        assert set(http.requests) == {INDEX, *urls}
+        extracted.extend(form.asset.issue_id for form in forms)
+        return unpack(context, forms, window, max_bytes, max_members)
+
+    monkeypatch.setattr(dbf_exports, '_unpack_all', verify_complete_acquisition)
+    with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path, providers={'http': http}) as profile:
+        context = _context(tmp_path, profile, 'result', 'update')
+        summary = run(context, dates_override=tuple(f'2026-{month:02}-01' for month in range(4, 8)),
+                      form_codes=('101',), format_preference=('zip',), max_parallel=2)
+        assert summary['complete'] and summary['processed_publications'] == 4
+        assert profile.box.session.statistics()['open_runs'] == 0
+        assert profile.box.session.staging.status()['objects'] == 0
+    assert extracted == [f'2026-{month:02}-01' for month in range(4, 8)]
+
+
+def test_local_archive_retention_and_conversion_work_with_one_open_result(tmp_path):
+    originals = tmp_path / 'originals'
+    originals.mkdir()
+    body = archive_bytes({'VALUES.DBF': dbf_bytes(b'1.00')})
+    for month in (4, 5):
+        (originals / f'101-2026{month:02}01.zip').write_bytes(body)
+    settings = ExecutionSettings(max_open_runs=1, max_pending_runs=1)
+    with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path, settings=settings) as profile:
+        context = _context(tmp_path, profile, 'result', 'offline')
+        summary = run(context, dates_override=('2026-04-01', '2026-05-01'), originals_dir=originals,
+                      form_codes=('101',), format_preference=('zip',), max_parallel=20)
+        assert summary['complete'] and summary['processed_publications'] == 2
+        assert profile.box.session.statistics()['open_runs'] == 0
+        assert profile.box.session.staging.status()['objects'] == 0
+
+
+def test_member_retention_failure_preserves_success_and_counts_full_selected_inventory(tmp_path, monkeypatch):
+    from stratbox.core.publication import artifacts
+
+    url = _url('101-20260401.zip')
+    body = archive_bytes({'GOOD.DBF': dbf_bytes(b'1.00'), 'REJECTED.DBF': dbf_bytes(b'2.00')})
+    http = ResourceHTTP({INDEX: _index(url), url: (body, 'application/zip')})
+    commit = artifacts.artifact_commit
+
+    def reject_one_member(inputs, settings, parameters, context):
+        if inputs['material'].metadata.get('member') == 'REJECTED.DBF':
+            raise ExecutionFailure('storage.rejected')
+        return commit(inputs, settings, parameters, context)
+
+    monkeypatch.setattr(artifacts, 'artifact_commit', reject_one_member)
+    options = dict(dates_override=('2026-04-01',), form_codes=('101',),
+                   format_preference=('zip',), strict=False)
+    with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path, providers={'http': http}) as profile:
+        context = _context(tmp_path, profile, 'result', 'update')
+        summary = run(context, **options)
+        assert not summary['complete'] and summary['selected_dbf_members'] == 2
+        with ZipFile(context.output_dir / next(iter(context.artifacts))) as archive:
+            prefix = 'regulatory-reporting/2026/2026-04-01/form-0409101/'
+            assert archive.read(prefix + 'good.csv') == b'CODE,VALUE\n001,1.00\n002,0002.30\n'
+            manifest = json.loads(archive.read(prefix + '_manifest.json'))
+            assert manifest['status'] == 'partial'
+            assert manifest['failures'][0]['source_dbf'] == 'REJECTED.DBF'
+        limited = _context(tmp_path, profile, 'limited', 'update')
+        with pytest.raises(ValueError, match='member count exceeds'):
+            run(limited, **options, max_dbf_members=1)
+        assert profile.box.session.statistics()['open_runs'] == 0
+        assert profile.box.session.staging.status()['objects'] == 0
