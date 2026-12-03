@@ -1,0 +1,989 @@
+{
+  "schema": "stratbox.parallelism-20-qualification/1",
+  "status": "implementation_complete_validation_partial",
+  "package_version": "0.35.0",
+  "recorded_at": "2026-12-03T13:43:51.261846+00:00",
+  "source_sha256": "c7ce11f61ae7d97b888d2e0af3f9079d2c183ea60ccd3f7deff5ab30c03f2764",
+  "build_identity": "stratbox:0.35.0:f4860bd8d8335e59c3e9b51196e3f680c50df60798bacc7a48ffd87600e5e332",
+  "pytest": {
+    "status": "interrupted_at_user_request",
+    "exit_code": 130,
+    "collected_cases": 3919,
+    "reported_completed_cases": 3090,
+    "observed_passed": 3082,
+    "observed_skipped": 7,
+    "observed_failed": 1,
+    "observed_errors": 0,
+    "measurement": "Captured progress output; the interrupted process did not emit a final JUnit summary.",
+    "remaining_tests": "Deferred at the explicit request of the owner.",
+    "identified_failure": {
+      "case": "tests/unit/domains/test_lifecycle_passports.py::test_source_calendar_and_revision_competence_cannot_be_inferred_from_frequency",
+      "identification": "Progress position matched against collected node order, then source and assertion inspected.",
+      "preexisting_base_commit": "6e37c159dd3799cc319cb8d71b7868112a389be0",
+      "reason": "The pre-existing assertion exempted only form 102 although forms 101, 123, 135, 802 and 805 also have explicitly reviewed partial calendars.",
+      "correction": "Explicitly check the six reviewed cadence declarations, evidence, unknown due dates and observed-only membership competence; preserve observed-only calendars for other sources.",
+      "correction_scope": "test_expectations_only",
+      "correction_status": "Applied and statically reviewed; rerun deferred at owner request.",
+      "runtime_source_changed": false
+    },
+    "full_run_local_commit": "d8eedc4ccaf0966a3c7c4fae6de45deb989cd4d9"
+  },
+  "release_steps": [
+    {
+      "name": "check_release_integrity",
+      "exit_code": 0
+    },
+    {
+      "name": "check_internal_imports",
+      "exit_code": 0
+    },
+    {
+      "name": "check_readme_links",
+      "exit_code": 0
+    },
+    {
+      "name": "check_pinned_source_links",
+      "exit_code": 0
+    },
+    {
+      "name": "build",
+      "exit_code": 0
+    },
+    {
+      "name": "archive:stratbox-0.35.0-py3-none-any.whl",
+      "exit_code": 0
+    },
+    {
+      "name": "archive:stratbox-0.35.0.tar.gz",
+      "exit_code": 0
+    },
+    {
+      "name": "install",
+      "exit_code": 0
+    },
+    {
+      "name": "installed_metadata",
+      "exit_code": 0
+    },
+    {
+      "name": "zip_metadata",
+      "exit_code": 0
+    },
+    {
+      "name": "installed_contract_smoke",
+      "exit_code": 0
+    },
+    {
+      "name": "installed_example_catalog",
+      "exit_code": 0
+    },
+    {
+      "name": "sdist_install",
+      "exit_code": 0
+    },
+    {
+      "name": "sdist_installed_metadata",
+      "exit_code": 0
+    },
+    {
+      "name": "sdist_installed_contract_smoke",
+      "exit_code": 0
+    },
+    {
+      "name": "sdist_installed_example_catalog",
+      "exit_code": 0
+    }
+  ],
+  "installed_distributions": {
+    "wheel": {
+      "contract": {
+        "status": "passed",
+        "package_version": "0.35.0",
+        "build_identity": "stratbox:0.35.0:f4860bd8d8335e59c3e9b51196e3f680c50df60798bacc7a48ffd87600e5e332",
+        "resolved_locators": 186,
+        "routes": [
+          "portable_exact_decimal",
+          "dbf_csv_preservation",
+          "csv_physical_evidence"
+        ],
+        "portable_and_carrier_matrix": {
+          "carrier_routes": 18,
+          "domain_types": 26,
+          "explicit_domain_admission_rejections": 25,
+          "lifecycle_incompatible_type_rejections": 84,
+          "neutral_types": 199
+        },
+        "operating_profile": {
+          "restored_namespace_fenced": true,
+          "single_session": true,
+          "unknown_preserved": true
+        },
+        "native_payloads": {
+          "checks": [
+            "roundtrip_and_schema_refusal",
+            "immutable_vocabulary",
+            "durable_guard",
+            "native_view",
+            "dataset_native_view"
+          ],
+          "scientific_values": [
+            "declared_sors_configuration",
+            "nullable_integer_series",
+            "positive_and_negative_infinite_bounds"
+          ],
+          "status": "passed"
+        }
+      },
+      "example_catalog": {
+        "status": "passed",
+        "catalog_examples": 21,
+        "cases": [
+          {
+            "example": "examples/data_lifecycle.py",
+            "status": "passed",
+            "scope": "Declared F102 calendar, controlled independent coverage, exact accepted portable representation and explicit unknown scientific currentness.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/product_lifecycle.py",
+            "status": "passed",
+            "scope": "Independent finite local table, exact retained member, qualified edition, conditional publication, verified local delivery and profile-only reform through the common processing planner.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/typed_overlay.py",
+            "status": "passed",
+            "scope": "Self-contained SDK success and typed rejection.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/frg_portable_route.py",
+            "status": "passed",
+            "scope": "Synthetic exact-decimal workbook, portable replay and rendered product; no publisher layout claim.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/rosstat_originals_offline.py",
+            "status": "passed",
+            "scope": "Synthetic HTML/PDF, local retention and an in-memory notification channel.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/universal_storage_flow.py",
+            "status": "passed",
+            "scope": "Exact supplied binary bytes retained and read back.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/ioapi_read_excel_example.py",
+            "status": "passed",
+            "scope": "Supplied three-row workbook through the spreadsheet dispatcher.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/ioapi_write_excel_example.py",
+            "status": "passed",
+            "scope": "Three-row workbook written through the spreadsheet dispatcher and checked cell by cell.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "exact_written_cells": true,
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/pandas_read_excel_example.py",
+            "status": "passed",
+            "scope": "Supplied three-row workbook through pandas.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/pandas_write_excel_example.py",
+            "status": "passed",
+            "scope": "Three-row workbook written through pandas and checked cell by cell.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "exact_written_cells": true,
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/action_session.py",
+            "status": "passed",
+            "scope": "Synthetic complete 89-region FNS publication in a prepared cascade.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/source_route.py",
+            "status": "passed",
+            "scope": "Synthetic complete 89-region FNS publication through the standard scenario.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/fns_portable_route.py",
+            "status": "passed",
+            "scope": "FNS original, exact observations, retained portable dataset and rendered artifact.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/minfin_portable_route.py",
+            "status": "passed",
+            "scope": "Synthetic six-observation budget, retained portable dataset and rendered artifact.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/rosstat_kep2_offline.py",
+            "status": "passed",
+            "scope": "Synthetic KEP2 layout through retained physical, observation, view and product stages.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "source_bytes_and_nonempty_scientific_outputs": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/frg_scan_example.py",
+            "status": "passed",
+            "scope": "Explicit directory containing an unknown file; no recognition of a delivered publisher report is claimed.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/frg_cleanup_example.py",
+            "status": "passed",
+            "scope": "Preview and apply an exact same-directory move in a temporary directory; byte identity checked after the move.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "exact_reviewed_move_applied": true,
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/cbr_sors_restoration.py",
+            "status": "passed",
+            "scope": "Expected source-admission refusal for an incomplete synthetic publication bundle; successful strict numerical and crosswalk/product routes are checked separately.",
+            "scope_kind": "expected_source_refusal_and_successful_numerical_routes",
+            "checks": {
+              "expected_source_admission_refusal": true,
+              "installed_origins_verified": true,
+              "strict_kernel_and_crosswalk_product_routes": true
+            }
+          },
+          {
+            "example": "examples/selective_originals.py",
+            "status": "passed",
+            "scope": "Actual collect_once function: synthetic HTTP 200 then 304 across restart, exact retained archive and confirmed delivery.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/selective_form_exports.py",
+            "status": "passed",
+            "scope": "Actual export_forms_once function: explicit DBF selection, full preservation sidecars, exact CSV lexemes and archive bytes.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/notebook_tasks.py",
+            "status": "passed",
+            "scope": "Seven primitive entrances plus complete reviewed application goals: version-aware Frank preview/preservation/apply, partial multi-source originals, actual-cadence DBF batches/manifests, three-block monthly KEP2 XLSX, four industry history workbooks, selected-bank form workbooks and discovered/reused ten-measure escrow export. Controlled inputs retain explicit scientific and historical limits.",
+            "scope_kind": "seven_controlled_complete_application_goals_and_primitive_entrances",
+            "checks": {
+              "full_goal_banking_forms": true,
+              "full_goal_cbr_originals": true,
+              "full_goal_dbf_csv": true,
+              "full_goal_escrow_history": true,
+              "full_goal_frank_rg": true,
+              "full_goal_industry_apk": true,
+              "full_goal_kep2": true,
+              "full_goal_registry": true,
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          }
+        ],
+        "limitations": [
+          "All inputs are explicit offline synthetic fixtures; no live publisher qualification is claimed.",
+          "The SORS CLI source entrance is qualified only for refusal of the incomplete bundle. Its full publication-source success path needs a complete real source fixture.",
+          "The successful SORS strict kernel begins after publisher admission; the crosswalk/product route uses a separately retained strict numerical context.",
+          "Selective collector examples run their actual exported functions through exact offline integration fixtures rather than inventing CLI provider configuration."
+        ]
+      }
+    },
+    "sdist": {
+      "contract": {
+        "status": "passed",
+        "package_version": "0.35.0",
+        "build_identity": "stratbox:0.35.0:f4860bd8d8335e59c3e9b51196e3f680c50df60798bacc7a48ffd87600e5e332",
+        "resolved_locators": 186,
+        "routes": [
+          "portable_exact_decimal",
+          "dbf_csv_preservation",
+          "csv_physical_evidence"
+        ],
+        "portable_and_carrier_matrix": {
+          "carrier_routes": 18,
+          "domain_types": 26,
+          "explicit_domain_admission_rejections": 25,
+          "lifecycle_incompatible_type_rejections": 84,
+          "neutral_types": 199
+        },
+        "operating_profile": {
+          "restored_namespace_fenced": true,
+          "single_session": true,
+          "unknown_preserved": true
+        },
+        "native_payloads": {
+          "checks": [
+            "roundtrip_and_schema_refusal",
+            "immutable_vocabulary",
+            "durable_guard",
+            "native_view",
+            "dataset_native_view"
+          ],
+          "scientific_values": [
+            "declared_sors_configuration",
+            "nullable_integer_series",
+            "positive_and_negative_infinite_bounds"
+          ],
+          "status": "passed"
+        }
+      },
+      "example_catalog": {
+        "status": "passed",
+        "catalog_examples": 21,
+        "cases": [
+          {
+            "example": "examples/data_lifecycle.py",
+            "status": "passed",
+            "scope": "Declared F102 calendar, controlled independent coverage, exact accepted portable representation and explicit unknown scientific currentness.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/product_lifecycle.py",
+            "status": "passed",
+            "scope": "Independent finite local table, exact retained member, qualified edition, conditional publication, verified local delivery and profile-only reform through the common processing planner.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/typed_overlay.py",
+            "status": "passed",
+            "scope": "Self-contained SDK success and typed rejection.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/frg_portable_route.py",
+            "status": "passed",
+            "scope": "Synthetic exact-decimal workbook, portable replay and rendered product; no publisher layout claim.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/rosstat_originals_offline.py",
+            "status": "passed",
+            "scope": "Synthetic HTML/PDF, local retention and an in-memory notification channel.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/universal_storage_flow.py",
+            "status": "passed",
+            "scope": "Exact supplied binary bytes retained and read back.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/ioapi_read_excel_example.py",
+            "status": "passed",
+            "scope": "Supplied three-row workbook through the spreadsheet dispatcher.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/ioapi_write_excel_example.py",
+            "status": "passed",
+            "scope": "Three-row workbook written through the spreadsheet dispatcher and checked cell by cell.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "exact_written_cells": true,
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/pandas_read_excel_example.py",
+            "status": "passed",
+            "scope": "Supplied three-row workbook through pandas.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/pandas_write_excel_example.py",
+            "status": "passed",
+            "scope": "Three-row workbook written through pandas and checked cell by cell.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "exact_written_cells": true,
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/action_session.py",
+            "status": "passed",
+            "scope": "Synthetic complete 89-region FNS publication in a prepared cascade.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/source_route.py",
+            "status": "passed",
+            "scope": "Synthetic complete 89-region FNS publication through the standard scenario.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/fns_portable_route.py",
+            "status": "passed",
+            "scope": "FNS original, exact observations, retained portable dataset and rendered artifact.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/minfin_portable_route.py",
+            "status": "passed",
+            "scope": "Synthetic six-observation budget, retained portable dataset and rendered artifact.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/rosstat_kep2_offline.py",
+            "status": "passed",
+            "scope": "Synthetic KEP2 layout through retained physical, observation, view and product stages.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "source_bytes_and_nonempty_scientific_outputs": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/frg_scan_example.py",
+            "status": "passed",
+            "scope": "Explicit directory containing an unknown file; no recognition of a delivered publisher report is claimed.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/frg_cleanup_example.py",
+            "status": "passed",
+            "scope": "Preview and apply an exact same-directory move in a temporary directory; byte identity checked after the move.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "exact_reviewed_move_applied": true,
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/cbr_sors_restoration.py",
+            "status": "passed",
+            "scope": "Expected source-admission refusal for an incomplete synthetic publication bundle; successful strict numerical and crosswalk/product routes are checked separately.",
+            "scope_kind": "expected_source_refusal_and_successful_numerical_routes",
+            "checks": {
+              "expected_source_admission_refusal": true,
+              "installed_origins_verified": true,
+              "strict_kernel_and_crosswalk_product_routes": true
+            }
+          },
+          {
+            "example": "examples/selective_originals.py",
+            "status": "passed",
+            "scope": "Actual collect_once function: synthetic HTTP 200 then 304 across restart, exact retained archive and confirmed delivery.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/selective_form_exports.py",
+            "status": "passed",
+            "scope": "Actual export_forms_once function: explicit DBF selection, full preservation sidecars, exact CSV lexemes and archive bytes.",
+            "scope_kind": "successful_example_route",
+            "checks": {
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          },
+          {
+            "example": "examples/notebook_tasks.py",
+            "status": "passed",
+            "scope": "Seven primitive entrances plus complete reviewed application goals: version-aware Frank preview/preservation/apply, partial multi-source originals, actual-cadence DBF batches/manifests, three-block monthly KEP2 XLSX, four industry history workbooks, selected-bank form workbooks and discovered/reused ten-measure escrow export. Controlled inputs retain explicit scientific and historical limits.",
+            "scope_kind": "seven_controlled_complete_application_goals_and_primitive_entrances",
+            "checks": {
+              "full_goal_banking_forms": true,
+              "full_goal_cbr_originals": true,
+              "full_goal_dbf_csv": true,
+              "full_goal_escrow_history": true,
+              "full_goal_frank_rg": true,
+              "full_goal_industry_apk": true,
+              "full_goal_kep2": true,
+              "full_goal_registry": true,
+              "installed_origins_verified": true,
+              "successful_exit": true
+            }
+          }
+        ],
+        "limitations": [
+          "All inputs are explicit offline synthetic fixtures; no live publisher qualification is claimed.",
+          "The SORS CLI source entrance is qualified only for refusal of the incomplete bundle. Its full publication-source success path needs a complete real source fixture.",
+          "The successful SORS strict kernel begins after publisher admission; the crosswalk/product route uses a separately retained strict numerical context.",
+          "Selective collector examples run their actual exported functions through exact offline integration fixtures rather than inventing CLI provider configuration."
+        ]
+      }
+    }
+  },
+  "notebooks": {
+    "status": "passed",
+    "scope": "seven generated notebooks executed from an installed wheel with finite local inputs and controlled original download fixture",
+    "wheel_sha256": "59dd1a8b0135b6298f7943206e72b9fab5d7991aba73ccc239800e4ae3781177",
+    "bundle": {
+      "name": "Stratbox_Colab_0.35.0.zip",
+      "sha256": "41b342037b8f10f5efa3c66da38ca244cee2bace429322de1c35080e85a29122",
+      "bytes": 22329
+    },
+    "cases": [
+      {
+        "task": "banking_forms",
+        "status": "passed",
+        "notebook": "Stratbox_CBR_Forms_Semantics_Colab.ipynb",
+        "notebook_sha256": "ba9537731d8b7af58d3ca43012926abcff6db36b300a01b510f6cc0883e6eb36",
+        "outcome": {
+          "execution": "succeeded",
+          "coverage": "complete"
+        },
+        "build_identity": "stratbox:0.35.0:f4860bd8d8335e59c3e9b51196e3f680c50df60798bacc7a48ffd87600e5e332",
+        "analytical_task_elapsed_seconds": 7.180646,
+        "notebook_execution_seconds": 7.635,
+        "configured_workers": 20,
+        "observed_worker_peak": 1,
+        "peak_owned_bytes": 334988,
+        "coverage": {
+          "expected": 2,
+          "processed": 2,
+          "missing": 0,
+          "failed": 0
+        },
+        "artifacts": [
+          {
+            "name": "CBR_0409135_SELECTED.xlsx",
+            "role": "workbook",
+            "size": 5599,
+            "sha256": "5827b46220b39bb971efb8231578e0255b80aba41c7cf1554e0d8f75efe635b0",
+            "delivery": "confirmed",
+            "effect_id": "af4a6aa10fb0f338edddce2bbd92a0ba352b553faa5c80d87a793102b8560f02"
+          },
+          {
+            "name": "CBR_FORMS_20261101_20261101.zip",
+            "role": "result",
+            "size": 5822,
+            "sha256": "58d48f8a2dd644f3b0dab3181136d951a52441eeb9775ac09307ab00439e7981",
+            "delivery": "confirmed",
+            "effect_id": "db16833e4b842144f017b9dabfa57006979e9ec7fb60032a470131145328a4a2"
+          }
+        ],
+        "delivered_notebook_sha256": "f4616a44e5cd4082c01891825f03543bfea110827bc2baa625e922053d492e76"
+      },
+      {
+        "task": "cbr_originals",
+        "status": "passed",
+        "notebook": "Stratbox_CBR_File_Archiver_Colab.ipynb",
+        "notebook_sha256": "5bbc2d9460312d9e4890b44fd9535c0639b7f329066e25480ce5bc1efcc21089",
+        "outcome": {
+          "execution": "succeeded",
+          "coverage": "complete"
+        },
+        "build_identity": "stratbox:0.35.0:f4860bd8d8335e59c3e9b51196e3f680c50df60798bacc7a48ffd87600e5e332",
+        "analytical_task_elapsed_seconds": 1.168486,
+        "notebook_execution_seconds": 1.676,
+        "configured_workers": 20,
+        "observed_worker_peak": 1,
+        "peak_owned_bytes": 34589,
+        "coverage": {
+          "expected": 1,
+          "processed": 1,
+          "missing": 0,
+          "failed": 0
+        },
+        "artifacts": [
+          {
+            "name": "CBR Collected Files.zip",
+            "role": "result",
+            "size": 4947,
+            "sha256": "ae92825bdeece0326084d0222e3119cb6b0f77de7f8fe5492de6edcf46b5e3f0",
+            "delivery": "confirmed",
+            "effect_id": "33f74414e8cdfc99fecbcbf4e053e25fc72a262fb54a010e01ea57bed0798c13"
+          }
+        ],
+        "delivered_notebook_sha256": "e7938e0773a492f1b09f7d1ae1dca39b6a26af107a2ea425aa0c27cbc6516865"
+      },
+      {
+        "task": "dbf_csv",
+        "status": "passed",
+        "notebook": "Stratbox_CBR_DBF_to_CSV_Colab.ipynb",
+        "notebook_sha256": "753e07744c997bdb2680f531d0a1278e5c54655069e07ab66d0455505d7c9cc7",
+        "outcome": {
+          "execution": "succeeded",
+          "coverage": "complete"
+        },
+        "build_identity": "stratbox:0.35.0:f4860bd8d8335e59c3e9b51196e3f680c50df60798bacc7a48ffd87600e5e332",
+        "analytical_task_elapsed_seconds": 14.034693,
+        "notebook_execution_seconds": 26.887,
+        "configured_workers": 20,
+        "observed_worker_peak": 5,
+        "peak_owned_bytes": 164459,
+        "coverage": {
+          "expected": 1,
+          "processed": 1,
+          "missing": 0,
+          "failed": 0
+        },
+        "artifacts": [
+          {
+            "name": "regulatory-reporting_2026-08-01.zip",
+            "role": "result",
+            "size": 348126,
+            "sha256": "331e3390e361a1e9028c74a87947fce4ebcb3511dbf1f1db3a04072c3dcff12e",
+            "delivery": "confirmed",
+            "effect_id": "9faf4d6e83194afc12333500d5d4bf35720018ee8540ba9c9c3a08e36c9dfc62"
+          }
+        ],
+        "delivered_notebook_sha256": "9a4eef8210cb082994d4d0806fe938bd2f839f589d53e85745dff699c86b2ee3"
+      },
+      {
+        "task": "escrow_history",
+        "status": "passed",
+        "notebook": "Stratbox_CBR_Escrow_Colab.ipynb",
+        "notebook_sha256": "2230e6855b6f1a536556998d844bdd3d8bed337e5bebf2c860cd9095bc8b9aa2",
+        "outcome": {
+          "execution": "succeeded",
+          "coverage": "complete"
+        },
+        "build_identity": "stratbox:0.35.0:f4860bd8d8335e59c3e9b51196e3f680c50df60798bacc7a48ffd87600e5e332",
+        "analytical_task_elapsed_seconds": 11.8617,
+        "notebook_execution_seconds": 12.603,
+        "configured_workers": 20,
+        "observed_worker_peak": 1,
+        "peak_owned_bytes": 848050,
+        "coverage": {
+          "expected": 1,
+          "processed": 1,
+          "missing": 0,
+          "failed": 0
+        },
+        "artifacts": [
+          {
+            "name": "Escrow Accounts.xlsx",
+            "role": "workbook",
+            "size": 12718,
+            "sha256": "0dcb14715b82a290cee123a269d8ab90f3665644fbdc471e4378db941405e22b",
+            "delivery": "confirmed",
+            "effect_id": "f6e4284f1a94e28f0864ef8623fd5222e9e9dcaa9f7264d63fa29110d6daed53"
+          },
+          {
+            "name": "Escrow Accounts.zip",
+            "role": "result",
+            "size": 17232,
+            "sha256": "743baa5cae3c5d886a6389befd1e9c7cd88bb1dbe1d0d5b729cc0179352396da",
+            "delivery": "confirmed",
+            "effect_id": "8ad3f6e35cbebdf06ebfb8ce726cabbddb030dce0e329c2ab163283c6a20ac8d"
+          }
+        ],
+        "delivered_notebook_sha256": "08f78c21a64c68dd1bed843dc09d3c0ba49aaca13f80a1be78d169826f30dfb4"
+      },
+      {
+        "task": "frank_rg",
+        "status": "passed",
+        "notebook": "Stratbox_Frank_RG_Colab.ipynb",
+        "notebook_sha256": "46abad24da4342864dc9fb1b74b53402dd7f41aca6944ff897d54bce70f6658a",
+        "outcome": {
+          "execution": "succeeded",
+          "coverage": "complete"
+        },
+        "build_identity": "stratbox:0.35.0:f4860bd8d8335e59c3e9b51196e3f680c50df60798bacc7a48ffd87600e5e332",
+        "analytical_task_elapsed_seconds": 3.643047,
+        "notebook_execution_seconds": 4.146,
+        "configured_workers": 20,
+        "observed_worker_peak": 1,
+        "peak_owned_bytes": 29523,
+        "coverage": {
+          "expected": 1,
+          "processed": 1,
+          "missing": 0,
+          "failed": 0
+        },
+        "artifacts": [
+          {
+            "name": "selection_report.json",
+            "role": "report",
+            "size": 826,
+            "sha256": "f376a1104e1d5ab8976a5c173ee5a954dedfc71de0d18163515e3a07b8e9479f",
+            "delivery": "confirmed",
+            "effect_id": "62137ed98afee43125be683370b748dfd2f77ee5083c7d9379d50bd5f1426fbe"
+          },
+          {
+            "name": "FRG_catalog.csv",
+            "role": "report",
+            "size": 229,
+            "sha256": "582439fd7b6283706e408267874c8518986b73f25ad7d6be5d2e12c1fbc3f004",
+            "delivery": "confirmed",
+            "effect_id": "fe8ebd8cc65fcf5f1ba1abb15c5972991a4980d2c1df932c0f7becbac01a171d"
+          },
+          {
+            "name": "FRG_latest_1_families_b03920ba096f7e66.zip",
+            "role": "result",
+            "size": 1183,
+            "sha256": "b03920ba096f7e66c7266e9590d40abff73291f2f4369fdd9b021414fa687c72",
+            "delivery": "confirmed",
+            "effect_id": "fb7e305e270a3eb25bf5431006145c5f51c881d005f2da9c316cd07263127030"
+          }
+        ],
+        "delivered_notebook_sha256": "d35d6034e7f8bc3c588cd60a86b3c78a1b36eec895142c611bfc9cb2561b6cf5"
+      },
+      {
+        "task": "industry_apk",
+        "status": "passed",
+        "notebook": "Stratbox_CBR_Industries_APK_Regions_Colab.ipynb",
+        "notebook_sha256": "8b8fb1a77aa4b4080dde6d07371dfd5dd50ac731e3f4244e7f8ca2c90df8d9cd",
+        "outcome": {
+          "execution": "succeeded",
+          "coverage": "complete"
+        },
+        "build_identity": "stratbox:0.35.0:f4860bd8d8335e59c3e9b51196e3f680c50df60798bacc7a48ffd87600e5e332",
+        "analytical_task_elapsed_seconds": 395.242404,
+        "notebook_execution_seconds": 395.643,
+        "configured_workers": 20,
+        "observed_worker_peak": 4,
+        "peak_owned_bytes": 199579555,
+        "coverage": {
+          "expected": 2,
+          "processed": 2,
+          "missing": 0,
+          "failed": 0
+        },
+        "artifacts": [
+          {
+            "name": "01_05_A_Debt_corp_АПК_по_регионам.xlsx",
+            "role": "workbook",
+            "size": 24211,
+            "sha256": "177ee7819c31eaea324825f372321bcc7aac1fcfeb18f713b6a31d590f8019ba",
+            "delivery": "confirmed",
+            "effect_id": "100ee33172718b048b88c881982685b6ab590426826bd8fcd6f4b38234fa87f3"
+          },
+          {
+            "name": "01_05_A_Debt_corp_ВСЕГО_по_регионам.xlsx",
+            "role": "workbook",
+            "size": 24167,
+            "sha256": "38971bf0c55943c71e6433b286caade0ffef2075498159fc00bd83d6913f6fe3",
+            "delivery": "confirmed",
+            "effect_id": "c4e2d44d33e0576e0ce04e5b398212e8fa67e2c84fbc79317fc02f33a39b6582"
+          },
+          {
+            "name": "01_04_A_New_loans_corp_АПК_по_регионам.xlsx",
+            "role": "workbook",
+            "size": 14496,
+            "sha256": "9521c32378fb7e7a16146f53394eef6bae945fcef8485cb626720c8860ebb58d",
+            "delivery": "confirmed",
+            "effect_id": "d8d68ae6bc33c03ff45f97f121a93493467f3d4d0917cb2ec7d49c87543a85d8"
+          },
+          {
+            "name": "01_04_A_New_loans_corp_ВСЕГО_по_регионам.xlsx",
+            "role": "workbook",
+            "size": 14509,
+            "sha256": "e1af159ee5ebcb1fd527c69165ec0ce9024ba55b29d438c41e4d6bd6d902c3a7",
+            "delivery": "confirmed",
+            "effect_id": "564f24e4889efb6fff8cf8fd525211fc44156ee7593a2cb133e1279e73802c79"
+          },
+          {
+            "name": "CBR_Industries_APK_Total.zip",
+            "role": "result",
+            "size": 72469,
+            "sha256": "cc48ab128143080198b8d9e837de0c3cb29c8fd128017d137b7baf084e5140aa",
+            "delivery": "confirmed",
+            "effect_id": "a8477936534402130ae6e81b3af320c64a8d4a359b441bd76af3b102a31fc698"
+          }
+        ],
+        "delivered_notebook_sha256": "2d0a0aa0ee7fbc629b30c5c7c447e7391ceb2998fb110008e814ab5568ae5f46"
+      },
+      {
+        "task": "kep2",
+        "status": "passed",
+        "notebook": "Stratbox_Rosstat_KEP_Indices_Colab.ipynb",
+        "notebook_sha256": "a9c69332ccdaef6589c2951946d911efefa64c598708dcdfb2c72cb05ccd92ea",
+        "outcome": {
+          "execution": "succeeded",
+          "coverage": "complete"
+        },
+        "build_identity": "stratbox:0.35.0:f4860bd8d8335e59c3e9b51196e3f680c50df60798bacc7a48ffd87600e5e332",
+        "analytical_task_elapsed_seconds": 30.954843,
+        "notebook_execution_seconds": 31.352,
+        "configured_workers": 20,
+        "observed_worker_peak": 1,
+        "peak_owned_bytes": 29605723,
+        "coverage": {
+          "expected": 11,
+          "processed": 11,
+          "missing": 0,
+          "failed": 0
+        },
+        "artifacts": [
+          {
+            "name": "rosstat_output.xlsx",
+            "role": "result",
+            "size": 55930,
+            "sha256": "fee66bf16b4d0a11dc9c4c33bd89799ee650687ef1d033c6c1e8a29fd9aebdb9",
+            "delivery": "confirmed",
+            "effect_id": "672473cbf2f3265bc36b2407a4cefd45ea440cb2e5bbad0893baf896c90c76f7"
+          }
+        ],
+        "delivered_notebook_sha256": "65c76931361385d202a5f9059090465f643d4274fb83253994e10286b7f45eba"
+      }
+    ],
+    "executed_bundle": {
+      "name": "Stratbox_Colab_0.35.0.zip",
+      "sha256": "3660b25655b2a9a6cb071f3730222966405e4ca993d0da274c4d7967cdef6d6b",
+      "bytes": 22321
+    },
+    "published_source_revision": "008fc41d29583d316640b9cc3f1c4a6d8909d12f",
+    "delivery_change": "Only the exact source revision was replaced in the delivered notebook archive. Entry-by-entry byte comparison confirms this is the sole difference from the executed bundle. No additional notebook execution was requested."
+  },
+  "concurrency_evidence": {
+    "transport": "tests/core_target/test_http_parallelism.py",
+    "runtime_maps": "tests/core_target/test_parallelism_profile.py",
+    "heterogeneous_admission": "tests/integration/notebook_tasks/test_parallel_admission.py",
+    "original_acquisition": "tests/integration/notebook_tasks/test_analytical_archives.py",
+    "measurements_and_twenty_durable_effect_claims": "tests/core_target/test_analytical_measurements.py",
+    "history_58_issues_10150_decisions": "tests/core_target/test_history_payload_boundaries.py",
+    "history_science_equivalence_1_vs_20": "tests/integration/notebook_tasks/test_analytical_history.py"
+  },
+  "limits_of_evidence": [
+    "The full pytest run was stopped at the explicit request of the owner; the final test-expectation correction has not been rerun.",
+    "Concurrency tests use controlled finite work and transport fixtures; no publisher-wide elapsed-time speedup is claimed.",
+    "Notebook qualification uses finite explicit local inputs; the original-collector HTTP request is served by a controlled fixture.",
+    "The real RAR fixture is read with unrar; the local rarfile/bsdtar command-line incompatibility was reproduced outside Stratbox.",
+    "Process RSS measurements describe process-lifetime high-water marks; owned-value peaks describe the execution value store."
+  ],
+  "publication": {
+    "source_commit": "008fc41d29583d316640b9cc3f1c4a6d8909d12f",
+    "source_tree_sha": "8130bb775d8f44eebc1a1b61ecbcd7af455f3539",
+    "published_repository_tree_sha": "4800b5a639efefab02769314ab549a5a58c705ce",
+    "reviewed_local_tree_sha": "4800b5a639efefab02769314ab549a5a58c705ce",
+    "equivalence": "GitHub created the exact reviewed local tree; runtime source is unchanged from the release-qualified and notebook-qualified source."
+  },
+  "qualified_local_commit": "51252d5be38135ddf3cbf80106f51690773416f9",
+  "release_gate_local_commit": "d8eedc4ccaf0966a3c7c4fae6de45deb989cd4d9",
+  "runtime_implementation_local_commit": "a7386942f673b2c2a3af39ee524374da4994a38d"
+}
