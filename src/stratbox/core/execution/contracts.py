@@ -26,7 +26,7 @@ class ExecutionSettings:
     effect_capacity: int = 10000
     max_accepted_values: int = 10000
     max_open_runs: int = 128
-    max_pending_runs: int = 64
+    max_pending_runs: int = DEFAULT_PARALLELISM
     max_plan_nodes: int = 10000
     max_plan_bytes: int = 64 * 1024 * 1024
     max_admitted_nodes: int = 100000
@@ -38,7 +38,7 @@ class ExecutionSettings:
     max_diagnostic_bytes: int = 1024 * 1024
     max_staged_bytes: int = 16 * 1024**3
     max_staged_objects: int = 10000
-    max_staged_readers: int = 64
+    max_staged_readers: int = DEFAULT_PARALLELISM
     staging_directory: str | None = None
 
     def __post_init__(self):

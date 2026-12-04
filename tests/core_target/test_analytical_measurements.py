@@ -38,7 +38,7 @@ def test_report_distinguishes_configured_capacity_from_executed_work_and_absent_
             assert result.outcome == 'succeeded' and result.output('value') == 7
         parallelism, worker_time, values = _measurements.execution_measurements(
             SimpleNamespace(session=service), settings)
-    assert parallelism['configured_workers'] == parallelism['configured_network'] == 20
+    assert parallelism['configured_workers'] == parallelism['configured_network'] == 100
     assert parallelism['peak_active_workers'] == 1
     assert parallelism['peak_resource_claims']['cpu'] == 1
     assert parallelism['peak_active_downloads'] is None
@@ -64,7 +64,7 @@ def test_transport_peaks_remain_measured_lifetime_facts_instead_of_configured_li
     transport = SimpleNamespace(statistics=lambda: measured)
     binding = ProviderBinding('observed-http', CapabilityRequirement('http'), 'ready', transport)
     report = _transport_report(binding)
-    assert report['configured_network'] == 20 and report['configured_http_per_origin'] == 7
+    assert report['configured_network'] == 100 and report['configured_http_per_origin'] == 7
     assert report['peak_active_workers'] == 0
     assert report['peak_active_downloads'] == 2
     assert report['peak_streaming_downloads'] == report['peak_download_sink_writes'] == 1
@@ -205,30 +205,31 @@ def test_unavailable_process_memory_is_null_and_process_scoped(monkeypatch):
 
 
 @pytest.mark.parametrize('partial_overrides', [False, True])
-def test_profile_can_hold_twenty_concurrent_unknown_effects_without_allocating_reserved_bytes(
+def test_profile_can_hold_one_hundred_concurrent_unknown_effects_without_allocating_reserved_bytes(
         tmp_path, partial_overrides):
-    limits = PersistentLimits(effects={'max_hot_receipts': 64}) if partial_overrides else PersistentLimits()
+    concurrency = 100
+    limits = PersistentLimits(effects={'max_hot_receipts': 128}) if partial_overrides else PersistentLimits()
     state = FileEffectState(tmp_path / 'effects', **limits.effects)
-    ready = Barrier(20)
+    ready = Barrier(concurrency)
 
     def claim(index):
-        ready.wait(timeout=5)
+        ready.wait(timeout=10)
         return state.begin(EffectReceipt(str(index), 'test.write', 'unknown',
             resource=f'destination-{index}', intent={'source': index}))
 
-    with ThreadPoolExecutor(max_workers=20) as pool:
-        claimed = list(pool.map(claim, range(20)))
+    with ThreadPoolExecutor(max_workers=concurrency) as pool:
+        claimed = list(pool.map(claim, range(concurrency)))
         assert all(owned for _, owned in claimed)
         usage = state.usage()
-        assert usage['unknown_receipts'] == 20
-        assert usage['effective_hot_bytes'] == 20 * state.max_receipt_bytes
-        assert usage['max_hot_bytes'] >= 2 * usage['effective_hot_bytes']
+        assert usage['unknown_receipts'] == concurrency
+        assert usage['effective_hot_bytes'] == concurrency * state.max_receipt_bytes
+        assert usage['max_hot_bytes'] == 2 * usage['effective_hot_bytes']
         assert usage['hot_bytes'] < 1024**2
         assert sum(path.stat().st_size for path in state.directory.rglob('*') if path.is_file()) < 4 * 1024**2
         settled = list(pool.map(lambda item: state.put(replace(item[0], status='confirmed')), claimed))
     assert all(item.status == 'confirmed' for item in settled)
     assert state.usage()['unknown_receipts'] == state.usage()['reserved_bytes'] == 0
-    assert all(state.get(str(index)).status == 'confirmed' for index in range(20))
+    assert all(state.get(str(index)).status == 'confirmed' for index in range(concurrency))
 
 
 def test_explicit_smaller_effect_allowance_remains_authoritative(tmp_path):

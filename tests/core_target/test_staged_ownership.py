@@ -1,5 +1,6 @@
 """Completed byte ownership survives sharing, close and bounded failures."""
 from plan_helpers import authored_plan
+from contextlib import ExitStack
 from dataclasses import replace
 from threading import Event
 
@@ -92,6 +93,21 @@ def test_live_quota_fails_without_waiting_for_dependent_release():
         first.close()
         with service.run(build("create")) as third:
             assert third.outcome == "succeeded"
+
+
+def test_stock_staging_supports_one_hundred_readers_and_releases_capacity():
+    with ExecutionService() as service, service.run(build("create")) as result:
+        reference = result.output()
+        with ExitStack() as readers:
+            for _ in range(100):
+                readers.enter_context(service.staging.open(reference))
+            assert service.staging.status()["readers"] == 100
+            with pytest.raises(ValueError, match="stage.reader_limit"):
+                with service.staging.open(reference):
+                    pytest.fail("A reader was admitted above the staging limit")
+        assert service.staging.status()["readers"] == 0
+        with service.staging.open(reference) as reader:
+            assert reader.read(1) == b"x"
 
 
 def test_no_completed_cache_leases_and_nested_codec_rejection():

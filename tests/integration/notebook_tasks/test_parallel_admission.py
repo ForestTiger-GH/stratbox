@@ -33,7 +33,7 @@ def clear_gates():
     with _CONDITION:
         _STARTED.clear()
         _RELEASE.clear()
-        _RELEASE.update({value: Event() for value in range(25)})
+        _RELEASE.update({value: Event() for value in range(101)})
     yield
     for event in _RELEASE.values():
         event.set()
@@ -60,13 +60,17 @@ def _assert_drained(box):
     assert all(value == 0 for value in statistics['resource_claims'].values())
 
 
-@pytest.mark.parametrize('open_limit,pending_limit,expected', ((20, 20, 20), (3, 20, 3), (20, 3, 3)))
-def test_refills_before_slow_first_job_and_clips_to_admission_limits(open_limit, pending_limit, expected):
+@pytest.mark.parametrize('settings,expected,count', (
+    ({}, 100, 101),
+    ({'max_open_runs': 3}, 3, 25),
+    ({'max_pending_runs': 3}, 3, 25),
+))
+def test_refills_before_slow_first_job_and_clips_to_admission_limits(settings, expected, count):
     def consume(box):
-        with completed(box, _jobs(25), window=20) as results:
+        with completed(box, _jobs(count), window=100) as results:
             return [(key, result.require().output()) for key, result in results]
 
-    with _client(max_open_runs=open_limit, max_pending_runs=pending_limit) as box:
+    with _client(**settings) as box:
         with ThreadPoolExecutor(max_workers=1) as callers:
             future = callers.submit(consume, box)
             try:
@@ -82,7 +86,7 @@ def test_refills_before_slow_first_job_and_clips_to_admission_limits(open_limit,
                     event.set()
             observed = future.result(10)
         assert observed[0] == (1, 1)
-        assert sorted(observed) == [(value, value) for value in range(25)]
+        assert sorted(observed) == [(value, value) for value in range(count)]
         _assert_drained(box)
         measured = box.session.statistics()['parallelism']
         assert measured['peak_workers'] == expected

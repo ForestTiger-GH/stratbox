@@ -5,6 +5,7 @@ import json
 from threading import Condition, Event
 from zipfile import ZIP_STORED, ZipFile
 
+from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.domains.frank_rg.common.naming import canonical_filename
 from stratbox.domains.frank_rg.methods.publications.recognition import recognize
 from stratbox.sdk import LocalProfile
@@ -143,7 +144,9 @@ def test_collector_keeps_twenty_actual_receives_active_and_refills_past_a_slow_f
     http = _HeldOriginalHTTP()
     media = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     body = workbook_bytes('An unknown scientific layout is a valid original workbook.')
-    with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path, providers={'http': http}) as profile:
+    settings = ExecutionSettings().with_parallelism(20)
+    with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path,
+            providers={'http': http}, settings=settings) as profile:
         source_ids = originals._selection(profile.box, None).source_ids[:25]
         assert len(source_ids) == 25
         urls = tuple(profile.box.sources.source(source).publication.locator for source in source_ids)

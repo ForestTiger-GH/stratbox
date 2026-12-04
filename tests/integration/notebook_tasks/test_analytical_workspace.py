@@ -18,6 +18,9 @@ def test_analytical_workspace_delivers_distinct_runs_and_advances_owned_projecti
     first = workspace.run('frank_rg', input_dir=source)
     second = workspace.run('frank_rg', input_dir=source)
     assert first.outcome == second.outcome == 'succeeded'
+    assert second.manifest['request']['parallelism'] == 100
+    assert second.manifest['parallelism']['configured_workers'] == 100
+    assert second.manifest['parallelism']['configured_active_runs'] == 100
     assert first.output_dir != second.output_dir
     assert second.manifest['outcome']['coverage'] == 'complete'
     journal = second.manifest['journal']

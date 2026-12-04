@@ -5,9 +5,14 @@ import argparse
 import json
 from pathlib import Path
 import re
+from runpy import run_path
 import textwrap
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+
+DEFAULT_PARALLELISM = run_path(str(
+    Path(__file__).resolve().parents[1] / 'src/stratbox/shared/execution.py'
+))['DEFAULT_PARALLELISM']
 
 TASKS = {
     'frank_rg': (
@@ -113,7 +118,7 @@ BASE_DIR = Path("/content") if Path("/content").is_dir() else Path.cwd()
 WORK_DIR = BASE_DIR / ".stratbox"
 OUTPUT_DIR = BASE_DIR / "Stratbox Results"
 RUN_MODE = "update"  # update, rebuild, refresh or offline
-MAX_PARALLEL = 20
+MAX_PARALLEL = {parallelism}
 AUTO_DOWNLOAD = True
 SHOW_PROGRESS = True
 LOCAL_WHEEL = None  # Optional path to an explicitly selected local Stratbox wheel
@@ -276,7 +281,7 @@ def build(output, *, revision, archive=None):
         sources = (
             ('markdown', f'# {title}\n\n{description}'),
             ('markdown', '## 1. Settings'),
-            ('code', SETTINGS.format(options=options)),
+            ('code', SETTINGS.format(options=options, parallelism=DEFAULT_PARALLELISM)),
             ('markdown', '## 2. Install'),
             ('code', INSTALL.format(extras=extras, revision=revision) + (RAR_SETUP if rar else '')),
             ('markdown', '## 3. Workspace'),
@@ -291,7 +296,7 @@ def build(output, *, revision, archive=None):
             'metadata': {
                 'kernelspec': {'name': 'python3', 'display_name': 'Python 3', 'language': 'python'},
                 'language_info': {'name': 'python'}, 'colab': {'provenance': []},
-                'stratbox': {'task': task, 'revision': revision, 'default_parallelism': 20},
+                'stratbox': {'task': task, 'revision': revision, 'default_parallelism': DEFAULT_PARALLELISM},
             },
             'cells': [_cell(kind, source, f'{task}-{index:02}')
                       for index, (kind, source) in enumerate(sources, start=1)],
@@ -304,7 +309,7 @@ def build(output, *, revision, archive=None):
         '# Stratbox analytical notebooks\n\n'
         f'Source revision: `{revision}`.\n\n'
         'Open one notebook in Google Colab, adjust its first settings cell, and run the cells in order. '
-        '`MAX_PARALLEL = 20` controls the shared executor, standard resource capacities, '
+        f'`MAX_PARALLEL = {DEFAULT_PARALLELISM}` controls the shared executor, standard resource capacities, '
         'the default HTTP transport and analytical admission. A smaller value is useful on a constrained host. '
         'The result manifest separates configured capacity from observed concurrency and coverage.\n\n'
         'Retain the workspace directory between sessions to reuse accepted data. Colab local storage is temporary; '

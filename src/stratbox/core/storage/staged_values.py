@@ -13,6 +13,7 @@ import os
 import shutil
 
 from stratbox.shared.identity import ByteIdentity
+from stratbox.shared.execution import DEFAULT_PARALLELISM
 from stratbox.shared.data.materials.carriers import StagedMaterialRef, staged_references
 from stratbox.shared.data.codecs.identity import fingerprint
 
@@ -35,7 +36,7 @@ class _Entry:
 class StagedValueStore:
     """Only this registry resolves tokens into its private physical directory."""
     def __init__(self, *, directory=None, max_bytes=16 * 1024**3,
-                 max_objects=10000, max_readers=64):
+                 max_objects=10000, max_readers=DEFAULT_PARALLELISM):
         if any(type(x) is not int or x < 1 for x in (max_bytes, max_objects, max_readers)):
             raise StratboxValueError("stage.invalid_limits")
         self.session_id = uuid4().hex

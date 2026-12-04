@@ -222,16 +222,19 @@ def test_local_history_path_is_retained_and_exported_as_exact_original(tmp_path)
             assert bundle.read(f'sources/{issue}/{path.name}') == raw
 
 
-def test_escrow_history_science_and_identity_are_equal_at_one_and_twenty_workers():
+def test_escrow_history_science_and_identity_are_equal_across_worker_profiles():
     from stratbox.sdk.analytical._parallel import completed
     from stratbox.shared.data.history import RevisionPolicy
 
     issues = ('2026-04-01', '2026-05-01', '2026-06-01')
     original = _ten_measure_publication()
     results, builds = [], []
-    for workers in (1, 20):
+    stock = ExecutionSettings()
+    assert stock.max_workers == 100
+    for settings in (stock.with_parallelism(1), stock.with_parallelism(20), stock):
+        workers = settings.max_workers
         order = issues if workers == 1 else tuple(reversed(issues))
-        with StrategyBox(settings=ExecutionSettings().with_parallelism(workers)) as box:
+        with StrategyBox(settings=settings) as box:
             builds.append(box.build_identity)
             jobs = tuple((issue, 'scenario.series.refresh', {'target': SOURCE,
                 'inputs': {'material': Material(original, source_id=SOURCE, metadata={'issue_id': issue}),
@@ -250,5 +253,5 @@ def test_escrow_history_science_and_identity_are_equal_at_one_and_twenty_workers
                 results.append((data.rows, data.history_membership, decisions,
                     history.accepted_use('dataset').value_identity,
                     history.accepted_use('decisions').value_identity))
-    assert builds[0] == builds[1], 'A source edit changed the build between the compared profiles.'
-    assert results[0] == results[1]
+    assert len(set(builds)) == 1, 'A source edit changed the build between the compared profiles.'
+    assert all(result == results[0] for result in results[1:])

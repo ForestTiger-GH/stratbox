@@ -159,7 +159,7 @@ class AnalyticalWorkspace:
             'capacity': 500_000, 'max_bytes': 512 * 1024**2, 'max_objects': 500_000,
             'max_objects_bytes': 4 * 1024**3, 'max_ledger_bytes': 4 * 1024**3,
             'max_accepted_uses': 500_000, 'max_acceptance_groups': 500_000,
-        }, effects={'max_hot_bytes': max(64 * 1024**2, 2 * self.parallelism * 16 * 1024**2)})
+        })
         self.providers = dict(providers or {})
         self.providers.setdefault('archive_reader', RarArchiveReader())
         if mode in {'offline', 'rebuild'}:

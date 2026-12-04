@@ -1,45 +1,55 @@
 # Analytical execution with a shared parallelism profile
 
-## 1. Configure one execution profile
-
-Stratbox 0.35 uses `DEFAULT_PARALLELISM = 20` for the standard execution
+Stratbox 0.35.1 uses `DEFAULT_PARALLELISM = 100` for the standard execution
 profile. The installed analytical SDK and the generated Colab clients use that
-profile throughout a finite task:
+profile throughout a finite task. The scheduler fills available slots as work
+completes, subject to resource capacity and the task's dependencies.
+
+## Contents
+
+1. Execution profile — configure workers, runs, HTTP and map capacity.
+2. Acquisition phases — refill the window while preserving dependencies.
+3. Scientific payloads — retain revision data within its own budgets.
+4. Manifest measurements — distinguish configured capacity from observed work.
+5. Byte budgets — account for staging, owned values and effect receipts.
+6. Colab clients — build seven notebooks and verify their scope.
+
+## 1. Configure one execution profile
 
 ```python
 from stratbox.sdk.analytical import AnalyticalWorkspace
 
-workspace = AnalyticalWorkspace(
-    ".stratbox", output_root="exports", parallelism=20,
-)
+workspace = AnalyticalWorkspace(".stratbox", output_root="exports")
 result = workspace.run("escrow_history", date_from="2025-01-01")
 print(result.manifest["parallelism"])
 ```
 
 `parallelism` must be a positive integer. Omitting it preserves an explicitly
-supplied `ExecutionSettings`; otherwise the default is 20. A supplied value
+supplied `ExecutionSettings` or selects the standard profile. A supplied value
 uses `settings.with_parallelism(value)`, retaining byte, queue, staging and
 work budgets and custom resource capacities while updating the standard
 concurrency resources.
 
 | Setting | Default | Scope |
 | --- | ---: | --- |
-| Executor workers | 20 | Physical command, input preparation and acceptance workers |
-| Active runs | 20 | Concurrently admitted execution graphs |
-| Standard resource capacities | 20 each | Worker, network, parse, CPU, solver, render, storage I/O/read/write, converter and notification |
-| Default HTTP origin limit | 20 | Admitted HTTPS hops per origin, including body consumption |
-| Default HTTPS adapter pool | 20 | Connections retained per origin; blocking bounded pool |
-| Default Map window and authored recipe bounds | 20 | Independent finite map entries |
-| Analytical admission window | 20 | Heterogeneous requests over the existing SDK service |
+| Executor workers | 100 | Physical command, input preparation and acceptance workers |
+| Active runs | 100 | Concurrently admitted execution graphs |
+| Pending runs | 100 | Concurrently queued execution graphs |
+| Open runs | 128 | Pending, active and retained result leases |
+| Standard resource capacities | 100 each | Worker, network, parse, CPU, solver, render, storage I/O/read/write, converter and notification |
+| Default HTTP origin limit | 100 | Admitted HTTPS hops per origin, including body consumption |
+| Default HTTPS adapter pool | 100 | Connections retained per origin in a blocking bounded pool |
+| Default Map window and authored recipe bounds | 100 | Independent finite map entries |
+| Analytical admission window | 100 | Heterogeneous requests over the existing SDK service, bounded by available open and pending run capacity |
 
 The default HTTP provider derives its limit from the actual configured
 `network` capacity. A caller-supplied transport keeps its own configuration and
 lifetime. The service closes only the default transport it created itself.
 
-Twenty is a capacity. A task with one workbook, a dependency on an unfinished
-calculation, a narrower explicit resource allowance, or a smaller finite input
-set can have fewer active workers. The output manifest reports both configured
-and observed values.
+A task with one workbook, a dependency on an unfinished calculation, a narrower
+explicit resource allowance, or a smaller finite input set can have fewer than
+100 active workers. The output manifest reports both configured and observed
+values.
 
 ## 2. Acquire originals before scientific processing
 
@@ -146,16 +156,15 @@ as a peak isolated to this run.
 Uniform parallelism changes concurrency capacities. It preserves the separate
 limits governing scientific values, staged files, input size, work, open runs
 and persistence. The default analytical workspace allows 2 GiB of retained
-owned values; the generic execution default is 256 MiB. Staging retains its
-16 GiB, 10,000-object and 64-reader defaults.
+owned values. The generic execution default is 256 MiB. Staging allows up to
+100 readers, 16 GiB and 10,000 objects.
 
 Durable unknown effects reserve room for terminal evidence before external
-work. The persistent profile's default hot effect allowance is 640 MiB,
-providing room for twenty 16 MiB reservations and settled evidence under its
-admission watermarks. The analytical workspace scales this default with an
-explicit parallelism value. Reservation is logical: filesystem bytes are
-allocated when evidence is written, rather than reserved as an in-memory
-buffer. Explicit effect limits remain authoritative, including smaller limits.
+work. The persistent profile's default hot effect allowance is 3,200 MiB,
+providing room for 100 reservations of up to 16 MiB each and for settled
+evidence under its admission watermarks. The analytical workspace inherits
+this independent allowance. Filesystem bytes are allocated when evidence is
+written. Explicit effect limits remain authoritative, including smaller limits.
 
 These are resource protections. A workload reaching a byte or scientific
 limit remains a bounded failure with diagnostics; changing its worker count
@@ -172,7 +181,7 @@ python scripts/build_analytical_notebooks.py \
   --archive /tmp/Stratbox_Colab.zip
 ```
 
-Each notebook has `MAX_PARALLEL = 20`, passes it to `AnalyticalWorkspace`,
+Each notebook has `MAX_PARALLEL = 100`, passes it to `AnalyticalWorkspace`,
 installs an exact public source commit and displays both capacity and observed
 measurements. It also exposes `LOCAL_WHEEL` for a deliberately selected local
 distribution. Generated notebooks contain no executed output. The archive is

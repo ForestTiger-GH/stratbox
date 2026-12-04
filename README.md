@@ -46,7 +46,7 @@ profile, and each invocation returns a run manifest and verified output paths.
 ```python
 from stratbox.sdk.analytical import AnalyticalWorkspace
 
-workspace = AnalyticalWorkspace(".stratbox", output_root="exports", parallelism=20)
+workspace = AnalyticalWorkspace(".stratbox", output_root="exports")
 result = workspace.run("frank_rg", input_dir="reports", cleanup_mode="archive_only")
 print(result.manifest_path)
 ```

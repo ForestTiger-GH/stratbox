@@ -11,7 +11,7 @@ Use [shared contracts](shared-semantic-contracts.md), [portable data](logical-da
 [Persistent operation and verified recovery](persistent-operating-profile.md) covers the owned local profile, request preflight, hot/cold retirement, settlement reserves, coordinated recovery packages and fenced restoration.
 
 [Analytical parallelism](analytical-parallelism.md) describes the shared default
-of twenty workers, original acquisition boundaries, typed history payloads,
+of 100 workers, original acquisition boundaries, typed history payloads,
 measured concurrency and reproducible Colab clients for all seven tasks.
 
 [Product lifecycle](product-lifecycle.md) covers independent requirements, exact
