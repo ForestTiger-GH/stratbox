@@ -387,13 +387,39 @@ class GraphEngine:
         return 'confirmed' if receipts else None
 
 
-    def _assess_member(self, run, outputs, children, port):
-        reference = outputs[port]
+    @staticmethod
+    def _terminal_children(run, keys):
+        children = [run.tasks[key] for key in keys]
+        return children if all(is_terminal(child.state) for child in children) else None
+
+    def _assess_member(self, run, reference, children):
         required = {child.spec.task_id for child in children if child.spec.required}
         relevant = [run.tasks[key] for key in required | referenced_tasks(reference)]
         effects = self.member_effect_state(relevant)
         status, uses = member_assessment(run, reference, required_tasks=required, effects=effects)
-        return status, uses, effects
+        unsuccessful_status = self._unsuccessful_member(children, effects, relevant=relevant)
+        if status is not None and unsuccessful_status == 'unknown':
+            # A selected producer can be uncertain without having a published use.
+            status = 'unknown'
+        return status, uses, effects, unsuccessful_status
+
+    def registered_outcome(self, run, task) -> Literal['unknown', 'blocked'] | None:
+        """Settle a registered expansion from existing state after a journal failure."""
+        spec, state = task.spec, task.expansion
+        if spec.kind == 'map':
+            members, port = state['active'].values(), spec.item_output
+            unknown = 'unknown' in state['statuses'].values()
+        else:
+            members = (state['active'],)
+            port = spec.state_output if spec.kind == 'repeat' else spec.output_port
+            unknown = False
+        for keys, outputs in members:
+            children = self._terminal_children(run, keys)
+            if children is None:
+                return None
+            status, _, _, _ = self._assess_member(run, outputs.get(port), children)
+            unknown = unknown or status == 'unknown'
+        return 'unknown' if unknown else 'blocked'
 
     @staticmethod
     def _origins(uses):
@@ -473,8 +499,9 @@ class GraphEngine:
                 {'units': len(spec.items), 'statuses': {item.ordinal: item.outcome for item in outcomes}}))
 
     @staticmethod
-    def _unsuccessful_member(children, effects):
-        if effects == 'unknown' or any(child.state == 'unknown' for child in children):
+    def _unsuccessful_member(children, effects, *, relevant=None):
+        relevant = children if relevant is None else relevant
+        if effects == 'unknown' or any(child.state == 'unknown' for child in relevant):
             return 'unknown'
         if any(child.state == 'cancelled' for child in children):
             return 'cancelled'
@@ -502,10 +529,11 @@ class GraphEngine:
         if self._cancelled(run, task):
             self._cancel_map_members(run, state)
         for index, (keys, outputs) in tuple(state['active'].items()):
-            children = [run.tasks[key] for key in keys]
-            if not all(is_terminal(child.state) for child in children):
+            children = self._terminal_children(run, keys)
+            if children is None:
                 continue
-            status, uses, effects = self._assess_member(run, outputs, children, spec.item_output)
+            status, uses, effects, unsuccessful_status = self._assess_member(
+                run, outputs[spec.item_output], children)
             if is_usable_completion(status):
                 try:
                     value = self.template_values(run, outputs, f'{spec.task_id}/item{index}/')[spec.item_output]
@@ -516,7 +544,7 @@ class GraphEngine:
                 except (ExecutionFailure, KeyError, ValueError, TypeError):
                     status = 'failed'
             if status == 'failed':
-                status = self._unsuccessful_member(children, effects)
+                status = unsuccessful_status
             state['statuses'][index] = status
             item = state['items'][index]
             outcome = member_outcome(item, index, status, children, state['results'].get(index),
@@ -587,6 +615,8 @@ class GraphEngine:
     def _dispatch(self, run, task):
         spec = task.spec
         if task.expansion is None:
+            if self._cancelled(run, task):
+                return StructureResult('cancelled')
             from stratbox.core.materials.selection import select_dispatch
             selector = resolve(run, spec.selector)
             forwarded = resolve(run, spec.forwarded) if spec.forwarded is not None else None
@@ -604,10 +634,14 @@ class GraphEngine:
             return None
         state = task.expansion
         keys, outputs = state['active']
-        children = [run.tasks[key] for key in keys]
-        if not all(is_terminal(child.state) for child in children):
+        children = self._terminal_children(run, keys)
+        if children is None:
             return None
-        status, uses, _ = self._assess_member(run, outputs, children, spec.output_port)
+        status, uses, _, _ = self._assess_member(run, outputs[spec.output_port], children)
+        if status == 'unknown':
+            return StructureResult(status)
+        if self._cancelled(run, task):
+            return StructureResult('cancelled')
         if not is_usable_completion(status):
             return StructureResult(status)
         value = self.template_values(run, outputs, state['prefix'])[spec.output_port]
@@ -620,16 +654,22 @@ class GraphEngine:
         spec = task.spec
         state = task.expansion
         if state is None:
+            if self._cancelled(run, task):
+                return StructureResult('cancelled')
             initial = resolve(run, spec.initial)
             self._pin_value(run, task, initial)
             state = {'reference': spec.initial, 'pass': 0, 'active': None}
         reference = state['reference']
         if state['active'] is not None:
             keys, outputs = state['active']
-            children = [run.tasks[key] for key in keys]
-            if not all(is_terminal(child.state) for child in children):
+            children = self._terminal_children(run, keys)
+            if children is None:
                 return None
-            status, uses, _ = self._assess_member(run, outputs, children, spec.state_output)
+            status, uses, _, _ = self._assess_member(run, outputs[spec.state_output], children)
+            if status == 'unknown':
+                return StructureResult(status)
+            if self._cancelled(run, task):
+                return StructureResult('cancelled')
             if not is_usable_completion(status):
                 return StructureResult(status)
             current_pass = state['pass']

@@ -4,7 +4,9 @@
 prepared plans. The [coordinator](coordinator/) orders decisions under a shared
 condition. [Execution State](state/) validates and records run and task
 transitions, graph registration and coherent status snapshots under that
-condition. [Admission](admission/), [graph](graph/), [values](values/),
+condition. `TaskState` owns the current operation reference and outcome.
+`TaskRuntime` holds working inputs, expansion data and resource references.
+[Admission](admission/), [graph](graph/), [values](values/),
 [runner](runner/) and [acceptance](acceptance/) own their respective decisions
 and resources.
 
@@ -22,14 +24,16 @@ before commitment. Terminal publication, abort and cancellation release unused
 capacity. Concurrent runs therefore share real owner reservations, including
 the separate commitments of shared physical work.
 
-Acceptance stages immutable values and evidence on workers. The coordinator
-reserves the `committing` transition before the ledger publishes the entire
+After physical completion, a command enters `awaiting_acceptance` until a
+worker starts preparing its candidate in `accepting`. The coordinator reserves
+the `committing` transition before the ledger publishes the entire
 named output group in one transaction. It rechecks the reservation after I/O
 and applies confirmed uses together with the task outcome. Cancellation after
 reservation preserves that group's settlement and stops subsequent work.
 `RunResult.accepted_uses` preserves exact references after runtime value
 ownership ends. Scope manifests retain structural member bindings without
-repeating scientific proof bodies.
+repeating scientific proof bodies. Cancellation stops new expansion and lets
+registered branches settle so their required outcomes remain observable.
 
 Command methods receive a `CommandContext` with scoped ports for declared
 providers, checkpoints, budget spending and authorized effects. Methods execute

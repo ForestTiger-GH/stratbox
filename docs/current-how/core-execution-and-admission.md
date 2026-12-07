@@ -16,7 +16,7 @@ the following owners.
 | --- | --- |
 | Admission | Plan bounds, selected providers, binding and effect constraints. |
 | Coordinator | Decision order, shared condition, admission barrier, settlement and drain. |
-| Execution State | Validated run and task transitions, registered tasks and scopes, cancellation and coherent status snapshots. |
+| Execution State | Validated run and task transitions, current task operations, registered tasks and scopes, cancellation and coherent status snapshots. |
 | Scheduling | Worker/resource claims, capacity and fair waiting tickets. |
 | Graph | Dependency and readiness decisions, bounded map/repeat/dispatch slices, collection and structural outcomes. |
 | Values | Sealed descriptors, physical generations, sharing and value leases. |
@@ -35,6 +35,12 @@ lease; retained writer handles become unusable when that claim ends.
 `RunResult` holds detached metadata and a single release capability. Closing a
 result releases its values while its diagnostic and actual effect snapshots
 remain inspectable.
+
+`TaskState` records the lifecycle of one logical task, including the identity
+of its current operation. `TaskRuntime` holds working inputs, expansion data
+and resource references. A shared physical generation owns its own worker
+reference, so each logical consumer can settle and release its reference
+independently.
 
 Scheduling rotates admitted runs when choosing new physical producers. An
 already queued oldest conflicting resource claim retains its reservation,
@@ -157,8 +163,9 @@ closed. An explicit `ValueRef` still selects the intended accepted scalar use;
 detached typed scientific values and container members keep their qualified
 content lookup.
 
-A worker validates and prepares a private candidate while the task is
-`accepting`. The coordinator rechecks cancellation before reserving
+Once the physical result is available, the task enters `awaiting_acceptance`
+until a worker can validate and prepare its private candidate in `accepting`.
+The coordinator rechecks cancellation before reserving
 `committing` for the selected output group. The canonical owner records the
 entire group atomically with an `acceptance.committed` or `output.reported`
 fact. A definite refusal exposes no member of that group. A lost commit reply
@@ -229,6 +236,9 @@ execution slot. Dynamic registration publishes the entire admitted slice and
 its parent transition under the same condition. A reader can see the complete
 new slice while `instance.admitted` is written. Its new commands may start
 only after mandatory publication and a fresh check for cancellation or failure.
+Cancellation of a run or an enclosing scope stops further expansion. A
+registered branch stays observable while its active tasks settle, and the
+structural parent uses their required outcomes to determine its own.
 
 The run enters `finishing` once its registered tasks are terminal and its
 outstanding work has settled. `handle.cancel()` returns `False` from that
@@ -237,8 +247,12 @@ boundary onward, including while the final facts are being published.
 `RunHandle.snapshot()` reads task stages, scope outcomes, binding identities,
 resource usage and waiting tickets under the same condition. Its `done` flag
 stays false until `finished`. A producer waiting for the `work.started` append
-appears as `pending`. A command waiting for validation or a reserved group to
-settle appears as `accepting` or `committing`.
+appears as `pending`. A command queued for validation appears as
+`awaiting_acceptance`. A candidate being prepared appears as `accepting`, and
+the task appears as `committing` while its reserved output group settles.
+The internal task snapshot records whether a cancellation request covered the
+task when its outcome was recorded. A group confirmed after cancellation can
+therefore have a successful outcome and a recorded cancellation request.
 
 A coordinator failure closes admission immediately. Active physical work settles
 before its receipts and resource ownership are finalized. A service failure

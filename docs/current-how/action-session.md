@@ -78,15 +78,16 @@ new physical generation.
 the string stage or terminal outcome of each registered task in registration
 order. The `scopes` map records scope outcomes, `resources` reports current run
 usage, and `waiting_tickets` maps queued task IDs to their tickets. These fields
-come from the same observation of the run. Editing the dictionaries leaves
-the run and other snapshots unaffected.
+come from the same observation of the run. `ExecutionService.status(run_id)`
+uses the same snapshot. Editing the dictionaries leaves the run and other
+snapshots unaffected.
 
 `done` becomes true when the result is available, after finalization. While
-the run is finishing, `handle.cancel()` returns false and `done` stays false.
-The handle still returns a final snapshot after `RunResult.close()`, even
-after the service removes the run from its status lookup by ID. The handle
-retains status metadata. Result closure releases output values, and reading one
-then raises `value.result_closed`.
+the run is finishing, all registered tasks may be terminal, `handle.cancel()`
+returns false and `done` stays false. After `RunResult.close()`, the handle
+still returns the compact final snapshot and service status lookup by run ID
+raises `KeyError`. Result closure releases output values, and reading one then
+raises `value.result_closed`.
 
 Detached diagnostics, accepted-use references and observed effect receipts
 remain readable on a closed result. Confirmed effects have a separate

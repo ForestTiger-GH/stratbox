@@ -13,7 +13,7 @@ from stratbox.actions.plan.models import (
 )
 from stratbox.core.execution.admission.binding import assess_constraints
 from stratbox.core.execution.service import ExecutionService
-from stratbox.core.execution.contracts import ExecutionSettings
+from stratbox.core.execution.contracts import CommandCompletion, ExecutionSettings
 from stratbox.core.observability.journal import MemoryJournal
 from stratbox.shared.errors.failures import ExecutionFailure
 
@@ -25,6 +25,12 @@ def blocked(inputs,settings,context):
     ENTERED.set()
     assert RELEASE.wait(3)
     return {'value':inputs['value']}
+
+
+def blocked_unknown(inputs, settings, context):
+    ENTERED.set()
+    assert RELEASE.wait(5)
+    return CommandCompletion({}, 'unknown')
 
 
 def echo(inputs,settings,context): return {'value':inputs['value']}
@@ -161,15 +167,15 @@ def test_dynamic_slice_limit_inserts_no_partial_children():
         assert tuple(handle.snapshot()['tasks'])==('map',)
 
 
-def dynamic_plan(kind):
-    template = plan(task(value=TemplateInput('item'), task_id='first'),
+def dynamic_plan(kind, handler='echo'):
+    template = plan(task(handler, value=TemplateInput('item'), task_id='first'),
                     task(value=ValueRef('first'), task_id='second'))
     if kind == 'map':
         structural = MapTask('map', template, (1, 2), item_output='value', window=1, scope_id='batch')
         step, output = 'item0', 'items'
     elif kind == 'repeat':
         structural = RepeatTask('repeat', template, 1, state_input='item', state_output='value',
-                                stop=SemanticPredicate('', 'minimum', 1), scope_id='batch')
+                                stop=SemanticPredicate('', 'minimum', 2), max_passes=2, scope_id='batch')
         step, output = 'pass1', 'state'
     else:
         structural = DispatchTask('dispatch', 'fixture.dat', {'file': template}, input_name='item',
@@ -180,7 +186,8 @@ def dynamic_plan(kind):
     return prepared, children
 
 
-@pytest.mark.parametrize(('kind', 'scope_id'), [('map', None), ('repeat', None), ('dispatch', 'batch')])
+@pytest.mark.parametrize('kind', ['map', 'repeat', 'dispatch'])
+@pytest.mark.parametrize('scope_id', [None, 'batch'])
 @pytest.mark.parametrize('point', ['guard', 'reservation', 'append'])
 def test_dynamic_slice_cancellation_has_one_registration_boundary(monkeypatch, kind, scope_id, point):
     entered, release = Event(), Event()
@@ -232,6 +239,46 @@ def test_dynamic_slice_cancellation_has_one_registration_boundary(monkeypatch, k
             assert sum(fact.kind == 'instance.admitted' for fact in facts) == (point == 'append')
             assert not any(fact.kind in {'work.started', 'acceptance.committed'} for fact in facts)
             assert journal.usage()['work_reservations'] == 0
+        stats = service.statistics()
+        assert stats['admitted_nodes'] == stats['admitted_plan_bytes'] == stats['active_physical_work'] == 0
+        values = service.value_statistics()
+        assert values['owners'] == values['live_values'] == values['working_bytes'] == 0
+
+
+@pytest.mark.parametrize('kind', ['repeat', 'dispatch'])
+@pytest.mark.parametrize('scope_id', [None, 'batch'])
+@pytest.mark.parametrize('child_outcome', ['unknown', 'cancelled'])
+def test_cancellation_waits_for_the_registered_structural_branch(kind, scope_id, child_outcome):
+    handler = 'blocked_unknown' if child_outcome == 'unknown' else 'blocked'
+    prepared, (first, second) = dynamic_plan(kind, handler)
+
+    with ExecutionService() as service:
+        handle = service.submit(prepared)
+        try:
+            assert ENTERED.wait(3)
+            before = handle.snapshot()
+            assert before['tasks'] == {kind: 'expanding', first: 'running', second: 'pending'}
+            assert handle.cancel(scope_id)
+            during = handle.snapshot()
+            assert tuple(during['tasks']) == (kind, first, second)
+            assert (during['tasks'][kind], during['tasks'][first]) == ('expanding', 'running')
+            assert not during['done']
+        finally:
+            RELEASE.set()
+
+        with handle.result(5) as result:
+            expected = 'failed' if child_outcome == 'cancelled' and scope_id is not None else child_outcome
+            assert result.outcome == expected, result.diagnostics
+            assert not result.outputs
+            terminal = handle.snapshot()
+            assert terminal['done']
+            assert terminal['tasks'] == {kind: child_outcome, first: child_outcome, second: 'cancelled'}
+            facts = service.journal.read(run_id=handle.run_id)
+            for name in ('instance.admitted', 'work.started', 'work.finished'):
+                assert sum(fact.kind == name for fact in facts) == 1
+            assert not any(fact.kind == 'iteration.assessed' for fact in facts)
+            assert service.journal.usage()['work_reservations'] == 0
+
         stats = service.statistics()
         assert stats['admitted_nodes'] == stats['admitted_plan_bytes'] == stats['active_physical_work'] == 0
         values = service.value_statistics()

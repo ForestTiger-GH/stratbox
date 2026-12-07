@@ -71,8 +71,7 @@ def validate_finish(kind: str, stage: str, outcome: str, reason: str) -> None:
                       or (pending or expanding) and outcome in {'blocked', 'failed'}),
         'operation_failure': stage in {'pending', 'expanding', 'preparing_inputs',
                                        'awaiting_acceptance', 'accepting'} and unsuccessful,
-        'cancelled': (pending or expanding or stage == 'awaiting_acceptance' or accepting)
-                      and outcome == 'cancelled',
+        'cancelled': stage in {'pending', 'awaiting_acceptance', 'accepting'} and outcome == 'cancelled',
         'validated_empty': accepting and outcome in RESULT_OUTCOMES,
         'confirmed': committing and outcome in RESULT_OUTCOMES,
         'commit_refused': committing and outcome in {'failed', 'unknown'},

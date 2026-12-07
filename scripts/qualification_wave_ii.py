@@ -67,7 +67,8 @@ RUN_STATE_FIELDS = frozenset({'run_id', 'action_id', 'runtime', 'tasks', 'tasks_
     'provider_references_view', 'diagnostic_contracts_view', 'scope_failure_refs', 'scope_failure_refs_view',
     'failure_refs', 'accepted_scopes', 'deadline', 'started_work', 'cancel', 'cancel_event', 'cancel_signal'})
 TASK_STATE_FIELDS = frozenset({'spec', 'state', 'stage', 'outcome', 'descriptor', 'cancelled', 'binding', 'runtime',
-    'wait_ticket', 'physical_id', 'physical_outcome', 'physical_producer', 'generation_id', 'reused',
+    'future', 'terminal_cancel_requested', 'wait_ticket', 'physical_id', 'physical_outcome', 'physical_producer',
+    'generation_id', 'reused',
     'work_start', 'work_key', 'execution_mode', 'structural_completion', 'start_confirmed', 'inputs_prepared',
     'findings', 'outputs', 'output_uses', 'output_records', 'accepted_keys', 'diagnostic_refs',
     'acceptance_commit', 'acceptance_commit_id'})

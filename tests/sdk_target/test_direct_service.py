@@ -34,13 +34,21 @@ def operation():
 def test_direct_command_and_operation_have_equal_values_and_separate_scopes():
     cmd,op=command(),operation()
     with StrategyBox(catalog=ActionCatalog({cmd.id:cmd,op.id:op}),domains=DomainCatalog({})) as box:
-        direct=box.invoke(cmd.id,inputs={'left':5,'right':7})
-        composed=box.invoke(op.id,inputs={'left':5,'right':7})
-        assert direct.outcome==composed.outcome=='succeeded'
-        assert direct.output()==composed.output()==12
+        direct=box.submit(cmd.id,inputs={'left':5,'right':7})
+        composed=box.submit(op.id,inputs={'left':5,'right':7})
         assert direct.run_id!=composed.run_id
-        assert composed.scopes
-        direct.close();composed.close()
+        for handle,action_id in ((direct,cmd.id),(composed,op.id)):
+            with handle.result(timeout=5) as result:
+                assert result.outcome=='succeeded' and result.output()==12
+                snapshot=handle.snapshot()
+                assert snapshot['done'] and snapshot['action_id']==action_id
+                assert snapshot['tasks'] and set(snapshot['tasks'].values())=={'succeeded'}
+                assert box.session.status(result.run_id)==snapshot
+                if handle is composed:
+                    assert result.scopes and snapshot['scopes']
+            assert handle.snapshot()==snapshot
+            with pytest.raises(KeyError):
+                box.session.status(handle.run_id)
 
 
 def test_temporary_root_definition_uses_prepared_plan_and_same_service():

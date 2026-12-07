@@ -45,8 +45,9 @@ admitted by its declared outcome contract. Failed or cancelled diagnostic ports
 use an `output.reported` group and establish no successful data authority.
 
 The coordinator records the physical outcome when it observes the worker's
-settled response. The logical task remains active and enters `accepting` while
-the candidate is prepared, diagnosed and checked for the permitted output ports.
+settled response. The logical task enters `awaiting_acceptance` until it can
+prepare its candidate, then enters `accepting` for validation, diagnostics and
+selection of the permitted output ports.
 The coordinator reserves `committing` for the exact group under the execution
 condition before performing storage I/O outside it. A validated empty result
 can finish directly from `accepting`.
@@ -63,13 +64,26 @@ failure leaves that confirmed task outcome intact and can affect the run's
 still-open finalization.
 
 Structural scope groups refer to existing accepted uses. A structural task's
-outcome becomes terminal after its output references are resolved, its retained
-values are secured and its mandatory structural fact is confirmed. A failed
-structural candidate leaves earlier accepted member uses intact. Binding trees
-retain mapping keys, sequence order and selected output fields without copying
-child payloads or granting child producer authority again. Rich proof objects
-and growing graph metadata resolve through immutable references, keeping the
-event envelope bounded.
+successful outcome becomes terminal after its output references are resolved,
+its retained values are secured and any required structural fact is confirmed.
+If the journal definitively refuses that fact, an already established `unknown`
+is preserved and an otherwise known candidate fails. The structural outputs
+stay unavailable, and earlier accepted member uses remain intact. If a journal
+failure prevents normal assessment of an expanded structure, the coordinator
+waits for its registered branch to settle. It preserves `unknown` when the
+registered state establishes uncertainty in a required member or in the
+selected output's dependencies. Otherwise the structure is blocked. Binding
+trees retain mapping keys, sequence order and selected output fields without
+copying child payloads or granting child producer authority again. Rich proof
+objects and growing graph metadata resolve through immutable references,
+keeping the event envelope bounded.
+
+Cancellation stops further expansion and lets the registered branch settle.
+Uncertainty in its required work takes precedence over cancellation. A
+structural result whose output group has already been reserved can settle
+under that reservation. Releasing worker references, leases and other working
+state after settlement preserves the recorded task outcome and any confirmed
+uses.
 
 After the registered tasks are terminal and outstanding work has settled, the
 coordinator enters `finishing` before scope and run completion publication.

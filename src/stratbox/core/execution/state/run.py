@@ -41,6 +41,20 @@ class _CancelSignal:
         return self._read()
 
 
+@dataclass(frozen=True, slots=True)
+class _TaskFinish:
+    outcome: str
+    reason: str
+    cancel_requested: bool
+    findings: tuple
+    diagnostic_refs: tuple
+    outputs: dict
+    output_uses: dict
+    output_records: dict
+    accepted_keys: frozenset
+    output_bindings: dict | None
+
+
 class RunState:
     """A single ordered registry and consistent lifecycle under the coordinator's condition."""
 
@@ -249,13 +263,6 @@ class RunState:
                 'Task cannot expand in its current stage')
         return task
 
-    def begin_expansion(self, task_id, expansion):
-        task = self._expanding_task(task_id)
-        require(task.state == 'pending', 'Expansion has already started')
-        task.runtime.expansion = expansion
-        task._state = TaskStage.EXPANDING.value
-        self._changed()
-
     def start_run(self):
         require(self._registered and self.phase == RunPhase.ADMITTED.value, 'Run is not admitted')
         self._phase = RunPhase.ACTIVE.value
@@ -306,20 +313,26 @@ class RunState:
             return False
         selected = set(task_ids)
         require(selected <= self._tasks.keys(), 'Cancellation names an unregistered task')
-        changed = False
+        affected = []
+        # Parents are registered before their descendants.
         for task_id, task in self._tasks.items():
             if task_id not in selected and task.descriptor.parent_task_id not in selected:
                 continue
             selected.add(task_id)
             if task.cancelled or not is_active(task.state):
                 continue
+            finish = None
+            if (task.state == 'pending' and task.descriptor.kind not in {'map', 'collect'}
+                    and task.future is None and task._work_start is None
+                    and task._structural_completion is None and task._acceptance_commit is None):
+                finish = self._prepare_task_finish(task, 'cancelled', reason='cancelled', requesting_cancel=True)
+            affected.append((task, finish))
+
+        for task, finish in affected:
             task._cancelled = True
-            if (task.state in {'pending', 'expanding'} and task.descriptor.kind not in {'map', 'collect'}
-                    and task._work_start is None and task._structural_completion is None):
-                task._state = 'cancelled'
-                task._wait_ticket = None
-            changed = True
-        if changed:
+            if finish is not None:
+                self._apply_task_finish(task, finish)
+        if affected:
             self._changed()
         return True
 
@@ -400,7 +413,7 @@ class RunState:
         task = self._pending_command(task_id)
         require(not task.inputs_prepared and isinstance(future, Future) and task.claims.get('worker', 0) > 0,
                 'Input preparation requires a new worker handoff')
-        task.runtime.future = future
+        task._future = future
         task._state = TaskStage.PREPARING_INPUTS.value
         task._wait_ticket = None
         self._changed()
@@ -416,7 +429,7 @@ class RunState:
         working.owned_inputs, working.bound_parameters = inputs, parameters
         working.restored_input_records, working.restored_input_values = records, values
         working.restored_input_pins = pins
-        working.future = None
+        task._future = None
         task._inputs_prepared = True
         task._state = TaskStage.PENDING.value
         self._changed()
@@ -461,7 +474,7 @@ class RunState:
 
     @staticmethod
     def _attach_physical_work(task, mode, physical_id, generation_id, work_key, future, stage):
-        task.runtime.future = future
+        task._future = future
         task._execution_mode = mode
         task._physical_id = physical_id
         task._generation_id = generation_id
@@ -508,7 +521,7 @@ class RunState:
         require(task.state == 'awaiting_acceptance' and task.physical_outcome is not None
                 and isinstance(future, Future) and task.claims.get('worker', 0) > 0,
                 'Acceptance needs observed physical work and a worker handoff')
-        task.runtime.future = future
+        task._future = future
         task._state = TaskStage.ACCEPTING.value
         self._changed()
 
@@ -541,16 +554,29 @@ class RunState:
                     outputs=None, output_uses=None, output_records=None, accepted_keys=(),
                     output_bindings=None):
         task = self._task(task_id)
+        finish = self._prepare_task_finish(task, outcome, reason=reason, token=token,
+            findings=findings, outputs=outputs, output_uses=output_uses, output_records=output_records,
+            accepted_keys=accepted_keys, output_bindings=output_bindings)
+        if finish is None:
+            return False
+        self._apply_task_finish(task, finish)
+        self._changed()
+        return True
+
+    def _prepare_task_finish(self, task, outcome, *, reason, token=None, findings=(),
+                             outputs=None, output_uses=None, output_records=None,
+                             accepted_keys=(), output_bindings=None, requesting_cancel=False):
         reserved = task._structural_completion if reason == 'graph' else task._acceptance_commit
         if token is not None and token is not reserved:
-            return False
+            return None
         validate_finish(task.descriptor.kind, task.state, outcome, reason)
         require(task._work_start is None, 'Task has an unresolved work start')
         require(task._structural_completion is None or token is task._structural_completion or reason == 'drain',
                 'Task has an unresolved structural outcome')
         require(task._acceptance_commit is None or token is task._acceptance_commit or reason == 'drain',
                 'Task has an unresolved acceptance group')
-        require(reason != 'cancelled' or self.cancel_requested or task.cancelled, 'Task cancellation was not requested')
+        cancel_requested = self.cancel_requested or task.cancelled or requesting_cancel
+        require(reason != 'cancelled' or cancel_requested, 'Task cancellation was not requested')
         require(task.physical_outcome != 'unknown' or outcome == 'unknown', 'Task cannot discard unknown physical work')
         require(task.future is None or task.future.done(), 'Task still has an unresolved future')
         require(reason != 'validated_empty' or task.future is not None and not task.future.cancelled()
@@ -564,30 +590,39 @@ class RunState:
         keys = frozenset(accepted_keys)
         findings = tuple(findings)
         diagnostic_refs = tuple(item.diagnostic_id for item in findings[:32])
-        bindings = None if output_bindings is None else {'output_bindings': dict(output_bindings)}
-        require(reason in {'graph', 'confirmed'} or not (selected or uses or records or keys or bindings),
+        bindings = None if output_bindings is None else dict(output_bindings)
+        require(reason in {'graph', 'confirmed'}
+                or not (selected or uses or records or keys or bindings is not None),
                 'Only an established outcome can publish outputs')
         require(uses.keys() == selected.keys() and records.keys() <= selected.keys(),
                 'Outputs and their selected uses must be published together')
         require(not keys or reason == 'confirmed' and is_terminal(outcome),
                 'Only confirmed groups can publish acceptance keys')
+        return _TaskFinish(outcome, reason, cancel_requested, findings, diagnostic_refs,
+                           selected, uses, records, keys, bindings)
 
-        task._findings, task._diagnostic_refs = findings, diagnostic_refs
-        task._outputs = MappingProxyType(selected)
-        task._output_uses = MappingProxyType(uses)
-        task._output_records = MappingProxyType(records)
-        task._accepted_keys = keys
-        if bindings is not None:
-            task.runtime.expansion = bindings
-        if reason == 'confirmed':
-            self._accepted_scopes.update((task.descriptor.scope_id, name) for name in selected)
-        if reason == 'commit_unknown' or task.state == 'committing' and reason == 'drain':
+    def _apply_task_finish(self, task, finish):
+        task._findings, task._diagnostic_refs = finish.findings, finish.diagnostic_refs
+        task._outputs = MappingProxyType(finish.outputs)
+        task._output_uses = MappingProxyType(finish.output_uses)
+        task._output_records = MappingProxyType(finish.output_records)
+        task._accepted_keys = finish.accepted_keys
+        if finish.output_bindings is not None:
+            task.runtime.expansion = {'output_bindings': finish.output_bindings}
+        if finish.reason == 'confirmed':
+            self._accepted_scopes.update((task.descriptor.scope_id, name) for name in finish.outputs)
+        if finish.reason == 'commit_unknown' or task.state == 'committing' and finish.reason == 'drain':
             self._acceptance_unknown = True
         task._acceptance_commit = task._structural_completion = None
-        task._state = outcome
+        task._terminal_cancel_requested = finish.cancel_requested
+        task._state = finish.outcome
         task._wait_ticket = None
-        self._changed()
-        return True
+
+    def release_task_future(self, task_id):
+        task = self._task(task_id)
+        require(is_terminal(task.state) and (task.future is None or task.future.done()),
+                'Only a terminal task can release its completed operation')
+        task._future = None
 
     def compact_task(self, task_id, *, final=False):
         task = self._task(task_id)

@@ -42,6 +42,10 @@ def test_blocked_optional_callback_does_not_block_work_close_or_spawn_replacemen
         first=service.submit(plan(1))
         assert entered.wait(1)
         assert first.result(1).output()==1
+        snapshot=first.snapshot()
+        assert snapshot['done'] and snapshot['tasks']=={'echo':'succeeded'}
+        assert service.status(first.run_id)==snapshot
+        assert not release.is_set()
         assert service.run(plan(2)).output()==2
         health=service.observer_status()
         assert health.active and health.dropped and health.queued<=2

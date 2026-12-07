@@ -102,23 +102,36 @@ from .task import TaskState
 
 def test_execution_state_owner_writes_remain_exclusive(tmp_path):
     report = fixture(tmp_path, {
-        'core/execution/state/run.py': 'def apply(run, task):\n    run._tasks["key"] = task\n',
+        'core/execution/state/run.py': '''
+def apply(run, task, future):
+    run._tasks['key'] = task
+    task._future = future
+    task._terminal_cancel_requested = True
+''',
         'core/execution/graph/engine.py': '''
-def publish(run, task, generation):
+def publish(run, task, generation, future):
     run.binding = object()
     run._tasks['key'] = task
     run.tasks.update({'key': task})
     del run.tasks['key']
     run.tasks['key'].state = 'failed'
     setattr(task, '_wait_ticket', 1)
+    task._future = future
+    task.future = future
+    setattr(task, '_future', future)
+    task._terminal_cancel_requested = True
     run.cancel.set()
     task.runtime.expansion.update({'ordinal': 1})
     generation.state = 'cancelled'
+    generation.future = future
 ''',
     })
-    assert {row['expression'] for row in report['violations'] if row['reason'] == 'direct mutation of execution state'} == {
+    mutations = [row for row in report['violations'] if row['reason'] == 'direct mutation of execution state']
+    assert {row['module'] for row in mutations} == {'stratbox.core.execution.graph.engine'}
+    assert {row['expression'] for row in mutations} == {
         'run.binding', "run._tasks['key']", "run.tasks.update({'key': task})", "run.tasks['key']",
-        "run.tasks['key'].state", "setattr(task, '_wait_ticket', 1)", 'run.cancel.set()',
+        "run.tasks['key'].state", "setattr(task, '_wait_ticket', 1)", 'task._future', 'task.future',
+        "setattr(task, '_future', future)", 'task._terminal_cancel_requested', 'run.cancel.set()',
     }
 
 

@@ -5,8 +5,11 @@ from threading import Event
 import pytest
 
 from plan_helpers import authored_plan
-from stratbox.actions.model import LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
-from stratbox.actions.plan.models import BoundCommand, CollectTask, CommandTask, PreparedPlan, ValueRef
+from stratbox.actions.model import LogicalOutputPolicy, MethodRef, PortContract, ReuseContract, SemanticPredicate
+from stratbox.actions.plan.models import (
+    BoundCommand, CollectTask, CommandTask, DispatchTask, MapTask, PreparedPlan, RepeatTask, TemplateInput, ValueRef,
+)
+from stratbox.core.execution.contracts import CommandCompletion, ExecutionSettings
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.observability.journal.stream import MemoryJournal
 from stratbox.shared.data.materials.acquisition import RequestSpec
@@ -16,16 +19,20 @@ from stratbox.shared.errors.failures import ExecutionFailure
 
 
 class GateJournal(MemoryJournal):
-    def __init__(self, kind):
+    def __init__(self, kind, *, refusal=None, command_id=None):
         super().__init__()
         self.kind, self.entered, self.release = kind, Event(), Event()
         self.armed, self.once = True, False
+        self.refusal, self.command_id = refusal, command_id
 
     def append(self, **record):
-        if self.armed and record['kind'] == self.kind and not self.once:
+        if (self.armed and record['kind'] == self.kind and not self.once
+                and (self.command_id is None or record['command_id'] == self.command_id)):
             self.once = True
             self.entered.set()
             assert self.release.wait(5), 'Controlled journal append was not released'
+            if self.refusal is not None:
+                raise self.refusal
         return super().append(**record)
 
 
@@ -244,6 +251,166 @@ def test_collection_outcome_waits_for_required_publication(monkeypatch):
             release.set()
         assert_collection_failure(handle, service, journal)
         assert not any(fact.kind == 'collection.completed' for fact in journal.read(run_id=handle.run_id))
+
+
+def journal_member(inputs, settings, context):
+    if settings['unknown']:
+        return CommandCompletion({}, 'unknown')
+    return {'value': inputs['value']}
+
+
+def journal_member_task(task_id, *, unknown, required=True):
+    command = BoundCommand(f'command.fixture.journal_{task_id}', MethodRef(__name__ + ':journal_member'),
+        {'unknown': unknown}, {'value': PortContract('value')}, {'value': PortContract('value')},
+        reuse=ReuseContract(shareable=False, completed=False))
+    return CommandTask(task_id, command, {'value': TemplateInput('item')}, required=required)
+
+
+def journal_member_plan(tasks, output):
+    return authored_plan(PreparedPlan('journal.members', tasks, (), {'value': output}, 'journal', 'test'))
+
+
+def journal_structure_plan(kind, template):
+    if kind == 'map':
+        task = MapTask('parent', template, (1, 2), item_output='value', window=1)
+        output = ValueRef('parent', 'items')
+    elif kind == 'repeat':
+        task = RepeatTask('parent', template, 1, state_input='item', state_output='value',
+                          stop=SemanticPredicate('', 'minimum', 2), max_passes=2)
+        output = ValueRef('parent', 'state')
+    else:
+        task = DispatchTask('parent', 'fixture.dat', {'file': template}, input_name='item',
+                            output_port='value', selector_kind='acquisition_kind')
+        output = ValueRef('parent', 'value')
+    return journal_member_plan((task,), output)
+
+
+def assert_journal_structure_cleanup(service, journal):
+    statistics = service.statistics()
+    assert statistics['admitted_nodes'] == statistics['active_physical_work'] == 0
+    assert not any(statistics['resource_claims'].values())
+    assert journal.usage()['work_reservations'] == 0
+
+
+@pytest.mark.parametrize(('child_state', 'refusal', 'parent_state'), [
+    ('unknown', OSError('fixture refused map completion'), 'unknown'),
+    ('succeeded', OSError('fixture refused map completion'), 'failed'),
+    ('succeeded', ExecutionFailure('journal.publication_failed', outcome='unknown'), 'unknown'),
+], ids=['unknown-candidate', 'known-refusal', 'unknown-publication'])
+def test_map_retains_established_outcome_if_required_publication_is_refused(child_state, refusal, parent_state):
+    member = journal_member_task('member', unknown=child_state == 'unknown')
+    template = journal_member_plan((member,), ValueRef('member'))
+    children = {'parent/item0/member': child_state, 'parent/item1/member': child_state}
+    with GateJournal('map.completed', refusal=refusal) as journal, ExecutionService(journal=journal) as service:
+        handle = service.submit(journal_structure_plan('map', template))
+        try:
+            assert journal.entered.wait(3)
+            snapshot = handle.snapshot()
+            assert snapshot['tasks'] == {'parent': 'expanding', **children}
+            assert not snapshot['done']
+        finally:
+            journal.release.set()
+        with handle.result(3) as result:
+            assert result.outcome == parent_state, result.diagnostics
+            assert handle.snapshot()['tasks'] == {'parent': parent_state, **children}
+            assert not result.outputs
+            assert 'journal.publication_failed' in result.diagnostic_codes
+            facts = journal.read(run_id=handle.run_id)
+            assert not any(fact.kind == 'map.completed' for fact in facts)
+            assert [fact.data['outcome'] for fact in facts if fact.kind == 'work.finished'] == [child_state] * 2
+            if child_state == 'succeeded':
+                records = [record for fact in facts if fact.kind == 'acceptance.committed'
+                           for record in journal.acceptance_records(fact)]
+                assert [journal.value(record['accepted_use_ref'], max_bytes=1024)
+                        for record in records] == [1, 2]
+        assert_journal_structure_cleanup(service, journal)
+
+
+@pytest.mark.parametrize(('kind', 'child_id'), [
+    ('map', 'parent/item0/member'), ('repeat', 'parent/pass1/member'), ('dispatch', 'parent/file/member'),
+])
+@pytest.mark.parametrize(('child_state', 'parent_state', 'run_outcome'), [
+    ('unknown', 'unknown', 'unknown'), ('succeeded', 'blocked', 'failed'),
+])
+def test_structure_assesses_registered_member_if_work_finish_is_refused(
+        kind, child_id, child_state, parent_state, run_outcome):
+    # The selected output makes this optional task relevant even with no admitted value.
+    member = journal_member_task('member', unknown=child_state == 'unknown', required=False)
+    template = journal_member_plan((member,), ValueRef('member'))
+    journal = GateJournal('work.finished', refusal=OSError('fixture refused work completion'))
+    with journal, ExecutionService(journal=journal) as service:
+        handle = service.submit(journal_structure_plan(kind, template))
+        try:
+            assert journal.entered.wait(3)
+            snapshot = handle.snapshot()
+            assert snapshot['tasks'] == {'parent': 'expanding', child_id: child_state}
+            assert not snapshot['done']
+        finally:
+            journal.release.set()
+        with handle.result(3) as result:
+            assert result.outcome == run_outcome, result.diagnostics
+            assert handle.snapshot()['tasks'] == {'parent': parent_state, child_id: child_state}
+            assert not result.outputs
+            assert 'journal.publication_failed' in result.diagnostic_codes
+            facts = journal.read(run_id=handle.run_id)
+            assert sum(fact.kind == 'instance.admitted' for fact in facts) == 1
+            assert sum(fact.kind == 'work.started' for fact in facts) == 1
+            assert not any(fact.kind in {'work.finished', 'map.completed', 'iteration.assessed'} for fact in facts)
+        assert_journal_structure_cleanup(service, journal)
+
+
+@pytest.mark.parametrize(('required', 'structure_state', 'run_outcome'), [
+    (True, 'unknown', 'unknown'), (False, 'blocked', 'failed'),
+])
+def test_nested_structure_respects_member_obligations_if_work_finish_is_refused(
+        monkeypatch, required, structure_state, run_outcome):
+    side_started, side_release = Event(), Event()
+    complete = journal_member
+
+    def gated_member(inputs, settings, context):
+        if settings['unknown']:
+            side_started.set()
+            assert side_release.wait(5), 'Controlled side member was not released'
+        else:
+            assert side_started.wait(5), 'Controlled side member did not start'
+        return complete(inputs, settings, context)
+
+    monkeypatch.setattr(f'{__name__}.journal_member', gated_member)
+    selected = journal_member_task('selected', unknown=False)
+    side = journal_member_task('side', unknown=True, required=required)
+    branch = journal_member_plan((selected, side), ValueRef('selected'))
+    inner = DispatchTask('inner', 'fixture.dat', {'file': branch}, input_name='item',
+                         output_port='value', selector_kind='acquisition_kind')
+    template = journal_member_plan((inner,), ValueRef('inner'))
+    journal = GateJournal('work.finished', refusal=OSError('fixture refused work completion'),
+                          command_id=selected.command.id)
+    with journal, ExecutionService(journal=journal, settings=ExecutionSettings(max_workers=2)) as service:
+        handle = service.submit(journal_structure_plan('map', template))
+        try:
+            assert journal.entered.wait(3)
+            assert handle.snapshot()['tasks'] == {
+                'parent': 'expanding', 'parent/item0/inner': 'expanding',
+                'parent/item0/inner/file/selected': 'succeeded', 'parent/item0/inner/file/side': 'running',
+            }
+        finally:
+            journal.release.set()
+            side_release.set()
+        with handle.result(3) as result:
+            assert result.outcome == run_outcome, result.diagnostics
+            assert handle.snapshot()['tasks'] == {
+                'parent': structure_state, 'parent/item0/inner': structure_state,
+                'parent/item0/inner/file/selected': 'succeeded', 'parent/item0/inner/file/side': 'unknown',
+            }
+            assert not result.outputs
+            assert 'journal.publication_failed' in result.diagnostic_codes
+            facts = journal.read(run_id=handle.run_id)
+            assert sum(fact.kind == 'instance.admitted' for fact in facts) == 2
+            confirmed, = (fact for fact in facts if fact.kind == 'work.finished')
+            assert confirmed.command_id == side.command.id and confirmed.data['outcome'] == 'unknown'
+            accepted, = (fact for fact in facts if fact.kind == 'acceptance.committed')
+            member, = journal.acceptance_records(accepted)
+            assert journal.value(member['accepted_use_ref'], max_bytes=1024) == 'fixture.dat'
+        assert_journal_structure_cleanup(service, journal)
 
 
 def test_collection_output_pin_failure_preserves_accepted_members(monkeypatch):

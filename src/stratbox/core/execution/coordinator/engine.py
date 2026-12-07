@@ -95,7 +95,8 @@ class Coordinator:
 
     @synchronized
     def _fact(self, run, kind, task=None, output_name=None, scope_id=None,
-              acceptance_records=None, commit_id=None, reservation_id=None, physical_id=None, **data):
+              acceptance_records=None, commit_id=None, reservation_id=None, physical_id=None,
+              raise_on_failure=False, **data):
         terminal = kind in {'run.finished', 'work.finished', 'work.reused', 'work.consumer_finished'}
         service_fact = terminal or kind in {'run.admitted', 'run.started', 'work.started', 'work.joined'}
         protected_terminal = terminal and (task.runtime.capacity_reserved if task is not None else run.runtime.capacity_reserved)
@@ -159,6 +160,9 @@ class Coordinator:
                 cause_refs=(cause.diagnostic_id,), outcome='unknown'
                     if status == 'unknown' or run.acceptance_unknown else 'failed'),
                 task, emergency=True, emit=False)
+            if raise_on_failure:
+                outcome = 'unknown' if getattr(error, 'outcome', None) == 'unknown' else 'failed'
+                raise ExecutionFailure('journal.publication_failed', outcome=outcome) from error
             return None
 
 
@@ -444,7 +448,7 @@ class Coordinator:
             runtime.physical_completion = None
             runtime.authority_queries.clear()
             runtime.input_keys.clear()
-            runtime.future = None
+            run.release_task_future(task.spec.task_id)
             generation = self.work.generations.get(task.generation_id)
             if generation is not None:
                 demand = (run.run_id, task.spec.task_id)
@@ -488,7 +492,7 @@ class Coordinator:
             runtime.persistent_authority_read |= generation.persistent_authority_read
         if task.physical_producer:
             self._release_claims(task)
-        future = runtime.future
+        future = task.future
         try:
             completion = future.result()
         except Exception as error:
@@ -531,7 +535,7 @@ class Coordinator:
         effective_outcome = None
         self._release_claims(task)
         try:
-            candidate = task.runtime.future.result()
+            candidate = task.future.result()
             findings = self._findings(run, candidate.findings, task)
             if run.deadline is not None and monotonic() >= run.deadline:
                 run.request_cancel()
@@ -601,10 +605,10 @@ class Coordinator:
                 runtime = task.runtime
                 task_id = task.spec.task_id
                 if task.state == 'preparing_inputs':
-                    if not runtime.future.done():
+                    future = task.future
+                    if not future.done():
                         continue
                     self._release_claims(task)
-                    future = runtime.future
                     try:
                         prepared = future.result()
                     except Exception as error:
@@ -613,7 +617,7 @@ class Coordinator:
                     else:
                         run.inputs_prepared(task_id, future, prepared)
                     continue
-                if task.state in {'running', 'waiting_shared'} and runtime.future.done():
+                if task.state in {'running', 'waiting_shared'} and task.future.done():
                     self._observe_work(run, task)
                 if task.state == 'awaiting_acceptance':
                     if self.scheduler.used.get('worker', 0) >= self.settings.max_workers:
@@ -628,7 +632,7 @@ class Coordinator:
                     else:
                         run.begin_acceptance(task_id, future)
                     continue
-                if task.state == 'accepting' and runtime.future.done():
+                if task.state == 'accepting' and task.future.done():
                     self._complete_acceptance(run, task)
 
 
@@ -778,7 +782,8 @@ class Coordinator:
             release_restored_inputs(task, condition=self._condition)
             runtime = task.runtime
             runtime.owned_inputs = runtime.bound_parameters = runtime.accepted_snapshot = None
-            runtime.physical_completion = runtime.future = None
+            runtime.physical_completion = None
+            run.release_task_future(task.spec.task_id)
             runtime.input_keys.clear()
             runtime.authority_queries.clear()
             run.compact_task(task.spec.task_id, final=True)
@@ -806,9 +811,17 @@ class Coordinator:
         return True
 
 
+    def _settle_structure_after_journal_failure(self, run, task):
+        task_id = task.spec.task_id
+        outcome = self.graph.registered_outcome(run, task) if task.state == 'expanding' else 'blocked'
+        if outcome is not None:
+            run.finish_task(task_id, outcome, reason='graph' if outcome == 'unknown' else 'readiness')
+
+
     def _advance_structure(self, run, task):
         task_id = task.spec.task_id
         owner = 'output:' + run.run_id + ':' + task_id
+        result = None
         token = None
         try:
             result = self.graph.advance(run, task)
@@ -817,7 +830,10 @@ class Coordinator:
                 return
             if run.journal_failed:
                 self._release(owner)
-                run.finish_task(task_id, 'blocked', reason='readiness')
+                if result is not None and result.outcome == 'unknown':
+                    run.finish_task(task_id, 'unknown', reason='graph', findings=result.findings)
+                else:
+                    self._settle_structure_after_journal_failure(run, task)
                 return
             if result is None:
                 return
@@ -827,7 +843,7 @@ class Coordinator:
             if result.fact is not None:
                 kind, data = result.fact
                 token = run.reserve_structural_completion(task_id)
-                if self._fact(run, kind, **data) is None:
+                if self._fact(run, kind, raise_on_failure=True, **data) is None:
                     raise ExecutionFailure('journal.publication_failed')
             run.finish_task(task_id, result.outcome, reason='graph', token=token,
                 findings=result.findings, outputs=result.outputs, output_uses=uses,
@@ -839,9 +855,14 @@ class Coordinator:
             if is_terminal(task.state):
                 return
             finding = self._record_failure(run, error, task)
-            if not is_terminal(task.state):
+            if task.state in {'pending', 'expanding'}:
                 outcome = getattr(error, 'outcome', 'failed')
-                if outcome not in {'failed', 'cancelled', 'unknown'}:
+                if result is None and run.journal_failed and outcome != 'unknown':
+                    self._settle_structure_after_journal_failure(run, task)
+                    return
+                if result is not None and result.outcome == 'unknown':
+                    outcome = 'unknown'
+                elif outcome not in {'failed', 'cancelled', 'unknown'}:
                     outcome = 'failed'
                 run.finish_task(task_id, outcome, reason='graph', token=token, findings=(finding,))
 
@@ -1041,7 +1062,7 @@ class Coordinator:
                         for task in tuple(run.tasks.values()):
                             if task.state == 'expanding':
                                 if run.journal_failed:
-                                    run.finish_task(task.spec.task_id, 'blocked', reason='readiness')
+                                    self._settle_structure_after_journal_failure(run, task)
                                 else:
                                     self._advance_structure(run, task)
                                 continue
@@ -1125,8 +1146,7 @@ class Coordinator:
                     for task in run.tasks.values():
                         if not is_active(task.state):
                             continue
-                        runtime = task.runtime
-                        future = runtime.future
+                        future = task.future
                         if future is not None and not future.done():
                             live = True
                             continue
@@ -1155,7 +1175,7 @@ class Coordinator:
                         if task.state == 'committing':
                             outcome = 'unknown'
                         run.finish_task(task.spec.task_id, outcome, reason='drain')
-                        runtime.future = None
+                        run.release_task_future(task.spec.task_id)
                     if live:
                         remaining.append(run)
                     else:

@@ -55,7 +55,6 @@ class TaskDescriptor:
 class TaskRuntime:
     """Operational objects owned by the mechanisms preparing and using them."""
 
-    future: Future | None = None
     claims: dict = field(default_factory=dict)
     expansion: dict | None = None
     owned_inputs: object = None
@@ -99,11 +98,12 @@ class TaskState:
     """One logical occurrence. Lifecycle writes go through its registered run."""
 
     __slots__ = (
-        '_spec', '_descriptor', '_runtime', '_state', '_cancelled', '_binding',
+        '_spec', '_descriptor', '_runtime', '_state', '_cancelled', '_binding', '_future',
         '_work_start', '_structural_completion', '_acceptance_commit', '_acceptance_commit_id',
         '_execution_mode', '_physical_id', '_generation_id', '_work_key', '_physical_outcome',
         '_start_confirmed', '_wait_ticket', '_inputs_prepared', '_findings', '_diagnostic_refs',
         '_outputs', '_output_records', '_output_uses', '_accepted_keys', '_terminal_snapshot',
+        '_terminal_cancel_requested',
     )
 
     def __init__(self, spec, *, binding=None, parent_task_id=None, origins=None):
@@ -113,6 +113,7 @@ class TaskState:
         self._state = TaskStage.PENDING.value
         self._cancelled = False
         self._binding = binding
+        self._future: Future | None = None
         self._work_start = self._structural_completion = self._acceptance_commit = None
         self._acceptance_commit_id = None
         self._execution_mode = self._physical_id = self._generation_id = self._work_key = None
@@ -124,6 +125,7 @@ class TaskState:
         self._outputs = self._output_records = self._output_uses = _EMPTY
         self._accepted_keys = frozenset()
         self._terminal_snapshot = None
+        self._terminal_cancel_requested = False
 
     def __getattr__(self, name):
         if name in TaskRuntime.__dataclass_fields__:
@@ -145,6 +147,10 @@ class TaskState:
     @property
     def state(self):
         return self._state
+
+    @property
+    def future(self) -> Future | None:
+        return self._future
 
     @property
     def cancelled(self):
@@ -223,9 +229,10 @@ class TaskState:
             return self._terminal_snapshot
         spec = self._descriptor
         terminal = is_terminal(self._state)
+        cancel_requested = self._terminal_cancel_requested if terminal else self._cancelled or run_cancelled
         snapshot = TaskStateSnapshot(spec.task_id, spec.scope_id, spec.parent_task_id, spec.kind,
             spec.required, spec.origin, spec.command_id, spec.action_stage, self._state,
-            self._state if terminal else None, self._cancelled or (run_cancelled and not terminal),
+            self._state if terminal else None, cancel_requested,
             self._execution_mode, self._physical_id, self._physical_outcome, self._wait_ticket,
             self._diagnostic_refs)
         if terminal:
