@@ -314,7 +314,7 @@ def test_component_links_follow_parent_eviction_and_pinned_capacity(values):
     new = container_record(values, 'new', (later,), {'later': (later, seed(values, later, 'later', True))})
     pinned = {old['id']}
     acceptance = Acceptance(values=values, condition=None, worker_local=None,
-        settings=SimpleNamespace(max_accepted_values=10), record=None, pinned=lambda: pinned,
+        settings=SimpleNamespace(max_accepted_values=10), commit_group=None, pinned=lambda: pinned,
         authority=None, prepare_value=None, retain_prepared=None, release_prepared=None,
         qualification_reliance=None)
     acceptance.records = AcceptedIndex(max_components=2)

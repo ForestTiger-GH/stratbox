@@ -7,8 +7,9 @@ lock. The memory provider uses the same protocol for a session-local lifetime.
 
 | Component | Responsibility |
 |---|---|
+| `acceptance.py` | Commits an exact command or structural output group and resolves an ambiguous write against the same candidate. |
 | `objects.py` | Content-addressed publication, verified reads, bounded manifests and object collection. |
-| `ledger.py` | SQLite transaction owner for facts, accepted occurrences, exact authority, direct dependencies and protected roots. |
+| `ledger.py` | SQLite transactions and indexes used by the journal adapter. |
 | Shared `ObjectRef` | Object kind, schema, digest, encoded size and stream realm. |
 | Shared `AcceptedUseRef` | Exact stream, accepted occurrence and logical value identity. |
 
@@ -21,11 +22,11 @@ producer and the requested subject. Equal value content does not transfer
 authority between occurrences.
 
 Prepared portable values hold a temporary lease while their immutable objects
-are published. A successful acceptance transaction installs the complete member
-set, authority and dependency rows, protected roots and compact event together.
-An uncertain response is resolved against the same exact commit candidate.
-Publication can leave harmless unreferenced objects after interruption; collection
-reclaims them under its finite budget.
+are published. The journal adapter commits the complete member set, authority
+and dependency rows, protected roots and compact event together. The acceptance
+protocol returns the confirmed journal fact or propagates a refusal, conflict
+or unknown outcome. Publication can leave unreferenced objects after interruption.
+Collection reclaims them under its finite budget.
 
 `prepare_value` stages a payload, `retain_prepared` verifies and roots an existing
 exact payload for a new lease, and `release_prepared` ends that lease. A custom

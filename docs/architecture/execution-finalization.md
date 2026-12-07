@@ -36,13 +36,14 @@ stages portable payload objects under a preparation lease. The immutable member
 records retain the actual producer policy, method and target identities, direct
 input-use bindings, source qualifications and certificate evidence.
 
-The selected outputs of a command form one ordered atomic group. A single ledger
-transaction records every member, required root, direct dependency and compact
-`acceptance.committed` event. Failure before that transaction publishes no member
+The selected outputs of a command form one ordered atomic group. The journal's
+SQLite adapter records every member, required root, direct dependency and compact
+fact in a single transaction. Failure before commit leaves no published member
 prefix. A previous independently committed command remains historical evidence
 when a later group fails. Explicit partial completion commits exactly the ports
-admitted by its declared outcome contract. Failed or cancelled diagnostic ports
-use an `output.reported` group and establish no successful data authority.
+admitted by its declared outcome contract. A group containing only diagnostic
+outputs reported for an unsuccessful outcome uses `output.reported` and carries
+no successful data authority.
 
 The coordinator records the physical outcome when it observes the worker's
 settled response. The logical task enters `awaiting_acceptance` until it can
@@ -53,12 +54,15 @@ condition before performing storage I/O outside it. A validated empty result
 can finish directly from `accepting`.
 
 The coordinator rechecks the relevant reservation and demand after unlocked
-I/O. Cancellation before commit reservation prevents a private success from
-becoming visible. Cancellation afterwards stops remaining demand and lets the
-reserved group settle. An interrupted commit reply is resolved by the same
-commit identifier and exact member/context digest. Definite refusal exposes
-no member of the group. An unresolved commitment or physical outcome yields
-`unknown`. After commitment is confirmed, accepted-use references and the
+I/O. Cancellation before commit reservation excludes the private success outputs.
+Diagnostic ports explicitly permitted for `cancelled` can still form a reserved
+reporting group. Cancellation after reservation stops remaining demand and lets
+the reserved group settle. `core.storage.evidence.acceptance` handles the commit
+and exact resolution for both commands and structural groups. After an interrupted
+reply it uses the original commit identifier and exact members and context to
+determine the outcome. A definite refusal leaves the group's outputs unavailable.
+An unresolved commitment or physical outcome yields `unknown`. After commitment
+is confirmed and the reservation is verified, accepted-use references and the
 terminal task outcome become visible together. A subsequent cleanup or journal
 failure leaves that confirmed task outcome intact and can affect the run's
 still-open finalization.
@@ -67,8 +71,9 @@ Structural scope groups refer to existing accepted uses. A structural task's
 successful outcome becomes terminal after its output references are resolved,
 its retained values are secured and any required structural fact is confirmed.
 If the journal definitively refuses that fact, an already established `unknown`
-is preserved and an otherwise known candidate fails. The structural outputs
-stay unavailable, and earlier accepted member uses remain intact. If a journal
+is preserved and an otherwise known candidate fails. An unresolved commitment
+yields `unknown`. In both cases the structural outputs stay unavailable and
+earlier accepted member uses remain intact. If a journal
 failure prevents normal assessment of an expanded structure, the coordinator
 waits for its registered branch to settle. It preserves `unknown` when the
 registered state establishes uncertainty in a required member or in the

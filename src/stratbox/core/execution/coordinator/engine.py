@@ -25,7 +25,7 @@ from stratbox.core.execution.acceptance.validation import validate as _validate
 from stratbox.core.execution.graph.expressions import resolve, scope_origin
 from stratbox.core.execution.results import RunHandle, RunResult
 from stratbox.core.observability.diagnostics.registry import DiagnosticScope
-from stratbox.core.observability.facts import FactContext
+from stratbox.core.observability.journal.envelope import FactContext, fact_data
 from stratbox.core.execution.coordinator.context import make_context
 from stratbox.core.execution.coordinator.synchronization import synchronized, outside
 
@@ -95,18 +95,60 @@ class Coordinator:
 
     @synchronized
     def _fact(self, run, kind, task=None, output_name=None, scope_id=None,
-              acceptance_records=None, commit_id=None, reservation_id=None, physical_id=None,
-              raise_on_failure=False, **data):
+              reservation_id=None, physical_id=None, raise_on_failure=False, **data):
         terminal = kind in {'run.finished', 'work.finished', 'work.reused', 'work.consumer_finished'}
         service_fact = terminal or kind in {'run.admitted', 'run.started', 'work.started', 'work.joined'}
         protected_terminal = terminal and (task.runtime.capacity_reserved if task is not None else run.runtime.capacity_reserved)
         if run.journal_failed and not protected_terminal:
             return None
+        if task is not None and output_name in task.output_uses:
+            data.update(task.output_uses[output_name].fact())
+        context, reservation_id = self._fact_context(run, task, data, scope_id=scope_id,
+            output_name=output_name, physical_id=physical_id, service_fact=service_fact,
+            reservation_id=reservation_id)
+        if terminal:
+            data['journal_failed'] = run.journal_failed
+            data['diagnostic_details_status'] = 'publication_failed' if run.journal_failed else 'retained'
+        try:
+            with outside(self._condition):
+                fact = self.facts.append(context, kind, output_name=output_name,
+                    reservation_id=reservation_id, **data)
+        except Exception as error:
+            self._fact_failure(run, kind, task, error, reservation_id=reservation_id,
+                raise_on_failure=raise_on_failure)
+            return None
+        confirmed = protected_terminal or kind == 'work.started'
+        return fact if confirmed or not run.journal_failed else None
+
+    @synchronized
+    def _commit_acceptance(self, run, kind, task=None, *, commit_id, records,
+                           scope_id=None, reservation_id=None, **data):
+        """Confirm command or scope outputs before offering their group fact."""
+        if run.journal_failed:
+            return None
+        context, reservation_id = self._fact_context(run, task, data,
+            scope_id=scope_id, reservation_id=reservation_id)
+        with outside(self._condition):
+            try:
+                fact = self.acceptance_commit(commit_id=commit_id, records=records, kind=kind,
+                    run_id=context.run_id, scope_id=context.scope_id, command_id=context.command_id,
+                    physical_work_id=context.physical_work_id, attempt_id=context.attempt_id,
+                    data=fact_data(context, data), reservation_id=reservation_id)
+            except Exception as error:
+                self.facts.record_publication_failure()
+                failure = error
+            else:
+                self.facts.observe_committed(fact, error_catalog=context.catalog)
+                return fact
+        self._fact_failure(run, kind, task, failure, reservation_id=reservation_id,
+            acceptance_unknown=getattr(failure, 'outcome', None) == 'unknown')
+        return None
+
+    def _fact_context(self, run, task, data, *, scope_id, reservation_id,
+                      output_name=None, physical_id=None, service_fact=False):
         command = getattr(getattr(task, 'spec', None), 'command', None)
         metadata = {'catalog_identity': getattr(run.binding, 'catalog_identity', None)}
         if task is not None:
-            if output_name in task.output_uses:
-                data.update(task.output_uses[output_name].fact())
             metadata.update(action_id=getattr(command, 'id', None),
                 action_kind='command' if command else getattr(task.spec, 'kind', 'command'),
                 origin=task.descriptor.origin)
@@ -119,7 +161,7 @@ class Coordinator:
                 metadata['action_stage'] = command.action_stage
                 if output_name is not None:
                     metadata['data_stage'] = command.data_stages.get(output_name)
-        if 'origin' not in metadata and 'origin' not in data:
+        elif 'origin' not in data:
             tasks = [run.tasks[key] for key in run.root_ids] if run.root_ids else list(run.tasks.values())
             metadata['origin'] = 'notification' if tasks and all(item.descriptor.origin == 'notification' for item in tasks) else 'data'
         physical_id = physical_id if physical_id is not None else getattr(task, 'physical_id', None)
@@ -132,38 +174,27 @@ class Coordinator:
                 reservation_id = run.run_id + ':' + task.spec.task_id
             elif run.runtime.capacity_reserved:
                 reservation_id = 'plan:' + run.run_id
-        if terminal:
-            data['journal_failed'] = run.journal_failed
-            data['diagnostic_details_status'] = 'publication_failed' if run.journal_failed else 'retained'
-        try:
-            with outside(self._condition):
-                fact = (self.facts.append(context, kind, output_name=output_name,
-                        reservation_id=reservation_id, **data)
-                    if acceptance_records is None else self.facts.commit_acceptance(context,
-                        commit_id=commit_id, records=acceptance_records, kind=kind,
-                        reservation_id=reservation_id, **data))
-            confirmed = protected_terminal or acceptance_records is not None or kind == 'work.started'
-            return fact if confirmed or not run.journal_failed else None
-        except Exception as error:
-            active = any(item.state in {'running', 'waiting_shared'} for item in run.tasks.values())
-            structural = kind in {'instance.admitted', 'map.completed', 'collection.completed', 'iteration.assessed'}
-            structural |= kind == 'binding.resolved' and (reservation_id or '').startswith('instance:')
-            if not structural and not active and not run.effect_ids and not run.started_work:
-                raise
-            run.mark_journal_failure(acceptance_unknown=acceptance_records is not None
-                and getattr(error, 'outcome', None) == 'unknown')
-            cause = self._record_failure(run, error, task, stage='journal', emergency=True, emit=False)
-            statuses = tuple(getattr(self.effects.cached(key), 'status', 'unknown') for key in run.effect_ids)
-            status = 'unknown' if 'unknown' in statuses else 'confirmed' if 'confirmed' in statuses else 'rejected' if statuses else 'none'
-            self._retain_diagnostic(run, self._diagnostic(run, 'journal.publication_failed', task, stage='journal',
-                context={'event_kind': kind, 'stage': 'append', 'effect_status': status},
-                cause_refs=(cause.diagnostic_id,), outcome='unknown'
-                    if status == 'unknown' or run.acceptance_unknown else 'failed'),
-                task, emergency=True, emit=False)
-            if raise_on_failure:
-                outcome = 'unknown' if getattr(error, 'outcome', None) == 'unknown' else 'failed'
-                raise ExecutionFailure('journal.publication_failed', outcome=outcome) from error
-            return None
+        return context, reservation_id
+
+    def _fact_failure(self, run, kind, task, error, *, reservation_id,
+                      acceptance_unknown=False, raise_on_failure=False):
+        active = any(item.state in {'running', 'waiting_shared'} for item in run.tasks.values())
+        structural = kind in {'instance.admitted', 'map.completed', 'collection.completed', 'iteration.assessed'}
+        structural |= kind == 'binding.resolved' and (reservation_id or '').startswith('instance:')
+        if not structural and not active and not run.effect_ids and not run.started_work:
+            raise error
+        run.mark_journal_failure(acceptance_unknown=acceptance_unknown)
+        cause = self._record_failure(run, error, task, stage='journal', emergency=True, emit=False)
+        statuses = tuple(getattr(self.effects.cached(key), 'status', 'unknown') for key in run.effect_ids)
+        status = 'unknown' if 'unknown' in statuses else 'confirmed' if 'confirmed' in statuses else 'rejected' if statuses else 'none'
+        self._retain_diagnostic(run, self._diagnostic(run, 'journal.publication_failed', task, stage='journal',
+            context={'event_kind': kind, 'stage': 'append', 'effect_status': status},
+            cause_refs=(cause.diagnostic_id,), outcome='unknown'
+                if status == 'unknown' or run.acceptance_unknown else 'failed'),
+            task, emergency=True, emit=False)
+        if raise_on_failure:
+            outcome = 'unknown' if getattr(error, 'outcome', None) == 'unknown' else 'failed'
+            raise ExecutionFailure('journal.publication_failed', outcome=outcome) from error
 
 
     @property

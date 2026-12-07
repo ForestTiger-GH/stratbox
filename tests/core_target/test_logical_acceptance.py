@@ -2,8 +2,10 @@
 from concurrent.futures import TimeoutError
 from dataclasses import replace
 from datetime import datetime, timezone
+import sys
 from threading import Event
 from time import monotonic, sleep
+from unittest.mock import Mock
 import pytest
 
 from plan_helpers import authored_plan
@@ -191,6 +193,7 @@ def test_atomic_acceptance_refusal_leaves_no_member_prefix_or_runtime_authority(
             assert handle.snapshot()['tasks'] == {'candidate': 'failed', 'downstream': 'blocked'}
             facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed']
             assert not facts
+            assert journal.output_count == 1
             assert not service._coordinator.acceptance.records
             assert 'journal.publication_failed' in result.diagnostic_codes
             assert not journal._prepared
@@ -315,41 +318,73 @@ def test_cancellation_before_reservation_exposes_no_private_member(monkeypatch):
             assert not service.journal._prepared
 
 
-def test_lost_commit_response_is_resolved_without_reexecution_or_duplicate_fact():
+@pytest.mark.parametrize('resolution_available', (True, False))
+def test_lost_commit_response_never_reexecutes_or_exposes_an_unconfirmed_output(
+        monkeypatch, resolution_available):
     committed, release = Event(), Event()
+    producer = Mock(wraps=two_outputs)
+    consumer = Mock(wraps=verify_inspection)
+    module = sys.modules[__name__]
+    monkeypatch.setattr(module, 'two_outputs', producer)
+    monkeypatch.setattr(module, 'verify_inspection', consumer)
 
     class LostReply(MemoryJournal):
+        candidate = None
+
         def commit_acceptance(self, **record):
+            if record['command_id'] != 'command.fixture.two_outputs.inspection':
+                return super().commit_acceptance(**record)
+            self.candidate = record
+            writes.append(record['commit_id'])
             super().commit_acceptance(**record)
             committed.set()
             assert release.wait(5)
             raise OSError('simulated response loss after durable commit')
 
-    journal = LostReply()
-    with ExecutionService(journal=journal) as service:
-        work = command('two_outputs', authority='inspection',
-            inputs={'material': PortContract('material', Material)},
-            outputs={'left': PortContract('inspection', MaterialInspection), 'right': PortContract('integer', int)})
-        handle = service.submit(plan((CommandTask('candidate', work, {'material': Material(b'body')}),),
-            {'left': ValueRef('candidate', 'left'), 'right': ValueRef('candidate', 'right')}))
+        def resolve_commit(self, commit_id, **expected):
+            if self.candidate is not None and commit_id == self.candidate['commit_id']:
+                resolutions.append((committed.is_set(), expected))
+                if committed.is_set() and not resolution_available:
+                    raise OSError('simulated resolution failure')
+            return super().resolve_commit(commit_id, **expected)
+
+    writes, resolutions = [], []
+    with LostReply() as journal, ExecutionService(journal=journal) as service:
+        prepared = candidate_plan(Material(b'body'))
+        handle = service.submit(plan(prepared.tasks,
+            {**prepared.outputs, 'right': ValueRef('candidate', 'right')}))
         try:
             assert committed.wait(3)
             assert handle.snapshot()['tasks']['candidate'] == 'committing'
             with pytest.raises(TimeoutError):
                 handle.result(0)
             group, = (fact for fact in journal.read(run_id=handle.run_id) if fact.kind == 'acceptance.committed')
-            assert journal.resolve_commit(group.data['commit_id']) == group
+            assert consumer.call_count == 0
         finally:
             release.set()
         with handle.result(3) as result:
-            assert result.outcome == 'succeeded', result.diagnostics
-            assert handle.snapshot()['tasks']['candidate'] == 'succeeded'
-            assert len(service._coordinator.acceptance.records) == 2
             facts = journal.read(run_id=handle.run_id)
-            assert tuple(fact for fact in facts if fact.kind == 'acceptance.committed') == (group,)
-            assert sum(fact.kind == 'work.started' for fact in facts) == 1
-            assert sum(fact.kind == 'work.finished' for fact in facts) == 1
-            assert journal.value(result.accepted_use('right')) == 2
+            groups = tuple(fact for fact in facts if fact.kind == 'acceptance.committed')
+            assert groups[0] == group
+            assert writes == [group.data['commit_id']]
+            assert producer.call_count == 1
+            assert [after_write for after_write, _ in resolutions] == [False, True]
+            _, expected = resolutions[-1]
+            assert expected == {name: value for name, value in journal.candidate.items()
+                if name not in {'commit_id', 'reservation_id'}}
+            if resolution_available:
+                assert result.outcome == 'succeeded', result.diagnostics
+                assert handle.snapshot()['tasks'] == {'candidate': 'succeeded', 'downstream': 'succeeded'}
+                assert consumer.call_count == 1 and len(groups) == 2
+                assert journal.value(result.accepted_use('right')) == 2
+                assert result.output('value') == (True, journal.candidate['command_id'])
+            else:
+                assert result.outcome == 'unknown'
+                assert 'acceptance.commit_unknown' in result.diagnostic_codes
+                assert handle.snapshot()['tasks'] == {'candidate': 'unknown', 'downstream': 'blocked'}
+                assert not result.outputs and not result.accepted_uses
+                assert consumer.call_count == 0 and groups == (group,)
+                assert not service._coordinator.acceptance.records
             assert not journal._prepared
 
 

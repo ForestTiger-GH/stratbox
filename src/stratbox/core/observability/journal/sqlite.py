@@ -1,7 +1,7 @@
 """Compact journal adapter over the canonical transactional State & Evidence ledger."""
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from collections.abc import Mapping
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -110,6 +110,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
         self._active_reservation, self._publication_depth = None, 0
         self._source_state, self._projection_binding_status = None, 'unavailable'
         self._lock, self._writer, self._closed, self._readonly = RLock(), None, False, _readonly
+        self._reopen_required = False
         self._pins, self._prepared = {}, {}
         self._shared_payload_feature = False
         self._gc_state = None
@@ -291,6 +292,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
                 raise StratboxRuntimeError('evidence.capacity_exhausted')
 
     def _before_mutation(self):
+        self._require_confirmed_cut()
         if self._closed:
             raise StratboxRuntimeError('journal.closed')
         if self._readonly:
@@ -313,6 +315,15 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
             self._writer = guard
         if shutil.disk_usage(self.directory).free < self.minimum_free_bytes:
             raise StratboxRuntimeError('evidence.physical_capacity_exhausted')
+
+    def _require_confirmed_cut(self):
+        if self._reopen_required:
+            raise StratboxRuntimeError('journal.writer_state_stale_reopen_required')
+
+    def checkpoint(self):
+        with self._lock:
+            self._require_confirmed_cut()
+            return super().checkpoint()
 
     def refresh(self):
         with self._lock:
@@ -385,7 +396,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
 
     def append(self, *, kind, run_id, scope_id='', command_id=None, output_name=None,
                physical_work_id=None, attempt_id=None, data=None, reservation_id=None):
-        with self._lock, self._reservation_scope(reservation_id), self._object_allocation() as charge_objects:
+        with self._publication_owner(), self._reservation_scope(reservation_id), self._object_allocation() as charge_objects:
             self._before_mutation()
             if kind in {'acceptance.committed', 'output.reported', 'accepted.retired', 'output.accepted', 'lifecycle.change_observed', *PRODUCT_EVENTS}:
                 raise StratboxValueError('evidence.reserved_event')
@@ -529,12 +540,70 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
 
     def resolve_commit(self, commit_id, **expected):
         with self._lock:
+            self._require_confirmed_cut()
+            if self._db.in_transaction:
+                raise StratboxRuntimeError('journal.writer_state_stale_reopen_required')
             row = self._db.execute('SELECT digest,fact FROM acceptance_groups WHERE commit_id=?', (commit_id,)).fetchone()
             if row is None:
                 return None
             if expected and row[0] != self._commit_digest(**expected):
                 raise StratboxValueError('evidence.commit_conflict')
             return _fact(row[1])
+
+    def _read_acceptance_cut(self, commit_id, digest, sequence, raw):
+        if self._db.in_transaction:
+            raise StratboxRuntimeError('journal.writer_state_stale_reopen_required')
+        group = self._db.execute('SELECT digest,sequence,fact FROM acceptance_groups WHERE commit_id=?',
+            (commit_id,)).fetchone()
+        fact = self._db.execute('SELECT payload FROM facts WHERE sequence=?', (sequence,)).fetchone()
+        tail = self._db.execute("SELECT value FROM ledger_meta WHERE key='tail'").fetchone()
+        if group is None and fact is None and tail == (str(self._tail),):
+            return None
+        if group != (digest, sequence, raw) or fact != (raw,) or tail != (str(sequence),):
+            raise StratboxValueError('evidence.ledger_corrupt')
+        return sequence, self.ledger.usage('facts')[1]
+
+    @contextmanager
+    def _publication_owner(self):
+        with self._lock:
+            self._require_confirmed_cut()
+            try:
+                yield
+            except BaseException:
+                if self._reopen_required:
+                    # Reservations and object accounting have already unwound.
+                    # Preserve the cut failure if retiring the writer also fails.
+                    with suppress(Exception):
+                        self.close()
+                raise
+
+    @contextmanager
+    def _acceptance_transaction(self, envelope, commit_id, digest, sequence, raw):
+        cut = (sequence, self._bytes + len(raw))
+        interruption = None
+        with self._exact_reservation(envelope) as identity:
+            try:
+                with self.ledger.transaction():
+                    yield identity
+            except BaseException as error:
+                try:
+                    recovered = self._read_acceptance_cut(commit_id, digest, sequence, raw)
+                except BaseException as verification:
+                    self._reopen_required = True
+                    if not isinstance(verification, Exception):
+                        raise
+                    if not isinstance(error, Exception):
+                        raise error from None
+                    raise StratboxRuntimeError('journal.writer_state_stale_reopen_required') from verification
+                if recovered is None:
+                    raise
+                # The durable commit also owns its original reservation debit.
+                cut = recovered
+                if not isinstance(error, Exception):
+                    interruption = error
+        self._tail, self._bytes = cut
+        if interruption is not None:
+            raise interruption
 
     def commit_acceptance(self, *, commit_id, records, run_id, scope_id='', command_id=None,
                           physical_work_id=None, attempt_id=None, kind='acceptance.committed', data=None,
@@ -550,7 +619,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
             self.objects.max_object_bytes, event_kind=kind)
         records, data = immutable(records), immutable(data or {})
         expected.update(records=records, data=data)
-        with self._lock, self._reservation_scope(reservation_id), self._object_allocation() as charge_objects:
+        with self._publication_owner(), self._reservation_scope(reservation_id), self._object_allocation() as charge_objects:
             self._before_mutation()
             existing = self.resolve_commit(commit_id, **expected)
             if existing is not None:
@@ -639,7 +708,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
                 projection_records=delta['records'], projection_bytes=delta['bytes'])
             physical_before = self.ledger.physical_bytes()
             try:
-                with self._exact_reservation(envelope) as identity, self.ledger.transaction():
+                with self._acceptance_transaction(envelope, commit_id, digest, fact.sequence, raw) as identity:
                     # All canonical members, authority, direct edges, roots and
                     # the compact event share precisely this transaction.
                     for item, ref in prepared:
@@ -688,7 +757,6 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
                     self._consume_commit(identity, envelope, physical_before)
             except sqlite3.IntegrityError as error:
                 raise StratboxValueError('evidence.commit_conflict') from error
-            self._tail, self._bytes = fact.sequence, self._bytes + len(raw)
             return fact
 
     def _canonical_fact(self, fact):
@@ -972,6 +1040,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
     def read_page(self, after=0, limit=1000, *, run_id=None, scan_limit=10000, max_bytes=4 * 1024**2):
         _integer(max_bytes, 'journal.invalid_limits', minimum=1)
         with self._lock:
+            self._require_confirmed_cut()
             self._load_state()
             # The query itself bounds physical scanning even for an empty filter.
             rows = self._db.execute('SELECT payload FROM facts WHERE sequence>? ORDER BY sequence LIMIT ?',

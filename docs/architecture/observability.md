@@ -1,15 +1,29 @@
 # Execution facts and causal observation
 
-The fact publisher in `core.observability` journals accepted outputs, scope outcomes, physical work and effects with run, scope, attempt and command identities. Mandatory append precedes accepted-use authority and successful result publication; an in-flight status snapshot can expose the transition being settled. Physical reuse retains independent logical scopes. Observers consume committed facts and may project progress; journal truth is the notification input.
+`FactPublisher` appends ordinary execution facts and offers committed facts to an
+optional observer. Command and structural output groups use the canonical
+acceptance protocol in `core.storage.evidence.acceptance`. The coordinator passes
+the confirmed fact from that protocol to `FactPublisher.observe_committed`.
+Facts carry run, scope, attempt and command identities where applicable. Physical
+reuse retains independent logical scopes.
 
 `MemoryJournal` and `SQLiteJournal` expose compact committed events. The durable
 provider uses a canonical transactional SQLite ledger and verified immutable
-objects. One command's acceptance group commits atomically before runtime
-accepted state becomes visible. During reserved publication the task reports
-`committing`. The [State & Evidence architecture](state-and-evidence.md) defines
-the exact owner boundaries, read budgets, retention and recovery guarantees.
+objects. A group's compact fact commits atomically with its members. An observer
+can read that group while a command's execution snapshot still reports
+`committing`. The coordinator applies accepted outputs to execution state after
+it verifies the confirmation and the command's reservation. The
+[State & Evidence architecture](state-and-evidence.md) defines the transaction,
+read budgets, retention and recovery guarantees.
 
-A failed optional observer does not change a business result. Missing required journal coverage remains visible and prevents claims that depend on those facts. Byte bodies and credentials do not belong in event summaries.
+The observer callback runs on a separate thread behind a bounded queue. Callback
+failure, queue overflow and shutdown can leave gaps in optional delivery. The
+status reports misses and `replay_after` provides starting positions for explicit
+journal reads. Consumers can use `(stream_id, sequence)` to identify repeated
+delivery of the same fact. Notifications read committed journal pages and exact
+group members independently of the observer queue. Required journal coverage
+still governs claims that depend on those facts. Event summaries contain compact
+metadata, with byte bodies and credentials kept outside them.
 
 Each journal has a stream identity. A persistent journal restores it after restart. Notification cursors bind to that identity and reject a fresh stream with overlapping sequence numbers. File reads bound both returned records and scanned records; missing or corrupt ledger rows remain explicit failures.
 

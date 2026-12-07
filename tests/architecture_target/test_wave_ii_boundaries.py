@@ -1,4 +1,5 @@
 """Functional boundaries include indirect imports and lexical context aliases."""
+import ast
 from pathlib import Path
 
 from scripts.qualification_wave_ii import boundary_reason, inspect_source, strongly_connected
@@ -190,5 +191,16 @@ def test_plan_comparison_keeps_logical_policy_and_method_authority_changes_visib
 
 
 def test_functional_core_has_no_forbidden_implementation_boundaries():
-    report = inspect_source(Path(__file__).resolve().parents[2])
+    repository = Path(__file__).resolve().parents[2]
+    report = inspect_source(repository)
     assert report['violations'] == []
+    acceptance = 'stratbox.core.storage.evidence.acceptance'
+    assert acceptance in report['modules']
+    assert not any(row['module'] == acceptance and row['target'].startswith('stratbox.core.observability')
+        for row in report['imports'])
+
+    publisher = repository / 'src/stratbox/core/observability/facts.py'
+    acceptance_ports = {'commit_acceptance', 'resolve_commit'}
+    tree = ast.parse(publisher.read_text(encoding='utf-8'))
+    assert not any(isinstance(node, ast.FunctionDef) and node.name in acceptance_ports
+        or isinstance(node, ast.Attribute) and node.attr in acceptance_ports for node in ast.walk(tree))

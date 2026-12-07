@@ -1,5 +1,6 @@
 """Public composition and lifecycle facade for one bounded execution system."""
 from __future__ import annotations
+from functools import partial
 from stratbox.core.execution.coordinator.engine import Coordinator
 
 
@@ -14,6 +15,7 @@ class ExecutionService:
         from stratbox.core.observability.observers import ObserverDispatcher
         from stratbox.core.observability.diagnostics.registry import DiagnosticRegistry
         from stratbox.core.observability.facts import FactPublisher
+        from stratbox.core.storage.evidence.acceptance import commit_acceptance
         from stratbox.core.storage.staged_values import StagedValueStore
         from stratbox.core.execution.values.owned import OwnedValues
         from stratbox.core.execution.scheduling import Scheduling
@@ -73,15 +75,16 @@ class ExecutionService:
                 guard=admission_guard, error_catalog=errors, condition=condition,
                 scheduler=scheduler, retain=coordinator._retain_diagnostic, record=coordinator._fact,
                 effect_lookup=coordinator.effects.lookup)
+            coordinator.acceptance_commit = partial(commit_acceptance, journal)
             coordinator.acceptance = Acceptance(values=values, condition=condition,
-                worker_local=coordinator._worker_local, settings=settings, record=coordinator._fact,
+                worker_local=coordinator._worker_local, settings=settings, commit_group=coordinator._commit_acceptance,
                 pinned=coordinator._pinned_accepted, authority=journal.authority,
                 prepare_value=journal.prepare_value, retain_prepared=journal.retain_prepared,
                 release_prepared=journal.release_prepared,
                 qualification_reliance=journal.verify_qualification_reliance,
                 stream_id=getattr(journal, 'stream_id', None))
             coordinator.scopes = ScopeAcceptance(values=values, records=coordinator.acceptance.records,
-                record=coordinator._fact, diagnostic=coordinator._scope_diagnostic)
+                commit_group=coordinator._commit_acceptance, diagnostic=coordinator._scope_diagnostic)
             coordinator.graph = GraphEngine(settings=settings, condition=condition, values=values,
                 staging=staging, admission=coordinator.admission, scheduler=scheduler,
                 scopes=coordinator.scopes, effects=coordinator.effects, record=coordinator._fact,

@@ -1,12 +1,16 @@
 # Compact journal and canonical ledger
 
-`MemoryJournal` and `SQLiteJournal` implement the same acceptance protocol.
+`MemoryJournal` and `SQLiteJournal` implement the same canonical storage port.
 The persistent provider owns one local stream, writer fence, `ledger.sqlite`
-and immutable `objects` directory under storage epoch 3.
+and immutable `objects` directory under storage epoch 4.
 
 `commit_acceptance` commits a complete group with its compact event, exact
 accepted uses, authority indexes, direct dependencies and protected roots.
-`resolve_commit` compares the exact candidate after an uncertain response.
+`resolve_commit` checks the same ordered members and context against a committed
+group. The [evidence owner](../../storage/evidence/README.md) calls these ports
+to establish acceptance for both command and structural outputs. The adapter
+verifies an interrupted transaction before it reports a committed fact or
+allows further use. An inconsistent cut requires reopening the provider.
 `acceptance_records` and `resolve_fact` verify canonical envelopes before reading
 objects. `value` reconstructs an exact accepted portable payload under a byte
 budget. Generic append cannot manufacture acceptance or retirement commitments.
@@ -33,5 +37,3 @@ objects after journal pruning. Collection uses a stable root cut.
 Recovery exports a SQLite snapshot and verified required object closure; suffix
 recovery preserves canonical retirement and the original writer boundary.
 See [State & Evidence](../../../../../docs/architecture/state-and-evidence.md).
-The [evidence owner](../../storage/evidence/README.md) describes object identity,
-payload budgets, protected roots and collection.

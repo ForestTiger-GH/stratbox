@@ -58,10 +58,11 @@ class ConfirmedAcceptance:
 
 
 class Acceptance:
-    def __init__(self, *, values, condition, worker_local, settings, record, pinned, authority,
+    def __init__(self, *, values, condition, worker_local, settings, commit_group, pinned, authority,
                  prepare_value, retain_prepared, release_prepared, qualification_reliance, stream_id=None):
         self.values, self.condition, self.worker_local = values, condition, worker_local
-        self.settings, self.record, self.pinned, self.authority = settings, record, pinned, authority
+        self.settings, self.commit_group = settings, commit_group
+        self.pinned, self.authority = pinned, authority
         self.prepare_value = prepare_value
         self._retain_prepared = retain_prepared
         self._release_prepared = release_prepared
@@ -248,8 +249,8 @@ class Acceptance:
 
     def publish(self, run, task, publication):
         """Publish the reserved group and preserve the journal's uncertainty."""
-        fact = self.record(run, publication.kind, task, acceptance_records=publication.members,
-            commit_id=publication.commit_id, outcome=publication.outcome,
+        fact = self.commit_group(run, publication.kind, task, commit_id=publication.commit_id,
+            records=publication.members, outcome=publication.outcome,
             diagnostic_refs=publication.diagnostic_refs)
         if fact is None:
             failure = next((item for item in run.diagnostics

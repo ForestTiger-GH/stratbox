@@ -14,8 +14,9 @@ from stratbox.shared.data.codecs.identity import fingerprint
 
 
 class ScopeAcceptance:
-    def __init__(self, *, values, records, record, diagnostic):
-        self.values, self.records, self.record, self.diagnostic = values, records, record, diagnostic
+    def __init__(self, *, values, records, commit_group, diagnostic):
+        self.values, self.records = values, records
+        self.commit_group, self.diagnostic = commit_group, diagnostic
 
     def obligations(self, run, scope, names):
         pending, errors = False, []
@@ -129,8 +130,7 @@ class ScopeAcceptance:
                 metadata['data_stage'] = scope.data_stages[name]
             members.append(metadata)
         kind = 'output.reported' if all(member['output_disposition'] == 'reported' for member in members) else 'acceptance.committed'
-        fact = self.record(run, kind, scope_id=scope.scope_id,
-            acceptance_records=tuple(members),
+        fact = self.commit_group(run, kind, scope_id=scope.scope_id, records=tuple(members),
             commit_id=fingerprint(('scope-acceptance', 2, run.run_id, scope.scope_id, names)),
             action_id=scope.action_id, action_kind=scope.kind, parent_scope_id=scope.parent_id,
             origin=scope_origin(run, scope), action_stage=scope.action_stage,

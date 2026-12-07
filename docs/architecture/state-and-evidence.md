@@ -9,8 +9,8 @@ receives only a compact committed event.
 
 | Owner | Responsibility | Persistent representation |
 | --- | --- | --- |
-| `core.storage.evidence` | SQLite transaction boundary and immutable object publication | `ledger.sqlite`, verified content-addressed objects |
-| `core.observability.journal` | Compact fact stream, acceptance groups, exact authority, product publication/delivery, direct dependency indexes and retention | Facts, groups, accepted uses, product editions/slots/transitions/delivery records, authority rows, edges, roots and consumer cursors in one ledger |
+| `core.storage.evidence` | Exact acceptance commit and resolution protocol, SQLite transaction primitives and immutable object publication | `ledger.sqlite`, verified content-addressed objects |
+| `core.observability.journal` | Physical acceptance transaction, compact fact stream, exact authority, product publication/delivery, direct dependency indexes and retention | Facts, groups, accepted uses, product editions/slots/transitions/delivery records, authority rows, edges, roots and consumer cursors in one ledger |
 | `core.observability.projections` | Replay of canonical groups and retirement events | Durable apply, then acknowledgement |
 | `core.storage.source_state` | Unique result summaries, distinct source links, observations, current pointers and query horizons | Separate normalized SQLite projection |
 | `core.effects` | External intent, uncertainty and confirmed receipt | Independent effect owner |
@@ -39,9 +39,10 @@ source summaries and SDK results preserve that distinction.
 ## Acceptance transaction
 
 Workers seal and validate private outputs and stage portable value payloads under
-preparation leases. The coordinator reserves a cancellation boundary and exposes
-`committing` while publication is pending. Successful publication installs every
-member of the command group together:
+preparation leases. The coordinator reserves the selected command group and
+exposes `committing` while publication is pending. Command and structural groups
+both use `core.storage.evidence.acceptance` to establish the outcome for the exact
+candidate. The journal adapter owns the physical transaction.
 
 1. Immutable records, value chunks, proofs and manifests are published and synced.
 2. One SQLite transaction installs accepted uses, qualified authority rows, direct
@@ -50,11 +51,20 @@ member of the command group together:
    output status become visible.
 
 A failure before commit leaves no accepted prefix. Unreferenced staged objects
-are collectible. An ambiguous response is resolved using the exact commit ID and
-candidate content. A conflicting candidate is rejected. Cancellation before the
-reservation aborts the group; later cancellation preserves a successfully
-committed group. Earlier independent command groups remain historical truth when
-another command or enclosing operation fails.
+are collectible. If a write raises without a known conflict, the acceptance
+protocol resolves the same commit ID, ordered members and normalized context once.
+A matching commitment returns the original fact. Proven absence preserves the
+write failure, different content yields `acceptance.commit_conflict`, and an
+unreadable or unverified outcome yields `acceptance.commit_unknown`. Unconfirmed
+outputs stay unavailable to the run. Earlier independent command groups remain
+historical evidence when another command or enclosing operation fails.
+
+If the SQLite transaction exits with an error after committing, the adapter
+checks the exact stored group, fact and ledger tail under its writer lock. A
+proven commit keeps its capacity charge and refreshes the in-memory tail and byte
+count before any further use. An unverifiable transaction outcome requires the
+provider to be reopened. A reopened persistent provider can reconcile the exact
+candidate against the stored ledger.
 
 The commit records the producing action, policy, method and target identities,
 qualification, processing basis, selected direct uses and the accepted proof.

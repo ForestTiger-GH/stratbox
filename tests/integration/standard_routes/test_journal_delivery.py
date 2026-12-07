@@ -2,6 +2,8 @@
 from pathlib import Path
 import json
 
+import pytest
+
 from stratbox.core.notifications import FileNotificationState
 from stratbox.core.observability.journal import SQLiteJournal
 from stratbox.sdk import StrategyBox
@@ -32,25 +34,71 @@ def test_sqlite_history_cursor_and_intents_survive_restart(tmp_path):
     reopened.close()
 
 
-def test_composite_subscription_can_select_exact_callable_and_scope():
+def test_composite_subscription_reads_exact_members_after_observer_overflow(tmp_path):
     from stratbox.actions.catalog import standard_action_catalog
-    from stratbox.actions.model import OperationDefinition, GraphBody, Call, InputRef, OutputRef, PortContract
-    operation=OperationDefinition('operation.test.encode', inputs={'value':PortContract('value')},
-        outputs={'representation':PortContract('representation')},
-        body=GraphBody((Call('encode','command.value.encode',{'value':InputRef('value')}),),
-            {'representation':OutputRef('encode','representation')}))
-    with StrategyBox(catalog=standard_action_catalog().with_definitions(operation)) as box:
-        result=box.invoke(operation.id,inputs={'value':{'metric':'x','value':0}})
-        assert result.outcome=='succeeded',result.diagnostics
-        facts=box.session.journal.read(run_id=result.run_id)
-        completion=[fact for fact in facts if fact.kind=='scope.completed' and fact.data.get('action_id')==operation.id]
-        assert len(completion)==1 and completion[0].scope_id=='root'
-        accepted=[fact for fact in facts if fact.kind=='acceptance.committed' and fact.data.get('action_id')==operation.id]
-        assert any(fact.scope_id=='root' and any(record['output_name']=='representation'
-            for record in box.session.journal.acceptance_records(fact)) for fact in accepted)
+    from stratbox.actions.model import Call, GraphBody, InputRef, OperationDefinition, OutputRef, PortContract
+    from stratbox.core.execution.contracts import ExecutionSettings
 
+    operation = OperationDefinition('operation.test.encode', inputs={'value': PortContract('value')},
+        outputs={'representation': PortContract('representation')},
+        body=GraphBody((Call('encode', 'command.value.encode', {'value': InputRef('value')}),),
+            {'representation': OutputRef('encode', 'representation')}))
 
-import pytest
+    class Channel:
+        scope_id = 'fixture.notifications.composite'
+
+        def __init__(self):
+            self.intents = []
+
+        def deliver(self, intent):
+            self.intents.append(intent)
+            return {'status': 'confirmed'}
+
+    state, channel, observed = FileNotificationState(tmp_path / 'outbox'), Channel(), []
+    settings = ExecutionSettings(observer_queue_bytes=1)
+    with StrategyBox(catalog=standard_action_catalog().with_definitions(operation),
+            settings=settings, observer=observed.append,
+            providers={'notification_state': state, 'notification': channel}) as box:
+        with box.invoke(operation.id, inputs={'value': {'metric': 'x', 'value': 0}}) as result:
+            assert result.outcome == 'succeeded', result.diagnostics
+            run_id = result.run_id
+        journal = box.session.journal
+        page = journal.read_page()
+        completed, = (fact for fact in page.facts if fact.run_id == run_id
+            and fact.kind == 'scope.completed' and fact.data.get('action_id') == operation.id)
+        assert completed.scope_id == 'root'
+        accepted, = (fact for fact in page.facts if fact.run_id == run_id
+            and fact.kind == 'acceptance.committed' and fact.data.get('action_id') == operation.id)
+        member, = journal.acceptance_records(accepted)
+        assert accepted.scope_id == 'root' and member['output_name'] == 'representation'
+        health = box.session.observer_status()
+        assert health.dropped == len(page.facts) and health.delivered == 0 and not observed
+        assert health.replay_after == ((accepted.stream_id, page.after),)
+
+        subscription = 'compound-result'
+        parameters = {'subscription_id': subscription, 'route': 'channel', 'selector': {
+            'kind': accepted.kind, 'run_id': run_id, 'scope_id': 'root', 'action_id': operation.id,
+            'output_name': 'representation'}}
+        with box.invoke('command.notification.prepare', inputs={'page': page}, parameters=parameters) as prepared:
+            assert prepared.outcome == 'succeeded', prepared.diagnostics
+            intent, = prepared.output('intents')
+        payload = intent['payload']
+        assert (payload['stream_id'], payload['fact_sequence']) == (accepted.stream_id, accepted.sequence)
+        assert payload['member']['accepted_use_ref'] == member['accepted_use_ref']
+        assert payload['member']['forwarded'] is True
+        checkpoint = {'sequence': page.scanned_through, 'stream_id': page.stream_id}
+        assert state.checkpoint(subscription) == checkpoint
+        with box.invoke('command.notification.prepare', inputs={'page': page}, parameters=parameters) as replay:
+            assert replay.outcome == 'succeeded', replay.diagnostics
+            assert replay.output('intents') == (intent,)
+        assert state.pending(subscription) == (intent,) and state.checkpoint(subscription) == checkpoint
+
+        with box.invoke('command.notification.deliver', inputs={'intent': intent}) as delivered:
+            assert delivered.outcome == 'succeeded', delivered.diagnostics
+        with box.invoke('command.notification.prepare', inputs={'page': page}, parameters=parameters) as replay:
+            assert replay.outcome == 'succeeded', replay.diagnostics
+            assert replay.output('intents') == ()
+        assert channel.intents == [intent] and state.checkpoint(subscription) == checkpoint
 
 
 @pytest.mark.parametrize('acknowledgement',(None,False,{}, {'status':'rejected'},{'status':'unknown'}))

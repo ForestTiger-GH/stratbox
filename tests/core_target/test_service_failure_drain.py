@@ -1,5 +1,6 @@
 """Service shutdown drains physical work before reporting its final effect truth."""
 from plan_helpers import authored_plan
+from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 import subprocess
@@ -14,7 +15,7 @@ from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.contracts import ExecutionSettings
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.observability.journal import MemoryJournal, SQLiteJournal
 
 
 @dataclass
@@ -288,11 +289,13 @@ def test_failed_service_preserves_a_previously_completed_result_owner():
 def test_terminal_cleanup_preserves_acceptance_truth(lost_response, cleanup_error):
     class InterruptedJournal(MemoryJournal):
         commit_id = None
+        committed_fact = None
         release_failed = False
 
         def commit_acceptance(self, **record):
             fact = super().commit_acceptance(**record)
             self.commit_id = record['commit_id']
+            self.committed_fact = fact
             if lost_response:
                 raise OSError('Acceptance response was lost')
             return fact
@@ -321,7 +324,9 @@ def test_terminal_cleanup_preserves_acceptance_truth(lost_response, cleanup_erro
             assert journal.release_failed == cleanup_error
             facts = journal.read(run_id=handle.run_id)
             group, = (fact for fact in facts if fact.kind == 'acceptance.committed')
-            assert MemoryJournal.resolve_commit(journal, journal.commit_id) == group
+            assert MemoryJournal.resolve_commit(journal, journal.commit_id) == group == journal.committed_fact
+            member, = journal.acceptance_records(group)
+            assert member['output_name'] == 'value'
             assert sum(fact.kind == 'work.started' for fact in facts) == 1
             terminal, = (fact for fact in facts if fact.kind == 'work.finished')
             assert terminal.data['outcome'] == task_outcome
@@ -329,6 +334,54 @@ def test_terminal_cleanup_preserves_acceptance_truth(lost_response, cleanup_erro
         values = service.value_statistics()
         assert values['working_bytes'] == values['resident_bytes'] == 0
         assert journal.usage()['reserved_accepted_uses'] == 0
+
+
+def test_unverifiable_sqlite_acceptance_settles_without_observation(tmp_path, monkeypatch):
+    directory = tmp_path / 'journal'
+    offered = []
+    with SQLiteJournal(directory) as journal, ExecutionService(journal=journal, observer=lambda fact: None) as service:
+        transaction, commit = journal.ledger.transaction, journal.commit_acceptance
+        candidate = {}
+
+        @contextmanager
+        def lose_response():
+            with transaction() as connection:
+                yield connection
+            raise OSError('Acceptance response was lost after COMMIT')
+
+        def marker_unavailable(*args):
+            raise OSError('Acceptance marker could not be verified')
+
+        def interrupted_commit(**record):
+            candidate.update(record)
+            with monkeypatch.context() as fault:
+                fault.setattr(journal.ledger, 'transaction', lose_response)
+                fault.setattr(journal, '_read_acceptance_cut', marker_unavailable)
+                return commit(**record)
+
+        monkeypatch.setattr(journal, 'commit_acceptance', interrupted_commit)
+        dispatcher = service._coordinator._observer_dispatcher
+        offer = dispatcher.offer
+
+        def track_offer(fact, **kwargs):
+            offered.append(fact.kind)
+            return offer(fact, **kwargs)
+
+        monkeypatch.setattr(dispatcher, 'offer', track_offer)
+        with service.run(one()) as result:
+            assert result.outcome == 'unknown'
+            assert 'acceptance.commit_unknown' in result.diagnostic_codes
+            assert not result.outputs and not result.accepted_uses
+        assert offered and 'acceptance.committed' not in offered
+        assert len(PROBE.calls) == 1
+
+    commit_id = candidate.pop('commit_id')
+    candidate.pop('reservation_id')
+    with SQLiteJournal(directory) as reopened:
+        fact = reopened.resolve_commit(commit_id, **candidate)
+        assert fact.kind == 'acceptance.committed'
+        assert reopened.read_page(after=fact.sequence - 1).facts == (fact,)
+        reopened.validate_integrity()
 
 
 def test_failure_drains_a_shared_physical_future_and_releases_its_claim_once(monkeypatch):

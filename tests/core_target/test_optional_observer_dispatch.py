@@ -1,8 +1,7 @@
 """Optional callbacks cannot own coordinator progress, resources or shutdown."""
 from plan_helpers import authored_plan
-from threading import Event,Thread
+from threading import Event
 from time import monotonic,sleep
-from dataclasses import replace
 
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.contracts import ExecutionSettings
@@ -91,19 +90,30 @@ def test_observer_can_close_service_with_wait_without_self_join():
     finally:service.close()
 
 
-def test_optional_queue_admission_failure_cannot_revoke_a_committed_group():
-    from stratbox.core.observability.facts import FactPublisher, FactContext
-    from stratbox.core.observability.journal import MemoryJournal
-    class BrokenQueue:
-        def offer(self, fact, *, error_catalog=None):
-            raise OSError('optional queue unavailable')
-    journal = MemoryJournal()
-    publisher = FactPublisher(journal, BrokenQueue())
-    fact = publisher.commit_acceptance(FactContext('run'), commit_id='one', records=({
-        'accepted_value_id':'accepted', 'value_identity':'value', 'output_name':'value',
-        'producer_authority':'none', 'producer_action_id':'command.fixture'},))
-    assert journal.resolve_commit('one') == fact
-    assert publisher.statistics == {'published':1, 'failed':0, 'observation_failed':1}
+def test_optional_queue_admission_failure_cannot_revoke_a_committed_group(monkeypatch):
+    observed_attempts = []
+    with ExecutionService(observer=lambda fact: None) as service:
+        dispatcher = service._coordinator._observer_dispatcher
+        offer = dispatcher.offer
+
+        def refuse_acceptance(fact, *, error_catalog=None):
+            if fact.kind == 'acceptance.committed':
+                observed_attempts.append(fact)
+                raise OSError('optional queue unavailable')
+            return offer(fact, error_catalog=error_catalog)
+
+        monkeypatch.setattr(dispatcher, 'offer', refuse_acceptance)
+        with service.run(plan(9)) as result:
+            assert result.outcome == 'succeeded' and result.output() == 9
+            facts = service.journal.read(run_id=result.run_id)
+            group, = (fact for fact in facts if fact.kind == 'acceptance.committed')
+            assert observed_attempts == [group]
+            assert service.journal.resolve_commit(group.data['commit_id']) == group
+            member, = service.journal.acceptance_records(group)
+            assert member['accepted_use_ref'] == result.accepted_use()
+            assert service.statistics()['journal'] == {
+                'published': len(facts), 'failed': 0, 'observation_failed': 1,
+            }
 
 
 def test_failure_and_overflow_preserve_authoritative_fact_replay_coordinates():
