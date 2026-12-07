@@ -72,12 +72,26 @@ releases its retained ownership; an independently admitted consumer or cache
 keeps its own pin. An open completed result does not extend the deadline of a
 new physical generation.
 
-The handle retains result, cancellation and snapshot capabilities; the completed
-result retains detached metadata and one release capability. Neither exposes a
-mutable service, run or task object. `outputs` iteration snapshots its names;
-reading a value after result closure raises the typed `value.result_closed`
-failure. Once terminal publication is reserved, `handle.cancel()` returns false
-because that run has already committed to finishing.
+`RunHandle.snapshot()` returns a fresh dictionary with `run_id`, `action_id`,
+`intent_id`, `plan_identity`, `catalog_identity`, `binding_id`, `tasks`,
+`scopes`, `resources`, `waiting_tickets` and `done`. The tasks map contains
+the string stage or terminal outcome of each registered task in registration
+order. The `scopes` map records scope outcomes, `resources` reports current run
+usage, and `waiting_tickets` maps queued task IDs to their tickets. These fields
+come from the same observation of the run. Editing the dictionaries leaves
+the run and other snapshots unaffected.
+
+`done` becomes true when the result is available, after finalization. While
+the run is finishing, `handle.cancel()` returns false and `done` stays false.
+The handle still returns a final snapshot after `RunResult.close()`, even
+after the service removes the run from its status lookup by ID. The handle
+retains status metadata. Result closure releases output values, and reading one
+then raises `value.result_closed`.
+
+Detached diagnostics, accepted-use references and observed effect receipts
+remain readable on a closed result. Confirmed effects have a separate
+lifetime in their effect owner. Restarts can recover durable receipts and
+reconcile unresolved effects when durable effect state is configured.
 
 ## 4. Infrastructure providers
 

@@ -39,9 +39,15 @@ def test_scope_predicate_failure_records_the_exact_scope_action_and_stage():
     prepared=prepare(inner.id,catalog=catalog)
     scope=next(item for item in prepared.scopes if item.action_id==inner.id)
     with ExecutionService() as service:
-        with service.run(prepared,timeout=5) as result:
+        handle=service.submit(prepared,timeout=5)
+        with handle.result(5) as result:
             occurrence=next(item for item in result.diagnostics if item.code=='acceptance.predicate')
             assert result.outcome=='failed'
+            snapshot=handle.snapshot()
+            assert set(snapshot['tasks'].values())=={'succeeded'}
+            assert snapshot['scopes'][scope.scope_id]==result.scopes[scope.scope_id]=='failed'
+            assert occurrence.diagnostic_id in result.failure_refs
+            assert service.state=='running'
             assert occurrence.location.action_id==inner.id
             assert occurrence.location.scope_id==scope.scope_id
             assert occurrence.location.stage=='acceptance'

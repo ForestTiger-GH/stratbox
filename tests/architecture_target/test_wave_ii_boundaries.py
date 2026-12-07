@@ -68,7 +68,7 @@ def invoke(capabilities: CommandContext):
 
 
 def test_dataclass_state_fields_remain_in_the_owner_inventory(tmp_path):
-    report = fixture(tmp_path, {'core/execution/coordinator/state.py': '''
+    report = fixture(tmp_path, {'core/execution/state/run.py': '''
 class Run:
     status: str = 'pending'
     tasks: dict
@@ -81,6 +81,45 @@ class Run:
         {'name': 'status', 'annotation': 'str', 'default': "'pending'"},
         {'name': 'tasks', 'annotation': 'dict', 'default': None},
     ]
+
+
+def test_execution_state_import_boundary_rejects_retired_owner_and_implementations(tmp_path):
+    report = fixture(tmp_path, {
+        'core/execution/coordinator/engine.py': 'from . import state\n',
+        'core/execution/state/run.py': '''
+from ..graph.engine import GraphEngine
+from ...observability.facts import FactPublisher
+from ..contracts import CommandCompletion
+from .task import TaskState
+''',
+    })
+    violations = {(row.get('target'), row['reason']) for row in report['violations']}
+    assert ('stratbox.core.execution.coordinator.state', 'retired implementation owner') in violations
+    assert {target for target, reason in violations if reason == 'execution state imports a technical implementation'} == {
+        'stratbox.core.execution.graph.engine', 'stratbox.core.observability.facts',
+    }
+
+
+def test_execution_state_owner_writes_remain_exclusive(tmp_path):
+    report = fixture(tmp_path, {
+        'core/execution/state/run.py': 'def apply(run, task):\n    run._tasks["key"] = task\n',
+        'core/execution/graph/engine.py': '''
+def publish(run, task, generation):
+    run.binding = object()
+    run._tasks['key'] = task
+    run.tasks.update({'key': task})
+    del run.tasks['key']
+    run.tasks['key'].state = 'failed'
+    setattr(task, '_wait_ticket', 1)
+    run.cancel.set()
+    task.runtime.expansion.update({'ordinal': 1})
+    generation.state = 'cancelled'
+''',
+    })
+    assert {row['expression'] for row in report['violations'] if row['reason'] == 'direct mutation of execution state'} == {
+        'run.binding', "run._tasks['key']", "run.tasks.update({'key': task})", "run.tasks['key']",
+        "run.tasks['key'].state", "setattr(task, '_wait_ticket', 1)", 'run.cancel.set()',
+    }
 
 
 def test_slot_and_lazy_module_string_cannot_reintroduce_retired_state(tmp_path):

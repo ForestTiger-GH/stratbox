@@ -78,7 +78,8 @@ class ExecutionService:
                 pinned=coordinator._pinned_accepted, authority=journal.authority,
                 prepare_value=journal.prepare_value, retain_prepared=journal.retain_prepared,
                 release_prepared=journal.release_prepared,
-                qualification_reliance=journal.verify_qualification_reliance)
+                qualification_reliance=journal.verify_qualification_reliance,
+                stream_id=getattr(journal, 'stream_id', None))
             coordinator.scopes = ScopeAcceptance(values=values, records=coordinator.acceptance.records,
                 record=coordinator._fact, diagnostic=coordinator._scope_diagnostic)
             coordinator.graph = GraphEngine(settings=settings, condition=condition, values=values,
@@ -86,7 +87,8 @@ class ExecutionService:
                 scopes=coordinator.scopes, effects=coordinator.effects, record=coordinator._fact,
                 diagnostic=coordinator._diagnostic, findings=coordinator._findings,
                 failure=coordinator._record_failure, scope_diagnostic=coordinator._scope_diagnostic,
-                failed=lambda: coordinator._state == 'failed')
+                failed=lambda: coordinator._state == 'failed',
+                refresh_deadline=coordinator._refresh_deadline)
             coordinator.runner = Runner(values=values, settings=settings,
                 worker_local=coordinator._worker_local, context=coordinator._context,
                 diagnostic=coordinator._diagnostic, journal=journal, condition=condition)

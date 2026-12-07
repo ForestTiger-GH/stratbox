@@ -7,10 +7,14 @@ from threading import Event
 import pandas as pd
 import pytest
 
-from stratbox.actions.model import MethodRef,PortContract,ReuseContract
-from stratbox.actions.plan.models import BoundCommand,CommandTask,MapTask,PreparedPlan,TemplateInput,ValueRef
+from stratbox.actions.model import MethodRef,PortContract,ReuseContract,SemanticPredicate
+from stratbox.actions.plan.models import (
+    BoundCommand, CommandTask, DispatchTask, MapTask, PreparedPlan, RepeatTask, TemplateInput, ValueRef,
+)
+from stratbox.core.execution.admission.binding import assess_constraints
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.contracts import ExecutionSettings
+from stratbox.core.observability.journal import MemoryJournal
 from stratbox.shared.errors.failures import ExecutionFailure
 
 ENTERED=Event()
@@ -155,6 +159,105 @@ def test_dynamic_slice_limit_inserts_no_partial_children():
         assert result.outcome=='failed'
         assert 'admission.plan_nodes' in result.diagnostic_codes
         assert tuple(handle.snapshot()['tasks'])==('map',)
+
+
+def dynamic_plan(kind):
+    template = plan(task(value=TemplateInput('item'), task_id='first'),
+                    task(value=ValueRef('first'), task_id='second'))
+    if kind == 'map':
+        structural = MapTask('map', template, (1, 2), item_output='value', window=1, scope_id='batch')
+        step, output = 'item0', 'items'
+    elif kind == 'repeat':
+        structural = RepeatTask('repeat', template, 1, state_input='item', state_output='value',
+                                stop=SemanticPredicate('', 'minimum', 1), scope_id='batch')
+        step, output = 'pass1', 'state'
+    else:
+        structural = DispatchTask('dispatch', 'fixture.dat', {'file': template}, input_name='item',
+                                  output_port='value', selector_kind='acquisition_kind', scope_id='batch')
+        step, output = 'file', 'value'
+    children = tuple(f'{kind}/{step}/{name}' for name in ('first', 'second'))
+    prepared = authored_plan(replace(plan(structural), outputs={'value': ValueRef(kind, output)}))
+    return prepared, children
+
+
+@pytest.mark.parametrize(('kind', 'scope_id'), [('map', None), ('repeat', None), ('dispatch', 'batch')])
+@pytest.mark.parametrize('point', ['guard', 'reservation', 'append'])
+def test_dynamic_slice_cancellation_has_one_registration_boundary(monkeypatch, kind, scope_id, point):
+    entered, release = Event(), Event()
+    prepared, children = dynamic_plan(kind)
+
+    def gate():
+        entered.set()
+        assert release.wait(5), 'Controlled instance admission was not released'
+
+    def guard(context):
+        if point == 'guard' and context.phase == 'instance':
+            gate()
+        return assess_constraints(context)
+
+    with MemoryJournal() as journal, ExecutionService(journal=journal, admission_guard=guard) as service:
+        append = journal.append
+        reserve = journal.reserve_work
+
+        def append_instance(**record):
+            if point == 'append' and record['kind'] == 'instance.admitted':
+                gate()
+            return append(**record)
+
+        def reserve_instance(lease_id, **capacity):
+            result = reserve(lease_id, **capacity)
+            if point == 'reservation' and lease_id.startswith('instance:'):
+                gate()
+            return result
+
+        monkeypatch.setattr(journal, 'append', append_instance)
+        monkeypatch.setattr(journal, 'reserve_work', reserve_instance)
+        handle = service.submit(prepared)
+        visible_children = children if point == 'append' else ()
+        try:
+            assert entered.wait(3)
+            snapshot = handle.snapshot()
+            assert tuple(snapshot['tasks']) == (kind, *visible_children)
+            assert snapshot['tasks'][kind] == ('expanding' if point == 'append' else 'pending')
+            assert all(snapshot['tasks'][child] == 'pending' for child in visible_children)
+            assert handle.cancel(scope_id)
+        finally:
+            release.set()
+        with handle.result(3) as result:
+            assert result.outcome == ('cancelled' if scope_id is None else 'failed'), result.diagnostics
+            terminal = handle.snapshot()['tasks']
+            assert tuple(terminal) == (kind, *visible_children)
+            assert set(terminal.values()) == {'cancelled'}
+            facts = journal.read(run_id=handle.run_id)
+            assert sum(fact.kind == 'instance.admitted' for fact in facts) == (point == 'append')
+            assert not any(fact.kind in {'work.started', 'acceptance.committed'} for fact in facts)
+            assert journal.usage()['work_reservations'] == 0
+        stats = service.statistics()
+        assert stats['admitted_nodes'] == stats['admitted_plan_bytes'] == stats['active_physical_work'] == 0
+        values = service.value_statistics()
+        assert values['owners'] == values['live_values'] == values['working_bytes'] == 0
+
+
+def test_failed_instance_publication_preserves_slice_but_blocks_its_children(monkeypatch):
+    prepared, children = dynamic_plan('map')
+    with MemoryJournal() as journal, ExecutionService(journal=journal) as service:
+        append = journal.append
+
+        def append_instance(**record):
+            if record['kind'] == 'instance.admitted':
+                raise OSError('fixture refused the registered instance fact')
+            return append(**record)
+
+        monkeypatch.setattr(journal, 'append', append_instance)
+        handle = service.submit(prepared)
+        with handle.result(3) as result:
+            assert result.outcome == 'failed'
+            assert 'journal.publication_failed' in result.diagnostic_codes
+            assert handle.snapshot()['tasks'] == dict.fromkeys(('map', *children), 'blocked')
+            facts = journal.read(run_id=handle.run_id)
+            assert not any(fact.kind in {'instance.admitted', 'work.started'} for fact in facts)
+            assert journal.usage()['work_reservations'] == 0
+        assert service.value_statistics()['owners'] == 0
 
 
 def test_close_during_snapshot_never_publishes_partial_admission(monkeypatch):

@@ -284,6 +284,53 @@ def test_failed_service_preserves_a_previously_completed_result_owner():
         stop(service)
 
 
+@pytest.mark.parametrize(('lost_response', 'cleanup_error'), ((True, False), (True, True), (False, True)))
+def test_terminal_cleanup_preserves_acceptance_truth(lost_response, cleanup_error):
+    class InterruptedJournal(MemoryJournal):
+        commit_id = None
+        release_failed = False
+
+        def commit_acceptance(self, **record):
+            fact = super().commit_acceptance(**record)
+            self.commit_id = record['commit_id']
+            if lost_response:
+                raise OSError('Acceptance response was lost')
+            return fact
+
+        def resolve_commit(self, commit_id, **expected):
+            if lost_response and commit_id == self.commit_id:
+                raise OSError('Acceptance resolution is unavailable')
+            return super().resolve_commit(commit_id, **expected)
+
+        def release_work(self, lease_id):
+            if cleanup_error and self.commit_id and not lease_id.startswith('plan:') and not self.release_failed:
+                self.release_failed = True
+                raise OSError('Completion lease release is unavailable')
+            return super().release_work(lease_id)
+
+    journal = InterruptedJournal()
+    with ExecutionService(journal=journal) as service:
+        handle = service.submit(one())
+        with handle.result(3) as result:
+            assert result.outcome == ('unknown' if lost_response else 'failed')
+            assert not result.outputs and not result.accepted_uses
+            if lost_response:
+                assert 'acceptance.commit_unknown' in result.diagnostic_codes
+            task_outcome = 'unknown' if lost_response else 'succeeded'
+            assert handle.snapshot()['tasks'] == {'work': task_outcome}
+            assert journal.release_failed == cleanup_error
+            facts = journal.read(run_id=handle.run_id)
+            group, = (fact for fact in facts if fact.kind == 'acceptance.committed')
+            assert MemoryJournal.resolve_commit(journal, journal.commit_id) == group
+            assert sum(fact.kind == 'work.started' for fact in facts) == 1
+            terminal, = (fact for fact in facts if fact.kind == 'work.finished')
+            assert terminal.data['outcome'] == task_outcome
+        assert not any(service.statistics()['resource_claims'].values())
+        values = service.value_statistics()
+        assert values['working_bytes'] == values['resident_bytes'] == 0
+        assert journal.usage()['reserved_accepted_uses'] == 0
+
+
 def test_failure_drains_a_shared_physical_future_and_releases_its_claim_once(monkeypatch):
     service = ExecutionService(settings=ExecutionSettings(max_workers=1))
     try:

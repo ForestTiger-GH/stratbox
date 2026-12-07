@@ -84,12 +84,23 @@ An accepted dataset, a completed purpose and a confirmed storage/delivery effect
 are different facts. Unknown effects require reconciliation. Journals retain
 qualified facts, and notification subscriptions consume those facts independently.
 
-The service composes independent admission, scheduling, graph, value, runner,
-acceptance, effect and observability owners. One coordinator serializes runtime
-transitions; one bounded worker pool performs all physical invocation and
-candidate acceptance. Technical handlers under `core/commands` are thin binding
-adapters to Materials, Processing, Publication, Formats, Storage and
-Notifications. They use scoped context ports and the same effect protocol.
+The service composes admission, scheduling, graph, value, runner, acceptance,
+effect and observability owners. The coordinator orders their decisions under
+one execution condition. Execution State validates and records the resulting
+run and task transitions. Graph determines the members and dependencies of a
+dynamic slice. Its admitted tasks and scopes enter the run registry with the
+parent's expansion step, so status reads see one coherent graph.
+
+One bounded worker pool performs physical invocation and prepares acceptance
+candidates. Acceptance publishes exact output groups through the journal's
+canonical owner. The coordinator applies confirmed uses and the task outcome
+together under the condition. Execution State is the in-process lifecycle and
+status record. Journal facts support replay, and a durable journal preserves
+those facts across service restarts.
+
+Technical handlers under `core/commands` are thin binding adapters to
+Materials, Processing, Publication, Formats, Storage and Notifications. They
+use scoped context ports and the same effect protocol.
 
 Logical output policy is an explicit sealed part of the selected command.
 Acquisition, material attribution and evidence qualification follow that policy;

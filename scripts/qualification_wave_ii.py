@@ -37,6 +37,7 @@ RETIRED = (
     'stratbox.core.execution.output_uses',
     'stratbox.core.execution.members',
     'stratbox.core.execution.observers',
+    'stratbox.core.execution.coordinator.state',
     'stratbox.core.commands._physical',
     'stratbox.core.commands._storage',
     'stratbox.core.commands._values',
@@ -59,6 +60,19 @@ BROAD_CONTEXT = frozenset({'service', 'run', 'task', '_runtime', 'runtime', 'bac
 MUTATIONS = frozenset({'write', 'write_bytes', 'commit', 'commit_staged', 'move',
     'delete', 'unlink', 'remove', 'replace', 'copy', 'copy_named', 'compare_and_set',
     'send', 'deliver', 'begin', 'settle', 'reconcile', 'append', 'restore', 'checkpoint'})
+EXECUTION_STATE = 'stratbox.core.execution.state'
+RUN_STATE_FIELDS = frozenset({'run_id', 'action_id', 'runtime', 'tasks', 'tasks_view', 'phase', 'outcome',
+    'root_ids', 'scopes', 'scopes_view', 'extra_scopes', 'revision', 'registered', 'expansion_steps',
+    'binding', 'provider_references', 'diagnostic_contracts', 'journal_failed', 'acceptance_unknown',
+    'provider_references_view', 'diagnostic_contracts_view', 'scope_failure_refs', 'scope_failure_refs_view',
+    'failure_refs', 'accepted_scopes', 'deadline', 'started_work', 'cancel', 'cancel_event', 'cancel_signal'})
+TASK_STATE_FIELDS = frozenset({'spec', 'state', 'stage', 'outcome', 'descriptor', 'cancelled', 'binding', 'runtime',
+    'wait_ticket', 'physical_id', 'physical_outcome', 'physical_producer', 'generation_id', 'reused',
+    'work_start', 'work_key', 'execution_mode', 'structural_completion', 'start_confirmed', 'inputs_prepared',
+    'findings', 'outputs', 'output_uses', 'output_records', 'accepted_keys', 'diagnostic_refs',
+    'acceptance_commit', 'acceptance_commit_id'})
+STATE_MUTATORS = frozenset({'add', 'append', 'clear', 'difference_update', 'discard', 'extend',
+    'insert', 'pop', 'popitem', 'remove', 'set', 'setdefault', 'update', '__setitem__', '__delitem__'})
 SCHEMA = re.compile(r'stratbox\.[a-z_]+(?:\.[a-z_]+)*(?:/\d+|\.v\d+)\Z')
 ACTION_LITERAL = re.compile(r'(?:command|operation|scenario|cascade)\.[a-z][a-z0-9_.]*\Z')
 
@@ -92,6 +106,41 @@ def _root_name(node):
     return node.id if isinstance(node, ast.Name) else None
 
 
+def _execution_state_receiver(node):
+    if isinstance(node, ast.Name):
+        return {'run': 'run', 'task': 'task'}.get(node.id)
+    if isinstance(node, ast.Attribute):
+        return {'_run': 'run', '_task': 'task'}.get(node.attr)
+    if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Attribute):
+        if node.value.attr in {'tasks', '_tasks'} and _execution_state_receiver(node.value.value) == 'run':
+            return 'task'
+    return None
+
+
+def _execution_state_field(receiver, name):
+    kind = _execution_state_receiver(receiver)
+    protected = RUN_STATE_FIELDS if kind == 'run' else TASK_STATE_FIELDS if kind == 'task' else ()
+    return name.removeprefix('_') in protected
+
+
+def _execution_state_mutation(node):
+    target = None
+    if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)):
+        return _execution_state_field(node.value, node.attr)
+    if isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del)):
+        target = node.value
+    if isinstance(node, ast.Call):
+        if isinstance(node.func, ast.Attribute) and node.func.attr in STATE_MUTATORS:
+            target = node.func.value
+        if (isinstance(node.func, ast.Name) and node.func.id in {'setattr', 'delattr'}
+                and len(node.args) >= 2 and isinstance(node.args[1], ast.Constant)
+                and isinstance(node.args[1].value, str)):
+            return _execution_state_field(node.args[0], node.args[1].value)
+    while isinstance(target, ast.Subscript):
+        target = target.value
+    return isinstance(target, ast.Attribute) and _execution_state_field(target.value, target.attr)
+
+
 def import_records(path, tree, source, known_modules):
     """Resolve local/relative imports, module aliases and literal import calls."""
     module = module_name(path, source)
@@ -115,7 +164,7 @@ def import_records(path, tree, source, known_modules):
             for alias in node.names:
                 qualified = base + '.' + alias.name
                 aliases[alias.asname or alias.name] = qualified
-                if qualified in known_modules:
+                if qualified in known_modules or qualified in RETIRED:
                     targets.append(qualified)
             kind = 'relative' if node.level else 'from'
         elif isinstance(node, ast.Call):
@@ -180,6 +229,9 @@ def strongly_connected(graph):
 def boundary_reason(module, target):
     if _matches(target, RETIRED):
         return 'retired implementation owner'
+    if (_matches(module, (EXECUTION_STATE,)) and _matches(target, ('stratbox.core',))
+            and not _matches(target, (EXECUTION_STATE, 'stratbox.core.execution.contracts'))):
+        return 'execution state imports a technical implementation'
     if module.startswith('stratbox.core.') and _matches(target, ('stratbox.sdk', 'stratbox.domains')):
         return 'technical core depends on an application or publisher'
     if module.startswith('stratbox.shared.') and _matches(target,
@@ -267,11 +319,16 @@ def inspect_source(repository):
             'stratbox.core.materials', 'stratbox.core.processing', 'stratbox.core.publication',
             'stratbox.core.maintenance', 'stratbox.core.notifications', 'stratbox.core.effects'))
         universal = module.startswith('stratbox.core.execution.') and not module.endswith(('.context', '.contracts', '.ports'))
+        execution_state_consumer = (_matches(module, ('stratbox.core.execution',))
+                                    and not _matches(module, (EXECUTION_STATE,)))
         for node in ast.walk(tree):
             scope = _scope(node, parents)
             base = {'path': relative, 'module': module, 'owner': owner(module), 'line': getattr(node, 'lineno', 0), 'scope': scope}
             if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
                 writes.append({**base, 'expression': ast.unparse(node), 'attribute': node.attr})
+            if execution_state_consumer and _execution_state_mutation(node):
+                violations.append({**base, 'expression': ast.unparse(node),
+                                   'reason': 'direct mutation of execution state'})
             if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
                 fullname = (scope + '.' if scope else '') + node.name
                 fields = sorted({part.attr for part in ast.walk(node) if isinstance(part, ast.Attribute)

@@ -12,7 +12,7 @@ from stratbox.shared.data.products import EncodedProduct, View
 from stratbox.shared.errors import StratboxValueError
 
 
-def _eligible(kind, value, record, task, accepted_inputs, scientific_inputs_qualified):
+def _eligible(kind, value, record, consumed_basis, scientific_inputs_qualified):
     assessment = getattr(value, 'assessment', None)
     status = getattr(assessment, 'status', 'unknown')
     if kind == 'source_attribution':
@@ -27,7 +27,7 @@ def _eligible(kind, value, record, task, accepted_inputs, scientific_inputs_qual
         return verify_history_certificates(value, lambda certificate: fingerprint(certificate) in trusted)
     if kind == 'integrated_mapping':
         return (isinstance(value, IntegratedDataset) and status in {'complete', 'partial'}
-            and any(use.kind == 'reference' for use in getattr(task, 'consumed_basis', ())))
+            and any(use.kind == 'reference' for use in consumed_basis))
     if kind in {'scientific_derivation', 'calculation_applicability'}:
         from stratbox.shared.data.qualifications import QualificationAssessment
         if not isinstance(value, DerivedDataset) or value.semantics.get('applicability_profile') != 'scientific':
@@ -98,7 +98,7 @@ def _source_asset_uses(value, record, rules):
     return tuple({use.identity: use for use in uses}.values())
 
 
-def _explicit_evaluations(task, name, accepted_inputs, *, scientific_inputs_qualified, inputs):
+def _explicit_evaluations(command, name, accepted_inputs, *, evaluations, scientific_inputs_qualified, inputs):
     """Resolve native method evaluations through the admitted rule contract.
 
     An evaluation identifies exact already accepted operands. Its numerical
@@ -108,14 +108,13 @@ def _explicit_evaluations(task, name, accepted_inputs, *, scientific_inputs_qual
     from stratbox.shared.data.state_evidence import AcceptedUseRef
     from stratbox.shared.data.qualifications import QualificationRequirement
     from stratbox.core.execution.values.owned import input_values
-    command = task.spec.command
     declared, obligations = [], []
     identities = {}
     for previous in accepted_inputs.evidence.records:
         reference = previous.get('accepted_use_ref')
         if isinstance(reference, AcceptedUseRef):
             identities.setdefault(previous.get('component_identity', previous['value_identity']), []).append(previous)
-    for pending in getattr(task, 'qualification_evaluations', ()):
+    for pending in evaluations:
         if pending.output_name != name:
             continue
         evaluation = pending.evaluation
@@ -153,7 +152,8 @@ def _explicit_evaluations(task, name, accepted_inputs, *, scientific_inputs_qual
     return tuple(declared), tuple(dict.fromkeys(obligations))
 
 
-def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_inputs, values, prepare_value, lease_id):
+def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_inputs, values,
+                   prepare_value, lease_id, consumed_basis, evaluations):
     """Seal actual execution choices and persist bounded scientific proof.
 
     The selected snapshot supplies competence. Input occurrences come from the
@@ -178,7 +178,7 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
                 for input_scope in previous_scopes:
                     uses.append(BasisUse('data', BasisKey('data', ref.accepted_value_id),
                         ref.value_identity, input_name, input_scope, accepted_use=ref))
-    actual = tuple(item for item in getattr(task, 'consumed_basis', ()) if isinstance(item, BasisUse))
+    actual = tuple(item for item in consumed_basis if isinstance(item, BasisUse))
     uses.extend(actual)
     if 'query' in inputs:
         uses.append(BasisUse('selection', BasisKey('selection', scope.key),
@@ -191,15 +191,15 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
     scientific_inputs_qualified, scientific_obligations = scientific_input_obligations(
         inputs, accepted_inputs, values,
         permitted_assumptions=tuple(getattr(value, 'semantics', {}).get('assumptions', ())))
-    explicit, native_obligations = _explicit_evaluations(task, name, accepted_inputs,
-        scientific_inputs_qualified=scientific_inputs_qualified, inputs=inputs)
+    explicit, native_obligations = _explicit_evaluations(command, name, accepted_inputs,
+        evaluations=evaluations, scientific_inputs_qualified=scientific_inputs_qualified, inputs=inputs)
     explicit_by_rule = {rule.ref: pending for rule, pending in explicit}
-    applicable = tuple(rule for rule in rules if _eligible(rule.kind, value, record, task, accepted_inputs,
+    applicable = tuple(rule for rule in rules if _eligible(rule.kind, value, record, actual,
         scientific_inputs_qualified))
     applicable = (*tuple(rule for rule in applicable if rule.ref not in explicit_by_rule),
         *(rule for rule, _ in explicit))
     if ('valid_observations' in command.qualification_producers
-            and _eligible('valid_observations', value, record, task, accepted_inputs, scientific_inputs_qualified)
+            and _eligible('valid_observations', value, record, actual, scientific_inputs_qualified)
             and not any(rule.kind == 'valid_observations' for rule in applicable)):
         applicable = (*applicable, RuleDefinition(RuleRef(command.id + '.valid_observations',
             fingerprint(('certificate_bound_membership', method, run.plan.build_identity))),

@@ -1,5 +1,7 @@
 """Prepare private logical groups and publish their atomic commitments."""
 from __future__ import annotations
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
 from types import MappingProxyType
 from stratbox.shared.errors.failures import ExecutionFailure, error_code
 from stratbox.core.execution.runner.accounting import account_inputs, account_outputs
@@ -8,19 +10,63 @@ from stratbox.core.execution.acceptance.index import AcceptedIndex, snapshot_inp
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.state_evidence import AcceptedUseRef
 from stratbox.core.execution.coordinator.synchronization import outside
+from stratbox.core.execution.state.transitions import is_usable_completion
 
 from stratbox.core.execution.acceptance.validation import validate as _validate
 
 
+@dataclass(frozen=True)
+class PreparedAcceptance:
+    outputs: Mapping
+    outcome: str
+    findings: tuple
+    records: Mapping
+
+    def select(self, task, outcome):
+        """Keep the prepared values admitted for the final candidate outcome."""
+        if outcome == self.outcome:
+            return self
+        ports = task.spec.command.outputs
+        outputs = {name: value for name, value in self.outputs.items()
+            if outcome in ports[name].outcomes}
+        return replace(self, outputs=MappingProxyType(outputs), outcome=outcome,
+            records=MappingProxyType({}))
+
+
+@dataclass(frozen=True)
+class AcceptancePublication:
+    commit_id: str
+    kind: str
+    outcome: str
+    outputs: Mapping
+    output_uses: Mapping
+    output_records: Mapping
+    diagnostic_refs: tuple[str, ...]
+    members: tuple[Mapping, ...]
+    accepted_keys: frozenset[str]
+    victims: tuple[str, ...]
+    stream_id: str | None
+
+
+@dataclass(frozen=True)
+class ConfirmedAcceptance:
+    outputs: Mapping
+    output_uses: Mapping
+    output_records: Mapping
+    accepted_keys: frozenset[str]
+    victims: tuple[str, ...]
+
+
 class Acceptance:
     def __init__(self, *, values, condition, worker_local, settings, record, pinned, authority,
-                 prepare_value, retain_prepared, release_prepared, qualification_reliance):
+                 prepare_value, retain_prepared, release_prepared, qualification_reliance, stream_id=None):
         self.values, self.condition, self.worker_local = values, condition, worker_local
         self.settings, self.record, self.pinned, self.authority = settings, record, pinned, authority
         self.prepare_value = prepare_value
         self._retain_prepared = retain_prepared
         self._release_prepared = release_prepared
         self.qualification_reliance = qualification_reliance
+        self.stream_id = stream_id
         self.records = AcceptedIndex()
 
     def snapshot_for(self, run, task, inputs=None):
@@ -53,7 +99,7 @@ class Acceptance:
                 _validate(port, outputs[name]); selected[name] = outputs[name]
             elif port.required:
                 raise ExecutionFailure('output.required', context={"subject":name})
-        if not selected and outcome not in {"succeeded", "partial"}:
+        if not selected and not is_usable_completion(outcome):
             return selected
         command.acceptance.validate(selected)
         return selected
@@ -68,8 +114,6 @@ class Acceptance:
             from stratbox.core.execution.context import _LockedMeter
             from stratbox.shared.data.processing import processing_basis
             outputs, outcome, findings = completion.outputs, completion.outcome, completion.findings
-            task.consumed_basis = completion.consumed_basis
-            task.qualification_evaluations = completion.qualifications
             required_qualifications = []
             for input_name, port in task.spec.command.inputs.items():
                 if port.qualification_requirements and input_name in task.owned_inputs:
@@ -80,14 +124,16 @@ class Acceptance:
             required_qualifications = tuple(dict.fromkeys(required_qualifications))
             self.qualification_reliance(required_qualifications)
             logical = self.logical_outputs(run, task, outputs)
-            cancelled = run.cancel.is_set() or task.cancelled
+            with self.condition:
+                cancelled = run.cancel_requested or task.cancelled
+                journal_failed = run.journal_failed
             outcome = 'cancelled' if cancelled and outcome != 'unknown' else outcome
             selected = self.validate(task, logical, outcome)
             owner = 'acceptance:' + run.run_id + ':' + task.spec.task_id
             # A neutral decoder can acquire new logical attribution; this is a
             # new sealed value, not permission to mutate the shared physical one.
             selected = self.values.seal(selected, owner, as_bundle=True)
-            if not task.physical_producer and not run.journal_failed and (not cancelled or selected):
+            if not task.physical_producer and not journal_failed and (not cancelled or selected):
                 meter = _LockedMeter(run.meter, self.condition)
                 cells_before = account_inputs(meter, task.owned_inputs)
                 account_outputs(meter, selected if cancelled else logical,
@@ -98,7 +144,7 @@ class Acceptance:
                         cells_before=meter.used('cells'),
                         output_owner=(run.run_id, task.spec.task_id, 'evaluations'))
             records = {}
-            if outcome in {'succeeded', 'partial'}:
+            if is_usable_completion(outcome):
                 command = task.spec.command
                 # Dynamic graph containers are sealed here; their children are
                 # already private and retain their existing descriptors.
@@ -122,7 +168,8 @@ class Acceptance:
                     from stratbox.core.execution.acceptance.qualifications import qualify_record
                     qualify_record(record, run=run, task=task, name=name, value=value,
                         inputs=task.owned_inputs, outputs=selected, accepted_inputs=accepted_index, values=self.values,
-                        prepare_value=self.prepare_value, lease_id=lease_id)
+                        prepare_value=self.prepare_value, lease_id=lease_id,
+                        consumed_basis=completion.consumed_basis, evaluations=completion.qualifications)
                     output_port = task.spec.command.outputs[name]
                     if output_port.qualification_requirements:
                         output_port.validate_qualifications(record.get('qualification_claims', ()),
@@ -138,22 +185,21 @@ class Acceptance:
                     if payload is not None:
                         record['manifest']['value_payload_ref'] = payload
                     records[name] = MappingProxyType(record)
-            return selected, outcome, findings, records
-        except BaseException:
-            self._release_prepared(lease_id)
-            raise
+            return PreparedAcceptance(MappingProxyType(selected), outcome, findings, MappingProxyType(records))
         finally:
             self.worker_local.active = False
 
 
-    def reserve(self,task,outputs):
-        incoming = {record['id']: record for name, record in task.output_records.items() if name in outputs}
+    def reserve(self, records):
+        """Plan local index capacity before publishing the durable group."""
+        incoming = {record['id']: record for record in records.values()}
         needed = len(self.records) + len(incoming.keys() - self.records.keys()) - self.settings.max_accepted_values
         components = self.records.component_count + sum(len(record.get('components', ()))
             - len(self.records[key].get('components', ())) if key in self.records
             else len(record.get('components', ())) for key, record in incoming.items())
+        victims = []
         if needed > 0 or components > self.records.max_components:
-            pinned, victims = set(incoming), []
+            pinned = set(incoming)
             pinned.update(self.pinned())
             for key, record in self.records.items():
                 if key in pinned:
@@ -165,75 +211,78 @@ class Acceptance:
                     break
             if needed > 0 or components > self.records.max_components:
                 raise ExecutionFailure('value.acceptance_metadata_capacity_exhausted')
-            for key in victims:
-                self.records.pop(key)
-        return set(incoming)
-
-
-    def commit(self, run, task):
-        try:
-            return self._commit(run, task)
-        finally:
-            self.release_prepared(run, task)
+        return frozenset(incoming), tuple(victims)
 
     def release_prepared(self, run, task):
         """Drop temporary object protection after the outcome is established."""
         with outside(self.condition):
             self._release_prepared(run.run_id + ':' + task.spec.task_id)
 
-    def _commit(self, run, task):
-        """Reserve one cancellation boundary and commit every member together."""
-        task.output_uses = {name: output_use(run, task, name) for name in task.outputs}
-        if not task.outputs:
-            return
-        accepted = task.state in {'succeeded', 'partial'}
-        if accepted and (run.cancel.is_set() or task.cancelled):
-            task.outputs.clear()
-            raise ExecutionFailure('execution.cancelled', outcome='cancelled')
-        incoming = self.reserve(task, task.outputs) if accepted else set()
+    def build_publication(self, run, task, candidate, findings):
+        """Build the exact group while its proposal is still private."""
+        if not candidate.outputs:
+            return None
+        accepted = is_usable_completion(candidate.outcome)
+        records = {name: record for name, record in candidate.records.items()
+            if name in candidate.outputs} if accepted else {}
+        incoming, victims = self.reserve(records) if accepted else (frozenset(), ())
+        uses = {name: output_use(run, task, name, outcome=candidate.outcome) for name in candidate.outputs}
         command = task.spec.command
         members = []
-        for name in task.outputs:
-            record = task.output_records.get(name) if accepted else None
+        for name, value in candidate.outputs.items():
+            record = records.get(name)
             metadata = dict(record['manifest']) if record is not None else {
                 'payload_status': 'session_only',
-                'value_kind': type(task.outputs[name]).__module__ + ':' + type(task.outputs[name]).__qualname__}
-            metadata.update(task.output_uses[name].fact())
+                'value_kind': type(value).__module__ + ':' + type(value).__qualname__}
+            metadata.update(uses[name].fact())
             metadata.update(output_name=name, action_stage=command.action_stage,
                 data_stage=command.data_stages.get(name), output_authority_epoch=2)
-            members.append(metadata)
-        task.acceptance_commit_id = fingerprint(('acceptance', 2, run.run_id,
-            task.spec.task_id, tuple(task.outputs), task.state))
-        # The coordinator lock protects this reservation. Publication releases
-        # it for storage I/O; cancellation from that point concerns later work.
-        task.acceptance_reserved = True
-        outcome = task.state
-        task.state = 'committing'
-        fact = self.record(run, 'acceptance.committed' if accepted else 'output.reported', task,
-            acceptance_records=tuple(members), commit_id=task.acceptance_commit_id,
-            outcome=outcome, diagnostic_refs=tuple(item.diagnostic_id for item in task.findings))
+            members.append(MappingProxyType(metadata))
+        commit_id = fingerprint(('acceptance', 2, run.run_id,
+            task.spec.task_id, tuple(candidate.outputs), candidate.outcome))
+        kind = 'acceptance.committed' if accepted else 'output.reported'
+        records = self._bind_records(records, self.stream_id) if self.stream_id is not None else MappingProxyType(records)
+        return AcceptancePublication(commit_id, kind, candidate.outcome, candidate.outputs,
+            MappingProxyType(uses), records,
+            tuple(item.diagnostic_id for item in findings), tuple(members), incoming, victims, self.stream_id)
+
+    def publish(self, run, task, publication):
+        """Publish the reserved group and preserve the journal's uncertainty."""
+        fact = self.record(run, publication.kind, task, acceptance_records=publication.members,
+            commit_id=publication.commit_id, outcome=publication.outcome,
+            diagnostic_refs=publication.diagnostic_refs)
         if fact is None:
-            task.outputs.clear()
             failure = next((item for item in run.diagnostics
                 if item.code == 'journal.publication_failed' and item.cause_refs), None)
             raise ExecutionFailure(failure or 'journal.publication_failed',
                 outcome='unknown' if run.acceptance_unknown else 'failed')
-        task.state = outcome
-        for name in task.outputs:
-            record = task.output_records.get(name) if accepted else None
-            if record is not None:
-                key = record['id']
-                from dataclasses import replace
-                ref = AcceptedUseRef(fact.stream_id, key, record['value_identity'])
-                claims = tuple(replace(claim, subject=claim.subject.bind(ref))
-                    for claim in record.get('qualification_claims', ()))
-                record = MappingProxyType({**record, 'accepted_use_ref': ref,
-                    'qualification_claims': claims})
-                task.output_records[name] = record
-                self.records[key] = record
-                self.records.move_to_end(key)
-            run.accepted_scopes.add((task.spec.scope_id, name))
-        task.accepted_keys.update(incoming)
+        return fact
+
+    @staticmethod
+    def _bind_records(unbound, stream_id):
+        records = {}
+        for name, record in unbound.items():
+            ref = AcceptedUseRef(stream_id, record['id'], record['value_identity'])
+            claims = tuple(replace(claim, subject=claim.subject.bind(ref))
+                for claim in record.get('qualification_claims', ()))
+            records[name] = MappingProxyType({**record, 'accepted_use_ref': ref,
+                'qualification_claims': claims})
+        return MappingProxyType(records)
+
+    def confirmed(self, publication, fact):
+        if publication.stream_id is not None and publication.stream_id != fact.stream_id:
+            raise ExecutionFailure('acceptance.commit_unknown', outcome='unknown')
+        records = (publication.output_records if publication.stream_id is not None else
+            self._bind_records(publication.output_records, fact.stream_id))
+        return ConfirmedAcceptance(publication.outputs, publication.output_uses,
+            records, publication.accepted_keys, publication.victims)
+
+    def apply(self, confirmed):
+        """Install the confirmed runtime index in the coordinator's lock."""
+        for key in (*confirmed.victims, *confirmed.accepted_keys):
+            self.records.pop(key, None)
+        for record in confirmed.output_records.values():
+            self.records[record['id']] = record
 
 
     def logical_outputs(self, run, task, outputs):

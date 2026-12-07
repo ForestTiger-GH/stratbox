@@ -1,11 +1,12 @@
 # Execution lifecycle
 
 `ExecutionService` composes one coordinator and one bounded worker pool for
-prepared plans. The coordinator serializes state transitions; admission, graph
-expansion, physical sharing, invocation and logical acceptance have separate
-owners. See [coordinator](coordinator/), [admission](admission/),
-[graph](graph/), [values](values/), [runner](runner/) and
-[acceptance](acceptance/).
+prepared plans. The [coordinator](coordinator/) orders decisions under a shared
+condition. [Execution State](state/) validates and records run and task
+transitions, graph registration and coherent status snapshots under that
+condition. [Admission](admission/), [graph](graph/), [values](values/),
+[runner](runner/) and [acceptance](acceptance/) own their respective decisions
+and resources.
 
 `ExecutionSettings` supplies capacity and budget limits. `RunHandle` supports
 waiting, status and cancellation; `RunResult` exposes accepted outputs,
@@ -21,12 +22,14 @@ before commitment. Terminal publication, abort and cancellation release unused
 capacity. Concurrent runs therefore share real owner reservations, including
 the separate commitments of shared physical work.
 
-Acceptance stages immutable values and evidence on workers, reserves a
-`committing` transition, and publishes an entire named output group in one
-ledger transaction. `RunResult.accepted_uses` preserves exact references after
-runtime value ownership ends. Scope manifests retain structural member bindings
-without repeating scientific proof bodies. Cancellation after reservation
-preserves the committed group and stops subsequent work.
+Acceptance stages immutable values and evidence on workers. The coordinator
+reserves the `committing` transition before the ledger publishes the entire
+named output group in one transaction. It rechecks the reservation after I/O
+and applies confirmed uses together with the task outcome. Cancellation after
+reservation preserves that group's settlement and stops subsequent work.
+`RunResult.accepted_uses` preserves exact references after runtime value
+ownership ends. Scope manifests retain structural member bindings without
+repeating scientific proof bodies.
 
 Command methods receive a `CommandContext` with scoped ports for declared
 providers, checkpoints, budget spending and authorized effects. Methods execute
@@ -37,7 +40,9 @@ Successful historical checks add direct canonical dependencies to the resulting
 accepted group. A physical generation that consults historical authority keeps
 its existing consumers, closes later joins, and skips completed-work caching.
 
-The [journal](../observability/journal/) records lifecycle facts.
-[Actions preparation](../../actions/preparation/) owns the graph and
+The [journal](../observability/journal/) records lifecycle facts outside the
+execution condition. Optional observers receive committed facts through a
+bounded dispatcher, and notifications read the journal independently.
+[Actions preparation](../../actions/preparation/) owns the prepared plan and
 its contracts. See [admission and resources](../../../../docs/current-how/core-execution-and-admission.md)
 and [result lifetime](../../../../docs/current-how/action-session.md).

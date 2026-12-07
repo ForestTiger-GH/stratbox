@@ -4,8 +4,7 @@ from time import monotonic
 from collections.abc import Mapping
 from stratbox.shared.data.codecs.identity import fingerprint
 
-from stratbox.core.execution.graph.expressions import task_origin
-from stratbox.core.execution.coordinator.state import _TaskSummary
+from stratbox.core.execution.state.transitions import is_terminal
 
 
 class WorkValues:
@@ -27,7 +26,7 @@ class WorkValues:
             parts = value.values() if isinstance(value, Mapping) else value if isinstance(value, (tuple, list)) else ()
             return set().union(*(refs(part) for part in parts)) if parts else set()
         for run in runs.values():
-            if run.future.done(): continue
+            if run.phase == 'finished': continue
             needed = refs(run.plan.outputs)
             for scope in (*run.plan.scopes, *run.extra_scopes): needed.update(refs(scope.outputs))
             for task in run.tasks.values():
@@ -45,12 +44,10 @@ class WorkValues:
                         needed.update(refs(getattr(task.spec, name, ())))
                     if hasattr(task.spec, "command"): needed.update(refs(task.spec.command.parameters))
             for key, task in run.tasks.items():
-                if key not in needed and task.state not in {"pending", "expanding", "running", "waiting_shared", "awaiting_acceptance", "accepting", "committing", "preparing_inputs"}:
+                if key not in needed and is_terminal(task.state) and task.spec is not task.descriptor:
                     self.staging.release("output:" + run.run_id + ":" + key)
                     self.values.release("output:" + run.run_id + ":" + key)
-                    task.outputs.clear()
-                    task.accepted_keys.clear()
-                    task.spec = _TaskSummary(task.spec.task_id, task.spec.scope_id, task.spec.required, task_origin(task))
+                    run.compact_task(key)
 
 
     @staticmethod
@@ -145,7 +142,7 @@ class WorkValues:
         """Detach ended demand once; cancellation makes a generation non-joinable."""
         now = monotonic()
         for key, (run, task) in tuple(generation.demands.items()):
-            if (run.future.done() or run.cancel.is_set() or task.cancelled
+            if (not run.requests_execution(task.descriptor.task_id)
                     or run.deadline is not None and now >= run.deadline):
                 generation.demands.pop(key)
         if not generation.demands and generation.state == 'running':

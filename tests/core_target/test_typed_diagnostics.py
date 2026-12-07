@@ -1,7 +1,10 @@
 """Occurrences retain independent failures, safe causal chains and bounded views."""
-from stratbox.shared.errors import StratboxValueError
+from concurrent.futures import TimeoutError
 import json
 
+import pytest
+
+from test_execution_adversarial import GateJournal
 from stratbox.actions.catalog import standard_action_catalog
 from stratbox.actions.model import (Call, CommandDefinition, GraphBody, MethodRef,
     OperationDefinition, PortContract, ReuseContract)
@@ -10,7 +13,7 @@ from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.core.execution.contracts import CommandCompletion, ExecutionSettings
 from stratbox.core.execution.service import ExecutionService
-from stratbox.shared.errors import DiagnosticBuffer, ErrorRef, diagnostic_view
+from stratbox.shared.errors import DiagnosticBuffer, ErrorRef, StratboxValueError, diagnostic_view
 from stratbox.shared.errors import ContextField, Diagnostic, ErrorCatalog, ErrorCategory, ErrorDefinition
 from stratbox.core.observability.diagnostics import diagnostic_for
 
@@ -30,15 +33,19 @@ def recovered_failure(inputs, settings, context):
     return CommandCompletion({'value':inputs['value']},findings=(ErrorRef('http.timeout'),))
 
 
+def recovered_empty(inputs, settings, context):
+    return CommandCompletion({}, findings=(ErrorRef('http.timeout'),))
+
+
 def untrusted_completion(inputs, settings, context):
     return CommandCompletion({'value':inputs['value']},findings=(Diagnostic('http.forbidden',
         context={'status_code':403,'headers':'private-token'},safe_message='https://private/secret',
         evidence_ref='https://private/secret'),))
 
 
-def plan(count=15, *, declared=True, method='forbidden'):
+def plan(count=15, *, declared=True, method='forbidden', output=True):
     command = CommandDefinition('command.fixture.typed_error',
-        inputs={'value':PortContract('integer',int)},outputs={'value':PortContract('integer',int)},
+        inputs={'value':PortContract('integer',int)},outputs={'value':PortContract('integer',int)} if output else {},
         method=MethodRef(__name__+':'+method),
         direct_errors=(ErrorRef('http.forbidden'),ErrorRef('http.timeout')) if declared else (),
         reuse=ReuseContract(deterministic=False,shareable=False,completed=False))
@@ -110,6 +117,37 @@ def test_recovered_undeclared_diagnostic_keeps_success_and_is_still_retained():
             violation = next(item for item in result.diagnostics if item.code=='diagnostic.contract_violation')
             assert original.diagnostic_id in violation.cause_refs
             assert result.diagnostic(original.diagnostic_id) is original
+
+
+@pytest.mark.parametrize('cancel', (False, True))
+@pytest.mark.parametrize('output', (False, True))
+def test_recovered_diagnostic_leaves_command_accepting_until_result_is_established(cancel, output):
+    journal = GateJournal('diagnostic.emitted')
+    with ExecutionService(journal=journal) as service:
+        method = 'recovered_failure' if output else 'recovered_empty'
+        handle = service.submit(plan(1, method=method, output=output))
+        try:
+            assert journal.entered.wait(3)
+            snapshot = handle.snapshot()
+            assert tuple(snapshot['tasks'].values()) == ('accepting',)
+            task_id, = snapshot['tasks']
+            with pytest.raises(TimeoutError):
+                handle.result(0)
+            assert not any(fact.kind == 'acceptance.committed' for fact in journal.read(run_id=handle.run_id))
+            if cancel:
+                assert handle.cancel() is True
+        finally:
+            journal.release.set()
+        with handle.result(3) as result:
+            expected = 'cancelled' if cancel else 'succeeded'
+            assert result.outcome == expected
+            assert handle.snapshot()['tasks'][task_id] == expected
+            facts = journal.read(run_id=handle.run_id)
+            committed = [fact for fact in facts if fact.kind == 'acceptance.committed']
+            assert len(committed) == int(output and not cancel)
+            if committed:
+                record, = journal.acceptance_records(committed[0])
+                assert record['producer_outcome'] == expected
 
 
 def test_supplied_diagnostic_is_projected_through_catalog_before_publication():

@@ -169,18 +169,67 @@ def test_cancelled_producer_consumer_preserves_shared_follower_and_spare_worker(
             follower = service.submit(one("shared", reusable=True))
             eventually(lambda: "waiting_shared" in follower.snapshot()["tasks"].values())
             independent = service.submit(one("independent", method="echo", resources={"network": 1}))
-            assert independent.result(1).outcome == "succeeded"
+            with independent.result(1) as result:
+                assert result.outcome == "succeeded"
+            assert producer.snapshot()['tasks'] == {'shared': 'running'}
+            assert follower.snapshot()['tasks'] == {'shared': 'waiting_shared'}
             assert producer.cancel()
+            assert follower.snapshot()['tasks'] == {'shared': 'waiting_shared'}
             assert state.calls == 1
         finally:
             state.release.set()
-        assert producer.result(2).outcome == "cancelled"
-        assert follower.result(2).output() == 1
+        with producer.result(2) as cancelled, follower.result(2) as retained:
+            assert cancelled.outcome == "cancelled" and retained.output() == 1
+            assert producer.snapshot()['tasks'] == {'shared': 'cancelled'}
+            assert follower.snapshot()['tasks'] == {'shared': 'succeeded'}
         assert state.calls == 1
         starts = [fact for fact in facts(service) if fact.kind == "work.started" and fact.command_id == "command.test.blocked"]
         joined = [fact for fact in facts(service) if fact.kind == "work.joined"]
         assert len(starts) == len(joined) == 1
         assert starts[0].physical_work_id == joined[0].physical_work_id
+        finished, = (fact for fact in facts(service, producer.run_id) if fact.kind == 'work.finished')
+        consumed, = (fact for fact in facts(service, follower.run_id) if fact.kind == 'work.consumer_finished')
+        assert finished.physical_work_id == consumed.physical_work_id == starts[0].physical_work_id
+        assert finished.data['outcome'] == 'cancelled' and consumed.data['outcome'] == 'succeeded'
+        assert not any(service.statistics()['resource_claims'].values())
+        values = service.value_statistics()
+        assert values['working_bytes'] == values['resident_bytes'] == 0
+        assert service.journal.usage()['reserved_accepted_uses'] == 0
+
+
+def test_physical_completion_before_shared_handoff_never_publishes_a_phantom_join(monkeypatch):
+    from stratbox.core.execution.coordinator.synchronization import outside
+    from stratbox.core.execution.state.run import RunState
+
+    state = probe('short-shared')
+    completion_observed = Event()
+    join = RunState.join_work
+    with ExecutionService(settings=ExecutionSettings(max_workers=2)) as service:
+        def finish_before_join(run, task_id, physical_id, generation_id, work_key, future):
+            with outside(service._coordinator._condition):
+                state.release.set()
+                future.result(2)
+            completion_observed.set()
+            return join(run, task_id, physical_id, generation_id, work_key, future)
+
+        monkeypatch.setattr(RunState, 'join_work', finish_before_join)
+        try:
+            first = service.submit(one('short-shared', reusable=True))
+            assert state.entered.wait(2)
+            second = service.submit(one('short-shared', reusable=True))
+            assert completion_observed.wait(2)
+        finally:
+            state.release.set()
+        with first.result(3) as producer, second.result(3) as consumer:
+            assert producer.outcome == consumer.outcome == 'succeeded'
+            assert producer.output() == consumer.output() == 1
+        history = facts(service)
+        assert not any(fact.kind == 'work.joined' for fact in history)
+        started = {fact.physical_work_id for fact in history if fact.kind == 'work.started'}
+        assert len(started) == state.calls == 2
+        assert not any(service.statistics()['resource_claims'].values())
+        values = service.value_statistics()
+        assert values['working_bytes'] == values['resident_bytes'] == 0
 
 
 def test_deadline_of_one_shared_consumer_does_not_cancel_another_consumer(monkeypatch):

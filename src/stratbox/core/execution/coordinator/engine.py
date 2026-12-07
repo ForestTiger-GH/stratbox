@@ -1,4 +1,4 @@
-"""Single authority for execution transitions, settlement, failure and drain."""
+"""Order execution decisions, external I/O, settlement and failure drain."""
 from __future__ import annotations
 from collections import deque
 from concurrent.futures import Future
@@ -18,10 +18,11 @@ from stratbox.core.execution.acceptance.uses import unsuccessful
 from stratbox.core.limits import BudgetMeter
 from stratbox.shared.data.materials.carriers import staged_references
 
-from stratbox.core.execution.coordinator.state import _Task, _Run, _TaskSummary
+from stratbox.core.execution.state.run import RunState
+from stratbox.core.execution.state.transitions import StateProtocolError, is_active, is_terminal, is_usable_completion
 from stratbox.core.execution.values.generations import _WorkGeneration
 from stratbox.core.execution.acceptance.validation import validate as _validate
-from stratbox.core.execution.graph.expressions import resolve, task_origin, scope_origin
+from stratbox.core.execution.graph.expressions import resolve, scope_origin
 from stratbox.core.execution.results import RunHandle, RunResult
 from stratbox.core.observability.diagnostics.registry import DiagnosticScope
 from stratbox.core.observability.facts import FactContext
@@ -94,10 +95,10 @@ class Coordinator:
 
     @synchronized
     def _fact(self, run, kind, task=None, output_name=None, scope_id=None,
-              acceptance_records=None, commit_id=None, reservation_id=None, **data):
+              acceptance_records=None, commit_id=None, reservation_id=None, physical_id=None, **data):
         terminal = kind in {'run.finished', 'work.finished', 'work.reused', 'work.consumer_finished'}
         service_fact = terminal or kind in {'run.admitted', 'run.started', 'work.started', 'work.joined'}
-        protected_terminal = terminal and (task.capacity_reserved if task is not None else run.capacity_reserved)
+        protected_terminal = terminal and (task.runtime.capacity_reserved if task is not None else run.runtime.capacity_reserved)
         if run.journal_failed and not protected_terminal:
             return None
         command = getattr(getattr(task, 'spec', None), 'command', None)
@@ -107,7 +108,7 @@ class Coordinator:
                 data.update(task.output_uses[output_name].fact())
             metadata.update(action_id=getattr(command, 'id', None),
                 action_kind='command' if command else getattr(task.spec, 'kind', 'command'),
-                origin=task_origin(task))
+                origin=task.descriptor.origin)
             dependencies = tuple(getattr(task.spec, 'deps', ()))
             metadata['dependency_count' if service_fact else 'dependencies'] = (
                 len(dependencies) if service_fact else dependencies)
@@ -119,16 +120,16 @@ class Coordinator:
                     metadata['data_stage'] = command.data_stages.get(output_name)
         if 'origin' not in metadata and 'origin' not in data:
             tasks = [run.tasks[key] for key in run.root_ids] if run.root_ids else list(run.tasks.values())
-            metadata['origin'] = 'notification' if tasks and all(task_origin(item) == 'notification' for item in tasks) else 'data'
-        physical_id = getattr(task, 'physical_id', None)
+            metadata['origin'] = 'notification' if tasks and all(item.descriptor.origin == 'notification' for item in tasks) else 'data'
+        physical_id = physical_id if physical_id is not None else getattr(task, 'physical_id', None)
         context = FactContext(run.run_id,
             scope_id if scope_id is not None else getattr(getattr(task, 'spec', None), 'scope_id', ''),
             getattr(command, 'id', None), physical_id, physical_id + ':1' if physical_id else None,
             metadata, run.error_catalog)
         if reservation_id is None:
-            if task is not None and task.capacity_reserved:
+            if task is not None and task.runtime.capacity_reserved:
                 reservation_id = run.run_id + ':' + task.spec.task_id
-            elif run.capacity_reserved:
+            elif run.runtime.capacity_reserved:
                 reservation_id = 'plan:' + run.run_id
         if terminal:
             data['journal_failed'] = run.journal_failed
@@ -140,13 +141,16 @@ class Coordinator:
                     if acceptance_records is None else self.facts.commit_acceptance(context,
                         commit_id=commit_id, records=acceptance_records, kind=kind,
                         reservation_id=reservation_id, **data))
-            return fact if protected_terminal or not run.journal_failed else None
+            confirmed = protected_terminal or acceptance_records is not None or kind == 'work.started'
+            return fact if confirmed or not run.journal_failed else None
         except Exception as error:
             active = any(item.state in {'running', 'waiting_shared'} for item in run.tasks.values())
-            if not active and not run.effect_ids and not run.started_work:
+            structural = kind in {'instance.admitted', 'map.completed', 'collection.completed', 'iteration.assessed'}
+            structural |= kind == 'binding.resolved' and (reservation_id or '').startswith('instance:')
+            if not structural and not active and not run.effect_ids and not run.started_work:
                 raise
-            run.journal_failed = True
-            run.acceptance_unknown |= acceptance_records is not None and getattr(error, 'outcome', None) == 'unknown'
+            run.mark_journal_failure(acceptance_unknown=acceptance_records is not None
+                and getattr(error, 'outcome', None) == 'unknown')
             cause = self._record_failure(run, error, task, stage='journal', emergency=True, emit=False)
             statuses = tuple(getattr(self.effects.cached(key), 'status', 'unknown') for key in run.effect_ids)
             status = 'unknown' if 'unknown' in statuses else 'confirmed' if 'confirmed' in statuses else 'rejected' if statuses else 'none'
@@ -307,21 +311,20 @@ class Coordinator:
                 ids = [task.task_id for task in owned.tasks]
                 if len(ids) != len(set(ids)): raise ExecutionFailure("plan.duplicate_task")
                 durations = [value for value in (timeout, self.settings.run_limits.seconds) if value is not None]
-                run = _Run(value_owner.split(':', 1)[1],owned,{task.task_id:_Task(task, binding=binding) for task in owned.tasks},
+                run = RunState(value_owner.split(':', 1)[1], owned,
                     deadline=monotonic()+min(durations) if durations else None,
                     binding=binding, provider_references={item.role: item for item in binding.providers},
                     catalog_snapshot=catalog_snapshot, error_catalog=selected_errors)
-                run.diagnostics = DiagnosticBuffer(capacity=self.settings.diagnostic_capacity,
+                run.register_initial(owned.tasks)
+                run.runtime.diagnostics = DiagnosticBuffer(capacity=self.settings.diagnostic_capacity,
                     max_bytes=self.settings.max_diagnostic_bytes,factory=lambda value:self._diagnostic(run,value))
-                run.action_id = owned.action_id
-                run.diagnostic_contracts = {scope.scope_id: scope.diagnostic_contract for scope in owned.scopes}
                 self.admission.verify_providers(run)
                 # Deadline belongs to active logical demand. A producer's run
                 # clock cannot terminate another consumer of its generation.
-                run.meter = BudgetMeter(replace(self.settings.run_limits, seconds=None))
+                run.runtime.meter = BudgetMeter(replace(self.settings.run_limits, seconds=None))
                 for task in run.tasks.values():
                     if set(getattr(task.spec,"deps",()))-run.tasks.keys(): raise ExecutionFailure("plan.unknown_dependency")
-                    for resource,amount in self.scheduler.claims(task).items():
+                    for resource,amount in self.scheduler.claims(task.spec).items():
                         if amount > self.scheduler.capacity(resource): raise ExecutionFailure('resource.impossible_claim', context={"subject":resource})
                 stage_owner = "admission:" + run.run_id
                 self.staging.pin(owned_references, stage_owner)
@@ -333,14 +336,13 @@ class Coordinator:
                 self._fact(run,"run.admitted", intent_id=owned.intent_id,
                     plan_identity=owned.fingerprint, binding_id=binding.binding_id,
                     catalog_identity=owned.catalog_identity)
-                run.root_ids = tuple(ids)
-                run.plan = replace_record(owned,tasks=())
-                run.admission_nodes,run.admission_bytes = reservation.nodes,reservation.bytes
+                run.runtime.plan = replace_record(owned, tasks=())
+                run.runtime.admission_nodes, run.runtime.admission_bytes = reservation.nodes, reservation.bytes
                 self._runs[run.run_id] = run
                 if self._state == 'failed':
                     cause = self._record_failure(run, ExecutionFailure(self._failure),
                         stage='coordinator', emergency=True, emit=False)
-                    run.failure_refs = (cause.diagnostic_id,)
+                    run.record_failure_refs((cause.diagnostic_id,))
                 accepted = True
                 self._order.append(run.run_id)
                 reservation = None
@@ -371,51 +373,221 @@ class Coordinator:
             catalog_snapshot=catalog_snapshot).result()
 
 
+    def _lookup(self, run_id):
+        with self._condition:
+            return self._runs[run_id]
+
+
     def status(self, run_id):
-        return self._handle(self._runs[run_id]).snapshot()
+        return self._run_snapshot(self._lookup(run_id))
 
 
     def cancel(self, run_id, scope_id=None):
-        return self._handle(self._runs[run_id]).cancel(scope_id)
+        return self._cancel_run(self._lookup(run_id), scope_id)
 
 
     def result(self, run_id, timeout=None):
-        return self._runs[run_id].future.result(timeout)
+        return self._lookup(run_id).future.result(timeout)
+
+
+    def _release_claims(self, task):
+        self.scheduler.release(task.runtime.claims)
+        task.runtime.claims = {}
+
+
+    def _pin(self, values, owner):
+        self.staging.pin(self._values.references(values), owner)
+        try:
+            self._values.pin_graph(values, owner)
+        except BaseException:
+            self.staging.release(owner)
+            raise
+
+
+    def _release(self, owner):
+        try:
+            self.staging.release(owner)
+        finally:
+            self._values.release(owner)
+
+
+    def _terminal_error(self, run, task, error, *, stage='execution', outcome=None):
+        finding = self._record_failure(run, error, task, stage=stage)
+        if is_terminal(task.state):
+            return
+        if outcome is None:
+            reported = getattr(error, 'outcome', 'failed')
+            outcome = reported if reported in {'failed', 'cancelled', 'unknown'} else 'failed'
+        if task.physical_outcome == 'unknown':
+            outcome = 'unknown'
+        run.finish_task(task.spec.task_id, outcome, reason='operation_failure', findings=(finding,))
 
 
     def _settled_task(self, run, task):
+        """Close the observed attempt and release its logical demand."""
         from stratbox.core.execution.inputs.canonical import release_restored_inputs
-        release_restored_inputs(task)
-        self.acceptance.release_prepared(run, task)
-        task.findings = self._findings(run, task.findings, task)
-        self._fact(run, 'work.reused' if task.reused else 'work.finished' if task.physical_producer
-            else 'work.consumer_finished', task, outcome=task.state,
-            physical_outcome=task.physical_outcome,
-            diagnostic_refs=tuple(item.diagnostic_id for item in task.findings[:32]),
-            diagnostic_count=len(task.findings), diagnostic_refs_truncated=len(task.findings) > 32)
-        self.admission.release_completion(run, task)
-        task.owned_inputs = None
-        task.accepted_snapshot = None
-        task.authority_queries.clear()
-        task.bound_parameters = None
-        task.consumed_basis = ()
-        task.qualification_evaluations = ()
+
+        runtime = task.runtime
         owner = run.run_id + ':' + task.spec.task_id
-        self.staging.release('input:' + owner)
-        self._values.release('input:' + owner)
-        self._values.release('acceptance:' + owner)
-        self.staging.release('plan-input:' + owner)
-        self._values.release('plan-input:' + owner)
-        task.input_keys.clear()
-        task.future = None
+        try:
+            if task.reused or task.physical_id is not None:
+                self._fact(run, 'work.reused' if task.reused else 'work.finished'
+                    if task.physical_producer or task.start_confirmed else 'work.consumer_finished',
+                    task, outcome=task.state, physical_outcome=task.physical_outcome,
+                    diagnostic_refs=tuple(item.diagnostic_id for item in task.findings[:32]),
+                    diagnostic_count=len(task.findings), diagnostic_refs_truncated=len(task.findings) > 32)
+        finally:
+            release_restored_inputs(task, condition=self._condition)
+            for prefix in ('input:', 'acceptance:', 'plan-input:'):
+                self._release(prefix + owner)
+            runtime.owned_inputs = runtime.accepted_snapshot = runtime.bound_parameters = None
+            runtime.physical_completion = None
+            runtime.authority_queries.clear()
+            runtime.input_keys.clear()
+            runtime.future = None
+            generation = self.work.generations.get(task.generation_id)
+            if generation is not None:
+                demand = (run.run_id, task.spec.task_id)
+                generation.demands.pop(demand, None)
+                generation.consumers.discard(demand)
+                if not generation.consumers and generation.future.done():
+                    self._release('producer:' + generation.generation_id)
+                    self.work.generations.pop(generation.generation_id, None)
+            self.admission.release_completion(run, task)
+
+
+    def _submit_worker(self, task, phase, claims, operation, *args):
+        for resource, amount in claims.items():
+            self.scheduler.used[resource] = self.scheduler.used.get(resource, 0) + amount
+        task.runtime.claims = claims
+        try:
+            future = self.scheduler.submit(phase, claims, self._after_handoff, operation, args)
+        except BaseException:
+            self._release_claims(task)
+            raise
+        future.add_done_callback(lambda _future: self._wake())
+        return future
+
+
+    def _after_handoff(self, operation, args):
+        # The worker may start in the pool immediately. Its first read of the
+        # task must follow the coordinator's installation of the handoff.
+        with self._condition:
+            pass
+        return operation(*args)
+
+
+    def _observe_work(self, run, task):
+        runtime = task.runtime
         generation = self.work.generations.get(task.generation_id)
         if generation is not None:
-            generation.demands.pop((run.run_id, task.spec.task_id), None)
-            generation.consumers.discard((run.run_id, task.spec.task_id))
-            if not generation.consumers and generation.future.done():
-                self.staging.release('producer:' + generation.generation_id)
-                self._values.release('producer:' + generation.generation_id)
-                self.work.generations.pop(generation.generation_id, None)
+            generation.state = 'settling'
+            if self.work.inflight.get(task.work_key) is generation:
+                self.work.inflight.pop(task.work_key)
+            runtime.authority_queries.update(generation.authority_queries)
+            runtime.persistent_authority_read |= generation.persistent_authority_read
+        if task.physical_producer:
+            self._release_claims(task)
+        future = runtime.future
+        try:
+            completion = future.result()
+        except Exception as error:
+            run.observe_physical_completion(task.spec.task_id, future, None)
+            self._terminal_error(run, task, error)
+            self._settled_task(run, task)
+        else:
+            run.observe_physical_completion(task.spec.task_id, future, completion.outcome, completion)
+
+
+    def _cache_completion(self, task, candidate):
+        generation = self.work.generations.get(task.generation_id)
+        if (not task.physical_producer or not task.work_key or generation is None
+                or candidate.outcome != 'succeeded' or candidate.findings
+                or not task.spec.command.reuse.completed_eligible or task.runtime.persistent_authority_read
+                or task.work_key in self.work.completed):
+            return
+        physical = generation.future.result()
+        values = (physical.outputs, physical.consumed_basis, physical.qualifications)
+        if self._values.references(values):
+            return
+        amount = self._values.size(values)
+        if self.work.cache_bytes + self.work.retained_bytes + amount <= self.settings.max_retained_bytes:
+            owner = 'cache:' + task.work_key
+            try:
+                self._values.pin_graph(values, owner)
+            except BaseException:
+                self._values.release(owner)
+                raise
+            self.work.completed[task.work_key] = physical
+            self.work.cache_bytes += amount
+
+
+    def _complete_acceptance(self, run, task):
+        task_id = task.spec.task_id
+        owner = 'output:' + run.run_id + ':' + task_id
+        candidate = None
+        token = None
+        fact = None
+        effective_outcome = None
+        self._release_claims(task)
+        try:
+            candidate = task.runtime.future.result()
+            findings = self._findings(run, candidate.findings, task)
+            if run.deadline is not None and monotonic() >= run.deadline:
+                run.request_cancel()
+            # Diagnostic retention can release the condition. Select the final
+            # candidate only after it returns, before reserving exact members.
+            effective_outcome = ('cancelled' if (run.cancel.is_set() or task.cancelled)
+                and candidate.outcome != 'unknown' and task.physical_outcome != 'unknown'
+                else candidate.outcome)
+            if run.journal_failed:
+                effective_outcome = 'unknown' if effective_outcome == 'unknown' else 'failed'
+                run.finish_task(task_id, effective_outcome, reason='operation_failure', findings=findings)
+                return
+            selected = candidate.select(task, effective_outcome)
+            publication = self.acceptance.build_publication(run, task, selected, findings)
+            if publication is None:
+                run.finish_task(task_id, selected.outcome, reason='validated_empty', findings=findings)
+            else:
+                self._pin(selected.outputs, owner)
+                token = run.reserve_commit(task_id, publication.commit_id)
+                fact = self.acceptance.publish(run, task, publication)
+                confirmed = self.acceptance.confirmed(publication, fact)
+                if not run.commit_is_current(task_id, token):
+                    raise StateProtocolError('Confirmed acceptance lost its reservation')
+                self.acceptance.apply(confirmed)
+                run.finish_task(task_id, selected.outcome, reason='confirmed', token=token,
+                    findings=findings, outputs=confirmed.outputs, output_uses=confirmed.output_uses,
+                    output_records=confirmed.output_records, accepted_keys=confirmed.accepted_keys)
+        except StateProtocolError:
+            raise
+        except Exception as error:
+            if fact is not None or is_terminal(task.state):
+                raise
+            self._release(owner)
+            if token is None:
+                self._terminal_error(run, task, error,
+                    outcome='unknown' if effective_outcome == 'unknown' else None)
+            else:
+                unknown = getattr(error, 'outcome', None) == 'unknown'
+                finding = self._record_failure(run, error, task)
+                if unknown:
+                    run.mark_acceptance_unknown()
+                outcome = 'unknown' if unknown or effective_outcome == 'unknown' or task.physical_outcome == 'unknown' else 'failed'
+                run.finish_task(task_id, outcome, reason='commit_unknown' if unknown else 'commit_refused',
+                    token=token, findings=(finding,))
+        finally:
+            if is_terminal(task.state):
+                try:
+                    self.acceptance.release_prepared(run, task)
+                except Exception as error:
+                    self._record_failure(run, error, task, stage='acceptance.cleanup', emergency=True, emit=False)
+                try:
+                    if candidate is not None and not run.journal_failed:
+                        self._cache_completion(task, candidate)
+                except Exception as error:
+                    self._record_failure(run, error, task, stage='cache', emergency=True, emit=False)
+                self._settled_task(run, task)
 
 
     def _settle(self):
@@ -423,103 +595,56 @@ class Coordinator:
             if run.future.done():
                 continue
             for task in tuple(run.tasks.values()):
-                if task.state == 'preparing_inputs':
-                    if not task.future.done():
-                        continue
-                    self.scheduler.release(task)
-                    try:
-                        (task.owned_inputs, task.bound_parameters, task.restored_input_records,
-                            task.restored_input_values, task.restored_input_pins) = task.future.result()
-                        task.inputs_prepared = True
-                        task.state = 'pending'
-                    except Exception as error:
-                        task.state, task.findings = 'failed', (self._record_failure(run,error,task),)
-                        self._values.release('input:' + run.run_id + ':' + task.spec.task_id)
-                    task.future = None
+                if task.state not in {'preparing_inputs', 'running', 'waiting_shared',
+                                      'awaiting_acceptance', 'accepting'}:
                     continue
-                if task.state in {'running', 'waiting_shared'} and task.future.done():
-                    if task.physical_producer:
-                        self.scheduler.release(task)
-                        generation = self.work.generations.get(task.generation_id)
-                        if generation is not None:
-                            generation.state = 'settling'
-                        if self.work.inflight.get(task.work_key) is generation:
-                            self.work.inflight.pop(task.work_key, None)
-                    task.state = 'awaiting_acceptance'
-                if task.state == 'awaiting_acceptance':
-                    try:
-                        completion = task.future.result()
-                        task.physical_outcome = completion.outcome
-                        generation = self.work.generations.get(task.generation_id)
-                        if generation is not None:
-                            task.authority_queries.update(generation.authority_queries)
-                            task.persistent_authority_read |= generation.persistent_authority_read
-                    except Exception as error:
-                        task.state, task.findings = getattr(error, 'outcome', 'failed'), (self._record_failure(run,error,task),)
-                        self._settled_task(run, task)
+                runtime = task.runtime
+                task_id = task.spec.task_id
+                if task.state == 'preparing_inputs':
+                    if not runtime.future.done():
                         continue
+                    self._release_claims(task)
+                    future = runtime.future
+                    try:
+                        prepared = future.result()
+                    except Exception as error:
+                        self._terminal_error(run, task, error)
+                        self._settled_task(run, task)
+                    else:
+                        run.inputs_prepared(task_id, future, prepared)
+                    continue
+                if task.state in {'running', 'waiting_shared'} and runtime.future.done():
+                    self._observe_work(run, task)
+                if task.state == 'awaiting_acceptance':
                     if self.scheduler.used.get('worker', 0) >= self.settings.max_workers:
                         continue
-                    self.scheduler.used['worker'] = self.scheduler.used.get('worker', 0) + 1
-                    task.claims = {'worker': 1}
-                    task.state = 'accepting'
-                    task.future = self.scheduler.submit('acceptance', task.claims, self.acceptance.prepare, run, task,
-                        completion, self.acceptance.snapshot_for(run, task))
-                    task.future.add_done_callback(lambda _future: self._wake())
-                    continue
-                if task.state != 'accepting' or not task.future.done():
-                    continue
-                self.scheduler.release(task)
-                effective_outcome = None
-                try:
-                    selected, outcome, findings, records = task.future.result()
-                    cancelled = run.cancel.is_set() or task.cancelled
-                    effective_outcome = 'cancelled' if cancelled and outcome != 'unknown' else outcome
-                    if effective_outcome != outcome:
-                        selected = {name: value for name, value in selected.items()
-                            if effective_outcome in task.spec.command.outputs[name].outcomes}
-                    task.outputs, task.state = dict(selected), effective_outcome
-                    task.findings = self._findings(run, findings, task)
-                    task.output_records = records
-                    if run.journal_failed:
-                        task.outputs, task.state = {}, 'failed'
+                    try:
+                        future = self._submit_worker(task, 'acceptance', {'worker': 1},
+                            self.acceptance.prepare, run, task, runtime.physical_completion,
+                            self.acceptance.snapshot_for(run, task))
+                    except Exception as error:
+                        self._terminal_error(run, task, error)
+                        self._settled_task(run, task)
                     else:
-                        owner = 'output:' + run.run_id + ':' + task.spec.task_id
-                        self.staging.pin(self._values.references(task.outputs), owner)
-                        self._values.pin_graph(task.outputs, owner)
-                        self.acceptance.commit(run, task)
-                    generation = self.work.generations.get(task.generation_id)
-                    reuse = task.spec.command.reuse
-                    if (task.physical_producer and task.work_key and outcome == 'succeeded'
-                            and not findings and reuse.completed_eligible and not task.persistent_authority_read):
-                        physical = generation.future.result()
-                        cached_values = (physical.outputs, physical.consumed_basis, physical.qualifications)
-                        if not self._values.references(cached_values):
-                            amount = self._values.size(cached_values)
-                            if self.work.cache_bytes + self.work.retained_bytes + amount <= self.settings.max_retained_bytes:
-                                self.work.completed[task.work_key] = physical
-                                self._values.pin_graph(cached_values, 'cache:' + task.work_key)
-                                self.work.cache_bytes += amount
-                except Exception as error:
-                    owner = 'output:' + run.run_id + ':' + task.spec.task_id
-                    self.staging.release(owner)
-                    self._values.release(owner)
-                    task.state = 'unknown' if effective_outcome == 'unknown' or task.physical_outcome == 'unknown' else getattr(error, 'outcome', 'failed')
-                    task.outputs, task.findings = {}, (self._record_failure(run,error,task),)
-                self._settled_task(run, task)
+                        run.begin_acceptance(task_id, future)
+                    continue
+                if task.state == 'accepting' and runtime.future.done():
+                    self._complete_acceptance(run, task)
 
 
     def _finish(self, run):
-        # Freeze terminal demand before any required publication releases the
-        # condition. A later cancellation reports False instead of promising a
-        # transition after the terminal outcome has already been selected.
-        run.finishing = True
+        run.begin_finish()
+        effects, unresolved = self._result_effects(run)
         roots = [run.tasks[key] for key in run.root_ids]
-        good = all(task.state in {"succeeded", "partial", "skipped"} for task in roots if getattr(task.spec, "required", True))
-        uncertain = run.acceptance_unknown or any(task.state == "unknown" for task in roots if getattr(task.spec, "required", True))
-        uncertain |= any(self.effects.cached(key) is None or self.effects.cached(key).status == "unknown" for key in run.effect_ids)
-        outcome = "cancelled" if run.cancel.is_set() else ("partial" if any(task.state == "partial" for task in roots if task.spec.required) else "succeeded") if good else "unknown" if uncertain else "failed"
-        if uncertain: outcome = "unknown"
+        required_roots = [task for task in roots if task.descriptor.required]
+        if self._uncertain(run, effects, unresolved) or any(task.state == 'unknown' for task in required_roots):
+            outcome = 'unknown'
+        elif run.cancel.is_set():
+            outcome = 'cancelled'
+        elif any(not is_usable_completion(task.state) and task.state != 'skipped' for task in required_roots):
+            outcome = 'failed'
+        else:
+            outcome = 'partial' if any(task.state == 'partial' for task in required_roots) else 'succeeded'
         scopes = {scope.scope_id: scope for scope in (*getattr(run.plan, "scopes", ()), *run.extra_scopes)}
         available = {}
         visiting = set()
@@ -528,108 +653,363 @@ class Coordinator:
             if scope.scope_id in visiting: raise ExecutionFailure("scope.cycle")
             visiting.add(scope.scope_id)
             child_states = tuple(settle_scope(scopes[key]) for key in scope.required_scopes)
-            children_ok = all(state in {"succeeded", "partial"} for state in child_states)
+            children_ok = all(is_usable_completion(state) for state in child_states)
             required = [run.tasks[key] for key in scope.required_tasks if key in run.tasks]
             values, errors, pending = self.scopes.assess(run, scope)
             waiting, findings = self.scopes.obligations(run, scope, scope.required_effects)
             accepted = {name: value for name, value in values.items() if name not in errors and name not in pending}
-            available[scope.scope_id] = accepted
-            self.scopes.publish(run, scope, tuple(accepted))
+            published = self.scopes.publish(run, scope, tuple(accepted))
+            available[scope.scope_id] = {} if published is False else accepted
             partial = any(t.state == "partial" for t in required) or "partial" in child_states
-            good_tasks = all(t.state in {"succeeded", "partial"} for t in required)
+            good_tasks = all(is_usable_completion(t.state) for t in required)
             state = ("partial" if partial else "succeeded") if children_ok and good_tasks and not errors and not pending and not waiting and not findings and (not partial or scope.acceptance.partial_allowed) else "failed"
-            if state == 'failed':
+            if published is False:
+                state = 'unknown' if run.acceptance_unknown else 'failed'
+            elif state == 'failed':
                 state = unsuccessful((*child_states, *(task.state for task in required), 'failed'))
-            run.scopes[scope.scope_id] = state
             own = self._findings(run,
                 (*[item for codes in errors.values() for item in codes], *findings), scope=scope)
             causes = tuple(dict.fromkeys((
                 *(item.diagnostic_id for item in own),
                 *(ref for key in scope.required_scopes for ref in run.scope_failure_refs.get(key, ())),
-                *(item.diagnostic_id for task in required if task.state not in {'succeeded', 'partial'}
+                *(item.diagnostic_id for task in required if not is_usable_completion(task.state)
                     for item in task.findings))))[:32]
-            run.scope_failure_refs[scope.scope_id] = causes if state not in {'succeeded', 'partial'} else ()
+            causes = () if is_usable_completion(state) else causes
             self._fact(run, "scope.completed", scope_id=scope.scope_id, action_id=scope.action_id,
                 action_kind=scope.kind, parent_scope_id=scope.parent_id, required_scopes=scope.required_scopes, outcome=state,
-                origin=scope_origin(run,scope), diagnostic_refs=run.scope_failure_refs[scope.scope_id],
+                origin=scope_origin(run,scope), diagnostic_refs=causes,
                 action_stage=scope.action_stage)
+            run.record_scope_outcome(scope.scope_id, state, causes)
             visiting.remove(scope.scope_id)
             return state
         for scope in scopes.values(): settle_scope(scope)
         root_scopes = [scope for scope in scopes.values() if scope.parent_id is None and scope.required]
-        if any(run.scopes[scope.scope_id] not in {"succeeded", "partial"} for scope in root_scopes) and outcome not in {"unknown", "cancelled"}:
+        if any(not is_usable_completion(run.scopes[scope.scope_id]) for scope in root_scopes) and outcome not in {"unknown", "cancelled"}:
             outcome = "failed"
         if outcome != 'succeeded':
-            run.failure_refs = tuple(dict.fromkeys((
+            run.record_failure_refs(tuple(dict.fromkeys((
                 *(ref for scope in root_scopes for ref in run.scope_failure_refs.get(scope.scope_id, ())),
                 *(item.diagnostic_id for task in roots
                     if task.spec.required and task.state not in {'succeeded', 'skipped'}
-                    for item in task.findings))))[:32]
+                    for item in task.findings))))[:32])
         outputs = {}
         accepted_names = set().union(*(available[scope.scope_id].keys() for scope in root_scopes)) if root_scopes else set(run.plan.outputs)
         for name, reference in run.plan.outputs.items():
             if name in accepted_names:
                 try: outputs[name] = resolve(run, reference)
                 except (KeyError, AttributeError): pass
-        amount = self._values.size(outputs)
+        if self._uncertain(run, effects, unresolved):
+            outcome = 'unknown'
         if run.journal_failed:
-            outputs, amount = {}, 0
-            if outcome != "unknown": outcome = "failed"
-            run.failure_refs = tuple(item.diagnostic_id for item in run.diagnostics
-                if item.code == 'journal.publication_failed')[-32:] or run.failure_refs
+            outcome = self._journal_failure(run, outcome)
+            outputs = {}
+        amount = self._values.size(outputs)
         if self.work.retained_bytes + self.work.cache_bytes + amount > self.settings.max_retained_bytes:
             for key in self.work.completed:
                 self._values.release('cache:' + key)
             self.work.completed.clear()
             self.work.cache_bytes = 0
         if self.work.retained_bytes + amount > self.settings.max_retained_bytes:
-            outputs, outcome = {}, "failed"
+            outputs, amount = {}, 0
+            if outcome != 'unknown':
+                outcome = 'failed'
             occurrence = self._diagnostic(run, 'value.retention_capacity_exhausted', stage='retention')
             self._retain_diagnostic(run, occurrence)
-            run.failure_refs = (occurrence.diagnostic_id,)
+            run.record_failure_refs((occurrence.diagnostic_id,))
+        try:
+            result = self._make_result(run, outcome, outputs, amount, effects, unresolved)
+        except Exception as error:
+            self._release('result:' + run.run_id)
+            failure = self._record_failure(run, error, stage='retention', emergency=True, emit=False)
+            run.record_failure_refs((failure.diagnostic_id,))
+            if outcome != 'unknown':
+                outcome = 'failed'
             amount = 0
+            result = self._make_result(run, outcome, {}, amount, effects, unresolved)
+        run.runtime.result_keys = frozenset(result._accepted_keys)
+        try:
+            self._retire_run(run)
+            self._fact(run, 'run.finished', outcome=outcome, diagnostic_refs=run.failure_refs,
+                diagnostic_count=len(run.diagnostics) + getattr(run.diagnostics, 'omitted_count', 0))
+            if run.journal_failed:
+                self._release('result:' + run.run_id)
+                outcome = self._journal_failure(run, outcome)
+                amount = 0
+                result = self._make_result(run, outcome, {}, amount, effects, unresolved)
+        except BaseException:
+            run.runtime.result_keys = frozenset()
+            self._release('result:' + run.run_id)
+            raise
+        try:
+            self.admission.release_plan(run)
+        except Exception as error:
+            self._record_failure(run, error, stage='retention.cleanup', emergency=True, emit=False)
         self.work.retained_bytes += amount
-        self._fact(run, "run.finished", outcome=outcome, diagnostic_refs=run.failure_refs,
-            diagnostic_count=len(run.diagnostics) + getattr(run.diagnostics, 'omitted_count', 0))
-        self.admission.release_plan(run)
-        if run.journal_failed:
-            self.work.retained_bytes -= amount
-            outputs, amount = {}, 0
-            if outcome != "unknown": outcome = "failed"
-            run.failure_refs = tuple(item.diagnostic_id for item in run.diagnostics
-                if item.code == 'journal.publication_failed')[-32:] or run.failure_refs
-        # A completed run keeps its result owner and diagnostics, not every
-        # intermediate or worker Future that happened to produce that result.
-        result = self._make_result(run, outcome, outputs, amount)
-        for task in run.tasks.values():
-            self.admission.release_completion(run, task)
-            self.staging.release("output:" + run.run_id + ":" + task.spec.task_id)
-            self.staging.release("input:" + run.run_id + ":" + task.spec.task_id)
-            self._values.release("output:" + run.run_id + ":" + task.spec.task_id)
-            self._values.release("input:" + run.run_id + ":" + task.spec.task_id)
-            self._values.release('plan-input:' + run.run_id + ':' + task.spec.task_id)
-            self.staging.release('plan-input:' + run.run_id + ':' + task.spec.task_id)
-            task.outputs = {}
-            task.future = None
-            from stratbox.core.execution.inputs.canonical import release_restored_inputs
-            release_restored_inputs(task)
-            task.owned_inputs = task.bound_parameters = None
-            task.accepted_snapshot = None
-            task.authority_queries.clear()
-            task.spec = _TaskSummary(task.spec.task_id, task.spec.scope_id, task.spec.required, task_origin(task))
-            task.expansion = None
-            task.accepted_keys.clear()
-            task.input_keys.clear()
-            task.output_records.clear()
-            task.output_uses.clear()
-        run.plan = None
-        run.scope_failures.clear()
-        run.extra_scopes.clear()
-        self.admission.compact(run)
-        self.staging.release("admission:" + run.run_id)
-        self._values.release("admission:" + run.run_id)
-        run.future.set_result(result)
+        run.finish(result)
+        run.runtime.result_keys = frozenset()
         self._condition.notify_all()
+
+
+    def _journal_failure(self, run, outcome):
+        refs = tuple(item.diagnostic_id for item in run.diagnostics if item.code == 'journal.publication_failed')[-32:]
+        if refs:
+            run.record_failure_refs(refs)
+        return 'unknown' if outcome == 'unknown' or run.acceptance_unknown else 'failed'
+
+
+    @staticmethod
+    def _uncertain(run, effects, unresolved):
+        return run.acceptance_unknown or unresolved or any(receipt.status == 'unknown' for receipt in effects.values())
+
+
+    def _retire_run(self, run, *, emergency=False):
+        from stratbox.core.execution.inputs.canonical import release_restored_inputs
+
+        for task in run.tasks.values():
+            try:
+                self.admission.release_completion(run, task)
+            except Exception as error:
+                if not emergency:
+                    raise
+                self._record_failure(run, error, task, stage='drain', emergency=True, emit=False)
+            owner = run.run_id + ':' + task.spec.task_id
+            for prefix in ('output:', 'input:', 'acceptance:', 'plan-input:'):
+                self._release(prefix + owner)
+            release_restored_inputs(task, condition=self._condition)
+            runtime = task.runtime
+            runtime.owned_inputs = runtime.bound_parameters = runtime.accepted_snapshot = None
+            runtime.physical_completion = runtime.future = None
+            runtime.input_keys.clear()
+            runtime.authority_queries.clear()
+            run.compact_task(task.spec.task_id, final=True)
+        self.admission.compact(run)
+        self._release('admission:' + run.run_id)
+        run.compact_run()
+
+
+    def _refresh_deadline(self, run):
+        if run.deadline is not None and monotonic() >= run.deadline:
+            run.request_cancel()
+
+
+    def _pending(self, run, task, *, allow_cancelled=False):
+        if task.state != 'pending':
+            return False
+        self._refresh_deadline(run)
+        task_id = task.spec.task_id
+        if self._state == 'failed' or run.journal_failed:
+            run.finish_task(task_id, 'blocked', reason='readiness')
+            return False
+        if not allow_cancelled and not run.requests_execution(task_id):
+            run.finish_task(task_id, 'cancelled', reason='cancelled')
+            return False
+        return True
+
+
+    def _advance_structure(self, run, task):
+        task_id = task.spec.task_id
+        owner = 'output:' + run.run_id + ':' + task_id
+        token = None
+        try:
+            result = self.graph.advance(run, task)
+            if is_terminal(task.state):
+                self._release(owner)
+                return
+            if run.journal_failed:
+                self._release(owner)
+                run.finish_task(task_id, 'blocked', reason='readiness')
+                return
+            if result is None:
+                return
+            uses = self.graph.output_uses(run, task, result)
+            if result.outputs:
+                self._pin(result.outputs, owner)
+            if result.fact is not None:
+                kind, data = result.fact
+                token = run.reserve_structural_completion(task_id)
+                if self._fact(run, kind, **data) is None:
+                    raise ExecutionFailure('journal.publication_failed')
+            run.finish_task(task_id, result.outcome, reason='graph', token=token,
+                findings=result.findings, outputs=result.outputs, output_uses=uses,
+                output_bindings=result.output_bindings)
+        except StateProtocolError:
+            raise
+        except Exception as error:
+            self._release(owner)
+            if is_terminal(task.state):
+                return
+            finding = self._record_failure(run, error, task)
+            if not is_terminal(task.state):
+                outcome = getattr(error, 'outcome', 'failed')
+                if outcome not in {'failed', 'cancelled', 'unknown'}:
+                    outcome = 'failed'
+                run.finish_task(task_id, outcome, reason='graph', token=token, findings=(finding,))
+
+
+    def _pin_inputs(self, run, task, inputs, accepted_snapshot):
+        owner = run.run_id + ':' + task.spec.task_id
+        runtime = task.runtime
+        self._pin((inputs, runtime.bound_parameters), 'input:' + owner)
+        self._release('plan-input:' + owner)
+        runtime.owned_inputs = inputs
+        runtime.accepted_snapshot = accepted_snapshot
+        runtime.input_keys = self.acceptance.input_keys(run, task, inputs)
+
+
+    def _start_work(self, run, task, inputs, accepted_snapshot, key, claims):
+        task_id = task.spec.task_id
+        physical_id = uuid4().hex
+        token = run.reserve_work_start(task_id, physical_id, physical_id, key)
+        confirmed = False
+        dispatched = False
+        command = task.spec.command
+        try:
+            try:
+                self._values.reserve_working(physical_id,
+                    self._values.size(inputs) + self._values.size(command.settings)
+                    + self._values.size(task.runtime.bound_parameters)
+                    + self._values.size(command.target if command.target is not None else run.plan.target))
+                self._pin_inputs(run, task, inputs, accepted_snapshot)
+            except (ValueError, ExecutionFailure) as error:
+                run.abandon_work_start(task_id, token)
+                self._terminal_error(run, task, error)
+                self._settled_task(run, task)
+                return False
+            # If a required start append fails before any physical work, keep
+            # the service's existing failure-and-drain behavior.
+            confirmed = self._fact(run, 'work.started', task, physical_id=physical_id) is not None
+            self._refresh_deadline(run)
+            if (not confirmed or run.journal_failed or self._state == 'failed'
+                    or run.cancel.is_set() or task.cancelled or not run.work_start_current(task_id, token)):
+                run.abandon_work_start(task_id, token, confirmed=confirmed)
+                self._pending(run, task)
+                if task.state == 'pending':
+                    run.finish_task(task_id, 'failed', reason='operation_failure')
+                self._settled_task(run, task)
+                return False
+            demand = (run.run_id, task_id)
+            generation = _WorkGeneration(physical_id, key, {demand: (run, task)}, consumers={demand})
+            try:
+                future = self._submit_worker(task, command.action_stage, claims,
+                    self.runner.execute, run, task, task.runtime.owned_inputs)
+            except Exception as error:
+                run.abandon_work_start(task_id, token, confirmed=True)
+                self._terminal_error(run, task, error)
+                self._settled_task(run, task)
+                return False
+            generation.future = future
+            self.work.generations[physical_id] = generation
+            if key is not None:
+                self.work.inflight[key] = generation
+            run.start_work(task_id, token, future)
+            dispatched = True
+            return True
+        finally:
+            if not dispatched:
+                self._values.release_working(physical_id)
+                if run.work_start_current(task_id, token):
+                    run.abandon_work_start(task_id, token, confirmed=confirmed)
+
+
+    def _coordinate_command(self, run, task):
+        spec = task.spec
+        runtime = task.runtime
+        if spec.command.scientific_limitations:
+            finding = self._diagnostic(run, 'scientific.binding_unavailable', task,
+                stage='binding', context={'subject': spec.command.scientific_limitations[0]})
+            findings = self._findings(run, (finding,), task)
+            if self._pending(run, task):
+                run.finish_task(spec.task_id, 'failed', reason='operation_failure', findings=findings)
+            return False
+        try:
+            inputs = runtime.owned_inputs if task.inputs_prepared else resolve(run, spec.inputs)
+            if not task.inputs_prepared:
+                runtime.bound_parameters = resolve(run, spec.command.parameters)
+            for name, port in spec.command.inputs.items():
+                if name in inputs:
+                    from stratbox.actions.model.contracts import canonical_input_refs
+                    if task.inputs_prepared or not canonical_input_refs(inputs[name], port):
+                        _validate(port, inputs[name])
+                elif port.required:
+                    raise ExecutionFailure('input.required', context={'subject': name})
+        except (KeyError, ValueError, TypeError, ExecutionFailure) as error:
+            finding = self._record_failure(run, error, task)
+            if self._pending(run, task):
+                run.finish_task(spec.task_id, 'blocked', reason='readiness', findings=(finding,))
+            return False
+        try:
+            for role in spec.command.required_providers:
+                self.admission.resolve_bound(run, role, task)
+                if not self._pending(run, task):
+                    return False
+        except ExecutionFailure as error:
+            self._terminal_error(run, task, error)
+            return False
+        from stratbox.core.execution.inputs.canonical import canonical_references
+        if (not task.inputs_prepared and canonical_references(task, inputs, run)
+                or not self._values.described((inputs, runtime.bound_parameters))):
+            if self.scheduler.used.get('worker', 0) < self.settings.max_workers:
+                try:
+                    future = self._submit_worker(task, 'input_preparation', {'worker': 1},
+                        self.runner.prepare_inputs, run, task, inputs, runtime.bound_parameters)
+                except Exception as error:
+                    self._terminal_error(run, task, error)
+                    self._settled_task(run, task)
+                else:
+                    run.begin_input_preparation(spec.task_id, future)
+            return False
+
+        accepted_snapshot = self.acceptance.snapshot_for(run, task, inputs)
+        try:
+            self.admission.reserve_completion(run, task, accepted_snapshot, inputs=inputs)
+            if not self._pending(run, task):
+                return False
+            with outside(self._condition):
+                basis_cut = self.journal.knowledge_cut()
+        except Exception as error:
+            self._terminal_error(run, task, error, stage='admission.completion')
+            return False
+        if not self._pending(run, task):
+            return False
+        # Each logical consumer owns a temporal capture, including cache
+        # hits and joins that do not construct a fresh physical context.
+        runtime.basis_cut = basis_cut
+        key = self.work.key(run, task, inputs, accepted_snapshot)
+        if key in self.work.completed and spec.command.reuse.completed_eligible:
+            self._pin_inputs(run, task, inputs, accepted_snapshot)
+            completion = self.work.completed[key]
+            future = Future()
+            future.set_result(completion)
+            run.reuse_work(spec.task_id, None, key, future, completion.outcome, completion)
+            return False
+
+        generation = self.work.inflight.get(key)
+        if generation is not None:
+            self.work.active_demands(generation)
+        if (generation is not None and generation.state == 'running' and generation.joinable
+                and not generation.future.done()):
+            self._pin_inputs(run, task, inputs, accepted_snapshot)
+            joined = run.join_work(spec.task_id, generation.generation_id, generation.generation_id,
+                                   key, generation.future)
+            if joined:
+                demand = (run.run_id, spec.task_id)
+                generation.demands[demand] = (run, task)
+                generation.consumers.add(demand)
+                self._fact(run, 'work.joined', task)
+                return False
+            # A completed generation won the race with this join. Its
+            # producer will settle before the next dispatch pass.
+            return False
+
+        claims = self.scheduler.claims(spec)
+        waiter = self.scheduler.reservation_waiter(self._runs)
+        reserved = self.scheduler.claims(waiter.spec) if waiter is not None and waiter is not task else {}
+        if any(self.scheduler.used.get(resource, 0) + amount + reserved.get(resource, 0)
+                > self.scheduler.capacity(resource) for resource, amount in claims.items() if amount):
+            if task.wait_ticket is None:
+                run.set_wait_ticket(spec.task_id, self.scheduler.issue_ticket())
+            return False
+        return self._start_work(run, task, inputs, accepted_snapshot, key, claims)
 
 
     def _coordinate(self):
@@ -645,7 +1025,7 @@ class Coordinator:
                         run = self._runs.get(run_id)
                         if run is None:
                             continue
-                        # Result release can remove any completed queue member
+                        # Result release can remove a completed queue member
                         # while a required append temporarily unlocks the state.
                         self._order.remove(run_id)
                         self._order.append(run_id)
@@ -655,204 +1035,39 @@ class Coordinator:
                             active = sum(r.started and not r.future.done() for r in self._runs.values())
                             if active >= self.settings.active_runs:
                                 continue
-                            run.started = True
-                            self._fact(run, "run.started")
-                        if run.deadline is not None and monotonic() >= run.deadline:
-                            run.cancel.set()
+                            run.start_run()
+                            self._fact(run, 'run.started')
+                        self._refresh_deadline(run)
                         for task in tuple(run.tasks.values()):
-                            if task.state == "expanding":
+                            if task.state == 'expanding':
                                 if run.journal_failed:
-                                    task.state = "blocked"; continue
-                                try:
-                                    self.graph.advance(run, task)
-                                    self.graph.output_uses(run, task)
-                                    owner = 'output:' + run.run_id + ':' + task.spec.task_id
-                                    if task.outputs:
-                                        self.staging.pin(self._values.references(task.outputs), owner)
-                                        self._values.pin_graph(task.outputs, owner)
-                                except Exception as error:
-                                    task.state, task.findings = "failed", (self._record_failure(run,error,task),)
+                                    run.finish_task(task.spec.task_id, 'blocked', reason='readiness')
+                                else:
+                                    self._advance_structure(run, task)
                                 continue
-                            if task.state != "pending":
+                            if task.state != 'pending':
                                 continue
-                            if run.journal_failed:
-                                task.state = "blocked"; continue
-                            if (run.cancel.is_set() or task.cancelled) and getattr(task.spec, 'kind', 'command') not in {'map', 'collect'}:
-                                task.state = "cancelled"
+                            structural_report = task.descriptor.kind in {'map', 'collect'}
+                            if not self._pending(run, task, allow_cancelled=structural_report):
                                 continue
-                            if not self.graph.ready(run, task):
+                            readiness = self.graph.ready(run, task)
+                            if not self._pending(run, task, allow_cancelled=structural_report):
                                 continue
-                            if getattr(task.spec, "kind", "command") != "command":
-                                try:
-                                    self.graph.advance(run, task)
-                                    self.graph.output_uses(run, task)
-                                    owner = 'output:' + run.run_id + ':' + task.spec.task_id
-                                    if task.outputs:
-                                        self.staging.pin(self._values.references(task.outputs), owner)
-                                        self._values.pin_graph(task.outputs, owner)
-                                except Exception as error:
-                                    task.state, task.findings = "failed", (self._record_failure(run,error,task),)
+                            if readiness.status == 'waiting':
                                 continue
-                            condition = getattr(task.spec, "condition", None)
-                            if condition is not None:
-                                conditions = condition if isinstance(condition, tuple) else (condition,)
-                                matched = True
-                                for clause in conditions:
-                                    value = resolve(run, clause.value)
-                                    for part in clause.path.split(".") if clause.path else ():
-                                        value = value[part] if isinstance(value, Mapping) else getattr(value, part)
-                                    matched &= value == clause.equals
-                                if not matched:
-                                    task.state = "skipped"
-                                    continue
-                            if task.spec.command.scientific_limitations:
-                                # Competence belongs to this selected logical
-                                # use; an existing physical result cannot waive it.
-                                task.state = 'failed'
-                                task.findings = (self._diagnostic(run,'scientific.binding_unavailable',task,
-                                    stage='binding',context={'subject':task.spec.command.scientific_limitations[0]}),)
-                                task.findings = self._findings(run, task.findings, task)
+                            if readiness.status != 'ready':
+                                run.finish_task(task.spec.task_id, readiness.status, reason='readiness',
+                                    findings=readiness.findings)
                                 continue
-                            try:
-                                inputs = task.owned_inputs if task.inputs_prepared else resolve(run, task.spec.inputs)
-                                if not task.inputs_prepared:
-                                    task.bound_parameters = resolve(run, task.spec.command.parameters)
-                                for name, port in task.spec.command.inputs.items():
-                                    if name in inputs:
-                                        from stratbox.actions.model.contracts import canonical_input_refs
-                                        if task.inputs_prepared or not canonical_input_refs(inputs[name], port):
-                                            _validate(port, inputs[name])
-                                    elif port.required: raise ExecutionFailure('input.required', context={"subject":name})
-                            except (KeyError, ValueError, TypeError, ExecutionFailure) as error:
-                                task.state, task.findings = "blocked", (self._record_failure(run,error,task),)
-                                continue
-                            try:
-                                for role in getattr(task.spec.command, "required_providers", ()):
-                                    self.admission.resolve_bound(run, role, task)
-                            except ExecutionFailure as error:
-                                task.state, task.findings = "failed", (self._record_failure(run,error,task),)
-                                continue
-                            from stratbox.core.execution.inputs.canonical import canonical_references
-                            if (not task.inputs_prepared and canonical_references(task, inputs, run)
-                                    or not self._values.described((inputs, task.bound_parameters))):
-                                if self.scheduler.used.get('worker', 0) >= self.settings.max_workers:
-                                    continue
-                                self.scheduler.used['worker'] = self.scheduler.used.get('worker', 0) + 1
-                                task.claims, task.state = {'worker': 1}, 'preparing_inputs'
-                                task.future = self.scheduler.submit('input_preparation', task.claims,
-                                    self.runner.prepare_inputs, run, task, inputs, task.bound_parameters)
-                                task.future.add_done_callback(lambda _future: self._wake())
-                                continue
-                            accepted_snapshot = self.acceptance.snapshot_for(run, task, inputs)
-                            try:
-                                self.admission.reserve_completion(run, task, accepted_snapshot,
-                                    inputs=inputs)
-                                # A durable writer can delay this read. Keep
-                                # cancellation and status independent of it.
-                                with outside(self._condition):
-                                    basis_cut = self.journal.knowledge_cut()
-                            except Exception as error:
-                                task.state, task.findings = 'failed', (self._record_failure(
-                                    run, error, task, stage='admission.completion'),)
-                                continue
-                            # Reservation I/O releases the condition. A cancel
-                            # or service failure can win before any handler,
-                            # cached use, or shared-generation join starts.
-                            if run.cancel.is_set() or task.cancelled:
-                                task.state = 'cancelled'
-                                self.admission.release_completion(run, task)
-                                continue
-                            if self._state == 'failed' or run.journal_failed:
-                                task.state = 'blocked'
-                                self.admission.release_completion(run, task)
-                                continue
-                            # Every logical consumer owns a temporal capture,
-                            # including completed reuse and shared-work joins.
-                            # Physical handler context is absent on those paths.
-                            task.basis_cut = basis_cut
-                            key = self.work.key(run, task, inputs, accepted_snapshot)
-                            if key in self.work.completed and task.spec.command.reuse.completed_eligible:
-                                task.owned_inputs = inputs
-                                task.accepted_snapshot = accepted_snapshot
-                                owner = 'input:' + run.run_id + ':' + task.spec.task_id
-                                self._values.pin_graph((inputs, task.bound_parameters), owner)
-                                self.staging.pin(self._values.references((inputs, task.bound_parameters)), owner)
-                                task.input_keys = self.acceptance.input_keys(run, task, inputs)
-                                task.future = Future()
-                                task.future.set_result(self.work.completed[key])
-                                task.state, task.reused = 'awaiting_acceptance', True
-                                continue
-                            if key is not None and key in self.work.inflight:
-                                generation = self.work.inflight[key]
-                                self.work.active_demands(generation)
-                            else:
-                                generation = None
-                            if (generation is not None and generation.state == 'running'
-                                    and generation.joinable and not generation.future.done()):
-                                self.staging.pin(self._values.references((inputs, task.bound_parameters)), "input:" + run.run_id + ":" + task.spec.task_id)
-                                self._values.pin_graph((inputs, task.bound_parameters), "input:" + run.run_id + ":" + task.spec.task_id)
-                                task.future, task.physical_id = generation.future, generation.generation_id
-                                task.generation_id = generation.generation_id
-                                generation.demands[(run.run_id, task.spec.task_id)] = (run, task)
-                                generation.consumers.add((run.run_id, task.spec.task_id))
-                                task.state, task.work_key = "waiting_shared", key
-                                task.owned_inputs = inputs
-                                task.accepted_snapshot = accepted_snapshot
-                                task.input_keys = self.acceptance.input_keys(run, task, inputs)
-                                self._fact(run, "work.joined", task)
-                                continue
-                            claims = self.scheduler.claims(task)
-                            waiter = self.scheduler.reservation_waiter(self._runs)
-                            reserved = self.scheduler.claims(waiter) if waiter is not None and waiter is not task else {}
-                            if any(claims.get(r,0) > 0 and self.scheduler.used.get(r, 0) + claims[r] + n > self.scheduler.capacity(r) for r,n in reserved.items()) or any(self.scheduler.used.get(r, 0) + n > self.scheduler.capacity(r) for r, n in claims.items()):
-                                if task.wait_ticket is None:
-                                    task.wait_ticket = self.scheduler.next_ticket
-                                    self.scheduler.next_ticket += 1
-                                continue
-                            task.physical_id = uuid4().hex
-                            task.generation_id = task.physical_id
-                            try:
-                                self._values.reserve_working(task.physical_id,
-                                    self._values.size(inputs) + self._values.size(task.spec.command.settings)
-                                    + self._values.size(task.bound_parameters) + self._values.size(task.spec.command.target
-                                        if task.spec.command.target is not None else run.plan.target))
-                            except ValueError as error:
-                                task.state, task.findings = 'failed', (self._record_failure(run,error,task),)
-                                continue
-                            self._fact(run, "work.started", task)
-                            if run.journal_failed:
-                                self._values.release_working(task.physical_id)
-                                task.state = "blocked"; continue
-                            owned_inputs = inputs
-                            self.staging.pin(self._values.references((inputs, task.bound_parameters)), "input:" + run.run_id + ":" + task.spec.task_id)
-                            self._values.pin_graph((inputs, task.bound_parameters), "input:" + run.run_id + ":" + task.spec.task_id)
-                            self._values.release('plan-input:' + run.run_id + ':' + task.spec.task_id)
-                            self.staging.release('plan-input:' + run.run_id + ':' + task.spec.task_id)
-                            for r, n in claims.items(): self.scheduler.used[r] = self.scheduler.used.get(r, 0) + n
-                            task.state, task.claims, task.work_key = "running", claims, key
-                            run.started_work = True
-                            task.wait_ticket = None
-                            task.owned_inputs = owned_inputs
-                            task.accepted_snapshot = accepted_snapshot
-                            task.input_keys = self.acceptance.input_keys(run, task, inputs)
-                            generation = _WorkGeneration(task.physical_id, key, {(run.run_id, task.spec.task_id): (run, task)},
-                                consumers={(run.run_id, task.spec.task_id)})
-                            task.physical_producer = True
-                            self.work.generations[task.physical_id] = generation
-                            task.future = self.scheduler.submit(task.spec.command.action_stage, task.claims,
-                                self.runner.execute, run, task, task.owned_inputs)
-                            generation.future = task.future
-                            task.future.add_done_callback(lambda _future: self._wake())
-                            if key is not None:
-                                self.work.inflight[key] = generation
-                            # One newly admitted producer per run per fair pass.
-                            break
-                        active_states = {"pending", "running", "waiting_shared", "expanding",
-                            "awaiting_acceptance", "accepting", "committing", "preparing_inputs"}
+                            if task.descriptor.kind != 'command':
+                                self._advance_structure(run, task)
+                            elif self._coordinate_command(run, task):
+                                # One new producer per run per fair pass.
+                                break
                         for task in run.tasks.values():
-                            if task.state not in active_states:
+                            if is_terminal(task.state):
                                 self.admission.release_completion(run, task)
-                        if all(t.state not in active_states for t in run.tasks.values()):
+                        if not any(is_active(task.state) for task in run.tasks.values()):
                             self._finish(run)
                     self._condition.wait(0.01)
         except BaseException as error:
@@ -891,9 +1106,10 @@ class Coordinator:
                 occurrence = self._diagnostic(run,'execution.coordinator_failed',
                     stage='coordinator',cause_refs=(cause.diagnostic_id,))
                 self._retain_diagnostic(run, occurrence, emergency=True, emit=False)
-                run.failure_refs = (occurrence.diagnostic_id,)
+                run.record_failure_refs((occurrence.diagnostic_id,))
                 for task in run.tasks.values():
-                    if task.state in {"pending","expanding"}: task.state = "blocked"
+                    if task.state in {'pending', 'expanding'}:
+                        run.finish_task(task.spec.task_id, 'blocked', reason='drain')
             self._condition.notify_all()
 
 
@@ -903,71 +1119,69 @@ class Coordinator:
             with self._condition:
                 remaining = []
                 for run in tuple(self._runs.values()):
-                    if run.future.done(): continue
+                    if run.future.done():
+                        continue
                     live = False
                     for task in run.tasks.values():
-                        if task.state not in {"running","waiting_shared", "awaiting_acceptance", "accepting", "committing", "preparing_inputs"}: continue
-                        future = task.future
-                        if future is not None and not future.done(): live = True; continue
-                        self.scheduler.release(task)
+                        if not is_active(task.state):
+                            continue
+                        runtime = task.runtime
+                        future = runtime.future
+                        if future is not None and not future.done():
+                            live = True
+                            continue
+                        self._release_claims(task)
+                        outcome = 'unknown' if task.physical_outcome == 'unknown' else 'failed'
                         if future is not None:
                             try:
                                 completed = future.result()
                                 if task.state == 'preparing_inputs' and completed[-1] is not None:
-                                    completed[-1].close()
+                                    with outside(self._condition):
+                                        completed[-1].close()
+                                if getattr(completed, 'outcome', None) == 'unknown':
+                                    outcome = 'unknown'
+                                if task.state in {'running', 'waiting_shared'}:
+                                    run.observe_physical_completion(task.spec.task_id, future,
+                                        completed.outcome, completed)
                             except BaseException as error:
-                                self._record_failure(run,error,stage="drain",emergency=True,emit=False)
-                        self.acceptance.release_prepared(run, task)
-                        self.admission.release_completion(run, task)
-                        self.staging.release("input:" + run.run_id + ":" + task.spec.task_id)
-                        self._values.release("input:" + run.run_id + ":" + task.spec.task_id)
-                        self._values.release("acceptance:" + run.run_id + ":" + task.spec.task_id)
-                        from stratbox.core.execution.inputs.canonical import release_restored_inputs
-                        release_restored_inputs(task)
-                        task.state,task.outputs,task.future,task.owned_inputs,task.bound_parameters = "failed",{},None,None,None
-                        task.accepted_snapshot = None
-                        task.input_keys.clear(); task.accepted_keys.clear()
-                    if live: remaining.append(run)
-                    else: self._finish_failed(run)
+                                if getattr(error, 'outcome', None) == 'unknown':
+                                    outcome = 'unknown'
+                                self._record_failure(run, error, task, stage='drain', emergency=True, emit=False)
+                        if task.state in {'accepting', 'committing'}:
+                            try:
+                                self.acceptance.release_prepared(run, task)
+                            except Exception as error:
+                                self._record_failure(run, error, task, stage='drain', emergency=True, emit=False)
+                        if task.state == 'committing':
+                            outcome = 'unknown'
+                        run.finish_task(task.spec.task_id, outcome, reason='drain')
+                        runtime.future = None
+                    if live:
+                        remaining.append(run)
+                    else:
+                        self._finish_failed(run)
                 if not remaining and not self._admission_commits:
                     self.work.inflight.clear()
                     for generation in self.work.generations.values():
-                        self.staging.release('producer:' + generation.generation_id)
-                        self._values.release('producer:' + generation.generation_id)
+                        self._release('producer:' + generation.generation_id)
                         self._values.release_working(generation.generation_id)
                     self.work.generations.clear()
                     return
                 self._condition.wait(0.01)
 
 
-    def _finish_failed(self,run):
-        run.finishing = True
-        uncertain = any(self.effects.cached(key) is None or self.effects.cached(key).status == "unknown" for key in run.effect_ids)
-        for task in run.tasks.values():
-            self.admission.release_completion(run, task)
-            if task.physical_id is not None:
-                self._values.release_working(task.physical_id)
-            self.staging.release("output:" + run.run_id + ":" + task.spec.task_id)
-            self.staging.release("input:" + run.run_id + ":" + task.spec.task_id)
-            for prefix in ('output:', 'input:', 'acceptance:', 'plan-input:'):
-                self._values.release(prefix + run.run_id + ':' + task.spec.task_id)
-                self.staging.release(prefix + run.run_id + ':' + task.spec.task_id)
-            from stratbox.core.execution.inputs.canonical import release_restored_inputs
-            release_restored_inputs(task)
-            task.outputs,task.future,task.owned_inputs,task.expansion,task.bound_parameters = {},None,None,None,None
-            task.accepted_snapshot = None
-            task.authority_queries.clear()
-            task.spec = _TaskSummary(task.spec.task_id,task.spec.scope_id,task.spec.required,task_origin(task))
-            task.accepted_keys.clear(); task.input_keys.clear()
-            task.output_records.clear(); task.output_uses.clear()
-        run.plan = None
-        self.admission.release_plan(run)
-        run.scope_failures.clear()
-        run.extra_scopes.clear()
-        self.admission.compact(run)
-        self.staging.release("admission:" + run.run_id)
-        self._values.release('admission:' + run.run_id)
-        run.future.set_result(self._make_result(run,"unknown" if uncertain else "failed",{},0))
+    def _finish_failed(self, run):
+        if not run.finishing:
+            run.begin_finish()
+        effects, unresolved = self._result_effects(run)
+        uncertain = self._uncertain(run, effects, unresolved) or any(
+            task.state == 'unknown' for task in run.tasks.values())
+        self._retire_run(run, emergency=True)
+        try:
+            self.admission.release_plan(run)
+        except Exception as error:
+            self._record_failure(run, error, stage='drain', emergency=True, emit=False)
+        run.finish(self._make_result(run, 'unknown' if uncertain else 'failed', {}, 0, effects, unresolved))
         self._condition.notify_all()
 
 
@@ -981,7 +1195,7 @@ class Coordinator:
             if self._state == "running": self._state = "draining"
             if cancel:
                 for run in (*self._runs.values(), *self._admission_commits.values()):
-                    if not run.future.done() and not run.finishing: run.cancel.set()
+                    run.request_cancel()
             self._condition.notify_all()
         if wait and current_thread() is not self._thread and not getattr(self._worker_local,"active",False):
             self._closed_event.wait()
@@ -1039,8 +1253,9 @@ class Coordinator:
     def _pinned_accepted(self):
         pinned = set()
         for run in self._runs.values():
+            pinned.update(run.runtime.result_keys)
             for task in run.tasks.values():
-                pinned.update(task.accepted_keys | task.input_keys)
+                pinned.update(task.accepted_keys | task.runtime.input_keys)
             if run.future.done() and not run.future.exception():
                 pinned.update(run.future.result()._accepted_keys)
         return pinned
@@ -1071,32 +1286,16 @@ class Coordinator:
 
     @synchronized
     def _cancel_run(self, run, scope_id):
-        if run.future.done() or run.finishing:
-            return False
-        if scope_id is None:
-            run.cancel.set()
-        else:
-            matches = [task for task in run.tasks.values()
-                if task.spec.scope_id == scope_id or task.spec.scope_id.startswith(scope_id + '/')]
-            if not matches:
-                raise ExecutionFailure('execution.unknown_scope')
-            for task in matches:
-                task.cancelled = True
-                if task.state in {'pending', 'expanding'} and getattr(task.spec, 'kind', 'command') not in {'map', 'collect'}:
-                    task.state = 'cancelled'
-        self._condition.notify_all()
-        return True
+        accepted = run.request_cancel(scope_id)
+        if accepted:
+            self._condition.notify_all()
+        return accepted
 
     @synchronized
     def _run_snapshot(self, run):
-        return {'run_id': run.run_id, 'tasks': {key: task.state for key, task in run.tasks.items()},
-            'scopes': dict(run.scopes), 'done': run.future.done(), 'action_id': run.action_id,
-            'intent_id': run.binding.intent_id, 'plan_identity': run.binding.plan_identity,
-            'catalog_identity': run.binding.catalog_identity, 'binding_id': run.binding.binding_id,
-            'resources': dict(run.meter.usage()),
-            'waiting_tickets': {key: task.wait_ticket for key, task in run.tasks.items() if task.wait_ticket is not None}}
+        return run.snapshot().as_dict()
 
-    def _make_result(self, run, outcome, outputs, amount):
+    def _result_effects(self, run):
         effects, unresolved = {}, []
         for key in tuple(run.effect_ids):
             try:
@@ -1113,9 +1312,12 @@ class Coordinator:
                 unresolved.append(key)
             else:
                 effects[key] = receipt
+        return effects, unresolved
+
+    def _make_result(self, run, outcome, outputs, amount, effects, unresolved):
         accepted_keys = self.acceptance.result_keys(run, outputs)
-        self.staging.pin(self._values.references(outputs), 'result:' + run.run_id)
-        self._values.pin_graph(outputs, 'result:' + run.run_id)
+        if outputs:
+            self._pin(outputs, 'result:' + run.run_id)
         return RunResult(run_id=run.run_id, action_id=run.action_id, binding=run.binding,
             error_catalog=run.error_catalog, outcome=outcome, outputs=outputs,
             diagnostics=tuple({value.diagnostic_id: value for value in run.diagnostics}.values()),
@@ -1128,21 +1330,20 @@ class Coordinator:
     @synchronized
     def _release_result(self, run, amount):
         self.work.retained_bytes -= amount
-        self.staging.release('result:' + run.run_id)
-        self._values.release('result:' + run.run_id)
-        for task in run.tasks.values():
-            task.outputs.clear()
-            task.accepted_keys.clear()
+        self._release('result:' + run.run_id)
         self._runs.pop(run.run_id, None)
-        run.catalog_snapshot = None
+        run.release_result_metadata()
         self.admission.release(run)
         try:
             self._order.remove(run.run_id)
         except ValueError:
             pass
         self._condition.notify_all()
-        with outside(self._condition):
-            self.effects.release_scopes(run.run_id + ':')
+        try:
+            self.admission.release_plan(run)
+        finally:
+            with outside(self._condition):
+                self.effects.release_scopes(run.run_id + ':')
 
     @synchronized
     def statistics(self):

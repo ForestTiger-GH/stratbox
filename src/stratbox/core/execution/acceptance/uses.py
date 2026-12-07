@@ -1,10 +1,7 @@
 """Logical output authority, independent of readable payload identity."""
 from dataclasses import dataclass
 from collections.abc import Mapping
-
-SUCCESS = frozenset({'succeeded', 'partial'})
-PENDING = frozenset({'pending', 'preparing', 'prepared', 'expanding', 'running', 'waiting_shared',
-                     'awaiting_acceptance', 'accepting', 'committing', 'preparing_inputs'})
+from stratbox.core.execution.state.transitions import is_active, is_usable_completion
 
 
 @dataclass(frozen=True)
@@ -49,7 +46,7 @@ def unsuccessful(states):
         return 'unknown'
     if 'cancelled' in states:
         return 'cancelled'
-    if states - SUCCESS:
+    if any(not is_usable_completion(state) for state in states):
         return 'failed'
     return 'partial' if 'partial' in states else 'succeeded'
 
@@ -63,7 +60,7 @@ def member_assessment(run, reference, *, required_tasks=(), effects=None):
     uses = tuple(referenced_uses(run, reference))
     states = [use.outcome for use in uses]
     states.extend(run.tasks[key].state for key in required_tasks)
-    if any(state in PENDING for state in states):
+    if any(is_active(state) for state in states):
         return None, uses
     status = unsuccessful(states)
     if any(use.disposition == 'reported' or use.role == 'diagnostic' for use in uses):
@@ -73,10 +70,10 @@ def member_assessment(run, reference, *, required_tasks=(), effects=None):
     return status, uses
 
 
-def output_use(run, task, name, *, role=None, accepted=None, origins=()):
+def output_use(run, task, name, *, outcome, role=None, accepted=None, origins=()):
     if role is None:
         command = getattr(task.spec, 'command', None)
         role = getattr(command.outputs.get(name), 'role', None) if command else None
     return OutputUse(run.run_id, task.spec.scope_id, task.spec.task_id, name,
-        task.state, 'accepted' if (task.state in SUCCESS if accepted is None else accepted) else 'reported',
+        outcome, 'accepted' if (is_usable_completion(outcome) if accepted is None else accepted) else 'reported',
         role or 'data', tuple(dict.fromkeys(origins)))

@@ -36,7 +36,7 @@ stages portable payload objects under a preparation lease. The immutable member
 records retain the actual producer policy, method and target identities, direct
 input-use bindings, source qualifications and certificate evidence.
 
-One command publishes one ordered atomic acceptance group. A single ledger
+The selected outputs of a command form one ordered atomic group. A single ledger
 transaction records every member, required root, direct dependency and compact
 `acceptance.committed` event. Failure before that transaction publishes no member
 prefix. A previous independently committed command remains historical evidence
@@ -44,26 +44,43 @@ when a later group fails. Explicit partial completion commits exactly the ports
 admitted by its declared outcome contract. Failed or cancelled diagnostic ports
 use an `output.reported` group and establish no successful data authority.
 
-The coordinator reserves acceptance under its state lock and exposes the
-`committing` state while storage completes outside that lock. Cancellation before
-reservation prevents acceptance; cancellation afterwards stops remaining work
-and preserves the committed group. An interrupted commit reply is resolved by
-the same commit identifier and exact member/context digest. An unresolved result
-remains unknown. Runtime accepted-use publication and optional observation follow
-the verified commitment.
+The coordinator records the physical outcome when it observes the worker's
+settled response. The logical task remains active and enters `accepting` while
+the candidate is prepared, diagnosed and checked for the permitted output ports.
+The coordinator reserves `committing` for the exact group under the execution
+condition before performing storage I/O outside it. A validated empty result
+can finish directly from `accepting`.
 
-Structural scope groups refer to existing accepted uses. Their binding trees
+The coordinator rechecks the relevant reservation and demand after unlocked
+I/O. Cancellation before commit reservation prevents a private success from
+becoming visible. Cancellation afterwards stops remaining demand and lets the
+reserved group settle. An interrupted commit reply is resolved by the same
+commit identifier and exact member/context digest. Definite refusal exposes
+no member of the group. An unresolved commitment or physical outcome yields
+`unknown`. After commitment is confirmed, accepted-use references and the
+terminal task outcome become visible together. A subsequent cleanup or journal
+failure leaves that confirmed task outcome intact and can affect the run's
+still-open finalization.
+
+Structural scope groups refer to existing accepted uses. A structural task's
+outcome becomes terminal after its output references are resolved, its retained
+values are secured and its mandatory structural fact is confirmed. A failed
+structural candidate leaves earlier accepted member uses intact. Binding trees
 retain mapping keys, sequence order and selected output fields without copying
 child payloads or granting child producer authority again. Rich proof objects
-and growing graph metadata are resolved explicitly from immutable references;
-the event envelope stays bounded.
+and growing graph metadata resolve through immutable references, keeping the
+event envelope bounded.
 
-The coordinator reserves terminal publication before writing its final fact.
-Cancellation can be acknowledged while the run still accepts a transition;
-after terminal publication is reserved, cancellation returns false. Mandatory
-journal I/O, provider calls, user guards and optional observers execute outside
-the coordinator's state lock. Effect resource finalizers run before receipt
-settlement, preserving the actual confirmed, rejected or unknown outcome.
+After the registered tasks are terminal and outstanding work has settled, the
+coordinator enters `finishing` before scope and run completion publication.
+Cancellation returns false while finishing, and a snapshot still reports
+`done=False`. Finalization selects the result subject to output retention,
+mandatory publication and effect obligations. It preserves any unresolved
+commitment or effect uncertainty when another finalization error occurs. The
+run's final outcome and result become available in one transition to
+`finished`. Mandatory journal I/O, provider calls, user guards and optional
+observers execute outside the execution condition. Effect resource finalizers
+run before receipt settlement to preserve the actual effect outcome.
 
 Result objects hold detached outcome metadata and one release capability. Their
 public views expose no mutable service, run or task object; narrow callbacks

@@ -6,6 +6,7 @@ from contextlib import ExitStack
 from types import MappingProxyType
 
 from stratbox.actions.model.contracts import canonical_input_refs
+from stratbox.core.execution.coordinator.synchronization import outside
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.state_evidence import AcceptedUseRef, AuthorityQuery
 from stratbox.shared.errors import StratboxValueError
@@ -169,10 +170,11 @@ def restore_canonical_inputs(journal, task, inputs, run, *, max_bytes, meter):
         raise
 
 
-def release_restored_inputs(task):
-    pins = getattr(task, 'restored_input_pins', None)
-    task.restored_input_pins = None
+def release_restored_inputs(task, *, condition):
+    runtime = task.runtime
+    pins, runtime.restored_input_pins = runtime.restored_input_pins, None
+    runtime.restored_input_records.clear()
+    runtime.restored_input_values.clear()
     if pins is not None:
-        pins.close()
-    task.restored_input_records.clear()
-    task.restored_input_values.clear()
+        with outside(condition):
+            pins.close()

@@ -4,29 +4,15 @@ from dataclasses import fields, is_dataclass
 from typing import Mapping
 from stratbox.shared.errors.failures import ExecutionFailure
 
-from stratbox.core.execution.coordinator.state import _Task
-
-def task_origin(task, memo=None):
-    memo = {} if memo is None else memo
-    if id(task.spec) in memo: return memo[id(task.spec)]
-    command = getattr(task.spec,"command",None)
-    if command is None:
-        templates = (getattr(task.spec,"template",None),)
-        if getattr(task.spec,"kind",None) == "dispatch": templates = tuple(task.spec.alternatives.values())
-        children = [child for template in templates if template is not None for child in template.tasks]
-        if children and all(task_origin(_Task(child),memo) == "notification" for child in children):
-            memo[id(task.spec)] = "notification"
-            return "notification"
-        return getattr(task.spec,"origin","data")
-    return "notification" if command.effects and command.effects <= {"notification.state","notification.deliver"} else "data"
+from stratbox.core.execution.state.task import spec_origin as task_origin
 
 
 def scope_origin(run,scope):
     # Origin describes all work owned by the scope, including optional
     # work and nested composites; completion obligations are a different set.
-    tasks = [task for task in run.tasks.values() if task.spec.scope_id == scope.scope_id
+    tasks = [task.descriptor for task in run.tasks.values() if task.spec.scope_id == scope.scope_id
         or task.spec.scope_id.startswith(scope.scope_id + '/')]
-    return "notification" if tasks and all(task_origin(task) == "notification" for task in tasks) else "data"
+    return "notification" if tasks and all(task.origin == "notification" for task in tasks) else "data"
 
 
 def graph_member(value, part):

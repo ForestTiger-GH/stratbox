@@ -51,8 +51,9 @@ class Runner:
     def invoke(self, run, task, inputs):
         if task.spec.command.parameter_contracts:
             from stratbox.actions.model.parameters import normalize_parameters
-            task.bound_parameters = normalize_parameters(task.spec.command.parameter_contracts,
-                task.bound_parameters)
+            parameters = normalize_parameters(task.spec.command.parameter_contracts, task.bound_parameters)
+            with self.condition:
+                task.runtime.bound_parameters = parameters
         if task.spec.command.applicability is not None:
             task.spec.command.applicability.assess({
                 'format': task.bound_parameters.get('format'),

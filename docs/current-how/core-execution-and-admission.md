@@ -15,12 +15,13 @@ the following owners.
 | Owner | Authority |
 | --- | --- |
 | Admission | Plan bounds, selected providers, binding and effect constraints. |
-| Coordinator | Run/task transitions, admission barrier, settlement and drain. |
+| Coordinator | Decision order, shared condition, admission barrier, settlement and drain. |
+| Execution State | Validated run and task transitions, registered tasks and scopes, cancellation and coherent status snapshots. |
 | Scheduling | Worker/resource claims, capacity and fair waiting tickets. |
-| Graph | Bounded map, repeat, dispatch and collection expansion. |
+| Graph | Dependency and readiness decisions, bounded map/repeat/dispatch slices, collection and structural outcomes. |
 | Values | Sealed descriptors, physical generations, sharing and value leases. |
 | Runner | One bound method invocation with scoped context ports. |
-| Acceptance | Candidate validation, logical use records and scope obligations. |
+| Acceptance | Candidate validation, atomic output groups, confirmed logical use records and scope obligations. |
 | Effects | Exact external intent, active claims, receipts and reconciliation. |
 | Observability | Diagnostic occurrences, required fact publication and optional observation. |
 
@@ -156,13 +157,20 @@ closed. An explicit `ValueRef` still selects the intended accepted scalar use;
 detached typed scientific values and container members keep their qualified
 content lookup.
 
-Acceptance has two phases. A worker validates and prepares private candidates;
-the coordinator reserves metadata/value ownership and commits the mandatory
-output facts before publishing in-process authority. A journal failure between
-two output facts retains the first durable fact as history, prevents the
-remaining candidate from becoming available, and preserves actual effects.
-The failed terminal result follows the journal-failure visibility contract.
-Cancellation is rechecked after every unlocked required append.
+A worker validates and prepares a private candidate while the task is
+`accepting`. The coordinator rechecks cancellation before reserving
+`committing` for the selected output group. The canonical owner records the
+entire group atomically with an `acceptance.committed` or `output.reported`
+fact. A definite refusal exposes no member of that group. A lost commit reply
+is resolved by its stable `commit_id` and the exact group digest. If that
+resolution is unavailable, the task outcome is `unknown`.
+
+The coordinator validates the reservation after I/O and installs confirmed
+uses and the task outcome under the execution condition. A verified empty
+result can finish directly from `accepting` after the final cancellation check.
+Cancellation after a commit reservation stops subsequent demand and lets the
+reserved group settle. Previously committed groups and confirmed effects keep
+their own evidence if another group fails.
 
 New accepted-value facts eligible for source-state projection carry
 `output_authority_epoch`, `producer_authority` and
@@ -215,10 +223,22 @@ separate bounded wait and returns whether cleanup has finished.
 
 Admission reserves its commit immediately before the required `run.admitted`
 append. Closing drains that reservation; an earlier uncommitted input snapshot
-can still be rejected without holding shutdown open. Finalization similarly
-reserves the terminal outcome before scope/final facts are appended.
-`handle.cancel()` returns `False` after that reservation, so acknowledged
-cancellation is never discarded in favor of an already selected success.
+can still be rejected without holding shutdown open. Once admitted, the run
+holds its full initial task registry. It becomes `active` when assigned an
+execution slot. Dynamic registration publishes the entire admitted slice and
+its parent transition under the same condition. A reader can see the complete
+new slice while `instance.admitted` is written. Its new commands may start
+only after mandatory publication and a fresh check for cancellation or failure.
+
+The run enters `finishing` once its registered tasks are terminal and its
+outstanding work has settled. `handle.cancel()` returns `False` from that
+boundary onward, including while the final facts are being published.
+`finished` and the `RunResult` are published together after finalization.
+`RunHandle.snapshot()` reads task stages, scope outcomes, binding identities,
+resource usage and waiting tickets under the same condition. Its `done` flag
+stays false until `finished`. A producer waiting for the `work.started` append
+appears as `pending`. A command waiting for validation or a reserved group to
+settle appears as `accepting` or `committing`.
 
 A coordinator failure closes admission immediately. Active physical work settles
 before its receipts and resource ownership are finalized. A service failure
@@ -236,12 +256,19 @@ permanently unavailable for joining after its final demand detaches; a later
 request may start a new generation while the previous worker is still settling.
 Claims and provisional resources stay with the actual outstanding worker.
 Provider timeouts use the remaining active demand for that exact generation.
+A cancellation during the `work.started` append can prevent a new worker
+handoff. If that start fact was confirmed, its matching finish records the
+cancellation with the same physical work identity.
 
 `admission_pause(timeout=...)` temporarily rejects new submissions and drains
 already admitted work to a stable local cut. It preserves open results and
 durable unknown effect evidence. Exiting the context resumes admission; a pause
 timeout releases the barrier without forcibly stopping workers. Recovery export
 uses this service-owned barrier.
+
+Execution State lives in the service process. Recovery uses the journal,
+canonical evidence and effect state from the configured persistent profile.
+A new invocation in a restarted service follows the ordinary admission path.
 
 ## Observation remains independent
 

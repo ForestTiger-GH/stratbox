@@ -9,6 +9,7 @@ from stratbox.core.execution.acceptance.uses import referenced_uses, unsuccessfu
 from stratbox.core.execution.acceptance.validation import validate as _validate
 from stratbox.core.execution.graph.expressions import resolve, condition_matches, scope_origin
 from stratbox.core.execution.acceptance.index import record_for_reference, reference_records
+from stratbox.core.execution.state.transitions import is_active, is_terminal
 from stratbox.shared.data.codecs.identity import fingerprint
 
 
@@ -26,7 +27,7 @@ class ScopeAcceptance:
             if task is None:
                 errors.append(self.diagnostic(run, scope, ('obligation', name),
                     'acceptance.unknown_obligation', context={'obligation':name}))
-            elif task.state in {"pending", "expanding", "running", "waiting_shared", "awaiting_acceptance", "accepting", "committing", "preparing_inputs"}:
+            elif is_active(task.state):
                 pending = True
             elif task.state != "succeeded":
                 causes = tuple(value.diagnostic_id for value in task.findings)[-32:]
@@ -65,7 +66,7 @@ class ScopeAcceptance:
             except KeyError:
                 producer = getattr(reference, "task_id", None)
                 if not scope.output_contracts[name].required: settled.add(name)
-                if producer in run.tasks and run.tasks[producer].state in {"succeeded", "partial", "failed", "cancelled", "blocked", "unknown", "skipped"}:
+                if producer in run.tasks and is_terminal(run.tasks[producer].state):
                     settled.add(name)
             except (ValueError, TypeError, ExecutionFailure) as error:
                 invalid[name] = (self.diagnostic(run, scope, ('port', name), error),)
@@ -101,9 +102,9 @@ class ScopeAcceptance:
     def publish(self, run, scope, names):
         """Commit one structural decision using exact existing member uses."""
         names = (names,) if isinstance(names, str) else tuple(names)
-        names = tuple(name for name in names if (scope.scope_id, name) not in run.accepted_scopes)
+        names = tuple(name for name in names if not run.scope_output_accepted(scope.scope_id, name))
         if not names:
-            return
+            return True
         members = []
         for name in names:
             reported = self.reported_outcome(run, scope.outputs[name])
@@ -134,8 +135,10 @@ class ScopeAcceptance:
             action_id=scope.action_id, action_kind=scope.kind, parent_scope_id=scope.parent_id,
             origin=scope_origin(run, scope), action_stage=scope.action_stage,
             outcome=unsuccessful(member['producer_outcome'] for member in members))
-        if fact is not None:
-            run.accepted_scopes.update((scope.scope_id, name) for name in names)
+        if fact is None:
+            return False
+        run.accept_scope_outputs(scope.scope_id, names)
+        return True
 
     def _binding(self, run, reference, value):
         """Preserve container topology and exact field selections without values."""

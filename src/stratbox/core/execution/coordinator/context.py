@@ -25,8 +25,11 @@ def make_context(coordinator, run, task, inputs):
         accepted_snapshot = coordinator.acceptance.snapshot_for(run, task)
     qualification_neutral = coordinator.work.qualification_neutral(task, inputs)
 
+    def binding():
+        with condition:
+            return task.binding or run.binding
+
     def checkpoint():
-        budget.checkpoint()
         with condition:
             if coordinator.state == 'failed':
                 raise ExecutionFailure(coordinator.failure or 'execution.coordinator_failed')
@@ -36,16 +39,18 @@ def make_context(coordinator, run, task, inputs):
             needed = coordinator.work.producer_needed(task)
             if run.deadline is not None and monotonic() >= run.deadline and not needed:
                 raise ExecutionFailure('execution.deadline', outcome='cancelled')
-            if (run.cancel.is_set() or task.cancelled) and not needed:
+            if (run.cancel_requested or task.cancelled) and not needed:
                 raise ExecutionFailure('execution.cancelled', outcome='cancelled')
+            budget.checkpoint()
 
     def provider(role):
         if role not in declared: raise ExecutionFailure('provider.undeclared', context={'subject': role})
         raw = coordinator.admission.resolve_bound(run, role, task)
         previous = provider_views.get(role)
         if previous is None or previous[0] is not raw:
-            binding = coordinator.providers.get(role)
-            selection = ProviderSelection(role, binding.provider_id, binding.scope_id) if isinstance(binding, ProviderBinding) else None
+            with condition:
+                selected = coordinator.providers.get(role)
+                selection = ProviderSelection(role, selected.provider_id, selected.scope_id) if isinstance(selected, ProviderBinding) else None
             view = scoped_provider(role, raw,
                 active_claims=lambda: coordinator.effects.active_claims(scope_id),
                 reconciling_claims=lambda: coordinator.effects.reconciling_claims(scope_id),
@@ -92,7 +97,7 @@ def make_context(coordinator, run, task, inputs):
                 accepted_use=ref, source_coordinate=getattr(subject, 'coordinate', None),
                 value_identity=value_identity or ref.value_identity)
             with condition:
-                task.persistent_authority_read = True
+                task.runtime.persistent_authority_read = True
                 generation = coordinator.work.generations.get(task.generation_id)
                 if generation is not None:
                     generation.persistent_authority_read = True
@@ -105,7 +110,7 @@ def make_context(coordinator, run, task, inputs):
                 with condition:
                     if key not in task.authority_queries and len(task.authority_queries) >= 1000:
                         raise ExecutionFailure('value.acceptance_metadata_capacity_exhausted')
-                    task.authority_queries[key] = query
+                    task.runtime.authority_queries[key] = query
                     if generation is not None:
                         generation.authority_queries[key] = query
             return authorized
@@ -142,8 +147,8 @@ def make_context(coordinator, run, task, inputs):
                     or previous.kind != effect.kind or previous.resource != effect.resource
                     or fingerprint(previous.intent) != effect.intent_identity):
                 raise ExecutionFailure('evidence.capacity_exhausted')
-        context = AdmissionContext('effect', run.plan, task.binding or run.binding,
-            run.run_id, task.spec.task_id, effect, claims=coordinator.scheduler.claims(task), obligations=(effect.effect_id,))
+        context = AdmissionContext('effect', run.plan, binding(), run.run_id, task.spec.task_id,
+            effect, claims=coordinator.scheduler.claims(task.spec), obligations=(effect.effect_id,))
         coordinator.admission.admit(context, run=run)
 
     def verify_providers():
@@ -163,8 +168,8 @@ def make_context(coordinator, run, task, inputs):
 
     def pin(effect_id):
         with condition:
-            run.effect_ids.add(effect_id)
-            task.effect_ids.add(effect_id)
+            run.runtime.effect_ids.add(effect_id)
+            task.runtime.effect_ids.add(effect_id)
 
     scope = EffectScope(scope_id,
         checkpoint, effect_admission, verify_providers, fact, failure, occurrence, retain, pin)
@@ -173,7 +178,7 @@ def make_context(coordinator, run, task, inputs):
         from stratbox.actions.catalog.product_contracts import resolve_product_requirements
         return resolve_product_requirements(run.catalog_snapshot, requirements)
 
-    ports = CommandPorts(binding=lambda: task.binding or run.binding, checkpoint=checkpoint, remaining=remaining,
+    ports = CommandPorts(binding=binding, checkpoint=checkpoint, remaining=remaining,
         provider=provider, provider_binding=provider_binding, accepted_input=accepted_input,
         verify_source_use=lambda use, **options: verify_record(use, 'trusted_source_use_ids', 'source_use', **options),
         verify_acquisition=lambda evidence, **options: verify_record(evidence, None, 'acquisition',

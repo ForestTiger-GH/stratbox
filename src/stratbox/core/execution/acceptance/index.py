@@ -18,6 +18,7 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.acceptance.components import MAX_COMPONENT_LINKS, EvidenceScope, component_view
 from stratbox.core.execution.graph.expressions import graph_member
+from stratbox.core.execution.state.transitions import is_usable_completion
 
 
 class AcceptedIndex(OrderedDict):
@@ -182,7 +183,7 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
             if producer is None:
                 return (), ()
             use = producer.output_uses.get(reference.port)
-            if use is None or use.disposition != 'accepted' or use.outcome not in {'succeeded', 'partial'}:
+            if use is None or use.disposition != 'accepted' or not is_usable_completion(use.outcome):
                 return (), ()
             record = producer.output_records.get(reference.port)
             if record is not None:
@@ -210,7 +211,7 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
                     return (), ()
                 continue
             origins = _unique(record for origin in (use.origins or (use.origin,))
-                if origin[4] in {'succeeded', 'partial'} and origin[5] == 'accepted'
+                if is_usable_completion(origin[4]) and origin[5] == 'accepted'
                 for record in index.for_origin(origin[:4]))
             return _project_records(origins, values, value), ()
         return _select_records(index, values, run, reference, value, projection_root=projection_root, restored=restored)

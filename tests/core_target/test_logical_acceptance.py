@@ -1,4 +1,5 @@
 """Equal payloads keep distinct authority, and private candidates grant none."""
+from concurrent.futures import TimeoutError
 from dataclasses import replace
 from datetime import datetime, timezone
 from threading import Event
@@ -187,7 +188,7 @@ def test_atomic_acceptance_refusal_leaves_no_member_prefix_or_runtime_authority(
         handle = service.submit(candidate_plan(material))
         with handle.result(3) as result:
             assert result.outcome == 'failed' and not result.outputs
-            assert handle.snapshot()['tasks']['downstream'] == 'blocked'
+            assert handle.snapshot()['tasks'] == {'candidate': 'failed', 'downstream': 'blocked'}
             facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed']
             assert not facts
             assert not service._coordinator.acceptance.records
@@ -218,7 +219,10 @@ def test_cancellation_after_reservation_keeps_the_complete_commit_and_stops_depe
         try:
             assert journal.entered.wait(3)
             assert handle.snapshot()['tasks']['candidate'] == 'committing'
+            with pytest.raises(TimeoutError):
+                handle.result(0)
             assert handle.cancel() is True
+            assert handle.snapshot()['tasks']['candidate'] == 'committing'
             assert not service._coordinator.acceptance.records
         finally:
             journal.release.set()
@@ -226,9 +230,11 @@ def test_cancellation_after_reservation_keeps_the_complete_commit_and_stops_depe
             assert result.outcome == 'cancelled' and not result.outputs
             facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed']
             assert len(facts) == 1
-            assert {item['output_name'] for item in journal.acceptance_records(facts[0])} == {'left', 'right'}
+            members = tuple(journal.acceptance_records(facts[0]))
+            assert {item['output_name'] for item in members} == {'left', 'right'}
+            assert {item['producer_outcome'] for item in members} == {'succeeded'}
             assert len(service._coordinator.acceptance.records) == 2
-            assert handle.snapshot()['tasks']['downstream'] == 'cancelled'
+            assert handle.snapshot()['tasks'] == {'candidate': 'succeeded', 'downstream': 'cancelled'}
             assert not journal._prepared
 
 
@@ -257,6 +263,9 @@ def test_durable_multiport_group_has_no_prefix_and_cancel_cannot_revoke_reserved
             if interruption == 'cancellation':
                 try:
                     assert entered.wait(3)
+                    assert handle.snapshot()['tasks'] == {'candidate': 'committing'}
+                    with pytest.raises(TimeoutError):
+                        handle.result(0)
                     assert handle.cancel() is True
                 finally:
                     release.set()
@@ -265,8 +274,10 @@ def test_durable_multiport_group_has_no_prefix_and_cancel_cannot_revoke_reserved
                 facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed']
                 if interruption == 'group_failure':
                     assert not result.outputs and not service._coordinator.acceptance.records and not facts
+                    assert handle.snapshot()['tasks']['candidate'] == 'failed'
                 else:
                     assert set(result.outputs) == {'left', 'right'}
+                    assert handle.snapshot()['tasks']['candidate'] == 'succeeded'
                     assert len(service._coordinator.acceptance.records) == 2 and len(facts) == 1
                     members = tuple(journal.acceptance_records(facts[0]))
                     assert len(members) == 2 and members[0]['producer_authority'] == 'acquisition'
@@ -291,6 +302,9 @@ def test_cancellation_before_reservation_exposes_no_private_member(monkeypatch):
         handle = service.submit(candidate_plan(Material(b'private')))
         try:
             assert entered.wait(3)
+            assert handle.snapshot()['tasks']['candidate'] == 'accepting'
+            with pytest.raises(TimeoutError):
+                handle.result(0)
             assert handle.cancel()
         finally:
             release.set()
@@ -302,21 +316,41 @@ def test_cancellation_before_reservation_exposes_no_private_member(monkeypatch):
 
 
 def test_lost_commit_response_is_resolved_without_reexecution_or_duplicate_fact():
+    committed, release = Event(), Event()
+
     class LostReply(MemoryJournal):
         def commit_acceptance(self, **record):
             super().commit_acceptance(**record)
+            committed.set()
+            assert release.wait(5)
             raise OSError('simulated response loss after durable commit')
-    with ExecutionService(journal=LostReply()) as service:
+
+    journal = LostReply()
+    with ExecutionService(journal=journal) as service:
         work = command('two_outputs', authority='inspection',
             inputs={'material': PortContract('material', Material)},
             outputs={'left': PortContract('inspection', MaterialInspection), 'right': PortContract('integer', int)})
-        with service.run(plan((CommandTask('candidate', work, {'material': Material(b'body')}),),
-                {'left': ValueRef('candidate', 'left'), 'right': ValueRef('candidate', 'right')})) as result:
+        handle = service.submit(plan((CommandTask('candidate', work, {'material': Material(b'body')}),),
+            {'left': ValueRef('candidate', 'left'), 'right': ValueRef('candidate', 'right')}))
+        try:
+            assert committed.wait(3)
+            assert handle.snapshot()['tasks']['candidate'] == 'committing'
+            with pytest.raises(TimeoutError):
+                handle.result(0)
+            group, = (fact for fact in journal.read(run_id=handle.run_id) if fact.kind == 'acceptance.committed')
+            assert journal.resolve_commit(group.data['commit_id']) == group
+        finally:
+            release.set()
+        with handle.result(3) as result:
             assert result.outcome == 'succeeded', result.diagnostics
+            assert handle.snapshot()['tasks']['candidate'] == 'succeeded'
             assert len(service._coordinator.acceptance.records) == 2
-            assert len([fact for fact in service.journal.read() if fact.kind == 'acceptance.committed']) == 1
-            assert service.journal.value(result.accepted_use('right')) == 2
-            assert not service.journal._prepared
+            facts = journal.read(run_id=handle.run_id)
+            assert tuple(fact for fact in facts if fact.kind == 'acceptance.committed') == (group,)
+            assert sum(fact.kind == 'work.started' for fact in facts) == 1
+            assert sum(fact.kind == 'work.finished' for fact in facts) == 1
+            assert journal.value(result.accepted_use('right')) == 2
+            assert not journal._prepared
 
 
 def test_historical_authority_requires_the_exact_returned_use_after_runtime_restart(tmp_path):

@@ -1,16 +1,18 @@
 """Deterministic journal races and exact custom physical-work identities."""
+from dataclasses import replace
 from threading import Event
 
 import pytest
 
 from plan_helpers import authored_plan
 from stratbox.actions.model import LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
-from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
+from stratbox.actions.plan.models import BoundCommand, CollectTask, CommandTask, PreparedPlan, ValueRef
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.observability.journal.stream import MemoryJournal
 from stratbox.shared.data.materials.acquisition import RequestSpec
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import JsonEvidence
+from stratbox.shared.errors.failures import ExecutionFailure
 
 
 class GateJournal(MemoryJournal):
@@ -31,11 +33,12 @@ def echo(inputs, settings, context):
     return {'value': inputs['value']}
 
 
-def scalar_plan(value, task='work'):
+def scalar_plan(value, task='work', *, scope_id=''):
     command = BoundCommand('command.fixture.adversarial_echo', MethodRef(__name__ + ':echo'), {},
         {'value': PortContract('integer', int)}, {'value': PortContract('integer', int)},
         reuse=ReuseContract(shareable=False))
-    return authored_plan(PreparedPlan('adversarial', (CommandTask(task, command, {'value': value}),), (),
+    step = CommandTask(task, command, {'value': value}, scope_id=scope_id)
+    return authored_plan(PreparedPlan('adversarial', (step,), (),
         {'value': ValueRef(task)}, 'adversarial', 'test'))
 
 
@@ -77,13 +80,62 @@ def test_terminal_fact_reservation_refuses_a_cancellation_it_cannot_apply():
         handle = service.submit(scalar_plan(3))
         try:
             assert journal.entered.wait(3)
+            during_publication = handle.snapshot()
+            assert during_publication['tasks'] == {'work': 'succeeded'}
+            assert not during_publication['done'] and not handle.done()
+            accepted, = (fact for fact in journal.read(run_id=handle.run_id)
+                if fact.kind == 'acceptance.committed')
+            member, = journal.acceptance_records(accepted)
+            reference = member['accepted_use_ref']
+            assert service.protected_accepted_uses((reference,)) == (reference,)
             assert handle.cancel() is False
         finally:
             journal.release.set()
         with handle.result(3) as result:
             assert result.outcome == 'succeeded' and result.output() == 3
+            finished = handle.snapshot()
+            assert finished['done'] and service.status(result.run_id) == finished
             terminal = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'run.finished']
             assert len(terminal) == 1 and terminal[0].data['outcome'] == result.outcome
+        assert handle.snapshot() == finished
+        assert not during_publication['done']
+        with pytest.raises(KeyError):
+            service.status(handle.run_id)
+
+
+@pytest.mark.parametrize(('scope_id', 'run_outcome'), ((None, 'cancelled'), ('leaf', 'failed')))
+def test_cancel_during_start_publication_closes_attempt_without_dispatching(scope_id, run_outcome):
+    journal = GateJournal('work.started')
+    with ExecutionService(journal=journal) as service:
+        handle = service.submit(scalar_plan(3, scope_id='leaf'))
+        try:
+            assert journal.entered.wait(3)
+            assert handle.snapshot()['tasks'] == {'work': 'pending'}
+            completed_before = service.statistics()['parallelism']['completed_work_by_phase']
+            assert handle.cancel(scope_id) is True
+            assert handle.snapshot()['tasks'] == {'work': 'pending'}
+        finally:
+            journal.release.set()
+        with handle.result(3) as result:
+            assert result.outcome == run_outcome and not result.outputs
+            assert handle.snapshot()['tasks'] == {'work': 'cancelled'}
+            assert 'execution.deadline' not in result.diagnostic_codes
+            assert 'diagnostic.contract_violation' not in result.diagnostic_codes
+            facts = journal.read(run_id=handle.run_id)
+            start, = (fact for fact in facts if fact.kind == 'work.started')
+            finish, = (fact for fact in facts if fact.kind == 'work.finished')
+            assert finish.physical_work_id == start.physical_work_id
+            assert finish.attempt_id == start.attempt_id
+            assert finish.data['outcome'] == 'cancelled' and finish.data['physical_outcome'] is None
+            assert not any(fact.kind == 'acceptance.committed' for fact in facts)
+        statistics = service.statistics()
+        assert statistics['parallelism']['completed_work_by_phase'] == completed_before
+        assert statistics['active_physical_work'] == 0
+        assert not any(statistics['resource_claims'].values())
+        values = service.value_statistics()
+        assert values['working_bytes'] == values['resident_bytes'] == 0
+        for field in ('reserved_bytes', 'reserved_objects', 'reserved_accepted_uses'):
+            assert journal.usage()[field] == 0
 
 
 CALLS = []
@@ -141,6 +193,73 @@ def test_custom_acquisition_settings_remain_in_the_work_identity():
             assert first.output().data == b'value-a'
             assert second.output().data == b'value-b'
         assert CALLS == ['value-a', 'value-b']
+
+
+def collection_plan():
+    base = scalar_plan(7, 'member')
+    collection = CollectTask('collection', (ValueRef('member'),), min_items=1)
+    dependant_command = replace(base.tasks[0].command, id='command.fixture.collection_dependant')
+    dependant = CommandTask('dependant', dependant_command,
+                            {'value': ValueRef('collection', 'items', path='0')})
+    return authored_plan(replace(base, tasks=(*base.tasks, collection, dependant),
+                                 outputs={'value': ValueRef('member')}))
+
+
+def assert_collection_failure(handle, service, journal):
+    with handle.result(3) as result:
+        assert result.outcome == 'failed', result.diagnostics
+        assert handle.snapshot()['tasks'] == {
+            'member': 'succeeded', 'collection': 'failed', 'dependant': 'blocked',
+        }
+        facts = journal.read(run_id=handle.run_id)
+        assert [fact.command_id for fact in facts if fact.kind == 'work.started'] == ['command.fixture.adversarial_echo']
+        records = [record for fact in facts if fact.kind == 'acceptance.committed'
+                   for record in journal.acceptance_records(fact)]
+        assert len(records) == 1
+        assert journal.value(records[0]['accepted_use_ref'], max_bytes=1024) == 7
+        assert journal.usage()['work_reservations'] == 0
+        assert service.statistics()['active_physical_work'] == 0
+
+
+def test_collection_outcome_waits_for_required_publication(monkeypatch):
+    entered, release = Event(), Event()
+    with MemoryJournal() as journal, ExecutionService(journal=journal) as service:
+        append = journal.append
+
+        def guarded_append(**record):
+            if record['kind'] == 'collection.completed':
+                entered.set()
+                assert release.wait(5), 'Controlled collection append was not released'
+                raise OSError('fixture refused collection completion')
+            return append(**record)
+
+        monkeypatch.setattr(journal, 'append', guarded_append)
+        handle = service.submit(collection_plan())
+        try:
+            assert entered.wait(3)
+            snapshot = handle.snapshot()
+            assert snapshot['tasks'] == {'member': 'succeeded', 'collection': 'pending', 'dependant': 'pending'}
+            assert snapshot['done'] is False
+        finally:
+            release.set()
+        assert_collection_failure(handle, service, journal)
+        assert not any(fact.kind == 'collection.completed' for fact in journal.read(run_id=handle.run_id))
+
+
+def test_collection_output_pin_failure_preserves_accepted_members(monkeypatch):
+    with MemoryJournal() as journal, ExecutionService(journal=journal) as service:
+        owner = service._coordinator._values
+        pin = owner.pin_graph
+
+        def pin_outputs(value, identity):
+            if identity.startswith('output:') and identity.endswith(':collection'):
+                raise ExecutionFailure('value.retention_capacity_exhausted')
+            return pin(value, identity)
+
+        monkeypatch.setattr(owner, 'pin_graph', pin_outputs)
+        handle = service.submit(collection_plan())
+        assert_collection_failure(handle, service, journal)
+        assert not any(fact.kind == 'collection.completed' for fact in journal.read(run_id=handle.run_id))
 
 
 @pytest.mark.parametrize('kind', ('material_binding', 'acquisition'))

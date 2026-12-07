@@ -10,7 +10,6 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.isolation import measure_size as _size
 from stratbox.core.execution.admission.binding import ExecutionBinding, AdmissionDecision, provider_reference, assess_constraints
 
-from stratbox.core.execution.coordinator.state import _Task
 from stratbox.core.execution.coordinator.synchronization import outside
 
 
@@ -43,14 +42,15 @@ class Admission:
         if self.plan_bytes+size > self.settings.max_admitted_plan_bytes: raise ExecutionFailure("admission.total_plan_bytes")
         self.plan_nodes += nodes; self.plan_bytes += size
         if run is not None:
-            run.admission_nodes += nodes; run.admission_bytes += size
+            run.runtime.admission_nodes += nodes
+            run.runtime.admission_bytes += size
 
     def unreserve(self, nodes, size, run=None):
         self.plan_nodes -= nodes
         self.plan_bytes -= size
         if run is not None:
-            run.admission_nodes -= nodes
-            run.admission_bytes -= size
+            run.runtime.admission_nodes -= nodes
+            run.runtime.admission_bytes -= size
 
 
     @staticmethod
@@ -108,7 +108,7 @@ class Admission:
         lease_id = run.run_id + ':' + task.spec.task_id
         # Retain the identifier even across an ambiguous reservation response;
         # idempotent release can then remove an already durable lease.
-        task.capacity_reserved = True
+        task.runtime.capacity_reserved = True
         settlement = False
         try:
             with outside(self.condition):
@@ -125,7 +125,7 @@ class Admission:
         except BaseException:
             self.release_completion(run, task)
             raise
-        task.settlement_only = settlement
+        task.runtime.settlement_only = settlement
 
 
     def release_completion(self, run, task):
@@ -133,12 +133,12 @@ class Admission:
         if task.capacity_reserved:
             with outside(self.condition):
                 self.journal.release_work(run.run_id + ':' + task.spec.task_id)
-            task.capacity_reserved = False
+            task.runtime.capacity_reserved = False
 
 
     def reserve_plan(self, run):
         """Retain finite control-fact capacity until the terminal run fact."""
-        run.capacity_reserved = True
+        run.runtime.capacity_reserved = True
         try:
             with outside(self.condition):
                 lease_id = 'plan:' + run.run_id
@@ -163,7 +163,7 @@ class Admission:
         if run.capacity_reserved:
             with outside(self.condition):
                 self.journal.release_work('plan:' + run.run_id)
-            run.capacity_reserved = False
+            run.runtime.capacity_reserved = False
 
 
     def reserve_instance(self, run, identity):
@@ -249,7 +249,7 @@ class Admission:
         """Largest finite task claim; the scheduler owns simultaneous demand."""
         claims = {}
         for spec in plan.tasks:
-            for resource, amount in self.scheduler.claims(_Task(spec)).items():
+            for resource, amount in self.scheduler.claims(spec).items():
                 claims[resource] = max(claims.get(resource, 0), amount)
             for nested in (getattr(spec, 'template', None), *getattr(spec, 'alternatives', {}).values()):
                 if nested is not None:
@@ -291,35 +291,40 @@ class Admission:
             previous = run.provider_references.get(role)
             if previous is not None and previous != reference:
                 raise ExecutionFailure('binding.provider_changed')
-            run.provider_references[role] = reference
-            if previous is None:
-                original = run.binding
-                run.binding = self.refine(original, run.provider_references)
-                self.record(run, 'binding.resolved', binding_id=run.binding.binding_id,
-                    parent_binding_id=original.binding_id, provider_role=role,
-                    provider_instance_identity=reference.instance_identity)
+            references = dict(run.provider_references)
+            references[role] = reference
+            previous_run = run.binding
+            run_binding = self.refine(previous_run, references)
+            previous_task = task.binding if task is not None else None
+            task_binding = previous_task
             if task is not None and task.binding is not None:
                 selected = {item.role: item for item in task.binding.providers}
                 selected[role] = reference
-                original = task.binding
-                task.binding = self.refine(original, selected)
-                if task.binding is not original:
-                    self.record(run, 'binding.resolved', task, binding_id=task.binding.binding_id,
-                        parent_binding_id=original.binding_id, provider_role=role,
-                        provider_instance_identity=reference.instance_identity)
+                task_binding = self.refine(previous_task, selected)
+            events = []
+            for owner, binding, parent in ((None, run_binding, previous_run), (task, task_binding, previous_task)):
+                if binding is not parent:
+                    events.append((owner, dict(binding_id=binding.binding_id,
+                        parent_binding_id=parent.binding_id, provider_role=role,
+                        provider_instance_identity=reference.instance_identity)))
+            if previous is None or events:
+                run.refine_binding(run_binding, references,
+                    task_id=task.spec.task_id if task is not None else None, task_binding=task_binding)
+            for owner, metadata in events:
+                self.record(run, 'binding.resolved', owner, **metadata)
             return value
 
 
     def release(self,run):
         self.plan_nodes -= run.admission_nodes; self.plan_bytes -= run.admission_bytes
-        run.admission_nodes = run.admission_bytes = 0
+        run.runtime.admission_nodes = run.runtime.admission_bytes = 0
 
 
     def compact(self,run):
         nodes = min(run.admission_nodes,len(run.tasks)+len(run.scopes)+1)
         size = min(run.admission_bytes,_size((run.tasks,run.scopes,tuple(run.diagnostics))))
         self.plan_nodes -= run.admission_nodes-nodes; self.plan_bytes -= run.admission_bytes-size
-        run.admission_nodes,run.admission_bytes = nodes,size
+        run.runtime.admission_nodes, run.runtime.admission_bytes = nodes, size
 
 
     def resolve_provider(self, role):

@@ -319,16 +319,16 @@ def test_component_links_follow_parent_eviction_and_pinned_capacity(values):
         qualification_reliance=None)
     acceptance.records = AcceptedIndex(max_components=2)
     acceptance.records[old['id']] = old
-    task = SimpleNamespace(output_records={'value': new})
     with pytest.raises(ExecutionFailure, match='value.acceptance_metadata_capacity_exhausted'):
-        acceptance.reserve(task, {'value': (later,)})
+        acceptance.reserve({'value': new})
     assert acceptance.records.component_count == 2
     assert acceptance.records.for_component(values.identity(left))
     pinned.clear()
-    assert acceptance.reserve(task, {'value': (later,)}) == {new['id']}
-    assert acceptance.records.component_count == 0
+    keys, victims = acceptance.reserve({'value': new})
+    assert keys == {new['id']} and victims == (old['id'],)
+    assert acceptance.records.component_count == 2
+    acceptance.apply(SimpleNamespace(output_records={'value': new}, accepted_keys=keys, victims=victims))
     assert not acceptance.records.for_component(values.identity(left))
-    acceptance.records[new['id']] = new
     assert acceptance.records.component_count == 1
     acceptance.records.clear()
     assert acceptance.records.component_count == 0

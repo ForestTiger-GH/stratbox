@@ -30,6 +30,12 @@ def test_context_and_results_expose_only_scoped_runtime_capabilities():
     with ExecutionService() as service:
         handle = service.submit(plan)
         with handle.result(3) as result:
+            snapshot = handle.snapshot()
+            original_snapshot = handle.snapshot()
+            for key in ('tasks', 'scopes', 'resources', 'waiting_tickets'):
+                snapshot[key].clear()
+                snapshot[key]['injected'] = 'client mutation'
+            assert handle.snapshot() == original_snapshot
             context = CAPTURED.pop()
             assert result.output() == 7
             for obj in (context, handle, result):
