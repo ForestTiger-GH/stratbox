@@ -1,4 +1,5 @@
 """Structural selection preserves declared data occurrences and member paths."""
+from enum import Enum
 from types import SimpleNamespace
 
 import pytest
@@ -133,18 +134,28 @@ def test_acquisition_dispatch_forwards_the_exact_accepted_request_expression():
             assert journal.usage()['edges'] == 1
 
 
-def test_material_dispatch_binds_forwarded_data_without_promoting_selector_authority():
+class FixtureFormat(str, Enum):
+    CSV = 'csv'
+    __str__ = str.__str__
+
+
+@pytest.mark.parametrize('format_name', ('csv', FixtureFormat.CSV), ids=('text', 'text-enum'))
+def test_material_dispatch_binds_forwarded_data_without_promoting_selector_authority(format_name):
     material = Material(b'a,b\n1,2\n')
     tasks = (CommandTask('material', command(), {'value': material}),
         CommandTask('decoy', command(), {'value': material}),
-        CommandTask('inspection', command(), {'value': MaterialInspection(material.identity, 'csv')}))
+        CommandTask('inspection', command(), {'value': MaterialInspection(material.identity, format_name)}))
     dispatch = DispatchTask('dispatch', ValueRef('inspection'), {'csv': template('echo')},
         input_name='item', output_port='value', forwarded=ValueRef('material'),
         deps=('material', 'decoy', 'inspection'))
     with StateEvidenceStore.memory() as journal, ExecutionService(store=journal) as service:
-        with service.run(plan((*tasks, dispatch), ValueRef('dispatch', 'value'))) as result:
+        handle = service.submit(plan((*tasks, dispatch), ValueRef('dispatch', 'value')))
+        with handle.result(3) as result:
             assert result.outcome == 'succeeded', result.diagnostics
             assert result.output('value').data == material.data
+            workload = handle.workload_snapshot()
+            assert workload.expansion.registered_dispatch_branches == 1
+            assert workload.workload.outcomes.succeeded == workload.workload.total_commands == 4
             accepted = records(journal)
             assert_binding(journal, accepted['dispatch/csv/step'], accepted['material'])
             assert accepted['inspection']['accepted_use_ref'] not in accepted['dispatch/csv/step']['dependency_uses']

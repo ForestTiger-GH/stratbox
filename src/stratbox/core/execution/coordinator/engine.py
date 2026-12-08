@@ -19,6 +19,7 @@ from stratbox.core.limits import BudgetMeter
 from stratbox.shared.data.materials.carriers import staged_references
 
 from stratbox.core.execution.state.run import RunState
+from stratbox.core.execution.state.snapshots import WorkloadSnapshot
 from stratbox.core.execution.state.transitions import StateProtocolError, is_active, is_terminal, is_usable_completion
 from stratbox.core.execution.values.generations import _WorkGeneration
 from stratbox.core.execution.acceptance.validation import validate as _validate
@@ -416,6 +417,10 @@ class Coordinator:
 
     def status(self, run_id):
         return self._run_snapshot(self._lookup(run_id))
+
+    @synchronized
+    def workload_snapshot(self, run_id: str) -> WorkloadSnapshot:
+        return self._runs[run_id].workload_snapshot()
 
 
     def cancel(self, run_id, scope_id=None):
@@ -1333,8 +1338,12 @@ class Coordinator:
             run.diagnostics, location, contract, publish)
 
     def _handle(self, run):
-        return RunHandle(run.run_id, run.future,
-            cancel=lambda scope_id: self._cancel_run(run, scope_id), snapshot=lambda: self._run_snapshot(run))
+        return RunHandle(
+            run.run_id, run.future,
+            cancel=lambda scope_id: self._cancel_run(run, scope_id),
+            snapshot=lambda: self._run_snapshot(run),
+            workload_snapshot=lambda: self._run_workload_snapshot(run),
+        )
 
     @synchronized
     def _cancel_run(self, run, scope_id):
@@ -1346,6 +1355,10 @@ class Coordinator:
     @synchronized
     def _run_snapshot(self, run):
         return run.snapshot().as_dict()
+
+    @synchronized
+    def _run_workload_snapshot(self, run: RunState) -> WorkloadSnapshot:
+        return run.workload_snapshot()
 
     def _result_effects(self, run):
         effects, unresolved = {}, []

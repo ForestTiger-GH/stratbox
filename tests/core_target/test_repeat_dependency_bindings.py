@@ -1,9 +1,14 @@
 """Repeated state keeps its exact preceding accepted occurrence."""
+from dataclasses import replace
+
 import pytest
 
 from plan_helpers import authored_plan
 from stratbox.actions.model import MethodRef, PortContract, ReuseContract, SemanticPredicate
-from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, RepeatTask, TemplateInput, ValueRef
+from stratbox.actions.model.graph import Condition
+from stratbox.actions.plan.models import (
+    BoundCommand, CommandTask, PreparedPlan, PreparedScope, RepeatTask, TemplateInput, ValueRef,
+)
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.observability.projections.source_state import SourceStateIndex
@@ -100,6 +105,36 @@ def test_repeat_reserves_its_next_direct_edge_before_executing_another_pass():
             assert_direct_chain(journal, records)
             assert journal.usage()['edges'] == 2
             assert journal.usage()['work_reservations'] == 0
+
+
+def test_repeat_keeps_established_convergence_after_scope_diagnostic_append_fails(monkeypatch):
+    loop = repeated(passes=3)
+    step = loop.template.tasks[0]
+    optional = replace(step, task_id='optional', required=False, condition=Condition(False))
+    scope = PreparedScope('checks', 'checks', 'operation', None, {}, {}, required_checks=('optional',))
+    template = authored_plan(replace(loop.template, tasks=(step, optional), scopes=(scope,)))
+    loop = replace(loop, template=template, stop=SemanticPredicate('', 'minimum', 1))
+
+    with StateEvidenceStore.memory() as journal, ExecutionService(store=journal) as service:
+        append = journal._backend.append
+
+        def append_fact(**record):
+            if record['kind'] == 'diagnostic.emitted' and record['scope_id'] == 'repeat/pass1/checks':
+                raise OSError('fixture refused the repeat scope diagnostic')
+            return append(**record)
+
+        monkeypatch.setattr(journal._backend, 'append', append_fact)
+        handle = service.submit(plan((loop,), {'state': ValueRef('repeat', 'state')}))
+        with handle.result(5) as result:
+            assert result.outcome == 'failed'
+            assert 'journal.publication_failed' in result.diagnostic_codes
+            assert service.state == 'running'
+            snapshot = handle.workload_snapshot()
+            assert snapshot.finalization_status == 'finished'
+            assert snapshot.workload.total_status == 'exact'
+            assert snapshot.workload.total_commands == snapshot.workload.registered_commands == 2
+            assert snapshot.expansion.registered_repeat_passes == 1
+            assert snapshot.expansion.closed_unresolved_structures == 0
 
 
 def test_repeat_chosen_seed_excludes_equal_decoy_and_protects_dependencies_after_reopen(tmp_path):

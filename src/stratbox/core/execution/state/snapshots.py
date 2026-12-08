@@ -2,7 +2,63 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from typing import Literal
+
+
+@dataclass(frozen=True, slots=True)
+class CommandOutcomes:
+    succeeded: int
+    partial: int
+    failed: int
+    skipped: int
+    blocked: int
+    cancelled: int
+    unknown: int
+
+
+@dataclass(frozen=True, slots=True)
+class CommandWorkload:
+    registered_commands: int
+    known_unregistered_commands: int
+    closed_unregistered_commands: int
+    known_commands: int
+    total_status: Literal['open', 'incomplete', 'exact']
+    total_commands: int | None
+    pending: int
+    active: int
+    settled: int
+    outcomes: CommandOutcomes
+
+
+@dataclass(frozen=True, slots=True)
+class ExpansionWorkload:
+    open_structures: int
+    unresolved_structures: int
+    closed_unresolved_structures: int
+    known_map_members: int
+    registered_map_members: int
+    closed_unregistered_map_members: int
+    registered_repeat_passes: int
+    registered_dispatch_branches: int
+
+
+@dataclass(frozen=True, slots=True)
+class WorkloadSnapshot:
+    """Quantities for one run revision, detached from the execution graph."""
+
+    run_id: str
+    revision: int
+    phase: str
+    run_outcome: str | None
+    cancel_requested: bool
+    finalization_status: Literal['pending', 'in_progress', 'finished']
+    workload: CommandWorkload
+    expansion: ExpansionWorkload
+
+    def as_dict(self) -> dict:
+        """Return a fresh serialization view of all fields."""
+        return asdict(self)
 
 
 @dataclass(frozen=True, slots=True)

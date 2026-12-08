@@ -201,6 +201,9 @@ def test_two_shared_tasks_in_one_run_charge_two_logical_stage_outputs():
         try:
             assert ENTERED.wait(3)
             wait_for_shared(handle, "right")
+            workload = handle.workload_snapshot().workload
+            assert workload.active == workload.registered_commands == 2
+            assert workload.settled == 0
         finally:
             RELEASE.set()
         with handle.result(3) as result:
@@ -209,6 +212,8 @@ def test_two_shared_tasks_in_one_run_charge_two_logical_stage_outputs():
             assert result.resources["output_bytes"] >= 2 * PAYLOAD_SIZE
             assert result.resources["temporary_bytes"] == PAYLOAD_SIZE
             assert CALLS == ["stage"]
+            workload = handle.workload_snapshot().workload
+            assert workload.outcomes.succeeded == workload.settled == 2
             assert service.staging.status()["objects"] == 1
         assert service.staging.status()["objects"] == 0
 

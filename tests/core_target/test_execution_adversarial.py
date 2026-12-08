@@ -74,7 +74,14 @@ def test_result_close_during_another_runs_settlement_does_not_invalidate_iterati
         current = service.submit(scalar_plan(2, 'current'))
         try:
             assert journal._backend.entered.wait(3)
+            retained_counts = service.workload_snapshot(retained.run_id)
+            current_counts = service.workload_snapshot(current.run_id)
+            assert retained_counts.run_id != current_counts.run_id
+            assert retained_counts.phase == 'finished' and current_counts.phase == 'active'
             retained.close()
+            with pytest.raises(KeyError):
+                service.workload_snapshot(retained.run_id)
+            assert current.workload_snapshot() == current_counts
         finally:
             journal._backend.release.set()
         with current.result(3) as result:
@@ -91,6 +98,12 @@ def test_terminal_fact_reservation_refuses_a_cancellation_it_cannot_apply():
             during_publication = handle.snapshot()
             assert during_publication['tasks'] == {'work': 'succeeded'}
             assert not during_publication['done'] and not handle.done()
+            during_workload = handle.workload_snapshot()
+            assert during_workload == service.workload_snapshot(handle.run_id)
+            assert during_workload.phase == 'finishing' and during_workload.finalization_status == 'in_progress'
+            assert during_workload.run_outcome is None
+            assert during_workload.workload.settled == during_workload.workload.registered_commands == 1
+            assert during_workload.workload.pending == during_workload.workload.active == 0
             accepted, = (fact for fact in journal.journal.read(run_id=handle.run_id)
                 if fact.kind == 'acceptance.committed')
             member, = journal.evidence.acceptance_records(accepted)
@@ -103,12 +116,22 @@ def test_terminal_fact_reservation_refuses_a_cancellation_it_cannot_apply():
             assert result.outcome == 'succeeded' and result.output() == 3
             finished = handle.snapshot()
             assert finished['done'] and service.status(result.run_id) == finished
+            finished_workload = handle.workload_snapshot()
+            assert finished_workload == service.workload_snapshot(result.run_id)
+            assert finished_workload.phase == 'finished' and finished_workload.finalization_status == 'finished'
+            assert finished_workload.run_outcome == result.outcome
+            assert finished_workload.revision > during_workload.revision
+            assert finished_workload.workload == during_workload.workload
             terminal = [fact for fact in journal.journal.read(run_id=result.run_id) if fact.kind == 'run.finished']
             assert len(terminal) == 1 and terminal[0].data['outcome'] == result.outcome
         assert handle.snapshot() == finished
+        assert handle.workload_snapshot() == finished_workload
+        assert during_workload.phase == 'finishing'
         assert not during_publication['done']
         with pytest.raises(KeyError):
             service.status(handle.run_id)
+        with pytest.raises(KeyError):
+            service.workload_snapshot(handle.run_id)
 
 
 @pytest.mark.parametrize(('scope_id', 'run_outcome'), ((None, 'cancelled'), ('leaf', 'failed')))

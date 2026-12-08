@@ -44,11 +44,17 @@ def test_direct_command_and_operation_have_equal_values_and_separate_scopes():
                 assert snapshot['done'] and snapshot['action_id']==action_id
                 assert snapshot['tasks'] and set(snapshot['tasks'].values())=={'succeeded'}
                 assert box.session.status(result.run_id)==snapshot
+                workload = handle.workload_snapshot()
+                assert box.session.workload_snapshot(result.run_id) == workload
+                assert workload.workload.outcomes.succeeded == workload.workload.total_commands == 1
                 if handle is composed:
                     assert result.scopes and snapshot['scopes']
             assert handle.snapshot()==snapshot
+            assert handle.workload_snapshot() == workload
             with pytest.raises(KeyError):
                 box.session.status(handle.run_id)
+            with pytest.raises(KeyError):
+                box.session.workload_snapshot(handle.run_id)
 
 
 def test_temporary_root_definition_uses_prepared_plan_and_same_service():

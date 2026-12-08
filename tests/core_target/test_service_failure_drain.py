@@ -322,6 +322,10 @@ def test_terminal_cleanup_preserves_acceptance_truth(lost_response, cleanup_erro
                 assert 'acceptance.commit_unknown' in result.diagnostic_codes
             task_outcome = 'unknown' if lost_response else 'succeeded'
             assert handle.snapshot()['tasks'] == {'work': task_outcome}
+            counts = handle.workload_snapshot()
+            assert counts.phase == 'finished' and counts.run_outcome == result.outcome
+            assert counts.workload.settled == counts.workload.registered_commands == 1
+            assert getattr(counts.workload.outcomes, task_outcome) == 1
             assert journal._backend.release_failed == cleanup_error
             facts = journal.journal.read(run_id=handle.run_id)
             group, = (fact for fact in facts if fact.kind == 'acceptance.committed')
@@ -440,6 +444,8 @@ def test_emergency_drain_settles_input_preparation_when_required_publication_is_
     try:
         preparing = service.submit(one('preparing'))
         assert PROBE.entered.wait(1)
+        before = preparing.workload_snapshot()
+        assert before.workload.active == 1 and before.workload.settled == 0
         failing = service.submit(one('coordinator-fault'))
         with failing.result(2) as result:
             assert result.outcome == 'failed'
@@ -450,6 +456,10 @@ def test_emergency_drain_settles_input_preparation_when_required_publication_is_
             assert 'execution.coordinator_failed' in result.diagnostic_codes
             assert any(item.location.stage == 'drain' for item in result.diagnostics)
             assert not result.effects and not result.outputs
+            counts = preparing.workload_snapshot()
+            assert counts.phase == 'finished' and counts.run_outcome == 'failed'
+            assert counts.workload.active == 0
+            assert counts.workload.outcomes.failed == counts.workload.settled == counts.workload.registered_commands == 1
         assert service.wait_closed(1) and service.state == 'failed'
         assert all(amount == 0 for amount in service._coordinator.scheduler.used.values())
         assert not PROBE.calls

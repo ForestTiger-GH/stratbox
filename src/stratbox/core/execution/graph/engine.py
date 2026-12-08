@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
-from stratbox.actions.plan.models import ValueRef
+from stratbox.actions.plan.models import PreparedPlan, ValueRef
 from stratbox.actions.plan.validation import output_names, validate_plan
 from stratbox.shared.errors import DiagnosticLocation
 from stratbox.shared.errors.failures import ExecutionFailure
@@ -18,6 +18,7 @@ from stratbox.core.execution.graph.expressions import resolve, condition_matches
 from stratbox.core.execution.graph.members import dependency_members, outcome as member_outcome, referenced_tasks
 from stratbox.core.execution.state.task import TaskDescriptor
 from stratbox.core.execution.state.transitions import is_active, is_terminal, is_usable_completion
+from stratbox.core.execution.state.workload import EXPANSION_KINDS, ExpansionStep, TemplateShape
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,17 @@ class PreparedExpansion:
     footprint: object
     binding: object
     registry_size: tuple[int, int]
+
+
+def _template_shape(template: PreparedPlan) -> TemplateShape:
+    commands = 0
+    has_dynamic_children = False
+    for child in template.tasks:
+        if child.kind == 'command':
+            commands += 1
+        elif child.kind in EXPANSION_KINDS:
+            has_dynamic_children = True
+    return commands, has_dynamic_children
 
 
 class GraphEngine:
@@ -300,7 +312,7 @@ class GraphEngine:
             raise ExecutionFailure('binding.provider_changed')
         return references
 
-    def instantiate(self, run, template, bindings, prefix, parent, step, update):
+    def instantiate(self, run, template, bindings, prefix, parent, step: ExpansionStep, update):
         """Admit and apply the slice and parent cursor under one graph write."""
         parent_id, stage, expansion = parent.spec.task_id, parent.state, parent.expansion
         self._check_expansion(run, parent, stage, expansion)
@@ -523,6 +535,8 @@ class GraphEngine:
             if len(items) > spec.max_items:
                 raise ExecutionFailure('map.item_limit')
             self._pin_value(run, task, items)
+            run.declare_map_membership(
+                spec.task_id, count=len(items), template_shape=_template_shape(spec.template))
             state = {'items': items, 'indexed_items': isinstance(resolved_items, (tuple, list)),
                 'next': 0, 'active': {}, 'results': {}, 'bindings': {}, 'statuses': {}, 'outcomes': {}, 'origins': {}}
 
@@ -567,7 +581,7 @@ class GraphEngine:
 
             try:
                 self.instantiate(run, spec.template, {spec.item_input: reference},
-                    f'{spec.task_id}/item{index}/', task, index, update)
+                    f'{spec.task_id}/item{index}/', task, ExpansionStep('map', index), update)
             except ExecutionFailure as error:
                 if error.outcome != 'cancelled':
                     raise
@@ -625,10 +639,11 @@ class GraphEngine:
             template = spec.alternatives.get(key)
             if template is None:
                 raise ExecutionFailure(selection.missing_code, context={'subject': key})
+            run.declare_dispatch_branch(spec.task_id, key=key, template_shape=_template_shape(template))
             prefix = f'{spec.task_id}/{key}/'
             # The branch uses the exact input occurrence after selection.
             reference = spec.selector if spec.selector_kind == 'acquisition_kind' else spec.forwarded
-            self.instantiate(run, template, {spec.input_name: reference}, prefix, task, key,
+            self.instantiate(run, template, {spec.input_name: reference}, prefix, task, ExpansionStep('dispatch', key),
                 lambda member: {'active': member, 'prefix': prefix})
         if run.journal_failed or is_terminal(task.state):
             return None
@@ -688,6 +703,7 @@ class GraphEngine:
             if self._cancelled(run, task):
                 return StructureResult('cancelled', fact=('iteration.assessed', assessed))
             if converged:
+                run.exhaust_repeat(spec.task_id)
                 return StructureResult('succeeded', {'state': value}, output_bindings={'state': reference},
                     origins=self._origins(uses), fact=('iteration.assessed', assessed))
             if self.record(run, 'iteration.assessed', **assessed) is None:
@@ -701,8 +717,10 @@ class GraphEngine:
                 findings = self.findings(run, (finding,), task)
                 return StructureResult('cancelled' if self._cancelled(run, task) else 'failed', findings=findings)
         next_pass = state['pass'] + 1
+        shape = _template_shape(spec.template) if next_pass == 1 else None
+        run.declare_repeat_pass(spec.task_id, pass_number=next_pass, template_shape=shape)
         self.instantiate(run, spec.template, {spec.state_input: reference},
-            f'{spec.task_id}/pass{next_pass}/', task, next_pass,
+            f'{spec.task_id}/pass{next_pass}/', task, ExpansionStep('repeat', next_pass),
             lambda member: {'reference': reference, 'pass': next_pass, 'active': member})
         return None
 

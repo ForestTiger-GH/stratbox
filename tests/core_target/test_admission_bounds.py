@@ -221,12 +221,18 @@ def test_dynamic_slice_cancellation_has_one_registration_boundary(monkeypatch, k
         monkeypatch.setattr(journal._backend, 'reserve_work', reserve_instance)
         handle = service.submit(prepared)
         visible_children = children if point == 'append' else ()
+        registered = len(visible_children)
+        known = 4 if kind == 'map' else 2
         try:
             assert entered.wait(3)
             snapshot = handle.snapshot()
             assert tuple(snapshot['tasks']) == (kind, *visible_children)
             assert snapshot['tasks'][kind] == ('expanding' if point == 'append' else 'pending')
             assert all(snapshot['tasks'][child] == 'pending' for child in visible_children)
+            workload = service.workload_snapshot(handle.run_id).workload
+            assert workload.known_commands == known
+            assert workload.pending == workload.registered_commands == registered
+            assert workload.known_unregistered_commands == known - registered
             assert handle.cancel(scope_id)
         finally:
             release.set()
@@ -235,6 +241,14 @@ def test_dynamic_slice_cancellation_has_one_registration_boundary(monkeypatch, k
             terminal = handle.snapshot()['tasks']
             assert tuple(terminal) == (kind, *visible_children)
             assert set(terminal.values()) == {'cancelled'}
+            counts = handle.workload_snapshot()
+            assert counts.cancel_requested is (scope_id is None)
+            assert counts.workload.registered_commands == counts.workload.outcomes.cancelled == registered
+            assert counts.workload.known_commands == known
+            assert counts.workload.known_unregistered_commands == counts.expansion.open_structures == 0
+            assert counts.workload.closed_unregistered_commands == known - registered
+            assert counts.workload.total_status == ('incomplete' if kind == 'repeat' else 'exact')
+            assert counts.expansion.closed_unresolved_structures == (kind == 'repeat')
             facts = journal.journal.read(run_id=handle.run_id)
             assert sum(fact.kind == 'instance.admitted' for fact in facts) == (point == 'append')
             assert not any(fact.kind in {'work.started', 'acceptance.committed'} for fact in facts)
@@ -301,6 +315,13 @@ def test_failed_instance_publication_preserves_slice_but_blocks_its_children(mon
             assert result.outcome == 'failed'
             assert 'journal.publication_failed' in result.diagnostic_codes
             assert handle.snapshot()['tasks'] == dict.fromkeys(('map', *children), 'blocked')
+            counts = handle.workload_snapshot()
+            assert counts.phase == 'finished' and counts.run_outcome == 'failed'
+            assert counts.workload.outcomes.blocked == counts.workload.registered_commands == len(children)
+            assert counts.workload.total_commands == 4
+            assert counts.workload.closed_unregistered_commands == 2
+            assert counts.expansion.known_map_members == 2
+            assert counts.expansion.registered_map_members == counts.expansion.closed_unregistered_map_members == 1
             facts = journal.journal.read(run_id=handle.run_id)
             assert not any(fact.kind in {'instance.admitted', 'work.started'} for fact in facts)
             assert journal.usage()['work_reservations'] == 0

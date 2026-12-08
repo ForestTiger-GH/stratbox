@@ -6,6 +6,8 @@ condition. [Execution State](state/) validates and records run and task
 transitions, graph registration and coherent status snapshots under that
 condition. `TaskState` owns the current operation reference and outcome.
 `TaskRuntime` holds working inputs, expansion data and resource references.
+`RunState` also maintains logical workload counts available through
+`RunHandle.workload_snapshot()` and `ExecutionService.workload_snapshot(run_id)`.
 [Admission](admission/), [graph](graph/), [values](values/),
 [runner](runner/) and [acceptance](acceptance/) own their respective decisions
 and resources.

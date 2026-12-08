@@ -85,9 +85,40 @@ snapshots unaffected.
 `done` becomes true when the result is available, after finalization. While
 the run is finishing, all registered tasks may be terminal, `handle.cancel()`
 returns false and `done` stays false. After `RunResult.close()`, the handle
-still returns the compact final snapshot and service status lookup by run ID
+still returns its final status dictionary and service status lookup by run ID
 raises `KeyError`. Result closure releases output values, and reading one then
 raises `value.result_closed`.
+
+`RunHandle.workload_snapshot()` reads a fixed-size, immutable snapshot of the
+run's logical command workload. It groups registered commands into `pending`,
+`active` and `settled`, with a count for each terminal outcome. Each logical
+command has its own count even when it shares physical work with another
+command. Structural nodes account for map members, selected dispatch branches
+and repeat passes separately.
+
+`workload.known_commands` includes registered commands and known positions
+that are waiting for registration or closed without registration. Closed
+unregistered positions have no command outcome. `workload.total_status` is
+`open` while more of the volume can be determined, `incomplete` when expansion
+ends with an unresolved portion, and `exact` when the entire volume is known.
+Only `exact` supplies `workload.total_commands`. A run can reach an exact total
+before it settles, and a cancelled run can retain its exact total.
+
+```python
+handle = box.submit(plan)
+live = handle.workload_snapshot()
+
+with handle.result() as result:
+    finished = box.session.workload_snapshot(result.run_id)
+    assert finished.finalization_status == "finished"
+
+assert handle.workload_snapshot() == finished
+```
+
+Use `as_dict()` for a detached serialization view. A snapshot can report
+`finalization_status="in_progress"` after all commands settle. After result
+closure the handle still reads the final workload, and lookup by run ID raises
+`KeyError`. The workload snapshot belongs to the process executing the run.
 
 Detached diagnostics, accepted-use references and observed effect receipts
 remain readable on a closed result. Confirmed effects have a separate

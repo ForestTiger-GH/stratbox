@@ -5,5 +5,9 @@ from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.results import RunResult, RunHandle
 from stratbox.core.execution.context import CommandContext
 from stratbox.core.execution.contracts import ExecutionSettings, CommandCompletion
+from stratbox.core.execution.state.snapshots import WorkloadSnapshot
 
-__all__ = ("Diagnostic", "OperationFailure", "ExecutionService", "ExecutionSettings", "RunResult", "RunHandle", "CommandContext", "CommandCompletion")
+__all__ = (
+    "Diagnostic", "OperationFailure", "ExecutionService", "ExecutionSettings",
+    "RunResult", "RunHandle", "WorkloadSnapshot", "CommandContext", "CommandCompletion",
+)

@@ -6,13 +6,22 @@ from concurrent.futures import Future
 from dataclasses import dataclass, field
 from threading import Event
 from types import MappingProxyType
-from typing import Callable
+from typing import Callable, Literal
 
 from stratbox.shared.errors.failures import DiagnosticReference, ExecutionFailure
 
-from .snapshots import RunStateSnapshot
+from .snapshots import RunStateSnapshot, WorkloadSnapshot
 from .task import AcceptanceCommit, TaskOperation, TaskState, WorkStart
 from .transitions import RESULT_OUTCOMES, RunPhase, TaskStage, is_active, is_terminal, require, validate_finish
+from .workload import EXPANSION_KINDS, ExpansionStep, TemplateShape, _WorkloadIndex
+
+
+_FINALIZATION_STATUS: dict[str, Literal['pending', 'in_progress', 'finished']] = {
+    RunPhase.ADMITTED.value: 'pending',
+    RunPhase.ACTIVE.value: 'pending',
+    RunPhase.FINISHING.value: 'in_progress',
+    RunPhase.FINISHED.value: 'finished',
+}
 
 
 @dataclass(slots=True)
@@ -65,6 +74,7 @@ class RunState:
         '_scope_failure_refs_view', '_failure_refs', '_accepted_scopes', '_expansion_steps',
         '_cancel_event', '_cancel_signal', '_binding', '_provider_references',
         '_provider_references_view', '_started_work', '_journal_failed', '_acceptance_unknown',
+        '_workload',
     )
 
     def __init__(self, run_id, plan, *, deadline=None, binding=None, provider_references=None,
@@ -96,6 +106,7 @@ class RunState:
         self._provider_references = dict(provider_references or ())
         self._provider_references_view = MappingProxyType(self._provider_references)
         self._started_work = self._journal_failed = self._acceptance_unknown = False
+        self._workload = _WorkloadIndex()
 
     def __getattr__(self, name):
         if name in RunRuntime.__dataclass_fields__:
@@ -202,6 +213,11 @@ class RunState:
         require(task is not None, f'Task {task_id!r} is not registered')
         return task
 
+    def _set_task_stage(self, task, stage):
+        if task.descriptor.kind == 'command':
+            self._workload.change_command_stage(task.state, stage)
+        task._state = stage
+
     def _new_tasks(self, specs, binding, parent_task_id=None, *, origins=None):
         pending = {}
         origins = {} if origins is None else dict(origins)
@@ -226,42 +242,81 @@ class RunState:
         plan = self._runtime.plan
         tasks = self._new_tasks(plan.tasks if specs is None else specs, self._binding, origins=origins)
         contracts = self._new_scope_contracts(getattr(plan, 'scopes', ()))
+        workload = self._workload.prepare_registration(tasks.values())
         self._root_ids = tuple(tasks)
         self._tasks.update(tasks)
         self._diagnostic_contracts.update(contracts)
+        self._workload.apply_registration(workload)
         self._registered = True
         self._changed()
 
-    def register_expansion(self, parent_task_id, step, specs, scopes, *, binding,
+    def register_expansion(self, parent_task_id, step: ExpansionStep, specs, scopes, *, binding,
                            expansion, run_binding=None, provider_references=None, origins=None):
         task = self._expanding_task(parent_task_id)
         require(self.requests_execution(parent_task_id) and not self._journal_failed,
                 'Expansion has no eligible demand')
+        require(isinstance(step, ExpansionStep) and step.kind == task.descriptor.kind, 'Invalid expansion step')
+        valid_key = isinstance(step.key, str) if step.kind == 'dispatch' else type(step.key) is int
+        require(valid_key, 'Invalid expansion step key')
         steps = self._expansion_steps.get(parent_task_id, frozenset())
-        require(step not in steps, f'Expansion step {step!r} was already registered')
+        require(step.key not in steps, f'Expansion step {step.key!r} was already registered')
         scopes = tuple(scopes)
         tasks = self._new_tasks(specs, binding, parent_task_id, origins=origins)
         contracts = self._new_scope_contracts(scopes)
         selected = dict(provider_references) if provider_references is not None else None
         self._check_provider_references(selected)
+        workload = self._workload.prepare_registration(tasks.values())
+        updated_workload = self._workload.prepare_step(parent_task_id, step, workload)
 
         self._tasks.update(tasks)
         self._extra_scopes.extend(scopes)
         self._diagnostic_contracts.update(contracts)
-        self._expansion_steps.setdefault(parent_task_id, set()).add(step)
+        self._expansion_steps.setdefault(parent_task_id, set()).add(step.key)
         self._binding = run_binding if run_binding is not None else self._binding
         if selected is not None:
             self._provider_references.update(selected)
         task.runtime.expansion = expansion
-        task._state = TaskStage.EXPANDING.value
+        self._set_task_stage(task, TaskStage.EXPANDING.value)
+        self._workload.apply_step(parent_task_id, updated_workload)
+        self._workload.apply_registration(workload)
         self._changed()
 
     def _expanding_task(self, task_id):
         task = self._task(task_id)
-        require(self.phase == RunPhase.ACTIVE.value and task.descriptor.kind in {'map', 'repeat', 'dispatch'}
+        require(self.phase == RunPhase.ACTIVE.value and task.descriptor.kind in EXPANSION_KINDS
                 and task.state in {'pending', 'expanding'} and task._structural_completion is None,
                 'Task cannot expand in its current stage')
         return task
+
+    def _declaring_structure(self, task_id, kind, *, allow_cancelled=False):
+        task = self._expanding_task(task_id)
+        require(task.descriptor.kind == kind and (allow_cancelled or self.requests_execution(task_id)),
+                'Task cannot declare this expansion workload')
+        return task
+
+    def declare_map_membership(self, task_id: str, *, count: int, template_shape: TemplateShape):
+        task = self._declaring_structure(task_id, 'map', allow_cancelled=True)
+        require(type(count) is int and 0 <= count <= task.spec.max_items, 'Invalid map membership size')
+        if self._workload.declare_map(task_id, count, template_shape):
+            self._changed()
+
+    def declare_dispatch_branch(self, task_id: str, *, key: str, template_shape: TemplateShape):
+        task = self._declaring_structure(task_id, 'dispatch')
+        require(isinstance(key, str) and key in task.spec.alternatives, 'Invalid dispatch branch')
+        if self._workload.declare_dispatch(task_id, key, template_shape):
+            self._changed()
+
+    def declare_repeat_pass(self, task_id: str, *, pass_number: int, template_shape: TemplateShape | None = None):
+        task = self._declaring_structure(task_id, 'repeat')
+        maximum = task.spec.max_passes
+        require(type(pass_number) is int and 1 <= pass_number <= maximum, 'Invalid repeat pass number')
+        if self._workload.declare_pass(task_id, pass_number, template_shape, last=pass_number == maximum):
+            self._changed()
+
+    def exhaust_repeat(self, task_id: str):
+        self._declaring_structure(task_id, 'repeat')
+        if self._workload.exhaust_repeat(task_id):
+            self._changed()
 
     def start_run(self):
         require(self._registered and self.phase == RunPhase.ADMITTED.value, 'Run is not admitted')
@@ -414,7 +469,7 @@ class RunState:
         require(not task.inputs_prepared and isinstance(future, Future) and task.claims.get('worker', 0) > 0,
                 'Input preparation requires a new worker handoff')
         task._future = future
-        task._state = TaskStage.PREPARING_INPUTS.value
+        self._set_task_stage(task, TaskStage.PREPARING_INPUTS.value)
         task._wait_ticket = None
         self._changed()
 
@@ -431,7 +486,7 @@ class RunState:
         working.restored_input_pins = pins
         task._future = None
         task._inputs_prepared = True
-        task._state = TaskStage.PENDING.value
+        self._set_task_stage(task, TaskStage.PENDING.value)
         self._changed()
         return True
 
@@ -472,15 +527,14 @@ class RunState:
         self._changed()
         return True
 
-    @staticmethod
-    def _attach_physical_work(task, mode, physical_id, generation_id, work_key, future, stage):
+    def _attach_physical_work(self, task, mode, physical_id, generation_id, work_key, future, stage):
         task._future = future
         task._execution_mode = mode
         task._physical_id = physical_id
         task._generation_id = generation_id
         task._work_key = work_key
         task._wait_ticket = None
-        task._state = stage
+        self._set_task_stage(task, stage)
 
     def join_work(self, task_id, physical_id, generation_id, work_key, future):
         task = self._pending_command(task_id, requires_capacity=True)
@@ -512,7 +566,7 @@ class RunState:
                 'Physical work has no observable completion')
         task._physical_outcome = physical_outcome
         task.runtime.physical_completion = completion
-        task._state = TaskStage.AWAITING_ACCEPTANCE.value
+        self._set_task_stage(task, TaskStage.AWAITING_ACCEPTANCE.value)
         self._changed()
         return True
 
@@ -522,7 +576,7 @@ class RunState:
                 and isinstance(future, Future) and task.claims.get('worker', 0) > 0,
                 'Acceptance needs observed physical work and a worker handoff')
         task._future = future
-        task._state = TaskStage.ACCEPTING.value
+        self._set_task_stage(task, TaskStage.ACCEPTING.value)
         self._changed()
 
     def reserve_commit(self, task_id, commit_id):
@@ -533,7 +587,7 @@ class RunState:
         token = AcceptanceCommit(self.run_id, task_id, commit_id)
         task._acceptance_commit = token
         task._acceptance_commit_id = commit_id
-        task._state = TaskStage.COMMITTING.value
+        self._set_task_stage(task, TaskStage.COMMITTING.value)
         self._changed()
         return token
 
@@ -615,7 +669,10 @@ class RunState:
             self._acceptance_unknown = True
         task._acceptance_commit = task._structural_completion = None
         task._terminal_cancel_requested = finish.cancel_requested
-        task._state = finish.outcome
+        if task.descriptor.kind in EXPANSION_KINDS:
+            self._workload.close_structure(task.descriptor.task_id,
+                condition_skipped=finish.reason == 'readiness' and finish.outcome == 'skipped')
+        self._set_task_stage(task, finish.outcome)
         task._wait_ticket = None
 
     def release_task_future(self, task_id):
@@ -651,6 +708,18 @@ class RunState:
                 item if isinstance(item, DiagnosticReference) else DiagnosticReference(item.diagnostic_id, item.code)
                 for item in task._findings
             )
+
+    def workload_snapshot(self) -> WorkloadSnapshot:
+        return WorkloadSnapshot(
+            run_id=self.run_id,
+            revision=self.revision,
+            phase=self.phase,
+            run_outcome=self._outcome,
+            cancel_requested=self.cancel_requested,
+            finalization_status=_FINALIZATION_STATUS[self.phase],
+            workload=self._workload.command_snapshot(),
+            expansion=self._workload.expansion_snapshot(),
+        )
 
     def snapshot(self):
         binding = self._binding

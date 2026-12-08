@@ -3,6 +3,7 @@ from __future__ import annotations
 from contextlib import ExitStack
 from functools import partial
 from stratbox.core.execution.coordinator.engine import Coordinator
+from stratbox.core.execution.state.snapshots import WorkloadSnapshot
 
 
 class ExecutionService:
@@ -162,6 +163,11 @@ class ExecutionService:
         return self.submit(plan, timeout=timeout, expected_catalog=expected_catalog, catalog_snapshot=catalog_snapshot).result()
 
     def status(self, run_id): return self._coordinator.status(run_id)
+
+    def workload_snapshot(self, run_id: str) -> WorkloadSnapshot:
+        """Read the workload of a live or retained run by ID."""
+        return self._coordinator.workload_snapshot(run_id)
+
     def cancel(self, run_id, scope_id=None): return self._coordinator.cancel(run_id, scope_id)
     def result(self, run_id, timeout=None): return self._coordinator.result(run_id, timeout)
     def wait_closed(self, timeout=None): return self._coordinator.wait_closed(timeout)
