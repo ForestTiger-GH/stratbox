@@ -15,7 +15,7 @@ def test_reused_child_survives_previous_owner_release_during_seal(monkeypatch, a
     values.seal(child, 'previous')
     container = {'value': child}
     inspecting, finish = Event(), Event()
-    original = owned.fingerprint
+    original = owned.fingerprint_and_enum_presence
 
     def inspect(value):
         if value is container:
@@ -25,7 +25,7 @@ def test_reused_child_survives_previous_owner_release_during_seal(monkeypatch, a
                 raise RuntimeError('fixture descriptor inspection failed')
         return original(value)
 
-    monkeypatch.setattr(owned, 'fingerprint', inspect)
+    monkeypatch.setattr(owned, 'fingerprint_and_enum_presence', inspect)
     with ThreadPoolExecutor(1) as pool:
         pending = pool.submit(values.seal, container, 'next')
         try:
