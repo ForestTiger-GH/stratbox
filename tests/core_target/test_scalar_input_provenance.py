@@ -44,9 +44,9 @@ def counted_echo(inputs, settings, context):
 
 def work(method, *, source=False, reuse=False):
     return BoundCommand('command.fixture.scalar_provenance.' + method,
-        MethodRef(__name__ + ':' + method), {},
+        MethodRef(__name__ + ':' + method, work_dependencies=() if reuse else None), {},
         {'value': PortContract('value'), **({'source': PortContract('source', IdentifiedMaterial)} if source else {})},
-        {'value': PortContract('value')}, reuse=ReuseContract(shareable=reuse))
+        {'value': PortContract('value')}, reuse=ReuseContract.deterministic_work(completed=True) if reuse else ReuseContract())
 
 
 def source_tasks():

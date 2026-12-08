@@ -10,6 +10,7 @@ from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, Materi
 from stratbox.shared.data.publications import PublicationAsset
 from stratbox.shared.data.configuration import field_value, parameter
 from stratbox.core.materials.access import physical_material as _carrier
+from stratbox.core.materials.acquisition import request_material_defaults
 
 
 def buffered_material(value):
@@ -100,17 +101,27 @@ def apply_logical_output_policy(policy, *, inputs, outputs):
     if policy.kind == "acquisition":
         if not isinstance(original, RequestSpec):
             raise StratboxValueError("material.logical_request_required")
+        request = result.get(policy.request_output)
         for name in policy.output_names:
             value = result.get(name)
             if value is None:
                 continue
             if isinstance(value, Material):
+                metadata = dict(value.metadata)
+                if isinstance(request, RequestSpec):
+                    removed = request.metadata.keys() - original.metadata.keys()
+                    defaults = request_material_defaults(original) if removed & {'url', 'filename'} else {}
+                    for key in removed:
+                        if key in defaults and key in metadata:
+                            metadata[key] = defaults[key]
+                        else:
+                            metadata.pop(key, None)
+                metadata.update(original.metadata)
                 result[name] = replace(value, source_id=original.source_id,
-                    metadata={**dict(value.metadata), **dict(original.metadata)})
+                    metadata=metadata)
             elif not isinstance(value, (StagedMaterialRef, ImmutableMaterialRef)):
                 raise StratboxValueError("material.logical_output_invalid")
         if policy.request_output and policy.request_output in result:
-            request = result[policy.request_output]
             if not isinstance(request, RequestSpec):
                 raise StratboxValueError("material.logical_request_required")
             result[policy.request_output] = replace(request,

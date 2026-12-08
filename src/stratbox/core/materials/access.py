@@ -11,6 +11,16 @@ from stratbox.core.storage.streams import open_provider, scan_identity
 from stratbox.core.materials.references import provider_scope, same_physical_reference
 
 
+def stable_material_charset(charset):
+    """Recognize admitted built-in text codecs without invoking the codec registry."""
+    if charset is None:
+        return True
+    return type(charset) is str and len(charset) <= 32 and charset.lower().replace('_', '-') in {
+        '', 'ascii', 'latin-1', 'latin1', 'iso-8859-1', 'utf-8', 'utf8', 'utf-8-sig',
+        'utf-16', 'utf-16-be', 'utf-16-le', 'utf-32', 'utf-32-be', 'utf-32-le',
+    }
+
+
 def physical_material(value):
     from stratbox.shared.data.materials.attribution import resolve_material_semantics
     return resolve_material_semantics(value).carrier

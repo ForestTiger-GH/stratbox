@@ -1,5 +1,5 @@
 """command.dbf.decode: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import ReuseContract, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.dbf import DbfEvidence
@@ -14,6 +14,7 @@ DEFINITION = C(
     resource='parse',
     optional_providers=('filestore',),
     handler='stratbox.core.commands.decoding:dbf_decode',
+    reuse=ReuseContract(),  # Encoding overrides read the material's source and member metadata.
     summary='Decode DBF records according to an explicit preservation policy.',
     description='Decode DBF records according to an explicit preservation policy.',
     parameters=parameter_contracts(

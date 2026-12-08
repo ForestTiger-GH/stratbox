@@ -24,7 +24,7 @@ NO_REUSE=ReuseContract(shareable=False,completed=False)
 
 
 def command(name, inputs=None, outputs=None, *, reuse=NO_REUSE, acceptance=None):
-    return BoundCommand('command.test.'+name,MethodRef(__name__+':'+name),None,
+    return BoundCommand('command.test.'+name,MethodRef(__name__+':'+name, work_dependencies=() if reuse.inflight_eligible else None),None,
         inputs or {},outputs or {'value':PortContract('value')},resources={'cpu':1},reuse=reuse,
         acceptance=acceptance or AcceptanceContract())
 
@@ -140,7 +140,7 @@ def test_each_public_read_is_isolated_from_another_reader_of_accepted_frame():
 
 
 def test_shared_completed_work_gives_independent_native_results():
-    work=command('native_frame',outputs={'value':PortContract('frame',pd.DataFrame)},reuse=ReuseContract())
+    work=command('native_frame',outputs={'value':PortContract('frame',pd.DataFrame)},reuse=ReuseContract.deterministic_work(completed=True))
     with ExecutionService() as service:
         left=service.run(plan((CommandTask('frame',work,{}),)))
         right=service.run(plan((CommandTask('frame',work,{}),)))

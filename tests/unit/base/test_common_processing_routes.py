@@ -1,7 +1,8 @@
 """Physical fidelity, independent retention and bounded cross-domain processing."""
 from dataclasses import replace
 from datetime import date
-from decimal import Decimal,localcontext
+from decimal import Decimal, FloatOperation, Inexact, ROUND_DOWN, ROUND_UP, localcontext
+from enum import Enum
 from io import BytesIO
 import json
 import pytest
@@ -12,6 +13,7 @@ from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.calculations import FormulaSpec
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.codecs.canonical import canonical_tree
@@ -140,6 +142,94 @@ def test_calculation_exactness_duplicate_detection_and_semantic_perimeter_barrie
     assert {row["kind"] for row in result}=={"added","removed"} and all(row["delta"] is None for row in result)
     with pytest.raises(ExecutionFailure,match="duplicate"):
         observations_compare({"before":changed,"after":replace(changed,rows=changed.rows*2)},{},{})
+
+
+def test_formula_has_a_fixed_decimal_context_before_converting_inputs():
+    from stratbox.shared.data.datasets.calculations import calculate_formula
+
+    settings = FormulaSpec('people / 3', {'people': 'population'}, 'population.share', 'person',
+        semantic_profile='numeric_only')
+    dataset = batch(2.0)
+    expected = Decimal('0.' + '6' * 79 + '7')
+    for rounding in (ROUND_DOWN, ROUND_UP):
+        with localcontext() as ambient:
+            ambient.prec = 3
+            ambient.rounding = rounding
+            ambient.Emin, ambient.Emax = -2, 2
+            ambient.clamp = 1
+            ambient.traps[FloatOperation] = True
+            ambient.traps[Inexact] = True
+            result = calculate_formula({'dataset': dataset}, settings, {})['dataset']
+            assert result.rows[0]['value'] == expected
+            assert ambient.prec == 3 and ambient.rounding == rounding
+
+
+def test_formula_result_uses_canonical_operand_order():
+    from stratbox.shared.data.datasets.calculations import calculate_formula
+
+    dataset = batch(Decimal(6))
+    dataset = replace(dataset, rows=(*dataset.rows, {**dataset.rows[0], 'metric': 'people_excluded', 'value': 2}))
+    settings = FormulaSpec('total - excluded', {'total': 'population', 'excluded': 'people_excluded'},
+        'population.adjusted', 'person', semantic_profile='numeric_only')
+    reordered = replace(settings, operands={'excluded': 'people_excluded', 'total': 'population'})
+    first = calculate_formula({'dataset': dataset}, settings, {})['dataset']
+    second = calculate_formula({'dataset': dataset}, reordered, {})['dataset']
+    assert first.rows[0]['value'] == 4
+    assert first.identity == second.identity
+
+
+def test_standard_formula_reuses_exact_results_and_recomputes_changed_inputs():
+    from stratbox.actions.model import CalculationSpec, DomainSpec
+    from stratbox.shared.identity import ByteIdentity
+
+    target = 'fixture.formula'
+    settings = FormulaSpec('people / 3', {'people': 'population'}, 'population.share', 'person',
+        semantic_profile='numeric_only')
+    definition = CalculationSpec(target, {}, settings=settings)
+    domain = DomainSpec('fixture', {}, {}, calculations={target: definition})
+    initial = replace(batch(Decimal(6)), lineage=(ByteIdentity.of(b'reference-A'),))
+    changed = replace(batch(Decimal(9)), lineage=(ByteIdentity.of(b'reference-B'),))
+    journal = StateEvidenceStore.memory()
+    with StrategyBox(store=journal) as box:
+        snapshot = box.overlay(domains=(domain,))
+        for dataset, expected in ((initial, 2), (initial, 2), (changed, 3)):
+            with box.invoke('command.calculate.formula', target=target,
+                            inputs={'dataset': dataset}, snapshot=snapshot) as result:
+                assert checked(result, 'dataset').rows[0]['value'] == expected
+        revised = replace(definition, settings=replace(settings, expression='people / 2'))
+        snapshot = box.overlay(domains=(replace(domain, calculations={target: revised}),))
+        with box.invoke('command.calculate.formula', target=target,
+                        inputs={'dataset': initial}, snapshot=snapshot) as result:
+            assert checked(result, 'dataset').rows[0]['value'] == 3
+    started = [fact for fact in journal.journal.read() if fact.kind == 'work.started']
+    assert len(started) == 3
+    assert len({fact.physical_work_id for fact in started}) == 3
+
+
+def test_formula_reuse_preserves_runtime_unit_checks_under_portable_aliases():
+    from stratbox.actions.model import CalculationSpec, DomainSpec
+
+    class Unit(Enum):
+        PERSON = 'person'
+
+    target = 'fixture.formula'
+    settings = FormulaSpec('people / 3', {'people': 'population'}, 'population.share', 'person',
+        semantic_profile='numeric_only')
+    domain = DomainSpec('fixture', {}, {}, calculations={target: CalculationSpec(target, {}, settings=settings)})
+    dataset = batch(Decimal(6))
+    unsupported = replace(dataset, rows=({**dataset.rows[0], 'unit': Unit.PERSON},))
+    assert unsupported.identity == dataset.identity
+    journal = StateEvidenceStore.memory()
+    with StrategyBox(store=journal) as box:
+        snapshot = box.overlay(domains=(domain,))
+        with box.invoke('command.calculate.formula', target=target,
+                        inputs={'dataset': dataset}, snapshot=snapshot) as valid:
+            assert checked(valid, 'dataset').rows[0]['value'] == 2
+        with box.invoke('command.calculate.formula', target=target,
+                        inputs={'dataset': unsupported}, snapshot=snapshot) as invalid:
+            assert invalid.outcome == 'failed' and not invalid.outputs
+            assert 'formula.incompatible_unit' in {item.code for item in invalid.diagnostics}
+    assert sum(fact.kind == 'work.started' for fact in journal.journal.read()) == 2
 
 
 def test_prepared_view_replays_independently_of_source_and_writer(monkeypatch):

@@ -1,7 +1,8 @@
 """command.calculate.formula: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import ReuseContract, SourceBindingPolicy, WorkDependency
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
+from stratbox.shared.data.calculations import FORMULA_ARITHMETIC_PROFILE
 from stratbox.shared.data.datasets.models import DerivedDataset
 from stratbox.actions.commands._contracts import C, DATASET, P
 
@@ -17,6 +18,8 @@ DEFINITION = C(
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'dataset': 'calculation'},
     action_stage='calculate',
+    reuse=ReuseContract.deterministic_work(completed=True),
+    work_dependencies=(WorkDependency('formula_arithmetic', 'revision', FORMULA_ARITHMETIC_PROFILE.revision),),
     direct_errors=(
         ErrorRef('calculation.semantic_profile_invalid'),
         ErrorRef('calculation.semantic_mismatch'),
@@ -32,6 +35,7 @@ DEFINITION = C(
         ErrorRef('qualification.method_unsupported'),
         ErrorRef('calculation.nonfinite'),
         ErrorRef('calculation.numeric_value_required'),
+        ErrorRef('calculation.precision_limit'),
         ErrorRef('codec.cyclic_value'),
         ErrorRef('codec.invalid_limits'),
         ErrorRef('codec.invalid_semantic_type'),

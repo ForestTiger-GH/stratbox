@@ -69,9 +69,9 @@ def emit(inputs, settings, context):
 
 def plan(ports, *, shared=False):
     outputs = {'value' + str(index):PortContract('dataset', SourceDataset) for index in range(ports)}
-    command = BoundCommand('command.fixture.proof-planning', MethodRef(__name__ + ':emit'),
+    command = BoundCommand('command.fixture.proof-planning', MethodRef(__name__ + ':emit', work_dependencies=() if shared else None),
         {'ports':ports, 'shared':shared}, {'value':PortContract('dataset', SourceDataset)}, outputs,
-        reuse=ReuseContract(shareable=shared, completed=False))
+        reuse=ReuseContract.deterministic_work() if shared else ReuseContract())
     task = CommandTask('work', command, {'value':shared_value()})
     return authored_plan(PreparedPlan('proof-planning', (task,), (),
         {name:ValueRef('work', name) for name in outputs}, 'proof-planning', 'build'))

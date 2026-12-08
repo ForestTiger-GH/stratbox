@@ -11,7 +11,7 @@ from decimal import Decimal
 from enum import Enum
 from threading import Lock
 
-from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.identity import fingerprint, fingerprint_and_enum_presence
 
 from stratbox.shared.data.codecs.isolation import (
     isolate as _isolate, measure_size as _size, cell_count as _cells, copy_memo)
@@ -57,6 +57,19 @@ def _value_keys(values):
     return keys
 
 
+def _mapping_order(value):
+    """Retain the order that a legacy request adapter can observe."""
+    if isinstance(value, Mapping):
+        return tuple((key, _mapping_order(item)) for key, item in value.items())
+    if isinstance(value, (tuple, list)):
+        return tuple(_mapping_order(item) for item in value)
+    if isinstance(value, (set, frozenset)):
+        return frozenset((fingerprint(item), _mapping_order(item)) for item in value)
+    if is_dataclass(value) and not isinstance(value, type):
+        return tuple(_mapping_order(getattr(value, field.name)) for field in fields(value))
+    return None
+
+
 @dataclass(frozen=True)
 class OwnedValueDescriptor:
     value_id: str
@@ -69,6 +82,8 @@ class OwnedValueDescriptor:
     expressions: bool = False
     physical_identity: object = None
     canonical_leaf: object = None
+    transport_identities: tuple[str, str | None] | None = None
+    contains_enum: bool = False
 
 
 @dataclass
@@ -194,23 +209,31 @@ class OwnedValues:
             return all(self.described(part) for pair in value.items() for part in pair)
         if isinstance(value, (tuple, list)):
             return all(self.described(part) for part in value)
-        return value is None or type(value) in {str, bytes, bool, int, float}
+        return self._control_literal(value)
+
+    @staticmethod
+    def _control_literal(value):
+        return (value is None or type(value) in {bool, int, float}
+            or type(value) in {str, bytes} and len(value) <= 4096)
 
     def work_identity(self, value):
         """A compact work basis over named/ordered graph containers."""
-        known = self.identity(value)
-        if known is not None:
-            return known
+        descriptor = self.descriptor(value)
+        if descriptor is not None:
+            if descriptor.contains_enum:
+                # Portable values encode string-valued enum members as text.
+                # A worker can still distinguish the runtime representations.
+                raise StratboxValueError('value.unsealed_work_input')
+            if descriptor.exact_identity is not None:
+                return descriptor.exact_identity
         if isinstance(value, Mapping):
             return ('mapping', tuple(sorted((self.work_identity(key), self.work_identity(item)) for key, item in value.items())))
         if isinstance(value, (tuple, list)):
             return ('tuple', tuple(self.work_identity(item) for item in value))
-        if known is None:
-            # Only bounded control literals may bypass a payload descriptor.
-            if value is None or type(value) in {str, int, float, bool, bytes}:
-                return fingerprint(value)
-            raise StratboxValueError('value.unsealed_work_input')
-        return known
+        # Only bounded control literals may bypass a payload descriptor.
+        if self._control_literal(value):
+            return fingerprint(value)
+        raise StratboxValueError('value.unsealed_work_input')
 
     def seal(self, value, owner, *, detach=False, as_bundle=False):
         """Compute descriptors off the coordinator, then publish one owner.
@@ -252,9 +275,11 @@ class OwnedValues:
             size = _size(item) if not children else sys.getsizeof(item) + sum(child_sizes.values())
             if size > self.max_bytes:
                 raise StratboxValueError('value.retention_capacity_exhausted')
+            exact = None
+            contains_enum = any(child.contains_enum for child in child_descriptors)
             try:
-                exact = None if bundle else fingerprint(item)
                 if not bundle:
+                    exact, contains_enum = fingerprint_and_enum_presence(item)
                     self.identity_passes += 1
             except (ValueError, TypeError):
                 exact = None
@@ -270,6 +295,15 @@ class OwnedValues:
             physical = item.material if isinstance(item, IdentifiedMaterial) else item
             physical_identity = (physical.identity if isinstance(physical, (Material, EncodedProduct, ImmutableMaterialRef, StagedMaterialRef))
                 else request_identity(item) if isinstance(item, RequestSpec) else None)
+            transport_identities = None
+            if isinstance(item, RequestSpec):
+                # The standard request identity treats mappings as semantic
+                # sets of fields. A transport can also observe their order.
+                projected = fingerprint((physical_identity, tuple(item.headers),
+                    None if item.form is None else tuple(item.form)))
+                legacy = (fingerprint((exact, projected, _mapping_order(item.metadata)))
+                    if exact is not None and not contains_enum else None)
+                transport_identities = (projected, legacy)
             # Plan instances reuse the same compact identity representation as
             # authoring. Compute property-backed scientific identities here,
             # outside the coordinator, and retain them on the existing owner.
@@ -291,7 +325,8 @@ class OwnedValues:
                 _cells(item), tuple(staged_references(item)),
                 sum(reference.identity.size for reference in _input_materials(item)),
                 type(item).__module__ == 'stratbox.actions.plan.models' and type(item).__name__ in {'ValueRef', 'TemplateInput'}
-                    or any(descriptor.expressions for descriptor in child_descriptors), physical_identity, canonical_leaf)
+                    or any(descriptor.expressions for descriptor in child_descriptors), physical_identity, canonical_leaf,
+                transport_identities, contains_enum)
             own = max(0, size - sum(child_sizes.values()))
             candidates[key] = _OwnedEntry(item, descriptor, tuple(id(child) for child in children), own, set())
             active.remove(key)
@@ -381,6 +416,7 @@ class OwnedValues:
 
 def seal_plan_inputs(registry, plan, owner):
     """Seal literals once while a submitted plan is still private to admission."""
+    from stratbox.actions.model.parameters import ABSENT
     seen = set()
     def visit(current):
         if id(current) in seen:
@@ -397,6 +433,10 @@ def seal_plan_inputs(registry, plan, owner):
                 registry.seal(task.command.parameters, owner)
                 registry.seal(task.command.settings, owner)
                 registry.seal(task.command.target, owner)
+                if task.command.reuse.inflight_eligible:
+                    for contract in task.command.parameter_contracts.values():
+                        if contract.default is not ABSENT:
+                            registry.seal(contract.default, owner)
             if getattr(task, 'template', None) is not None:
                 visit(task.template)
             for template in getattr(task, 'alternatives', {}).values():

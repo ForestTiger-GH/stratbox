@@ -392,7 +392,9 @@ def test_unverifiable_sqlite_acceptance_settles_without_observation(tmp_path, mo
 def test_failure_drains_a_shared_physical_future_and_releases_its_claim_once(monkeypatch):
     service = ExecutionService(settings=ExecutionSettings(max_workers=1))
     try:
-        shared = replace(command("blocked"), reuse=ReuseContract(shareable=True, completed=False))
+        blocked = command("blocked")
+        shared = replace(blocked, method=replace(blocked.method, work_dependencies=()),
+            reuse=ReuseContract.deterministic_work())
         shared_plan = plan(CommandTask("shared", shared, {"value": 53}))
         first = service.submit(shared_plan)
         assert PROBE.entered.wait(1)

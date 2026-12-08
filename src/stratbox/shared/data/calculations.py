@@ -2,11 +2,23 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field, fields, is_dataclass, replace
+from dataclasses import dataclass
+from decimal import ROUND_HALF_EVEN
 from stratbox.shared.data.codecs.immutable import immutable
 from stratbox.shared.errors import StratboxValueError
 
 
+@dataclass(frozen=True, slots=True)
+class _FormulaArithmeticProfile:
+    revision: str
+    precision: int = 80
+    rounding: str = ROUND_HALF_EVEN
+    emin: int = -999999
+    emax: int = 999999
+    clamp: int = 0
+
+
+FORMULA_ARITHMETIC_PROFILE = _FormulaArithmeticProfile('formula-decimal-v1')
 
 
 @dataclass(frozen=True)

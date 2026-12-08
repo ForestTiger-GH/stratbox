@@ -53,13 +53,13 @@ def prefix(inputs, settings, context):
 
 
 def command(kind, *, gated=False):
-    return BoundCommand("command.test.reused_boundary", MethodRef(__name__ + ":boundary_value"),
+    return BoundCommand("command.test.reused_boundary", MethodRef(__name__ + ":boundary_value", work_dependencies=()),
         {"kind": kind, "gated": gated},
         {"material": PortContract("retained", ImmutableMaterialRef),
          "alias": PortContract("retained", ImmutableMaterialRef, required=False)} if kind == "retained_read" else
         {"material": PortContract("staged", StagedMaterialRef)} if kind == "read" else
         {"material": PortContract("material", Material)} if kind == "buffered_read" else {},
-        {"value": PortContract("value")}, reuse=ReuseContract(), resources={"cpu": 1},
+        {"value": PortContract("value")}, reuse=ReuseContract.deterministic_work(completed=True), resources={"cpu": 1},
         required_providers=frozenset({"filestore"}) if kind == "retained_read" else frozenset())
 
 

@@ -2,9 +2,15 @@
 from __future__ import annotations
 from time import monotonic
 from collections.abc import Mapping
-from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.actions.model import Applicability, MethodRef, SemanticPredicate
+from stratbox.shared.errors import StratboxError
 
 from stratbox.core.execution.state.transitions import is_terminal
+from stratbox.core.execution.values.identity import code_identity
+from stratbox.core.execution.values.work_basis import WorkBasis, dependency_basis, invocation_shape, python_activation
+
+
+_OBSERVED_READS = frozenset({'network.read', 'network.receive'})
 
 
 class WorkValues:
@@ -12,6 +18,7 @@ class WorkValues:
         self.values, self.staging, self.condition, self.providers = values, staging, condition, providers
         self.inflight, self.completed, self.generations = {}, {}, {}
         self.retained_bytes = self.cache_bytes = 0
+        self._python_activation = python_activation()
 
     def resident_size(self):
         return self.values.resident_bytes + self.values.working_bytes
@@ -63,72 +70,141 @@ class WorkValues:
 
     def physical_input_basis(self, item):
         """Equal bytes retain the authority needed to access their carrier."""
-        from stratbox.shared.data.materials.attribution import IdentifiedMaterial
-        from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, StagedMaterialRef
+        from stratbox.shared.data.materials.attribution import IdentifiedMaterial, SourceClaim
+        from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, Material, StagedMaterialRef
+        from stratbox.shared.data.products import EncodedProduct
         descriptor = self.values.descriptor(item)
-        if descriptor is None or descriptor.physical_identity is None:
+        if descriptor is None or descriptor.physical_identity is None or descriptor.contains_enum:
             return None
         material = item.material if isinstance(item, IdentifiedMaterial) else item
-        if isinstance(material, ImmutableMaterialRef):
+        if isinstance(item, IdentifiedMaterial) and (not isinstance(item.claim, SourceClaim)
+                or isinstance(material, Material) and material.source_id not in (None, item.claim.source_id)):
+            # The normal decoder validates attributed buffers before reading.
+            return None
+        if type(material) is ImmutableMaterialRef:
             access = ('retained', material.provider_id, material.provider_scope,
                 material.location, material.guarantee, material.effect_id, material.accepted_value_id)
-        elif isinstance(material, StagedMaterialRef):
+        elif type(material) is StagedMaterialRef:
             access = ('staged', material.provider_scope, material.session_id, material.stage_id)
-        else:
+        elif type(material) is Material:
             access = ('buffered',)
+        elif type(material) is EncodedProduct:
+            access = ('encoded_product',)
+        else:
+            return None
         return descriptor.physical_identity, getattr(material, 'charset', None), access
 
 
-    def key(self, run, task, inputs, accepted_snapshot):
-        command = task.spec.command
-        reuse = getattr(command, "reuse", None)
-        if reuse is not None and not getattr(reuse, "inflight_eligible", getattr(reuse, "shareable", True)):
-            return None
-        if command.effects and not command.effects <= frozenset({"network.receive", "network.read"}):
-            return None
-        qualification_neutral = self.qualification_neutral(task, inputs)
-        # Authority comes from exact selected accepted occurrences. Their
-        # immutable binding participates in work_basis below; a derivative
-        # source-state provider does not change semantic answers.
+    def activation_matches(self):
+        if self._python_activation is not None and python_activation() != self._python_activation:
+            self._python_activation = None
+            self.inflight.clear()
+            for key in self.completed:
+                self.values.release('cache:' + key)
+            self.completed.clear()
+            self.cache_bytes = 0
+        return self._python_activation is not None
+
+
+    def allows_reuse(self, command):
+        reuse = command.reuse
+        applicability = command.applicability
+        return (reuse.inflight_eligible and not command.scientific_limitations
+            and isinstance(command.method, MethodRef) and command.method.work_dependencies is not None
+            and (not command.effects or reuse.observation_scoped and command.effects <= _OBSERVED_READS)
+            and (not reuse.observation_scoped or command.logical_output.kind == 'acquisition')
+            and (applicability is None or type(applicability) is Applicability
+                and all(type(predicate) is SemanticPredicate for predicate in applicability.predicates))
+            and self.activation_matches())
+
+
+    @staticmethod
+    def resolve_implementation(method):
         try:
-            parameters, settings = task.bound_parameters, command.settings
-            logical = frozenset(command.logical_output.neutral_parameters) if not command.qualified_method else frozenset()
-            # Physical decode is neutral to source-use attribution; semantic work is not.
-            if command.logical_output.kind == "acquisition":
-                request = inputs[command.logical_output.input_name]
-                if request.freshness == "fresh": return None
-                descriptor = self.values.descriptor(request)
-                basis = (descriptor.physical_identity, request.freshness,
-                         request.observation_id or run.run_id, request.metadata.get("access_scope"),
-                         {name: self.values.work_identity(value) for name, value in inputs.items()
-                          if name != command.logical_output.input_name})
-                placement = parameters.get('placement',settings.get('placement','buffered')
-                    if isinstance(settings,Mapping) else getattr(settings,'placement','buffered'))
-                if placement == "staged" or "retained" in inputs:
-                    basis = (*basis, request.source_id, self.values.work_identity(request.metadata))
-                parameters = {key:value for key,value in parameters.items() if key not in logical}
-                if command.logical_output.ignore_settings and not command.qualified_method: settings = None
-            elif command.logical_output.kind == "material_binding":
-                physical_basis = self.physical_input_basis(inputs[command.logical_output.input_name])
-                if physical_basis is None:
-                    return None
-                basis = {name: physical_basis if name == command.logical_output.input_name
-                    else self.values.work_identity(item) for name, item in inputs.items()}
-                parameters = {key:value for key,value in parameters.items() if key not in logical}
-            else:
-                basis = {name: self.values.work_identity(item) for name, item in inputs.items()}
-            if command.qualified_method and command.logical_output.kind != 'preserve':
-                basis = (basis, {name: self.values.work_identity(item) for name, item in inputs.items()})
-            from stratbox.core.execution.values.identity import code_identity
-            neutral = command.logical_output.ignore_target and not command.qualified_method
-            target = command.target if command.target is not None else run.plan.target
-            return fingerprint((command.id, code_identity(command.method),
-                self.values.work_identity(settings), self.values.work_identity(parameters),
-                None if neutral else self.values.work_identity(target),
-                basis, None if qualification_neutral else accepted_snapshot.work_basis(),
-                getattr(run.plan, "build_identity", ""), run.binding.catalog_identity,
-                tuple((key, id(value)) for key, value in sorted(self.providers.items()))))
+            return method.resolve()
         except Exception:
+            # The ordinary worker owns import and resolution diagnostics.
+            return None
+
+
+    def acquisition_basis(self, run, command, inputs, parameters, http_provider):
+        from stratbox.core.materials.acquisition import acquisition_placement, transport_contract
+        from stratbox.shared.data.materials.acquisition import RequestSpec
+
+        name = command.logical_output.input_name
+        request = inputs.get(name)
+        if type(request) is not RequestSpec or request.freshness != 'observation':
+            return None
+        placement = acquisition_placement(command.settings, parameters)
+        transport = 'declared'  # Pure custom commands may declare logical acquisition output.
+        if command.effects or 'http' in command.required_providers or 'http' in command.optional_providers:
+            if placement != 'buffered' or 'retained' in inputs:
+                return None
+            transport = transport_contract(http_provider)
+            if transport is None:
+                return None
+        descriptor = self.values.descriptor(request)
+        if descriptor is None or descriptor.transport_identities is None or descriptor.contains_enum:
+            return None
+        projected, legacy = descriptor.transport_identities
+        request_basis = legacy if transport == 'legacy' else projected
+        if request_basis is None:
+            return None
+        return (transport, id(http_provider) if http_provider is not None else None,
+            request_basis, request.freshness, request.observation_id or run.run_id, placement,
+            {port: self.values.work_identity(value) for port, value in inputs.items() if port != name})
+
+
+    def input_basis(self, run, command, inputs, parameters, http_provider):
+        policy = command.logical_output
+        if policy.kind == 'acquisition':
+            return self.acquisition_basis(run, command, inputs, parameters, http_provider)
+        if policy.kind == 'material_binding':
+            from stratbox.core.materials.access import stable_material_charset
+
+            physical = self.physical_input_basis(inputs.get(policy.input_name))
+            if physical is None or not stable_material_charset(physical[1]):
+                return None
+            return {name: physical if name == policy.input_name else self.values.work_identity(value)
+                for name, value in inputs.items()}
+        return {name: self.values.work_identity(value) for name, value in inputs.items()}
+
+
+    def key(self, run, task, inputs, accepted_snapshot, *, parameters, implementation, http_provider=None):
+        command = task.spec.command
+        if implementation is None or not self.allows_reuse(command):
+            return None
+        policy = command.logical_output
+        try:
+            basis = self.input_basis(run, command, inputs, parameters, http_provider)
+            dependencies = dependency_basis(command.method.work_dependencies, self.values,
+                inputs=inputs, settings=command.settings, parameters=parameters)
+            if basis is None or dependencies is None:
+                return None
+            settings = command.settings
+            target = command.target if command.target is not None else run.plan.target
+            if command.qualified_method:
+                if policy.kind != 'preserve':
+                    basis = (basis, {name: self.values.work_identity(value) for name, value in inputs.items()})
+            else:
+                if policy.neutral_parameters:
+                    parameters = {name: value for name, value in parameters.items() if name not in policy.neutral_parameters}
+                if policy.ignore_settings:
+                    settings = None
+                if policy.ignore_target:
+                    target = None
+            return WorkBasis(command=command.id,
+                method=(command.method.locator, code_identity(implementation)),
+                invocation_shape=invocation_shape(command, self.values), input_kind=policy.kind,
+                inputs=(tuple(inputs), basis), settings=self.values.work_identity(settings),
+                parameters=(tuple(parameters), self.values.work_identity(parameters)),
+                target=self.values.work_identity(target),
+                acceptance=None if self.qualification_neutral(task, inputs) else accepted_snapshot.work_basis(),
+                dependencies=dependencies, build=run.plan.build_identity, catalog=run.binding.catalog_identity,
+                providers=tuple((key, id(value)) for key, value in sorted(self.providers.items())),
+                python=self._python_activation).fingerprint()
+        except (StratboxError, TypeError, ValueError, RecursionError):
+            # Opaque or unsupported identity inputs can execute independently.
             return None
 
 

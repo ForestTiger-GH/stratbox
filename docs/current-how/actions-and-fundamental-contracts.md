@@ -102,14 +102,35 @@ and keeps the stronger attribution/evidence policy. It cannot widen a previously
 restricted port. Physical carrier resolution handles RAM, staged and retained
 representations through one bounded semantic resolver.
 
-`LogicalOutputPolicy` separately declares physical reuse and logical output
-attribution. Its finite kinds are `preserve`, `acquisition` and
+`LogicalOutputPolicy` declares which input attributes affect physical work and
+how each logical output is attributed. Its finite kinds are `preserve`, `acquisition` and
 `material_binding`; authority, participating ports and the permitted neutral
 settings/target/parameter treatment are explicit fields. Preparation seals this
 policy and trusted domain-method selection into each bound command. Admission
 compares them with the selected catalog even when a modified plan has been
 resealed. A specialized domain method retains its complete scientific context;
 equal bytes alone cannot merge differently qualified logical uses.
+
+`ReuseContract` grants permission to share one physical invocation. Commands
+execute independently unless the selected method opts in. A deterministic
+profile can allow live joins alone or also allow a retained completion. An
+observation profile allows live joins within the same observation. Mutating
+effects and exclusive ownership require independent execution. A domain
+`CommandSpec` supplies its own policy when it replaces the method.
+
+The method declares its dependency coverage through
+`MethodRef.work_dependencies`. `None` leaves coverage unspecified. `()`
+affirms that the physical call and activation already cover all dependencies. A named
+`WorkDependency` selects an exact input port, settings field, effective
+parameter, or immutable rule revision. A changing reference table belongs in
+a sealed input or settings value actually read by the method. A revision
+string on its own covers a rule shipped with the implementation.
+
+The built-in opt-ins cover formula evaluation, JSON decoding and buffered
+HTTP observations. Request preparation creates a new observation identifier
+for each run. DBF decoding resolves encoding from the logical material
+coordinate and runs independently. Workbook and CSV decoding also run
+independently because their parser environment requires additional grounding.
 
 ### 2.2. Composition and local recipes
 

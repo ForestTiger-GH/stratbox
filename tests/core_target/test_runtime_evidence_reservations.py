@@ -70,10 +70,11 @@ def settle(inputs, settings, context):
 
 def command(method='echo', *, shareable=False, effects=(), inputs=None, outputs=None, settings=None):
     return BoundCommand('command.fixture.reservation.' + method,
-        MethodRef(__name__ + ':' + method), settings or {},
+        MethodRef(__name__ + ':' + method, work_dependencies=() if shareable else None), settings or {},
         inputs or {'value': PortContract('value', int)},
         outputs or {'value': PortContract('value')},
-        reuse=ReuseContract(shareable=shareable), effects=frozenset(effects))
+        reuse=ReuseContract.deterministic_work(completed=True) if shareable else ReuseContract(),
+        effects=frozenset(effects))
 
 
 def plan(*tasks, outputs=None):

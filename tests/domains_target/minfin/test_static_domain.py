@@ -104,6 +104,9 @@ def test_inconsistent_budget_balance_and_wrong_units_are_rejected():
 
 
 def test_nwf_stock_dates_and_same_date_liquid_formula():
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
+    from stratbox.sdk import StrategyBox
+
     material = workbook((("2", "Объем на конец периода", "100", "120"),
         ("5", "Размещено в иные разрешенные активы на конец периода", "30", "40")),
         headers=("01.10.2025", "01.10.2026"), source="minfin.nwf.flows")
@@ -116,6 +119,20 @@ def test_nwf_stock_dates_and_same_date_liquid_formula():
     result = calculate_formula({"dataset": dataset}, FUND_LIQUID_ASSETS.settings, context())["dataset"]
     assert {row["value"] for row in result.rows} == {Decimal(70), Decimal(80)}
     assert all(row["metric"] == "nwf.liquid" and row["value_status"] == "derived" for row in result.rows)
+    journal = StateEvidenceStore.memory()
+    with StrategyBox(store=journal) as box:
+        plan = box.prepare('command.calculate.formula', target=FUND_LIQUID_ASSETS.id,
+            inputs={'dataset': dataset})
+        method = plan.tasks[0].command
+        assert method.qualified_method and method.method.locator.endswith(':liquid_assets')
+        assert method.method.work_dependencies is None
+        assert not method.reuse.inflight_eligible
+        for _ in range(2):
+            with box.run(plan) as specialized:
+                assert specialized.outcome == 'succeeded', specialized.diagnostics
+                assert {row['value'] for row in specialized.output('dataset').rows} == {Decimal(70), Decimal(80)}
+    started = [fact for fact in journal.journal.read() if fact.kind == 'work.started']
+    assert len({fact.physical_work_id for fact in started}) == 2
 
 
 def test_nwf_mixed_rows_need_explicit_individual_semantics():

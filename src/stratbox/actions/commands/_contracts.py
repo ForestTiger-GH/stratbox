@@ -22,6 +22,7 @@ from stratbox.shared.data.history import RevisionPolicy
 from stratbox.shared.data.processing import (SourceStatePage, StateProjectionCheckpoint, ProcessingAssessment,
     ProcessingGoal, ProcessingBasis, ProcessingPolicy, SourceObservation)
 from stratbox.actions.model import AcceptanceContract, CommandDefinition, PortContract, MethodRef, ReuseContract
+from stratbox.shared.errors import StratboxValueError
 
 
 def P(name, cls=object, *, required=True, role=None):
@@ -35,16 +36,20 @@ PHYSICAL = PortContract('physical',(WorkbookEvidence,DocumentEvidence,JsonEviden
 ASSESSMENT = P('assessment', Assessment, required=False)
 
 
-def C(identifier, inputs, outputs, *, handler, resource='cpu', resources=None, effects=(), providers=(), optional_providers=(), specialize=False, parameters=None, observes_mutable_state=False, acceptance=None, **metadata):
+def C(identifier, inputs, outputs, *, handler, resource='cpu', resources=None, effects=(), providers=(),
+      optional_providers=(), specialize=False, parameters=None, observes_mutable_state=False, acceptance=None,
+      reuse=None, work_dependencies=None, **metadata):
+    if reuse is None:
+        reuse = ReuseContract()
+    if observes_mutable_state and isinstance(reuse, ReuseContract) and reuse.inflight_eligible:
+        raise StratboxValueError('reuse.mutable_state')
     return CommandDefinition(
         identifier, inputs=inputs, outputs=outputs, parameters=parameters or {}, **metadata,
-        method=MethodRef(handler),
+        method=MethodRef(handler, work_dependencies=work_dependencies),
         specification_required=specialize,
         acceptance=acceptance or AcceptanceContract(),
         optional_providers=frozenset(optional_providers),
         resources=resources if resources is not None else ({'cpu':1,'parse':1,'converter':1} if resource=='converter' else {'cpu': 1} if resource == 'calculate' else {resource: 1, 'cpu': 1} if resource in {'parse','solver','render'} else {resource: 1}), effects=frozenset(effects), required_providers=frozenset(providers),
-        reuse=ReuseContract(deterministic=not bool(effects) and not observes_mutable_state,
-            shareable=(not bool(effects) or effects == ('network.read',)) and not observes_mutable_state,
-            completed=not bool(effects) and not observes_mutable_state, observation_scoped=effects == ('network.read',)),
+        reuse=reuse,
     )
 

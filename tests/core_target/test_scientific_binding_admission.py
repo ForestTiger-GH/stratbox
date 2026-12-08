@@ -24,9 +24,9 @@ def evaluate(inputs, settings, context):
 @pytest.mark.parametrize('completed', (False, True))
 def test_declared_scientific_limit_blocks_both_completed_reuse_and_inflight_join(completed):
     ENTERED.clear(); RELEASE.clear(); CALLS.clear()
-    command = BoundCommand('command.test.scientific', MethodRef(__name__ + ':evaluate'), {},
+    command = BoundCommand('command.test.scientific', MethodRef(__name__ + ':evaluate', work_dependencies=()), {},
         {'value': PortContract('number', int)}, {'value': PortContract('number', int)},
-        reuse=ReuseContract())
+        reuse=ReuseContract.deterministic_work(completed=True))
     ready = authored_plan(PreparedPlan('test', (CommandTask('work', command, {'value': 7}),), (),
         {'value': ValueRef('work')}, 'test', 'test'))
     blocked = authored_plan(replace(ready, tasks=(replace(ready.tasks[0], command=replace(command,

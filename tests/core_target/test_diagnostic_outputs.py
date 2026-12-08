@@ -67,15 +67,15 @@ def failed_validation(inputs, settings, context):
     return CommandCompletion({'dataset': inputs['dataset']}, 'failed', (ErrorRef('fixture.validation_rejected'),))
 
 
-def command(*, outcome='failed', handler='complete', acceptance=None, parameters=None):
+def command(*, outcome='failed', handler='complete', acceptance=None, parameters=None, shared=False):
     return CommandDefinition('command.test.diagnostic',
         outputs={'normal': PortContract('value'), 'report': REPORT},
-        method=MethodRef(__name__ + ':' + handler),
+        method=MethodRef(__name__ + ':' + handler, work_dependencies=() if shared else None),
         parameters={name: ParameterContract(type(value), default=value)
             for name, value in {'outcome': outcome, **(parameters or {})}.items()},
         effects=frozenset({'storage.write'}) if (parameters or {}).get('uncertain') else frozenset(),
         acceptance=acceptance or AcceptanceContract(),
-        reuse=ReuseContract())
+        reuse=ReuseContract.deterministic_work() if shared else ReuseContract())
 
 
 def client(*definitions, **kwargs):
@@ -163,7 +163,7 @@ def test_partial_completion_keeps_its_findings_with_the_declared_output():
 
 @pytest.mark.parametrize('shared', (False, True))
 def test_cancellation_keeps_only_declared_reports_and_releases_regular_stage_outputs(shared):
-    work = command(outcome='succeeded', handler='staged_after_wait')
+    work = command(outcome='succeeded', handler='staged_after_wait', shared=shared)
     with client(work) as box:
         first = box.submit(work.id)
         second = None

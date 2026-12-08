@@ -2,6 +2,7 @@
 from plan_helpers import authored_plan
 from concurrent.futures import TimeoutError
 from dataclasses import dataclass, field, replace
+from datetime import datetime, timezone
 from threading import Event, Lock
 from time import monotonic, sleep
 
@@ -13,6 +14,7 @@ from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
+from stratbox.core.network.contracts import HttpRequest, HttpResponse
 from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.acquisition import RequestSpec
@@ -81,7 +83,7 @@ def bytes_result(inputs, settings, context):
 
 
 def command(method="echo", *, settings=None, resources=None, reuse=None, outputs=None):
-    return BoundCommand("command.test." + method, MethodRef(__name__ + ":" + method), settings or {},
+    return BoundCommand("command.test." + method, MethodRef(__name__ + ":" + method, work_dependencies=() if reuse else None), settings or {},
         {"value": PortContract("number", int)}, outputs or {"value": PortContract("number", int)},
         resources=resources or {"cpu": 1}, reuse=reuse or ReuseContract(shareable=False))
 
@@ -94,7 +96,7 @@ def plan(tasks, outputs=None):
 def one(name, *, value=1, method="blocked", resources=None, cooperative=True, reusable=False):
     settings = {"probe": name, "cooperative": cooperative} if method == "blocked" else {}
     work = command(method, settings=settings, resources=resources,
-        reuse=ReuseContract(shareable=reusable, completed=False))
+        reuse=ReuseContract.deterministic_work() if reusable else None)
     return plan((CommandTask(name, work, {"value": value}),))
 
 
@@ -411,7 +413,7 @@ def test_live_retained_output_fails_new_admission_promptly_then_close_releases_c
 def test_completed_reuse_has_its_own_owner_after_a_callers_result_is_closed():
     state = probe("cached")
     state.release.set()
-    work = command("blocked", settings={"probe": "cached"}, reuse=ReuseContract())
+    work = command("blocked", settings={"probe": "cached"}, reuse=ReuseContract.deterministic_work(completed=True))
     request = plan((CommandTask("cached", work, {"value": 7}),))
     with ExecutionService() as service:
         first = service.run(request, timeout=2)
@@ -472,19 +474,20 @@ class ControlledHTTP:
     def __init__(self, data):
         self.data, self.calls, self.entered, self.release = data, 0, Event(), Event()
 
-    def fetch(self, request):
+    def exchange(self, request):
+        assert isinstance(request, HttpRequest)
         self.calls += 1
         self.entered.set()
         assert self.release.wait(2)
-        return Material(self.data, source_id=request.source_id)
+        return HttpResponse(200, self.data, {}, datetime.now(timezone.utc), 'https://fixture.example')
 
 
 def http_plan(request):
-    work = BoundCommand("command.material.fetch", MethodRef("stratbox.core.commands.materials:material_fetch"), None,
+    work = BoundCommand("command.material.fetch", MethodRef("stratbox.core.commands.materials:material_fetch", work_dependencies=()), None,
         {"request": PortContract("request", RequestSpec)}, {"material": PortContract("material", Material),
         "evidence": PortContract("evidence"),"request":PortContract("request",RequestSpec)}, resources={"network": 1}, effects=frozenset({"network.read"}),
         required_providers=frozenset({"http"}),
-        reuse=ReuseContract(deterministic=False, completed=False, observation_scoped=True),
+        reuse=ReuseContract.observation(),
         logical_output=LogicalOutputPolicy('acquisition', 'request', ('material',), 'request', 'acquisition', ignore_settings=True))
     return plan((CommandTask("fetch", work, {"request": request}),), {"material": ValueRef("fetch", "material")})
 

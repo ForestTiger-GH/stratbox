@@ -96,6 +96,11 @@ command has its own count even when it shares physical work with another
 command. Structural nodes account for map members, selected dispatch branches
 and repeat passes separately.
 
+A reusable command may join a live worker or take an eligible completed
+result. Both routes produce a separate logical result with its own acceptance
+checks. A live join contributes active demand to the worker. A completion hit
+does not add demand to a finished worker.
+
 `workload.known_commands` includes registered commands and known positions
 that are waiting for registration or closed without registration. Closed
 unregistered positions have no command outcome. `workload.total_status` is

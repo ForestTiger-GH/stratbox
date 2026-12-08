@@ -1,7 +1,6 @@
 from plan_helpers import authored_plan
 from dataclasses import replace
 from decimal import Decimal, localcontext
-from io import BytesIO
 from threading import Event, Lock
 from time import monotonic, sleep
 
@@ -42,17 +41,17 @@ def counted(inputs, settings, context):
 
 
 def decode_counted(inputs, settings, context):
-    from stratbox.core.commands.decoding import workbook_decode
+    from stratbox.core.commands.decoding import json_decode
     with LOCK: COUNTS["decode"] = COUNTS.get("decode", 0) + 1
     sleep(.02)
-    return workbook_decode(inputs, settings, context)
+    return json_decode(inputs, settings, context)
 
 
 def interpret(inputs, settings, context):
     physical = inputs["physical"]
     assert physical.material.source_id == settings["source"]
     from stratbox.shared.data.source_context import SourceUse, SourceCoordinate
-    return {"dataset": SourceDataset(settings["source"], ({"value": physical.workbook.sheets[0].cells[0].value},),
+    return {"dataset": SourceDataset(settings["source"], ({"value": physical.value['value']},),
         source_uses=(SourceUse(SourceCoordinate(settings["source"], material_identity=physical.material.identity), "material", "recognized"),))}
 
 
@@ -75,7 +74,8 @@ def effect_once(inputs, settings, context):
 
 
 def command(name="echo", inputs=None, outputs=None, *, settings=None, resources=None, reuse=None, effects=()):
-    return BoundCommand("command." + name, MethodRef(__name__ + ":" + name), settings,
+    return BoundCommand("command." + name, MethodRef(__name__ + ":" + name,
+        work_dependencies=() if reuse is not None and reuse.inflight_eligible else None), settings,
         inputs or {"value": PortContract("value", int)}, outputs or {"value": PortContract("value", int)},
         resources=resources or {"cpu": 1}, reuse=reuse or ReuseContract(), effects=frozenset(effects))
 
@@ -104,7 +104,8 @@ def test_resources_shared_across_runs_and_exact_work_reused():
         assert [handle.result(3).output() for handle in handles] == list(range(4))
         assert COUNTS["max"] == 1 and COUNTS["calls"] == 4
         SHARED_ENTERED.clear(); SHARED_RELEASE.clear()
-        shared = plan([CommandTask("work", command("counted", settings={'gate_shared': True}), {"value": 50})])
+        shared = plan([CommandTask("work", command("counted", settings={'gate_shared': True},
+            reuse=ReuseContract.deterministic_work()), {"value": 50})])
         try:
             first = service.submit(shared)
             assert SHARED_ENTERED.wait(3)
@@ -121,14 +122,13 @@ def test_resources_shared_across_runs_and_exact_work_reused():
 
 
 def test_source_neutral_decode_has_independent_logical_attribution():
-    from openpyxl import Workbook
-    book = Workbook(); book.active["A1"] = 42
-    stream = BytesIO(); book.save(stream)
     COUNTS.clear()
     tasks = []
     for source in ("A", "B"):
-        decode = replace(command("decode_counted", {"material": PortContract("material", Material)}, {"physical": PortContract("physical")}), id="command.workbook.decode", logical_output=LogicalOutputPolicy('material_binding', 'material', ('physical',)))
-        tasks.append(CommandTask("decode" + source, decode, {"material": Material(stream.getvalue(), source_id=source)}))
+        decode = replace(command("decode_counted", {"material": PortContract("material", Material)},
+            {"physical": PortContract("physical")}, reuse=ReuseContract.deterministic_work(completed=True)),
+            logical_output=LogicalOutputPolicy('material_binding', 'material', ('physical',)))
+        tasks.append(CommandTask("decode" + source, decode, {"material": Material(b'{"value":42}', source_id=source)}))
         semantic = command("interpret", {"physical": PortContract("physical")},
             {"dataset": PortContract("dataset", SourceDataset, source=SourceRequirement(frozenset({source})))}, settings={"source": source})
         tasks.append(CommandTask("interpret" + source, semantic, {"physical": ValueRef("decode" + source, "physical")}, ("decode" + source,)))

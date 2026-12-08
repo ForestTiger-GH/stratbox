@@ -72,7 +72,7 @@ def test_diagnostic_payload_cannot_fulfil_an_analytical_member(outcome, completi
 
 def test_completed_open_result_does_not_extend_a_new_generation_deadline():
     command = BoundCommand('command.test.remaining', MethodRef(__name__ + ':remaining'), {}, {},
-        {'value': PortContract('seconds', float)}, reuse=ReuseContract(shareable=True, completed=False))
+        {'value': PortContract('seconds', float)})
     prepared = plan((CommandTask('work', command, {}),))
     with ExecutionService() as service:
         first = service.run(prepared)

@@ -163,6 +163,16 @@ def fetch(box,request):
     return box.invoke("command.material.fetch",inputs={"request":request})
 
 
+def test_preparing_one_locator_twice_uses_each_runs_observation_id():
+    with StrategyBox() as box:
+        with box.invoke("command.request.prepare", inputs={"locator": REQUEST.url}) as first:
+            assert checked(first).output("request").observation_id == first.run_id
+            previous = first.run_id
+        with box.invoke("command.request.prepare", inputs={"locator": REQUEST.url}) as second:
+            assert checked(second).output("request").observation_id == second.run_id
+            assert second.run_id != previous
+
+
 def test_request_body_observation_access_scope_and_limits_are_exact_work_boundaries():
     backend=Fetcher();base=RequestSpec(REQUEST.url,observation_id="observation-a")
     with StrategyBox(providers={"http":backend}) as box:
@@ -222,23 +232,38 @@ def test_failed_http_work_is_not_cached_and_each_retry_remains_explicit():
         assert backend.calls==2
 
 
-def test_two_sources_share_physical_receive_with_independent_logical_materials_and_receipts():
-    entered,release=Event(),Event()
-    class Blocked(Fetcher):
-        def fetch(self,request):
-            self.calls+=1;entered.set()
-            assert release.wait(3)
-            return Material(b"workbook")
-    backend=Blocked();journal=StateEvidenceStore.memory();base=RequestSpec(REQUEST.url,observation_id="same")
+@pytest.mark.parametrize("operation", ("exchange", "request", "send"))
+def test_two_sources_share_projected_fetch_with_independent_attribution(operation):
+    entered, release = Event(), Event()
+    calls = []
+
+    def projected_exchange(self, request):
+        assert isinstance(request, HttpRequest)
+        calls.append(request)
+        entered.set()
+        assert release.wait(3)
+        return response()
+
+    backend = type("ProjectedAdapter", (), {operation: projected_exchange})()
+    journal = StateEvidenceStore.memory()
+    base = RequestSpec(REQUEST.url, observation_id="same")
+    left = replace(base, source_id="series-a", metadata={"first_only": "A", "filename": "override.xlsx"})
+    right = replace(base, source_id="series-b", metadata={"second_only": "B"})
     with StrategyBox(providers={"http":backend},store=journal) as box:
-        first=box.submit("command.material.fetch",inputs={"request":replace(base,source_id="series-a")})
+        first = box.submit("command.material.fetch", inputs={"request": left})
         assert entered.wait(2)
-        second=box.submit("command.material.fetch",inputs={"request":replace(base,source_id="series-b")})
-        eventually(lambda:any(f.kind=="work.joined" for f in journal.journal.read()))
-        release.set()
+        second = box.submit("command.material.fetch", inputs={"request": right})
+        try:
+            eventually(lambda: any(f.kind == "work.joined" for f in journal.journal.read()))
+        finally:
+            release.set()
         a,b=checked(first.result(3)),checked(second.result(3))
-        assert backend.calls==1
+        assert len(calls) == 1
         assert a.output("material").source_id=="series-a" and b.output("material").source_id=="series-b"
+        assert a.output("material").metadata == {"url": base.url, "filename": "override.xlsx", "first_only": "A"}
+        assert b.output("material").metadata == {"url": base.url, "filename": "workbook", "second_only": "B"}
+        assert a.output("request").metadata == left.metadata
+        assert b.output("request").metadata == right.metadata
         assert a.output("material").identity==b.output("material").identity==ByteIdentity.of(b"workbook")
         assert a.output("evidence")==b.output("evidence")
         assert sum(result.resources.get("requests",0) for result in (a,b))==1
@@ -248,6 +273,97 @@ def test_two_sources_share_physical_receive_with_independent_logical_materials_a
         assert sum(f.kind=="work.joined" for f in facts)==1
         assert len({f.physical_work_id for f in facts if f.physical_work_id})==1
         assert "fixture.example" not in repr(facts)
+
+
+@pytest.mark.parametrize(("left_change", "right_change"), [
+    ({}, {"observation_id": "different"}),
+    ({"freshness": "fresh"}, {"freshness": "fresh"}),
+    ({"freshness": "other"}, {"freshness": "other"}),
+    ({}, {"metadata": {"access_scope": "other"}}),
+    ({"method": "POST", "form": {"a": "1", "b": "2"}},
+     {"method": "POST", "form": {"b": "2", "a": "1"}}),
+])
+def test_projected_active_fetch_separates_distinct_transport_work(left_change, right_change):
+    entered, release = Event(), Event()
+    calls = []
+
+    class ProjectedAdapter:
+        def exchange(self, request):
+            calls.append(request)
+            entered.set()
+            assert release.wait(3)
+            return response()
+
+    base = RequestSpec(REQUEST.url, observation_id="same")
+    with StrategyBox(providers={"http": ProjectedAdapter()}) as box:
+        first = box.submit("command.material.fetch", inputs={"request": replace(base, **left_change)})
+        assert entered.wait(2)
+        second = box.submit("command.material.fetch", inputs={"request": replace(base, **right_change)})
+        try:
+            eventually(lambda: len(calls) == 2)
+        finally:
+            release.set()
+        with first.result(3) as left, second.result(3) as right:
+            checked(left)
+            checked(right)
+
+
+def test_legacy_fetch_reads_source_and_metadata_as_part_of_a_live_request():
+    entered, release = Event(), Event()
+    requests = []
+
+    class LegacyAdapter:
+        def fetch(self, request):
+            requests.append(request)
+            entered.set()
+            assert release.wait(3)
+            return Material(f"{request.source_id}:{request.metadata['variant']}".encode())
+
+    base = RequestSpec(REQUEST.url, source_id="series-a", observation_id="same", metadata={"variant": "one"})
+    with StrategyBox(providers={"http": LegacyAdapter()}) as box:
+        first = box.submit("command.material.fetch", inputs={"request": base})
+        assert entered.wait(2)
+        changed = replace(base, source_id="series-b", metadata={"variant": "two"})
+        second = box.submit("command.material.fetch", inputs={"request": changed})
+        try:
+            eventually(lambda: len(requests) == 2)
+        finally:
+            release.set()
+        with first.result(3) as left, second.result(3) as right:
+            assert checked(left).output("material").data == b"series-a:one"
+            assert checked(right).output("material").data == b"series-b:two"
+
+
+def test_shared_http_failure_keeps_each_consumers_request_labels():
+    entered, release = Event(), Event()
+    calls = []
+
+    class NotFound:
+        def exchange(self, request):
+            calls.append(request)
+            entered.set()
+            assert release.wait(3)
+            return response(body=b"", status=404)
+
+    base = RequestSpec(REQUEST.url, source_id="series-a", observation_id="same", metadata={"issue_id": "issue-a"})
+    journal = StateEvidenceStore.memory()
+    with StrategyBox(providers={"http": NotFound()}, store=journal) as box:
+        first = box.submit("command.material.fetch", inputs={"request": base})
+        assert entered.wait(2)
+        other = replace(base, source_id="series-b", metadata={})
+        second = box.submit("command.material.fetch", inputs={"request": other})
+        try:
+            eventually(lambda: any(f.kind == "work.joined" for f in journal.journal.read()))
+        finally:
+            release.set()
+        with first.result(3) as left, second.result(3) as right:
+            assert len(calls) == 1
+            assert left.outcome == right.outcome == "failed"
+            a = next(item for item in left.diagnostics if item.code == "http.not_found")
+            b = next(item for item in right.diagnostics if item.code == "http.not_found")
+            assert a.context["request_ref"] == b.context["request_ref"]
+            assert a.context["source_ref"] == "series-a" and a.context["issue_ref"] == "issue-a"
+            assert b.context["source_ref"] == "series-b" and "issue_ref" not in b.context
 
 
 def test_stream_failure_removes_partial_staging():

@@ -4,8 +4,13 @@ from threading import Event
 import pytest
 
 from stratbox.actions.catalog import ActionCatalog, DomainCatalog
-from stratbox.actions.model import CommandDefinition, PortContract, MethodRef, ReuseContract, DomainSpec, CalculationSpec
+from stratbox.actions.model import (
+    CalculationSpec, CommandDefinition, CommandSpec, DomainSpec, MethodRef, PortContract, ReuseContract, WorkDependency,
+)
 from stratbox.actions.preparation import prepare
+from stratbox.actions.preparation.binding import bind_command
+from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
+from stratbox.actions.plan.seal import seal_plan, verify_seal
 from stratbox.actions.model.immutable import fingerprint
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.contracts import ExecutionSettings
@@ -17,6 +22,7 @@ from stratbox.shared.identity import ByteIdentity
 CALLS=[]
 ENTERED=Event()
 RELEASE=Event()
+FACTOR = 2
 
 
 def observe(inputs,settings,context):
@@ -33,12 +39,13 @@ def blocked(inputs,settings,context):
 
 def definition(handler='observe',reuse=None):
     return CommandDefinition('command.test.observe',inputs={'value':PortContract('value')},
-        outputs={'value':PortContract('value')},method=MethodRef(__name__+':'+handler),reuse=reuse or ReuseContract())
+        outputs={'value':PortContract('value')},method=MethodRef(__name__+':'+handler, work_dependencies=()),
+        reuse=reuse if reuse is not None else ReuseContract.deterministic_work(completed=True))
 
 
 def test_completed_false_still_joins_inflight_work_then_reexecutes_after_completion():
     CALLS.clear();ENTERED.clear();RELEASE.clear()
-    command=definition('blocked',ReuseContract(completed=False))
+    command=definition('blocked',ReuseContract.deterministic_work())
     catalog=ActionCatalog({command.id:command})
     plan=prepare(command.id,inputs={'value':3},catalog=catalog)
     with ExecutionService(settings=ExecutionSettings(max_workers=1)) as service:
@@ -89,7 +96,7 @@ def test_prepared_identity_binds_actual_settings_order_multiplicity_and_code_bas
     other_build=prepare(command.id,inputs={'value':(1,2,1)},catalog=catalog,build_identity='build-B')
     domains=DomainCatalog({'test':DomainSpec('test',{}, {},calculations={'test.calc':CalculationSpec('test.calc',{},settings={'factor':2})})})
     specified=prepare(command.id,inputs={'value':(1,2,1)},catalog=catalog,domains=domains,target='test.calc',build_identity='build-A')
-    other_method=replace(command,method=MethodRef(__name__+':blocked'))
+    other_method=replace(command,method=MethodRef(__name__+':blocked', work_dependencies=()))
     changed=prepare(command.id,inputs={'value':(1,2,1)},catalog=ActionCatalog({command.id:other_method}),build_identity='build-A')
     assert len({plan.fingerprint for plan in (first,reordered,other_build,specified,changed)})==5
 
@@ -113,7 +120,7 @@ def scientific(inputs,settings,context):
 
 
 def test_actual_reachable_helper_defaults_change_execution_reuse(monkeypatch):
-    command=replace(definition(),method=MethodRef(__name__+':scientific'))
+    command=definition('scientific')
     catalog=ActionCatalog({command.id:command})
     plan=prepare(command.id,inputs={'value':3},catalog=catalog,build_identity='fixed-build')
     with ExecutionService(build_identity='fixed-build') as service:
@@ -130,3 +137,92 @@ def test_missing_explicit_method_fails_one_invocation_and_keeps_service_usable()
         assert rejected.outcome=='failed'
         accepted=service.run(prepare(command.id,inputs={'value':3},catalog=ActionCatalog({command.id:command})),timeout=3)
         assert accepted.outcome=='succeeded' and accepted.output()==3
+
+
+def uses_ambient_factor(inputs, settings, context):
+    CALLS.append(inputs['value'])
+    return {'value': inputs['value'] * FACTOR}
+
+
+@pytest.mark.parametrize('explicit_reuse', (False, True))
+def test_unaudited_ambient_work_runs_independently(monkeypatch, explicit_reuse):
+    CALLS.clear()
+    method = MethodRef(__name__ + ':uses_ambient_factor', work_dependencies=None if explicit_reuse else ())
+    policy = {'reuse': ReuseContract.deterministic_work(completed=True)} if explicit_reuse else {}
+    port = PortContract('integer', int)
+    command = CommandDefinition('command.test.ambient', inputs={'value': port}, outputs={'value': port},
+        method=method, **policy)
+    plan = prepare(command.id, inputs={'value': 3}, catalog=ActionCatalog({command.id: command}))
+    with ExecutionService() as service:
+        with service.run(plan) as first:
+            assert first.output() == 6
+        monkeypatch.setattr(__name__ + '.FACTOR', 3)
+        with service.run(plan) as second:
+            assert second.output() == 9
+    assert CALLS == [3, 3]
+
+
+def scalar(inputs, settings, context):
+    CALLS.append(inputs['value'])
+    return inputs['value']
+
+
+scalar_alias = scalar
+
+
+def test_physical_output_shape_method_locator_and_revision_partition_work():
+    CALLS.clear()
+    port = PortContract('integer', int)
+
+    def draft(output='value', locator='scalar', revision='one'):
+        method = MethodRef(f'{__name__}:{locator}',
+            work_dependencies=(WorkDependency('scalar_rule', 'revision', revision),))
+        command = BoundCommand('command.test.scalar', method, None, {'value': port}, {output: port},
+            reuse=ReuseContract.deterministic_work(completed=True))
+        return PreparedPlan(command.id, (CommandTask('root', command, {'value': 7}),), (),
+            {output: ValueRef('root', output)}, '', 'test-build')
+
+    plans = tuple(map(seal_plan, (draft(), draft(), draft(output='renamed'),
+        draft(locator='scalar_alias'), draft(revision='two'))))
+    with ExecutionService(build_identity='test-build') as service:
+        for plan in plans:
+            with service.run(plan) as result:
+                assert result.outcome == 'succeeded', result.diagnostics
+                assert result.output(next(iter(plan.outputs))) == 7
+    assert CALLS == [7, 7, 7, 7]
+
+    tampered = replace(plans[0], tasks=draft(revision='forged').tasks)
+    with pytest.raises(ValueError) as error:
+        verify_seal(tampered)
+    assert error.value.code == 'plan.identity_mismatch'
+
+
+def test_specialization_can_opt_in_unless_definition_requires_exclusive_ownership():
+    standard = replace(definition(reuse=ReuseContract()), specification_required=True)
+    method = MethodRef(__name__ + ':observe', work_dependencies=())
+    policy = ReuseContract.deterministic_work(completed=True)
+    record = CalculationSpec('test.calc', {standard.id: CommandSpec(method, reuse=policy)})
+
+    bound = bind_command(standard, record, record.id, {}, {'value': 3})
+    assert bound.method == method and bound.reuse.completed_eligible
+
+    exclusive = replace(standard, reuse=ReuseContract(mutation='exclusive'))
+    bound = bind_command(exclusive, record, record.id, {}, {'value': 3})
+    assert bound.reuse.mutation == 'exclusive' and not bound.reuse.inflight_eligible
+
+
+def test_observation_cannot_request_completed_reuse():
+    with pytest.raises(ValueError) as error:
+        replace(ReuseContract.observation(), completed=True)
+    assert error.value.code == 'reuse.inconsistent_policy'
+
+
+def test_dependency_names_are_unique_and_canonical():
+    left = WorkDependency('a', 'input', 'value')
+    right = WorkDependency('b', 'revision', 'v1')
+    locator = __name__ + ':scalar'
+    method = MethodRef(locator, work_dependencies=(right, left))
+    assert method.work_dependencies == (left, right)
+    with pytest.raises(ValueError) as error:
+        MethodRef(locator, work_dependencies=(left, replace(right, name='a')))
+    assert error.value.code == 'reuse.invalid_dependencies'

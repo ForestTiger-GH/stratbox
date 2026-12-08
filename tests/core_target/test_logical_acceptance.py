@@ -82,10 +82,12 @@ def shared_persisted_acquisition(inputs, settings, context):
     return output
 
 
-def command(method, *, authority='none', inputs=None, outputs=None):
+def command(method, *, authority='none', inputs=None, outputs=None, reusable=False):
     return BoundCommand('command.fixture.' + method + '.' + authority,
-        MethodRef(__name__ + ':' + method), {}, inputs or {}, outputs or {'value': PortContract('value')},
-        reuse=ReuseContract(shareable=False), logical_output=LogicalOutputPolicy(authority=authority))
+        MethodRef(__name__ + ':' + method, work_dependencies=() if reusable else None),
+        {}, inputs or {}, outputs or {'value': PortContract('value')},
+        reuse=ReuseContract.deterministic_work(completed=True) if reusable else ReuseContract(),
+        logical_output=LogicalOutputPolicy(authority=authority))
 
 
 def plan(tasks, outputs, scopes=()):
@@ -424,9 +426,9 @@ def test_persistent_authority_reads_do_not_enter_completed_work_cache(authorized
             evidence, reference = source.output(), source.accepted_use()
     if not authorized:
         reference = replace(reference, value_identity='different-value')
-    verify = replace(command('verify_persisted_acquisition', inputs={
+    verify = command('verify_persisted_acquisition', reusable=True, inputs={
         'evidence': PortContract('evidence', FetchEvidence),
-        'reference': PortContract('accepted_use', AcceptedUseRef)}), reuse=ReuseContract())
+        'reference': PortContract('accepted_use', AcceptedUseRef)})
     prepared = plan((CommandTask('verify', verify, {'evidence':evidence, 'reference':reference}),),
         {'value':ValueRef('verify')})
     with ExecutionService(store=journal) as service:
@@ -450,9 +452,9 @@ def test_joined_consumers_inherit_persistent_proof_and_later_arrivals_run_again(
         with producer.run(plan((CommandTask('acquire', acquired, {'material':material}),),
                 {'value':ValueRef('acquire')})) as source:
             evidence, reference = source.output(), source.accepted_use()
-    verify = replace(command('shared_persisted_acquisition', inputs={
+    verify = command('shared_persisted_acquisition', reusable=True, inputs={
         'evidence':PortContract('evidence', FetchEvidence),
-        'reference':PortContract('accepted_use', AcceptedUseRef)}), reuse=ReuseContract())
+        'reference':PortContract('accepted_use', AcceptedUseRef)})
     prepared = plan((CommandTask('verify', verify, {'evidence':evidence, 'reference':reference}),),
         {'value':ValueRef('verify')})
     with ExecutionService(store=journal) as service:
@@ -491,8 +493,8 @@ def test_joined_consumers_inherit_persistent_proof_and_later_arrivals_run_again(
 
 def test_retirement_invalidates_exact_runtime_qualification_before_admission_resumes():
     journal, material = StateEvidenceStore.memory(), Material(b'retirable proof')
-    acquired = replace(command('acquisition', authority='acquisition',
-        inputs={'material':PortContract('material', Material)}), reuse=ReuseContract())
+    acquired = command('acquisition', authority='acquisition', reusable=True,
+        inputs={'material':PortContract('material', Material)})
     with ExecutionService(store=journal) as service:
         result = service.run(plan((CommandTask('acquire', acquired, {'material':material}),),
             {'value':ValueRef('acquire')}))

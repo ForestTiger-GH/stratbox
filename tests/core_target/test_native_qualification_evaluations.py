@@ -42,12 +42,12 @@ def native_evaluation(inputs, settings, context):
 def _plan(*, settings=None, declared=True, pair=False):
     seed = BoundCommand('command.fixture.native.input', MethodRef(__name__ + ':native_input'),
         {}, {}, {'value': PortContract('native')}, reuse=ReuseContract(shareable=False))
-    method = MethodRef(__name__ + ':native_evaluation')
+    method = MethodRef(__name__ + ':native_evaluation', work_dependencies=())
     rule = RuleDefinition(RuleRef('fixture.native.derive', 'reviewed-v1'),
         'scientific_derivation', SCOPE, (method.locator,), ('value.canonical', 'value.manifest'))
     work = BoundCommand('command.fixture.native.evaluate', method, settings or {},
         {'value': PortContract('native')}, {'value': PortContract('native')},
-        semantic_rules=(rule,) if declared else (), reuse=ReuseContract(shareable=True))
+        semantic_rules=(rule,) if declared else (), reuse=ReuseContract.deterministic_work(completed=True))
     tasks, outputs = [], {}
     for index in range(2 if pair else 1):
         key = str(index)

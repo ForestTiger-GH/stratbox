@@ -98,6 +98,11 @@ def merge_parameter_contracts(left, right):
 
 def normalize_parameters(contracts, values=None, *, reject_unknown=True):
     """Validate explicit caller values; absence and an explicit None stay distinct."""
+    return freeze(effective_parameters(contracts, values, reject_unknown=reject_unknown))
+
+
+def effective_parameters(contracts, values=None, *, reject_unknown=True):
+    """Select validated values and defaults while preserving their ownership."""
     values = {} if values is None else values
     if not isinstance(values, Mapping):
         raise StratboxTypeError('parameter.mapping_required')
@@ -119,4 +124,4 @@ def normalize_parameters(contracts, values=None, *, reject_unknown=True):
             result[name] = contract.default
         elif contract.required:
             raise StratboxValueError('parameter.required')
-    return freeze(result)
+    return result

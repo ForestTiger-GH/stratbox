@@ -1,5 +1,5 @@
 """command.request.prepare: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import ReuseContract, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.materials.acquisition import RequestSpec
@@ -15,6 +15,7 @@ DEFINITION = C(
     },
     {'request': P('request', RequestSpec)},
     handler='stratbox.core.commands.materials:request_prepare',
+    reuse=ReuseContract(),  # The request carries the current run's observation ID.
     summary='Prepare a bounded acquisition request from a locator and source selection.',
     description='Prepare a bounded acquisition request from a locator and source selection.',
     parameters=parameter_contracts(

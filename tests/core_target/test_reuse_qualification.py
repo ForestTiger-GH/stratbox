@@ -105,9 +105,10 @@ def probe_inspection(inputs, settings, context):
 
 def command(method, *, authority='none', inputs=None, outputs=None, settings=None, reuse=False):
     return BoundCommand('command.fixture.reuse_' + method + '.' + authority,
-        MethodRef(__name__ + ':' + method), settings or {}, inputs or {},
+        MethodRef(__name__ + ':' + method, work_dependencies=() if reuse else None), settings or {}, inputs or {},
         outputs or {'value': PortContract('value')}, resources={'cpu': 1},
-        reuse=ReuseContract(shareable=reuse), logical_output=LogicalOutputPolicy(authority=authority))
+        reuse=ReuseContract.deterministic_work(completed=True) if reuse else ReuseContract(),
+        logical_output=LogicalOutputPolicy(authority=authority))
 
 
 def plan(tasks, outputs):

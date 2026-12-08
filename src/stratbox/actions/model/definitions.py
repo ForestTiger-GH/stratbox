@@ -6,7 +6,7 @@ from stratbox.actions.model.contracts import PortContract, AcceptanceContract, S
 from stratbox.actions.model.graph import GraphBody
 from stratbox.actions.model.methods import MethodRef
 from stratbox.actions.model.immutable import freeze, fingerprint
-from stratbox.actions.model.reuse import ReuseContract
+from stratbox.actions.model.reuse import ReuseContract, validate_command_reuse
 from stratbox.actions.model.parameters import ParameterContract
 from stratbox.actions.model.binding import SourceBindingPolicy, CarrierOutputPolicy, LogicalOutputPolicy
 
@@ -95,6 +95,7 @@ class CommandDefinition(ActionDefinition):
             object.__setattr__(self,name,frozenset(getattr(self,name)))
         if type(self.settlement_only) is not bool or self.settlement_only and not self.effects:
             raise StratboxValueError('binding.policy_required', context={'subject': 'settlement_only'})
+        validate_command_reuse(self.reuse, self.effects, settlement_only=self.settlement_only)
         if any(type(n) is not int or n < 1 for n in self.resources.values()): raise StratboxValueError('command.invalid_resources')
 
 @dataclass(frozen=True, slots=True)

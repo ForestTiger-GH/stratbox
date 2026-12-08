@@ -7,11 +7,12 @@ become a full hexadecimal string or a complete temporary JSON tree.
 from stratbox.shared.errors import StratboxValueError
 from collections.abc import Mapping
 from dataclasses import fields, is_dataclass
+from enum import Enum
 from hashlib import sha256
 import json
 
 
-def exact_fingerprint(value, *, max_nodes=10000000, max_depth=128):
+def exact_fingerprint(value, *, max_nodes=10000000, max_depth=128, _note_enum=None):
     from stratbox.shared.data.codecs.canonical import _node, canonical_tree
     from stratbox.shared.data.codecs.schema import VALUE_SCHEMA, semantic_type_id, semantic_schema
     if type(max_nodes) is not int or max_nodes < 1 or type(max_depth) is not int or max_depth < 1:
@@ -111,10 +112,13 @@ def exact_fingerprint(value, *, max_nodes=10000000, max_depth=128):
                             # Runtime ownership admits nested object cells even
                             # where the portable scalar-frame codec is narrower.
                             encoded.append(['owned_value', exact_fingerprint(cell,
-                                max_nodes=max_nodes - nodes, max_depth=max_depth - depth - 1)])
+                                max_nodes=max_nodes - nodes, max_depth=max_depth - depth - 1,
+                                _note_enum=_note_enum)])
                     yield dumps(encoded)
                 yield ']}}'
             else:
+                if _note_enum is not None and isinstance(item, Enum):
+                    _note_enum()
                 yield dumps(_node(item, canonical_node))
         finally:
             active.remove(key)
@@ -138,3 +142,14 @@ def exact_fingerprint(value, *, max_nodes=10000000, max_depth=128):
 def fingerprint(value):
     """Return the SHA-256 digest under the explicit semantic value algorithm."""
     return exact_fingerprint(value)
+
+
+def fingerprint_and_enum_presence(value):
+    """Also record enum members whose runtime type the portable encoding erases."""
+    contains_enum = False
+
+    def note_enum():
+        nonlocal contains_enum
+        contains_enum = True
+
+    return exact_fingerprint(value, _note_enum=note_enum), contains_enum

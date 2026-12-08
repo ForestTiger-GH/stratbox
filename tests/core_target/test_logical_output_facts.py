@@ -15,15 +15,17 @@ from stratbox.shared.data.state_evidence import AuthorityQuery
 
 def test_compiled_command_emits_one_output_fact_including_completed_reuse():
     with StrategyBox() as box:
-        for _ in range(2):
-            result=box.invoke('command.value.encode',inputs={'value':7})
-            assert result.outcome=='succeeded',result.diagnostics
-            accepted=[fact for fact in box.session.journal.read(run_id=result.run_id)
-                if fact.kind=='acceptance.committed' and fact.scope_id=='root'
-                and any(record['output_name']=='representation'
-                    for record in box.session.evidence.acceptance_records(fact))]
-            assert len(accepted)==1
-            assert accepted[0].command_id=='command.value.encode'
+        for expected_work in ('work.started', 'work.reused'):
+            with box.invoke('command.json.decode', inputs={'material': Material(b'{"value":7}')}) as result:
+                assert result.outcome == 'succeeded', result.diagnostics
+                facts = box.session.journal.read(run_id=result.run_id)
+                assert any(fact.kind == expected_work for fact in facts)
+                accepted = [fact for fact in facts
+                    if fact.kind == 'acceptance.committed' and fact.scope_id == 'root'
+                    and any(record['output_name'] == 'physical'
+                        for record in box.session.evidence.acceptance_records(fact))]
+                assert len(accepted) == 1
+                assert accepted[0].command_id == 'command.json.decode'
 
 
 def test_nested_composite_outputs_keep_their_own_single_fact():

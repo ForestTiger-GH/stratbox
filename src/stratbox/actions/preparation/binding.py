@@ -3,7 +3,7 @@ from stratbox.shared.errors import StratboxValueError
 from collections.abc import Mapping
 from dataclasses import replace
 
-from stratbox.actions.model import SourceRequirement, SourceBindingPolicy
+from stratbox.actions.model import ReuseContract, SourceRequirement, SourceBindingPolicy
 from stratbox.actions.model.domains import SeriesSpec
 from stratbox.actions.model.parameters import normalize_parameters, merge_parameter_contracts
 from stratbox.actions.plan.models import BoundCommand
@@ -136,12 +136,16 @@ def bind_command(definition, record, target, parameters, values, *, diagnostic_c
             fmt = None
         specification.applicability.assess({'source_id': source_id, 'format': fmt})
         method, settings = specification.method, specification.settings
+        reuse = specification.reuse or ReuseContract()
+        if definition.reuse.mutation == 'exclusive':
+            reuse = definition.reuse
         providers = definition.required_providers | specification.applicability.required_providers
         optional = definition.optional_providers | specification.applicability.optional_providers
     else:
         if definition.specification_required:
             raise StratboxValueError('command.specification_required')
         method, settings = definition.method, getattr(record, 'settings', None)
+        reuse = definition.reuse
         providers, optional = definition.required_providers, definition.optional_providers
     if method is None:
         raise StratboxValueError('command.method_required')
@@ -164,7 +168,7 @@ def bind_command(definition, record, target, parameters, values, *, diagnostic_c
     return BoundCommand(id=definition.id, method=method, settings=settings, inputs=ins, outputs=outs,
         parameters=effective, resources=definition.resources, effects=definition.effects,
         settlement_only=definition.settlement_only,
-        required_providers=providers, optional_providers=optional - providers, reuse=definition.reuse,
+        required_providers=providers, optional_providers=optional - providers, reuse=reuse,
         source_requirements=requirements, acceptance=definition.acceptance, target=target,
         scientific_limitations=limitations, parameter_contracts=schemas,
         action_stage=definition.action_stage, data_stages=definition.data_stages,

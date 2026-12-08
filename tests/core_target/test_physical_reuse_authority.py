@@ -1,6 +1,7 @@
 """A decoded byte cache cannot replace a consumer's material access authority."""
 from dataclasses import replace
 from pathlib import PurePosixPath
+import sys
 from threading import Event
 from time import monotonic, sleep
 
@@ -11,6 +12,7 @@ from stratbox.core.materials.references import provider_scope
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.staged_values import StagedValueStore
 from stratbox.sdk import StrategyBox
+from stratbox.shared.data.materials.attribution import IdentifiedMaterial, SourceClaim
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, Material
 
 
@@ -131,6 +133,76 @@ def test_same_confirmed_carrier_keeps_source_neutral_decode_sharing(tmp_path, mo
                     assert any(fact.kind == 'work.reused'
                         for fact in box.session.journal.read(run_id=decoded.run_id))
         assert len(calls) == 1
+
+
+@pytest.mark.parametrize('concurrent', (False, True), ids=('completed', 'inflight'))
+def test_source_conflict_cannot_use_an_equal_buffered_decode(monkeypatch, concurrent):
+    source = Material(PAYLOAD, source_id='fixture.right')
+    conflicting = IdentifiedMaterial(source, SourceClaim('fixture.wrong'))
+    entered, release = Event(), Event()
+    read = decoding.bounded_material_bytes
+
+    def controlled_read(value, context, *, max_bytes):
+        body = read(value, context, max_bytes=max_bytes)
+        if concurrent and isinstance(value, Material):
+            entered.set()
+            assert release.wait(5)
+        return body
+
+    monkeypatch.setattr(decoding, 'bounded_material_bytes', controlled_read)
+    with StrategyBox() as box:
+        first = box.submit('command.json.decode', inputs={'material': source})
+        try:
+            if concurrent:
+                assert entered.wait(3)
+            else:
+                with first.result(3) as valid:
+                    assert valid.outcome == 'succeeded', valid.diagnostics
+            second = box.submit('command.json.decode', inputs={'material': conflicting})
+            wait_for_consumer(second)
+        finally:
+            release.set()
+        with second.result(3) as rejected:
+            assert_refused(rejected, 'source.context_conflict')
+            assert not any(fact.kind in {'work.joined', 'work.reused'}
+                for fact in box.session.journal.read(run_id=rejected.run_id))
+        if concurrent:
+            with first.result(3) as valid:
+                assert valid.outcome == 'succeeded', valid.diagnostics
+
+
+def test_equal_json_carrier_bytes_keep_the_effective_charset_in_the_work_basis():
+    fallback = Material(b'{"value":"\xc3\xa9"}')
+    latin1 = replace(fallback, charset='latin-1')
+    with StrategyBox() as box:
+        for carrier, value, event in (
+                (fallback, 'é', 'work.started'), (latin1, 'Ã©', 'work.started'),
+                (fallback, 'é', 'work.reused')):
+            with box.invoke('command.json.decode', inputs={'material': carrier}) as decoded:
+                assert decoded.outcome == 'succeeded', decoded.diagnostics
+                assert decoded.output('physical').value == {'value': value}
+                assert any(fact.kind == event for fact in box.session.journal.read(run_id=decoded.run_id))
+
+
+@pytest.mark.skipif(not hasattr(sys, 'set_int_max_str_digits'), reason='Interpreter has no integer conversion limit')
+def test_changed_interpreter_integer_limit_cannot_use_an_old_json_completion():
+    original = sys.get_int_max_str_digits()
+    try:
+        sys.set_int_max_str_digits(0)
+        with StrategyBox() as box:
+            for expected_work in ('work.started', 'work.reused'):
+                with box.invoke('command.json.decode', inputs={'material': Material(PAYLOAD)}) as decoded:
+                    assert decoded.outcome == 'succeeded', decoded.diagnostics
+                    assert any(fact.kind == expected_work
+                        for fact in box.session.journal.read(run_id=decoded.run_id))
+            sys.set_int_max_str_digits(sys.int_info.str_digits_check_threshold)
+            with box.invoke('command.json.decode', inputs={'material': Material(PAYLOAD)}) as decoded:
+                assert decoded.outcome == 'succeeded', decoded.diagnostics
+                facts = box.session.journal.read(run_id=decoded.run_id)
+                assert any(fact.kind == 'work.started' for fact in facts)
+                assert not any(fact.kind in {'work.joined', 'work.reused'} for fact in facts)
+    finally:
+        sys.set_int_max_str_digits(original)
 
 
 @pytest.mark.parametrize('foreign', (False, True), ids=('expired', 'foreign-session'))

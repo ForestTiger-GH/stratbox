@@ -1,5 +1,5 @@
 """command.json.decode: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import ReuseContract, SourceBindingPolicy, WorkDependency
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.physical import JsonEvidence
@@ -14,6 +14,8 @@ DEFINITION = C(
     resource='parse',
     optional_providers=('filestore',),
     handler='stratbox.core.commands.decoding:json_decode',
+    reuse=ReuseContract.deterministic_work(completed=True),
+    work_dependencies=(WorkDependency('json_parser', 'revision', 'stratbox.json.lossless.v1'),),
     summary='Decode JSON values with their exact physical source.',
     description='Decode JSON values with their exact physical source.',
     parameters=parameter_contracts(('format', 'issue_id', 'max_bytes', 'max_materialized_bytes', 'source_id')),

@@ -18,8 +18,8 @@ def test_shared_scientific_input_check_partitions_qualified_and_replayed_equal_b
     probe = CommandDefinition('command.fixture.scientific-input-probe',
         inputs={'dataset': PortContract('dataset', SourceDataset)},
         outputs={'qualified': PortContract('qualified', bool)},
-        method=MethodRef(__name__ + ':scientific_input_probe'),
-        reuse=ReuseContract(shareable=True, completed=True))
+        method=MethodRef(__name__ + ':scientific_input_probe', work_dependencies=()),
+        reuse=ReuseContract.deterministic_work(completed=True))
     with StrategyBox() as box:
         snapshot = box.overlay(probe, domains=(scientific_domain(positive_validator=True),))
         with box.invoke('command.observations.validate', target=TARGET,

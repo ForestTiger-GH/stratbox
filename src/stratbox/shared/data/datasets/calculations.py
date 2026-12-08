@@ -2,9 +2,10 @@
 from __future__ import annotations
 from collections import defaultdict
 from datetime import date
-from decimal import Decimal, localcontext
+from decimal import Context, Decimal, DivisionByZero, InvalidOperation, Overflow, localcontext
 import ast
 from stratbox.shared.errors.failures import ExecutionFailure
+from stratbox.shared.data.calculations import FORMULA_ARITHMETIC_PROFILE
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.qualifications import (
     RatioSignature, assess_ratio, assess_applicability, assess_comparability, operand_semantics,
@@ -336,9 +337,22 @@ def calculate_ratio(inputs, settings, parameters):
         source_uses=tuple(dict.fromkeys((*numerator.source_uses,*denominator.source_uses))))}
 
 
-def calculate_formula(inputs, settings, parameters):
-    dataset = inputs["dataset"]
+def calculate_formula(inputs, settings, parameters, *, _profile=FORMULA_ARITHMETIC_PROFILE,
+                      _semantic_grain=tuple(name for name in OBSERVATION_GRAIN
+                                            if name not in {'metric', 'unit', 'scale'})):
+    context = Context(prec=_profile.precision, rounding=_profile.rounding, Emin=_profile.emin,
+        Emax=_profile.emax, capitals=1, clamp=_profile.clamp, flags=[],
+        traps=[InvalidOperation, DivisionByZero, Overflow])
+    with localcontext(context) as decimal_context:
+        decimal_context.prec = _calculation_precision(inputs, decimal_context.prec)
+        return _evaluate_formula(inputs['dataset'], settings, _semantic_grain)
+
+
+def _evaluate_formula(dataset, settings, semantic_grain):
     operands, group = field_value(settings, "operands", {}), field_value(settings, "group_by", ("period", "subject", "perimeter"))
+    # Formula mappings have canonical identities independent of insertion order.
+    operand_items = tuple(sorted(operands.items()))
+    operand_metrics = tuple(metric for _, metric in operand_items)
     expression = ast.parse(field_value(settings, "expression", ""), mode="eval")
     def evaluate(node, numbers):
         if isinstance(node, ast.Expression): return evaluate(node.body, numbers)
@@ -362,15 +376,14 @@ def calculate_formula(inputs, settings, parameters):
         raise ExecutionFailure("formula.expression_not_admitted")
     groups, result, applicability = defaultdict(dict), [], []
     for row in _rows(dataset):
-        names = [name for name, metric in operands.items() if row.get("metric") == metric]
+        names = [name for name, metric in operand_items if row.get("metric") == metric]
         for name in names:
             bucket = groups[_grain_key(row,group)]
             if name in bucket: raise ExecutionFailure("formula.duplicate_operand")
             bucket[name] = row
     for rows in groups.values():
         if set(rows) != set(operands): raise ExecutionFailure("formula.operand_missing")
-        semantic = tuple(name for name in OBSERVATION_GRAIN if name not in {'metric', 'unit', 'scale'})
-        if len({_grain_key(row, semantic) for row in rows.values()}) != 1:
+        if len({_grain_key(row, semantic_grain) for row in rows.values()}) != 1:
             raise ExecutionFailure('formula.semantic_mismatch')
         units = {(row.get("unit"), row.get("scale", 1)) for row in rows.values()}
         if len(units) != 1 or next(iter(units))[0] != field_value(settings, "unit"):
@@ -380,26 +393,33 @@ def calculate_formula(inputs, settings, parameters):
         expected = {} if field_value(settings, "unit") in {"ratio", "percent", "1"} else {field_value(settings, "unit"): 1}
         if dimensions != expected: raise ExecutionFailure("formula.output_dimension_mismatch")
         result.append(_derivation_row({**dict(next(iter(rows.values()))), "metric": field_value(settings, "output_metric"),
-                       "value": value, "value_status": "derived", "formula_inputs": tuple(operands.values())},
+                       "value": value, "value_status": "derived", "formula_inputs": operand_metrics},
             tuple(rows.values()), (dataset,) * len(rows)))
     if not result: raise ExecutionFailure("formula.no_eligible_group")
     return {"dataset": _qualified_derived(dataset, result, applicability, operation='formula', settings=settings)}
 
 
+def _calculation_precision(inputs, minimum=80):
+    numbers = (row['value'] for dataset in inputs.values() if isinstance(dataset, SourceDataset)
+               for row in dataset.rows if row.get('value') is not None)
+    precision = minimum
+    for value in numbers:
+        try:
+            item = Decimal(value).as_tuple()
+            precision = max(precision, 3 * (len(item.digits) + abs(item.exponent)) + 40)
+        except (TypeError, ValueError):
+            pass
+    if precision > 100000:
+        raise ExecutionFailure('calculation.precision_limit')
+    return precision
+
+
 def _exact_calculation(method):
-    """Deterministic precision independent of the caller's Decimal context."""
+    """Size precision from the observations and preserve the caller's policy."""
     from functools import wraps
     @wraps(method)
     def execute(inputs, settings, parameters):
-        numbers = [row.get("value") for dataset in inputs.values() if isinstance(dataset, SourceDataset) for row in dataset.rows if row.get("value") is not None]
-        precision = 80
-        for value in numbers:
-            try:
-                item = Decimal(value)
-                precision = max(precision, 3 * (len(item.as_tuple().digits) + abs(item.as_tuple().exponent)) + 40)
-            except (TypeError, ValueError):
-                pass
-        if precision > 100000: raise ExecutionFailure("calculation.precision_limit")
+        precision = _calculation_precision(inputs)
         with localcontext() as decimal_context:
             decimal_context.prec = precision
             return method(inputs, settings, parameters)
@@ -408,7 +428,6 @@ def _exact_calculation(method):
 
 calculate_change = _exact_calculation(calculate_change)
 calculate_ratio = _exact_calculation(calculate_ratio)
-calculate_formula = _exact_calculation(calculate_formula)
 calculate_flow = _exact_calculation(calculate_flow)
 calculate_index = _exact_calculation(calculate_index)
 observations_compare = _exact_calculation(observations_compare)

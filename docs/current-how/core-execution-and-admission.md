@@ -145,13 +145,26 @@ Qualified methods retain full input identity and their actual qualification
 view, including source attribution. Acquisition with additional inputs, such as
 a retained representation, also retains its semantic view.
 
-An ambient source-state provider supplies mutable proof answers without an
-immutable global read revision. Semantic work using this context therefore
-executes independently; physical neutral work remains shareable. The provider's
-object identity is insufficient proof that its answers are unchanged.
-`ReuseContract(deterministic=True, shareable=True)` also requires handlers to
-keep invocation-specific run, task and accepted-occurrence IDs out of result
-data. Handlers whose results depend on those IDs opt out of sharing.
+Independent execution is the default. The selected method must declare its
+work dependencies and carry an explicit reuse policy. The service builds a
+versioned, service-local `WorkBasis` from the implementation, physical call
+shape, resolved inputs and parameters, available carrier authority, relevant
+qualification, and the active build, catalog and provider instances. Settings
+and named dependencies come from sealed values. A missing dependency, opaque
+implementation or unavailable exact identity leads to an independent call.
+Reusable handlers keep invocation-specific run, task and occurrence IDs out
+of result data, apart from the run boundary of an implicit HTTP observation.
+The service drops its reuse indexes when it observes a change to the Python
+integer-conversion or recursion limits captured at activation. A new service
+can adopt the new limits. Published JSON decoding also requires a built-in
+text codec covered by its reuse profile.
+
+A read of mutable canonical authority makes the generation unavailable for
+further joins and excludes its result from the completion index. The
+`source_state` projection alone does not establish such a read. Provider
+instance identity only partitions reuse inside the service. Methods whose
+results depend on changing provider data need an exact snapshot of that data
+or independent execution.
 
 Each accepted occurrence has its own logical use ID. Equal payload content is
 a secondary search key. Explicit references select the producing task/output
@@ -208,6 +221,13 @@ keys use actual resolved parameter values and cached settings/target identities.
 An unresolved `ValueRef` identifies a dependency; its spelling cannot stand in
 for the referenced value. When an exact identity is unavailable, execution
 declines reuse instead of hashing an opaque payload on the coordinator.
+
+Joining a live generation and taking a retained completion are separate
+permissions. The standard formula and JSON decoder can reuse an eligible
+completion. Buffered HTTP fetch can join a live matching observation with the
+same access scope, transport request and placement. Fresh fetches and staged
+or retained acquisitions execute independently. Each consumer verifies its
+own authority, budgets, output obligations and evidence cut before acceptance.
 
 Private working inputs reserve managed capacity before dispatch and release it
 after the physical method settles. Result, cache, input and provisional producer

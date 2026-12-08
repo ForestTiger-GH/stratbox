@@ -35,10 +35,10 @@ def consume(inputs, settings, context):
 
 def build(method, value=None, *, settings=None, reuse=False):
     command = BoundCommand("command.test.stage_" + method,
-        MethodRef(__name__ + ":" + method), settings or {},
+        MethodRef(__name__ + ":" + method, work_dependencies=() if reuse else None), settings or {},
         {} if value is None else {"value": PortContract("staged", StagedMaterialRef)},
         {"value": PortContract("staged", StagedMaterialRef) if method == "create" else PortContract("number", int)},
-        resources={"cpu": 1}, reuse=ReuseContract(shareable=reuse, completed=reuse))
+        resources={"cpu": 1}, reuse=ReuseContract.deterministic_work(completed=True) if reuse else ReuseContract())
     return authored_plan(PreparedPlan("staged.test", (CommandTask("work", command, {} if value is None else {"value": value}),),
                         (), {"value": ValueRef("work")}, "staged.test", "test"))
 

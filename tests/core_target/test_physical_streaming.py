@@ -238,6 +238,29 @@ def test_encoding_override_requires_exact_source_issue_and_member(context):
         dbf_export_csv({"material": source}, None, context)
 
 
+def test_sdk_dbf_decode_does_not_share_different_member_encoding_overrides():
+    from stratbox.sdk import StrategyBox
+
+    exact = Material(dbf_bytes((("NAME", "C", 8, 0),), ((False, ("Ж".encode("utf-8"),)),)),
+        source_id="fixture.form", metadata={"issue_id": "2026-11-01", "member": "exact.DBF"})
+    other = replace(exact, metadata={**exact.metadata, "member": "other.DBF"})
+    policy = DBFPreservationPolicy(encoding="ascii", overrides=(DBFEncodingOverride(
+        "fixture.form", "2026-11-01", "exact.DBF", "utf-8", "reviewed_exact_member"),))
+
+    def decode(box, material):
+        return box.invoke("command.dbf.decode", inputs={"material": material, "policy": policy})
+
+    with StrategyBox() as shared, StrategyBox() as isolated:
+        with decode(shared, exact) as decoded:
+            assert decoded.outcome == "succeeded", decoded.diagnostics
+            assert decoded.output("physical").records[0].values == ("Ж",)
+        with decode(shared, other) as repeated, decode(isolated, other) as independent:
+            assert repeated.outcome == independent.outcome == "failed"
+            assert [diagnostic.code for diagnostic in repeated.diagnostics] == [
+                diagnostic.code for diagnostic in independent.diagnostics]
+            assert "dbf.value_encoding_invalid" in [diagnostic.code for diagnostic in repeated.diagnostics]
+
+
 def test_encoding_override_can_distinguish_identical_members_in_one_feed(context):
     source = Material(dbf_bytes((("NAME", "C", 8, 0),), ((False, ("Ж".encode("utf-8"),)),)),
         source_id="fixture.raw_feed", metadata={"issue_id": "2026-11-01", "member": "BANKS.DBF",
@@ -384,6 +407,29 @@ def test_csv_and_docx_consume_seekable_stages_and_json_has_explicit_buffer_limit
     context.parameters = {"max_materialized_bytes": 64}
     evidence = json_decode({"material": json_source}, None, context)["physical"]
     assert str(evidence.value["number"]) == "1.200" and evidence.material is json_source
+
+
+def test_json_fallback_accepts_utf8_bom_and_preserves_exact_number_lexemes(context):
+    from decimal import Decimal
+    from stratbox.core.commands.decoding import json_decode
+
+    source = Material(b'\xef\xbb\xbf{"decimal":1.2300e+2,"array":[-0,17]}')
+    value = json_decode({"material": source}, None, context)["physical"]
+    assert value.value == {"decimal": Decimal("123.00"), "array": (0, 17)}
+    assert value.value["decimal"].as_tuple() == Decimal("123.00").as_tuple()
+    assert value.tokens == {("decimal",): "1.2300e+2", ("array", 0): "-0", ("array", 1): "17"}
+
+
+@pytest.mark.parametrize(("body", "expected"), [
+    (b'{"duplicate":1,"duplicate":2}', "json.duplicate_key"),
+    (b'[NaN,Infinity,-Infinity]', "json.nonfinite"),
+])
+def test_json_rejects_duplicate_members_and_nonfinite_constants(context, body, expected):
+    from stratbox.core.commands.decoding import json_decode
+    from stratbox.shared.errors.failures import ExecutionFailure
+
+    with pytest.raises(ExecutionFailure, match=expected):
+        json_decode({"material": Material(body)}, None, context)
 
 
 def test_sdk_staged_dbf_export_is_composable_with_csv_and_archive_commands():

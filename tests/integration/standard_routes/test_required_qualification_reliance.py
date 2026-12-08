@@ -43,8 +43,9 @@ def strict_action(*, cached=False):
     return CommandDefinition('command.fixture.strict-consumer',
         inputs={'dataset': PortContract('dataset', SourceDataset,
             qualification_requirements=(QualificationRequirement('valid_observations', SCOPE),))},
-        outputs={'value': PortContract('value', int)}, method=MethodRef(__name__ + ':consume_scientific'),
-        reuse=ReuseContract(shareable=cached, completed=cached))
+        outputs={'value': PortContract('value', int)},
+        method=MethodRef(__name__ + ':consume_scientific', work_dependencies=() if cached else None),
+        reuse=ReuseContract.deterministic_work(completed=True) if cached else ReuseContract())
 
 
 @pytest.mark.parametrize('outcome', ('fail', 'conflicted'))

@@ -1,7 +1,7 @@
 """Bounded physical decoding, independent of source-table scientific meaning."""
 from __future__ import annotations
 from stratbox.shared.errors import StratboxValueError
-from decimal import Decimal
+from decimal import Context, Decimal, InvalidOperation
 from io import BytesIO, TextIOWrapper
 import csv
 import json
@@ -67,13 +67,17 @@ def workbook_decode(inputs, settings, parameters, context):
 
 
 def json_decode(inputs, settings, parameters, context):
+    """Keep exact numbers and their lexemes, with a BOM-aware UTF-8 fallback."""
     original = inputs["material"]
     material, tokens = _evidence_original(original), {}
     data = bounded_material_bytes(original, context, max_bytes=min(
         parameter(parameters, settings, "max_bytes", 128 * 1024 * 1024),
         parameter(parameters, settings, "max_materialized_bytes", 32 * 1024 * 1024)))
+    decimal_context = Context(flags=[], traps=[InvalidOperation])
+
     class Token(str):
         pass
+
     def pairs(items):
         result = {}
         for key, value in items:
@@ -81,28 +85,33 @@ def json_decode(inputs, settings, parameters, context):
                 raise ExecutionFailure("json.duplicate_key")
             result[key] = value
         return result
-    def number(token):
-        return Token(token)
+
+    def reject_constant(_):
+        raise ExecutionFailure("json.nonfinite")
+
     def convert(value, path=()):
         if getattr(context, "budget", None):
             context.budget.charge("objects" if isinstance(value, (dict, list)) else "cells", 1)
         if isinstance(value, Token):
             tokens[path] = str(value)
-            return Decimal(value) if any(c in value for c in ".eE") else int(value)
+            if any(mark in value for mark in ".eE"):
+                return Decimal(value, context=decimal_context)
+            return int(value)
         if isinstance(value, dict):
             return {key: convert(item, (*path, key)) for key, item in value.items()}
         if isinstance(value, list):
             return tuple(convert(item, (*path, index)) for index, item in enumerate(value))
         return value
     try:
-        parsed = json.loads(data.decode(material.charset or "utf-8-sig"), parse_float=number, parse_int=number,
-            parse_constant=lambda _: (_ for _ in ()).throw(ExecutionFailure("json.nonfinite")), object_pairs_hook=pairs)
-    except (UnicodeDecodeError, LookupError) as error:
+        parsed = json.loads(data.decode(material.charset or "utf-8-sig"), parse_float=Token, parse_int=Token,
+            parse_constant=reject_constant, object_pairs_hook=pairs)
+    except (UnicodeDecodeError, LookupError):
         raise ExecutionFailure("json.encoding_invalid") from None
-    except json.JSONDecodeError as error:
+    except json.JSONDecodeError:
         raise ExecutionFailure("json.invalid_document") from None
-    neutral = material
-    return {"physical": JsonEvidence(neutral, convert(parsed), Assessment("complete", qualifications=frozenset({"decoded_physical"})), tokens=tokens)}
+    value = convert(parsed)
+    assessment = Assessment("complete", qualifications=frozenset({"decoded_physical"}))
+    return {"physical": JsonEvidence(material, value, assessment, tokens=tokens)}
 
 
 def csv_decode(inputs, settings, parameters, context):

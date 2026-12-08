@@ -383,7 +383,8 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
                     elif fact.kind == 'output.accepted' and fact.output_name == 'material':
                         material_acceptances += 1
                 assert material_acceptances == 4, ('material_acceptances', material_acceptances)
-                return {'provider_calls': provider.calls, 'logical_results': len(results), **summary}
+                return {'provider_calls': provider.calls, 'logical_results': len(results),
+                    'value_statistics': box.session.value_statistics(), **summary}
             finally:
                 for result in results:
                     result.close()
@@ -393,8 +394,8 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
         global RELEASE, ENTERED
         RELEASE, ENTERED = Event(), Event()
         CALLS.clear()
-        action = replace(standard.actions.definitions['command.json.decode'],
-            method=MethodRef('wave_ii_benchmark_fixture:held_json_decode'))
+        decoder = standard.actions.definitions['command.json.decode']
+        action = replace(decoder, method=replace(decoder.method, locator='wave_ii_benchmark_fixture:held_json_decode'))
         selected_snapshot = catalog_snapshot(actions=ActionCatalog({action.id: action}),
             domains=DomainCatalog({}), errors=standard.errors)
         with StrategyBox(snapshot=selected_snapshot, build_identity=BUILD) as box:
@@ -419,6 +420,7 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
                 assert CALLS['decode'] == 1, CALLS
                 return {'physical_calls': CALLS['decode'], 'logical_results': len(results),
                     'logical_sources': [result.output('physical').material.source_id for result in results],
+                    'value_statistics': box.session.value_statistics(),
                     **summarize_session(box.session)}
             finally:
                 for result in results:

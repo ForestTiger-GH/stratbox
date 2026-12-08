@@ -178,13 +178,14 @@ def pending_cancel_generation(inputs, settings, context):
     if ordinal == 1:
         GENERATION_STARTED.set()
         assert GENERATION_RELEASE.wait(5)
-    return {'value': ordinal}
+    return {'value': 1}
 
 
 def test_pending_cancelled_physical_generation_cannot_accept_new_demand():
     GENERATION_STARTED.clear(); GENERATION_RELEASE.clear(); GENERATION_CALLS.clear()
-    command = BoundCommand('command.test.pending_cancel', MethodRef(__name__ + ':pending_cancel_generation'), {}, {},
-        {'value': INT}, reuse=ReuseContract(shareable=True, completed=False))
+    command = BoundCommand('command.test.pending_cancel',
+        MethodRef(__name__ + ':pending_cancel_generation', work_dependencies=()), {}, {},
+        {'value': INT}, reuse=ReuseContract.deterministic_work())
     prepared = authored_plan(PreparedPlan('generation', (CommandTask('work', command, {}),), (),
         {'value': ValueRef('work')}, 'generation', 'test'))
     with ExecutionService(settings=ExecutionSettings(max_workers=2)) as service:
@@ -194,7 +195,7 @@ def test_pending_cancelled_physical_generation_cannot_accept_new_demand():
             assert first.cancel()
             with service.submit(prepared).result(timeout=2) as second:
                 assert second.outcome == 'succeeded'
-                assert second.output() == 2
+                assert second.output() == 1
             assert GENERATION_CALLS == [1, 2]
         finally:
             GENERATION_RELEASE.set()

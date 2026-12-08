@@ -7,6 +7,7 @@ from stratbox.actions.model.immutable import freeze, freeze_bindings, WeaklyRefe
 from stratbox.actions.model.invocation import ExecutionConstraints
 from stratbox.shared.errors import DiagnosticContract
 from stratbox.actions.model.binding import LogicalOutputPolicy
+from stratbox.actions.model.reuse import validate_command_reuse
 from stratbox.shared.execution import DEFAULT_PARALLELISM
 
 
@@ -86,6 +87,7 @@ class BoundCommand:
             object.__setattr__(self, name, frozenset(getattr(self, name)))
         if type(self.settlement_only) is not bool or self.settlement_only and not self.effects:
             raise StratboxValueError('binding.policy_required', context={'subject': 'settlement_only'})
+        validate_command_reuse(self.reuse, self.effects, settlement_only=self.settlement_only)
         producers = frozenset(self.qualification_producers)
         if producers - {'expected_coverage', 'coverage_evaluated', 'artifact_representation', 'valid_observations',
                 'product_composition', 'product_publication_eligibility', 'product_content_suitability',

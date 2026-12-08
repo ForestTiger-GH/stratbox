@@ -56,9 +56,9 @@ def gated(inputs, settings, context):
 def plan(ports, *, shared=False):
     outputs = {'value' + str(index): PortContract('payload', bytes) for index in range(ports)}
     command = BoundCommand('command.fixture.payload-preparation',
-        MethodRef(__name__ + (':gated' if shared else ':emit')), {'ports': ports},
+        MethodRef(__name__ + (':gated' if shared else ':emit'), work_dependencies=() if shared else None), {'ports': ports},
         {'value': PortContract('payload', bytes)}, outputs,
-        reuse=ReuseContract(shareable=shared, completed=False))
+        reuse=ReuseContract.deterministic_work() if shared else ReuseContract())
     task = CommandTask('work', command, {'value': PAYLOAD})
     return authored_plan(PreparedPlan('payload-preparation', (task,), (),
         {name: ValueRef('work', name) for name in outputs}, 'payload-preparation', 'build'))

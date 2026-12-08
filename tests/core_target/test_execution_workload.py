@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import FrozenInstanceError
 from json import dumps, loads
 from threading import Event
+from time import monotonic, sleep
 
 import pytest
 
@@ -30,6 +31,7 @@ OUTCOME_NAMES = {'succeeded', 'partial', 'failed', 'skipped', 'blocked', 'cancel
 ACTIVE_STAGES = {'preparing_inputs', 'running', 'waiting_shared', 'awaiting_acceptance',
                  'accepting', 'committing'}
 WAIT = 10
+WORK_ENTERED, WORK_RELEASE = Event(), Event()
 
 
 def echo(inputs, settings, context):
@@ -38,6 +40,12 @@ def echo(inputs, settings, context):
 
 def increment(inputs, settings, context):
     return {'value': inputs['value'] + 1}
+
+
+def held_echo(inputs, settings, context):
+    WORK_ENTERED.set()
+    assert WORK_RELEASE.wait(WAIT)
+    return echo(inputs, settings, context)
 
 
 def unavailable(inputs, settings, context):
@@ -138,6 +146,39 @@ def check_registry(box, handle, run=None):
         assert snapshot.as_dict()['workload']['outcomes'] == {name: stages[name] for name in OUTCOME_NAMES}
         check_identities(snapshot)
         return snapshot
+
+
+def test_shared_generation_accounts_for_each_logical_command_in_the_same_run():
+    WORK_ENTERED.clear()
+    WORK_RELEASE.clear()
+    work = CommandDefinition('command.fixture.workload_shared', inputs={'value': VALUE},
+        outputs={'value': VALUE}, method=MethodRef(f'{__name__}:held_echo', work_dependencies=()),
+        reuse=ReuseContract.deterministic_work())
+    composite = operation('shared', (Call('first', work.id, {'value': 3}),
+        Call('second', work.id, {'value': 3}), CollectCall('collect', (OutputRef('first'), OutputRef('second')))),
+        {'items': OutputRef('collect', 'items')}, ports={'items': ITEMS})
+
+    with box_for(work, composite) as box:
+        handle = box.submit(composite.id)
+        try:
+            assert WORK_ENTERED.wait(WAIT)
+            deadline = monotonic() + WAIT
+            while 'waiting_shared' not in handle.snapshot()['tasks'].values():
+                assert monotonic() < deadline, 'The second logical command did not join the common generation'
+                sleep(.002)
+            waiting = check_registry(box, handle)
+            assert waiting.workload.registered_commands == waiting.workload.active == 2
+        finally:
+            WORK_RELEASE.set()
+        with handle.result(WAIT) as result:
+            assert result.outcome == 'succeeded', result.diagnostics
+            assert result.output('items') == (3, 3)
+            finished = check_registry(box, handle)
+            assert finished.workload.settled == finished.workload.outcomes.succeeded == 2
+            facts = box.session.journal.read(run_id=result.run_id)
+            started, = (fact for fact in facts if fact.kind == 'work.started')
+            joined, = (fact for fact in facts if fact.kind == 'work.joined')
+            assert started.physical_work_id == joined.physical_work_id
 
 
 def test_snapshot_is_immutable_serializable_and_does_not_read_run_details(monkeypatch):

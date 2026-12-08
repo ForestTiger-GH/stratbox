@@ -8,7 +8,9 @@ from stratbox.shared.data.codecs.identity import fingerprint
 def _code(code):
     constants = tuple(_code(item) if isinstance(item, CodeType) else item
         for index, item in enumerate(code.co_consts) if not (index == 0 and isinstance(item, str)))
-    return code.co_code, constants, code.co_names, code.co_varnames, code.co_freevars
+    return (code.co_code, constants, code.co_names, code.co_varnames, code.co_freevars,
+        code.co_cellvars, code.co_argcount, code.co_posonlyargcount, code.co_kwonlyargcount,
+        code.co_flags, getattr(code, 'co_exceptiontable', b''))
 
 
 def code_identity(method):

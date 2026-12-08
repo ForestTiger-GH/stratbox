@@ -53,14 +53,14 @@ def observe_view(inputs, settings, context):
         'authority': accepted['authority'], 'basis': accepted['basis']}}
 
 
-@pytest.mark.parametrize('mode', ('shared', 'nonshared', 'effectful'))
+@pytest.mark.parametrize('mode', ('shared', 'nonshared', 'unconfirmed', 'effectful'))
 def test_real_command_context_exposes_keyed_view_only_for_reusable_work(mode):
     producer = BoundCommand('command.fixture.producer', MethodRef(__name__ + ':produce'), {}, {},
         {'value': PortContract('integer', int), 'assessment': PortContract('assessment', Assessment)},
         reuse=ReuseContract(shareable=False))
-    consumer = BoundCommand('command.fixture.observe_view', MethodRef(__name__ + ':observe_view'), {},
+    consumer = BoundCommand('command.fixture.observe_view', MethodRef(__name__ + ':observe_view', work_dependencies=() if mode == 'shared' else None), {},
         {'value': PortContract('integer', int)}, {'value': PortContract('view')},
-        reuse=ReuseContract(shareable=mode != 'nonshared'),
+        reuse=ReuseContract.deterministic_work() if mode in {'shared', 'unconfirmed'} else ReuseContract(),
         effects=frozenset({'fixture.write'}) if mode == 'effectful' else frozenset())
     tasks = (CommandTask('producer', producer, {}),
         CommandTask('consumer', consumer, {'value': ValueRef('producer')}, deps=('producer',)))

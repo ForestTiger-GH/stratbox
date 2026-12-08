@@ -1,6 +1,8 @@
 """One bound command invocation with isolated inputs and restricted ports."""
 from __future__ import annotations
 from typing import Mapping
+from stratbox.actions.model.immutable import freeze
+from stratbox.actions.model.parameters import effective_parameters
 from stratbox.shared.errors import Diagnostic, ErrorRef
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.data.codecs.isolation import isolate as _isolate
@@ -10,15 +12,24 @@ from stratbox.core.execution.runner.accounting import account_inputs, account_ou
 from stratbox.core.execution.acceptance.validation import validate as _validate
 
 
+def prepare_parameters(command, resolved):
+    """Validate the effective caller parameters and applicability before use."""
+    parameters = effective_parameters(command.parameter_contracts, resolved) if command.parameter_contracts else resolved
+    if command.applicability is not None:
+        command.applicability.assess({'format': parameters.get('format'), 'date': parameters.get('date')})
+    return parameters
+
+
 class Runner:
     def __init__(self, *, values, settings, worker_local, context, diagnostic, evidence, pin, condition):
         self.values, self.settings, self.worker_local = values, settings, worker_local
         self.context, self.diagnostic = context, diagnostic
         self.evidence, self.pin, self.condition = evidence, pin, condition
 
-    def execute(self,run,task,inputs):
+    def execute(self, run, task, inputs, implementation=None):
         self.worker_local.active = True
-        try: return self.invoke(run,task,_isolate(inputs, max_bytes=self.settings.max_retained_bytes))
+        try:
+            return self.invoke(run, task, _isolate(inputs, max_bytes=self.settings.max_retained_bytes), implementation)
         finally:
             self.values.release_working(task.physical_id)
             self.worker_local.active = False
@@ -48,24 +59,22 @@ class Runner:
             self.worker_local.active = False
 
 
-    def invoke(self, run, task, inputs):
-        if task.spec.command.parameter_contracts:
-            from stratbox.actions.model.parameters import normalize_parameters
-            parameters = normalize_parameters(task.spec.command.parameter_contracts, task.bound_parameters)
+    def invoke(self, run, task, inputs, implementation=None):
+        command = task.spec.command
+        parameters = prepare_parameters(command, task.bound_parameters)
+        if command.parameter_contracts:
+            parameters = freeze(parameters)
             with self.condition:
                 task.runtime.bound_parameters = parameters
-        if task.spec.command.applicability is not None:
-            task.spec.command.applicability.assess({
-                'format': task.bound_parameters.get('format'),
-                'date': task.bound_parameters.get('date'),
-            })
         context = self.context(run, task, inputs)
         context.checkpoint()
         if task.spec.command.scientific_limitations:
             raise ExecutionFailure('scientific.binding_unavailable', context={"subject":task.spec.command.scientific_limitations[0]})
         cells_before = account_inputs(context.budget, inputs)
-        method = task.spec.command.method
-        method = method.resolve() if hasattr(method, "resolve") else method
+        method = implementation
+        if method is None:
+            selected = command.method
+            method = selected.resolve() if hasattr(selected, "resolve") else selected
         for provider in getattr(task.spec.command, "required_providers", ()):
             context.provider(provider)
         for name, port in task.spec.command.inputs.items():

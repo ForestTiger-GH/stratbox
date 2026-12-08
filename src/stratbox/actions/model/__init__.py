@@ -4,7 +4,7 @@ from stratbox.actions.model.definitions import ActionDefinition, CommandDefiniti
 from stratbox.actions.model.domains import DomainSpec, SeriesSpec, CommandSpec, PublicationSpec, PublicationDescriptor, ObservationSemantics, CalculationSpec, ProductSpec, Applicability, PayloadCodecSpec
 from stratbox.actions.model.methods import MethodRef
 from stratbox.actions.model.graph import InputRef, ParameterRef, TargetRef, OutputRef, Condition, Call, MapCall, CollectCall, RepeatUntil, DispatchCall, GraphBody
-from stratbox.actions.model.reuse import ReuseContract
+from stratbox.actions.model.reuse import ReuseContract, WorkDependency
 from stratbox.actions.model.immutable import freeze, fingerprint
 
 from stratbox.actions.model.parameters import ParameterContract, ABSENT

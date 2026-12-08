@@ -1,5 +1,5 @@
 """command.material.fetch: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy, CarrierOutputPolicy
+from stratbox.actions.model import CarrierOutputPolicy, ReuseContract, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.materials.carriers import Material
@@ -23,6 +23,8 @@ DEFINITION = C(
     providers=('http',),
     optional_providers=('filestore',),
     handler='stratbox.core.commands.materials:material_fetch',
+    reuse=ReuseContract.observation(),
+    work_dependencies=(),
     summary='Acquire a readable HTTP representation with exact transfer evidence.',
     description='Acquire a readable HTTP representation with exact transfer evidence.',
     parameters=parameter_contracts(('format', 'issue_id', 'placement', 'source_id')),

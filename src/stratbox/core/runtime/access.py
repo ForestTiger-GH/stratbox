@@ -69,7 +69,7 @@ _CONTRACTS = MappingProxyType({
             'register_product_delivery': frozenset(('product.delivery',)),
             'record_product_delivery': frozenset(('product.delivery',)),
         }),
-    'http': _access('exchange exchange_into fetch'),
+    'http': _access('exchange exchange_into fetch request send'),
     'seasonal_adjustment': _access('adjust'),
     'secrets': _access('get_secret'),
 })

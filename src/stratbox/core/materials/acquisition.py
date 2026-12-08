@@ -3,15 +3,17 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime, timezone
-from pathlib import PurePosixPath
 from hashlib import sha256
+from inspect import getattr_static
+from pathlib import PurePosixPath
+from types import BuiltinFunctionType, FunctionType, MethodType
 from urllib.parse import unquote, urlsplit
 
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.errors.context import reference_context
 from stratbox.core.network.contracts import HttpFailure, HttpResponse, HttpStreamResponse
 from stratbox.shared.data.materials.acquisition import RetainedRepresentation, representation_identity
-from stratbox.shared.data.materials.acquisition import FetchEvidence, request_identity
+from stratbox.shared.data.materials.acquisition import FetchEvidence, RequestSpec, request_identity
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.configuration import parameter
 
@@ -146,6 +148,16 @@ def _request_context(request):
         issue_ref=request.metadata.get('issue_id'))
 
 
+def rebind_acquisition_failure(error, request):
+    """Keep the shared transfer diagnosis and bind its logical request labels."""
+    if (not isinstance(request, RequestSpec) or not isinstance(error, ExecutionFailure)
+            or not error.code.startswith('http.') or 'request_ref' not in error.context):
+        return error
+    context = {key: value for key, value in error.context.items() if key not in {'source_ref', 'issue_ref'}}
+    context.update(reference_context(source_ref=request.source_id, issue_ref=request.metadata.get('issue_id')))
+    return ExecutionFailure(error.ref, context=context, outcome=error.outcome, cause_refs=error.cause_refs)
+
+
 def _transport_failure(response, request=None):
     if isinstance(response,HttpFailure):
         code = _TRANSPORT_FAILURES.get(response.reason,'http.invalid_response')
@@ -178,9 +190,49 @@ def _buffered_response(response, request):
     raise ExecutionFailure('http.invalid_response',context={**_request_context(request), 'response_kind':type(response).__name__})
 
 
+def request_material_defaults(request):
+    return {'url': request.url, 'filename': PurePosixPath(urlsplit(request.url).path).name}
+
+
 def _request_metadata(request):
-    return {'url':request.url,'filename':PurePosixPath(urlsplit(request.url).path).name,
-            **dict(request.metadata)}
+    return {**request_material_defaults(request), **request.metadata}
+
+
+def _buffered_transport(provider, lookup):
+    fetch = lookup(provider, 'fetch', None)
+    if fetch is not None:
+        return 'legacy', fetch
+    if callable(provider):
+        return 'legacy', provider
+    for name in ('exchange', 'request', 'send'):
+        send = lookup(provider, name, None)
+        if send is not None:
+            return 'projected', send
+    return None, None
+
+
+def transport_contract(provider):
+    """Classify an activated adapter without evaluating provider descriptors."""
+    # Dynamic method lookup can expose a different contract on the worker.
+    provider_type = type(provider)
+    if (getattr_static(provider_type, '__getattribute__') is not object.__getattribute__
+            or getattr_static(provider_type, '__getattr__', None) is not None):
+        return None
+
+    def static_method(value, name, default):
+        member = getattr_static(value, name, default)
+        if member is not default and type(member) not in (FunctionType, MethodType, BuiltinFunctionType):
+            raise TypeError
+        return member
+
+    try:
+        return _buffered_transport(provider, static_method)[0]
+    except TypeError:
+        return None
+
+
+def acquisition_placement(settings, parameters):
+    return parameter(parameters, settings, 'placement', 'buffered')
 
 
 def _attempt(request, placement, context):
@@ -230,15 +282,10 @@ def _attempt(request, placement, context):
                 raise ExecutionFailure('http.stream_identity_mismatch', context=_request_context(request))
             _account(context,observed,identity.size,before)
             return material,observed
-    if hasattr(provider,'fetch'):
-        response = provider.fetch(request)
-    elif callable(provider):
-        response = provider(request)
-    else:
-        send = getattr(provider,'exchange',None) or getattr(provider,'request',None) or getattr(provider,'send',None)
-        if not callable(send):
-            raise ExecutionFailure('http.provider_protocol')
-        response = send(_exchange(request,context))
+    contract, send = _buffered_transport(provider, getattr)
+    if not callable(send):
+        raise ExecutionFailure('http.provider_protocol')
+    response = send(request if contract == 'legacy' else _exchange(request, context))
     response = _buffered_response(response,request)
     status,body = response.status_code,response.body
     if status == 304:
@@ -262,7 +309,7 @@ def material_fetch(inputs, settings, parameters, context, *, placement=None):
     request = inputs['request']
     if request.method not in {'GET','POST'} or request.method == 'POST' and not request.read_only:
         raise ExecutionFailure('http.read_only_request_required')
-    placement = placement or parameter(parameters, settings,'placement','buffered')
+    placement = placement or acquisition_placement(settings, parameters)
     if placement not in {'buffered','staged'}:
         raise ExecutionFailure('material.placement_invalid')
     retained = _retained_basis(request,inputs.get('retained'),context)

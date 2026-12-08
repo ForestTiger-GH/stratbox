@@ -8,7 +8,7 @@ from time import monotonic
 from typing import Mapping
 from uuid import uuid4
 from contextlib import contextmanager
-from stratbox.shared.errors import DiagnosticBuffer, DiagnosticLocation, StratboxValueError
+from stratbox.shared.errors import DiagnosticBuffer, DiagnosticLocation, StratboxError, StratboxValueError
 from stratbox.shared.errors.failures import ExecutionFailure, DiagnosticReference as _DiagnosticReference
 from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.core.execution.admission.binding import AdmissionContext
@@ -22,6 +22,7 @@ from stratbox.core.execution.state.run import RunState
 from stratbox.core.execution.state.snapshots import WorkloadSnapshot
 from stratbox.core.execution.state.transitions import StateProtocolError, is_active, is_terminal, is_usable_completion
 from stratbox.core.execution.values.generations import _WorkGeneration
+from stratbox.core.execution.runner.invocation import prepare_parameters
 from stratbox.core.execution.acceptance.validation import validate as _validate
 from stratbox.core.execution.graph.expressions import resolve, scope_origin
 from stratbox.core.execution.results import RunHandle, RunResult
@@ -534,6 +535,10 @@ class Coordinator:
             completion = future.result()
         except Exception as error:
             run.observe_physical_completion(task.spec.task_id, future, None)
+            policy = task.spec.command.logical_output
+            if task.work_key is not None and not task.physical_producer and policy.kind == 'acquisition':
+                from stratbox.core.materials.acquisition import rebind_acquisition_failure
+                error = rebind_acquisition_failure(error, task.owned_inputs.get(policy.input_name))
             self._terminal_error(run, task, error)
             self._settled_task(run, task)
         else:
@@ -545,6 +550,7 @@ class Coordinator:
         if (not task.physical_producer or not task.work_key or generation is None
                 or candidate.outcome != 'succeeded' or candidate.findings
                 or not task.spec.command.reuse.completed_eligible or task.runtime.persistent_authority_read
+                or not self.work.activation_matches()
                 or task.work_key in self.work.completed):
             return
         physical = generation.future.result()
@@ -914,7 +920,7 @@ class Coordinator:
         runtime.input_keys = self.acceptance.input_keys(run, task, inputs)
 
 
-    def _start_work(self, run, task, inputs, accepted_snapshot, key, claims):
+    def _start_work(self, run, task, inputs, accepted_snapshot, key, claims, implementation=None):
         task_id = task.spec.task_id
         physical_id = uuid4().hex
         token = run.reserve_work_start(task_id, physical_id, physical_id, key)
@@ -949,7 +955,7 @@ class Coordinator:
             generation = _WorkGeneration(physical_id, key, {demand: (run, task)}, consumers={demand})
             try:
                 future = self._submit_worker(task, command.action_stage, claims,
-                    self.runner.execute, run, task, task.runtime.owned_inputs)
+                    self.runner.execute, run, task, task.runtime.owned_inputs, implementation)
             except Exception as error:
                 run.abandon_work_start(task_id, token, confirmed=True)
                 self._terminal_error(run, task, error)
@@ -995,9 +1001,12 @@ class Coordinator:
             if self._pending(run, task):
                 run.finish_task(spec.task_id, 'blocked', reason='readiness', findings=(finding,))
             return False
+        http_provider = None
         try:
             for role in spec.command.required_providers:
-                self.admission.resolve_bound(run, role, task)
+                provider = self.admission.resolve_bound(run, role, task)
+                if role == 'http':
+                    http_provider = provider
                 if not self._pending(run, task):
                     return False
         except ExecutionFailure as error:
@@ -1032,8 +1041,25 @@ class Coordinator:
         # Each logical consumer owns a temporal capture, including cache
         # hits and joins that do not construct a fresh physical context.
         runtime.basis_cut = basis_cut
-        key = self.work.key(run, task, inputs, accepted_snapshot)
-        if key in self.work.completed and spec.command.reuse.completed_eligible:
+        key, implementation = None, None
+        if self.work.allows_reuse(spec.command):
+            try:
+                with outside(self._condition):
+                    parameters = prepare_parameters(spec.command, runtime.bound_parameters)
+                    implementation = self.work.resolve_implementation(spec.command.method)
+            except (StratboxError, TypeError, ValueError):
+                # The worker owns normalization and applicability failures.
+                pass
+            if not self._pending(run, task):
+                return False
+            if implementation is not None:
+                key = self.work.key(run, task, inputs, accepted_snapshot, parameters=parameters,
+                    implementation=implementation, http_provider=http_provider)
+                if key is not None:
+                    runtime.bound_parameters = parameters
+                else:
+                    implementation = None
+        if key is not None and spec.command.reuse.completed_eligible and key in self.work.completed:
             self._pin_inputs(run, task, inputs, accepted_snapshot)
             completion = self.work.completed[key]
             future = Future()
@@ -1041,7 +1067,7 @@ class Coordinator:
             run.reuse_work(spec.task_id, None, key, future, completion.outcome, completion)
             return False
 
-        generation = self.work.inflight.get(key)
+        generation = self.work.inflight.get(key) if key is not None else None
         if generation is not None:
             self.work.active_demands(generation)
         if (generation is not None and generation.state == 'running' and generation.joinable
@@ -1067,7 +1093,7 @@ class Coordinator:
             if task.wait_ticket is None:
                 run.set_wait_ticket(spec.task_id, self.scheduler.issue_ticket())
             return False
-        return self._start_work(run, task, inputs, accepted_snapshot, key, claims)
+        return self._start_work(run, task, inputs, accepted_snapshot, key, claims, implementation)
 
 
     def _coordinate(self):

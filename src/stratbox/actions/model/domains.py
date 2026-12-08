@@ -7,6 +7,7 @@ from stratbox.actions.model.immutable import freeze
 from stratbox.actions.model.methods import MethodRef
 from stratbox.actions.model.parameters import ParameterContract
 from stratbox.actions.model.binding import SourceBindingPolicy
+from stratbox.actions.model.reuse import ReuseContract
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,10 +104,13 @@ class CommandSpec:
     direct_errors: tuple = field(default=(), kw_only=True)
     source_binding: SourceBindingPolicy | None = field(default=None, kw_only=True)
     semantic_rules: tuple = field(default=(), kw_only=True)
+    reuse: ReuseContract | None = field(default=None, kw_only=True)
 
     def __post_init__(self):
         if not isinstance(self.method, MethodRef) or not isinstance(self.applicability, Applicability):
             raise StratboxTypeError('domain.invalid_command_spec')
+        if self.reuse is not None and not isinstance(self.reuse, ReuseContract):
+            raise StratboxTypeError('reuse.contract_required')
         object.__setattr__(self, 'settings', freeze(self.settings))
         if any(not isinstance(value, ParameterContract) for value in self.parameters.values()):
             raise StratboxTypeError('parameter.contract_required')

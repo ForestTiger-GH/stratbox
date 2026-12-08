@@ -3,7 +3,7 @@ from dataclasses import replace
 from threading import Event, Thread
 from time import monotonic, sleep
 
-from stratbox.actions.model import PortContract, ReuseContract
+from stratbox.actions.model import MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import CommandTask, ValueRef
 from stratbox.core.execution.service import ExecutionService
 from stratbox.shared.data.lifecycle import KnowledgeCut
@@ -28,7 +28,9 @@ def _record(service, result):
 
 
 def test_completed_reuse_captures_the_new_logical_consumers_cut():
-    work = replace(command('echo', inputs={'value': PortContract('integer', int)}), reuse=ReuseContract())
+    echo = command('echo', inputs={'value': PortContract('integer', int)})
+    work = replace(echo, method=replace(echo.method, work_dependencies=()),
+        reuse=ReuseContract.deterministic_work(completed=True))
     prepared = plan((CommandTask('value', work, {'value': 1}),), {'value': ValueRef('value')})
     with ExecutionService() as service:
         with service.run(prepared) as first:
@@ -49,9 +51,8 @@ def test_completed_reuse_captures_the_new_logical_consumers_cut():
 def test_inflight_join_captures_its_cut_without_constructing_a_handler_context():
     ENTERED.clear()
     RELEASE.clear()
-    from stratbox.actions.model import MethodRef
     work = replace(command('echo', inputs={'value': PortContract('integer', int)}),
-        method=MethodRef(__name__ + ':held_value'), reuse=ReuseContract())
+        method=MethodRef(__name__ + ':held_value', work_dependencies=()), reuse=ReuseContract.deterministic_work())
     prepared = plan((CommandTask('value', work, {'value': 1}),), {'value': ValueRef('value')})
     with ExecutionService() as service:
         try:
