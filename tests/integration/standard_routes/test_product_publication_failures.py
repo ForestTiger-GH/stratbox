@@ -142,12 +142,13 @@ from stratbox.shared.data.codecs.portable import restore_tree
 directory,window=Path(sys.argv[1]),sys.argv[2]
 intent=restore_tree(json.loads((directory/'intent.json').read_text()))
 with LocalProfile(directory/'profile',artifact_root=directory/'files') as profile:
-    commit=profile.journal.commit_product_transition
+    backend=profile._runtime.store._backend
+    commit=backend.commit_product_transition
     def crash(*args,**options):
         if window=='after-commit':
             commit(*args,**options)
         os._exit(73)
-    profile.journal.commit_product_transition=crash
+    backend.commit_product_transition=crash
     profile.box.invoke('command.release.publish',inputs={'intent':intent})
 raise AssertionError('The declared crash window was not reached.')
 '''
