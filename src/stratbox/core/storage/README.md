@@ -1,4 +1,4 @@
-# Retained materials and datasets
+# Storage owners
 
 Storage separates exact byte retention from semantic dataset ingestion.
 [Filestore providers](filestore/) implement file access and conditional mutation;
@@ -9,8 +9,10 @@ identities. Dataset commands accept actual datasets. Publication pointers,
 maintenance and uncertain write acknowledgements use explicit effectful actions
 through the execution service.
 
-[Immutable evidence](evidence/) stores canonical objects and their exact
-accepted-use ledger. [Normalized source state](source_state/README.md) derives
+[State & Evidence](evidence/) owns the canonical ledger, immutable objects,
+capacity, checkpoints and the compact fact stream. Its store composes narrow
+entrances for execution, history, evidence reads and subject-specific operations.
+[Normalized source state](source_state/) derives
 one compact result per accepted use and distinct source-link rows, with
 transactional checkpoints and explicit count, byte and scan budgets.
 

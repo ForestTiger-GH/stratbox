@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.evidence.lifecycle import _ReadBudget
 from stratbox.core.storage.evidence.objects import encode
 from stratbox.core.storage.evidence.result_relations import _scientific_slot
@@ -26,7 +26,7 @@ def _body(**changes):
 
 
 def _meter(journal,scans=100000):
-    meter=_ReadBudget(journal.objects,32*1024**2);meter.result_scan_limit=scans
+    meter=_ReadBudget(journal._backend.objects,32*1024**2);meter.result_scan_limit=scans
     return meter
 
 
@@ -40,12 +40,12 @@ def _meter(journal,scans=100000):
 def test_preferred_aliases_cannot_hide_conflicting_scientific_coordinates(changes):
     with StrategyBox() as box:
         with pytest.raises(ValueError,match='authority_query_invalid'):
-            _scientific_slot(_body(**changes),_meter(box.session.journal))
+            _scientific_slot(_body(**changes),_meter(box.session.store))
 
 
 def test_unknown_extra_axes_are_retained_but_value_and_provenance_do_not_define_slot():
     with StrategyBox() as box:
-        journal=box.session.journal
+        journal=box.session.store
         original=_scientific_slot(_body(region='north'),_meter(journal))
         revised=_scientific_slot(_body(region='north',value=Decimal(150),value_status='derived',
             evidence_ref='different-proof',raw_token='150'),_meter(journal))
@@ -57,7 +57,7 @@ def test_duplicate_scientific_grain_cannot_be_hidden_by_value_or_evidence():
     with StrategyBox() as box:
         body=_body();duplicate=replace(body,rows=(*body.rows,{**body.rows[0],'value':Decimal(150),'evidence_ref':'other'}))
         with pytest.raises(ValueError,match='authority_query_invalid'):
-            _scientific_slot(duplicate,_meter(box.session.journal))
+            _scientific_slot(duplicate,_meter(box.session.store))
 
 
 def test_larger_explicit_scan_budget_supports_fifteen_thousand_known_rows():
@@ -65,21 +65,21 @@ def test_larger_explicit_scan_budget_supports_fifteen_thousand_known_rows():
         body=_body();first=date(2000,1,1)
         body=replace(body,rows=tuple({**body.rows[0],'period':(first+timedelta(days=index)).isoformat()}
             for index in range(15000)))
-        small=_meter(box.session.journal,10000)
+        small=_meter(box.session.store,10000)
         with pytest.raises(ValueError,match='scan_limit'):_scientific_slot(body,small)
         assert small.result_scan_used==0
-        large=_meter(box.session.journal,20000)
+        large=_meter(box.session.store,20000)
         assert _scientific_slot(body,large) and large.result_scan_used==15000
 
 
 def test_missing_readonly_incoming_index_returns_explicit_unknown(tmp_path):
     path=tmp_path/'journal'
-    with SQLiteJournal(path) as journal,StrategyBox(journal=journal) as box:
+    with StateEvidenceStore.open(path) as journal,StrategyBox(store=journal) as box:
         snapshot=_snapshot(box);_,old=_produce(box,snapshot,100);_,new=_produce(box,snapshot,150)
         _commit(box,old,new)
-        journal._db.execute('DROP INDEX changes_result_incoming')
-    with SQLiteJournal.checkpoint_view(path) as journal:
-        answer=journal.currentness(CurrentnessRequest(old,SCOPE,journal.knowledge_cut(),datetime.now(timezone.utc)))
+        journal._backend._db.execute('DROP INDEX changes_result_incoming')
+    with StateEvidenceStore.checkpoint_view(path) as journal:
+        answer=journal.evidence.currentness(CurrentnessRequest(old,SCOPE,journal.evidence.knowledge_cut(),datetime.now(timezone.utc)))
         assert answer.status=='unknown' and answer.successor is None
         assert answer.reasons==('result_relation_index_unavailable',)
 
@@ -88,13 +88,13 @@ def test_rehashed_relation_cannot_substitute_a_different_scientific_slot():
     with StrategyBox() as box:
         snapshot=_snapshot(box);_,old=_produce(box,snapshot,100);_,new=_produce(box,snapshot,150)
         _,unrelated=_produce(box,snapshot,200,changes={'unit':'USD'})
-        event,_=_commit(box,old,new);journal=box.session.journal
+        event,_=_commit(box,old,new);journal=box.session.store
         forged=replace(event,candidate_identity=unrelated.value_identity,evidence=unrelated,replacement=unrelated)
-        proof=journal.objects.put('lifecycle.change',forged)
-        journal._root('change',event.change_id,proof)
-        journal._db.execute('UPDATE change_observations SET identity=?,proof_ref=?,evidence_id=? WHERE change_id=?',
+        proof=journal._backend.objects.put('lifecycle.change',forged)
+        journal._backend._root('change',event.change_id,proof)
+        journal._backend._db.execute('UPDATE change_observations SET identity=?,proof_ref=?,evidence_id=? WHERE change_id=?',
             (fingerprint(forged),encode(proof),unrelated.accepted_value_id,event.change_id))
-        with pytest.raises(ValueError,match='ledger_corrupt'):journal.resolve_change(forged)
+        with pytest.raises(ValueError,match='ledger_corrupt'):journal.lifecycle.resolve_change(forged)
         with pytest.raises(ValueError,match='ledger_corrupt'):journal.validate_integrity()
 
 
@@ -135,4 +135,4 @@ def test_result_supersession_impact_pages_start_at_exact_old_result():
         # The canonical owner protects an upstream occurrence while an active
         # consumer depends on it; there is no retired/live-edge exception.
         with pytest.raises(ValueError,match='retention_protected'):
-            box.session.journal.retire_accepted((old,))
+            box.session.store.retire_accepted((old,))

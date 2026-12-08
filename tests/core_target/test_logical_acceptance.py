@@ -12,7 +12,8 @@ from plan_helpers import authored_plan
 from stratbox.actions.model import LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, PreparedScope, ValueRef
 from stratbox.core.execution.service import ExecutionService
-from stratbox.core.observability.journal.stream import SQLiteJournal, MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
+from stratbox.core.storage.evidence.sqlite import SQLiteStateEvidence
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.inspection import MaterialInspection
@@ -104,7 +105,7 @@ def test_forwarded_equal_content_keeps_each_producers_accepted_use_identity():
             assert result.outcome == 'succeeded'
             facts = {(fact.scope_id, record['output_name']): record for fact in
                 service.journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed'
-                for record in service.journal.acceptance_records(fact)}
+                for record in service.evidence.acceptance_records(fact)}
             a, b = facts[('a-scope', 'value')], facts[('b-scope', 'value')]
             assert a['value_identity'] == b['value_identity']
             assert a['accepted_value_id'] != b['accepted_value_id']
@@ -162,9 +163,9 @@ def test_source_claim_qualification_follows_its_input_use_even_when_durable_cont
             assert result.output('asserted') is False
 
 
-class RefuseAcceptance(MemoryJournal):
+class RefuseAcceptance(SQLiteStateEvidence):
     def __init__(self):
-        super().__init__()
+        super().__init__(None, capacity=10000, minimum_free_bytes=0)
         self.output_count = 0
 
     def commit_acceptance(self, **record):
@@ -185,18 +186,18 @@ def candidate_plan(material):
 
 
 def test_atomic_acceptance_refusal_leaves_no_member_prefix_or_runtime_authority():
-    journal, material = RefuseAcceptance(), Material(b'a,b\n1,2\n')
-    with ExecutionService(journal=journal) as service:
+    journal, material = StateEvidenceStore(RefuseAcceptance()), Material(b'a,b\n1,2\n')
+    with ExecutionService(store=journal) as service:
         handle = service.submit(candidate_plan(material))
         with handle.result(3) as result:
             assert result.outcome == 'failed' and not result.outputs
             assert handle.snapshot()['tasks'] == {'candidate': 'failed', 'downstream': 'blocked'}
-            facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed']
+            facts = [fact for fact in journal.journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed']
             assert not facts
-            assert journal.output_count == 1
+            assert journal._backend.output_count == 1
             assert not service._coordinator.acceptance.records
             assert 'journal.publication_failed' in result.diagnostic_codes
-            assert not journal._prepared
+            assert not journal._backend._prepared
         probe = command('verify_inspection', inputs={'inspection': PortContract('inspection', MaterialInspection),
             'material': PortContract('material', Material)})
         with service.run(plan((CommandTask('probe', probe, {'inspection': MaterialInspection(material.identity, 'csv'),
@@ -204,9 +205,9 @@ def test_atomic_acceptance_refusal_leaves_no_member_prefix_or_runtime_authority(
             assert subsequent.output() == (False, None)
 
 
-class GateAcceptance(MemoryJournal):
+class GateAcceptance(SQLiteStateEvidence):
     def __init__(self):
-        super().__init__()
+        super().__init__(None, capacity=10000, minimum_free_bytes=0)
         self.entered, self.release = Event(), Event()
 
     def commit_acceptance(self, **record):
@@ -216,11 +217,11 @@ class GateAcceptance(MemoryJournal):
 
 
 def test_cancellation_after_reservation_keeps_the_complete_commit_and_stops_dependants():
-    journal = GateAcceptance()
-    with ExecutionService(journal=journal) as service:
+    journal = StateEvidenceStore(GateAcceptance())
+    with ExecutionService(store=journal) as service:
         handle = service.submit(candidate_plan(Material(b'a,b\n1,2\n')))
         try:
-            assert journal.entered.wait(3)
+            assert journal._backend.entered.wait(3)
             assert handle.snapshot()['tasks']['candidate'] == 'committing'
             with pytest.raises(TimeoutError):
                 handle.result(0)
@@ -228,17 +229,17 @@ def test_cancellation_after_reservation_keeps_the_complete_commit_and_stops_depe
             assert handle.snapshot()['tasks']['candidate'] == 'committing'
             assert not service._coordinator.acceptance.records
         finally:
-            journal.release.set()
+            journal._backend.release.set()
         with handle.result(3) as result:
             assert result.outcome == 'cancelled' and not result.outputs
-            facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed']
+            facts = [fact for fact in journal.journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed']
             assert len(facts) == 1
-            members = tuple(journal.acceptance_records(facts[0]))
+            members = tuple(journal.evidence.acceptance_records(facts[0]))
             assert {item['output_name'] for item in members} == {'left', 'right'}
             assert {item['producer_outcome'] for item in members} == {'succeeded'}
             assert len(service._coordinator.acceptance.records) == 2
             assert handle.snapshot()['tasks'] == {'candidate': 'succeeded', 'downstream': 'cancelled'}
-            assert not journal._prepared
+            assert not journal._backend._prepared
 
 
 @pytest.mark.parametrize('interruption', ('group_failure', 'cancellation'))
@@ -251,8 +252,8 @@ def test_durable_multiport_group_has_no_prefix_and_cancel_cannot_revoke_reserved
     prepared = plan((CommandTask('candidate', work, {'material': material}),),
         {'left': ValueRef('candidate', 'left'), 'right': ValueRef('candidate', 'right')})
     reference = None
-    with SQLiteJournal(tmp_path / 'journal') as journal:
-        commit = journal.commit_acceptance
+    with StateEvidenceStore.open(tmp_path / 'journal') as journal:
+        commit = journal.acceptance.commit_acceptance
         def interrupted_commit(**record):
             if interruption == 'cancellation':
                 entered.set()
@@ -260,8 +261,8 @@ def test_durable_multiport_group_has_no_prefix_and_cancel_cannot_revoke_reserved
             else:
                 raise StratboxValueError('journal.record_limit', context={'actual_bytes': 2048, 'limit_bytes': 1024})
             return commit(**record)
-        journal.commit_acceptance = interrupted_commit
-        with ExecutionService(journal=journal) as service:
+        journal.acceptance.commit_acceptance = interrupted_commit
+        with ExecutionService(store=journal) as service:
             handle = service.submit(prepared)
             if interruption == 'cancellation':
                 try:
@@ -274,7 +275,7 @@ def test_durable_multiport_group_has_no_prefix_and_cancel_cannot_revoke_reserved
                     release.set()
             with handle.result(3) as result:
                 assert result.outcome == ('cancelled' if interruption == 'cancellation' else 'failed')
-                facts = [fact for fact in journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed']
+                facts = [fact for fact in journal.journal.read(run_id=result.run_id) if fact.kind == 'acceptance.committed']
                 if interruption == 'group_failure':
                     assert not result.outputs and not service._coordinator.acceptance.records and not facts
                     assert handle.snapshot()['tasks']['candidate'] == 'failed'
@@ -282,13 +283,13 @@ def test_durable_multiport_group_has_no_prefix_and_cancel_cannot_revoke_reserved
                     assert set(result.outputs) == {'left', 'right'}
                     assert handle.snapshot()['tasks']['candidate'] == 'succeeded'
                     assert len(service._coordinator.acceptance.records) == 2 and len(facts) == 1
-                    members = tuple(journal.acceptance_records(facts[0]))
+                    members = tuple(journal.evidence.acceptance_records(facts[0]))
                     assert len(members) == 2 and members[0]['producer_authority'] == 'acquisition'
                     reference = result.accepted_use('left')
-    with SQLiteJournal(tmp_path / 'journal') as replay:
-        assert replay.authority(AuthorityQuery('acquisition', fingerprint(first_evidence),
+    with StateEvidenceStore.open(tmp_path / 'journal') as replay:
+        assert replay.evidence.authority(AuthorityQuery('acquisition', fingerprint(first_evidence),
             accepted_use=reference)).authorized == (interruption == 'cancellation')
-        assert len([fact for fact in replay.read() if fact.kind == 'acceptance.committed']) == (
+        assert len([fact for fact in replay.journal.read() if fact.kind == 'acceptance.committed']) == (
             1 if interruption == 'cancellation' else 0)
 
 
@@ -315,7 +316,7 @@ def test_cancellation_before_reservation_exposes_no_private_member(monkeypatch):
             assert result.outcome == 'cancelled' and not result.outputs
             assert not service._coordinator.acceptance.records
             assert not any(fact.kind == 'acceptance.committed' for fact in service.journal.read())
-            assert not service.journal._prepared
+            assert not service.store._backend._prepared
 
 
 @pytest.mark.parametrize('resolution_available', (True, False))
@@ -328,7 +329,7 @@ def test_lost_commit_response_never_reexecutes_or_exposes_an_unconfirmed_output(
     monkeypatch.setattr(module, 'two_outputs', producer)
     monkeypatch.setattr(module, 'verify_inspection', consumer)
 
-    class LostReply(MemoryJournal):
+    class LostReply(SQLiteStateEvidence):
         candidate = None
 
         def commit_acceptance(self, **record):
@@ -349,7 +350,7 @@ def test_lost_commit_response_never_reexecutes_or_exposes_an_unconfirmed_output(
             return super().resolve_commit(commit_id, **expected)
 
     writes, resolutions = [], []
-    with LostReply() as journal, ExecutionService(journal=journal) as service:
+    with StateEvidenceStore(LostReply(None, capacity=10000, minimum_free_bytes=0)) as journal, ExecutionService(store=journal) as service:
         prepared = candidate_plan(Material(b'body'))
         handle = service.submit(plan(prepared.tasks,
             {**prepared.outputs, 'right': ValueRef('candidate', 'right')}))
@@ -358,26 +359,26 @@ def test_lost_commit_response_never_reexecutes_or_exposes_an_unconfirmed_output(
             assert handle.snapshot()['tasks']['candidate'] == 'committing'
             with pytest.raises(TimeoutError):
                 handle.result(0)
-            group, = (fact for fact in journal.read(run_id=handle.run_id) if fact.kind == 'acceptance.committed')
+            group, = (fact for fact in journal.journal.read(run_id=handle.run_id) if fact.kind == 'acceptance.committed')
             assert consumer.call_count == 0
         finally:
             release.set()
         with handle.result(3) as result:
-            facts = journal.read(run_id=handle.run_id)
+            facts = journal.journal.read(run_id=handle.run_id)
             groups = tuple(fact for fact in facts if fact.kind == 'acceptance.committed')
             assert groups[0] == group
             assert writes == [group.data['commit_id']]
             assert producer.call_count == 1
             assert [after_write for after_write, _ in resolutions] == [False, True]
             _, expected = resolutions[-1]
-            assert expected == {name: value for name, value in journal.candidate.items()
+            assert expected == {name: value for name, value in journal._backend.candidate.items()
                 if name not in {'commit_id', 'reservation_id'}}
             if resolution_available:
                 assert result.outcome == 'succeeded', result.diagnostics
                 assert handle.snapshot()['tasks'] == {'candidate': 'succeeded', 'downstream': 'succeeded'}
                 assert consumer.call_count == 1 and len(groups) == 2
-                assert journal.value(result.accepted_use('right')) == 2
-                assert result.output('value') == (True, journal.candidate['command_id'])
+                assert journal.evidence.value(result.accepted_use('right')) == 2
+                assert result.output('value') == (True, journal._backend.candidate['command_id'])
             else:
                 assert result.outcome == 'unknown'
                 assert 'acceptance.commit_unknown' in result.diagnostic_codes
@@ -385,14 +386,14 @@ def test_lost_commit_response_never_reexecutes_or_exposes_an_unconfirmed_output(
                 assert not result.outputs and not result.accepted_uses
                 assert consumer.call_count == 0 and groups == (group,)
                 assert not service._coordinator.acceptance.records
-            assert not journal._prepared
+            assert not journal._backend._prepared
 
 
 def test_historical_authority_requires_the_exact_returned_use_after_runtime_restart(tmp_path):
     material = Material(b'published evidence')
     acquired = command('acquisition', authority='acquisition', inputs={'material': PortContract('material', Material)})
-    with SQLiteJournal(tmp_path / 'journal') as journal:
-        with ExecutionService(journal=journal) as service:
+    with StateEvidenceStore.open(tmp_path / 'journal') as journal:
+        with ExecutionService(store=journal) as service:
             with service.run(plan((CommandTask('acquire', acquired, {'material': material}),),
                     {'value': ValueRef('acquire')})) as result:
                 evidence, reference = result.output(), result.accepted_use()
@@ -402,22 +403,22 @@ def test_historical_authority_requires_the_exact_returned_use_after_runtime_rest
         verify = command('verify_persisted_acquisition', inputs={
             'evidence': PortContract('evidence', FetchEvidence),
             'reference': PortContract('accepted_use', AcceptedUseRef)})
-        with ExecutionService(journal=journal) as service:
+        with ExecutionService(store=journal) as service:
             with service.run(plan((CommandTask('verify', verify,
                     {'evidence': evidence, 'reference': reference}),), {'value': ValueRef('verify')})) as result:
                 assert result.outcome == 'succeeded', result.diagnostics
                 assert result.output() == (False, True)
-                record = journal.accepted_record(result.accepted_use())
+                record = journal.evidence.accepted_record(result.accepted_use())
                 assert record['dependency_uses'] == (reference,)
                 assert record['authority_queries'][0].accepted_use == reference
-                assert journal.dependencies(result.accepted_use()).edges[0].dependency == reference
+                assert journal.evidence.dependencies(result.accepted_use()).edges[0].dependency == reference
 
 
 @pytest.mark.parametrize('authorized', (True, False))
 def test_persistent_authority_reads_do_not_enter_completed_work_cache(authorized):
-    material, journal = Material(b'historical proof'), MemoryJournal()
+    material, journal = Material(b'historical proof'), StateEvidenceStore.memory()
     acquired = command('acquisition', authority='acquisition', inputs={'material': PortContract('material', Material)})
-    with ExecutionService(journal=journal) as producer:
+    with ExecutionService(store=journal) as producer:
         with producer.run(plan((CommandTask('acquire', acquired, {'material': material}),),
                 {'value': ValueRef('acquire')})) as source:
             evidence, reference = source.output(), source.accepted_use()
@@ -428,14 +429,14 @@ def test_persistent_authority_reads_do_not_enter_completed_work_cache(authorized
         'reference': PortContract('accepted_use', AcceptedUseRef)}), reuse=ReuseContract())
     prepared = plan((CommandTask('verify', verify, {'evidence':evidence, 'reference':reference}),),
         {'value':ValueRef('verify')})
-    with ExecutionService(journal=journal) as service:
+    with ExecutionService(store=journal) as service:
         for _ in range(2):
             with service.run(prepared) as result:
                 assert result.outcome == 'succeeded', result.diagnostics
                 assert result.output() == (False, authorized)
-                record = journal.accepted_record(result.accepted_use())
+                record = journal.evidence.accepted_record(result.accepted_use())
                 assert record['dependency_uses'] == ((reference,) if authorized else ())
-        facts = journal.read()
+        facts = journal.journal.read()
         assert sum(fact.kind == 'work.started' and fact.command_id == verify.id for fact in facts) == 2
         assert not any(fact.kind == 'work.reused' and fact.command_id == verify.id for fact in facts)
 
@@ -443,9 +444,9 @@ def test_persistent_authority_reads_do_not_enter_completed_work_cache(authorized
 def test_joined_consumers_inherit_persistent_proof_and_later_arrivals_run_again():
     for gate in (PROOF_ENTERED, PROOF_QUERY, PROOF_READ, PROOF_RETURN):
         gate.clear()
-    material, journal = Material(b'shared historical proof'), MemoryJournal()
+    material, journal = Material(b'shared historical proof'), StateEvidenceStore.memory()
     acquired = command('acquisition', authority='acquisition', inputs={'material':PortContract('material', Material)})
-    with ExecutionService(journal=journal) as producer:
+    with ExecutionService(store=journal) as producer:
         with producer.run(plan((CommandTask('acquire', acquired, {'material':material}),),
                 {'value':ValueRef('acquire')})) as source:
             evidence, reference = source.output(), source.accepted_use()
@@ -454,7 +455,7 @@ def test_joined_consumers_inherit_persistent_proof_and_later_arrivals_run_again(
         'reference':PortContract('accepted_use', AcceptedUseRef)}), reuse=ReuseContract())
     prepared = plan((CommandTask('verify', verify, {'evidence':evidence, 'reference':reference}),),
         {'value':ValueRef('verify')})
-    with ExecutionService(journal=journal) as service:
+    with ExecutionService(store=journal) as service:
         try:
             first = service.submit(prepared)
             assert PROOF_ENTERED.wait(3)
@@ -480,19 +481,19 @@ def test_joined_consumers_inherit_persistent_proof_and_later_arrivals_run_again(
             with handle.result(3) as result:
                 assert result.outcome == 'succeeded', result.diagnostics
                 assert result.output() == (False, True)
-                record = journal.accepted_record(result.accepted_use())
+                record = journal.evidence.accepted_record(result.accepted_use())
                 assert record['dependency_uses'] == (reference,)
                 assert record['authority_queries'][0].accepted_use == reference
-        facts = journal.read()
+        facts = journal.journal.read()
         assert sum(fact.kind == 'work.started' and fact.command_id == verify.id for fact in facts) == 2
         assert sum(fact.kind == 'work.joined' and fact.command_id == verify.id for fact in facts) == 1
 
 
 def test_retirement_invalidates_exact_runtime_qualification_before_admission_resumes():
-    journal, material = MemoryJournal(), Material(b'retirable proof')
+    journal, material = StateEvidenceStore.memory(), Material(b'retirable proof')
     acquired = replace(command('acquisition', authority='acquisition',
         inputs={'material':PortContract('material', Material)}), reuse=ReuseContract())
-    with ExecutionService(journal=journal) as service:
+    with ExecutionService(store=journal) as service:
         result = service.run(plan((CommandTask('acquire', acquired, {'material':material}),),
             {'value':ValueRef('acquire')}))
         evidence, reference = result.output(), result.accepted_use()
@@ -503,10 +504,10 @@ def test_retirement_invalidates_exact_runtime_qualification_before_admission_res
         assert service._coordinator.work.completed
         with pytest.raises(ValueError, match='evidence.retention_protected'):
             service.invalidate_accepted_uses((reference,))
-        journal.register_consumer('fixture.retirement')
-        journal.acknowledge('fixture.retirement', journal.read_page())
+        journal.journal.register_consumer('fixture.retirement')
+        journal.journal.acknowledge('fixture.retirement', journal.journal.read_page())
         from stratbox.core.observability.projections.source_state import SourceStateIndex
-        SourceStateIndex(service.providers['source_state']).advance(journal)
+        SourceStateIndex(service.providers['source_state']).advance(journal.journal, evidence=journal.evidence, reconcile_capacity=journal.capacity.reconcile_projection_capacity)
         with service.admission_pause():
             journal.retire_accepted((reference,))
             assert service.invalidate_accepted_uses((replace(reference, value_identity='other'),)) == 0
@@ -530,25 +531,25 @@ def test_a_prior_independent_commit_survives_failure_of_a_later_group(tmp_path):
     acquired = command('acquisition', authority='acquisition', inputs={'material': PortContract('material', Material)})
     later = command('two_outputs', inputs={'material': PortContract('material', Material)},
         outputs={'left': PortContract('inspection', MaterialInspection), 'right': PortContract('integer', int)})
-    with SQLiteJournal(tmp_path / 'journal') as journal:
-        commit = journal.commit_acceptance
+    with StateEvidenceStore.open(tmp_path / 'journal') as journal:
+        commit = journal.acceptance.commit_acceptance
         def refuse_later(**candidate):
             if candidate.get('command_id') == later.id:
                 raise StratboxValueError('journal.record_limit', context={'actual_bytes':2048,'limit_bytes':1024})
             return commit(**candidate)
-        journal.commit_acceptance = refuse_later
-        with ExecutionService(journal=journal) as service:
+        journal.acceptance.commit_acceptance = refuse_later
+        with ExecutionService(store=journal) as service:
             prepared = plan((CommandTask('early', acquired, {'material': material}),
                 CommandTask('late', later, {'material': material}, deps=('early',))), {'value': ValueRef('early')})
             with service.run(prepared) as result:
                 assert result.outcome == 'failed'
-                groups = [fact for fact in journal.read() if fact.kind == 'acceptance.committed']
+                groups = [fact for fact in journal.journal.read() if fact.kind == 'acceptance.committed']
                 assert len(groups) == 1 and groups[0].command_id == acquired.id
-                member, = journal.acceptance_records(groups[0])
+                member, = journal.evidence.acceptance_records(groups[0])
                 reference = member['accepted_use_ref']
                 assert reference.accepted_value_id in service._coordinator.acceptance.records
-    with SQLiteJournal(tmp_path / 'journal') as replay:
-        assert replay.authority(AuthorityQuery('acquisition',
+    with StateEvidenceStore.open(tmp_path / 'journal') as replay:
+        assert replay.evidence.authority(AuthorityQuery('acquisition',
             fingerprint(acquisition({'material':material}, {}, None)['value']), accepted_use=reference)).authorized
 
 
@@ -559,13 +560,13 @@ def test_nested_forwarding_manifest_retains_container_paths_without_child_payloa
     bundle = {'left': ValueRef('a'), 'nested': (ValueRef('b'), {'again': ValueRef('a')})}
     scope = PreparedScope('root', 'operation.fixture.nested', 'operation', None,
         {'bundle':bundle}, {'bundle':PortContract('mapping', dict)}, required_tasks=('a','b'))
-    with SQLiteJournal(tmp_path / 'journal') as journal:
-        with ExecutionService(journal=journal) as service:
+    with StateEvidenceStore.open(tmp_path / 'journal') as journal:
+        with ExecutionService(store=journal) as service:
             with service.run(plan(tasks, {'bundle':bundle}, (scope,))) as result:
                 assert result.outcome == 'succeeded', result.diagnostics
-                fact, = (fact for fact in journal.read() if fact.kind == 'acceptance.committed' and fact.scope_id == 'root')
+                fact, = (fact for fact in journal.journal.read() if fact.kind == 'acceptance.committed' and fact.scope_id == 'root')
                 assert 'structural_binding' not in fact.data and fact.data['member_count'] == 1
-                member, = journal.acceptance_records(fact)
+                member, = journal.evidence.acceptance_records(fact)
                 binding = member['structural_binding']
                 assert binding['kind'] == 'mapping'
                 parts = dict(binding['members'])
@@ -576,7 +577,7 @@ def test_nested_forwarding_manifest_retains_container_paths_without_child_payloa
                 assert again['accepted_uses'] == parts['left']['accepted_uses']
                 assert 'source_uses' not in member and 'value_payload_ref' not in member
                 expected = fingerprint(binding)
-    with SQLiteJournal(tmp_path / 'journal') as journal:
-        fact, = (fact for fact in journal.read() if fact.kind == 'acceptance.committed' and fact.scope_id == 'root')
-        member, = journal.acceptance_records(fact)
+    with StateEvidenceStore.open(tmp_path / 'journal') as journal:
+        fact, = (fact for fact in journal.journal.read() if fact.kind == 'acceptance.committed' and fact.scope_id == 'root')
+        member, = journal.evidence.acceptance_records(fact)
         assert fingerprint(member['structural_binding']) == expected

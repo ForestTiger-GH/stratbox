@@ -133,7 +133,7 @@ class SourceAPI:
 class StrategyBox:
     """Own one bounded multicall service with lazy providers and backend imports."""
     def __init__(self, *, settings=None, providers=None, catalog=None, domains=None,
-                 observer=None, journal=None, build_identity=None, admission_guard=None, errors=None, snapshot=None,
+                 observer=None, store=None, build_identity=None, admission_guard=None, errors=None, snapshot=None,
                  snapshot_limit=64, snapshot_owner_limit=4096, session_factory=None):
         from stratbox.sdk.bootstrap import default_catalog
         self.catalog = catalog if catalog is not None else default_catalog()
@@ -159,7 +159,7 @@ class StrategyBox:
         self.settings = settings
         self.providers = dict(providers or {})
         self.observer = observer
-        self.journal = journal
+        self._store = store
         self.admission_guard = admission_guard
         self._build_identity = build_identity
         self._session = None
@@ -193,7 +193,7 @@ class StrategyBox:
                 from stratbox.core.execution.service import ExecutionService
                 from stratbox.sdk.bootstrap import payload_codecs
                 self._session = (self._session_factory or ExecutionService)(providers=self.providers, settings=self.settings,
-                                                 observer=self.observer, journal=self.journal,
+                                                 observer=self.observer, store=self._store,
                                                  admission_guard=self.admission_guard,
                                                  build_identity=self.build_identity, error_catalog=self.snapshot.errors,
                                                  catalog_identity=self.snapshot.identity,
@@ -439,11 +439,7 @@ class StrategyBox:
 
     def advance_source_state(self, *, max_pages=10, page_limit=1000, consumer_id='source-state'):
         """Replay a bounded journal slice before requesting a fresh state view."""
-        from stratbox.core.observability.projections import SourceStateIndex
-        session = self.session
-        store = session.resolve_provider('source_state')
-        return SourceStateIndex(store,consumer_id=consumer_id).advance(
-            session.journal,max_pages=max_pages,page_limit=page_limit)
+        return self.session.advance_source_state(max_pages=max_pages, page_limit=page_limit, consumer_id=consumer_id)
 
     def describe(self, action_id, *, target=None, offset=0, limit=100, snapshot=None,
                  max_bytes=262144):

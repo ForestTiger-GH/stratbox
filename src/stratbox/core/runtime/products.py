@@ -11,41 +11,41 @@ from stratbox.shared.errors import StratboxValueError
 class ProductsProvider:
     """Share canonical state and physical observations without another runtime."""
 
-    def __init__(self, journal, *, lifecycle, effect_lookup):
-        self.__journal = journal
+    def __init__(self, evidence, *, products, lifecycle, effect_lookup):
+        self.__evidence, self.__products = evidence, products
         self.__lifecycle = lifecycle
         self.__effect_lookup = effect_lookup
 
     def storage_scope(self):
-        return self.__journal.stream_id
+        return self.__evidence.stream_id
 
     def knowledge_cut(self):
-        return self.__journal.knowledge_cut()
+        return self.__evidence.knowledge_cut()
 
     def product_token(self, slot, **budget):
-        return self.__journal.product_token(slot, **budget)
+        return self.__products.product_token(slot, **budget)
 
     def product_edition(self, reference, **budget):
-        return self.__journal.product_edition(reference, **budget)
+        return self.__products.product_edition(reference, **budget)
 
     def product_edition_record(self, reference, **budget):
-        return self.__journal.product_edition_record(reference, **budget)
+        return self.__products.product_edition_record(reference, **budget)
 
     def product_editions(self, query):
-        return self.__journal.product_editions(query)
+        return self.__products.product_editions(query)
 
     def product_history(self, query):
-        return self.__journal.product_history(query)
+        return self.__products.product_history(query)
 
     def product_transition_detail(self, transition_id, **budget):
-        return self.__journal.product_transition_detail(transition_id, **budget)
+        return self.__products.product_transition_detail(transition_id, **budget)
 
     def commit_product_transition(self, intent, **occurrence):
-        return self.__journal.commit_product_transition(intent, **occurrence)
+        return self.__products.commit_product_transition(intent, **occurrence)
 
     def resolve_product_transition(self, transition, *, effect_id=None,
                                    intent=None, max_bytes=4 * 1024**2):
-        record = self.__journal.resolve_product_transition(transition, max_bytes=max_bytes)
+        record = self.__products.resolve_product_transition(transition, max_bytes=max_bytes)
         if effect_id is None and intent is None:
             return record
         scope = self.storage_scope()
@@ -59,52 +59,52 @@ class ProductsProvider:
             fingerprint(record), datetime.now(timezone.utc), record)
 
     def register_product_delivery(self, intent, **occurrence):
-        return self.__journal.register_product_delivery(intent, **occurrence)
+        return self.__products.register_product_delivery(intent, **occurrence)
 
     def record_product_delivery(self, intent, receipt, **occurrence):
         if 'effect_reader' in occurrence:
             raise StratboxValueError('effect.evidence_binding_conflict')
-        return self.__journal.record_product_delivery(intent, receipt,
+        return self.__products.record_product_delivery(intent, receipt,
             effect_reader=self.__effect_lookup, **occurrence)
 
     def product_delivery(self, identity, **budget):
-        return self.__journal.product_delivery(identity, **budget)
+        return self.__products.product_delivery(identity, **budget)
 
     def resolve_product_delivery(self, intent, receipt=None, **budget):
-        return self.__journal.resolve_product_delivery(intent, receipt, **budget)
+        return self.__products.resolve_product_delivery(intent, receipt, **budget)
 
     def product_deliveries(self, query):
-        return self.__journal.product_deliveries(query)
+        return self.__products.product_deliveries(query)
 
     def accepted_record(self, reference, **budget):
-        return self.__journal.accepted_record(reference, **budget)
+        return self.__evidence.accepted_record(reference, **budget)
 
     def accepted_summary(self, reference, **budget):
-        return self.__journal.accepted_summary(reference, **budget)
+        return self.__evidence.accepted_summary(reference, **budget)
 
     def value(self, reference, **budget):
-        return self.__journal.value(reference, **budget)
+        return self.__evidence.value(reference, **budget)
 
     def value_size(self, reference, **budget):
-        return self.__journal.value_size(reference, **budget)
+        return self.__evidence.value_size(reference, **budget)
 
     def proof(self, reference, *, max_bytes):
-        return self.__journal.proof(reference, max_bytes=max_bytes)
+        return self.__evidence.proof(reference, max_bytes=max_bytes)
 
     def qualifications(self, reference, **budget):
-        return self.__journal.qualifications(reference, **budget)
+        return self.__evidence.qualifications(reference, **budget)
 
     def dependencies(self, reference, **budget):
-        return self.__journal.dependencies(reference, **budget)
+        return self.__evidence.dependencies(reference, **budget)
 
     def basis_uses(self, query):
-        return self.__journal.basis_uses(query)
+        return self.__evidence.basis_uses(query)
 
     def currentness(self, request):
-        return self.__journal.currentness(request)
+        return self.__evidence.currentness(request)
 
     def impact(self, request):
-        return self.__journal.impact(request)
+        return self.__evidence.impact(request)
 
     def available(self, reference, *, max_bytes):
         return self.__lifecycle.available(reference, max_bytes=max_bytes)

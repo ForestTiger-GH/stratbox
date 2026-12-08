@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.evidence.acceptance import commit_acceptance
 from stratbox.shared.data.journal import JournalFact
 from stratbox.shared.errors import StratboxValueError
@@ -129,11 +129,11 @@ def test_same_id_requires_same_member_order_and_context(candidate, field):
         'scope_id': 'different.scope',
         'data': {**candidate['data'], 'catalog_identity': 'different.catalog'},
     }
-    with MemoryJournal() as journal:
-        fact = commit_acceptance(journal, **candidate)
-        assert commit_acceptance(journal, **candidate) == fact
+    with StateEvidenceStore.memory() as journal:
+        fact = commit_acceptance(journal.acceptance, **candidate)
+        assert commit_acceptance(journal.acceptance, **candidate) == fact
         with pytest.raises(ExecutionFailure, match='acceptance.commit_conflict'):
-            commit_acceptance(journal, **{**candidate, field: conflicting[field]})
-        assert journal.read_page().facts == (fact,)
-        assert tuple(record['output_name'] for record in journal.acceptance_records(fact)) == ('second', 'first')
+            commit_acceptance(journal.acceptance, **{**candidate, field: conflicting[field]})
+        assert journal.journal.read_page().facts == (fact,)
+        assert tuple(record['output_name'] for record in journal.evidence.acceptance_records(fact)) == ('second', 'first')
         assert journal.usage()['acceptance_groups'] == 1

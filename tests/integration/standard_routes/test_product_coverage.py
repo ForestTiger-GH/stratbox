@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import pytest
 
 from stratbox.actions.catalog.domains import DomainCatalog
-from stratbox.core.observability.journal.stream import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.observability.projections.source_state import SourceStateIndex
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import SQLiteSourceState
@@ -16,21 +16,21 @@ from stratbox.shared.data.datasets.models import SourceDataset
 
 
 def test_partial_product_retention_requires_explicit_partial_acceptance(tmp_path):
-    journal = MemoryJournal()
+    journal = StateEvidenceStore.memory()
     partial = Assessment("partial", ("source.expected_issue_missing",))
     dataset = SourceDataset("test", ({"period": "2026-01-01", "metric": "m", "value": 1},),
         issue_id="2026-01-01", assessment=partial,
         source_uses=(SourceUse(SourceCoordinate("test", issue_id="2026-01-01", asset_id="main")),))
     with SQLiteSourceState(tmp_path / "state.sqlite") as state:
         providers = {"filestore": LocalFileStore(str(tmp_path / "objects")), "source_state": state}
-        with StrategyBox(domains=DomainCatalog({}), journal=journal, providers=providers) as box:
+        with StrategyBox(domains=DomainCatalog({}), store=journal, providers=providers) as box:
             result = box.invoke("operation.product.retain", inputs={"dataset": dataset, "destination": "products"},
                 parameters={"format": "csv"})
             assert result.outcome == "succeeded", result.diagnostics
             assert not result.output("product").assessment.complete
             assert not result.output("reference").assessment.complete
-            SourceStateIndex(state).advance(journal)
-            lookup = box.invoke("command.source.state.read", inputs={"keys": ("test",), "stream_id": journal.stream_id})
+            SourceStateIndex(state).advance(journal.journal, evidence=journal.evidence, reconcile_capacity=journal.capacity.reconcile_projection_capacity)
+            lookup = box.invoke("command.source.state.read", inputs={"keys": ("test",), "stream_id": journal.journal.stream_id})
             assert lookup.outcome == "succeeded", lookup.diagnostics
             snapshot = lookup.output("state")
             output = next(value for value in snapshot.results if value.stage == "representation"

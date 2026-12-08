@@ -3,7 +3,7 @@ import sqlite3
 import pytest
 
 from stratbox.core.notifications.state import FileNotificationState
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.recovery import RecoveryLimits
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.sdk import LocalProfile
@@ -27,26 +27,26 @@ def test_sqlite_export_rejects_physical_size_before_creating_snapshot(tmp_path, 
 
 @pytest.mark.parametrize('budget', [{'max_bytes': 1}, {'max_files': 1}, {'max_file_bytes': 1}])
 def test_journal_export_budget_keeps_live_owner_usable(tmp_path, budget):
-    with SQLiteJournal(tmp_path / 'journal') as journal:
-        journal.append(kind='example', run_id='before')
+    with StateEvidenceStore.open(tmp_path / 'journal') as journal:
+        journal.journal.append(kind='example', run_id='before')
         with pytest.raises(ValueError, match='checkpoint_size_limit'):
             journal.export_checkpoint(tmp_path / 'too-large', **budget)
         assert not (tmp_path / 'too-large').exists()
-        journal.append(kind='example', run_id='after')
-        assert journal.checkpoint().tail == 2
+        journal.journal.append(kind='example', run_id='after')
+        assert journal.journal.checkpoint().tail == 2
 
 
 def test_successful_append_preserves_tail_evidence_without_a_consumer_checkpoint(tmp_path):
     directory = tmp_path / 'journal'
-    with SQLiteJournal(directory) as journal:
-        journal.append(kind='example', run_id='first')
-        journal.append(kind='example', run_id='second')
+    with StateEvidenceStore.open(directory) as journal:
+        journal.journal.append(kind='example', run_id='first')
+        journal.journal.append(kind='example', run_id='second')
     # No consumer was registered or advanced. Physical loss of the completed
     # second append still cannot turn this into an apparently valid shorter log.
     with sqlite3.connect(directory / 'ledger.sqlite') as db:
         db.execute('DELETE FROM facts WHERE sequence=2')
     with pytest.raises(ValueError, match='coverage_gap'):
-        SQLiteJournal(directory)
+        StateEvidenceStore.open(directory)
 
 
 @pytest.mark.parametrize('limits', [RecoveryLimits(max_bytes=1024), RecoveryLimits(max_files=2)])

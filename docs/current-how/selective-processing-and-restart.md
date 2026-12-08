@@ -134,14 +134,14 @@ One application session owns one `StrategyBox` and one shared resource coordinat
 
 | Provider | Purpose | Persistence and authority |
 |---|---|---|
-| `SQLiteJournal` | Canonical accepted uses, immutable evidence and ordered execution facts | Atomic acceptance groups, direct dependency edges, exact authority queries, bounded pages and acknowledged consumer cursors. |
+| `StateEvidenceStore` | Canonical accepted uses, immutable evidence and ordered execution facts | Atomic acceptance groups and exact authority and dependency queries through Evidence. Bounded history pages and acknowledged consumer cursors through Journal. |
 | `FileEffectState` | Existing authority for storage and other external effects | Durable claims and confirmed/unknown/rejected receipts, including archive-transparent receipt lookup. |
 | `SQLiteSourceState` | Normalized derivative of committed accepted uses and observations | One result per accepted use, compact source links, exact representation relations, transactional current pointers and projection cursor. Authority remains in the canonical ledger. |
 | `LocalFileStore` or another qualified provider | Original bytes, portable representations and named deliverables | Immutable content and verified mutable postconditions according to provider contracts. |
 
 The example constructs this profile explicitly. Reopening the same directories restores the state; keeping only the SQLite projection while discarding effect authority or retained bodies does not restore completed effects.
 
-`box.advance_source_state(max_pages=..., page_limit=...)` consumes a bounded number of **unfiltered global** journal pages. For each page, the index commits records and cursor in one provider transaction, then acknowledges that exact page to the journal. A crash between commit and acknowledgement causes idempotent replay. A filtered page cannot establish a global replay horizon. Journal pruning must respect registered consumer acknowledgements; a new projection cannot reconstruct a pruned prefix without an appropriate retained checkpoint.
+`box.advance_source_state(max_pages=..., page_limit=...)` consumes a bounded number of **unfiltered global** pages from Journal. It resolves exact acceptance and retirement records through Evidence. For each page, the index commits records and its cursor in one provider transaction, acknowledges that exact page, and releases the corresponding projection capacity. A crash between commit and acknowledgement causes idempotent replay. Global replay requires unfiltered coverage. A new projection needs an appropriate retained checkpoint to start beyond a pruned prefix.
 
 State reads carry stream ID, applied sequence, retained horizon and the caller's minimum required sequence. `view="current"` folds repeated equivalent work and keeps the latest observation by observation time; a slow earlier request completing later does not replace a newer observed revision. `view="history"` retains observed transitions, including A → B → A. Pagination is explicit: a truncated page and a continuation page alone cannot claim a complete snapshot. Projection capacity fails before committing the new cursor, so missing state is never silently treated as no work.
 

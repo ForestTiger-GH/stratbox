@@ -68,11 +68,11 @@ def test_public_provider_rejects_another_change_under_the_active_grant(monkeypat
             method=MethodRef(__name__ + ':submit_other_change'), required_providers=frozenset(('lifecycle',)), effects=frozenset(('lifecycle.change',)))
         snapshot = box.overlay(action)
         calls = []
-        original = box.session.journal.observe_change
+        original = box.session.store._backend.observe_change
         def observe(*args, **kwargs):
             calls.append(args[0])
             return original(*args, **kwargs)
-        monkeypatch.setattr(box.session.journal, 'observe_change', observe)
+        monkeypatch.setattr(box.session.store._backend, 'observe_change', observe)
         result = box.invoke(action.id, inputs={'intended': change, 'submitted': submitted}, snapshot=snapshot)
         assert result.outcome == 'unknown', result.diagnostic_codes
         assert 'effect.identity_conflict' in result.diagnostic_codes
@@ -95,8 +95,8 @@ def test_lifecycle_grant_rejects_wrong_kind_and_missing_resource():
 def test_lost_change_acknowledgement_reconciles_exact_record_without_resubmitting(monkeypatch):
     with StrategyBox() as box:
         change = _validated_change(box)
-        journal = box.session.journal
-        original = journal.observe_change
+        journal = box.session.store
+        original = journal._backend.observe_change
         calls = []
         def lose_after_commit(submitted, **kwargs):
             calls.append(submitted)
@@ -104,27 +104,27 @@ def test_lost_change_acknowledgement_reconciles_exact_record_without_resubmittin
             if len(calls) == 1:
                 raise OSError('canonical mutation committed; acknowledgement lost')
             return result
-        monkeypatch.setattr(journal, 'observe_change', lose_after_commit)
+        monkeypatch.setattr(journal._backend, 'observe_change', lose_after_commit)
         first = box.invoke('command.lifecycle.observe_change', inputs={'change': change})
         assert first.outcome == 'unknown', first.diagnostic_codes
         previous, = first.effects.values()
         assert previous.status == 'unknown' and len(calls) == 1
-        canonical = journal.resolve_change(change)
+        canonical = journal.lifecycle.resolve_change(change)
         second = box.invoke('command.lifecycle.observe_change', inputs={'change': change})
         assert second.outcome == 'succeeded', second.diagnostic_codes
         assert second.output('change') == canonical
         receipt = second.output('receipt')
         assert receipt.status == 'confirmed' and receipt.effect_id == previous.effect_id
-        assert receipt.evidence['provider_scope'] == journal.stream_id
+        assert receipt.evidence['provider_scope'] == journal.journal.stream_id
         assert receipt.evidence['intent_identity'] == fingerprint(previous.intent)
-        assert len(calls) == 1 and len(_change_facts(journal)) == 1
+        assert len(calls) == 1 and len(_change_facts(journal.journal)) == 1
         altered = replace(change, observed_at=change.observed_at + timedelta(seconds=1))
         with pytest.raises(StratboxValueError, match='evidence.commit_conflict'):
-            journal.resolve_change(altered)
+            journal.lifecycle.resolve_change(altered)
         rejected = box.invoke('command.lifecycle.observe_change', inputs={'change': altered})
         assert rejected.outcome == 'unknown', rejected.diagnostic_codes
         assert 'evidence.commit_conflict' in rejected.diagnostic_codes
-        assert len(_change_facts(journal)) == 1
+        assert len(_change_facts(journal.journal)) == 1
 
 
 def test_real_cbr_source_revision_reaches_scientific_dependents_through_public_actions(tmp_path):
@@ -132,7 +132,7 @@ def test_real_cbr_source_revision_reaches_scientific_dependents_through_public_a
     from io import BytesIO
     from zipfile import ZipFile, ZipInfo
     from stratbox.core.network.contracts import HttpResponse
-    from stratbox.core.observability.journal import SQLiteJournal
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
     from stratbox.core.storage.source_state import SQLiteSourceState
     from stratbox.shared.data.lifecycle import CurrentnessRequest, ImpactRequest
     from stratbox.shared.data.qualifications import ScopeRef
@@ -155,8 +155,8 @@ def test_real_cbr_source_revision_reaches_scientific_dependents_through_public_a
                 target_sha256=sha256(request.url.encode()).hexdigest())
     http = HTTP()
     journal_directory, state_file = tmp_path / 'journal', tmp_path / 'state.sqlite'
-    with SQLiteJournal(journal_directory) as journal, SQLiteSourceState(state_file) as state, StrategyBox(
-            journal=journal, providers={'http': http, 'source_state': state}) as box:
+    with StateEvidenceStore.open(journal_directory) as journal, SQLiteSourceState(state_file) as state, StrategyBox(
+            store=journal, providers={'http': http, 'source_state': state}) as box:
         def acquire():
             identified = box.invoke('operation.material.acquire_http', target=source_id,
                 inputs={'query': {'issue_id': issue, 'format': 'zip'}})
@@ -230,15 +230,15 @@ def test_real_cbr_source_revision_reaches_scientific_dependents_through_public_a
         from tests.integration.standard_routes.test_required_qualification_reliance import negative_qualification
         candidate_claim = next(claim for claim in box.evidence.qualifications(candidate).claims
             if claim.kind == 'source_attribution')
-        negative_qualification(box.session.journal, candidate_claim, 'fail')
+        negative_qualification(box.session.store, candidate_claim, 'fail')
         with pytest.raises(StratboxValueError, match='source.change_qualification_unproved'):
             box.evidence.source_change(original_reference, candidate, observed_at=datetime.now(timezone.utc))
         assert unclosed.status in {'unknown', 'disputed'}, unclosed
         assert current_candidate.status == 'current' and current_candidate.complete, (current_candidate.status, current_candidate.reasons)
 
-    with SQLiteJournal(journal_directory) as journal, SQLiteSourceState(state_file) as state, StrategyBox(
-            journal=journal, providers={'source_state': state}) as reopened:
+    with StateEvidenceStore.open(journal_directory) as journal, SQLiteSourceState(state_file) as state, StrategyBox(
+            store=journal, providers={'source_state': state}) as reopened:
         assert reopened.evidence.value(scientific_reference) == scientific_data
-        assert journal.resolve_change(change).change == change
+        assert journal.lifecycle.resolve_change(change).change == change
         assert any(claim.kind == 'valid_observations' for claim in reopened.evidence.qualifications(scientific_reference).claims)
         assert http.calls == 3

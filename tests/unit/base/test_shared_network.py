@@ -9,7 +9,7 @@ from time import monotonic, sleep
 import pytest
 
 from stratbox.core.network import HttpFailure,HttpRequest,HttpResponse,HttpsEndpoint,RequestsTransport,RetryPolicy,exchange,exchange_into
-from stratbox.core.observability import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.acquisition import RequestSpec, request_identity
@@ -198,13 +198,13 @@ def test_cancelling_one_consumer_preserves_another_consumer_of_the_shared_body(c
             self.calls+=1;entered.set()
             assert release.wait(3)
             return Material(b"workbook")
-    backend=Blocked();journal=MemoryJournal()
-    with StrategyBox(providers={"http":backend},journal=journal) as box:
+    backend=Blocked();journal=StateEvidenceStore.memory()
+    with StrategyBox(providers={"http":backend},store=journal) as box:
         request=RequestSpec(REQUEST.url,observation_id="same")
         first=box.submit("command.material.fetch",inputs={"request":request})
         assert entered.wait(2)
         second=box.submit("command.material.fetch",inputs={"request":request})
-        eventually(lambda:any(f.kind=="work.joined" for f in journal.read()))
+        eventually(lambda:any(f.kind=="work.joined" for f in journal.journal.read()))
         cancelled,remaining=(first,second) if cancel_first else (second,first)
         cancelled.cancel();release.set()
         assert cancelled.result(3).outcome=="cancelled"
@@ -229,12 +229,12 @@ def test_two_sources_share_physical_receive_with_independent_logical_materials_a
             self.calls+=1;entered.set()
             assert release.wait(3)
             return Material(b"workbook")
-    backend=Blocked();journal=MemoryJournal();base=RequestSpec(REQUEST.url,observation_id="same")
-    with StrategyBox(providers={"http":backend},journal=journal) as box:
+    backend=Blocked();journal=StateEvidenceStore.memory();base=RequestSpec(REQUEST.url,observation_id="same")
+    with StrategyBox(providers={"http":backend},store=journal) as box:
         first=box.submit("command.material.fetch",inputs={"request":replace(base,source_id="series-a")})
         assert entered.wait(2)
         second=box.submit("command.material.fetch",inputs={"request":replace(base,source_id="series-b")})
-        eventually(lambda:any(f.kind=="work.joined" for f in journal.read()))
+        eventually(lambda:any(f.kind=="work.joined" for f in journal.journal.read()))
         release.set()
         a,b=checked(first.result(3)),checked(second.result(3))
         assert backend.calls==1
@@ -243,7 +243,7 @@ def test_two_sources_share_physical_receive_with_independent_logical_materials_a
         assert a.output("evidence")==b.output("evidence")
         assert sum(result.resources.get("requests",0) for result in (a,b))==1
         assert sum(result.resources.get("wire_bytes",0) for result in (a,b))==8
-        facts=journal.read()
+        facts=journal.journal.read()
         assert sum(f.kind=="work.started" for f in facts)==1
         assert sum(f.kind=="work.joined" for f in facts)==1
         assert len({f.physical_work_id for f in facts if f.physical_work_id})==1

@@ -69,7 +69,7 @@ def test_competent_negative_science_blocks_use_without_rewriting_publication(acq
         if claim.kind == 'valid_observations')
     # This explicit reviewer fixture supplies competent scoped negative evidence;
     # it makes no claim to be a new publisher observation.
-    negative_qualification(box.session.journal, claim, outcome)
+    negative_qualification(box.session.store, claim, outcome)
     request = replace(before, knowledge_cut=box.evidence.knowledge_cut(), evaluated_at=datetime.now(timezone.utc))
     assessed = box.products.currentness(request)
     assert assessed.currentness.status == expected and not assessed.usable, assessed

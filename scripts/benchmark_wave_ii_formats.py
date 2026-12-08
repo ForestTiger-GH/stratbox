@@ -97,17 +97,22 @@ def benchmark(repository, samples):
                     members = current_members
                     archives.append(archive.identity.sha256)
                 assert len(set(archives)) == 1
-                facts = tuple(_facts(box.session.journal))
-                calls = Counter(fact.data.get('action_id') for fact in facts if fact.kind == 'work.started')
+                calls, records, reused = Counter(), 0, False
+                for fact in _facts(box.session.journal):
+                    records += 1
+                    if fact.kind == 'work.started':
+                        calls[fact.data.get('action_id')] += 1
+                    elif fact.kind in {'work.joined', 'work.reused'}:
+                        reused = True
                 assert calls[export.id] == calls[pack.id] == 4
-                assert not any(fact.kind in {'work.joined', 'work.reused'} for fact in facts)
+                assert not reused
                 return {'input_sha256': sha256(data).hexdigest(), 'input_bytes': len(data),
                     'physical_records': 1000, 'exported_records': 1000,
                     'deleted_record_ordinals': deleted, 'runs': len(results), 'worker_slots': workers,
                     'parse_slots': workers, 'cpu_slots': workers,
                     'physical_command_calls': dict(sorted(calls.items())),
                     'archive_sha256': archives[0], 'member_names': expected_names, 'members': members,
-                    'journal_records': len(facts)}
+                    'journal_records': records}
             finally:
                 for result in results:
                     result.close()

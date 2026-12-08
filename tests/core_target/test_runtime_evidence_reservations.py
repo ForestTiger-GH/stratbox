@@ -13,7 +13,8 @@ from stratbox.core.effects.contracts import EffectScope
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.observability.diagnostics import diagnostic_for, normalize_exception
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
+from stratbox.core.storage.evidence.sqlite import SQLiteStateEvidence
 
 
 ENTERED, RELEASE, CALLS = Event(), Event(), []
@@ -99,8 +100,8 @@ def no_work_reservations(journal):
 
 
 def test_two_runs_cannot_execute_against_the_same_last_accepted_slot():
-    journal = MemoryJournal(max_accepted_uses=1)
-    service = ExecutionService(journal=journal, settings=ExecutionSettings(max_workers=2))
+    journal = StateEvidenceStore.memory(max_accepted_uses=1)
+    service = ExecutionService(store=journal, settings=ExecutionSettings(max_workers=2))
     try:
         first = service.submit(one('gated'))
         assert ENTERED.wait(3)
@@ -122,8 +123,8 @@ def test_two_runs_cannot_execute_against_the_same_last_accepted_slot():
 
 
 def test_shared_physical_work_reserves_each_consumers_separate_commitment():
-    journal = MemoryJournal(max_accepted_uses=2)
-    service = ExecutionService(journal=journal, settings=ExecutionSettings(max_workers=2))
+    journal = StateEvidenceStore.memory(max_accepted_uses=2)
+    service = ExecutionService(store=journal, settings=ExecutionSettings(max_workers=2))
     try:
         first = service.submit(one('gated', shareable=True))
         assert ENTERED.wait(3)
@@ -143,8 +144,8 @@ def test_shared_physical_work_reserves_each_consumers_separate_commitment():
 
 
 def test_completed_cache_requires_a_new_logical_capacity_reservation():
-    journal = MemoryJournal(max_accepted_uses=1)
-    with ExecutionService(journal=journal) as service:
+    journal = StateEvidenceStore.memory(max_accepted_uses=1)
+    with ExecutionService(store=journal) as service:
         with service.run(one(shareable=True)) as first:
             assert first.outcome == 'succeeded'
         with service.run(one(shareable=True)) as second:
@@ -158,8 +159,8 @@ def test_completed_cache_requires_a_new_logical_capacity_reservation():
     ('echo', (), 'succeeded'), ('fail', (), 'failed'),
     ('unknown_effect', ('test.write',), 'unknown')))
 def test_every_terminal_work_outcome_releases_unused_capacity(method, effects, outcome):
-    journal = MemoryJournal()
-    with ExecutionService(journal=journal) as service:
+    journal = StateEvidenceStore.memory()
+    with ExecutionService(store=journal) as service:
         with service.run(one(method, effects=effects)) as result:
             assert result.outcome == outcome, result.diagnostics
         no_work_reservations(journal)
@@ -167,8 +168,8 @@ def test_every_terminal_work_outcome_releases_unused_capacity(method, effects, o
 
 @pytest.mark.parametrize('closing', (False, True))
 def test_cancelled_worker_and_service_drain_release_capacity(closing):
-    journal = MemoryJournal()
-    service = ExecutionService(journal=journal)
+    journal = StateEvidenceStore.memory()
+    service = ExecutionService(store=journal)
     try:
         handle = service.submit(one('gated'))
         assert ENTERED.wait(3)
@@ -188,7 +189,7 @@ def test_cancelled_worker_and_service_drain_release_capacity(closing):
 def test_cancel_during_reservation_io_releases_without_starting_handler():
     reserved, continue_reservation = Event(), Event()
 
-    class DelayedReservation(MemoryJournal):
+    class DelayedReservation(SQLiteStateEvidence):
         def reserve_work(self, identity, **options):
             result = super().reserve_work(identity, **options)
             if not options.get('service_only'):
@@ -196,8 +197,8 @@ def test_cancel_during_reservation_io_releases_without_starting_handler():
                 assert continue_reservation.wait(5)
             return result
 
-    journal = DelayedReservation()
-    service = ExecutionService(journal=journal)
+    journal = StateEvidenceStore(DelayedReservation(None, capacity=10000, minimum_free_bytes=0))
+    service = ExecutionService(store=journal)
     try:
         handle = service.submit(one())
         assert reserved.wait(3)
@@ -216,7 +217,7 @@ def test_cancel_during_reservation_io_releases_without_starting_handler():
 def test_service_close_waits_for_failed_admissions_reservation_release():
     releasing, continue_release = Event(), Event()
 
-    class FailedAdmission(MemoryJournal):
+    class FailedAdmission(SQLiteStateEvidence):
         def append(self, **record):
             if record['kind'] == 'run.admitted':
                 raise OSError('fixture admission publication failed')
@@ -228,8 +229,8 @@ def test_service_close_waits_for_failed_admissions_reservation_release():
                 assert continue_release.wait(5)
             return super().release_work(identity)
 
-    journal = FailedAdmission()
-    service = ExecutionService(journal=journal)
+    journal = StateEvidenceStore(FailedAdmission(None, capacity=10000, minimum_free_bytes=0))
+    service = ExecutionService(store=journal)
     try:
         with ThreadPoolExecutor(1) as pool:
             pending = pool.submit(service.submit, one())
@@ -249,12 +250,12 @@ def test_service_close_waits_for_failed_admissions_reservation_release():
 
 
 def test_direct_dependency_minimum_is_reserved_before_multiple_outputs_execute():
-    journal = MemoryJournal(max_edges=1)
+    journal = StateEvidenceStore.memory(max_edges=1)
     first = CommandTask('first', command(), {'value': 7})
     second = CommandTask('second', command('pair', outputs={
         'left': PortContract('value'), 'right': PortContract('value')}),
         {'value': ValueRef('first')}, deps=('first',))
-    with ExecutionService(journal=journal) as service:
+    with ExecutionService(store=journal) as service:
         with service.run(plan(first, second, outputs={'value': ValueRef('second', 'left')})) as result:
             assert result.outcome == 'failed'
             assert 'evidence.capacity_exhausted' in result.diagnostic_codes
@@ -264,10 +265,10 @@ def test_direct_dependency_minimum_is_reserved_before_multiple_outputs_execute()
 
 
 def test_dynamic_instances_share_cumulative_canonical_capacity():
-    journal = MemoryJournal(max_accepted_uses=2)
+    journal = StateEvidenceStore.memory(max_accepted_uses=2)
     template = plan(CommandTask('item', command(), {'value': TemplateInput('item')}))
     mapped = MapTask('mapped', template, (1, 2, 3, 4), item_output='value', window=2)
-    with ExecutionService(journal=journal, settings=ExecutionSettings(max_workers=2)) as service:
+    with ExecutionService(store=journal, settings=ExecutionSettings(max_workers=2)) as service:
         with service.run(plan(mapped, outputs={'value': ValueRef('mapped', 'items')})) as result:
             assert result.outcome == 'failed'
         assert len(CALLS) == 2
@@ -291,8 +292,8 @@ def retained_unknown(service):
 
 @pytest.mark.parametrize('new_claim', (False, True))
 def test_existing_effect_can_settle_under_output_pressure_without_new_claims(new_claim):
-    journal = MemoryJournal(max_accepted_uses=1)
-    with ExecutionService(journal=journal) as service:
+    journal = StateEvidenceStore.memory(max_accepted_uses=1)
+    with ExecutionService(store=journal) as service:
         with service.run(one()) as seed:
             assert seed.outcome == 'succeeded'
         receipt = retained_unknown(service)
@@ -308,8 +309,8 @@ def test_existing_effect_can_settle_under_output_pressure_without_new_claims(new
 
 
 def test_mismatched_receipt_cannot_select_settlement_fallback():
-    journal = MemoryJournal(max_accepted_uses=1)
-    with ExecutionService(journal=journal) as service:
+    journal = StateEvidenceStore.memory(max_accepted_uses=1)
+    with ExecutionService(store=journal) as service:
         with service.run(one()) as seed:
             assert seed.outcome == 'succeeded'
         receipt = retained_unknown(service)
@@ -323,11 +324,11 @@ def test_mismatched_receipt_cannot_select_settlement_fallback():
 
 
 def test_existing_effect_uses_finite_settlement_pool_when_ordinary_journal_is_full():
-    journal = MemoryJournal(capacity=24, settlement_reserve_records=8)
-    with ExecutionService(journal=journal) as service:
+    journal = StateEvidenceStore.memory(capacity=24, settlement_reserve_records=8)
+    with ExecutionService(store=journal) as service:
         receipt = retained_unknown(service)
         for number in range(16):
-            journal.append(kind='fixture.retained', run_id='previous', data={'number': number})
+            journal.journal.append(kind='fixture.retained', run_id='previous', data={'number': number})
         with pytest.raises(RuntimeError, match='evidence.capacity_exhausted'):
             service.submit(one())
         assert not CALLS
@@ -335,7 +336,7 @@ def test_existing_effect_uses_finite_settlement_pool_when_ordinary_journal_is_fu
         with service.run(plan(CommandTask('settle', work, {'receipt': receipt}))) as result:
             assert result.outcome == 'succeeded', result.diagnostics
             assert result.output() == 1
-            terminal = journal.read(run_id=result.run_id)[-1]
+            terminal = journal.journal.read(run_id=result.run_id)[-1]
             assert terminal.kind == 'run.finished' and terminal.data['outcome'] == 'succeeded'
         assert service.lookup_effect(receipt.effect_id).status == 'confirmed'
         usage = journal.usage()
@@ -346,18 +347,18 @@ def test_existing_effect_uses_finite_settlement_pool_when_ordinary_journal_is_fu
 
 
 def test_full_object_store_keeps_effect_truth_and_protected_terminal_facts():
-    journal = MemoryJournal(max_objects=5)
-    with ExecutionService(journal=journal) as service:
+    journal = StateEvidenceStore.memory(max_objects=5)
+    with ExecutionService(store=journal) as service:
         receipt = retained_unknown(service)
         for number in range(5):
-            journal.objects.put('fixture.capacity', number)
+            journal._backend.objects.put('fixture.capacity', number)
         assert journal.usage()['objects'] == 5
         work = command('settle', effects=('test.write',), inputs={'receipt': PortContract('receipt')})
         with service.run(plan(CommandTask('settle', work, {'receipt': receipt}))) as result:
             assert result.outcome == 'failed'
             assert not result.outputs
             assert 'journal.publication_failed' in result.diagnostic_codes
-            terminals = [fact for fact in journal.read(run_id=result.run_id)
+            terminals = [fact for fact in journal.journal.read(run_id=result.run_id)
                 if fact.kind in {'work.finished', 'run.finished'}]
             assert {fact.kind for fact in terminals} == {'work.finished', 'run.finished'}
             for fact in terminals:
@@ -375,24 +376,24 @@ def test_append_only_provider_is_rejected_at_service_construction():
         def append(self, **fact):
             raise AssertionError('provider must be rejected before publication')
     with pytest.raises(TypeError, match='evidence.provider_unsupported'):
-        ExecutionService(journal=AppendOnly())
+        ExecutionService(store=AppendOnly())
 
 
 def test_repeated_service_reuses_the_journals_bound_projection_after_safe_prune():
     from stratbox.core.observability.projections.source_state import SourceStateIndex
-    journal = MemoryJournal()
-    with ExecutionService(journal=journal) as first:
+    journal = StateEvidenceStore.memory()
+    with ExecutionService(store=journal) as first:
         state = first.providers['source_state']
         with first.run(one()) as result:
             reference = result.accepted_use()
-        SourceStateIndex(state).advance(journal)
-    cut = journal.checkpoint().tail
-    journal.archive(cut)
-    journal.prune(cut)
-    with ExecutionService(journal=journal) as second:
+        SourceStateIndex(state).advance(journal.journal, evidence=journal.evidence, reconcile_capacity=journal.capacity.reconcile_projection_capacity)
+    cut = journal.journal.checkpoint().tail
+    journal.journal.archive(cut)
+    journal.journal.prune(cut)
+    with ExecutionService(store=journal) as second:
         assert second.providers['source_state'] is state
-        assert state.checkpoint(journal.stream_id).applied_through == cut
-        assert journal.value(reference) == 1
+        assert state.checkpoint(journal.journal.stream_id).applied_through == cut
+        assert journal.evidence.value(reference) == 1
         with second.run(one(value=2)) as result:
             assert result.outcome == 'succeeded'
         no_work_reservations(journal)
@@ -422,8 +423,8 @@ def test_settlement_capability_is_bound_and_cannot_be_changed_by_resealing(decla
 
 
 def test_declared_settlement_command_cannot_create_a_claim_even_with_capacity():
-    journal = MemoryJournal()
-    with ExecutionService(journal=journal) as service:
+    journal = StateEvidenceStore.memory()
+    with ExecutionService(store=journal) as service:
         receipt = retained_unknown(service)
         work = replace(command('settle', effects=('test.write',),
             inputs={'receipt': PortContract('receipt')}, settings={'new_claim': True}),

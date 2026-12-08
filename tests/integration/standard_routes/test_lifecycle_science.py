@@ -6,7 +6,7 @@ from decimal import Decimal
 import pytest
 
 from stratbox.actions.model import CommandSpec, CalculationSpec, DomainSpec, MethodRef
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import SourceDataset
@@ -181,8 +181,7 @@ def test_exact_accepted_validated_operands_establish_calculation_claim_with_proo
 
 
 def test_canonical_state_replaces_forged_complete_empty_projection(tmp_path):
-    from stratbox.core.observability.journal import SQLiteJournal
-    with SQLiteJournal(tmp_path / 'journal') as journal, StrategyBox(journal=journal) as box:
+    with StateEvidenceStore.open(tmp_path / 'journal') as journal, StrategyBox(store=journal) as box:
         snapshot = box.overlay(domains=(scientific_domain(),))
         value = box.invoke('command.observations.validate', target=VALIDATION_TARGET,
             inputs={'dataset': source()}, snapshot=snapshot)
@@ -202,10 +201,9 @@ def test_canonical_state_replaces_forged_complete_empty_projection(tmp_path):
 
 
 def test_canonical_payload_availability_rejects_missing_body_and_forged_available_label(tmp_path):
-    from stratbox.core.observability.journal import SQLiteJournal
     from stratbox.shared.data.processing import ReferenceAvailability
     from stratbox.shared.data.codecs.identity import fingerprint
-    with SQLiteJournal(tmp_path / 'journal') as journal, StrategyBox(journal=journal) as box:
+    with StateEvidenceStore.open(tmp_path / 'journal') as journal, StrategyBox(store=journal) as box:
         snapshot = box.overlay(domains=(scientific_domain(),))
         value = box.invoke('command.observations.validate', target=VALIDATION_TARGET,
             inputs={'dataset': source()}, snapshot=snapshot)
@@ -215,7 +213,7 @@ def test_canonical_payload_availability_rejects_missing_body_and_forged_availabl
         ref = value.accepted_use('dataset')
         output = next(item for item in state.results if item.accepted_use_ref == ref)
         payload = box.evidence.accepted(ref)['value_payload_ref']
-        (journal.objects.directory / payload.digest).unlink()
+        (journal._backend.objects.directory / payload.digest).unlink()
         goal = ProcessingGoal(key, (ProcessingRequirement('observations', output.basis_identity,
             persistent=False, currentness='not_required'),))
         fake = ProcessingPolicy(availability=(ReferenceAvailability(fingerprint(ref), NOW, 'available'),))
@@ -226,16 +224,15 @@ def test_canonical_payload_availability_rejects_missing_body_and_forged_availabl
 
 
 def test_exact_accepted_reference_restores_cold_body_and_selects_one_equal_occurrence(tmp_path):
-    from stratbox.core.observability.journal import SQLiteJournal
     directory = tmp_path / 'canonical'
-    with SQLiteJournal(directory) as journal, StrategyBox(journal=journal, build_identity='fixture-cold-build') as box:
+    with StateEvidenceStore.open(directory) as journal, StrategyBox(store=journal, build_identity='fixture-cold-build') as box:
         snapshot = box.overlay(domains=(scientific_domain(positive_validator=True),))
         first = box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()}, snapshot=snapshot)
         second = box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()}, snapshot=snapshot)
         assert first.outcome == second.outcome == 'succeeded'
         selected, decoy = first.accepted_use('dataset'), second.accepted_use('dataset')
         assert selected != decoy and selected.value_identity == decoy.value_identity
-    with SQLiteJournal(directory) as journal, StrategyBox(journal=journal, build_identity='fixture-cold-build') as box:
+    with StateEvidenceStore.open(directory) as journal, StrategyBox(store=journal, build_identity='fixture-cold-build') as box:
         snapshot = box.overlay(domains=(scientific_domain(positive_validator=True),))
         result = box.invoke('command.calculate.change', target=TARGET,
             inputs={'observations': selected}, snapshot=snapshot)
@@ -246,7 +243,7 @@ def test_exact_accepted_reference_restores_cold_body_and_selects_one_equal_occur
         claims = box.evidence.qualifications(ref).claims
         assert len(claims) == 1 and claims[0].kind == 'calculation_applicability'
         assert claims[0].subject.accepted_use == ref
-        assert not journal._pins  # active input roots are released after commitment
+        assert not journal._backend._pins  # active input roots are released after commitment
 
 
 def reference_control(inputs, settings, context):
@@ -268,9 +265,8 @@ def test_explicit_reference_control_port_preserves_descriptor_without_body_looku
 
 
 def test_nested_canonical_bindings_and_cold_merged_history_keep_inherited_certificates(tmp_path):
-    from stratbox.core.observability.journal import SQLiteJournal
     directory = tmp_path / 'merged-canonical'
-    with SQLiteJournal(directory) as journal, StrategyBox(journal=journal, build_identity='fixture-cold-build') as box:
+    with StateEvidenceStore.open(directory) as journal, StrategyBox(store=journal, build_identity='fixture-cold-build') as box:
         snapshot = box.overlay(domains=(scientific_domain(positive_validator=True),))
         first = box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()}, snapshot=snapshot)
         later_source = replace(source(), rows=tuple({**row, 'period': row['period'].replace('-01-01', '-03-01').replace('-02-01', '-04-01')}
@@ -283,13 +279,13 @@ def test_nested_canonical_bindings_and_cold_merged_history_keep_inherited_certif
         assert {edge.dependency for edge in box.evidence.dependencies(selected).edges} == set(originals)
         original_certificates = set(box.evidence.accepted(originals[0])['trusted_validation_certificates'])
         assert original_certificates
-    with SQLiteJournal(directory) as journal, StrategyBox(journal=journal, build_identity='fixture-cold-build') as box:
+    with StateEvidenceStore.open(directory) as journal, StrategyBox(store=journal, build_identity='fixture-cold-build') as box:
         snapshot = box.overlay(domains=(scientific_domain(positive_validator=True),))
         result = box.invoke('command.calculate.change', target=TARGET, inputs={'observations': selected}, snapshot=snapshot)
         assert result.outcome == 'succeeded', result.diagnostic_codes
         assert result.output('dataset').rows[0]['value'] == Decimal(10)
         assert any(claim.kind == 'calculation_applicability' for claim in box.evidence.qualifications(result.accepted_use('dataset')).claims)
-        assert not journal._pins
+        assert not journal._backend._pins
 
 
 def test_invalid_canonical_data_reference_fails_before_scientific_handler():
@@ -300,7 +296,7 @@ def test_invalid_canonical_data_reference_fails_before_scientific_handler():
         assert result.outcome == 'failed'
         assert 'evidence.accepted_use_missing' in result.diagnostic_codes
         assert not any(result.accepted_uses.values())
-        assert not box.session.journal._pins
+        assert not box.session.store._backend._pins
 
 
 def test_explicit_canonical_wrapper_restores_body_for_generic_value_port():

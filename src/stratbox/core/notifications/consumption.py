@@ -63,7 +63,7 @@ def _member_summary(record, budget):
 
 @dataclass(frozen=True)
 class _MemberViews:
-    journal: object
+    evidence: object
     fact: JournalFact
 
     def __iter__(self):
@@ -75,7 +75,7 @@ class _MemberViews:
             raise NotificationRejected('notification.member_limit')
         details = self.fact.data.get('details_ref')
         try:
-            common = self.journal.resolve_fact(self.fact, max_bytes=budget.bytes_left).data
+            common = self.evidence.resolve_fact(self.fact, max_bytes=budget.bytes_left).data
         except ValueError as error:
             if getattr(error, 'code', None) == 'evidence.object_limit':
                 raise NotificationRejected('notification.member_limit') from error
@@ -89,7 +89,7 @@ class _MemberViews:
                 raise NotificationRejected('notification.member_limit')
             requested = max(1, min(MEMBER_PAGE_ITEMS, budget.members_left))
             try:
-                page = self.journal.acceptance_page(self.fact, limit=requested,
+                page = self.evidence.acceptance_page(self.fact, limit=requested,
                     scan_limit=requested, max_bytes=min(MEMBER_PAGE_BYTES, budget.bytes_left), cursor=cursor)
             except ValueError as error:
                 if getattr(error, 'code', None) == 'evidence.page_limit':
@@ -112,9 +112,9 @@ class _MemberViews:
             cursor = page['next_cursor']
 
 
-def member_views(journal, fact):
+def member_views(evidence, fact):
     """Return lazy compact members, sharing the preparation's finite read budget."""
-    return _MemberViews(journal, fact)
+    return _MemberViews(evidence, fact)
 
 
 def verify_journal_source(journal, source):

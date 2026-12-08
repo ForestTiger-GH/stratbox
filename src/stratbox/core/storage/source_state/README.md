@@ -132,7 +132,7 @@ with similar content cannot match the guard.
 
 Cross-owner evidence closure is verified by recovery packaging.
 
-`validate_against(journal)` checks retained projection rows against a stable
+`validate_against(journal, evidence=evidence)` checks retained projection rows against a stable
 canonical cut after suffix replay. It reconstructs one accepted result and its
 source links at a time, verifies exact coordinates and representation relations,
 and binds observation identity, content and sequence to the independently rooted

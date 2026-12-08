@@ -8,7 +8,10 @@ that plan, while `invoke()` combines those steps.
 `submit()` returns a handle for waiting, cancellation and status inspection.
 Use a context manager for the box and close results when their library-owned
 outputs are no longer needed. Supply provider implementations, execution
-settings and a journal when constructing the box.
+settings and, for explicit composition, a canonical store with `store=`. Use
+`box.session.journal` for compact history, `box.evidence` for exact canonical reads
+and `box.state` for the derived Source State projection. `LocalProfile` owns the
+persistent store and its lifetime.
 
 Use `overlay()` to assemble actions, errors and domain additions into one immutable
 selection; pass its `snapshot` handle to preparation or discovery. Live intents,

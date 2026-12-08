@@ -3,7 +3,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 
 from stratbox.actions.catalog.domains import DomainCatalog
-from stratbox.core.observability.journal.stream import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.observability.projections.source_state import SourceStateIndex
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import SQLiteSourceState
@@ -16,18 +16,18 @@ from stratbox.shared.data.codecs.identity import fingerprint
 
 
 def test_sdk_retention_journal_lookup_and_pure_work_assessment(tmp_path):
-    journal = MemoryJournal()
+    journal = StateEvidenceStore.memory()
     with SQLiteSourceState(tmp_path / 'state.sqlite') as state:
         providers = {'filestore': LocalFileStore(str(tmp_path / 'objects')), 'source_state': state}
-        with StrategyBox(domains=DomainCatalog({}), journal=journal, providers=providers) as box:
+        with StrategyBox(domains=DomainCatalog({}), store=journal, providers=providers) as box:
             dataset = SourceDataset('test', ({'period': '2026-01-01', 'metric': 'm', 'value': 1},), issue_id='2026-01-01')
             desired_basis = box.processing_basis('command.observations.validate', inputs={'dataset': dataset})
             checked = box.invoke('command.observations.validate', inputs={'dataset': dataset})
             assert checked.outcome == 'succeeded', checked.diagnostics
             retained = box.invoke('operation.dataset.retain', inputs={'dataset': checked.output('dataset'), 'destination': 'datasets'})
             assert retained.outcome == 'succeeded', retained.diagnostics
-            SourceStateIndex(state).advance(journal)
-            current = box.invoke('command.source.state.read', inputs={'keys': ('test',), 'stream_id': journal.stream_id})
+            SourceStateIndex(state).advance(journal.journal, evidence=journal.evidence, reconcile_capacity=journal.capacity.reconcile_projection_capacity)
+            current = box.invoke('command.source.state.read', inputs={'keys': ('test',), 'stream_id': journal.journal.stream_id})
             assert current.outcome == 'succeeded', current.diagnostics
             snapshot = current.output('state')
             accepted = next(value for value in snapshot.results if value.stage == 'observations')

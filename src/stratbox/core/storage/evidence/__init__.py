@@ -1,1 +1,1 @@
-"""Canonical ledger and immutable evidence storage owners."""
+"""Canonical ledger, immutable objects and fact history composed in ``store``."""

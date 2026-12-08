@@ -11,10 +11,10 @@ from stratbox.core.execution.acceptance.validation import validate as _validate
 
 
 class Runner:
-    def __init__(self, *, values, settings, worker_local, context, diagnostic, journal, condition):
+    def __init__(self, *, values, settings, worker_local, context, diagnostic, evidence, pin, condition):
         self.values, self.settings, self.worker_local = values, settings, worker_local
         self.context, self.diagnostic = context, diagnostic
-        self.journal, self.condition = journal, condition
+        self.evidence, self.pin, self.condition = evidence, pin, condition
 
     def execute(self,run,task,inputs):
         self.worker_local.active = True
@@ -35,7 +35,7 @@ class Runner:
             from stratbox.core.execution.inputs.canonical import restore_canonical_inputs
             from stratbox.core.execution.context import _LockedMeter
             owner = 'input:' + run.run_id + ':' + task.spec.task_id
-            expanded, records, restored, pins = restore_canonical_inputs(self.journal, task, inputs, run,
+            expanded, records, restored, pins = restore_canonical_inputs(self.evidence, task, inputs, run, pin=self.pin,
                 max_bytes=self.settings.max_retained_bytes, meter=_LockedMeter(run.meter, self.condition))
             try:
                 return (self.values.seal(expanded, owner, as_bundle=True),
@@ -77,7 +77,7 @@ class Runner:
                     from stratbox.core.execution.acceptance.reliance import qualified_input_obligations
                     obligations = qualified_input_obligations(port, record,
                         self.values.identity(task.owned_inputs[name]))
-                    self.journal.verify_qualification_reliance(obligations)
+                    self.evidence.verify_qualification_reliance(obligations)
             elif getattr(port, "required", True):
                 raise ExecutionFailure('input.required', context={"subject":name})
         from stratbox.shared.data.configuration import field_value
@@ -86,7 +86,7 @@ class Runner:
             _, obligations = scientific_input_obligations(task.owned_inputs, task.accepted_snapshot,
                 self.values, permitted_assumptions=tuple(field_value(task.spec.command.settings,
                     'permitted_assumptions', ())))
-            self.journal.verify_qualification_reliance(obligations)
+            self.evidence.verify_qualification_reliance(obligations)
         # Each source-qualified port validates its actual typed SourceUse facts.
         # Labels projected from an entire input bundle cannot replace that check.
         # Every method receives an independent owner for mutable scientific

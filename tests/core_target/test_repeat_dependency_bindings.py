@@ -5,7 +5,7 @@ from plan_helpers import authored_plan
 from stratbox.actions.model import MethodRef, PortContract, ReuseContract, SemanticPredicate
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, RepeatTask, TemplateInput, ValueRef
 from stratbox.core.execution.service import ExecutionService
-from stratbox.core.observability.journal import MemoryJournal, SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.observability.projections.source_state import SourceStateIndex
 
 
@@ -45,8 +45,8 @@ def repeated(*, initial=0, method='increment', passes=4, deps=()):
 
 
 def command_records(journal):
-    return tuple(record for fact in journal.read(limit=1000) if fact.kind == 'acceptance.committed'
-        for record in journal.acceptance_records(fact)
+    return tuple(record for fact in journal.journal.read(limit=1000) if fact.kind == 'acceptance.committed'
+        for record in journal.evidence.acceptance_records(fact)
         if record.get('accepted_value_id') and not record.get('forwarded'))
 
 
@@ -55,7 +55,7 @@ def assert_direct_chain(journal, records, *, initial=None):
     for record in records:
         expected = () if previous is None else (previous,)
         assert record['dependency_uses'] == expected
-        assert tuple(edge.dependency for edge in journal.dependencies(record['accepted_use_ref']).edges) == expected
+        assert tuple(edge.dependency for edge in journal.evidence.dependencies(record['accepted_use_ref']).edges) == expected
         bindings = record['input_bindings']
         assert tuple(binding['accepted_use_ref'] for binding in bindings) == expected
         assert all(binding['input_name'] == 'state' for binding in bindings)
@@ -64,7 +64,7 @@ def assert_direct_chain(journal, records, *, initial=None):
 
 
 def test_repeat_preserves_each_scalar_predecessor_as_a_direct_dependency():
-    with MemoryJournal() as journal, ExecutionService(journal=journal) as service:
+    with StateEvidenceStore.memory() as journal, ExecutionService(store=journal) as service:
         with service.run(plan((repeated(),), {'state': ValueRef('repeat', 'state')})) as result:
             assert result.outcome == 'succeeded', result.diagnostics
             assert result.output('state') == 4
@@ -76,7 +76,7 @@ def test_repeat_preserves_each_scalar_predecessor_as_a_direct_dependency():
 
 
 def test_repeat_equal_payloads_select_only_the_immediate_accepted_predecessor():
-    with MemoryJournal() as journal, ExecutionService(journal=journal) as service:
+    with StateEvidenceStore.memory() as journal, ExecutionService(store=journal) as service:
         loop = repeated(method='unchanged', passes=3)
         with service.run(plan((loop,), {'state': ValueRef('repeat', 'state')})) as result:
             assert result.outcome == 'failed'
@@ -90,7 +90,7 @@ def test_repeat_equal_payloads_select_only_the_immediate_accepted_predecessor():
 
 
 def test_repeat_reserves_its_next_direct_edge_before_executing_another_pass():
-    with MemoryJournal(max_edges=2) as journal, ExecutionService(journal=journal) as service:
+    with StateEvidenceStore.memory(max_edges=2) as journal, ExecutionService(store=journal) as service:
         with service.run(plan((repeated(),), {'state': ValueRef('repeat', 'state')})) as result:
             assert result.outcome == 'failed'
             assert 'evidence.capacity_exhausted' in result.diagnostic_codes
@@ -104,7 +104,7 @@ def test_repeat_reserves_its_next_direct_edge_before_executing_another_pass():
 
 def test_repeat_chosen_seed_excludes_equal_decoy_and_protects_dependencies_after_reopen(tmp_path):
     directory = tmp_path / 'journal'
-    with SQLiteJournal(directory) as journal, ExecutionService(journal=journal) as service:
+    with StateEvidenceStore.open(directory) as journal, ExecutionService(store=journal) as service:
         seed = CommandTask('seed', command('unchanged'), {'state': 0})
         decoy = CommandTask('decoy', command('unchanged'), {'state': 0})
         loop = repeated(initial=ValueRef('seed', 'state'), passes=3, deps=('seed', 'decoy'))
@@ -120,12 +120,12 @@ def test_repeat_chosen_seed_excludes_equal_decoy_and_protects_dependencies_after
             assert_direct_chain(journal, passes, initial=seed_ref)
             assert journal.usage()['edges'] == 3
             final_ref = result.accepted_use('state')
-        SourceStateIndex(service.providers['source_state']).advance(journal)
+        SourceStateIndex(service.providers['source_state']).advance(journal.journal, evidence=journal.evidence, reconcile_capacity=journal.capacity.reconcile_projection_capacity)
         assert journal.retire_accepted((decoy_ref,)) == 1
         with pytest.raises(ValueError, match='evidence.retention_protected'):
             journal.retire_accepted((seed_ref,))
-    with SQLiteJournal(directory) as reopened:
-        assert reopened.value(final_ref, max_bytes=65536) == 3
+    with StateEvidenceStore.open(directory) as reopened:
+        assert reopened.evidence.value(final_ref, max_bytes=65536) == 3
         assert_direct_chain(reopened, passes, initial=seed_ref)
         with pytest.raises(ValueError, match='evidence.retention_protected'):
             reopened.retire_accepted((seed_ref,))

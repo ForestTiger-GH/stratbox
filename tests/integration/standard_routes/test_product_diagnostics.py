@@ -27,12 +27,12 @@ def test_publication_failure_keeps_exact_edition_causal_effect_and_safe_machine_
             with box.invoke('command.release.publish', inputs={'intent': intent}) as initial:
                 assert initial.outcome == 'succeeded', initial.diagnostics
         else:
-            journal = box.session.journal
-            commit = journal.commit_product_transition
+            journal = box.session.store
+            commit = journal._backend.commit_product_transition
             def lost_acknowledgement(*args, **options):
                 commit(*args, **options)
                 raise OSError('private-provider-secret must never enter a public diagnostic')
-            monkeypatch.setattr(journal, 'commit_product_transition', lost_acknowledgement)
+            monkeypatch.setattr(journal._backend, 'commit_product_transition', lost_acknowledgement)
         intent = ProductPublicationIntent(transition_id, 'publish', successor.scope.slot, empty,
             successor.reference, 'private reason must remain outside diagnostic context', datetime.now(timezone.utc))
         with box.invoke('command.release.publish', inputs={'intent': intent}) as result:

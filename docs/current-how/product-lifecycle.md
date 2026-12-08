@@ -142,9 +142,8 @@ requirements and therefore carries the selected slot coordinates.
 independent expectation. Qualification resolves exact members, producer authority,
 scientific requirements, representations, retained availability and cross-member
 rules under shared finite budgets. Sealing requires the matching accepted
-candidate and assessment. Acceptance records edition authority through the normal
-journal transaction; producing a Python `ProductEdition` object alone supplies
-no such authority.
+candidate and assessment. The canonical acceptance transaction commits edition
+authority with the accepted result and its compact fact.
 
 Missing required members, unknown evidence, disallowed assumptions, profile
 mismatches, incomplete scans and qualification failures remain explicit. A known

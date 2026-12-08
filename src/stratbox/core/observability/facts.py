@@ -8,15 +8,15 @@ from stratbox.core.observability.journal.envelope import fact_data
 
 
 class FactPublisher:
-    def __init__(self, journal, observer=None):
-        self.journal, self.observer = journal, observer
+    def __init__(self, append, observer=None):
+        self._append, self.observer = append, observer
         self._published = self._failed = self._observation_failed = 0
         self._counter_lock = Lock()
 
     def append(self, context, kind, *, output_name=None, reservation_id=None, **data):
         data = fact_data(context, data)
         try:
-            fact = self.journal.append(kind=kind, run_id=context.run_id, scope_id=context.scope_id,
+            fact = self._append(kind=kind, run_id=context.run_id, scope_id=context.scope_id,
                 command_id=context.command_id, output_name=output_name,
                 physical_work_id=context.physical_work_id, attempt_id=context.attempt_id,
                 reservation_id=reservation_id, data=data)

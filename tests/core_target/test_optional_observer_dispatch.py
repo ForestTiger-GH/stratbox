@@ -108,8 +108,8 @@ def test_optional_queue_admission_failure_cannot_revoke_a_committed_group(monkey
             facts = service.journal.read(run_id=result.run_id)
             group, = (fact for fact in facts if fact.kind == 'acceptance.committed')
             assert observed_attempts == [group]
-            assert service.journal.resolve_commit(group.data['commit_id']) == group
-            member, = service.journal.acceptance_records(group)
+            assert service.store.acceptance.resolve_commit(group.data['commit_id']) == group
+            member, = service.evidence.acceptance_records(group)
             assert member['accepted_use_ref'] == result.accepted_use()
             assert service.statistics()['journal'] == {
                 'published': len(facts), 'failed': 0, 'observation_failed': 1,

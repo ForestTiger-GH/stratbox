@@ -29,11 +29,11 @@ class _Reads:
         return allowance
 
 
-def _qualified_asset(journal, reference, cut, budget, evaluated_at):
+def _qualified_asset(evidence, reference, cut, budget, evaluated_at):
     if not isinstance(reference, AcceptedUseRef) or reference.stream_id != cut.stream_id:
         raise StratboxValueError('source.change_reference_invalid')
-    record = journal.accepted_record(reference, max_bytes=budget.take())
-    page = journal.qualifications(reference, limit=128, scan_limit=128, max_bytes=budget.take(), cut=cut)
+    record = evidence.accepted_record(reference, max_bytes=budget.take())
+    page = evidence.qualifications(reference, limit=128, scan_limit=128, max_bytes=budget.take(), cut=cut)
     if not page.complete:
         raise StratboxValueError('source.change_qualification_unproved')
     claims = tuple(claim for claim in page.claims if claim.kind == 'source_attribution'
@@ -69,14 +69,14 @@ def _qualified_asset(journal, reference, cut, budget, evaluated_at):
         raise StratboxValueError('source.change_asset_ambiguous' if candidates else 'source.change_asset_unproved')
     basis, claim = next(iter(candidates.values()))
     needed = QualificationRequirement('source_attribution', claim.scope, rule=claim.rule)
-    suitability = journal.currentness(CurrentnessRequest(reference, claim.scope, cut, evaluated_at,
+    suitability = evidence.currentness(CurrentnessRequest(reference, claim.scope, cut, evaluated_at,
         qualification_only=True, required_qualifications=(needed,), max_bytes=budget.take(16), max_scan=10000))
     if not suitability.complete or suitability.status != 'current':
         raise StratboxValueError('source.change_qualification_unproved')
     return record, basis, claim
 
 
-def _observation_time(journal, reference, record, basis, budget):
+def _observation_time(evidence, reference, record, basis, budget):
     """Reuse a canonical acquisition clock; acceptance order is not release time."""
     representation = source_asset_representation(basis)
     origins = {basis.relevant_scope.key}
@@ -96,7 +96,7 @@ def _observation_time(journal, reference, record, basis, budget):
             continue
         seen.add(current)
         if current_record is None:
-            current_record = journal.accepted_record(current, max_bytes=budget.take())
+            current_record = evidence.accepted_record(current, max_bytes=budget.take())
         observation = current_record.get('observation')
         if isinstance(observation, Mapping):
             identity = observation.get('material_identity')
@@ -120,7 +120,7 @@ def _observation_time(journal, reference, record, basis, budget):
     return max(observations)
 
 
-def source_change(journal, previous_reference, candidate_reference, *, observed_at=None, max_bytes=4*1024**2):
+def source_change(evidence, previous_reference, candidate_reference, *, observed_at=None, max_bytes=4*1024**2):
     """Compare qualified observations of the same logical source asset.
 
     This constructs a candidate event and performs no mutation. The event proves
@@ -130,25 +130,25 @@ def source_change(journal, previous_reference, candidate_reference, *, observed_
     revoked claims, unrelated assets and incomplete proof reads are refused.
     """
     budget = _Reads(max_bytes)
-    cut = journal.knowledge_cut()
+    cut = evidence.knowledge_cut()
     evaluated_at = datetime.now(timezone.utc)
-    candidate, actual, claim = _qualified_asset(journal, candidate_reference, cut, budget, evaluated_at)
+    candidate, actual, claim = _qualified_asset(evidence, candidate_reference, cut, budget, evaluated_at)
     previous_identity = None
     previous = None
     if previous_reference is not None:
-        previous, earlier, _ = _qualified_asset(journal, previous_reference, cut, budget, evaluated_at)
+        previous, earlier, _ = _qualified_asset(evidence, previous_reference, cut, budget, evaluated_at)
         if earlier.subject_key != actual.subject_key or earlier.relevant_scope != actual.relevant_scope:
             raise StratboxValueError('source.change_asset_mismatch')
         previous_identity = earlier.exact_identity
-    acquired_at = _observation_time(journal, candidate_reference, candidate, actual, budget)
+    acquired_at = _observation_time(evidence, candidate_reference, candidate, actual, budget)
     if previous is not None:
-        earlier_clock = _observation_time(journal, previous_reference, previous, earlier, budget)
+        earlier_clock = _observation_time(evidence, previous_reference, previous, earlier, budget)
         if acquired_at < earlier_clock or acquired_at == earlier_clock and previous_identity != actual.exact_identity:
             raise StratboxValueError('source.change_order_unproved')
     observed_at = utc_instant(observed_at) if observed_at is not None else acquired_at
     if observed_at < acquired_at:
         raise StratboxValueError('source.change_clock_unproved')
-    if journal.knowledge_cut() != cut:
+    if evidence.knowledge_cut() != cut:
         raise StratboxValueError('source.change_horizon_changed')
     kind = ('initial_observation' if previous_identity is None else
         'unchanged' if previous_identity == actual.exact_identity else 'source_revision_observed')

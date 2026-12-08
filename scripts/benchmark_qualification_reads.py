@@ -30,7 +30,7 @@ else:
 
 def capture(repository, sample_path, journal_path, output, samples):
     sys.path.insert(0, str(repository / 'src'))
-    from stratbox.core.observability.journal import SQLiteJournal
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
     from stratbox.core.storage.evidence import lifecycle
     from stratbox.shared.data.codecs.identity import fingerprint
     from stratbox.shared.data.state_evidence import AcceptedUseRef
@@ -66,17 +66,19 @@ def capture(repository, sample_path, journal_path, output, samples):
             return lifecycle.proof_item(self.ref, ordinal, self.objects, max_bytes=self.objects.remaining)
     variants = ('legacy_uncached', 'legacy_cached', 'indexed_cached')
     with WorkerProgress(output.with_suffix('.progress.json'), report=report,
-            meter=meter, profile_root=journal_path.parent) as progress, SQLiteJournal.checkpoint_view(
-            journal_path, **native['configuration']['journal']) as journal:
-        rows = journal._db.execute("SELECT accepted_id,value_identity FROM accepted_uses "
+            meter=meter, profile_root=journal_path.parent) as progress, StateEvidenceStore.checkpoint_view(
+            journal_path, **native['configuration']['journal']) as store:
+        backend = store._backend
+        objects = backend.objects
+        rows = backend._db.execute("SELECT accepted_id,value_identity FROM accepted_uses "
             "WHERE producer='command.view.prepare' AND retired=0").fetchall()
         if len(rows) != 1:
             raise ValueError('The controlled fixture must identify exactly one original accepted View output.')
-        reference = AcceptedUseRef(journal.stream_id, *rows[0])
-        expected = journal._db.execute("SELECT count(*) FROM authority WHERE accepted_id=? "
+        reference = AcceptedUseRef(store.journal.stream_id, *rows[0])
+        expected = backend._db.execute("SELECT count(*) FROM authority WHERE accepted_id=? "
             "AND kind='qualification_claim'", (reference.accepted_value_id,)).fetchone()[0]
         report['reference'], report['expected_claims'] = asdict(reference), expected
-        get, stamp = journal.objects.get, journal.objects._object_stamp
+        get, stamp = objects.get, objects._object_stamp
         def counted_get(ref, **options):
             meter.counts[meter.phase]['verified_object_decodes'] += 1
             meter.counts[meter.phase]['verified_object_decode_bytes'] += ref.size
@@ -84,7 +86,7 @@ def capture(repository, sample_path, journal_path, output, samples):
         def counted_stamp(ref):
             meter.counts[meter.phase]['immutable_stamp_checks'] += 1
             return stamp(ref)
-        journal.objects.get, journal.objects._object_stamp = counted_get, counted_stamp
+        objects.get, objects._object_stamp = counted_get, counted_stamp
         signatures = set()
         try:
             for index in range(samples + 1):
@@ -95,7 +97,7 @@ def capture(repository, sample_path, journal_path, output, samples):
                     lifecycle.IndexedProofReader = indexed_factory if variant == 'indexed_cached' else LegacyReader
                     cpu = resource.getrusage(resource.RUSAGE_SELF)
                     started = perf_counter()
-                    page = journal.qualifications(reference, **report['limits'])
+                    page = store.evidence.qualifications(reference, **report['limits'])
                     seconds = perf_counter() - started
                     after = resource.getrusage(resource.RUSAGE_SELF)
                     if not page.complete or len(page.claims) != expected:
@@ -116,7 +118,7 @@ def capture(repository, sample_path, journal_path, output, samples):
         finally:
             lifecycle.ProofReadCache = cache_factory
             lifecycle.IndexedProofReader = indexed_factory
-            journal.objects.get, journal.objects._object_stamp = get, stamp
+            objects.get, objects._object_stamp = get, stamp
         report['exact_claims_cut_and_scan_identity'] = next(iter(signatures))
     report['summary'] = {}
     for variant in variants:

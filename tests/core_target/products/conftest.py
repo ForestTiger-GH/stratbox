@@ -25,7 +25,7 @@ NOW=datetime(2026,12,2,tzinfo=timezone.utc)
 
 
 def accepted_value(journal,name,value,producer,*,output='value',dependencies=(),basis=None):
-    payload=journal.prepare_value(value,lease_id='fixture:'+name)
+    payload=journal.acceptance.prepare_value(value,lease_id='fixture:'+name)
     record=dict(accepted_value_id=name,value_identity=fingerprint(value),output_name=output,
         value_kind=type(value).__module__+':'+type(value).__qualname__,
         value_payload_ref=payload,payload_status='retained',producer_action_id=producer,producer_authority='computation',
@@ -33,10 +33,10 @@ def accepted_value(journal,name,value,producer,*,output='value',dependencies=(),
     if isinstance(value,ProductEdition):
         record['product_edition']=edition_selectors(value)
     try:
-        journal.commit_acceptance(commit_id=name,run_id='fixture',command_id=producer,records=(record,))
+        journal.acceptance.commit_acceptance(commit_id=name,run_id='fixture',command_id=producer,records=(record,))
     finally:
-        journal.release_prepared('fixture:'+name)
-    return AcceptedUseRef(journal.stream_id,name,fingerprint(value))
+        journal.acceptance.release_prepared('fixture:'+name)
+    return AcceptedUseRef(journal.journal.stream_id,name,fingerprint(value))
 
 
 def make_edition(journal,name,*,product_id='adhoc:storage.fixture',edition_value=None):
@@ -52,7 +52,7 @@ def make_edition(journal,name,*,product_id='adhoc:storage.fixture',edition_value
         candidate=ProductCandidate(manifest)
         candidate_ref=accepted_value(journal,name+':candidate',candidate,'command.release.assemble',
             output='candidate',basis=basis)
-        assessment=evaluate_candidate(journal,candidate,candidate_ref)
+        assessment=evaluate_candidate(journal.evidence,candidate,candidate_ref)
         assert assessment.eligible
         assessment_ref=accepted_value(journal,name+':assessment',assessment,'command.product.qualify',
             output='assessment',dependencies=(candidate_ref,),basis=basis)
@@ -63,7 +63,7 @@ def make_edition(journal,name,*,product_id='adhoc:storage.fixture',edition_value
 
 
 def transition(journal,edition,identity,operation='publish',*,expected=None,predecessor=None):
-    expected=expected or journal.product_token(edition.slot)
+    expected=expected or journal.products.product_token(edition.slot)
     if operation=='replace' and predecessor is None:
         predecessor=expected.current
     return ProductPublicationIntent(identity,operation,edition.slot,expected,

@@ -72,10 +72,10 @@ result = box.invoke(
 )
 ```
 
-`box` must use the source journal and intended notification-state provider.
-For explicit composition, pass `StrategyBox(journal=journal,
-providers={"notification_state": state})`. The command verifies that its supplied
-events and coverage are actually committed in that journal. Acknowledge the
+`box` must use the canonical store that produced the source page and the intended
+notification-state provider. For explicit composition, pass
+`StrategyBox(store=store, providers={"notification_state": state})`. The command
+verifies supplied events and coverage through `store.journal`. Acknowledge the
 journal only after this action succeeds. Supply either `page` or `facts`;
 omitting both resumes the pending queue without advancing a source checkpoint.
 
@@ -85,7 +85,7 @@ such as `{"kind": "acceptance.committed", "action_id": "command.value.encode",
 member manifest and stores only a bounded summary and references in the intent.
 Direct owner-level `state.prepare` calls with member selectors must supply a
 verified resolver, for example `resolve_members=lambda fact:
-member_views(journal, fact)` with `member_views` imported from
+member_views(store.evidence, fact)` with `member_views` imported from
 `stratbox.core.notifications.consumption`.
 
 Member selection reads compact acceptance pages, preserving exact output names,

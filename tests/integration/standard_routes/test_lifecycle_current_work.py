@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.actions.plan.models import CanonicalValueRef
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import SQLiteSourceState
@@ -47,8 +47,8 @@ class SourceHTTP:
 @pytest.fixture
 def acquired_product(tmp_path):
     http = SourceHTTP()
-    with SQLiteJournal(tmp_path / 'journal') as journal:
-        with StrategyBox(journal=journal, providers={'http':http, 'filestore':LocalFileStore(str(tmp_path / 'files'))}) as box:
+    with StateEvidenceStore.open(tmp_path / 'journal') as journal:
+        with StrategyBox(store=journal, providers={'http':http, 'filestore':LocalFileStore(str(tmp_path / 'files'))}) as box:
             source = box.invoke('scenario.series.refresh', target=SOURCE,
                 inputs={'issue':DAY}, parameters={'as_of':DAY})
             assert source.outcome == 'succeeded', source.diagnostic_codes
@@ -75,7 +75,7 @@ def _validation_reference(box, result):
     for fact in box.session.journal.read(run_id=result.run_id):
         if fact.kind != 'acceptance.committed':
             continue
-        for record in box.session.journal.acceptance_records(fact):
+        for record in box.session.evidence.acceptance_records(fact):
             if (record.get('command_id') == 'command.observations.validate'
                     and record.get('output_name') == 'dataset'
                     and any(claim.kind == 'valid_observations' for claim in record.get('qualification_claims', ()))):
@@ -86,7 +86,7 @@ def _validation_reference(box, result):
 def _command_record(box, result, command_id, output_name):
     for fact in box.session.journal.read(run_id=result.run_id):
         if fact.kind == 'acceptance.committed':
-            for record in box.session.journal.acceptance_records(fact):
+            for record in box.session.evidence.acceptance_records(fact):
                 if record.get('command_id') == command_id and record.get('output_name') == output_name:
                     return record
     raise AssertionError('The selected work has no canonical command output')
@@ -195,8 +195,8 @@ def test_destination_only_change_selects_and_executes_materialization_without_re
 def test_cold_render_restores_the_explicit_view_occurrence_when_equal_bodies_have_distinct_owners(tmp_path):
     directory = tmp_path / 'journal'
     http = SourceHTTP()
-    with SQLiteJournal(directory) as journal, SQLiteSourceState(tmp_path / 'state.sqlite') as state, StrategyBox(
-            journal=journal, providers={'http':http, 'source_state':state}) as box:
+    with StateEvidenceStore.open(directory) as journal, SQLiteSourceState(tmp_path / 'state.sqlite') as state, StrategyBox(
+            store=journal, providers={'http':http, 'source_state':state}) as box:
         source = box.invoke('scenario.series.refresh', target=SOURCE,
             inputs={'issue':DAY}, parameters={'as_of':DAY})
         assert source.outcome == 'succeeded', source.diagnostic_codes
@@ -214,8 +214,8 @@ def test_cold_render_restores_the_explicit_view_occurrence_when_equal_bodies_hav
         def fetch(self, request):
             raise AssertionError('A cold canonical view entrance must not acquire the source')
 
-    with SQLiteJournal(directory) as journal, SQLiteSourceState(tmp_path / 'state.sqlite') as state, StrategyBox(
-            journal=journal, providers={'http':ForbiddenHTTP(), 'source_state':state}) as box:
+    with StateEvidenceStore.open(directory) as journal, SQLiteSourceState(tmp_path / 'state.sqlite') as state, StrategyBox(
+            store=journal, providers={'http':ForbiddenHTTP(), 'source_state':state}) as box:
         second = box.invoke('command.view.prepare', target=PRODUCT,
             inputs={'dataset':box.evidence.bind(dataset_reference)})
         assert second.outcome == 'succeeded', second.diagnostic_codes
@@ -224,8 +224,8 @@ def test_cold_render_restores_the_explicit_view_occurrence_when_equal_bodies_hav
         assert first_reference.accepted_value_id != second_reference.accepted_value_id
     del box, journal, state, second
 
-    with SQLiteJournal(directory) as journal, SQLiteSourceState(tmp_path / 'state.sqlite') as state, StrategyBox(
-            journal=journal, providers={'http':ForbiddenHTTP(), 'source_state':state}) as box:
+    with StateEvidenceStore.open(directory) as journal, SQLiteSourceState(tmp_path / 'state.sqlite') as state, StrategyBox(
+            store=journal, providers={'http':ForbiddenHTTP(), 'source_state':state}) as box:
         plan = box.prepare('command.product.render', target=PRODUCT, inputs={'view':box.evidence.bind(second_reference)})
         assert [task.command.id for task in plan.tasks] == ['command.product.render']
         assert isinstance(plan.tasks[0].inputs['view'], CanonicalValueRef)

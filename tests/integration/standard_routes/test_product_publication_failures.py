@@ -25,39 +25,39 @@ def test_publication_receipt_acceptance_failure_preserves_canonical_and_effect_t
     with LocalProfile(tmp_path/'profile', artifact_root=tmp_path/'files') as profile:
         product = build_product(profile.box)
         intent = _intent(profile, product)
-        commit = profile.journal.commit_acceptance
+        commit = profile.box.session.store._backend.commit_acceptance
         def refuse_receipt(**options):
             if options.get('command_id') == 'command.release.publish':
                 raise StratboxValueError('journal.record_limit', context={
                     'actual_bytes': 2048, 'limit_bytes': 1024})
             return commit(**options)
-        monkeypatch.setattr(profile.journal, 'commit_acceptance', refuse_receipt)
+        monkeypatch.setattr(profile.box.session.store._backend, 'commit_acceptance', refuse_receipt)
         with profile.box.invoke('command.release.publish', inputs={'intent': intent}) as result:
             assert result.outcome == 'failed', result.diagnostics
             assert not result.outputs
             assert any(item.code == 'journal.publication_failed' for item in result.diagnostics)
-        publication = profile.journal.resolve_product_transition(intent)
+        publication = profile.box.session.store.products.resolve_product_transition(intent)
         assert publication.confirmation == 'confirmed'
         assert profile.box.products.current(product.scope.slot) == publication.current
         effect_id = 'product:' + fingerprint((profile.journal.stream_id, intent))
         assert profile.providers['effect_state'].get(effect_id).status == 'confirmed'
-        monkeypatch.setattr(profile.journal, 'commit_acceptance', commit)
+        monkeypatch.setattr(profile.box.session.store._backend, 'commit_acceptance', commit)
         with profile.box.invoke('command.release.publish', inputs={'intent': intent}) as replay:
             assert replay.outcome == 'succeeded', replay.diagnostics
             assert replay.output('publication') == publication
-        assert profile.journal.usage()['product_transitions'] == 1
-        profile.journal.validate_integrity()
+        assert profile.box.session.store.usage()['product_transitions'] == 1
+        profile.box.session.store.validate_integrity()
 
 
 def test_physical_retention_survives_failed_logical_acceptance_and_exact_retry(tmp_path, monkeypatch):
     with LocalProfile(tmp_path/'profile', artifact_root=tmp_path/'files') as profile:
-        commit = profile.journal.commit_acceptance
+        commit = profile.box.session.store._backend.commit_acceptance
         def refuse_retained_output(**options):
             if options.get('command_id') == 'command.artifact.commit':
                 raise StratboxValueError('journal.record_limit', context={
                     'actual_bytes': 2048, 'limit_bytes': 1024})
             return commit(**options)
-        monkeypatch.setattr(profile.journal, 'commit_acceptance', refuse_retained_output)
+        monkeypatch.setattr(profile.box.session.store._backend, 'commit_acceptance', refuse_retained_output)
         request = {'material': Material(b'exact retained bytes before acceptance refusal'),
             'destination': 'retained-originals'}
         with profile.box.invoke('command.artifact.commit', inputs=request) as result:
@@ -66,24 +66,24 @@ def test_physical_retention_survives_failed_logical_acceptance_and_exact_retry(t
             receipt, = result.effects.values()
             assert receipt.status == 'confirmed'
             retained = receipt.value
-        assert profile.journal.usage()['accepted_uses'] == 0
-        assert profile.journal.usage()['product_editions'] == 0
+        assert profile.box.session.store.usage()['accepted_uses'] == 0
+        assert profile.box.session.store.usage()['product_editions'] == 0
         assert profile.providers['filestore'].inspect_file(retained.location).identity == retained.identity
-        monkeypatch.setattr(profile.journal, 'commit_acceptance', commit)
+        monkeypatch.setattr(profile.box.session.store._backend, 'commit_acceptance', commit)
         with profile.box.invoke('command.artifact.commit', inputs=request) as retried:
             assert retried.outcome == 'succeeded', retried.diagnostics
             assert retried.output('reference') == retained
             assert retried.accepted_use('reference') is not None
             assert retried.effects[receipt.effect_id] == receipt
-        assert profile.journal.usage()['product_editions'] == 0
-        profile.journal.validate_integrity()
+        assert profile.box.session.store.usage()['product_editions'] == 0
+        profile.box.session.store.validate_integrity()
 
 
 def test_unavailable_required_journal_preserves_pending_effect_without_false_publication(tmp_path, monkeypatch):
     with LocalProfile(tmp_path/'profile', artifact_root=tmp_path/'files') as profile:
         product = build_product(profile.box)
         intent = _intent(profile, product)
-        insert = profile.journal._insert_fact
+        insert = profile.box.session.store._backend._insert_fact
         failed = False
         def lose_journal(fact, raw):
             nonlocal failed
@@ -92,19 +92,19 @@ def test_unavailable_required_journal_preserves_pending_effect_without_false_pub
             if failed:
                 raise OSError('Injected journal storage outage at the canonical boundary.')
             return insert(fact, raw)
-        monkeypatch.setattr(profile.journal, '_insert_fact', lose_journal)
+        monkeypatch.setattr(profile.box.session.store._backend, '_insert_fact', lose_journal)
         with profile.box.invoke('command.release.publish', inputs={'intent': intent}) as result:
             assert result.outcome == 'unknown', result.diagnostics
             assert not result.outputs
             assert any(item.code == 'journal.publication_failed' for item in result.diagnostics)
             effect_id = 'product:' + fingerprint((profile.journal.stream_id, intent))
             assert result.effects[effect_id].status == 'unknown'
-        monkeypatch.setattr(profile.journal, '_insert_fact', insert)
-        assert profile.journal.resolve_product_transition(intent) is None
+        monkeypatch.setattr(profile.box.session.store._backend, '_insert_fact', insert)
+        assert profile.box.session.store.products.resolve_product_transition(intent) is None
         assert profile.box.products.current(product.scope.slot) == intent.expected
-        assert profile.journal.usage()['product_transitions'] == 0
+        assert profile.box.session.store.usage()['product_transitions'] == 0
         assert profile.providers['effect_state'].get(effect_id).status == 'unknown'
-        profile.journal.validate_integrity()
+        profile.box.session.store.validate_integrity()
 
 
 def test_sdk_transition_detail_preserves_withdrawal_reason_with_finite_read_and_projection(tmp_path):
@@ -119,7 +119,7 @@ def test_sdk_transition_detail_preserves_withdrawal_reason_with_finite_read_and_
             datetime.now(timezone.utc))
         with profile.box.invoke('command.release.withdraw', inputs={'intent': withdrawal}) as result:
             assert result.outcome == 'succeeded', result.diagnostics
-        before = profile.journal.knowledge_cut(), profile.journal.usage()
+        before = profile.box.session.evidence.knowledge_cut(), profile.box.session.store.usage()
         detail = profile.box.products.transition_detail('withdraw-with-reason', max_bytes=65536)
         assert detail['intent'] == withdrawal
         view = profile.box.describe_product(detail, max_bytes=16384)
@@ -131,7 +131,7 @@ def test_sdk_transition_detail_preserves_withdrawal_reason_with_finite_read_and_
             profile.box.products.transition_detail('withdraw-with-reason', max_bytes=1)
         with pytest.raises(ValueError, match='page_limit'):
             profile.box.describe_product(detail, max_bytes=256)
-        assert (profile.journal.knowledge_cut(), profile.journal.usage()) == before
+        assert (profile.box.session.evidence.knowledge_cut(), profile.box.session.store.usage()) == before
 
 
 _CRASH_PUBLICATION = '''
@@ -165,14 +165,14 @@ def test_process_exit_preserves_pending_publication_and_reconciles_exact_commit(
     assert child.returncode == 73, child.stderr
     with LocalProfile(tmp_path/'profile', artifact_root=tmp_path/'files') as profile:
         assert profile.providers['effect_state'].get(effect_id).status == 'unknown'
-        canonical = profile.journal.resolve_product_transition(intent)
+        canonical = profile.box.session.store.products.resolve_product_transition(intent)
         assert (canonical is None) == (window == 'before-commit')
         attempts = []
-        commit = profile.journal.commit_product_transition
+        commit = profile.box.session.store._backend.commit_product_transition
         def count(*args, **options):
             attempts.append(True)
             return commit(*args, **options)
-        monkeypatch.setattr(profile.journal, 'commit_product_transition', count)
+        monkeypatch.setattr(profile.box.session.store._backend, 'commit_product_transition', count)
         with profile.box.invoke('command.release.reconcile', inputs={'intent': intent}) as reconciled:
             assert reconciled.outcome == ('succeeded' if canonical else 'unknown'), reconciled.diagnostics
             if canonical:
@@ -184,6 +184,6 @@ def test_process_exit_preserves_pending_publication_and_reconciles_exact_commit(
             if canonical:
                 assert replay.output('publication') == canonical
         assert not attempts
-        assert profile.journal.usage()['product_transitions'] == (1 if canonical else 0)
+        assert profile.box.session.store.usage()['product_transitions'] == (1 if canonical else 0)
         assert profile.box.products.current(product.scope.slot).generation == (1 if canonical else 0)
-        profile.journal.validate_integrity()
+        profile.box.session.store.validate_integrity()

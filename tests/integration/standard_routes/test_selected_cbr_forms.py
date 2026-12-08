@@ -118,8 +118,8 @@ def test_verified_identification_does_not_launder_unrelated_caller_source_uses(t
                         and use.input_role == 'publication_acquisition')
         box.advance_source_state()
         from stratbox.shared.data.state_evidence import AuthorityQuery
-        assert box.session.journal.authority(AuthorityQuery('source_use', fingerprint(actual),
+        assert box.session.evidence.authority(AuthorityQuery('source_use', fingerprint(actual),
             accepted_use=accepted_use, source_coordinate=actual.coordinate)).authorized
-        assert not box.session.journal.authority(AuthorityQuery('source_use', fingerprint(forged),
+        assert not box.session.evidence.authority(AuthorityQuery('source_use', fingerprint(forged),
             accepted_use=accepted_use, source_coordinate=forged.coordinate)).authorized
     state.close()

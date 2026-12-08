@@ -1,6 +1,9 @@
 """Establish the canonical outcome of one exact acceptance candidate."""
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
+from typing import Protocol
+
 from stratbox.shared.data.journal import JournalFact
 from stratbox.shared.errors.failures import ExecutionFailure, error_code
 
@@ -8,8 +11,22 @@ from stratbox.shared.errors.failures import ExecutionFailure, error_code
 _COMMIT_CONFLICTS = frozenset({'evidence.commit_conflict', 'acceptance.commit_conflict'})
 
 
+class AcceptanceCommitPort(Protocol):
+    def commit_acceptance(
+        self, *, commit_id: str, records: Sequence[Mapping[str, object]], kind: str,
+        run_id: str, scope_id: str, command_id: str | None, physical_work_id: str | None,
+        attempt_id: str | None, data: Mapping[str, object] | None, reservation_id: str | None,
+    ) -> JournalFact: ...
+
+    def resolve_commit(
+        self, commit_id: str, *, records: Sequence[Mapping[str, object]], kind: str,
+        run_id: str, scope_id: str, command_id: str | None, physical_work_id: str | None,
+        attempt_id: str | None, data: Mapping[str, object] | None,
+    ) -> JournalFact | None: ...
+
+
 def commit_acceptance(
-    store, *, commit_id, records, kind, run_id, scope_id='', command_id=None,
+    store: AcceptanceCommitPort, *, commit_id, records, kind, run_id, scope_id='', command_id=None,
     physical_work_id=None, attempt_id=None, data=None, reservation_id=None,
 ) -> JournalFact:
     """Commit once and resolve the exact candidate if the response is interrupted."""

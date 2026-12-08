@@ -104,7 +104,7 @@ def make_context(coordinator, run, task, inputs):
                     generation.joinable = False
                     if coordinator.work.inflight.get(task.work_key) is generation:
                         coordinator.work.inflight.pop(task.work_key, None)
-            authorized = coordinator.journal.authority(query).authorized
+            authorized = coordinator.evidence.authority(query).authorized
             if authorized:
                 key = fingerprint(query)
                 with condition:
@@ -121,7 +121,7 @@ def make_context(coordinator, run, task, inputs):
     def journal_members(fact):
         from stratbox.core.notifications.consumption import member_views
         checkpoint()
-        return member_views(coordinator.journal, fact)
+        return member_views(coordinator.evidence, fact)
 
     def verify_journal_source(source):
         from stratbox.core.notifications.consumption import verify_journal_source as verify

@@ -5,14 +5,17 @@ from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 from stratbox.shared.identity import ByteIdentity
-from stratbox.core.storage.checkpoints import metadata as _metadata, read_json as _read_json, file_identity as _file_identity, restore_file as _restore_file, fsync_directory
+from stratbox.core.storage.checkpoints import (
+    atomic_json, metadata as _metadata, read_json as _read_json,
+    file_identity as _file_identity, restore_file as _restore_file, fsync_directory,
+)
 from stratbox.core.recovery.contracts import RecoveryLimits
 from stratbox.core.recovery.io import _relative, _file_entries, _write_json
 from stratbox.core.recovery.verification import validate_recovery_package
 from stratbox.core.recovery.dependencies import _verify_dependencies, _verify_projected_references
 from stratbox.core.effects.state.recovery import verified_checkpoint as _verified_effect_checkpoint
 from stratbox.core.notifications.checkpoint import verified_checkpoint as _verified_notification_checkpoint, notification_metadata as _notification_metadata
-from stratbox.core.observability.journal.recovery import recover_suffix as _recover_journal_suffix
+from stratbox.core.storage.evidence.recovery import recover_suffix as _recover_journal_suffix
 
 def restore_recovery_package(directory, destination, *, providers=None, limits=None, admitted_types=None, payload_codecs=None):
     """Restore state only after excluding the original local journal writer.
@@ -23,11 +26,10 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
     """
     from stratbox.core.storage.ownership_lock import held_anchor
     from stratbox.core.effects.state import FileEffectState
-    from stratbox.core.observability.journal import SQLiteJournal
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
     from stratbox.core.storage.source_state import SQLiteSourceState
     from stratbox.core.notifications.state import FileNotificationState
-    from stratbox.core.observability.projections.source_state import SourceStateIndex
-    from stratbox.core.observability.journal.stream import _atomic_json
+    from stratbox.core.runtime.source_projection import advance_source_state
     root, destination, limits = Path(directory).resolve(), Path(destination).resolve(), limits or RecoveryLimits()
     manifest = validate_recovery_package(root, limits=limits, admitted_types=admitted_types,payload_codecs=payload_codecs)
     if destination.is_relative_to(root):
@@ -77,11 +79,11 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
                     else:
                         _restore_file(_relative(root, name), outgoing, limits, expected)
             progress = {**progress, 'phase': 'journal_merging'}
-            _atomic_json(marker, progress)
+            atomic_json(marker, progress)
             recovered_tail = _recover_journal_suffix(root, original, destination / 'journal', manifest, limits,
                 payload_codecs=payload_codecs)
             progress = {**progress, 'phase': 'journal_ready', 'recovered_tail': recovered_tail}
-            _atomic_json(marker, progress)
+            atomic_json(marker, progress)
             authoritative_effects, recovered_effects = _verified_effect_checkpoint(root, manifest, temporary, limits,
                 admitted_types=admitted_types)
             if (destination / 'effects').exists():
@@ -137,42 +139,49 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
                     capacity=config['capacity'], history_limit=config['history_limit'])
                 if _notification_metadata(result['notification_state'].recovery_metadata()) != expected_notification:
                     raise StratboxValueError('recovery.notification_owner_conflict')
-            journal = SQLiteJournal(destination / 'journal',payload_codecs=payload_codecs,
+            store = StateEvidenceStore.open(destination / 'journal', payload_codecs=payload_codecs,
                 **manifest['owners']['journal'].get('limits', {}))
-            cleanup.callback(journal.close)
+            cleanup.callback(store.close)
+            journal, evidence = store.journal, store.evidence
             if journal.stream_id != stream_id or journal.checkpoint().tail != recovered_tail:
                 raise StratboxValueError('recovery.journal_owner_conflict')
             checkpoint = state.checkpoint(stream_id)
-            while checkpoint.applied_through < recovered_tail:
-                before = checkpoint.applied_through
-                checkpoint = SourceStateIndex(state).advance(journal, max_pages=1000, page_limit=1000)
-                if checkpoint.applied_through <= before:
+            acknowledged = journal.checkpoint().consumers.get('source-state', -1)
+            while acknowledged < recovered_tail or checkpoint.applied_through < recovered_tail:
+                before = acknowledged
+                checkpoint = advance_source_state(state, journal, evidence,
+                    store.capacity.reconcile_projection_capacity, max_pages=1000, page_limit=1000)
+                acknowledged = journal.checkpoint().consumers.get('source-state', -1)
+                if acknowledged <= before:
                     raise StratboxValueError('recovery.projection_replay_incomplete')
-            if checkpoint.applied_through != recovered_tail:
+            if checkpoint.applied_through != recovered_tail or acknowledged != recovered_tail:
                 raise StratboxValueError('recovery.projection_replay_incomplete')
             # Acquire the transferred writer even for an empty/no-new-facts cut.
-            journal._before_mutation()
-            journal.validate_integrity()
+            store.acquire_writer()
+            # A stopped restore may have acknowledged the page before settling
+            # its projection charges. The settled cut is safe to repeat.
+            store.capacity.reconcile_projection_capacity(state.projection_capacity(stream_id))
+            store.validate_integrity()
             state.validate_integrity()
-            state.validate_against(journal, max_bytes=limits.max_bytes,
-                max_object_bytes=min(limits.max_file_bytes, journal.objects.max_object_bytes))
-            _verify_projected_references(state, effects, result, limits, journal=journal)
+            state.validate_against(journal, evidence=evidence, max_bytes=limits.max_bytes,
+                max_object_bytes=min(limits.max_file_bytes, store.max_object_bytes))
+            _verify_projected_references(state, effects, result, limits, store=store)
             recovery = {'original_cut_tail': cutoff, 'recovered_tail': recovered_tail,
                 'source_state_applied_through': checkpoint.applied_through,
                 'effect_authority': 'surviving_original' if recovered_effects else 'backup_cut'}
             if 'notification_state' in manifest['owners']:
                 recovery['notification_authority'] = 'surviving_original' if recovered_notifications else 'backup_cut'
-            _atomic_json(marker, {**progress, 'phase': 'projection_ready', **recovery})
+            atomic_json(marker, {**progress, 'phase': 'projection_ready', **recovery})
             # Exclusion lasts beyond this call: the old journal remains readable
             # but cannot reopen as a competing writer of the restored namespace.
-            _atomic_json(original / 'writer-closed.json', {'stream_id': journal.stream_id,
+            atomic_json(original / 'writer-closed.json', {'stream_id': journal.stream_id,
                 'package_id': manifest['package_id'], 'transferred_to': str(destination / 'journal'),
                 'recovered_tail': recovered_tail})
-            _atomic_json(destination / 'recovery.json', {'package_id': manifest['package_id'],
+            atomic_json(destination / 'recovery.json', {'package_id': manifest['package_id'],
                 'state': 'ready', 'effect_namespace': 'closed', 'restored_at': datetime.now(timezone.utc).isoformat(), **recovery})
             marker.unlink()
             fsync_directory(destination)
             cleanup.pop_all()
-            return {'providers': result, 'journal': journal, 'manifest': manifest, 'recovery': recovery,
+            return {'providers': result, 'store': store, 'manifest': manifest, 'recovery': recovery,
                 'recovered_tail': recovered_tail}
 

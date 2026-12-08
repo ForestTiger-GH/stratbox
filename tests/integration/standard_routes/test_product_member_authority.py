@@ -17,7 +17,7 @@ def test_managed_qualification_refuses_wrong_exact_member_authority(tmp_path, bo
         if boundary == 'value-digest':
             member = replace(member, content=replace(member.content, value_identity='f' * 64))
         elif boundary == 'output-port':
-            record = box.session.journal.accepted_record(member.representation)
+            record = box.session.evidence.accepted_record(member.representation)
             assert record['output_name'] == 'product'
             member = replace(member, content=member.representation)
         else:
@@ -34,7 +34,7 @@ def test_managed_qualification_refuses_wrong_exact_member_authority(tmp_path, bo
                     'key': requirements.member_rules[0].key, 'destination': 'objects'}) as formed:
                 assert formed.outcome == 'succeeded', formed.diagnostics
                 member = formed.output('member')
-            assert box.session.journal.accepted_record(member.content)['producer_action_id'] == 'command.observations.select'
+            assert box.session.evidence.accepted_record(member.content)['producer_action_id'] == 'command.observations.select'
         before = len(box.products.editions().records), box.products.current(product.scope.slot)
         with box.invoke('command.release.assemble', inputs={
                 'requirements': requirements, 'members': (member,)}) as assembled:

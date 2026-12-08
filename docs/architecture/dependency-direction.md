@@ -22,6 +22,14 @@ not import command adapters or the service implementation. Operating profiles
 compose execution directly under `core.runtime.profiles`; they never import the
 SDK facade.
 
+The service and operating profile compose one `StateEvidenceStore`. Acceptance,
+Journal, Evidence and capacity are distinct interfaces on that owner.
+Observability calls the ordinary append sink and receives confirmed acceptance
+facts from the coordinator. Source State projection and Notifications consume
+Journal pages and request canonical details through Evidence. The storage owner
+receives projection catch-up as an injected callback. Store assembly and storage
+recovery are the entry points to the physical SQLite implementation.
+
 The architecture gate inspects absolute, relative and function-local imports,
 literal dynamic imports, context accesses, state assignments and owner cycles.
 It checks retained consumers as well as runtime modules. Runtime tests separately

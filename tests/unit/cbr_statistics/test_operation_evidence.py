@@ -6,7 +6,7 @@ import pytest
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
-from stratbox.core.observability.journal.stream import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.codecs.identity import fingerprint
@@ -36,8 +36,8 @@ def materials():
 @pytest.mark.parametrize("name",("decode","extract","interpret","encode","replay","validate","compare"))
 def test_each_boundary_records_exact_inputs_bound_method_and_accepted_output(materials,name):
     identifier,inputs,output=materials[name]
-    journal=MemoryJournal()
-    with StrategyBox(journal=journal) as box:
+    journal=StateEvidenceStore.memory()
+    with StrategyBox(store=journal) as box:
         plan=box.prepare(identifier,target=SERIES,inputs=inputs)
         task,=plan.tasks
         assert task.command.id==identifier and fingerprint(task.inputs)==fingerprint(inputs)
@@ -45,10 +45,10 @@ def test_each_boundary_records_exact_inputs_bound_method_and_accepted_output(mat
         assert result.outcome=="succeeded",result.diagnostics
         value=result.output(output)
         assert fingerprint(value)
-        facts=journal.read(run_id=result.run_id)
+        facts=journal.journal.read(run_id=result.run_id)
         accepted=[(fact, member) for fact in facts if fact.kind=="acceptance.committed"
             and fact.command_id==identifier and fact.physical_work_id
-            for member in journal.acceptance_records(fact) if member['output_name']==output]
+            for member in journal.evidence.acceptance_records(fact) if member['output_name']==output]
         assert len(accepted)==1 and accepted[0][0].physical_work_id
         assert accepted[0][1]['accepted_use_ref']==result.accepted_use(output)
         assert any(fact.kind=="run.finished" and fact.data["outcome"]=="succeeded" for fact in facts)
@@ -57,14 +57,14 @@ def test_each_boundary_records_exact_inputs_bound_method_and_accepted_output(mat
 
 def test_identical_bytes_under_distinct_asset_contexts_have_different_semantic_work(materials):
     _,inputs,_=materials["extract"];physical=inputs["physical"]
-    journal=MemoryJournal()
-    with StrategyBox(journal=journal) as box:
+    journal=StateEvidenceStore.memory()
+    with StrategyBox(store=journal) as box:
         first=box.invoke("command.table.extract",target=SERIES,inputs=inputs,parameters={"issue_id":"capture-1","asset_id":"main"})
         second=box.invoke("command.table.extract",target=SERIES,inputs=inputs,parameters={"issue_id":"capture-1","asset_id":"appendix"})
         assert first.outcome==second.outcome=="succeeded"
         assert first.output("tables").tables==second.output("tables").tables
         assert fingerprint(first.output("tables"))!=fingerprint(second.output("tables"))
-        ids=[next(f.physical_work_id for f in journal.read(run_id=r.run_id)
+        ids=[next(f.physical_work_id for f in journal.journal.read(run_id=r.run_id)
             if f.kind=="acceptance.committed" and f.command_id=="command.table.extract")
             for r in (first,second)]
         assert ids[0]!=ids[1]

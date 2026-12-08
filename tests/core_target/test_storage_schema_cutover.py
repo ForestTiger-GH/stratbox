@@ -6,7 +6,7 @@ import pytest
 
 from stratbox.core.effects.state import FileEffectState
 from stratbox.core.notifications.state import FileNotificationState
-from stratbox.core.observability.journal.stream import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.datasets.stores import FileDatasetStore
 from stratbox.core.storage.schema import STORAGE_EPOCH, ensure_directory_schema, validate_directory_schema, validate_sqlite_schema
 from stratbox.core.storage.source_state.sqlite import SQLiteSourceState
@@ -35,7 +35,7 @@ def test_unmarked_sqlite_is_rejected_before_writes_or_sidecars(tmp_path, owner):
     assert not (directory / 'archive').exists()
 
 
-@pytest.mark.parametrize('factory', [SQLiteJournal, FileDatasetStore])
+@pytest.mark.parametrize('factory', [StateEvidenceStore.open, FileDatasetStore])
 def test_unmarked_directory_retains_all_bytes(factory, tmp_path):
     old = tmp_path / 'old'
     old.mkdir()
@@ -67,7 +67,7 @@ def test_schema_owner_and_epoch_are_both_required(tmp_path):
     path.write_text(json.dumps(value))
     before = contents(tmp_path)
     with pytest.raises(ValueError, match='storage.schema_incompatible'):
-        SQLiteJournal(path.parent)
+        StateEvidenceStore.open(path.parent)
     assert contents(tmp_path) == before
 
 

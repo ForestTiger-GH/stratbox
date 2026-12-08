@@ -30,7 +30,7 @@ def requirements_for(box, product_id, format, *, selection='controlled-selected-
         tuple((axis, '802' if axis == 'form' else selection)
               for axis in contract.required_axes),
         'selected', ScopeRef('product', product_id), knowledge_policy='pinned',
-        knowledge_cut=box.session.journal.knowledge_cut(), evaluated_at=datetime.now(timezone.utc))
+        knowledge_cut=box.session.evidence.knowledge_cut(), evaluated_at=datetime.now(timezone.utc))
     requirements = box.products.requirements(scope)
     profile = next(profile for profile in requirements.profiles if profile.format == format)
     requirements = replace(requirements, policy=replace(requirements.policy,
@@ -79,7 +79,7 @@ def test_all_baseline_products_have_real_managed_entrances_with_explicit_limits(
             # The workbook promises one selected industry. The complete native
             # publisher table remains available through its exact parent ref.
             source = contents['content']
-            record_property('source_decoded_bytes', local.journal.value_size(source.accepted_use('dataset')))
+            record_property('source_decoded_bytes', local.box.session.evidence.value_size(source.accepted_use('dataset')))
             selection = 'agriculture_hunting_forestry'
             selected = box.invoke('command.observations.select',
                 target='cbr.corporate_lending.debt_0105a', inputs={
@@ -89,11 +89,11 @@ def test_all_baseline_products_have_real_managed_entrances_with_explicit_limits(
             assert len(source.output('dataset').rows) == 14976
             assert len(selected.output('dataset').rows) == 576
             assert selected.output('dataset').native is None
-            record_property('selected_decoded_bytes', local.journal.value_size(selected.accepted_use('dataset')))
+            record_property('selected_decoded_bytes', local.box.session.evidence.value_size(selected.accepted_use('dataset')))
             contents = {'content': selected}
         if product_id in AUTHORED_PROOF_LIMITS and product_id != 'cbr.industries.workbook':
             record_property('source_decoded_bytes',
-                local.journal.value_size(contents['content'].accepted_use('dataset')))
+                local.box.session.evidence.value_size(contents['content'].accepted_use('dataset')))
         requirements, profile = requirements_for(box, product_id, format, selection=selection)
         record_property('max_proof_bytes', requirements.limits.max_proof_bytes)
         members = form_members(box, product_id, requirements, profile, contents)

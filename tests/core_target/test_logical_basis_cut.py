@@ -20,7 +20,7 @@ def held_value(inputs, settings, context):
 
 
 def _record(service, result):
-    record = service.journal.accepted_record(result.accepted_use())
+    record = service.evidence.accepted_record(result.accepted_use())
     assert record['basis_complete'] is True
     assert isinstance(record['basis_cut'], KnowledgeCut)
     assert record['basis_cut'].stream_id == service.journal.stream_id
@@ -34,7 +34,7 @@ def test_completed_reuse_captures_the_new_logical_consumers_cut():
         with service.run(prepared) as first:
             assert first.outcome == 'succeeded', first.diagnostics
             original = _record(service, first)
-            before_reuse = service.journal.knowledge_cut()
+            before_reuse = service.evidence.knowledge_cut()
             with service.run(prepared) as second:
                 assert second.outcome == 'succeeded', second.diagnostics
                 reused = _record(service, second)
@@ -57,7 +57,7 @@ def test_inflight_join_captures_its_cut_without_constructing_a_handler_context()
         try:
             first = service.submit(prepared)
             assert ENTERED.wait(5)
-            before_join = service.journal.knowledge_cut()
+            before_join = service.evidence.knowledge_cut()
             joined = service.submit(prepared)
             deadline = monotonic() + 5
             while joined.snapshot()['tasks']['value'] != 'waiting_shared' and monotonic() < deadline:
@@ -76,19 +76,20 @@ def test_inflight_join_captures_its_cut_without_constructing_a_handler_context()
 
 
 def test_delayed_cut_read_leaves_cancellation_responsive_and_never_starts_work():
-    from stratbox.core.observability.journal.stream import MemoryJournal
+    from stratbox.core.storage.evidence.sqlite import SQLiteStateEvidence
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
     entered, release = Event(), Event()
 
-    class DelayedCut(MemoryJournal):
+    class DelayedCut(SQLiteStateEvidence):
         def knowledge_cut(self):
             entered.set()
             assert release.wait(10)
             return super().knowledge_cut()
 
-    journal = DelayedCut()
+    journal = StateEvidenceStore(DelayedCut(None, capacity=10000, minimum_free_bytes=0))
     work = command('echo', inputs={'value': PortContract('integer', int)})
     prepared = plan((CommandTask('value', work, {'value': 1}),), {'value': ValueRef('value')})
-    with ExecutionService(journal=journal) as service:
+    with ExecutionService(store=journal) as service:
         handle = service.submit(prepared)
         done, accepted = Event(), []
         cancellation = None
@@ -107,4 +108,4 @@ def test_delayed_cut_read_leaves_cancellation_responsive_and_never_starts_work()
             cancellation.join(5)
         with handle.result(5) as result:
             assert result.outcome == 'cancelled'
-        assert not any(fact.kind == 'work.started' for fact in journal.read())
+        assert not any(fact.kind == 'work.started' for fact in journal.journal.read())

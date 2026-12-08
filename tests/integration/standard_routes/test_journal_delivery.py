@@ -5,21 +5,21 @@ import json
 import pytest
 
 from stratbox.core.notifications import FileNotificationState
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.sdk import StrategyBox
 
 
 def test_sqlite_history_cursor_and_intents_survive_restart(tmp_path):
-    journal = SQLiteJournal(tmp_path/'journal')
+    journal = StateEvidenceStore.open(tmp_path/'journal')
     for index in range(9):
-        journal.append(kind='fixture.observed', run_id='run-a' if index % 2 else 'run-b',
+        journal.journal.append(kind='fixture.observed', run_id='run-a' if index % 2 else 'run-b',
             scope_id='root/selected' if index % 3 else 'root/other', command_id='command.value.encode',
             output_name='representation', data={'action_id':'command.value.encode'})
     selector={'kind':'fixture.observed', 'run_id':'run-a', 'scope_id':'root/selected'}
     state=FileNotificationState(tmp_path/'dispatch')
     after=0; selected=[]
     while True:
-        page=journal.read(after=after,limit=2)
+        page=journal.journal.read(after=after,limit=2)
         if not page: break
         selected.extend(state.prepare(page,subscription_id='selected',selector=selector,route='local'))
         after=page[-1].sequence
@@ -27,9 +27,9 @@ def test_sqlite_history_cursor_and_intents_survive_restart(tmp_path):
     restored=FileNotificationState(tmp_path/'dispatch')
     assert restored.pending('selected')==tuple(selected)
     journal.close()
-    reopened=SQLiteJournal(tmp_path/'journal')
-    assert len(reopened.read(limit=100))==9
-    assert restored.prepare(reopened.read(limit=100),subscription_id='selected',selector=selector,route='local')==()
+    reopened=StateEvidenceStore.open(tmp_path/'journal')
+    assert len(reopened.journal.read(limit=100))==9
+    assert restored.prepare(reopened.journal.read(limit=100),subscription_id='selected',selector=selector,route='local')==()
     assert (tmp_path/'journal'/'ledger.sqlite').is_file()
     reopened.close()
 
@@ -62,14 +62,14 @@ def test_composite_subscription_reads_exact_members_after_observer_overflow(tmp_
         with box.invoke(operation.id, inputs={'value': {'metric': 'x', 'value': 0}}) as result:
             assert result.outcome == 'succeeded', result.diagnostics
             run_id = result.run_id
-        journal = box.session.journal
-        page = journal.read_page()
+        journal = box.session.store
+        page = journal.journal.read_page()
         completed, = (fact for fact in page.facts if fact.run_id == run_id
             and fact.kind == 'scope.completed' and fact.data.get('action_id') == operation.id)
         assert completed.scope_id == 'root'
         accepted, = (fact for fact in page.facts if fact.run_id == run_id
             and fact.kind == 'acceptance.committed' and fact.data.get('action_id') == operation.id)
-        member, = journal.acceptance_records(accepted)
+        member, = journal.evidence.acceptance_records(accepted)
         assert accepted.scope_id == 'root' and member['output_name'] == 'representation'
         health = box.session.observer_status()
         assert health.dropped == len(page.facts) and health.delivered == 0 and not observed
@@ -150,8 +150,8 @@ def test_acknowledgement_evidence_is_a_snapshot_of_the_actual_handoff():
 def test_confirmed_handoff_closes_pending_intent_and_frees_capacity(tmp_path,durable):
     from stratbox.core.notifications import MemoryNotificationState
     state=FileNotificationState(tmp_path/'state') if durable else MemoryNotificationState(capacity=2)
-    journal=SQLiteJournal(tmp_path/'source')
-    for index in range(2):journal.append(kind='fixture.observed',run_id='source-'+str(index))
+    journal=StateEvidenceStore.open(tmp_path/'source')
+    for index in range(2):journal.journal.append(kind='fixture.observed',run_id='source-'+str(index))
     class Channel:
         scope_id="fixture.notifications.channel"
         calls=0
@@ -159,8 +159,8 @@ def test_confirmed_handoff_closes_pending_intent_and_frees_capacity(tmp_path,dur
             self.calls+=1
             return {'status':'accepted','message_id':str(self.calls)}
     channel=Channel();parameters={'subscription_id':'source','selector':{'kind':'fixture.observed'},'route':'channel'}
-    facts=journal.read(limit=10)
-    with StrategyBox(journal=journal,providers={'notification_state':state,'notification':channel}) as box:
+    facts=journal.journal.read(limit=10)
+    with StrategyBox(store=journal,providers={'notification_state':state,'notification':channel}) as box:
         prepared=box.invoke('command.notification.prepare',inputs={'facts':facts},parameters=parameters)
         assert prepared.outcome=='succeeded',prepared.diagnostics
         for intent in prepared.output('intents'):
@@ -170,23 +170,23 @@ def test_confirmed_handoff_closes_pending_intent_and_frees_capacity(tmp_path,dur
         # Replaying the same facts and transaction must read the current queue.
         repeated=box.invoke('command.notification.prepare',inputs={'facts':facts},parameters=parameters)
         assert repeated.outcome=='succeeded' and repeated.output('intents')==()
-        journal.append(kind='fixture.observed',run_id='later')
-        later=box.invoke('command.notification.prepare',inputs={'facts':journal.read(after=2)},parameters=parameters)
+        journal.journal.append(kind='fixture.observed',run_id='later')
+        later=box.invoke('command.notification.prepare',inputs={'facts':journal.journal.read(after=2)},parameters=parameters)
         assert later.outcome=='succeeded' and len(later.output('intents'))==1
 
 
 def test_prepare_resumes_an_unknown_pending_handoff_without_new_facts(tmp_path):
     from stratbox.core.notifications import MemoryNotificationState
-    state=MemoryNotificationState();journal=SQLiteJournal(tmp_path/'source')
-    journal.append(kind='fixture.observed',run_id='source')
+    state=MemoryNotificationState();journal=StateEvidenceStore.open(tmp_path/'source')
+    journal.journal.append(kind='fixture.observed',run_id='source')
     class Channel:
         scope_id="fixture.notifications.channel"
         calls=0
         def deliver(self,intent):self.calls+=1;raise OSError('ack lost')
         def lookup(self,identity):return None
     channel=Channel();parameters={'subscription_id':'source','route':'channel'}
-    with StrategyBox(journal=journal,providers={'notification_state':state,'notification':channel}) as box:
-        intent,=box.invoke('command.notification.prepare',inputs={'facts':journal.read()},parameters=parameters).output('intents')
+    with StrategyBox(store=journal,providers={'notification_state':state,'notification':channel}) as box:
+        intent,=box.invoke('command.notification.prepare',inputs={'facts':journal.journal.read()},parameters=parameters).output('intents')
         first=box.invoke('command.notification.deliver',inputs={'intent':intent})
         assert first.outcome=='unknown' and len(state.pending('source'))==1
         resumed=box.invoke('command.notification.prepare',inputs={'facts':()},parameters=parameters)
@@ -196,13 +196,12 @@ def test_prepare_resumes_an_unknown_pending_handoff_without_new_facts(tmp_path):
 
 
 def test_persisted_cursor_rejects_a_replaced_journal_stream(tmp_path):
-    from stratbox.core.observability.journal import MemoryJournal
-    first=MemoryJournal();first.append(kind='fixture.observed',run_id='before')
+    first=StateEvidenceStore.memory();first.journal.append(kind='fixture.observed',run_id='before')
     state=FileNotificationState(tmp_path/'state')
-    state.prepare(first.read(),subscription_id='source')
-    replacement=MemoryJournal();replacement.append(kind='fixture.observed',run_id='after')
+    state.prepare(first.journal.read(),subscription_id='source')
+    replacement=StateEvidenceStore.memory();replacement.journal.append(kind='fixture.observed',run_id='after')
     with pytest.raises(ValueError,match='stream'):
-        FileNotificationState(tmp_path/'state').prepare(replacement.read(),subscription_id='source')
+        FileNotificationState(tmp_path/'state').prepare(replacement.journal.read(),subscription_id='source')
     assert len(state.pending('source'))==1
 
 

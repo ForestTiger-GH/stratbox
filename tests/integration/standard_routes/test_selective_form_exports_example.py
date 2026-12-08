@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 from stratbox.core.effects.state import FileEffectState
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.dbf import DBFPreservationPolicy
@@ -63,8 +63,8 @@ def test_selected_form_export_publishes_each_csv_with_full_evidence(tmp_path):
             return HttpStreamResponse(response, ByteIdentity.of(body))
 
     http, store = HTTP(), LocalFileStore(tmp_path / 'materials')
-    with SQLiteJournal(tmp_path / 'journal') as journal:
-        with StrategyBox(journal=journal, providers={'http': http, 'filestore': store,
+    with StateEvidenceStore.open(tmp_path / 'journal') as journal:
+        with StrategyBox(store=journal, providers={'http': http, 'filestore': store,
                 'effect_state': FileEffectState(tmp_path / 'effects')}) as box:
             report = example.export_forms_once(box, ('999',), ('2026-04-01',), formats=('zip', 'rar'),
                 policy=DBFPreservationPolicy(encoding='cp866', encoding_basis='caller', include_deleted=True),

@@ -11,7 +11,7 @@ import pytest
 from examples.tasks.dbf_exports import export_dbf_batch
 from stratbox.core.effects.state import FileEffectState
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.dbf import DBFEncodingOverride, DBFPreservationPolicy
@@ -55,8 +55,8 @@ class HTTP:
 
 def run_batch(tmp_path, resources, **kwargs):
     http, store = HTTP(resources), LocalFileStore(tmp_path / 'materials')
-    with SQLiteJournal(tmp_path / 'journal') as journal:
-        with StrategyBox(journal=journal, providers={'http': http, 'filestore': store,
+    with StateEvidenceStore.open(tmp_path / 'journal') as journal:
+        with StrategyBox(store=journal, providers={'http': http, 'filestore': store,
                 'effect_state': FileEffectState(tmp_path / 'effects')}) as box:
             report = export_dbf_batch(box, formats=('zip', 'rar'), output='exports/task.zip', **kwargs)
             assert box.session.staging.status()['objects'] == 0

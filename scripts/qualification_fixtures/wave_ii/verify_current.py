@@ -6,7 +6,6 @@ from pathlib import Path
 
 import stratbox
 from stratbox.core.effects.contracts import EffectReceipt
-from stratbox.core.observability.projections.source_state import SourceStateIndex
 from stratbox.core.recovery import restore_recovery_package, validate_recovery_package
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.sdk import LocalProfile, PersistentLimits
@@ -45,7 +44,16 @@ with LocalProfile(root / 'profile', artifact_root=root / 'artifacts',
     assert confirmed.value.location == reference.location
     checks.extend(('reopened:artifact_bytes', 'reopened:confirmed_receipt', 'reopened:source_checkpoint'))
     with SQLiteSourceState(root / 'replayed-source-state.sqlite') as replayed:
-        SourceStateIndex(replayed, consumer_id='wave-ii-cutover-replay').advance(profile.journal)
+        evidence_store = getattr(profile.box.session, 'store', None)
+        if evidence_store is None:
+            from stratbox.core.observability.projections.source_state import SourceStateIndex
+
+            SourceStateIndex(replayed, consumer_id='wave-ii-cutover-replay').advance(profile.journal)
+        else:
+            from stratbox.core.runtime.source_projection import advance_source_state
+
+            advance_source_state(replayed, evidence_store.journal, evidence_store.evidence,
+                evidence_store.capacity.reconcile_projection_capacity, consumer_id='wave-ii-cutover-replay')
         assert replayed.has_acquisition_evidence(expected['acquisition_evidence_id'])
         assert any(item.location == reference.location and item.identity == reference.identity
             for item in replayed.retained_references())
@@ -62,9 +70,11 @@ with LocalProfile(root / 'profile', artifact_root=root / 'artifacts',
     checks.extend(('export:complete_verified_package', 'reopened:storage_epochs_unchanged'))
 
 restored = restore_recovery_package(package, root / 'restored', providers=providers)
+restored_owner = restored['store'] if 'store' in restored else restored['journal']
+restored_journal = restored_owner.journal if 'store' in restored else restored_owner
 try:
     verify_unknown(restored['providers']['effect_state'], 'restored')
-    assert restored['journal'].stream_id == expected['stream_id']
+    assert restored_journal.stream_id == expected['stream_id']
     assert restored['providers']['source_state'].has_acquisition_evidence(expected['acquisition_evidence_id'])
     receipt = restored['providers']['effect_state'].get(reference.effect_id)
     assert receipt.status == 'confirmed' and receipt.value.identity == reference.identity
@@ -79,7 +89,7 @@ try:
     checks.append('restored:fresh_namespace_fenced')
 finally:
     restored['providers']['source_state'].close()
-    restored['journal'].close()
+    restored_owner.close()
 
 try:
     LocalProfile(root / 'profile', artifact_root=root / 'artifacts')

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from stratbox.core.execution.inputs import canonical
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.publication.authority import ProductReadBudget
 from stratbox.core.publication.qualification import _member
 from stratbox.core.storage.evidence import lifecycle
@@ -23,16 +23,16 @@ from stratbox.shared.errors import StratboxValueError
 class ClaimProvider:
     """Finite canonical page protocol; the consumer cannot invent its suffix."""
     def __init__(self, count):
-        self.owner = MemoryJournal()
+        self.owner = StateEvidenceStore.memory()
         self.value_body = SourceDataset('fixture', ({'value': 7},), assessment=Assessment('complete'))
-        self.reference = AcceptedUseRef(self.owner.stream_id, 'value', fingerprint(self.value_body))
-        proof = self.owner.objects.put('proof.fixture', ('exact',))
+        self.reference = AcceptedUseRef(self.owner.journal.stream_id, 'value', fingerprint(self.value_body))
+        proof = self.owner._backend.objects.put('proof.fixture', ('exact',))
         self.claims = tuple(QualificationClaim('valid_observations',
             QualificationSubject(self.reference.value_identity, accepted_use=self.reference),
             ScopeRef('source', 'fixture'), RuleRef('fixture.rule.' + str(i), '1'),
             'exact-basis', 'pass', proof) for i in range(count))
-        self.payload = self.owner.prepare_value(self.value_body, lease_id='fixture')
-        self.record_ref = self.owner.objects.put('acceptance.record', {'fixture': 'value'})
+        self.payload = self.owner.acceptance.prepare_value(self.value_body, lease_id='fixture')
+        self.record_ref = self.owner._backend.objects.put('acceptance.record', {'fixture': 'value'})
         self.requests = []
 
     def accepted_record(self, reference, **options):
@@ -78,7 +78,7 @@ def test_canonical_input_retains_complete_large_claim_window_without_partial_aut
         task = SimpleNamespace(spec=SimpleNamespace(command=SimpleNamespace(inputs={})))
         meter = SimpleNamespace(remaining=lambda name: None, charge=lambda *args: None)
         _, records, values, pins = canonical.restore_canonical_inputs(provider, task, {}, None,
-            max_bytes=maximum, meter=meter)
+            pin=provider.pin, max_bytes=maximum, meter=meter)
         try:
             claims = records[provider.reference]['qualification_claims']
             assert claims == (provider.claims if complete else ())
@@ -114,7 +114,7 @@ def test_product_claim_window_preserves_exact_count_byte_and_scan_bounds(count, 
         candidate, member, rule = member_fixture(provider)
         budget = ProductReadBudget(provider, maximum, scans)
         if succeeds:
-            result = _member(candidate, member, rule, budget, provider.owner.knowledge_cut(),
+            result = _member(candidate, member, rule, budget, provider.owner.evidence.knowledge_cut(),
                 policy='pinned', assumptions=(), context=None, physical=False)
             assert provider.requests[0][3] == count
             assert result[2] == (provider.claims[-1],)
@@ -131,27 +131,27 @@ def accepted_claims(journal, count=16):
     scope = ScopeRef('source', 'fixture')
     basis = BasisManifest((BasisUse('method', BasisKey('method', 'fixture.validator'),
         'v1', 'validate', scope),), 'fixture')
-    proof = journal.objects.put('proof.fixture', ('exact',))
+    proof = journal._backend.objects.put('proof.fixture', ('exact',))
     claims = tuple(QualificationClaim('valid_observations',
         QualificationSubject('scientific', pending_member='value'),
         scope, RuleRef('fixture.rule.' + str(i), '1'), basis.identity, 'pass', proof)
         for i in range(count))
-    journal.commit_acceptance(commit_id='value', run_id='fixture', records=({
+    journal.acceptance.commit_acceptance(commit_id='value', run_id='fixture', records=({
         'accepted_value_id': 'value', 'value_identity': 'scientific', 'output_name': 'value',
         'producer_action_id': 'command.fixture', 'producer_authority': 'validation',
         'basis_manifest': basis, 'basis_complete': True, 'qualification_claims': claims},))
-    return AcceptedUseRef(journal.stream_id, 'value', 'scientific')
+    return AcceptedUseRef(journal.journal.stream_id, 'value', 'scientific')
 
 
 def test_indexed_query_avoids_repeated_paths_but_preserves_exact_claim_authority(monkeypatch):
-    with MemoryJournal() as journal:
+    with StateEvidenceStore.memory() as journal:
         reference = accepted_claims(journal)
         reads = Counter()
-        original = journal.objects.get
+        original = journal._backend.objects.get
         def counted(ref, **options):
             reads[ref] += 1
             return original(ref, **options)
-        monkeypatch.setattr(journal.objects, 'get', counted)
+        monkeypatch.setattr(journal._backend.objects, 'get', counted)
         cache, indexed = lifecycle.ProofReadCache, lifecycle.IndexedProofReader
         class LegacyReader:
             def __init__(self, ref, objects, **options):
@@ -160,25 +160,25 @@ def test_indexed_query_avoids_repeated_paths_but_preserves_exact_claim_authority
                 return lifecycle.proof_item(self.ref, ordinal, self.objects, max_bytes=self.objects.remaining)
         monkeypatch.setattr(lifecycle, 'IndexedProofReader', LegacyReader)
         monkeypatch.setattr(lifecycle, 'ProofReadCache', lambda objects: objects)
-        before = journal.qualifications(reference, limit=16, scan_limit=16, max_bytes=16*1024**2)
+        before = journal.evidence.qualifications(reference, limit=16, scan_limit=16, max_bytes=16*1024**2)
         uncached = sum(reads.values())
         reads.clear()
         monkeypatch.setattr(lifecycle, 'ProofReadCache', cache)
         monkeypatch.setattr(lifecycle, 'IndexedProofReader', indexed)
-        after = journal.qualifications(reference, limit=16, scan_limit=16, max_bytes=16*1024**2)
+        after = journal.evidence.qualifications(reference, limit=16, scan_limit=16, max_bytes=16*1024**2)
         assert after.complete and len(after.claims) == 16
         assert (after.accepted_use, after.claims, after.knowledge_cut, after.cursor, after.scanned) == (
             before.accepted_use, before.claims, before.knowledge_cut, before.cursor, before.scanned)
         assert after.bytes_used < before.bytes_used
         assert sum(reads.values()) < uncached // 4
         with pytest.raises(ValueError, match='evidence.object_limit'):
-            journal.qualifications(reference, limit=16, scan_limit=16, max_bytes=1)
+            journal.evidence.qualifications(reference, limit=16, scan_limit=16, max_bytes=1)
 
 
 def test_query_local_decode_cache_observes_missing_exact_immutable_object(monkeypatch):
-    with MemoryJournal() as journal:
+    with StateEvidenceStore.memory() as journal:
         reference = accepted_claims(journal)
-        original = journal._lifecycle_authority
+        original = journal._backend._lifecycle_authority
         changed = False
         def remove_after_first_authority(compact, *args, **options):
             nonlocal changed
@@ -186,8 +186,8 @@ def test_query_local_decode_cache_observes_missing_exact_immutable_object(monkey
             if not changed:
                 changed = True
                 proof = compact['proof_refs']['qualification_claims']
-                journal.objects._memory.pop(proof.digest)
+                journal._backend.objects._memory.pop(proof.digest)
             return result
-        monkeypatch.setattr(journal, '_lifecycle_authority', remove_after_first_authority)
+        monkeypatch.setattr(journal._backend, '_lifecycle_authority', remove_after_first_authority)
         with pytest.raises(ValueError, match='evidence.object_missing'):
-            journal.qualifications(reference, limit=16, scan_limit=16, max_bytes=16*1024**2)
+            journal.evidence.qualifications(reference, limit=16, scan_limit=16, max_bytes=16*1024**2)

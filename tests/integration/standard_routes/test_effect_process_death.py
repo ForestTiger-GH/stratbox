@@ -16,7 +16,8 @@ from contextlib import contextmanager
 from pathlib import Path
 import sys
 from stratbox.core.effects.state import FileEffectState
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
+from stratbox.core.storage.evidence.sqlite import SQLiteStateEvidence
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material
@@ -39,13 +40,13 @@ class Store(LocalFileStore):
                     return result
             yield Wrapped()
 
-class Journal(MemoryJournal):
+class Journal(SQLiteStateEvidence):
     def append(self, *args, **kwargs):
         if window == 'receipt-commit' and kwargs.get('kind') == 'effect.settled': hold()
         return super().append(*args, **kwargs)
 
 with StrategyBox(providers={'filestore': Store(directory / 'files'),
-        'effect_state': FileEffectState(directory / 'effects')}, journal=Journal()) as box:
+        'effect_state': FileEffectState(directory / 'effects')}, store=StateEvidenceStore(Journal(None, capacity=10000, minimum_free_bytes=0))) as box:
     box.invoke('command.artifact.commit', inputs={'material': Material(b'killed writer bytes'),
         'destination': 'objects'})
 '''

@@ -20,7 +20,7 @@ class LocalProfile:
             payload_codecs=payload_codecs(selected))
         try:
             self.box = StrategyBox(settings=settings, providers=self._runtime.providers,
-                journal=self._runtime.journal, observer=observer, snapshot=selected,
+                store=self._runtime.store, observer=observer, snapshot=selected,
                 admission_guard=self._runtime.admit, session_factory=self._runtime.session)
         except BaseException:
             self._runtime.close()

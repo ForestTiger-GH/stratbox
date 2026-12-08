@@ -64,11 +64,11 @@ def _observation(data, fact, evidence_ref=None):
         data.get('evidence_ref') or evidence_ref)
 
 
-def _resolved_records(journal, fact):
+def _resolved_records(evidence, fact):
     if fact.kind == 'acceptance.committed':
-        if journal is None or not hasattr(journal, 'acceptance_records'):
+        if evidence is None or not hasattr(evidence, 'acceptance_records'):
             raise StratboxValueError('source_state.manifest_resolver_required')
-        for value in journal.acceptance_records(fact):
+        for value in evidence.acceptance_records(fact):
             if hasattr(value, 'data'):
                 yield value.data, value
             elif isinstance(value, Mapping):
@@ -80,7 +80,7 @@ def _resolved_records(journal, fact):
             else:
                 raise StratboxValueError('source_state.manifest_invalid')
     elif fact.kind == 'source.observed':
-        resolved = journal.resolve_fact(fact) if journal is not None and hasattr(journal, 'resolve_fact') else fact
+        resolved = evidence.resolve_fact(fact) if evidence is not None and hasattr(evidence, 'resolve_fact') else fact
         data = resolved.data if hasattr(resolved, 'data') else resolved
         yield data, fact
     elif fact.kind == 'output.accepted':
@@ -89,7 +89,7 @@ def _resolved_records(journal, fact):
         raise StratboxValueError('source_state.acceptance_event_required')
 
 
-def project_page(page, journal=None, *, max_records=100000, max_bytes=64 * 1024 * 1024):
+def project_page(page, evidence=None, *, max_records=100000, max_bytes=64 * 1024 * 1024):
     if not isinstance(page, JournalPage) or page.filters:
         raise StratboxValueError('source_state.unfiltered_page_required')
     if any(type(value) is not int or value < 1 for value in (max_records, max_bytes)):
@@ -111,15 +111,15 @@ def project_page(page, journal=None, *, max_records=100000, max_bytes=64 * 1024 
         admit(value)
     for fact in page.facts:
         if fact.kind == 'accepted.retired':
-            if journal is None or not hasattr(journal, 'retirement_records'):
+            if evidence is None or not hasattr(evidence, 'retirement_records'):
                 raise StratboxValueError('source_state.manifest_resolver_required')
-            for reference in journal.retirement_records(fact):
+            for reference in evidence.retirement_records(fact):
                 if not isinstance(reference, AcceptedUseRef) or reference.stream_id != page.stream_id:
                     raise StratboxValueError('source_state.manifest_invalid')
                 retired.append((reference, fact.sequence))
                 admit(reference)
             continue
-        for data, record_fact in _resolved_records(journal, fact):
+        for data, record_fact in _resolved_records(evidence, fact):
             if not isinstance(data, Mapping):
                 raise StratboxValueError('source_state.manifest_invalid')
             manifest_ref = (data.get('record_ref') or data.get('manifest_ref')
@@ -221,7 +221,7 @@ class SourceStateIndex:
     def __init__(self, store, *, consumer_id='source-state'):
         self.store, self.consumer_id = store, consumer_id
 
-    def advance(self, journal, *, max_pages=10, page_limit=1000):
+    def advance(self, journal, *, evidence, reconcile_capacity, max_pages=10, page_limit=1000):
         if type(max_pages) is not int or not 1 <= max_pages <= 1000 or type(page_limit) is not int or not 1 <= page_limit <= 10000:
             raise StratboxValueError('source_state.advance_limit_invalid')
         head = journal.checkpoint()
@@ -234,12 +234,11 @@ class SourceStateIndex:
             raise StratboxValueError('source_state.acknowledgement_ahead')
         for _ in range(max_pages):
             page = journal.read_page(after=cursor, limit=page_limit, scan_limit=page_limit)
-            batch = project_page(page, journal)
+            batch = project_page(page, evidence)
             checkpoint = self.store.apply_page(page, batch)
             cursor = journal.acknowledge(self.consumer_id, page)
-            reconcile = getattr(journal, 'reconcile_projection_capacity', None)
-            if reconcile is not None and self.consumer_id == 'source-state':
-                reconcile(self.store.projection_capacity(head.stream_id))
+            if self.consumer_id == 'source-state':
+                reconcile_capacity(self.store.projection_capacity(head.stream_id))
             if not page.has_more:
                 break
         return checkpoint

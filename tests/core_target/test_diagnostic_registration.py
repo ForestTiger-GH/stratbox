@@ -100,7 +100,7 @@ def test_contract_violation_is_a_normal_diagnostic_fact_with_original_cause():
             original = next(item for item in result.diagnostics if item.code == 'http.forbidden')
             violation = next(item for item in result.diagnostics if item.code == 'diagnostic.contract_violation')
             assert violation.cause_refs == (original.diagnostic_id,)
-            events = [service.journal.resolve_fact(fact).data['diagnostic'] for fact in service.journal.read()
+            events = [service.evidence.resolve_fact(fact).data['diagnostic'] for fact in service.journal.read()
                 if fact.kind == 'diagnostic.emitted']
             assert sum(item['diagnostic_id'] == violation.diagnostic_id for item in events) == 1
 
@@ -196,7 +196,7 @@ def test_recovered_completion_keeps_success_and_original_fact_when_retention_is_
         with service.run(snapshot_plan(command)) as result:
             assert result.outcome == 'succeeded' and result.output() == 1
             occurrence_id = RECOVERED_DIAGNOSTIC_IDS.pop(result.run_id)
-            emitted = [service.journal.resolve_fact(fact).data['diagnostic'] for fact in service.journal.read()
+            emitted = [service.evidence.resolve_fact(fact).data['diagnostic'] for fact in service.journal.read()
                 if fact.kind == 'diagnostic.emitted']
             assert [(item['diagnostic_id'], item['code']) for item in emitted] == [
                 (occurrence_id, 'http.forbidden')]

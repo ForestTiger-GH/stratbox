@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from stratbox.core.execution.results import RunResult
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.observability.projections import SourceStateIndex
 from stratbox.core.storage.source_state import MemorySourceState
 from stratbox.sdk.evidence_models import AcceptancePage, EvidenceSummary
@@ -24,11 +24,11 @@ def group(journal, count=3, *, source_count=4000, commit_id='group'):
     records = tuple({'accepted_value_id': f'{commit_id}.{number}', 'value_identity': f'value.{number}',
         'producer_action_id': 'command.fixture', 'producer_authority': 'none', 'data_stage': 'raw',
         'output_name': f'output.{number}', 'source_uses': uses} for number in range(count))
-    return journal.commit_acceptance(commit_id=commit_id, records=records, run_id='run')
+    return journal.acceptance.commit_acceptance(commit_id=commit_id, records=records, run_id='run')
 
 
 def api(journal):
-    return EvidenceAPI(SimpleNamespace(session=SimpleNamespace(journal=journal)))
+    return EvidenceAPI(SimpleNamespace(session=SimpleNamespace(evidence=journal.evidence)))
 
 
 def wire(value):
@@ -36,15 +36,15 @@ def wire(value):
 
 
 def test_acceptance_summary_page_never_expands_shared_large_proofs(monkeypatch):
-    journal = MemoryJournal()
+    journal = StateEvidenceStore.memory()
     fact = group(journal)
-    original = journal.objects.get
+    original = journal._backend.objects.get
     reads = []
     def read(reference, **options):
         assert not reference.kind.startswith('proof.'), 'A compact page expanded scientific proof'
         reads.append(reference)
         return original(reference, **options)
-    monkeypatch.setattr(journal.objects, 'get', read)
+    monkeypatch.setattr(journal._backend.objects, 'get', read)
     page = api(journal).acceptance(fact, limit=1, scan_limit=1, max_bytes=65536)
     assert isinstance(page, AcceptancePage) and isinstance(page.entries[0], EvidenceSummary)
     assert page.total == 3 and page.scanned == 1 and page.bytes_used <= 65536
@@ -59,15 +59,15 @@ def test_acceptance_summary_page_never_expands_shared_large_proofs(monkeypatch):
 
 
 def test_continuation_seeks_leaf_without_reading_skipped_records(monkeypatch):
-    journal = MemoryJournal()
+    journal = StateEvidenceStore.memory()
     fact = group(journal, count=130, source_count=0)
     first = api(journal).acceptance(fact, limit=128, max_bytes=512 * 1024)
-    expected = journal.accepted_summary(AcceptedUseRef(journal.stream_id, 'group.128', 'value.128'))['record_ref']
-    original, reads = journal.objects.get, []
+    expected = journal.evidence.accepted_summary(AcceptedUseRef(journal.journal.stream_id, 'group.128', 'value.128'))['record_ref']
+    original, reads = journal._backend.objects.get, []
     def read(reference, **options):
         reads.append(reference)
         return original(reference, **options)
-    monkeypatch.setattr(journal.objects, 'get', read)
+    monkeypatch.setattr(journal._backend.objects, 'get', read)
     second = api(journal).acceptance(fact, limit=1, scan_limit=1, cursor=first.next_cursor, max_bytes=65536)
     assert second.offset == 128 and [ref for ref in reads if ref.kind == 'accepted.record'] == [expected]
     assert len(reads) == 3 and not second.complete
@@ -77,7 +77,7 @@ def test_continuation_seeks_leaf_without_reading_skipped_records(monkeypatch):
 
 
 def test_acceptance_cursor_binding_and_read_budget_fail_before_extra_hydration(monkeypatch):
-    journal = MemoryJournal()
+    journal = StateEvidenceStore.memory()
     fact = group(journal, source_count=0)
     first = api(journal).acceptance(fact, limit=1)
     other = group(journal, source_count=0, commit_id='other')
@@ -85,11 +85,11 @@ def test_acceptance_cursor_binding_and_read_budget_fail_before_extra_hydration(m
         api(journal).acceptance(other, cursor=first.next_cursor)
     with pytest.raises(ValueError, match='evidence.cursor_invalid'):
         api(journal).acceptance(fact, cursor=first.next_cursor + 'forged')
-    original, reads = journal.objects.get, []
+    original, reads = journal._backend.objects.get, []
     def read(reference, **options):
         reads.append(reference)
         return original(reference, **options)
-    monkeypatch.setattr(journal.objects, 'get', read)
+    monkeypatch.setattr(journal._backend.objects, 'get', read)
     with pytest.raises(ValueError, match='evidence.page_limit'):
         api(journal).acceptance(fact, max_bytes=1)
     assert reads == []
@@ -98,10 +98,10 @@ def test_acceptance_cursor_binding_and_read_budget_fail_before_extra_hydration(m
 
 
 def test_source_view_keeps_horizon_counts_and_bounded_display_without_raw_reference_paths():
-    journal = MemoryJournal()
+    journal = StateEvidenceStore.memory()
     fact = group(journal, count=1, source_count=20)
     with MemorySourceState() as state:
-        SourceStateIndex(state).advance(journal)
+        SourceStateIndex(state).advance(journal.journal, evidence=journal.evidence, reconcile_capacity=journal.capacity.reconcile_projection_capacity)
         reference = api(journal).acceptance(fact).entries[0].accepted_use_ref
         page = state.links(reference)
         class PrivateRepresentation:
@@ -174,7 +174,7 @@ def test_maintenance_view_excludes_provider_paths_and_unrelated_owner_metadata()
 
 
 def test_machine_page_byte_truncation_retains_identity_and_explicit_resumption():
-    journal = MemoryJournal()
+    journal = StateEvidenceStore.memory()
     fact = group(journal, count=10, source_count=1)
     page = api(journal).acceptance(fact)
     view = acceptance_page_view(page, max_bytes=4096)

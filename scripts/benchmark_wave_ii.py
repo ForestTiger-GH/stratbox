@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from contextlib import nullcontext
 from dataclasses import asdict, fields, replace
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -113,7 +114,18 @@ def _facts(journal):
         cursor = page.scanned_through
 
 
-def _journal_summary(journal):
+def _journal_summary(journal, *, store=None):
+    if store is not None:
+        from stratbox.core.storage.evidence.fact_stream import _record_bytes
+        kinds, largest = Counter(), 0
+        for fact in _facts(journal):
+            kinds[fact.kind] += 1
+            largest = max(largest, len(_record_bytes(fact)))
+        limits = store.recovery_metadata()['limits']
+        return {'records': sum(kinds.values()), 'kinds': dict(sorted(kinds.items())),
+            'retained_bytes': store.usage()['bytes'], 'largest_record_bytes': largest,
+            'journal_limits': {'records': limits['capacity'], 'bytes': limits['max_bytes'],
+                'record_bytes': limits['max_record_bytes']}}
     kinds = Counter(fact.kind for fact in _facts(journal))
     return {'records': sum(kinds.values()), 'kinds': dict(sorted(kinds.items())),
         'retained_bytes': getattr(journal, '_bytes', None),
@@ -134,7 +146,6 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
     import stratbox
     from stratbox.actions.catalog import ActionCatalog, DomainCatalog, catalog_snapshot
     from stratbox.actions.model import CommandDefinition, MethodRef, PortContract, ReuseContract, OperationDefinition, GraphBody, Call, InputRef, OutputRef, MapCall
-    from stratbox.core.observability.journal.stream import MemoryJournal
     from stratbox.core.storage.filestore import LocalFileStore
     from stratbox.sdk import StrategyBox, LocalProfile
     from stratbox.shared.build import implementation_identity
@@ -143,6 +154,24 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
 
     if not Path(stratbox.__file__).resolve().is_relative_to(repository / 'src'):
         raise RuntimeError('Imported package is not from the selected checkout')
+    split_store = (repository / 'src/stratbox/core/storage/evidence/store.py').is_file()
+    if split_store:
+        from stratbox.core.storage.evidence.store import StateEvidenceStore
+        memory_owner = StateEvidenceStore.memory
+    else:
+        memory_owner = importlib.import_module('stratbox.core.observability.journal.stream').MemoryJournal
+
+    def compose(owner):
+        if split_store:
+            return owner, owner.journal, {'store': owner}
+        return nullcontext(owner), owner, {'journal': owner}
+
+    def summarize(journal, owner):
+        return _journal_summary(journal, store=owner if split_store else None)
+
+    def summarize_session(session):
+        return summarize(session.journal, session.store if split_store else None)
+
     Settings = _settings_class()
     before = source_state(repository, implementation_identity)
     number = PortContract('integer', int)
@@ -222,12 +251,13 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
         nonlocal last_execution
         global PROGRESS_STARTED
         selected_snapshot = catalog_snapshot(actions=ActionCatalog({item.id: item for item in definitions}), domains=DomainCatalog({})) if fresh_catalog else snapshot
-        journal = MemoryJournal(capacity=150000, max_bytes=512 * 1024**2,
+        owner = memory_owner(capacity=150000, max_bytes=512 * 1024**2,
             max_record_bytes=MAP_JOURNAL_MAX_RECORD_BYTES)
+        lifecycle, journal, composition = compose(owner)
         CALLS.clear()
         result = None
         phase = 'prepare'
-        with StrategyBox(snapshot=selected_snapshot, settings=settings, journal=journal, build_identity=BUILD) as box:
+        with lifecycle, StrategyBox(snapshot=selected_snapshot, settings=settings, build_identity=BUILD, **composition) as box:
             try:
                 prepared_at = perf_counter()
                 plan = box.prepare(identifier, inputs=inputs)
@@ -248,7 +278,7 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
                 assert all(released[key] == 0 for key in ('owners', 'live_values', 'resident_bytes', 'working_bytes'))
                 return {'items': len(expected) if isinstance(expected, tuple) else 1, 'physical_calls': CALLS['echo'],
                     'prepare_seconds_observed': prepare_seconds, 'run_seconds_observed': execution_seconds,
-                    'value_statistics_held': statistics, 'value_statistics_released': released, **_journal_summary(journal)}
+                    'value_statistics_held': statistics, 'value_statistics_released': released, **summarize(journal, owner)}
             except Exception:
                 last_execution = {'phase': phase, 'requested_items': len(expected) if isinstance(expected, tuple) else 1,
                     'physical_calls': CALLS['echo'],
@@ -258,7 +288,7 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
                         for item in getattr(result, 'diagnostics', ())]}
                 try:
                     last_execution['value_statistics_after_failure'] = box.session.value_statistics()
-                    last_execution.update(_journal_summary(journal))
+                    last_execution.update(summarize(journal, owner))
                 except Exception as observation_error:
                     last_execution['observation_error'] = type(observation_error).__name__
                 raise
@@ -342,9 +372,16 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
                     result.require()
                     assert result.output('material').data == b'{"value":123.125}'
                 assert provider.calls == 1, ('physical_acquisitions', provider.calls)
-                summary = _journal_summary(box.session.journal)
-                material_acceptances = sum(fact.kind == 'output.accepted' and fact.output_name == 'material'
-                    for fact in _facts(box.session.journal))
+                summary = summarize_session(box.session)
+                journal = box.session.journal
+                evidence = box.session.evidence if split_store else journal
+                material_acceptances = 0
+                for fact in _facts(journal):
+                    if fact.kind == 'acceptance.committed':
+                        material_acceptances += sum(row['output_name'] == 'material'
+                            for row in evidence.acceptance_records(fact))
+                    elif fact.kind == 'output.accepted' and fact.output_name == 'material':
+                        material_acceptances += 1
                 assert material_acceptances == 4, ('material_acceptances', material_acceptances)
                 return {'provider_calls': provider.calls, 'logical_results': len(results), **summary}
             finally:
@@ -382,7 +419,7 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
                 assert CALLS['decode'] == 1, CALLS
                 return {'physical_calls': CALLS['decode'], 'logical_results': len(results),
                     'logical_sources': [result.output('physical').material.source_id for result in results],
-                    **_journal_summary(box.session.journal)}
+                    **summarize_session(box.session)}
             finally:
                 for result in results:
                     result.close()
@@ -394,18 +431,19 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
         from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
         dataset = SourceDataset('benchmark.observations', tuple({'key': str(i), 'value': i} for i in range(15000)),
             source_uses=tuple(SourceUse(SourceCoordinate('benchmark.source.' + str(i)), 'interpreted_source', 'domain_validated') for i in range(50)))
-        # This is deliberately the admitted existing rich-fact model. Capture a
-        # real limit failure instead of increasing limits until it disappears.
-        journal = MemoryJournal()
+        # Compare the same default limits and retain any bounded refusal.
+        owner = memory_owner()
+        lifecycle, journal, composition = compose(owner)
         from stratbox.actions.model import CommandDefinition
         command = replace(plain, id='command.benchmark.large', inputs={'value': PortContract('dataset')}, outputs={'value': PortContract('dataset')})
         selected_snapshot = catalog_snapshot(actions=ActionCatalog({command.id: command}), domains=DomainCatalog({}))
-        with StrategyBox(snapshot=selected_snapshot, journal=journal, build_identity=BUILD) as box:
+        with lifecycle, StrategyBox(snapshot=selected_snapshot, build_identity=BUILD, **composition) as box:
             with box.invoke(command.id, inputs={'value': dataset}) as result:
-                summary = _journal_summary(journal)
+                summary = summarize(journal, owner)
+                limits = summary['journal_limits']
                 return {'outcome': result.outcome, 'diagnostic_codes': sorted(result.diagnostic_codes),
-                    'max_record_bytes': journal.max_record_bytes, 'max_records': journal.capacity,
-                    'max_bytes': journal.max_bytes, 'observations': 15000, 'source_uses': 50, **summary}
+                    'max_record_bytes': limits['record_bytes'], 'max_records': limits['records'],
+                    'max_bytes': limits['bytes'], 'observations': 15000, 'source_uses': 50, **summary}
     measure('PERF05_large_acceptance', large_acceptance)
 
     def dbf_export(workers):
@@ -507,10 +545,11 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
         release = Event()
         def observer(fact):
             release.wait(60)
-        journal = MemoryJournal(capacity=30000, max_bytes=256 * 1024**2)
+        owner = memory_owner(capacity=30000, max_bytes=256 * 1024**2)
+        lifecycle, journal, composition = compose(owner)
         settings = Settings(diagnostic_capacity=64, observer_queue_capacity=8, observer_queue_bytes=65536)
         try:
-            with StrategyBox(snapshot=snapshot, settings=settings, journal=journal, observer=observer, build_identity=BUILD) as box:
+            with lifecycle, StrategyBox(snapshot=snapshot, settings=settings, observer=observer, build_identity=BUILD, **composition) as box:
                 with box.invoke(noisy.id, inputs={'count': count}) as result:
                     result.require()
                     assert result.output() == count
@@ -519,7 +558,7 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
                     health = box.session.observer_status()
                     assert health.queued <= 8 and health.dropped > 0
                     return {'emitted': count, 'retained': retained, 'observer_queued': health.queued,
-                        'observer_dropped': health.dropped, 'journal_records': _journal_summary(journal)['records'],
+                        'observer_dropped': health.dropped, 'journal_records': summarize(journal, owner)['records'],
                         'outcome': result.outcome}
         finally:
             release.set()
@@ -546,7 +585,7 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
                     'unknown_count': manifest['owners']['effect_state']['unknown_count'], 'restored_confirmed': True}
             finally:
                 restored['providers']['source_state'].close()
-                restored['journal'].close()
+                restored['store' if split_store else 'journal'].close()
     measure('PERF09_recovery', recovery)
 
     def overlays():
@@ -590,7 +629,7 @@ def benchmark(repository, samples, selected, excluded=(), heavy_samples=1):
             'Process RSS is a cumulative native process high-water mark, not per-case Python allocation.',
             'Timing includes fixture setup when the case creates a temporary profile or client.',
             'Counters describe observed provider opens and public outcomes; they do not claim native copy counts.',
-            'The rich journal/state representation remains unchanged; record-limit failures are retained.',
+            'Journal and projection record-limit failures are retained for the selected checkout.',
             'These offline fixtures do not qualify live publishers, full notebooks or desktop/mobile hosts.']}
 
 

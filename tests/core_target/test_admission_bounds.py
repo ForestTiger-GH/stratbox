@@ -14,7 +14,7 @@ from stratbox.actions.plan.models import (
 from stratbox.core.execution.admission.binding import assess_constraints
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.contracts import CommandCompletion, ExecutionSettings
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.shared.errors.failures import ExecutionFailure
 
 ENTERED=Event()
@@ -202,9 +202,9 @@ def test_dynamic_slice_cancellation_has_one_registration_boundary(monkeypatch, k
             gate()
         return assess_constraints(context)
 
-    with MemoryJournal() as journal, ExecutionService(journal=journal, admission_guard=guard) as service:
-        append = journal.append
-        reserve = journal.reserve_work
+    with StateEvidenceStore.memory() as journal, ExecutionService(store=journal, admission_guard=guard) as service:
+        append = journal._backend.append
+        reserve = journal._backend.reserve_work
 
         def append_instance(**record):
             if point == 'append' and record['kind'] == 'instance.admitted':
@@ -217,8 +217,8 @@ def test_dynamic_slice_cancellation_has_one_registration_boundary(monkeypatch, k
                 gate()
             return result
 
-        monkeypatch.setattr(journal, 'append', append_instance)
-        monkeypatch.setattr(journal, 'reserve_work', reserve_instance)
+        monkeypatch.setattr(journal._backend, 'append', append_instance)
+        monkeypatch.setattr(journal._backend, 'reserve_work', reserve_instance)
         handle = service.submit(prepared)
         visible_children = children if point == 'append' else ()
         try:
@@ -235,7 +235,7 @@ def test_dynamic_slice_cancellation_has_one_registration_boundary(monkeypatch, k
             terminal = handle.snapshot()['tasks']
             assert tuple(terminal) == (kind, *visible_children)
             assert set(terminal.values()) == {'cancelled'}
-            facts = journal.read(run_id=handle.run_id)
+            facts = journal.journal.read(run_id=handle.run_id)
             assert sum(fact.kind == 'instance.admitted' for fact in facts) == (point == 'append')
             assert not any(fact.kind in {'work.started', 'acceptance.committed'} for fact in facts)
             assert journal.usage()['work_reservations'] == 0
@@ -277,7 +277,7 @@ def test_cancellation_waits_for_the_registered_structural_branch(kind, scope_id,
             for name in ('instance.admitted', 'work.started', 'work.finished'):
                 assert sum(fact.kind == name for fact in facts) == 1
             assert not any(fact.kind == 'iteration.assessed' for fact in facts)
-            assert service.journal.usage()['work_reservations'] == 0
+            assert service.store.usage()['work_reservations'] == 0
 
         stats = service.statistics()
         assert stats['admitted_nodes'] == stats['admitted_plan_bytes'] == stats['active_physical_work'] == 0
@@ -287,21 +287,21 @@ def test_cancellation_waits_for_the_registered_structural_branch(kind, scope_id,
 
 def test_failed_instance_publication_preserves_slice_but_blocks_its_children(monkeypatch):
     prepared, children = dynamic_plan('map')
-    with MemoryJournal() as journal, ExecutionService(journal=journal) as service:
-        append = journal.append
+    with StateEvidenceStore.memory() as journal, ExecutionService(store=journal) as service:
+        append = journal._backend.append
 
         def append_instance(**record):
             if record['kind'] == 'instance.admitted':
                 raise OSError('fixture refused the registered instance fact')
             return append(**record)
 
-        monkeypatch.setattr(journal, 'append', append_instance)
+        monkeypatch.setattr(journal._backend, 'append', append_instance)
         handle = service.submit(prepared)
         with handle.result(3) as result:
             assert result.outcome == 'failed'
             assert 'journal.publication_failed' in result.diagnostic_codes
             assert handle.snapshot()['tasks'] == dict.fromkeys(('map', *children), 'blocked')
-            facts = journal.read(run_id=handle.run_id)
+            facts = journal.journal.read(run_id=handle.run_id)
             assert not any(fact.kind in {'instance.admitted', 'work.started'} for fact in facts)
             assert journal.usage()['work_reservations'] == 0
         assert service.value_statistics()['owners'] == 0

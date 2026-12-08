@@ -6,10 +6,26 @@ from dataclasses import fields, is_dataclass
 import json
 import os
 from pathlib import Path
+import tempfile
 from stratbox.core.storage.streams import copy_stream, scan_identity
 
 def json_bytes(value):
     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(',', ':')).encode()
+
+
+def atomic_json(path, value):
+    """Publish compact checkpoint metadata and sync the directory entry."""
+    path = Path(path)
+    descriptor, temporary = tempfile.mkstemp(dir=path.parent, prefix='checkpoint-')
+    try:
+        with os.fdopen(descriptor, 'wb') as stream:
+            stream.write(json_bytes(value))
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        fsync_directory(path.parent)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
 
 
 def metadata(value):

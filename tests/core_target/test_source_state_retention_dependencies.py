@@ -1,7 +1,7 @@
 """Cross-owner retention keeps live scientific witnesses and exact horizons."""
 import pytest
 
-from stratbox.core.observability.journal.stream import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.observability.projections.source_state import SourceStateIndex
 from stratbox.core.storage.source_state import SQLiteSourceState, SourceStateRetention
 from stratbox.shared.data.assessment import Assessment
@@ -10,20 +10,20 @@ from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 from stratbox.shared.data.datasets.models import SnapshotRef
 
 
-def accepted(journal, capability, accepted_id, *, source='s', basis='validator', certificate_ids=(),
+def accepted(store, capability, accepted_id, *, source='s', basis='validator', certificate_ids=(),
              dependencies=(), reference=None, output='dataset'):
     from test_source_state_projection import accepted as commit
     from stratbox.shared.data.source_context import SourceUse, SourceCoordinate
-    return commit(journal, command=capability, accepted_id=accepted_id, value_id=accepted_id + '-content',
+    return commit(store, command=capability, accepted_id=accepted_id, value_id=accepted_id + '-content',
         output=output, uses=() if source is None else (SourceUse(SourceCoordinate(source, issue_id='issue')),),
         processing_basis=(basis,), certificate_ids=certificate_ids, certificate_dependencies=dependencies,
         reference=reference)
 
 
-def authorized(journal, certificate, accepted_id):
+def authorized(evidence, certificate, accepted_id):
     from stratbox.shared.data.state_evidence import AuthorityQuery, AcceptedUseRef
-    return journal.authority(AuthorityQuery('validation_certificate', certificate,
-        AcceptedUseRef(journal.stream_id, accepted_id, accepted_id + '-content'))).authorized
+    return evidence.authority(AuthorityQuery('validation_certificate', certificate,
+        AcceptedUseRef(evidence.stream_id, accepted_id, accepted_id + '-content'))).authorized
 
 
 def maintain(store, journal, disposition="discard", *, through=None):
@@ -38,14 +38,16 @@ def maintain(store, journal, disposition="discard", *, through=None):
 
 @pytest.mark.parametrize("archive_first", (False, True))
 def test_current_retained_history_keeps_its_original_validation_witness(tmp_path, archive_first):
-    journal = MemoryJournal()
-    accepted(journal, "command.observations.validate", "old-validator", certificate_ids=("original-certificate",))
+    owner = StateEvidenceStore.memory()
+    journal = owner.journal
+    accepted(owner, "command.observations.validate", "old-validator", certificate_ids=("original-certificate",))
     reference = SnapshotRef("history", "datasets.files", "history-content", "fixture")
-    accepted(journal, "command.observations.resolve_revisions", "history", basis="history",
+    accepted(owner, "command.observations.resolve_revisions", "history", basis="history",
         dependencies=("original-certificate",), reference=reference)
-    accepted(journal, "command.observations.validate", "new-validator", certificate_ids=("new-certificate",))
+    accepted(owner, "command.observations.validate", "new-validator", certificate_ids=("new-certificate",))
     with SQLiteSourceState(tmp_path / "state.sqlite") as store:
-        SourceStateIndex(store).advance(journal)
+        SourceStateIndex(store).advance(journal, evidence=owner.evidence,
+            reconcile_capacity=owner.capacity.reconcile_projection_capacity)
         if archive_first:
             maintain(store, journal, "archive")
         maintain(store, journal)
@@ -53,29 +55,33 @@ def test_current_retained_history_keeps_its_original_validation_witness(tmp_path
         assert any(value.accepted_value_id == "history" and value.persistent for value in current.results)
         assert not any(value.accepted_value_id == "old-validator" for value in
             store.read(("s",), stream_id=journal.stream_id, view="history").results)
-        assert authorized(journal, "original-certificate", "old-validator")
-        assert authorized(journal, "new-certificate", "new-validator")
+        assert authorized(owner.evidence, "original-certificate", "old-validator")
+        assert authorized(owner.evidence, "new-certificate", "new-validator")
 
 
 def test_referenced_certificate_does_not_create_its_own_authority(tmp_path):
-    journal = MemoryJournal()
-    accepted(journal, "command.observations.resolve_revisions", "history", basis="history",
+    owner = StateEvidenceStore.memory()
+    journal = owner.journal
+    accepted(owner, "command.observations.resolve_revisions", "history", basis="history",
         dependencies=("unadmitted-certificate",))
     with SQLiteSourceState(tmp_path / "state.sqlite") as store:
-        SourceStateIndex(store).advance(journal)
+        SourceStateIndex(store).advance(journal, evidence=owner.evidence,
+            reconcile_capacity=owner.capacity.reconcile_projection_capacity)
         maintain(store, journal)
-        assert not authorized(journal, "unadmitted-certificate", "history")
+        assert not authorized(owner.evidence, "unadmitted-certificate", "history")
 
 
 def test_discard_horizon_does_not_remove_a_later_retention_link(tmp_path):
-    journal = MemoryJournal()
+    owner = StateEvidenceStore.memory()
+    journal = owner.journal
     reference = ImmutableMaterialRef("objects/value", ByteIdentity.of(b"value"),
         accepted_value_id="later-encoded-value", effect_id="effect", provider_scope="fixture")
-    accepted(journal, "command.value.encode", "later-encoded-value", source=None, output="representation")
-    accepted(journal, "command.artifact.commit", "receipt", source=None, basis="retention",
+    accepted(owner, "command.value.encode", "later-encoded-value", source=None, output="representation")
+    accepted(owner, "command.artifact.commit", "receipt", source=None, basis="retention",
         reference=reference, output="reference")
     with SQLiteSourceState(tmp_path / "state.sqlite") as store:
-        SourceStateIndex(store).advance(journal)
+        SourceStateIndex(store).advance(journal, evidence=owner.evidence,
+            reconcile_capacity=owner.capacity.reconcile_projection_capacity)
         assert all(value == reference for value in store.retained_references())
         maintain(store, journal, through=0)
         assert all(value == reference for value in store.retained_references())
@@ -93,15 +99,17 @@ def maintain_policy(store, stream_id, policy):
 
 
 def test_changing_content_is_bounded_under_explicit_host_basis_retirement(tmp_path):
-    journal = MemoryJournal()
+    owner = StateEvidenceStore.memory()
+    journal = owner.journal
     previous = None
     with SQLiteSourceState(tmp_path / "state.sqlite", max_records=8) as store:
         index = SourceStateIndex(store)
         for number in range(40):
             identity = f"revision-{number}"
-            accepted(journal, "command.observations.resolve_revisions", identity, basis=f"body-{number}",
+            accepted(owner, "command.observations.resolve_revisions", identity, basis=f"body-{number}",
                 reference=SnapshotRef(identity, "datasets.files", identity + "-content", "fixture"))
-            index.advance(journal)
+            index.advance(journal, evidence=owner.evidence,
+            reconcile_capacity=owner.capacity.reconcile_projection_capacity)
             policy = SourceStateRetention(journal.checkpoint().tail, "discard", 4, retire_persistent=True,
                 retire_current_accepted_ids=() if previous is None else (previous,))
             reports = maintain_policy(store, journal.stream_id, policy)
@@ -115,13 +123,15 @@ def test_changing_content_is_bounded_under_explicit_host_basis_retirement(tmp_pa
 
 
 def test_explicit_retirement_preserves_pinned_unselected_and_future_current_bases(tmp_path):
-    journal = MemoryJournal()
+    owner = StateEvidenceStore.memory()
+    journal = owner.journal
     for identity in ("unselected", "obsolete", "pinned", "after-horizon"):
-        accepted(journal, "command.observations.resolve_revisions", identity, basis=identity)
-    journal.append(kind="source.observed", run_id="observation", data={"source_id": "s", "issue_id": "issue",
+        accepted(owner, "command.observations.resolve_revisions", identity, basis=identity)
+    owner.record_source_observation(run_id="observation", data={"source_id": "s", "issue_id": "issue",
         "observation_id": "latest-source", "evidence_identity": "source-evidence"})
     with SQLiteSourceState(tmp_path / "state.sqlite") as store:
-        SourceStateIndex(store).advance(journal)
+        SourceStateIndex(store).advance(journal, evidence=owner.evidence,
+            reconcile_capacity=owner.capacity.reconcile_projection_capacity)
         reports = maintain_policy(store, journal.stream_id, SourceStateRetention(3, "discard", 4,
             retire_persistent=True, protected_accepted_ids=("pinned",),
             retire_current_accepted_ids=("obsolete", "pinned", "after-horizon", "latest-source")))
@@ -132,11 +142,13 @@ def test_explicit_retirement_preserves_pinned_unselected_and_future_current_base
 
 
 def test_retirement_pointer_work_consumes_the_same_page_budget(tmp_path):
-    journal = MemoryJournal()
+    owner = StateEvidenceStore.memory()
+    journal = owner.journal
     for identity in ("one", "two", "three"):
-        accepted(journal, "command.observations.resolve_revisions", identity, basis=identity)
+        accepted(owner, "command.observations.resolve_revisions", identity, basis=identity)
     with SQLiteSourceState(tmp_path / "state.sqlite") as store:
-        SourceStateIndex(store).advance(journal)
+        SourceStateIndex(store).advance(journal, evidence=owner.evidence,
+            reconcile_capacity=owner.capacity.reconcile_projection_capacity)
         policy = SourceStateRetention(3, "archive", 1, retire_current_accepted_ids=("one", "two", "three"))
         first = store.maintain(stream_id=journal.stream_id, policy=policy)
         assert first.retired_current == 1 and first.records == 0 and first.has_more
@@ -151,11 +163,13 @@ def test_retirement_pointer_work_consumes_the_same_page_budget(tmp_path):
 
 
 def test_archive_failure_rolls_back_explicit_pointer_retirements(tmp_path):
-    journal = MemoryJournal()
+    owner = StateEvidenceStore.memory()
+    journal = owner.journal
     for identity in ("one", "two"):
-        accepted(journal, "command.observations.resolve_revisions", identity, basis=identity)
+        accepted(owner, "command.observations.resolve_revisions", identity, basis=identity)
     with SQLiteSourceState(tmp_path / "state.sqlite", max_archive_records=1) as store:
-        SourceStateIndex(store).advance(journal)
+        SourceStateIndex(store).advance(journal, evidence=owner.evidence,
+            reconcile_capacity=owner.capacity.reconcile_projection_capacity)
         policy = SourceStateRetention(2, "archive", 4, retire_current_accepted_ids=("one", "two"))
         with pytest.raises(ValueError, match="source_state.capacity_exhausted") as failure:
             store.maintain(stream_id=journal.stream_id, policy=policy)

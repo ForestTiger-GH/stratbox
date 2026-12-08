@@ -5,7 +5,7 @@ from stratbox.actions.catalog import ActionCatalog, DomainCatalog, standard_acti
 from stratbox.actions.model import CommandDefinition, MethodRef, PortContract
 from stratbox.actions.preparation import prepare
 from stratbox.core.execution.service import ExecutionService
-from stratbox.core.observability.journal.stream import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.observability.projections.source_state import project_page
 
 
@@ -47,7 +47,7 @@ def test_custom_bound_stage_is_written_on_command_and_scope_facts():
             assert result.outcome == 'succeeded'
             outputs = [record for fact in service.journal.read()
                 if fact.kind == 'acceptance.committed' and fact.data.get('action_id') == command.id
-                for record in service.journal.acceptance_records(fact)]
+                for record in service.evidence.acceptance_records(fact)]
             assert outputs
             assert all(record['data_stage'] == 'calculation' for record in outputs)
             assert all(record['action_stage'] == 'calculate' for record in outputs)
@@ -59,17 +59,17 @@ def test_replay_uses_fact_stage_without_consulting_another_catalog(monkeypatch):
     def unavailable():
         raise AssertionError('Replay must not resolve current action definitions')
     monkeypatch.setattr(stratbox.actions.catalog, 'standard_action_catalog', unavailable)
-    journal = MemoryJournal()
+    journal = StateEvidenceStore.memory()
     common = {'accepted_value_id': 'accepted', 'value_identity': 'value',
         'source_id': 'fixture', 'processing_basis': ('basis',), 'persistent': False,
         'producer_authority': 'none'}
-    journal.commit_acceptance(commit_id='one', run_id='run', command_id='command.custom.decode',
+    journal.acceptance.commit_acceptance(commit_id='one', run_id='run', command_id='command.custom.decode',
         records=({**common, 'output_name': 'value', 'data_stage': 'physical',
             'producer_action_id': 'command.custom.decode'},))
-    journal.commit_acceptance(commit_id='two', run_id='run', command_id='command.workbook.decode',
+    journal.acceptance.commit_acceptance(commit_id='two', run_id='run', command_id='command.workbook.decode',
         records=({**common, 'output_name': 'physical', 'accepted_value_id': 'unqualified',
             'producer_action_id': 'command.workbook.decode'},))
-    records = project_page(journal.read_page(), journal).results
+    records = project_page(journal.journal.read_page(), journal.evidence).results
     records = tuple(record for record in records if record.stage is not None)
     assert len(records) == 1
     assert records[0].stage == 'physical' and records[0].accepted_value_id == 'accepted'

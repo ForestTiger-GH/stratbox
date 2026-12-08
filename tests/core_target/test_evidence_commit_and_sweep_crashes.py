@@ -10,7 +10,8 @@ from threading import Event
 import pytest
 
 from stratbox.core.observability.facts import FactPublisher
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.runtime.source_projection import bind_source_state
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.evidence.acceptance import commit_acceptance
 from stratbox.core.storage.source_state import MemorySourceState
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
@@ -26,9 +27,9 @@ def _members(prefix):
 
 
 def test_parallel_candidates_never_acknowledge_a_failed_prefix(tmp_path, monkeypatch):
-    with SQLiteJournal(tmp_path/'journal') as journal:
+    with StateEvidenceStore.open(tmp_path/'journal') as journal:
         bad_inside, release = Event(), Event()
-        insert = journal._insert_fact
+        insert = journal._backend._insert_fact
         def fault(fact, raw):
             if fact.run_id == 'bad':
                 bad_inside.set()
@@ -36,7 +37,7 @@ def test_parallel_candidates_never_acknowledge_a_failed_prefix(tmp_path, monkeyp
                     raise TimeoutError('Test release was not delivered')
                 raise OSError('Candidate failed before its SQLite commit')
             return insert(fact, raw)
-        monkeypatch.setattr(journal, '_insert_fact', fault)
+        monkeypatch.setattr(journal._backend, '_insert_fact', fault)
         observed = []
         class Observer:
             def offer(self, fact, **kwargs):
@@ -45,11 +46,11 @@ def test_parallel_candidates_never_acknowledge_a_failed_prefix(tmp_path, monkeyp
                     accepted = reader.execute('SELECT count(*) FROM accepted_uses').fetchone()[0]
                     facts = reader.execute('SELECT count(*) FROM facts').fetchone()[0]
                 observed.append((fact.run_id, accepted, facts))
-        publisher = FactPublisher(journal, Observer())
+        publisher = FactPublisher(append=journal.journal.append, observer=Observer())
 
         def publish_candidate(run_id):
             try:
-                fact = commit_acceptance(journal, commit_id=run_id, run_id=run_id,
+                fact = commit_acceptance(journal.acceptance, commit_id=run_id, run_id=run_id,
                     kind='acceptance.committed', records=_members(run_id))
             except Exception:
                 publisher.record_publication_failure()
@@ -72,7 +73,7 @@ def test_parallel_candidates_never_acknowledge_a_failed_prefix(tmp_path, monkeyp
                 bad.result(timeout=10)
             fact = good.result(timeout=10)
         assert fact.sequence == 1
-        assert journal.resolve_commit('bad') is None
+        assert journal.acceptance.resolve_commit('bad') is None
         assert observed == [('good', 2, 1)]
         assert publisher.statistics['published'] == 1 and publisher.statistics['failed'] == 1
         journal.validate_integrity()
@@ -86,27 +87,27 @@ def _projection_candidate():
 
 
 def _assert_members(journal, fact):
-    members = tuple(journal.acceptance_records(fact))
-    expected = tuple(AcceptedUseRef(journal.stream_id, f'member.{index}', f'value.{index}')
+    members = tuple(journal.evidence.acceptance_records(fact))
+    expected = tuple(AcceptedUseRef(journal.journal.stream_id, f'member.{index}', f'value.{index}')
         for index in range(2))
     assert tuple(record['accepted_use_ref'] for record in members) == expected
     for index, ref in enumerate(expected):
-        assert journal.authority(AuthorityQuery('validation_certificate', f'certificate.{index}', ref)).authorized
+        assert journal.evidence.authority(AuthorityQuery('validation_certificate', f'certificate.{index}', ref)).authorized
 
 
 def test_interruption_after_sqlite_commit_preserves_tail_and_spends_reservation_once(tmp_path, monkeypatch):
     candidate = _projection_candidate()
-    with SQLiteJournal(tmp_path/'control', capacity=4) as control, MemorySourceState() as state:
-        control.bind_source_state(state)
-        control.reserve_work('work', output_slots=2)
-        control.commit_acceptance(**candidate, reservation_id='work')
+    with StateEvidenceStore.open(tmp_path/'control', capacity=4) as control, MemorySourceState() as state:
+        bind_source_state(control, state)
+        control.capacity.reserve_work('work', output_slots=2)
+        control.acceptance.commit_acceptance(**candidate, reservation_id='work')
         control_usage = control.usage()
 
-    with SQLiteJournal(tmp_path/'journal', capacity=4) as journal, MemorySourceState() as state:
-        journal.bind_source_state(state)
-        journal.reserve_work('work', output_slots=2)
+    with StateEvidenceStore.open(tmp_path/'journal', capacity=4) as journal, MemorySourceState() as state:
+        bind_source_state(journal, state)
+        journal.capacity.reserve_work('work', output_slots=2)
         before = journal.usage()
-        transact = journal.ledger.transaction
+        transact = journal._backend.ledger.transaction
 
         @contextmanager
         def lose_response():
@@ -115,10 +116,10 @@ def test_interruption_after_sqlite_commit_preserves_tail_and_spends_reservation_
             raise OSError('Acceptance response lost after SQLite COMMIT')
 
         with monkeypatch.context() as fault:
-            fault.setattr(journal.ledger, 'transaction', lose_response)
-            fact = commit_acceptance(journal, **candidate, reservation_id='work')
+            fault.setattr(journal._backend.ledger, 'transaction', lose_response)
+            fact = commit_acceptance(journal.acceptance, **candidate, reservation_id='work')
 
-        assert journal.checkpoint().tail == fact.sequence == 1
+        assert journal.journal.checkpoint().tail == fact.sequence == 1
         usage = journal.usage()
         assert usage['records'] == 1 and usage['acceptance_groups'] == 1
         assert usage['reserved_acceptance_groups'] == before['reserved_acceptance_groups'] - 1
@@ -137,26 +138,26 @@ def test_interruption_after_sqlite_commit_preserves_tail_and_spends_reservation_
             assert reader.execute('SELECT * FROM projection_charges').fetchall() == [
                 (sequence, usage['pending_projection_records'], usage['pending_projection_bytes'])]
 
-        ordinary = tuple(journal.append(kind='stage.completed', run_id='fixture', reservation_id='work')
+        ordinary = tuple(journal.journal.append(kind='stage.completed', run_id='fixture', reservation_id='work')
             for _ in range(2))
         with pytest.raises(StratboxRuntimeError, match='capacity_exhausted'):
-            journal.append(kind='stage.completed', run_id='fixture', reservation_id='work')
-        terminal = journal.append(kind='work.finished', run_id='fixture', reservation_id='work')
+            journal.journal.append(kind='stage.completed', run_id='fixture', reservation_id='work')
+        terminal = journal.journal.append(kind='work.finished', run_id='fixture', reservation_id='work')
         assert terminal.sequence == 4
-        assert journal.resolve_commit('candidate') == fact
-        assert journal.read_page().facts == (fact, *ordinary, terminal)
+        assert journal.acceptance.resolve_commit('candidate') == fact
+        assert journal.journal.read_page().facts == (fact, *ordinary, terminal)
         _assert_members(journal, fact)
         journal.validate_integrity()
 
 
 def test_interruption_before_sqlite_commit_rolls_back_group_but_keeps_object_charges(tmp_path, monkeypatch):
     candidate = _projection_candidate()
-    with SQLiteJournal(tmp_path/'journal') as journal, MemorySourceState() as state:
-        journal.bind_source_state(state)
-        journal.reserve_work('work', output_slots=2)
-        prior = journal.append(kind='work.started', run_id='fixture', reservation_id='work')
+    with StateEvidenceStore.open(tmp_path/'journal') as journal, MemorySourceState() as state:
+        bind_source_state(journal, state)
+        journal.capacity.reserve_work('work', output_slots=2)
+        prior = journal.journal.append(kind='work.started', run_id='fixture', reservation_id='work')
         before = journal.usage()
-        transact = journal.ledger.transaction
+        transact = journal._backend.ledger.transaction
 
         @contextmanager
         def refuse_after_staging():
@@ -166,12 +167,12 @@ def test_interruption_before_sqlite_commit_rolls_back_group_but_keeps_object_cha
                 raise OSError('Acceptance failed before SQLite COMMIT')
 
         with monkeypatch.context() as fault:
-            fault.setattr(journal.ledger, 'transaction', refuse_after_staging)
+            fault.setattr(journal._backend.ledger, 'transaction', refuse_after_staging)
             with pytest.raises(OSError, match='failed before SQLite COMMIT'):
-                commit_acceptance(journal, **candidate, reservation_id='work')
+                commit_acceptance(journal.acceptance, **candidate, reservation_id='work')
 
-        assert journal.checkpoint().tail == prior.sequence
-        assert journal.resolve_commit('candidate') is None
+        assert journal.journal.checkpoint().tail == prior.sequence
+        assert journal.acceptance.resolve_commit('candidate') is None
         usage = journal.usage()
         for key in ('records', 'bytes', 'acceptance_groups', 'accepted_uses', 'authority_rows',
                     'reserved_records', 'reserved_bytes', 'reserved_accepted_uses', 'reserved_acceptance_groups',
@@ -180,9 +181,9 @@ def test_interruption_before_sqlite_commit_rolls_back_group_but_keeps_object_cha
         assert usage['object_bytes'] > before['object_bytes']
         assert usage['reserved_object_bytes'] < before['reserved_object_bytes']
 
-        fact = commit_acceptance(journal, **candidate, reservation_id='work')
+        fact = commit_acceptance(journal.acceptance, **candidate, reservation_id='work')
         assert fact.sequence == prior.sequence + 1
-        assert journal.read_page().facts == (prior, fact)
+        assert journal.journal.read_page().facts == (prior, fact)
         _assert_members(journal, fact)
         journal.validate_integrity()
 
@@ -193,9 +194,9 @@ def test_uncertain_sqlite_cut_reopens_to_the_exact_candidate(tmp_path, monkeypat
     candidate = _projection_candidate()
     expected = {key: value for key, value in candidate.items() if key != 'commit_id'}
     stale = 'journal.writer_state_stale_reopen_required'
-    with SQLiteJournal(directory) as journal:
-        journal.reserve_work('work', output_slots=2)
-        transact = journal.ledger.transaction
+    with StateEvidenceStore.open(directory) as journal:
+        journal.capacity.reserve_work('work', output_slots=2)
+        transact = journal._backend.ledger.transaction
 
         @contextmanager
         def break_transaction_exit():
@@ -203,37 +204,37 @@ def test_uncertain_sqlite_cut_reopens_to_the_exact_candidate(tmp_path, monkeypat
                 with transact() as connection:
                     yield connection
             else:
-                journal._db.execute('BEGIN IMMEDIATE')
-                yield journal._db
-                assert journal._db.in_transaction
+                journal._backend._db.execute('BEGIN IMMEDIATE')
+                yield journal._backend._db
+                assert journal._backend._db.in_transaction
             raise OSError('The transaction exit lost its response')
 
         def unavailable_marker(*args):
             raise OSError('The acceptance marker could not be read')
 
-        monkeypatch.setattr(journal.ledger, 'transaction', break_transaction_exit)
+        monkeypatch.setattr(journal._backend.ledger, 'transaction', break_transaction_exit)
         if durable:
-            monkeypatch.setattr(journal, '_read_acceptance_cut', unavailable_marker)
+            monkeypatch.setattr(journal._backend, '_read_acceptance_cut', unavailable_marker)
         with pytest.raises(ExecutionFailure, match='acceptance.commit_unknown') as failure:
-            commit_acceptance(journal, **candidate, reservation_id='work')
+            commit_acceptance(journal.acceptance, **candidate, reservation_id='work')
         assert failure.value.outcome == 'unknown'
-        for read in (journal.checkpoint, journal.read_page, lambda: journal.resolve_commit('candidate', **expected)):
+        for read in (journal.journal.checkpoint, journal.journal.read_page, lambda: journal.acceptance.resolve_commit('candidate', **expected)):
             with pytest.raises(StratboxRuntimeError, match=stale):
                 read()
         with pytest.raises(StratboxRuntimeError, match=stale):
-            journal.append(kind='work.finished', run_id='fixture', reservation_id='work')
+            journal.journal.append(kind='work.finished', run_id='fixture', reservation_id='work')
 
-        with SQLiteJournal(directory) as recovered:
-            fact = recovered.resolve_commit('candidate', **expected)
+        with StateEvidenceStore.open(directory) as recovered:
+            fact = recovered.acceptance.resolve_commit('candidate', **expected)
             if durable:
                 assert fact.sequence == 1
-                assert recovered.read_page().facts == (fact,)
+                assert recovered.journal.read_page().facts == (fact,)
                 _assert_members(recovered, fact)
             else:
                 assert fact is None
-                assert recovered.read_page().facts == ()
+                assert recovered.journal.read_page().facts == ()
                 assert recovered.usage()['accepted_uses'] == 0
-            assert recovered.append(kind='run.finished', run_id='fixture').sequence == 1 + durable
+            assert recovered.journal.append(kind='run.finished', run_id='fixture').sequence == 1 + durable
             recovered.validate_integrity()
 
 
@@ -242,21 +243,21 @@ def test_process_exit_during_sweep_recovers_exact_usage_and_preserves_live_roots
     program = r'''
 import os,sys
 from pathlib import Path
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.shared.data.state_evidence import AcceptedUseRef
-j=SQLiteJournal(sys.argv[1])
+j=StateEvidenceStore.open(sys.argv[1])
 for name in ('retired','live'):
-    j.commit_acceptance(commit_id=name,run_id='fixture',records=({
+    j.acceptance.commit_acceptance(commit_id=name,run_id='fixture',records=({
         'accepted_value_id':name,'value_identity':name,'producer_action_id':'fixture',
         'producer_authority':'validation','certificate_ids':('certificate',)},))
-j.register_consumer('projection')
-j.acknowledge('projection',j.read_page())
-j.prune(2)
-j.retire_accepted((AcceptedUseRef(j.stream_id,'retired','retired'),))
+j.journal.register_consumer('projection')
+j.journal.acknowledge('projection',j.journal.read_page())
+j.journal.prune(2)
+j.retire_accepted((AcceptedUseRef(j.journal.stream_id,'retired','retired'),))
 j.retire_group('retired')
 original=Path.unlink
 def crash(path,*args,**kwargs):
-    if path.parent==j.objects.directory and len(path.name)==64:
+    if path.parent==j._backend.objects.directory and len(path.name)==64:
         if sys.argv[2]=='after_unlink':original(path,*args,**kwargs)
         os._exit(82 if sys.argv[2]=='after_unlink' else 81)
     return original(path,*args,**kwargs)
@@ -266,11 +267,11 @@ raise AssertionError('No eligible object reached the deletion boundary')
 '''
     process = subprocess.run([sys.executable, '-c', program, str(tmp_path/'journal'), phase], timeout=30)
     assert process.returncode == (82 if phase == 'after_unlink' else 81)
-    with SQLiteJournal(tmp_path/'journal') as journal:
-        live = AcceptedUseRef(journal.stream_id, 'live', 'live')
-        retired = AcceptedUseRef(journal.stream_id, 'retired', 'retired')
-        assert journal.authority(AuthorityQuery('validation_certificate', 'certificate', live)).authorized
-        assert journal.authority(AuthorityQuery('validation_certificate', 'certificate', retired)).status == 'retired'
+    with StateEvidenceStore.open(tmp_path/'journal') as journal:
+        live = AcceptedUseRef(journal.journal.stream_id, 'live', 'live')
+        retired = AcceptedUseRef(journal.journal.stream_id, 'retired', 'retired')
+        assert journal.evidence.authority(AuthorityQuery('validation_certificate', 'certificate', live)).authorized
+        assert journal.evidence.authority(AuthorityQuery('validation_certificate', 'certificate', retired)).status == 'retired'
         for _ in range(20):
             journal.validate_integrity()
             usage = journal.usage()
@@ -281,7 +282,7 @@ raise AssertionError('No eligible object reached the deletion boundary')
                 break
         else:
             pytest.fail('The finite orphan set did not converge')
-        assert journal.accepted_record(live)['value_identity'] == 'live'
+        assert journal.evidence.accepted_record(live)['value_identity'] == 'live'
         assert journal.collect_objects()['objects_deleted'] == 0
         assert journal.usage()['accepted_uses'] == 1
         assert journal.usage()['accepted_uses_total'] == 2
@@ -290,9 +291,9 @@ raise AssertionError('No eligible object reached the deletion boundary')
 def test_process_exit_after_link_publication_recovers_without_relaxing_object_quota(tmp_path):
     program = r'''
 import os,sys
-from stratbox.core.observability.journal import SQLiteJournal
-j=SQLiteJournal(sys.argv[1],max_objects=5)
-j.commit_acceptance(commit_id='live',run_id='fixture',records=({
+from stratbox.core.storage.evidence.store import StateEvidenceStore
+j=StateEvidenceStore.open(sys.argv[1],max_objects=5)
+j.acceptance.commit_acceptance(commit_id='live',run_id='fixture',records=({
     'accepted_value_id':'live','value_identity':'live','producer_action_id':'fixture'},))
 assert j.usage()['objects']==4
 original=os.link
@@ -300,17 +301,17 @@ def crash(source,destination,*args,**kwargs):
     original(source,destination,*args,**kwargs)
     os._exit(83)
 os.link=crash
-j.objects.put('proof.value',{'orphan':'interrupted-publish'})
+j._backend.objects.put('proof.value',{'orphan':'interrupted-publish'})
 '''
     process=subprocess.run([sys.executable,'-c',program,str(tmp_path/'journal')],timeout=30)
     assert process.returncode==83
     directory=tmp_path/'journal'/'objects'
     before=tuple(directory.iterdir())
     assert len(before)==6 and sum(path.name.startswith('.stage-') for path in before)==1
-    with SQLiteJournal(tmp_path/'journal',max_objects=5) as journal:
+    with StateEvidenceStore.open(tmp_path/'journal',max_objects=5) as journal:
         assert journal.usage()['objects']==5 and not any(path.name.startswith('.stage-') for path in directory.iterdir())
-        live=AcceptedUseRef(journal.stream_id,'live','live')
-        assert journal.accepted_record(live)['value_identity']=='live'
+        live=AcceptedUseRef(journal.journal.stream_id,'live','live')
+        assert journal.evidence.accepted_record(live)['value_identity']=='live'
         assert journal.collect_objects()['objects_deleted']==1
         assert journal.usage()['objects']==4
         journal.validate_integrity()

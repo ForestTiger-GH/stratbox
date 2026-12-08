@@ -11,6 +11,7 @@ from stratbox.core.recovery.verification import validate_recovery_package
 from stratbox.core.recovery import RecoveryLimits,restore_recovery_package
 from stratbox.core.recovery.io import _index_files
 from stratbox.core.storage.checkpoints import json_bytes
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.sdk.profile import LocalProfile
 from product_lifecycle_helpers import build_product
 
@@ -40,15 +41,19 @@ def test_canonical_publication_cannot_invent_missing_effect_owner_evidence(tmp_p
         product=build_product(profile.box)
         _publish(profile.box,product)
         effects=profile.providers['effect_state']
-        validate_products(profile.journal,effects)
+        checkpoint = tmp_path / "checkpoint"
+        profile._runtime.store.export_checkpoint(checkpoint)
         class MissingPublication:
             def get(self,identity):
                 result=effects.get(identity)
                 return None if result is not None and result.kind=='product.publication' else result
             def page(self,**query):
                 return effects.page(**query)
-        with pytest.raises(ValueError,match='product_effect_conflict'):
-            validate_products(profile.journal,MissingPublication())
+        with StateEvidenceStore.checkpoint_view(checkpoint) as snapshot:
+            products = snapshot.product_recovery_snapshot()
+            validate_products(products, effects)
+            with pytest.raises(ValueError, match='product_effect_conflict'):
+                validate_products(products, MissingPublication())
 
 
 @pytest.mark.parametrize('corruption', ('pointer', 'edition-index'))

@@ -1,17 +1,20 @@
 # Immutable evidence and canonical accepted uses
 
-This owner retains the evidence behind compact journal events and source-state
-summaries. The [journal provider](../../observability/journal/README.md) composes
-the SQLite ledger and immutable object store under one publication and collection
-lock. The memory provider uses the same protocol for a session-local lifetime.
+This owner composes the SQLite ledger, immutable object store, capacity and
+writer fence under one publication and collection lock. The memory provider
+uses the same protocol for a session-local lifetime.
 
-| Component | Responsibility |
+| Entrance | Responsibility |
 |---|---|
-| `acceptance.py` | Commits an exact command or structural output group and resolves an ambiguous write against the same candidate. |
-| `objects.py` | Content-addressed publication, verified reads, bounded manifests and object collection. |
-| `ledger.py` | SQLite transactions and indexes used by the journal adapter. |
-| Shared `ObjectRef` | Object kind, schema, digest, encoded size and stream realm. |
-| Shared `AcceptedUseRef` | Exact stream, accepted occurrence and logical value identity. |
+| `StateEvidenceStore` in `store.py` | Composes stable views for one owner and handles checkpoints, integrity, retirement and collection. |
+| `store.journal` | Appends ordinary compact facts and manages history, pages and consumer coverage. |
+| `store.evidence` | Reads exact accepted occurrences, values, resolved facts, authority and bounded dependencies. |
+| `store.acceptance` | Stages prepared values and commits or resolves the exact output candidate. |
+| `store.capacity` | Reserves work and reconciles applied projection capacity. |
+| `store.lifecycle`, `store.products` | Carry subject-specific change and product operations for the same canonical ledger. |
+
+`sqlite.py` implements the physical transaction and writer boundary.
+`recovery.py` imports the authoritative suffix under that boundary.
 
 ## Identity and publication
 
@@ -22,7 +25,7 @@ producer and the requested subject. Equal value content does not transfer
 authority between occurrences.
 
 Prepared portable values hold a temporary lease while their immutable objects
-are published. The journal adapter commits the complete member set, authority
+are published. The canonical owner commits the complete member set, authority
 and dependency rows, protected roots and compact event together. The acceptance
 protocol returns the confirmed journal fact or propagates a refusal, conflict
 or unknown outcome. Publication can leave unreferenced objects after interruption.
@@ -64,7 +67,7 @@ reconstruction remain subject to the logical value limit and the caller's read
 budget; compressed size alone cannot qualify the restored value. These limits
 describe the owner contract rather than a public chunk-file format.
 
-The journal also owns a bounded ephemeral proof-planning cache: up to 1,024
+The canonical owner also owns a bounded ephemeral proof-planning cache with up to 1,024
 field entries, 4,096 planned objects and 16 MiB of retained immutable input,
 encoded bytes and metadata. `usage()` exposes `proof_plan_entries`,
 `proof_plan_objects`, `proof_plan_bytes` and the corresponding `proof_plan_max_*`
@@ -72,7 +75,7 @@ limits. Failed publication can leave cache occupancy, and collection can reclaim
 the corresponding unrooted objects. Cache entries grant no authority or roots.
 Public reads, integrity and recovery still verify actual bytes independently.
 
-`journal.value(exact_accepted_use, max_bytes=...)`, also exposed through
+`store.evidence.value(exact_accepted_use, max_bytes=...)`, also exposed through
 `box.evidence.value(...)`, validates the current canonical occurrence and its
 value identity before returning the restored value. Portable decoding uses the
 active admitted type registry. Live request, transport and control carriers

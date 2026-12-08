@@ -3,7 +3,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 
 from stratbox.actions.catalog.domains import DomainCatalog
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.observability.projections.source_state import SourceStateIndex
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import SQLiteSourceState
@@ -64,17 +64,17 @@ def test_open_or_partial_expectation_cannot_establish_complete_accepted_coverage
 
 def test_retained_exact_coverage_reuse_resolves_the_canonical_proof(tmp_path):
     data, query, expected = inputs()
-    journal = MemoryJournal()
+    journal = StateEvidenceStore.memory()
     with SQLiteSourceState(tmp_path / 'state.sqlite') as state:
         providers = {'filestore': LocalFileStore(str(tmp_path / 'objects')), 'source_state': state}
-        with StrategyBox(domains=DomainCatalog({}), journal=journal, providers=providers) as box:
+        with StrategyBox(domains=DomainCatalog({}), store=journal, providers=providers) as box:
             basis = fingerprint(box.processing_basis('command.observations.select', inputs={'dataset': data, 'query': query}))
             selected = box.invoke('command.observations.select', inputs={'dataset': data, 'query': query})
             assert selected.outcome == 'succeeded', selected.diagnostic_codes
             ref = selected.accepted_use('dataset')
             retained = box.invoke('operation.dataset.retain', inputs={'dataset': selected.output('dataset'), 'destination': 'datasets'})
             assert retained.outcome == 'succeeded', retained.diagnostic_codes
-            SourceStateIndex(state).advance(journal)
+            SourceStateIndex(state).advance(journal.journal, evidence=journal.evidence, reconcile_capacity=journal.capacity.reconcile_projection_capacity)
             snapshot = box.state.read((SOURCE,), accepted_ids=(ref.accepted_value_id,))
             output = next(value for value in snapshot.results if value.accepted_use_ref == ref)
             key = next(link.key for link in snapshot.matching_links if link.accepted_value_id == ref.accepted_value_id)

@@ -9,7 +9,7 @@ from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.actions.model import CommandDefinition, PortContract, MethodRef
 from stratbox.actions.model.domains import DomainSpec, CalculationSpec, CommandSpec
 from stratbox.core.effects.contracts import EffectReceipt
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.recovery import validate_recovery_package, restore_recovery_package, restore_recovery_artifacts
 from stratbox.sdk import StrategyBox, LocalProfile, PersistentLimits
 from stratbox.shared.data.materials.carriers import Material
@@ -64,11 +64,10 @@ def test_scientific_limitation_is_derived_from_selected_domain_record():
 
 
 def test_preflight_recognizes_the_executions_default_notification_state():
-    from stratbox.core.observability.journal.stream import MemoryJournal
-    journal = MemoryJournal()
-    journal.append(kind='example', run_id='default-state')
-    page = journal.read_page()
-    with StrategyBox(journal=journal) as box:
+    journal = StateEvidenceStore.memory()
+    journal.journal.append(kind='example', run_id='default-state')
+    page = journal.journal.read_page()
+    with StrategyBox(store=journal) as box:
         report = box.preflight('command.notification.prepare', inputs={'facts': page})
         assert report.admissible and box._session is None
         assert any(check.code == 'readiness.default_notification_state' for check in report.checks)
@@ -95,7 +94,7 @@ def test_profile_excludes_another_coordinator_and_owns_dataset_aliases(tmp_path)
 def test_cross_owner_restore_fences_prior_namespace_and_transfers_journal_writer(tmp_path):
     live, artifact_root, package = tmp_path / 'live', tmp_path / 'artifacts', tmp_path / 'package'
     with LocalProfile(live, artifact_root=artifact_root) as profile:
-        original_journal = profile.journal.directory
+        original_journal = profile.box.session.store.directory
         original_stream = profile.journal.stream_id
         effects = profile.providers['effect_state']
         claim, _ = effects.begin(EffectReceipt('unresolved-before-cut', 'test.effect', 'unknown', intent={'value': 1}))
@@ -110,16 +109,16 @@ def test_cross_owner_restore_fences_prior_namespace_and_transfers_journal_writer
         assert ledger.get('unresolved-before-cut').status == 'unknown'
         with pytest.raises(ValueError, match='recovery_namespace_closed'):
             ledger.begin(EffectReceipt('possibly-occurred-after-backup', 'test.effect', 'unknown', intent={'value': 2}))
-        assert restored['journal'].stream_id == original_stream
+        assert restored['store'].journal.stream_id == original_stream
         ledger.put(replace(ledger.get('unresolved-before-cut'), status='confirmed', value={'verified': True}))
         assert ledger.get('unresolved-before-cut').status == 'confirmed'
-        with SQLiteJournal(original_journal) as old:
+        with StateEvidenceStore.open(original_journal) as old:
             with pytest.raises(RuntimeError, match='writer_namespace_closed'):
-                old.append(kind='forbidden', run_id='old')
-        restored['journal'].append(kind='recovery.verified', run_id='new')
+                old.journal.append(kind='forbidden', run_id='old')
+        restored['store'].journal.append(kind='recovery.verified', run_id='new')
     finally:
         restored['providers']['source_state'].close()
-        restored['journal'].close()
+        restored['store'].close()
 
 
 def test_lost_immutable_dependency_is_restored_as_a_new_explicit_occurrence(tmp_path):
@@ -145,11 +144,11 @@ def test_lost_immutable_dependency_is_restored_as_a_new_explicit_occurrence(tmp_
     restored = restore_recovery_package(package, tmp_path / 'restored', providers=providers)
     try:
         assert restored['providers']['effect_state'].get(reference.effect_id).status == 'confirmed'
-        with StrategyBox(providers=restored['providers'], journal=restored['journal']) as box:
+        with StrategyBox(providers=restored['providers'], store=restored['store']) as box:
             assert box.session.lookup_effect(reference.effect_id).value.identity == reference.identity
     finally:
         restored['providers']['source_state'].close()
-        restored['journal'].close()
+        restored['store'].close()
 
 
 def test_package_hashes_reject_a_corrupted_owner_before_restore(tmp_path):
@@ -190,7 +189,7 @@ def test_profile_reopens_after_projection_commits_before_journal_acknowledgement
         # Admission binding completes the persisted apply/ack handshake before
         # any new capacity can be reserved against this projection.
         assert reopened.journal.checkpoint().consumers['source-state'] == 1
-        assert reopened.journal.usage()['pending_projection_records'] == 0
+        assert reopened.box.session.store.usage()['pending_projection_records'] == 0
         checkpoint = reopened.box.advance_source_state()
         assert checkpoint.applied_through == 1
         assert reopened.journal.checkpoint().consumers['source-state'] == 1
@@ -204,6 +203,6 @@ def test_profile_rejects_acknowledgement_ahead_of_durable_projection(tmp_path):
             profile.journal.acknowledge('source-state', profile.journal.read_page())
         assert profile.journal.checkpoint().consumers['source-state'] == 0
         # An independently corrupted persisted cursor still fails on reopen.
-        profile.journal._db.execute("UPDATE consumers SET sequence=1 WHERE name='source-state'")
+        profile.box.session.store._backend._db.execute("UPDATE consumers SET sequence=1 WHERE name='source-state'")
     with pytest.raises(ValueError, match='acknowledgement_ahead'):
         LocalProfile(live, artifact_root=artifacts)

@@ -16,7 +16,8 @@ A subscription consumes one journal stream under an immutable selector and route
 | Owner | Authority |
 | --- | --- |
 | Shared `JournalFact` and `JournalPage` values | Describe detached records, stream identity, exact scan intervals and reader filters. |
-| Memory or SQLite journal | Confirms source sequence coverage, exposes bounded pages and gates pruning through registered consumer checkpoints. |
+| Journal view | Confirms source sequence coverage, exposes bounded pages and gates pruning through registered consumer checkpoints. |
+| Evidence read view | Resolves exact committed facts and compact acceptance members from the same canonical store. |
 | Notification-state provider | Owns immutable subscription policy, initial position, committed cursor, consumed-position identities and pending intents. |
 | Standard notification commands | Execute preparation, delivery and reconciliation with declared provider and effect authority. |
 | `core.effects` and scoped provider access | Bind state changes and channel calls to the exact subscription or route intent, live occurrence and receipt evidence. |
@@ -39,13 +40,13 @@ The command therefore shares the source journal with the execution service.
 
 `acceptance.committed` describes an atomic group. A selector naming
 `output_name`, `data_stage` or another member field resolves that group's verified
-manifest through a bounded read port. Each match creates a distinct intent whose
+manifest through the bounded Evidence read view. Each match creates a distinct intent whose
 payload contains the compact event, output summary and exact references. Source
 use vectors, scientific values and full assessments stay in immutable objects.
 A selector without member fields creates one group-level intent. Diagnostic
 selectors use the fixed `diagnostic_id`, `diagnostic_code`,
 `diagnostic_severity` and `diagnostic_outcome` fields; enriched context is read
-through the event's details reference.
+through Evidence using the event's details reference.
 
 The member resolver reads compact acceptance pages without expanding scientific
 proof. One explicit budget spans every group in a preparation: 10,000 scanned
@@ -86,5 +87,6 @@ Notification execution consumes the same typed diagnostic and effect contracts.
 Its SQLite owner carries the explicit storage epoch; unknown deliveries retain
 receipt reconciliation rather than being treated as fresh work during cutover.
 Reconciliation declares the delivery effect kind for evidence inspection; it
-does not authorize another physical send. The operating profile supplies the
-same journal, effect and notification-state owners to execution and recovery.
+does not authorize another physical send. The operating profile composes
+execution and recovery with a common canonical store, effect owner and
+notification-state provider.

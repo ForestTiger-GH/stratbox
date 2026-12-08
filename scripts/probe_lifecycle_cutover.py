@@ -54,7 +54,8 @@ root=Path(sys.argv[2])
 with LocalProfile(root/'old-profile',artifact_root=root/'old-artifacts') as profile:
     assert profile.providers['effect_state'].get('unresolved-prior-effect').status=='unknown'
     assert profile.journal.stream_id==json.loads((root/'prior.json').read_text())['stream_id']
-    profile.journal.validate_integrity()
+    owner = getattr(profile._runtime, 'store', profile.journal)
+    owner.validate_integrity()
 '''
 
 
@@ -109,7 +110,7 @@ def probe(repository, baseline):
                 checks['new_occurrence_has_no_source_claim_transfer'] = current.box.evidence.qualifications(ref).claims == ()
             checks['fresh_profile_has_distinct_stream'] = current.journal.stream_id != prior['stream_id']
             checks['prior_uncertain_effect_was_not_repeated'] = current.providers['effect_state'].get('unresolved-prior-effect') is None
-            current.journal.validate_integrity()
+            current.box.session.store.validate_integrity()
             checks['new_canonical_ledger_integrity'] = True
         checks['fresh_profile_uses_target_epoch'] = json.loads((root / 'new-profile/schema.json').read_text())['epoch'] == STORAGE_EPOCH
         checks['original_export_bytes_unchanged'] = (root / 'export.json').read_bytes() == exported

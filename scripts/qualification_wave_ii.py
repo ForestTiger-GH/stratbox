@@ -38,6 +38,10 @@ RETIRED = (
     'stratbox.core.execution.members',
     'stratbox.core.execution.observers',
     'stratbox.core.execution.coordinator.state',
+    'stratbox.core.observability.journal.recovery',
+    'stratbox.core.observability.journal.reservations',
+    'stratbox.core.observability.journal.sqlite',
+    'stratbox.core.observability.journal.stream',
     'stratbox.core.commands._physical',
     'stratbox.core.commands._storage',
     'stratbox.core.commands._values',
@@ -61,6 +65,14 @@ MUTATIONS = frozenset({'write', 'write_bytes', 'commit', 'commit_staged', 'move'
     'delete', 'unlink', 'remove', 'replace', 'copy', 'copy_named', 'compare_and_set',
     'send', 'deliver', 'begin', 'settle', 'reconcile', 'append', 'restore', 'checkpoint'})
 EXECUTION_STATE = 'stratbox.core.execution.state'
+STATE_EVIDENCE = 'stratbox.core.storage.evidence'
+STATE_EVIDENCE_SQLITE = STATE_EVIDENCE + '.sqlite'
+STATE_EVIDENCE_SQLITE_EXPORTS = frozenset({
+    STATE_EVIDENCE + '.SQLiteStateEvidence',
+    STATE_EVIDENCE + '.store.SQLiteStateEvidence',
+    STATE_EVIDENCE + '.recovery.SQLiteStateEvidence',
+})
+RETIRED_JOURNAL_SYMBOLS = frozenset({'SQLiteJournal', 'MemoryJournal'})
 RUN_STATE_FIELDS = frozenset({'run_id', 'action_id', 'runtime', 'tasks', 'tasks_view', 'phase', 'outcome',
     'root_ids', 'scopes', 'scopes_view', 'extra_scopes', 'revision', 'registered', 'expansion_steps',
     'binding', 'provider_references', 'diagnostic_contracts', 'journal_failed', 'acceptance_unknown',
@@ -165,7 +177,7 @@ def import_records(path, tree, source, known_modules):
             for alias in node.names:
                 qualified = base + '.' + alias.name
                 aliases[alias.asname or alias.name] = qualified
-                if qualified in known_modules or qualified in RETIRED:
+                if qualified in known_modules or qualified in RETIRED or qualified in STATE_EVIDENCE_SQLITE_EXPORTS:
                     targets.append(qualified)
             kind = 'relative' if node.level else 'from'
         elif isinstance(node, ast.Call):
@@ -230,6 +242,12 @@ def strongly_connected(graph):
 def boundary_reason(module, target):
     if _matches(target, RETIRED):
         return 'retired implementation owner'
+    if _matches(module, (STATE_EVIDENCE,)) and _matches(target, ('stratbox.core.observability',)):
+        return 'canonical evidence imports observability'
+    if target in STATE_EVIDENCE_SQLITE_EXPORTS or (
+            _matches(target, (STATE_EVIDENCE_SQLITE,)) and module not in {
+                STATE_EVIDENCE + '.store', STATE_EVIDENCE + '.recovery'}):
+        return 'SQLite evidence backend imported outside storage composition'
     if (_matches(module, (EXECUTION_STATE,)) and _matches(target, ('stratbox.core',))
             and not _matches(target, (EXECUTION_STATE, 'stratbox.core.execution.contracts'))):
         return 'execution state imports a technical implementation'
@@ -266,6 +284,25 @@ def boundary_reason(module, target):
     if module.startswith('stratbox.domains.') and target.startswith('stratbox.core.execution.') and not _matches(target, NARROW_EXECUTION):
         return 'scientific method imports execution implementation'
     return None
+
+
+def _retired_journal_symbols(node):
+    if isinstance(node, ast.alias):
+        names = {node.name.rsplit('.', 1)[-1], node.asname}
+    elif isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+        names = {node.name}
+    elif isinstance(node, ast.Name):
+        names = {node.id}
+    elif isinstance(node, ast.Attribute):
+        names = {node.attr}
+    elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+        name = node.value
+        if name.startswith('stratbox.core.observability.journal'):
+            name = name.replace(':', '.').rsplit('.', 1)[-1]
+        names = {name}
+    else:
+        return ()
+    return sorted(names & RETIRED_JOURNAL_SYMBOLS)
 
 
 def inspect_source(repository):
@@ -325,6 +362,8 @@ def inspect_source(repository):
         for node in ast.walk(tree):
             scope = _scope(node, parents)
             base = {'path': relative, 'module': module, 'owner': owner(module), 'line': getattr(node, 'lineno', 0), 'scope': scope}
+            for name in _retired_journal_symbols(node):
+                violations.append({**base, 'reason': 'retired mixed journal symbol', 'detail': name})
             if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
                 writes.append({**base, 'expression': ast.unparse(node), 'attribute': node.attr})
             if execution_state_consumer and _execution_state_mutation(node):

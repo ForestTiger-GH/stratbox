@@ -414,13 +414,16 @@ live bytes, one record's bytes, archive record count and archive bytes. Checks
 precede the committed mutation, preserving atomic rejection. `BudgetExceeded`
 also preserves its finite resource dimension and available usage/limit values.
 
-Both journal providers distinguish record capacity and byte capacity. The record
+The canonical store distinguishes record capacity and byte capacity. The record
 limit reports exact `actual_bytes` when serialization is known. Its bounded
 preflight instead reports `observed_minimum_bytes` and `limit_bytes`, making
 clear that the scan stopped after proving rejection. Event kind remains safe
-context in both cases. `MemoryJournal` and `SQLiteJournal` apply the same compact
-fact-size contract; immutable evidence and logical payloads have separate
-admission budgets.
+context in both cases. Memory and disk apply the same compact fact-size contract.
+Immutable evidence and logical payloads have their own admission budgets.
+
+Read bounded diagnostic selectors from compact facts in `box.session.journal`.
+When an event carries a `details_ref`, call `box.evidence.fact(fact, max_bytes=...)`
+to verify the committed envelope and load the expanded context.
 
 After execution begins, failure to publish a mandatory journal fact sets the
 run's journal-failed state and saves the actual primary cause through the

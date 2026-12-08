@@ -79,10 +79,10 @@ def test_native_evaluation_rebinds_every_exact_logical_input_and_output(concurre
             references = [result.accepted_use('value-' + str(index)) for index in range(2)]
             assert references[0] != references[1]
             for index, reference in enumerate(references):
-                record = service.journal.accepted_record(reference)
+                record = service.evidence.accepted_record(reference)
                 claim, = record['qualification_claims']
                 assert claim.outcome == 'pass' and claim.subject.accepted_use == reference
-                proof = service.journal.proof(claim.proof_ref, max_bytes=1024**2)
+                proof = service.evidence.proof(claim.proof_ref, max_bytes=1024**2)
                 assert proof['domain_proof'] == {'actual_measurement': 7}
                 assert proof['input_uses'] == (result.accepted_use('input-' + str(index)),)
                 assert proof['evaluation'].operand_identities == (
@@ -107,7 +107,7 @@ def test_native_evaluation_cannot_mint_catalog_or_operand_authority(settings, de
 def test_competent_negative_native_evaluation_remains_a_negative_canonical_claim():
     with ExecutionService() as service, service.run(_plan(settings={'outcome': 'fail'})) as result:
         assert result.outcome == 'succeeded', result.diagnostics
-        record = service.journal.accepted_record(result.accepted_use('value-0'))
+        record = service.evidence.accepted_record(result.accepted_use('value-0'))
         claim, = record['qualification_claims']
         assert claim.outcome == 'fail'
         assert claim.subject.accepted_use == result.accepted_use('value-0')

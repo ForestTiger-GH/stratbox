@@ -21,8 +21,8 @@ def inspect(repository, sample_path):
         from .qualification_inventory import source_digest
     else:
         from qualification_inventory import source_digest
-    from stratbox.core.observability.journal import SQLiteJournal
-    from stratbox.core.observability.projections.source_state import SourceStateIndex
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
+    from stratbox.core.runtime.source_projection import advance_source_state
     from stratbox.core.storage.source_state import SQLiteSourceState
     from stratbox.core.storage.source_state.ports import decode
     from stratbox.shared.data.codecs.identity import fingerprint
@@ -47,18 +47,20 @@ def inspect(repository, sample_path):
     journal_limits = dict(sample['configuration']['journal'])
     state_limits = dict(sample['configuration']['persistent']['source_state'])
     started = perf_counter()
-    with SQLiteJournal(owner_root / 'journal', **journal_limits) as journal, SQLiteSourceState(
+    with StateEvidenceStore.open(owner_root / 'journal', **journal_limits) as store, SQLiteSourceState(
             owner_root / 'source-state.sqlite', **state_limits) as state:
-        checkpoint = SourceStateIndex(state).advance(journal, max_pages=1000, page_limit=1000)
+        journal = store.journal
+        checkpoint = advance_source_state(state, journal, store.evidence,
+            store.capacity.reconcile_projection_capacity, max_pages=1000, page_limit=1000)
         if checkpoint.applied_through != journal.checkpoint().tail:
             raise AssertionError('The derived projection did not reach the exact committed tail.')
-        rows = journal._db.execute('''SELECT a.accepted_id,a.value_identity FROM product_slots s
+        rows = store._backend._db.execute('''SELECT a.accepted_id,a.value_identity FROM product_slots s
             JOIN accepted_uses a ON a.accepted_id=s.current_id WHERE a.retired=0''').fetchall()
         if len(rows) != 1:
             raise AssertionError('The controlled fixture must have exactly one current published edition.')
         reference = AcceptedUseRef(journal.stream_id, *rows[0])
-        edition = journal.value(reference, max_bytes=64 * 1024**2)
-        token = journal.product_token(edition.slot)
+        edition = store.evidence.value(reference, max_bytes=64 * 1024**2)
+        token = store.products.product_token(edition.slot)
         if token.current != reference or token.generation != sample['reads']['current_generation']:
             raise AssertionError('Cold publication identity/generation differs from the native selected cut.')
         artifacts = sample.get('artifact_references', ())
@@ -68,7 +70,7 @@ def inspect(repository, sample_path):
         artifact_claims = []
         for item in artifacts:
             artifact = AcceptedUseRef(**item['reference'])
-            page = journal.qualifications(artifact, limit=10000, scan_limit=10000, max_bytes=1024**3)
+            page = store.evidence.qualifications(artifact, limit=10000, scan_limit=10000, max_bytes=1024**3)
             if (not page.complete or len(page.claims) != sample['case']['source_uses']
                     or len({claim.proof_ref for claim in page.claims}) != sample['case']['source_uses']
                     or {claim.scope.key for claim in page.claims} != expected_scopes
@@ -83,7 +85,7 @@ def inspect(repository, sample_path):
                 'claim_set_identity': fingerprint(page.claims), 'logical_bytes': page.bytes_used,
                 'per_claim_canonical_authority_witnesses_checked': True})
         for member in edition.manifest.members:
-            value = journal.value(member.content, max_bytes=64 * 1024**2)
+            value = store.evidence.value(member.content, max_bytes=64 * 1024**2)
             if not isinstance(value, SourceDataset):
                 raise AssertionError('The controlled current edition no longer names its scientific dataset.')
             if len(value.source_uses) != sample['case']['source_uses']:
@@ -106,7 +108,7 @@ def inspect(repository, sample_path):
                     size += len(block)
             if ByteIdentity(digest.hexdigest(), size) != member.artifact.byte_identity:
                 raise AssertionError('Cold retained representation bytes differ from the exact declared member.')
-        canonical = journal.usage()
+        canonical = store.usage()
         projected = state.storage_usage()
         result_count = state._db.execute('SELECT count(*) FROM result_index').fetchone()[0]
         link_count = state._db.execute('SELECT count(*) FROM source_links').fetchone()[0]

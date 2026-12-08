@@ -7,6 +7,7 @@ import pytest
 
 from stratbox.core.materials.references import provider_scope
 from stratbox.core.publication.marker import marker_material
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.recovery.owner_validation import validate_products
 from stratbox.core.recovery.verification import validate_recovery_package
 from stratbox.sdk.profile import LocalProfile
@@ -52,7 +53,7 @@ def _intent(profile, product, identity='delivery-fixture', *, marker=None, **opt
         provider_scope(store, 'deliveries'), 'deliveries',
         marker_destination=marker, marker_provider_scope=provider_scope(store, marker) if marker else None,
         expected=profile.box.products.current(product.scope.slot),
-        evaluated_at=datetime.now(timezone.utc), knowledge_cut=profile.journal.knowledge_cut(), **options)
+        evaluated_at=datetime.now(timezone.utc), knowledge_cut=profile.box.session.evidence.knowledge_cut(), **options)
 
 
 def _multiple_product(box, *, count=2):
@@ -99,24 +100,26 @@ def test_real_delivery_verifies_files_marker_replay_and_recovery(tmp_path):
             assert store.inspect_file(member.destination).identity == member.artifact.byte_identity
         assert store.inspect_file(intent.marker_destination).identity == marker_material(intent, product.edition).identity
         assert profile.box.products.current(product.scope.slot) == token
-        before = profile.journal.usage()
+        before = profile.box.session.store.usage()
         assert _call(profile.box, 'operation.delivery.deliver', {'intent': intent}, 'delivery') == receipt
-        assert profile.journal.usage()['product_delivery_intents'] == before['product_delivery_intents'] == 1
-        assert profile.journal.usage()['product_delivery_outcomes'] == before['product_delivery_outcomes'] == 1
+        assert profile.box.session.store.usage()['product_delivery_intents'] == before['product_delivery_intents'] == 1
+        assert profile.box.session.store.usage()['product_delivery_outcomes'] == before['product_delivery_outcomes'] == 1
         assert profile.box.products.delivery(intent.delivery_id).receipt == receipt
-        profile.journal.validate_integrity()
+        profile.box.session.store.validate_integrity()
         manifest = profile.export_recovery(tmp_path/'package')
         assert validate_recovery_package(tmp_path/'package') == manifest
         effects = profile.providers['effect_state']
-        for missing in ('product.delivery', 'storage.write'):
-            class MissingEvidence:
-                def get(self, identity):
-                    result = effects.get(identity)
-                    return None if result is not None and result.kind == missing else result
-                def page(self, **query):
-                    return effects.page(**query)
-            with pytest.raises(ValueError, match='product_delivery_conflict'):
-                validate_products(profile.journal, MissingEvidence())
+        with StateEvidenceStore.checkpoint_view(tmp_path / 'package' / 'journal') as store:
+            products = store.product_recovery_snapshot()
+            for missing in ('product.delivery', 'storage.write'):
+                class MissingEvidence:
+                    def get(self, identity):
+                        result = effects.get(identity)
+                        return None if result is not None and result.kind == missing else result
+                    def page(self, **query):
+                        return effects.page(**query)
+                with pytest.raises(ValueError, match='product_delivery_conflict'):
+                    validate_products(products, MissingEvidence())
 
 
 def test_multiple_members_keep_confirmed_prefix_on_destination_conflict(tmp_path):
@@ -139,13 +142,13 @@ def test_multiple_members_keep_confirmed_prefix_on_destination_conflict(tmp_path
         profile.journal.register_consumer('delivery-test')
         profile.journal.acknowledge('delivery-test', profile.journal.read_page())
         with pytest.raises(ValueError, match='retention_protected'):
-            profile.journal.retire_accepted((product.reference,))
-        before = profile.journal.usage()['product_delivery_outcomes']
+            profile.box.session.store.retire_accepted((product.reference,))
+        before = profile.box.session.store.usage()['product_delivery_outcomes']
         assert _call(profile.box, 'command.delivery.aggregate', {
             'intent': intent, 'outcomes': receipt.members,
         }, 'delivery') == receipt
-        assert profile.journal.usage()['product_delivery_outcomes'] == before
-        profile.journal.validate_integrity()
+        assert profile.box.session.store.usage()['product_delivery_outcomes'] == before
+        profile.box.session.store.validate_integrity()
 
 
 def test_lost_physical_acknowledgement_reconciles_exact_bytes_after_withdrawal(tmp_path, monkeypatch):
@@ -179,11 +182,11 @@ def test_lost_physical_acknowledgement_reconciles_exact_bytes_after_withdrawal(t
         }, 'delivery')
         assert confirmed.outcome == 'confirmed'
         assert profile.box.products.current(product.scope.slot).current is None
-        assert profile.journal.resolve_product_delivery(intent, uncertain).receipt == uncertain
-        assert profile.journal.resolve_product_delivery(intent).receipt is None
+        assert profile.box.session.store.products.resolve_product_delivery(intent, uncertain).receipt == uncertain
+        assert profile.box.session.store.products.resolve_product_delivery(intent).receipt is None
         assert profile.box.products.delivery(intent.delivery_id).receipt == confirmed
-        assert profile.journal.usage()['product_delivery_outcomes'] == 2
-        profile.journal.validate_integrity()
+        assert profile.box.session.store.usage()['product_delivery_outcomes'] == 2
+        profile.box.session.store.validate_integrity()
         manifest = profile.export_recovery(tmp_path/'package')
         assert validate_recovery_package(tmp_path/'package') == manifest
 
@@ -201,7 +204,7 @@ def test_aggregate_cannot_claim_physical_success_without_effect_owner_proof(tmp_
             assert result.outcome == 'failed'
             assert any(item.code == 'product.delivery_invalid' for item in result.diagnostics)
         assert profile.box.products.delivery(intent.delivery_id).receipt is None
-        assert profile.journal.usage()['product_delivery_outcomes'] == 0
+        assert profile.box.session.store.usage()['product_delivery_outcomes'] == 0
         assert not profile.providers['filestore'].exists(intent.members[0].destination)
 
 
@@ -226,7 +229,7 @@ def test_conditional_correction_preserves_old_delivery_and_verifies_new_bytes(tm
         assert effect.value.guarantee == 'compare_and_replace_under_directory_guard'
         assert effect.intent.expected_destination_revision
         assert profile.box.products.current(corrected.scope.slot).current == corrected.reference
-        profile.journal.validate_integrity()
+        profile.box.session.store.validate_integrity()
 
 
 def test_optional_delivery_failure_keeps_independent_required_completion(tmp_path):
@@ -245,7 +248,7 @@ def test_optional_delivery_failure_keeps_independent_required_completion(tmp_pat
         assert outcomes[required.key].status == 'confirmed'
         assert outcomes[optional.key].status == 'rejected'
         assert profile.providers['filestore'].exists(intent.marker_destination)
-        profile.journal.validate_integrity()
+        profile.box.session.store.validate_integrity()
 
 
 def test_marker_lost_acknowledgement_preserves_members_and_reconciles_without_copy(tmp_path, monkeypatch):
@@ -276,9 +279,9 @@ def test_marker_lost_acknowledgement_preserves_members_and_reconciles_without_co
         }, 'delivery')
         assert confirmed.outcome == 'confirmed'
         assert tuple(calls) == written
-        assert profile.journal.resolve_product_delivery(intent, uncertain).receipt == uncertain
+        assert profile.box.session.store.products.resolve_product_delivery(intent, uncertain).receipt == uncertain
         assert confirmed.members == uncertain.members
-        profile.journal.validate_integrity()
+        profile.box.session.store.validate_integrity()
 
 
 def test_canonical_delivery_lost_acknowledgement_replays_exact_committed_record(tmp_path, monkeypatch):
@@ -286,11 +289,11 @@ def test_canonical_delivery_lost_acknowledgement_replays_exact_committed_record(
         product = build_product(profile.box)
         _publish(profile.box, product)
         intent = _intent(profile, product)
-        record = profile.journal.record_product_delivery
+        record = profile.box.session.store._backend.record_product_delivery
         def lose_canonical_acknowledgement(*args, **options):
             record(*args, **options)
             raise OSError('Injected loss after the canonical delivery transaction committed.')
-        monkeypatch.setattr(profile.journal, 'record_product_delivery', lose_canonical_acknowledgement)
+        monkeypatch.setattr(profile.box.session.store._backend, 'record_product_delivery', lose_canonical_acknowledgement)
         with profile.box.invoke('operation.delivery.deliver', inputs={'intent': intent}) as result:
             assert result.outcome == 'unknown'
         committed = profile.box.products.delivery(intent.delivery_id)
@@ -298,14 +301,17 @@ def test_canonical_delivery_lost_acknowledgement_replays_exact_committed_record(
         effect_id = fingerprint(('product.delivery.record', profile.journal.stream_id,
             intent.identity, committed.receipt.identity))
         assert profile.providers['effect_state'].get(effect_id).status == 'unknown'
-        monkeypatch.setattr(profile.journal, 'record_product_delivery', record)
+        monkeypatch.setattr(profile.box.session.store._backend, 'record_product_delivery', record)
         confirmed = _call(profile.box, 'command.delivery.aggregate', {
             'intent': intent, 'outcomes': committed.receipt.members,
         }, 'delivery')
         assert confirmed == committed.receipt
-        assert profile.journal.usage()['product_delivery_outcomes'] == 1
+        assert profile.box.session.store.usage()['product_delivery_outcomes'] == 1
         assert profile.providers['effect_state'].get(effect_id).status == 'confirmed'
-        validate_products(profile.journal, profile.providers['effect_state'])
+        checkpoint = tmp_path / 'canonical-checkpoint'
+        profile._runtime.store.export_checkpoint(checkpoint)
+        with StateEvidenceStore.checkpoint_view(checkpoint) as snapshot:
+            validate_products(snapshot.product_recovery_snapshot(), profile.providers['effect_state'])
 
 
 def test_delivery_namespace_refuses_member_outside_declared_target_before_registration(tmp_path):
@@ -348,7 +354,7 @@ def test_withdrawal_between_member_writes_preserves_prefix_and_refuses_new_send(
         assert not store.exists(intent.members[1].destination)
         assert not store.exists(intent.marker_destination)
         assert profile.box.products.current(product.scope.slot).current is None
-        profile.journal.validate_integrity()
+        profile.box.session.store.validate_integrity()
 
 
 def test_restore_product_suffix_keeps_replacement_withdrawal_and_pending_delivery_without_writes(tmp_path, monkeypatch):
@@ -371,36 +377,39 @@ def test_restore_product_suffix_keeps_replacement_withdrawal_and_pending_deliver
         receipt = _call(profile.box, 'operation.delivery.deliver', {'intent': intent}, 'delivery')
         assert receipt.outcome == 'partial'
         final = _publish(profile.box, second, 'withdraw-pending-after-backup', operation='withdraw')
-        history = profile.journal.product_history(ProductHistoryQuery(first.scope.slot))
-        pending = profile.journal.product_delivery(intent.delivery_id)
+        history = profile.box.session.store.products.product_history(ProductHistoryQuery(first.scope.slot))
+        pending = profile.box.session.store.products.product_delivery(intent.delivery_id)
         tail = profile.journal.checkpoint().tail
         effect_records = tuple((item['effect_id'], profile.providers['effect_state'].get(item['effect_id']))
             for item in profile.providers['effect_state'].page(limit=1000))
         providers = {'filestore': store, 'datasets': profile.providers['datasets']}
-        codecs = profile.journal.payload_codecs
+        codecs = profile.box.session.store.payload_codecs
     def refuse_physical_write(*args, **options):
         raise AssertionError('Recovery must not repeat a physical delivery.')
     monkeypatch.setattr(store, 'stage_write', refuse_physical_write)
     restored = restore_recovery_package(tmp_path/'package', tmp_path/'restored',
         providers=providers, payload_codecs=codecs)
     try:
-        journal = restored['journal']
-        assert journal.checkpoint().tail == tail
-        assert journal.product_token(first.scope.slot).current == replacement.reference
-        assert journal.product_token(first.scope.slot).generation == replaced.current.generation + 1
-        assert journal.product_token(second.scope.slot) == final.current
-        assert journal.product_history(ProductHistoryQuery(first.scope.slot)) == history
-        assert journal.product_history(ProductHistoryQuery(first.scope.slot)).records[0] == initial
-        assert journal.product_delivery(intent.delivery_id) == pending
-        assert journal._db.execute("SELECT 1 FROM roots WHERE owner_type='product.delivery.pending' AND owner_id=?",
+        journal = restored['store']
+        assert journal.journal.checkpoint().tail == tail
+        assert journal.products.product_token(first.scope.slot).current == replacement.reference
+        assert journal.products.product_token(first.scope.slot).generation == replaced.current.generation + 1
+        assert journal.products.product_token(second.scope.slot) == final.current
+        assert journal.products.product_history(ProductHistoryQuery(first.scope.slot)) == history
+        assert journal.products.product_history(ProductHistoryQuery(first.scope.slot)).records[0] == initial
+        assert journal.products.product_delivery(intent.delivery_id) == pending
+        assert journal._backend._db.execute("SELECT 1 FROM roots WHERE owner_type='product.delivery.pending' AND owner_id=?",
             (intent.delivery_id,)).fetchone() is not None
         for identity, effect in effect_records:
             assert restored['providers']['effect_state'].get(identity) == effect
         assert store.inspect_file(intent.members[0].destination).identity == intent.members[0].artifact.byte_identity
         journal.validate_integrity()
-        validate_products(journal, restored['providers']['effect_state'])
+        checkpoint = tmp_path / 'canonical-checkpoint'
+        journal.export_checkpoint(checkpoint)
+        with StateEvidenceStore.checkpoint_view(checkpoint) as snapshot:
+            validate_products(snapshot.product_recovery_snapshot(), restored['providers']['effect_state'])
     finally:
         restored['providers']['source_state'].close()
-        restored['journal'].close()
+        restored['store'].close()
 
 

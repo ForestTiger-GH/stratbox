@@ -1,20 +1,14 @@
 """Contiguous fact streams with explicit, consumer-safe retention checkpoints."""
-from stratbox.shared.errors import StratboxRuntimeError, StratboxValueError
 from dataclasses import fields, is_dataclass
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, time, timedelta
 from decimal import Decimal
-from pathlib import Path
-from threading import RLock
-from typing import Mapping
-from uuid import uuid4
+from collections.abc import Mapping
 import json
-import os
-import tempfile
 
 from stratbox.shared.data.codecs.canonical import canonical_tree
-from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.data.codecs.identity import fingerprint
-from stratbox.shared.data.journal import JournalFact, JournalPage, JournalCheckpoint, _integer
+from stratbox.shared.data.journal import JournalPage, JournalCheckpoint, _integer
+from stratbox.shared.errors import StratboxRuntimeError, StratboxValueError
 
 _MAX_PAGE = 10000
 _MAX_SCAN = 100000
@@ -25,28 +19,6 @@ def _consumer(value):
     if not isinstance(value, str) or not value or len(value) > 512:
         raise StratboxValueError("journal.consumer_id_invalid")
     return value
-
-
-def _fsync_directory(directory):
-    if os.name == "nt":
-        return
-    descriptor = os.open(directory, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
-    try:
-        os.fsync(descriptor)
-    finally:
-        os.close(descriptor)
-
-
-def _atomic_json(path, value):
-    descriptor, temporary = tempfile.mkstemp(dir=path.parent, prefix="checkpoint-")
-    try:
-        with os.fdopen(descriptor, "wb") as stream:
-            stream.write(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
-            stream.flush(); os.fsync(stream.fileno())
-        os.replace(temporary, path)
-        _fsync_directory(path.parent)
-    finally:
-        Path(temporary).unlink(missing_ok=True)
 
 
 def _preflight_metadata(value, limit, *, event_kind=None):
@@ -190,6 +162,3 @@ class _Retention:
         if page.has_more and page.scanned_through - page.after >= scan_limit and len(page.facts) < limit:
             raise StratboxValueError("journal.scan_limit")
         return page.facts
-
-
-from stratbox.core.observability.journal.sqlite import MemoryJournal, SQLiteJournal

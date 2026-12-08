@@ -99,7 +99,7 @@ def test_profile_reconciliation_can_release_full_unknown_reservation(tmp_path):
 def _close_restored(restored):
     if restored is not None:
         restored['providers']['source_state'].close()
-        restored['journal'].close()
+        restored['store'].close()
 
 
 def test_one_package_cannot_transfer_the_same_journal_namespace_to_two_live_owners(tmp_path):
@@ -109,7 +109,7 @@ def test_one_package_cannot_transfer_the_same_journal_namespace_to_two_live_owne
     first = second = None
     try:
         first = restore_recovery_package(package, tmp_path / 'first-restore')
-        first['journal'].append(kind='first.owner', run_id='first')
+        first['store'].journal.append(kind='first.owner', run_id='first')
         with pytest.raises((OSError, ValueError), match='owner|transfer|writer'):
             second = restore_recovery_package(package, tmp_path / 'second-restore')
         assert not (tmp_path / 'second-restore' / 'recovery.json').exists()
@@ -119,11 +119,11 @@ def test_one_package_cannot_transfer_the_same_journal_namespace_to_two_live_owne
 
 
 def test_interrupted_transfer_resumes_only_the_same_destination(tmp_path, monkeypatch):
-    from stratbox.core.observability.journal import stream as journal_module
+    from stratbox.core.recovery import restore as restore_module
     package, destination = tmp_path / 'backup', tmp_path / 'restored'
     with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files') as profile:
         profile.export_recovery(package)
-    original = journal_module._atomic_json
+    original = restore_module.atomic_json
     failed = False
     def interrupted(path, value):
         nonlocal failed
@@ -131,7 +131,7 @@ def test_interrupted_transfer_resumes_only_the_same_destination(tmp_path, monkey
             failed = True
             raise OSError('Injected interruption after original writer retirement')
         return original(path, value)
-    monkeypatch.setattr(journal_module, '_atomic_json', interrupted)
+    monkeypatch.setattr(restore_module, 'atomic_json', interrupted)
     with pytest.raises(OSError, match='Injected interruption'):
         restore_recovery_package(package, destination)
     assert (destination / 'restore-in-progress.json').exists()
@@ -139,7 +139,7 @@ def test_interrupted_transfer_resumes_only_the_same_destination(tmp_path, monkey
     try:
         restored = restore_recovery_package(package, destination)
         assert not (destination / 'restore-in-progress.json').exists()
-        restored['journal'].append(kind='restored.owner', run_id='restored')
+        restored['store'].journal.append(kind='restored.owner', run_id='restored')
     finally:
         _close_restored(restored)
 
@@ -233,28 +233,28 @@ def test_restore_preserves_exact_post_cut_tail_and_replays_projection(tmp_path):
     package, limits = tmp_path / 'backup', PersistentLimits()
     with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files', limits=limits) as profile:
         for number in range(1, 3):
-            profile.journal.append(kind='source.observed', run_id=str(number), data={
+            profile.box.session.store.record_source_observation(run_id=str(number), data={
                 'source_id': 'fixture', 'evidence_identity': str(number), 'comparison_scope': 'fixture'})
         manifest = profile.export_recovery(package)
         assert manifest['owners']['journal']['checkpoint']['tail'] == 2
         for number in range(3, 9):
-            profile.journal.append(kind='source.observed', run_id=str(number), data={
+            profile.box.session.store.record_source_observation(run_id=str(number), data={
                 'source_id': 'fixture', 'evidence_identity': str(number), 'comparison_scope': 'fixture'})
-        SourceStateIndex(profile.providers['source_state']).advance(profile.journal)
+        SourceStateIndex(profile.providers['source_state']).advance(profile.box.session.store.journal, evidence=profile.box.session.store.evidence, reconcile_capacity=profile.box.session.store.capacity.reconcile_projection_capacity)
         expected = profile.journal.read()
         assert profile.providers['source_state'].checkpoint(profile.journal.stream_id).applied_through == 8
     restored = None
     try:
         restored = restore_recovery_package(package, tmp_path / 'restored')
-        journal, state = restored['journal'], restored['providers']['source_state']
+        journal, state = restored['store'], restored['providers']['source_state']
         assert restored['manifest']['owners']['journal']['checkpoint']['tail'] == 2
         assert restored['recovery']['recovered_tail'] == 8
-        assert journal.read() == expected
-        assert state.checkpoint(journal.stream_id).applied_through == 8
-        current = state.read((SourceStateKey('fixture'),), stream_id=journal.stream_id)
+        assert journal.journal.read() == expected
+        assert state.checkpoint(journal.journal.stream_id).applied_through == 8
+        current = state.read((SourceStateKey('fixture'),), stream_id=journal.journal.stream_id)
         assert current.observations[-1].evidence_identity == '8'
-        journal.append(kind='after.transfer', run_id='new')
-        assert journal.read()[-1].sequence == 9
+        journal.journal.append(kind='after.transfer', run_id='new')
+        assert journal.journal.read()[-1].sequence == 9
     finally:
         _close_restored(restored)
 
@@ -270,10 +270,10 @@ def test_restore_rejects_unrecoverable_original_suffix_before_writer_transfer(tm
         for number in range(2, 6):
             profile.journal.append(kind='fixture', run_id=str(number))
         if damage == 'expired':
-            SourceStateIndex(profile.providers['source_state']).advance(profile.journal)
+            SourceStateIndex(profile.providers['source_state']).advance(profile.box.session.store.journal, evidence=profile.box.session.store.evidence, reconcile_capacity=profile.box.session.store.capacity.reconcile_projection_capacity)
             profile.journal.archive(through=6)
             profile.journal.prune(through=6)
-        original = profile.journal.directory
+        original = profile.box.session.store.directory
     if damage == 'diverged':
         with sqlite3.connect(original / 'ledger.sqlite') as db:
             record = json.loads(db.execute('SELECT payload FROM facts WHERE sequence=1').fetchone()[0])
@@ -316,7 +316,7 @@ def test_restore_imports_post_cut_retained_effect_authority_and_usable_bytes(tmp
         assert ledger.get(reference.effect_id) == receipt
         assert ledger.recovery_metadata()['namespace_state'] == 'closed'
         assert restored['recovery']['effect_authority'] == 'surviving_original'
-        with StrategyBox(providers=restored['providers'], journal=restored['journal']) as box:
+        with StrategyBox(providers=restored['providers'], store=restored['store']) as box:
             with box.invoke('command.material.inspect', inputs={'material': reference}) as result:
                 assert result.outcome == 'succeeded', result.diagnostics
     finally:
@@ -357,7 +357,7 @@ def test_restored_post_cut_snapshot_uses_the_verified_dataset_roles(tmp_path):
         restored = restore_recovery_package(package, tmp_path / 'restored', providers=providers)
         assert restored['providers']['dataset_reader'] is providers['datasets']
         assert restored['providers']['dataset_writer'] is providers['datasets']
-        with StrategyBox(providers=restored['providers'], journal=restored['journal']) as box:
+        with StrategyBox(providers=restored['providers'], store=restored['store']) as box:
             with box.invoke('command.dataset.query', inputs={'reference': reference}) as result:
                 assert result.outcome == 'succeeded', result.diagnostics
                 assert result.output('observations') == dataset

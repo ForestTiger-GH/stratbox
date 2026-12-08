@@ -4,7 +4,8 @@ import sqlite3
 from types import SimpleNamespace
 import pytest
 from stratbox.core.notifications import MemoryNotificationState, FileNotificationState
-from stratbox.core.observability.journal import MemoryJournal, JournalPage
+from stratbox.core.observability.journal import JournalPage
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.notifications.consumption import member_views
 
 @pytest.fixture(params=('memory','sqlite'))
@@ -12,7 +13,7 @@ def state(request,tmp_path):
     return MemoryNotificationState() if request.param=='memory' else FileNotificationState(tmp_path/'outbox')
 
 def journal(*runs):
-    source=MemoryJournal()
+    source=StateEvidenceStore.memory().journal
     for run in runs: source.append(kind='fixture.observed',run_id=run,data={'value':run})
     return source
 
@@ -25,8 +26,8 @@ def receipt(intent):
     return SimpleNamespace(effect_id=intent['id'],status='confirmed',kind='notification.deliver')
 
 
-def acceptance_group(source):
-    return source.commit_acceptance(commit_id='group', run_id='run', command_id='command.fixture',
+def acceptance_group(acceptance):
+    return acceptance.commit_acceptance(commit_id='group', run_id='run', command_id='command.fixture',
         records=tuple({'accepted_value_id': name, 'value_identity': name + '-identity',
             'output_name': name, 'data_stage': 'physical', 'producer_authority': 'none',
             'producer_action_id': 'command.fixture', 'source_uses': (), 'assessment': None}
@@ -34,10 +35,11 @@ def acceptance_group(source):
 
 
 def test_member_intents_are_compact_unique_and_paginate_within_one_sequence(state):
-    source = MemoryJournal()
-    fact = acceptance_group(source)
+    owner = StateEvidenceStore.memory()
+    source = owner.journal
+    fact = acceptance_group(owner.acceptance)
     selector = {'kind': 'acceptance.committed', 'data_stage': 'physical'}
-    resolve = lambda event: member_views(source, event)
+    resolve = lambda event: member_views(owner.evidence, event)
     prepared = state.prepare(source.read_page(), selector=selector, resolve_members=resolve)
     assert len(prepared) == 2 and len({item['id'] for item in prepared}) == 2
     assert state.checkpoint()['sequence'] == fact.sequence
@@ -53,21 +55,22 @@ def test_member_intents_are_compact_unique_and_paginate_within_one_sequence(stat
 @pytest.mark.parametrize('durable', (False, True))
 def test_group_intent_capacity_failure_keeps_cursor_and_outbox_unchanged(tmp_path, durable):
     state = FileNotificationState(tmp_path / 'bounded-outbox', capacity=1) if durable else MemoryNotificationState(capacity=1)
-    source = MemoryJournal()
-    acceptance_group(source)
+    owner = StateEvidenceStore.memory()
+    source = owner.journal
+    acceptance_group(owner.acceptance)
     with pytest.raises(ValueError, match='capacity_exhausted'):
         state.prepare(source.read_page(), selector={'data_stage': 'physical'},
-            resolve_members=lambda fact: member_views(source, fact))
+            resolve_members=lambda fact: member_views(owner.evidence, fact))
     assert state.checkpoint() is None and state.pending() == ()
 
 
 def test_member_resolution_rejects_tampered_commit_before_cursor_progress(state):
-    source = MemoryJournal()
-    fact = acceptance_group(source)
+    owner = StateEvidenceStore.memory()
+    fact = acceptance_group(owner.acceptance)
     tampered = replace(fact, data={**fact.data, 'member_count': 999})
     with pytest.raises(ValueError, match='fact_conflict'):
         state.prepare((tampered,), selector={'output_name': 'left'},
-            resolve_members=lambda supplied: member_views(source, supplied))
+            resolve_members=lambda supplied: member_views(owner.evidence, supplied))
     assert state.checkpoint() is None and not state.pending()
 
 def test_sparse_reordered_and_duplicate_bare_facts_never_advance_checkpoint(state):
@@ -205,9 +208,9 @@ def test_intent_identity_binds_actual_payload_and_authoritative_lookup_is_immuta
 
 def test_recovery_closes_prepare_ack_crash_window_even_after_replay_history_expiry(tmp_path):
     from stratbox.core.notifications import recover_journal_cursor
-    from stratbox.core.observability.journal import SQLiteJournal
     state=FileNotificationState(tmp_path/'outbox',history_limit=1)
-    with SQLiteJournal(tmp_path/'journal') as source:
+    with StateEvidenceStore.open(tmp_path/'journal') as owner:
+        source = owner.journal
         source.register_consumer('following',after=0)
         state.register('following',stream_id=source.stream_id,after=0)
         for value in ('one','two','three'): source.append(kind='fixture.observed',run_id=value)
@@ -215,7 +218,8 @@ def test_recovery_closes_prepare_ack_crash_window_even_after_replay_history_expi
         assert state.checkpoint('following')['sequence']==3
         assert source.checkpoint().consumers['following']==0
     restarted=FileNotificationState(tmp_path/'outbox',history_limit=1)
-    with SQLiteJournal(tmp_path/'journal') as source:
+    with StateEvidenceStore.open(tmp_path/'journal') as owner:
+        source = owner.journal
         partial=recover_journal_cursor(source,restarted,'following',max_pages=1,page_size=1)
         assert partial=={'sequence':1,'target':3,'complete':False}
         complete=recover_journal_cursor(source,restarted,'following',max_pages=3,page_size=1)

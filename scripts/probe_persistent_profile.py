@@ -25,7 +25,7 @@ import time
 
 from stratbox import __version__
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.recovery import restore_recovery_package, validate_recovery_package
 from stratbox.core.storage.streams import scan_identity
 from stratbox.sdk import LocalProfile, PersistentLimits, MaintenancePolicy
@@ -235,16 +235,16 @@ def probe(cycles=120, *, root=None, payload_bytes=4096):
             checks["prior_effect_namespace_fenced"] = effects.recovery_metadata()["namespace_state"] == "closed"
             with providers["filestore"].open_read(latest_reference.location) as stream:
                 checks["artifact_bytes_verified"] = scan_identity(stream) == latest_reference.identity
-            with SQLiteJournal(live / "journal") as prior:
+            with StateEvidenceStore.open(live / "journal") as prior:
                 try:
-                    prior.append(kind="probe.forbidden_old_writer", run_id="closed-owner")
+                    prior.journal.append(kind="probe.forbidden_old_writer", run_id="closed-owner")
                 except RuntimeError as error:
                     checks["original_writer_closed"] = "writer_namespace_closed" in str(error)
                 else:
                     raise AssertionError("The previous journal writer remained authorized after restore")
         finally:
             restored["providers"]["source_state"].close()
-            restored["journal"].close()
+            restored["store"].close()
         phase_seconds["restore_and_verify"] = time.perf_counter() - restore_started
         if not all(checks.values()):
             raise AssertionError({key: value for key, value in checks.items() if not value})

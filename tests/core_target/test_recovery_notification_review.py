@@ -50,7 +50,7 @@ def prepare_notice(profile, value='later'):
 def close_restored(restored):
     if restored is not None:
         restored['providers']['source_state'].close()
-        restored['journal'].close()
+        restored['store'].close()
 
 
 def test_restore_keeps_post_cut_pending_intent_and_its_consumption_checkpoint(tmp_path):
@@ -66,7 +66,7 @@ def test_restore_keeps_post_cut_pending_intent_and_its_consumption_checkpoint(tm
         state = restored['providers']['notification_state']
         assert state.checkpoint(SUBSCRIPTION) == expected
         assert state.pending(SUBSCRIPTION) == (intent,)
-        assert restored['journal'].checkpoint().tail >= expected['sequence']
+        assert restored['store'].journal.checkpoint().tail >= expected['sequence']
     finally:
         close_restored(restored)
 
@@ -88,7 +88,7 @@ def test_restore_keeps_post_cut_subscription_and_host_named_retention_consumer(t
         state = restored['providers']['notification_state']
         assert state.checkpoint(SUBSCRIPTION) == expected
         assert state.pending(SUBSCRIPTION) == (intent,)
-        assert restored['journal'].checkpoint().consumers[consumer] == 0
+        assert restored['store'].journal.checkpoint().consumers[consumer] == 0
     finally:
         close_restored(restored)
 
@@ -108,7 +108,7 @@ def test_restore_keeps_post_cut_acknowledgement_without_replaying_transport(tmp_
     try:
         restored = restore_recovery_package(package, tmp_path / 'restored', providers={'notification': channel})
         state = restored['providers']['notification_state']
-        with StrategyBox(providers=restored['providers'], journal=restored['journal']) as box:
+        with StrategyBox(providers=restored['providers'], store=restored['store']) as box:
             with box.invoke('command.notification.deliver', inputs={'intent': intent}) as repeated:
                 assert repeated.outcome == 'succeeded', repeated.diagnostics
         assert len(channel.calls) == 1
@@ -150,7 +150,7 @@ def test_uncertain_post_cut_delivery_retains_pending_intent_and_uses_lookup_only
         restored = restore_recovery_package(package, tmp_path / 'restored', providers={'notification': channel})
         assert restored['providers']['notification_state'].pending(SUBSCRIPTION) == (intent,)
         assert restored['providers']['effect_state'].get(intent['id']).status == 'unknown'
-        with StrategyBox(providers=restored['providers'], journal=restored['journal']) as box:
+        with StrategyBox(providers=restored['providers'], store=restored['store']) as box:
             with box.invoke('command.notification.reconcile', inputs={'receipt': receipt}) as reconciled:
                 assert reconciled.outcome == 'succeeded', reconciled.diagnostics
                 assert reconciled.output('assessment').status == 'confirmed'

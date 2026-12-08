@@ -11,7 +11,7 @@ from stratbox.actions.plan.models import (
 )
 from stratbox.core.execution.graph.expressions import resolve
 from stratbox.core.execution.service import ExecutionService
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.inspection import MaterialInspection
@@ -46,15 +46,15 @@ def template(method='increment'):
 
 
 def records(journal):
-    return {record['origin_uses'][0][2]: record for fact in journal.read(limit=1000)
-        if fact.kind == 'acceptance.committed' for record in journal.acceptance_records(fact)
+    return {record['origin_uses'][0][2]: record for fact in journal.journal.read(limit=1000)
+        if fact.kind == 'acceptance.committed' for record in journal.evidence.acceptance_records(fact)
         if record.get('accepted_value_id') and not record.get('forwarded')}
 
 
 def assert_binding(journal, record, source, *, path='', identity=None):
     reference = source['accepted_use_ref']
     assert record['dependency_uses'] == (reference,)
-    assert tuple(edge.dependency for edge in journal.dependencies(record['accepted_use_ref']).edges) == (reference,)
+    assert tuple(edge.dependency for edge in journal.evidence.dependencies(record['accepted_use_ref']).edges) == (reference,)
     assert record['input_bindings'] == ({'input_name': 'value', 'accepted_use_ref': reference,
         'value_identity': identity or reference.value_identity, 'field_path': path},)
 
@@ -63,7 +63,7 @@ def test_map_preserves_distinct_equal_declared_occurrences_and_excludes_decoy():
     tasks = tuple(CommandTask(name, command(), {'value': 0}) for name in ('left', 'right', 'decoy'))
     mapped = MapTask('map', template(), (ValueRef('left'), ValueRef('right')),
         item_output='value', window=1, deps=('left', 'right', 'decoy'))
-    with MemoryJournal() as journal, ExecutionService(journal=journal) as service:
+    with StateEvidenceStore.memory() as journal, ExecutionService(store=journal) as service:
         with service.run(plan((*tasks, mapped), ValueRef('map', 'items'))) as result:
             assert result.outcome == 'succeeded', result.diagnostics
             assert result.output('value') == (1, 1)
@@ -78,7 +78,7 @@ def test_map_preserves_distinct_equal_declared_occurrences_and_excludes_decoy():
 def test_map_container_ordinal_records_exact_parent_and_equal_sibling_paths(sequence):
     source = CommandTask('parent', command(), {'value': {'numbers': sequence}})
     mapped = MapTask('map', template(), ValueRef('parent', path='numbers'), item_output='value', window=1)
-    with MemoryJournal() as journal, ExecutionService(journal=journal) as service:
+    with StateEvidenceStore.memory() as journal, ExecutionService(store=journal) as service:
         with service.run(plan((source, mapped), ValueRef('map', 'items'))) as result:
             assert result.outcome == 'succeeded', result.diagnostics
             assert result.output('value') == (8, 8)
@@ -94,7 +94,7 @@ def test_nested_map_selects_exact_forwarded_equal_container_before_member_projec
     inner = MapTask('inner', template(), TemplateInput('item'), item_output='value', window=1)
     second = MapTask('second', plan((inner,), ValueRef('inner', 'items')),
         ValueRef('first', 'items'), item_output='value', window=1)
-    with MemoryJournal() as journal, ExecutionService(journal=journal) as service:
+    with StateEvidenceStore.memory() as journal, ExecutionService(store=journal) as service:
         with service.run(plan((first, second), ValueRef('second', 'items'))) as result:
             assert result.outcome == 'succeeded', result.diagnostics
             assert result.output('value') == ((1, 1), (1, 1))
@@ -111,7 +111,7 @@ def test_map_of_collected_equal_outputs_keeps_exact_membership():
     tasks = tuple(CommandTask(name, command(), {'value': 0}) for name in ('left', 'right'))
     collect = CollectTask('collect', (ValueRef('left'), ValueRef('right')))
     mapped = MapTask('map', template(), ValueRef('collect', 'items'), item_output='value', window=1)
-    with MemoryJournal() as journal, ExecutionService(journal=journal) as service:
+    with StateEvidenceStore.memory() as journal, ExecutionService(store=journal) as service:
         with service.run(plan((*tasks, collect, mapped), ValueRef('map', 'items'))) as result:
             assert result.outcome == 'succeeded', result.diagnostics
             accepted = records(journal)
@@ -124,7 +124,7 @@ def test_acquisition_dispatch_forwards_the_exact_accepted_request_expression():
     tasks = tuple(CommandTask(name, command(), {'value': 'fixture.dat'}) for name in ('selected', 'decoy'))
     dispatch = DispatchTask('dispatch', ValueRef('selected'), {'file': template('echo')},
         input_name='item', output_port='value', selector_kind='acquisition_kind', deps=('selected', 'decoy'))
-    with MemoryJournal() as journal, ExecutionService(journal=journal) as service:
+    with StateEvidenceStore.memory() as journal, ExecutionService(store=journal) as service:
         with service.run(plan((*tasks, dispatch), ValueRef('dispatch', 'value'))) as result:
             assert result.outcome == 'succeeded', result.diagnostics
             assert result.output('value') == 'fixture.dat'
@@ -141,7 +141,7 @@ def test_material_dispatch_binds_forwarded_data_without_promoting_selector_autho
     dispatch = DispatchTask('dispatch', ValueRef('inspection'), {'csv': template('echo')},
         input_name='item', output_port='value', forwarded=ValueRef('material'),
         deps=('material', 'decoy', 'inspection'))
-    with MemoryJournal() as journal, ExecutionService(journal=journal) as service:
+    with StateEvidenceStore.memory() as journal, ExecutionService(store=journal) as service:
         with service.run(plan((*tasks, dispatch), ValueRef('dispatch', 'value'))) as result:
             assert result.outcome == 'succeeded', result.diagnostics
             assert result.output('value').data == material.data

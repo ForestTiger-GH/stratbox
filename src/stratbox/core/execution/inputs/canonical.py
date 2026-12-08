@@ -70,18 +70,18 @@ def restore_binding(value, contract, restored, *, max_nodes=10000):
     return visit(value)
 
 
-def _runtime_record(journal, reference, record, *, claims):
+def _runtime_record(evidence, reference, record, *, claims):
     """Translate verified canonical fields into the existing evidence view."""
     uses = tuple(record.get('source_uses', ()))
     use_set = frozenset(uses)
     trusted = tuple(use for use in record.get('trusted_source_uses', ())
-        if use in use_set and journal.authority(AuthorityQuery('source_use', fingerprint(use),
+        if use in use_set and evidence.authority(AuthorityQuery('source_use', fingerprint(use),
             accepted_use=reference, source_coordinate=use.coordinate, value_identity=reference.value_identity)).authorized)
     certificates = tuple(dict.fromkeys((*record.get('certificate_ids', ()),
         *record.get('trusted_validation_certificates', ()))))
     certificate_set = frozenset(certificates)
     trusted_certificates = tuple(identity for identity in record.get('trusted_validation_certificates', ())
-        if identity in certificate_set and journal.authority(AuthorityQuery('validation_certificate', identity,
+        if identity in certificate_set and evidence.authority(AuthorityQuery('validation_certificate', identity,
             accepted_use=reference, value_identity=reference.value_identity)).authorized)
     authority = record.get('producer_authority', 'none')
     components = {}
@@ -94,13 +94,13 @@ def _runtime_record(journal, reference, record, *, claims):
         source_ids = tuple(component.get('source_use_ids', ()))
         source_uses = tuple(known_sources[identity] for identity in source_ids if identity in known_sources)
         trusted_ids = tuple(identity for identity in component.get('trusted_source_use_ids', ())
-            if identity in source_ids and journal.authority(AuthorityQuery('source_use', identity,
+            if identity in source_ids and evidence.authority(AuthorityQuery('source_use', identity,
                 accepted_use=reference, value_identity=component['value_identity'])).authorized)
         component_certificates = tuple(dict.fromkeys((*component.get('certificate_ids', ()),
             *component.get('trusted_validation_certificates', ()))))
         component_certificate_set = frozenset(component_certificates)
         component_trusted = tuple(identity for identity in component.get('trusted_validation_certificates', ())
-            if identity in component_certificate_set and journal.authority(AuthorityQuery('validation_certificate', identity,
+            if identity in component_certificate_set and evidence.authority(AuthorityQuery('validation_certificate', identity,
                 accepted_use=reference, value_identity=component['value_identity'])).authorized)
         components[identity] = MappingProxyType({'component_identity': identity, 'authority': 'none',
             'source_uses': source_uses, 'source_use_ids': tuple(fingerprint(use) for use in source_uses),
@@ -121,15 +121,12 @@ def _runtime_record(journal, reference, record, *, claims):
         'components': MappingProxyType(components), 'qualification_claims': tuple(claims)})
 
 
-def restore_canonical_inputs(journal, task, inputs, run, *, max_bytes, meter):
+def restore_canonical_inputs(evidence, task, inputs, run, *, pin, max_bytes, meter):
     """Read exact bodies and proof under a task-local canonical root lease."""
     from stratbox.core.storage.evidence.objects import encode
     refs = canonical_references(task, inputs, run)
     if not refs:
         return inputs, {}, {}, None
-    if any(not callable(getattr(journal, name, None)) for name in (
-            'accepted_record', 'value_size', 'value', 'qualifications', 'authority', 'pin')):
-        raise StratboxValueError('evidence.provider_unsupported')
     remaining = max_bytes
     records, restored, raw_records = {}, {}, {}
     pins = ExitStack()
@@ -137,31 +134,31 @@ def restore_canonical_inputs(journal, task, inputs, run, *, max_bytes, meter):
         for reference in refs:
             if remaining <= 0:
                 raise StratboxValueError('evidence.page_limit')
-            record = journal.accepted_record(reference, max_bytes=remaining)
+            record = evidence.accepted_record(reference, max_bytes=remaining)
             if record.get('accepted_use_ref') != reference or record.get('value_identity') != reference.value_identity:
                 raise StratboxValueError('evidence.accepted_use_invalid')
             remaining -= len(encode(record))
             raw_records[reference] = record
-        pins.enter_context(journal.pin(tuple(record['record_ref'] for record in raw_records.values())))
+        pins.enter_context(pin(tuple(record['record_ref'] for record in raw_records.values())))
         for reference, record in raw_records.items():
             payload = record.get('value_payload_ref')
             if payload is None or remaining <= 0:
                 raise StratboxValueError('evidence.payload_unavailable')
             if payload.size > remaining:
                 raise StratboxValueError('evidence.object_limit')
-            size = journal.value_size(reference, max_bytes=remaining)
+            size = evidence.value_size(reference, max_bytes=remaining)
             allowance = min([remaining, *(value for value in (
                 meter.remaining('decoded_bytes'), meter.remaining('input_bytes')) if value is not None)])
             if size > allowance:
                 raise StratboxValueError('evidence.object_limit')
             meter.charge('decoded_bytes', size)
-            value = journal.value(reference, max_bytes=allowance)
+            value = evidence.value(reference, max_bytes=allowance)
             remaining -= size
-            page = journal.qualifications(reference, limit=_QUALIFICATION_WINDOW,
+            page = evidence.qualifications(reference, limit=_QUALIFICATION_WINDOW,
                 scan_limit=_QUALIFICATION_WINDOW, max_bytes=max(1, min(remaining, _QUALIFICATION_MAX_BYTES)))
             remaining -= page.bytes_used
             restored[reference] = value
-            records[reference] = _runtime_record(journal, reference, record, claims=page.claims if page.complete else ())
+            records[reference] = _runtime_record(evidence, reference, record, claims=page.claims if page.complete else ())
         expanded = {name: restore_binding(value, task.spec.command.inputs[name], restored)
             if name in task.spec.command.inputs else value for name, value in inputs.items()}
         return expanded, records, restored, pins

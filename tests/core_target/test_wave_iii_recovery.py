@@ -211,7 +211,7 @@ def test_canonical_retirement_requires_current_preview_and_rechecks_projection_r
         preview = profile.preview_maintenance(policy=policy)
         with pytest.raises(ValueError, match='maintenance_retention_protected'):
             profile.maintain(policy=policy, expected_preview=preview['preview_id'])
-        assert profile.journal.accepted_record(accepted)['accepted_use_ref'] == accepted
+        assert profile.box.session.evidence.accepted_record(accepted)['accepted_use_ref'] == accepted
         policy = MaintenancePolicy(disposition='discard', retire_accepted_uses=(accepted,),
             retire_current_accepted_ids=(accepted.accepted_value_id,), retire_persistent=True)
         preview = profile.preview_maintenance(policy=policy)
@@ -219,9 +219,9 @@ def test_canonical_retirement_requires_current_preview_and_rechecks_projection_r
         assert report['accepted_uses_retired'] == 1
         assert profile.providers['source_state'].result(accepted) is None
         with pytest.raises(ValueError, match='accepted_use_missing'):
-            profile.journal.accepted_record(accepted)
+            profile.box.session.evidence.accepted_record(accepted)
         from stratbox.shared.data.state_evidence import AuthorityQuery
-        assert profile.journal.authority(AuthorityQuery('acquisition', 'fixture', accepted)).status == 'retired'
+        assert profile.box.session.evidence.authority(AuthorityQuery('acquisition', 'fixture', accepted)).status == 'retired'
         repeated = profile.preview_maintenance(policy=policy)
         assert profile.maintain(policy=policy, expected_preview=repeated['preview_id'])['accepted_uses_retired'] == 0
 
@@ -247,7 +247,7 @@ def test_unknown_external_obligation_prevents_canonical_retirement(tmp_path):
 def test_observation_proof_retirement_respects_current_and_historical_rows(tmp_path):
     with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files') as profile:
         def observe(number):
-            profile.journal.commit_acceptance(commit_id='observation-' + str(number), run_id='observation', records=({
+            profile.box.session.store.acceptance.commit_acceptance(commit_id='observation-' + str(number), run_id='observation', records=({
                 'accepted_value_id': 'observation-value-' + str(number), 'value_identity': 'value-' + str(number),
                 'producer_action_id': 'command.fixture.observe', 'producer_authority': 'acquisition',
                 'acquisition_evidence_id': 'proof-' + str(number), 'output_role': 'data', 'output_disposition': 'accepted',
@@ -273,7 +273,7 @@ def test_observation_proof_retirement_respects_current_and_historical_rows(tmp_p
         assert report['observation_proofs_retired'] == 1
         # The old accepted occurrence independently protects its proof after
         # the observation-specific retention root is explicitly released.
-        assert profile.journal.read_object(proof)['observation']['evidence_identity'] == 'proof-1'
+        assert profile.box.session.evidence.read_object(proof)['observation']['evidence_identity'] == 'proof-1'
 
 
 def test_open_result_retains_exact_canonical_authority_until_release(tmp_path):
@@ -307,7 +307,7 @@ def test_open_result_retains_exact_canonical_authority_until_release(tmp_path):
             assert later.accepted_use('reference') != accepted
             assert accepted.accepted_value_id not in coordinator.acceptance.records
         from stratbox.shared.data.state_evidence import AuthorityQuery
-        assert profile.journal.authority(AuthorityQuery('source_use', 'fixture', accepted)).status == 'retired'
+        assert profile.box.session.evidence.authority(AuthorityQuery('source_use', 'fixture', accepted)).status == 'retired'
 
 
 def test_notification_subscription_protects_unread_prefix_without_a_host_alias(tmp_path):

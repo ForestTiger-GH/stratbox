@@ -121,14 +121,20 @@ def validate_recovery_package(directory, *, limits=None, admitted_types=None, pa
 
 def _validate_owners(root, manifest, *, limits, admitted_types=None, payload_codecs=None):
     """Check owner semantics independently of file hashes and manifest claims."""
-    from stratbox.core.observability.journal import SQLiteJournal
+    from contextlib import closing
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
     from stratbox.core.storage.source_state import SQLiteSourceState
     from stratbox.core.storage.checkpoints import metadata
-    with SQLiteJournal.checkpoint_view(root / 'journal',payload_codecs=payload_codecs, **manifest['owners']['journal']['limits']) as ledger, \
-            SQLiteSourceState.checkpoint_view(root / 'source-state.sqlite',
-                **manifest['owners']['source_state']['limits']) as state:
+    from stratbox.core.recovery.owner_validation import validate_effects, validate_notifications, validate_products
+    from stratbox.core.recovery.dependencies import _validate_dependency_closure
+    with (
+        StateEvidenceStore.checkpoint_view(root / 'journal', payload_codecs=payload_codecs,
+            **manifest['owners']['journal']['limits']) as store,
+        SQLiteSourceState.checkpoint_view(root / 'source-state.sqlite',
+            **manifest['owners']['source_state']['limits']) as state,
+    ):
         for role, checkpoint, relocated, failure in (
-                ('journal', ledger, {'directory'}, 'recovery.journal_checkpoint_conflict'),
+                ('journal', store, {'directory'}, 'recovery.journal_checkpoint_conflict'),
                 ('source_state', state, {'database', 'path'}, 'recovery.source_state_checkpoint_conflict')):
             expected = manifest['owners'][role]
             checkpoint.validate_integrity()
@@ -136,26 +142,21 @@ def _validate_owners(root, manifest, *, limits, admitted_types=None, payload_cod
             if ({key: value for key, value in actual.items() if key not in relocated}
                     != {key: value for key, value in expected.items() if key not in relocated}):
                 raise StratboxValueError(failure)
-        state.validate_against(ledger, max_bytes=limits.max_bytes,
-            max_object_bytes=min(limits.max_file_bytes, ledger.objects.max_object_bytes))
-        from stratbox.core.recovery.owner_validation import validate_effects, validate_products
-        from stratbox.core.recovery.dependencies import _validate_dependency_closure
+        state.validate_against(store.journal, evidence=store.evidence, max_bytes=limits.max_bytes,
+            max_object_bytes=min(limits.max_file_bytes, store.max_object_bytes))
         effects = validate_effects(root, manifest['owners']['effect_state'], admitted_types=admitted_types)
-        validate_products(ledger,effects)
-        _validate_dependency_closure(root, state, effects, limits, journal=ledger)
-    # Independent SQLite checks include cold receipt indexes and the pending
-    # queue; their exact authority is reconciled again before writer transfer.
-    for name in ('effects/effects.sqlite', 'notifications/dispatch.sqlite'):
-        path = root / name
-        if not path.exists():
-            continue
-        from contextlib import closing
-        with closing(sqlite3.connect(path.as_uri() + '?mode=ro&immutable=1', uri=True)) as db:
-            if (db.execute('PRAGMA integrity_check').fetchone()[0] != 'ok'
-                    or db.execute('PRAGMA foreign_key_check').fetchone() is not None):
-                raise StratboxValueError('recovery.owner_checkpoint_integrity')
-    from stratbox.core.recovery.owner_validation import validate_notifications
-    if 'notification_state' in manifest['owners']:
-        validate_notifications(root, manifest['owners']['notification_state'],
-            manifest['owners']['journal']['checkpoint'], effects)
+        validate_products(store.product_recovery_snapshot(), effects)
+        _validate_dependency_closure(root, state, effects, limits, store=store)
+        # Qualify the independent receipt and outbox databases before transfer.
+        for name in ('effects/effects.sqlite', 'notifications/dispatch.sqlite'):
+            path = root / name
+            if not path.exists():
+                continue
+            with closing(sqlite3.connect(path.as_uri() + '?mode=ro&immutable=1', uri=True)) as db:
+                if (db.execute('PRAGMA integrity_check').fetchone()[0] != 'ok'
+                        or db.execute('PRAGMA foreign_key_check').fetchone() is not None):
+                    raise StratboxValueError('recovery.owner_checkpoint_integrity')
+        if 'notification_state' in manifest['owners']:
+            validate_notifications(root, manifest['owners']['notification_state'],
+                store.journal, store.evidence, effects)
 

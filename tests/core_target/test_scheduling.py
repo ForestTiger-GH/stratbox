@@ -13,7 +13,7 @@ from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.limits import ExecutionBudget
-from stratbox.core.observability.journal.stream import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.acquisition import RequestSpec
 
@@ -112,7 +112,7 @@ def wait_ticket(handle, task_id):
 
 
 def facts(service, run_id=None):
-    return service.journal.read(limit=min(1000, getattr(service.journal, "capacity", 1000)), run_id=run_id)
+    return service.journal.read(run_id=run_id)
 
 
 def test_wait_timeout_does_not_cancel_work_or_release_its_occupied_worker():
@@ -194,7 +194,7 @@ def test_cancelled_producer_consumer_preserves_shared_follower_and_spare_worker(
         assert not any(service.statistics()['resource_claims'].values())
         values = service.value_statistics()
         assert values['working_bytes'] == values['resident_bytes'] == 0
-        assert service.journal.usage()['reserved_accepted_uses'] == 0
+        assert service.store.usage()['reserved_accepted_uses'] == 0
 
 
 def test_physical_completion_before_shared_handoff_never_publishes_a_phantom_join(monkeypatch):
@@ -445,11 +445,11 @@ def test_invalid_resource_claim_is_rejected_without_mutating_existing_runs_or_fa
 
 
 def test_insufficient_journal_minimum_rejects_before_run_publication():
-    journal = MemoryJournal(capacity=2)
-    with ExecutionService(settings=ExecutionSettings(max_workers=1), journal=journal) as service:
+    journal = StateEvidenceStore.memory(capacity=2)
+    with ExecutionService(settings=ExecutionSettings(max_workers=1), store=journal) as service:
         with pytest.raises(RuntimeError, match='evidence.capacity_exhausted'):
             service.submit(one("never_started", method="echo"))
-        assert not journal.read(limit=2)
+        assert not journal.journal.read(limit=2)
         assert not service._coordinator._runs
         assert ORDER == []
         assert all(amount == 0 for amount in service._coordinator.scheduler.used.values())
@@ -458,13 +458,13 @@ def test_insufficient_journal_minimum_rejects_before_run_publication():
 
 
 def test_full_journal_rejects_admission_without_adding_an_unreported_run():
-    journal = MemoryJournal(capacity=1)
-    journal.append(kind="retained.fact", run_id="previous")
-    with ExecutionService(settings=ExecutionSettings(max_workers=1), journal=journal) as service:
+    journal = StateEvidenceStore.memory(capacity=1)
+    journal.journal.append(kind="retained.fact", run_id="previous")
+    with ExecutionService(settings=ExecutionSettings(max_workers=1), store=journal) as service:
         with pytest.raises(RuntimeError, match="evidence.capacity_exhausted"):
             service.submit(one("unreported", method="echo"))
         assert not service._coordinator._runs and not service._coordinator._order
-        assert [fact.kind for fact in journal.read(limit=1)] == ["retained.fact"]
+        assert [fact.kind for fact in journal.journal.read(limit=1)] == ["retained.fact"]
         assert ORDER == []
 
 

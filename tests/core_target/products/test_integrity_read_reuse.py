@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.evidence import payloads
 from stratbox.core.storage.evidence.objects import ImmutableObjects
 from stratbox.core.storage.evidence.products import _ProductBudget
@@ -84,16 +84,16 @@ def test_scientific_mutable_buffers_receive_no_owned_value_memo():
 
 
 def test_unreadable_opaque_reference_only_disables_typed_memo(product_fixture):
-    with MemoryJournal() as journal:
+    with StateEvidenceStore.memory() as journal:
         value = product_fixture.edition(journal, 'edition').value.manifest
         foreign = ImmutableObjects(None, 'foreign').put('proof.value', ('opaque',))
         use = replace(value.basis.uses[0], proof_ref=foreign)
         value = replace(value, basis=replace(value.basis, uses=(use,)))
         tree = canonical_tree(value)
-        cached = reader(journal.objects)
+        cached = reader(journal._backend.objects)
         assert restore_tree(tree, dataclass_restorer=cached.restore_dataclass) == value
         assert not any(key[0] == 'metadata' and key[2].cls is type(value) for key in cached.entries)
-        root = payloads.prepare_payload((foreign,), journal.objects, max_value_bytes=100000)
+        root = payloads.prepare_payload((foreign,), journal._backend.objects, max_value_bytes=100000)
         cached.get(root)
         cached.remember_product_value(root, fingerprint((foreign,)), (foreign,))
         assert cached.missing(cached.product_value(root, fingerprint((foreign,))))
@@ -113,56 +113,56 @@ def test_validation_cache_is_bounded_and_cannot_cross_its_locked_cut():
 
 
 def test_value_memo_retains_every_logical_budget_and_active_accepted_row(product_fixture, monkeypatch):
-    with MemoryJournal() as journal:
+    with StateEvidenceStore.memory() as journal:
         edition = product_fixture.edition(journal, 'edition')
         reference = edition.value.candidate
-        objects = journal.objects
-        cached = ValidationReads(objects, current_cut=lambda: journal.knowledge_cut())
+        objects = journal._backend.objects
+        cached = ValidationReads(objects, current_cut=lambda: journal.evidence.knowledge_cut())
         reads = Counter()
         original = payloads.read_payload
         def counted(ref, *args, **options):
             reads[ref] += 1
             return original(ref, *args, **options)
         monkeypatch.setattr(payloads, 'read_payload', counted)
-        with journal._lock:
-            journal.objects = cached
+        with journal._backend._lock:
+            journal._backend.objects = cached
             try:
                 first, second = _ProductBudget(1024**2), _ProductBudget(1024**2)
-                a, _ = journal._product_value(reference, first)
-                b, _ = journal._product_value(reference, second)
+                a, _ = journal._backend._product_value(reference, first)
+                b, _ = journal._backend._product_value(reference, second)
                 assert a == b and first.used == second.used and first.scanned == second.scanned == 1
                 assert sum(reads.values()) == 1
-                journal._db.execute('UPDATE accepted_uses SET retired=1 WHERE accepted_id=?',
+                journal._backend._db.execute('UPDATE accepted_uses SET retired=1 WHERE accepted_id=?',
                     (reference.accepted_value_id,))
                 with pytest.raises(ValueError, match='evidence.accepted_use_missing'):
-                    journal._product_value(reference, _ProductBudget(1024**2))
+                    journal._backend._product_value(reference, _ProductBudget(1024**2))
             finally:
-                journal.objects = objects
+                journal._backend.objects = objects
 
 
 def test_integrity_uses_one_horizon_check_per_slot_instead_of_one_per_reference(product_fixture, monkeypatch):
-    with MemoryJournal() as journal:
+    with StateEvidenceStore.memory() as journal:
         for i in range(3):
             edition = product_fixture.edition(journal, 'edition.'+str(i))
-            journal.commit_product_transition(product_fixture.transition(journal, edition, 'publish.'+str(i),
+            journal.products.commit_product_transition(product_fixture.transition(journal, edition, 'publish.'+str(i),
                 operation='publish' if i == 0 else 'replace'))
         count = []
-        original = journal._product_horizon
+        original = journal._backend._product_horizon
         def counted():
             count.append(1)
             return original()
-        monkeypatch.setattr(journal, '_product_horizon', counted)
-        original_objects = journal.objects
+        monkeypatch.setattr(journal._backend, '_product_horizon', counted)
+        original_objects = journal._backend.objects
         journal.validate_integrity()
-        assert journal.objects is original_objects
+        assert journal._backend.objects is original_objects
         assert len(count) <= 2
 
 
 def test_exact_manifest_subtree_reuse_keeps_constructor_and_grammar_boundaries(product_fixture):
-    with MemoryJournal() as journal:
+    with StateEvidenceStore.memory() as journal:
         value = product_fixture.edition(journal, 'edition').value.manifest
         tree = canonical_tree(value)
-        cached = reader(journal.objects)
+        cached = reader(journal._backend.objects)
         first = restore_tree(tree, dataclass_restorer=cached.restore_dataclass)
         keys = [key for key in cached.entries if key[0] == 'metadata']
         assert keys
@@ -180,11 +180,11 @@ def test_exact_manifest_subtree_reuse_keeps_constructor_and_grammar_boundaries(p
 
 
 def test_manifest_memo_cannot_cross_its_validation_cut(product_fixture):
-    with MemoryJournal() as journal:
+    with StateEvidenceStore.memory() as journal:
         value = product_fixture.edition(journal, 'edition').value.manifest
         tree = canonical_tree(value)
         cut = [1]
-        cached = ValidationReads(journal.objects, current_cut=lambda: tuple(cut))
+        cached = ValidationReads(journal._backend.objects, current_cut=lambda: tuple(cut))
         restore_tree(tree, dataclass_restorer=cached.restore_dataclass)
         cut[0] = 2
         with pytest.raises(ValueError, match='evidence.ledger_corrupt'):
@@ -201,24 +201,24 @@ def test_private_copy_refuses_oversized_containers_before_touching_children():
 
 @pytest.mark.parametrize('node', ({'text': '\U0001f600'*1000}, {'integer': 1 << 100000}))
 def test_metadata_key_admission_bounds_unicode_and_large_int_before_serialization(product_fixture, monkeypatch, node):
-    with MemoryJournal() as journal:
+    with StateEvidenceStore.memory() as journal:
         value = product_fixture.edition(journal, 'edition').value.manifest
         def forbidden(*args, **options):
             raise AssertionError('An oversized memo key was serialized.')
         monkeypatch.setattr(validation_reads, 'json', SimpleNamespace(dumps=forbidden))
         from stratbox.shared.data.codecs.registry import standard_type_registry
         descriptor = standard_type_registry().by_class[type(value)]
-        cached = reader(journal.objects, max_bytes=8000)
+        cached = reader(journal._backend.objects, max_bytes=8000)
         assert cached.restore_dataclass(descriptor, node, lambda: value, registry_identity=(descriptor,)) is value
 
 
 def test_integrity_asserts_cut_after_the_last_read_and_restores_the_original_owner(monkeypatch):
-    with MemoryJournal() as journal:
-        original = journal.objects
+    with StateEvidenceStore.memory() as journal:
+        original = journal._backend.objects
         def late_change():
-            journal._generation += 1
+            journal._backend._generation += 1
             return {'would_have_passed': True}
-        monkeypatch.setattr(journal, '_validate_integrity', late_change)
+        monkeypatch.setattr(journal._backend, '_validate_integrity', late_change)
         with pytest.raises(ValueError, match='evidence.ledger_corrupt'):
             journal.validate_integrity()
-        assert journal.objects is original
+        assert journal._backend.objects is original

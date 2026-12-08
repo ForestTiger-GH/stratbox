@@ -64,8 +64,8 @@ def test_process_death_before_staged_managed_retention_leaves_no_member_and_recl
         assert pending.status=='unknown' and pending.kind=='storage.write'
         assert pending.intent.identity.sha256==window['identity']
         assert not profile.providers['filestore'].exists(pending.intent.location)
-        assert profile.journal.usage()['product_editions']==0
-        assert profile.journal._db.execute("SELECT 1 FROM accepted_uses WHERE producer IN "
+        assert profile.box.session.store.usage()['product_editions']==0
+        assert profile.box.session.store._backend._db.execute("SELECT 1 FROM accepted_uses WHERE producer IN "
             "('command.artifact.commit','command.product.bind','command.product.seal')").fetchone() is None
         cleaned=cleanup_abandoned_staging(tmp_path/'stages',max_entries=100)
         assert cleaned['removed']==1 and cleaned['busy']==0
@@ -75,13 +75,13 @@ def test_process_death_before_staged_managed_retention_leaves_no_member_and_recl
             assert not reconciled.output('assessment').complete
         assert effects.get(pending.effect_id).status=='unknown'
         assert not profile.providers['filestore'].exists(pending.intent.location)
-        profile.journal.validate_integrity()
+        profile.box.session.store.validate_integrity()
 
 
 def test_missing_required_member_has_exact_partial_candidate_and_failed_assessment_before_seal(tmp_path):
     with LocalProfile(tmp_path/'profile',artifact_root=tmp_path/'files') as profile:
         product=_multiple_product(profile.box)
-        before=profile.journal.usage()['product_editions']
+        before=profile.box.session.store.usage()['product_editions']
         with profile.box.invoke('command.release.assemble',inputs={
                 'requirements':product.requirements,'members':product.edition.manifest.members[:1]}) as assembled:
             assert assembled.outcome=='succeeded',assembled.diagnostics
@@ -102,11 +102,11 @@ def test_missing_required_member_has_exact_partial_candidate_and_failed_assessme
                 'candidate':profile.box.evidence.bind(candidate_ref),
                 'assessment':profile.box.evidence.bind(assessment_ref)}) as sealed:
             assert sealed.outcome=='failed' and 'edition' not in sealed.outputs
-        assert profile.journal.usage()['product_editions']==before
+        assert profile.box.session.store.usage()['product_editions']==before
         assert profile.box.products.current(product.scope.slot).generation==0
         assert not any(profile.providers['effect_state'].get(item['effect_id']).kind=='product.publication'
             for item in profile.providers['effect_state'].page())
-        profile.journal.validate_integrity()
+        profile.box.session.store.validate_integrity()
 
 
 @pytest.mark.parametrize('damage',('changed','missing'))
@@ -152,8 +152,8 @@ def test_published_damage_blocks_delivery_until_explicit_exact_repair_without_re
             'intent':_intent(profile,product,identity='after-exact-repair')},'delivery')
         assert confirmed.outcome=='confirmed'
         assert profile.box.products.current(product.scope.slot)==publication.current
-        assert profile.journal.usage()['product_editions']==profile.journal.usage()['product_transitions']==1
-        profile.journal.validate_integrity()
+        assert profile.box.session.store.usage()['product_editions']==profile.box.session.store.usage()['product_transitions']==1
+        profile.box.session.store.validate_integrity()
 
 
 def test_destination_change_after_managed_prepare_rejects_conditional_apply_without_overwrite(tmp_path):
@@ -179,7 +179,7 @@ def test_destination_change_after_managed_prepare_rejects_conditional_apply_with
         assert receipt.outcome=='rejected' and path.read_bytes()==expected
         assert profile.box.products.delivery(original.delivery_id).receipt==historical
         assert profile.box.products.current(first.scope.slot).current==corrected.reference
-        profile.journal.validate_integrity()
+        profile.box.session.store.validate_integrity()
 
 
 def test_projection_quota_rolls_back_its_cursor_while_pending_delivery_remains_canonical(tmp_path):
@@ -187,7 +187,7 @@ def test_projection_quota_rolls_back_its_cursor_while_pending_delivery_remains_c
         product=build_product(profile.box)
         _publish(profile.box,product)
         state=profile.providers['source_state']
-        SourceStateIndex(state).advance(profile.journal)
+        SourceStateIndex(state).advance(profile.box.session.store.journal, evidence=profile.box.session.store.evidence, reconcile_capacity=profile.box.session.store.capacity.reconcile_projection_capacity)
         intent=_intent(profile,product,identity='pending-through-projection-pressure')
         _call(profile.box,'command.delivery.prepare',{'intent':intent},'intent')
         _publish(profile.box,product,'withdraw-pending',operation='withdraw')
@@ -200,20 +200,20 @@ def test_projection_quota_rolls_back_its_cursor_while_pending_delivery_remains_c
         state.max_records=state.storage_usage()['hot_records']+1
         try:
             with pytest.raises(ValueError,match='capacity_exhausted'):
-                SourceStateIndex(state).advance(profile.journal)
+                SourceStateIndex(state).advance(profile.box.session.store.journal, evidence=profile.box.session.store.evidence, reconcile_capacity=profile.box.session.store.capacity.reconcile_projection_capacity)
             assert tuple(state._db.iterdump())==before
             assert state.checkpoint(profile.journal.stream_id)==checkpoint
             assert profile.journal.checkpoint().consumers['source-state']==acknowledged
             assert profile.box.products.delivery(intent.delivery_id)==pending
-            assert profile.journal._db.execute("SELECT 1 FROM roots WHERE owner_type='product.delivery.pending' "
+            assert profile.box.session.store._backend._db.execute("SELECT 1 FROM roots WHERE owner_type='product.delivery.pending' "
                 'AND owner_id=?',(intent.delivery_id,)).fetchone() is not None
             assert not profile.providers['filestore'].exists(intent.members[0].destination)
         finally:
             state.max_records=capacity
-        SourceStateIndex(state).advance(profile.journal)
+        SourceStateIndex(state).advance(profile.box.session.store.journal, evidence=profile.box.session.store.evidence, reconcile_capacity=profile.box.session.store.capacity.reconcile_projection_capacity)
         assert state.checkpoint(profile.journal.stream_id).applied_through==profile.journal.checkpoint().tail
         assert profile.box.products.delivery(intent.delivery_id)==pending
-        profile.journal.validate_integrity()
+        profile.box.session.store.validate_integrity()
 
 
 @pytest.mark.parametrize('forgery',('accepted-stream','physical-scope','proof-realm'))
@@ -221,7 +221,7 @@ def test_managed_member_rejects_foreign_stream_scope_or_proof_realm_without_auth
     with LocalProfile(tmp_path/'profile',artifact_root=tmp_path/'files') as profile:
         product=build_product(profile.box)
         effects=tuple(profile.providers['effect_state'].page())
-        editions=profile.journal.usage()['product_editions']
+        editions=profile.box.session.store.usage()['product_editions']
         if forgery=='accepted-stream':
             representation=replace(product.member.representation,stream_id='foreign-stream')
             artifact=replace(product.member.artifact,representation=representation)
@@ -240,11 +240,11 @@ def test_managed_member_rejects_foreign_stream_scope_or_proof_realm_without_auth
                 assert refused.outcome=='failed' and not refused.outputs
                 assert any(item.code=='product.retention_required' for item in refused.diagnostics)
         else:
-            proof=profile.journal.accepted_record(product.content)['record_ref']
+            proof=profile.box.session.evidence.accepted_record(product.content)['record_ref']
             with pytest.raises(ValueError,match='product.member_invalid'):
                 replace(product.member,proof_refs=(replace(proof,realm='foreign-realm'),))
         assert tuple(profile.providers['effect_state'].page())==effects
-        assert profile.journal.usage()['product_editions']==editions
+        assert profile.box.session.store.usage()['product_editions']==editions
         assert profile.box.products.current(product.scope.slot).generation==0
         assert profile.box.products.value(product.reference)==product.edition
-        profile.journal.validate_integrity()
+        profile.box.session.store.validate_integrity()

@@ -7,7 +7,7 @@ import pytest
 from stratbox.core.effects.evidence import admit_evidence
 from stratbox.core.effects.contracts import EffectReceipt
 from stratbox.core.notifications import MemoryNotificationState
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
 from stratbox.shared.data.datasets.models import SnapshotRef
@@ -19,9 +19,9 @@ from stratbox.shared.identity import ByteIdentity
 @pytest.mark.parametrize('conflict', ('intent_id', 'kind', 'both_id_aliases', 'both_kind_aliases',
                                     'provider_scope', 'payload', 'route', 'status_aliases'))
 def test_conflicting_notification_evidence_never_retires_pending_or_resends(route, as_object, conflict):
-    state, journal = MemoryNotificationState(), MemoryJournal()
-    journal.append(kind='fixture.observed', run_id='source', data={'value': 'observed'})
-    intent, = state.prepare(journal.read(), route='channel')
+    state, journal = MemoryNotificationState(), StateEvidenceStore.memory()
+    journal.journal.append(kind='fixture.observed', run_id='source', data={'value': 'observed'})
+    intent, = state.prepare(journal.journal.read(), route='channel')
     value = {'status': 'confirmed'}
     if conflict == 'both_id_aliases':
         value.update(effect_id=intent['id'], intent_id='foreign')

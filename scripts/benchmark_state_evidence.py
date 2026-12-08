@@ -152,7 +152,8 @@ def _percentile(values, quantile):
 
 class Measurements:
     """Count actual API calls; instrumentation is the same in each variant."""
-    def __init__(self):
+    def __init__(self, record_bytes=None):
+        self.record_bytes = record_bytes
         self.phase = 'setup'
         self.counts = defaultdict(Counter)
         self.times = defaultdict(lambda: defaultdict(float))
@@ -178,10 +179,16 @@ class Measurements:
                     setattr(module, name, measured)
 
     def __enter__(self):
+        from importlib import import_module
+        from importlib.util import find_spec
         from stratbox.shared.data.codecs.identity import fingerprint
-        from stratbox.core.observability.journal.stream import _record_bytes
+        record_bytes = self.record_bytes
+        if record_bytes is None:
+            current = 'stratbox.core.storage.evidence.fact_stream'
+            historical = 'stratbox.core.observability.journal.stream'
+            record_bytes = import_module(current if find_spec(current) else historical)._record_bytes
         self._wrap_aliases(fingerprint, 'semantic_fingerprint_calls')
-        self._wrap_aliases(_record_bytes, 'journal_record_encode_calls')
+        self._wrap_aliases(record_bytes, 'journal_record_encode_calls')
         try:
             from stratbox.core.storage.evidence.objects import encode
             self._wrap_aliases(encode, 'immutable_object_encode_calls')
@@ -354,7 +361,6 @@ def run_sample(repository, case, variant, *, allocations=True):
     from stratbox.actions.model import CommandDefinition, MethodRef, PortContract, ReuseContract
     from stratbox.core.execution.contracts import ExecutionSettings
     from stratbox.core.observability.projections import SourceStateIndex
-    from stratbox.core.observability.journal.stream import _record_bytes
     from stratbox.core.storage.source_state import SQLiteSourceState
     from stratbox.shared.data.datasets.models import SourceDataset
     from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
@@ -362,11 +368,22 @@ def run_sample(repository, case, variant, *, allocations=True):
     from stratbox.shared.build import implementation_identity
     from stratbox.shared.data.codecs.identity import fingerprint
     from stratbox.sdk import StrategyBox
-    modern = hasattr(__import__('stratbox.core.observability.journal', fromlist=['SQLiteJournal']), 'SQLiteJournal')
-    if modern:
-        from stratbox.core.observability.journal import SQLiteJournal as Journal
+    split_store = (repository / 'src/stratbox/core/storage/evidence/store.py').is_file()
+    if split_store:
+        from stratbox.core.storage.evidence.fact_stream import _record_bytes
+        from stratbox.core.storage.evidence.store import StateEvidenceStore
+        from stratbox.core.runtime.source_projection import advance_source_state
+        open_owner = StateEvidenceStore.open
+        modern = True
     else:
-        from stratbox.core.observability.journal import FileJournal as Journal
+        from importlib import import_module
+        historical_journal = import_module('stratbox.core.observability.journal')
+        historical_stream = import_module('stratbox.core.observability.journal.stream')
+        _record_bytes = historical_stream._record_bytes
+        open_owner = getattr(historical_journal, 'SQLiteJournal', None)
+        modern = open_owner is not None
+        if not modern:
+            open_owner = historical_journal.FileJournal
     _PORTS = tuple('value' + str(index) for index in range(case.ports))
     if case.carrier == 'ndarray':
         import numpy as np
@@ -397,13 +414,13 @@ def run_sample(repository, case, variant, *, allocations=True):
         'executable_tree_sha256': _tree_identity(repository), 'implementation_identity': implementation_identity(),
         'python': platform.python_version(), 'sqlite': sqlite3.sqlite_version, 'platform': platform.platform(),
         'configuration': {'journal': journal_kwargs, 'source_state': source_kwargs, 'execution': settings_kwargs,
-            'original_journal_defaults': _defaults(Journal), 'original_source_defaults': _defaults(SQLiteSourceState)},
+            'original_source_defaults': _defaults(SQLiteSourceState)},
         'allocation_tracking': allocations, 'phase_ms': {}, 'outcome': 'not_started'}
     io_before, cpu_before = _proc_io(), resource.getrusage(resource.RUSAGE_SELF)
     if allocations:
         tracemalloc.start(1)
     overall = perf_counter()
-    with Measurements() as measurements, tempfile.TemporaryDirectory(prefix='stratbox-state-benchmark-') as directory:
+    with Measurements(_record_bytes) as measurements, tempfile.TemporaryDirectory(prefix='stratbox-state-benchmark-') as directory:
         root = Path(directory)
         started = perf_counter()
         measurements.phase = 'fixture'
@@ -444,18 +461,26 @@ def run_sample(repository, case, variant, *, allocations=True):
         report['phase_ms']['fixture'] = (perf_counter() - started) * 1000
         measurements.phase = 'setup'
         with ExitStack() as cleanup:
-            journal = cleanup.enter_context(Journal(root / 'journal', **journal_kwargs))
+            owner = cleanup.enter_context(open_owner(root / 'journal', **journal_kwargs))
+            if split_store:
+                journal, evidence, backend = owner.journal, owner.evidence, owner._backend
+                composition = {'store': owner}
+            else:
+                journal = evidence = backend = owner
+                composition = {'journal': journal}
+            report['configuration']['original_journal_defaults'] = _defaults(type(backend))
             state = cleanup.enter_context(SQLiteSourceState(root / 'source-state.sqlite', **source_kwargs))
-            measurements.wrap_method(journal, 'append', 'journal_append_calls')
+            measurements.wrap_method(backend, 'append', 'journal_append_calls')
             if modern:
-                measurements.wrap_method(journal, 'commit_acceptance', 'canonical_commit_calls')
-            report['storage_before'] = _storage(root, journal, state)
+                measurements.wrap_method(backend, 'commit_acceptance', 'canonical_commit_calls')
+                measurements.wrap_method(backend.objects, 'get', 'immutable_object_get_calls')
+            report['storage_before'] = _storage(root, backend, state)
             refs = []
             try:
                 measurements.phase = 'invocation'
                 started = invocation_started = perf_counter()
-                with StrategyBox(snapshot=snapshot, journal=journal, settings=settings,
-                        providers={'source_state': state}, build_identity='state-evidence-identical-fixture') as box:
+                with StrategyBox(snapshot=snapshot, settings=settings, providers={'source_state': state},
+                        build_identity='state-evidence-identical-fixture', **composition) as box:
                     invocation_inputs = ({'observations': case.observations}
                         if case.generated_output else {'value': dataset})
                     if case.carrier == 'ndarray':
@@ -480,7 +505,11 @@ def run_sample(repository, case, variant, *, allocations=True):
                         report['phase_ms']['scientific_verification'] = (perf_counter() - started) * 1000
                 measurements.phase = 'projection'
                 started = perf_counter()
-                checkpoint = SourceStateIndex(state).advance(journal, max_pages=1000, page_limit=128)
+                if split_store:
+                    checkpoint = advance_source_state(state, journal, evidence,
+                        owner.capacity.reconcile_projection_capacity, max_pages=1000, page_limit=128)
+                else:
+                    checkpoint = SourceStateIndex(state).advance(journal, max_pages=1000, page_limit=128)
                 report['phase_ms']['projection'] = (perf_counter() - started) * 1000
                 assert checkpoint.applied_through == journal.checkpoint().tail
                 measurements.phase = 'query'
@@ -492,19 +521,19 @@ def run_sample(repository, case, variant, *, allocations=True):
                 if modern:
                     proof_refs, payload_roots = defaultdict(list), set()
                     for ref in refs:
-                        accepted = journal.accepted_record(ref, max_bytes=64 * _MiB)
+                        accepted = evidence.accepted_record(ref, max_bytes=64 * _MiB)
                         assert accepted['source_uses'] == uses
-                        compact = journal.read_object(accepted['record_ref'], max_bytes=64 * _MiB)
+                        compact = evidence.read_object(accepted['record_ref'], max_bytes=64 * _MiB)
                         for name, proof in compact.get('proof_refs', {}).items():
                             proof_refs[name].append(proof)
                         payload_roots.add(accepted['value_payload_ref'])
-                    restored = journal.value(refs[0], max_bytes=512 * _MiB)
+                    restored = evidence.value(refs[0], max_bytes=512 * _MiB)
                     assert value_identity(restored) == expected_identity
                     assert _scientific_digest(scientific_rows(restored)) == report['scientific_input']
                     if case.carrier == 'ndarray':
                         small_read_bytes = min(8 * _MiB, case.observations)
                         try:
-                            journal.value(refs[0], max_bytes=small_read_bytes)
+                            evidence.value(refs[0], max_bytes=small_read_bytes)
                         except ValueError as error:
                             assert getattr(error, 'code', None) == 'evidence.object_limit'
                             report['canonical_read'] = {'max_bytes': 512 * _MiB,
@@ -519,8 +548,9 @@ def run_sample(repository, case, variant, *, allocations=True):
                     if case.ports > 1:
                         assert len(payload_roots) == 1
                         assert report['proof_sharing']['source_uses']['unique_objects'] == 1
-                    journal.validate_integrity()
-                    state.validate_against(journal, max_bytes=512 * _MiB)
+                    owner.validate_integrity()
+                    validation = {'evidence': evidence} if split_store else {}
+                    state.validate_against(journal, max_bytes=512 * _MiB, **validation)
                 report['phase_ms']['proof_and_value_read'] = (perf_counter() - started) * 1000
                 report['outcome'] = 'passed'
             except Exception as error:
@@ -531,7 +561,7 @@ def run_sample(repository, case, variant, *, allocations=True):
                     'message': str(error)[:4000], 'context': _jsonable(getattr(error, 'context', {})),
                     'traceback': traceback.format_exc(limit=6)}
             measurements.phase = 'measurement'
-            report['storage_after'] = _storage(root, journal, state)
+            report['storage_after'] = _storage(root, backend, state)
             checkpoint = state.checkpoint(journal.stream_id)
             report['source_applied_through'] = checkpoint.applied_through if checkpoint else None
             report['journal_checkpoint'] = _jsonable(journal.checkpoint())

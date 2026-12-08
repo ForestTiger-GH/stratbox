@@ -17,7 +17,7 @@ import re
 
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.effects.state import FileEffectState
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.sdk import StrategyBox
@@ -178,9 +178,9 @@ def main():
     args = parser.parse_args()
     root = args.workspace.resolve()
     store = LocalFileStore(str(root / 'materials'))
-    with SQLiteJournal(root / 'journal') as journal, SQLiteSourceState(root / 'source-state.sqlite') as state:
+    with StateEvidenceStore.open(root / 'journal') as evidence_store, SQLiteSourceState(root / 'source-state.sqlite') as state:
         effects = FileEffectState(root / 'effects')
-        with StrategyBox(journal=journal, providers={
+        with StrategyBox(store=evidence_store, providers={
             'filestore': store, 'effect_state': effects, 'source_state': state}) as box:
             result = collect_once(box, args.source, store=store, output=args.output,
                 replace_existing=args.replace, index_pages=args.index_pages,

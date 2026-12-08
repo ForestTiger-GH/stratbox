@@ -26,7 +26,7 @@ def _qualify(profile, reference):
 
 
 def _seal_count(profile):
-    return profile.journal._db.execute(
+    return profile.box.session.store._backend._db.execute(
         "SELECT count(*) FROM accepted_uses WHERE producer='command.product.seal'").fetchone()[0]
 
 
@@ -40,15 +40,15 @@ def test_retired_candidate_cannot_be_substituted_by_an_equal_retained_occurrence
         assert replacement != retired and replacement.value_identity == retired.value_identity
         assert equal == original
         profile.box.state.advance(max_pages=100)
-        assert profile.journal.retire_accepted((retired, retired_assessment)) == 2
-        before = profile.journal.usage()['product_editions'], _seal_count(profile)
+        assert profile.box.session.store.retire_accepted((retired, retired_assessment)) == 2
+        before = profile.box.session.store.usage()['product_editions'], _seal_count(profile)
         effects = tuple(profile.providers['effect_state'].page())
         with profile.box.invoke('command.product.seal', inputs={
                 'candidate': profile.box.evidence.bind(retired),
                 'assessment': profile.box.evidence.bind(retired_assessment)}) as refused:
             assert refused.outcome == 'failed' and not refused.outputs, refused.diagnostics
             assert any(item.code == 'evidence.accepted_use_missing' for item in refused.diagnostics), refused.diagnostics
-        assert (profile.journal.usage()['product_editions'], _seal_count(profile)) == before
+        assert (profile.box.session.store.usage()['product_editions'], _seal_count(profile)) == before
         assert tuple(profile.providers['effect_state'].page()) == effects
         assert profile.box.products.current(product.scope.slot).generation == 0
         assert profile.box.evidence.value(replacement) == original
@@ -58,8 +58,8 @@ def test_retired_candidate_cannot_be_substituted_by_an_equal_retained_occurrence
             assert admitted.outcome == 'succeeded', admitted.diagnostics
             assert admitted.output('edition').candidate == replacement
             assert admitted.output('edition').assessment == replacement_assessment
-        assert profile.journal.usage()['product_editions'] == before[0] + 1
-        profile.journal.validate_integrity()
+        assert profile.box.session.store.usage()['product_editions'] == before[0] + 1
+        profile.box.session.store.validate_integrity()
 
 
 @pytest.mark.parametrize('binding', ('live-input', 'canonical-input'))
@@ -89,7 +89,7 @@ def test_session_only_candidate_cannot_borrow_equal_retained_payload_when_sealin
             record = profile.box.evidence.accepted(reference)
             assert record['payload_status'] == 'session_only' and record.get('value_payload_ref') is None
             assert profile.box.evidence.value(retained) == value
-            before = profile.journal.usage()['product_editions'], _seal_count(profile)
+            before = profile.box.session.store.usage()['product_editions'], _seal_count(profile)
             with profile.box.invoke('command.product.qualify', inputs={'candidate': value}) as refused:
                 assert refused.outcome == 'failed' and not refused.outputs, refused.diagnostics
                 assert any(item.code == 'product.retention_required' for item in refused.diagnostics), refused.diagnostics
@@ -99,10 +99,10 @@ def test_session_only_candidate_cannot_borrow_equal_retained_payload_when_sealin
                 assert refused.outcome == 'failed' and not refused.outputs, refused.diagnostics
                 expected = 'product.retention_required' if binding == 'live-input' else 'evidence.payload_unavailable'
                 assert any(item.code == expected for item in refused.diagnostics), refused.diagnostics
-            assert (profile.journal.usage()['product_editions'], _seal_count(profile)) == before
+            assert (profile.box.session.store.usage()['product_editions'], _seal_count(profile)) == before
             assert profile.box.products.current(product.scope.slot).generation == 0
-            assert profile.journal.usage()['product_transitions'] == 0
-            profile.journal.validate_integrity()
+            assert profile.box.session.store.usage()['product_transitions'] == 0
+            profile.box.session.store.validate_integrity()
 
 
 def test_seal_commit_lost_acknowledgement_resolves_one_exact_edition_without_handler_reexecution(tmp_path, monkeypatch):
@@ -112,13 +112,13 @@ def test_seal_commit_lost_acknowledgement_resolves_one_exact_edition_without_han
         product = build_product(profile.box)
         candidate, _ = _assemble(profile, product)
         assessment, _ = _qualify(profile, candidate)
-        before = profile.journal.usage()
+        before = profile.box.session.store.usage()
         handled, committed = [], []
         seal = qualification.product_seal
         def count_seal(*args, **kwargs):
             handled.append(True)
             return seal(*args, **kwargs)
-        commit = profile.journal.commit_acceptance
+        commit = profile.box.session.store._backend.commit_acceptance
         def lose_committed_seal_reply(**options):
             fact = commit(**options)
             if options.get('command_id') == 'command.product.seal':
@@ -126,7 +126,7 @@ def test_seal_commit_lost_acknowledgement_resolves_one_exact_edition_without_han
                 raise OSError('Injected response loss after the actual product seal acceptance transaction.')
             return fact
         monkeypatch.setattr(qualification, 'product_seal', count_seal)
-        monkeypatch.setattr(profile.journal, 'commit_acceptance', lose_committed_seal_reply)
+        monkeypatch.setattr(profile.box.session.store._backend, 'commit_acceptance', lose_committed_seal_reply)
         with profile.box.invoke('command.product.seal', inputs={
                 'candidate': profile.box.evidence.bind(candidate),
                 'assessment': profile.box.evidence.bind(assessment)}) as result:
@@ -137,29 +137,29 @@ def test_seal_commit_lost_acknowledgement_resolves_one_exact_edition_without_han
             assert facts == (committed[0].fact,)
         assert handled == [True] and len(committed) == 1
         fact = committed[0].fact
-        member, = profile.journal.acceptance_records(fact)
+        member, = profile.box.session.evidence.acceptance_records(fact)
         assert member['accepted_use_ref'] == reference
         assert edition.candidate == candidate and edition.assessment == assessment
-        assert profile.journal.product_edition(reference) == edition
-        assert profile.journal.product_edition_record(reference).sequence == fact.sequence
-        assert profile.journal.usage()['product_editions'] == before['product_editions'] + 1
-        assert profile.journal._db.execute(
+        assert profile.box.session.store.products.product_edition(reference) == edition
+        assert profile.box.session.store.products.product_edition_record(reference).sequence == fact.sequence
+        assert profile.box.session.store.usage()['product_editions'] == before['product_editions'] + 1
+        assert profile.box.session.store._backend._db.execute(
             "SELECT count(*) FROM roots WHERE owner_type='product.header' AND owner_id=?",
             (reference.accepted_value_id,)).fetchone() == (1,)
-        assert not profile.journal._prepared
-        monkeypatch.setattr(profile.journal, 'commit_acceptance', commit)
-        exact = tuple(profile.journal._db.iterdump())
+        assert not profile.box.session.store._backend._prepared
+        monkeypatch.setattr(profile.box.session.store._backend, 'commit_acceptance', commit)
+        exact = tuple(profile.box.session.store._backend._db.iterdump())
         replay = {name: value for name, value in committed[0].options.items() if name != 'reservation_id'}
-        assert profile.journal.commit_acceptance(**replay) == fact
-        assert profile.journal.resolve_commit(committed[0].options['commit_id']) == fact
-        assert tuple(profile.journal._db.iterdump()) == exact
+        assert profile.box.session.store._backend.commit_acceptance(**replay) == fact
+        assert profile.box.session.store.acceptance.resolve_commit(committed[0].options['commit_id']) == fact
+        assert tuple(profile.box.session.store._backend._db.iterdump()) == exact
         assert profile.box.products.current(product.scope.slot).generation == 0
-        assert profile.journal.usage()['product_transitions'] == 0
-        profile.journal.validate_integrity()
+        assert profile.box.session.store.usage()['product_transitions'] == 0
+        profile.box.session.store.validate_integrity()
     with LocalProfile(directory, artifact_root=files) as reopened:
-        assert reopened.journal.product_edition(reference) == edition
-        assert reopened.journal.product_edition_record(reference).sequence == fact.sequence
-        assert reopened.journal.resolve_commit(committed[0].options['commit_id']) == fact
-        assert reopened.journal.usage()['product_editions'] == before['product_editions'] + 1
+        assert reopened.box.session.store.products.product_edition(reference) == edition
+        assert reopened.box.session.store.products.product_edition_record(reference).sequence == fact.sequence
+        assert reopened.box.session.store.acceptance.resolve_commit(committed[0].options['commit_id']) == fact
+        assert reopened.box.session.store.usage()['product_editions'] == before['product_editions'] + 1
         assert reopened.box.products.current(product.scope.slot).generation == 0
-        reopened.journal.validate_integrity()
+        reopened.box.session.store.validate_integrity()

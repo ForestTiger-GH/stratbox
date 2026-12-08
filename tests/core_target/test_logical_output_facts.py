@@ -5,7 +5,7 @@ import pytest
 
 from stratbox.actions.catalog import ActionCatalog, DomainCatalog, standard_action_catalog
 from stratbox.actions.model import OperationDefinition,GraphBody,Call,InputRef,OutputRef,PortContract
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.acquisition import RequestSpec
@@ -21,7 +21,7 @@ def test_compiled_command_emits_one_output_fact_including_completed_reuse():
             accepted=[fact for fact in box.session.journal.read(run_id=result.run_id)
                 if fact.kind=='acceptance.committed' and fact.scope_id=='root'
                 and any(record['output_name']=='representation'
-                    for record in box.session.journal.acceptance_records(fact))]
+                    for record in box.session.evidence.acceptance_records(fact))]
             assert len(accepted)==1
             assert accepted[0].command_id=='command.value.encode'
 
@@ -42,7 +42,7 @@ def test_nested_composite_outputs_keep_their_own_single_fact():
             accepted=[fact for fact in box.session.journal.read(run_id=result.run_id)
                 if fact.kind=='acceptance.committed'
                 and any(record['output_name']=='representation'
-                    for record in box.session.journal.acceptance_records(fact))]
+                    for record in box.session.evidence.acceptance_records(fact))]
             counts=Counter(fact.scope_id for fact in accepted)
             assert counts=={'root/inner/encode':1,'root/inner':1,'root':1}
 
@@ -71,12 +71,12 @@ def test_outer_scope_commit_preserves_child_groups_and_their_exact_authority(mon
             return Material(b'fixed response', source_id=request.source_id)
 
     request = RequestSpec('https://fixture.example/data', source_id='fixture', max_bytes=100)
-    with MemoryJournal() as journal:
-        commit, resolve = journal.commit_acceptance, journal.resolve_commit
+    with StateEvidenceStore.memory() as journal:
+        commit, resolve = journal._backend.commit_acceptance, journal._backend.resolve_commit
         outer_candidates, committed, child_groups = [], [], []
 
         def acceptance_groups(run_id):
-            return tuple(fact for fact in journal.read(run_id=run_id) if fact.kind == 'acceptance.committed')
+            return tuple(fact for fact in journal.journal.read(run_id=run_id) if fact.kind == 'acceptance.committed')
 
         def interrupt_outer_commit(**candidate):
             if candidate['scope_id'] != 'root' or candidate['command_id'] is not None:
@@ -92,10 +92,10 @@ def test_outer_scope_commit_preserves_child_groups_and_their_exact_authority(mon
                 raise OSError('simulated outer scope resolution failure')
             return resolve(commit_id, **expected)
 
-        monkeypatch.setattr(journal, 'commit_acceptance', interrupt_outer_commit)
-        monkeypatch.setattr(journal, 'resolve_commit', resolve_outer_commit)
+        monkeypatch.setattr(journal._backend, 'commit_acceptance', interrupt_outer_commit)
+        monkeypatch.setattr(journal._backend, 'resolve_commit', resolve_outer_commit)
         actions = ActionCatalog({action.id: action for action in (fetch, inner, outer)})
-        with StrategyBox(catalog=actions, domains=DomainCatalog({}), journal=journal,
+        with StrategyBox(catalog=actions, domains=DomainCatalog({}), store=journal,
                 providers={'http': FixedHTTP()}, build_identity='output-facts-fixture') as box:
             with box.invoke(outer.id, inputs={'request': request}) as result:
                 assert result.outcome == outcome, result.diagnostic_codes
@@ -106,14 +106,14 @@ def test_outer_scope_commit_preserves_child_groups_and_their_exact_authority(mon
                 assert acceptance_groups(result.run_id) == (*child_groups, *committed)
                 assert [fact.scope_id for fact in child_groups] == ['root/inner/fetch', 'root/inner']
                 producer, forwarded = child_groups
-                accepted, = (record for record in journal.acceptance_records(producer)
+                accepted, = (record for record in journal.evidence.acceptance_records(producer)
                     if record['output_name'] == 'evidence')
-                inner_member, = journal.acceptance_records(forwarded)
+                inner_member, = journal.evidence.acceptance_records(forwarded)
                 reference = accepted['accepted_use_ref']
                 assert accepted['producer_authority'] == 'acquisition'
                 assert inner_member['forwarded'] and inner_member['accepted_use_ref'] == reference
-                assert journal.accepted_fact(reference) == producer
-                assert journal.authority(AuthorityQuery('acquisition', reference.value_identity, reference)).authorized
+                assert journal.evidence.accepted_fact(reference) == producer
+                assert journal.evidence.authority(AuthorityQuery('acquisition', reference.value_identity, reference)).authorized
 
                 expected = {key: value for key, value in candidate.items()
                     if key not in {'commit_id', 'reservation_id'}}
@@ -122,7 +122,7 @@ def test_outer_scope_commit_preserves_child_groups_and_their_exact_authority(mon
                     assert group is None
                 else:
                     assert committed == [group]
-                    outer_member, = journal.acceptance_records(group)
+                    outer_member, = journal.evidence.acceptance_records(group)
                     assert outer_member['forwarded']
                     assert outer_member['accepted_use_ref'] == reference
                     assert outer_member['structural_binding']['accepted_uses'] == (
@@ -150,8 +150,8 @@ def test_dependency_guard_requires_confirmed_structural_group(monkeypatch, reply
             Call('decode', decode.id, {'representation': OutputRef('inner', 'representation')})),
             {'value': OutputRef('decode', 'value')}))
     actions = ActionCatalog({action.id: action for action in (encode, decode, inner, outer)})
-    with MemoryJournal() as journal:
-        commit = journal.commit_acceptance
+    with StateEvidenceStore.memory() as journal:
+        commit = journal._backend.commit_acceptance
         guarded_writes = []
 
         def interrupt_guarded_commit(**candidate):
@@ -162,13 +162,13 @@ def test_dependency_guard_requires_confirmed_structural_group(monkeypatch, reply
                 commit(**candidate)
             raise OSError('simulated guarded scope write failure')
 
-        monkeypatch.setattr(journal, 'commit_acceptance', interrupt_guarded_commit)
-        with StrategyBox(catalog=actions, domains=DomainCatalog({}), journal=journal,
+        monkeypatch.setattr(journal._backend, 'commit_acceptance', interrupt_guarded_commit)
+        with StrategyBox(catalog=actions, domains=DomainCatalog({}), store=journal,
                 build_identity='output-facts-fixture') as box:
             handle = box.submit(outer.id, inputs={'value': 7})
             with handle.result(5) as result:
                 assert len(guarded_writes) == 1
-                facts = journal.read(run_id=result.run_id)
+                facts = journal.journal.read(run_id=result.run_id)
                 groups = [fact.scope_id for fact in facts if fact.kind == 'acceptance.committed']
                 assert handle.snapshot()['tasks']['root/inner/encode'] == 'succeeded'
                 if reply_recoverable:

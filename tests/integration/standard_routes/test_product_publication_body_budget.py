@@ -45,9 +45,9 @@ def large_product(box):
 def test_large_admitted_edition_publishes_with_finite_internal_and_public_read_budgets(
         tmp_path, monkeypatch):
     with LocalProfile(tmp_path/'profile', artifact_root=tmp_path/'files') as local:
-        box, journal = local.box, local.journal
+        box, journal = local.box, local.box.session.store
         requirements, member, edition, reference = large_product(box)
-        logical_bytes = journal.value_size(reference, max_bytes=64*MIB)
+        logical_bytes = journal.evidence.value_size(reference, max_bytes=64*MIB)
         assert 4*MIB < logical_bytes < requirements.limits.max_bytes
         empty = box.products.current(requirements.slot)
         intent = ProductPublicationIntent('large-body', 'publish', requirements.slot, empty,
@@ -66,14 +66,14 @@ def test_large_admitted_edition_publishes_with_finite_internal_and_public_read_b
         # A stricter actual canonical owner limit still refuses publication;
         # no handler allowance can turn an unverified candidate into a commit.
         with monkeypatch.context() as limited:
-            limited.setattr(journal, 'max_value_bytes', 4*MIB)
+            limited.setattr(journal._backend, 'max_value_bytes', 4*MIB)
             with box.invoke('command.release.publish', inputs={'intent': intent}) as refused:
                 assert refused.outcome == 'failed' and not refused.outputs, refused.diagnostics
                 assert any(item.code in {'evidence.object_limit', 'evidence.page_limit'}
                     for item in refused.diagnostics), refused.diagnostics
         assert box.products.current(requirements.slot) == empty
         assert journal.usage()['product_transitions'] == 0
-        assert journal.resolve_product_transition(intent) is None
+        assert journal.products.resolve_product_transition(intent) is None
 
         # The real representation-availability check remains mandatory after
         # accepting a large edition and before creating a publication effect.

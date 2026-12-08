@@ -71,7 +71,7 @@ def _scope():
 
 
 @contextmanager
-def sdk(journal, state=None):
+def sdk(store, state=None):
     from stratbox.actions.catalog import ActionCatalog, DomainCatalog
     from stratbox.actions.model import CommandDefinition, MethodRef, PortContract, ReuseContract
     from stratbox.actions.model.binding import LogicalOutputPolicy
@@ -88,34 +88,34 @@ def sdk(journal, state=None):
         data_stages={'dataset':'observations'},
         reuse=ReuseContract(shareable=False,completed=False))
     with StrategyBox(catalog=ActionCatalog({definition.id:definition}),domains=DomainCatalog({}),
-            journal=journal,providers={'source_state':state},
+            store=store,providers={'source_state':state},
             build_identity=BUILD,settings=ExecutionSettings(
                 run_limits={'seconds':600},max_accepted_values=20000)) as box:
         yield box
 
 
-def seed(box, journal, *, edition='v1', count=1, label='seed'):
+def seed(box, store, *, edition='v1', count=1, label='seed'):
     with box.invoke('command.fixture.lifecycle_validate',inputs={
             'references':count,'edition':edition,'label':label}) as result:
         assert result.outcome=='succeeded',result.diagnostic_codes
         dataset=result.output('dataset')
         assert dataset.rows[0]['value']==count*(count-1)//2 and dataset.semantics['synthetic']
         ref=result.accepted_use('dataset')
-        record=journal.accepted_record(ref)
+        record=store.evidence.accepted_record(ref)
         assert record['producer_authority']=='validation' and record['qualification_claims']
         assert all(claim.subject.accepted_use==ref for claim in record['qualification_claims'])
         assert len([use for use in record['basis_uses'] if use.kind=='reference'])==count
         return ref,record
 
 
-def observed_change(journal, old_record, evidence_ref, evidence_record, *, change_id='change'):
+def observed_change(store, old_record, evidence_ref, evidence_record, *, change_id='change'):
     from stratbox.shared.data.lifecycle import ChangeObservation
     before=next(use for use in old_record['basis_uses'] if use.kind=='reference')
     after=next(use for use in evidence_record['basis_uses'] if use.subject_key==before.subject_key)
     receipt=next(item for item in evidence_record['change_receipts'] if item[0]==after.subject_key)
     value=ChangeObservation(change_id,'reference_changed',before.subject_key,before.relevant_scope,
         before.exact_identity,after.exact_identity,evidence_ref,datetime.now(timezone.utc),receipt[2])
-    return journal.observe_change(value)
+    return store.lifecycle.observe_change(value)
 
 
 def synthetic_node_body(label, parents):
@@ -123,16 +123,16 @@ def synthetic_node_body(label, parents):
     return ('synthetic-canonical-node',label,tuple((ref.accepted_value_id,ref.value_identity) for ref in parents))
 
 
-def node_candidate(journal, label, parents=()):
+def node_candidate(store, label, parents=()):
     from stratbox.shared.data.codecs.identity import fingerprint
     from stratbox.shared.data.processing.basis import BasisKey, BasisUse, BasisManifest
-    cut=journal.knowledge_cut()
+    cut=store.evidence.knowledge_cut()
     body=synthetic_node_body(label,parents)
     uses=(BasisUse('method',BasisKey('method','fixture.synthetic_node_body'),
         fingerprint(('synthetic_node_body',BUILD)),'actual_fixture_computation',_scope()),
         *(BasisUse('data',BasisKey('data',ref.accepted_value_id),ref.value_identity,
             'exact_operand',_scope(),ref) for ref in parents))
-    payload=journal.prepare_value(body,lease_id='fixture:'+label)
+    payload=store.acceptance.prepare_value(body,lease_id='fixture:'+label)
     assert payload is not None
     record=dict(accepted_value_id=label,value_identity=fingerprint(body),output_name='value',
         producer_action_id='command.fixture.synthetic_canonical_writer',producer_authority='none',
@@ -142,44 +142,44 @@ def node_candidate(journal, label, parents=()):
     return record,body
 
 
-def commit_node(journal,label,parents=()):
+def commit_node(store,label,parents=()):
     from stratbox.shared.data.state_evidence import AcceptedUseRef
-    record,body=node_candidate(journal,label,parents)
+    record,body=node_candidate(store,label,parents)
     try:
-        fact=journal.commit_acceptance(commit_id='fixture:'+label,run_id='synthetic-structure',records=(record,))
+        fact=store.acceptance.commit_acceptance(commit_id='fixture:'+label,run_id='synthetic-structure',records=(record,))
     finally:
-        journal.release_prepared('fixture:'+label)
-    ref=AcceptedUseRef(journal.stream_id,label,record['value_identity'])
+        store.acceptance.release_prepared('fixture:'+label)
+    ref=AcceptedUseRef(store.journal.stream_id,label,record['value_identity'])
     assert fact.data['accepted_count']==1
-    assert journal.accepted_summary(ref)['producer_authority']=='none'
+    assert store.evidence.accepted_summary(ref)['producer_authority']=='none'
     return ref
 
 
-def metrics(journal):
-    from stratbox.core.storage.evidence.payloads import decoded_size
+def metrics(store):
+    db = store._backend._db
     names=('facts','acceptance_groups','accepted_uses','authority','edges','basis_uses',
         'change_observations','roots')
-    sql={name:journal._db.execute('SELECT count(*) FROM '+name).fetchone()[0] for name in names}
-    largest=journal._db.execute('SELECT coalesce(max(size),0) FROM facts').fetchone()[0]
-    return {'sql_rows':sql,'canonical':journal.usage(),'largest_fact_bytes':largest,
-        'ledger_pages':journal._db.execute('PRAGMA page_count').fetchone()[0],
-        'page_size':journal._db.execute('PRAGMA page_size').fetchone()[0]}
+    sql={name:db.execute('SELECT count(*) FROM '+name).fetchone()[0] for name in names}
+    largest=db.execute('SELECT coalesce(max(size),0) FROM facts').fetchone()[0]
+    return {'sql_rows':sql,'canonical':store.usage(),'largest_fact_bytes':largest,
+        'ledger_pages':db.execute('PRAGMA page_count').fetchone()[0],
+        'page_size':db.execute('PRAGMA page_size').fetchone()[0]}
 
 
-def memory_journal(**limits):
-    from stratbox.core.observability.journal import MemoryJournal
-    return MemoryJournal(capacity=100000,max_bytes=128*1024**2,max_objects=150000,
+def memory_store(**limits):
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
+    return StateEvidenceStore.memory(capacity=100000,max_bytes=128*1024**2,max_objects=150000,
         max_accepted_uses=20000,max_acceptance_groups=20000,max_edges=100000,
         max_objects_bytes=512*1024**2,**limits)
 
 
-def impact_pages(journal, change_id, *, page_nodes, expected, max_depth=1000):
+def impact_pages(store, change_id, *, page_nodes, expected, max_depth=1000):
     from stratbox.shared.data.lifecycle import ImpactRequest
-    request=ImpactRequest(change_id,journal.knowledge_cut(),max_nodes=page_nodes,max_edges=100000,
+    request=ImpactRequest(change_id,store.evidence.knowledge_cut(),max_nodes=page_nodes,max_edges=100000,
         max_depth=max_depth,max_bytes=64*1024**2)
     found,scans,bytes_used,pages=set(),0,0,[]
     for _ in range(1000):
-        started=perf_counter();page=journal.impact(request)
+        started=perf_counter();page=store.evidence.impact(request)
         refs={item.accepted_use for item in page.affected}
         assert not refs & found
         found.update(refs);scans+=page.scanned;bytes_used+=page.bytes_used
@@ -201,17 +201,17 @@ def impact_pages(journal, change_id, *, page_nodes, expected, max_depth=1000):
 
 def basis_case(size):
     from stratbox.shared.data.lifecycle import BasisQuery
-    with memory_journal() as journal,sdk(journal) as box:
-        started=perf_counter();first,a=seed(box,journal,count=size,label='fixed')
-        first_seconds=perf_counter()-started;before=metrics(journal)
-        started=perf_counter();second,b=seed(box,journal,count=size,label='fixed')
-        second_seconds=perf_counter()-started;after=metrics(journal)
+    with memory_store() as store,sdk(store) as box:
+        started=perf_counter();first,a=seed(box,store,count=size,label='fixed')
+        first_seconds=perf_counter()-started;before=metrics(store)
+        started=perf_counter();second,b=seed(box,store,count=size,label='fixed')
+        second_seconds=perf_counter()-started;after=metrics(store)
         assert first!=second and first.value_identity==second.value_identity
         assert a['qualification_claims'][0].proof_ref==b['qualification_claims'][0].proof_ref
         assert after['sql_rows']['basis_uses']==2*(size+2)
         cursor=None;items=[];scans=read_bytes=0
         while True:
-            page=journal.basis_uses(BasisQuery(accepted_use=second,limit=128,scan_limit=256,
+            page=store.evidence.basis_uses(BasisQuery(accepted_use=second,limit=128,scan_limit=256,
                 max_bytes=8*1024**2,cursor=cursor))
             items.extend(page.records);scans+=page.scanned;read_bytes+=page.bytes_used
             if page.complete:break
@@ -225,72 +225,72 @@ def basis_case(size):
 
 
 def graph_case(family,size):
-    with memory_journal() as journal,sdk(journal) as box:
-        root,old=seed(box,journal)
+    with memory_store() as store,sdk(store) as box:
+        root,old=seed(box,store)
         refs=[root];start=perf_counter()
         if family=='fanout':
-            refs.extend(commit_node(journal,'n'+str(i),(root,)) for i in range(size))
+            refs.extend(commit_node(store,'n'+str(i),(root,)) for i in range(size))
         elif family=='depth':
-            for i in range(size):refs.append(commit_node(journal,'n'+str(i),(refs[-1],)))
+            for i in range(size):refs.append(commit_node(store,'n'+str(i),(refs[-1],)))
         else:
-            left=commit_node(journal,'left',(root,));right=commit_node(journal,'right',(root,))
-            end=commit_node(journal,'end',(left,right));refs.extend((left,right,end))
+            left=commit_node(store,'left',(root,));right=commit_node(store,'right',(root,))
+            end=commit_node(store,'end',(left,right));refs.extend((left,right,end))
         setup_seconds=perf_counter()-start
-        evidence,new=seed(box,journal,edition='v2',label='change-proof')
-        event=observed_change(journal,old,evidence,new)
+        evidence,new=seed(box,store,edition='v2',label='change-proof')
+        event=observed_change(store,old,evidence,new)
         expected=set(refs)
-        full=impact_pages(journal,event.change.change_id,page_nodes=10000,expected=expected)
+        full=impact_pages(store,event.change.change_id,page_nodes=10000,expected=expected)
         if len(expected)<=10000:assert full['outcome']=='complete'
         else:assert full['outcome']=='bounded_refusal'
         continuation=None
         if size<=1000 or family=='diamond':
-            continuation=impact_pages(journal,event.change.change_id,page_nodes=32 if size<=100 else 128,
+            continuation=impact_pages(store,event.change.change_id,page_nodes=32 if size<=100 else 128,
                 expected=expected)
             assert continuation['outcome']=='complete'
         return {'family':family,'size':size,'setup_seconds':setup_seconds,'full':full,
-            'bounded_continuation':continuation,'metrics':metrics(journal)}
+            'bounded_continuation':continuation,'metrics':metrics(store)}
 
 
 def cycles_case(size):
-    from stratbox.core.observability.journal import SQLiteJournal
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
     from stratbox.shared.data.lifecycle import CurrentnessRequest
     from stratbox.core.storage.source_state import SQLiteSourceState, SourceStateRetention
     with tempfile.TemporaryDirectory(prefix='stratbox-lifecycle-cycles-') as temporary:
         path=Path(temporary)/'journal';old_ref=old_record=None;cycles=[];reopens=0
         for offset in range(0,size,20):
-            with (SQLiteJournal(path) as journal,
+            with (StateEvidenceStore.open(path) as store,
                     SQLiteSourceState(Path(temporary)/'source-state.sqlite') as state,
-                    sdk(journal,state=state) as box):
+                    sdk(store,state=state) as box):
                 reopens+=1
-                if 'source-state' not in journal.checkpoint().consumers:journal.register_consumer('source-state')
+                if 'source-state' not in store.journal.checkpoint().consumers:store.journal.register_consumer('source-state')
                 for ordinal in range(offset,min(offset+20,size)):
-                    ref,record=seed(box,journal,edition='v'+str(ordinal),label='cycle'+str(ordinal))
+                    ref,record=seed(box,store,edition='v'+str(ordinal),label='cycle'+str(ordinal))
                     if old_ref is not None:
-                        observed_change(journal,old_record,ref,record,change_id='change'+str(ordinal))
-                    decision=journal.currentness(CurrentnessRequest(ref,_scope(),journal.knowledge_cut(),datetime.now(timezone.utc)))
+                        observed_change(store,old_record,ref,record,change_id='change'+str(ordinal))
+                    decision=store.evidence.currentness(CurrentnessRequest(ref,_scope(),store.evidence.knowledge_cut(),datetime.now(timezone.utc)))
                     assert decision.status=='current'
                     box.state.advance(max_pages=32)
                     if old_ref is not None:
-                        commit_id=journal.accepted_fact(old_ref).data['commit_id']
+                        commit_id=store.evidence.accepted_fact(old_ref).data['commit_id']
                         with box.session.admission_pause(timeout=30):
-                            assert journal.retire_accepted((old_ref,))==1
+                            assert store.retire_accepted((old_ref,))==1
                             box.session.invalidate_accepted_uses((old_ref,))
                         box.state.advance(max_pages=32)
-                    tail=journal.knowledge_cut().sequence
-                    report=state.maintain(stream_id=journal.stream_id,policy=SourceStateRetention(tail,'discard',
+                    tail=store.evidence.knowledge_cut().sequence
+                    report=state.maintain(stream_id=store.journal.stream_id,policy=SourceStateRetention(tail,'discard',
                         protected_accepted_ids=(ref.accepted_value_id,),
                         retire_current_accepted_ids=() if old_ref is None else (old_ref.accepted_value_id,)))
                     assert not report.has_more
-                    journal.archive(tail);journal.prune(tail)
-                    if old_ref is not None:assert journal.retire_group(commit_id)
-                    again=journal.currentness(CurrentnessRequest(ref,_scope(),journal.knowledge_cut(),datetime.now(timezone.utc)))
+                    store.journal.archive(tail);store.journal.prune(tail)
+                    if old_ref is not None:assert store.retire_group(commit_id)
+                    again=store.evidence.currentness(CurrentnessRequest(ref,_scope(),store.evidence.knowledge_cut(),datetime.now(timezone.utc)))
                     assert again.status=='current'
                     cycles.append({'cycle':ordinal,'current_scanned':again.scanned,'current_proof_bytes':again.bytes_used,
-                        'hot_facts':journal.usage()['records'],'active_uses':journal.usage()['accepted_uses'],
+                        'hot_facts':store.usage()['records'],'active_uses':store.usage()['accepted_uses'],
                         'projection_hot_records':state.storage_usage()['hot_records']})
                     old_ref,old_record=ref,record
                 if offset+20>=size:
-                    journal.validate_integrity();final=metrics(journal)
+                    store.validate_integrity();final=metrics(store)
         assert all(item['hot_facts']==0 and item['active_uses']==1 for item in cycles)
         assert max(item['projection_hot_records'] for item in cycles)<=cycles[0]['projection_hot_records']+4, cycles
         return {'cycles':size,'cold_reopens':reopens,'observations':cycles,'metrics':final,
@@ -298,25 +298,25 @@ def cycles_case(size):
 
 
 def cold_case(size):
-    from stratbox.core.observability.journal import SQLiteJournal
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
     from stratbox.shared.data.lifecycle import BasisQuery
     from stratbox.shared.data.processing.basis import BasisKey
     with tempfile.TemporaryDirectory(prefix='stratbox-lifecycle-cold-') as temporary:
         path=Path(temporary)/'journal'
-        with SQLiteJournal(path,max_accepted_uses=20000,max_acceptance_groups=20000,
-                max_objects=150000) as journal,sdk(journal) as box:
-            root,record=seed(box,journal)
-            for index in range(size):commit_node(journal,'unrelated'+str(index))
-            before=metrics(journal)
+        with StateEvidenceStore.open(path,max_accepted_uses=20000,max_acceptance_groups=20000,
+                max_objects=150000) as store,sdk(store) as box:
+            root,record=seed(box,store)
+            for index in range(size):commit_node(store,'unrelated'+str(index))
+            before=metrics(store)
         opened=perf_counter()
-        with SQLiteJournal.checkpoint_view(path) as journal:
+        with StateEvidenceStore.checkpoint_view(path) as store:
             open_seconds=perf_counter()-opened;latencies=[];scans=[];proof_bytes=[]
             query=BasisQuery(BasisKey('reference','fixture.reference.0'),limit=2,scan_limit=2)
             for _ in range(20):
-                started=perf_counter();page=journal.basis_uses(query);latencies.append(perf_counter()-started)
+                started=perf_counter();page=store.evidence.basis_uses(query);latencies.append(perf_counter()-started)
                 assert page.complete and len(page.records)==1 and page.records[0].accepted_use==root
                 scans.append(page.scanned);proof_bytes.append(page.bytes_used)
-            explain=[tuple(row) for row in journal._db.execute('EXPLAIN QUERY PLAN SELECT * FROM basis_uses '
+            explain=[tuple(row) for row in store._backend._db.execute('EXPLAIN QUERY PLAN SELECT * FROM basis_uses '
                 'WHERE subject_kind=? AND subject_key=? ORDER BY sequence,accepted_id,ordinal LIMIT 3',
                 ('reference','fixture.reference.0'))]
             assert all(scan==1 for scan in scans)
@@ -328,11 +328,11 @@ def cold_case(size):
 
 
 def quota_recovery_case(size):
-    from stratbox.core.observability.journal import SQLiteJournal
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
     from stratbox.shared.data.state_evidence import AcceptedUseRef
     from stratbox.shared.data.lifecycle import CurrentnessRequest
     from stratbox.shared.errors import StratboxRuntimeError, StratboxValueError
-    with memory_journal(max_basis_uses=3) as limited,sdk(limited) as box:
+    with memory_store(max_basis_uses=3) as limited,sdk(limited) as box:
         root,record=seed(box,limited);before=metrics(limited)
         try:commit_node(limited,'refused',(root,))
         except StratboxRuntimeError as error:assert error.code=='evidence.capacity_exhausted';quota=error.code
@@ -342,7 +342,7 @@ def quota_recovery_case(size):
             assert before['sql_rows'][name]==after['sql_rows'][name]
     with tempfile.TemporaryDirectory(prefix='stratbox-lifecycle-recovery-') as temporary:
         path=Path(temporary)/'live';saved=Path(temporary)/'saved'
-        with SQLiteJournal(path) as live,sdk(live) as box:
+        with StateEvidenceStore.open(path) as live,sdk(live) as box:
             root,old=seed(box,live);refs=[root]
             for index in range(10):refs.append(commit_node(live,'chain'+str(index),(refs[-1],)))
             evidence,new=seed(box,live,edition='v2',label='change-proof')
@@ -350,36 +350,36 @@ def quota_recovery_case(size):
             record,body=node_candidate(live,'lost-ack',(refs[-1],))
             expected=dict(commit_id='fixture:lost-ack',run_id='synthetic-structure',records=(record,))
             def publish_without_ack():
-                live.commit_acceptance(**expected)
+                live.acceptance.commit_acceptance(**expected)
                 raise OSError('synthetic acknowledgement lost after canonical commitment')
             try:publish_without_ack()
             except OSError as error:
                 assert str(error)=='synthetic acknowledgement lost after canonical commitment'
             else:raise AssertionError('The lost acknowledgement fault was not injected.')
             lost_ack=True
-            resolved=live.resolve_commit(expected['commit_id'],records=expected['records'],run_id=expected['run_id'])
-            assert resolved is not None and live.commit_acceptance(**expected)==resolved
-            live.release_prepared('fixture:lost-ack')
-            lost=AcceptedUseRef(live.stream_id,'lost-ack',record['value_identity'])
-            assert live.value(lost)==body
+            resolved=live.acceptance.resolve_commit(expected['commit_id'],records=expected['records'],run_id=expected['run_id'])
+            assert resolved is not None and live.acceptance.commit_acceptance(**expected)==resolved
+            live.acceptance.release_prepared('fixture:lost-ack')
+            lost=AcceptedUseRef(live.journal.stream_id,'lost-ack',record['value_identity'])
+            assert live.evidence.value(lost)==body
             refs.append(lost)
             try:live.export_checkpoint(Path(temporary)/'refused',max_bytes=1)
             except StratboxValueError as error:assert error.code=='journal.checkpoint_size_limit'
             else:raise AssertionError('Recovery byte quota was bypassed.')
             assert not (Path(temporary)/'refused').exists()
-            checkpoint=live.export_checkpoint(saved);saved_tail=live.knowledge_cut().sequence
+            checkpoint=live.export_checkpoint(saved);saved_tail=live.evidence.knowledge_cut().sequence
             extra=commit_node(live,'suffix',(lost,));refs.append(extra)
-            with SQLiteJournal(saved) as recovered:
-                assert recovered.import_suffix(live,after=saved_tail)==live.knowledge_cut().sequence
-                assert recovered.value(lost)==body
-                state=recovered.currentness(CurrentnessRequest(root,_scope(),recovered.knowledge_cut(),datetime.now(timezone.utc)))
+            with StateEvidenceStore.open(saved) as recovered:
+                assert recovered.import_suffix(live,after=saved_tail)==live.evidence.knowledge_cut().sequence
+                assert recovered.evidence.value(lost)==body
+                state=recovered.evidence.currentness(CurrentnessRequest(root,_scope(),recovered.evidence.knowledge_cut(),datetime.now(timezone.utc)))
                 assert state.status=='stale'
                 impact=impact_pages(recovered,event.change.change_id,page_nodes=4,expected=set(refs))
                 assert impact['outcome']=='complete'
                 integrity=recovered.validate_integrity();result=metrics(recovered)
             return {'basis_quota_refusal':quota,'quota_atomicity':True,'lost_ack_resolved':lost_ack,
                 'same_commit_not_duplicated':True,'checkpoint_tail':checkpoint['checkpoint'].tail,
-                'suffix_tail':live.knowledge_cut().sequence,'restored_integrity':integrity,
+                'suffix_tail':live.evidence.knowledge_cut().sequence,'restored_integrity':integrity,
                 'recovered_impact':impact,'metrics':result}
 
 

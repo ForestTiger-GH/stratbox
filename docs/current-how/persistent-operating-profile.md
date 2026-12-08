@@ -1,7 +1,7 @@
 # Persistent operation, retention and verified recovery
 
-The built-in `LocalProfile` exposes one coordinator and one journal writer on one
-host. Its core `OperatingProfile` owns durable effect state, source-state
+The built-in `LocalProfile` exposes one coordinator and one canonical store writer
+on one host. Its core `OperatingProfile` owns durable effect state, source-state
 projection, notification outbox and immutable file/dataset providers. The host
 still chooses its finite requests, recurring cadence, scientific scope and
 maintenance policy. Opening the profile starts no polling workload.
@@ -32,7 +32,7 @@ remain independent of SDK imports and catalog presentation.
 | --- | --- |
 | Operating limits and state lifecycle | `core.runtime.profiles` |
 | Capacity admission and bounded maintenance | `core.runtime.maintenance` |
-| Canonical accepted uses, product editions/publication/delivery indexes, compact journal and immutable object roots | `core.observability.journal.SQLiteJournal` |
+| Canonical accepted uses, product editions/publication/delivery indexes, compact journal and immutable object roots | `core.storage.evidence.store.StateEvidenceStore` |
 | Normalized source, result, representation and current-state indexes | `core.storage.source_state` |
 | External mutation authority and durable receipts | `core.effects` |
 | Notification preparation, delivery and queue checkpoints | `core.notifications` |
@@ -64,6 +64,7 @@ limits = PersistentLimits(
 with LocalProfile("state", artifact_root="retained", limits=limits) as profile:
     box = profile.box
     sources = box.sources.list(domain_id="cbr", limit=20)
+    page = profile.journal.read_page(limit=100)
     usage = profile.usage()
 ```
 
@@ -79,16 +80,21 @@ The profile supplies the same dataset provider through `datasets`,
 transport, can be passed through `providers`. Owned state/provider roles cannot
 be replaced accidentally through that extension argument.
 
-`close()` drains the SDK and then closes owned state and journal handles. Result
-handles still have their ordinary explicit lifetime; consume or retain required
-outputs and call `result.close()`. The profile is a host convenience over the
-existing execution service and independently owned durable stores.
+`profile.journal` is the same history view as `box.session.journal`. Use
+`box.evidence` to read exact accepted values, proofs or full fact details.
+For explicit composition, pass `store=` to `StrategyBox` or `ExecutionService`
+and close the supplied store after the session drains.
+
+`close()` drains the SDK and then closes its canonical store and other state
+handles. Consume or retain the outputs you need and close each result when you
+finish using it.
 
 The profile uses storage epoch **4** and exports **`stratbox.recovery.v4`**
 packages. Its canonical ledger includes exact accepted product editions,
 logical slots and their publication transitions, plus product delivery intents
-and outcomes. A directory or SQLite owner from an earlier epoch is rejected
-before the runtime writes into it. Preserve the old directory with its evidence,
+and outcomes. Existing epoch-4 directories and v4 recovery packages open using
+their original on-disk format. A directory or SQLite owner from an earlier
+epoch is rejected before the runtime writes into it. Preserve the old directory with its evidence,
 receipts and unsettled obligations; open a fresh target profile for the current
 schema. Reusing a new path does not establish that an older uncertain action is
 safe to repeat.
@@ -279,7 +285,7 @@ Opening a profile completes any interrupted apply/ack handshake before allowing
 new work. A fresh standalone projection behind a pruned horizon instead reports
 `history_missing`; it gains no synthetic seed or historical completeness.
 
-`journal.usage()` exposes actual `reserved_*`, `work_reservations` and
+`profile.usage()["ledger"]` includes the canonical store's `reserved_*`, `work_reservations` and
 `pending_projection_*` counters. Work leases release on terminal settlement,
 failed admission, cancellation or service drain. They are volatile under the
 exclusive writer fence; process exit releases uncommitted leases while durable
@@ -322,7 +328,7 @@ and pending-notification obligations.
 ## 4. Export a coordinated recovery package
 
 ```python
-trusted_payload_codecs = profile.journal.payload_codecs
+trusted_payload_codecs = profile.box.session.store.payload_codecs
 manifest = profile.export_recovery(
     "backups/run-2026-11-27",
     timeout=60,
@@ -429,7 +435,7 @@ restored = restore_recovery_package(
 )
 ```
 
-The original journal writer must be stopped. The same-host restore verifies its
+The original canonical store writer must be stopped. The same-host restore verifies its
 stream identity and acquires its writer anchor. It verifies the retained overlap,
 canonical commitments and required object closure, imports any surviving authoritative suffix and actually
 replays the source projection to the recovered tail. The returned `recovery`
@@ -452,14 +458,16 @@ could lose a newly prepared intent or resurrect an acknowledged one. Missing or
 conflicting known receipt/queue authority and missing or divergent journal
 suffixes reject restoration before the writer is transferred.
 
-A successful transfer permanently closes the old journal's write namespace
+A successful transfer permanently closes the original store's write namespace
 while leaving its evidence readable. The same source namespace can transfer to
 one destination; a completed transfer cannot be repeated into a competing live
 owner. The new state directory has a resumable in-progress marker bound to its
 package and destination until every provider is verified. `LocalProfile` refuses
-an incomplete restoration. A returned source-state provider and journal remain
-caller-owned and must be closed. Temporary verification snapshots are cleaned
-separately from those returned handles.
+an incomplete restoration. The returned canonical owner is `restored["store"]`.
+Use `restored["store"].journal` for compact history, or pass that store and
+`restored["providers"]` to a new session. The caller closes the returned store
+and returned source-state provider after the session drains. Verification
+snapshots have independent lifetimes.
 
 The built-in restore preserves original artifact provider scopes. Copied state
 files and cold effect receipts can move to a new state directory. An immutable

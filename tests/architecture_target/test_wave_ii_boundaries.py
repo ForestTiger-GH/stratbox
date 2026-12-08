@@ -182,6 +182,53 @@ def test_runtime_composition_exceptions_do_not_admit_other_execution_internals()
     assert boundary_reason('stratbox.shared.data.sample', 'stratbox.core.execution.context')
 
 
+def test_evidence_sqlite_is_private_and_storage_has_no_observability_imports(tmp_path):
+    report = fixture(tmp_path, {
+        'core/storage/evidence/sqlite.py': 'class SQLiteStateEvidence: pass\n',
+        'core/storage/evidence/store.py': 'from .sqlite import SQLiteStateEvidence\n',
+        'core/storage/evidence/recovery.py': 'from . import sqlite\n',
+        'core/storage/evidence/read.py': '''
+def load():
+    from ...observability.projections import SourceStateIndex
+''',
+        'core/notifications/sample.py': '''
+from ..storage.evidence.store import SQLiteStateEvidence as Implementation
+''',
+        'sdk/state.py': '''
+from importlib import import_module as load
+def backend():
+    from ..core.storage.evidence import sqlite as owner
+    return load('stratbox.core.storage.evidence.sqlite')
+''',
+    })
+    violations = [row for row in report['violations'] if row.get('target')]
+    assert {
+        (row['module'], row['kind'], row['reason'])
+        for row in violations
+    } == {
+        ('stratbox.core.storage.evidence.read', 'relative', 'canonical evidence imports observability'),
+        ('stratbox.core.notifications.sample', 'relative', 'SQLite evidence backend imported outside storage composition'),
+        ('stratbox.sdk.state', 'relative', 'SQLite evidence backend imported outside storage composition'),
+        ('stratbox.sdk.state', 'dynamic_literal', 'SQLite evidence backend imported outside storage composition'),
+    }
+
+
+def test_old_journal_symbols_and_modules_are_rejected_after_renaming(tmp_path):
+    report = fixture(tmp_path, {
+        'core/observability/journal/__init__.py': "__all__ = ['MemoryJournal']\n",
+        'core/runtime/providers.py': '''
+def old():
+    from ..observability.journal import SQLiteJournal as Provider
+    from ..observability.journal import stream as legacy
+    return Provider(), legacy.MemoryJournal()
+''',
+    })
+    symbols = [row for row in report['violations'] if row['reason'] == 'retired mixed journal symbol']
+    assert {row['detail'] for row in symbols} == {'SQLiteJournal', 'MemoryJournal'}
+    assert any(row.get('target') == 'stratbox.core.observability.journal.stream'
+        and row['reason'] == 'retired implementation owner' for row in report['violations'])
+
+
 def test_plan_comparison_keeps_logical_policy_and_method_authority_changes_visible():
     from scripts.compare_prepared_plans import differences, normalized
     before = {'type': 'BoundCommand', 'logical_output': {'kind': 'preserve'}, 'qualified_method': False}

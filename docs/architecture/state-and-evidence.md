@@ -1,16 +1,18 @@
 # Canonical state and immutable evidence
 
-Stratbox keeps accepted occurrences, immutable proof, execution facts and derived
-source indexes under separate responsibilities. The canonical ledger commits
-acceptance. A Source State query reports a bounded projection cut. An observer
-receives only a compact committed event.
+Stratbox keeps accepted occurrences, immutable proofs and compact facts in one
+canonical store. `StateEvidenceStore` binds separate views for history, evidence,
+acceptance, capacity and subject-specific operations to the same physical owner.
+A Source State query reports a bounded projection cut. An observer receives the
+compact committed event through optional delivery.
 
 ## Owners and identities
 
 | Owner | Responsibility | Persistent representation |
 | --- | --- | --- |
-| `core.storage.evidence` | Exact acceptance commit and resolution protocol, SQLite transaction primitives and immutable object publication | `ledger.sqlite`, verified content-addressed objects |
-| `core.observability.journal` | Physical acceptance transaction, compact fact stream, exact authority, product publication/delivery, direct dependency indexes and retention | Facts, groups, accepted uses, product editions/slots/transitions/delivery records, authority rows, edges, roots and consumer cursors in one ledger |
+| `core.storage.evidence` | Owns the canonical transaction, immutable object publication, shared capacity, subject-specific indexes, retention and storage recovery | Facts, groups, accepted uses, product editions/slots/transitions/deliveries, authority rows, edges, roots and consumer cursors in one `ledger.sqlite`, with verified content-addressed objects |
+| Journal view | Appends ordinary facts, reads compact history and manages consumer coverage, archival and pruning | One ordered stream within the canonical ledger |
+| Evidence read view | Resolves compact facts, exact groups, accepted values, proofs, authority and bounded dependencies | Verified reads against the same committed cut |
 | `core.observability.projections` | Replay of canonical groups and retirement events | Durable apply, then acknowledgement |
 | `core.storage.source_state` | Unique result summaries, distinct source links, observations, current pointers and query horizons | Separate normalized SQLite projection |
 | `core.effects` | External intent, uncertainty and confirmed receipt | Independent effect owner |
@@ -42,11 +44,14 @@ Workers seal and validate private outputs and stage portable value payloads unde
 preparation leases. The coordinator reserves the selected command group and
 exposes `committing` while publication is pending. Command and structural groups
 both use `core.storage.evidence.acceptance` to establish the outcome for the exact
-candidate. The journal adapter owns the physical transaction.
+candidate through the store's acceptance view. `SQLiteStateEvidence` owns the
+physical transaction.
 
 1. Immutable records, value chunks, proofs and manifests are published and synced.
-2. One SQLite transaction installs accepted uses, qualified authority rows, direct
-   dependencies, protected roots, the group commitment and its compact event.
+2. One SQLite transaction installs the group, accepted uses, qualified authority
+   rows, direct dependencies, basis-use rows, protected roots, any associated
+   product-edition rows, the compact event, pending projection charges and the new
+   stream tail.
 3. Only after that transaction succeeds do runtime accepted indexes and final
    output status become visible.
 
@@ -59,7 +64,7 @@ unreadable or unverified outcome yields `acceptance.commit_unknown`. Unconfirmed
 outputs stay unavailable to the run. Earlier independent command groups remain
 historical evidence when another command or enclosing operation fails.
 
-If the SQLite transaction exits with an error after committing, the adapter
+If the SQLite transaction exits with an error after committing, the owner
 checks the exact stored group, fact and ledger tail under its writer lock. A
 proven commit keeps its capacity charge and refreshes the in-memory tail and byte
 count before any further use. An unverifiable transaction outcome requires the
@@ -106,17 +111,20 @@ therefore affect cost or require re-preparation, without changing canonical trut
 
 ## Compact facts and explicit reads
 
-`SQLiteJournal` and `MemoryJournal` share the commitment protocol. Memory storage
-promises process-local lifetime. The local provider uses SQLite WAL with FULL
-synchronization and durable create-only immutable publication under one
-cooperating writer lock. Its qualification assumes a local filesystem.
+`StateEvidenceStore.open(...)` and `StateEvidenceStore.memory(...)` use the same
+commitment protocol. Memory storage promises process-local lifetime. The
+persistent owner uses SQLite WAL with FULL synchronization and durable
+create-only immutable publication under one cooperating writer lock. Its
+qualification assumes a local filesystem.
 
 Events contain identities, finite selectors, counts and references. Growing
 source uses, assessments, coverage, diagnostic bodies, dependency lists, scope
 requirements, member outcomes and origin lists live in immutable objects.
-`resolve_fact` verifies the exact committed envelope before resolving its detail.
-`acceptance_records` additionally verifies the canonical group and manifest.
-Generic append cannot create an acceptance or retirement commitment.
+`store.evidence.resolve_fact` verifies the exact committed envelope before
+resolving its detail. It can verify a retained group's envelope after its compact
+fact has been pruned. Acceptance reads also verify the canonical group and
+manifest. Writers use the subject-specific entrance for source observations so
+the observation's coordinate and proof root commit with its compact fact.
 
 Journal pages expose stream, scanned interval, retained floor and observed tail.
 Record, scan and byte limits are independent. A filtered empty page can still
@@ -147,9 +155,11 @@ retention horizon. A query never treats missing history, an incomplete page or a
 matching content hash as proof that a reusable result exists. Scientific
 interpretation continues to belong to the domain methods.
 
-Replay commits projection rows, derived indexes and the applied checkpoint
-atomically, then acknowledges the journal. A crash between those operations
-replays idempotently. `accepted.retired` removes exact result links and pointers in
+Replay reads certified pages from Journal and resolves exact records from
+Evidence. It commits projection rows, derived indexes and the applied checkpoint
+atomically, acknowledges the journal, then releases the covered projection
+charge. A crash between apply and acknowledgement replays idempotently.
+`accepted.retired` removes exact result links and pointers in
 the same projection transaction, including when replaying a suffix over an older
 recovery snapshot. Observations retain separately rooted proofs.
 
@@ -211,7 +221,7 @@ It also reconciles canonical publication and delivery proofs with their exact
 Effects receipts and physical member outcomes. A package with external physical
 dependencies declares that guarantee explicitly.
 
-Restore holds the original profile and journal writer fences. It compares the
+Restore holds the original profile lock and canonical writer fence. It compares the
 saved cut with the authoritative original suffix, preserves later effect receipts
 and uncertainty, and replays later acceptance and retirement facts. Later product
 editions, slot transitions and delivery outcomes retain their exact canonical
@@ -221,7 +231,7 @@ Retired canonical rows and removed authority stay retired. Provider scope and
 immutable byte identity remain part of every external dependency check.
 
 The storage epoch is **4**. Older profiles and recovery v2/v3 packages are rejected
-before mutation. They remain intact for their matching historical runtime. There is no
-in-place migration, compatibility journal reader or automatic old-format import.
-Subprocess interruption tests establish process-crash behavior; they do not
-establish a hardware power-loss guarantee or distributed writer semantics.
+before mutation. Existing epoch-4 profiles and v4 packages open directly through
+the canonical store using their original schema and identities. Subprocess
+interruption tests qualify process-crash behavior under a cooperative local
+writer and filesystem.

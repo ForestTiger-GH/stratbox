@@ -20,7 +20,8 @@ class OperatingProfile:
         from stratbox.core.storage.filestore import LocalFileStore
         from stratbox.core.storage.datasets import FileDatasetStore
         from stratbox.core.effects.state import FileEffectState
-        from stratbox.core.observability.journal import SQLiteJournal
+        from stratbox.core.storage.evidence.store import StateEvidenceStore
+        from stratbox.core.runtime.source_projection import bind_source_state
         from stratbox.core.notifications.state import FileNotificationState
         self.directory, self.limits = Path(directory).resolve(), limits or PersistentLimits()
         from stratbox.core.storage.evidence.value_codecs import PayloadCodecs,read_payload_codec_requirements
@@ -43,8 +44,10 @@ class OperatingProfile:
             self.artifact_root.mkdir(parents=True, exist_ok=True)
             state = SQLiteSourceState(self.directory / 'source-state.sqlite', **self.limits.source_state)
             self._stack.callback(state.close)
-            journal = SQLiteJournal(self.directory / 'journal',payload_codecs=payload_codecs, **self.limits.journal)
-            self._stack.callback(journal.close)
+            self._store = StateEvidenceStore.open(self.directory / 'journal',
+                payload_codecs=payload_codecs, **self.limits.journal)
+            self._stack.callback(self._store.close)
+            journal = self._store.journal
             owned = {'source_state': state, 'effect_state': FileEffectState(self.directory / 'effects', **self.limits.effects),
                 'notification_state': FileNotificationState(self.directory / 'notifications', **self.limits.notifications),
                 'filestore': LocalFileStore(str(self.artifact_root), locations=file_locations),
@@ -53,7 +56,7 @@ class OperatingProfile:
             extra = dict(providers or {})
             if extra.keys() & owned.keys():
                 raise StratboxValueError('profile.owned_provider_override')
-            self.providers, self.journal = {**owned, **extra}, journal
+            self.providers = {**owned, **extra}
             # This registration is durable before work can consume journal space.
             checkpoint = state.checkpoint(journal.stream_id)
             applied = checkpoint.applied_through if checkpoint else 0
@@ -67,26 +70,34 @@ class OperatingProfile:
             # journal acknowledgement. Preserve that older protected cursor so
             # normal projection replay can complete the original handshake.
             journal.register_consumer('source-state', after=applied if registered is None else registered)
-            journal.bind_source_state(state)
+            bind_source_state(self._store, state)
         except BaseException:
             self._stack.close()
             raise
 
+
+    @property
+    def journal(self):
+        return self._store.journal
+
+    @property
+    def store(self):
+        return self._store
 
     def session(self, **configuration):
         """Construct exactly one service around this profile's actual owners."""
         with self._session_lock:
             if self._closed:
                 raise ExecutionFailure('profile.closed')
+            if configuration.get('store', self.store) is not self.store:
+                raise StratboxValueError('profile.owned_provider_override')
             if self._session is None:
                 from stratbox.core.execution.service import ExecutionService
                 supplied = configuration.get('providers', self.providers)
                 if supplied.keys() != self.providers.keys() or any(
                         supplied[role] is not provider for role, provider in self.providers.items()):
                     raise StratboxValueError('profile.owned_provider_override')
-                if configuration.get('journal', self.journal) is not self.journal:
-                    raise StratboxValueError('profile.owned_provider_override')
-                configuration.update(providers=self.providers, journal=self.journal,
+                configuration.update(providers=self.providers, store=self.store,
                                      admission_guard=self.admit)
                 self._session = ExecutionService(**configuration)
             return self._session
@@ -113,7 +124,7 @@ class OperatingProfile:
                 'effects': dict(self.providers['effect_state'].usage()),
                 'notifications': self.providers['notification_state'].recovery_metadata(),
                 'journal': checkpoint,
-                'ledger': dict(self.journal.usage()),
+                'ledger': dict(self.store.usage()),
                 'projection_backlog': checkpoint.tail - (applied.applied_through if applied else 0),
                 'physical': physical_usage(self),
                 'filesystem_free_bytes': shutil.disk_usage(self.directory).free}

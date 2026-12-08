@@ -81,19 +81,19 @@ no unconditional reopening switch. A newer authoritative tail or sufficient
 provider recovery evidence must resolve the missing knowledge.
 
 The [persistent operating profile](persistent-operating-profile.md) combines this
-effect snapshot with journal/projection/outbox cuts, immutable dependencies,
-original-writer exclusion and a verified cross-owner recovery manifest.
+effect snapshot with one physical State & Evidence checkpoint, projection and
+outbox cuts, verified immutable dependencies and original-writer exclusion.
 
 ## Journal retention and canonical evidence
 
-`MemoryJournal` bounds fact count, individual encoded record size and aggregate
-encoded bytes. Reading does not free records. Register consumers, consume their
+`StateEvidenceStore` enforces fact count, individual encoded record size and
+aggregate encoded bytes for both memory and disk. Register consumers, consume their
 certified pages and acknowledge each page after its durable handling succeeds.
 `prune(through)` releases only the prefix acknowledged by every registered
 consumer and preserves monotonic stream sequence numbers.
 
-`SQLiteJournal` retains compact facts and consumer checkpoints in its canonical
-SQLite ledger. `archive(through, max_records=...)` advances a bounded archival
+The Journal view of a persistent store reads compact facts and consumer
+checkpoints from the canonical SQLite ledger. `archive(through, max_records=...)` advances a bounded archival
 watermark; the facts remain readable. `prune(through, max_records=...)` deletes a
 bounded acknowledged prefix and records the retained floor in the same
 transaction. Each maintenance call returns its actual progress so the caller can
@@ -115,9 +115,8 @@ need continuation positions use `read_page()`.
 
 The persistent provider permits one explicit writer lease for a directory. A second
 writer is rejected. Read-only instances call `refresh()` to observe committed
-writer progress. The caller closes a supplied provider, or uses it as a context
-manager, to release its writer lease. Execution-service shutdown leaves
-caller-owned journal and storage lifetimes with their caller.
+writer progress. The caller closes a supplied store, or uses it as a context
+manager, to release its writer lease after execution-service shutdown.
 
 The [State & Evidence architecture](../architecture/state-and-evidence.md)
 defines the acceptance transaction, compact references, canonical authority and

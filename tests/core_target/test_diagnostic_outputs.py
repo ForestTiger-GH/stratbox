@@ -211,8 +211,8 @@ def test_failed_validator_report_never_grants_certificate_or_stage_authority():
         with box.invoke(work.id, inputs={'dataset': dataset}) as result:
             assert result.outcome == 'failed' and result.output('dataset') == dataset
             assert not box.session._coordinator.acceptance.records.for_value(fingerprint(dataset))
-            SourceStateIndex(state).advance(box.session.journal)
-            assert not box.session.journal.authority(AuthorityQuery(
+            SourceStateIndex(state).advance(box.session.store.journal, evidence=box.session.store.evidence, reconcile_capacity=box.session.store.capacity.reconcile_projection_capacity)
+            assert not box.session.evidence.authority(AuthorityQuery(
                 'validation_certificate', fingerprint(certificate))).authorized
             assert not state.query(SourceStateQuery((SourceStateKey('fixture'),),
                 box.session.journal.stream_id)).results

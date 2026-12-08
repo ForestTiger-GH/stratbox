@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.expectations import MemberKey
@@ -19,7 +19,7 @@ from tests.integration.standard_routes.test_result_supersession import _snapshot
 
 
 def test_actual_scientific_successor_impacts_and_replaces_exact_edition_without_resending(tmp_path):
-    with SQLiteJournal(tmp_path/'journal') as journal, StrategyBox(journal=journal,
+    with StateEvidenceStore.open(tmp_path/'journal') as journal, StrategyBox(store=journal,
             providers={'filestore': LocalFileStore(tmp_path/'files')}) as box:
         snapshot = _snapshot(box)
         identifier = 'adhoc:scientific.correction'

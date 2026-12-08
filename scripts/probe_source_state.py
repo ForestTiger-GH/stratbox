@@ -13,8 +13,8 @@ import sqlite3
 import tempfile
 import time
 
-from stratbox.core.observability.journal import SQLiteJournal
-from stratbox.core.observability.projections.source_state import SourceStateIndex
+from stratbox.core.runtime.source_projection import advance_source_state
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.core.storage.source_state.ports import encode
 from stratbox.shared.data.assessment import Assessment
@@ -29,7 +29,7 @@ def probe(*, observation_count=15000, source_counts=(1, 10, 50, 100, 1000, 4000)
     rows = tuple({'period': '2026-11-30', 'metric': 'fixture.balance', 'subject': str(number), 'value': number}
         for number in range(observation_count))
     members = tuple('observation-' + str(number) for number in range(observation_count))
-    assessment = Assessment(expected=members, observed=members)
+    assessment = Assessment('complete', expected=members, observed=members)
     measurements = []
     with tempfile.TemporaryDirectory(prefix='stratbox-source-state-', dir=root) as directory:
         temporary = Path(directory)
@@ -39,22 +39,24 @@ def probe(*, observation_count=15000, source_counts=(1, 10, 50, 100, 1000, 4000)
                 asset_id='main', material_identity=ByteIdentity.of(str(number).encode())),
                 'source', 'verified', f'proof-{number}') for number in range(count))
             dataset = SourceDataset('fixture', rows, {'unit': 'RUB'}, '2026-11-30', assessment=assessment, source_uses=uses)
-            with SQLiteJournal(temporary / str(count) / 'journal', max_record_bytes=4096,
-                    max_object_bytes=32 * 1024**2) as journal, SQLiteSourceState(
+            with StateEvidenceStore.open(temporary / str(count) / 'journal', max_record_bytes=4096,
+                    max_object_bytes=32 * 1024**2) as store, SQLiteSourceState(
                     temporary / str(count) / 'state.sqlite', max_record_bytes=4096) as state:
-                payload_ref = journal.prepare_value(dataset, lease_id='probe-value')
+                journal = store.journal
+                payload_ref = store.acceptance.prepare_value(dataset, lease_id='probe-value')
                 assert payload_ref is not None
-                fact = journal.commit_acceptance(commit_id='one-output', run_id='qualification', command_id='command.fixture', records=({
+                fact = store.acceptance.commit_acceptance(commit_id='one-output', run_id='qualification', command_id='command.fixture', records=({
                     'accepted_value_id': 'one-result', 'value_identity': fingerprint(dataset),
                     'producer_action_id': 'command.fixture', 'producer_authority': 'validation',
                     'output_name': 'dataset', 'data_stage': 'observations',
                     'processing_basis': ('inputs', 'rules', 'build'), 'source_uses': uses,
                     'assessment': assessment, 'certificate_ids': tuple(f'proof-{number}' for number in range(count)),
                     'value_payload_ref': payload_ref, 'payload_status': 'retained'},))
-                journal.release_prepared('probe-value')
-                SourceStateIndex(state).advance(journal)
+                store.acceptance.release_prepared('probe-value')
+                advance_source_state(state, journal, store.evidence,
+                    store.capacity.reconcile_projection_capacity)
                 summary = state.result(AcceptedUseRef(journal.stream_id, 'one-result', fingerprint(dataset)), max_bytes=4096)
-                restored = journal.value(summary.accepted_use_ref, max_bytes=32 * 1024**2)
+                restored = store.evidence.value(summary.accepted_use_ref, max_bytes=32 * 1024**2)
                 assert fingerprint(restored) == summary.value_identity
                 usage = state.storage_usage()
                 assert usage['logical_rows']['result_index'] == 1
@@ -69,7 +71,8 @@ def probe(*, observation_count=15000, source_counts=(1, 10, 50, 100, 1000, 4000)
                     from stratbox.core.storage.source_state.errors import SourceStateCapacityExceeded
                     before = journal.checkpoint().consumers.copy()
                     try:
-                        SourceStateIndex(refused, consumer_id='capacity-refusal').advance(journal)
+                        advance_source_state(refused, journal, store.evidence,
+                            store.capacity.reconcile_projection_capacity, consumer_id='capacity-refusal')
                     except SourceStateCapacityExceeded as error:
                         assert error.dimension == 'records'
                     else:

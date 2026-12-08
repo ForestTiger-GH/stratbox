@@ -66,7 +66,7 @@ def test_diagnostic_payload_cannot_fulfil_an_analytical_member(outcome, completi
                 assert result.outcome not in {'succeeded', 'partial'}
                 assert 'items' not in result.outputs
         accepted = [record for fact in box.session.journal.read() if fact.kind == 'acceptance.committed'
-            for record in box.session.journal.acceptance_records(fact)]
+            for record in box.session.evidence.acceptance_records(fact)]
         assert not any(record.get('output_name') == 'report' and record.get('output_role') != 'diagnostic' for record in accepted)
 
 

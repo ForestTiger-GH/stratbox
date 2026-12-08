@@ -36,8 +36,8 @@ stages portable payload objects under a preparation lease. The immutable member
 records retain the actual producer policy, method and target identities, direct
 input-use bindings, source qualifications and certificate evidence.
 
-The selected outputs of a command form one ordered atomic group. The journal's
-SQLite adapter records every member, required root, direct dependency and compact
+The selected outputs of a command form one ordered atomic group. The canonical
+SQLite owner records every member, required root, direct dependency and compact
 fact in a single transaction. Failure before commit leaves no published member
 prefix. A previous independently committed command remains historical evidence
 when a later group fails. Explicit partial completion commits exactly the ports
@@ -60,7 +60,9 @@ reporting group. Cancellation after reservation stops remaining demand and lets
 the reserved group settle. `core.storage.evidence.acceptance` handles the commit
 and exact resolution for both commands and structural groups. After an interrupted
 reply it uses the original commit identifier and exact members and context to
-determine the outcome. A definite refusal leaves the group's outputs unavailable.
+determine the outcome. The coordinator offers the confirmed fact to
+`FactPublisher.observe_committed`; the transaction has already placed it in
+Journal for durable consumers. A definite refusal leaves the group's outputs unavailable.
 An unresolved commitment or physical outcome yields `unknown`. After commitment
 is confirmed and the reservation is verified, accepted-use references and the
 terminal task outcome become visible together. A subsequent cleanup or journal

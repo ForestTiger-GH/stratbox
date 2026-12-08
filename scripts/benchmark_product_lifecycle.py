@@ -215,6 +215,37 @@ class CountedLock:
         return getattr(self.lock, name)
 
 
+class EvidenceOwners:
+    """Adapt the historical product benchmark checkout to current role-specific calls."""
+
+    def __init__(self, owner, *, split):
+        self.store = owner
+        self.journal = owner.journal if split else owner
+        self.evidence = owner.evidence if split else owner
+        self.acceptance = owner.acceptance if split else owner
+        self.products = owner.products if split else owner
+        self.backend = owner._backend if split else owner
+        self.capacity = owner.capacity if split else None
+
+    @classmethod
+    def from_profile(cls, profile):
+        owner = getattr(profile._runtime, 'store', None)
+        return cls(owner if owner is not None else profile.journal, split=owner is not None)
+
+    @classmethod
+    def from_restore(cls, restored):
+        split = 'store' in restored
+        return cls(restored['store' if split else 'journal'], split=split)
+
+    def advance(self, state, *, max_pages, page_limit):
+        if self.capacity is None:
+            from stratbox.core.observability.projections.source_state import SourceStateIndex
+            return SourceStateIndex(state).advance(self.journal, max_pages=max_pages, page_limit=page_limit)
+        from stratbox.core.runtime.source_projection import advance_source_state
+        return advance_source_state(state, self.journal, self.evidence, self.capacity.reconcile_projection_capacity,
+            max_pages=max_pages, page_limit=page_limit)
+
+
 class ProductMeasurements(Measurements):
     def __init__(self):
         super().__init__()
@@ -280,12 +311,11 @@ class ProductMeasurements(Measurements):
             'scientific_objects_attributed': len(self.scientific_objects),
             'scientific_attribution_scope': 'Exact carrier semantic identities, offered encodings, newly stored objects and actual reads of their named immutable objects; shared objects may serve multiple identities. Read attribution starts after put returns a known reference; its initial internal verification reads remain unattributed.'}
 
-    def attach(self, profile):
-        journal, store = profile.journal, profile.providers['filestore']
-        lock = CountedLock(journal._lock, self)
-        self._undo.append((journal, '_lock', journal._lock))
-        journal._lock = lock
-        objects = journal.objects
+    def attach(self, backend, store):
+        lock = CountedLock(backend._lock, self)
+        self._undo.append((backend, '_lock', backend._lock))
+        backend._lock = lock
+        objects = backend.objects
         put, read = objects.put, objects._read
         def attributed_put(kind, value):
             before = len(objects._sizes)
@@ -311,8 +341,8 @@ class ProductMeasurements(Measurements):
                      'product_history', 'commit_product_transition', '_commit_product_transition',
                      'resolve_product_transition', 'register_product_delivery', 'record_product_delivery',
                      'product_delivery', 'resolve_product_delivery', 'retire_accepted'):
-            if hasattr(journal, name):
-                self.wrap_method(journal, name, 'journal.' + name)
+            if hasattr(backend, name):
+                self.wrap_method(backend, name, 'journal.' + name)
         for name in ('inspect_file_budgeted', 'open_read', 'stage_write'):
             original = getattr(store, name)
             if name == 'open_read':
@@ -359,8 +389,9 @@ def physical(root):
 
 
 def storage(profile):
-    db = profile.journal._db
-    return {'canonical': profile.journal.usage(), 'ledger': _db_state(db),
+    owners = EvidenceOwners.from_profile(profile)
+    db = owners.backend._db
+    return {'canonical': owners.store.usage(), 'ledger': _db_state(db),
             'largest_fact_bytes': db.execute('SELECT coalesce(max(size),0) FROM facts').fetchone()[0],
             'active_roots': db.execute('SELECT owner_type,count(*) FROM roots GROUP BY owner_type').fetchall()}
 
@@ -420,13 +451,15 @@ class Fixture:
         self.report['configuration'] = {
             'persistent': _jsonable(self.profile.limits),
             'execution': _jsonable(self.box.session.settings),
-            'journal': _jsonable(self.journal.recovery_metadata()['limits']),
+            'journal': _jsonable(self.owners.store.recovery_metadata()['limits']),
         }
 
     def connect(self):
-        self.box, self.journal, self.store = self.profile.box, self.profile.journal, self.profile.providers['filestore']
-        self.meter.attach(self.profile)
-        original = self.journal.qualifications
+        self.box, self.store = self.profile.box, self.profile.providers['filestore']
+        self.owners = EvidenceOwners.from_profile(self.profile)
+        backend = self.owners.backend
+        self.meter.attach(backend, self.store)
+        original = backend.qualifications
         def observed(reference, **options):
             page = original(reference, **options)
             stage = self.artifact_refs.get(reference)
@@ -440,7 +473,7 @@ class Fixture:
             self.meter.counts[self.meter.phase]['canonical_qualification_queries'] += 1
             self.meter.counts[self.meter.phase]['canonical_qualification_logical_bytes'] += page.bytes_used
             return page
-        self.journal.qualifications = observed
+        backend.qualifications = observed
 
     def artifact_claim_shape(self, page, reference, producer):
         expected = {'fixture.product.' + str(i) for i in range(self.case.source_uses)}
@@ -466,7 +499,7 @@ class Fixture:
         with self.phase('artifact_qualification_readback'):
             for reference in (view, rendered, retained):
                 producer = self.artifact_refs[reference][1]
-                page = self.journal.qualifications(reference, limit=10000, scan_limit=10000, max_bytes=1024**3)
+                page = self.owners.evidence.qualifications(reference, limit=10000, scan_limit=10000, max_bytes=1024**3)
                 if not self.artifact_claim_shape(page, reference, producer):
                     raise AssertionError('Canonical artifact claims omit a source scope or exact accepted subject.')
         self.report['artifact_claim_authority'] = {
@@ -687,7 +720,7 @@ class Fixture:
             provider_scope(self.store, 'deliveries'), 'deliveries',
             marker_destination=marker, marker_provider_scope=provider_scope(self.store, marker),
             expected=self.box.products.current(product.requirements.slot),
-            evaluated_at=datetime.now(timezone.utc), knowledge_cut=self.journal.knowledge_cut())
+            evaluated_at=datetime.now(timezone.utc), knowledge_cut=self.owners.evidence.knowledge_cut())
 
     def read(self, product):
         from stratbox.shared.data.product_lifecycle import ProductAvailabilityRequest, ProductHistoryQuery
@@ -698,7 +731,7 @@ class Fixture:
                 max_read_bytes=product.requirements.limits.max_bytes)
             if metadata.accepted_use != product.reference:
                 raise AssertionError('Compact metadata returned another edition.')
-            request = ProductHistoryQuery(product.requirements.slot, cut=self.journal.knowledge_cut(), limit=4)
+            request = ProductHistoryQuery(product.requirements.slot, cut=self.owners.evidence.knowledge_cut(), limit=4)
             count = pages = size = scans = 0
             while True:
                 page = self.box.products.history(request)
@@ -725,7 +758,6 @@ class Fixture:
 
 def execute_phased_history(f):
     """Six independently bounded units on one exact durable history state."""
-    from stratbox.core.observability.projections.source_state import SourceStateIndex
     from stratbox.core.recovery import validate_recovery_package, restore_recovery_package
     from stratbox.shared.data.codecs.identity import fingerprint
     from stratbox.shared.data.product_lifecycle import ProductHistoryQuery
@@ -747,7 +779,7 @@ def execute_phased_history(f):
         references.append(product.reference)
         publication = f.publish(product, f'publication-{index}')
     if (len(set(references)) != case.editions
-            or f.journal.usage()['product_transitions'] != case.editions):
+            or f.owners.store.usage()['product_transitions'] != case.editions):
         raise AssertionError('The exact distinct editions and transition history cardinalities differ.')
     f.read(product)
     if report['reads']['history_records'] != case.editions:
@@ -756,33 +788,32 @@ def execute_phased_history(f):
     f.read(product)
     if report['reads']['history_records'] != case.editions:
         raise AssertionError('Cold reopen changed the complete edition history.')
-    report['history_state_identity'] = {'stream_id': f.journal.stream_id,
+    report['history_state_identity'] = {'stream_id': f.owners.journal.stream_id,
         'ordered_published_editions_sha256': fingerprint(tuple(references)),
         'current_edition': asdict(product.reference), 'current_token': _jsonable(publication.current),
         'candidate': asdict(product.candidate), 'assessment': asdict(product.assessment),
-        'core_cut': asdict(f.journal.knowledge_cut())}
+        'core_cut': asdict(f.owners.evidence.knowledge_cut())}
 
     advance('maintenance')
     with f.phase('retirement_gc'):
         orphan = f.reseal(product)
-        indexer = SourceStateIndex(f.profile.providers['source_state'])
-        indexer.advance(f.journal, max_pages=1000, page_limit=1000)
+        f.owners.advance(f.profile.providers['source_state'], max_pages=1000, page_limit=1000)
         try:
-            f.journal.retire_accepted((references[-1],))
+            f.owners.store.retire_accepted((references[-1],))
         except ValueError as error:
             if 'retention_protected' not in str(error):
                 raise
         else:
             raise AssertionError('The current published edition was retired.')
-        if f.journal.retire_accepted((orphan.reference,)) != 1:
+        if f.owners.store.retire_accepted((orphan.reference,)) != 1:
             raise AssertionError('The unpublished cleanup witness was not retired.')
-        indexer.advance(f.journal, max_pages=1000, page_limit=1000)
-        abandoned = f.journal.prepare_value(('abandoned-preparation', case.name),
+        f.owners.advance(f.profile.providers['source_state'], max_pages=1000, page_limit=1000)
+        abandoned = f.owners.acceptance.prepare_value(('abandoned-preparation', case.name),
             lease_id='history.gc.witness')
-        f.journal.release_prepared('history.gc.witness')
+        f.owners.acceptance.release_prepared('history.gc.witness')
         collection_pages = []
         for _ in range(64):
-            page = f.journal.collect_objects(limit=10000)
+            page = f.owners.store.collect_objects(limit=10000)
             collection_pages.append(page)
             if page['scan_complete']:
                 break
@@ -796,10 +827,10 @@ def execute_phased_history(f):
         report['retirement_gc'] = {'retired_unpublished_editions': 1,
             'published_current_protected': True, 'abandoned_preparation': _jsonable(abandoned),
             'collection': collected, 'collection_pages': collection_pages}
-    report['history_state_identity']['recovery_cut'] = asdict(f.journal.knowledge_cut())
+    report['history_state_identity']['recovery_cut'] = asdict(f.owners.evidence.knowledge_cut())
     report['history_state_identity']['retired_unpublished_edition'] = asdict(orphan.reference)
     providers = {'filestore': f.store, 'datasets': f.profile.providers['datasets']}
-    payload_codecs = getattr(f.journal, 'payload_codecs', None)
+    payload_codecs = getattr(f.owners.store, 'payload_codecs', None)
     report['storage'] = storage(f.profile)
     report['physical_live'] = physical(f.root)
 
@@ -819,18 +850,18 @@ def execute_phased_history(f):
     advance('restored_readback')
     try:
         with f.phase('recovery_exact_history_readback'):
-            journal = restored['journal']
-            if (journal.product_token(product.requirements.slot) != publication.current
-                    or journal.usage()['product_editions'] != case.editions+1
-                    or not journal.product_edition_record(orphan.reference).retired
-                    or journal.value(product.reference, max_bytes=4*MIB) != product.edition
-                    or journal.value(product.candidate, max_bytes=4*MIB).manifest != product.edition.manifest
-                    or journal.value(product.assessment, max_bytes=4*MIB) != product.edition.qualification):
+            owners = EvidenceOwners.from_restore(restored)
+            if (owners.products.product_token(product.requirements.slot) != publication.current
+                    or owners.store.usage()['product_editions'] != case.editions+1
+                    or not owners.products.product_edition_record(orphan.reference).retired
+                    or owners.evidence.value(product.reference, max_bytes=4*MIB) != product.edition
+                    or owners.evidence.value(product.candidate, max_bytes=4*MIB).manifest != product.edition.manifest
+                    or owners.evidence.value(product.assessment, max_bytes=4*MIB) != product.edition.qualification):
                 raise AssertionError('Restoration changed an exact edition, candidate, assessment or retired witness.')
-            query = ProductHistoryQuery(product.requirements.slot, cut=journal.knowledge_cut(), limit=4)
+            query = ProductHistoryQuery(product.requirements.slot, cut=owners.evidence.knowledge_cut(), limit=4)
             restored_references, pages = [], 0
             while True:
-                page = journal.product_history(query)
+                page = owners.products.product_history(query)
                 restored_references.extend(record.current.current for record in page.records)
                 pages += 1
                 if page.complete:
@@ -841,7 +872,7 @@ def execute_phased_history(f):
             expected_scopes = {'fixture.product.'+str(i) for i in range(case.source_uses)}
             for item in report['artifact_references']:
                 reference = AcceptedUseRef(**item['reference'])
-                claims = journal.qualifications(reference, limit=10000, scan_limit=10000, max_bytes=1024**3)
+                claims = owners.evidence.qualifications(reference, limit=10000, scan_limit=10000, max_bytes=1024**3)
                 if (not claims.complete or len(claims.claims) != case.source_uses
                         or {claim.scope.key for claim in claims.claims} != expected_scopes
                         or len({claim.proof_ref for claim in claims.claims}) != case.source_uses
@@ -853,7 +884,7 @@ def execute_phased_history(f):
                             for claim in claims.claims)):
                     raise AssertionError('Restoration changed an exact artifact qualification claim.')
             for member in product.members:
-                value = journal.value(member.content, max_bytes=64*MIB)
+                value = owners.evidence.value(member.content, max_bytes=64*MIB)
                 if (fingerprint(value) != report['fixture_identity']['accepted_content_identity']
                         or fingerprint(value.rows) != report['fixture_identity']['row_sha256']
                         or fingerprint(value.source_uses) != report['fixture_identity']['source_uses_identity']
@@ -867,7 +898,7 @@ def execute_phased_history(f):
                 'restored_history_pages': pages, 'exact_restored_claims_and_scientific_content': True}
     finally:
         restored['providers']['source_state'].close()
-        restored['journal'].close()
+        EvidenceOwners.from_restore(restored).store.close()
 
 
 def execute(fixture):
@@ -888,7 +919,7 @@ def execute(fixture):
         with f.phase('physical_readback'):
             if f.store.inspect_file(retained.outputs['reference'].location).identity != retained.outputs['reference'].identity:
                 raise AssertionError('The retained one-shot bytes differ from the actual receipt.')
-        usage = f.journal.usage()
+        usage = f.owners.store.usage()
         if any(usage.get(key, 0) for key in ('product_editions', 'product_transitions', 'product_delivery_intents')):
             raise AssertionError('One-shot retention created a managed product obligation.')
         report['guarantees'] = {'managed_records': 0, 'exact_retained_bytes': True}
@@ -930,7 +961,7 @@ def execute(fixture):
                 results = tuple(workers.map(invoke, intents))
         successes = sum(item['outcome'] == 'succeeded' for item in results)
         expected = 2 if case.kind == 'independent_slots' else 1
-        if successes != expected or f.journal.usage()['product_transitions'] != expected:
+        if successes != expected or f.owners.store.usage()['product_transitions'] != expected:
             raise AssertionError('Concurrent publication violated exact CAS cardinality.')
         if f.meter.counts['publication_race']['physical_calls_while_journal_locked']:
             raise AssertionError('A physical provider ran while the canonical journal lock was held.')
@@ -938,18 +969,18 @@ def execute(fixture):
                           'external_physical_calls_under_journal_lock': 0}
         return
     if case.kind == 'publication_reconcile':
-        original = f.journal._commit_product_transition
+        original = f.owners.backend._commit_product_transition
         def lose_ack(*args, **kwargs):
             original(*args, **kwargs)
             raise OSError('Injected loss after an actual committed transition.')
         intent = f.transition(product, 'lost-ack')
-        f.journal._commit_product_transition = lose_ack
+        f.owners.backend._commit_product_transition = lose_ack
         try:
             f.action('publication', 'command.release.publish', {'intent': intent}, allowed=('unknown',))
         finally:
-            f.journal._commit_product_transition = original
+            f.owners.backend._commit_product_transition = original
         f.action('publication_reconciliation', 'command.release.reconcile', {'intent': intent}, ports=('publication',))
-        if f.journal.usage()['product_transitions'] != 1:
+        if f.owners.store.usage()['product_transitions'] != 1:
             raise AssertionError('Reconciliation created another publication transition.')
         report['guarantees'] = {'canonical_transitions': 1, 'settled_without_second_commit': True}
         f.read(product)
@@ -975,11 +1006,11 @@ def execute(fixture):
                     if f.store.inspect_file(member.destination).identity != member.artifact.byte_identity:
                         raise AssertionError('A destination differs from the declared exact member bytes.')
             before_repeat = len(copies)
-            outcomes = f.journal.usage()['product_delivery_outcomes']
+            outcomes = f.owners.store.usage()['product_delivery_outcomes']
             if case.repeat_delivery:
                 f.action('delivery_repeat', 'operation.delivery.deliver', {'intent': intent})
                 if (f.meter.counts['delivery_repeat']['file_stream_write_bytes']
-                        or f.journal.usage()['product_delivery_outcomes'] != outcomes):
+                        or f.owners.store.usage()['product_delivery_outcomes'] != outcomes):
                     raise AssertionError('Exact-intent redelivery created a new physical write or canonical outcome.')
                 if any(key.startswith('encode_attempts:') for key in f.meter.scientific_counts['delivery_repeat']):
                     raise AssertionError('Exact-intent redelivery reencoded a scientific carrier.')
@@ -988,7 +1019,7 @@ def execute(fixture):
                 'initial_copy_named_calls': before_repeat,
                 'repeat_copy_named_calls': len(copies) - before_repeat,
                 'repeat_physical_write_bytes': f.meter.counts['delivery_repeat']['file_stream_write_bytes'],
-                'confirmed_intents': f.journal.usage()['product_delivery_intents'],
+                'confirmed_intents': f.owners.store.usage()['product_delivery_intents'],
                 'exact_member_readback': True}
         finally:
             delivery_module.copy_named = original_copy
@@ -1002,32 +1033,30 @@ def execute(fixture):
             publication = f.publish(product, f'publication-{index}')
         if len(set(references)) != case.editions:
             raise AssertionError('Resealing reused an edition occurrence instead of creating exact distinct editions.')
-        if f.journal.usage()['product_transitions'] != case.editions:
+        if f.owners.store.usage()['product_transitions'] != case.editions:
             raise AssertionError('The canonical transition history has a different cardinality.')
         f.read(product)
         if report['reads']['history_records'] != case.editions:
             raise AssertionError('The complete history page traversal omitted an edition.')
         with f.phase('retirement_gc'):
-            from stratbox.core.observability.projections.source_state import SourceStateIndex
             orphan = f.reseal(product)
-            indexer = SourceStateIndex(f.profile.providers['source_state'])
-            indexer.advance(f.journal, max_pages=1000, page_limit=1000)
+            f.owners.advance(f.profile.providers['source_state'], max_pages=1000, page_limit=1000)
             try:
-                f.journal.retire_accepted((references[-1],))
+                f.owners.store.retire_accepted((references[-1],))
             except ValueError as error:
                 if 'retention_protected' not in str(error):
                     raise
             else:
                 raise AssertionError('The current published edition was retired.')
-            if f.journal.retire_accepted((orphan.reference,)) != 1:
+            if f.owners.store.retire_accepted((orphan.reference,)) != 1:
                 raise AssertionError('The unpublished cleanup witness was not retired.')
-            indexer.advance(f.journal, max_pages=1000, page_limit=1000)
-            abandoned = f.journal.prepare_value(('abandoned-preparation', case.name),
+            f.owners.advance(f.profile.providers['source_state'], max_pages=1000, page_limit=1000)
+            abandoned = f.owners.acceptance.prepare_value(('abandoned-preparation', case.name),
                 lease_id='history.gc.witness')
-            f.journal.release_prepared('history.gc.witness')
+            f.owners.acceptance.release_prepared('history.gc.witness')
             collection_pages = []
             for _ in range(64):
-                page = f.journal.collect_objects(limit=10000)
+                page = f.owners.store.collect_objects(limit=10000)
                 collection_pages.append(page)
                 if page['scan_complete']:
                     break
@@ -1052,7 +1081,7 @@ def execute(fixture):
             if validate_recovery_package(f.root/'package') != manifest:
                 raise AssertionError('The exact history recovery manifest differs.')
         providers = {'filestore': f.store, 'datasets': f.profile.providers['datasets']}
-        payload_codecs = getattr(f.journal, 'payload_codecs', None)
+        payload_codecs = getattr(f.owners.store, 'payload_codecs', None)
         report['storage'] = storage(f.profile)
         report['physical_live'] = physical(f.root)
         f.profile.close()
@@ -1060,12 +1089,12 @@ def execute(fixture):
             restored = restore_recovery_package(f.root/'package', f.root/'restored',
                 providers=providers, **({'payload_codecs': payload_codecs} if payload_codecs is not None else {}))
         try:
-            journal = restored['journal']
-            if journal.product_token(product.requirements.slot) != publication.current:
+            owners = EvidenceOwners.from_restore(restored)
+            if owners.products.product_token(product.requirements.slot) != publication.current:
                 raise AssertionError('History restoration changed the exact current edition.')
-            if journal.usage()['product_editions'] != case.editions + 1:
+            if owners.store.usage()['product_editions'] != case.editions + 1:
                 raise AssertionError('Restoration changed historical edition membership.')
-            restored_body = journal.value(product.reference, max_bytes=4*1024**2)
+            restored_body = owners.evidence.value(product.reference, max_bytes=4*1024**2)
             if restored_body != product.edition:
                 raise AssertionError('The restored exact current scientific edition differs.')
             report['history_axis'] = {'distinct_editions': len(set(references)),
@@ -1075,7 +1104,7 @@ def execute(fixture):
                 'cold_complete_history': True, 'retirement_gc_and_exact_recovery': True}
         finally:
             restored['providers']['source_state'].close()
-            restored['journal'].close()
+            EvidenceOwners.from_restore(restored).store.close()
         return
     if case.kind in {'history', 'cycles'}:
         for index in range(1, case.editions):
@@ -1087,7 +1116,7 @@ def execute(fixture):
                     raise AssertionError('Reopen changed the exact current token.')
         with f.phase('retention_protection'):
             try:
-                f.journal.retire_accepted((product.reference,))
+                f.owners.store.retire_accepted((product.reference,))
             except ValueError as error:
                 if 'retention_protected' not in str(error):
                     raise
@@ -1098,7 +1127,7 @@ def execute(fixture):
     elif case.kind == 'quota':
         intent = f.transition(product, 'withdraw-over-quota', operation='withdraw')
         refused = f.action('quota_boundary', 'command.release.withdraw', {'intent': intent}, allowed=('failed',))
-        if f.box.products.current(product.requirements.slot) != publication.current or f.journal.usage()['product_transitions'] != 1:
+        if f.box.products.current(product.requirements.slot) != publication.current or f.owners.store.usage()['product_transitions'] != 1:
             raise AssertionError('Quota refusal left a partial canonical transition.')
         report['expected_refusal'] = {'diagnostics': refused.codes, 'pointer_unchanged': True,
                                      'profile': {'max_product_transitions': 1}}
@@ -1124,7 +1153,7 @@ def execute(fixture):
             if observed.receipt.outcome != 'unknown':
                 raise AssertionError('The lost acknowledgment was promoted to delivery success.')
             with f.phase('pending_evidence'):
-                if not f.journal._db.execute("SELECT 1 FROM roots WHERE owner_type='product.delivery.pending' AND owner_id=?", (intent.delivery_id,)).fetchone():
+                if not f.owners.backend._db.execute("SELECT 1 FROM roots WHERE owner_type='product.delivery.pending' AND owner_id=?", (intent.delivery_id,)).fetchone():
                     raise AssertionError('The unknown delivery lost its retention root.')
             for member, outcome in zip(intent.members, observed.receipt.members):
                 if outcome.status == 'unknown':
@@ -1163,7 +1192,7 @@ def execute(fixture):
         report['delivery'] = {'members': len(intent.members), 'initial_actual_copy_calls': len(copies),
             'member_bytes': sum(member.artifact.byte_identity.size for member in intent.members),
             'outcome': receipt.outcome, 'marker': bool(receipt.marker_effect_id),
-            'canonical_outcomes': f.journal.usage()['product_delivery_outcomes']}
+            'canonical_outcomes': f.owners.store.usage()['product_delivery_outcomes']}
         if f.box.products.current(product.requirements.slot) != publication.current:
             raise AssertionError('Physical delivery changed canonical publication.')
     elif case.kind == 'recovery':
@@ -1178,21 +1207,22 @@ def execute(fixture):
             if validate_recovery_package(f.root/'package') != manifest:
                 raise AssertionError('Recovery verification changed the package manifest.')
         providers = {'filestore': f.store, 'datasets': f.profile.providers['datasets']}
-        payload_codecs = getattr(f.journal, 'payload_codecs', None)
+        payload_codecs = getattr(f.owners.store, 'payload_codecs', None)
         report['physical_live'] = physical(f.root)
         f.profile.close()
         with f.phase('recovery_restore'):
             restored = restore_recovery_package(f.root/'package', f.root/'restored',
                 providers=providers, **({'payload_codecs': payload_codecs} if payload_codecs is not None else {}))
         try:
-            if restored['journal'].product_token(product.requirements.slot) != publication.current:
+            owners = EvidenceOwners.from_restore(restored)
+            if owners.products.product_token(product.requirements.slot) != publication.current:
                 raise AssertionError('Restoration changed the exact publication pointer.')
             with f.phase('recovery_exact_scientific_readback'):
-                edition = restored['journal'].value(product.reference, max_bytes=64*MIB)
+                edition = owners.evidence.value(product.reference, max_bytes=64*MIB)
                 if edition != product.edition:
                     raise AssertionError('Restoration changed the exact sealed scientific edition.')
                 for member in edition.manifest.members:
-                    value = restored['journal'].value(member.content, max_bytes=64*MIB)
+                    value = owners.evidence.value(member.content, max_bytes=64*MIB)
                     identity = report['fixture_identity']
                     if (fingerprint(value) != identity['accepted_content_identity']
                             or fingerprint(value.rows) != identity['row_sha256']
@@ -1200,18 +1230,18 @@ def execute(fixture):
                         raise AssertionError('Restored scientific content, numerical rows or source vector differs.')
                     if f.store.inspect_file(member.artifact.reference.location).identity != member.artifact.byte_identity:
                         raise AssertionError('Restored exact member names different retained representation bytes.')
-            pending = restored['journal'].product_delivery(intent.delivery_id)
+            pending = owners.products.product_delivery(intent.delivery_id)
             if pending.receipt is not None or any(f.store.exists(member.destination) for member in intent.members):
                 raise AssertionError('Restoration silently completed a pending physical delivery.')
             report['recovery'] = {'pending_retained': True, 'pointer_exact': True,
                                   'exact_edition_content_rows_sources_and_artifact': True,
                                   'scientific_rows': case.rows,
                                   'package_bytes': physical(f.root/'package')['total_bytes']}
-            report['storage'] = {'canonical': restored['journal'].usage(),
-                                 'ledger': _db_state(restored['journal']._db)}
+            report['storage'] = {'canonical': owners.store.usage(),
+                                 'ledger': _db_state(owners.backend._db)}
         finally:
             restored['providers']['source_state'].close()
-            restored['journal'].close()
+            EvidenceOwners.from_restore(restored).store.close()
         return
     f.read(product)
 

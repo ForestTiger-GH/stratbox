@@ -10,7 +10,7 @@ import pytest
 
 from stratbox.core.effects.state import FileEffectState
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.observability.projections.source_state import _compact_reference
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
@@ -43,8 +43,8 @@ class StreamingHTTP:
 def acquisition(tmp_path):
     http = StreamingHTTP()
     store = LocalFileStore(tmp_path / 'materials')
-    with SQLiteJournal(tmp_path / 'journal') as journal:
-        with StrategyBox(journal=journal, providers={'http': http, 'filestore': store,
+    with StateEvidenceStore.open(tmp_path / 'journal') as journal:
+        with StrategyBox(store=journal, providers={'http': http, 'filestore': store,
                 'effect_state': FileEffectState(tmp_path / 'effects')}) as box:
             yield box, http
 

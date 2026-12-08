@@ -228,23 +228,23 @@ def confirmed_after_wait(inputs,settings,context):
 
 
 def test_journal_exhaustion_during_mutation_returns_addressable_effect_truth():
-    from stratbox.core.observability.journal import MemoryJournal
-    journal=MemoryJournal(capacity=10)
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
+    journal=StateEvidenceStore.memory(capacity=10)
     command=direct('confirmed_after_wait')
-    with box(command,journal=journal) as client:
+    with box(command,store=journal) as client:
         handle=client.submit(command.id,inputs={'value':1})
         try:
             assert ENTERED.wait(2)
             with pytest.raises(RuntimeError,match='evidence.capacity_exhausted'):
                 while True:
-                    journal.append(kind='pressure',run_id='external')
+                    journal.journal.append(kind='pressure',run_id='external')
         finally:RELEASE.set()
         with handle.result(4) as result:
             assert result.outcome=='succeeded',result.diagnostics
             assert result.outputs['value']==1
             receipt=result.effects['slow-commit']
             assert receipt.status=='confirmed'
-            facts=journal.read(run_id=result.run_id)
+            facts=journal.journal.read(run_id=result.run_id)
             assert sum(fact.kind=='acceptance.committed' for fact in facts)==1
             terminals=[fact for fact in facts if fact.kind in {'work.finished','run.finished'}]
             assert {fact.kind for fact in terminals}=={'work.finished','run.finished'}

@@ -18,7 +18,7 @@ from test_cbr_industries_0105a_debt_corp import _workbook_bytes
 def _claims(box, run_id):
     return tuple(claim for fact in box.session.journal.read(run_id=run_id)
         if fact.kind == 'acceptance.committed'
-        for record in box.session.journal.acceptance_records(fact)
+        for record in box.session.evidence.acceptance_records(fact)
         for claim in record.get('qualification_claims', ())
         if claim.kind == 'scientific_derivation')
 

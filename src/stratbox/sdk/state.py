@@ -10,8 +10,8 @@ class EvidenceAPI:
         self._box = box
 
     @property
-    def _journal(self):
-        return self._box.session.journal
+    def _evidence(self):
+        return self._box.session.evidence
 
     def bind(self, reference):
         """Select an exact accepted body as a deferred ordinary action input."""
@@ -19,65 +19,65 @@ class EvidenceAPI:
         return CanonicalValueRef(reference)
 
     def accepted(self, reference, *, max_bytes=4 * 1024**2):
-        return self._journal.accepted_record(reference, max_bytes=max_bytes)
+        return self._evidence.accepted_record(reference, max_bytes=max_bytes)
 
     def summary(self, reference, *, max_bytes=1024**2):
-        return EvidenceSummary.from_record(self._journal.accepted_summary(reference, max_bytes=max_bytes))
+        return EvidenceSummary.from_record(self._evidence.accepted_summary(reference, max_bytes=max_bytes))
 
     def value(self, reference, *, max_bytes=4 * 1024**2):
-        return self._journal.value(reference, max_bytes=max_bytes)
+        return self._evidence.value(reference, max_bytes=max_bytes)
 
     def read(self, reference, *, max_bytes=4 * 1024**2):
-        return self._journal.read_object(reference, max_bytes=max_bytes)
+        return self._evidence.read_object(reference, max_bytes=max_bytes)
 
     def proof(self, reference, *, max_bytes=4*1024**2):
-        return self._journal.proof(reference, max_bytes=max_bytes)
+        return self._evidence.proof(reference, max_bytes=max_bytes)
 
     def authority(self, query):
-        return self._journal.authority(query)
+        return self._evidence.authority(query)
 
     def knowledge_cut(self):
-        return self._journal.knowledge_cut()
+        return self._evidence.knowledge_cut()
 
     def basis(self, query):
-        return self._journal.basis_uses(query)
+        return self._evidence.basis_uses(query)
 
     def changes(self, query):
-        return self._journal.changes(query)
+        return self._evidence.changes(query)
 
     def currentness(self, request):
-        return self._journal.currentness(request)
+        return self._evidence.currentness(request)
 
     def impact(self, request):
-        return self._journal.impact(request)
+        return self._evidence.impact(request)
 
     def source_change(self, previous_ref, candidate_ref, *, observed_at=None, max_bytes=4*1024**2):
         """Build an observed source-content change from exact qualified uses."""
         from stratbox.sdk.source_changes import source_change
-        return source_change(self._journal, previous_ref, candidate_ref,
+        return source_change(self._evidence, previous_ref, candidate_ref,
             observed_at=observed_at, max_bytes=max_bytes)
 
     def result_supersession(self, old_ref, new_ref, *, observed_at=None,max_scan=10000,max_bytes=4*1024**2):
         """Build a qualified exact scientific successor candidate without mutation."""
-        return self._journal.supersession_candidate(old_ref,new_ref,observed_at=observed_at,
+        return self._evidence.supersession_candidate(old_ref,new_ref,observed_at=observed_at,
             max_scan=max_scan,max_bytes=max_bytes)
 
     def qualifications(self, reference, *, limit=100, scan_limit=1000, max_bytes=1024**2, cursor=None, cut=None):
         """Read exact committed claims; equal content establishes no claim transfer."""
-        return self._journal.qualifications(reference, limit=limit, scan_limit=scan_limit,
+        return self._evidence.qualifications(reference, limit=limit, scan_limit=scan_limit,
             max_bytes=max_bytes, cursor=cursor, cut=cut)
 
     def dependencies(self, reference, *, reverse=False, limit=100, scan_limit=1000,
                      max_bytes=1024**2, cursor=None):
-        return self._journal.dependencies(reference, reverse=reverse, limit=limit,
+        return self._evidence.dependencies(reference, reverse=reverse, limit=limit,
             scan_limit=scan_limit, max_bytes=max_bytes, cursor=cursor)
 
     def fact(self, fact, *, max_bytes=4 * 1024**2):
-        return self._journal.resolve_fact(fact, max_bytes=max_bytes)
+        return self._evidence.resolve_fact(fact, max_bytes=max_bytes)
 
     def acceptance(self, fact, *, limit=100, scan_limit=1000, max_bytes=1024**2, cursor=None):
         """Return compact member summaries with an exact manifest and continuation."""
-        return AcceptancePage.from_mapping(self._journal.acceptance_page(fact, limit=limit,
+        return AcceptancePage.from_mapping(self._evidence.acceptance_page(fact, limit=limit,
             scan_limit=scan_limit, max_bytes=max_bytes, cursor=cursor))
 
 
@@ -91,9 +91,7 @@ class StateAPI:
         return self._box.session.resolve_provider('source_state')
 
     def advance(self, *, page_limit=256, max_pages=8):
-        from stratbox.core.observability.projections import SourceStateIndex
-        return SourceStateIndex(self._store).advance(self._box.session.journal,
-            page_limit=page_limit, max_pages=max_pages)
+        return self._box.advance_source_state(page_limit=page_limit, max_pages=max_pages)
 
     def read(self, keys, *, minimum_applied_through=0, limit=100, max_bytes=1024**2,
              scan_limit=10000, cursor=None, view='current', stages=(), basis_identity=None,

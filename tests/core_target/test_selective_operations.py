@@ -13,7 +13,7 @@ from stratbox.shared.data.materials.acquisition import FetchEvidence
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.effects.state import FileEffectState
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.shared.data.dbf import DBFPreservationPolicy
 from stratbox.shared.data.materials.acquisition import RetainedRepresentation
@@ -62,8 +62,8 @@ def test_streamed_receive_conditional_304_and_new_validators_survive_restart(tmp
                          (200,data,{'ETag':'"v2"','Content-Type':'text/csv','Vary':'Accept'}))
     supplied = providers(tmp_path,http)
     request = RequestSpec('https://fixture.example/table.csv',source_id='demo.table',headers={'Accept':'text/csv'},max_bytes=len(data))
-    journal = SQLiteJournal(tmp_path/'journal')
-    with StrategyBox(providers=supplied,journal=journal) as box:
+    journal = StateEvidenceStore.open(tmp_path/'journal')
+    with StrategyBox(providers=supplied,store=journal) as box:
         with box.invoke('command.material.receive',inputs={'request':request,'destination':'originals'}) as first:
             assert first.outcome == 'succeeded',first.diagnostics
             reference = first.output('reference')
@@ -94,8 +94,8 @@ def test_streamed_receive_conditional_304_and_new_validators_survive_restart(tmp
     supplied['source_state'].close()
     next_http = StreamingHTTP((304,b'',{'ETag':'"v2"'}))
     restarted = providers(tmp_path,next_http)
-    journal = SQLiteJournal(tmp_path/'journal')
-    with StrategyBox(providers=restarted,journal=journal) as box:
+    journal = StateEvidenceStore.open(tmp_path/'journal')
+    with StrategyBox(providers=restarted,store=journal) as box:
         with box.invoke('command.material.fetch',inputs={'request':request,'retained':retained(current_reference,latest,latest_use)},parameters={'placement':'staged'}) as result:
             assert result.outcome == 'succeeded',result.diagnostics
             assert result.output('material') == current_reference

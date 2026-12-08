@@ -9,7 +9,7 @@ from stratbox.core.storage.evidence.reservations import CapacityEnvelope
 from stratbox.shared.errors import StratboxRuntimeError, StratboxValueError
 
 
-class JournalReservations:
+class StorageCapacity:
     def _reserved(self, *, include_active=False):
         return self._work_reservations.totals(exclude=None if include_active else self._active_reservation)
 
@@ -157,7 +157,7 @@ class JournalReservations:
                 raise StratboxRuntimeError('evidence.projection_capacity_exhausted',
                     context={'dimension': dimension, 'current': current, 'required': required, 'limit': limit})
 
-    def bind_source_state(self, state):
+    def bind_source_state(self, state, *, catch_up=None):
         """Bind the configured projection owner at an acknowledged coherent cut."""
         state = state if all(callable(getattr(state, name, None)) for name in
             ('projection_capacity', 'projection_delta')) else None
@@ -171,15 +171,17 @@ class JournalReservations:
             self._projection_binding_status = 'unavailable' if state is None else 'ready'
             try:
                 if state is not None:
-                    from stratbox.core.observability.projections.source_state import SourceStateIndex
                     snapshot = state.projection_capacity(self.stream_id)
                     if snapshot['applied_through'] < self._floor:
                         self._projection_binding_status = 'history_missing'
                         self._check_projection_capacity()
                         return
                     if snapshot['applied_through'] != self._tail or self._consumers.get('source-state') != self._tail:
-                        checkpoint = SourceStateIndex(state).advance(self, max_pages=1000, page_limit=1000)
-                        if checkpoint.applied_through != self._tail:
+                        if catch_up is None:
+                            raise StratboxValueError('evidence.projection_catchup_required')
+                        checkpoint = catch_up()
+                        if (checkpoint.applied_through != self._tail
+                                or self._consumers.get('source-state') != self._tail):
                             raise StratboxValueError('evidence.projection_catchup_required')
                     self.reconcile_projection_capacity(state.projection_capacity(self.stream_id))
                     self._check_projection_capacity()

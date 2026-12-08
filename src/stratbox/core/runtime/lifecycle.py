@@ -1,16 +1,19 @@
 """Narrow command capability for canonical change observation."""
 
 class LifecycleProvider:
-    def __init__(self, journal, *, providers=None, effect_lookup=None):
-        self.__journal = journal
+    def __init__(self, evidence, *, observe_change=None, resolve_change=None,
+                 advance_source_state=None, providers=None, effect_lookup=None):
+        self.__evidence = evidence
+        self.__observe_change, self.__resolve_change = observe_change, resolve_change
+        self.__advance_source_state = advance_source_state
         self.__providers = dict(providers or {})
         self.__effect_lookup = effect_lookup
 
     def storage_scope(self):
-        return self.__journal.stream_id
+        return self.__evidence.stream_id
 
     def observe_change(self, change):
-        return self.__journal.observe_change(change)
+        return self.__observe_change(change)
 
     def resolve_change(self, change, *, effect_id, intent, max_bytes=4*1024**2):
         """Return scoped positive evidence only for an identical committed change."""
@@ -20,34 +23,34 @@ class LifecycleProvider:
         from stratbox.shared.data.codecs.identity import fingerprint
         from stratbox.shared.data.lifecycle import ChangeObservation
         from stratbox.shared.errors import StratboxValueError
-        scope = self.__journal.stream_id
+        scope = self.__evidence.stream_id
         if (not isinstance(change, ChangeObservation) or not isinstance(intent, Mapping)
                 or dict(intent) != {'change_identity': fingerprint(change), 'provider_scope': scope}
                 or effect_id != 'lifecycle:' + fingerprint((scope, change.change_id, change))):
             raise StratboxValueError('effect.evidence_binding_conflict')
-        record = self.__journal.resolve_change(change, max_bytes=max_bytes)
+        record = self.__resolve_change(change, max_bytes=max_bytes)
         if record is None:
             return None
         return EffectEvidence(effect_id, 'lifecycle.change', scope, fingerprint(intent),
             'confirmed', 'canonical_change_record', fingerprint(record), datetime.now(timezone.utc), record)
 
     def knowledge_cut(self):
-        return self.__journal.knowledge_cut()
+        return self.__evidence.knowledge_cut()
 
     def qualifications(self, reference, **budget):
-        return self.__journal.qualifications(reference, **budget)
+        return self.__evidence.qualifications(reference, **budget)
 
     def currentness(self, request):
-        return self.__journal.currentness(request)
+        return self.__evidence.currentness(request)
 
     def accepted_record(self, reference, **budget):
-        return self.__journal.accepted_record(reference, **budget)
+        return self.__evidence.accepted_record(reference, **budget)
 
     def dependencies(self, reference, **budget):
-        return self.__journal.dependencies(reference, **budget)
+        return self.__evidence.dependencies(reference, **budget)
 
     def proof(self, reference, *, max_bytes):
-        return self.__journal.proof(reference, max_bytes=max_bytes)
+        return self.__evidence.proof(reference, max_bytes=max_bytes)
 
 
     def available(self, reference, *, max_bytes):
@@ -68,7 +71,7 @@ class LifecycleProvider:
         if isinstance(reference, AcceptedUseRef):
             try:
                 from stratbox.shared.data.codecs.identity import fingerprint
-                record = self.__journal.accepted_summary(reference, max_bytes=max_bytes)
+                record = self.__evidence.accepted_summary(reference, max_bytes=max_bytes)
                 remaining = max_bytes - record['record_ref'].size
                 payload = record.get('value_payload_ref')
                 if payload is None or remaining <= 0:
@@ -78,7 +81,7 @@ class LifecycleProvider:
                 charge = record['record_ref'].size + payload.size
                 if payload.kind == 'value.canonical' and payload.size > remaining:
                     return {'status': 'unknown', 'bytes_used': record['record_ref'].size}
-                value = self.__journal.proof(payload, max_bytes=remaining)
+                value = self.__evidence.proof(payload, max_bytes=remaining)
                 if fingerprint(value) != reference.value_identity:
                     return {'status': 'unknown', 'bytes_used': max_bytes}
             except StratboxError as error:
@@ -139,13 +142,12 @@ class LifecycleProvider:
     def source_state(self, keys, *, stream_id, minimum_applied_through=0,
                      limit=1000, max_bytes=1024**2, scan_limit=10000, view='history'):
         """Refresh and read the derived projection under finite replay bounds."""
-        from stratbox.core.observability.projections import SourceStateIndex
         from stratbox.core.runtime.capabilities import available_provider
         from stratbox.shared.errors import StratboxValueError
         store = available_provider(self.__providers.get('source_state'))
-        if store is None or stream_id != self.__journal.stream_id:
+        if store is None or stream_id != self.__evidence.stream_id:
             raise StratboxValueError('processing.canonical_state_mismatch')
-        SourceStateIndex(store).advance(self.__journal, page_limit=1000, max_pages=8)
+        self.__advance_source_state(store, page_limit=1000, max_pages=8)
         return store.read(keys, stream_id=stream_id, minimum_applied_through=minimum_applied_through,
             limit=min(limit, 10000), max_bytes=max_bytes, scan_limit=scan_limit, view=view)
 

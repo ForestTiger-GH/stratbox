@@ -20,11 +20,14 @@ these seams without assigning application authority to discovery metadata.
 | `core.execution.service` | Composes one owner set and delegates the public session lifecycle. |
 | `core.execution.coordinator` | Serializes admitted state transitions, cancellation and terminal outcomes. |
 | `core.execution.admission`, `scheduling`, `runner`, `graph` | Bind work, allocate the sole worker pool, invoke methods and expand finite graphs. |
-| `core.execution.values`, `acceptance` | Retain physical values and independently commit logical output uses. |
+| `core.execution.values`, `acceptance` | Retain physical values and prepare logical output uses for the canonical acceptance protocol. |
 | `core.materials`, `core.storage.streams` | Qualify readable carriers and perform bounded physical byte access. |
+| `core.storage.evidence` | Owns one ledger, object store, writer fence, capacity book and storage recovery path. Commits canonical outputs and their compact facts atomically. |
 | `core.effects`, `core.runtime.access` | Own receipts, durable claims and scoped provider operations bound to the exact live intent. |
 | `core.processing`, `core.publication`, `core.maintenance` | Assess required work, publish retained outputs and apply explicit conditional file plans. |
-| `core.observability`, `core.notifications`, `core.recovery` | Publish facts, consume committed outcomes and coordinate verified owner checkpoints. |
+| `core.observability` | Publishes ordinary facts, offers committed facts to optional observers and projects canonical events into Source State. |
+| `core.notifications` | Consumes confirmed journal coverage and owns subscription cursors, dispatch intents and delivery state. |
+| `core.recovery` | Coordinates and verifies cross-owner checkpoints and writer transfer. |
 | `core.runtime.profiles` | Own persistent operating resources; the SDK composes this profile with its ordinary facade. |
 
 These owners share the coordinator's agreed transition state through narrow

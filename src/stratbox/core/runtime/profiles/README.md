@@ -2,6 +2,8 @@
 
 [OperatingProfile](local.py) owns local provider construction, state handles,
 schema admission, writer exclusion and one lazily constructed execution service.
+The profile opens and closes one [State & Evidence store](../../storage/evidence/)
+and exposes its Journal view for history.
 [PersistentLimits](contracts.py) supplies explicit capacity and reserve settings.
 [MaintenancePolicy](contracts.py) binds one finite projection, canonical
 retirement and journal-pruning request. Canonical retirement uses a preview

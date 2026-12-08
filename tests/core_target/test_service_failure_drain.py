@@ -15,7 +15,8 @@ from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.contracts import ExecutionSettings
-from stratbox.core.observability.journal import MemoryJournal, SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
+from stratbox.core.storage.evidence.sqlite import SQLiteStateEvidence
 
 
 @dataclass
@@ -101,17 +102,17 @@ def stop(service):
 
 
 def test_idle_service_closes_idempotently_and_rejects_new_admission():
-    journal = MemoryJournal()
-    service = ExecutionService(journal=journal)
+    journal = StateEvidenceStore.memory()
+    service = ExecutionService(store=journal)
     try:
         assert service.state == "running"
         service.close(wait=False)
         assert service.wait_closed(1)
         assert service.state == "closed"
-        before = journal.read()
+        before = journal.journal.read()
         with pytest.raises(ExecutionFailure, match="service_closed"):
             service.submit(one())
-        assert journal.read() == before
+        assert journal.journal.read() == before
         service.close(wait=False)
         service.close(wait=True)
         assert service.state == "closed"
@@ -170,7 +171,7 @@ def test_close_wait_from_a_worker_requests_drain_without_self_deadlock():
     assert completed.returncode == 0, completed.stdout + completed.stderr
 
 
-class FailingStartJournal(MemoryJournal):
+class FailingStartJournal(SQLiteStateEvidence):
     fail_next_start = False
 
     def append(self, **kwargs):
@@ -184,15 +185,15 @@ class FailingStartJournal(MemoryJournal):
 @pytest.mark.parametrize("failure_source", ["journal", "readiness"])
 def test_failure_rejects_new_work_but_waits_for_physical_mutation_truth(
         monkeypatch, lose_acknowledgement, failure_source):
-    journal = FailingStartJournal()
-    service = ExecutionService(settings=ExecutionSettings(max_workers=2), journal=journal)
+    journal = StateEvidenceStore(FailingStartJournal(None, capacity=10000, minimum_free_bytes=0))
+    service = ExecutionService(settings=ExecutionSettings(max_workers=2), store=journal)
     try:
         writer = command("write_after_release", effects=("storage.write",),
             settings={"lose_acknowledgement": lose_acknowledgement})
         writing = service.submit(plan(CommandTask("write", writer, {"value": 23})))
         assert PROBE.entered.wait(1)
         if failure_source == "journal":
-            journal.fail_next_start = True
+            journal._backend.fail_next_start = True
         else:
             ready = service._coordinator.graph.ready
             def failed_ready(run, task):
@@ -205,10 +206,10 @@ def test_failure_rejects_new_work_but_waits_for_physical_mutation_truth(
         assert service.failure is not None
         assert not writing.done(), "Physical work was finalized before its acknowledgement"
         assert not service.wait_closed(.02)
-        before = journal.read()
+        before = journal.journal.read()
         with pytest.raises(ExecutionFailure, match="service_failed"):
             service.submit(one("rejected-after-failure"))
-        assert journal.read() == before
+        assert journal.journal.read() == before
         service.close(wait=False)
         service.close(wait=False)
         assert service.state == "failed"
@@ -233,9 +234,9 @@ def test_failure_rejects_new_work_but_waits_for_physical_mutation_truth(
 
 
 def test_failure_before_dispatch_is_structured_and_admission_stays_closed():
-    journal = FailingStartJournal()
-    journal.fail_next_start = True
-    service = ExecutionService(journal=journal)
+    journal = StateEvidenceStore(FailingStartJournal(None, capacity=10000, minimum_free_bytes=0))
+    journal._backend.fail_next_start = True
+    service = ExecutionService(store=journal)
     try:
         result = service.submit(one()).result(2)
         assert result.outcome == "failed" and not result.effects
@@ -269,12 +270,12 @@ def test_async_cancel_keeps_the_worker_owned_until_noncooperative_work_returns()
 
 
 def test_failed_service_preserves_a_previously_completed_result_owner():
-    journal = FailingStartJournal()
-    service = ExecutionService(journal=journal)
+    journal = StateEvidenceStore(FailingStartJournal(None, capacity=10000, minimum_free_bytes=0))
+    service = ExecutionService(store=journal)
     try:
         completed = service.run(one("completed", 41))
         assert completed.outcome == "succeeded" and completed.output() == 41
-        journal.fail_next_start = True
+        journal._backend.fail_next_start = True
         failed = service.submit(one("fault")).result(2)
         assert failed.outcome == "failed"
         assert service.wait_closed(1) and service.state == "failed"
@@ -287,7 +288,7 @@ def test_failed_service_preserves_a_previously_completed_result_owner():
 
 @pytest.mark.parametrize(('lost_response', 'cleanup_error'), ((True, False), (True, True), (False, True)))
 def test_terminal_cleanup_preserves_acceptance_truth(lost_response, cleanup_error):
-    class InterruptedJournal(MemoryJournal):
+    class InterruptedJournal(SQLiteStateEvidence):
         commit_id = None
         committed_fact = None
         release_failed = False
@@ -311,8 +312,8 @@ def test_terminal_cleanup_preserves_acceptance_truth(lost_response, cleanup_erro
                 raise OSError('Completion lease release is unavailable')
             return super().release_work(lease_id)
 
-    journal = InterruptedJournal()
-    with ExecutionService(journal=journal) as service:
+    journal = StateEvidenceStore(InterruptedJournal(None, capacity=10000, minimum_free_bytes=0))
+    with ExecutionService(store=journal) as service:
         handle = service.submit(one())
         with handle.result(3) as result:
             assert result.outcome == ('unknown' if lost_response else 'failed')
@@ -321,11 +322,11 @@ def test_terminal_cleanup_preserves_acceptance_truth(lost_response, cleanup_erro
                 assert 'acceptance.commit_unknown' in result.diagnostic_codes
             task_outcome = 'unknown' if lost_response else 'succeeded'
             assert handle.snapshot()['tasks'] == {'work': task_outcome}
-            assert journal.release_failed == cleanup_error
-            facts = journal.read(run_id=handle.run_id)
+            assert journal._backend.release_failed == cleanup_error
+            facts = journal.journal.read(run_id=handle.run_id)
             group, = (fact for fact in facts if fact.kind == 'acceptance.committed')
-            assert MemoryJournal.resolve_commit(journal, journal.commit_id) == group == journal.committed_fact
-            member, = journal.acceptance_records(group)
+            assert SQLiteStateEvidence.resolve_commit(journal._backend, journal._backend.commit_id) == group == journal._backend.committed_fact
+            member, = journal.evidence.acceptance_records(group)
             assert member['output_name'] == 'value'
             assert sum(fact.kind == 'work.started' for fact in facts) == 1
             terminal, = (fact for fact in facts if fact.kind == 'work.finished')
@@ -339,8 +340,8 @@ def test_terminal_cleanup_preserves_acceptance_truth(lost_response, cleanup_erro
 def test_unverifiable_sqlite_acceptance_settles_without_observation(tmp_path, monkeypatch):
     directory = tmp_path / 'journal'
     offered = []
-    with SQLiteJournal(directory) as journal, ExecutionService(journal=journal, observer=lambda fact: None) as service:
-        transaction, commit = journal.ledger.transaction, journal.commit_acceptance
+    with StateEvidenceStore.open(directory) as journal, ExecutionService(store=journal, observer=lambda fact: None) as service:
+        transaction, commit = journal._backend.ledger.transaction, journal._backend.commit_acceptance
         candidate = {}
 
         @contextmanager
@@ -355,11 +356,11 @@ def test_unverifiable_sqlite_acceptance_settles_without_observation(tmp_path, mo
         def interrupted_commit(**record):
             candidate.update(record)
             with monkeypatch.context() as fault:
-                fault.setattr(journal.ledger, 'transaction', lose_response)
-                fault.setattr(journal, '_read_acceptance_cut', marker_unavailable)
+                fault.setattr(journal._backend.ledger, 'transaction', lose_response)
+                fault.setattr(journal._backend, '_read_acceptance_cut', marker_unavailable)
                 return commit(**record)
 
-        monkeypatch.setattr(journal, 'commit_acceptance', interrupted_commit)
+        monkeypatch.setattr(journal._backend, 'commit_acceptance', interrupted_commit)
         dispatcher = service._coordinator._observer_dispatcher
         offer = dispatcher.offer
 
@@ -377,10 +378,10 @@ def test_unverifiable_sqlite_acceptance_settles_without_observation(tmp_path, mo
 
     commit_id = candidate.pop('commit_id')
     candidate.pop('reservation_id')
-    with SQLiteJournal(directory) as reopened:
-        fact = reopened.resolve_commit(commit_id, **candidate)
+    with StateEvidenceStore.open(directory) as reopened:
+        fact = reopened.acceptance.resolve_commit(commit_id, **candidate)
         assert fact.kind == 'acceptance.committed'
-        assert reopened.read_page(after=fact.sequence - 1).facts == (fact,)
+        assert reopened.journal.read_page(after=fact.sequence - 1).facts == (fact,)
         reopened.validate_integrity()
 
 
@@ -413,13 +414,13 @@ def test_failure_drains_a_shared_physical_future_and_releases_its_claim_once(mon
 
 
 def test_emergency_drain_settles_input_preparation_when_required_publication_is_unavailable(monkeypatch):
-    class FailedDiagnosticJournal(MemoryJournal):
+    class FailedDiagnosticJournal(SQLiteStateEvidence):
         def append(self, **kwargs):
             if kwargs['kind'] == 'diagnostic.emitted':
                 raise OSError('Injected diagnostic publication failure')
             return super().append(**kwargs)
 
-    service = ExecutionService(settings=ExecutionSettings(max_workers=1), journal=FailedDiagnosticJournal())
+    service = ExecutionService(settings=ExecutionSettings(max_workers=1), store=StateEvidenceStore(FailedDiagnosticJournal(None, capacity=10000, minimum_free_bytes=0)))
     ready = service._coordinator.graph.ready
 
     def failed_preparation(run, task, inputs, parameters):

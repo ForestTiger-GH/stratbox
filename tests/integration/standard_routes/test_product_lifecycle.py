@@ -138,8 +138,8 @@ def test_unknown_publication_reconciles_exact_commit_without_republishing(tmp_pa
         intent = ProductPublicationIntent('lost-ack', 'publish', product.scope.slot,
             box.products.current(product.scope.slot), product.reference, 'Controlled acknowledgement loss.',
             datetime.now(timezone.utc))
-        journal = box.session.journal
-        original = journal.commit_product_transition
+        journal = box.session.store
+        original = journal._backend.commit_product_transition
         calls = []
 
         def lose_after_commit(*args, **options):
@@ -147,11 +147,11 @@ def test_unknown_publication_reconciles_exact_commit_without_republishing(tmp_pa
             calls.append(value)
             raise OSError('Canonical commit succeeded before acknowledgement loss')
 
-        monkeypatch.setattr(journal, 'commit_product_transition', lose_after_commit)
+        monkeypatch.setattr(journal._backend, 'commit_product_transition', lose_after_commit)
         with box.invoke('command.release.publish', inputs={'intent': intent}) as uncertain:
             assert uncertain.outcome == 'unknown'
         assert len(calls) == 1 and box.products.current(product.scope.slot) == calls[0].current
-        monkeypatch.setattr(journal, 'commit_product_transition', original)
+        monkeypatch.setattr(journal._backend, 'commit_product_transition', original)
         with box.invoke('command.release.reconcile', inputs={'intent': intent}) as resolved:
             assert resolved.outcome == 'succeeded', resolved.diagnostics
             assert resolved.output('resolution') == 'confirmed'

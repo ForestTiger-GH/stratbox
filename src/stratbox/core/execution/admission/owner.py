@@ -14,9 +14,10 @@ from stratbox.core.execution.coordinator.synchronization import outside
 
 
 class Admission:
-    def __init__(self, *, settings, providers, journal, guard, error_catalog, condition,
+    def __init__(self, *, settings, providers, journal, capacity, guard, error_catalog, condition,
                  scheduler, retain, record, effect_lookup):
-        self.settings, self.providers, self.journal = settings, providers, journal
+        self.settings, self.providers = settings, providers
+        self.journal, self.capacity = journal, capacity
         self.admission_guard, self.error_catalog = guard, error_catalog
         self.condition, self.scheduler, self.retain, self.record = condition, scheduler, retain, record
         self.effect_lookup = effect_lookup
@@ -113,13 +114,13 @@ class Admission:
         try:
             with outside(self.condition):
                 try:
-                    self.journal.reserve_work(lease_id, output_slots=output_slots,
+                    self.capacity.reserve_work(lease_id, output_slots=output_slots,
                         dependency_slots=len(dependencies) * output_slots)
                 except Exception as error:
                     if not self._capacity_denial(error) or not self.settlement_selected(task.spec.command, inputs):
                         raise
-                    self.journal.release_work(lease_id)
-                    self.journal.reserve_work(lease_id, output_slots=output_slots,
+                    self.capacity.release_work(lease_id)
+                    self.capacity.reserve_work(lease_id, output_slots=output_slots,
                         dependency_slots=len(dependencies) * output_slots, settlement=True)
                     settlement = True
         except BaseException:
@@ -132,7 +133,7 @@ class Admission:
         """Release unused service room after commit, abort or cancellation."""
         if task.capacity_reserved:
             with outside(self.condition):
-                self.journal.release_work(run.run_id + ':' + task.spec.task_id)
+                self.capacity.release_work(run.run_id + ':' + task.spec.task_id)
             task.runtime.capacity_reserved = False
 
 
@@ -143,7 +144,7 @@ class Admission:
             with outside(self.condition):
                 lease_id = 'plan:' + run.run_id
                 try:
-                    self.journal.reserve_work(lease_id, output_slots=0, service_only=True)
+                    self.capacity.reserve_work(lease_id, output_slots=0, service_only=True)
                 except Exception as error:
                     tasks = tuple(run.tasks.values())
                     if (not self._capacity_denial(error) or not tasks or not all(
@@ -151,8 +152,8 @@ class Admission:
                             and self.settlement_selected(task.spec.command, task.spec.inputs)
                             for task in tasks)):
                         raise
-                    self.journal.release_work(lease_id)
-                    self.journal.reserve_work(lease_id, output_slots=0,
+                    self.capacity.release_work(lease_id)
+                    self.capacity.reserve_work(lease_id, output_slots=0,
                         service_only=True, settlement=True)
         except BaseException:
             self.release_plan(run)
@@ -162,7 +163,7 @@ class Admission:
     def release_plan(self, run):
         if run.capacity_reserved:
             with outside(self.condition):
-                self.journal.release_work('plan:' + run.run_id)
+                self.capacity.release_work('plan:' + run.run_id)
             run.runtime.capacity_reserved = False
 
 
@@ -171,7 +172,7 @@ class Admission:
         lease_id = 'instance:' + run.run_id + ':' + identity
         try:
             with outside(self.condition):
-                self.journal.reserve_work(lease_id, output_slots=0, service_only=True)
+                self.capacity.reserve_work(lease_id, output_slots=0, service_only=True)
         except BaseException:
             self.release_instance(lease_id)
             raise
@@ -180,7 +181,7 @@ class Admission:
 
     def release_instance(self, lease_id):
         with outside(self.condition):
-            self.journal.release_work(lease_id)
+            self.capacity.release_work(lease_id)
 
 
     def bind(self, plan, *, parent=None):

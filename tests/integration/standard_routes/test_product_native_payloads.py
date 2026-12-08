@@ -34,10 +34,10 @@ def test_native_accepted_content_reopens_in_fresh_process_and_verified_package(t
             result.close()
         manifest=profile.export_recovery(tmp_path/'package')
         assert manifest['owners']['journal']['payload_codecs']
-        assert validate_recovery_package(tmp_path/'package',payload_codecs=profile.journal.payload_codecs)==manifest
+        assert validate_recovery_package(tmp_path/'package',payload_codecs=profile.box.session.store.payload_codecs)==manifest
         with pytest.raises(ValueError,match='payload_codec_unavailable'):
             validate_recovery_package(tmp_path/'package')
-        codecs=profile.journal.payload_codecs
+        codecs=profile.box.session.store.payload_codecs
         providers={name:profile.providers[name] for name in ('filestore','datasets')}
         expected_tail=profile.journal.checkpoint().tail
     source=Path(__file__).resolve().parents[3]/'src'
@@ -45,12 +45,12 @@ def test_native_accepted_content_reopens_in_fresh_process_and_verified_package(t
 import json,sys
 from stratbox.actions.catalog.assembly import catalog_snapshot
 from stratbox.sdk.bootstrap import payload_codecs
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.data.codecs.identity import fingerprint
 reference=restore_tree(json.loads(sys.stdin.read()))
-with SQLiteJournal.checkpoint_view(sys.argv[1],payload_codecs=payload_codecs(catalog_snapshot())) as journal:
-    value=journal.value(reference,max_bytes=64*1024**2)
+with StateEvidenceStore.checkpoint_view(sys.argv[1],payload_codecs=payload_codecs(catalog_snapshot())) as journal:
+    value=journal.evidence.value(reference,max_bytes=64*1024**2)
     assert fingerprint(value)==reference.value_identity
     journal.validate_integrity()
     print(type(value.native).__name__)
@@ -70,9 +70,9 @@ with SQLiteJournal.checkpoint_view(sys.argv[1],payload_codecs=payload_codecs(cat
         restored=restore_recovery_package(tmp_path/'before-native',tmp_path/'restored',
             providers=providers,payload_codecs=codecs)
         try:
-            assert restored['journal'].checkpoint().tail==expected_tail
-            assert fingerprint(restored['journal'].value(reference,max_bytes=64*1024**2))==reference.value_identity
-            restored['journal'].validate_integrity()
+            assert restored['store'].journal.checkpoint().tail==expected_tail
+            assert fingerprint(restored['store'].evidence.value(reference,max_bytes=64*1024**2))==reference.value_identity
+            restored['store'].validate_integrity()
         finally:
             restored['providers']['source_state'].close()
-            restored['journal'].close()
+            restored['store'].close()

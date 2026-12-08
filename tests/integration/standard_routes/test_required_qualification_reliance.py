@@ -23,18 +23,18 @@ def consume_scientific(inputs, settings, context):
 def negative_qualification(journal, claim, outcome):
     key = BasisKey('semantic_rule', claim.rule.rule_id)
     basis = BasisManifest((BasisUse('semantic_rule', key, claim.rule.identity, 'reviewed_rule', claim.scope),))
-    proof = journal.objects.put('proof.fixture', {'reason': 'reviewed negative qualification'})
+    proof = journal._backend.objects.put('proof.fixture', {'reason': 'reviewed negative qualification'})
     rule = RuleRef('fixture.negative', 'negative-rule')
     negative = QualificationClaim(claim.kind, QualificationSubject('invalidator', pending_member='data'),
         claim.scope, rule, basis.identity, outcome, proof)
-    journal.commit_acceptance(commit_id='invalidator', run_id='fixture', records=({
+    journal.acceptance.commit_acceptance(commit_id='invalidator', run_id='fixture', records=({
         'accepted_value_id': 'invalidator', 'value_identity': 'invalidator', 'output_name': 'data',
         'producer_action_id': 'command.fixture.invalidate', 'producer_authority': 'validation',
-        'basis_manifest': basis, 'basis_complete': True, 'basis_cut': journal.knowledge_cut(),
+        'basis_manifest': basis, 'basis_complete': True, 'basis_cut': journal.evidence.knowledge_cut(),
         'qualification_claims': (negative,), 'change_receipts': ((key, claim.scope, rule.identity),),
     },))
-    evidence = AcceptedUseRef(journal.stream_id, 'invalidator', 'invalidator')
-    journal.observe_change(ChangeObservation('negative',
+    evidence = AcceptedUseRef(journal.journal.stream_id, 'invalidator', 'invalidator')
+    journal.lifecycle.observe_change(ChangeObservation('negative',
         'qualification_invalidated' if outcome == 'fail' else 'qualification_disputed',
         key, claim.scope, claim.rule.identity, None, evidence, datetime.now(timezone.utc), rule.identity))
 
@@ -56,7 +56,7 @@ def test_direct_strict_action_rejects_revoked_claim_before_handler(outcome):
         assert original.outcome == 'succeeded', original.diagnostic_codes
         reference = original.accepted_use('dataset')
         claim = next(item for item in box.evidence.qualifications(reference).claims if item.kind == 'valid_observations')
-        negative_qualification(box.session.journal, claim, outcome)
+        negative_qualification(box.session.store, claim, outcome)
         result = box.invoke('command.fixture.strict-consumer', inputs={'dataset': reference}, snapshot=snapshot)
         assert result.outcome == 'failed', result.diagnostic_codes
         assert not CALLS
@@ -76,7 +76,7 @@ def test_completed_work_cannot_rely_on_a_later_revoked_qualification():
         accepted = box.evidence.accepted(first.accepted_use('value'))
         assert accepted['required_input_qualifications'][0][0] == reference
         claim = next(item for item in box.evidence.qualifications(reference).claims if item.kind == 'valid_observations')
-        negative_qualification(box.session.journal, claim, 'fail')
+        negative_qualification(box.session.store, claim, 'fail')
         second = box.invoke('command.fixture.strict-consumer', inputs={'dataset': reference}, snapshot=snapshot)
         assert second.outcome == 'failed', second.diagnostic_codes
         assert CALLS == ['executed']
@@ -90,9 +90,9 @@ def test_atomic_commit_rechecks_qualification_after_preparation(monkeypatch):
         snapshot = box.overlay(strict_action(), domains=(scientific_domain(positive_validator=True),))
         original = box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()}, snapshot=snapshot)
         reference = original.accepted_use('dataset')
-        journal = box.session.journal
+        journal = box.session.store
         claim = next(item for item in box.evidence.qualifications(reference).claims if item.kind == 'valid_observations')
-        commit = journal.commit_acceptance
+        commit = journal._backend.commit_acceptance
         raced = []
         def invalidate_before_commit(**kwargs):
             if kwargs.get('command_id') == 'command.fixture.strict-consumer' and not raced:
@@ -100,7 +100,7 @@ def test_atomic_commit_rechecks_qualification_after_preparation(monkeypatch):
                 assert kwargs['records'][0]['required_input_qualifications'][0][0] == reference
                 negative_qualification(journal, claim, 'fail')
             return commit(**kwargs)
-        monkeypatch.setattr(journal, 'commit_acceptance', invalidate_before_commit)
+        monkeypatch.setattr(journal._backend, 'commit_acceptance', invalidate_before_commit)
         result = box.invoke('command.fixture.strict-consumer', inputs={'dataset': reference}, snapshot=snapshot)
         assert raced and CALLS == ['executed']
         assert result.outcome == 'failed', result.diagnostic_codes
@@ -116,7 +116,7 @@ def test_standard_scientific_calculation_refuses_revoked_actual_operands():
         original = box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()}, snapshot=snapshot)
         reference = original.accepted_use('dataset')
         claim = next(item for item in box.evidence.qualifications(reference).claims if item.kind == 'valid_observations')
-        negative_qualification(box.session.journal, claim, 'fail')
+        negative_qualification(box.session.store, claim, 'fail')
         result = box.invoke('command.calculate.change', target=TARGET, inputs={'observations': reference}, snapshot=snapshot)
         assert result.outcome == 'failed', result.diagnostic_codes
         assert 'qualification.authority_required' in result.diagnostic_codes
@@ -130,7 +130,7 @@ def test_raw_value_encoding_can_inspect_revoked_historical_body():
         original = box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()}, snapshot=snapshot)
         reference = original.accepted_use('dataset')
         claim = next(item for item in box.evidence.qualifications(reference).claims if item.kind == 'valid_observations')
-        negative_qualification(box.session.journal, claim, 'fail')
+        negative_qualification(box.session.store, claim, 'fail')
         result = box.invoke('command.value.encode', inputs={'value': CanonicalValueRef(reference)}, snapshot=snapshot)
         assert result.outcome == 'succeeded', result.diagnostic_codes
         assert result.output('value')
@@ -141,9 +141,9 @@ def test_scientific_claim_commit_rechecks_inferred_operand_reliance(monkeypatch)
         snapshot = box.overlay(domains=(scientific_domain(positive_validator=True),))
         original = box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()}, snapshot=snapshot)
         reference = original.accepted_use('dataset')
-        journal = box.session.journal
+        journal = box.session.store
         claim = next(item for item in box.evidence.qualifications(reference).claims if item.kind == 'valid_observations')
-        commit = journal.commit_acceptance
+        commit = journal._backend.commit_acceptance
         raced = []
         def invalidate_before_commit(**kwargs):
             if kwargs.get('command_id') == 'command.calculate.change' and not raced:
@@ -152,7 +152,7 @@ def test_scientific_claim_commit_rechecks_inferred_operand_reliance(monkeypatch)
                 assert obligation[0] == reference and obligation[1].rule == claim.rule
                 negative_qualification(journal, claim, 'fail')
             return commit(**kwargs)
-        monkeypatch.setattr(journal, 'commit_acceptance', invalidate_before_commit)
+        monkeypatch.setattr(journal._backend, 'commit_acceptance', invalidate_before_commit)
         result = box.invoke('command.calculate.change', target=TARGET, inputs={'observations': reference}, snapshot=snapshot)
         assert raced
         assert result.outcome == 'failed', result.diagnostic_codes
@@ -165,18 +165,18 @@ def test_strict_historical_science_does_not_require_latest_method_identity():
         snapshot = box.overlay(strict_action(), domains=(scientific_domain(positive_validator=True),))
         original = box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()}, snapshot=snapshot)
         reference = original.accepted_use('dataset')
-        journal = box.session.journal
+        journal = box.session.store
         claim = next(item for item in box.evidence.qualifications(reference).claims if item.kind == 'valid_observations')
         key = BasisKey('semantic_rule', claim.rule.rule_id)
         changed_basis = BasisManifest((BasisUse('semantic_rule', key, 'new-rule', 'revised_rule', SCOPE),))
-        journal.commit_acceptance(commit_id='rule-update', run_id='fixture', records=({
+        journal.acceptance.commit_acceptance(commit_id='rule-update', run_id='fixture', records=({
             'accepted_value_id': 'rule-update', 'value_identity': 'rule-update', 'output_name': 'data',
             'producer_action_id': 'command.fixture.rule-update', 'producer_authority': 'validation',
-            'basis_manifest': changed_basis, 'basis_complete': True, 'basis_cut': journal.knowledge_cut(),
+            'basis_manifest': changed_basis, 'basis_complete': True, 'basis_cut': journal.evidence.knowledge_cut(),
             'change_receipts': ((key, SCOPE, 'review-rule'),),
         },))
-        journal.observe_change(ChangeObservation('rule-update', 'semantic_rule_changed', key,
-            SCOPE, claim.rule.identity, 'new-rule', AcceptedUseRef(journal.stream_id, 'rule-update', 'rule-update'),
+        journal.lifecycle.observe_change(ChangeObservation('rule-update', 'semantic_rule_changed', key,
+            SCOPE, claim.rule.identity, 'new-rule', AcceptedUseRef(journal.journal.stream_id, 'rule-update', 'rule-update'),
             datetime.now(timezone.utc), 'review-rule'))
         result = box.invoke('command.fixture.strict-consumer', inputs={'dataset': reference}, snapshot=snapshot)
         assert result.outcome == 'succeeded', result.diagnostic_codes

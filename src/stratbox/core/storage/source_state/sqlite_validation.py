@@ -21,7 +21,7 @@ def _require(condition):
 
 
 class SQLiteValidation:
-    def validate_against(self, journal, *, max_records=None, max_bytes=None, max_object_bytes=64 * 1024**2):
+    def validate_against(self, journal, *, evidence, max_records=None, max_bytes=None, max_object_bytes=64 * 1024**2):
         """Check a quiescent, fully replayed cut without materializing its history.
 
         Each accepted record is read once and normalized independently. Temporary
@@ -78,20 +78,20 @@ class SQLiteValidation:
                         and value.accepted_use_ref == AcceptedUseRef(head.stream_id, value.accepted_value_id, value.value_identity))
                     object_limit = admit_object(value.manifest_ref)
                     _require(value.manifest_ref.kind == 'accepted.record')
-                    compact = journal.accepted_summary(value.accepted_use_ref, max_bytes=object_limit)
+                    compact = evidence.accepted_summary(value.accepted_use_ref, max_bytes=object_limit)
                     _require(isinstance(compact, Mapping) and compact.get('record_ref') == value.manifest_ref)
                     def read_proof(reference, *, max_bytes=None):
                         allowance = admit_object(reference)
-                        return journal.read_object(reference, max_bytes=min(allowance, max_bytes or allowance))
+                        return evidence.read_object(reference, max_bytes=min(allowance, max_bytes or allowance))
                     record = expand_record(compact, SimpleNamespace(get=read_proof),
                         max_bytes=max(0, max_object_bytes - value.manifest_ref.size))
                     _require(isinstance(record, Mapping) and record.get('record_ref') == value.manifest_ref)
-                    fact = journal.accepted_fact(value.accepted_use_ref)
+                    fact = evidence.accepted_fact(value.accepted_use_ref)
                     _require(fact.kind == 'acceptance.committed' and fact.sequence <= checkpoint.applied_through)
                     admit_bytes(len(encode(fact).encode()))
                     if fact.data.get('details_ref') is not None:
                         admit_object(fact.data['details_ref'])
-                    common = dict(journal.resolve_fact(fact, max_bytes=max_object_bytes).data)
+                    common = dict(evidence.resolve_fact(fact, max_bytes=max_object_bytes).data)
                     for name in ('manifest_ref', 'member_count', 'accepted_count', 'details_ref', 'context_ref'):
                         common.pop(name, None)
                     record = {**common, **record}
@@ -111,7 +111,7 @@ class SQLiteValidation:
                     value = decode(row[-1])
                     _require(isinstance(value, SourceObservation))
                     admit_object(value.evidence_ref)
-                    proof = journal.observation_proof(value.evidence_ref, max_bytes=max_object_bytes)
+                    proof = evidence.observation_proof(value.evidence_ref, max_bytes=max_object_bytes)
                     _require(isinstance(proof, Mapping))
                     details = proof.get('observation')
                     _require(isinstance(details, Mapping) and type(proof.get('sequence')) is int

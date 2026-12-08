@@ -29,7 +29,7 @@ def physical_usage(profile):
         wal, shared = Path(str(path) + '-wal'), Path(str(path) + '-shm')
         wal_bytes += wal.stat().st_size if wal.exists() else 0
         shared_memory_bytes += shared.stat().st_size if shared.exists() else 0
-    objects = profile.journal.usage()['object_bytes']
+    objects = profile.store.usage()['object_bytes']
     return {'volumes': tuple({**entry, 'roots': tuple(entry['roots'])} for entry in volumes.values()),
             'database_bytes': database_bytes, 'wal_bytes': wal_bytes,
             'shared_memory_bytes': shared_memory_bytes,
@@ -117,7 +117,7 @@ def preview_maintenance(profile, *, policy=None):
     policy = policy or MaintenancePolicy()
     if not isinstance(policy, MaintenancePolicy):
         raise StratboxValueError('profile.maintenance_policy_invalid')
-    owners = {'journal': profile.journal.recovery_metadata(),
+    owners = {'journal': profile.store.recovery_metadata(),
               'projection': profile.providers['source_state'].recovery_metadata(),
               'effects': profile.providers['effect_state'].recovery_metadata(),
               'notifications': profile.providers['notification_state'].recovery_metadata()}
@@ -145,13 +145,14 @@ def _retirement_blockers(profile, policy):
     active = (len(profile._session.protected_accepted_uses(policy.retire_accepted_uses))
               if profile._session is not None and policy.retire_accepted_uses else 0)
     state = profile.providers['source_state']
+    evidence = profile.store.evidence
     protected = set(policy.protected_accepted_ids)
     indexed = explicit = 0
     for ref in policy.retire_accepted_uses:
         from stratbox.shared.data.state_evidence import AuthorityQuery
-        if profile.journal.authority(AuthorityQuery('source_use', 'retention.check', ref)).status == 'retired':
+        if evidence.authority(AuthorityQuery('source_use', 'retention.check', ref)).status == 'retired':
             continue
-        profile.journal.accepted_record(ref)
+        evidence.accepted_record(ref)
         indexed += state.result(ref) is not None
         explicit += ref.accepted_value_id in protected
     observations = sum(state.observation_proof_referenced(ref) for ref in policy.retire_observation_proofs)
@@ -184,17 +185,21 @@ def maintain_profile(profile, *, policy=None, max_pages=10, page_limit=1000,
 
 def _maintain_quiescent(profile, *, policy, max_pages, page_limit):
     """Bound projection, effect-body and journal maintenance independently."""
+    from stratbox.core.runtime.source_projection import advance_source_state
     from stratbox.core.storage.source_state import SourceStateRetention
     if type(max_pages) is not int or not 1 <= max_pages <= 1000 or type(page_limit) is not int or not 1 <= page_limit <= 10000:
         raise StratboxValueError('profile.maintenance_limit_invalid')
     before = profile.usage()
-    from stratbox.core.observability.projections import SourceStateIndex
-    checkpoint = SourceStateIndex(profile.providers['source_state']).advance(
-        profile.journal, max_pages=max_pages, page_limit=page_limit)
+    store = profile.store
+    journal, evidence = store.journal, store.evidence
+    state = profile.providers['source_state']
+    reconcile_capacity = store.capacity.reconcile_projection_capacity
+    checkpoint = advance_source_state(state, journal, evidence, reconcile_capacity,
+        max_pages=max_pages, page_limit=page_limit)
     through = checkpoint.applied_through if policy.through is None else policy.through
     reports = []
     for _ in range(max_pages):
-        report = profile.providers['source_state'].maintain(stream_id=profile.journal.stream_id,
+        report = state.maintain(stream_id=journal.stream_id,
             policy=SourceStateRetention(through, policy.disposition, page_limit,
                 retire_persistent=policy.retire_persistent, protected_accepted_ids=policy.protected_accepted_ids,
                 retire_current_accepted_ids=policy.retire_current_accepted_ids))
@@ -208,28 +213,28 @@ def _maintain_quiescent(profile, *, policy, max_pages, page_limit):
         if page:
             effects.archive(tuple(item['effect_id'] for item in page))
             archived_effects += len(page)
-    profile.providers['source_state'].validate_integrity()
-    profile.journal.validate_integrity()
+    state.validate_integrity()
+    store.validate_integrity()
     if _retirement_blockers(profile, policy):
         raise StratboxValueError('profile.maintenance_retention_protected')
-    retired_uses = profile.journal.retire_accepted(policy.retire_accepted_uses) if policy.retire_accepted_uses else 0
+    retired_uses = store.retire_accepted(policy.retire_accepted_uses) if policy.retire_accepted_uses else 0
     if profile._session is not None and policy.retire_accepted_uses:
         # Canonical retirement also removes derivative qualifications in this
         # session before admission resumes. Repeat this on an idempotent retry
         # even when the durable retirement transaction was already committed.
         profile._session.invalidate_accepted_uses(policy.retire_accepted_uses)
     if retired_uses:
-        checkpoint = SourceStateIndex(profile.providers['source_state']).advance(
-            profile.journal, max_pages=max_pages, page_limit=page_limit)
-        if checkpoint.applied_through != profile.journal.checkpoint().tail:
+        checkpoint = advance_source_state(state, journal, evidence, reconcile_capacity,
+            max_pages=max_pages, page_limit=page_limit)
+        if checkpoint.applied_through != journal.checkpoint().tail:
             raise StratboxValueError('profile.retirement_projection_incomplete')
-    archived = profile.journal.archive(through, max_records=max_pages * page_limit)
-    pruned = (profile.journal.prune(policy.prune_through, max_records=max_pages * page_limit)
+    archived = journal.archive(through, max_records=max_pages * page_limit)
+    pruned = (journal.prune(policy.prune_through, max_records=max_pages * page_limit)
               if policy.prune_through is not None else None)
-    retired_groups = sum(profile.journal.retire_group(group) for group in policy.retire_groups)
-    retired_observations = (profile.journal.retire_observation_proofs(policy.retire_observation_proofs)
+    retired_groups = sum(store.retire_group(group) for group in policy.retire_groups)
+    retired_observations = (store.retire_observation_proofs(policy.retire_observation_proofs)
                             if policy.retire_observation_proofs else 0)
-    collected = profile.journal.collect_objects(limit=page_limit) if policy.collect_objects else None
+    collected = store.collect_objects(limit=page_limit) if policy.collect_objects else None
     after = profile.usage()
     return {'projection': tuple(reports), 'effect_receipts_archived': archived_effects,
             'journal_archive': archived, 'journal_prune': pruned,

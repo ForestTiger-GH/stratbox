@@ -1,15 +1,15 @@
 """Exact dependency pages bound candidate work, including excluded future rows."""
 import pytest
 
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.evidence.objects import encode
 from stratbox.shared.data.state_evidence import AcceptedUseRef
 
 
 def commit(journal, prefix, count=1, *, dependencies=()):
-    references = tuple(AcceptedUseRef(journal.stream_id, prefix + str(index), 'value:' + prefix + str(index))
+    references = tuple(AcceptedUseRef(journal.journal.stream_id, prefix + str(index), 'value:' + prefix + str(index))
         for index in range(count))
-    journal.commit_acceptance(commit_id=prefix, run_id='run', records=tuple({
+    journal.acceptance.commit_acceptance(commit_id=prefix, run_id='run', records=tuple({
         'accepted_value_id': reference.accepted_value_id, 'value_identity': reference.value_identity,
         'output_name': 'value', 'producer_action_id': 'fixture.edges', 'producer_authority': 'none',
         'dependency_uses': dependencies,
@@ -20,8 +20,8 @@ def commit(journal, prefix, count=1, *, dependencies=()):
 def forbid_proof_reads(journal, monkeypatch):
     def forbidden(*args, **kwargs):
         raise AssertionError('Dependency pages must not hydrate accepted payloads or proofs')
-    monkeypatch.setattr(journal, '_record_body', forbidden)
-    monkeypatch.setattr(journal.objects, 'get', forbidden)
+    monkeypatch.setattr(journal._backend, '_record_body', forbidden)
+    monkeypatch.setattr(journal._backend.objects, 'get', forbidden)
 
 
 def bounded_query(journal, *args, **kwargs):
@@ -30,15 +30,15 @@ def bounded_query(journal, *args, **kwargs):
         nonlocal steps
         steps += 1
         return int(steps > 2000)
-    journal._db.set_progress_handler(progress, 1)
-    journal._db.set_trace_callback(statements.append)
+    journal._backend._db.set_progress_handler(progress, 1)
+    journal._backend._db.set_trace_callback(statements.append)
     try:
-        result = journal.dependencies(*args, **kwargs)
+        result = journal.evidence.dependencies(*args, **kwargs)
     finally:
-        journal._db.set_progress_handler(None, 0)
-        journal._db.set_trace_callback(None)
+        journal._backend._db.set_progress_handler(None, 0)
+        journal._backend._db.set_trace_callback(None)
     query = next(statement for statement in statements if statement.startswith('SELECT e.rowid'))
-    explanation = tuple(row[3] for row in journal._db.execute('EXPLAIN QUERY PLAN ' + query))
+    explanation = tuple(row[3] for row in journal._backend._db.execute('EXPLAIN QUERY PLAN ' + query))
     assert all('TEMP B-TREE' not in detail for detail in explanation), explanation
     assert any('edges_reverse_page' in detail or 'edges_forward_page' in detail for detail in explanation)
     return result
@@ -46,7 +46,7 @@ def bounded_query(journal, *args, **kwargs):
 
 @pytest.mark.parametrize('reverse', (False, True))
 def test_dependency_page_uses_ordered_index_and_never_hydrates_high_fanout_proof(reverse, monkeypatch):
-    with MemoryJournal(max_accepted_uses=3000) as journal:
+    with StateEvidenceStore.memory(max_accepted_uses=3000) as journal:
         if reverse:
             reference, = commit(journal, 'parent')
             expected = commit(journal, 'child', 2048, dependencies=(reference,))
@@ -63,10 +63,10 @@ def test_dependency_page_uses_ordered_index_and_never_hydrates_high_fanout_proof
 
 
 def test_old_dependency_cursor_charges_newer_excluded_rows_to_its_scan_budget(monkeypatch):
-    with MemoryJournal(max_accepted_uses=3000) as journal:
+    with StateEvidenceStore.memory(max_accepted_uses=3000) as journal:
         reference, = commit(journal, 'parent')
         original = commit(journal, 'old', 3, dependencies=(reference,))
-        first = journal.dependencies(reference, reverse=True, limit=1, scan_limit=2)
+        first = journal.evidence.dependencies(reference, reverse=True, limit=1, scan_limit=2)
         newer = commit(journal, 'new', 2048, dependencies=(reference,))
         forbid_proof_reads(journal, monkeypatch)
         second = bounded_query(journal, reference, reverse=True, limit=10, scan_limit=2, cursor=first.cursor)
@@ -79,19 +79,19 @@ def test_old_dependency_cursor_charges_newer_excluded_rows_to_its_scan_budget(mo
         following = bounded_query(journal, reference, reverse=True, limit=10, scan_limit=2, cursor=excluded.cursor)
         assert following.edges == () and following.scanned == 2
         assert following.cursor and following.cursor != excluded.cursor
-        final = journal.dependencies(reference, reverse=True, limit=10, scan_limit=2048, cursor=following.cursor)
+        final = journal.evidence.dependencies(reference, reverse=True, limit=10, scan_limit=2048, cursor=following.cursor)
         assert final.edges == () and final.scanned == len(newer) - 4 and final.cursor is None
 
 
 def test_dependency_byte_limit_keeps_the_unreturned_edge_for_continuation():
-    with MemoryJournal() as journal:
+    with StateEvidenceStore.memory() as journal:
         parents = commit(journal, 'parent', 3)
         reference, = commit(journal, 'child', dependencies=parents)
-        edge = journal.dependencies(reference, limit=1).edges[0]
-        first = journal.dependencies(reference, limit=3, max_bytes=len(encode(edge)))
+        edge = journal.evidence.dependencies(reference, limit=1).edges[0]
+        first = journal.evidence.dependencies(reference, limit=3, max_bytes=len(encode(edge)))
         assert first.scanned == len(first.edges) == 1 and first.cursor
         with pytest.raises(ValueError, match='evidence.page_limit'):
-            journal.dependencies(reference, cursor=first.cursor, max_bytes=1)
-        rest = journal.dependencies(reference, cursor=first.cursor)
+            journal.evidence.dependencies(reference, cursor=first.cursor, max_bytes=1)
+        rest = journal.evidence.dependencies(reference, cursor=first.cursor)
         assert tuple(item.dependency for item in (*first.edges, *rest.edges)) == parents
         assert rest.scanned == 2 and rest.cursor is None

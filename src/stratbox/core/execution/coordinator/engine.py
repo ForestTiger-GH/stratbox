@@ -31,9 +31,10 @@ from stratbox.core.execution.coordinator.synchronization import synchronized, ou
 
 
 class Coordinator:
-    def __init__(self, *, providers, settings, journal, values, staging, scheduler,
+    def __init__(self, *, providers, settings, journal, evidence, values, staging, scheduler,
                  build_identity, error_catalog, catalog_identity):
-        self.providers, self.settings, self.journal = providers, settings, journal
+        self.providers, self.settings = providers, settings
+        self.journal, self.evidence = journal, evidence
         self.error_catalog, self.catalog_identity = error_catalog, catalog_identity
         self.build_identity = build_identity
         self._condition = Condition(RLock())
@@ -1017,7 +1018,7 @@ class Coordinator:
             if not self._pending(run, task):
                 return False
             with outside(self._condition):
-                basis_cut = self.journal.knowledge_cut()
+                basis_cut = self.evidence.knowledge_cut()
         except Exception as error:
             self._terminal_error(run, task, error, stage='admission.completion')
             return False

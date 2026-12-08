@@ -1,4 +1,4 @@
-"""Compact journal adapter over the canonical transactional State & Evidence ledger."""
+"""Physical SQLite owner of canonical state, evidence and its compact fact stream."""
 from __future__ import annotations
 
 from contextlib import contextmanager, suppress
@@ -17,8 +17,10 @@ import sqlite3
 from threading import RLock
 from uuid import uuid4
 
-from stratbox.core.observability.journal.stream import _Retention, _record_bytes, _preflight_metadata, _atomic_json
-from stratbox.core.observability.journal.reservations import JournalReservations
+from stratbox.core.storage.checkpoints import atomic_json
+from stratbox.core.storage.evidence.capacity import StorageCapacity
+from stratbox.core.storage.evidence.fact_stream import (
+    _MAX_CONSUMERS, _Retention, _consumer, _preflight_metadata, _record_bytes)
 from stratbox.core.storage.evidence.ledger import Ledger
 from stratbox.core.storage.evidence.lifecycle import LifecycleJournal, basis_rows, prepare_basis
 from stratbox.core.storage.evidence.products import ProductJournal, PRODUCT_TABLES, PRODUCT_EVENTS
@@ -56,7 +58,7 @@ def _bounded_items(values, maximum):
     return result
 
 
-class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJournal):
+class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, ProductJournal):
     """Single cooperating writer, durable CAS, one acceptance transaction.
 
     Journal pages are compact. Rich metadata is read explicitly through verified
@@ -228,7 +230,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
         declared[descriptor['codec_id']]=dict(descriptor)
         selected=tuple(declared[key] for key in sorted(declared))
         if self.directory is not None:
-            _atomic_json(self.directory/'payload-codecs.json',
+            atomic_json(self.directory/'payload-codecs.json',
                 {'schema':'stratbox.payload-codecs/1','codecs':selected})
         self._payload_codec_requirements=selected
         self.objects.payload_codec_requirements=selected
@@ -266,7 +268,6 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
 
     def _validate_capacity(self, *, include_reservations=False, include_active=False, protect_service=False, deep=True):
         """Check declared owner limits even when opening an existing snapshot."""
-        from stratbox.core.observability.journal.stream import _MAX_CONSUMERS, _consumer
         reserved = self._capacity_reserved(include_active=include_active, protect_service=protect_service) if include_reservations else CapacityEnvelope()
         count, size = self.ledger.usage('facts')
         if deep:
@@ -319,6 +320,10 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
     def _require_confirmed_cut(self):
         if self._reopen_required:
             raise StratboxRuntimeError('journal.writer_state_stale_reopen_required')
+
+    def acquire_writer(self):
+        with self._lock:
+            self._before_mutation()
 
     def checkpoint(self):
         with self._lock:
@@ -396,11 +401,25 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
 
     def append(self, *, kind, run_id, scope_id='', command_id=None, output_name=None,
                physical_work_id=None, attempt_id=None, data=None, reservation_id=None):
+        return self._append(kind=kind, run_id=run_id, scope_id=scope_id, command_id=command_id,
+            output_name=output_name, physical_work_id=physical_work_id, attempt_id=attempt_id,
+            data=data, reservation_id=reservation_id)
+
+    def record_source_observation(self, *, run_id, scope_id='', command_id=None, output_name=None,
+                                  physical_work_id=None, attempt_id=None, data=None, reservation_id=None):
+        return self._append(kind='source.observed', run_id=run_id, scope_id=scope_id, command_id=command_id,
+            output_name=output_name, physical_work_id=physical_work_id, attempt_id=attempt_id,
+            data=data, reservation_id=reservation_id, source_observation=True)
+
+    def _append(self, *, kind, run_id, scope_id, command_id, output_name,
+                physical_work_id, attempt_id, data, reservation_id, source_observation=False):
         with self._publication_owner(), self._reservation_scope(reservation_id), self._object_allocation() as charge_objects:
             self._before_mutation()
-            if kind in {'acceptance.committed', 'output.reported', 'accepted.retired', 'output.accepted', 'lifecycle.change_observed', *PRODUCT_EVENTS}:
+            if (kind in {'acceptance.committed', 'output.reported', 'accepted.retired', 'output.accepted',
+                        'lifecycle.change_observed', *PRODUCT_EVENTS}
+                    or (kind == 'source.observed' and not source_observation)):
                 raise StratboxValueError('evidence.reserved_event')
-            if kind == 'source.observed':
+            if source_observation:
                 data = dict(data or {})
                 data.setdefault('observation_id',run_id)
                 data.setdefault('observed_at',datetime.now(timezone.utc))
@@ -413,7 +432,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
                 compact = dict(data or {})
             else:
                 compact = self._compact(data or {})
-            if kind == 'source.observed':
+            if source_observation:
                 compact['details_ref'] = self.objects.put('fact.details',data or {})
             fact = self._new_fact(kind=kind, run_id=run_id, scope_id=scope_id, command_id=command_id,
                 output_name=output_name, physical_work_id=physical_work_id, attempt_id=attempt_id, data=compact)
@@ -427,7 +446,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
             with self._exact_reservation(envelope, terminal=terminal) as identity, self.ledger.transaction():
                 self._insert_fact(fact, raw)
                 self._remember_projection(fact, delta)
-                if kind == 'source.observed' and (data or {}).get('observation_id'):
+                if source_observation and (data or {}).get('observation_id'):
                     self._root('observation',data['observation_id'],compact['details_ref'])
                 self._consume_commit(identity, envelope, physical_before, terminal=terminal)
             if terminal:
@@ -1637,7 +1656,7 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
                 codec_files=[]
                 if self._payload_codec_requirements:
                     codec_path=destination/'payload-codecs.json'
-                    _atomic_json(codec_path,{'schema':'stratbox.payload-codecs/1','codecs':self._payload_codec_requirements})
+                    atomic_json(codec_path,{'schema':'stratbox.payload-codecs/1','codecs':self._payload_codec_requirements})
                     codec_files.append(codec_path)
                 database_bytes = self._db.execute('PRAGMA page_count').fetchone()[0] * self._db.execute('PRAGMA page_size').fetchone()[0]
                 overhead = (destination/'schema.json').stat().st_size + identity.stat().st_size + sum(path.stat().st_size for path in codec_files)
@@ -1855,10 +1874,3 @@ class SQLiteJournal(_Retention, JournalReservations, LifecycleJournal, ProductJo
 
     def __exit__(self,*_):
         self.close()
-
-
-class MemoryJournal(SQLiteJournal):
-    """The same canonical protocol with volatile ledger and object providers."""
-    def __init__(self, capacity=10000, **limits):
-        _integer(capacity, 'journal.invalid_capacity', minimum=1)
-        super().__init__(None,capacity=capacity,minimum_free_bytes=0,**limits)

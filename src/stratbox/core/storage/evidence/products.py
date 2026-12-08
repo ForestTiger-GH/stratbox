@@ -84,6 +84,49 @@ def edition_selectors(value):
         qualification=value.qualification.outcome)
 
 
+class ProductRecoverySnapshot:
+    """Product proof inventory for reconciliation against an immutable Effects cut."""
+
+    def __init__(self, backend):
+        self._backend = backend
+        self.stream_id = backend.stream_id
+        self._max_bytes = min(backend.max_value_bytes, 64 * 1024**2)
+
+    def publications(self):
+        backend = self._backend
+        for row in backend._db.execute('SELECT * FROM product_transitions ORDER BY sequence'):
+            yield backend._product_transition(row, _ProductBudget(self._max_bytes))
+
+    def publication(self, transition_id):
+        backend = self._backend
+        row = backend._db.execute('SELECT * FROM product_transitions WHERE transition_id=?',
+            (transition_id,)).fetchone()
+        if row is not None:
+            return backend._product_transition(row, _ProductBudget(self._max_bytes))
+        return None
+
+    def delivery_registrations(self):
+        from stratbox.shared.data.product_lifecycle import ProductDeliveryRecord
+        backend = self._backend
+        for row in backend._db.execute('SELECT * FROM product_delivery_intents ORDER BY sequence'):
+            intent = backend._delivery_intent(row, _ProductBudget(self._max_bytes))
+            yield ProductDeliveryRecord(intent, None, row[3], None)
+
+    def delivery_outcomes(self):
+        from stratbox.shared.data.product_lifecycle import ProductDeliveryRecord
+        backend = self._backend
+        for delivery_id, _, _, sequence, raw in backend._db.execute(
+                'SELECT * FROM product_delivery_outcomes ORDER BY sequence'):
+            proof = backend.objects.get(decode(raw), max_bytes=self._max_bytes)
+            row = backend._db.execute('SELECT * FROM product_delivery_intents WHERE delivery_id=?',
+                (delivery_id,)).fetchone()
+            intent = backend._delivery_intent(row, _ProductBudget(self._max_bytes))
+            yield ProductDeliveryRecord(intent, proof['receipt'], row[3], sequence), proof['effects']
+
+    def resolve_delivery(self, intent, receipt):
+        return self._backend.resolve_product_delivery(intent, receipt, max_bytes=self._max_bytes)
+
+
 class ProductJournal:
     """Typed product operations sharing the enclosing canonical journal."""
     def _product_horizon(self):

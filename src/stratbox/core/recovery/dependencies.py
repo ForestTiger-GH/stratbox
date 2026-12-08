@@ -34,11 +34,10 @@ def _references(value, *, depth=0):
             yield from _references(getattr(value, field.name), depth=depth + 1)
 
 
-def _dependency_stream(state, effects, supplied, *, journal=None):
-    if journal is not None:
-        # Canonical accepted authority outlives its derivative projection and
-        # individual journal facts. Traverse its bounded reference inventory.
-        yield from journal.retained_references()
+def _dependency_stream(state, effects, supplied, *, store):
+    # Canonical accepted authority outlives its derivative projection and
+    # individual journal facts. Traverse its bounded reference inventory.
+    yield from store.retained_references()
     yield from state.retained_references()
     after = ''
     while page := effects.page(after=after, limit=256):
@@ -66,7 +65,7 @@ def _dependency_stream(state, effects, supplied, *, journal=None):
     yield from supplied
 
 
-def _export_dependencies(root, state, effects, providers, supplied, limits, *, journal=None):
+def _export_dependencies(root, state, effects, providers, supplied, limits, *, store):
     from stratbox.core.materials.references import provider_scope
     available_files, available_bytes = _export_remaining(root, limits)
     # A disk-backed exact set bounds memory even for a large immutable archive.
@@ -77,7 +76,7 @@ def _export_dependencies(root, state, effects, providers, supplied, limits, *, j
     count = total = index_bytes = object_count = 0
     try:
         with (root / 'dependencies.jsonl').open('xb') as index:
-            for reference in _dependency_stream(state, effects, supplied, journal=journal):
+            for reference in _dependency_stream(state, effects, supplied, store=store):
                 if not isinstance(reference, (ImmutableMaterialRef, SnapshotRef)):
                     raise StratboxTypeError('recovery.retained_reference_required')
                 key = fingerprint(reference)
@@ -186,7 +185,7 @@ def _verify_dependencies(root, providers, limits):
                 raise StratboxValueError('recovery.reference_invalid')
 
 
-def _validate_dependency_closure(root, state, effects, limits, *, journal):
+def _validate_dependency_closure(root, state, effects, limits, *, store):
     """Require every owner-held external reference in the exact inventory."""
     with tempfile.TemporaryDirectory(prefix='stratbox-package-dependencies-') as temporary:
         with sqlite3.connect(Path(temporary) / 'references.sqlite') as db:
@@ -204,7 +203,7 @@ def _validate_dependency_closure(root, state, effects, limits, *, journal):
                     except sqlite3.IntegrityError:
                         raise StratboxValueError('recovery.dependency_inventory_conflict') from None
             count = 0
-            for reference in _dependency_stream(state, effects, (), journal=journal):
+            for reference in _dependency_stream(state, effects, (), store=store):
                 if not isinstance(reference, (ImmutableMaterialRef, SnapshotRef)):
                     raise StratboxValueError('recovery.reference_invalid')
                 key = fingerprint(reference)
@@ -217,7 +216,7 @@ def _validate_dependency_closure(root, state, effects, limits, *, journal):
                     raise StratboxValueError('recovery.dependency_closure_incomplete')
 
 
-def _verify_projected_references(state, effects, providers, limits, *, journal=None):
+def _verify_projected_references(state, effects, providers, limits, *, store):
     from stratbox.core.materials.references import provider_scope, same_physical_reference
     with tempfile.TemporaryDirectory(prefix='stratbox-restored-dependencies-') as temporary:
         with sqlite3.connect(Path(temporary) / 'seen.sqlite') as db:
@@ -231,7 +230,7 @@ def _verify_projected_references(state, effects, providers, limits, *, journal=N
                         db.execute('INSERT OR IGNORE INTO snapshots VALUES(?)', (fingerprint(receipt.value),))
                 after = page[-1]['effect_id']
             count = total = 0
-            for reference in _dependency_stream(state, effects, (), journal=journal):
+            for reference in _dependency_stream(state, effects, (), store=store):
                 # Every logical binding needs its own exact occurrence proof.
                 # Only the expensive physical-byte verification is deduplicated.
                 if isinstance(reference, ImmutableMaterialRef):

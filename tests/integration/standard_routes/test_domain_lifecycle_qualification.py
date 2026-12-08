@@ -58,7 +58,7 @@ def _case(domain):
 def _accepted(box, run_id):
     return tuple(record for fact in box.session.journal.read(run_id=run_id)
         if fact.kind == 'acceptance.committed'
-        for record in box.session.journal.acceptance_records(fact))
+        for record in box.session.evidence.acceptance_records(fact))
 
 
 @pytest.mark.parametrize('domain', ('cbr','fns','rosstat','minfin','frank_rg'))

@@ -9,7 +9,7 @@ import pytest
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.storage.datasets import FileDatasetStore
 from stratbox.core.storage.filestore import LocalFileStore
-from stratbox.core.observability import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.materials.carriers import Material
@@ -184,9 +184,9 @@ def test_machine_projection_is_bounded_and_never_invents_release_contract_fields
 
 
 def test_work_identity_pins_parameters_while_values_keep_exact_content():
-    journal=MemoryJournal()
-    with StrategyBox(journal=journal) as box:
+    journal=StateEvidenceStore.memory()
+    with StrategyBox(store=journal) as box:
         outputs=[checked(box.invoke("command.value.encode",inputs={"value":batch(Decimal(5))},parameters={"max_bytes":limit}),"representation") for limit in (100_000,200_000)]
     assert outputs[0].data==outputs[1].data
-    started=[fact for fact in journal.read() if fact.kind=="work.started"]
+    started=[fact for fact in journal.journal.read() if fact.kind=="work.started"]
     assert len(started)==2 and len({fact.physical_work_id for fact in started})==2

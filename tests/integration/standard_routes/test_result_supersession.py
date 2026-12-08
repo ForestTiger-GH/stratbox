@@ -10,7 +10,7 @@ from stratbox.actions.model import (
 )
 from stratbox.actions.model.binding import LogicalOutputPolicy
 from stratbox.actions.model.parameters import ParameterContract
-from stratbox.core.observability.journal import SQLiteJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.assessment import Assessment
@@ -296,7 +296,7 @@ def test_later_accepted_stale_result_can_choose_an_earlier_current_successor():
         assert revised.outcome == 'succeeded', revised.diagnostic_codes
         _, old = _produce(box, first, 100)
         sequences = {record['accepted_use_ref']: fact.sequence for fact in box.session.journal.read()
-            if fact.kind == 'acceptance.committed' for record in box.session.journal.acceptance_records(fact)}
+            if fact.kind == 'acceptance.committed' for record in box.session.evidence.acceptance_records(fact)}
         assert sequences[old] > sequences[new]
         assert _current(box, old).status == 'stale' and _current(box, new).status == 'current'
         _commit(box, old, new)
@@ -306,7 +306,7 @@ def test_later_accepted_stale_result_can_choose_an_earlier_current_successor():
 def _revoke(box, reference):
     from tests.integration.standard_routes.test_required_qualification_reliance import negative_qualification
     claim = next(claim for claim in box.evidence.qualifications(reference).claims if claim.kind == 'valid_observations')
-    negative_qualification(box.session.journal, claim, 'fail')
+    negative_qualification(box.session.store, claim, 'fail')
 
 
 def test_revoked_candidate_cannot_become_a_scientific_successor():
@@ -326,14 +326,14 @@ def test_public_commit_rechecks_candidate_qualification_after_builder_read(monke
         _, old = _produce(box, snapshot, 100)
         _, candidate = _produce(box, snapshot, 150)
         change = box.evidence.result_supersession(old, candidate)
-        observe = box.session.journal.observe_change
+        observe = box.session.store._backend.observe_change
         raced = []
         def revoke_before_commit(submitted, **kwargs):
             if submitted.kind == 'result_superseded' and not raced:
                 raced.append(True)
                 _revoke(box, candidate)
             return observe(submitted, **kwargs)
-        monkeypatch.setattr(box.session.journal, 'observe_change', revoke_before_commit)
+        monkeypatch.setattr(box.session.store._backend, 'observe_change', revoke_before_commit)
         result = box.invoke('command.lifecycle.observe_change', inputs={'change': change})
         assert raced and result.outcome in {'failed', 'unknown'}, result.diagnostic_codes
         assert 'evidence.authority_query_invalid' in result.diagnostic_codes
@@ -346,14 +346,14 @@ def test_lost_acknowledgement_recovers_exact_successor_without_a_second_mutation
         _, old = _produce(box, snapshot, 100)
         _, new = _produce(box, snapshot, 150)
         change = box.evidence.result_supersession(old, new)
-        observe, calls = box.session.journal.observe_change, []
+        observe, calls = box.session.store._backend.observe_change, []
         def lose_committed_reply(submitted, **kwargs):
             calls.append(submitted)
             record = observe(submitted, **kwargs)
             if len(calls) == 1:
                 raise OSError('result relation committed; acknowledgement lost')
             return record
-        monkeypatch.setattr(box.session.journal, 'observe_change', lose_committed_reply)
+        monkeypatch.setattr(box.session.store._backend, 'observe_change', lose_committed_reply)
         first = box.invoke('command.lifecycle.observe_change', inputs={'change': change})
         assert first.outcome == 'unknown', first.diagnostic_codes
         prior, = first.effects.values()
@@ -367,8 +367,8 @@ def test_lost_acknowledgement_recovers_exact_successor_without_a_second_mutation
 
 def test_supersession_retains_both_scientific_proofs_after_retirement_pruning_and_reopen(tmp_path):
     directory, state_file = tmp_path / 'journal', tmp_path / 'state.sqlite'
-    with SQLiteJournal(directory) as journal, SQLiteSourceState(state_file) as state, StrategyBox(
-            journal=journal, providers={'source_state': state}) as box:
+    with StateEvidenceStore.open(directory) as journal, SQLiteSourceState(state_file) as state, StrategyBox(
+            store=journal, providers={'source_state': state}) as box:
         snapshot = _snapshot(box)
         old_result, old = _produce(box, snapshot, 100)
         new_result, new = _produce(box, snapshot, 150)
@@ -383,15 +383,15 @@ def test_supersession_retains_both_scientific_proofs_after_retirement_pruning_an
         assert _current(box, old).status == 'superseded'
         assert _current(box, old, 'pinned').status == 'unknown'
         box.state.advance(max_pages=32)
-        tail = journal.knowledge_cut().sequence
-        journal.archive(tail)
-        journal.prune(tail)
+        tail = journal.evidence.knowledge_cut().sequence
+        journal.journal.archive(tail)
+        journal.journal.prune(tail)
         journal.collect_objects(limit=10000, max_scan=100000)
         assert box.evidence.proof(old_payload) == old_body
         assert box.evidence.proof(new_payload) == new_body
         journal.validate_integrity()
-    with SQLiteJournal(directory) as journal, SQLiteSourceState(state_file) as state, StrategyBox(
-            journal=journal, providers={'source_state': state}) as box:
+    with StateEvidenceStore.open(directory) as journal, SQLiteSourceState(state_file) as state, StrategyBox(
+            store=journal, providers={'source_state': state}) as box:
         assert _current(box, old).status == 'superseded' and _current(box, new).status == 'current'
         page = box.evidence.changes(ChangeQuery(change.subject_key))
         assert page.complete and len(page.records) == 1 and page.records[0].change.replacement == new
@@ -446,7 +446,7 @@ def test_retired_terminal_result_cannot_remain_an_authoritative_successor():
         for result in (old_result, new_result, committed):
             result.close()
         box.state.advance(max_pages=32)
-        assert box.session.journal.retire_accepted((new,)) == 1
+        assert box.session.store.retire_accepted((new,)) == 1
         assessment = _current(box, old)
         assert assessment.status == 'unknown' and assessment.successor is None
         assert _current(box, old, 'pinned').status == 'historical'

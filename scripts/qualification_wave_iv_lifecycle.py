@@ -41,20 +41,20 @@ def required(result, output):
     return result.output(output)
 
 
-def summarize_journal(journal):
-    from stratbox.core.observability.journal.stream import _record_bytes
+def summarize_journal(store):
+    from stratbox.core.storage.evidence.fact_stream import _record_bytes
     from stratbox.shared.data.processing.basis import BasisManifest
     counts, records, uses, largest, after = Counter(), 0, 0, 0, 0
     largest_acceptance = 0
     while True:
-        page = journal.read_page(after=after, limit=1000)
+        page = store.journal.read_page(after=after, limit=1000)
         for fact in page.facts:
             counts[fact.kind] += 1
             size = len(_record_bytes(fact))
             largest = max(largest, size)
             if fact.kind == 'acceptance.committed':
                 largest_acceptance = max(largest_acceptance, size)
-                for record in journal.acceptance_records(fact):
+                for record in store.evidence.acceptance_records(fact):
                     if record.get('forwarded'):
                         continue
                     manifest = BasisManifest(record.get('basis_uses', ()), record.get('basis_build_identity'))
@@ -67,10 +67,10 @@ def summarize_journal(journal):
         if not page.has_more:
             break
     assert largest <= 4096, (largest, counts)
-    journal.validate_integrity()
+    store.validate_integrity()
     return {'event_kinds': dict(counts), 'largest_fact_bytes': largest,
         'largest_acceptance_fact_bytes': largest_acceptance,
-        'basis_records_checked': records, 'actual_basis_uses': uses, 'canonical': journal.usage()}
+        'basis_records_checked': records, 'actual_basis_uses': uses, 'canonical': store.usage()}
 
 
 def structures(family, members):
@@ -187,7 +187,7 @@ def mixed_refresh(issues):
             actual_refresh = Counter(http.calls[before:])
             assert actual_refresh == Counter(request.url for request in desired[unchanged:])
             assert 1 <= http.peak <= settings.capacities['network']
-            summary = summarize_journal(profile.journal)
+            summary = summarize_journal(profile.box.session.store)
             return dict(status='passed', issues=issues, unchanged=unchanged, changed=changed,
                 missing=issues-seeded, seeded_fetches=seeded, refresh_fetches=len(http.calls)-before,
                 unchanged_fetches=0, decode_calls=0, decisions=decisions_count, outputs=output_count,
@@ -199,7 +199,7 @@ def kep2(rows_count):
     from openpyxl import load_workbook
     from stratbox.actions.model.targets import ProductTarget
     from stratbox.core.execution.contracts import ExecutionSettings
-    from stratbox.core.observability.journal import MemoryJournal
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
     from stratbox.core.storage.filestore import LocalFileStore
     from stratbox.domains.rosstat.common.kep2 import KEP2_INDICATORS, KEP2_MEASURES
     from stratbox.sdk import StrategyBox
@@ -237,12 +237,12 @@ def kep2(rows_count):
     settings = ExecutionSettings(max_retained_bytes=1024**3, event_capacity=100000,
         max_accepted_values=10000, max_plan_bytes=256*1024**2,
         max_admitted_plan_bytes=512*1024**2, run_limits={'seconds':3600})
-    journal = MemoryJournal(capacity=100000, max_record_bytes=16384,
+    evidence_store = StateEvidenceStore.memory(capacity=100000, max_record_bytes=16384,
         max_bytes=128*1024**2, max_objects_bytes=1024**3, max_objects=200000)
     stage = {}
     with tempfile.TemporaryDirectory(prefix='stratbox-wave-iv-kep2-') as directory:
         store = LocalFileStore(directory)
-        with journal, StrategyBox(journal=journal, providers={'filestore':store}, settings=settings) as box:
+        with evidence_store, StrategyBox(store=evidence_store, providers={'filestore':store}, settings=settings) as box:
             started = perf_counter()
             selected_result = box.invoke('command.observations.select', inputs={'dataset':dataset,'query':query})
             selected = required(selected_result,'dataset')
@@ -277,21 +277,25 @@ def kep2(rows_count):
                 assert evidence_count == rows_count
             finally:
                 book.close()
-            summary = summarize_journal(journal)
+            summary = summarize_journal(evidence_store)
             large_proof_kind = coverage_claim.proof_ref.kind
             expected_identity = product.identity.sha256
             encoded_size = len(product.data)
             # Refuse the mandatory settlement fact after the actual external write.
-            class RefusingJournal(MemoryJournal):
-                failures = 0
-                def append(self, **fact):
-                    if fact['kind'] == 'effect.settled':
-                        self.failures += 1
-                        raise StratboxValueError('journal.record_limit', context={'actual_bytes':2048,'limit_bytes':1024})
-                    return super().append(**fact)
-            fault_journal = RefusingJournal()
+            fault_store = StateEvidenceStore.memory()
+            failures = 0
+            append = fault_store._backend.append
+
+            def refuse_settlement(**fact):
+                nonlocal failures
+                if fact['kind'] == 'effect.settled':
+                    failures += 1
+                    raise StratboxValueError('journal.record_limit', context={'actual_bytes': 2048, 'limit_bytes': 1024})
+                return append(**fact)
+
+            fault_store._backend.append = refuse_settlement
             started = perf_counter()
-            with StrategyBox(journal=fault_journal, providers={'filestore':store}, settings=settings) as fault_box:
+            with fault_store, StrategyBox(store=fault_store, providers={'filestore':store}, settings=settings) as fault_box:
                 failed = fault_box.invoke('command.artifact.commit', inputs={'material':product,'destination':'faulted'})
                 assert failed.outcome == 'failed' and not failed.outputs
                 assert failed.effects and all(effect.status == 'confirmed' for effect in failed.effects.values())
@@ -302,7 +306,7 @@ def kep2(rows_count):
                 diagnostic = next(item for item in failed.diagnostics if item.code == 'journal.publication_failed')
                 assert diagnostic.context['effect_status'] == 'confirmed'
                 assert 'journal.record_limit' in failed.diagnostic_codes
-                assert fault_journal.failures == 1
+                assert failures == 1
                 failed.close()
             stage['faulted_retain_seconds'] = perf_counter()-started
             for result in (selected_result, view_result, product_result, retained):

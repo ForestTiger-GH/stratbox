@@ -33,6 +33,23 @@ Other canonical members of the same group still commit and project together.
 The native carrier remains available through its open runtime result. A malformed
 `accepted.record` with a missing or partial identity remains an error.
 
+## Journal pages and fact details
+
+Use the session's Journal view to page compact facts and Evidence to resolve
+their canonical details. The Evidence read verifies the exact committed
+envelope before resolving its details reference.
+
+```python
+history = box.session.journal.read_page(after=cursor, limit=100)
+for fact in history.facts:
+    if "details_ref" in fact.data:
+        detail = box.evidence.fact(fact, max_bytes=1024**2)
+```
+
+Journal pruning advances the history floor. An acceptance group with retained
+roots still supports exact evidence reads by its committed fact or accepted-use
+reference.
+
 ## Acceptance member pages
 
 `box.evidence.acceptance(fact, limit=..., scan_limit=..., max_bytes=...,
@@ -155,7 +172,7 @@ cannot establish a self-contained retained value. Canonical dependency traversal
 includes every surviving root, including historical groups whose accepted uses
 have retired.
 
-`journal.usage()` also distinguishes ephemeral proof-planning occupancy through
+`profile.usage()["ledger"]` includes the canonical owner's ephemeral proof-planning counters
 `proof_plan_entries`, `proof_plan_objects`, `proof_plan_bytes` and their
 `proof_plan_max_*` ceilings. Defaults are 1,024 field entries, 4,096 planned
 objects and 16 MiB. These counters describe bounded encoding reuse rather than

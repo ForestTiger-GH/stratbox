@@ -122,31 +122,33 @@ def test_recovered_undeclared_diagnostic_keeps_success_and_is_still_retained():
 @pytest.mark.parametrize('cancel', (False, True))
 @pytest.mark.parametrize('output', (False, True))
 def test_recovered_diagnostic_leaves_command_accepting_until_result_is_established(cancel, output):
-    journal = GateJournal('diagnostic.emitted')
-    with ExecutionService(journal=journal) as service:
+    from stratbox.core.storage.evidence.store import StateEvidenceStore
+
+    journal = StateEvidenceStore(GateJournal('diagnostic.emitted'))
+    with ExecutionService(store=journal) as service:
         method = 'recovered_failure' if output else 'recovered_empty'
         handle = service.submit(plan(1, method=method, output=output))
         try:
-            assert journal.entered.wait(3)
+            assert journal._backend.entered.wait(3)
             snapshot = handle.snapshot()
             assert tuple(snapshot['tasks'].values()) == ('accepting',)
             task_id, = snapshot['tasks']
             with pytest.raises(TimeoutError):
                 handle.result(0)
-            assert not any(fact.kind == 'acceptance.committed' for fact in journal.read(run_id=handle.run_id))
+            assert not any(fact.kind == 'acceptance.committed' for fact in journal.journal.read(run_id=handle.run_id))
             if cancel:
                 assert handle.cancel() is True
         finally:
-            journal.release.set()
+            journal._backend.release.set()
         with handle.result(3) as result:
             expected = 'cancelled' if cancel else 'succeeded'
             assert result.outcome == expected
             assert handle.snapshot()['tasks'][task_id] == expected
-            facts = journal.read(run_id=handle.run_id)
+            facts = journal.journal.read(run_id=handle.run_id)
             committed = [fact for fact in facts if fact.kind == 'acceptance.committed']
             assert len(committed) == int(output and not cancel)
             if committed:
-                record, = journal.acceptance_records(committed[0])
+                record, = journal.evidence.acceptance_records(committed[0])
                 assert record['producer_outcome'] == expected
 
 

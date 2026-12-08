@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 from tests.integration.standard_routes.test_expected_coverage_authority import SOURCE, inputs
 from stratbox.actions.catalog.domains import DomainCatalog
-from stratbox.core.observability.journal import MemoryJournal
+from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.sdk import StrategyBox
@@ -44,25 +44,25 @@ def invalidate_evaluated_coverage(journal, claim):
     key = BasisKey('semantic_rule', claim.rule.rule_id)
     manifest = BasisManifest((BasisUse('semantic_rule', key, claim.rule.identity,
         'invalidated_qualification', claim.scope),))
-    proof = journal.objects.put('proof.fixture', {'reason': 'fixture coverage rule revoked'})
+    proof = journal._backend.objects.put('proof.fixture', {'reason': 'fixture coverage rule revoked'})
     rule = RuleRef('fixture.coverage.invalidation', 'reviewed-invalidation-rule')
     negative = QualificationClaim('coverage_evaluated', QualificationSubject('invalidator', pending_member='data'),
         claim.scope, rule, manifest.identity, 'fail', proof)
-    journal.commit_acceptance(commit_id='invalidator', run_id='fixture', records=({
+    journal.acceptance.commit_acceptance(commit_id='invalidator', run_id='fixture', records=({
         'accepted_value_id': 'invalidator', 'value_identity': 'invalidator', 'output_name': 'data',
         'producer_action_id': 'command.fixture.invalidate_coverage', 'producer_authority': 'validation',
-        'basis_manifest': manifest, 'basis_complete': True, 'basis_cut': journal.knowledge_cut(),
+        'basis_manifest': manifest, 'basis_complete': True, 'basis_cut': journal.evidence.knowledge_cut(),
         'qualification_claims': (negative,), 'change_receipts': ((key, claim.scope, rule.identity),),
     },))
-    reference = AcceptedUseRef(journal.stream_id, 'invalidator', 'invalidator')
-    journal.observe_change(ChangeObservation('coverage-invalidated', 'qualification_invalidated', key, claim.scope,
+    reference = AcceptedUseRef(journal.journal.stream_id, 'invalidator', 'invalidator')
+    journal.lifecycle.observe_change(ChangeObservation('coverage-invalidated', 'qualification_invalidated', key, claim.scope,
         claim.rule.identity, None, reference, datetime.now(timezone.utc), rule.identity))
 
 
 def test_closed_partial_goal_reuses_only_when_explicit_and_revocation_still_blocks(tmp_path):
-    with MemoryJournal() as journal, SQLiteSourceState(tmp_path / 'state.sqlite') as state:
+    with StateEvidenceStore.memory() as journal, SQLiteSourceState(tmp_path / 'state.sqlite') as state:
         providers = {'filestore': LocalFileStore(str(tmp_path / 'objects')), 'source_state': state}
-        with StrategyBox(domains=DomainCatalog({}), journal=journal, providers=providers) as box:
+        with StrategyBox(domains=DomainCatalog({}), store=journal, providers=providers) as box:
             result, reference, expectation, page, goal = select_and_retain(box, closed=True)
             assert result.output('dataset').assessment.status == 'partial'
             claims = box.evidence.qualifications(reference).claims
@@ -84,9 +84,9 @@ def test_closed_partial_goal_reuses_only_when_explicit_and_revocation_still_bloc
 
 
 def test_open_expectation_never_becomes_qualified_partial_coverage(tmp_path):
-    with MemoryJournal() as journal, SQLiteSourceState(tmp_path / 'state.sqlite') as state:
+    with StateEvidenceStore.memory() as journal, SQLiteSourceState(tmp_path / 'state.sqlite') as state:
         providers = {'filestore': LocalFileStore(str(tmp_path / 'objects')), 'source_state': state}
-        with StrategyBox(domains=DomainCatalog({}), journal=journal, providers=providers) as box:
+        with StrategyBox(domains=DomainCatalog({}), store=journal, providers=providers) as box:
             result, reference, _, page, goal = select_and_retain(box, closed=False)
             assert result.output('dataset').assessment.status == 'unknown'
             claims = box.evidence.qualifications(reference).claims

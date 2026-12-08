@@ -82,7 +82,7 @@ def installed_profile_recovery():
                 raise AssertionError('A restored effect namespace admitted an unqualified new write')
         finally:
             restored['providers']['source_state'].close()
-            restored['journal'].close()
+            restored['store'].close()
     return {'single_session': True, 'unknown_preserved': True, 'restored_namespace_fenced': True}
 
 
