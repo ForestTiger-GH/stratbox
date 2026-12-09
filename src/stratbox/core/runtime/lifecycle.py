@@ -6,7 +6,7 @@ class LifecycleProvider:
         self.__evidence = evidence
         self.__observe_change, self.__resolve_change = observe_change, resolve_change
         self.__advance_source_state = advance_source_state
-        self.__providers = dict(providers or {})
+        self.__provider = providers if callable(providers) else dict(providers or {}).get
         self.__effect_lookup = effect_lookup
 
     def storage_scope(self):
@@ -65,7 +65,7 @@ class LifecycleProvider:
         from stratbox.shared.data.state_evidence import AcceptedUseRef
         from stratbox.shared.errors import StratboxError, StratboxValueError
         from stratbox.core.runtime.capabilities import available_provider
-        from stratbox.core.materials.references import provider_scope, read_identity
+        from stratbox.core.materials.references import provider_scope
         if type(max_bytes) is not int or not 1 <= max_bytes <= 1024**3:
             raise StratboxValueError('evidence.query_invalid')
         if isinstance(reference, AcceptedUseRef):
@@ -94,9 +94,9 @@ class LifecycleProvider:
             if any(not isinstance(value, str) or not value for value in (
                     reference.provider_id, reference.provider_scope, reference.snapshot_id, reference.identity)):
                 return {'status': 'unknown', 'bytes_used': 0}
-            store = available_provider(self.__providers.get(reference.provider_id))
+            store = available_provider(self.__provider(reference.provider_id))
             if store is None:
-                candidate = available_provider(self.__providers.get('datasets'))
+                candidate = available_provider(self.__provider('datasets'))
                 if candidate is not None and getattr(candidate, 'provider_id', None) == reference.provider_id:
                     store = candidate
             if (store is None or reference.provider_scope != getattr(store, 'scope_id', None)
@@ -109,9 +109,9 @@ class LifecycleProvider:
         if (not isinstance(reference.identity, ByteIdentity)
                 or not isinstance(reference.provider_id, str) or not reference.provider_id):
             return {'status': 'unknown', 'bytes_used': 0}
-        store = available_provider(self.__providers.get(reference.provider_id))
+        store = available_provider(self.__provider(reference.provider_id))
         if store is None:
-            candidate = available_provider(self.__providers.get('filestore'))
+            candidate = available_provider(self.__provider('filestore'))
             if candidate is not None and (reference.provider_id == 'filestore'
                     or getattr(candidate, 'provider_id', None) == reference.provider_id):
                 store = candidate
@@ -144,7 +144,7 @@ class LifecycleProvider:
         """Refresh and read the derived projection under finite replay bounds."""
         from stratbox.core.runtime.capabilities import available_provider
         from stratbox.shared.errors import StratboxValueError
-        store = available_provider(self.__providers.get('source_state'))
+        store = available_provider(self.__provider('source_state'))
         if store is None or stream_id != self.__evidence.stream_id:
             raise StratboxValueError('processing.canonical_state_mismatch')
         self.__advance_source_state(store, page_limit=1000, max_pages=8)

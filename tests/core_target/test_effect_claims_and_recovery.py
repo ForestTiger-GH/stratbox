@@ -80,17 +80,30 @@ def test_disappeared_durable_unknown_authority_fails_closed(tmp_path):
             service.lookup_effect('one')
 
 
+def test_unavailable_explicit_effect_ledger_is_not_consulted():
+    from stratbox.core.runtime.capabilities import CapabilityRequirement, ProviderBinding
+
+    class Ledger:
+        def get(self, effect_id):
+            pytest.fail('An unavailable adapter received an effect lookup')
+
+    declared = ProviderBinding('durable', CapabilityRequirement('effect_state'), 'unavailable', Ledger())
+    with ExecutionService(providers={'effect_state': declared}) as service:
+        with pytest.raises(ValueError, match='provider.unavailable'):
+            service.lookup_effect('one')
+
+
 @pytest.mark.parametrize('replacement', ('different_scope', 'removed'))
-def test_confirmed_cache_cannot_outlive_its_bound_durable_authority(tmp_path, replacement):
+def test_confirmed_cache_cannot_outlive_its_bound_durable_authority(tmp_path, replacement, monkeypatch):
     state = FileEffectState(tmp_path / 'original')
     current, _ = state.begin(proposed())
     settled = state.put(replace(current, status='confirmed', value={'status': 'confirmed'}))
     with ExecutionService(providers={'effect_state': state}) as service:
         assert service.lookup_effect('one') == settled
-        if replacement == 'removed':
-            del service.providers['effect_state']
-        else:
-            service.providers['effect_state'] = FileEffectState(tmp_path / 'another')
+        other = None if replacement == 'removed' else FileEffectState(tmp_path / 'another')
+        lookup = service._activation.configured_value
+        monkeypatch.setattr(service._activation, 'configured_value',
+            lambda role, default=None: other if role == 'effect_state' else lookup(role, default))
         with pytest.raises(Exception, match='effect.authority_changed'):
             service.lookup_effect('one')
 
@@ -107,7 +120,9 @@ def test_same_scope_replacement_rechecks_even_a_confirmed_cache_hit(tmp_path, mo
             lookups.append(identity)
             return get(identity)
         monkeypatch.setattr(other, 'get', observed)
-        service.providers['effect_state'] = other
+        lookup = service._activation.configured_value
+        monkeypatch.setattr(service._activation, 'configured_value',
+            lambda role, default=None: other if role == 'effect_state' else lookup(role, default))
         assert service.lookup_effect('one') == settled
         assert lookups == ['one']
 

@@ -8,7 +8,6 @@ from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.context import CommandContext, CommandPorts, ProducerMeter, ProviderSelection
 from stratbox.core.execution.admission.binding import AdmissionContext
 from stratbox.core.effects.contracts import EffectScope
-from stratbox.core.runtime.capabilities import ProviderBinding
 from stratbox.shared.data.state_evidence import AuthorityQuery
 from stratbox.core.runtime.access import scoped_provider
 
@@ -43,27 +42,27 @@ def make_context(coordinator, run, task, inputs):
                 raise ExecutionFailure('execution.cancelled', outcome='cancelled')
             budget.checkpoint()
 
-    def provider(role):
-        if role not in declared: raise ExecutionFailure('provider.undeclared', context={'subject': role})
-        raw = coordinator.admission.resolve_bound(run, role, task)
+    def selected_view(role):
+        if role not in declared:
+            raise ExecutionFailure('provider.undeclared', context={'subject': role})
+        selected = coordinator.admission.resolve_bound(run, role, task)
         previous = provider_views.get(role)
-        if previous is None or previous[0] is not raw:
-            with condition:
-                selected = coordinator.providers.get(role)
-                selection = ProviderSelection(role, selected.provider_id, selected.scope_id) if isinstance(selected, ProviderBinding) else None
-            view = scoped_provider(role, raw,
+        if previous is None or previous[0] is not selected:
+            binding = selected.binding
+            selection = ProviderSelection(role, binding.provider_id, binding.scope_id) if binding is not None else None
+            view = scoped_provider(role, selected.adapter,
                 active_claims=lambda: coordinator.effects.active_claims(scope_id),
                 reconciling_claims=lambda: coordinator.effects.reconciling_claims(scope_id),
                 register_finalizer=lambda grant, callback: coordinator.effects.register_finalizer(
                     scope_id, grant, callback), declared_effects=command.effects, selection=selection)
-            provider_views[role] = (raw, view)
-        return provider_views[role][1]
+            previous = provider_views[role] = (selected, view, selection)
+        return previous
+
+    def provider(role):
+        return selected_view(role)[1]
 
     def provider_binding(role):
-        provider(role)
-        with condition:
-            binding = coordinator.providers.get(role)
-            return ProviderSelection(role, binding.provider_id, binding.scope_id) if isinstance(binding, ProviderBinding) else None
+        return selected_view(role)[2]
 
     def accepted_input(name):
         if qualification_neutral or name not in inputs: return None

@@ -124,7 +124,6 @@ def assess_plan(box, plan, *, resolve_methods=True, max_checks=2000,
     if any(type(value) is not int or value < 1 for value in
             (max_checks, max_diagnostics, max_commands, max_text)) or type(max_bytes) is not int or max_bytes < 4096:
         raise StratboxValueError('readiness.limit_invalid')
-    from stratbox.core.runtime.capabilities import ProviderBinding, CapabilityRequirement, select_provider
     from stratbox.actions.plan.seal import verify_plan
     from stratbox.core.observability.diagnostics import normalize_exception
     snapshot = box._plan_snapshot(plan)
@@ -165,29 +164,16 @@ def assess_plan(box, plan, *, resolve_methods=True, max_checks=2000,
                                                   type(error).__name__, conditional, occurrence.diagnostic_id))
             for role in sorted(command.required_providers):
                 providers.add(role)
-                if role in box.providers:
-                    provider = box.providers[role]
-                    try:
-                        if isinstance(provider, ProviderBinding):
-                            select_provider(CapabilityRequirement(role), (provider,))
-                        elif provider is None:
-                            raise StratboxValueError('provider.unavailable')
-                    except ValueError as error:
-                        occurrence = failure(error, task, 'preflight')
-                        checks.append(ReadinessCheck(occurrence.code, 'provider', 'blocked', path, role,
-                                                      conditional, occurrence.diagnostic_id))
-                    else:
-                        status = 'deferred' if isinstance(provider, ProviderBinding) and provider.readiness == 'degraded' else 'ready'
-                        checks.append(ReadinessCheck('readiness.provider_bound', 'provider', status, path, role, conditional))
-                elif role == 'notification_state':
-                    checks.append(ReadinessCheck('readiness.default_notification_state', 'provider', 'ready', path,
-                                                  'The execution session supplies its ordinary in-memory notification state.', conditional))
-                elif role in {'lifecycle', 'source_state'}:
-                    checks.append(ReadinessCheck('readiness.default_session_provider', 'provider', 'ready', path, role, conditional))
-                elif role in {'http', 'filestore', 'secrets'}:
+                status = box._describe_role(role)
+                if status in {'ready', 'degraded'}:
+                    check_status = 'ready' if status == 'ready' else 'deferred'
+                    checks.append(ReadinessCheck('readiness.provider_bound', 'provider', check_status,
+                                                 path, role, conditional))
+                elif status == 'deferred':
                     checks.append(ReadinessCheck('readiness.default_provider_resolution', 'provider', 'deferred', path, role, conditional))
                 else:
-                    occurrence = failure(StratboxValueError('provider.missing', context=reference_context(subject=role)), task, 'preflight')
+                    code = status if '.' in status else 'provider.' + status
+                    occurrence = failure(StratboxValueError(code, context=reference_context(subject=role)), task, 'preflight')
                     checks.append(ReadinessCheck(occurrence.code, 'provider', 'blocked', path, role,
                                                   conditional, occurrence.diagnostic_id))
             if command.source_requirements:

@@ -184,6 +184,37 @@ def test_equal_json_carrier_bytes_keep_the_effective_charset_in_the_work_basis()
                 assert any(fact.kind == event for fact in box.session.journal.read(run_id=decoded.run_id))
 
 
+def test_buffered_json_reuses_after_unrelated_provider_opens_and_isolates_activations(tmp_path):
+    filestore = LocalFileStore(tmp_path)
+    material = Material(PAYLOAD)
+
+    def invoke(box, expected_work):
+        with box.invoke('command.json.decode', inputs={'material': material}) as decoded:
+            assert decoded.outcome == 'succeeded', decoded.diagnostics
+            assert decoded.output('physical').value == {'value': 1}
+            assert not decoded.binding.providers
+            assert decoded.binding.deferred_providers == ('filestore',)
+            facts = box.session.journal.read(run_id=decoded.run_id)
+            assert any(fact.kind == expected_work for fact in facts)
+            run = box.session._coordinator._runs[decoded.run_id]
+            task = run.tasks[run.root_ids[0]]
+            assert task.work_key
+            return decoded.binding.runtime_activation_id, task.work_key, decoded.accepted_use('physical')
+
+    with StrategyBox(providers={'filestore': filestore}, provider_discovery=False) as first:
+        initial = invoke(first, 'work.started')
+        first.session.resolve_provider('secrets')
+        repeated = invoke(first, 'work.reused')
+        assert initial[:2] == repeated[:2]
+        assert initial[2] != repeated[2]
+        assert first.session.resolve_provider('filestore') is filestore
+        assert invoke(first, 'work.reused')[:2] == initial[:2]
+        with StrategyBox(providers={'filestore': filestore}, provider_discovery=False) as second:
+            separate = invoke(second, 'work.started')
+            assert initial[0] != separate[0]
+            assert initial[1] != separate[1]
+
+
 @pytest.mark.skipif(not hasattr(sys, 'set_int_max_str_digits'), reason='Interpreter has no integer conversion limit')
 def test_changed_interpreter_integer_limit_cannot_use_an_old_json_completion():
     original = sys.get_int_max_str_digits()

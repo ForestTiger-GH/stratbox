@@ -110,15 +110,17 @@ def test_channel_scope_is_required_before_handoff():
         assert any('channel_scope_required' in code for code in result.diagnostic_codes)
 
 
-def test_binding_scope_survives_unwrapping_and_blocks_foreign_channel_reuse():
+def test_binding_scope_survives_unwrapping_and_blocks_foreign_channel_reuse(tmp_path):
+    from stratbox.core.effects.state import FileEffectState
     from stratbox.core.runtime.capabilities import ProviderBinding,CapabilityRequirement
     channel=Channel();requirement=CapabilityRequirement('notification')
     first=ProviderBinding('channel',requirement,'ready',channel,'account-a')
     second=ProviderBinding('channel',requirement,'ready',channel,'account-b')
     intent={'id':'scoped','route':'channel','payload':{'value':'one'}}
-    with StrategyBox(providers={'notification':first}) as box:
+    ledger = FileEffectState(tmp_path)
+    with StrategyBox(providers={'notification':first, 'effect_state':ledger}) as box:
         assert box.invoke('command.notification.deliver',inputs={'intent':intent}).outcome=='succeeded'
-        box.session.providers['notification']=second
+    with StrategyBox(providers={'notification':second, 'effect_state':ledger}) as box:
         rejected=box.invoke('command.notification.deliver',inputs={'intent':intent})
         assert rejected.outcome=='failed' and len(channel.calls)==1
         assert not rejected.effects
@@ -149,7 +151,8 @@ def test_preparation_accepts_only_the_configured_journals_committed_events(tampe
             assert state.checkpoint() is None and not state.pending()
 
 
-def test_reconciliation_uses_authoritative_intent_and_rejects_foreign_channel_before_lookup():
+def test_reconciliation_uses_authoritative_intent_and_rejects_foreign_channel_before_lookup(tmp_path):
+    from stratbox.core.effects.state import FileEffectState
     class Uncertain:
         def __init__(self,scope): self.scope_id=scope;self.lookups=0
         def deliver(self,intent): raise OSError('acknowledgement lost')
@@ -158,15 +161,16 @@ def test_reconciliation_uses_authoritative_intent_and_rejects_foreign_channel_be
             return {'status':'confirmed','effect_id':identity}
     first=Uncertain('account-a');foreign=Uncertain('account-b')
     intent={'id':'reconcile-scoped','route':'channel','payload':{'value':'one'}}
-    with StrategyBox(providers={'notification':first}) as box:
+    ledger = FileEffectState(tmp_path)
+    with StrategyBox(providers={'notification':first, 'effect_state':ledger}) as box:
         delivered=box.invoke('command.notification.deliver',inputs={'intent':intent})
         assert delivered.outcome=='unknown'
         receipt=delivered.effects[intent['id']]
-        box.session.providers['notification']=foreign
+    with StrategyBox(providers={'notification':foreign, 'effect_state':ledger}) as box:
         rejected=box.invoke('command.notification.reconcile',inputs={'receipt':receipt})
         assert rejected.outcome=='failed' and foreign.lookups==0
         assert box.session.lookup_effect(intent['id']).status=='unknown'
-        box.session.providers['notification']=first
+    with StrategyBox(providers={'notification':first, 'effect_state':ledger}) as box:
         forged=replace(receipt,kind='storage.write',resource='wrong',intent={'id':intent['id'],'route':'wrong'})
         recovered=box.invoke('command.notification.reconcile',inputs={'receipt':forged})
         assert recovered.outcome=='succeeded',recovered.diagnostics

@@ -3,7 +3,8 @@
 `stratbox.sdk.StrategyBox` provides one entry for commands, operations, scenarios
 and cascades. Discovery reads standard metadata; preparation selects exact
 methods/settings and required work; the execution service owns a multicall
-session and its resources.
+session backed by one runtime activation. Catalog discovery, preparation and
+preflight are available before a temporary service opens.
 
 This page describes the common call path. Source and numerical methods still
 apply their explicit format, semantic and provider requirements.
@@ -43,7 +44,11 @@ prepared against a catalog containing its dependencies.
 physical settlement. For an independently bounded caller wait, use
 `box.submit(...).result(timeout=...)` and retain the handle. Asynchronous
 `box.close(wait=False)` starts draining; a subsequent `box.close(wait=True)`
-waits for the same service to finish.
+waits for the same service to finish. A caller that retains `service = box.session`
+can use `service.wait_closed(timeout=...)` to wait for both settlement and
+resource cleanup after initiating the drain. Already admitted commands can
+open their needed providers during the drain. A close initiated from a command
+returns control so the command can settle.
 
 The target can identify a source series, calculation model or product. Input
 values are supplied explicitly. Unsupported layouts and source contradictions
@@ -64,7 +69,8 @@ preserve this distinction through wrappers and maps. See
 [output use and member completion](core-execution-and-admission.md#output-use-and-member-completion).
 
 The caller closes retained results after use and closes the client to release
-its service resources. Accepted values and required effects have separate
+its service resources. A completed result keeps its owned outputs available
+until `result.close()`, even after the execution service closes. Accepted values and required effects have separate
 outcomes. An optional delivery failure does not invalidate the accepted data.
 Shared producer cancellation follows the remaining logical demand.
 Reading a supported mutable output returns a private copy. Closing a result
@@ -132,11 +138,62 @@ reconcile unresolved effects when durable effect state is configured.
 
 ## 4. Infrastructure providers
 
-Providers are supplied explicitly through `StrategyBox(providers={...})`.
-The HTTP, file, dataset, document-conversion and seasonal-adjustment roles have
-different contracts. An unused backend is not required by another independent
-route. A numerical history already obtained from a database needs no publisher
-HTTP access or workbook decoder.
+`StrategyBox(providers={...})` takes a snapshot of the supplied role mapping.
+Explicit roles take precedence and supplied adapters are borrowed from the
+caller. An explicit `None` makes its role unavailable. For unspecified technical
+roles, the activation uses the configured factory when available or opens a
+built-in adapter for the requested role. `provider_discovery=False` restricts
+selection to the explicit roles and built-in defaults. `LocalProfile` and
+direct `ExecutionService` accept the same flag.
+
+```python
+from stratbox.core.storage.filestore import LocalFileStore
+from stratbox.sdk import StrategyBox
+
+files = LocalFileStore("retained")
+with StrategyBox(providers={"filestore": files}, provider_discovery=False) as box:
+    commands = box.discover(kind="command", limit=20)
+```
+
+An installed factory may expose `create_providers` under the entry point
+`[project.entry-points."stratbox.runtime"]` with `default = "fixture_runtime:create_providers"`.
+It returns a fresh `Providers` bundle for each activation. This offline fixture
+owns a temporary directory and releases it on partial opening failure or when
+the activation closes.
+
+```python
+from contextlib import ExitStack
+from datetime import datetime, timezone
+from tempfile import TemporaryDirectory
+
+from stratbox.core.network import HttpResponse
+from stratbox.core.runtime import Providers
+from stratbox.core.runtime.secrets import EnvSecretProvider
+from stratbox.core.storage.filestore import LocalFileStore
+
+
+class FixtureTransport:
+    def exchange(self, request, *, cancelled=None):
+        return HttpResponse(200, b"value\n12\n", {"content-type": "text/csv"},
+                            datetime.now(timezone.utc), "https://fixture.example/table.csv")
+
+
+def create_providers():
+    with ExitStack() as opening:
+        directory = opening.enter_context(TemporaryDirectory())
+        files = LocalFileStore(directory)
+        http = FixtureTransport()
+        secrets = EnvSecretProvider(prefix="STRATBOX_FIXTURE_")
+        return Providers(files, http, secrets, close=opening.pop_all().close)
+```
+
+Direct Excel calls use the built-in style registry or an explicit one supplied
+as `style_registry=` to the workbook writer. Standard financial form rendering
+selects the optional `excel_styles` role from the command's runtime.
+
+The resulting `ExecutionBinding` records the runtime activation ID and actual
+provider references. A deferred role enters the binding when execution selects
+it. The `run.admitted` journal fact records the activation alongside the binding.
 
 Inside an invocation, the context returns a scoped provider view. Declared read
 operations remain available under that binding; mutations additionally require

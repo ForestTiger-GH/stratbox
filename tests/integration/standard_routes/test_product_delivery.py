@@ -87,7 +87,8 @@ def _multiple_product(box, *, count=2):
 
 
 def test_real_delivery_verifies_files_marker_replay_and_recovery(tmp_path):
-    with LocalProfile(tmp_path/'profile', artifact_root=tmp_path/'files') as profile:
+    root, files = tmp_path / 'profile', tmp_path / 'files'
+    with LocalProfile(root, artifact_root=files, provider_discovery=False) as profile:
         product = build_product(profile.box)
         _publish(profile.box, product)
         token = profile.box.products.current(product.scope.slot)
@@ -105,6 +106,10 @@ def test_real_delivery_verifies_files_marker_replay_and_recovery(tmp_path):
         assert profile.box.session.store.usage()['product_delivery_intents'] == before['product_delivery_intents'] == 1
         assert profile.box.session.store.usage()['product_delivery_outcomes'] == before['product_delivery_outcomes'] == 1
         assert profile.box.products.delivery(intent.delivery_id).receipt == receipt
+        stream_id = profile.journal.stream_id
+        previous_admissions = tuple(fact for fact in profile.journal.read_page().facts
+            if fact.kind == 'run.admitted')
+        activation_id = previous_admissions[0].data['runtime_activation_id']
         profile.box.session.store.validate_integrity()
         manifest = profile.export_recovery(tmp_path/'package')
         assert validate_recovery_package(tmp_path/'package') == manifest
@@ -120,6 +125,21 @@ def test_real_delivery_verifies_files_marker_replay_and_recovery(tmp_path):
                         return effects.page(**query)
                 with pytest.raises(ValueError, match='product_delivery_conflict'):
                     validate_products(products, MissingEvidence())
+
+    with LocalProfile(root, artifact_root=files, provider_discovery=False) as reopened:
+        assert reopened.journal.stream_id == stream_id
+        assert reopened.box.products.current(product.scope.slot) == token
+        assert reopened.box.products.value(product.reference).manifest == product.edition.manifest
+        assert reopened.box.products.delivery(intent.delivery_id).receipt == receipt
+        for member in intent.members:
+            assert reopened.providers['filestore'].inspect_file(member.destination).identity == member.artifact.byte_identity
+        with reopened.box.invoke('operation.delivery.deliver', inputs={'intent': intent}) as replayed:
+            assert replayed.outcome == 'succeeded', replayed.diagnostics
+            assert replayed.output('delivery') == receipt
+            assert replayed.binding.runtime_activation_id != activation_id
+            admitted = tuple(fact for fact in reopened.journal.read_page().facts if fact.kind == 'run.admitted')
+            assert admitted[:-1] == previous_admissions
+            assert admitted[-1].data['runtime_activation_id'] == replayed.binding.runtime_activation_id
 
 
 def test_multiple_members_keep_confirmed_prefix_on_destination_conflict(tmp_path):

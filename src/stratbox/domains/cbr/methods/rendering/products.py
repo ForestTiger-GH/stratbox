@@ -49,7 +49,8 @@ def render(inputs, settings, context):
         import pandas as pd
         sheets = {name: pd.DataFrame(rows, columns=columns, dtype=object)
             for name, columns, rows in view.value["sheets"]}
-        data = render_form_workbook(sheets, profile=view.value["layout"])
+        styles = context.provider('excel_styles').registry()
+        data = render_form_workbook(sheets, profile=view.value["layout"], style_registry=styles)
         return {"product": EncodedProduct(data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", view.lineage, source_uses=view.source_uses, assessment=view.assessment)}
     rows = tuple(dict(row) for row in view.value)
     if fmt == "csv":

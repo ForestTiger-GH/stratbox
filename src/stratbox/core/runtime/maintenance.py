@@ -65,8 +65,6 @@ def admit_profile(profile, context):
     from stratbox.shared.errors.failures import ExecutionFailure
     from stratbox.core.execution.admission.binding import AdmissionDecision
     plan = context.plan
-    if profile._closed:
-        raise ExecutionFailure('profile.closed')
     if context.effect is not None:
         from stratbox.shared.data.codecs.identity import fingerprint
         previous = profile.providers['effect_state'].get(context.effect.effect_id)
@@ -106,14 +104,11 @@ def admit_profile(profile, context):
         raise ExecutionFailure('profile.effect_maintenance_required')
     return AdmissionDecision.accept(context)
 
-def preview_maintenance(profile, *, policy=None):
+def preview_maintenance(profile, *, session, policy=None):
     """Return a finite proposal bound to the exact visible owner generations."""
     from stratbox.core.runtime.profiles.contracts import MaintenancePolicy
     from stratbox.core.storage.checkpoints import metadata
     from stratbox.shared.data.codecs.identity import fingerprint
-    from stratbox.shared.errors.failures import ExecutionFailure
-    if profile._closed:
-        raise ExecutionFailure('profile.closed')
     policy = policy or MaintenancePolicy()
     if not isinstance(policy, MaintenancePolicy):
         raise StratboxValueError('profile.maintenance_policy_invalid')
@@ -121,16 +116,16 @@ def preview_maintenance(profile, *, policy=None):
               'projection': profile.providers['source_state'].recovery_metadata(),
               'effects': profile.providers['effect_state'].recovery_metadata(),
               'notifications': profile.providers['notification_state'].recovery_metadata()}
-    blocked = _retirement_blockers(profile, policy)
+    blocked = _retirement_blockers(profile, session, policy)
     return {'preview_id': fingerprint(metadata((policy, owners))),
             'policy': policy, 'canonical_retirements': len(policy.retire_accepted_uses),
             'group_retirements': len(policy.retire_groups), 'blocked_roots': blocked,
             'observation_proof_retirements': len(policy.retire_observation_proofs),
             'conditional': bool(policy.retire_accepted_uses or policy.retire_groups or policy.retire_observation_proofs),
-            'usage': profile.usage()}
+            'usage': profile._usage()}
 
 
-def _retirement_blockers(profile, policy):
+def _retirement_blockers(profile, session, policy):
     canonical = bool(policy.retire_accepted_uses or policy.retire_groups or policy.retire_observation_proofs)
     if not canonical and policy.prune_through is None:
         return {}
@@ -142,8 +137,8 @@ def _retirement_blockers(profile, policy):
     pending = notifications['pending_count'] if canonical else 0
     notification_cursors = (sum(item['stream_id'] != profile.journal.stream_id or item['sequence'] < policy.prune_through
         for item in notifications['subscriptions']) if policy.prune_through is not None else 0)
-    active = (len(profile._session.protected_accepted_uses(policy.retire_accepted_uses))
-              if profile._session is not None and policy.retire_accepted_uses else 0)
+    active = (len(session.protected_accepted_uses(policy.retire_accepted_uses))
+              if session is not None and policy.retire_accepted_uses else 0)
     state = profile.providers['source_state']
     evidence = profile.store.evidence
     protected = set(policy.protected_accepted_ids)
@@ -161,35 +156,33 @@ def _retirement_blockers(profile, policy):
             ('runtime_active', active), ('notification_cursor', notification_cursors)) if count}
 
 
-def maintain_profile(profile, *, policy=None, max_pages=10, page_limit=1000,
+def maintain_profile(profile, *, session, policy=None, max_pages=10, page_limit=1000,
                      expected_preview=None, timeout=60):
     """Take one quiescent profile cut before changing retention horizons."""
-    from stratbox.shared.errors.failures import ExecutionFailure
-    if profile._closed:
-        raise ExecutionFailure('profile.closed')
     from stratbox.core.runtime.profiles.contracts import MaintenancePolicy
     policy = policy or MaintenancePolicy()
     if not isinstance(policy, MaintenancePolicy):
         raise StratboxValueError('profile.maintenance_policy_invalid')
     if (policy.retire_accepted_uses or policy.retire_groups or policy.retire_observation_proofs) and expected_preview is None:
         raise StratboxValueError('profile.maintenance_preview_required')
-    pause = profile._session.admission_pause(timeout=timeout) if profile._session is not None else nullcontext()
+    pause = session.admission_pause(timeout=timeout) if session is not None else nullcontext()
     with pause:
-        if expected_preview is not None and preview_maintenance(profile, policy=policy)['preview_id'] != expected_preview:
+        if expected_preview is not None and preview_maintenance(
+                profile, session=session, policy=policy)['preview_id'] != expected_preview:
             raise StratboxValueError('profile.maintenance_preview_expired')
-        blockers = _retirement_blockers(profile, policy)
+        blockers = _retirement_blockers(profile, session, policy)
         if any(name != 'projection' for name in blockers):
             raise StratboxValueError('profile.maintenance_retention_protected')
-        return _maintain_quiescent(profile, policy=policy, max_pages=max_pages, page_limit=page_limit)
+        return _maintain_quiescent(profile, session, policy=policy, max_pages=max_pages, page_limit=page_limit)
 
 
-def _maintain_quiescent(profile, *, policy, max_pages, page_limit):
+def _maintain_quiescent(profile, session, *, policy, max_pages, page_limit):
     """Bound projection, effect-body and journal maintenance independently."""
     from stratbox.core.runtime.source_projection import advance_source_state
     from stratbox.core.storage.source_state import SourceStateRetention
     if type(max_pages) is not int or not 1 <= max_pages <= 1000 or type(page_limit) is not int or not 1 <= page_limit <= 10000:
         raise StratboxValueError('profile.maintenance_limit_invalid')
-    before = profile.usage()
+    before = profile._usage()
     store = profile.store
     journal, evidence = store.journal, store.evidence
     state = profile.providers['source_state']
@@ -215,14 +208,14 @@ def _maintain_quiescent(profile, *, policy, max_pages, page_limit):
             archived_effects += len(page)
     state.validate_integrity()
     store.validate_integrity()
-    if _retirement_blockers(profile, policy):
+    if _retirement_blockers(profile, session, policy):
         raise StratboxValueError('profile.maintenance_retention_protected')
     retired_uses = store.retire_accepted(policy.retire_accepted_uses) if policy.retire_accepted_uses else 0
-    if profile._session is not None and policy.retire_accepted_uses:
+    if session is not None and policy.retire_accepted_uses:
         # Canonical retirement also removes derivative qualifications in this
         # session before admission resumes. Repeat this on an idempotent retry
         # even when the durable retirement transaction was already committed.
-        profile._session.invalidate_accepted_uses(policy.retire_accepted_uses)
+        session.invalidate_accepted_uses(policy.retire_accepted_uses)
     if retired_uses:
         checkpoint = advance_source_state(state, journal, evidence, reconcile_capacity,
             max_pages=max_pages, page_limit=page_limit)
@@ -235,7 +228,7 @@ def _maintain_quiescent(profile, *, policy, max_pages, page_limit):
     retired_observations = (store.retire_observation_proofs(policy.retire_observation_proofs)
                             if policy.retire_observation_proofs else 0)
     collected = store.collect_objects(limit=page_limit) if policy.collect_objects else None
-    after = profile.usage()
+    after = profile._usage()
     return {'projection': tuple(reports), 'effect_receipts_archived': archived_effects,
             'journal_archive': archived, 'journal_prune': pruned,
             'objects': collected,

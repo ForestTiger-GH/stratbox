@@ -118,9 +118,12 @@ An immutable `CatalogSnapshot` combines actions, domains and error definitions,
 validates their references and caches derived call/error/effect/provider bounds.
 `InvocationRequest` is normalized into an `ActionIntent`; preparation constructs
 and validates the complete `PreparedPlan` before sealing its content identity.
-Actual provider/resource selection creates an `ExecutionBinding`. An
-`AdmissionContext` carries that binding through root, dynamic-instance and
-concrete-effect checks. All four callable kinds use this same path.
+One runtime activation owns the selected technical adapters for a service.
+Admission combines actual role references and resource constraints into an
+`ExecutionBinding`. An `AdmissionContext` carries the binding through root,
+dynamic-instance and concrete-effect checks. Deferred role selection updates
+that lineage within the same activation. The command context exposes the
+selected adapter through its scoped port. All four callable kinds use this path.
 
 Typed `Diagnostic` occurrences preserve safe context and causal references.
 Stable semantic type tokens and explicit wire/storage epochs replace dependence

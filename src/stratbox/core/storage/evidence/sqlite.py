@@ -1863,11 +1863,19 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
                 self._settled_terminal.clear()
                 self._prepared.clear()
                 self._proof_planner.clear()
-                self.ledger.close()
-                if self._writer is not None:
-                    self._writer.__exit__(None,None,None)
-                    self._writer = None
+                writer, self._writer = self._writer, None
                 self._closed = True
+                ledger_closed = False
+                try:
+                    self.ledger.close()
+                    ledger_closed = True
+                finally:
+                    if writer is not None:
+                        try:
+                            writer.__exit__(None, None, None)
+                        except BaseException:
+                            if ledger_closed:
+                                raise
 
     def __enter__(self):
         return self

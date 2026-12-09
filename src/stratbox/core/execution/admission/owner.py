@@ -2,37 +2,26 @@
 from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import replace
-from uuid import uuid4
 from stratbox.shared.errors import DiagnosticLocation
 from stratbox.shared.errors.failures import ExecutionFailure, error_code
 from stratbox.core.observability.diagnostics import diagnostic_for
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.isolation import measure_size as _size
-from stratbox.core.execution.admission.binding import ExecutionBinding, AdmissionDecision, provider_reference, assess_constraints
+from stratbox.core.execution.admission.binding import ExecutionBinding, AdmissionDecision, assess_constraints
+from stratbox.core.runtime.capabilities import ProviderSelectionPort
 
 from stratbox.core.execution.coordinator.synchronization import outside
 
 
 class Admission:
-    def __init__(self, *, settings, providers, journal, capacity, guard, error_catalog, condition,
+    def __init__(self, *, settings, runtime: ProviderSelectionPort, journal, capacity, guard, error_catalog, condition,
                  scheduler, retain, record, effect_lookup):
-        self.settings, self.providers = settings, providers
+        self.settings, self.runtime = settings, runtime
         self.journal, self.capacity = journal, capacity
         self.admission_guard, self.error_catalog = guard, error_catalog
         self.condition, self.scheduler, self.retain, self.record = condition, scheduler, retain, record
         self.effect_lookup = effect_lookup
         self.plan_bytes = self.plan_nodes = 0
-        self.namespace = uuid4().hex
-        self._owned_http = None
-        self._closed = False
-
-    def close(self):
-        """Release only the local transport constructed by this service."""
-        with self.condition:
-            self._closed = True
-            owned, self._owned_http = self._owned_http, None
-        if owned is not None:
-            owned.close()
 
     def reserve(self,nodes,size,run=None):
         if run is not None and run.admission_nodes+nodes > self.settings.max_plan_nodes:
@@ -185,19 +174,20 @@ class Admission:
 
 
     def bind(self, plan, *, parent=None):
+        activation_id = self.runtime.activation_id
+        if parent is not None and parent.runtime_activation_id != activation_id:
+            raise ExecutionFailure('binding.provider_changed')
         references, deferred = {}, set()
         def inspect(current, conditional=False):
             for spec in current.tasks:
                 command = getattr(spec, 'command', None)
                 if command is not None:
                     roles = command.required_providers | command.optional_providers
-                    for role in roles:
-                        if conditional or spec.condition is not None or role in command.optional_providers:
+                    for role in sorted(roles):
+                        if conditional or spec.condition is not None or role not in command.required_providers:
                             deferred.add(role)
-                        else:
-                            self.resolve_provider(role)
-                            references[role] = provider_reference(role, self.providers[role],
-                                service_identity=self.namespace)
+                        elif role not in references:
+                            references[role] = self.runtime.resolve(role).reference
                 if getattr(spec, 'template', None) is not None:
                     inspect(spec.template, True)
                 for alternative in getattr(spec, 'alternatives', {}).values():
@@ -206,7 +196,8 @@ class Admission:
         return ExecutionBinding.create(plan, references.values(),
             {**dict(self.settings.capacities), 'worker': self.settings.max_workers},
             reference_basis=plan.build_identity,
-            journal_identity=fingerprint((self.namespace, id(self.journal))),
+            journal_identity=fingerprint((activation_id, self.journal.stream_id)),
+            runtime_activation_id=activation_id,
             deferred=deferred - references.keys(), parent_binding_id=parent.binding_id if parent else None,
             budgets={name: getattr(self.settings.run_limits, name)
                      for name in self.settings.run_limits.__dataclass_fields__})
@@ -266,12 +257,12 @@ class Admission:
 
 
     def verify_providers(self, run, references=None):
+        if run.binding.runtime_activation_id != self.runtime.activation_id:
+            raise ExecutionFailure('binding.provider_changed')
         for role, previous in (run.provider_references if references is None else references).items():
-            if role not in self.providers:
-                raise ExecutionFailure('binding.provider_changed')
-            current = provider_reference(role, self.providers[role], service_identity=self.namespace)
-            if current != previous:
-                raise ExecutionFailure('binding.provider_changed')
+            current = self.runtime.peek(role)
+            if current is None or current.reference != previous:
+                raise ExecutionFailure('binding.provider_changed', context={'subject': role})
 
 
     @staticmethod
@@ -279,19 +270,32 @@ class Admission:
         providers = tuple(sorted(references.values(), key=lambda item: item.role))
         if binding.providers == providers:
             return binding
-        return replace(binding, binding_id=fingerprint((binding.binding_id, providers)),
+        return replace(binding, binding_id=fingerprint((binding.runtime_activation_id, binding.binding_id, providers)),
             providers=providers,
             deferred_providers=tuple(name for name in binding.deferred_providers if name not in references),
             parent_binding_id=binding.binding_id)
 
 
-    def resolve_bound(self, run, role, task=None):
+    def resolve_bound(self, run, role, task=None, *, still_current=None):
         with self.condition:
-            value = self.resolve_provider(role)
-            reference = provider_reference(role, self.providers[role], service_identity=self.namespace)
+            if still_current is not None and not still_current():
+                return None
+            selected = self.runtime.peek(role)
+            if selected is None:
+                try:
+                    with outside(self.condition):
+                        selected = self.runtime.resolve(role)
+                except ExecutionFailure:
+                    if still_current is not None and not still_current():
+                        return None
+                    raise
+                if still_current is not None and not still_current():
+                    return None
+            reference = selected.reference
+            self.verify_providers(run, {role: reference})
             previous = run.provider_references.get(role)
             if previous is not None and previous != reference:
-                raise ExecutionFailure('binding.provider_changed')
+                raise ExecutionFailure('binding.provider_changed', context={'subject': role})
             references = dict(run.provider_references)
             references[role] = reference
             previous_run = run.binding
@@ -299,9 +303,9 @@ class Admission:
             previous_task = task.binding if task is not None else None
             task_binding = previous_task
             if task is not None and task.binding is not None:
-                selected = {item.role: item for item in task.binding.providers}
-                selected[role] = reference
-                task_binding = self.refine(previous_task, selected)
+                task_references = {item.role: item for item in task.binding.providers}
+                task_references[role] = reference
+                task_binding = self.refine(previous_task, task_references)
             events = []
             for owner, binding, parent in ((None, run_binding, previous_run), (task, task_binding, previous_task)):
                 if binding is not parent:
@@ -313,7 +317,7 @@ class Admission:
                     task_id=task.spec.task_id if task is not None else None, task_binding=task_binding)
             for owner, metadata in events:
                 self.record(run, 'binding.resolved', owner, **metadata)
-            return value
+            return selected
 
 
     def release(self,run):
@@ -326,33 +330,5 @@ class Admission:
         size = min(run.admission_bytes,_size((run.tasks,run.scopes,tuple(run.diagnostics))))
         self.plan_nodes -= run.admission_nodes-nodes; self.plan_bytes -= run.admission_bytes-size
         run.runtime.admission_nodes, run.runtime.admission_bytes = nodes, size
-
-
-    def resolve_provider(self, role):
-        with self.condition:
-            if self._closed:
-                raise ExecutionFailure('execution.service_closed')
-            if role in self.providers:
-                from stratbox.core.runtime.capabilities import ProviderBinding, CapabilityRequirement, select_provider
-                value = self.providers[role]
-                if isinstance(value, ProviderBinding):
-                    try: return select_provider(CapabilityRequirement(role), (value,)).provider
-                    except ValueError as error: raise ExecutionFailure(error_code(error)) from error
-                if value is None: raise ExecutionFailure('provider.unavailable', context={"subject":role})
-                return value
-            if role in {"http", "filestore", "secrets"}:
-                from stratbox.core.runtime.discovery import active_providers
-                from stratbox.core.runtime.providers import local_providers
-                bundle = active_providers()
-                if bundle is None:
-                    bundle = local_providers(network_parallelism=self.settings.capacities.get('network', 1))
-                    if 'http' not in self.providers:
-                        self._owned_http = bundle.http
-                    else:
-                        bundle.http.close()
-                for name in ("http", "filestore", "secrets"):
-                    self.providers.setdefault(name, getattr(bundle, name))
-                return self.providers[role]
-            raise ExecutionFailure('provider.missing', context={"subject":role})
 
 

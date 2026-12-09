@@ -17,7 +17,7 @@ class TaskContext:
         self.workspace = workspace
         self.output_dir = output_dir
         self.mode = mode
-        self.parallelism = self.box.session.settings.max_workers
+        self.parallelism = self.box.settings.max_workers
         self.timings = PhaseTimings()
         self.artifacts = {}
         self.coverage = {}

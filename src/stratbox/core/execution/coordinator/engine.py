@@ -33,9 +33,9 @@ from stratbox.core.execution.coordinator.synchronization import synchronized, ou
 
 
 class Coordinator:
-    def __init__(self, *, providers, settings, journal, evidence, values, staging, scheduler,
-                 build_identity, error_catalog, catalog_identity):
-        self.providers, self.settings = providers, settings
+    def __init__(self, *, settings, journal, evidence, values, staging, scheduler,
+                 build_identity, error_catalog, catalog_identity, cleanup):
+        self.settings = settings
         self.journal, self.evidence = journal, evidence
         self.error_catalog, self.catalog_identity = error_catalog, catalog_identity
         self.build_identity = build_identity
@@ -44,6 +44,9 @@ class Coordinator:
         self._closed_event, self._worker_local = Event(), local()
         self._admitting = self._admission_pauses = 0
         self._admission_commits = {}
+        self._resource_users = {}
+        self._cleanup = cleanup
+        self._cleanup_failures = ()
         self._runs, self._order = {}, deque()
         self._values, self.staging, self.scheduler = values, staging, scheduler
 
@@ -209,6 +212,11 @@ class Coordinator:
     def failure(self):
         with self._condition: return self._failure
 
+    @property
+    def cleanup_failures(self):
+        with self._condition:
+            return self._cleanup_failures
+
 
     @property
     def _closing(self): return self._state != "running"
@@ -236,9 +244,38 @@ class Coordinator:
 
 
     def wait_closed(self, timeout=None):
-        if current_thread() is self._thread or getattr(self._worker_local,"active",False):
-            raise ExecutionFailure("execution.reentrant_wait")
+        with self._condition:
+            if self._reentrant_close():
+                raise ExecutionFailure("execution.reentrant_wait")
         return self._closed_event.wait(timeout)
+
+    def _reentrant_close(self):
+        thread = current_thread()
+        return (thread is self._thread or getattr(self._worker_local, 'active', False)
+            or thread in self._resource_users)
+
+    @contextmanager
+    def resource_access(self, *, require_running=True):
+        """Keep resource cleanup behind an in-progress host operation."""
+        thread = current_thread()
+        with self._condition:
+            running = self._state == 'running'
+            if running:
+                self._resource_users[thread] = self._resource_users.get(thread, 0) + 1
+            elif require_running:
+                code = 'execution.service_failed' if self._state == 'failed' else 'execution.service_closed'
+                raise ExecutionFailure(code)
+        try:
+            yield running
+        finally:
+            if running:
+                with self._condition:
+                    remaining = self._resource_users[thread] - 1
+                    if remaining:
+                        self._resource_users[thread] = remaining
+                    else:
+                        del self._resource_users[thread]
+                    self._condition.notify_all()
 
 
     def _check_accepting(self):
@@ -280,13 +317,16 @@ class Coordinator:
         try:
             with self._condition:
                 while not self.quiescent:
+                    if self._state != 'running':
+                        raise ExecutionFailure('execution.service_closed')
                     remaining = None if deadline is None else deadline - monotonic()
                     if remaining is not None and remaining <= 0:
                         raise ExecutionFailure('execution.quiescence_timeout')
                     self._condition.wait(remaining)
                 if self._state != 'running':
                     raise ExecutionFailure('execution.service_closed')
-            yield self
+            with self.resource_access():
+                yield self
         finally:
             with self._condition:
                 self._admission_pauses -= 1
@@ -333,7 +373,10 @@ class Coordinator:
             except ValueError as error:
                 raise ExecutionFailure(normalize_exception(error,catalog=selected_errors,
                     location=DiagnosticLocation(action_id=getattr(plan,'action_id',None),stage='admission'))[-1]) from error
-            binding = self.admission.bind(owned)
+            with self.resource_access():
+                binding = self.admission.bind(owned)
+            with self._condition:
+                self._check_accepting()
             self.admission.admit(AdmissionContext('plan', owned, binding,
                 claims=self.admission.claims(owned), obligations=self.admission.obligations(owned)),
                 catalog=selected_errors)
@@ -373,7 +416,8 @@ class Coordinator:
                 self.admission.reserve_plan(run)
                 self._fact(run,"run.admitted", intent_id=owned.intent_id,
                     plan_identity=owned.fingerprint, binding_id=binding.binding_id,
-                    catalog_identity=owned.catalog_identity)
+                    catalog_identity=owned.catalog_identity,
+                    runtime_activation_id=binding.runtime_activation_id)
                 run.runtime.plan = replace_record(owned, tasks=())
                 run.runtime.admission_nodes, run.runtime.admission_bytes = reservation.nodes, reservation.bytes
                 self._runs[run.run_id] = run
@@ -1004,9 +1048,12 @@ class Coordinator:
         http_provider = None
         try:
             for role in spec.command.required_providers:
-                provider = self.admission.resolve_bound(run, role, task)
+                selected = self.admission.resolve_bound(run, role, task,
+                    still_current=lambda: self._pending(run, task))
+                if selected is None:
+                    return False
                 if role == 'http':
-                    http_provider = provider
+                    http_provider = selected.adapter
                 if not self._pending(run, task):
                     return False
         except ExecutionFailure as error:
@@ -1158,23 +1205,47 @@ class Coordinator:
             self._begin_failure(error)
             self._drain_failure()
         finally:
-            # Only the coordinator owns pool shutdown. No accepted dependency
-            # chain loses its executor when close(wait=False) begins draining.
-            self.scheduler.pool.shutdown(wait=True)
+            self._finish_close()
+
+
+    def _finish_close(self):
+        # Only the coordinator owns pool shutdown. No accepted dependency
+        # chain loses its executor when close(wait=False) begins draining.
+        failures = []
+
+        def finish(callback, subject):
             try:
-                self.admission.close()
-            except Exception as error:
-                self._begin_failure(error)
-            if self._observer_dispatcher is not None: self._observer_dispatcher.close()
+                reported = callback()
+            except BaseException:
+                reported = (ExecutionFailure('execution.cleanup_failed', context={'subject': subject}),)
+            if reported:
+                failures.extend(reported[:max(0, 16 - len(failures))])
+
+        def clear_caches():
             with self._condition:
                 for key in self.work.completed:
                     self._values.release('cache:' + key)
-                self.work.completed.clear(); self.acceptance.records.clear()
+                self.work.completed.clear()
+                self.acceptance.records.clear()
                 self.work.cache_bytes = 0
-                if self._state != "failed": self._state = "closed"
-                self._closed_event.set()
-                self._condition.notify_all()
-                self.staging.close()
+
+        finish(self.scheduler.pool.shutdown, 'worker_pool')
+        if self._observer_dispatcher is not None:
+            finish(self._observer_dispatcher.close, 'observer')
+        finish(clear_caches, 'execution_values')
+        finish(self.staging.close, 'staging')
+        with self._condition:
+            while self._resource_users:
+                self._condition.wait()
+        finish(self._cleanup, 'runtime')
+        with self._condition:
+            self._cleanup_failures = tuple(normalize_exception(error, catalog=self.error_catalog,
+                location=DiagnosticLocation(stage='cleanup'))[-1] for error in failures)
+            if self._failure is None and self._cleanup_failures:
+                self._failure = self._cleanup_failures[0]
+            self._state = 'failed' if self._failure is not None else 'closed'
+            self._closed_event.set()
+            self._condition.notify_all()
 
 
     def _begin_failure(self,error):
@@ -1279,8 +1350,9 @@ class Coordinator:
             if cancel:
                 for run in (*self._runs.values(), *self._admission_commits.values()):
                     run.request_cancel()
+            wait = wait and not self._reentrant_close()
             self._condition.notify_all()
-        if wait and current_thread() is not self._thread and not getattr(self._worker_local,"active",False):
+        if wait:
             self._closed_event.wait()
 
 

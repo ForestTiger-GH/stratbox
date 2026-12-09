@@ -1,6 +1,4 @@
-"""Apply the Excel style registry selected by the caller or the environment."""
-
-from stratbox.core.runtime.discovery import active_providers
+"""Apply the Excel style registry supplied by the caller or use built-ins."""
 
 from stratbox.core.runtime.dependencies import require_extra
 from stratbox.core.rendering.excel.registry import BUILTIN_STYLES, ExcelStylesRegistry
@@ -8,12 +6,7 @@ from stratbox.core.rendering.excel.registry import BUILTIN_STYLES, ExcelStylesRe
 
 def active_styles(registry: ExcelStylesRegistry | None = None) -> ExcelStylesRegistry:
     if registry is None:
-        providers = active_providers()
-        registry = (
-            providers.excel_styles()
-            if providers is not None and providers.excel_styles is not None
-            else BUILTIN_STYLES
-        )
+        registry = BUILTIN_STYLES
     if not isinstance(registry, ExcelStylesRegistry):
         raise TypeError("Expected ExcelStylesRegistry from the selected provider")
     return registry

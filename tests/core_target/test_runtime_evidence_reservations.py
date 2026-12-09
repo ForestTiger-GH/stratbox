@@ -381,23 +381,33 @@ def test_append_only_provider_is_rejected_at_service_construction():
 
 
 def test_repeated_service_reuses_the_journals_bound_projection_after_safe_prune():
+    from stratbox.actions.catalog.assembly import catalog_snapshot
     from stratbox.core.observability.projections.source_state import SourceStateIndex
-    journal = StateEvidenceStore.memory()
-    with ExecutionService(store=journal) as first:
-        state = first.providers['source_state']
-        with first.run(one()) as result:
-            reference = result.accepted_use()
-        SourceStateIndex(state).advance(journal.journal, evidence=journal.evidence, reconcile_capacity=journal.capacity.reconcile_projection_capacity)
-    cut = journal.journal.checkpoint().tail
-    journal.journal.archive(cut)
-    journal.journal.prune(cut)
-    with ExecutionService(store=journal) as second:
-        assert second.providers['source_state'] is state
-        assert state.checkpoint(journal.journal.stream_id).applied_through == cut
-        assert journal.evidence.value(reference) == 1
-        with second.run(one(value=2)) as result:
-            assert result.outcome == 'succeeded'
-        no_work_reservations(journal)
+    from stratbox.sdk.bootstrap import payload_codecs
+
+    codecs = payload_codecs(catalog_snapshot())
+    with StateEvidenceStore.memory() as journal:
+        with ExecutionService(store=journal, payload_codecs=codecs) as first:
+            state = first.providers['source_state']
+            bound_codecs = journal.payload_codecs
+            stream_id = first.journal.stream_id
+            with first.run(one()) as result:
+                reference = result.accepted_use()
+            SourceStateIndex(state).advance(journal.journal, evidence=journal.evidence,
+                reconcile_capacity=journal.capacity.reconcile_projection_capacity)
+        cut = journal.journal.checkpoint().tail
+        journal.journal.archive(cut)
+        journal.journal.prune(cut)
+        with ExecutionService(store=journal, payload_codecs=codecs) as second:
+            assert second.journal.stream_id == stream_id
+            assert second.providers['source_state'] is state
+            assert journal.payload_codecs is bound_codecs
+            assert bound_codecs.descriptors == codecs.descriptors
+            assert state.checkpoint(stream_id).applied_through == cut
+            assert journal.evidence.value(reference) == 1
+            with second.run(one(value=2)) as result:
+                assert result.outcome == 'succeeded'
+            no_work_reservations(journal)
 
 
 @pytest.mark.parametrize('declared', (False, True))

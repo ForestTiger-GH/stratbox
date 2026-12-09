@@ -42,9 +42,10 @@ concurrency resources.
 | Default Map window and authored recipe bounds | 100 | Independent finite map entries |
 | Analytical admission window | 100 | Heterogeneous requests over the existing SDK service, bounded by available open and pending run capacity |
 
-The default HTTP provider derives its limit from the actual configured
-`network` capacity. A caller-supplied transport keeps its own configuration and
-lifetime. The service closes only the default transport it created itself.
+The built-in HTTP provider opens when the task first needs network access and
+derives its origin limit from the configured `network` capacity. The runtime
+activation closes transports it owns after the service drains. A caller-supplied
+transport keeps its own configuration and lifetime.
 
 A task with one workbook, a dependency on an unfinished calculation, a narrower
 explicit resource allowance, or a smaller finite input set can have fewer than
@@ -135,7 +136,10 @@ measurements, including failed task outcomes when the profile remains usable:
 
 The profile creates a new scheduler per analytical run. A supplied HTTP
 provider may survive several runs, so its lifetime peak can include earlier
-requests. Missing transport instrumentation yields null measurements.
+requests. Measurement reads only a transport already selected by the runtime.
+For an offline fixture, pass the transport stub in `providers={"http": stub}`
+when constructing the analytical workspace. Missing transport instrumentation
+yields null measurements.
 Malformed or failing optional provider instrumentation leaves the analytical
 outcome report available.
 

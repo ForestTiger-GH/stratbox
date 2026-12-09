@@ -260,6 +260,9 @@ class RunState:
         require(valid_key, 'Invalid expansion step key')
         steps = self._expansion_steps.get(parent_task_id, frozenset())
         require(step.key not in steps, f'Expansion step {step.key!r} was already registered')
+        self._check_binding_activation(binding)
+        if run_binding is not None:
+            self._check_binding_activation(run_binding)
         scopes = tuple(scopes)
         tasks = self._new_tasks(specs, binding, parent_task_id, origins=origins)
         contracts = self._new_scope_contracts(scopes)
@@ -396,11 +399,20 @@ class RunState:
             require(all(references.get(role) == previous for role, previous in self._provider_references.items()),
                     'A resolved provider reference cannot be replaced')
 
+    def _check_binding_activation(self, binding):
+        require(binding is self._binding or (
+            binding is not None and self._binding is not None
+            and binding.runtime_activation_id == self._binding.runtime_activation_id),
+            'A binding must belong to the run activation')
+
     def refine_binding(self, binding, provider_references, *, task_id=None, task_binding=None):
         task = self._task(task_id) if task_id is not None else None
         references = dict(provider_references)
         self._check_provider_references(references)
         require(task is not None or task_binding is None, 'Binding refinement requires a task')
+        self._check_binding_activation(binding)
+        if task_binding is not None:
+            self._check_binding_activation(task_binding)
         changed = (binding is not self._binding or references != self._provider_references
                    or task is not None and task_binding is not None and task_binding is not task._binding)
         if changed:

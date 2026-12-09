@@ -8,22 +8,29 @@ class LocalProfile:
 
     def __init__(self, directory, *, artifact_root, dataset_root=None, file_locations=(), limits=None,
                  settings=None, providers=None, catalog=None, domains=None, observer=None,
-                 errors=None, snapshot=None):
-        from stratbox.actions.catalog.assembly import catalog_snapshot
+                 errors=None, snapshot=None, provider_discovery=True):
+        from stratbox.actions.catalog.assembly import CatalogSnapshot, catalog_snapshot
         from stratbox.sdk.bootstrap import payload_codecs
-        from stratbox.shared.errors import StratboxValueError
-        if snapshot is not None and any(value is not None for value in (catalog,domains,errors)):
-            raise StratboxValueError('sdk.snapshot_arguments')
-        selected=snapshot or catalog_snapshot(actions=catalog,domains=domains,errors=errors)
+        from stratbox.shared.errors import StratboxTypeError, StratboxValueError
+        if snapshot is not None:
+            if not isinstance(snapshot, CatalogSnapshot):
+                raise StratboxTypeError('sdk.snapshot_invalid')
+            if any(value is not None for value in (catalog, domains, errors)):
+                raise StratboxValueError('sdk.snapshot_arguments')
+        selected = snapshot if snapshot is not None else catalog_snapshot(actions=catalog, domains=domains, errors=errors)
         self._runtime = OperatingProfile(directory, artifact_root=artifact_root,
             dataset_root=dataset_root, file_locations=file_locations, limits=limits, providers=providers,
-            payload_codecs=payload_codecs(selected))
+            settings=settings, provider_discovery=provider_discovery, observer=observer,
+            catalog_identity=selected.identity,
+            error_catalog=selected.errors, payload_codecs=payload_codecs(selected))
         try:
-            self.box = StrategyBox(settings=settings, providers=self._runtime.providers,
-                store=self._runtime.store, observer=observer, snapshot=selected,
-                admission_guard=self._runtime.admit, session_factory=self._runtime.session)
+            self.box = StrategyBox._from_profile(self._runtime, selected)
         except BaseException:
-            self._runtime.close()
+            try:
+                self._runtime.close()
+            except BaseException:
+                # The profile rollback has already released its owner resources.
+                pass
             raise
 
     @property
@@ -60,15 +67,10 @@ class LocalProfile:
         return self._runtime.usage()
 
     def export_recovery(self, destination, **options):
-        # Binding the facade first establishes the profile's sole service.
-        self.box.session
         return self._runtime.export_recovery(destination, **options)
 
-    def close(self):
-        try:
-            self.box.close(wait=True)
-        finally:
-            self._runtime.close()
+    def close(self, *, wait=True, cancel=False):
+        self.box.close(wait=wait, cancel=cancel)
 
     def __enter__(self):
         return self

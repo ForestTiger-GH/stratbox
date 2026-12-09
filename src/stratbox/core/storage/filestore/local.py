@@ -116,9 +116,10 @@ class LocalFileStore(FileStore):
 
     store_id = "local"
 
-    def __init__(self, root: str | None = None, *, locations=()):
+    def __init__(self, root: str | None = None, *, locations=(), base_directory=None):
         self._root = Path(root).expanduser().resolve() if root is not None else None
         self._locations = tuple(Path(location).expanduser().resolve() for location in locations)
+        self._base_directory = Path(base_directory).absolute() if base_directory is not None else None
 
     def _mutable(self, path):
         if Path(path).name == DIRECTORY_GUARD_NAME or ".stratbox-transitions" in Path(path).parts:
@@ -153,6 +154,8 @@ class LocalFileStore(FileStore):
             raise ValueError("Windows path requires a mapped filesystem")
         candidate = Path(value)
         if self._root is None:
+            if self._base_directory is not None and not candidate.is_absolute():
+                return self._base_directory / candidate
             return candidate
         roots = (self._root, *self._locations) if candidate.is_absolute() else (self._root,)
         candidate = candidate if candidate.is_absolute() else self._root / candidate

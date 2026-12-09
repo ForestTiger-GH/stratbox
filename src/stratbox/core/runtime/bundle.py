@@ -15,4 +15,5 @@ class Providers:
     http: HttpTransport
     secrets: SecretProvider
     excel_styles: Callable[[], ExcelStylesRegistry] | None = None
+    close: Callable[[], None] | None = None
 

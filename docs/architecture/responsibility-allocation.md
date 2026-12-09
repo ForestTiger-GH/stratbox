@@ -7,8 +7,9 @@ Applications own UI, schedules, deployment, credentials and destination configur
 A successful computation, accepted output, confirmed write and channel delivery are different facts. Runtime contracts preserve each distinction through composition and recovery.
 
 The action layer owns request/intent semantics and validated plan structure.
-`shared.errors` owns error meaning and safe occurrence contracts. Execution owns
-actual provider/resource binding, phase-specific admission and factual outcomes.
+`shared.errors` owns error meaning and safe occurrence contracts. Runtime owns
+technical adapter selection and cleanup. Execution records actual provider and
+resource binding and owns phase-specific admission and factual outcomes.
 The SDK exposes one coherent catalog selection and the same preparation path to
 all callers. [The contract LDD](../ldd/action-contracts-and-admission.md) specifies
 these seams without assigning application authority to discovery metadata.
@@ -28,6 +29,7 @@ these seams without assigning application authority to discovery metadata.
 | `core.observability` | Publishes ordinary facts, offers committed facts to optional observers and projects canonical events into Source State. |
 | `core.notifications` | Consumes confirmed journal coverage and owns subscription cursors, dispatch intents and delivery state. |
 | `core.recovery` | Coordinates and verifies cross-owner checkpoints and writer transfer. |
+| `core.runtime.configuration`, `core.runtime.activation` | Record configured roles, materialize technical choices on demand and own the resulting adapter lifetime. |
 | `core.runtime.profiles` | Own persistent operating resources; the SDK composes this profile with its ordinary facade. |
 
 These owners share the coordinator's agreed transition state through narrow

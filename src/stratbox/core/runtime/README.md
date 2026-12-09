@@ -1,9 +1,12 @@
 # Runtime providers and optional dependencies
 
-Runtime bindings select technical implementations by declared role and readiness.
-[Provider contracts](capabilities.py) own that selection boundary;
-[provider discovery](discovery.py) loads configured implementations;
-[local composition](providers.py) supplies the default technical adapters.
+[Runtime configuration](configuration.py) records the settings and supplied
+roles for one environment. [Runtime activation](activation.py) owns the
+resolved adapters and gives execution stable references to the selected roles.
+[Provider contracts](capabilities.py) describe readiness and guarantees.
+[Discovery](discovery.py) caches factory metadata. Each activation that needs
+an installed factory opens its own bundle. [Local defaults](providers.py)
+open adapters by role. Explicit providers remain under the caller's ownership.
 
 [Scoped access](access.py) exposes the declared role's public method contract to
 each command occurrence. Read methods remain available within that binding.
@@ -43,8 +46,8 @@ Optional numerical and format libraries are loaded through
 Applications configure providers and their environment; domain catalogs retain
 only source facts and method settings.
 
-[Operating profiles](profiles/) own durable local resources and one execution
-service. [Maintenance](maintenance.py) applies capacity admission and coordinates
-bounded retention work across independently owned state.
+[Operating profiles](profiles/) own durable local resources and attach one
+execution service to their activation. [Maintenance](maintenance.py) applies
+capacity admission and coordinates bounded retention across state owners.
 
 See [the SDK](../../sdk/) for supplying providers to an execution service.

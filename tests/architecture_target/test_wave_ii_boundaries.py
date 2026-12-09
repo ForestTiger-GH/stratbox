@@ -176,10 +176,48 @@ def test_only_real_module_cycles_are_reported():
 
 def test_runtime_composition_exceptions_do_not_admit_other_execution_internals():
     assert boundary_reason('stratbox.core.runtime.profiles.local', 'stratbox.core.execution.service') is None
+    assert boundary_reason('stratbox.sdk.client', 'stratbox.core.execution.service') is None
     assert boundary_reason('stratbox.core.runtime.maintenance', 'stratbox.core.execution.admission.binding') is None
     assert boundary_reason('stratbox.core.runtime.providers', 'stratbox.core.execution.service')
     assert boundary_reason('stratbox.core.runtime.profiles.local', 'stratbox.core.execution.coordinator.engine')
     assert boundary_reason('stratbox.shared.data.sample', 'stratbox.core.execution.context')
+
+
+def test_runtime_activation_composition_has_explicit_import_boundaries(tmp_path):
+    report = fixture(tmp_path, {
+        'core/execution/service.py': 'class ExecutionService: pass\n',
+        'core/runtime/activation.py': 'from . import discovery\n',
+        'core/runtime/discovery.py': '',
+        'core/runtime/providers.py': '',
+        'sdk/caller.py': '''
+def bypass_sdk():
+    from ..core.execution import ExecutionService as Service
+    return Service()
+''',
+        'core/execution/admission/owner.py': '''
+from importlib import import_module as load
+from stratbox.core.network.transport import RequestsTransport
+def choose_role():
+    from ...runtime.providers import local_providers
+    return load('...runtime.discovery', __package__)
+''',
+        'sdk/readiness.py': '''
+def preflight(box):
+    from stratbox.core.runtime.activation import RuntimeActivation
+    return box.session
+''',
+    })
+    runtime_violations = {(row['reason'], row.get('kind'), row.get('target', row.get('expression')))
+        for row in report['violations'] if row['path'].endswith(('caller.py', 'owner.py', 'readiness.py'))}
+    assert runtime_violations == {
+        ('execution service imported outside a composition root', 'relative', 'stratbox.core.execution.ExecutionService'),
+        ('provider discovery imported outside runtime activation', 'dynamic_literal', 'stratbox.core.runtime.discovery'),
+        ('admission imports a provider implementation', 'from', 'stratbox.core.network.transport'),
+        ('admission imports a provider implementation', 'relative', 'stratbox.core.runtime.providers'),
+        ('preflight imports active runtime', 'from', 'stratbox.core.runtime.activation'),
+        ('preflight opens an execution session', None, 'box.session'),
+    }
+    assert not any(row.get('module') == 'stratbox.core.runtime.activation' for row in report['violations'])
 
 
 def test_evidence_sqlite_is_private_and_storage_has_no_observability_imports(tmp_path):

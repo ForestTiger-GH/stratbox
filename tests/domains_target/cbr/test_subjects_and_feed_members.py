@@ -55,11 +55,14 @@ def test_same_registration_token_for_bank_and_group_does_not_merge_model_axes():
 
 
 def test_external_subject_order_and_labels_reach_form_workbook_without_resource_preset():
+    from stratbox.core.rendering.excel.registry import BUILTIN_STYLES
+
     dataset = SourceDataset(F135_TABLE.series_id,
         (ratio_row("135", BANK, "1000", "10"), ratio_row("135", BANK, "2000", "20")))
     choices = (SubjectChoice(BANK, "2000", "Second selected first", "external-reference-basis"),
         SubjectChoice(BANK, "1000", "First selected second"))
     ctx = context(subject_selection=choices)
+    ctx.provider = {'excel_styles': SimpleNamespace(registry=lambda: BUILTIN_STYLES)}.__getitem__
     calculated = calculate({"dataset": dataset}, F135_TABLE, ctx)["dataset"]
     assert calculated.rows[0]["subject"] == "2000"
     assert calculated.rows[0]["subject_reference"] == "external-reference-basis"

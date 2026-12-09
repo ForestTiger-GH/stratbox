@@ -8,14 +8,15 @@ from stratbox.shared.errors import StratboxError
 from stratbox.core.execution.state.transitions import is_terminal
 from stratbox.core.execution.values.identity import code_identity
 from stratbox.core.execution.values.work_basis import WorkBasis, dependency_basis, invocation_shape, python_activation
+from stratbox.core.runtime.capabilities import ProviderSelectionPort
 
 
 _OBSERVED_READS = frozenset({'network.read', 'network.receive'})
 
 
 class WorkValues:
-    def __init__(self, *, values, staging, condition, providers):
-        self.values, self.staging, self.condition, self.providers = values, staging, condition, providers
+    def __init__(self, *, values, staging, condition, runtime: ProviderSelectionPort):
+        self.values, self.staging, self.condition, self.runtime = values, staging, condition, runtime
         self.inflight, self.completed, self.generations = {}, {}, {}
         self.retained_bytes = self.cache_bytes = 0
         self._python_activation = python_activation()
@@ -109,7 +110,10 @@ class WorkValues:
     def allows_reuse(self, command):
         reuse = command.reuse
         applicability = command.applicability
+        # A stable secret-provider selection does not version the resolved secret.
+        provider_roles = command.required_providers | command.optional_providers
         return (reuse.inflight_eligible and not command.scientific_limitations
+            and 'secrets' not in provider_roles
             and isinstance(command.method, MethodRef) and command.method.work_dependencies is not None
             and (not command.effects or reuse.observation_scoped and command.effects <= _OBSERVED_READS)
             and (not reuse.observation_scoped or command.logical_output.kind == 'acquisition')
@@ -150,8 +154,7 @@ class WorkValues:
         request_basis = legacy if transport == 'legacy' else projected
         if request_basis is None:
             return None
-        return (transport, id(http_provider) if http_provider is not None else None,
-            request_basis, request.freshness, request.observation_id or run.run_id, placement,
+        return (transport, request_basis, request.freshness, request.observation_id or run.run_id, placement,
             {port: self.values.work_identity(value) for port, value in inputs.items() if port != name})
 
 
@@ -193,6 +196,7 @@ class WorkValues:
                     settings = None
                 if policy.ignore_target:
                     target = None
+            provider_roles = command.required_providers | command.optional_providers
             return WorkBasis(command=command.id,
                 method=(command.method.locator, code_identity(implementation)),
                 invocation_shape=invocation_shape(command, self.values), input_kind=policy.kind,
@@ -201,7 +205,8 @@ class WorkValues:
                 target=self.values.work_identity(target),
                 acceptance=None if self.qualification_neutral(task, inputs) else accepted_snapshot.work_basis(),
                 dependencies=dependencies, build=run.plan.build_identity, catalog=run.binding.catalog_identity,
-                providers=tuple((key, id(value)) for key, value in sorted(self.providers.items())),
+                activation_id=run.binding.runtime_activation_id,
+                providers=self.runtime.work_references(provider_roles),
                 python=self._python_activation).fingerprint()
         except (StratboxError, TypeError, ValueError, RecursionError):
             # Opaque or unsupported identity inputs can execute independently.

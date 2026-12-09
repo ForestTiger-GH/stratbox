@@ -52,6 +52,10 @@ def use_ambient(inputs, settings, context):
     return {'value': inputs['value'] * coefficient}
 
 
+def fixture_mode(inputs, settings, context):
+    return {'value': context.provider('secrets').get_secret('RT01_FIXTURE_MODE') == 'enabled'}
+
+
 def prepared(value):
     integer = PortContract('number', int)
     producer = BoundCommand('command.test.parameter_source', MethodRef(__name__ + ':source'), {},
@@ -111,6 +115,24 @@ def test_settings_parameters_and_fallback_target_keys_use_admitted_descriptors(m
 def one(command, *, value):
     return authored_plan(PreparedPlan('test', (CommandTask('work', command, {'value': value}),),
         (), {'value': ValueRef('work')}, 'test', 'test'))
+
+
+def test_stable_secret_provider_does_not_version_dynamic_values(monkeypatch):
+    port = PortContract('flag', bool)
+    command = BoundCommand('command.test.fixture_mode',
+        MethodRef(__name__ + ':fixture_mode', work_dependencies=()), {},
+        {'value': port}, {'value': port}, optional_providers=frozenset({'secrets'}),
+        reuse=ReuseContract.deterministic_work(completed=True))
+    plan = one(command, value=True)
+    with ExecutionService(provider_discovery=False) as service:
+        for value, expected in (('enabled', True), ('disabled', False)):
+            monkeypatch.setenv('STRATBOX_RT01_FIXTURE_MODE', value)
+            with service.run(plan) as result:
+                assert result.outcome == 'succeeded', result.diagnostics
+                assert result.output() is expected
+                facts = service.journal.read(run_id=result.run_id)
+                assert any(fact.kind == 'work.started' for fact in facts)
+                assert not any(fact.kind == 'work.reused' for fact in facts)
 
 
 def test_dependency_snapshot_and_effective_parameter_default_determine_work():

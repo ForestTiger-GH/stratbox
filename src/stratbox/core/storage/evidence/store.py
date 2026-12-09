@@ -1,11 +1,11 @@
 """Compose narrowly scoped operations over a single canonical SQLite owner."""
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 
 from stratbox.core.storage.evidence.sqlite import SQLiteStateEvidence
 from stratbox.shared.data.journal import _integer
-from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors import StratboxRuntimeError, StratboxTypeError, StratboxValueError
 
 
 class _View:
@@ -219,6 +219,7 @@ class StateEvidenceStore:
     def __init__(self, backend: SQLiteStateEvidence, *, _immutable_checkpoint=False):
         self._backend = backend
         self._immutable_checkpoint = _immutable_checkpoint
+        self._default_source_state = None
         self.journal = Journal(backend)
         self.evidence = EvidenceReader(backend)
         self.acceptance = Acceptance(backend)
@@ -262,6 +263,30 @@ class StateEvidenceStore:
 
     def bind_source_state(self, state, *, catch_up=None):
         return self._backend.bind_source_state(state, catch_up=catch_up)
+
+    def ensure_default_source_state(self, factory, bind):
+        """Bind and own the automatic projection for the lifetime of this store."""
+        with self._backend._lock:
+            if self._backend._closed:
+                raise StratboxRuntimeError('journal.closed')
+            bound = self.bound_source_state
+            if bound is not None:
+                return bound
+            if self._backend._readonly:
+                raise StratboxValueError('evidence.readonly')
+            owned = self._default_source_state
+            candidate = factory() if owned is None else owned
+            try:
+                bind(self, candidate)
+                if self.bound_source_state is not candidate:
+                    raise StratboxTypeError('evidence.provider_unsupported')
+            except BaseException:
+                if owned is None:
+                    with suppress(Exception):
+                        candidate.close()
+                raise
+            self._default_source_state = candidate
+            return candidate
 
     def record_source_observation(self, *, run_id, **context):
         return self._backend.record_source_observation(run_id=run_id, **context)
@@ -307,7 +332,19 @@ class StateEvidenceStore:
         return self._backend.retained_references()
 
     def close(self):
-        self._backend.close()
+        with self._backend._lock:
+            projection, self._default_source_state = self._default_source_state, None
+            backend_closed = False
+            try:
+                self._backend.close()
+                backend_closed = True
+            finally:
+                if projection is not None:
+                    try:
+                        projection.close()
+                    except BaseException:
+                        if backend_closed:
+                            raise
 
     def __enter__(self):
         return self

@@ -5,7 +5,7 @@ from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import dataclass, field
 import re
-from typing import Callable, Iterable, Literal
+from typing import Callable, Iterable, Literal, Protocol
 
 Readiness = Literal["not_configured", "unavailable", "degraded", "ready"]
 _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", re.ASCII)
@@ -65,6 +65,33 @@ class ProviderBinding:
             raise ValueError("Invalid provider readiness")
         if self.provider is None and self.readiness in {"ready", "degraded"}:
             raise ValueError("Ready capability requires a provider")
+
+
+@dataclass(frozen=True, slots=True)
+class ProviderReference:
+    """Public occurrence metadata for an adapter selected within one runtime."""
+
+    role: str
+    instance_identity: str
+    provider_id: str | None = None
+    scope_identity: str | None = None
+    guarantees: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True, slots=True)
+class SelectedProvider:
+    adapter: object
+    binding: ProviderBinding | None
+    reference: ProviderReference
+    ownership: str
+
+
+class ProviderSelectionPort(Protocol):
+    activation_id: str
+
+    def resolve(self, role: str) -> SelectedProvider: ...
+    def peek(self, role: str) -> SelectedProvider | None: ...
+    def work_references(self, roles: Iterable[str]) -> tuple[tuple[str, str], ...]: ...
 
 
 class BindingError(StratboxValueError):

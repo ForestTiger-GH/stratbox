@@ -280,7 +280,9 @@ class GraphEngine:
                 capacities={**dict(self.settings.capacities), 'worker': self.settings.max_workers})
         except ValueError as error:
             raise ExecutionFailure(self.failure(run,error,run.tasks.get(parent_task),stage='instance_admission')) from error
-        binding = self.admission.bind(owned, parent=run.binding)
+        parent_binding = run.tasks[parent_task].binding or run.binding
+        with outside(self.condition):
+            binding = self.admission.bind(owned, parent=parent_binding)
         return PreparedExpansion(owned, footprint, binding, registry_size)
 
     @staticmethod
@@ -304,6 +306,8 @@ class GraphEngine:
             raise ExecutionFailure('execution.service_failed')
 
     def _expansion_providers(self, run, binding):
+        if binding.runtime_activation_id != run.binding.runtime_activation_id:
+            raise ExecutionFailure('binding.provider_changed')
         references = {item.role: item for item in binding.providers}
         self.admission.verify_providers(run)
         self.admission.verify_providers(run, references)
@@ -316,8 +320,15 @@ class GraphEngine:
         """Admit and apply the slice and parent cursor under one graph write."""
         parent_id, stage, expansion = parent.spec.task_id, parent.state, parent.expansion
         self._check_expansion(run, parent, stage, expansion)
-        prepared = self._prepare_expansion(run, template, bindings, prefix, parent_id)
+        try:
+            prepared = self._prepare_expansion(run, template, bindings, prefix, parent_id)
+        except Exception:
+            self._check_expansion(run, parent, stage, expansion)
+            raise
+        self._check_expansion(run, parent, stage, expansion)
         owned, footprint, binding = prepared.plan, prepared.footprint, prepared.binding
+        self._expansion_providers(run, binding)
+        self._check_expansion_identities(run, owned)
         context = AdmissionContext('instance', owned, binding, run.run_id, parent_id,
             claims=self.admission.claims(owned), obligations=self.admission.obligations(owned))
         try:

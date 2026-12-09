@@ -59,6 +59,17 @@ RUNTIME_COMPOSITION_IMPORTS = frozenset({
     ('stratbox.core.runtime.profiles.local', 'stratbox.core.execution.service'),
     ('stratbox.core.runtime.maintenance', 'stratbox.core.execution.admission.binding'),
 })
+EXECUTION_SERVICE = 'stratbox.core.execution.service'
+EXECUTION_SERVICE_EXPORT = 'stratbox.core.execution.ExecutionService'
+EXECUTION_SERVICE_IMPORTERS = frozenset({
+    'stratbox.core.execution', 'stratbox.core.runtime.profiles.local', 'stratbox.sdk.client',
+})
+RUNTIME = 'stratbox.core.runtime'
+RUNTIME_DISCOVERY = RUNTIME + '.discovery'
+RUNTIME_ACTIVATION = RUNTIME + '.activation'
+ADMISSION = 'stratbox.core.execution.admission'
+ADMISSION_PROVIDER_CONSTRUCTORS = ('stratbox.core.storage.filestore',
+    'stratbox.core.network.transport', RUNTIME + '.secrets')
 BROAD_CONTEXT = frozenset({'service', 'run', 'task', '_runtime', 'runtime', 'backend',
     '_service', '_run', '_task', '_coordinator', '__dict__'})
 MUTATIONS = frozenset({'write', 'write_bytes', 'commit', 'commit_staged', 'move',
@@ -177,7 +188,8 @@ def import_records(path, tree, source, known_modules):
             for alias in node.names:
                 qualified = base + '.' + alias.name
                 aliases[alias.asname or alias.name] = qualified
-                if qualified in known_modules or qualified in RETIRED or qualified in STATE_EVIDENCE_SQLITE_EXPORTS:
+                if (qualified in known_modules or qualified in RETIRED or qualified in STATE_EVIDENCE_SQLITE_EXPORTS
+                        or qualified == EXECUTION_SERVICE_EXPORT):
                     targets.append(qualified)
             kind = 'relative' if node.level else 'from'
         elif isinstance(node, ast.Call):
@@ -242,6 +254,16 @@ def strongly_connected(graph):
 def boundary_reason(module, target):
     if _matches(target, RETIRED):
         return 'retired implementation owner'
+    if _matches(target, (EXECUTION_SERVICE, EXECUTION_SERVICE_EXPORT)) and module not in EXECUTION_SERVICE_IMPORTERS:
+        return 'execution service imported outside a composition root'
+    if _matches(target, (RUNTIME_DISCOVERY,)) and module not in {RUNTIME_DISCOVERY, RUNTIME_ACTIVATION}:
+        return 'provider discovery imported outside runtime activation'
+    if _matches(module, (ADMISSION,)) and (
+            _matches(target, ADMISSION_PROVIDER_CONSTRUCTORS) or
+            (_matches(target, (RUNTIME,)) and not _matches(target, (RUNTIME + '.capabilities',)))):
+        return 'admission imports a provider implementation'
+    if module == 'stratbox.sdk.readiness' and _matches(target, (RUNTIME_ACTIVATION,)):
+        return 'preflight imports active runtime'
     if _matches(module, (STATE_EVIDENCE,)) and _matches(target, ('stratbox.core.observability',)):
         return 'canonical evidence imports observability'
     if target in STATE_EVIDENCE_SQLITE_EXPORTS or (
@@ -362,6 +384,10 @@ def inspect_source(repository):
         for node in ast.walk(tree):
             scope = _scope(node, parents)
             base = {'path': relative, 'module': module, 'owner': owner(module), 'line': getattr(node, 'lineno', 0), 'scope': scope}
+            assessing = module == 'stratbox.sdk.readiness' or (module == 'stratbox.sdk.client' and scope == 'StrategyBox.preflight')
+            if (assessing and isinstance(node, ast.Attribute) and node.attr == 'session'
+                    and isinstance(node.value, ast.Name) and node.value.id in {'box', 'self'}):
+                violations.append({**base, 'reason': 'preflight opens an execution session', 'expression': ast.unparse(node)})
             for name in _retired_journal_symbols(node):
                 violations.append({**base, 'reason': 'retired mixed journal symbol', 'detail': name})
             if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):

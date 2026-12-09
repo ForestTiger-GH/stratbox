@@ -1,26 +1,83 @@
 """Public composition and lifecycle facade for one bounded execution system."""
 from __future__ import annotations
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager, suppress
 from functools import partial
 from stratbox.core.execution.coordinator.engine import Coordinator
 from stratbox.core.execution.state.snapshots import WorkloadSnapshot
 
 
+@contextmanager
+def _startup_resources():
+    """Unwind provisional resources without replacing the startup failure."""
+    rollback = ExitStack()
+    try:
+        yield rollback
+    except BaseException:
+        with suppress(BaseException):
+            rollback.close()
+        raise
+    else:
+        rollback.pop_all()
+
+
 class ExecutionService:
-    """Compose one runtime around a volatile or caller-owned canonical store."""
+    """Attach the execution owners to one activated working environment."""
 
     def __init__(self, *, providers=None, settings=None, store=None, observer=None, admission_guard=None,
-                 build_identity=None, error_catalog=None, catalog_identity=None, payload_codecs=None):
+                 build_identity=None, error_catalog=None, catalog_identity=None, payload_codecs=None,
+                 provider_discovery=True):
+        from stratbox.core.runtime.configuration import RuntimeConfiguration
+
+        configuration = RuntimeConfiguration(settings=settings, providers=providers,
+            provider_discovery=provider_discovery)
+        self._open_activation(configuration, store, observer=observer,
+            admission_guard=admission_guard, build_identity=build_identity, error_catalog=error_catalog,
+            catalog_identity=catalog_identity, payload_codecs=payload_codecs)
+
+    @classmethod
+    def _open(cls, configuration, *, store=None, **options):
+        service = cls.__new__(cls)
+        service._open_activation(configuration, store, **options)
+        return service
+
+    def _open_activation(self, configuration, store, **options):
+        from stratbox.core.runtime.activation import RuntimeActivation
+        from stratbox.core.storage.evidence.store import StateEvidenceStore
+
+        resources = ExitStack()
+        activation = None
+        kind = 'external_store'
+        try:
+            if store is None:
+                kind = 'memory'
+                store = StateEvidenceStore.memory(capacity=configuration.settings.event_capacity)
+                resources.callback(store.close)
+            activation = RuntimeActivation(configuration, store=store, kind=kind, resources=resources)
+            self._attach_activation(activation, **options)
+        except BaseException:
+            with suppress(BaseException):
+                if activation is not None:
+                    activation.close()
+                else:
+                    resources.close()
+            raise
+
+    @classmethod
+    def _attach(cls, activation, **options):
+        service = cls.__new__(cls)
+        service._attach_activation(activation, **options)
+        return service
+
+    def _attach_activation(self, activation, *, observer=None, admission_guard=None,
+                           build_identity=None, error_catalog=None, catalog_identity=None,
+                           payload_codecs=None, cleanup=None):
         from stratbox.shared.errors import StratboxTypeError, standard_error_catalog
         from stratbox.shared.build import implementation_identity
-        from stratbox.core.execution.contracts import ExecutionSettings
         from stratbox.core.notifications import MemoryNotificationState
         from stratbox.core.observability.observers import ObserverDispatcher
         from stratbox.core.observability.diagnostics.registry import DiagnosticRegistry
         from stratbox.core.observability.facts import FactPublisher
         from stratbox.core.storage.evidence.acceptance import commit_acceptance
-        from stratbox.core.storage.evidence.store import StateEvidenceStore
-        from stratbox.core.runtime.capabilities import available_provider
         from stratbox.core.runtime.lifecycle import LifecycleProvider
         from stratbox.core.runtime.products import ProductsProvider
         from stratbox.core.runtime.source_projection import advance_source_state, bind_source_state
@@ -40,14 +97,11 @@ class ExecutionService:
             raise StratboxTypeError('observation.callback_required')
         if admission_guard is not None and not callable(admission_guard):
             raise StratboxTypeError('admission.guard_callable_required')
-        settings = settings or ExecutionSettings()
-        providers = dict(providers or {})
-        providers.setdefault('notification_state', MemoryNotificationState())
+        settings, store = activation.configuration.settings, activation.store
         errors = error_catalog if error_catalog is not None else standard_error_catalog()
-        with ExitStack() as rollback:
-            if store is None:
-                store = StateEvidenceStore.memory(capacity=settings.event_capacity)
-                rollback.callback(store.close)
+        activation.claim_service()
+        with _startup_resources() as rollback:
+            rollback.callback(activation.release_service)
             journal = getattr(store, 'journal', None)
             evidence = getattr(store, 'evidence', None)
             acceptance = getattr(store, 'acceptance', None)
@@ -80,13 +134,25 @@ class ExecutionService:
                     or not hasattr(store, 'bound_source_state')
                     or not hasattr(getattr(store, 'payload_codecs', None), 'descriptors')):
                 raise StratboxTypeError('evidence.provider_unsupported')
+            providers = activation.providers
+            bound_state = store.bound_source_state
+            ensure_state = getattr(store, 'ensure_default_source_state', None)
+            if 'source_state' not in providers and bound_state is None and not callable(ensure_state):
+                raise StratboxTypeError('evidence.provider_unsupported')
             if payload_codecs is not None:
                 store.bind_payload_codecs(payload_codecs)
-            if 'source_state' not in providers:
-                bound_state = store.bound_source_state
-                providers['source_state'] = bound_state if bound_state is not None else MemorySourceState()
-            source_state = available_provider(providers.get('source_state'))
-            bind_source_state(store, source_state)
+
+            def selected_adapter(role):
+                selected = activation.peek(role)
+                return selected.adapter if selected is not None else None
+
+            if 'source_state' in providers:
+                bind_source_state(store, selected_adapter('source_state'))
+            else:
+                source_state = (bound_state if bound_state is not None else
+                    ensure_state(MemorySourceState, bind_source_state))
+                activation.register('source_state', source_state)
+                rollback.callback(activation.unregister, 'source_state')
             advance_projection = partial(advance_source_state, journal=journal, evidence=evidence,
                 reconcile_capacity=capacity.reconcile_projection_capacity)
             build = build_identity if build_identity is not None else implementation_identity()
@@ -97,20 +163,30 @@ class ExecutionService:
             rollback.callback(staging.close)
             scheduler = Scheduling(settings)
             rollback.callback(scheduler.pool.shutdown, wait=True)
-            coordinator = Coordinator(providers=providers, settings=settings, journal=journal, evidence=evidence,
-                values=values, staging=staging, scheduler=scheduler, build_identity=build,
-                error_catalog=errors, catalog_identity=catalog_identity)
-            condition = coordinator._condition
-            coordinator.effects = EffectOwner(lambda: providers.get('effect_state'),
+            effects = EffectOwner(lambda: activation.configured_value('effect_state'),
                 capacity=settings.effect_capacity)
-            providers.setdefault('lifecycle', LifecycleProvider(evidence, providers=providers,
-                observe_change=lifecycle.observe_change, resolve_change=lifecycle.resolve_change,
-                advance_source_state=advance_projection, effect_lookup=coordinator.effects.lookup))
-            providers.setdefault('products', ProductsProvider(evidence, products=products,
-                lifecycle=providers['lifecycle'], effect_lookup=coordinator.effects.lookup))
+            if 'notification_state' not in providers:
+                activation.register('notification_state', MemoryNotificationState())
+                rollback.callback(activation.unregister, 'notification_state')
+            if 'lifecycle' not in providers:
+                activation.register('lifecycle', LifecycleProvider(evidence,
+                    providers=selected_adapter, observe_change=lifecycle.observe_change,
+                    resolve_change=lifecycle.resolve_change, advance_source_state=advance_projection,
+                    effect_lookup=effects.lookup))
+                rollback.callback(activation.unregister, 'lifecycle')
+            if 'products' not in providers:
+                activation.register('products', ProductsProvider(evidence, products=products,
+                    lifecycle=selected_adapter('lifecycle'),
+                    effect_lookup=effects.lookup))
+                rollback.callback(activation.unregister, 'products')
+            coordinator = Coordinator(settings=settings, journal=journal, evidence=evidence, values=values,
+                staging=staging, scheduler=scheduler, build_identity=build, error_catalog=errors,
+                catalog_identity=catalog_identity, cleanup=cleanup if cleanup is not None else activation.close)
+            condition = coordinator._condition
+            coordinator.effects = effects
             coordinator.work = WorkValues(values=values, staging=staging,
-                condition=condition, providers=providers)
-            coordinator.admission = Admission(settings=settings, providers=providers, journal=journal,
+                condition=condition, runtime=activation)
+            coordinator.admission = Admission(settings=settings, runtime=activation, journal=journal,
                 capacity=capacity,
                 guard=admission_guard, error_catalog=errors, condition=condition,
                 scheduler=scheduler, retain=coordinator._retain_diagnostic, record=coordinator._fact,
@@ -144,10 +220,9 @@ class ExecutionService:
             coordinator._observer_dispatcher = dispatcher
             coordinator.diagnostics = DiagnosticRegistry()
             coordinator.facts = FactPublisher(append=journal.append, observer=dispatcher)
-            self._coordinator, self._store = coordinator, store
+            self._coordinator, self._activation, self._store = coordinator, activation, store
             self._advance_projection = advance_projection
             coordinator.start()
-            rollback.pop_all()
 
     def submit(self, plan, *, timeout=None, expected_catalog=None, catalog_snapshot=None):
         if catalog_snapshot is not None:
@@ -175,21 +250,38 @@ class ExecutionService:
     def admission_pause(self, *, timeout=None): return self._coordinator.admission_pause(timeout=timeout)
     def protected_accepted_uses(self, refs): return self._coordinator.protected_accepted_uses(refs)
     def invalidate_accepted_uses(self, refs): return self._coordinator.invalidate_accepted_uses(refs)
-    def resolve_provider(self, role): return self._coordinator.admission.resolve_provider(role)
+
+    def describe_role(self, role):
+        return self._activation.describe_role(role)
+
+    def resolve_provider(self, role):
+        with self._coordinator.resource_access():
+            return self._activation.resolve(role).adapter
 
     def advance_source_state(self, *, max_pages=10, page_limit=1000, consumer_id='source-state'):
-        return self._advance_projection(self.resolve_provider('source_state'),
-            max_pages=max_pages, page_limit=page_limit, consumer_id=consumer_id)
+        with self._coordinator.resource_access():
+            return self._advance_projection(self._activation.resolve('source_state').adapter,
+                max_pages=max_pages, page_limit=page_limit, consumer_id=consumer_id)
 
-    def lookup_effect(self, effect_id): return self._coordinator.effects.lookup(effect_id)
-    def reconcile_effect(self, effect_id, lookup): return self._coordinator.effects.reconcile(effect_id, lookup)
+    def lookup_effect(self, effect_id):
+        with self._coordinator.resource_access(require_running=False) as running:
+            effects = self._coordinator.effects
+            return effects.lookup(effect_id) if running else effects.cached(effect_id)
+
+    def reconcile_effect(self, effect_id, lookup):
+        with self._coordinator.resource_access():
+            return self._coordinator.effects.reconcile(effect_id, lookup)
 
     @property
     def state(self): return self._coordinator.state
     @property
     def failure(self): return self._coordinator.failure
     @property
-    def providers(self): return self._coordinator.providers
+    def providers(self): return self._activation.providers
+    @property
+    def runtime_basis(self): return self._activation.basis
+    @property
+    def cleanup_failures(self): return self._coordinator.cleanup_failures
     @property
     def settings(self): return self._coordinator.settings
     @property

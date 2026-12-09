@@ -1,5 +1,6 @@
 """Service shutdown drains physical work before reporting its final effect truth."""
 from plan_helpers import authored_plan
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -116,6 +117,83 @@ def test_idle_service_closes_idempotently_and_rejects_new_admission():
         service.close(wait=False)
         service.close(wait=True)
         assert service.state == "closed"
+    finally:
+        stop(service)
+
+
+def test_wait_closed_includes_resource_cleanup_outside_the_coordinator_lock(monkeypatch):
+    service = ExecutionService()
+    entered, release = Event(), Event()
+    cleanup = service.staging.close
+
+    def blocked_cleanup():
+        entered.set()
+        assert release.wait(2)
+        cleanup()
+
+    monkeypatch.setattr(service.staging, 'close', blocked_cleanup)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        try:
+            service.close(wait=False)
+            assert entered.wait(1)
+            assert pool.submit(lambda: service.state).result(1) == 'draining'
+            assert not service.wait_closed(.01)
+            with pytest.raises(ExecutionFailure, match='service_closed'):
+                service.resolve_provider('secrets')
+        finally:
+            release.set()
+            stop(service)
+    with pytest.raises(Exception, match='closed'):
+        service.journal.append(kind='test.closed', run_id='closed')
+
+
+def test_factory_can_request_close_while_host_holds_a_resource_lease(monkeypatch):
+    marker = object()
+    service = ExecutionService(providers={'test': marker})
+    resolve = service._activation.resolve
+
+    def close_from_factory(role):
+        service.close(wait=True)
+        with pytest.raises(ExecutionFailure, match='reentrant_wait'):
+            service.wait_closed(.1)
+        assert service.state == 'draining'
+        return resolve(role)
+
+    monkeypatch.setattr(service._activation, 'resolve', close_from_factory)
+    try:
+        assert service.resolve_provider('test') is marker
+        assert service.wait_closed(1)
+    finally:
+        stop(service)
+
+
+def test_cleanup_failure_records_bounded_diagnostic_and_closes_other_resources(monkeypatch):
+    service = ExecutionService()
+    cleanup = service.staging.close
+
+    def failed_cleanup():
+        cleanup()
+        raise OSError('private resource details')
+
+    monkeypatch.setattr(service.staging, 'close', failed_cleanup)
+    service.close()
+    assert service.wait_closed(1) and service.state == 'failed'
+    assert service.failure.code == 'execution.cleanup_failed'
+    assert service.cleanup_failures == (service.failure,)
+    assert 'private resource details' not in repr(service.cleanup_failures)
+    with pytest.raises(Exception, match='closed'):
+        service.journal.append(kind='test.closed', run_id='closed')
+
+
+def test_admission_pause_keeps_its_administrative_cut_live_during_close():
+    service = ExecutionService()
+    try:
+        with service.admission_pause():
+            service.close(wait=True)
+            assert service.state == 'draining'
+            assert service.journal.checkpoint().tail == 0
+        assert service.wait_closed(1)
+        assert service.state == 'closed'
     finally:
         stop(service)
 

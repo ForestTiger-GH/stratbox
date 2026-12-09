@@ -25,8 +25,10 @@ anchor excludes another profile owner and is released when its process exits.
 
 The SDK handle composes catalog discovery and invocation around the core
 profile's single service. Opening `profile.box.session` repeatedly returns that
-same owner. Runtime provider construction, reserve checks, retention and recovery
-remain independent of SDK imports and catalog presentation.
+same owner and uses the profile's existing activation. Administrative reads and
+maintenance can run before the first session opens. The first attachment waits
+for any active maintenance cut. Runtime provider construction, reserve checks,
+retention and recovery remain independent of SDK imports and catalog presentation.
 
 | Responsibility | Canonical owner |
 | --- | --- |
@@ -61,7 +63,8 @@ limits = PersistentLimits(
     notifications={"capacity": 10_000, "history_limit": 10_000},
 )
 
-with LocalProfile("state", artifact_root="retained", limits=limits) as profile:
+with LocalProfile("state", artifact_root="retained", limits=limits,
+                  provider_discovery=False) as profile:
     box = profile.box
     sources = box.sources.list(domain_id="cbr", limit=20)
     page = profile.journal.read_page(limit=100)
@@ -77,17 +80,26 @@ ceiling consume a 64 MiB reservation even when their initial intents are small.
 
 The profile supplies the same dataset provider through `datasets`,
 `dataset_reader` and `dataset_writer`. Additional providers, such as a notification
-transport, can be passed through `providers`. Owned state/provider roles cannot
-be replaced accidentally through that extension argument.
+transport, can be passed through `providers`. The profile borrows these adapters
+and rejects an override of a role it owns. The example uses explicit and built-in
+providers. The default `provider_discovery=True` enables factory discovery for
+unspecified technical roles.
 
 `profile.journal` is the same history view as `box.session.journal`. Use
 `box.evidence` to read exact accepted values, proofs or full fact details.
 For explicit composition, pass `store=` to `StrategyBox` or `ExecutionService`
 and close the supplied store after the session drains.
 
-`close()` drains the SDK and then closes its canonical store and other state
-handles. Consume or retain the outputs you need and close each result when you
-finish using it.
+Closing the profile or its SDK facade starts the same shutdown. The writer anchor
+and canonical store remain live until admitted work settles and existing
+administrative operations finish. For a profile with an attached service,
+`service.wait_closed(timeout=...)` waits for cleanup, including anchor release.
+Close each result independently when you finish using its pinned outputs.
+
+Reopening the same profile creates a new runtime activation and retains the
+canonical journal stream ID. Earlier facts may lack `runtime_activation_id`.
+New admissions append it to the same stream. Accepted-use references and effect
+receipts keep their own durable identities.
 
 The profile uses storage epoch **4** and exports **`stratbox.recovery.v4`**
 packages. Its canonical ledger includes exact accepted product editions,
@@ -114,9 +126,11 @@ if not report.admissible:
 
 Preflight uses ordinary preparation and the actual bound commands, selected
 immutable domain record, method references, configured providers and supplied
-inputs. It introduces no independently maintained support matrix. It performs
-no network request or external mutation. Method import checks can be omitted
-with `resolve_methods=False`; actual execution still resolves the selected method.
+inputs. It checks known configuration and readiness without opening another
+service, discovering provider factories or creating adapters. Recipes for roles
+that require selection at execution appear as deferred. Method import checks can
+be omitted with `resolve_methods=False`. Execution resolves the selected method
+and checks the actual capabilities it needs.
 
 The result exposes the prepared-plan and build identities, provider requirements
 and checks with `ready`, `deferred` or `blocked` status. `admissible` means that the

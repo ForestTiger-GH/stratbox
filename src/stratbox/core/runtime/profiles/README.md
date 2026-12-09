@@ -1,7 +1,10 @@
 # Operating profiles
 
-[OperatingProfile](local.py) owns local provider construction, state handles,
-schema admission, writer exclusion and one lazily constructed execution service.
+[OperatingProfile](local.py) owns durable local providers, schema admission,
+writer exclusion and one [runtime activation](../activation.py). It attaches
+one execution service on demand. The writer anchor stays held through the
+service drain and profile cleanup. Administrative operations can open before
+the service, and an active maintenance cut fences the first attachment.
 The profile opens and closes one [State & Evidence store](../../storage/evidence/)
 and exposes its Journal view for history.
 [PersistentLimits](contracts.py) supplies explicit capacity and reserve settings.

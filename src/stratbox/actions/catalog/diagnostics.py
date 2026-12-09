@@ -35,8 +35,11 @@ COMMAND = frozenset({
     'output.unknown', 'output.required', 'input.required',
     'resource.invalid_claim', 'resource.impossible_claim',
 })
-PROVIDERS = frozenset({'provider.missing', 'provider.unavailable', 'provider.undeclared', 'provider.capability_missing',
-    'binding.provider_changed'})
+PROVIDERS = frozenset({
+    'provider.missing', 'provider.unavailable', 'provider.undeclared', 'provider.capability_missing',
+    'provider.not_configured', 'provider.guarantee_missing', 'provider.binding_conflict',
+    'provider.configuration_invalid', 'binding.provider_changed',
+})
 EFFECTS = frozenset({
     'effect.inactive_authority',
     'effect.identity_conflict', 'effect.state_capacity_exhausted',

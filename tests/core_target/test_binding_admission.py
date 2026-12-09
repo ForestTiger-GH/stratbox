@@ -1,6 +1,6 @@
 """Actual root, member and external effect boundaries share one admission contract."""
 from dataclasses import replace
-from threading import Event
+from threading import Event, Thread
 
 import pytest
 
@@ -8,6 +8,7 @@ from stratbox.actions.catalog import ActionCatalog, DomainCatalog
 from stratbox.actions.model import CommandDefinition, OperationDefinition, MethodRef, PortContract, GraphBody, MapCall, OutputRef
 from stratbox.actions.model.invocation import ExecutionConstraints
 from stratbox.core.execution.admission.binding import AdmissionDecision
+from stratbox.core.runtime.capabilities import CapabilityRequirement, ProviderBinding
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.sdk import StrategyBox
 
@@ -97,13 +98,22 @@ def test_explicit_readonly_goal_rejects_an_effectful_plan_before_admission():
         assert not box.session.journal.read()
 
 
-def test_provider_changed_while_guard_runs_is_rejected_atomically():
+def test_provider_changed_while_guard_runs_is_rejected_atomically(monkeypatch):
     selected = object()
     holder = {}
     def guard(context):
         assert context.binding.providers[0].role == 'test'
         assert not hasattr(context.binding.providers[0], 'provider')
-        holder['box'].session.providers['test'] = object()
+        runtime = holder['box'].session._coordinator.admission.runtime
+        peek = type(runtime).peek
+
+        def changed(owner, role):
+            selection = peek(owner, role)
+            if owner is runtime and role == 'test':
+                return replace(selection, reference=replace(selection.reference, instance_identity='changed'))
+            return selection
+
+        monkeypatch.setattr(type(runtime), 'peek', changed)
         return AdmissionDecision.accept(context)
     with StrategyBox(catalog=catalog(providers=('test',)), domains=DomainCatalog({}),
                      providers={'test': selected}, admission_guard=guard) as box:
@@ -190,12 +200,74 @@ def test_dynamic_effect_observes_instance_binding_and_late_provider_refinement()
             settings=ExecutionSettings(run_limits=ExecutionBudget(objects=20))) as box:
         with box.invoke(operation.id) as result:
             assert result.outcome == 'succeeded', result.diagnostics
+            root = decisions[0][1]
             instances = {binding.binding_id: binding for phase, binding in decisions if phase == 'instance'}
             effects = [binding for phase, binding in decisions if phase == 'effect']
             assert len(instances) == len(effects) == 2
+            assert all(binding.runtime_activation_id == result.binding.runtime_activation_id
+                for _, binding in decisions)
+            assert all(binding.parent_binding_id == root.binding_id for binding in instances.values())
+            assert all(binding.deferred_providers == ('selected',) and not binding.providers
+                for binding in instances.values())
             for binding in effects:
                 assert binding.parent_binding_id in instances
                 assert binding.plan_identity == instances[binding.parent_binding_id].plan_identity
                 assert tuple(reference.role for reference in binding.providers) == ('selected',)
                 assert not binding.deferred_providers
             assert result.output('items') == tuple(binding.binding_id for binding in effects)
+            facts = box.session.journal.read(run_id=result.run_id)
+            admitted = next(fact for fact in facts if fact.kind == 'run.admitted')
+            assert admitted.data['runtime_activation_id'] == result.binding.runtime_activation_id
+            assert {fact.data['parent_binding_id'] for fact in facts if fact.kind == 'instance.admitted'} == {root.binding_id}
+
+
+def test_optional_provider_failure_keeps_the_runtime_diagnostic():
+    selected = ProviderBinding('unconfigured', CapabilityRequirement('selected'), 'not_configured', None)
+    definition = CommandDefinition('command.test.optional_provider',
+        inputs={}, outputs={'value': PortContract('identity', str)},
+        method=MethodRef(__name__ + ':binding_probe'),
+        optional_providers=frozenset({'selected'}))
+    with StrategyBox(catalog=ActionCatalog({definition.id: definition}), domains=DomainCatalog({}),
+                     providers={'selected': selected}, provider_discovery=False) as box:
+        with box.invoke(definition.id) as result:
+            assert result.outcome == 'failed', result.diagnostics
+            assert result.binding.deferred_providers == ('selected',)
+            assert not result.binding.providers
+            diagnostic = next(item for item in result.diagnostics if item.code == 'provider.not_configured')
+            assert diagnostic.context == {'subject': 'selected', 'phase': 'selection'}
+            assert 'diagnostic.contract_violation' not in result.diagnostic_codes
+
+
+def test_cancel_dynamic_instance_during_provider_resolution_prevents_registration(monkeypatch):
+    entered, release, cancelled = Event(), Event(), Event()
+    with StrategyBox(catalog=catalog(providers=('selected',)), domains=DomainCatalog({}),
+                     providers={'selected': object()}, provider_discovery=False) as box:
+        runtime = box.session._coordinator.admission.runtime
+        resolve = type(runtime).resolve
+
+        def delayed(owner, role):
+            if owner is runtime and role == 'selected':
+                entered.set()
+                assert release.wait(5)
+            return resolve(owner, role)
+
+        monkeypatch.setattr(type(runtime), 'resolve', delayed)
+        handle = box.submit('operation.test.bound')
+
+        def cancel():
+            handle.cancel()
+            cancelled.set()
+
+        request = Thread(target=cancel)
+        try:
+            assert entered.wait(3)
+            request.start()
+            assert cancelled.wait(3)
+        finally:
+            release.set()
+            if request.ident is not None:
+                request.join(3)
+        with handle.result(5) as result:
+            assert result.outcome == 'cancelled', result.diagnostics
+            facts = box.session.journal.read(run_id=result.run_id)
+            assert not any(fact.kind in {'instance.admitted', 'work.started'} for fact in facts)

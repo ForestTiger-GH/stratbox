@@ -199,7 +199,7 @@ class AnalyticalWorkspace:
                 journal['source_state_applied_through'] = applied.applied_through
             except (OSError, StratboxError) as error:
                 journal['source_state_failure'] = _exception(error, catalog=profile.box.snapshot.errors)
-            parallelism, worker_time, values = execution_measurements(profile.box, self.settings)
+            parallelism, worker_time, values = execution_measurements(profile.box.session, self.settings)
         counts = Counter(unit['status'] for unit in context.coverage.values())
         expected = len(context.coverage)
         processed = counts['processed']

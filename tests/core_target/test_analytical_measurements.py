@@ -36,8 +36,7 @@ def test_report_distinguishes_configured_capacity_from_executed_work_and_absent_
     with ExecutionService(settings=settings) as service:
         with service.run(plan, timeout=5) as result:
             assert result.outcome == 'succeeded' and result.output('value') == 7
-        parallelism, worker_time, values = _measurements.execution_measurements(
-            SimpleNamespace(session=service), settings)
+        parallelism, worker_time, values = _measurements.execution_measurements(service, settings)
     assert parallelism['configured_workers'] == parallelism['configured_network'] == 100
     assert parallelism['peak_active_workers'] == 1
     assert parallelism['peak_resource_claims']['cpu'] == 1
@@ -55,7 +54,7 @@ def test_report_distinguishes_configured_capacity_from_executed_work_and_absent_
 def _transport_report(transport):
     settings = ExecutionSettings()
     with ExecutionService(settings=settings, providers={'http': transport}) as service:
-        return _measurements.execution_measurements(SimpleNamespace(session=service), settings)[0]
+        return _measurements.execution_measurements(service, settings)[0]
 
 
 def test_transport_peaks_remain_measured_lifetime_facts_instead_of_configured_limits():

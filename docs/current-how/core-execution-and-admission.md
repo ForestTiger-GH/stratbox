@@ -14,7 +14,8 @@ the following owners.
 
 | Owner | Authority |
 | --- | --- |
-| Admission | Plan bounds, selected providers, binding and effect constraints. |
+| Runtime activation | Configured role selection, adapter creation, stable references and owned resource cleanup. |
+| Admission | Plan and effect constraints, verification of selected role references and binding history. |
 | Coordinator | Decision order, shared condition, admission barrier, settlement and drain. |
 | Execution State | Validated run and task transitions, current task operations, registered tasks and scopes, cancellation and coherent status snapshots. |
 | Scheduling | Worker/resource claims, capacity and fair waiting tickets. |
@@ -30,6 +31,12 @@ Publication, Storage, Formats or Notifications. A `CommandContext` exposes
 declared provider views and effect/evidence ports. It holds no service, run or
 task object. A mutable provider operation requires the exact active effect
 lease; retained writer handles become unusable when that claim ends.
+
+A root admission records `runtime_activation_id` and the selected provider
+references in its `ExecutionBinding`. Dynamic instances and refinements get
+their own binding identities and preserve the activation and parent chain.
+Only actual role selection publishes a provider reference. The mandatory
+`run.admitted` fact records the root activation and binding IDs.
 
 `RunHandle` holds waiting, cancellation and snapshot capabilities for one run.
 `RunResult` holds detached metadata and a single release capability. Closing a
@@ -149,7 +156,9 @@ Independent execution is the default. The selected method must declare its
 work dependencies and carry an explicit reuse policy. The service builds a
 versioned, service-local `WorkBasis` from the implementation, physical call
 shape, resolved inputs and parameters, available carrier authority, relevant
-qualification, and the active build, catalog and provider instances. Settings
+qualification, the active build and catalog, the activation ID and stable
+selection tokens for roles declared by the command. Opening an unrelated role
+leaves this identity unchanged. Settings
 and named dependencies come from sealed values. A missing dependency, opaque
 implementation or unavailable exact identity leads to an independent call.
 Reusable handlers keep invocation-specific run, task and occurrence IDs out
@@ -161,8 +170,8 @@ text codec covered by its reuse profile.
 
 A read of mutable canonical authority makes the generation unavailable for
 further joins and excludes its result from the completion index. The
-`source_state` projection alone does not establish such a read. Provider
-instance identity only partitions reuse inside the service. Methods whose
+`source_state` projection alone does not establish such a read. A provider
+selection token partitions reuse within one activation. Methods whose
 results depend on changing provider data need an exact snapshot of that data
 or independent execution.
 
@@ -246,7 +255,12 @@ described in [core operating qualification](core-0-27-qualification.md).
 accepts new work. `close(wait=False)` closes admission and starts draining;
 the coordinator keeps the worker pool available until accepted work settles.
 `close(wait=True)` waits for that drain. `wait_closed(timeout=...)` provides a
-separate bounded wait and returns whether cleanup has finished.
+separate bounded wait and returns whether cleanup has finished. The service
+settles admitted work, releases its staging ownership and finalizes runtime
+resources. A running command can initiate close and continue to settlement.
+The finalizer closes the internally opened canonical store. A caller-supplied
+canonical store and its attached source projection retain their lifetime under
+that store's owner. An open `RunResult` retains its pinned output independently.
 
 Admission reserves its commit immediately before the required `run.admitted`
 append. Closing drains that reservation; an earlier uncommitted input snapshot

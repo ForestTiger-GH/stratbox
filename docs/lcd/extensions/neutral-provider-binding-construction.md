@@ -4,7 +4,13 @@
 
 **Ownership:** [Product boundary](../../what/strategy-box/commitment-census.md) PC-SB-001, PC-SB-002 and PC-SB-007; [provider conformance LDD](../../ldd/extensions/neutral-provider-conformance-vectors.md), [capability readiness Science](../../science/extensions/provider-discovery-binding-readiness-and-conformance.md), [public-neutral threat Science](../../science/extensions/trusted-provider-conformance-and-false-success-threats.md) and [configuration boundary Science](../../science/extensions/configuration-catalog-readiness-and-surface-boundaries.md). **Current source:** core \`src/stratbox/base/runtime.py\` at \`stratbox@8459dc58922b7e8df853cf1d9e8131fa9e132580\` discovers optional infrastructure contributors; selection/fallback and styling contribution behavior is narrower and less typed than this target. Discovery success in the current code does not prove an installed compatible or healthy provider.
 
-**Implemented local core (0.30):** provider binding and scoped provider operations now belong to `core.runtime` and the composed execution service. Declared reads and mutations bound to a live effect intent have [implemented local contracts](../../current-how/action-session.md). The package activation, installation trust, application configuration and cross-platform host decisions in this packet retain their candidate or blocked status; its proposed Python classes remain design sketches.
+**Implemented local core:** runtime configuration and activation own local role
+selection, descriptor discovery, per-environment adapters and their cleanup.
+Admission records those choices for execution, and scoped provider operations
+enforce declared reads and mutations tied to a live effect intent. See the
+[current invocation and provider contract](../../current-how/action-session.md).
+The general extension API, installation trust, application configuration and
+cross-platform host contracts retain their candidate or blocked status below.
 
 ## 1. Responsibility separation, applicability and non-goals
 
@@ -258,12 +264,13 @@ These are test skeletons, not actual provider certification. The 98 source-propo
 | Design issue | Status / owner |
 | --- | --- |
 | Independent analytic core and public-neutral capability interface | FIXED Product boundary |
-| Metadata-based discovery, duplicate detection, explicit selected singleton slot | LCD_CANDIDATE as design guard, public API naming/major version open |
+| Metadata-based discovery, duplicate detection, explicit selected singleton slot | Implemented for the local runtime. A general versioned extension API remains a candidate. |
 | Dynamic provider package installation and shell UI override | NOT_APPLICABLE to this seam and outside Strategy Box app ownership |
 | Packaging/trust policy, versioned entrypoint, deployment lifecycle and installation | LCD_BLOCKED / platform+security owner |
-| Chosen required provider activation/fallback policy and per-capability readiness | LCD_BLOCKED pending accepted Product/operations profile |
+| Local role activation and readiness | Implemented for configured roles and technical defaults. Host capability gates remain LCD_BLOCKED. |
 | Object permissions, secret scope, config retention, audit/log audience | LCD_BLOCKED / Product/security |
-| Resource lifetime, lease, concurrent binding swap and effect reconciliation | LCD_BLOCKED / implementation+operations |
+| Local adapter lifetime | Implemented for per-environment activation, drain and cleanup. |
+| Concurrent binding swap and host-level effect reconciliation | LCD_BLOCKED / implementation+operations |
 | Private implementation naming, exact backend I/O and helper filenames | DELEGATED_NONMATERIAL where public contracts and tests suffice |
 | Actual public contract conformance and installed-wheel tests | UNEXECUTED independent verification |
 

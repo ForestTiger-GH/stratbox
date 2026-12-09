@@ -3,7 +3,7 @@ from stratbox.domains.cbr.errors.bindings.reporting_forms import METHODS_VIEWS_P
 from stratbox.domains.cbr.errors.bindings.products import METHODS_RENDERING_PRODUCTS_RENDER
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from types import MappingProxyType
-from stratbox.actions.model.domains import ProductSpec, CommandSpec
+from stratbox.actions.model.domains import Applicability, ProductSpec, CommandSpec
 from stratbox.actions.model.methods import MethodRef
 from stratbox.domains.product_contracts import dataset_product_contract
 from stratbox.domains.cbr.products._common import ProductSettings, _RENDERER, _SCOPE_AXES, _XLSX
@@ -11,7 +11,10 @@ from stratbox.domains.lifecycle import author_product
 
 FORM_WORKBOOK = author_product(ProductSpec("cbr.forms.workbook", MappingProxyType({
     "command.view.prepare": CommandSpec(MethodRef("stratbox.domains.cbr.methods.views.products:prepare"), ProductSettings("forms"), parameters=parameter_contracts(('metrics', 'missing_display', 'observation_query', 'regions', 'require_complete_history', 'subject_selection')), direct_errors=METHODS_VIEWS_PRODUCTS_FORMS_PREPARE),
-    "command.product.render": CommandSpec(MethodRef("stratbox.domains.cbr.methods.rendering.products:render"), ProductSettings("forms"), parameters=parameter_contracts(('format',)), direct_errors=METHODS_RENDERING_PRODUCTS_RENDER),
+    "command.product.render": CommandSpec(
+        MethodRef("stratbox.domains.cbr.methods.rendering.products:render"), ProductSettings("forms"),
+        Applicability(optional_providers=frozenset({'excel_styles'})),
+        parameters=parameter_contracts(('format',)), direct_errors=METHODS_RENDERING_PRODUCTS_RENDER),
 }), product_contract=dataset_product_contract('cbr.forms.workbook',
     targets=tuple('cbr.forms.f' + code + '.model' for code in ('101', '102', '123', '134', '135', '802', '803', '805')),
     slot_policy='fixed_scope', format='xlsx', media_type=_XLSX, renderer_id=_RENDERER,

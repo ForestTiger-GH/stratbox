@@ -1,68 +1,72 @@
-"""Discover one explicit environment provider factory without constructing defaults."""
+"""Discover factory metadata without loading code or opening adapters."""
 from __future__ import annotations
+
+from dataclasses import dataclass
 from functools import lru_cache
 from importlib import import_module
-from importlib.metadata import entry_points
+from importlib.metadata import EntryPoint, entry_points
 from importlib.util import find_spec
 from pathlib import Path
 import re
 from threading import RLock
-from stratbox.core.runtime.bundle import Providers
 
 _FACTORY = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*:[A-Za-z_]\w*", re.ASCII)
+_GROUP = 'stratbox.runtime'
+_NAME = 'default'
 _LOCK = RLock()
 
+
 class RuntimeProviderError(OSError):
-    def __init__(self, code: str):
+    def __init__(self, code: str, *, phase='discovery'):
         self.code = code
+        self.phase = phase
         super().__init__(code)
 
 
-def active_providers() -> Providers | None:
-    """Use wheel entry-point metadata or a factory in a sibling source package."""
+@dataclass(frozen=True, slots=True)
+class ProviderFactoryDescriptor:
+    value: str
+    installed: bool
+    origin: str | None
+
+    def load(self):
+        if self.installed:
+            return EntryPoint(_NAME, self.value, _GROUP).load()
+        module, name = self.value.split(':')
+        return getattr(import_module(module), name)
+
+
+def discover_provider_factory() -> ProviderFactoryDescriptor | None:
+    """Discover one uniquely identified provider factory."""
     with _LOCK:
         return _discover_providers()
 
 
 @lru_cache(maxsize=1)
-def _discover_providers() -> Providers | None:
+def _discover_providers() -> ProviderFactoryDescriptor | None:
     try:
-        installed = {}
-        for entry in entry_points(group="stratbox.runtime", name="default"):
-            if entry.value in installed:
-                raise RuntimeProviderError("provider.binding_conflict")
-            installed[entry.value] = entry
+        installed = [entry.value for entry in entry_points(group=_GROUP, name=_NAME)]
+        if len(installed) != len(set(installed)):
+            raise RuntimeProviderError('provider.binding_conflict')
         candidates = dict.fromkeys(installed)
         root = Path(__file__).resolve().parents[3]
-        for marker in root.glob("stratbox_*/_stratbox_runtime.py"):
+        for marker in root.glob('stratbox_*/_stratbox_runtime.py'):
             package = marker.parent
-            candidates[f"{package.name}._stratbox_runtime:create_providers"] = package / "__init__.py"
+            candidates[f'{package.name}._stratbox_runtime:create_providers'] = package / '__init__.py'
         if not candidates:
             return None
         if len(candidates) != 1:
-            raise RuntimeProviderError("provider.binding_conflict")
+            raise RuntimeProviderError('provider.binding_conflict')
         value, origin = next(iter(candidates.items()))
         if not _FACTORY.fullmatch(value):
-            raise ValueError("Invalid runtime factory")
-        module, name = value.split(":")
+            raise ValueError('Invalid runtime factory')
         if origin is not None:
-            spec = find_spec(module.split(".", 1)[0])
+            spec = find_spec(value.split('.', 1)[0])
             if spec is None or not spec.origin or Path(spec.origin).resolve() != origin.resolve():
-                raise RuntimeProviderError("provider.binding_conflict")
-        factory = installed[value].load() if value in installed else getattr(import_module(module), name)
-        bundle = factory()
-        if not isinstance(bundle, Providers) or any(
-            not callable(getattr(adapter, method, None)) for adapter, method in (
-                (bundle.filestore, "open_read"), (bundle.filestore, "write_bytes"),
-                (bundle.http, "exchange"), (bundle.secrets, "get_secret"),
-            )
-        ):
-            raise TypeError("Invalid provider bundle")
-        if bundle.excel_styles is not None and not callable(bundle.excel_styles):
-            raise TypeError("Invalid Excel registry factory")
-        return bundle
+                raise RuntimeProviderError('provider.binding_conflict')
+        return ProviderFactoryDescriptor(value, value in installed,
+                                         str(origin.resolve()) if origin is not None else None)
     except RuntimeProviderError:
         raise
     except Exception:
-        raise RuntimeProviderError("provider.configuration_invalid") from None
-
+        raise RuntimeProviderError('provider.configuration_invalid') from None

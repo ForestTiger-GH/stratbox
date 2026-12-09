@@ -8,30 +8,9 @@ from uuid import uuid4
 
 from stratbox.actions.model.immutable import fingerprint
 from stratbox.core.effects.contracts import EffectAdmission
+from stratbox.core.runtime.capabilities import ProviderReference
 from stratbox.actions.model.invocation import ExecutionConstraints
 from stratbox.shared.errors import ErrorRef, error_refs, StratboxValueError
-
-
-@dataclass(frozen=True, slots=True)
-class ProviderReference:
-    role: str
-    instance_identity: str
-    provider_id: str | None = None
-    scope_identity: str | None = None
-    guarantees: frozenset[str] = frozenset()
-
-
-def provider_reference(role, provider, *, service_identity):
-    from stratbox.core.runtime.capabilities import ProviderBinding
-    selected = provider.provider if isinstance(provider, ProviderBinding) else provider
-    # The process-local token deliberately prevents reuse across unqualified
-    # plain adapters. Public bindings may additionally supply logical metadata.
-    identity = fingerprint((service_identity, role, id(selected)))
-    if isinstance(provider, ProviderBinding):
-        return ProviderReference(role, identity, provider.provider_id,
-            fingerprint(provider.scope_id) if provider.scope_id is not None else None,
-            provider.capability.guarantees)
-    return ProviderReference(role, identity)
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,6 +24,7 @@ class ExecutionBinding:
     resource_profile: Mapping[str, int]
     reference_basis: str
     journal_identity: str
+    runtime_activation_id: str
     constraints: ExecutionConstraints
     deferred_providers: tuple[str, ...] = ()
     parent_binding_id: str | None = None
@@ -59,12 +39,13 @@ class ExecutionBinding:
 
     @classmethod
     def create(cls, plan, providers, capacities, *, reference_basis, journal_identity,
-               deferred=(), parent_binding_id=None, budgets=None):
+               runtime_activation_id, deferred=(), parent_binding_id=None, budgets=None):
         values = dict(plan_identity=plan.fingerprint, build_identity=plan.build_identity,
             catalog_identity=plan.catalog_identity, intent_id=plan.intent_id,
             providers=tuple(sorted(providers, key=lambda item: item.role)),
             resource_profile=MappingProxyType(dict(capacities)), reference_basis=reference_basis,
-            journal_identity=journal_identity, constraints=plan.effect_constraints,
+            journal_identity=journal_identity, runtime_activation_id=runtime_activation_id,
+            constraints=plan.effect_constraints,
             deferred_providers=tuple(sorted(set(deferred))), parent_binding_id=parent_binding_id,
             input_persistence=plan.input_persistence, budget_profile=MappingProxyType(dict(budgets or {})))
         # A binding is an actual selected occurrence; equivalent goals and plans

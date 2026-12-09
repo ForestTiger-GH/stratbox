@@ -1,6 +1,8 @@
 """Owned local operation, scoped preflight and a cross-owner restored cut."""
 from dataclasses import replace
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 
 import pytest
 
@@ -11,6 +13,7 @@ from stratbox.actions.model.domains import DomainSpec, CalculationSpec, CommandS
 from stratbox.core.effects.contracts import EffectReceipt
 from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.recovery import validate_recovery_package, restore_recovery_package, restore_recovery_artifacts
+from stratbox.core.runtime.access import ProviderAccess
 from stratbox.sdk import StrategyBox, LocalProfile, PersistentLimits
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.datasets.models import SourceDataset
@@ -21,6 +24,29 @@ NUMBER = PortContract('test.number', int)
 
 def echo(inputs, settings, context):
     return {'value': inputs['value']}
+
+
+def echo_and_drain(inputs, settings, context):
+    assert context.provider('test.drain').drain()
+    return echo(inputs, settings, context)
+
+
+def test_preflight_describes_discovery_without_enumerating_factories(monkeypatch):
+    from stratbox.core.runtime import activation, discovery
+
+    def unexpected_discovery():
+        pytest.fail('Preflight attempted runtime discovery.')
+
+    monkeypatch.setattr(activation, 'discover_provider_factory', unexpected_discovery)
+    monkeypatch.setattr(discovery, 'discover_provider_factory', unexpected_discovery)
+    command = definition(required_providers=frozenset({'http', 'products'}))
+    for auto, expected in ((True, 'deferred'), (False, 'ready')):
+        with StrategyBox(catalog=ActionCatalog({command.id: command}), domains=DomainCatalog({}),
+                         provider_discovery=auto) as box:
+            report = box.preflight(command.id, inputs={'value': 3})
+            statuses = {check.detail: check.status for check in report.checks if check.phase == 'provider'}
+            assert statuses == {'http': expected, 'products': 'ready'}
+            assert report.admissible and box._session is None
 
 
 def definition(**kwargs):
@@ -70,7 +96,8 @@ def test_preflight_recognizes_the_executions_default_notification_state():
     with StrategyBox(store=journal) as box:
         report = box.preflight('command.notification.prepare', inputs={'facts': page})
         assert report.admissible and box._session is None
-        assert any(check.code == 'readiness.default_notification_state' for check in report.checks)
+        assert any(check.phase == 'provider' and check.detail == 'notification_state' and check.status == 'ready'
+                   for check in report.checks)
         with box.invoke('command.notification.prepare', inputs={'facts': page}) as result:
             assert result.outcome == 'succeeded', result.diagnostics
 
@@ -155,6 +182,7 @@ def test_package_hashes_reject_a_corrupted_owner_before_restore(tmp_path):
     package = tmp_path / 'package'
     with LocalProfile(tmp_path / 'live', artifact_root=tmp_path / 'artifacts') as profile:
         profile.export_recovery(package)
+        assert profile.box._session is None
     with (package / 'source-state.sqlite').open('ab') as stream:
         stream.write(b'corruption')
     with pytest.raises(ValueError, match='file_identity_conflict'):
@@ -175,6 +203,7 @@ def test_low_watermark_rejects_new_admission_without_poisoning_service(tmp_path)
 def test_profile_reopens_after_projection_commits_before_journal_acknowledgement(tmp_path):
     live, artifacts = tmp_path / 'live', tmp_path / 'artifacts'
     with LocalProfile(live, artifact_root=artifacts) as profile:
+        original_basis = profile.box.session.runtime_basis
         profile.journal.append(kind='example', run_id='committed')
         original_ack = profile.journal.acknowledge
         def lose_acknowledgement(consumer, page):
@@ -186,6 +215,8 @@ def test_profile_reopens_after_projection_commits_before_journal_acknowledgement
         assert profile.providers['source_state'].checkpoint(profile.journal.stream_id).applied_through == 1
         assert profile.journal.checkpoint().consumers['source-state'] == 0
     with LocalProfile(live, artifact_root=artifacts) as reopened:
+        assert reopened.box.session.runtime_basis.journal_stream_id == original_basis.journal_stream_id
+        assert reopened.box.session.runtime_basis.activation_id != original_basis.activation_id
         # Admission binding completes the persisted apply/ack handshake before
         # any new capacity can be reserved against this projection.
         assert reopened.journal.checkpoint().consumers['source-state'] == 1
@@ -206,3 +237,83 @@ def test_profile_rejects_acknowledgement_ahead_of_durable_projection(tmp_path):
         profile.box.session.store._backend._db.execute("UPDATE consumers SET sequence=1 WHERE name='source-state'")
     with pytest.raises(ValueError, match='acknowledgement_ahead'):
         LocalProfile(live, artifact_root=artifacts)
+
+
+def test_dormant_maintenance_cut_serializes_first_attachment(tmp_path, monkeypatch):
+    from stratbox.core.runtime import maintenance
+
+    entered, release, requesting = Event(), Event(), Event()
+    maintain = maintenance.maintain_profile
+
+    def delayed_maintenance(*args, session, **options):
+        assert session is None
+        entered.set()
+        assert release.wait(5)
+        return maintain(*args, session=session, **options)
+
+    monkeypatch.setattr(maintenance, 'maintain_profile', delayed_maintenance)
+    with LocalProfile(tmp_path / 'state', artifact_root=tmp_path / 'files') as profile:
+        def attach():
+            requesting.set()
+            return profile.box.session
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            cut = pool.submit(profile.maintain)
+            try:
+                assert entered.wait(5)
+                service = pool.submit(attach)
+                assert requesting.wait(5)
+                assert profile.box._session is None
+                assert not service.done()
+            finally:
+                release.set()
+            assert cut.result(5)['through'] == 0
+            assert service.result(5) is profile.box.session
+
+
+def test_profile_close_from_worker_keeps_durable_owners_until_settlement(tmp_path):
+    class Drain:
+        command_access = ProviderAccess(read_methods=frozenset({'drain'}))
+
+        def drain(self):
+            profile.close()
+            journal.checkpoint()
+            return True
+
+    command = replace(definition(required_providers=frozenset({'test.drain'})),
+                      method=MethodRef(__name__ + ':echo_and_drain'))
+    live, artifacts = tmp_path / 'state', tmp_path / 'files'
+    profile = LocalProfile(live, artifact_root=artifacts, providers={'test.drain': Drain()},
+        catalog=ActionCatalog({command.id: command}), domains=DomainCatalog({}))
+    try:
+        journal = profile.journal
+        service = profile.box.session
+        plan = profile.box.prepare(command.id, inputs={'value': 3})
+        with profile.box.submit(plan).result(5) as result:
+            assert result.outcome == 'succeeded', result.diagnostics
+            assert result.output('value') == 3
+        assert service.wait_closed(5)
+        with pytest.raises(RuntimeError, match='sdk.closed'):
+            profile.box.session
+        with LocalProfile(live, artifact_root=artifacts) as reopened:
+            assert reopened.journal.stream_id == journal.stream_id
+            assert reopened.journal.checkpoint().tail > 0
+    finally:
+        profile.close(wait=False)
+
+
+def test_profile_can_retry_service_attachment_after_startup_failure(tmp_path, monkeypatch):
+    from stratbox.core.execution.coordinator.engine import Coordinator
+
+    start = Coordinator.start
+    with LocalProfile(tmp_path / 'state', artifact_root=tmp_path / 'files') as profile:
+        def fail_first(coordinator):
+            monkeypatch.setattr(Coordinator, 'start', start)
+            raise RuntimeError('controlled startup failure')
+
+        monkeypatch.setattr(Coordinator, 'start', fail_first)
+        with pytest.raises(RuntimeError, match='controlled startup failure'):
+            profile.box.session
+        assert profile.box._session is None
+        assert profile.journal.checkpoint().tail == 0
+        assert profile.box.session.journal is profile.journal

@@ -23,11 +23,12 @@ class WorkBasis:
     dependencies: tuple
     build: str
     catalog: str
+    activation_id: str
     providers: tuple
     python: tuple
 
     def fingerprint(self):
-        return fingerprint(('stratbox.work-basis/1', {
+        return fingerprint(('stratbox.work-basis/2', {
             'command': self.command,
             'method': self.method,
             'invocation_shape': self.invocation_shape,
@@ -40,6 +41,7 @@ class WorkBasis:
             'dependencies': self.dependencies,
             'build': self.build,
             'catalog': self.catalog,
+            'activation_id': self.activation_id,
             'providers': self.providers,
             'python': self.python,
         }))

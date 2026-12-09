@@ -134,9 +134,8 @@ class StrategyBox:
     """Own one bounded multicall service with lazy providers and backend imports."""
     def __init__(self, *, settings=None, providers=None, catalog=None, domains=None,
                  observer=None, store=None, build_identity=None, admission_guard=None, errors=None, snapshot=None,
-                 snapshot_limit=64, snapshot_owner_limit=4096, session_factory=None):
+                 snapshot_limit=64, snapshot_owner_limit=4096, provider_discovery=True, _profile=None):
         from stratbox.sdk.bootstrap import default_catalog
-        self.catalog = catalog if catalog is not None else default_catalog()
         if snapshot is not None:
             from stratbox.actions.catalog.assembly import CatalogSnapshot
             if not isinstance(snapshot, CatalogSnapshot):
@@ -144,6 +143,8 @@ class StrategyBox:
             if any(value is not None for value in (catalog, domains, errors)):
                 raise StratboxValueError('sdk.snapshot_arguments')
             self.catalog, domains, errors = snapshot.actions, snapshot.domains, snapshot.errors
+        else:
+            self.catalog = catalog if catalog is not None else default_catalog()
         self._domains = domains
         self._errors = errors
         if (type(snapshot_limit) is not int or snapshot_limit < 1
@@ -156,14 +157,20 @@ class StrategyBox:
         self._base_snapshot = snapshot
         if snapshot is not None:
             self._snapshots[snapshot.identity] = snapshot
-        self.settings = settings
-        self.providers = dict(providers or {})
+        self._profile = _profile
+        if _profile is None:
+            from stratbox.core.runtime.configuration import RuntimeConfiguration
+            from stratbox.core.runtime.session import SessionAttachment
+            self._configuration = RuntimeConfiguration(settings, providers, provider_discovery)
+            self._attachment = SessionAttachment(lambda: StratboxRuntimeError('sdk.closed'))
+        else:
+            self._configuration = _profile.configuration
+            self._attachment = _profile
         self.observer = observer
         self._store = store
         self.admission_guard = admission_guard
         self._build_identity = build_identity
-        self._session = None
-        self._session_factory = session_factory
+        self._build_lock = RLock()
         self._closed = False
         self._lock = RLock()
         self.sources = SourceAPI(self)
@@ -171,6 +178,30 @@ class StrategyBox:
         self.products = ProductAPI(self)
         from stratbox.sdk.state import EvidenceAPI, StateAPI
         self.evidence, self.state = EvidenceAPI(self), StateAPI(self)
+
+    @classmethod
+    def _from_profile(cls, profile, snapshot):
+        return cls(snapshot=snapshot, _profile=profile)
+
+    @property
+    def settings(self):
+        return self._configuration.settings
+
+    @property
+    def providers(self):
+        return self._profile.configured_providers if self._profile is not None else self._configuration.providers
+
+    def _describe_role(self, role):
+        if self._profile is not None:
+            return self._profile.describe_role(role)
+        session = self._attachment.session_if_started()
+        if session is not None:
+            return session.describe_role(role)
+        return self._configuration.describe_role(role)
+
+    @property
+    def _session(self):
+        return self._attachment.session_if_started()
 
     def _check_open(self):
         if self._closed:
@@ -189,21 +220,30 @@ class StrategyBox:
     def session(self):
         with self._lock:
             self._check_open()
-            if self._session is None:
-                from stratbox.core.execution.service import ExecutionService
-                from stratbox.sdk.bootstrap import payload_codecs
-                self._session = (self._session_factory or ExecutionService)(providers=self.providers, settings=self.settings,
-                                                 observer=self.observer, store=self._store,
-                                                 admission_guard=self.admission_guard,
-                                                 build_identity=self.build_identity, error_catalog=self.snapshot.errors,
-                                                 catalog_identity=self.snapshot.identity,
-                                                 payload_codecs=payload_codecs(self.snapshot))
-            return self._session
+        if self._profile is not None:
+            session = self._profile.session()
+        else:
+            session = self._attachment.attach(self._create_service)
+        with self._lock:
+            self._check_open()
+        return session
+
+    def _create_service(self):
+        from stratbox.core.execution.service import ExecutionService
+        from stratbox.sdk.bootstrap import payload_codecs
+        snapshot, build_identity = self.snapshot, self.build_identity
+        return ExecutionService._open(self._configuration, store=self._store,
+            observer=self.observer, admission_guard=self.admission_guard,
+            build_identity=build_identity, error_catalog=snapshot.errors,
+            catalog_identity=snapshot.identity, payload_codecs=payload_codecs(snapshot))
 
     @property
     def build_identity(self):
         with self._lock:
             self._check_open()
+        if self._profile is not None:
+            return self._profile.build_identity
+        with self._build_lock:
             if self._build_identity is None:
                 from stratbox.sdk.bootstrap import implementation_identity
                 self._build_identity = implementation_identity()
@@ -375,6 +415,9 @@ class StrategyBox:
 
     def export_recovery(self, destination, *, timeout=60, limits=None, retained_references=()):
         self._check_open()
+        if self._profile is not None:
+            return self._profile.export_recovery(destination, timeout=timeout, limits=limits,
+                                                  retained_references=retained_references)
         from stratbox.core.recovery import export_recovery_package
         return export_recovery_package(self.session, destination, timeout=timeout, limits=limits,
                                        retained_references=retained_references)
@@ -514,11 +557,9 @@ class StrategyBox:
     def close(self, *, wait=True, cancel=False):
         with self._lock:
             self._closed = True
-            service = self._session
             self._snapshot_owners.clear()
             self._snapshots.clear()
-        if service is not None:
-            service.close(wait=wait, cancel=cancel)
+        self._attachment.close(wait=wait, cancel=cancel)
 
     def __enter__(self):
         self._check_open()

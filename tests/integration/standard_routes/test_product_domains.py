@@ -5,6 +5,7 @@ share one monthly selection. Controlled inputs preserve their source limits.
 """
 from dataclasses import replace
 from datetime import datetime, timezone
+from io import BytesIO
 
 import pytest
 
@@ -167,6 +168,58 @@ def test_sme_partial_observation_does_not_satisfy_the_authored_complete_content_
         assert not box.products.editions().records
 
 
+def test_form_workbook_reads_only_its_runtime_style_registry():
+    from openpyxl import load_workbook
+    from stratbox.core.rendering.excel import BlockStyle, ExcelStylesRegistry, StyleSpec
+
+    requested, rendering = [], set()
+
+    def style_registry(color):
+        def registry():
+            requested.append(color)
+            if color not in rendering:
+                raise AssertionError('The style registry belongs to workbook rendering')
+            return ExcelStylesRegistry({'fixture': StyleSpec(
+                header_block=BlockStyle(fill=color))}, 'fixture')
+        return registry
+
+    form, statistics = 'cbr.forms.workbook', 'cbr.statistics.table'
+    blue, gold = 'FF1234AB', 'FFAB8912'
+    with (
+        StrategyBox(provider_discovery=False, providers={
+            'http': FixtureHTTP(), 'excel_styles': style_registry(blue)}) as first,
+        StrategyBox(provider_discovery=False, providers={
+            'http': FixtureHTTP(), 'excel_styles': style_registry(gold)}) as second,
+    ):
+        for box, color in ((first, blue), (second, gold)):
+            with domain_content(box, statistics)['content'] as data:
+                with box.invoke('command.view.prepare', target=statistics,
+                        inputs={'dataset': box.evidence.bind(data.accepted_use('dataset'))}) as prepared:
+                    with box.invoke('command.product.render', target=statistics,
+                            inputs={'view': box.evidence.bind(prepared.accepted_use('view'))},
+                            parameters={'format': 'csv'}) as rendered:
+                        assert rendered.outcome == 'succeeded', rendered.diagnostics
+                        assert rendered.output('product').media_type == 'text/csv'
+
+            with domain_content(box, form)['content'] as data:
+                with box.invoke('command.view.prepare', target=form,
+                        inputs={'dataset': box.evidence.bind(data.accepted_use('dataset'))}) as prepared:
+                    assert prepared.outcome == 'succeeded', prepared.diagnostics
+                    assert color not in requested
+                    rendering.add(color)
+                    with box.invoke('command.product.render', target=form,
+                            inputs={'view': box.evidence.bind(prepared.accepted_use('view'))},
+                            parameters={'format': 'xlsx'}) as rendered:
+                        assert rendered.outcome == 'succeeded', rendered.diagnostics
+                        workbook = load_workbook(BytesIO(rendered.output('product').data))
+                        try:
+                            assert workbook.active['A1'].fill.fgColor.rgb == color
+                        finally:
+                            workbook.close()
+            assert requested.count(color) == 1
+    assert requested == [blue, gold]
+
+
 def test_reviewed_part_i_remains_explicitly_partial_and_strict_policy_refuses_it(tmp_path):
     with StrategyBox(providers={'filestore': LocalFileStore(tmp_path), 'http': FixtureHTTP()}) as box:
         product_id = 'fns.1yur.regional'
@@ -212,7 +265,6 @@ def test_nwf_overview_requires_both_published_balances_and_exact_derived_liquid_
 
 @pytest.mark.parametrize('omit_sheet', (False, True), ids=('all-required-sheets', 'missing-required-sheet'))
 def test_real_escrow_rendering_is_checked_against_independent_required_sheets(tmp_path, omit_sheet):
-    from io import BytesIO
     from xml.etree import ElementTree
     from zipfile import ZipFile
     from product_lifecycle_helpers import table_requirements

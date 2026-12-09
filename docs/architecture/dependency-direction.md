@@ -22,6 +22,13 @@ not import command adapters or the service implementation. Operating profiles
 compose execution directly under `core.runtime.profiles`; they never import the
 SDK facade.
 
+The runtime owner assembles options and adapters independently of Admission.
+Discovery supplies factory descriptors to activation, which validates and owns
+the resulting resources. Admission consumes a narrow provider-selection port
+and records actual selection in the binding. Low-level format, HTTP and style
+helpers use explicit adapters or their documented local defaults. SDK preflight
+reads configuration and known role state before opening the service.
+
 The service and operating profile compose one `StateEvidenceStore`. Acceptance,
 Journal, Evidence and capacity are distinct interfaces on that owner.
 Observability calls the ordinary append sink and receives confirmed acceptance

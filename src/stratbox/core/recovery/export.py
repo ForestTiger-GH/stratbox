@@ -1,5 +1,6 @@
 """Quiesce execution and compose independently owned checkpoints."""
 from __future__ import annotations
+from contextlib import nullcontext
 from stratbox.shared.errors import StratboxValueError
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -15,6 +16,14 @@ from stratbox.core.recovery.verification import validate_recovery_package
 
 def export_recovery_package(session, destination, *, timeout=60, limits=None, retained_references=()):
     """Pause admission, drain, commit projection coverage and export a verified cut."""
+    return export_recovery_cut(session.store, session.providers, destination, pause=session.admission_pause,
+        timeout=timeout, limits=limits, retained_references=retained_references)
+
+
+def export_recovery_cut(store, providers, destination, *, pause=None, timeout=60, limits=None, retained_references=()):
+    """Export the persistent owners associated with one administrative cut."""
+    from stratbox.core.runtime.capabilities import available_provider
+    from stratbox.core.runtime.source_projection import advance_source_state
     from stratbox.core.storage.source_state import SQLiteSourceState
     from stratbox.core.effects.state import FileEffectState
     from stratbox.core.notifications.state import FileNotificationState
@@ -22,10 +31,9 @@ def export_recovery_package(session, destination, *, timeout=60, limits=None, re
     destination = Path(destination).resolve()
     if destination.exists():
         raise FileExistsError(destination)
-    store = session.store
     journal = store.journal
-    state, effects = session.resolve_provider('source_state'), session.resolve_provider('effect_state')
-    notifications = session.resolve_provider('notification_state') if 'notification_state' in session.providers else None
+    state, effects, notifications = (available_provider(providers.get(role))
+                                    for role in ('source_state', 'effect_state', 'notification_state'))
     if (store.directory is None or not isinstance(state, SQLiteSourceState)
             or not isinstance(effects, FileEffectState)
             or notifications is not None and not isinstance(notifications, FileNotificationState)):
@@ -36,8 +44,9 @@ def export_recovery_package(session, destination, *, timeout=60, limits=None, re
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix='stratbox-recovery-', dir=destination.parent))
     try:
-        with session.admission_pause(timeout=timeout):
-            checkpoint = session.advance_source_state(max_pages=1000, page_limit=1000)
+        with pause(timeout=timeout) if pause is not None else nullcontext():
+            checkpoint = advance_source_state(state, journal, store.evidence,
+                store.capacity.reconcile_projection_capacity, max_pages=1000, page_limit=1000)
             head = journal.checkpoint()
             if checkpoint.applied_through != head.tail or head.consumers.get('source-state') != head.tail:
                 raise StratboxValueError('recovery.projection_lag_limit')
@@ -58,8 +67,8 @@ def export_recovery_package(session, destination, *, timeout=60, limits=None, re
                 notifications.export_checkpoint(temporary / 'notifications' / 'dispatch.sqlite',
                     max_bytes=min(remaining, limits.max_file_bytes))
             _validate_cut(owners)
-            providers = {role: session.resolve_provider(role) for role in ('filestore', 'datasets') if role in session.providers}
-            dependencies, dependency_bytes = _export_dependencies(temporary, state, effects, providers,
+            dependencies_by_role = {role: available_provider(providers.get(role)) for role in ('filestore', 'datasets')}
+            dependencies, dependency_bytes = _export_dependencies(temporary, state, effects, dependencies_by_role,
                 retained_references, limits, store=store)
             if (_metadata(store.recovery_metadata()) != owners['journal']
                     or _metadata(effects.recovery_metadata()) != owners['effect_state']

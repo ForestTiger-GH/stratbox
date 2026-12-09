@@ -33,9 +33,9 @@ class EffectState:
 
     def _bound_provider(self):
         provider = self._state_provider()
-        from stratbox.core.runtime.capabilities import ProviderBinding
+        from stratbox.core.runtime.capabilities import CapabilityRequirement, ProviderBinding, select_provider
         if isinstance(provider, ProviderBinding):
-            selected = provider
+            selected = select_provider(CapabilityRequirement('effect_state'), (provider,))
             provider = selected.provider
             binding = ('durable', selected.provider_id,
                        selected.scope_id or getattr(provider, 'scope_id', None) or id(provider))

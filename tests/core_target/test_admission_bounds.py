@@ -335,7 +335,9 @@ def test_close_during_snapshot_never_publishes_partial_admission(monkeypatch):
     def delayed(value, **kwargs):
         started.set();assert release.wait(2)
         return original(value, **kwargs)
-    with ExecutionService(settings=ExecutionSettings(max_pending_runs=1)) as service,ThreadPoolExecutor(1) as pool:
+    with (StateEvidenceStore.memory() as store,
+          ExecutionService(settings=ExecutionSettings(max_pending_runs=1), store=store) as service,
+          ThreadPoolExecutor(1) as pool):
         monkeypatch.setattr(module,'snapshot_plan',delayed)
         pending=pool.submit(service.submit,plan(task()))
         assert started.wait(1)

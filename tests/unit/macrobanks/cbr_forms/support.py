@@ -13,7 +13,12 @@ DAY = "2026-04-01"
 
 
 def context(**parameters):
-    return SimpleNamespace(parameters=parameters, checkpoint=lambda: None)
+    def provider(role):
+        from stratbox.core.rendering.excel import BUILTIN_STYLES
+        assert role == 'excel_styles'
+        return SimpleNamespace(registry=lambda: BUILTIN_STYLES)
+
+    return SimpleNamespace(parameters=parameters, checkpoint=lambda: None, provider=provider)
 
 
 def series(code):

@@ -8,7 +8,10 @@ that plan, while `invoke()` combines those steps.
 `submit()` returns a handle for waiting, cancellation and status inspection.
 Use a context manager for the box and close results when their library-owned
 outputs are no longer needed. Supply provider implementations, execution
-settings and, for explicit composition, a canonical store with `store=`. Use
+settings and, for explicit composition, a canonical store with `store=`. The
+box opens its execution service on demand and borrows supplied providers and
+stores. Set `provider_discovery=False` for explicit providers and built-in
+defaults only. Use
 `box.session.journal` for compact history, `box.evidence` for exact canonical reads
 and `box.state` for the derived Source State projection. `LocalProfile` owns the
 persistent store and its lifetime.
@@ -16,7 +19,8 @@ persistent store and its lifetime.
 Use `overlay()` to assemble actions, errors and domain additions into one immutable
 selection; pass its `snapshot` handle to preparation or discovery. Live intents,
 plans and results retain that selection, and explicit capacities bound the registry.
-`preflight()` reports bounded checked/deferred conditions before execution.
+`preflight()` reports bounded checked/deferred conditions from the prepared
+plan and configured roles without opening the execution service or providers.
 `sources.describe()` projects the authored scientific scope, calendar,
 revision limits and retained entrances. `sources.readiness()` pages independent
 binding-verification scopes; runtime provider checks remain in `preflight()`.

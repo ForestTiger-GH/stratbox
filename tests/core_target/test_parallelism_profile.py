@@ -152,22 +152,21 @@ def test_uniform_parallelism_preserves_memory_budgets_and_explicit_custom_resour
 
 
 @pytest.mark.parametrize(('profile', 'capacity'), ((None, 100), (ExecutionSettings(capacities={'network': 7}), 7)))
-def test_default_http_is_sized_from_selected_profile_and_closed_with_its_service(monkeypatch, profile, capacity):
-    monkeypatch.setattr('stratbox.core.runtime.discovery.active_providers', lambda: None)
-    with ExecutionService(settings=profile) as service:
+def test_default_http_is_sized_from_selected_profile_and_closed_with_its_service(profile, capacity):
+    with ExecutionService(settings=profile, provider_discovery=False) as service:
+        assert 'http' not in service.providers
         http = service.resolve_provider('http')
         assert http.statistics()['configured_per_origin'] == capacity
     assert http._closed
 
 
-def test_supplied_http_remains_caller_owned_when_another_local_provider_is_resolved(monkeypatch):
-    monkeypatch.setattr('stratbox.core.runtime.discovery.active_providers', lambda: None)
+def test_supplied_http_remains_caller_owned_when_another_local_provider_is_resolved():
     class Http:
         closed = False
         def close(self):
             self.closed = True
     http = Http()
-    with ExecutionService(providers={'http': http}) as service:
+    with ExecutionService(providers={'http': http}, provider_discovery=False) as service:
         service.resolve_provider('filestore')
         assert service.resolve_provider('http') is http
     assert not http.closed

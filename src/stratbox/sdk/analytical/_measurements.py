@@ -77,11 +77,10 @@ def process_memory():
     return {'scope': 'process_lifetime', 'peak_rss_bytes': peak, 'method': method}
 
 
-def execution_measurements(box, settings):
+def execution_measurements(service, settings):
     """Project exact scheduler counters and optional transport instrumentation."""
     from stratbox.core.runtime.capabilities import available_provider
 
-    service = box.session
     execution = service.statistics().get('parallelism', {})
     transport = available_provider(service.providers.get('http'))
     http, http_status = None, 'unavailable'
