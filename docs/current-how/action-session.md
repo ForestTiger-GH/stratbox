@@ -14,7 +14,9 @@ apply their explicit format, semantic and provider requirements.
 1. Discovery — inspect standard definitions and continuing source records.
 2. Invocation — prepare, run and submit through the same service.
 3. Results — named accepted values and independent outcomes.
-4. Providers — explicit infrastructure and caller ownership.
+4. Progress — logical command counts, grouped views and notebook display.
+5. Providers — explicit infrastructure and caller ownership.
+6. Contracts — bounded descriptions for actions and prepared plans.
 
 ## 1. Discovery
 
@@ -136,7 +138,128 @@ remain readable on a closed result. Confirmed effects have a separate
 lifetime in their effect owner. Restarts can recover durable receipts and
 reconcile unresolved effects when durable effect state is configured.
 
-## 4. Infrastructure providers
+## 4. Execution progress
+
+`RunHandle.progress()` returns an immutable `ProgressSnapshot` for one run and
+one revision. The unit is `logical_commands`. Each registered command counts
+once, including commands that join shared physical work or reuse a completed
+result. Structural nodes contribute through the commands they declare or
+register. `snapshot.total` covers the whole run, and `snapshot.rows` contains
+the requested slice. `snapshot.as_dict()` produces a detached JSON-ready view.
+
+| `group_by` | Rows |
+| --- | --- |
+| `None` | Summary only, with no group rows. |
+| `"stage"` (default) | Author-defined Action Stage, with `None` for commands without a stage. |
+| `"family"` | Command namespace, such as `table` for `command.table.interpret` or `source.state` for `command.source.state.read`. A command such as `command.foo` has family `None`. |
+| `"command"` | Full command ID. |
+| `"scope"` | Concrete execution scopes from prepared scopes and registered tasks. |
+
+A scope row counts commands in that scope and its descendants. Membership
+includes parent scope IDs at `/` boundaries and the scope chain inherited
+from the structure that created a dynamic task. A map's declared commands
+count in the map's scope while they await registration. Registration exposes
+the new commands' concrete scopes. Scope rows overlap, so use `snapshot.total`
+for the run count. A scope can establish its total while an unrelated scope
+is still expanding. Stage, family and command rows use the run's total status.
+
+```python
+summary = handle.progress(group_by=None)
+first = handle.progress(group_by="command", limit=50)
+if first.next_offset is not None:
+    second = handle.progress(group_by="command", offset=first.next_offset, limit=50)
+    if first.revision == second.revision:
+        rows = first.rows + second.rows
+
+command = handle.progress(group_by="command", key="command.table.interpret")
+same_view = box.session.progress(
+    handle.run_id, group_by="command", key="command.table.interpret",
+)
+```
+
+Pages follow the order each key first appears. Use a nonnegative `offset`, a
+`limit` from 1 to 200, and `next_offset` to continue. `group_count` reports the
+number of keys in the group. Pages can come from different revisions while the
+run changes, so refresh the selection before combining pages from different
+revisions. To read a single row, supply its exact string `key` with `offset=0`.
+An unknown key raises `KeyError`. A synthetic scope prefix with known counts
+can be selected by key. The empty string is a valid scope key. `None` selects
+the unfiltered page, which includes any unclassified rows.
+
+Each `ProgressCounts` contains the underlying `workload`, plus
+`remaining_known_commands` and the optional `settled_fraction` and
+`succeeded_fraction`. Remaining known work includes pending commands, active
+commands and known positions awaiting registration. Commands are settled after
+their terminal outcome, including failure, cancellation or an unknown outcome.
+Acceptance can keep a logical command active after its method returns.
+
+| Workload status | Example | Fractions |
+| --- | --- | --- |
+| `exact` | 420 of 600 commands settled, 416 succeeded. | `420 / 600` settled and `416 / 600` succeeded. An exact total of zero yields `None` for both. |
+| `open` | 40 known commands settled and a repeat can still add more. | `None` while the total can grow through expansion. |
+| `incomplete` | Execution closed before selecting a dispatch branch, leaving that branch's volume unresolved. | `None` even when the run has finished. |
+
+For example, cancellation can settle the 40 registered commands of an exact
+240-command map and close the remaining 200 positions before registration.
+That run has a settled fraction of `40 / 240`, zero remaining known commands
+and a run outcome of `cancelled`. A running operation can report a settled
+fraction of 100% in phase `finishing` while finalization determines its
+outcome. Read `finalization_status` and `run_outcome` for that result.
+`cancel_requested` records the request, and the final outcome records how the
+run ended.
+
+The final progress is available after `handle.result()` returns. After result
+closure the handle continues to read the final progress, and service lookup
+by run ID raises `KeyError`. Use `workload_snapshot()` for expansion counters
+and `snapshot()` for individual task states.
+
+### 4.1. Live display in Colab or Jupyter
+
+Run this cell with a local FNS SME JSON publication and its matching issue date.
+
+```python
+from pathlib import Path
+
+from stratbox.actions.preparation import InvocationRequest
+from stratbox.sdk import StrategyBox, format_result
+from stratbox.sdk.notebook import display_progress
+from stratbox.shared.data.materials.carriers import Material
+
+issue = "2026-11-10"
+source = "fns.sme"
+material = Material(
+    Path("fns_sme_2026-11-10.json").read_bytes(),
+    "application/json",
+    source,
+    metadata={"issue_id": issue},
+)
+request = InvocationRequest(
+    "scenario.series.refresh", {"material": material, "issue": issue}, target=source,
+)
+
+with StrategyBox() as box:
+    plan = box.prepare("cascade.sources.refresh", inputs={"members": (request,)})
+    handle = box.submit(plan)
+    final = display_progress(handle, poll_interval=0.5)
+    with handle.result() as result:
+        print(format_result(result))
+        assert final.run_outcome == result.outcome
+```
+
+The adapter updates one notebook output and prints changes in a plain Python
+session. It takes the same grouping and paging arguments as `progress()`.
+Its optional `timeout` limits the caller's wait and returns the last displayed
+snapshot, which can still be live. The caller retains the handle and may
+continue to wait for the result or request cancellation through `handle.cancel()`.
+Use `stratbox.sdk.format_progress(snapshot)` to render an individual snapshot.
+
+The same regular refresh route is available from the command line.
+
+```sh
+python examples/action_session.py fns_sme_2026-11-10.json --issue 2026-11-10 --progress
+```
+
+## 5. Infrastructure providers
 
 `StrategyBox(providers={...})` takes a snapshot of the supplied role mapping.
 Explicit roles take precedence and supplied adapters are borrowed from the
@@ -208,7 +331,7 @@ authority for trusted command code.
 The library owns the common meaning and controls. A platform host owns actual
 schedules, protocol-server transport and its durable application lifecycle.
 
-## 5. Inspecting contracts
+## 6. Inspecting contracts
 
 `box.describe(action_id)` returns bounded explicit metadata for ports, parameter
 contracts, effects, providers, command file access, owned/transitive/system

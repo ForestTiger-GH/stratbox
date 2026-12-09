@@ -8,6 +8,10 @@ condition. `TaskState` owns the current operation reference and outcome.
 `TaskRuntime` holds working inputs, expansion data and resource references.
 `RunState` also maintains logical workload counts available through
 `RunHandle.workload_snapshot()` and `ExecutionService.workload_snapshot(run_id)`.
+`RunHandle.progress()` and `ExecutionService.progress(run_id)` project a
+coherent run total and one requested page of progress groups. See
+[execution progress](../../../../docs/current-how/action-session.md#4-execution-progress)
+for the read contract and notebook example.
 [Admission](admission/), [graph](graph/), [values](values/),
 [runner](runner/) and [acceptance](acceptance/) own their respective decisions
 and resources.
