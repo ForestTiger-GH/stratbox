@@ -6,6 +6,10 @@ from dataclasses import asdict, dataclass
 from typing import Literal
 
 
+ProgressGroup = Literal['stage', 'family', 'command', 'scope']
+FinalizationStatus = Literal['pending', 'in_progress', 'finished']
+
+
 @dataclass(frozen=True, slots=True)
 class CommandOutcomes:
     succeeded: int
@@ -52,13 +56,31 @@ class WorkloadSnapshot:
     phase: str
     run_outcome: str | None
     cancel_requested: bool
-    finalization_status: Literal['pending', 'in_progress', 'finished']
+    finalization_status: FinalizationStatus
     workload: CommandWorkload
     expansion: ExpansionWorkload
 
     def as_dict(self) -> dict:
         """Return a fresh serialization view of all fields."""
         return asdict(self)
+
+
+@dataclass(frozen=True, slots=True)
+class WorkloadGroupSnapshot:
+    key: str | None
+    workload: CommandWorkload
+
+
+@dataclass(frozen=True, slots=True)
+class ProgressInput:
+    """The run and one page of groups, captured at the same revision."""
+
+    run: WorkloadSnapshot
+    group_by: ProgressGroup | None
+    rows: tuple[WorkloadGroupSnapshot, ...]
+    offset: int
+    group_count: int
+    next_offset: int | None
 
 
 @dataclass(frozen=True, slots=True)

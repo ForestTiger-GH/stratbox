@@ -18,8 +18,10 @@ from stratbox.actions.model import (
 from stratbox.actions.plan.models import MapTask, PreparedPlan
 from stratbox.core.execution.admission.binding import AdmissionDecision, assess_constraints
 from stratbox.core.execution.contracts import ExecutionSettings
+from stratbox.core.execution.graph.engine import GraphEngine
 from stratbox.core.execution.state.run import RunState
 from stratbox.core.execution.state.task import TaskState
+from stratbox.core.execution.state.workload import TemplateShape
 from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.sdk import StrategyBox
 
@@ -168,6 +170,9 @@ def test_shared_generation_accounts_for_each_logical_command_in_the_same_run():
                 sleep(.002)
             waiting = check_registry(box, handle)
             assert waiting.workload.registered_commands == waiting.workload.active == 2
+            joined_progress = handle.progress(group_by='command', key=work.id)
+            assert joined_progress.rows[0].counts == joined_progress.total
+            assert joined_progress.total.workload == waiting.workload
         finally:
             WORK_RELEASE.set()
         with handle.result(WAIT) as result:
@@ -175,6 +180,9 @@ def test_shared_generation_accounts_for_each_logical_command_in_the_same_run():
             assert result.output('items') == (3, 3)
             finished = check_registry(box, handle)
             assert finished.workload.settled == finished.workload.outcomes.succeeded == 2
+            final_progress = handle.progress(group_by='command', key=work.id)
+            assert final_progress.rows[0].counts == final_progress.total
+            assert final_progress.total.succeeded_fraction == 1
             facts = box.session.journal.read(run_id=result.run_id)
             started, = (fact for fact in facts if fact.kind == 'work.started')
             joined, = (fact for fact in facts if fact.kind == 'work.joined')
@@ -456,6 +464,25 @@ def test_map_blocked_by_an_unavailable_collection_finishes_with_incomplete_volum
             assert terminal.workload.outcomes.failed == 1 and terminal.expansion.known_map_members == 0
 
 
+def test_map_preserves_established_volume_when_pinning_fails_before_registration(monkeypatch):
+    def fail_pin(self, run, task, value):
+        assert task.descriptor.kind == 'map' and value == (1, 2)
+        raise ValueError('The fixture cannot pin the discovered members')
+
+    monkeypatch.setattr(GraphEngine, '_pin_value', fail_pin)
+    work = command()
+    batch = mapped(work, (1, 2))
+    with box_for(work, batch) as box:
+        handle = box.submit(batch.id)
+        with handle.result(WAIT) as result:
+            assert result.outcome == 'failed', result.diagnostics
+            progress = handle.progress(group_by='command', key=work.id)
+            assert progress.total == progress.rows[0].counts
+            totals = progress.total.workload
+            assert totals.total_commands == totals.closed_unregistered_commands == 2
+            assert totals.registered_commands == progress.total.remaining_known_commands == 0
+
+
 def test_unregistered_nested_work_stays_unresolved_after_its_known_parent_member_closes():
     empty = PreparedPlan('fixture.empty', (), (), {}, 'empty', 'build')
     nested = PreparedPlan('fixture.nested', (MapTask('inner', empty, (1,)),), (), {}, 'nested', 'build')
@@ -464,7 +491,7 @@ def test_unregistered_nested_work_stays_unresolved_after_its_known_parent_member
     run = RunState('run-workload', plan)
     run.register_initial()
     run.start_run()
-    run.declare_map_membership('outer', count=1, template_shape=(0, True))
+    run.declare_map_membership('outer', count=1, template_shape=TemplateShape({}, True))
     run.finish_task('outer', 'failed', reason='operation_failure')
 
     mixed = run.workload_snapshot()
@@ -473,7 +500,7 @@ def test_unregistered_nested_work_stays_unresolved_after_its_known_parent_member
     assert mixed.expansion.open_structures == mixed.expansion.unresolved_structures == 1
     assert mixed.expansion.closed_unresolved_structures == mixed.expansion.closed_unregistered_map_members == 1
 
-    run.declare_map_membership('other', count=0, template_shape=(0, False))
+    run.declare_map_membership('other', count=0, template_shape=TemplateShape({}, False))
     closed = run.workload_snapshot()
     check_identities(closed)
     assert closed.workload.total_status == 'incomplete'

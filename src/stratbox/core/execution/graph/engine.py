@@ -1,5 +1,6 @@
 """Finite graph expansion and structural transitions under the coordinator."""
 from __future__ import annotations
+from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from typing import Literal
@@ -16,7 +17,7 @@ from stratbox.core.execution.acceptance.uses import output_use, referenced_uses,
 from stratbox.core.execution.coordinator.synchronization import outside
 from stratbox.core.execution.graph.expressions import resolve, condition_matches
 from stratbox.core.execution.graph.members import dependency_members, outcome as member_outcome, referenced_tasks
-from stratbox.core.execution.state.task import TaskDescriptor
+from stratbox.core.execution.state.task import TaskDescriptor, command_classification
 from stratbox.core.execution.state.transitions import is_active, is_terminal, is_usable_completion
 from stratbox.core.execution.state.workload import EXPANSION_KINDS, ExpansionStep, TemplateShape
 
@@ -46,14 +47,14 @@ class PreparedExpansion:
 
 
 def _template_shape(template: PreparedPlan) -> TemplateShape:
-    commands = 0
+    counts = Counter()
     has_dynamic_children = False
     for child in template.tasks:
         if child.kind == 'command':
-            commands += 1
+            counts[command_classification(child)] += 1
         elif child.kind in EXPANSION_KINDS:
             has_dynamic_children = True
-    return commands, has_dynamic_children
+    return TemplateShape(counts, has_dynamic_children)
 
 
 class GraphEngine:
@@ -545,9 +546,9 @@ class GraphEngine:
                     self.findings(run, (finding,), task))
             if len(items) > spec.max_items:
                 raise ExecutionFailure('map.item_limit')
-            self._pin_value(run, task, items)
             run.declare_map_membership(
                 spec.task_id, count=len(items), template_shape=_template_shape(spec.template))
+            self._pin_value(run, task, items)
             state = {'items': items, 'indexed_items': isinstance(resolved_items, (tuple, list)),
                 'next': 0, 'active': {}, 'results': {}, 'bindings': {}, 'statuses': {}, 'outcomes': {}, 'origins': {}}
 

@@ -299,29 +299,49 @@ def test_cancellation_waits_for_the_registered_structural_branch(kind, scope_id,
         assert values['owners'] == values['live_values'] == values['working_bytes'] == 0
 
 
-def test_failed_instance_publication_preserves_slice_but_blocks_its_children(monkeypatch):
+@pytest.mark.parametrize('point', ['reservation', 'append'])
+def test_failed_instance_evidence_preserves_the_known_slice_before_and_after_registration(monkeypatch, point):
     prepared, children = dynamic_plan('map')
     with StateEvidenceStore.memory() as journal, ExecutionService(store=journal) as service:
         append = journal._backend.append
+        reserve = journal._backend.reserve_work
 
         def append_instance(**record):
             if record['kind'] == 'instance.admitted':
                 raise OSError('fixture refused the registered instance fact')
             return append(**record)
 
-        monkeypatch.setattr(journal._backend, 'append', append_instance)
+        def reserve_instance(lease_id, **capacity):
+            if lease_id.startswith('instance:'):
+                raise OSError('fixture refused the instance publication reservation')
+            return reserve(lease_id, **capacity)
+
+        if point == 'append':
+            monkeypatch.setattr(journal._backend, 'append', append_instance)
+        else:
+            monkeypatch.setattr(journal._backend, 'reserve_work', reserve_instance)
         handle = service.submit(prepared)
         with handle.result(3) as result:
             assert result.outcome == 'failed'
-            assert 'journal.publication_failed' in result.diagnostic_codes
-            assert handle.snapshot()['tasks'] == dict.fromkeys(('map', *children), 'blocked')
+            if point == 'append':
+                assert 'journal.publication_failed' in result.diagnostic_codes
+                assert handle.snapshot()['tasks'] == dict.fromkeys(('map', *children), 'blocked')
+            else:
+                assert handle.snapshot()['tasks'] == {'map': 'failed'}
+            registered = len(children) if point == 'append' else 0
             counts = handle.workload_snapshot()
             assert counts.phase == 'finished' and counts.run_outcome == 'failed'
-            assert counts.workload.outcomes.blocked == counts.workload.registered_commands == len(children)
+            assert counts.workload.outcomes.blocked == counts.workload.registered_commands == registered
             assert counts.workload.total_commands == 4
-            assert counts.workload.closed_unregistered_commands == 2
+            assert counts.workload.closed_unregistered_commands == 4 - registered
             assert counts.expansion.known_map_members == 2
-            assert counts.expansion.registered_map_members == counts.expansion.closed_unregistered_map_members == 1
+            assert counts.expansion.registered_map_members == int(point == 'append')
+            assert counts.expansion.closed_unregistered_map_members == 2 - counts.expansion.registered_map_members
+            command = handle.progress(group_by='command', key='command.test.echo')
+            parent = handle.progress(group_by='scope', key='batch')
+            assert command.rows[0].counts == parent.rows[0].counts == command.total
+            assert command.total.settled_fraction == registered / 4
+            assert command.total.remaining_known_commands == command.total.succeeded_fraction == 0
             facts = journal.journal.read(run_id=handle.run_id)
             assert not any(fact.kind in {'instance.admitted', 'work.started'} for fact in facts)
             assert journal.usage()['work_reservations'] == 0

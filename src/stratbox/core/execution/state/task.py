@@ -10,6 +10,18 @@ from .snapshots import TaskStateSnapshot
 from .transitions import TaskStage, is_terminal
 
 
+def command_classification(spec) -> tuple[str | None, str | None]:
+    """Read the action stage and ID shared by templates and registered tasks."""
+    command = getattr(spec, 'command', None)
+    return getattr(command, 'action_stage', None), getattr(command, 'id', None)
+
+
+def workload_scope_ids(scope_id: str, parent_ids: tuple[str, ...]) -> tuple[str, ...]:
+    """Combine the task's path prefixes with its expansion parent's membership."""
+    prefixes = (scope_id[:index] for index, character in enumerate(scope_id) if character == '/')
+    return tuple(dict.fromkeys((scope_id, *prefixes, *parent_ids)))
+
+
 def spec_origin(spec, memo=None):
     """Classify static origin using the task and any admitted template shape."""
     if memo is None:
@@ -42,13 +54,13 @@ class TaskDescriptor:
     parent_task_id: str | None = None
     command_id: str | None = None
     action_stage: str | None = None
+    workload_scope_ids: tuple[str, ...] = ()
 
     @classmethod
-    def from_spec(cls, spec, parent_task_id=None, *, origins=None):
-        command = getattr(spec, 'command', None)
+    def from_spec(cls, spec, parent_task_id=None, *, origins=None, scope_membership=()):
+        action_stage, command_id = command_classification(spec)
         return cls(spec.task_id, spec.scope_id, spec.required, getattr(spec, 'kind', 'command'),
-                   spec_origin(spec, origins), parent_task_id,
-                   getattr(command, 'id', None), getattr(command, 'action_stage', None))
+                   spec_origin(spec, origins), parent_task_id, command_id, action_stage, scope_membership)
 
 
 @dataclass(slots=True)
@@ -106,9 +118,10 @@ class TaskState:
         '_terminal_cancel_requested',
     )
 
-    def __init__(self, spec, *, binding=None, parent_task_id=None, origins=None):
+    def __init__(self, spec, *, binding=None, parent_task_id=None, origins=None, scope_membership=()):
         self._spec = spec
-        self._descriptor = TaskDescriptor.from_spec(spec, parent_task_id, origins=origins)
+        self._descriptor = TaskDescriptor.from_spec(
+            spec, parent_task_id, origins=origins, scope_membership=scope_membership)
         self._runtime = TaskRuntime()
         self._state = TaskStage.PENDING.value
         self._cancelled = False

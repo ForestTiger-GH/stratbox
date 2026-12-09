@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import deque
 from concurrent.futures import Future
 from dataclasses import replace
+from functools import partial
 from threading import Condition, Event, RLock, Thread, current_thread, local
 from time import monotonic
 from typing import Mapping
@@ -19,7 +20,8 @@ from stratbox.core.limits import BudgetMeter
 from stratbox.shared.data.materials.carriers import staged_references
 
 from stratbox.core.execution.state.run import RunState
-from stratbox.core.execution.state.snapshots import WorkloadSnapshot
+from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnapshot
+from stratbox.core.execution.progress import ProgressSnapshot, project_progress, validate_progress_query
 from stratbox.core.execution.state.transitions import StateProtocolError, is_active, is_terminal, is_usable_completion
 from stratbox.core.execution.values.generations import _WorkGeneration
 from stratbox.core.execution.runner.invocation import prepare_parameters
@@ -466,6 +468,15 @@ class Coordinator:
     @synchronized
     def workload_snapshot(self, run_id: str) -> WorkloadSnapshot:
         return self._runs[run_id].workload_snapshot()
+
+    def progress(
+        self, run_id: str, *, group_by: ProgressGroup | None, key: str | None,
+        offset: int, limit: int,
+    ) -> ProgressSnapshot:
+        validate_progress_query(group_by, key, offset, limit)
+        with self._condition:
+            captured = self._runs[run_id].capture_progress(group_by, key, offset, limit)
+        return project_progress(captured)
 
 
     def cancel(self, run_id, scope_id=None):
@@ -1441,6 +1452,7 @@ class Coordinator:
             cancel=lambda scope_id: self._cancel_run(run, scope_id),
             snapshot=lambda: self._run_snapshot(run),
             workload_snapshot=lambda: self._run_workload_snapshot(run),
+            progress=partial(self._run_progress, run),
         )
 
     @synchronized
@@ -1457,6 +1469,15 @@ class Coordinator:
     @synchronized
     def _run_workload_snapshot(self, run: RunState) -> WorkloadSnapshot:
         return run.workload_snapshot()
+
+    def _run_progress(
+        self, run: RunState, *, group_by: ProgressGroup | None, key: str | None,
+        offset: int, limit: int,
+    ) -> ProgressSnapshot:
+        validate_progress_query(group_by, key, offset, limit)
+        with self._condition:
+            captured = run.capture_progress(group_by, key, offset, limit)
+        return project_progress(captured)
 
     def _result_effects(self, run):
         effects, unresolved = {}, []

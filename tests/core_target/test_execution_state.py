@@ -13,7 +13,8 @@ from stratbox.actions.plan.models import (
 )
 from stratbox.core.execution.state.run import RunState
 from stratbox.core.execution.state.transitions import Outcome, StateProtocolError
-from stratbox.core.execution.state.workload import ExpansionStep
+from stratbox.core.execution.state.task import command_classification
+from stratbox.core.execution.state.workload import ExpansionStep, TemplateShape
 
 
 def registered_run(kind='command', *, additional_tasks=(), template_tasks=()):
@@ -259,16 +260,17 @@ def test_registration_publishes_all_children_and_metadata_in_one_revision():
     command = registered_run().tasks['step'].spec
     run = registered_run('map', template_tasks=(command,))
     run.start_run()
-    run.declare_map_membership('step', count=1, template_shape=(1, False))
+    shape = TemplateShape({command_classification(command): 1}, False)
+    run.declare_map_membership('step', count=1, template_shape=shape)
     child = replace(command, task_id='step/item0/work', scope_id='step/item0/scope')
     scope = SimpleNamespace(scope_id=child.scope_id)
     before = run.snapshot()
     known = assert_command_tally(run)
     assert (known.workload.known_unregistered_commands, known.expansion.known_map_members) == (1, 1)
-    run.declare_map_membership('step', count=1, template_shape=(1, False))
+    run.declare_map_membership('step', count=1, template_shape=shape)
     assert run.workload_snapshot() == known
     with pytest.raises(StateProtocolError):
-        run.declare_map_membership('step', count=2, template_shape=(1, False))
+        run.declare_map_membership('step', count=2, template_shape=shape)
     with pytest.raises(StateProtocolError):
         run.register_expansion('step', ExpansionStep('map', 1), (child,), (scope,), binding=None, expansion={})
     with pytest.raises(StateProtocolError):
@@ -315,7 +317,7 @@ def test_registering_one_slice_uses_only_its_parent_and_new_children(monkeypatch
     child = replace(registered_run().tasks['step'].spec, task_id='step/item0/work')
     run = registered_run('map', additional_tasks=(unrelated,), template_tasks=(child,))
     run.start_run()
-    run.declare_map_membership('step', count=1, template_shape=(1, False))
+    run.declare_map_membership('step', count=1, template_shape=TemplateShape({command_classification(child): 1}, False))
     tasks = LookupRegistry(run.tasks)
     monkeypatch.setattr(run, '_tasks', tasks)
     monkeypatch.setattr(run, '_tasks_view', MappingProxyType(tasks))
@@ -339,9 +341,9 @@ def test_group_cancellation_publishes_one_revision_and_keeps_registered_reservat
     reserved = replace(registered_run('dispatch').tasks['step'].spec, task_id='reserved', scope_id='reserved')
     run = registered_run('dispatch', template_tasks=(repeat, reserved))
     run.start_run()
-    run.declare_dispatch_branch('step', key='file', template_shape=(0, True))
+    run.declare_dispatch_branch('step', key='file', template_shape=TemplateShape({}, True))
     run.register_expansion('step', ExpansionStep('dispatch', 'file'), (repeat, reserved), (), binding=None, expansion={})
-    run.declare_repeat_pass('repeat', pass_number=1, template_shape=(3, False))
+    run.declare_repeat_pass('repeat', pass_number=1, template_shape=TemplateShape({command_classification(command): 3}, False))
     run.register_expansion('repeat', ExpansionStep('repeat', 1), (pending, starting, finished), (), binding=None, expansion={})
     run.finish_task('finished', 'skipped', reason='readiness')
     run.set_wait_ticket('pending', 1)

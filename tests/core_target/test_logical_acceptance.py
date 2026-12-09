@@ -225,10 +225,18 @@ def test_cancellation_after_reservation_keeps_the_complete_commit_and_stops_depe
         try:
             assert journal._backend.entered.wait(3)
             assert handle.snapshot()['tasks']['candidate'] == 'committing'
+            committing = handle.progress(group_by='command', key='command.fixture.two_outputs.inspection')
+            row, = committing.rows
+            assert row.counts.workload.active == row.counts.remaining_known_commands == 1
+            assert row.counts.settled_fraction == committing.total.settled_fraction == 0
+            assert committing.run_outcome is None
             with pytest.raises(TimeoutError):
                 handle.result(0)
             assert handle.cancel() is True
             assert handle.snapshot()['tasks']['candidate'] == 'committing'
+            cancelling = service.progress(handle.run_id, group_by='command', key=row.key)
+            assert cancelling.cancel_requested and cancelling.run_outcome is None
+            assert cancelling.rows == committing.rows
             assert not service._coordinator.acceptance.records
         finally:
             journal._backend.release.set()
@@ -241,6 +249,11 @@ def test_cancellation_after_reservation_keeps_the_complete_commit_and_stops_depe
             assert {item['producer_outcome'] for item in members} == {'succeeded'}
             assert len(service._coordinator.acceptance.records) == 2
             assert handle.snapshot()['tasks'] == {'candidate': 'succeeded', 'downstream': 'cancelled'}
+            terminal = handle.progress(group_by='command', key=row.key)
+            assert terminal.run_outcome == 'cancelled'
+            assert terminal.total.settled_fraction == terminal.rows[0].counts.succeeded_fraction == 1
+            assert terminal.total.succeeded_fraction == 0.5
+            assert terminal.total.workload.outcomes.cancelled == 1
             assert not journal._backend._prepared
 
 
@@ -363,6 +376,10 @@ def test_lost_commit_response_never_reexecutes_or_exposes_an_unconfirmed_output(
                 handle.result(0)
             group, = (fact for fact in journal.journal.read(run_id=handle.run_id) if fact.kind == 'acceptance.committed')
             assert consumer.call_count == 0
+            pending_confirmation = handle.progress(group_by='command', key=group.command_id)
+            assert pending_confirmation.rows[0].counts.workload.active == 1
+            assert pending_confirmation.total.workload.settled == 0
+            assert pending_confirmation.run_outcome is None
         finally:
             release.set()
         with handle.result(3) as result:
@@ -388,6 +405,14 @@ def test_lost_commit_response_never_reexecutes_or_exposes_an_unconfirmed_output(
                 assert not result.outputs and not result.accepted_uses
                 assert consumer.call_count == 0 and groups == (group,)
                 assert not service._coordinator.acceptance.records
+            terminal = handle.progress(group_by='command', key=group.command_id)
+            producer_counts = terminal.rows[0].counts
+            assert terminal.run_outcome == result.outcome
+            assert terminal.total.remaining_known_commands == 0
+            assert producer_counts.settled_fraction == terminal.total.settled_fraction == 1
+            assert producer_counts.succeeded_fraction == int(resolution_available)
+            assert producer_counts.workload.outcomes.unknown == int(not resolution_available)
+            assert terminal.total.workload.outcomes.blocked == int(not resolution_available)
             assert not journal._backend._prepared
 
 

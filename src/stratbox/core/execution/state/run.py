@@ -10,8 +10,8 @@ from typing import Callable, Literal
 
 from stratbox.shared.errors.failures import DiagnosticReference, ExecutionFailure
 
-from .snapshots import RunStateSnapshot, WorkloadSnapshot
-from .task import AcceptanceCommit, TaskOperation, TaskState, WorkStart
+from .snapshots import ProgressGroup, ProgressInput, RunStateSnapshot, WorkloadSnapshot
+from .task import AcceptanceCommit, TaskOperation, TaskState, WorkStart, workload_scope_ids
 from .transitions import RESULT_OUTCOMES, RunPhase, TaskStage, is_active, is_terminal, require, validate_finish
 from .workload import EXPANSION_KINDS, ExpansionStep, TemplateShape, _WorkloadIndex
 
@@ -215,17 +215,22 @@ class RunState:
 
     def _set_task_stage(self, task, stage):
         if task.descriptor.kind == 'command':
-            self._workload.change_command_stage(task.state, stage)
+            self._workload.change_command_stage(task.descriptor, task.state, stage)
         task._state = stage
 
     def _new_tasks(self, specs, binding, parent_task_id=None, *, origins=None):
         pending = {}
+        memberships = {}
+        parent_scopes = self._task(parent_task_id).descriptor.workload_scope_ids if parent_task_id is not None else ()
         origins = {} if origins is None else dict(origins)
         for spec in specs:
             require(spec.task_id not in self._tasks and spec.task_id not in pending,
                     f'Task {spec.task_id!r} is already registered')
+            membership = memberships.get(spec.scope_id)
+            if membership is None:
+                membership = memberships[spec.scope_id] = workload_scope_ids(spec.scope_id, parent_scopes)
             pending[spec.task_id] = TaskState(spec, binding=binding, parent_task_id=parent_task_id,
-                                             origins=origins)
+                                             origins=origins, scope_membership=membership)
         return pending
 
     def _new_scope_contracts(self, scopes):
@@ -242,7 +247,7 @@ class RunState:
         plan = self._runtime.plan
         tasks = self._new_tasks(plan.tasks if specs is None else specs, self._binding, origins=origins)
         contracts = self._new_scope_contracts(getattr(plan, 'scopes', ()))
-        workload = self._workload.prepare_registration(tasks.values())
+        workload = self._workload.prepare_registration(tasks.values(), contracts)
         self._root_ids = tuple(tasks)
         self._tasks.update(tasks)
         self._diagnostic_contracts.update(contracts)
@@ -268,7 +273,7 @@ class RunState:
         contracts = self._new_scope_contracts(scopes)
         selected = dict(provider_references) if provider_references is not None else None
         self._check_provider_references(selected)
-        workload = self._workload.prepare_registration(tasks.values())
+        workload = self._workload.prepare_registration(tasks.values(), contracts)
         updated_workload = self._workload.prepare_step(parent_task_id, step, workload)
 
         self._tasks.update(tasks)
@@ -280,8 +285,7 @@ class RunState:
             self._provider_references.update(selected)
         task.runtime.expansion = expansion
         self._set_task_stage(task, TaskStage.EXPANDING.value)
-        self._workload.apply_step(parent_task_id, updated_workload)
-        self._workload.apply_registration(workload)
+        self._workload.apply_step(parent_task_id, updated_workload, workload)
         self._changed()
 
     def _expanding_task(self, task_id):
@@ -732,6 +736,15 @@ class RunState:
             workload=self._workload.command_snapshot(),
             expansion=self._workload.expansion_snapshot(),
         )
+
+    def capture_progress(self, group_by: ProgressGroup | None, key: str | None,
+                         offset: int, limit: int) -> ProgressInput:
+        run = self.workload_snapshot()
+        if group_by is None:
+            return ProgressInput(run, group_by, (), offset, 0, None)
+        rows, group_count, next_offset = self._workload.group_snapshot(
+            group_by, key, offset, limit, run.workload.total_status)
+        return ProgressInput(run, group_by, rows, offset, group_count, next_offset)
 
     def snapshot(self):
         binding = self._binding

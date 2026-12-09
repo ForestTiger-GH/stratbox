@@ -451,10 +451,15 @@ def test_unverifiable_sqlite_acceptance_settles_without_observation(tmp_path, mo
             return offer(fact, **kwargs)
 
         monkeypatch.setattr(dispatcher, 'offer', track_offer)
-        with service.run(one()) as result:
+        handle = service.submit(one())
+        with handle.result(3) as result:
             assert result.outcome == 'unknown'
             assert 'acceptance.commit_unknown' in result.diagnostic_codes
             assert not result.outputs and not result.accepted_uses
+            terminal = handle.progress(group_by='command')
+            assert terminal.finalization_status == 'finished' and terminal.run_outcome == 'unknown'
+            assert terminal.total.settled_fraction == 1 and terminal.total.succeeded_fraction == 0
+            assert terminal.rows[0].counts.workload.outcomes.unknown == 1
         assert offered and 'acceptance.committed' not in offered
         assert len(PROBE.calls) == 1
 
@@ -465,6 +470,7 @@ def test_unverifiable_sqlite_acceptance_settles_without_observation(tmp_path, mo
         assert fact.kind == 'acceptance.committed'
         assert reopened.journal.read_page(after=fact.sequence - 1).facts == (fact,)
         reopened.validate_integrity()
+    assert handle.progress(group_by='command') == terminal
 
 
 def test_failure_drains_a_shared_physical_future_and_releases_its_claim_once(monkeypatch):

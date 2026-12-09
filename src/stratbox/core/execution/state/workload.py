@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
+from collections import Counter
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, replace
+from types import MappingProxyType
 from typing import Literal
 
-from .snapshots import CommandOutcomes, CommandWorkload, ExpansionWorkload
+from .snapshots import CommandOutcomes, CommandWorkload, ExpansionWorkload, ProgressGroup, WorkloadGroupSnapshot
+from .task import TaskDescriptor, TaskState
 from .transitions import Outcome, TaskStage, require
 
 
 ExpansionKind = Literal['map', 'dispatch', 'repeat']
 EXPANSION_KINDS = frozenset({'map', 'dispatch', 'repeat'})
-TemplateShape = tuple[int, bool]
+_Classification = tuple[str | None, str]
+_TotalStatus = Literal['open', 'incomplete', 'exact']
 
 _OUTCOME_BUCKETS = tuple(outcome.value for outcome in Outcome)
 _COMMAND_BUCKET = {
@@ -19,6 +24,27 @@ _COMMAND_BUCKET = {
     **{outcome: outcome for outcome in _OUTCOME_BUCKETS},
     TaskStage.PENDING.value: 'pending',
 }
+
+
+@dataclass(frozen=True, slots=True)
+class TemplateShape:
+    command_counts: Mapping[_Classification, int]
+    has_dynamic_children: bool
+    commands: int = field(init=False, compare=False)
+
+    def __post_init__(self):
+        require(isinstance(self.command_counts, Mapping) and type(self.has_dynamic_children) is bool,
+                'Invalid expansion workload shape')
+        counts = dict(self.command_counts)
+        for key, count in counts.items():
+            require(type(key) is tuple and len(key) == 2 and isinstance(key[1], str)
+                    and (key[0] is None or isinstance(key[0], str))
+                    and type(count) is int and count > 0, 'Invalid expansion workload shape')
+        object.__setattr__(self, 'command_counts', MappingProxyType(counts))
+        object.__setattr__(self, 'commands', sum(counts.values()))
+
+
+_EMPTY_SHAPE = TemplateShape({}, False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,10 +58,11 @@ class ExpansionStep:
 @dataclass(frozen=True, slots=True)
 class _Structure:
     kind: ExpansionKind
+    scope_ids: tuple[str, ...]
     # Map stores its size, dispatch its chosen key, and repeat its latest pass.
     declared: int | str | None = None
     remaining_units: int = 0
-    shape: TemplateShape = (0, False)
+    shape: TemplateShape = _EMPTY_SHAPE
     horizon_open: bool = True
 
     @property
@@ -44,36 +71,99 @@ class _Structure:
 
     @property
     def unresolved(self) -> bool:
-        return self.horizon_open or (self.remaining_units > 0 and self.shape[1])
-
-    @property
-    def remaining_commands(self) -> int:
-        return self.remaining_units * self.shape[0]
+        return self.horizon_open or (self.remaining_units > 0 and self.shape.has_dynamic_children)
 
 
 @dataclass(slots=True)
 class _Registration:
-    commands: int = 0
+    command_counts: Counter[_Classification] = field(default_factory=Counter)
+    scope_commands: Counter[str] = field(default_factory=Counter)
+    scope_structures: Counter[str] = field(default_factory=Counter)
+    scope_ids: dict[str, None] = field(default_factory=dict)
     structures: dict[str, _Structure] = field(default_factory=dict)
 
+
+@dataclass(slots=True)
+class _Counter:
+    pending: int = 0
+    active: int = 0
+    succeeded: int = 0
+    partial: int = 0
+    failed: int = 0
+    skipped: int = 0
+    blocked: int = 0
+    cancelled: int = 0
+    unknown: int = 0
+    known_unregistered: int = 0
+    closed_unregistered: int = 0
+    unresolved: int = 0
+    closed_unresolved: int = 0
+    listed: bool = False
+
     @property
-    def shape(self) -> TemplateShape:
-        return self.commands, bool(self.structures)
+    def total_status(self) -> _TotalStatus:
+        if self.unresolved:
+            return 'open'
+        if self.closed_unresolved:
+            return 'incomplete'
+        return 'exact'
+
+    def change_bucket(self, before: str, after: str) -> None:
+        setattr(self, before, getattr(self, before) - 1)
+        setattr(self, after, getattr(self, after) + 1)
+
+    def snapshot(self, status: _TotalStatus | None = None) -> CommandWorkload:
+        outcomes = {name: getattr(self, name) for name in _OUTCOME_BUCKETS}
+        settled = sum(outcomes.values())
+        registered = self.pending + self.active + settled
+        known = registered + self.known_unregistered + self.closed_unregistered
+        total_status = self.total_status if status is None else status
+        return CommandWorkload(
+            registered_commands=registered,
+            pending=self.pending,
+            active=self.active,
+            settled=settled,
+            outcomes=CommandOutcomes(**outcomes),
+            known_unregistered_commands=self.known_unregistered,
+            closed_unregistered_commands=self.closed_unregistered,
+            known_commands=known,
+            total_status=total_status,
+            total_commands=known if total_status == 'exact' else None,
+        )
+
+
+@dataclass(slots=True)
+class _GroupIndex:
+    values: dict[str | None, _Counter] = field(default_factory=dict)
+    keys: list[str | None] = field(default_factory=list)
+
+    def add(self, key: str | None, *, listed: bool = True) -> _Counter:
+        counts = self.values.get(key)
+        if counts is None:
+            counts = self.values[key] = _Counter()
+        if listed and not counts.listed:
+            self.keys.append(key)
+            counts.listed = True
+        return counts
+
+
+def _family(command_id: str) -> str | None:
+    parts = command_id.split('.')
+    if len(parts) >= 3 and parts[0] == 'command' and all(parts):
+        return '.'.join(parts[1:-1])
+    return None
 
 
 @dataclass(slots=True)
 class _WorkloadIndex:
     """A per-run index written only through RunState's lifecycle transitions."""
 
-    _command_counts: dict[str, int] = field(default_factory=lambda: dict.fromkeys(
-        ('pending', 'active', *_OUTCOME_BUCKETS), 0))
+    _total: _Counter = field(default_factory=_Counter)
+    _groups: dict[ProgressGroup, _GroupIndex] = field(default_factory=lambda: {
+        group: _GroupIndex() for group in ('stage', 'family', 'command', 'scope')
+    })
     _structures: dict[str, _Structure] = field(default_factory=dict)
-    _registered_commands: int = 0
-    _known_unregistered_commands: int = 0
-    _closed_unregistered_commands: int = 0
     _open_structures: int = 0
-    _unresolved_structures: int = 0
-    _closed_unresolved_structures: int = 0
     _known_map_members: int = 0
     _registered_map_members: int = 0
     _closed_unregistered_map_members: int = 0
@@ -81,45 +171,90 @@ class _WorkloadIndex:
     _registered_repeat_passes: int = 0
 
     @staticmethod
-    def prepare_registration(tasks) -> _Registration:
+    def prepare_registration(tasks: Iterable[TaskState], prepared_scope_ids: Iterable[str]) -> _Registration:
         registration = _Registration()
         for task in tasks:
-            kind = task.descriptor.kind
-            if kind == 'command':
-                registration.commands += 1
-            elif kind in EXPANSION_KINDS:
-                registration.structures[task.descriptor.task_id] = _Structure(kind)
+            descriptor = task.descriptor
+            registration.scope_ids[descriptor.scope_id] = None
+            if descriptor.kind == 'command':
+                stage, command_id = descriptor.action_stage, descriptor.command_id
+                require(isinstance(command_id, str) and (stage is None or isinstance(stage, str)),
+                        'Invalid command workload classification')
+                registration.command_counts[stage, command_id] += 1
+                registration.scope_commands.update(descriptor.workload_scope_ids)
+            elif descriptor.kind in EXPANSION_KINDS:
+                registration.structures[descriptor.task_id] = _Structure(
+                    descriptor.kind, descriptor.workload_scope_ids)
+                registration.scope_structures.update(descriptor.workload_scope_ids)
+        registration.scope_ids.update(dict.fromkeys(prepared_scope_ids))
         return registration
 
-    def apply_registration(self, registration: _Registration) -> None:
-        self._registered_commands += registration.commands
-        self._command_counts['pending'] += registration.commands
+    def _classified_counters(self, stage: str | None, command_id: str) -> tuple[_Counter, _Counter, _Counter]:
+        return (self._groups['stage'].add(stage), self._groups['family'].add(_family(command_id)),
+                self._groups['command'].add(command_id))
+
+    def apply_registration(self, registration: _Registration, *, expanding: bool = False) -> None:
+        scopes = self._groups['scope']
+        for key in registration.scope_ids:
+            scopes.add(key)
+        for key, count in registration.scope_commands.items():
+            scopes.add(key, listed=False).pending += count
+        for key, count in registration.scope_structures.items():
+            scopes.add(key, listed=False).unresolved += count
+
+        for (stage, command_id), count in registration.command_counts.items():
+            self._total.pending += count
+            for counts in self._classified_counters(stage, command_id):
+                counts.pending += count
+                if expanding:
+                    counts.known_unregistered -= count
         self._structures.update(registration.structures)
         self._open_structures += len(registration.structures)
-        self._unresolved_structures += len(registration.structures)
+        self._total.unresolved += len(registration.structures)
 
-    def change_command_stage(self, previous: str, current: str) -> None:
+    def change_command_stage(self, descriptor: TaskDescriptor, previous: str, current: str) -> None:
         before, after = _COMMAND_BUCKET[previous], _COMMAND_BUCKET[current]
-        if before != after:
-            self._command_counts[before] -= 1
-            self._command_counts[after] += 1
+        if before == after:
+            return
+        self._total.change_bucket(before, after)
+        for counts in self._classified_counters(descriptor.action_stage, descriptor.command_id):
+            counts.change_bucket(before, after)
+        scopes = self._groups['scope'].values
+        for key in descriptor.workload_scope_ids:
+            scopes[key].change_bucket(before, after)
 
     @staticmethod
     def _validate_shape(shape) -> None:
-        require(type(shape) is tuple and len(shape) == 2 and type(shape[0]) is int
-                and shape[0] >= 0 and type(shape[1]) is bool, 'Invalid expansion workload shape')
+        require(type(shape) is TemplateShape, 'Invalid expansion workload shape')
 
-    def _replace_structure(self, task_id: str, previous: _Structure, current: _Structure | None) -> None:
-        self._known_unregistered_commands -= previous.remaining_commands
-        self._open_structures -= previous.open
-        self._unresolved_structures -= previous.unresolved
+    def _replace_structure(self, task_id: str, previous: _Structure, current: _Structure | None, *,
+                           transferring: bool = False, closed_unresolved: bool = False) -> None:
         if current is None:
             del self._structures[task_id]
         else:
             self._structures[task_id] = current
-            self._known_unregistered_commands += current.remaining_commands
-            self._open_structures += current.open
-            self._unresolved_structures += current.unresolved
+        shape = (current or previous).shape
+        units_delta = (current.remaining_units if current else 0) - previous.remaining_units
+        commands_delta = units_delta * shape.commands
+        unresolved_delta = bool(current and current.unresolved) - previous.unresolved
+        self._open_structures += bool(current and current.open) - previous.open
+
+        scopes = self._groups['scope'].values
+        for counts in (self._total, *(scopes[key] for key in previous.scope_ids)):
+            counts.known_unregistered += commands_delta
+            counts.unresolved += unresolved_delta
+            counts.closed_unresolved += closed_unresolved
+            if current is None:
+                counts.closed_unregistered -= commands_delta
+
+        # A registered slice already carries the same classification histogram.
+        if commands_delta and not transferring:
+            for (stage, command_id), count in shape.command_counts.items():
+                delta = units_delta * count
+                for counts in self._classified_counters(stage, command_id):
+                    counts.known_unregistered += delta
+                    if current is None:
+                        counts.closed_unregistered -= delta
 
     def _declare_fixed(self, task_id: str, key: int | str, units: int, shape: TemplateShape) -> bool:
         self._validate_shape(shape)
@@ -172,56 +307,48 @@ class _WorkloadIndex:
                 'Expansion step has no matching workload declaration')
         expected = previous.declared - previous.remaining_units if step.kind == 'map' else previous.declared
         require(step.key == expected, 'Expansion step is out of sequence')
-        require(registration.shape == previous.shape, 'Expansion children differ from the declared workload shape')
+        require(registration.command_counts == previous.shape.command_counts
+                and bool(registration.structures) == previous.shape.has_dynamic_children,
+                'Expansion children differ from the declared workload shape')
         return replace(previous, remaining_units=previous.remaining_units - 1)
 
-    def apply_step(self, task_id: str, updated: _Structure) -> None:
-        self._replace_structure(task_id, self._structures[task_id], updated)
+    def apply_step(self, task_id: str, updated: _Structure, registration: _Registration) -> None:
+        self._replace_structure(task_id, self._structures[task_id], updated, transferring=True)
         if updated.kind == 'map':
             self._registered_map_members += 1
         elif updated.kind == 'dispatch':
             self._registered_dispatch_branches += 1
         else:
             self._registered_repeat_passes += 1
+        self.apply_registration(registration, expanding=True)
 
     def close_structure(self, task_id: str, *, condition_skipped: bool) -> None:
         previous = self._structures[task_id]
-        self._closed_unregistered_commands += previous.remaining_commands
-        self._closed_unresolved_structures += previous.unresolved and not (
-            condition_skipped and previous.declared is None)
+        closed_unresolved = previous.unresolved and not (condition_skipped and previous.declared is None)
         if previous.kind == 'map':
             self._closed_unregistered_map_members += previous.remaining_units
-        self._replace_structure(task_id, previous, None)
+        self._replace_structure(task_id, previous, None, closed_unresolved=closed_unresolved)
 
     def command_snapshot(self) -> CommandWorkload:
-        outcomes = {name: self._command_counts[name] for name in _OUTCOME_BUCKETS}
-        known_commands = (self._registered_commands + self._known_unregistered_commands
-                          + self._closed_unregistered_commands)
-        total_status: Literal['open', 'incomplete', 'exact']
-        if self._unresolved_structures:
-            total_status = 'open'
-        elif self._closed_unresolved_structures:
-            total_status = 'incomplete'
-        else:
-            total_status = 'exact'
-        return CommandWorkload(
-            registered_commands=self._registered_commands,
-            pending=self._command_counts['pending'],
-            active=self._command_counts['active'],
-            settled=sum(outcomes.values()),
-            outcomes=CommandOutcomes(**outcomes),
-            known_unregistered_commands=self._known_unregistered_commands,
-            closed_unregistered_commands=self._closed_unregistered_commands,
-            known_commands=known_commands,
-            total_status=total_status,
-            total_commands=known_commands if total_status == 'exact' else None,
-        )
+        return self._total.snapshot()
+
+    def group_snapshot(self, group_by: ProgressGroup, key: str | None, offset: int, limit: int,
+                       total_status: _TotalStatus) -> tuple[tuple[WorkloadGroupSnapshot, ...], int, int | None]:
+        groups = self._groups[group_by]
+        status = None if group_by == 'scope' else total_status
+        if key is not None:
+            return (WorkloadGroupSnapshot(key, groups.values[key].snapshot(status)),), 1, None
+        keys = groups.keys[offset:offset + limit]
+        count = len(groups.keys)
+        rows = tuple(WorkloadGroupSnapshot(group_key, groups.values[group_key].snapshot(status)) for group_key in keys)
+        end = offset + len(keys)
+        return rows, count, end if end < count else None
 
     def expansion_snapshot(self) -> ExpansionWorkload:
         return ExpansionWorkload(
             open_structures=self._open_structures,
-            unresolved_structures=self._unresolved_structures,
-            closed_unresolved_structures=self._closed_unresolved_structures,
+            unresolved_structures=self._total.unresolved,
+            closed_unresolved_structures=self._total.closed_unresolved,
             known_map_members=self._known_map_members,
             registered_map_members=self._registered_map_members,
             closed_unregistered_map_members=self._closed_unregistered_map_members,

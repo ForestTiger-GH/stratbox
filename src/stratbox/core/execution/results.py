@@ -8,7 +8,8 @@ from stratbox.shared.errors import DiagnosticLocation
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.data.codecs.isolation import isolate
 from stratbox.core.observability.diagnostics import diagnostic_for
-from stratbox.core.execution.state.snapshots import WorkloadSnapshot
+from stratbox.core.execution.progress import ProgressSnapshot
+from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnapshot
 
 
 class _OutputView(Mapping):
@@ -100,10 +101,11 @@ class RunResult:
 
 class RunHandle:
     """One run's wait, cancellation and snapshot capabilities."""
-    def __init__(self, run_id, future, *, cancel, snapshot, workload_snapshot):
+    def __init__(self, run_id, future, *, cancel, snapshot, workload_snapshot, progress):
         self.run_id, self._future = run_id, future
         self._cancel, self._snapshot = cancel, snapshot
         self._workload_snapshot = workload_snapshot
+        self._progress = progress
     def result(self, timeout=None): return self._future.result(timeout=timeout)
     def done(self): return self._future.done()
     @staticmethod
@@ -126,3 +128,10 @@ class RunHandle:
     def workload_snapshot(self) -> WorkloadSnapshot:
         """Read the run's logical command counts and expansion state."""
         return self._workload_snapshot()
+
+    def progress(
+        self, *, group_by: ProgressGroup | None = 'stage', key: str | None = None,
+        offset: int = 0, limit: int = 100,
+    ) -> ProgressSnapshot:
+        """Read the run summary and an optional bounded page of command groups."""
+        return self._progress(group_by=group_by, key=key, offset=offset, limit=limit)

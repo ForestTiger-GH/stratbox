@@ -94,3 +94,42 @@ def test_blocked_ledger_lookup_leaves_unrelated_status_cancel_and_metrics_respon
             with other.result(2) as result:
                 assert result.outcome == 'cancelled'
 
+
+def test_progress_reports_settled_commands_while_an_effect_receipt_is_being_verified(monkeypatch):
+    GATES.clear()
+    GATES.update({key: Event() for key in ('effect_ready', 'finish_effect')})
+    lookup_entered, lookup_release = Event(), Event()
+
+    with ExecutionService() as service, ThreadPoolExecutor(1) as pool:
+        handle = service.submit(plan('settled_then_wait', effects=('test.write',)))
+        try:
+            assert GATES['effect_ready'].wait(5)
+            owner = service._coordinator.effects
+            cached = owner.cached
+
+            def unavailable_receipt(identity):
+                assert identity == 'completed'
+                lookup_entered.set()
+                assert lookup_release.wait(5)
+                raise OSError('The effect evidence provider did not respond')
+
+            monkeypatch.setattr(owner, 'cached', lambda identity: None if identity == 'completed' else cached(identity))
+            monkeypatch.setattr(owner, 'lookup', unavailable_receipt)
+            GATES['finish_effect'].set()
+            assert lookup_entered.wait(5)
+            finishing = pool.submit(handle.progress, group_by='command').result(2)
+            assert finishing.phase == 'finishing' and finishing.finalization_status == 'in_progress'
+            assert finishing.run_outcome is None and not handle.done()
+            assert finishing.total.succeeded_fraction == finishing.total.settled_fraction == 1
+            assert finishing.rows[0].counts == finishing.total
+        finally:
+            GATES['finish_effect'].set()
+            lookup_release.set()
+        with handle.result(3) as result:
+            assert result.outcome == 'unknown'
+            assert result.unresolved_effect_ids == ('completed',)
+            assert 'effect.lookup_unavailable' in result.diagnostic_codes
+            terminal = handle.progress(group_by='command')
+            assert terminal.phase == terminal.finalization_status == 'finished'
+            assert terminal.run_outcome == 'unknown' and terminal.total == finishing.total
+

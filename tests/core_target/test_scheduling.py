@@ -175,8 +175,11 @@ def test_cancelled_producer_consumer_preserves_shared_follower_and_spare_worker(
                 assert result.outcome == "succeeded"
             assert producer.snapshot()['tasks'] == {'shared': 'running'}
             assert follower.snapshot()['tasks'] == {'shared': 'waiting_shared'}
+            assert producer.progress().total.workload.active == follower.progress().total.workload.active == 1
             assert producer.cancel()
             assert follower.snapshot()['tasks'] == {'shared': 'waiting_shared'}
+            following = follower.progress(group_by='command', key='command.test.blocked')
+            assert following.rows[0].counts.workload.active == 1 and not following.cancel_requested
             assert state.calls == 1
         finally:
             state.release.set()
@@ -184,6 +187,9 @@ def test_cancelled_producer_consumer_preserves_shared_follower_and_spare_worker(
             assert cancelled.outcome == "cancelled" and retained.output() == 1
             assert producer.snapshot()['tasks'] == {'shared': 'cancelled'}
             assert follower.snapshot()['tasks'] == {'shared': 'succeeded'}
+            cancelled_counts, retained_counts = producer.progress().total, follower.progress().total
+            assert cancelled_counts.settled_fraction == retained_counts.settled_fraction == 1
+            assert cancelled_counts.workload.outcomes.cancelled == retained_counts.workload.outcomes.succeeded == 1
         assert state.calls == 1
         starts = [fact for fact in facts(service) if fact.kind == "work.started" and fact.command_id == "command.test.blocked"]
         joined = [fact for fact in facts(service) if fact.kind == "work.joined"]
@@ -420,10 +426,13 @@ def test_completed_reuse_has_its_own_owner_after_a_callers_result_is_closed():
         assert first.output() == 7 and state.calls == 1
         first.close()
         assert service._coordinator.work.retained_bytes == 0 and service._coordinator.work.cache_bytes > 0
-        second = service.run(request, timeout=2)
-        assert second.output() == 7 and state.calls == 1
-        assert any(fact.kind == "work.reused" for fact in facts(service, second.run_id))
-        second.close()
+        second = service.submit(request, timeout=2)
+        with second.result(2) as reused:
+            assert reused.output() == 7 and state.calls == 1
+            assert any(fact.kind == "work.reused" for fact in facts(service, second.run_id))
+            progress = second.progress(group_by='command', key=work.id)
+            assert progress.total.workload.registered_commands == progress.rows[0].counts.workload.outcomes.succeeded == 1
+            assert progress.total.succeeded_fraction == 1
         assert service._coordinator.work.retained_bytes == 0 and service._coordinator.work.cache_bytes > 0
     assert service._coordinator.work.cache_bytes == 0
 

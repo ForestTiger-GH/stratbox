@@ -3,7 +3,8 @@ from __future__ import annotations
 from contextlib import ExitStack, contextmanager, suppress
 from functools import partial
 from stratbox.core.execution.coordinator.engine import Coordinator
-from stratbox.core.execution.state.snapshots import WorkloadSnapshot
+from stratbox.core.execution.progress import ProgressSnapshot
+from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnapshot
 
 
 @contextmanager
@@ -242,6 +243,13 @@ class ExecutionService:
     def workload_snapshot(self, run_id: str) -> WorkloadSnapshot:
         """Read the workload of a live or retained run by ID."""
         return self._coordinator.workload_snapshot(run_id)
+
+    def progress(
+        self, run_id: str, *, group_by: ProgressGroup | None = 'stage', key: str | None = None,
+        offset: int = 0, limit: int = 100,
+    ) -> ProgressSnapshot:
+        """Read progress of a live or retained run by ID."""
+        return self._coordinator.progress(run_id, group_by=group_by, key=key, offset=offset, limit=limit)
 
     def cancel(self, run_id, scope_id=None): return self._coordinator.cancel(run_id, scope_id)
     def result(self, run_id, timeout=None): return self._coordinator.result(run_id, timeout)
