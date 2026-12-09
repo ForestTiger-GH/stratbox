@@ -144,7 +144,7 @@ def run_demo(workspace, *, change_profile=False):
             provider_scope(store, 'deliveries'), 'deliveries',
             marker_destination=marker, marker_provider_scope=provider_scope(store, marker),
             expected=publication.current, evaluated_at=evaluated_at,
-            knowledge_cut=local.journal.knowledge_cut(),
+            knowledge_cut=box.evidence.knowledge_cut(),
         )
         plan = box.products.plan_delivery(delivery)
         if store.exists(destination):
