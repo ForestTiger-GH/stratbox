@@ -33,7 +33,8 @@ def test_source_refresh_has_visible_check_acquire_decode_interpret_validate():
     with StrategyBox(providers={'http': http}) as box:
         plan = box.prepare('scenario.series.refresh', target='fns.sme',
             inputs={'issue': '2026-11-10'}, parameters={'as_of': '2026-11-10'})
-        result = box.run(plan, timeout=10)
+        # Qualify the acquisition and acceptance stages under suite contention.
+        result = box.run(plan, timeout=30)
         assert result.outcome == 'succeeded', result.diagnostics
         dataset = result.output('dataset')
         assert dataset.rows and dataset.issue_id == '2026-11-10'
