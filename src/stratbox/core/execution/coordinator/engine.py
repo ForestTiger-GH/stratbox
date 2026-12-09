@@ -1159,7 +1159,7 @@ class Coordinator:
             while True:
                 with self._condition:
                     self._settle()
-                    self.work.release_unused(self._runs)
+                    self.graph.compact_unused_outputs(self._runs)
                     remaining = [run for run in self._runs.values() if not run.future.done()]
                     if self._closing and not remaining and not self._admission_commits:
                         return

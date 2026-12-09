@@ -116,6 +116,20 @@ def test_nested_template_captures_rebind_without_merging_local_namespaces():
             assert result.output() == ((7,), (8,))
 
 
+def test_windowed_map_keeps_unprojected_parent_value_for_later_members():
+    command = BoundCommand('command.test.echo', MethodRef(__name__ + ':echo'), {},
+        {'value': PortContract('value')}, {'value': PortContract('value')})
+    template = plan((CommandTask('consumer', command, {'value': ValueRef('captured')}),))
+    prepared = plan((
+        CommandTask('captured', command, {'value': 7}),
+        MapTask('map', template, (1, 2), item_output='value', window=1),
+    ), {'value': ValueRef('map', 'items')})
+    with ExecutionService() as service:
+        with service.run(prepared, timeout=3) as result:
+            assert result.outcome == 'succeeded', result.diagnostics
+            assert result.output() == (7, 7)
+
+
 STARTED = Event()
 RELEASE = Event()
 

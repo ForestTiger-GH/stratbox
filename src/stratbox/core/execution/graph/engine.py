@@ -77,6 +77,48 @@ class GraphEngine:
         self.staging.pin(references, owner, extend=True)
         self.values.pin_graph(value, owner)
 
+    def compact_unused_outputs(self, runs):
+        def refs(value):
+            if hasattr(value, 'task_id') and hasattr(value, 'port'):
+                return {value.task_id}
+            descriptor = self.values.descriptor(value)
+            if descriptor is not None and not descriptor.expressions:
+                return set()
+            parts = value.values() if isinstance(value, Mapping) else value if isinstance(value, (tuple, list)) else ()
+            return set().union(*(refs(part) for part in parts)) if parts else set()
+
+        for run in runs.values():
+            if run.phase == 'finished':
+                continue
+            needed = refs(run.plan.outputs)
+            for scope in (*run.plan.scopes, *run.extra_scopes):
+                needed.update(refs(scope.outputs))
+            for task in run.tasks.values():
+                if task.state not in {'pending', 'expanding', 'preparing_inputs'}:
+                    continue
+                spec = task.spec
+                active = (task.expansion or {}).get('active')
+                members = active.values() if isinstance(active, Mapping) else (active,) if active is not None else ()
+                for keys, outputs in members:
+                    needed.update(keys)
+                    needed.update(refs(outputs))
+                if spec.kind == 'collect':
+                    for item in spec.items:
+                        needed.update(child.spec.task_id for child in dependency_members(run, item))
+                if spec.kind in {'map', 'repeat', 'dispatch'}:
+                    # Validation adds captured parent values to these dependencies.
+                    needed.update(spec.deps)
+                for name in ('inputs', 'items', 'initial', 'selector', 'forwarded'):
+                    needed.update(refs(getattr(spec, name, ())))
+                if hasattr(spec, 'command'):
+                    needed.update(refs(spec.command.parameters))
+            for key, task in run.tasks.items():
+                if key not in needed and is_terminal(task.state) and task.spec is not task.descriptor:
+                    owner = 'output:' + run.run_id + ':' + key
+                    self.staging.release(owner)
+                    self.values.release(owner)
+                    run.compact_task(key)
+
     def _cancelled(self, run, task):
         self.refresh_deadline(run)
         return run.cancel.is_set() or task.cancelled

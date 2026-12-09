@@ -1,11 +1,9 @@
 """Physical work sharing, descriptor lifetimes and independent logical demand."""
 from __future__ import annotations
 from time import monotonic
-from collections.abc import Mapping
 from stratbox.actions.model import Applicability, MethodRef, SemanticPredicate
 from stratbox.shared.errors import StratboxError
 
-from stratbox.core.execution.state.transitions import is_terminal
 from stratbox.core.execution.values.identity import code_identity
 from stratbox.core.execution.values.work_basis import WorkBasis, dependency_basis, invocation_shape, python_activation
 from stratbox.core.runtime.capabilities import ProviderSelectionPort
@@ -23,39 +21,6 @@ class WorkValues:
 
     def resident_size(self):
         return self.values.resident_bytes + self.values.working_bytes
-
-
-    def release_unused(self, runs):
-        def refs(value):
-            if hasattr(value, "task_id") and hasattr(value, "port"): return {value.task_id}
-            descriptor = self.values.descriptor(value)
-            if descriptor is not None and not descriptor.expressions:
-                return set()
-            parts = value.values() if isinstance(value, Mapping) else value if isinstance(value, (tuple, list)) else ()
-            return set().union(*(refs(part) for part in parts)) if parts else set()
-        for run in runs.values():
-            if run.phase == 'finished': continue
-            needed = refs(run.plan.outputs)
-            for scope in (*run.plan.scopes, *run.extra_scopes): needed.update(refs(scope.outputs))
-            for task in run.tasks.values():
-                if task.state in {"pending", "expanding", "preparing_inputs"}:
-                    active = (task.expansion or {}).get('active')
-                    members = active.values() if isinstance(active, Mapping) else (active,) if active is not None else ()
-                    for keys, outputs in members:
-                        needed.update(keys)
-                        needed.update(refs(outputs))
-                    if getattr(task.spec, 'kind', 'command') == 'collect':
-                        from stratbox.core.execution.graph.members import dependency_members
-                        for item in task.spec.items:
-                            needed.update(child.spec.task_id for child in dependency_members(run, item))
-                    for name in ("inputs", "items", "initial", "selector", "forwarded"):
-                        needed.update(refs(getattr(task.spec, name, ())))
-                    if hasattr(task.spec, "command"): needed.update(refs(task.spec.command.parameters))
-            for key, task in run.tasks.items():
-                if key not in needed and is_terminal(task.state) and task.spec is not task.descriptor:
-                    self.staging.release("output:" + run.run_id + ":" + key)
-                    self.values.release("output:" + run.run_id + ":" + key)
-                    run.compact_task(key)
 
 
     @staticmethod
