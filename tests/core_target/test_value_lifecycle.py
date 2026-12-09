@@ -111,7 +111,7 @@ def test_rejected_named_output_group_never_exposes_an_individually_valid_member(
         assert not any(fact.kind=='acceptance.committed' and fact.command_id==work.id
                        for fact in service.journal.read(run_id=result.run_id))
         result.close()
-        assert service._coordinator.work.retained_bytes==0
+        assert service.statistics()['retained_bytes']==0
 
 
 def test_native_array_consumers_are_isolated_from_the_same_producer():
@@ -151,6 +151,78 @@ def test_shared_completed_work_gives_independent_native_results():
         assert any(fact.kind=='work.reused' for fact in service.journal.read(run_id=right.run_id))
 
 
+def test_evicted_cache_hit_keeps_its_exact_value_while_the_key_is_cached_again(monkeypatch):
+    entered, release = Event(), Event()
+    work = command(
+        'native_array',
+        inputs={'size': PortContract('size', int)},
+        outputs={'value': PortContract('array', np.ndarray)},
+        reuse=ReuseContract.deterministic_work(completed=True),
+    )
+    request = plan((CommandTask('array', work, {'size': 4096}),))
+    settings = ExecutionSettings(max_workers=2, max_retained_bytes=128 * 1024)
+    with ExecutionService(settings=settings) as service:
+        coordinator = service._coordinator
+        values = coordinator._values
+        prepare = coordinator.acceptance.prepare
+        held = []
+
+        def hold_first_hit(run, task, completion, accepted_index):
+            if not task.reused:
+                return prepare(run, task, completion, accepted_index)
+            payload = completion.outputs['value']
+            descriptor = values.descriptor(payload)
+            assert descriptor is not None
+            if entered.is_set():
+                assert descriptor is not held[0][1]
+                return prepare(run, task, completion, accepted_index)
+            held.append((payload, descriptor))
+            entered.set()
+            assert release.wait(5)
+            assert values.descriptor(payload) is descriptor
+            accepted = prepare(run, task, completion, accepted_index)
+            assert values.descriptor(accepted.outputs['value']) is descriptor
+            return accepted
+
+        monkeypatch.setattr(coordinator.acceptance, 'prepare', hold_first_hit)
+        with service.run(request, timeout=2) as first:
+            assert first.outcome == 'succeeded', first.diagnostics
+        old_reader = service.submit(request)
+        try:
+            assert entered.wait(2)
+            payload, descriptor = held[0]
+            assert service.statistics()['completed_work'] == 1
+            resident = service.value_statistics()['resident_bytes']
+            with coordinator._condition:
+                coordinator.work.evict_cache()
+            statistics = service.statistics()
+            assert statistics['completed_work'] == statistics['cache_bytes'] == 0
+            assert service.value_statistics()['resident_bytes'] == resident
+            assert values.descriptor(payload) is descriptor
+
+            with service.run(request, timeout=2) as replacement:
+                assert replacement.outcome == 'succeeded', replacement.diagnostics
+            assert service.statistics()['completed_work'] == 1
+            assert values.descriptor(payload) is descriptor
+        finally:
+            release.set()
+
+        with old_reader.result(3) as old:
+            assert old.outcome == 'succeeded', old.diagnostics
+            assert old.output()[-1] == 4095
+        assert values.descriptor(payload) is None
+
+        with service.run(request, timeout=2) as new_reader:
+            assert new_reader.output()[-1] == 4095
+            reused, = (fact for fact in service.journal.read(run_id=new_reader.run_id)
+                       if fact.kind == 'work.reused')
+            starts = [fact for fact in service.journal.read() if fact.kind == 'work.started']
+            assert len(starts) == 2 and reused.physical_work_id is None
+            assert starts[0].physical_work_id != starts[1].physical_work_id
+        assert service.statistics()['completed_work'] == 1
+    assert service.value_statistics()['resident_bytes'] == 0
+
+
 def test_aliased_scientific_inputs_have_one_physical_copy_per_consumer():
     frame=pd.DataFrame({'value':range(100)})
     work=command('aliases',inputs={'left':PortContract('frame',pd.DataFrame),'right':PortContract('frame',pd.DataFrame)},
@@ -165,14 +237,14 @@ def test_result_ownership_keeps_capacity_after_service_close_then_releases_once(
     service=ExecutionService()
     result=service.run(plan((CommandTask('blob',command('blob',inputs={'size':PortContract('size',int)},outputs={'value':PortContract('bytes',bytes)}),{'size':1024}),)))
     assert result.outcome=='succeeded'
-    charged=service._coordinator.work.retained_bytes
+    charged=service.statistics()['retained_bytes']
     assert charged>=1024
     service.close()
-    assert result.output()==b'x'*1024 and service._coordinator.work.retained_bytes==charged
+    assert result.output()==b'x'*1024 and service.statistics()['retained_bytes']==charged
     result.close()
-    assert service._coordinator.work.retained_bytes==0
+    assert service.statistics()['retained_bytes']==0
     result.close()
-    assert service._coordinator.work.retained_bytes==0
+    assert service.statistics()['retained_bytes']==0
     with pytest.raises(ExecutionFailure,match='result_closed'):result.output()
 
 
@@ -182,17 +254,17 @@ def test_live_result_capacity_cannot_be_reused_before_the_actual_owner_closes():
     with ExecutionService(settings=settings) as service:
         first=service.run(plan((task,)))
         assert first.outcome=='succeeded',first.diagnostics
-        charged=service._coordinator.work.retained_bytes
+        charged=service.statistics()['retained_bytes']
         second=service.run(plan((task,)))
         assert second.outcome=='failed' and not second.outputs
         second.close()
-        assert service._coordinator.work.retained_bytes==charged
+        assert service.statistics()['retained_bytes']==charged
         first.close()
-        assert service._coordinator.work.retained_bytes==0
+        assert service.statistics()['retained_bytes']==0
         third=service.run(plan((task,)))
         assert third.outcome=='succeeded',third.diagnostics
         third.close()
-        assert service._coordinator.work.retained_bytes==0
+        assert service.statistics()['retained_bytes']==0
 
 
 def test_unprojected_intermediate_is_released_after_its_last_consumer_before_run_end():
@@ -210,7 +282,8 @@ def test_unprojected_intermediate_is_released_after_its_last_consumer_before_run
             assert ENTERED.wait(3)
             gc.collect()
             assert PRODUCED and PRODUCED[0]() is None
-            with service._coordinator._condition:assert service._coordinator.work.resident_size()<size*8
+            values = service.value_statistics()
+            assert values['resident_bytes'] + values['working_bytes'] < size * 8
         finally:
             RELEASE.set()
         result=handle.result(3)

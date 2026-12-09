@@ -86,7 +86,7 @@ class ExecutionService:
         from stratbox.core.storage.staged_values import StagedValueStore
         from stratbox.core.execution.values.owned import OwnedValues
         from stratbox.core.execution.scheduling import Scheduling
-        from stratbox.core.execution.values.work import WorkValues
+        from stratbox.core.execution.work.owner import WorkOwner
         from stratbox.core.effects.execution import EffectOwner
         from stratbox.core.execution.admission.owner import Admission
         from stratbox.core.execution.acceptance.engine import Acceptance
@@ -185,8 +185,8 @@ class ExecutionService:
                 catalog_identity=catalog_identity, cleanup=cleanup if cleanup is not None else activation.close)
             condition = coordinator._condition
             coordinator.effects = effects
-            coordinator.work = WorkValues(values=values, staging=staging,
-                condition=condition, runtime=activation)
+            coordinator.work = WorkOwner(values=values, staging=staging, condition=condition,
+                scheduler=scheduler, runtime=activation, max_retained_bytes=settings.max_retained_bytes)
             coordinator.admission = Admission(settings=settings, runtime=activation, journal=journal,
                 capacity=capacity,
                 guard=admission_guard, error_catalog=errors, condition=condition,

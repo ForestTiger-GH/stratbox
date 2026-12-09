@@ -7,6 +7,7 @@ from stratbox.shared.data.codecs.immutable import immutable
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.context import CommandContext, CommandPorts, ProducerMeter, ProviderSelection
 from stratbox.core.execution.admission.binding import AdmissionContext
+from stratbox.core.execution.work.reuse import qualification_neutral
 from stratbox.core.effects.contracts import EffectScope
 from stratbox.shared.data.state_evidence import AuthorityQuery
 from stratbox.core.runtime.access import scoped_provider
@@ -16,13 +17,14 @@ def make_context(coordinator, run, task, inputs):
     command = task.spec.command
     declared = command.required_providers | command.optional_providers
     condition, values = coordinator._condition, coordinator._values
-    remaining = lambda: coordinator.work.remaining_seconds(task)
+    generation_id = task.generation_id
+    remaining = lambda: coordinator.work.remaining_seconds(generation_id)
     budget = ProducerMeter(run.meter, condition, remaining)
     scope_id = run.run_id + ':' + task.spec.task_id + ':' + task.physical_id
     provider_views = {}
     with condition:
         accepted_snapshot = coordinator.acceptance.snapshot_for(run, task)
-    qualification_neutral = coordinator.work.qualification_neutral(task, inputs)
+    neutral = qualification_neutral(command, inputs)
 
     def binding():
         with condition:
@@ -35,7 +37,7 @@ def make_context(coordinator, run, task, inputs):
             if run.journal_failed:
                 primary = next((item for item in run.diagnostics if item.code == 'journal.publication_failed' and item.cause_refs), None)
                 raise ExecutionFailure(primary or 'journal.publication_failed')
-            needed = coordinator.work.producer_needed(task)
+            needed = coordinator.work.producer_needed(generation_id)
             if run.deadline is not None and monotonic() >= run.deadline and not needed:
                 raise ExecutionFailure('execution.deadline', outcome='cancelled')
             if (run.cancel_requested or task.cancelled) and not needed:
@@ -67,7 +69,7 @@ def make_context(coordinator, run, task, inputs):
         return selected_view(role)[2]
 
     def accepted_input(name):
-        if qualification_neutral or name not in inputs: return None
+        if neutral or name not in inputs: return None
         key = values.identity(task.owned_inputs[name])
         with condition:
             record = accepted_snapshot.single(name, key)
@@ -80,7 +82,7 @@ def make_context(coordinator, run, task, inputs):
         return None
 
     def scientific_inputs_qualified(*, permitted_assumptions=()):
-        if qualification_neutral:
+        if neutral:
             return False
         from stratbox.core.execution.acceptance.reliance import scientific_input_obligations
         with condition:
@@ -91,7 +93,7 @@ def make_context(coordinator, run, task, inputs):
         return qualified
 
     def verify_record(value, field, kind, *, role=None, accepted_use_ref=None, value_identity=None):
-        if qualification_neutral:
+        if neutral:
             return False
         def persistent(subject, ref):
             query = AuthorityQuery(kind, fingerprint(subject),
@@ -99,21 +101,15 @@ def make_context(coordinator, run, task, inputs):
                 value_identity=value_identity or ref.value_identity)
             with condition:
                 task.runtime.persistent_authority_read = True
-                generation = coordinator.work.generations.get(task.generation_id)
-                if generation is not None:
-                    generation.persistent_authority_read = True
-                    generation.joinable = False
-                    if coordinator.work.inflight.get(task.work_key) is generation:
-                        coordinator.work.inflight.pop(task.work_key, None)
+                coordinator.work.begin_authority_read(generation_id)
             authorized = coordinator.evidence.authority(query).authorized
             if authorized:
                 key = fingerprint(query)
                 with condition:
                     if key not in task.authority_queries and len(task.authority_queries) >= 1000:
                         raise ExecutionFailure('value.acceptance_metadata_capacity_exhausted')
+                    coordinator.work.record_authority_query(generation_id, key, query)
                     task.runtime.authority_queries[key] = query
-                    if generation is not None:
-                        generation.authority_queries[key] = query
             return authorized
         return accepted_snapshot.verify(value, field=field, authorities=role,
             persistent=persistent if kind is not None else None, accepted_use_ref=accepted_use_ref,

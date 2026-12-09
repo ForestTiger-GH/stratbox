@@ -71,6 +71,14 @@ def echo(inputs, settings, context):
     return {"value": inputs["value"]}
 
 
+def blocked_generations(inputs, settings, context):
+    with LOCK:
+        generation = len(ORDER)
+        ORDER.append(generation)
+    assert generation < 2, "Unexpected third physical invocation"
+    return blocked(inputs, {"probe": f"generation-{generation}", "cooperative": False}, context)
+
+
 def budgeted(inputs, settings, context):
     context.spend("objects", 1)
     with LOCK:
@@ -205,6 +213,59 @@ def test_cancelled_producer_consumer_preserves_shared_follower_and_spare_worker(
         assert service.store.usage()['reserved_accepted_uses'] == 0
 
 
+@pytest.mark.parametrize("second_cached", [False, True])
+def test_late_cancelled_generation_keeps_the_second_generation_available(second_cached):
+    first_worker, second_worker = probe("generation-0"), probe("generation-1")
+    work = command("blocked_generations", reuse=ReuseContract.deterministic_work(completed=True))
+    request = plan((CommandTask("shared", work, {"value": 7}),))
+    settings = ExecutionSettings(max_workers=2, capacities={"cpu": 2})
+    with ExecutionService(settings=settings) as service:
+        try:
+            first = service.submit(request)
+            assert first_worker.entered.wait(2)
+            assert first.cancel()
+            second = service.submit(request)
+            assert second_worker.entered.wait(2)
+            assert service.statistics()["active_physical_work"] == 2
+            assert service.statistics()["resource_claims"]["worker"] == 2
+
+            if second_cached:
+                second_worker.release.set()
+                with second.result(3) as result:
+                    assert result.outcome == "succeeded", result.diagnostics
+                assert service.statistics()["completed_work"] == 1
+
+            first_worker.release.set()
+            with first.result(3) as result:
+                assert result.outcome == "cancelled" and not result.outputs
+            statistics = service.statistics()
+            assert statistics["completed_work"] == int(second_cached)
+            assert statistics["active_physical_work"] == int(not second_cached)
+            assert statistics["resource_claims"]["worker"] == int(not second_cached)
+
+            third = service.submit(request)
+            if not second_cached:
+                eventually(lambda: third.snapshot()["tasks"]["shared"] == "waiting_shared")
+                second_worker.release.set()
+                with second.result(3) as result:
+                    assert result.outcome == "succeeded", result.diagnostics
+            with third.result(3) as result:
+                assert result.output() == 7
+        finally:
+            first_worker.release.set()
+            second_worker.release.set()
+
+        first_start, second_start = (fact for fact in facts(service) if fact.kind == "work.started")
+        assert first_start.run_id == first.run_id and second_start.run_id == second.run_id
+        assert first_start.physical_work_id != second_start.physical_work_id
+        expected = "work.reused" if second_cached else "work.joined"
+        used, = (fact for fact in facts(service, third.run_id) if fact.kind == expected)
+        assert used.physical_work_id == (None if second_cached else second_start.physical_work_id)
+        assert ORDER == [0, 1]
+        assert service.statistics()["completed_work"] == 1
+        assert not any(service.statistics()["resource_claims"].values())
+
+
 def test_physical_completion_before_shared_handoff_never_publishes_a_phantom_join(monkeypatch):
     from stratbox.core.execution.coordinator.synchronization import outside
     from stratbox.core.execution.state.run import RunState
@@ -244,7 +305,7 @@ def test_deadline_of_one_shared_consumer_does_not_cancel_another_consumer(monkey
     now = [100.0]
     for module in ('stratbox.core.execution.coordinator.engine',
                    'stratbox.core.execution.coordinator.context',
-                   'stratbox.core.execution.values.work'):
+                   'stratbox.core.execution.work.owner'):
         monkeypatch.setattr(module + '.monotonic', lambda: now[0])
     state = probe("shared_deadline")
     with ExecutionService(settings=ExecutionSettings(max_workers=1)) as service:
@@ -425,7 +486,8 @@ def test_completed_reuse_has_its_own_owner_after_a_callers_result_is_closed():
         first = service.run(request, timeout=2)
         assert first.output() == 7 and state.calls == 1
         first.close()
-        assert service._coordinator.work.retained_bytes == 0 and service._coordinator.work.cache_bytes > 0
+        statistics = service.statistics()
+        assert statistics['retained_bytes'] == 0 and statistics['cache_bytes'] > 0
         second = service.submit(request, timeout=2)
         with second.result(2) as reused:
             assert reused.output() == 7 and state.calls == 1
@@ -433,8 +495,9 @@ def test_completed_reuse_has_its_own_owner_after_a_callers_result_is_closed():
             progress = second.progress(group_by='command', key=work.id)
             assert progress.total.workload.registered_commands == progress.rows[0].counts.workload.outcomes.succeeded == 1
             assert progress.total.succeeded_fraction == 1
-        assert service._coordinator.work.retained_bytes == 0 and service._coordinator.work.cache_bytes > 0
-    assert service._coordinator.work.cache_bytes == 0
+        statistics = service.statistics()
+        assert statistics['retained_bytes'] == 0 and statistics['cache_bytes'] > 0
+    assert service.statistics()['cache_bytes'] == 0
 
 
 def test_invalid_resource_claim_is_rejected_without_mutating_existing_runs_or_facts():

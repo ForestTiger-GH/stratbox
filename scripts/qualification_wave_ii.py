@@ -38,6 +38,9 @@ RETIRED = (
     'stratbox.core.execution.members',
     'stratbox.core.execution.observers',
     'stratbox.core.execution.coordinator.state',
+    'stratbox.core.execution.values.work',
+    'stratbox.core.execution.values.work_basis',
+    'stratbox.core.execution.values.generations',
     'stratbox.core.observability.journal.recovery',
     'stratbox.core.observability.journal.reservations',
     'stratbox.core.observability.journal.sqlite',
@@ -76,6 +79,9 @@ MUTATIONS = frozenset({'write', 'write_bytes', 'commit', 'commit_staged', 'move'
     'delete', 'unlink', 'remove', 'replace', 'copy', 'copy_named', 'compare_and_set',
     'send', 'deliver', 'begin', 'settle', 'reconcile', 'append', 'restore', 'checkpoint'})
 EXECUTION_STATE = 'stratbox.core.execution.state'
+PHYSICAL_WORK = 'stratbox.core.execution.work'
+EXECUTION_VALUES = 'stratbox.core.execution.values'
+WORK_ORCHESTRATORS = ('stratbox.core.execution.coordinator', 'stratbox.core.execution.acceptance')
 STATE_EVIDENCE = 'stratbox.core.storage.evidence'
 STATE_EVIDENCE_SQLITE = STATE_EVIDENCE + '.sqlite'
 STATE_EVIDENCE_SQLITE_EXPORTS = frozenset({
@@ -273,6 +279,13 @@ def boundary_reason(module, target):
     if (_matches(module, (EXECUTION_STATE,)) and _matches(target, ('stratbox.core',))
             and not _matches(target, (EXECUTION_STATE, 'stratbox.core.execution.contracts'))):
         return 'execution state imports a technical implementation'
+    if _matches(module, (PHYSICAL_WORK,)):
+        if _matches(target, WORK_ORCHESTRATORS):
+            return 'physical work imports logical execution orchestration'
+        if _matches(target, (RUNTIME,)) and not _matches(target, (RUNTIME + '.capabilities',)):
+            return 'physical work imports a runtime implementation'
+    if _matches(module, (EXECUTION_VALUES,)) and _matches(target, (PHYSICAL_WORK,)):
+        return 'execution values import physical work'
     if module.startswith('stratbox.core.') and _matches(target, ('stratbox.sdk', 'stratbox.domains')):
         return 'technical core depends on an application or publisher'
     if module.startswith('stratbox.shared.') and _matches(target,

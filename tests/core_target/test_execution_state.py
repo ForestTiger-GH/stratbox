@@ -133,17 +133,20 @@ def test_physical_completion_and_acceptance_require_the_current_operation(mode, 
     assert run.workload_snapshot() == pending_counts
 
     task.runtime.capacity_reserved = True
-    task.runtime.claims = {'worker': 1}
+    claims = MappingProxyType({'worker': 1})
     physical = Future()
     if mode == 'producer':
         reservation = run.reserve_work_start('step', 'physical', 'generation', 'key')
         reserved = run.snapshot()
         reserved_counts = assert_command_tally(run)
         assert reserved.tasks[0].stage == 'pending'
-        assert run.start_work('step', replace(reservation), physical) is False
+        assert run.start_work('step', replace(reservation), physical, worker_claims=claims) is False
         assert run.snapshot() == reserved
         assert run.workload_snapshot() == reserved_counts
-        assert run.start_work('step', reservation, physical) is True
+        with pytest.raises(StateProtocolError, match='eligible worker handoff'):
+            run.start_work('step', reservation, physical, worker_claims={})
+        assert run.snapshot() == reserved
+        assert run.start_work('step', reservation, physical, worker_claims=claims) is True
     elif mode == 'shared':
         assert run.join_work('step', 'physical', 'generation', 'key', physical) is True
     else:
@@ -168,6 +171,7 @@ def test_physical_completion_and_acceptance_require_the_current_operation(mode, 
     assert assert_command_tally(run).workload.active == 1
 
     acceptance = Future()
+    task.runtime.claims = {'worker': 1}
     run.begin_acceptance('step', acceptance)
     assert task.future is acceptance
     accepting = run.snapshot()
@@ -240,10 +244,10 @@ def test_releasing_a_logical_operation_keeps_the_shared_future_for_other_consume
     producer, consumer = run.tasks.values()
     for task in (producer, consumer):
         task.runtime.capacity_reserved = True
-        task.runtime.claims = {'worker': 1}
+    claims = MappingProxyType({'worker': 1})
     physical = Future()
     start = run.reserve_work_start('step', 'physical', 'generation', 'key')
-    run.start_work('step', start, physical)
+    run.start_work('step', start, physical, worker_claims=claims)
     run.join_work('other', 'physical', 'generation', 'key', physical)
     physical.set_result(object())
     run.observe_physical_completion('step', physical, 'failed')
@@ -451,12 +455,12 @@ def test_snapshot_records_cancellation_at_terminal_transition(scope_id):
         run.finish_task('step', 'cancelled', reason='cancelled')
     task = run.tasks['step']
     task.runtime.capacity_reserved = True
-    task.runtime.claims = {'worker': 1}
     physical = Future()
     physical.set_result(object())
     run.reuse_work('step', 'physical', 'key', physical, 'succeeded')
     acceptance = Future()
     acceptance.set_result(object())
+    task.runtime.claims = {'worker': 1}
     run.begin_acceptance('step', acceptance)
     commit = run.reserve_commit('step', 'commit')
 

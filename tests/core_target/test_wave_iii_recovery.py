@@ -300,7 +300,7 @@ def test_open_result_retains_exact_canonical_authority_until_release(tmp_path):
         assert profile.maintain(policy=policy, expected_preview=preview['preview_id'])['accepted_uses_retired'] == 1
         coordinator = profile.box.session._coordinator
         assert accepted.accepted_value_id not in coordinator.acceptance.records
-        assert not coordinator.work.completed
+        assert profile.box.session.statistics()['completed_work'] == 0
         with profile.box.invoke('command.artifact.commit', inputs={
                 'material': Material(b'active result', source_id='fixture'), 'destination': 'objects'}) as later:
             assert later.outcome == 'succeeded', later.diagnostics

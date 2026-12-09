@@ -31,7 +31,6 @@ class Runner:
         try:
             return self.invoke(run, task, _isolate(inputs, max_bytes=self.settings.max_retained_bytes), implementation)
         finally:
-            self.values.release_working(task.physical_id)
             self.worker_local.active = False
 
 

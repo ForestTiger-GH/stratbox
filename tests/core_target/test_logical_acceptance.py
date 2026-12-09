@@ -29,6 +29,15 @@ def echo(inputs, settings, context):
     return {'value': inputs['value']}
 
 
+SHARED_ENTERED, SHARED_RETURN = Event(), Event()
+
+
+def shared_echo(inputs, settings, context):
+    SHARED_ENTERED.set()
+    assert SHARED_RETURN.wait(6)
+    return echo(inputs, settings, context)
+
+
 def inspection(inputs, settings, context):
     return {'value': MaterialInspection(inputs['material'].identity, 'csv')}
 
@@ -93,6 +102,13 @@ def command(method, *, authority='none', inputs=None, outputs=None, reusable=Fal
 def plan(tasks, outputs, scopes=()):
     return authored_plan(PreparedPlan('logical.acceptance', tuple(tasks), tuple(scopes), outputs,
         'logical.acceptance', 'test'))
+
+
+def wait_for_task(handle, task_id, stage):
+    deadline = monotonic() + 3
+    while handle.snapshot()['tasks'][task_id] != stage and monotonic() < deadline:
+        sleep(.002)
+    assert handle.snapshot()['tasks'][task_id] == stage
 
 
 def test_forwarded_equal_content_keeps_each_producers_accepted_use_identity():
@@ -205,6 +221,56 @@ def test_atomic_acceptance_refusal_leaves_no_member_prefix_or_runtime_authority(
         with service.run(plan((CommandTask('probe', probe, {'inspection': MaterialInspection(material.identity, 'csv'),
                 'material': material}),), {'value': ValueRef('probe')})) as subsequent:
             assert subsequent.output() == (False, None)
+
+
+def test_refused_acceptance_does_not_change_other_consumers_of_shared_work(monkeypatch):
+    SHARED_ENTERED.clear()
+    SHARED_RETURN.clear()
+    work = command('shared_echo', reusable=True, inputs={'value': PortContract('integer', int)})
+    request = plan((CommandTask('echo', work, {'value': 11}),), {'value': ValueRef('echo')})
+    journal = StateEvidenceStore.memory()
+    commit = journal.acceptance.commit_acceptance
+    attempted = []
+
+    with ExecutionService(store=journal) as service:
+        rejected = service.submit(request)
+
+        def refuse_one(**record):
+            attempted.append(record['run_id'])
+            if record['run_id'] == rejected.run_id:
+                raise StratboxValueError('journal.record_limit', context={
+                    'actual_bytes': 2048, 'limit_bytes': 1024})
+            return commit(**record)
+
+        monkeypatch.setattr(journal.acceptance, 'commit_acceptance', refuse_one)
+        try:
+            assert SHARED_ENTERED.wait(3)
+            first = service.submit(request)
+            second = service.submit(request)
+            wait_for_task(first, 'echo', 'waiting_shared')
+            wait_for_task(second, 'echo', 'waiting_shared')
+        finally:
+            SHARED_RETURN.set()
+
+        with rejected.result(3) as refused, first.result(3) as left, second.result(3) as right:
+            assert refused.outcome == 'failed' and not refused.outputs
+            assert left.outcome == right.outcome == 'succeeded'
+            assert left.output() == right.output() == 11
+            left_ref, right_ref = left.accepted_use(), right.accepted_use()
+            assert left_ref.accepted_value_id != right_ref.accepted_value_id
+            assert left_ref.value_identity == right_ref.value_identity
+
+        facts = journal.journal.read()
+        start, = (fact for fact in facts if fact.kind == 'work.started')
+        joined = [fact for fact in facts if fact.kind == 'work.joined']
+        assert {fact.run_id for fact in joined} == {first.run_id, second.run_id}
+        assert all(fact.physical_work_id == start.physical_work_id for fact in joined)
+        assert {fact.run_id for fact in facts if fact.kind == 'acceptance.committed'} == {
+            first.run_id, second.run_id}
+        assert sorted(attempted) == sorted((rejected.run_id, first.run_id, second.run_id))
+        assert journal.usage()['reserved_accepted_uses'] == 0
+    values = service.value_statistics()
+    assert values['working_bytes'] == values['resident_bytes'] == 0
 
 
 class GateAcceptance(SQLiteStateEvidence):
@@ -468,7 +534,8 @@ def test_persistent_authority_reads_do_not_enter_completed_work_cache(authorized
         assert not any(fact.kind == 'work.reused' and fact.command_id == verify.id for fact in facts)
 
 
-def test_joined_consumers_inherit_persistent_proof_and_later_arrivals_run_again():
+@pytest.mark.parametrize('authorized', [True, False])
+def test_joined_consumers_inherit_persistent_proof_and_later_arrivals_run_again(monkeypatch, authorized):
     for gate in (PROOF_ENTERED, PROOF_QUERY, PROOF_READ, PROOF_RETURN):
         gate.clear()
     material, journal = Material(b'shared historical proof'), StateEvidenceStore.memory()
@@ -477,43 +544,54 @@ def test_joined_consumers_inherit_persistent_proof_and_later_arrivals_run_again(
         with producer.run(plan((CommandTask('acquire', acquired, {'material':material}),),
                 {'value':ValueRef('acquire')})) as source:
             evidence, reference = source.output(), source.accepted_use()
+    if not authorized:
+        reference = replace(reference, value_identity='different-value')
     verify = command('shared_persisted_acquisition', reusable=True, inputs={
         'evidence':PortContract('evidence', FetchEvidence),
         'reference':PortContract('accepted_use', AcceptedUseRef)})
     prepared = plan((CommandTask('verify', verify, {'evidence':evidence, 'reference':reference}),),
         {'value':ValueRef('verify')})
+    authority_entered, authority_release = Event(), Event()
+    authority = journal.evidence.authority
+
+    def held_authority(query):
+        if query.accepted_use == reference:
+            authority_entered.set()
+            assert authority_release.wait(6)
+        return authority(query)
+
+    monkeypatch.setattr(journal.evidence, 'authority', held_authority)
     with ExecutionService(store=journal) as service:
         try:
             first = service.submit(prepared)
             assert PROOF_ENTERED.wait(3)
             joined = service.submit(prepared)
-            deadline = monotonic() + 3
-            while joined.snapshot()['tasks']['verify'] != 'waiting_shared' and monotonic() < deadline:
-                sleep(.01)
-            assert joined.snapshot()['tasks']['verify'] == 'waiting_shared'
+            wait_for_task(joined, 'verify', 'waiting_shared')
             PROOF_QUERY.set()
+            assert authority_entered.wait(3)
+            later = service.submit(prepared)
+            wait_for_task(later, 'verify', 'running')
+            authority_release.set()
             assert PROOF_READ.wait(3)
             assert reference.accepted_value_id not in service._coordinator.acceptance.records
             assert service.protected_accepted_uses((reference,
-                replace(reference, stream_id='another-stream'))) == (reference,)
-            later = service.submit(prepared)
-            deadline = monotonic() + 3
-            while later.snapshot()['tasks']['verify'] != 'running' and monotonic() < deadline:
-                sleep(.01)
-            assert later.snapshot()['tasks']['verify'] == 'running'
+                replace(reference, stream_id='another-stream'))) == ((reference,) if authorized else ())
         finally:
             PROOF_QUERY.set()
+            authority_release.set()
             PROOF_RETURN.set()
         for handle in (first, joined, later):
             with handle.result(3) as result:
                 assert result.outcome == 'succeeded', result.diagnostics
-                assert result.output() == (False, True)
+                assert result.output() == (False, authorized)
                 record = journal.evidence.accepted_record(result.accepted_use())
-                assert record['dependency_uses'] == (reference,)
-                assert record['authority_queries'][0].accepted_use == reference
+                assert record['dependency_uses'] == ((reference,) if authorized else ())
+                assert tuple(query.accepted_use for query in record['authority_queries']) == (
+                    (reference,) if authorized else ())
         facts = journal.journal.read()
         assert sum(fact.kind == 'work.started' and fact.command_id == verify.id for fact in facts) == 2
         assert sum(fact.kind == 'work.joined' and fact.command_id == verify.id for fact in facts) == 1
+        assert service.statistics()['completed_work'] == 0
 
 
 def test_retirement_invalidates_exact_runtime_qualification_before_admission_resumes():
@@ -528,7 +606,7 @@ def test_retirement_invalidates_exact_runtime_qualification_before_admission_res
             with pytest.raises(ValueError, match='evidence.retention_protected'):
                 service.invalidate_accepted_uses((reference,))
         result.close()
-        assert service._coordinator.work.completed
+        assert service.statistics()['completed_work'] == 1
         with pytest.raises(ValueError, match='evidence.retention_protected'):
             service.invalidate_accepted_uses((reference,))
         journal.journal.register_consumer('fixture.retirement')
@@ -541,7 +619,7 @@ def test_retirement_invalidates_exact_runtime_qualification_before_admission_res
             assert reference.accepted_value_id in service._coordinator.acceptance.records
             assert service.invalidate_accepted_uses((reference,)) == 1
             assert service.invalidate_accepted_uses((reference,)) == 0
-            assert not service._coordinator.work.completed
+            assert service.statistics()['completed_work'] == 0
             with pytest.raises(ValueError, match='evidence.query_invalid'):
                 service.invalidate_accepted_uses((reference,) * 1001)
         verify = command('verify_persisted_acquisition', inputs={

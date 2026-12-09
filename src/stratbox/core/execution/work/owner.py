@@ -1,0 +1,358 @@
+"""Own each physical invocation from reservation to its last consumer."""
+from __future__ import annotations
+
+from time import monotonic
+from types import MappingProxyType
+from uuid import uuid4
+
+from stratbox.core.execution.state.transitions import StateProtocolError, require
+from stratbox.core.execution.work.basis import build_key, python_activation
+from stratbox.core.execution.work.generations import WorkObservation, _CacheEntry, _Generation
+from stratbox.core.execution.work.reuse import is_reuse_eligible
+from stratbox.core.runtime.capabilities import ProviderSelectionPort
+
+
+class WorkOwner:
+    """Coordinate physical resources under the service's execution condition.
+
+    The coordinator calls under that condition. Worker checkpoints acquire it
+    here, and authority reads update their records under the same condition.
+    """
+
+    def __init__(self, *, values, staging, scheduler, condition, runtime: ProviderSelectionPort,
+                 max_retained_bytes):
+        self._values = values
+        self._staging = staging
+        self._scheduler = scheduler
+        self._condition = condition
+        self._runtime = runtime
+        self._retained_limit = max_retained_bytes
+        self._generations = {}
+        self._inflight = {}
+        self._completed = {}
+        self._cache_uses = {}
+        self._cache_bytes = 0
+        self._python_activation = python_activation()
+
+    def _activation_matches(self):
+        if self._python_activation is not None and python_activation() != self._python_activation:
+            self._python_activation = None
+            self._inflight.clear()
+            self.evict_cache()
+        return self._python_activation is not None
+
+    def allows_reuse(self, command):
+        return is_reuse_eligible(command) and self._activation_matches()
+
+    @staticmethod
+    def resolve_implementation(method):
+        try:
+            return method.resolve()
+        except Exception:
+            # The ordinary worker owns import and resolution diagnostics.
+            return None
+
+    def key(self, run, task, inputs, accepted_snapshot, *, parameters, implementation, http_provider=None):
+        command = task.spec.command
+        if implementation is None or not self.allows_reuse(command):
+            return None
+        return build_key(self._values, self._runtime, self._python_activation,
+            run, command, inputs, accepted_snapshot, parameters=parameters,
+            implementation=implementation, http_provider=http_provider)
+
+    def reserve_start(self, key, *, completed_eligible):
+        generation_id = uuid4().hex
+        self._generations[generation_id] = _Generation(generation_id, key, completed_eligible)
+        return generation_id
+
+    def reserve_working(self, generation_id, amount):
+        generation = self._generation(generation_id)
+        require(generation.state == 'reserved' and generation.future is None,
+                'Physical work has already been dispatched')
+        self._values.reserve_working(generation_id, amount)
+
+    def _generation(self, generation_id):
+        generation = self._generations.get(generation_id)
+        if generation is None:
+            raise StateProtocolError('Physical work generation is missing')
+        return generation
+
+    def _unindex(self, generation):
+        if self._inflight.get(generation.work_key) == generation.generation_id:
+            del self._inflight[generation.work_key]
+
+    def _release_generation(self, generation):
+        self._generations.pop(generation.generation_id)
+        owner = 'producer:' + generation.generation_id
+        try:
+            self._staging.release(owner)
+        finally:
+            self._values.release(owner)
+
+    def abort_start(self, generation_id):
+        generation = self._generations.get(generation_id)
+        if generation is None:
+            return
+        if generation.future is None:
+            self._values.release_working(generation_id)
+            self._release_generation(generation)
+        else:
+            generation.handoff_confirmed = False
+            self._stop_demand(generation)
+
+    def dispatch(self, generation_id, phase, claims, invoke, *, wake):
+        generation = self._generation(generation_id)
+        require(generation.state == 'reserved' and generation.future is None,
+                'Physical work has already been dispatched')
+        generation.claims = self._scheduler.acquire(claims)
+        try:
+            future = self._scheduler.submit(phase, generation.claims, self._invoke, generation, invoke)
+        except BaseException:
+            try:
+                self._scheduler.release(generation.claims)
+            finally:
+                self.abort_start(generation_id)
+            raise
+        # The worker waits on the condition until the logical handoff is in
+        # place. Once submitted, the Future remains ours even if handoff fails.
+        generation.future = future
+        try:
+            future.add_done_callback(lambda _: wake())
+        except BaseException as error:
+            self.abort_start(generation_id)
+            raise StateProtocolError('Physical work completion callback was not installed') from error
+        return future, MappingProxyType(generation.claims)
+
+    def _invoke(self, generation, invoke):
+        try:
+            with self._condition:
+                require(generation.handoff_confirmed, 'Physical work handoff was not confirmed')
+            try:
+                return invoke()
+            finally:
+                with self._condition:
+                    # An unchecked deadline can expire during a method
+                    # that finishes without another checkpoint.
+                    self._refresh_demand(generation, monotonic())
+        finally:
+            self._values.release_working(generation.generation_id)
+
+    def confirm_handoff(self, generation_id, consumer, run):
+        generation = self._generation(generation_id)
+        require(generation.state == 'reserved' and generation.future is not None
+                and not generation.future.done(), 'Physical work has no pending handoff')
+        generation.producer = consumer
+        generation.consumers.add(consumer)
+        generation.demands[consumer] = run
+        generation.state = 'running'
+        generation.handoff_confirmed = True
+        key = generation.work_key
+        if key is not None and self._activation_matches():
+            self._inflight[key] = generation_id
+
+    def join_target(self, key):
+        if key is None or not self._activation_matches():
+            return None
+        generation_id = self._inflight.get(key)
+        if generation_id is None:
+            return None
+        generation = self._generation(generation_id)
+        if generation.future.done():
+            self._unindex(generation)
+        elif self._refresh_demand(generation, monotonic()):
+            return generation_id, generation.future
+        return None
+
+    def attach(self, generation_id, future, consumer, run):
+        generation = self._generation(generation_id)
+        # A Future may finish immediately after RunState accepted the join.
+        require(generation.future is future and generation.state == 'running'
+                and self._inflight.get(generation.work_key) == generation_id
+                and consumer not in generation.consumers,
+                'Physical work join lost its generation')
+        generation.consumers.add(consumer)
+        generation.demands[consumer] = run
+
+    def _stop_demand(self, generation):
+        generation.demands.clear()
+        generation.demand_interrupted = True
+        if generation.state in {'reserved', 'running'}:
+            generation.state = 'cancelling'
+        self._unindex(generation)
+
+    def _refresh_demand(self, generation, now):
+        for consumer, run in tuple(generation.demands.items()):
+            if (not run.requests_execution(consumer[1])
+                    or run.deadline is not None and now >= run.deadline):
+                del generation.demands[consumer]
+        if (not generation.demands and generation.state == 'running'
+                and not generation.future.done()):
+            self._stop_demand(generation)
+        return generation.demands
+
+    def refresh_demand_for_run(self, run_id):
+        now = monotonic()
+        for generation in self._generations.values():
+            if generation.state == 'running' and not generation.future.done() and any(
+                    consumer[0] == run_id for consumer in generation.demands):
+                self._refresh_demand(generation, now)
+
+    def producer_needed(self, generation_id):
+        with self._condition:
+            generation = self._generations.get(generation_id)
+            return bool(generation and self._refresh_demand(generation, monotonic()))
+
+    def remaining_seconds(self, generation_id):
+        with self._condition:
+            generation = self._generations.get(generation_id)
+            if generation is None:
+                return 0.0
+            now = monotonic()
+            return max((float('inf') if run.deadline is None else max(0.0, run.deadline - now)
+                for run in self._refresh_demand(generation, now).values()), default=0.0)
+
+    def begin_authority_read(self, generation_id):
+        generation = self._generation(generation_id)
+        generation.persistent_authority_read = True
+        self._unindex(generation)
+
+    def record_authority_query(self, generation_id, key, query):
+        self._generation(generation_id).authority_queries[key] = query
+
+    def protected_accepted_uses(self):
+        return {query.accepted_use for generation in self._generations.values()
+            for query in generation.authority_queries.values()}
+
+    def observe_completion(self, generation_id, future):
+        generation = self._generation(generation_id)
+        require(generation.future is future and future is not None and future.done(),
+                'Physical work completed with an unexpected Future')
+        if generation.observation is None:
+            completion = error = None
+            try:
+                completion = future.result()
+            except BaseException as failure:
+                error = failure
+            generation.observation = WorkObservation(completion, error,
+                MappingProxyType(dict(generation.authority_queries)), generation.persistent_authority_read)
+            generation.state = 'settling'
+            generation.demands.clear()
+            self._unindex(generation)
+            self._scheduler.release(generation.claims)
+            # Covers a Future that was cancelled before it entered the worker.
+            self._values.release_working(generation_id)
+        return generation.observation
+
+    def acquire_cached(self, key, consumer):
+        existing = self._cache_uses.get(consumer)
+        if existing is not None:
+            require(existing.work_key == key, 'Consumer already holds a different physical result')
+            return existing.completion
+        if key is None or not self._activation_matches():
+            return None
+        entry = self._completed.get(key)
+        if entry is None:
+            return None
+        self._cache_uses[consumer] = entry
+        entry.uses += 1
+        return entry.completion
+
+    def maybe_cache(self, generation_id, consumer, candidate_ok, retained_result_bytes):
+        generation = self._generations.get(generation_id)
+        if (not candidate_ok or generation is None or generation.producer != consumer
+                or consumer not in generation.consumers or not generation.completed_eligible
+                or not generation.handoff_confirmed or generation.demand_interrupted
+                or generation.persistent_authority_read or generation.observation is None
+                or generation.observation.completion is None):
+            return
+        key = generation.work_key
+        if key is None or not self._activation_matches() or key in self._completed:
+            return
+        completion = generation.observation.completion
+        values = (completion.outputs, completion.consumed_basis, completion.qualifications)
+        if self._values.references(values):
+            return
+        size = self._values.size(values)
+        if self._cache_bytes + retained_result_bytes + size > self._retained_limit:
+            return
+        owner = 'cache:' + generation_id
+        try:
+            self._values.pin_graph(values, owner)
+            self._completed[key] = _CacheEntry(key, completion, size, owner)
+        except BaseException:
+            self._values.release(owner)
+            raise
+        self._cache_bytes += size
+
+    def detach(self, generation_id, consumer):
+        if generation_id is None:
+            entry = self._cache_uses.pop(consumer, None)
+            if entry is not None:
+                entry.uses -= 1
+                if not entry.indexed and not entry.uses:
+                    self._values.release(entry.owner)
+            return
+        generation = self._generations.get(generation_id)
+        if generation is None:
+            return
+        generation.consumers.discard(consumer)
+        generation.demands.pop(consumer, None)
+        if generation.future is not None and generation.future.done():
+            if not generation.consumers:
+                self.observe_completion(generation_id, generation.future)
+                self._release_generation(generation)
+        elif not generation.demands and generation.state == 'running':
+            self._stop_demand(generation)
+
+    def evict_cache(self):
+        for key in tuple(self._completed):
+            entry = self._completed.pop(key)
+            entry.indexed = False
+            self._cache_bytes -= entry.size
+            if not entry.uses:
+                self._values.release(entry.owner)
+
+    def evict_for_results(self, required, retained):
+        if required + retained + self._cache_bytes > self._retained_limit:
+            self.evict_cache()
+
+    def cache_statistics(self):
+        return {'completed_work': len(self._completed), 'cache_bytes': self._cache_bytes}
+
+    def active_count(self):
+        return sum(generation.future is not None and not generation.future.done()
+            for generation in self._generations.values())
+
+    def has_submission(self, generation_id):
+        generation = self._generations.get(generation_id)
+        return generation is not None and generation.future is not None
+
+    def has_submissions(self):
+        return any(generation.future is not None and generation.observation is None
+            for generation in self._generations.values())
+
+    def reap_unattached(self):
+        reaped = False
+        for generation in tuple(self._generations.values()):
+            if (not generation.consumers and generation.future is not None
+                    and generation.future.done()):
+                self.observe_completion(generation.generation_id, generation.future)
+                self._release_generation(generation)
+                reaped = True
+        return reaped
+
+    def drain(self):
+        """Close joins and observe every dispatched Future without waiting."""
+        pending = []
+        for generation in tuple(self._generations.values()):
+            future = generation.future
+            if future is None:
+                self.abort_start(generation.generation_id)
+            elif future.done():
+                self.observe_completion(generation.generation_id, future)
+                if not generation.consumers:
+                    self._release_generation(generation)
+            else:
+                self._unindex(generation)
+                pending.append(future)
+        return tuple(pending)

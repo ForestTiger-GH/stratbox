@@ -12,9 +12,16 @@ condition. `TaskState` owns the current operation reference and outcome.
 coherent run total and one requested page of progress groups. See
 [execution progress](../../../../docs/current-how/action-session.md#4-execution-progress)
 for the read contract and notebook example.
-[Admission](admission/), [graph](graph/), [values](values/),
-[runner](runner/) and [acceptance](acceptance/) own their respective decisions
-and resources.
+
+| Owner | Responsibility |
+| --- | --- |
+| [Admission](admission/) | Binding and completion capacity for each logical command. |
+| [Physical Work](work/) | Generation handoff, consumers, active demand, physical completion and completed-work caching. |
+| [Scheduling](scheduling.py) | Bounded worker pool, resource claims and wait order. |
+| [Graph](graph/) | Structural execution and release of unreachable logical outputs. |
+| [Values](values/) | Sealed descriptors and roots for live values and working memory. |
+| [Runner](runner/) | Single bound invocation and its sealed completion. |
+| [Acceptance](acceptance/) | Candidate preparation and publication for each logical consumer. |
 
 `ExecutionSettings` supplies capacity and budget limits. `RunHandle` supports
 waiting, status and cancellation; `RunResult` exposes accepted outputs,
@@ -29,6 +36,16 @@ result. The canonical owner upgrades that lease to the actual output envelope
 before commitment. Terminal publication, abort and cancellation release unused
 capacity. Concurrent runs therefore share real owner reservations, including
 the separate commitments of shared physical work.
+
+A dispatched generation records its worker future before the logical
+handoff. The worker enters the method only after the coordinator confirms
+that handoff. Its claims remain assigned until physical completion is observed.
+Each live consumer contributes demand and holds the physical completion until
+its own settlement. Losing the final demand closes the generation to joins
+and excludes an abandoned result from the cache. A cache hit independently
+holds its completion through logical acceptance, including after index eviction.
+`ExecutionService.statistics()` reports dispatched unfinished work, indexed
+completions and cache bytes, and bytes retained by open logical results.
 
 After physical completion, a command enters `awaiting_acceptance` until a
 worker starts preparing its candidate in `accepting`. The coordinator reserves

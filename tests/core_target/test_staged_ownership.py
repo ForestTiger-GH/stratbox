@@ -114,7 +114,7 @@ def test_no_completed_cache_leases_and_nested_codec_rejection():
     with ExecutionService() as service:
         first = service.run(build("create", reuse=True))
         reference = first.output()
-        assert not service._coordinator.work.completed
+        assert service.statistics()['completed_work'] == 0
         with pytest.raises(TypeError):
             reference.metadata["nested"]["items"][0] = 9
         tree = canonical_tree({"nested": (reference,)})

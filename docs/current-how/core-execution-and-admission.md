@@ -19,8 +19,9 @@ the following owners.
 | Coordinator | Decision order, shared condition, admission barrier, settlement and drain. |
 | Execution State | Validated run and task transitions, current task operations, registered tasks and scopes, cancellation and coherent status snapshots. |
 | Scheduling | Worker/resource claims, capacity and fair waiting tickets. |
-| Graph | Dependency and readiness decisions, bounded map/repeat/dispatch slices, collection and structural outcomes. |
-| Values | Sealed descriptors, physical generations, sharing and value leases. |
+| Physical Work | Generation reservation and handoff, consumer demand, completion observation and cache retention. |
+| Graph | Dependency and readiness decisions, bounded map/repeat/dispatch slices, collection, structural outcomes and output reachability. |
+| Values | Sealed descriptors, live value roots and private working reservations. |
 | Runner | One bound method invocation with scoped context ports. |
 | Acceptance | Candidate validation, atomic output groups, confirmed logical use records and scope obligations. |
 | Effects | Exact external intent, active claims, receipts and reconciliation. |
@@ -55,9 +56,9 @@ remain inspectable.
 
 `TaskState` records the lifecycle of one logical task, including the identity
 of its current operation. `TaskRuntime` holds working inputs, expansion data
-and resource references. A shared physical generation owns its own worker
-reference, so each logical consumer can settle and release its reference
-independently.
+and resource references. A physical generation owns its worker future and
+claims. Each logical consumer holds the completion through its own settlement.
+Logical input preparation and acceptance jobs have their own worker claims.
 
 Scheduling rotates admitted runs when choosing new physical producers. An
 already queued oldest conflicting resource claim retains its reservation,
@@ -250,12 +251,24 @@ same access scope, transport request and placement. Fresh fetches and staged
 or retained acquisitions execute independently. Each consumer verifies its
 own authority, budgets, output obligations and evidence cut before acceptance.
 
+The completed-work cache admits a successful eligible physical completion
+when its producer has a successful prepared candidate and capacity remains.
+Canonical authority reads, staged values and a generation abandoned before
+completion exclude the completion from caching. A cache hit retains the
+original value root through logical settlement. Eviction removes the index
+entry immediately and releases its root once the last issued hit settles.
+
 Private working inputs reserve managed capacity before dispatch and release it
-after the physical method settles. Result, cache, input and provisional producer
-owners release independently. A result's closure cannot release a resource still
-pinned by another admitted use. These managed bounds do not constrain arbitrary
-backend allocations or promise a hard process RSS ceiling. Unsupported native
-mutable containers and mutable dataframe axis labels fail explicitly.
+when the invocation exits. Result, cache, input and producer roots release at
+their own lifetime boundaries. `ExecutionService.statistics()` counts dispatched
+unfinished invocations in `active_physical_work`, indexed completions and bytes
+in `completed_work` and `cache_bytes`, and open logical result bytes in
+`retained_bytes`. In `ExecutionService.value_statistics()`, `resident_bytes`
+includes still-live roots of evicted entries, and `working_bytes` covers
+private working reservations. Managed bounds cover library-owned memory and
+supported containers. Arbitrary backend allocations can increase process
+RSS, and unsupported native mutable containers and mutable dataframe axis
+labels fail explicitly.
 
 The reproducible extraction and concurrent-command probe is
 `scripts/probe_owned_values.py`. Its measured scope and release qualification are
@@ -310,15 +323,17 @@ it preserves the handle and does not establish cancellation or failure. A Python
 worker executing a backend which ignores checkpoints cannot be forcibly killed.
 Its actual work continues to own resources until it returns.
 
-Each physical generation has its own active demand set. Completed results retain
-values but contribute no deadline or cancellation demand. A generation becomes
-permanently unavailable for joining after its final demand detaches; a later
-request may start a new generation while the previous worker is still settling.
-Claims and provisional resources stay with the actual outstanding worker.
-Provider timeouts use the remaining active demand for that exact generation.
+Each physical generation tracks active demand separately from consumers holding
+its result. It closes to later joins when its final demand ends. A later request
+may start a new generation while the previous worker is still settling. Claims
+stay assigned until physical completion is observed, and the producer root
+remains live through the last consumer's settlement. Provider timeouts use
+the longest remaining active demand for that generation.
 A cancellation during the `work.started` append can prevent a new worker
 handoff. If that start fact was confirmed, its matching finish records the
 cancellation with the same physical work identity.
+If dispatch succeeds and the logical handoff fails, the generation retains the
+submitted future through drain and the worker exits before entering the method.
 
 `admission_pause(timeout=...)` temporarily rejects new submissions and drains
 already admitted work to a stable local cut. It preserves open results and

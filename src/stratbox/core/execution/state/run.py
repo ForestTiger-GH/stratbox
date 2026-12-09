@@ -529,12 +529,14 @@ class RunState:
         self._changed()
         return True
 
-    def start_work(self, task_id, token, future):
+    def start_work(self, task_id, token, future, *, worker_claims):
+        """Record the logical side of an already dispatched physical handoff."""
         if not self.work_start_current(task_id, token):
             return False
         task = self._task(task_id)
         require(self.requests_execution(task_id) and isinstance(future, Future) and task.capacity_reserved
-                and task.claims.get('worker', 0) > 0, 'Physical start has no eligible worker handoff')
+                and not task.claims and worker_claims.get('worker', 0) > 0,
+                'Physical start has no eligible worker handoff')
         self._attach_physical_work(task, 'producer', token.physical_id, token.generation_id, token.work_key,
                                    future, TaskStage.RUNNING.value)
         task._work_start = None
@@ -544,13 +546,13 @@ class RunState:
         return True
 
     def _attach_physical_work(self, task, mode, physical_id, generation_id, work_key, future, stage):
+        self._set_task_stage(task, stage)
         task._future = future
         task._execution_mode = mode
         task._physical_id = physical_id
         task._generation_id = generation_id
         task._work_key = work_key
         task._wait_ticket = None
-        self._set_task_stage(task, stage)
 
     def join_work(self, task_id, physical_id, generation_id, work_key, future):
         task = self._pending_command(task_id, requires_capacity=True)

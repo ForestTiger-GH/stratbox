@@ -90,9 +90,9 @@ def test_direct_dependencies_and_result_lifetime():
     with ExecutionService() as service:
         result = service.run(plan([first, second]), timeout=3)
         assert result.outcome == "succeeded" and result.output() == 3
-        assert service._coordinator.work.retained_bytes > 0
+        assert service.statistics()['retained_bytes'] > 0
         result.close()
-        assert service._coordinator.work.retained_bytes == 0
+        assert service.statistics()['retained_bytes'] == 0
         with pytest.raises(ExecutionFailure, match="result_closed"): result.output()
 
 

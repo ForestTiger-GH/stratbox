@@ -8,7 +8,7 @@ from time import monotonic, sleep
 import pytest
 
 from stratbox.actions.model import AccessRequirement
-from stratbox.core.execution.values.work_basis import invocation_shape
+from stratbox.core.execution.work.basis import invocation_shape
 from stratbox.core.formats import decoding
 from stratbox.core.materials.references import provider_scope
 from stratbox.core.storage.filestore import LocalFileStore

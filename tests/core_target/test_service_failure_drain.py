@@ -16,6 +16,7 @@ from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.contracts import ExecutionSettings
+from stratbox.core.execution.state.run import RunState
 from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.evidence.sqlite import SQLiteStateEvidence
 
@@ -324,6 +325,86 @@ def test_failure_before_dispatch_is_structured_and_admission_stays_closed():
         with pytest.raises(ExecutionFailure, match="service_failed"):
             service.submit(one("after-failure"))
     finally:
+        stop(service)
+
+
+@pytest.mark.parametrize("failure_point", ["submit", "handoff_refused", "handoff_interrupted"])
+def test_failed_physical_dispatch_closes_the_confirmed_attempt(monkeypatch, failure_point):
+    worker_entered, release_worker = Event(), Event()
+    service = ExecutionService(settings=ExecutionSettings(max_workers=1))
+    staging_directory = service.staging.directory
+    scheduler = service._coordinator.scheduler
+    submit = scheduler.submit
+    submitted = []
+
+    def fail_or_delay_submit(phase, claims, operation, *args):
+        if phase in {"input_preparation", "acceptance"}:
+            return submit(phase, claims, operation, *args)
+        if failure_point == "submit":
+            raise RuntimeError("Injected physical submit failure")
+
+        def delayed_worker(*worker_args):
+            worker_entered.set()
+            assert release_worker.wait(5)
+            return operation(*worker_args)
+
+        future = submit(phase, claims, delayed_worker, *args)
+        submitted.append(future)
+        return future
+
+    monkeypatch.setattr(scheduler, "submit", fail_or_delay_submit)
+    if failure_point == "handoff_refused":
+        monkeypatch.setattr(RunState, "start_work", lambda *args, **kwargs: False)
+    elif failure_point == "handoff_interrupted":
+        start_work = RunState.start_work
+
+        def interrupted_start(run, *args, **kwargs):
+            assert start_work(run, *args, **kwargs)
+            raise RuntimeError("Injected interruption after logical start")
+
+        monkeypatch.setattr(RunState, "start_work", interrupted_start)
+    try:
+        handle = service.submit(one())
+        if failure_point != "submit":
+            assert worker_entered.wait(2)
+            eventually(lambda: service.state == "failed")
+            assert service.statistics()["active_physical_work"] == 1
+            assert service.statistics()["resource_claims"]["worker"] == 1
+            assert service.value_statistics()["working_bytes"] > 0
+            assert staging_directory.exists()
+            assert not handle.done() and not service.wait_closed(.02)
+            release_worker.set()
+
+        with handle.result(2) as result:
+            assert result.outcome == "failed" and not result.outputs
+            assert not PROBE.calls
+            facts = service.journal.read(run_id=handle.run_id)
+            started, = (fact for fact in facts if fact.kind == "work.started")
+            finished, = (fact for fact in facts if fact.kind == "work.finished")
+            assert (finished.physical_work_id, finished.attempt_id) == (
+                started.physical_work_id, started.attempt_id)
+            expected = "blocked" if failure_point == "handoff_refused" else "failed"
+            assert finished.data["outcome"] == expected
+            assert finished.data["physical_outcome"] is None
+            assert not any(fact.kind == "acceptance.committed" for fact in facts)
+
+        if failure_point == "submit":
+            assert service.state == "running"
+            monkeypatch.setattr(scheduler, "submit", submit)
+            with service.run(one("after-submit-refusal"), timeout=2) as result:
+                assert result.outcome == "succeeded", result.diagnostics
+        else:
+            assert service.wait_closed(2) and service.state == "failed"
+            future, = submitted
+            assert future.done()
+            assert not staging_directory.exists()
+        statistics = service.statistics()
+        assert statistics["active_physical_work"] == 0
+        assert not any(statistics["resource_claims"].values())
+        values = service.value_statistics()
+        assert values["working_bytes"] == values["resident_bytes"] == 0
+    finally:
+        release_worker.set()
         stop(service)
 
 

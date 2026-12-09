@@ -136,6 +136,35 @@ def publish(run, task, generation, future):
     }
 
 
+def test_physical_work_imports_follow_the_owner_boundary(tmp_path):
+    report = fixture(tmp_path, {
+        'core/execution/coordinator/engine.py': 'from ..work.owner import WorkOwner\n',
+        'core/execution/work/owner.py': '''
+from ..coordinator.engine import Coordinator
+from ..acceptance.engine import Acceptance
+from ..scheduling import Scheduling
+from ..values.owned import OwnedValues
+from ...runtime.activation import RuntimeActivation
+from ...runtime.capabilities import ProviderSelectionPort
+''',
+        'core/execution/values/owned.py': 'from ..work.basis import WorkBasis\n',
+        'core/execution/values/work_basis.py': '',
+    })
+    violations = {(row.get('target'), row['reason']) for row in report['violations']}
+    assert {target for target, reason in violations if reason == 'physical work imports logical execution orchestration'} == {
+        'stratbox.core.execution.coordinator.engine', 'stratbox.core.execution.acceptance.engine',
+    }
+    assert ('stratbox.core.runtime.activation', 'physical work imports a runtime implementation') in violations
+    assert ('stratbox.core.execution.work.basis', 'execution values import physical work') in violations
+    assert ('stratbox.core.execution.values.work_basis', 'retired module still present') in {
+        (row['path'], row['reason']) for row in report['violations']
+    }
+    assert not {target for target, _ in violations} & {
+        'stratbox.core.execution.work.owner', 'stratbox.core.execution.scheduling',
+        'stratbox.core.execution.values.owned', 'stratbox.core.runtime.capabilities',
+    }
+
+
 def test_slot_and_lazy_module_string_cannot_reintroduce_retired_state(tmp_path):
     report = fixture(tmp_path, {
         'core/execution/context.py': "class CommandContext:\n    __slots__ = ('service',)\n",

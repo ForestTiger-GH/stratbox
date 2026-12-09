@@ -87,6 +87,13 @@ class Scheduling:
         return self.next_ticket
 
 
+    def acquire(self, claims):
+        owned = dict(claims)
+        for resource, amount in owned.items():
+            self.used[resource] = self.used.get(resource, 0) + amount
+        return owned
+
+
     def release(self, claims):
         for resource, amount in claims.items():
             self.used[resource] -= amount
