@@ -9,6 +9,9 @@ that plan, while `invoke()` combines those steps.
 Read `handle.progress()` for logical command progress, use `format_progress()`
 for a text snapshot, or call `stratbox.sdk.notebook.display_progress()` for a
 [live notebook view](../../../docs/current-how/action-session.md#41-live-display-in-colab-or-jupyter).
+Use `handle.work_accounting()` for physical work counts and grouped phase
+timing and `result.work_accounting` for the final summary. See
+[physical work accounting](../../../docs/current-how/action-session.md#42-physical-work-accounting).
 Use a context manager for the box and close results when their library-owned
 outputs are no longer needed. Supply provider implementations, execution
 settings and, for explicit composition, a canonical store with `store=`. The

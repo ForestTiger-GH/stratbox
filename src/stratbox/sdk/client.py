@@ -6,6 +6,7 @@ from stratbox.shared.errors.context import reference_context
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from threading import RLock
+from time import monotonic_ns
 from weakref import WeakValueDictionary, ref
 
 
@@ -406,9 +407,9 @@ class StrategyBox:
 
     def invoke(self, action, *, inputs=None, parameters=None, target=None, outputs=None,
                constraints=None, anchor=None, timeout=None, snapshot=None):
-        plan = self.prepare(action, inputs=inputs, parameters=parameters, target=target, outputs=outputs,
-                            constraints=constraints, anchor=anchor, snapshot=snapshot)
-        return self.run(plan, timeout=timeout)
+        return self._submit_action(action, inputs=inputs, parameters=parameters, target=target,
+            outputs=outputs, constraints=constraints, anchor=anchor, timeout=timeout,
+            snapshot=snapshot).result()
 
     def preflight(self, action, *, inputs=None, parameters=None, target=None, outputs=None,
                   constraints=None, anchor=None, resolve_methods=True, snapshot=None,
@@ -469,9 +470,19 @@ class StrategyBox:
         return prepare_processing(self, assessment, requests, snapshot=snapshot, constraints=constraints)
 
     def run(self, plan, *, timeout=None):
+        return self._submit_prepared(plan, timeout=timeout).result()
+
+    def _submit_prepared(self, plan, *, timeout, sdk_preparation=None):
         self._check_open()
         snapshot = self._plan_snapshot(plan)
-        return self.session.run(plan, timeout=timeout, catalog_snapshot=snapshot)
+        return self.session.submit(plan, timeout=timeout, catalog_snapshot=snapshot,
+                                   _sdk_preparation=sdk_preparation)
+
+    def _submit_action(self, action, *, timeout, **arguments):
+        started_ns = monotonic_ns()
+        plan = self.prepare(action, **arguments)
+        return self._submit_prepared(plan, timeout=timeout,
+                                     sdk_preparation=(started_ns, monotonic_ns()))
 
     def submit(self, action_or_plan, *, inputs=None, parameters=None, target=None, outputs=None,
                constraints=None, anchor=None, timeout=None, snapshot=None):
@@ -479,14 +490,12 @@ class StrategyBox:
         if isinstance(action_or_plan, PreparedPlan):
             if any(value is not None for value in (inputs, parameters, target, outputs, constraints, anchor)):
                 raise StratboxValueError('sdk.prepared_plan_arguments')
-            plan = action_or_plan
-            if snapshot is not None and self._select_snapshot(snapshot).identity != plan.catalog_identity:
+            if snapshot is not None and self._select_snapshot(snapshot).identity != action_or_plan.catalog_identity:
                 raise StratboxValueError('plan.catalog_mismatch')
-        else:
-            plan = self.prepare(action_or_plan, inputs=inputs, parameters=parameters, target=target, outputs=outputs,
-                                constraints=constraints, anchor=anchor, snapshot=snapshot)
-        snapshot = self._plan_snapshot(plan)
-        return self.session.submit(plan, timeout=timeout, catalog_snapshot=snapshot)
+            return self._submit_prepared(action_or_plan, timeout=timeout)
+        return self._submit_action(action_or_plan, inputs=inputs, parameters=parameters,
+            target=target, outputs=outputs, constraints=constraints, anchor=anchor,
+            timeout=timeout, snapshot=snapshot)
 
     def advance_source_state(self, *, max_pages=10, page_limit=1000, consumer_id='source-state'):
         """Replay a bounded journal slice before requesting a fresh state view."""

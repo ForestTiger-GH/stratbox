@@ -2,6 +2,10 @@
 from stratbox.sdk.client import StrategyBox, CatalogPage
 from stratbox.sdk.evidence_models import AcceptancePage, EvidenceSummary
 from stratbox.core.execution.progress import ProgressCounts, ProgressRow, ProgressSnapshot
+from stratbox.core.execution.work_accounting import (
+    SessionWorkAccountingSnapshot, WorkAccountingCounts, WorkAccountingRow, WorkAccountingSnapshot,
+    WorkPhase, WorkPhases, WorkPhaseTotals, WorkTimingDetail,
+)
 from stratbox.shared.data.state_evidence import ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage
 from stratbox.shared.data.processing import SourceStateQuery, SourceStateReadBudget, SourceStatePage
 from stratbox.sdk.readiness import PreflightReport, ReadinessCheck
@@ -18,6 +22,8 @@ from stratbox.actions.model import (
 __all__ = (
     'AcceptancePage', 'EvidenceSummary',
     'ProgressCounts', 'ProgressRow', 'ProgressSnapshot', 'format_progress',
+    'SessionWorkAccountingSnapshot', 'WorkAccountingCounts', 'WorkAccountingRow', 'WorkAccountingSnapshot',
+    'WorkPhase', 'WorkPhases', 'WorkPhaseTotals', 'WorkTimingDetail',
     'ObjectRef', 'AcceptedUseRef', 'AuthorityQuery', 'AuthorityDecision', 'DependencyEdge', 'DependencyPage',
     'SourceStateQuery', 'SourceStateReadBudget', 'SourceStatePage', 'MaintenancePolicy',
     'format_diagnostic', 'format_result', 'StrategyBox', 'CatalogPage', 'InvocationRequest', 'ActionIntent', 'ExecutionConstraints', 'PreflightReport', 'ReadinessCheck', 'LocalProfile', 'PersistentLimits',

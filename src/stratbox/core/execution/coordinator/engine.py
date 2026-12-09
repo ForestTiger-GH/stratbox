@@ -5,7 +5,7 @@ from concurrent.futures import Future
 from dataclasses import replace
 from functools import partial
 from threading import Condition, Event, RLock, Thread, current_thread, local
-from time import monotonic
+from time import monotonic, monotonic_ns
 from typing import Mapping
 from uuid import uuid4
 from contextlib import contextmanager
@@ -22,6 +22,7 @@ from stratbox.shared.data.materials.carriers import staged_references
 from stratbox.core.execution.state.run import RunState
 from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnapshot
 from stratbox.core.execution.progress import ProgressSnapshot, project_progress, validate_progress_query
+from stratbox.core.execution.work_accounting import validate_work_accounting_query
 from stratbox.core.execution.state.transitions import StateProtocolError, is_active, is_terminal, is_usable_completion
 from stratbox.core.execution.runner.invocation import prepare_parameters
 from stratbox.core.execution.runner.methods import BoundMethod, MethodBinding, bind_for_reuse
@@ -36,11 +37,12 @@ from stratbox.core.execution.coordinator.synchronization import synchronized, ou
 
 class Coordinator:
     def __init__(self, *, settings, journal, evidence, values, staging, scheduler,
-                 build_identity, error_catalog, catalog_identity, cleanup):
+                 build_identity, error_catalog, catalog_identity, cleanup, clock_ns=monotonic_ns):
         self.settings = settings
         self.journal, self.evidence = journal, evidence
         self.error_catalog, self.catalog_identity = error_catalog, catalog_identity
         self.build_identity = build_identity
+        self.clock_ns = clock_ns
         self._condition = Condition(RLock())
         self._state, self._failure = 'running', None
         self._closed_event, self._worker_local = Event(), local()
@@ -137,20 +139,37 @@ class Coordinator:
             return None
         context, reservation_id = self._fact_context(run, task, data,
             scope_id=scope_id, reservation_id=reservation_id)
-        with outside(self._condition):
-            try:
-                fact = self.acceptance_commit(commit_id=commit_id, records=records, kind=kind,
-                    run_id=context.run_id, scope_id=context.scope_id, command_id=context.command_id,
-                    physical_work_id=context.physical_work_id, attempt_id=context.attempt_id,
-                    data=fact_data(context, data), reservation_id=reservation_id)
-            except Exception as error:
-                self.facts.record_publication_failure()
-                failure = error
-            else:
+        payload = fact_data(context, data)
+        token = run.begin_timing('commitment', None, self.clock_ns(),
+            descriptor=task.descriptor if task is not None else None,
+            scope_id=scope_id, action_stage=data.get('action_stage'))
+        status = 'failed'
+        failure = None
+        try:
+            with outside(self._condition):
+                started = self.clock_ns()
+                try:
+                    fact = self.acceptance_commit(commit_id=commit_id, records=records, kind=kind,
+                        run_id=context.run_id, scope_id=context.scope_id, command_id=context.command_id,
+                        physical_work_id=context.physical_work_id, attempt_id=context.attempt_id,
+                        data=payload, reservation_id=reservation_id)
+                finally:
+                    ended = self.clock_ns()
+        except Exception as error:
+            failure = error
+            if getattr(error, 'outcome', None) == 'unknown':
+                status = 'unknown'
+        else:
+            status = 'confirmed'
+        finally:
+            run.close_timing(token, ended, started_ns=started, kind=status)
+        if status == 'confirmed':
+            with outside(self._condition):
                 self.facts.observe_committed(fact, error_catalog=context.catalog)
-                return fact
+            return fact
+        self.facts.record_publication_failure()
         self._fact_failure(run, kind, task, failure, reservation_id=reservation_id,
-            acceptance_unknown=getattr(failure, 'outcome', None) == 'unknown')
+            acceptance_unknown=status == 'unknown')
         return None
 
     def _fact_context(self, run, task, data, *, scope_id, reservation_id,
@@ -336,7 +355,13 @@ class Coordinator:
                 self._condition.notify_all()
 
 
-    def submit(self, plan, *, timeout=None, expected_catalog=None, catalog_snapshot=None):
+    def submit(self, plan, *, timeout=None, expected_catalog=None, catalog_snapshot=None,
+               submitted_ns=None, sdk_preparation=None, service_admission_ns=0):
+        started = self.clock_ns()
+        if submitted_ns is None:
+            submitted_ns = started
+        if sdk_preparation is not None:
+            submitted_ns = sdk_preparation[0]
         from math import isfinite
         if timeout is not None and (type(timeout) not in (int,float) or not isfinite(timeout) or timeout < 0):
             raise StratboxValueError("execution.invalid_timeout")
@@ -357,14 +382,22 @@ class Coordinator:
         run = None
         accepted = False
         try:
+            preparation_started = self.clock_ns()
+            admission_ns = service_admission_ns + preparation_started - started
             footprint = inspect_plan(plan,max_nodes=self.settings.max_plan_nodes,max_bytes=self.settings.max_plan_bytes)
+            admission_started = self.clock_ns()
+            preparation_ns = admission_started - preparation_started
             with self._condition:
                 self._check_accepting()
                 self.admission.reserve(footprint.nodes,footprint.bytes)
                 reservation = footprint
             # No service lock is held while scientific literals are copied.
+            preparation_started = self.clock_ns()
+            admission_ns += preparation_started - admission_started
             owned = snapshot_plan(plan, max_bytes=self.settings.max_plan_bytes)
             actual = inspect_plan(owned,max_nodes=self.settings.max_plan_nodes,max_bytes=self.settings.max_plan_bytes)
+            admission_started = self.clock_ns()
+            preparation_ns += admission_started - preparation_started
             from stratbox.actions.plan.seal import verify_plan
             try:
                 owned = verify_plan(owned, expected_build=self.build_identity,
@@ -383,9 +416,13 @@ class Coordinator:
             self.admission.admit(AdmissionContext('plan', owned, binding,
                 claims=self.admission.claims(owned), obligations=self.admission.obligations(owned)),
                 catalog=selected_errors)
+            preparation_started = self.clock_ns()
+            admission_ns += preparation_started - admission_started
             seal_plan_inputs(self._values, owned, value_owner)
             owned_references = tuple(staged_references(owned))
             actual = inspect_plan(owned,max_nodes=self.settings.max_plan_nodes,max_bytes=self.settings.max_plan_bytes)
+            admission_started = self.clock_ns()
+            preparation_ns += admission_started - preparation_started
             with self._condition:
                 self._check_accepting()
                 if actual.nodes > footprint.nodes or actual.bytes > footprint.bytes:
@@ -398,8 +435,13 @@ class Coordinator:
                 run = RunState(value_owner.split(':', 1)[1], owned,
                     deadline=monotonic()+min(durations) if durations else None,
                     binding=binding, provider_references={item.role: item for item in binding.providers},
-                    catalog_snapshot=catalog_snapshot, error_catalog=selected_errors)
+                    catalog_snapshot=catalog_snapshot, error_catalog=selected_errors,
+                    submitted_ns=submitted_ns, clock_ns=self.clock_ns)
+                preparation_started = self.clock_ns()
+                admission_ns += preparation_started - admission_started
                 run.register_initial(owned.tasks)
+                admission_started = self.clock_ns()
+                preparation_ns += admission_started - preparation_started
                 run.runtime.diagnostics = DiagnosticBuffer(capacity=self.settings.diagnostic_capacity,
                     max_bytes=self.settings.max_diagnostic_bytes,factory=lambda value:self._diagnostic(run,value))
                 self.admission.verify_providers(run)
@@ -424,6 +466,12 @@ class Coordinator:
                 run.runtime.plan = replace_record(owned, tasks=())
                 run.runtime.admission_nodes, run.runtime.admission_bytes = reservation.nodes, reservation.bytes
                 self._runs[run.run_id] = run
+                admitted_ns = self.clock_ns()
+                if sdk_preparation is not None:
+                    run.record_timing('preparation', 'sdk_compile', sdk_preparation[1] - sdk_preparation[0])
+                run.record_timing('preparation', 'plan', preparation_ns)
+                run.record_timing('admission', 'plan', admission_ns + admitted_ns - admission_started)
+                run.await_run_slot(admitted_ns)
                 if self._state == 'failed':
                     cause = self._record_failure(run, ExecutionFailure(self._failure),
                         stage='coordinator', emergency=True, emit=False)
@@ -478,6 +526,16 @@ class Coordinator:
         with self._condition:
             captured = self._runs[run_id].capture_progress(group_by, key, offset, limit)
         return project_progress(captured)
+
+    def work_accounting(self, run_id, *, group_by=None, key=None, offset=0, limit=100):
+        validate_work_accounting_query(group_by, key, offset, limit)
+        with self._condition:
+            captured = self._runs[run_id].capture_work_accounting(group_by, key, offset, limit)
+        return captured.project()
+
+    @synchronized
+    def physical_work_accounting(self):
+        return self.work.accounting_snapshot(state='closed' if self._stopped else 'open')
 
 
     def cancel(self, run_id, scope_id=None):
@@ -559,37 +617,56 @@ class Coordinator:
                 self.admission.release_completion(run, task)
 
 
-    def _submit_worker(self, task, phase, claims, operation, *args):
+    def _submit_worker(self, run, task, phase, claims, operation, *args):
         owned_claims = self.scheduler.acquire(claims)
         task.runtime.claims = owned_claims
+        submitted = self.clock_ns()
         try:
-            future = self.scheduler.submit(phase, owned_claims, self._after_handoff, operation, args)
+            future = self.scheduler.submit(phase, owned_claims, self._after_handoff,
+                run, task, phase, operation, args)
         except BaseException:
             self._release_claims(task)
             raise
+        run.wait_for(task, 'worker_handoff', submitted)
         future.add_done_callback(lambda _future: self._wake())
         return future
 
 
-    def _after_handoff(self, operation, args):
+    def _after_handoff(self, run, task, phase, operation, args):
         # The worker may start in the pool immediately. Its first read of the
         # task must follow the coordinator's installation of the handoff.
         with self._condition:
-            pass
-        return operation(*args)
+            started = self.clock_ns()
+            run.close_wait(task, started, expected='worker_handoff')
+            token = (run.begin_timing('acceptance', 'command', started, descriptor=task.descriptor)
+                     if phase == 'acceptance' else None)
+        try:
+            return operation(*args)
+        finally:
+            if token is not None:
+                ended = self.clock_ns()
+                with self._condition:
+                    run.close_timing(token, ended)
+
+
+    def _observe_physical(self, run, task, future):
+        observed_ns = self.clock_ns()
+        observed = self.work.observe_completion(task.generation_id, future)
+        run.account_physical_completion(task, future, observed.invocation_started, observed_ns)
+        return observed
 
 
     def _observe_work(self, run, task):
         runtime = task.runtime
         future = task.future
-        observed = self.work.observe_completion(task.generation_id, future)
+        observed = self._observe_physical(run, task, future)
         runtime.authority_queries.update(observed.authority_queries)
         runtime.persistent_authority_read |= observed.persistent_authority_read
         error = observed.error
         if error is not None:
             if not isinstance(error, Exception):
                 raise error
-            if not run.observe_physical_completion(task.spec.task_id, future, None):
+            if not run.observe_physical_completion(task.descriptor.task_id, future, None):
                 raise StateProtocolError('Logical task no longer owns its physical handoff')
             policy = task.spec.command.logical_output
             if task.work_key is not None and not task.physical_producer and policy.kind == 'acquisition':
@@ -599,7 +676,7 @@ class Coordinator:
             self._settled_task(run, task)
         else:
             completion = observed.completion
-            if not run.observe_physical_completion(task.spec.task_id, future, completion.outcome, completion):
+            if not run.observe_physical_completion(task.descriptor.task_id, future, completion.outcome, completion):
                 raise StateProtocolError('Logical task no longer owns its physical handoff')
 
 
@@ -610,28 +687,30 @@ class Coordinator:
         token = None
         fact = None
         effective_outcome = None
+        run.close_wait(task, expected='worker_handoff')
         self._release_claims(task)
         try:
-            candidate = task.future.result()
-            findings = self._findings(run, candidate.findings, task)
-            self._refresh_deadline(run)
-            # Diagnostic retention can release the condition. Select the final
-            # candidate only after it returns, before reserving exact members.
-            effective_outcome = ('cancelled' if (run.cancel.is_set() or task.cancelled)
-                and candidate.outcome != 'unknown' and task.physical_outcome != 'unknown'
-                else candidate.outcome)
-            if run.journal_failed:
-                effective_outcome = 'unknown' if effective_outcome == 'unknown' else 'failed'
-                run.finish_task(task_id, effective_outcome, reason='operation_failure', findings=findings)
-                return
-            selected = candidate.select(task, effective_outcome)
-            publication = self.acceptance.build_publication(run, task, selected, findings)
-            if publication is None:
-                run.finish_task(task_id, selected.outcome, reason='validated_empty', findings=findings)
-            else:
+            with run.measure('acceptance', 'command', descriptor=task.descriptor):
+                candidate = task.future.result()
+                findings = self._findings(run, candidate.findings, task)
+                self._refresh_deadline(run)
+                # Retention can release the condition before candidate selection.
+                effective_outcome = ('cancelled' if (run.cancel.is_set() or task.cancelled)
+                    and candidate.outcome != 'unknown' and task.physical_outcome != 'unknown'
+                    else candidate.outcome)
+                if run.journal_failed:
+                    effective_outcome = 'unknown' if effective_outcome == 'unknown' else 'failed'
+                    run.finish_task(task_id, effective_outcome, reason='operation_failure', findings=findings)
+                    return
+                selected = candidate.select(task, effective_outcome)
+                publication = self.acceptance.build_publication(run, task, selected, findings)
+                if publication is None:
+                    run.finish_task(task_id, selected.outcome, reason='validated_empty', findings=findings)
+                    return
                 self._pin(selected.outputs, owner)
                 token = run.reserve_commit(task_id, publication.commit_id)
-                fact = self.acceptance.publish(run, task, publication)
+            fact = self.acceptance.publish(run, task, publication)
+            with run.measure('acceptance', 'command', descriptor=task.descriptor):
                 confirmed = self.acceptance.confirmed(publication, fact)
                 if not run.commit_is_current(task_id, token):
                     raise StateProtocolError('Confirmed acceptance lost its reservation')
@@ -686,6 +765,7 @@ class Coordinator:
                     future = task.future
                     if not future.done():
                         continue
+                    run.close_wait(task, expected='worker_handoff')
                     self._release_claims(task)
                     try:
                         prepared = future.result()
@@ -699,9 +779,10 @@ class Coordinator:
                     self._observe_work(run, task)
                 if task.state == 'awaiting_acceptance':
                     if self.scheduler.used.get('worker', 0) >= self.settings.max_workers:
+                        run.wait_for(task, 'acceptance_worker', self.clock_ns())
                         continue
                     try:
-                        future = self._submit_worker(task, 'acceptance', {'worker': 1},
+                        future = self._submit_worker(run, task, 'acceptance', {'worker': 1},
                             self.acceptance.prepare, run, task, runtime.physical_completion,
                             self.acceptance.snapshot_for(run, task))
                     except Exception as error:
@@ -738,7 +819,7 @@ class Coordinator:
             children_ok = all(is_usable_completion(state) for state in child_states)
             required = [run.tasks[key] for key in scope.required_tasks if key in run.tasks]
             values, errors, pending = self.scopes.assess(run, scope)
-            waiting, findings = self.scopes.obligations(run, scope, scope.required_effects)
+            waiting, findings = self.scopes.assess_obligations(run, scope, scope.required_effects)
             accepted = {name: value for name, value in values.items() if name not in errors and name not in pending}
             published = self.scopes.publish(run, scope, tuple(accepted))
             available[scope.scope_id] = {} if published is False else accepted
@@ -823,7 +904,7 @@ class Coordinator:
         except Exception as error:
             self._record_failure(run, error, stage='retention.cleanup', emergency=True, emit=False)
         self._retained_result_bytes += amount
-        run.finish(result)
+        run.finish(result, publish_accounting=result._set_work_accounting)
         run.runtime.result_keys = frozenset()
         self._condition.notify_all()
 
@@ -950,11 +1031,13 @@ class Coordinator:
     def _start_work(self, run, task, inputs, accepted_snapshot, key, claims, binding: MethodBinding | None):
         task_id = task.spec.task_id
         command = task.spec.command
-        physical_id = self.work.reserve_start(key, completed_eligible=command.reuse.completed_eligible)
+        admission = run.begin_timing('admission', 'command', self.clock_ns(), descriptor=task.descriptor)
+        physical_id = None
         token = None
         confirmed = False
         handed_off = False
         try:
+            physical_id = self.work.reserve_start(key, completed_eligible=command.reuse.completed_eligible)
             token = run.reserve_work_start(task_id, physical_id, physical_id, key)
             try:
                 self.work.reserve_working(physical_id,
@@ -982,9 +1065,12 @@ class Coordinator:
                 self._settled_task(run, task)
                 return False
             invocation = partial(self.runner.execute, run, task, task.runtime.owned_inputs, binding)
+            submitted = self.clock_ns()
+            run.close_timing(admission, submitted)
+            admission = None
             try:
                 future, worker_claims = self.work.dispatch(physical_id, command.action_stage, claims,
-                    invocation, wake=self._wake)
+                    invocation, run=run, task=task, wake=self._wake)
             except Exception as error:
                 if self.work.has_submission(physical_id):
                     raise
@@ -994,11 +1080,14 @@ class Coordinator:
                 return False
             if not run.start_work(task_id, token, future, worker_claims=worker_claims):
                 raise StateProtocolError('Physical handoff lost its logical reservation')
-            self.work.confirm_handoff(physical_id, (run.run_id, task_id), run)
+            run.wait_for(task, 'worker_handoff', submitted)
+            self.work.confirm_handoff(physical_id, (run.run_id, task_id), run, task)
             handed_off = True
             return True
         finally:
-            if not handed_off:
+            if admission is not None:
+                run.close_timing(admission, self.clock_ns())
+            if not handed_off and physical_id is not None:
                 try:
                     self.work.abort_start(physical_id)
                 finally:
@@ -1007,6 +1096,14 @@ class Coordinator:
 
 
     def _coordinate_command(self, run, task):
+        with run.measure('admission', 'command', descriptor=task.descriptor):
+            admitted = self._admit_command(run, task)
+        if admitted is None:
+            return False
+        return self._start_work(run, task, *admitted)
+
+
+    def _admit_command(self, run, task):
         spec = task.spec
         runtime = task.runtime
         if spec.command.scientific_limitations:
@@ -1015,7 +1112,7 @@ class Coordinator:
             findings = self._findings(run, (finding,), task)
             if self._pending(run, task):
                 run.finish_task(spec.task_id, 'failed', reason='operation_failure', findings=findings)
-            return False
+            return
         try:
             inputs = runtime.owned_inputs if task.inputs_prepared else resolve(run, spec.inputs)
             if not task.inputs_prepared:
@@ -1031,47 +1128,49 @@ class Coordinator:
             finding = self._record_failure(run, error, task)
             if self._pending(run, task):
                 run.finish_task(spec.task_id, 'blocked', reason='readiness', findings=(finding,))
-            return False
+            return
         http_provider = None
         try:
             for role in spec.command.required_providers:
                 selected = self.admission.resolve_bound(run, role, task,
                     still_current=lambda: self._pending(run, task))
                 if selected is None:
-                    return False
+                    return
                 if role == 'http':
                     http_provider = selected.adapter
                 if not self._pending(run, task):
-                    return False
+                    return
         except ExecutionFailure as error:
             self._terminal_error(run, task, error)
-            return False
+            return
         from stratbox.core.execution.inputs.canonical import canonical_references
         if (not task.inputs_prepared and canonical_references(task, inputs, run)
                 or not self._values.described((inputs, runtime.bound_parameters))):
             if self.scheduler.used.get('worker', 0) < self.settings.max_workers:
                 try:
-                    future = self._submit_worker(task, 'input_preparation', {'worker': 1},
+                    future = self._submit_worker(run, task, 'input_preparation', {'worker': 1},
                         self.runner.prepare_inputs, run, task, inputs, runtime.bound_parameters)
                 except Exception as error:
                     self._terminal_error(run, task, error)
                     self._settled_task(run, task)
                 else:
                     run.begin_input_preparation(spec.task_id, future)
-            return False
+            else:
+                run.wait_for(task, 'input_worker', self.clock_ns())
+            return
 
         accepted_snapshot = self.acceptance.snapshot_for(run, task, inputs)
         try:
             self.admission.reserve_completion(run, task, accepted_snapshot, inputs=inputs)
             if not self._pending(run, task):
-                return False
+                return
             with outside(self._condition):
                 basis_cut = self.evidence.knowledge_cut()
         except Exception as error:
             self._terminal_error(run, task, error, stage='admission.completion')
-            return False
+            return
         if not self._pending(run, task):
-            return False
+            return
         # Each logical consumer owns a temporal capture, including cache
         # hits and joins that do not construct a fresh physical context.
         runtime.basis_cut = basis_cut
@@ -1086,7 +1185,7 @@ class Coordinator:
                 else:
                     binding = bind_for_reuse(spec.command.method)
             if not self._pending(run, task):
-                return False
+                return
             if isinstance(binding, BoundMethod) and binding.reuse_basis is not None:
                 key = self.work.key(run, task, inputs, accepted_snapshot, parameters=parameters,
                     method_basis=binding.reuse_basis, http_provider=http_provider)
@@ -1104,7 +1203,7 @@ class Coordinator:
                 except BaseException:
                     self.work.detach(None, consumer)
                     raise
-                return False
+                return
 
         target = self.work.join_target(key)
         if target is not None:
@@ -1112,19 +1211,22 @@ class Coordinator:
             self._pin_inputs(run, task, inputs, accepted_snapshot)
             if run.join_work(spec.task_id, generation_id, generation_id, key, future):
                 self.work.attach(generation_id, future, consumer, run)
+                run.record_count('joined_consumers', descriptor=task.descriptor)
+                run.wait_for(task, 'shared_completion', self.clock_ns())
                 self._fact(run, 'work.joined', task)
             # A raced completion leaves the input pins available for the retry.
-            return False
+            return
 
         claims = self.scheduler.claims(spec)
         waiter = self.scheduler.reservation_waiter(self._runs)
         reserved = self.scheduler.claims(waiter.spec) if waiter is not None and waiter is not task else {}
         if any(self.scheduler.used.get(resource, 0) + amount + reserved.get(resource, 0)
                 > self.scheduler.capacity(resource) for resource, amount in claims.items() if amount):
+            run.wait_for(task, 'claims', self.clock_ns())
             if task.wait_ticket is None:
                 run.set_wait_ticket(spec.task_id, self.scheduler.issue_ticket())
-            return False
-        return self._start_work(run, task, inputs, accepted_snapshot, key, claims, binding)
+            return
+        return inputs, accepted_snapshot, key, claims, binding
 
 
     def _coordinate(self):
@@ -1168,11 +1270,17 @@ class Coordinator:
                             structural_report = task.descriptor.kind in {'map', 'collect'}
                             if not self._pending(run, task, allow_cancelled=structural_report):
                                 continue
+                            probed = self.clock_ns()
                             readiness = self.graph.ready(run, task)
                             if not self._pending(run, task, allow_cancelled=structural_report):
                                 continue
                             if readiness.status == 'waiting':
+                                if task.descriptor.kind == 'command':
+                                    run.wait_for(task, readiness.wait_reason, probed)
                                 continue
+                            current_wait = task.runtime.work_wait
+                            if current_wait is not None and current_wait[0] in {'dependencies', 'scope_obligations'}:
+                                run.close_wait(task, probed)
                             if readiness.status != 'ready':
                                 run.finish_task(task.spec.task_id, readiness.status, reason='readiness',
                                     findings=readiness.findings)
@@ -1277,7 +1385,7 @@ class Coordinator:
                         if future is not None:
                             try:
                                 if task.state in {'running', 'waiting_shared'}:
-                                    observed = self.work.observe_completion(task.generation_id, future)
+                                    observed = self._observe_physical(run, task, future)
                                     if observed.error is not None:
                                         raise observed.error
                                     completed = observed.completion
@@ -1329,7 +1437,8 @@ class Coordinator:
             self.admission.release_plan(run)
         except Exception as error:
             self._record_failure(run, error, stage='drain', emergency=True, emit=False)
-        run.finish(self._make_result(run, 'unknown' if uncertain else 'failed', {}, 0, effects, unresolved))
+        result = self._make_result(run, 'unknown' if uncertain else 'failed', {}, 0, effects, unresolved)
+        run.finish(result, publish_accounting=result._set_work_accounting)
         self._condition.notify_all()
 
 
@@ -1432,6 +1541,7 @@ class Coordinator:
             snapshot=lambda: self._run_snapshot(run),
             workload_snapshot=lambda: self._run_workload_snapshot(run),
             progress=partial(self._run_progress, run),
+            work_accounting=partial(self._run_work_accounting, run),
         )
 
     @synchronized
@@ -1458,6 +1568,12 @@ class Coordinator:
         with self._condition:
             captured = run.capture_progress(group_by, key, offset, limit)
         return project_progress(captured)
+
+    def _run_work_accounting(self, run, *, group_by=None, key=None, offset=0, limit=100):
+        validate_work_accounting_query(group_by, key, offset, limit)
+        with self._condition:
+            captured = run.capture_work_accounting(group_by, key, offset, limit)
+        return captured.project()
 
     def _result_effects(self, run):
         effects, unresolved = {}, []

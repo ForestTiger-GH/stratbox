@@ -112,6 +112,9 @@ class _Counter:
         setattr(self, before, getattr(self, before) - 1)
         setattr(self, after, getattr(self, after) + 1)
 
+    def registered_commands(self) -> int:
+        return self.pending + self.active + sum(getattr(self, name) for name in _OUTCOME_BUCKETS)
+
     def snapshot(self, status: _TotalStatus | None = None) -> CommandWorkload:
         outcomes = {name: getattr(self, name) for name in _OUTCOME_BUCKETS}
         settled = sum(outcomes.values())
@@ -132,6 +135,9 @@ class _Counter:
         )
 
 
+_EMPTY_COUNTER = _Counter()
+
+
 @dataclass(slots=True)
 class _GroupIndex:
     values: dict[str | None, _Counter] = field(default_factory=dict)
@@ -147,7 +153,7 @@ class _GroupIndex:
         return counts
 
 
-def _family(command_id: str) -> str | None:
+def command_family(command_id: str) -> str | None:
     parts = command_id.split('.')
     if len(parts) >= 3 and parts[0] == 'command' and all(parts):
         return '.'.join(parts[1:-1])
@@ -162,6 +168,8 @@ class _WorkloadIndex:
     _groups: dict[ProgressGroup, _GroupIndex] = field(default_factory=lambda: {
         group: _GroupIndex() for group in ('stage', 'family', 'command', 'scope')
     })
+    _accounting_stages: set[str | None] = field(default_factory=set)
+    _accounting_stage_keys: list[str | None] = field(default_factory=list)
     _structures: dict[str, _Structure] = field(default_factory=dict)
     _open_structures: int = 0
     _known_map_members: int = 0
@@ -190,8 +198,19 @@ class _WorkloadIndex:
         return registration
 
     def _classified_counters(self, stage: str | None, command_id: str) -> tuple[_Counter, _Counter, _Counter]:
-        return (self._groups['stage'].add(stage), self._groups['family'].add(_family(command_id)),
+        self._list_accounting_stage(stage)
+        return (self._groups['stage'].add(stage), self._groups['family'].add(command_family(command_id)),
                 self._groups['command'].add(command_id))
+
+    def _list_accounting_stage(self, stage: str | None) -> None:
+        if stage not in self._accounting_stages:
+            self._accounting_stages.add(stage)
+            self._accounting_stage_keys.append(stage)
+
+    def register_work_accounting_stage(self, stage: str | None) -> None:
+        """List a scope's stage in accounting without creating a progress row."""
+        if stage is not None:
+            self._list_accounting_stage(stage)
 
     def apply_registration(self, registration: _Registration, *, expanding: bool = False) -> None:
         scopes = self._groups['scope']
@@ -334,13 +353,33 @@ class _WorkloadIndex:
 
     def group_snapshot(self, group_by: ProgressGroup, key: str | None, offset: int, limit: int,
                        total_status: _TotalStatus) -> tuple[tuple[WorkloadGroupSnapshot, ...], int, int | None]:
-        groups = self._groups[group_by]
+        rows, count, next_offset = self._group_page(group_by, key, offset, limit)
         status = None if group_by == 'scope' else total_status
+        return tuple(WorkloadGroupSnapshot(group_key, counts.snapshot(status))
+                     for group_key, counts in rows), count, next_offset
+
+    def accounting_command_count(self) -> int:
+        return self._total.registered_commands()
+
+    def accounting_group_counts(self, group_by: ProgressGroup, key: str | None, offset: int, limit: int,
+                                ) -> tuple[tuple[tuple[str | None, int], ...], int, int | None]:
+        rows, count, next_offset = self._group_page(group_by, key, offset, limit, work_accounting=True)
+        return tuple((group_key, counts.registered_commands()) for group_key, counts in rows), count, next_offset
+
+    def _group_page(self, group_by: ProgressGroup, key: str | None, offset: int, limit: int, *,
+                    work_accounting: bool = False) -> tuple[tuple[tuple[str | None, _Counter], ...], int, int | None]:
+        groups = self._groups[group_by]
+        accounting_stages = work_accounting and group_by == 'stage'
         if key is not None:
-            return (WorkloadGroupSnapshot(key, groups.values[key].snapshot(status)),), 1, None
-        keys = groups.keys[offset:offset + limit]
-        count = len(groups.keys)
-        rows = tuple(WorkloadGroupSnapshot(group_key, groups.values[group_key].snapshot(status)) for group_key in keys)
+            if accounting_stages and key in self._accounting_stages:
+                counts = groups.values.get(key, _EMPTY_COUNTER)
+            else:
+                counts = groups.values[key]
+            return ((key, counts),), 1, None
+        order = self._accounting_stage_keys if accounting_stages else groups.keys
+        keys = order[offset:offset + limit]
+        count = len(order)
+        rows = tuple((group_key, groups.values.get(group_key, _EMPTY_COUNTER)) for group_key in keys)
         end = offset + len(keys)
         return rows, count, end if end < count else None
 

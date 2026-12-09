@@ -1,5 +1,6 @@
 """Each logical callable output has one member in its scope's committed group."""
 from collections import Counter
+from threading import Event
 
 import pytest
 
@@ -60,9 +61,11 @@ def test_outer_scope_commit_preserves_child_groups_and_their_exact_authority(mon
     inputs = {'request': fetch.inputs['request']}
     outputs = {'evidence': PortContract('fetch_evidence', fetch.outputs['evidence'].value_type)}
     inner = OperationDefinition('operation.test.acquire_inner', inputs=inputs, outputs=outputs,
+        action_stage='inspect',
         body=GraphBody((Call('fetch', fetch.id, {'request': InputRef('request')}),),
             {'evidence': OutputRef('fetch', 'evidence')}))
     outer = OperationDefinition('operation.test.acquire_outer', inputs=inputs, outputs=outputs,
+        action_stage='prepare',
         body=GraphBody((Call('inner', inner.id, {'request': InputRef('request')}),),
             {'evidence': OutputRef('inner', 'evidence')}))
     calls = []
@@ -76,6 +79,7 @@ def test_outer_scope_commit_preserves_child_groups_and_their_exact_authority(mon
     with StateEvidenceStore.memory() as journal:
         commit, resolve = journal._backend.commit_acceptance, journal._backend.resolve_commit
         outer_candidates, committed, child_groups = [], [], []
+        outer_commit_entered, release_outer_commit = Event(), Event()
 
         def acceptance_groups(run_id):
             return tuple(fact for fact in journal.journal.read(run_id=run_id) if fact.kind == 'acceptance.committed')
@@ -85,6 +89,8 @@ def test_outer_scope_commit_preserves_child_groups_and_their_exact_authority(mon
                 return commit(**candidate)
             outer_candidates.append(candidate)
             child_groups.extend(acceptance_groups(candidate['run_id']))
+            outer_commit_entered.set()
+            assert release_outer_commit.wait(5)
             if interruption != 'refused':
                 committed.append(commit(**candidate))
             raise OSError('simulated outer scope write failure')
@@ -99,7 +105,17 @@ def test_outer_scope_commit_preserves_child_groups_and_their_exact_authority(mon
         actions = ActionCatalog({action.id: action for action in (fetch, inner, outer)})
         with StrategyBox(catalog=actions, domains=DomainCatalog({}), store=journal,
                 providers={'http': FixedHTTP()}, build_identity='output-facts-fixture') as box:
-            with box.invoke(outer.id, inputs={'request': request}) as result:
+            handle = box.submit(outer.id, inputs={'request': request})
+            try:
+                assert outer_commit_entered.wait(5)
+                live = handle.work_accounting(group_by='stage', key='prepare')
+                outer_stage, = live.rows
+                assert outer_stage.phases.commitment.samples == 0
+                assert outer_stage.phases.commitment.active == 1
+                assert live.total.phases.finalization.active == 1
+            finally:
+                release_outer_commit.set()
+            with handle.result(5) as result:
                 assert result.outcome == outcome, result.diagnostic_codes
                 assert result.scopes == {'root/inner/fetch': 'succeeded',
                     'root/inner': 'succeeded', 'root': outcome}
@@ -110,6 +126,23 @@ def test_outer_scope_commit_preserves_child_groups_and_their_exact_authority(mon
                 producer, forwarded = child_groups
                 accepted, = (record for record in journal.evidence.acceptance_records(producer)
                     if record['output_name'] == 'evidence')
+                accounting = result.work_accounting
+                assert accounting.total.phases.commitment.samples == 3
+                assert accounting.total.phases.finalization.samples == 1
+                assert accounting.total.phases.finalization.active == 0
+                for scope_id in ('root', 'root/inner', 'root/inner/fetch'):
+                    scope, = handle.work_accounting(group_by='scope', key=scope_id).rows
+                    scope_assessment, = (detail.totals for detail in scope.details
+                        if detail.phase == 'acceptance' and detail.kind == 'scope')
+                    assert scope_assessment.samples == 2 and scope_assessment.active == 0
+                outer_stage, = handle.work_accounting(group_by='stage', key='prepare').rows
+                inner_stage, = handle.work_accounting(group_by='stage', key='inspect').rows
+                for stage in (outer_stage, inner_stage):
+                    assert stage.counts.logical_commands_registered == 0
+                    assert stage.phases.acceptance.samples == 2
+                outer_attempt, = (detail for detail in outer_stage.details if detail.phase == 'commitment')
+                assert outer_attempt.kind == ('confirmed' if outcome == 'succeeded' else outcome)
+                assert outer_attempt.totals.samples == 1
                 inner_member, = journal.evidence.acceptance_records(forwarded)
                 reference = accepted['accepted_use_ref']
                 assert accepted['producer_authority'] == 'acquisition'

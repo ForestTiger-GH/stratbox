@@ -122,6 +122,12 @@ def test_join_and_cache_share_one_local_invocation_with_separate_canonical_accep
             assert method_gate.entered.wait(5)
             follower = service.submit(plan)
             wait_for(lambda: follower.snapshot()['tasks']['work'] == 'waiting_shared')
+            running = producer.work_accounting(group_by=None).total
+            waiting = follower.work_accounting(group_by=None).total
+            assert running.counts.invocations_active == running.phases.invocation.active == 1
+            assert waiting.counts.joined_consumers == waiting.phases.waiting.active == 1
+            assert waiting.counts.joined_with_invocation == 0
+            assert service.physical_work_accounting().invocation.active == 1
         finally:
             method_gate.release.set()
 
@@ -137,6 +143,24 @@ def test_join_and_cache_share_one_local_invocation_with_separate_canonical_accep
                 assert result.accepted_use() == record['accepted_use_ref']
                 accepted.append(result.accepted_use())
             assert len(set(accepted)) == 3
+            measured = (first.work_accounting.total, second.work_accounting.total,
+                third.work_accounting.total)
+            for entry, (handoff, calls_started, joined, joined_calls, cache) in zip(
+                    measured, ((1, 1, 0, 0, 0), (0, 0, 1, 1, 0), (0, 0, 0, 0, 1))):
+                counts = entry.counts
+                assert counts.logical_commands_registered == 1
+                assert counts.producer_handoffs == handoff
+                assert counts.invocations_started == counts.invocations_finished == calls_started
+                assert counts.joined_consumers == joined
+                assert counts.joined_with_invocation == joined_calls
+                assert counts.cache_hits == cache
+                assert counts.invocations_avoided == joined_calls + cache
+                assert entry.phases.invocation.samples == calls_started
+                assert entry.phases.acceptance.samples > 0
+                assert entry.phases.commitment.samples > 0
+            session = service.physical_work_accounting()
+            assert session.producer_handoffs == session.invocations_started == session.invocations_finished == 1
+            assert session.invocation == measured[0].phases.invocation
 
         call, = calls()
         assert call.method is held_reply
@@ -180,11 +204,17 @@ def test_backend_and_acceptance_failures_leave_the_next_invocation_available(mon
             assert failed.outcome == 'failed' and not failed.outputs and not failed.accepted_uses
             assert code in failed.diagnostic_codes
             assert not any(fact.kind == 'acceptance.committed' for fact in service.journal.read(run_id=failed.run_id))
+            measured = failed.work_accounting.total
+            assert measured.counts.invocations_started == measured.counts.invocations_finished == 1
+            assert measured.counts.backend_raised == (method is ordinary_failure)
+            assert measured.phases.invocation.samples == 1
+            assert measured.phases.commitment.samples == 0
         assert service.state == 'running'
         assert not any(service.statistics()['resource_claims'].values())
         with service.run(command_plan(scalar_reply), timeout=5) as next_result:
             assert next_result.outcome == 'succeeded', next_result.diagnostics
             assert next_result.output() == 7
+            assert next_result.work_accounting.total.counts.backend_returned == 1
         assert tuple(call.method for call in calls()) == (method, scalar_reply)
 
 
@@ -214,6 +244,10 @@ def test_cancelled_noncooperative_local_invocation_keeps_its_physical_claims(mon
             assert statistics['resource_claims']['worker'] == statistics['resource_claims']['solver'] == 1
             assert statistics['parallelism']['active_workers'] == 1
             assert statistics['parallelism']['active_resources']['solver'] == 1
+            physical = held.work_accounting(group_by=None).total
+            assert physical.counts.invocations_active == physical.phases.invocation.active == 1
+            assert physical.phases.invocation.samples == 0
+            assert queued.work_accounting(group_by=None).total.phases.waiting.active == 1
             assert not solver_releases
             call, = calls()
             assert call.method is held_reply
@@ -224,6 +258,11 @@ def test_cancelled_noncooperative_local_invocation_keeps_its_physical_claims(mon
             assert cancelled.outcome == 'cancelled' and not cancelled.outputs
             assert succeeded.outcome == 'succeeded', succeeded.diagnostics
             assert succeeded.output() == 19
+            measured = cancelled.work_accounting.total
+            assert measured.counts.invocations_finished == measured.phases.invocation.samples == 1
+            assert measured.counts.invocations_active == measured.phases.invocation.active == 0
+            assert any(detail.phase == 'waiting' and detail.kind == 'claims' and detail.totals.samples == 1
+                for detail in succeeded.work_accounting.total.details)
         assert tuple(call.method for call in calls()) == (held_reply, scalar_reply)
         assert solver_releases == [{'solver': 1, 'worker': 1}]
         statistics = service.statistics()

@@ -5,6 +5,7 @@ from functools import partial
 from stratbox.core.execution.coordinator.engine import Coordinator
 from stratbox.core.execution.progress import ProgressSnapshot
 from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnapshot
+from stratbox.core.execution.work_accounting import SessionWorkAccountingSnapshot, WorkAccountingSnapshot
 
 
 @contextmanager
@@ -71,7 +72,8 @@ class ExecutionService:
 
     def _attach_activation(self, activation, *, observer=None, admission_guard=None,
                            build_identity=None, error_catalog=None, catalog_identity=None,
-                           payload_codecs=None, cleanup=None):
+                           payload_codecs=None, cleanup=None, _clock_ns=None):
+        from time import monotonic_ns
         from stratbox.shared.errors import StratboxTypeError, standard_error_catalog
         from stratbox.shared.build import implementation_identity
         from stratbox.core.notifications import MemoryNotificationState
@@ -183,11 +185,13 @@ class ExecutionService:
                 rollback.callback(activation.unregister, 'products')
             coordinator = Coordinator(settings=settings, journal=journal, evidence=evidence, values=values,
                 staging=staging, scheduler=scheduler, build_identity=build, error_catalog=errors,
-                catalog_identity=catalog_identity, cleanup=cleanup if cleanup is not None else activation.close)
+                catalog_identity=catalog_identity, cleanup=cleanup if cleanup is not None else activation.close,
+                clock_ns=monotonic_ns if _clock_ns is None else _clock_ns)
             condition = coordinator._condition
             coordinator.effects = effects
             coordinator.work = WorkOwner(values=values, staging=staging, condition=condition,
-                scheduler=scheduler, runtime=activation, max_retained_bytes=settings.max_retained_bytes)
+                scheduler=scheduler, runtime=activation, max_retained_bytes=settings.max_retained_bytes,
+                clock_ns=coordinator.clock_ns)
             coordinator.admission = Admission(settings=settings, runtime=activation, journal=journal,
                 capacity=capacity,
                 guard=admission_guard, error_catalog=errors, condition=condition,
@@ -212,7 +216,8 @@ class ExecutionService:
                 refresh_deadline=coordinator._refresh_deadline)
             coordinator.runner = Runner(backend=LocalPythonBackend(), values=values, settings=settings,
                 worker_local=coordinator._worker_local, context=coordinator._context,
-                diagnostic=coordinator._diagnostic, evidence=evidence, pin=acceptance.pin, condition=condition)
+                diagnostic=coordinator._diagnostic, evidence=evidence, pin=acceptance.pin, condition=condition,
+                measure_invocation=coordinator.work.measure_invocation, clock_ns=coordinator.clock_ns)
             dispatcher = None
             if observer is not None:
                 dispatcher = ObserverDispatcher(observer, capacity=settings.observer_queue_capacity,
@@ -226,7 +231,10 @@ class ExecutionService:
             self._advance_projection = advance_projection
             coordinator.start()
 
-    def submit(self, plan, *, timeout=None, expected_catalog=None, catalog_snapshot=None):
+    def submit(self, plan, *, timeout=None, expected_catalog=None, catalog_snapshot=None,
+               _sdk_preparation: tuple[int, int] | None = None):
+        submitted_ns = self._coordinator.clock_ns()
+        service_admission_ns = 0
         if catalog_snapshot is not None:
             declared=tuple(sorted(({'codec_id':spec.codec_id,'schema':spec.schema,'identity':spec.identity}
                 for domain in catalog_snapshot.domains.domains.values() for spec in domain.payload_codecs),
@@ -234,7 +242,10 @@ class ExecutionService:
             if declared!=self._store.payload_codecs.descriptors:
                 from stratbox.shared.errors import StratboxValueError
                 raise StratboxValueError('evidence.payload_codec_conflict')
-        return self._coordinator.submit(plan, timeout=timeout, expected_catalog=expected_catalog, catalog_snapshot=catalog_snapshot)
+            service_admission_ns = self._coordinator.clock_ns() - submitted_ns
+        return self._coordinator.submit(plan, timeout=timeout, expected_catalog=expected_catalog,
+            catalog_snapshot=catalog_snapshot, submitted_ns=submitted_ns, sdk_preparation=_sdk_preparation,
+            service_admission_ns=service_admission_ns)
 
     def run(self, plan, *, timeout=None, expected_catalog=None, catalog_snapshot=None):
         return self.submit(plan, timeout=timeout, expected_catalog=expected_catalog, catalog_snapshot=catalog_snapshot).result()
@@ -251,6 +262,18 @@ class ExecutionService:
     ) -> ProgressSnapshot:
         """Read progress of a live or retained run by ID."""
         return self._coordinator.progress(run_id, group_by=group_by, key=key, offset=offset, limit=limit)
+
+    def work_accounting(
+        self, run_id: str, *, group_by: ProgressGroup | None = 'stage', key: str | None = None,
+        offset: int = 0, limit: int = 100,
+    ) -> WorkAccountingSnapshot:
+        """Read work counts and timing for a live or retained run by ID."""
+        return self._coordinator.work_accounting(run_id, group_by=group_by, key=key,
+                                                 offset=offset, limit=limit)
+
+    def physical_work_accounting(self) -> SessionWorkAccountingSnapshot:
+        """Read unique physical work dispatched through this execution service."""
+        return self._coordinator.physical_work_accounting()
 
     def cancel(self, run_id, scope_id=None): return self._coordinator.cancel(run_id, scope_id)
     def result(self, run_id, timeout=None): return self._coordinator.result(run_id, timeout)

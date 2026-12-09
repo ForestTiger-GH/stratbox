@@ -1,11 +1,13 @@
 """Own each physical invocation from reservation to its last consumer."""
 from __future__ import annotations
 
-from time import monotonic
+from contextlib import contextmanager
+from time import monotonic, monotonic_ns
 from types import MappingProxyType
 from uuid import uuid4
 
 from stratbox.core.execution.state.transitions import StateProtocolError, require
+from stratbox.core.execution.state.work_accounting import _SessionWorkAccounting
 from stratbox.core.execution.work.basis import build_key, python_activation
 from stratbox.core.execution.work.generations import WorkObservation, _CacheEntry, _Generation
 from stratbox.core.execution.work.reuse import is_reuse_eligible
@@ -20,13 +22,15 @@ class WorkOwner:
     """
 
     def __init__(self, *, values, staging, scheduler, condition, runtime: ProviderSelectionPort,
-                 max_retained_bytes):
+                 max_retained_bytes, clock_ns=monotonic_ns):
         self._values = values
         self._staging = staging
         self._scheduler = scheduler
         self._condition = condition
         self._runtime = runtime
         self._retained_limit = max_retained_bytes
+        self._clock_ns = clock_ns
+        self._accounting = _SessionWorkAccounting()
         self._generations = {}
         self._inflight = {}
         self._completed = {}
@@ -93,13 +97,14 @@ class WorkOwner:
             generation.handoff_confirmed = False
             self._stop_demand(generation)
 
-    def dispatch(self, generation_id, phase, claims, invoke, *, wake):
+    def dispatch(self, generation_id, phase, claims, invoke, *, run, task, wake):
         generation = self._generation(generation_id)
         require(generation.state == 'reserved' and generation.future is None,
                 'Physical work has already been dispatched')
         generation.claims = self._scheduler.acquire(claims)
         try:
-            future = self._scheduler.submit(phase, generation.claims, self._invoke, generation, invoke)
+            future = self._scheduler.submit(phase, generation.claims, self._invoke,
+                generation, invoke, run, task)
         except BaseException:
             try:
                 self._scheduler.release(generation.claims)
@@ -116,10 +121,11 @@ class WorkOwner:
             raise StateProtocolError('Physical work completion callback was not installed') from error
         return future, MappingProxyType(generation.claims)
 
-    def _invoke(self, generation, invoke):
+    def _invoke(self, generation, invoke, run, task):
         try:
             with self._condition:
                 require(generation.handoff_confirmed, 'Physical work handoff was not confirmed')
+                run.close_wait(task, self._clock_ns(), expected='worker_handoff')
             try:
                 return invoke()
             finally:
@@ -130,7 +136,7 @@ class WorkOwner:
         finally:
             self._values.release_working(generation.generation_id)
 
-    def confirm_handoff(self, generation_id, consumer, run):
+    def confirm_handoff(self, generation_id, consumer, run, task):
         generation = self._generation(generation_id)
         require(generation.state == 'reserved' and generation.future is not None
                 and not generation.future.done(), 'Physical work has no pending handoff')
@@ -142,6 +148,40 @@ class WorkOwner:
         key = generation.work_key
         if key is not None and self._activation_matches():
             self._inflight[key] = generation_id
+        self._accounting.record_handoff()
+        run.record_count('producer_handoffs', descriptor=task.descriptor)
+
+    @contextmanager
+    def measure_invocation(self, run, task):
+        """Attribute a backend call to its immutable physical producer."""
+        descriptor = task.descriptor
+        with self._condition:
+            generation = self._generation(task.generation_id)
+            require(generation.handoff_confirmed
+                    and generation.producer == (run.run_id, descriptor.task_id)
+                    and generation.invocation_state == 'not_started',
+                    'Physical invocation has no confirmed producer or has already started')
+            generation.invocation_state = 'running'
+            self._accounting.begin_invocation()
+            run.record_count('invocations_started', descriptor=descriptor)
+            timing = run.begin_timing('invocation', None, self._clock_ns(), descriptor=descriptor)
+        started_ns = self._clock_ns()
+        raised = True
+        try:
+            yield
+            raised = False
+        finally:
+            ended_ns = self._clock_ns()
+            with self._condition:
+                generation.invocation_state = 'finished'
+                self._accounting.finish_invocation(ended_ns - started_ns, raised=raised)
+                run.record_count('invocations_finished', descriptor=descriptor)
+                if raised:
+                    run.record_count('backend_raised', descriptor=descriptor)
+                run.close_timing(timing, ended_ns, started_ns=started_ns)
+
+    def accounting_snapshot(self, *, state='open'):
+        return self._accounting.snapshot(state=state)
 
     def join_target(self, key):
         if key is None or not self._activation_matches():
@@ -221,13 +261,16 @@ class WorkOwner:
         require(generation.future is future and future is not None and future.done(),
                 'Physical work completed with an unexpected Future')
         if generation.observation is None:
+            require(generation.invocation_state != 'running',
+                'Physical work finished before its invocation accounting')
             completion = error = None
             try:
                 completion = future.result()
             except BaseException as failure:
                 error = failure
             generation.observation = WorkObservation(completion, error,
-                MappingProxyType(dict(generation.authority_queries)), generation.persistent_authority_read)
+                MappingProxyType(dict(generation.authority_queries)), generation.persistent_authority_read,
+                invocation_started=generation.invocation_state == 'finished')
             generation.state = 'settling'
             generation.demands.clear()
             self._unindex(generation)

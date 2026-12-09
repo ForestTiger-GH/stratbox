@@ -101,7 +101,8 @@ RUN_STATE_FIELDS = frozenset({'run_id', 'action_id', 'runtime', 'tasks', 'tasks_
     'root_ids', 'scopes', 'scopes_view', 'extra_scopes', 'revision', 'registered', 'expansion_steps',
     'binding', 'provider_references', 'diagnostic_contracts', 'journal_failed', 'acceptance_unknown',
     'provider_references_view', 'diagnostic_contracts_view', 'scope_failure_refs', 'scope_failure_refs_view',
-    'failure_refs', 'accepted_scopes', 'deadline', 'started_work', 'cancel', 'cancel_event', 'cancel_signal'})
+    'failure_refs', 'accepted_scopes', 'deadline', 'started_work', 'cancel', 'cancel_event', 'cancel_signal',
+    'work_accounting'})
 TASK_STATE_FIELDS = frozenset({'spec', 'state', 'stage', 'outcome', 'descriptor', 'cancelled', 'binding', 'runtime',
     'future', 'terminal_cancel_requested', 'wait_ticket', 'physical_id', 'physical_outcome', 'physical_producer',
     'generation_id', 'reused',
@@ -292,6 +293,7 @@ def boundary_reason(module, target):
                 STATE_EVIDENCE + '.store', STATE_EVIDENCE + '.recovery'}):
         return 'SQLite evidence backend imported outside storage composition'
     if (_matches(module, (EXECUTION_STATE,)) and _matches(target, ('stratbox.core',))
+            and target != 'stratbox.core.execution.work_accounting'
             and not _matches(target, (EXECUTION_STATE, 'stratbox.core.execution.contracts'))):
         return 'execution state imports a technical implementation'
     if _matches(module, (PHYSICAL_WORK,)):

@@ -173,6 +173,15 @@ def test_shared_generation_accounts_for_each_logical_command_in_the_same_run():
             joined_progress = handle.progress(group_by='command', key=work.id)
             assert joined_progress.rows[0].counts == joined_progress.total
             assert joined_progress.total.workload == waiting.workload
+            live = handle.work_accounting(group_by='scope')
+            live_rows = {row.key: row for row in live.rows}
+            producer, follower = live_rows['root/first'], live_rows['root/second']
+            assert live.total.counts.logical_commands_registered == 2
+            assert producer.counts.producer_handoffs == producer.phases.invocation.active == 1
+            assert follower.counts.joined_consumers == 1
+            assert follower.counts.joined_with_invocation == follower.counts.invocations_started == 0
+            shared, = (detail.totals for detail in follower.details if detail.kind == 'shared_completion')
+            assert shared.active == 1 and shared.samples == 0
         finally:
             WORK_RELEASE.set()
         with handle.result(WAIT) as result:
@@ -183,6 +192,23 @@ def test_shared_generation_accounts_for_each_logical_command_in_the_same_run():
             final_progress = handle.progress(group_by='command', key=work.id)
             assert final_progress.rows[0].counts == final_progress.total
             assert final_progress.total.succeeded_fraction == 1
+            final = handle.work_accounting(group_by='scope')
+            final_rows = {row.key: row for row in final.rows}
+            producer, follower = final_rows['root/first'], final_rows['root/second']
+            assert final.total.counts.invocations_started == final.total.counts.invocations_finished == 1
+            assert final.total.counts.joined_with_invocation == final.total.counts.invocations_avoided == 1
+            assert final.total.counts.avoided_fraction == 0.5
+            assert producer.phases.invocation.samples == 1
+            assert follower.phases.invocation.samples == 0
+            assert follower.counts.joined_with_invocation == 1
+            for row in (producer, follower):
+                assert row.phases.acceptance.samples > 0
+                assert row.phases.commitment.samples == 1
+            shared, = (detail.totals for detail in follower.details if detail.kind == 'shared_completion')
+            assert shared.samples == 1 and shared.active == 0
+            acceptance_queue, = (detail.totals for detail in follower.details
+                if detail.kind == 'acceptance_worker')
+            assert acceptance_queue.samples == 1 and acceptance_queue.active == 0
             facts = box.session.journal.read(run_id=result.run_id)
             started, = (fact for fact in facts if fact.kind == 'work.started')
             joined, = (fact for fact in facts if fact.kind == 'work.joined')

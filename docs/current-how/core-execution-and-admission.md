@@ -358,6 +358,50 @@ Execution State lives in the service process. Recovery uses the journal,
 canonical evidence and effect state from the configured persistent profile.
 A new invocation in a restarted service follows the ordinary admission path.
 
+## Physical work and phase timing
+
+An admitted run counts each registered command. A command starting a generation
+records a producer handoff when the scheduler confirms transfer to the worker.
+The invocation starts at entry into the Python backend and finishes on its
+return or exception. A worker can fail during input preparation, so a handoff
+alone does not establish that the method ran. A method that keeps running after
+cancellation remains active until it leaves the backend.
+
+A command can join a live generation or consume a cached completion. A join
+earns credit for an avoided call once its consumer observes a generation that
+entered the backend. A cache hit earns credit on reuse. Both routes continue
+through the consumer's own acceptance and any required canonical commitment.
+The producer alone receives the physical invocation count and invocation time.
+Scope rows include descendant commands, so overlapping scope rows can include
+the same work. Use the ungrouped total for the count across a run.
+
+| Phase | Observed boundary |
+| --- | --- |
+| `preparation` | Implicit SDK compilation, preparation of the sealed plan or concrete graph expansion. |
+| `admission` | Plan, expansion and command checks, reservations and required start publication up to handoff. |
+| `waiting` | Run slots, dependencies, scope obligations, resource claims, worker handoff, shared completion and worker availability for input preparation or acceptance. |
+| `input_preparation` | Owned input restoration, isolation and sealing, plus producer preparation before the backend call. |
+| `invocation` | The physical call through the Python backend. |
+| `acceptance` | Producer response normalization, consumer candidate and proof preparation, and checks at command or structural scope boundaries. |
+| `commitment` | An attempted canonical output group transaction, including resolution of an ambiguous response from that same attempt. |
+| `finalization` | The inclusive interval from the finishing transition to publication of the final result. |
+
+Phase totals use monotonic nanoseconds. `samples`, `sum_ns` and `max_ns` cover
+completed intervals. `active` counts intervals still open at the snapshot. A
+phase without completed samples has `max_ns=None`. Two calls that run for 40 ms
+and 60 ms within one 60 ms window contribute 100 ms of invocation time. The
+run's `elapsed_ns` measures calendar duration from implicit compilation or
+entry into the service, including concurrency and gaps between measured
+phases. Finalization can overlap scope acceptance and commitment, so the
+phase totals do not partition calendar time.
+
+`ExecutionService.physical_work_accounting()` counts unique handoffs, backend
+entries and exits, exceptions and physical invocation time for that service.
+It includes work whose logical results have already closed. Facades attached
+to the same service see the same total. A new service starts at zero. The
+[SDK read methods](action-session.md#42-physical-work-accounting) expose the
+live and final run views independently of the session total.
+
 ## Observation remains independent
 
 Appending a journal fact is mandatory. An optional observer receives the

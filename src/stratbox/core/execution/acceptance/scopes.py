@@ -18,6 +18,11 @@ class ScopeAcceptance:
         self.values, self.records = values, records
         self.commit_group, self.diagnostic = commit_group, diagnostic
 
+    def assess_obligations(self, run, scope, names):
+        """Measure the standalone final scope obligations check."""
+        with run.measure('acceptance', 'scope', scope_id=scope.scope_id, action_stage=scope.action_stage):
+            return self.obligations(run, scope, names)
+
     def obligations(self, run, scope, names):
         pending, errors = False, []
         for name in names:
@@ -46,6 +51,10 @@ class ScopeAcceptance:
 
 
     def assess(self, run, scope):
+        with run.measure('acceptance', 'scope', scope_id=scope.scope_id, action_stage=scope.action_stage):
+            return self._assess(run, scope)
+
+    def _assess(self, run, scope):
         values, settled, invalid = {}, set(), {}
         try:
             if not condition_matches(run, getattr(scope, "condition", None)):

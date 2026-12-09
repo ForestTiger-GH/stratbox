@@ -81,10 +81,14 @@ def test_changed_resolved_parameter_never_reuses_or_joins_the_previous_value(com
             with service.submit(prepared(2)).result(2) as second:
                 assert second.outcome == 'succeeded', second.diagnostics
                 assert second.output() == 2
+                counts = second.work_accounting.total.counts
+                assert counts.invocations_started == counts.invocations_finished == 2
+                assert counts.joined_consumers == counts.cache_hits == 0
             assert CALLS == [1, 2]
         finally:
             RELEASE.set()
             first.result(3).close()
+        assert service.physical_work_accounting().invocations_finished == 4
 
 
 def test_settings_parameters_and_fallback_target_keys_use_admitted_descriptors(monkeypatch):

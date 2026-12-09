@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from concurrent.futures import Future
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from stratbox.core.execution.contracts import InvocationCompletion
 from stratbox.shared.data.state_evidence import AuthorityQuery
@@ -22,6 +22,7 @@ class WorkObservation:
     error: BaseException | None
     authority_queries: Mapping[str, AuthorityQuery]
     persistent_authority_read: bool
+    invocation_started: bool
 
 
 @dataclass(slots=True)
@@ -34,6 +35,7 @@ class _Generation:
     claims: dict[str, int] = field(default_factory=dict)
     handoff_confirmed: bool = False
     producer: ConsumerKey | None = None
+    invocation_state: Literal['not_started', 'running', 'finished'] = 'not_started'
     demand_interrupted: bool = False
     consumers: set[ConsumerKey] = field(default_factory=set)
     demands: dict[ConsumerKey, RunState] = field(default_factory=dict)

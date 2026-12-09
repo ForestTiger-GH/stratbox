@@ -1,5 +1,7 @@
 """One bound command invocation with isolated inputs and restricted ports."""
 from __future__ import annotations
+from contextlib import contextmanager
+from time import monotonic_ns
 from typing import Mapping
 from stratbox.actions.model.immutable import freeze
 from stratbox.actions.model.parameters import effective_parameters
@@ -24,16 +26,29 @@ def prepare_parameters(command, resolved):
 
 class Runner:
     def __init__(self, *, backend: ExecutionBackend, values, settings, worker_local,
-                 context, diagnostic, evidence, pin, condition):
+                 context, diagnostic, evidence, pin, condition, measure_invocation,
+                 clock_ns=monotonic_ns):
         self.backend = backend
         self.values, self.settings, self.worker_local = values, settings, worker_local
         self.context, self.diagnostic = context, diagnostic
         self.evidence, self.pin, self.condition = evidence, pin, condition
+        self.measure_invocation, self.clock_ns = measure_invocation, clock_ns
+
+    @contextmanager
+    def _measure_phase(self, run, task, phase, kind):
+        with self.condition:
+            timing = run.begin_timing(phase, kind, self.clock_ns(), descriptor=task.descriptor)
+        try:
+            yield
+        finally:
+            ended_ns = self.clock_ns()
+            with self.condition:
+                run.close_timing(timing, ended_ns)
 
     def execute(self, run, task, inputs, binding: MethodBinding | None):
         self.worker_local.active = True
         try:
-            return self.invoke(run, task, _isolate(inputs, max_bytes=self.settings.max_retained_bytes), binding)
+            return self.invoke(run, task, inputs, binding)
         finally:
             self.worker_local.active = False
 
@@ -46,23 +61,35 @@ class Runner:
         """
         self.worker_local.active = True
         try:
-            from stratbox.core.execution.inputs.canonical import restore_canonical_inputs
-            from stratbox.core.execution.context import _LockedMeter
-            owner = 'input:' + run.run_id + ':' + task.spec.task_id
-            expanded, records, restored, pins = restore_canonical_inputs(self.evidence, task, inputs, run, pin=self.pin,
-                max_bytes=self.settings.max_retained_bytes, meter=_LockedMeter(run.meter, self.condition))
-            try:
-                return (self.values.seal(expanded, owner, as_bundle=True),
-                    self.values.seal(parameters, owner, as_bundle=True), records, restored, pins)
-            except BaseException:
-                if pins is not None:
-                    pins.close()
-                raise
+            with self._measure_phase(run, task, 'input_preparation', 'logical'):
+                from stratbox.core.execution.inputs.canonical import restore_canonical_inputs
+                from stratbox.core.execution.context import _LockedMeter
+                owner = 'input:' + run.run_id + ':' + task.spec.task_id
+                expanded, records, restored, pins = restore_canonical_inputs(self.evidence, task,
+                    inputs, run, pin=self.pin, max_bytes=self.settings.max_retained_bytes,
+                    meter=_LockedMeter(run.meter, self.condition))
+                try:
+                    return (self.values.seal(expanded, owner, as_bundle=True),
+                        self.values.seal(parameters, owner, as_bundle=True), records, restored, pins)
+                except BaseException:
+                    if pins is not None:
+                        pins.close()
+                    raise
         finally:
             self.worker_local.active = False
 
 
     def invoke(self, run, task, inputs, binding: MethodBinding | None):
+        with self._measure_phase(run, task, 'input_preparation', 'producer'):
+            inputs = _isolate(inputs, max_bytes=self.settings.max_retained_bytes)
+            binding, isolated_settings, context, cells_before = self._prepare_invocation(
+                run, task, inputs, binding)
+        with self.measure_invocation(run, task):
+            answer = self.backend.execute(binding.handler, inputs, isolated_settings, context)
+        with self._measure_phase(run, task, 'acceptance', 'runner_output'):
+            return self._normalize_answer(run, task, answer, context, cells_before)
+
+    def _prepare_invocation(self, run, task, inputs, binding: MethodBinding | None):
         command = task.spec.command
         parameters = prepare_parameters(command, task.bound_parameters)
         if command.parameter_contracts:
@@ -103,8 +130,10 @@ class Runner:
         # Labels projected from an entire input bundle cannot replace that check.
         # Every method receives an independent owner for mutable scientific
         # buffers; immutable source bytes remain shared by reference.
-        answer = self.backend.execute(binding.handler, inputs, _isolate(task.spec.command.settings,
-            max_bytes=self.settings.max_retained_bytes), context)
+        isolated_settings = _isolate(command.settings, max_bytes=self.settings.max_retained_bytes)
+        return binding, isolated_settings, context, cells_before
+
+    def _normalize_answer(self, run, task, answer, context, cells_before):
         from stratbox.shared.data.processing.basis import BasisUse
         consumed_basis = tuple(item for item in context.evidence if isinstance(item, BasisUse))
         if isinstance(answer, CommandCompletion) or hasattr(answer, "outputs") and hasattr(answer, "outcome"):

@@ -83,6 +83,7 @@ class TaskRuntime:
     capacity_reserved: bool = False
     settlement_only: bool = False
     physical_completion: object = None
+    work_wait: tuple[str, int] | None = None
 
 
 @dataclass(frozen=True, slots=True)

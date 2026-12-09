@@ -14,7 +14,7 @@ apply their explicit format, semantic and provider requirements.
 1. Discovery — inspect standard definitions and continuing source records.
 2. Invocation — prepare, run and submit through the same service.
 3. Results — named accepted values and independent outcomes.
-4. Progress — logical command counts, grouped views and notebook display.
+4. Progress and work accounting — logical command counts, grouped timing and notebook display.
 5. Providers — explicit infrastructure and caller ownership.
 6. Contracts — bounded descriptions for actions and prepared plans.
 
@@ -258,6 +258,48 @@ The same regular refresh route is available from the command line.
 ```sh
 python examples/action_session.py fns_sme_2026-11-10.json --issue 2026-11-10 --progress
 ```
+
+### 4.2. Physical work accounting
+
+`RunHandle.work_accounting()` captures logical command and physical invocation
+counts, plus elapsed time and the measured execution phases. Use the same
+grouping and page arguments as `progress()`. `group_by=None` reads the run
+total. An exact string `key` selects one row. SDK-prepared plans use `"root"`
+for the top-level scope. Pages follow first appearance and provide a
+`next_offset` when more rows are available. Compare both `revision` and
+`state_revision` before joining pages. Over the lifetime of a live revision,
+`elapsed_ns` can increase while the measured totals stay fixed.
+
+The following cell uses the `request` prepared in the notebook example above.
+Submitting an action compiles it as part of this run and records one
+`preparation.sdk_compile` sample.
+
+```python
+from stratbox.sdk import StrategyBox
+
+with StrategyBox() as box:
+    handle = box.submit("cascade.sources.refresh", inputs={"members": (request,)})
+    live = handle.work_accounting(group_by="stage", limit=20)
+    with handle.result() as result:
+        final = result.work_accounting
+        scope = box.session.work_accounting(handle.run_id, group_by="scope", key="root")
+        session_total = box.session.physical_work_accounting()
+    assert handle.work_accounting(group_by=None) == final
+    print(final.total.counts.invocations_started, final.total.phases.invocation.sum_ns)
+    payload = final.as_dict()
+```
+
+`box.invoke(action, ...)` also includes its implicit compilation in the
+final summary. With an explicit `plan = box.prepare(action, ...)`, every
+`box.run(plan)` or `box.submit(plan)` starts accounting at the service,
+including the plan's admission and execution, with zero SDK compile samples.
+
+The `RunResult` summary contains no group rows and remains available after
+`result.close()`. A retained handle can still read final pages. The service
+removes the run ID on result closure, after which a lookup by ID raises
+`KeyError`. Session-wide physical totals survive release of individual runs.
+Use `as_dict()` on either snapshot to obtain detached JSON-ready data with
+integer nanosecond measurements. See [phase boundaries and attribution](core-execution-and-admission.md#physical-work-and-phase-timing).
 
 ## 5. Infrastructure providers
 

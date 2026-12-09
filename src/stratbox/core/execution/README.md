@@ -46,6 +46,9 @@ and excludes an abandoned result from the cache. A cache hit independently
 holds its completion through logical acceptance, including after index eviction.
 `ExecutionService.statistics()` reports dispatched unfinished work, indexed
 completions and cache bytes, and bytes retained by open logical results.
+`ExecutionService.physical_work_accounting()` measures unique physical method
+calls across the service. `work_accounting(run_id)` reads per-run counts and
+grouped phase timing. See [physical work and phase timing](../../../../docs/current-how/core-execution-and-admission.md#physical-work-and-phase-timing).
 
 After physical completion, a command enters `awaiting_acceptance` until a
 worker starts preparing its candidate in `accepting`. The coordinator reserves

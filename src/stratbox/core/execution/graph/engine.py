@@ -26,6 +26,7 @@ from stratbox.core.execution.state.workload import EXPANSION_KINDS, ExpansionSte
 class Readiness:
     status: Literal['ready', 'waiting', 'skipped', 'blocked']
     findings: tuple = ()
+    wait_reason: Literal['dependencies', 'scope_obligations'] | None = None
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,6 @@ class StructureResult:
 class PreparedExpansion:
     plan: object
     footprint: object
-    binding: object
     registry_size: tuple[int, int]
 
 
@@ -142,7 +142,7 @@ class GraphEngine:
                 task, stage='dependency')
             return self._blocked(run, task, (finding,), deps)
         if any(is_active(dep.state) for dep in deps):
-            return Readiness('waiting')
+            return Readiness('waiting', wait_reason='dependencies')
         if cancelled_structure:
             return Readiness('ready')
         try:
@@ -171,7 +171,7 @@ class GraphEngine:
             if self._cancelled(run, task) or run.journal_failed or self.failed():
                 break
             if guard.port in pending:
-                return Readiness('waiting')
+                return Readiness('waiting', wait_reason='scope_obligations')
             if guard.port in errors or guard.port not in values:
                 findings = errors.get(guard.port)
                 if findings is None:
@@ -323,10 +323,7 @@ class GraphEngine:
                 capacities={**dict(self.settings.capacities), 'worker': self.settings.max_workers})
         except ValueError as error:
             raise ExecutionFailure(self.failure(run,error,run.tasks.get(parent_task),stage='instance_admission')) from error
-        parent_binding = run.tasks[parent_task].binding or run.binding
-        with outside(self.condition):
-            binding = self.admission.bind(owned, parent=parent_binding)
-        return PreparedExpansion(owned, footprint, binding, registry_size)
+        return PreparedExpansion(owned, footprint, registry_size)
 
     @staticmethod
     def _registry_size(run):
@@ -364,12 +361,24 @@ class GraphEngine:
         parent_id, stage, expansion = parent.spec.task_id, parent.state, parent.expansion
         self._check_expansion(run, parent, stage, expansion)
         try:
-            prepared = self._prepare_expansion(run, template, bindings, prefix, parent_id)
+            with run.measure('preparation', 'expansion', descriptor=parent.descriptor):
+                prepared = self._prepare_expansion(run, template, bindings, prefix, parent_id)
+        except Exception:
+            self._check_expansion(run, parent, stage, expansion)
+            raise
+        with run.measure('admission', 'expansion', descriptor=parent.descriptor):
+            self._admit_expansion(run, prepared, parent, parent_id, stage, expansion, step, update)
+
+    def _admit_expansion(self, run, prepared, parent, parent_id, stage, expansion, step, update):
+        owned, footprint = prepared.plan, prepared.footprint
+        parent_binding = parent.binding or run.binding
+        try:
+            with outside(self.condition):
+                binding = self.admission.bind(owned, parent=parent_binding)
         except Exception:
             self._check_expansion(run, parent, stage, expansion)
             raise
         self._check_expansion(run, parent, stage, expansion)
-        owned, footprint, binding = prepared.plan, prepared.footprint, prepared.binding
         self._expansion_providers(run, binding)
         self._check_expansion_identities(run, owned)
         context = AdmissionContext('instance', owned, binding, run.run_id, parent_id,

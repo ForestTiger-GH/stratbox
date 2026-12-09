@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from concurrent.futures import Future
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from threading import Event
+from time import monotonic_ns
 from types import MappingProxyType
 from typing import Callable, Literal
 
@@ -14,6 +16,7 @@ from .snapshots import ProgressGroup, ProgressInput, RunStateSnapshot, WorkloadS
 from .task import AcceptanceCommit, TaskOperation, TaskState, WorkStart, workload_scope_ids
 from .transitions import RESULT_OUTCOMES, RunPhase, TaskStage, is_active, is_terminal, require, validate_finish
 from .workload import EXPANSION_KINDS, ExpansionStep, TemplateShape, _WorkloadIndex
+from .work_accounting import _WorkAccountingIndex
 
 
 _FINALIZATION_STATUS: dict[str, Literal['pending', 'in_progress', 'finished']] = {
@@ -74,11 +77,11 @@ class RunState:
         '_scope_failure_refs_view', '_failure_refs', '_accepted_scopes', '_expansion_steps',
         '_cancel_event', '_cancel_signal', '_binding', '_provider_references',
         '_provider_references_view', '_started_work', '_journal_failed', '_acceptance_unknown',
-        '_workload',
+        '_workload', '_work_accounting', 'clock_ns', '_slot_wait', '_finalization',
     )
 
     def __init__(self, run_id, plan, *, deadline=None, binding=None, provider_references=None,
-                 catalog_snapshot=None, error_catalog=None):
+                 catalog_snapshot=None, error_catalog=None, submitted_ns=None, clock_ns=monotonic_ns):
         self._run_id = run_id
         self._action_id = getattr(plan, 'action_id', None)
         self._deadline = deadline
@@ -107,6 +110,48 @@ class RunState:
         self._provider_references_view = MappingProxyType(self._provider_references)
         self._started_work = self._journal_failed = self._acceptance_unknown = False
         self._workload = _WorkloadIndex()
+        self.clock_ns = clock_ns
+        self._work_accounting = _WorkAccountingIndex(clock_ns() if submitted_ns is None else submitted_ns)
+        self._slot_wait = self._finalization = None
+
+    def record_count(self, counter, *, descriptor=None):
+        self._work_accounting.record_count(counter, descriptor=descriptor)
+
+    def record_timing(self, phase, kind, elapsed_ns, **classification):
+        self._work_accounting.record_timing(phase, kind, elapsed_ns, **classification)
+
+    def begin_timing(self, phase, kind, started_ns, **classification):
+        return self._work_accounting.begin(phase, kind, started_ns, **classification)
+
+    def close_timing(self, token, ended_ns, **options):
+        return self._work_accounting.close(token, ended_ns, **options)
+
+    @contextmanager
+    def measure(self, phase, kind, **classification):
+        """Measure a coordinator segment while its caller owns the condition."""
+        token = self.begin_timing(phase, kind, self.clock_ns(), **classification)
+        try:
+            yield
+        finally:
+            self.close_timing(token, self.clock_ns())
+
+    def await_run_slot(self, now_ns):
+        self._slot_wait = self.begin_timing('waiting', 'run_slot', now_ns)
+
+    def wait_for(self, task, reason, now_ns):
+        current = task.runtime.work_wait
+        if current is not None and current[0] == reason:
+            return
+        self.close_wait(task, now_ns)
+        token = self.begin_timing('waiting', reason, now_ns, descriptor=task.descriptor)
+        task.runtime.work_wait = (reason, token)
+
+    def close_wait(self, task, now_ns=None, *, expected=None):
+        current = task.runtime.work_wait
+        if current is None or expected is not None and current[0] != expected:
+            return
+        task.runtime.work_wait = None
+        self.close_timing(current[1], self.clock_ns() if now_ns is None else now_ns)
 
     def __getattr__(self, name):
         if name in RunRuntime.__dataclass_fields__:
@@ -246,12 +291,15 @@ class RunState:
                 'Initial task registration has already finished')
         plan = self._runtime.plan
         tasks = self._new_tasks(plan.tasks if specs is None else specs, self._binding, origins=origins)
-        contracts = self._new_scope_contracts(getattr(plan, 'scopes', ()))
+        scopes = tuple(getattr(plan, 'scopes', ()))
+        contracts = self._new_scope_contracts(scopes)
         workload = self._workload.prepare_registration(tasks.values(), contracts)
         self._root_ids = tuple(tasks)
         self._tasks.update(tasks)
         self._diagnostic_contracts.update(contracts)
         self._workload.apply_registration(workload)
+        for scope in scopes:
+            self._workload.register_work_accounting_stage(getattr(scope, 'action_stage', None))
         self._registered = True
         self._changed()
 
@@ -286,6 +334,8 @@ class RunState:
         task.runtime.expansion = expansion
         self._set_task_stage(task, TaskStage.EXPANDING.value)
         self._workload.apply_step(parent_task_id, updated_workload, workload)
+        for scope in scopes:
+            self._workload.register_work_accounting_stage(getattr(scope, 'action_stage', None))
         self._changed()
 
     def _expanding_task(self, task_id):
@@ -327,6 +377,8 @@ class RunState:
 
     def start_run(self):
         require(self._registered and self.phase == RunPhase.ADMITTED.value, 'Run is not admitted')
+        self.close_timing(self._slot_wait, self.clock_ns())
+        self._slot_wait = None
         self._phase = RunPhase.ACTIVE.value
         self._changed()
 
@@ -335,17 +387,27 @@ class RunState:
         require(all(is_terminal(task.state) and (task.future is None or task.future.done())
                     and task._work_start is None for task in self._tasks.values()),
                 'Run still has active tasks or unsettled work')
+        now = self.clock_ns()
+        self.close_timing(self._slot_wait, now)
+        self._slot_wait = None
+        self._finalization = self.begin_timing('finalization', 'run', now)
         self._phase = RunPhase.FINISHING.value
         self._changed()
 
-    def finish(self, result):
+    def finish(self, result, *, publish_accounting=None):
         require(self.finishing and not self._runtime.future.done(), 'Run has no active finishing reservation')
         require(result.outcome in RESULT_OUTCOMES, 'Invalid run outcome')
         require(not self._acceptance_unknown or result.outcome == 'unknown',
                 'Run outcome cannot discard unknown acceptance')
+        now = self.clock_ns()
+        self.close_timing(self._finalization, now)
+        self._finalization = None
+        self._work_accounting.freeze(now)
         self._outcome = result.outcome
         self._phase = RunPhase.FINISHED.value
         self._changed()
+        if publish_accounting is not None:
+            publish_accounting(self.capture_work_accounting(None, None, 0, 100).project())
         self._runtime.future.set_result(result)
 
     def requests_execution(self, task_id):
@@ -574,7 +636,17 @@ class RunState:
                                    TaskStage.AWAITING_ACCEPTANCE.value)
         task._physical_outcome = physical_outcome
         task.runtime.physical_completion = completion
+        self.close_wait(task)
+        self.record_count('cache_hits', descriptor=task.descriptor)
         self._changed()
+
+    def account_physical_completion(self, task, future, invocation_started, observed_ns):
+        require(task.state in {'running', 'waiting_shared'} and task.future is future,
+                'Logical task no longer owns its physical handoff')
+        waiting = task.runtime.work_wait
+        if waiting is not None and waiting[0] == 'shared_completion' and invocation_started:
+            self.record_count('joined_with_invocation', descriptor=task.descriptor)
+        self.close_wait(task, observed_ns)
 
     def observe_physical_completion(self, task_id, future, physical_outcome, completion=None):
         task = self._task(task_id)
@@ -674,6 +746,7 @@ class RunState:
                            selected, uses, records, keys, bindings)
 
     def _apply_task_finish(self, task, finish):
+        self.close_wait(task)
         task._findings, task._diagnostic_refs = finish.findings, finish.diagnostic_refs
         task._outputs = MappingProxyType(finish.outputs)
         task._output_uses = MappingProxyType(finish.output_uses)
@@ -747,6 +820,14 @@ class RunState:
         rows, group_count, next_offset = self._workload.group_snapshot(
             group_by, key, offset, limit, run.workload.total_status)
         return ProgressInput(run, group_by, rows, offset, group_count, next_offset)
+
+    def capture_work_accounting(self, group_by, key, offset, limit):
+        index = self._work_accounting
+        return index.capture(self._workload,
+            run_id=self.run_id, state_revision=self.revision, phase=self.phase,
+            run_outcome=self._outcome, cancel_requested=self.cancel_requested,
+            now_ns=None if index.finished else self.clock_ns(),
+            group_by=group_by, key=key, offset=offset, limit=limit)
 
     def snapshot(self):
         binding = self._binding

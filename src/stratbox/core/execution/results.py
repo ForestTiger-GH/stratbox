@@ -10,6 +10,7 @@ from stratbox.shared.data.codecs.isolation import isolate
 from stratbox.core.observability.diagnostics import diagnostic_for
 from stratbox.core.execution.progress import ProgressSnapshot
 from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnapshot
+from stratbox.core.execution.work_accounting import WorkAccountingSnapshot
 
 
 class _OutputView(Mapping):
@@ -47,9 +48,23 @@ class RunResult:
         self._accepted_keys = set(accepted_keys)
         self.accepted_uses = MappingProxyType({name: tuple(refs) for name, refs in accepted_uses.items()})
         self._release, self._closed, self._lock = release, False, RLock()
+        self._work_accounting: WorkAccountingSnapshot | None = None
 
     @property
     def diagnostic_codes(self): return tuple(value.code for value in self.diagnostics)
+
+    @property
+    def work_accounting(self) -> WorkAccountingSnapshot:
+        """Return the immutable accounting summary captured at run publication."""
+        snapshot = self._work_accounting
+        if snapshot is None:
+            raise RuntimeError('Work accounting is available after result publication')
+        return snapshot
+
+    def _set_work_accounting(self, snapshot: WorkAccountingSnapshot):
+        if self._work_accounting is not None:
+            raise RuntimeError('Work accounting has already been published')
+        self._work_accounting = snapshot
 
     def diagnostic(self, diagnostic_id):
         for occurrence in self.diagnostics:
@@ -101,11 +116,12 @@ class RunResult:
 
 class RunHandle:
     """One run's wait, cancellation and snapshot capabilities."""
-    def __init__(self, run_id, future, *, cancel, snapshot, workload_snapshot, progress):
+    def __init__(self, run_id, future, *, cancel, snapshot, workload_snapshot, progress, work_accounting):
         self.run_id, self._future = run_id, future
         self._cancel, self._snapshot = cancel, snapshot
         self._workload_snapshot = workload_snapshot
         self._progress = progress
+        self._work_accounting = work_accounting
     def result(self, timeout=None): return self._future.result(timeout=timeout)
     def done(self): return self._future.done()
     @staticmethod
@@ -135,3 +151,10 @@ class RunHandle:
     ) -> ProgressSnapshot:
         """Read the run summary and an optional bounded page of command groups."""
         return self._progress(group_by=group_by, key=key, offset=offset, limit=limit)
+
+    def work_accounting(
+        self, *, group_by: ProgressGroup | None = 'stage', key: str | None = None,
+        offset: int = 0, limit: int = 100,
+    ) -> WorkAccountingSnapshot:
+        """Read work counts and timing, including after this run's result closes."""
+        return self._work_accounting(group_by=group_by, key=key, offset=offset, limit=limit)
