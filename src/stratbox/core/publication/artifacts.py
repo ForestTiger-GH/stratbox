@@ -14,8 +14,12 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
 from stratbox.core.materials.access import material_properties, physical_material
 from stratbox.shared.data.configuration import parameter
-from stratbox.core.materials.references import compact_reference, provider_scope, read_identity, same_physical_reference
-from stratbox.core.materials.transfers import copy_source, copy_named, named_observation, verified_ancestor
+from stratbox.core.materials.references import (
+    compact_reference, provider_scope, read_identity, require_file_read, same_physical_reference,
+)
+from stratbox.core.materials.transfers import (
+    copy_source, copy_named, named_observation, require_named_copy, verified_ancestor,
+)
 
 
 def _unique(values):
@@ -134,11 +138,6 @@ def artifact_materialize(inputs, settings, parameters, context):
     material = physical_material(value)
     destination = _destination(inputs.get("destination") or parameter(parameters, settings, "destination"))
     policy = parameter(parameters, settings, "policy", "create_only")
-    if not callable(getattr(store, "stage_write", None)):
-        raise ExecutionFailure("storage.conditional_staging_required")
-    validate = getattr(store, "validate_named_destination", None)
-    if callable(validate):
-        validate(destination)
     expected = inputs.get("expected_destination", parameter(parameters, settings, "expected_destination", None))
     if policy not in {"create_only", "replace_if_matches"} or (policy == "replace_if_matches" and not isinstance(expected, ByteIdentity)):
         raise ExecutionFailure("storage.conditional_policy_required")
@@ -156,6 +155,11 @@ def artifact_materialize(inputs, settings, parameters, context):
         retained_ancestor=ancestor, source_provider_scope=ancestor.provider_scope if ancestor is not None else None)
     delivery_id = parameter(parameters, settings, "delivery_id", context.run_id)
     effect_id = fingerprint(("named.copy", intent, delivery_id))
+    previous = context.lookup_effect(effect_id)
+    if previous is None or previous.status not in {'confirmed', 'unknown'}:
+        require_named_copy(store, policy)
+        if store.supports_read('validate_destination'):
+            store.validate_named_destination(destination)
     if getattr(context, "budget", None):
         context.budget.account_output(effect_id, material.identity)
     receipt = context.effect("storage.write", effect_id,
@@ -179,6 +183,7 @@ def artifact_reconcile(inputs, settings, parameters, context):
         if isinstance(expected, ImmutableMaterialRef):
             if not getattr(provider, "immutable_content", False) or expected.provider_scope != provider_scope(provider, expected.location):
                 return None
+            require_file_read(provider, 'read')
             try:
                 actual = read_identity(provider, expected.location, expected.identity, checkpoint=context.checkpoint)
             except (OSError, ValueError):

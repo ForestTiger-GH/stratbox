@@ -16,8 +16,10 @@ from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.data.configuration import field_value, parameter
-from stratbox.core.materials.references import compact_reference, provider_scope
-from stratbox.core.materials.transfers import copy_named, named_observation, verified_ancestor, prerequisite, verify_prerequisites
+from stratbox.core.materials.references import compact_reference, provider_scope, require_file_read
+from stratbox.core.materials.transfers import (
+    copy_named, named_observation, prerequisite, require_named_copy, verified_ancestor, verify_prerequisites,
+)
 
 
 def material_maintenance_plan(inputs, settings, parameters, context):
@@ -138,6 +140,16 @@ def _perform(intent, effect_id, context):
     return NamedMaterialReceipt(intent.destination, intent.identity, intent.provider_scope,
         operation=intent.operation, guarantee="guarded_conditional_transition")
 
+
+def _require_mutation(store, operation, policy):
+    if operation == "copy":
+        require_named_copy(store, policy)
+    elif not callable(getattr(store, "apply_named_mutation", None)):
+        mutate = "rename_expected" if operation == "move" else "remove_expected"
+        if not (callable(getattr(store, "guard_directory", None)) and callable(getattr(store, mutate, None))):
+            raise ExecutionFailure("maintenance.conditional_provider_required")
+
+
 def _outcome(action, ordinal, outcome, *, receipt=None, findings=(), blocked_by=(), diagnostic_refs=()):
     return {"action_id": action["action_id"], "ordinal": ordinal, "operation": action["operation"],
         "source": action["source"], "destination": action["destination"], "depends_on": action["depends_on"],
@@ -153,14 +165,6 @@ def material_maintenance_apply(inputs, settings, parameters, context):
     common = tuple(prerequisite(item) for item in inputs.get("prerequisites", parameter(parameters, settings, "prerequisites", ())))
     prepared = _normalize_actions(plan, parameter(parameters, settings, "scope"), common)
     plan_identity = fingerprint(prepared)
-    for action in prepared:
-        operation = action["operation"]
-        methods = ("inspect_file", "stage_write") if operation == "copy" else (
-            "guard_directory", "inspect_file", "rename_expected" if operation == "move" else "remove_expected")
-        if operation == "copy" and action["policy"] == "replace_if_matches":
-            methods += ("guard_directory",)
-        if not all(callable(getattr(store, name, None)) for name in methods):
-            raise ExecutionFailure("maintenance.conditional_provider_required")
     if getattr(context, "budget", None):
         context.budget.charge("objects", len(prepared))
     outcomes, completed, verified, cancelled = [], {}, {}, False
@@ -177,15 +181,18 @@ def material_maintenance_apply(inputs, settings, parameters, context):
                 context.checkpoint()
                 source, operation, destination, expected = (action[key] for key in (
                     "source", "operation", "destination", "expected_identity"))
-                prerequisites = action["prerequisites"]
+                prerequisites, ancestor = action["prerequisites"], action["retained_ancestor"]
                 if parameter(parameters, settings, "require_preservation", False) and not prerequisites:
                     raise ExecutionFailure("maintenance.preservation_prerequisite_required")
+                if operation in {"copy", "move"} or prerequisites or ancestor is not None:
+                    require_file_read(store, "read")
+                if operation in {"move", "delete"}:
+                    require_file_read(store, "stat")
                 key = fingerprint(prerequisites)
                 if key not in verified:
                     verified[key] = verify_prerequisites(prerequisites, context)
                 if parameter(parameters, settings, "preserve_sources", False) and expected not in verified[key]:
                     raise ExecutionFailure("maintenance.source_not_preserved")
-                ancestor = action["retained_ancestor"]
                 if ancestor is not None:
                     verified_ancestor(ancestor, expected, context)
                 intent = NamedEffectIntent(operation, provider_scope(store, destination), destination,
@@ -194,6 +201,9 @@ def material_maintenance_apply(inputs, settings, parameters, context):
                     source_provider_scope=provider_scope(store, source),
                     expected_destination_revision=action["expected_destination_revision"], prerequisites=prerequisites)
                 effect_id = fingerprint(("maintenance", action["plan_identity"] or plan_identity, action["action_id"], intent))
+                previous = context.lookup_effect(effect_id)
+                if previous is None or previous.status not in {"confirmed", "unknown"}:
+                    _require_mutation(store, operation, action["policy"])
                 if operation == "copy" and getattr(context, "budget", None):
                     context.budget.account_output(effect_id, expected)
                 receipt = context.effect("storage.write", effect_id,

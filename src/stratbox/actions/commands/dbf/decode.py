@@ -3,7 +3,7 @@ from stratbox.actions.model import ReuseContract, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.dbf import DbfEvidence
-from stratbox.actions.commands._contracts import C, DBFPreservationPolicy, P, READABLE
+from stratbox.actions.commands._contracts import C, DBFPreservationPolicy, P, READABLE, RETAINED_FILE_ACCESS
 
 from stratbox.actions.model.binding import LogicalOutputPolicy
 
@@ -13,6 +13,7 @@ DEFINITION = C(
     {'physical': P('physical', DbfEvidence)},
     resource='parse',
     optional_providers=('filestore',),
+    access_requirements=RETAINED_FILE_ACCESS,
     handler='stratbox.core.commands.decoding:dbf_decode',
     reuse=ReuseContract(),  # Encoding overrides read the material's source and member metadata.
     summary='Decode DBF records according to an explicit preservation policy.',

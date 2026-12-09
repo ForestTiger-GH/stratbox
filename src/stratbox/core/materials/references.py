@@ -2,8 +2,16 @@
 from dataclasses import replace
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.errors.failures import ExecutionFailure
+from stratbox.core.storage.filestore.ports import QualifiedFileScope, implemented_file_method
 from stratbox.core.storage.streams import open_provider, scan_identity
+
+
+def require_file_read(store, operation):
+    """Require an optional operation for a selected command branch."""
+    if not store.supports_read(operation):
+        raise ExecutionFailure("provider.capability_missing", context={"subject": f"filestore.{operation}"})
 
 
 def read_bytes(store, location, limit):
@@ -58,23 +66,44 @@ def evidence_reference(value):
             lineage.append(item)
     return replace(value, metadata=metadata, lineage=tuple(lineage))
 
-def confirmed_reference(reference, context):
-    if not isinstance(reference, ImmutableMaterialRef) or not reference.effect_id:
-        raise ExecutionFailure("storage.confirmed_retention_required")
-    known = context.lookup_effect(reference.effect_id)
+def require_retained_reference(reference, context, store, *, scope=None):
+    """Check the exact retained reference before opening or copying its bytes."""
+    if reference.guarantee != "immutable_content" or not getattr(store, "immutable_content", False):
+        raise StratboxValueError("storage.immutable_provider_required")
+    if scope is None:
+        scope = provider_scope(store, reference.location)
+    if not reference.provider_scope or reference.provider_scope != scope:
+        raise StratboxValueError("storage.provider_scope_conflict")
+    known = context.lookup_effect(reference.effect_id) if reference.effect_id else None
     if known is None or known.status != "confirmed" or not same_physical_reference(reference, known.value):
-        raise ExecutionFailure("storage.confirmed_retention_required")
-    store = context.provider("filestore")
-    if not getattr(store, "immutable_content", False) or reference.provider_scope != provider_scope(store, reference.location):
-        raise ExecutionFailure("storage.immutable_provider_required")
-    if read_identity(store, reference.location, reference.identity, checkpoint=context.checkpoint) != reference.identity:
-        raise ExecutionFailure("storage.identity_mismatch")
+        raise StratboxValueError("storage.confirmed_retention_required")
     return known.value
 
-def provider_scope(provider, destination):
-    scope = getattr(provider, "storage_scope", None)
-    location = scope(str(destination)) if callable(scope) else getattr(provider, "scope_id", None)
+
+def confirmed_reference(reference, context):
+    if not isinstance(reference, ImmutableMaterialRef):
+        raise ExecutionFailure("storage.confirmed_retention_required")
+    store = context.provider("filestore")
+    known = require_retained_reference(reference, context, store)
+    if read_identity(store, reference.location, reference.identity, checkpoint=context.checkpoint) != reference.identity:
+        raise ExecutionFailure("storage.identity_mismatch")
+    return known
+
+def provider_scope_id(provider) -> str:
+    return str(getattr(provider, "provider_id", type(provider).__qualname__))
+
+
+def provider_scope_coordinate(provider, destination, *, has_storage_scope=None) -> tuple[str, str]:
+    if has_storage_scope is None:
+        has_storage_scope = implemented_file_method(provider, "storage_scope")
+    location = provider.storage_scope(str(destination)) if has_storage_scope else getattr(provider, "scope_id", None)
     if location is None:
         root = getattr(provider, "directory", getattr(provider, "_root", None))
         location = str(root) if root is not None else str(getattr(provider, "provider_id", type(provider).__module__ + ":" + type(provider).__qualname__))
-    return fingerprint((str(getattr(provider, "provider_id", type(provider).__qualname__)), str(location)))
+    return provider_scope_id(provider), str(location)
+
+
+def provider_scope(provider, destination):
+    if isinstance(provider, QualifiedFileScope):
+        return provider.storage_scope(destination)
+    return fingerprint(provider_scope_coordinate(provider, destination))

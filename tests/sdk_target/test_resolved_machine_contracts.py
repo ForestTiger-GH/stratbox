@@ -6,11 +6,11 @@ import pytest
 
 from stratbox.actions.catalog import ActionCatalog, DomainCatalog
 from stratbox.actions.model import (
-    Applicability, Call, CommandDefinition, CommandSpec, DomainSpec, GraphBody, MapCall,
+    AccessRequirement, Applicability, Call, CommandDefinition, CommandSpec, DispatchCall, DomainSpec, GraphBody, MapCall,
     MethodRef, OperationDefinition, OutputRef, ParameterContract, PortContract,
     PublicationSpec, SeriesSpec, SourceBindingPolicy,
 )
-from stratbox.sdk import StrategyBox, format_result
+from stratbox.sdk import LocalProfile, StrategyBox, format_result
 from stratbox.sdk.machine import plan_view, project
 from stratbox.shared.errors import ContextField, ErrorCategory, ErrorDefinition, ErrorRef, StratboxValueError
 
@@ -30,9 +30,101 @@ def command(**changes):
     return CommandDefinition(**values)
 
 
-def client(*definitions):
+def client(*definitions, **options):
     return StrategyBox(catalog=ActionCatalog({item.id: item for item in definitions}),
-        domains=DomainCatalog({}), build_identity='resolved-public-contracts')
+        domains=DomainCatalog({}), build_identity='resolved-public-contracts', **options)
+
+
+def test_command_access_projection_preserves_requirements_and_pages():
+    definition = command(required_providers={'filestore'}, access_requirements=(
+        AccessRequirement('filestore', 'scope'), AccessRequirement('filestore', 'read'),
+        AccessRequirement('filestore', 'inspect', required=False)))
+    operation = OperationDefinition('operation.test.dispatch_access', outputs=definition.outputs,
+        body=GraphBody((DispatchCall('choose', 'example', {'example': definition.id},
+            input_name='value', output_port='value', forwarded=7),), {'value': OutputRef('choose')}))
+    with client(definition, operation) as box:
+        authored = box.describe(definition.id, limit=1)
+        assert authored['access_requirements'] == {'entries': [
+            {'role': 'filestore', 'operation': 'inspect', 'required': False}],
+            'offset': 0, 'total': 3, 'truncated': True, 'next_offset': 1}
+        assert authored['detail_page']['counts']['access_requirements'] == 3
+        assert 'access_requirements' not in box.describe(operation.id)
+        plan = box.prepare(operation.id)
+        alternative = box.describe_plan(plan)['tasks']['entries'][0]['alternatives']['entries'][0]
+        bound = box.describe_plan(plan, template_identity=alternative['identity'], detail_offset=1, detail_limit=1)
+        assert bound['tasks']['entries'][0]['access_requirements'] == box.describe(
+            definition.id, offset=1, limit=1)['access_requirements']
+        for projection in (box.describe(definition.id, max_bytes=1024),
+                           box.describe_plan(plan, template_identity=alternative['identity'], max_bytes=1024)):
+            assert len(json.dumps(projection, ensure_ascii=True, separators=(',', ':')).encode()) <= 1024
+            assert 'truncated' in repr(projection)
+        assert box._session is None
+
+
+def test_preflight_reports_selected_operations_without_resolving_lazy_roles(monkeypatch):
+    from stratbox.core.runtime import activation
+
+    def unexpected_discovery():
+        pytest.fail('Operation preflight attempted runtime discovery.')
+
+    monkeypatch.setattr(activation, 'discover_provider_factory', unexpected_discovery)
+
+    class Reader:
+        def open_read(self, location):
+            pytest.fail('Operation preflight called the file adapter.')
+
+    read = command(required_providers={'filestore'}, access_requirements=(
+        AccessRequirement('filestore', 'read'), AccessRequirement('filestore', 'inspect', required=False)))
+    enumerate_files = replace(read, id='command.test.enumerate', access_requirements=(
+        AccessRequirement('filestore', 'enumerate'),))
+    optional_files = replace(enumerate_files, id='command.test.optional_files', required_providers=frozenset(),
+        optional_providers={'filestore'})
+    mapped = OperationDefinition('operation.test.map_access', outputs={'values': PortContract('result_collection', tuple)},
+        body=GraphBody((MapCall('items', enumerate_files.id, (1,), item_input='value', output_port='value',
+            max_items=8, window=2),), {'values': OutputRef('items', 'items')}))
+
+    def operations(report):
+        return {check.detail: (check.status, check.conditional) for check in report.checks
+                if check.phase == 'provider_operation'}
+
+    with client(read) as unopened:
+        report = unopened.preflight(read.id, inputs={'value': 1})
+        assert operations(report) == {'filestore.inspect': ('deferred', True), 'filestore.read': ('deferred', False)}
+        assert report.admissible and unopened._session is None
+        session = unopened.session
+        deferred = unopened.preflight(read.id, inputs={'value': 1})
+        assert operations(deferred) == operations(report)
+        assert deferred.admissible and session.provider_read_operations('filestore') is None
+
+    files = Reader()
+    with client(read, enumerate_files, optional_files, mapped, providers={'filestore': files}) as box:
+        assert box.session.resolve_provider('filestore') is files
+        report = box.preflight(read.id, inputs={'value': 1})
+        assert report.admissible
+        assert operations(report) == {'filestore.inspect': ('deferred', True), 'filestore.read': ('ready', False)}
+        report = box.preflight(enumerate_files.id, inputs={'value': 1})
+        assert not report.admissible
+        assert operations(report) == {'filestore.enumerate': ('blocked', False)}
+        check = next(check for check in report.checks if check.phase == 'provider_operation')
+        failure = report.diagnostic(check.diagnostic_id)
+        assert failure.code == 'provider.capability_missing'
+        assert failure.context == {'subject': 'filestore.enumerate', 'phase': 'selection'}
+        for report in (box.preflight(optional_files.id, inputs={'value': 1}), box.preflight(mapped.id)):
+            assert report.admissible
+            assert operations(report) == {'filestore.enumerate': ('deferred', True)}
+        limited = box.preflight(read.id, inputs={'value': 1}, max_checks=4)
+        assert limited.truncated and limited.truncation_reason == 'checks'
+        assert len(limited.checks) == 4
+
+
+def test_profile_preflight_reads_owned_filestore_operations_without_attaching(tmp_path):
+    definition = command(required_providers={'filestore'}, access_requirements=(AccessRequirement('filestore', 'read'),))
+    with LocalProfile(tmp_path / 'state', artifact_root=tmp_path / 'files',
+            catalog=ActionCatalog({definition.id: definition}), domains=DomainCatalog({})) as profile:
+        report = profile.box.preflight(definition.id, inputs={'value': 7})
+        check = next(check for check in report.checks if check.phase == 'provider_operation')
+        assert report.admissible and check.status == 'ready' and check.detail == 'filestore.read'
+        assert profile.box._session is None
 
 
 @pytest.mark.parametrize('settlement_only', (False, True))
@@ -81,7 +173,8 @@ def test_selected_target_view_exposes_specification_rules_without_private_settin
 
 
 def test_composite_resource_view_distinguishes_task_claim_and_dynamic_cardinality():
-    definition = command(resources={'cpu': 2, 'memory': 3})
+    definition = command(resources={'cpu': 2, 'memory': 3}, optional_providers={'filestore'},
+        access_requirements=(AccessRequirement('filestore', 'read'),))
     operation = OperationDefinition('operation.test.map_public',
         outputs={'values': PortContract('result_collection', tuple)},
         body=GraphBody((MapCall('items', definition.id, (1, 2, 3), item_input='value',
@@ -101,6 +194,8 @@ def test_composite_resource_view_distinguishes_task_claim_and_dynamic_cardinalit
         assert detail['tasks']['entries'][0]['diagnostic_contract']['identity']
         assert detail['scopes']['entries'][0]['diagnostic_contract']['identity']
         assert detail['tasks']['entries'][0]['resources']['cpu'] == 2
+        assert detail['tasks']['entries'][0]['access_requirements']['entries'] == [
+            {'role': 'filestore', 'operation': 'read', 'required': True}]
         assert detail['trust']['integrity'] == 'verified'
         assert detail['trust']['admission'] == 'pending'
         assert plan_view(plan)['trust']['integrity'] == 'unverified'

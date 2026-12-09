@@ -68,7 +68,7 @@ def _commands(plan, *, conditional=False, prefix=''):
         if isinstance(task, CommandTask):
             yield path, task, condition
         elif isinstance(task, (MapTask, RepeatTask)):
-            yield from _commands(task.template, conditional=condition, prefix=path + '/')
+            yield from _commands(task.template, conditional=True, prefix=path + '/')
         elif isinstance(task, DispatchTask):
             for name, alternative in sorted(task.alternatives.items()):
                 yield from _commands(alternative, conditional=True, prefix=path + '/' + name + '/')
@@ -133,6 +133,7 @@ def assess_plan(box, plan, *, resolve_methods=True, max_checks=2000,
     budget = _ReadinessBudget(max_bytes, max_text)
     checks, diagnostics = _LimitedList(max_checks, 'checks', budget), _LimitedList(max_diagnostics, 'diagnostics', budget)
     providers, declared_effects = set(), set()
+    provider_offers = {}
     catalog, assessed, exhausted = snapshot.errors, 0, None
     def failure(error, task, stage):
         occurrences = normalize_exception(error, catalog=catalog,
@@ -176,6 +177,23 @@ def assess_plan(box, plan, *, resolve_methods=True, max_checks=2000,
                     occurrence = failure(StratboxValueError(code, context=reference_context(subject=role)), task, 'preflight')
                     checks.append(ReadinessCheck(occurrence.code, 'provider', 'blocked', path, role,
                                                   conditional, occurrence.diagnostic_id))
+            for requirement in command.access_requirements:
+                role = requirement.role
+                subject = role + '.' + requirement.operation
+                deferred_role = conditional or role in command.optional_providers
+                operation_conditional = deferred_role or not requirement.required
+                if not deferred_role and role not in provider_offers:
+                    provider_offers[role] = box._provider_read_operations(role)
+                offer = None if deferred_role else provider_offers[role]
+                if offer is not None and requirement.operation not in offer and not operation_conditional:
+                    occurrence = failure(StratboxValueError('provider.capability_missing',
+                        context=reference_context(subject=subject, phase='selection')), task, 'preflight')
+                    checks.append(ReadinessCheck(occurrence.code, 'provider_operation', 'blocked',
+                                                 path, subject, diagnostic_id=occurrence.diagnostic_id))
+                else:
+                    status = 'ready' if offer is not None and requirement.operation in offer else 'deferred'
+                    checks.append(ReadinessCheck('readiness.provider_operation', 'provider_operation', status,
+                                                 path, subject, operation_conditional))
             if command.source_requirements:
                 checks.append(ReadinessCheck('readiness.source_layout_and_semantics', 'semantic_use', 'deferred', path,
                                               'Actual source attribution, layout and period/subject semantics are checked by this method.', conditional))

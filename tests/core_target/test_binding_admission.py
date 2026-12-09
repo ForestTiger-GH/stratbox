@@ -1,11 +1,13 @@
 """Actual root, member and external effect boundaries share one admission contract."""
 from dataclasses import replace
+from io import BytesIO
 from threading import Event, Thread
 
 import pytest
 
 from stratbox.actions.catalog import ActionCatalog, DomainCatalog
-from stratbox.actions.model import CommandDefinition, OperationDefinition, MethodRef, PortContract, GraphBody, MapCall, OutputRef
+from stratbox.actions.model import (AccessRequirement, Call, CommandDefinition, Condition, GraphBody,
+    MapCall, MethodRef, OperationDefinition, OutputRef, PortContract)
 from stratbox.actions.model.invocation import ExecutionConstraints
 from stratbox.core.execution.admission.binding import AdmissionDecision
 from stratbox.core.runtime.capabilities import CapabilityRequirement, ProviderBinding
@@ -271,3 +273,88 @@ def test_cancel_dynamic_instance_during_provider_resolution_prevents_registratio
             assert result.outcome == 'cancelled', result.diagnostics
             facts = box.session.journal.read(run_id=result.run_id)
             assert not any(fact.kind in {'instance.admitted', 'work.started'} for fact in facts)
+
+
+class _ReaderOnly:
+    def __init__(self):
+        self.calls = []
+
+    def open_read(self, location):
+        self.calls.append(location)
+        return BytesIO(b'data')
+
+
+def read_file(inputs, settings, context):
+    with context.provider('filestore').open_read('example') as stream:
+        return {'value': stream.read()}
+
+
+def enumerate_files(inputs, settings, context):
+    return {'value': tuple(context.provider('filestore').list('example'))}
+
+
+def _file_commands():
+    reader = CommandDefinition('command.test.file_read', outputs={'value': PortContract('value')},
+        method=MethodRef(__name__ + ':read_file'), required_providers=frozenset({'filestore'}),
+        access_requirements=(AccessRequirement('filestore', 'read'),))
+    inventory = CommandDefinition('command.test.file_enumerate', inputs={'item': PortContract('integer', int)},
+        outputs={'value': PortContract('value')}, method=MethodRef(__name__ + ':enumerate_files'),
+        required_providers=frozenset({'filestore'}),
+        access_requirements=(AccessRequirement('filestore', 'enumerate'),))
+    return reader, inventory
+
+
+def test_static_admission_checks_every_command_for_the_same_adapter():
+    raw = _ReaderOnly()
+    reader, inventory = _file_commands()
+    operation = OperationDefinition('operation.test.file_static',
+        outputs={'value': PortContract('value')},
+        body=GraphBody((Call('read', reader.id),
+            Call('enumerate', inventory.id, {'item': 1}, depends_on=('read',))),
+            {'value': OutputRef('enumerate')}))
+    catalog = ActionCatalog({item.id: item for item in (reader, inventory, operation)})
+    with StrategyBox(catalog=catalog, domains=DomainCatalog({}), providers={'filestore': raw}) as box:
+        plan = box.prepare(operation.id)
+        assert [task.command.id for task in plan.tasks] == [reader.id, inventory.id]
+        with pytest.raises(ExecutionFailure, match='provider.capability_missing') as failure:
+            box.run(plan)
+        assert failure.value.context == {'subject': 'filestore.enumerate', 'phase': 'selection'}
+        assert not box.session.journal.read() and not raw.calls
+        # The selection succeeds independently of the incompatible command.
+        with box.run(box.prepare(reader.id)) as result:
+            assert result.outcome == 'succeeded' and result.output('value') == b'data'
+    assert raw.calls == ['example']
+
+
+@pytest.mark.parametrize('selected', (False, True))
+def test_dynamic_file_requirement_is_checked_only_in_selected_members(selected):
+    raw = _ReaderOnly()
+    reader, inventory = _file_commands()
+    operation = OperationDefinition('operation.test.file_dynamic', outputs={'items': PortContract('items', tuple)},
+        body=GraphBody((MapCall('members', inventory.id, (1,), item_input='item', output_port='value',
+            condition=Condition(selected)),), {'items': OutputRef('members', 'items')}))
+    catalog = ActionCatalog({item.id: item for item in (reader, inventory, operation)})
+    with StrategyBox(catalog=catalog, domains=DomainCatalog({}), providers={'filestore': raw}) as box:
+        with box.run(box.prepare(operation.id)) as result:
+            codes = result.diagnostic_codes
+            facts = box.session.journal.read(run_id=result.run_id)
+            assert ('provider.capability_missing' in codes) is selected
+            assert all(fact.kind not in {'instance.admitted', 'work.started'} for fact in facts)
+            if selected:
+                diagnostic = next(item for item in result.diagnostics if item.code == 'provider.capability_missing')
+                assert diagnostic.context == {'subject': 'filestore.enumerate', 'phase': 'selection'}
+    assert not raw.calls
+
+
+def test_lazy_missing_operation_does_not_refine_the_binding():
+    raw = _ReaderOnly()
+    _, inventory = _file_commands()
+    inventory = replace(inventory, required_providers=frozenset(), optional_providers=frozenset({'filestore'}))
+    catalog = ActionCatalog({inventory.id: inventory})
+    with StrategyBox(catalog=catalog, domains=DomainCatalog({}), providers={'filestore': raw}) as box:
+        with box.run(box.prepare(inventory.id, inputs={'item': 1})) as result:
+            assert result.outcome == 'failed' and 'provider.capability_missing' in result.diagnostic_codes
+            assert result.binding.deferred_providers == ('filestore',) and not result.binding.providers
+            facts = box.session.journal.read(run_id=result.run_id)
+            assert not any(fact.kind == 'binding.resolved' for fact in facts)
+    assert not raw.calls

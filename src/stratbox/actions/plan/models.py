@@ -7,8 +7,12 @@ from stratbox.actions.model.immutable import freeze, freeze_bindings, WeaklyRefe
 from stratbox.actions.model.invocation import ExecutionConstraints
 from stratbox.shared.errors import DiagnosticContract
 from stratbox.actions.model.binding import LogicalOutputPolicy
+from stratbox.actions.model.access import AccessRequirement, normalize_access_requirements
 from stratbox.actions.model.reuse import validate_command_reuse
 from stratbox.shared.execution import DEFAULT_PARALLELISM
+
+
+PLAN_SCHEMA_EPOCH = 3
 
 
 def _freeze_controls(task):
@@ -76,6 +80,7 @@ class BoundCommand:
     settlement_only: bool = field(default=False, kw_only=True)
     semantic_rules: tuple = field(default=(), kw_only=True)
     qualification_producers: frozenset[str] = field(default=frozenset(), kw_only=True)
+    access_requirements: tuple[AccessRequirement, ...] = field(default=(), kw_only=True)
 
     def __post_init__(self):
         if not isinstance(self.logical_output, LogicalOutputPolicy) or type(self.qualified_method) is not bool:
@@ -85,6 +90,8 @@ class BoundCommand:
             object.__setattr__(self, name, freeze(getattr(self, name)))
         for name in ('effects', 'required_providers', 'optional_providers'):
             object.__setattr__(self, name, frozenset(getattr(self, name)))
+        object.__setattr__(self, 'access_requirements', normalize_access_requirements(
+            self.access_requirements, self.required_providers | self.optional_providers))
         if type(self.settlement_only) is not bool or self.settlement_only and not self.effects:
             raise StratboxValueError('binding.policy_required', context={'subject': 'settlement_only'})
         validate_command_reuse(self.reuse, self.effects, settlement_only=self.settlement_only)
@@ -248,7 +255,7 @@ class PreparedPlan(WeaklyReferencable):
     target: object = None
     intent_id: str | None = field(default=None, kw_only=True)
     catalog_identity: str | None = field(default=None, kw_only=True)
-    schema_epoch: int = field(default=2, kw_only=True)
+    schema_epoch: int = field(default=PLAN_SCHEMA_EPOCH, kw_only=True)
     effect_constraints: ExecutionConstraints = field(default_factory=ExecutionConstraints, kw_only=True)
     input_persistence: str = field(default='ephemeral', kw_only=True)
     selection_anchor: str | None = field(default=None, kw_only=True)

@@ -1,5 +1,5 @@
 """command.material.read: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy, CarrierOutputPolicy
+from stratbox.actions.model import AccessRequirement, SourceBindingPolicy, CarrierOutputPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.materials.carriers import Material
@@ -15,6 +15,11 @@ DEFINITION = C(
     {'material': READABLE, 'evidence': P('read_evidence', ReadEvidence, required=False)},
     resource='storage_read',
     providers=('filestore',),
+    access_requirements=(
+        AccessRequirement('filestore', 'read'),
+        AccessRequirement('filestore', 'scope'),
+        AccessRequirement('filestore', 'inspect', required=False),
+    ),
     observes_mutable_state=True,
     handler='stratbox.core.commands.materials:material_read',
     summary='Read a verified representation from caller-selected storage.',
@@ -41,7 +46,9 @@ DEFINITION = C(
         ErrorRef('identity.structure_limit'),
         ErrorRef('material.bytes_required'),
         ErrorRef('material.placement_invalid'),
+        ErrorRef('storage.confirmed_retention_required'),
         ErrorRef('storage.identity_mismatch'),
+        ErrorRef('storage.immutable_provider_required'),
         ErrorRef('storage.provider_scope_conflict'),
         ErrorRef('storage.read_limit'),
         ErrorRef('storage.read_limit_invalid'),

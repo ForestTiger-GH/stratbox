@@ -17,12 +17,50 @@ FileStore — универсальный интерфейс транспорта
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import BinaryIO, Callable, ContextManager, Iterator, Literal, Protocol, Tuple
+from inspect import getattr_static
+from typing import BinaryIO, Callable, ContextManager, Iterator, Literal, Protocol, Sequence, Tuple
 
 from stratbox.core.storage.filestore.paths import child_path
 from stratbox.core.storage.filestore.types import FileStat, FileVersion
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
+
+
+_ABSENT = object()
+
+
+class QualifiedFileScope:
+    """Marks a view whose storage_scope result already includes adapter identity."""
+
+    __slots__ = ()
+
+
+def _file_protocol_stub(adapter, name, member):
+    for owner in type(adapter).__mro__:
+        if owner.__dict__.get('_is_protocol') and name in owner.__dict__:
+            candidate = owner.__dict__[name]
+            if member is getattr(candidate, '__func__', candidate):
+                return True
+    return False
+
+
+def implemented_file_method(adapter, name):
+    """Recognize concrete file methods without invoking adapter descriptors."""
+    member = getattr_static(adapter, name, None)
+    if isinstance(member, (classmethod, staticmethod)):
+        member = member.__func__
+    return callable(member) and not _file_protocol_stub(adapter, name, member)
+
+
+def file_reader_method(adapter):
+    """Select the canonical binary reader or the genuinely legacy entry."""
+    if implemented_file_method(adapter, 'open_read'):
+        return 'open_read'
+    declared = getattr_static(adapter, 'open_read', _ABSENT)
+    if declared is _ABSENT or _file_protocol_stub(adapter, 'open_read', declared):
+        if implemented_file_method(adapter, 'open'):
+            return 'open'
+    return None
 
 
 class FileStore(Protocol):
@@ -208,6 +246,14 @@ class SourceStore(Protocol):
 class FileVersionReader(Protocol):
     def stat(self, path: str) -> FileStat: ...
     def inspect_file(self, path: str) -> FileVersion: ...
+
+
+class DeliveryLayoutValidator(Protocol):
+    """Qualify a finite set of named destinations within one namespace."""
+
+    def validate_delivery_layout(
+        self, namespace: str, locations: Sequence[str], *, policy: str,
+    ) -> None: ...
 
 
 WriteMode = Literal["immutable", "replace_expected_revision", "best_effort_verified"]

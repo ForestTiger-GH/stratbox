@@ -2,7 +2,7 @@
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
-from stratbox.actions.commands._contracts import C, MaterialInspection, P, READABLE
+from stratbox.actions.commands._contracts import C, MaterialInspection, P, READABLE, RETAINED_FILE_ACCESS
 
 from stratbox.actions.model.binding import LogicalOutputPolicy
 
@@ -12,6 +12,7 @@ DEFINITION = C(
     {'inspection': P('inspection', MaterialInspection)},
     resource='storage_read',
     optional_providers=('filestore',),
+    access_requirements=RETAINED_FILE_ACCESS,
     handler='stratbox.core.commands.materials:material_inspect',
     summary='Inspect physical format metadata without asserting publisher attribution.',
     description='Inspect physical format metadata without asserting publisher attribution.',

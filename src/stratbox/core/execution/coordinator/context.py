@@ -54,7 +54,9 @@ def make_context(coordinator, run, task, inputs):
                 active_claims=lambda: coordinator.effects.active_claims(scope_id),
                 reconciling_claims=lambda: coordinator.effects.reconciling_claims(scope_id),
                 register_finalizer=lambda grant, callback: coordinator.effects.register_finalizer(
-                    scope_id, grant, callback), declared_effects=command.effects, selection=selection)
+                    scope_id, grant, callback), declared_effects=command.effects, selection=selection,
+                declared_reads=(item.operation for item in command.access_requirements if item.role == role),
+                file_offer=selected.file_offer)
             previous = provider_views[role] = (selected, view, selection)
         return previous
 

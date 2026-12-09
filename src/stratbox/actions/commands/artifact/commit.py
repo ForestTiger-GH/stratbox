@@ -1,5 +1,5 @@
 """command.artifact.commit: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import AccessRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.materials.carriers import Material
@@ -24,6 +24,10 @@ DEFINITION = C(
     resource='storage_write',
     effects=('storage.write',),
     providers=('filestore',),
+    access_requirements=(
+        AccessRequirement('filestore', 'read'),
+        AccessRequirement('filestore', 'scope'),
+    ),
     handler='stratbox.core.commands.artifacts:artifact_commit',
     summary='Retain exact content under its immutable byte identity.',
     description='Retain exact content under its immutable byte identity.',

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors.failures import ExecutionFailure
 
+from collections.abc import Sequence
 from contextlib import contextmanager
 from errno import ENOTSUP, EXDEV
 from hashlib import sha256
@@ -129,6 +131,29 @@ class LocalFileStore(FileStore):
 
     def validate_named_destination(self, path):
         self._mutable(self.checked_file_path(path))
+
+    def validate_delivery_layout(self, namespace: str, locations: Sequence[str], *, policy: str) -> None:
+        """Check physical containment and distinct, non-overlapping targets."""
+        if policy not in {'create_only', 'replace_if_matches'}:
+            raise ExecutionFailure('storage.conditional_policy_required')
+        try:
+            base = Path(os.path.normcase(os.path.normpath(self.checked_file_path(namespace))))
+            checked = tuple(self.checked_file_path(location) for location in locations)
+        except MutationRejected:
+            raise
+        except (OSError, ValueError) as error:
+            raise ExecutionFailure('product.delivery_invalid') from error
+
+        normalized = set()
+        for path in checked:
+            destination = Path(os.path.normcase(os.path.normpath(path)))
+            if destination in normalized or base not in destination.parents:
+                raise ExecutionFailure('product.delivery_invalid')
+            self._mutable(path)
+            self._mutable(destination)
+            normalized.add(destination)
+        if any(parent in normalized for path in normalized for parent in path.parents):
+            raise ExecutionFailure('product.delivery_invalid')
 
     def _abs(self, path: str) -> Path:
         value = str(path).replace("\\", "/")

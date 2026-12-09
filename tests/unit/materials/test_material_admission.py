@@ -65,14 +65,30 @@ def test_lost_write_ack_stays_unknown_and_has_no_accepted_reference(tmp_path):
     assert store.read_bytes('objects/'+ByteIdentity.of(b'exact').sha256) == b'exact'
 
 
-def test_product_binding_requires_exact_accepted_retention_and_rechecks_current_bytes(tmp_path):
+@pytest.mark.parametrize('legacy', (False, True))
+def test_product_binding_requires_exact_accepted_retention_and_rechecks_current_bytes(tmp_path, legacy):
     from stratbox.shared.data.expectations import MemberKey
     from stratbox.shared.data.product_lifecycle import RepresentationProfile
     store = LocalFileStore(tmp_path)
+
+    class OpenOnlyStore:
+        immutable_content = True
+
+        def open(self, location, mode):
+            assert mode == 'rb'
+            return store.open_read(location)
+
+        def storage_scope(self, location):
+            return store.storage_scope(location)
+
+        def stage_content(self, directory):
+            return store.stage_content(directory)
+
+    adapter = OpenOnlyStore() if legacy else store
     key = MemberKey('product_content', 'fixture', (('role', 'originals'),))
     profile = RepresentationProfile('fixture.originals', 'bin', 'application/octet-stream',
         'command.artifact.commit', intended_use='originals')
-    with StrategyBox(providers={'filestore':store}) as box:
+    with StrategyBox(providers={'filestore': adapter}) as box:
         fabricated = ImmutableMaterialRef('objects/not-written',ByteIdentity.of(b'x'))
         rejected = box.invoke('command.product.bind',inputs={
             'content': fabricated, 'representation': fabricated, 'reference': fabricated,
@@ -82,6 +98,7 @@ def test_product_binding_requires_exact_accepted_retention_and_rechecks_current_
                 'material': Material(b'exact'), 'destination':'objects'}) as retained:
             assert retained.outcome == 'succeeded', retained.diagnostics
             reference = retained.output('reference')
+            assert reference.provider_id == ('filestore' if legacy else store.provider_id)
             exact = box.evidence.bind(retained.accepted_use('reference'))
         inputs = {'content': exact, 'representation': exact, 'reference': reference,
                   'key': key, 'profile': profile}

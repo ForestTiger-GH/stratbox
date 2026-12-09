@@ -9,3 +9,4 @@ from stratbox.actions.model.immutable import freeze, fingerprint
 
 from stratbox.actions.model.parameters import ParameterContract, ABSENT
 from stratbox.actions.model.binding import SourceBindingPolicy, CarrierOutputPolicy, LogicalOutputPolicy
+from stratbox.actions.model.access import AccessRequirement

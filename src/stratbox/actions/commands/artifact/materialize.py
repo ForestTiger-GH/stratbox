@@ -1,5 +1,5 @@
 """command.artifact.materialize: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import AccessRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.materials.carriers import Material
@@ -26,6 +26,12 @@ DEFINITION = C(
     resource='storage_write',
     effects=('storage.write',),
     providers=('filestore',),
+    access_requirements=(
+        AccessRequirement('filestore', 'read'),
+        AccessRequirement('filestore', 'scope'),
+        AccessRequirement('filestore', 'validate_destination', required=False),
+        AccessRequirement('filestore', 'inspect', required=False),
+    ),
     handler='stratbox.core.commands.artifacts:artifact_materialize',
     summary='Deliver retained content under explicit destination preconditions.',
     description='Deliver retained content under explicit destination preconditions.',
@@ -80,6 +86,8 @@ DEFINITION = C(
         ErrorRef('storage.create_only_precondition_conflict'),
         ErrorRef('storage.destination_required'),
         ErrorRef('storage.identity_mismatch'),
+        ErrorRef('storage.immutable_member'),
+        ErrorRef('storage.provider_state_protected'),
         ErrorRef('storage.invalid_named_intent'),
         ErrorRef('storage.named_intent_identity_required'),
         ErrorRef('storage.named_intent_scope_required'),

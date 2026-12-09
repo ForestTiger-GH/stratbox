@@ -5,7 +5,7 @@ from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 from stratbox.shared.data.products import EncodedProduct
-from stratbox.actions.commands._contracts import C, PortContract, StagedMaterialRef
+from stratbox.actions.commands._contracts import C, PortContract, StagedMaterialRef, RETAINED_FILE_ACCESS
 
 DEFINITION = C(
     'command.value.decode',
@@ -23,6 +23,7 @@ DEFINITION = C(
         ),
     },
     optional_providers=('filestore',),
+    access_requirements=RETAINED_FILE_ACCESS,
     handler='stratbox.core.commands.serialization:value_decode',
     summary='Decode a portable value using an explicit allowlist of semantic types.',
     description='Decode a portable value using an explicit allowlist of semantic types.',

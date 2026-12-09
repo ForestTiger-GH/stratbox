@@ -2,7 +2,7 @@
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
-from stratbox.actions.commands._contracts import ASSESSMENT, ArchiveInventory, ArchiveMemberSelection, C, P, READABLE
+from stratbox.actions.commands._contracts import ASSESSMENT, ArchiveInventory, ArchiveMemberSelection, C, P, READABLE, RETAINED_FILE_ACCESS
 
 DEFINITION = C(
     'command.archive.unpack',
@@ -14,6 +14,7 @@ DEFINITION = C(
     },
     resource='parse',
     optional_providers=('archive_reader', 'filestore'),
+    access_requirements=RETAINED_FILE_ACCESS,
     handler='stratbox.core.commands.archives:archive_unpack',
     summary='Decode selected archive members while retaining physical provenance.',
     description='Decode selected archive members while retaining physical provenance.',

@@ -3,7 +3,7 @@ from stratbox.actions.model import ReuseContract, SourceBindingPolicy, WorkDepen
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.physical import JsonEvidence
-from stratbox.actions.commands._contracts import C, P, READABLE
+from stratbox.actions.commands._contracts import C, P, READABLE, RETAINED_FILE_ACCESS
 
 from stratbox.actions.model.binding import LogicalOutputPolicy
 
@@ -13,6 +13,7 @@ DEFINITION = C(
     {'physical': P('physical', JsonEvidence)},
     resource='parse',
     optional_providers=('filestore',),
+    access_requirements=RETAINED_FILE_ACCESS,
     handler='stratbox.core.commands.decoding:json_decode',
     reuse=ReuseContract.deterministic_work(completed=True),
     work_dependencies=(WorkDependency('json_parser', 'revision', 'stratbox.json.lossless.v1'),),

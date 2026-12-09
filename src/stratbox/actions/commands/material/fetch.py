@@ -6,7 +6,7 @@ from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.attribution import IdentifiedMaterial
 from stratbox.shared.data.materials.acquisition import RequestSpec
 from stratbox.shared.data.materials.acquisition import FetchEvidence
-from stratbox.actions.commands._contracts import C, P, READABLE, RetainedRepresentation
+from stratbox.actions.commands._contracts import C, P, READABLE, RetainedRepresentation, RETAINED_FILE_ACCESS
 
 from stratbox.actions.model.binding import LogicalOutputPolicy
 
@@ -22,6 +22,7 @@ DEFINITION = C(
     effects=('network.read',),
     providers=('http',),
     optional_providers=('filestore',),
+    access_requirements=RETAINED_FILE_ACCESS,
     handler='stratbox.core.commands.materials:material_fetch',
     reuse=ReuseContract.observation(),
     work_dependencies=(),

@@ -3,7 +3,7 @@ from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.physical import WorkbookEvidence
-from stratbox.actions.commands._contracts import C, P, READABLE
+from stratbox.actions.commands._contracts import C, P, READABLE, RETAINED_FILE_ACCESS
 
 from stratbox.actions.model.binding import LogicalOutputPolicy
 
@@ -13,6 +13,7 @@ DEFINITION = C(
     {'physical': P('physical', WorkbookEvidence)},
     resource='parse',
     optional_providers=('filestore',),
+    access_requirements=RETAINED_FILE_ACCESS,
     handler='stratbox.core.commands.decoding:workbook_decode',
     summary='Decode workbook cells with bounded physical evidence and source lineage.',
     description='Decode workbook cells with bounded physical evidence and source lineage.',

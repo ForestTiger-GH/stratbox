@@ -195,12 +195,15 @@ The resulting `ExecutionBinding` records the runtime activation ID and actual
 provider references. A deferred role enters the binding when execution selects
 it. The `run.admitted` journal fact records the activation alongside the binding.
 
-Inside an invocation, the context returns a scoped provider view. Declared read
-operations remain available under that binding; mutations additionally require
-the matching live effect intent and resource. A staged writer's byte identity
-and conditional commit policy are checked before publication. Captured methods
-and streams carry the same revocable occurrence authority. This is the local
-provider contract, not a sandbox for arbitrary Python code.
+Inside an invocation, the context returns a scoped provider view. Its file
+operations are limited to the command's declared `access_requirements` and the
+selected adapter's offer. For example, a reader can receive a binary stream
+through `open_read` and an inventory command can receive directory entries.
+An operation that may be absent can be queried through `supports_read`.
+Mutations require the matching live effect intent and resource. A staged
+writer's byte identity and conditional commit policy are checked before
+publication. Captured methods and streams carry the same revocable occurrence
+authority for trusted command code.
 
 The library owns the common meaning and controls. A platform host owns actual
 schedules, protocol-server transport and its durable application lifecycle.
@@ -208,9 +211,14 @@ schedules, protocol-server transport and its durable application lifecycle.
 ## 5. Inspecting contracts
 
 `box.describe(action_id)` returns bounded explicit metadata for ports, parameter
-contracts, effects, providers, owned/transitive/system errors and finite recipe
-bounds. `box.describe_error(code)` and `box.discover_errors(...)` expose error
-definitions from the same snapshot. `box.describe_plan(plan, offset=0, limit=100)`
-pages prepared work without returning scientific payloads or provider handles.
-Sensitive parameter values are redacted by their declared contract.
+contracts, effects, providers, command file access, owned/transitive/system
+errors and finite recipe bounds. `box.describe_error(code)` and
+`box.discover_errors(...)` expose error definitions from the same snapshot.
+`box.describe_plan(plan, offset=0, limit=100)` pages prepared work and reports
+the bound access declarations for command tasks.
+`box.preflight(plan)` reports which declared operations are confirmed by already
+selected adapters and which remain deferred. A missing required operation on a
+selected static command blocks preflight. This assessment keeps provider and
+execution-session startup lazy. Sensitive parameter values are redacted by their
+declared contract.
 See [the fundamental contracts guide](actions-and-fundamental-contracts.md).

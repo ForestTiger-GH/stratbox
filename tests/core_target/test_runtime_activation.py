@@ -11,6 +11,7 @@ from stratbox.core.runtime import activation
 from stratbox.core.runtime.bundle import Providers
 from stratbox.core.runtime.capabilities import CapabilityRequirement, ProviderBinding
 from stratbox.core.runtime.configuration import RuntimeConfiguration
+from stratbox.core.storage.filestore import FileStore, LocalFileStore
 from stratbox.shared.errors.failures import ExecutionFailure
 
 
@@ -282,3 +283,38 @@ def test_explicit_unavailable_bindings_preserve_typed_failures(make_activation, 
         runtime.resolve('filestore')
     assert error.value.context == {'subject': 'filestore', 'phase': 'selection'}
     assert runtime.peek('filestore') is None
+
+
+def test_filestore_offer_ignores_protocol_stubs_and_never_invokes_descriptors(make_activation):
+    class OpenOnly(FileStore):
+        @property
+        def stat(self):
+            raise AssertionError('the adapter offer must be passive')
+
+        @property
+        def scope_id(self):
+            raise AssertionError('readiness must not inspect live metadata')
+
+        def open(self, *args):
+            raise AssertionError('the offer must not open storage')
+
+        def inspect_file_budgeted(self, *args):
+            raise AssertionError('budgeted inspection needs a concrete base method')
+
+    raw = OpenOnly()
+    runtime = make_activation(providers={'filestore': raw})
+    selected = runtime.peek('filestore')
+    assert selected.file_offer.operations == {'read', 'scope'}
+    assert 'open' in selected.file_offer.methods and 'open_read' not in selected.file_offer.methods
+    raw.open = None
+    assert runtime.resolve('filestore') is selected
+    assert runtime.provider_read_operations('filestore') == {'read', 'scope'}
+    assert runtime.provider_read_operations('http') is None
+
+
+def test_filestore_offer_does_not_replace_an_explicitly_disabled_reader(make_activation):
+    raw = LocalFileStore()
+    raw.open_read = None
+    runtime = make_activation(providers={'filestore': raw})
+    offer = runtime.peek('filestore').file_offer
+    assert 'read' not in offer.operations and 'open' not in offer.methods

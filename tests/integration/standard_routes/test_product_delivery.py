@@ -228,7 +228,7 @@ def test_aggregate_cannot_claim_physical_success_without_effect_owner_proof(tmp_
         assert not profile.providers['filestore'].exists(intent.members[0].destination)
 
 
-def test_conditional_correction_preserves_old_delivery_and_verifies_new_bytes(tmp_path):
+def test_conditional_correction_preserves_old_delivery_and_verifies_new_bytes(tmp_path, monkeypatch):
     with LocalProfile(tmp_path/'profile', artifact_root=tmp_path/'files') as profile:
         first = build_product(profile.box, value=12)
         _publish(profile.box, first)
@@ -239,11 +239,23 @@ def test_conditional_correction_preserves_old_delivery_and_verifies_new_bytes(tm
         target = original.members[0]
         replacement = DeliveryMember(corrected.member.key, corrected.member.artifact, target.destination,
             target.destination_provider_scope, target.artifact.byte_identity)
-        intent = replace(_intent(profile, corrected, 'delivery-correction'), members=(replacement,),
+        marker = 'deliveries/correction-complete.json'
+        intent = replace(_intent(profile, corrected, 'delivery-correction', marker=marker), members=(replacement,),
             purpose='correction', prior_delivery_id=original.delivery_id, policy='replace_if_matches')
+        store = profile.providers['filestore']
+        validate = store.validate_delivery_layout
+        policies = []
+
+        def capture_layout(namespace, locations, *, policy):
+            policies.append(policy)
+            return validate(namespace, locations, policy=policy)
+
+        monkeypatch.setattr(store, 'validate_delivery_layout', capture_layout)
         new_receipt = _call(profile.box, 'operation.delivery.deliver', {'intent': intent}, 'delivery')
         assert new_receipt.outcome == 'confirmed'
-        assert profile.providers['filestore'].inspect_file(target.destination).identity == corrected.member.artifact.byte_identity
+        assert store.inspect_file(target.destination).identity == corrected.member.artifact.byte_identity
+        assert store.inspect_file(marker).identity == marker_material(intent, corrected.edition).identity
+        assert policies == ['replace_if_matches', 'replace_if_matches', 'create_only']
         assert profile.box.products.delivery(original.delivery_id).receipt == old_receipt
         effect = profile.providers['effect_state'].get(new_receipt.members[0].effect_id)
         assert effect.value.guarantee == 'compare_and_replace_under_directory_guard'
@@ -334,20 +346,75 @@ def test_canonical_delivery_lost_acknowledgement_replays_exact_committed_record(
             validate_products(snapshot.product_recovery_snapshot(), profile.providers['effect_state'])
 
 
-def test_delivery_namespace_refuses_member_outside_declared_target_before_registration(tmp_path):
+@pytest.mark.parametrize(('destination', 'marker'), [
+    ('other-directory/escaped.bin', None),
+    ('deliveries', None),
+    ('deliveries/output', 'deliveries/output/marker.json'),
+    ('deliveries/output', 'deliveries/./output'),
+])
+def test_delivery_namespace_refuses_invalid_layout_before_registration(tmp_path, destination, marker):
     with LocalProfile(tmp_path/'profile', artifact_root=tmp_path/'files') as profile:
         product = build_product(profile.box)
         _publish(profile.box, product)
-        intent = _intent(profile, product)
-        outside = 'other-directory/escaped.bin'
-        member = replace(intent.members[0], destination=outside,
-            destination_provider_scope=provider_scope(profile.providers['filestore'], outside))
+        intent = _intent(profile, product, marker=marker)
+        member = replace(intent.members[0], destination=destination,
+            destination_provider_scope=provider_scope(profile.providers['filestore'], destination))
         intent = replace(intent, members=(member,))
         with profile.box.invoke('command.delivery.prepare', inputs={'intent': intent}) as result:
             assert result.outcome == 'failed'
             assert any(item.code == 'product.delivery_invalid' for item in result.diagnostics)
         assert profile.box.products.delivery(intent.delivery_id) is None
-        assert not profile.providers['filestore'].exists(outside)
+        assert not profile.providers['filestore'].exists(destination)
+
+
+def test_delivery_registration_and_replay_use_only_selected_file_operations(tmp_path):
+    with LocalProfile(tmp_path/'profile', artifact_root=tmp_path/'files') as profile:
+        product = build_product(profile.box)
+        _publish(profile.box, product)
+        intent = _intent(profile, product)
+        store = profile.providers['filestore']
+        layouts, writes = [], []
+
+        class LayoutStore:
+            provider_id = store.provider_id
+
+            def storage_scope(self, location):
+                return store.storage_scope(location)
+
+            def validate_delivery_layout(self, namespace, locations, *, policy):
+                layouts.append((namespace, locations, policy))
+                return store.validate_delivery_layout(namespace, locations, policy=policy)
+
+            def stage_write(self, destination):
+                writes.append(destination)
+                return store.stage_write(destination)
+
+        activation = profile._runtime._activation
+        activation.unregister('filestore')
+        activation.register('filestore', LayoutStore())
+        member = intent.members[0]
+        assert _call(profile.box, 'command.delivery.prepare', {'intent': intent}, 'members') == (member,)
+        assert layouts == [(intent.destination_key, (member.destination,), intent.policy)]
+        assert writes == []
+        effect_id = fingerprint(('product.delivery.member', intent.identity, member.key.identity))
+        with profile.box.invoke('command.delivery.apply', inputs={'intent': intent, 'member': member}) as result:
+            assert result.outcome == 'failed'
+            assert any(item.code == 'provider.capability_missing'
+                and item.context.get('subject') == 'filestore.read' for item in result.diagnostics)
+        assert profile.providers['effect_state'].get(effect_id) is None
+        assert writes == []
+
+        activation.unregister('filestore')
+        activation.register('filestore', store)
+        confirmed = _call(profile.box, 'command.delivery.apply', {'intent': intent, 'member': member}, 'outcome')
+        assert confirmed.status == 'confirmed'
+        activation.unregister('filestore')
+        activation.register('filestore', object())
+        receipt = _call(profile.box, 'command.delivery.aggregate', {
+            'intent': intent, 'outcomes': (confirmed,),
+        }, 'delivery')
+        assert receipt.outcome == 'confirmed'
+        assert _call(profile.box, 'operation.delivery.deliver', {'intent': intent}, 'delivery') == receipt
 
 
 def test_withdrawal_between_member_writes_preserves_prefix_and_refuses_new_send(tmp_path):

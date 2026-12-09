@@ -6,7 +6,7 @@ from time import monotonic, sleep
 
 import pytest
 
-from stratbox.actions.model import MethodRef, PortContract, ReuseContract
+from stratbox.actions.model import AccessRequirement, MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.contracts import ExecutionSettings
@@ -60,7 +60,9 @@ def command(kind, *, gated=False):
         {"material": PortContract("staged", StagedMaterialRef)} if kind == "read" else
         {"material": PortContract("material", Material)} if kind == "buffered_read" else {},
         {"value": PortContract("value")}, reuse=ReuseContract.deterministic_work(completed=True), resources={"cpu": 1},
-        required_providers=frozenset({"filestore"}) if kind == "retained_read" else frozenset())
+        required_providers=frozenset({"filestore"}) if kind == "retained_read" else frozenset(),
+        access_requirements=(AccessRequirement("filestore", "read"),
+            AccessRequirement("filestore", "scope")) if kind == "retained_read" else ())
 
 
 def plan(tasks, outputs=None):

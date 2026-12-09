@@ -16,6 +16,7 @@ from stratbox.core.runtime.capabilities import (
 )
 from stratbox.core.runtime.configuration import TECHNICAL_ROLES, RuntimeConfiguration, describe_binding
 from stratbox.core.runtime.discovery import RuntimeProviderError, discover_provider_factory
+from stratbox.core.runtime.file_access import FileOffer
 from stratbox.core.runtime.providers import local_provider
 from stratbox.shared.errors import StratboxTypeError
 from stratbox.shared.errors.context import reference_context
@@ -142,12 +143,13 @@ class RuntimeActivation:
 
     def _selection(self, role, value, adapter, ownership, *, identity=None):
         token = self._token(role) if identity is None else identity
+        file_offer = FileOffer.snapshot(adapter) if role == 'filestore' else None
         if isinstance(value, ProviderBinding):
             value = select_provider(CapabilityRequirement(role), (value,))
             scope = fingerprint(value.scope_id) if value.scope_id is not None else None
             reference = ProviderReference(role, token, value.provider_id, scope, value.capability.guarantees)
-            return SelectedProvider(adapter, value, reference, ownership)
-        return SelectedProvider(adapter, None, ProviderReference(role, token), ownership)
+            return SelectedProvider(adapter, value, reference, ownership, file_offer)
+        return SelectedProvider(adapter, None, ProviderReference(role, token), ownership, file_offer)
 
     def register(self, role, adapter, *, owned=False):
         """Register a service or profile role during composition."""
@@ -184,6 +186,12 @@ class RuntimeActivation:
     def peek(self, role):
         with self._condition:
             return self._selected.get(role)
+
+    def provider_read_operations(self, role):
+        selected = self.peek(role)
+        if selected is not None and selected.file_offer is not None:
+            return selected.file_offer.operations
+        return None
 
     def describe_role(self, role):
         with self._condition:

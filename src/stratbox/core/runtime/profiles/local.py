@@ -139,6 +139,10 @@ class OperatingProfile:
     def describe_role(self, role):
         return self._activation.describe_role(role)
 
+    def provider_read_operations(self, role):
+        """Return selected operation names without attaching an execution service."""
+        return self._activation.provider_read_operations(role)
+
     def session_if_started(self):
         return self._attachment.session_if_started()
 

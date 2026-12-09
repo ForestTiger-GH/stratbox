@@ -41,8 +41,10 @@ def workbook(sparse=False):
 
 
 def test_sparse_source_geometry_survives_cold_artifact_replay(tmp_path):
+    from stratbox.core.effects.state import FileEffectState
     store=LocalFileStore(tmp_path)
-    with StrategyBox(providers={"filestore":store}) as box:
+    effects = tmp_path / "effects"
+    with StrategyBox(providers={"filestore":store,"effect_state":FileEffectState(effects)}) as box:
         value=checked(box.invoke("command.workbook.decode",inputs={"material":workbook(sparse=True)}),"physical")
         sheet=value.workbook.sheets[0]
         assert sheet.columns==16384 and sheet.cell(1,2).value==Decimal("1.25")
@@ -52,7 +54,7 @@ def test_sparse_source_geometry_survives_cold_artifact_replay(tmp_path):
         value=replace(value,assessment=Assessment("partial",coverage=scope))
         encoded=checked(box.invoke("command.value.encode",inputs={"value":value}),"representation")
         reference=checked(box.invoke("command.artifact.commit",inputs={"material":encoded,"destination":"physical"}),"reference")
-    with StrategyBox(providers={"filestore":LocalFileStore(tmp_path)}) as box:
+    with StrategyBox(providers={"filestore":LocalFileStore(tmp_path),"effect_state":FileEffectState(effects)}) as box:
         raw=checked(box.invoke("command.material.read",inputs={"location":reference}),"material")
         restored=checked(box.invoke("command.value.decode",inputs={"representation":raw.data}),"value")
         assert restored==value and restored.assessment.coverage==scope

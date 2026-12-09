@@ -56,6 +56,28 @@ def test_unqualified_retained_reference_does_not_bypass_provider_scope(tmp_path)
         assert not result.outputs
 
 
+def test_retained_read_checks_exact_confirmed_reference_before_opening(tmp_path):
+    class ObservedStore(LocalFileStore):
+        opens = 0
+
+        def open_read(self, path):
+            self.opens += 1
+            return super().open_read(path)
+
+    store = ObservedStore(tmp_path)
+    with StrategyBox(providers={'filestore': store}) as box:
+        reference = good(box.invoke('command.artifact.commit', inputs={
+            'material': Material(b'exact'), 'destination': 'objects'}), 'reference')
+        for altered in (replace(reference, effect_id=None), replace(reference, provider_id='other')):
+            opens_before = store.opens
+            with box.invoke('command.material.read', inputs={'location': altered}) as rejected:
+                assert rejected.outcome == 'failed' and not rejected.outputs
+                assert 'storage.confirmed_retention_required' in rejected.diagnostic_codes
+            assert store.opens == opens_before
+        replay = good(box.invoke('command.material.read', inputs={'location': reference}), 'material')
+    assert replay.data == b'exact'
+
+
 def test_unclassified_local_read_does_not_assert_a_publisher(tmp_path):
     store = LocalFileStore(tmp_path)
     store.write_bytes('product.xlsx',b'retained product')

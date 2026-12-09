@@ -1,5 +1,5 @@
 """command.material.list: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import AccessRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.actions.commands._contracts import C, P
@@ -10,6 +10,10 @@ DEFINITION = C(
     {'inventory': P('inventory', tuple)},
     resource='storage_read',
     providers=('filestore',),
+    access_requirements=(
+        AccessRequirement('filestore', 'enumerate'),
+        AccessRequirement('filestore', 'stat', required=False),
+    ),
     observes_mutable_state=True,
     handler='stratbox.core.commands.materials:material_list',
     summary='List material candidates from a caller-selected storage location.',

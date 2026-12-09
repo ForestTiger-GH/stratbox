@@ -8,7 +8,11 @@ import pytest
 from stratbox.actions.model.binding import LogicalOutputPolicy
 from stratbox.core.materials.access import open_verified_material
 from stratbox.core.materials.attribution import apply_logical_output_policy
+from stratbox.core.materials.references import provider_scope
 from stratbox.core.materials.selection import select_dispatch
+from stratbox.core.storage.filestore.types import FileStat
+from stratbox.core.storage.streams import open_provider
+from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.acquisition import RequestSpec
 from stratbox.shared.data.materials.attribution import IdentifiedMaterial, SourceClaim
 from stratbox.shared.data.materials.carriers import Material, StagedMaterialRef
@@ -69,6 +73,62 @@ def test_staged_reader_uses_only_material_lease_port():
     with open_verified_material(value, context) as stream:
         assert stream.read() == b"payload"
     assert seen == [value]
+
+
+def test_open_only_adapter_uses_binary_shim_and_preserves_implicit_scope():
+    body = b"name,value\na,1\n"
+
+    class OpenOnly:
+        def __init__(self):
+            self.opened = []
+
+        def open(self, path, mode):
+            stream = BytesIO(body)
+            self.opened.append((path, mode, stream))
+            return stream
+
+    store = OpenOnly()
+    with open_provider(store, "publication.csv") as streamed:
+        assert streamed.read() == body
+    with StrategyBox(providers={"filestore": store}) as box:
+        for placement in ("buffered", "staged"):
+            with box.invoke("command.material.read", inputs={"location": "publication.csv"},
+                    parameters={"placement": placement}) as result:
+                result.require()
+                evidence = result.output("evidence")
+                assert evidence.provider_scope == provider_scope(store, "publication.csv")
+                assert evidence.material_identity == ByteIdentity.of(body)
+                assert evidence.assurance == "observed_copy"
+        assert [(path, mode) for path, mode, _ in store.opened] == [("publication.csv", "rb")] * 3
+        assert all(stream.closed for _, _, stream in store.opened)
+
+
+@pytest.mark.parametrize("metadata", [True, False])
+def test_listdir_inventory_uses_only_declared_file_metadata(metadata):
+    class NamesOnly:
+        def listdir(self, directory):
+            assert directory == "source"
+            return ["b.csv", "a.csv"]
+
+    class WithFileMetadata(NamesOnly):
+        def stat(self, path):
+            return FileStat(path, True, False, size=len(path), mtime=1.5)
+
+    store = WithFileMetadata() if metadata else NamesOnly()
+    with StrategyBox(providers={"filestore": store}) as box:
+        with box.invoke("command.material.list", inputs={"location": "source"}) as result:
+            result.require()
+            rows = result.output("inventory")
+            assert [row["filename"] for row in rows] == ["a.csv", "b.csv"]
+            for row in rows:
+                assert row["path"] == f"source/{row['filename']}"
+                if metadata:
+                    assert row["size"] == len(row["path"]) and row["mtime"] == 1.5
+                else:
+                    assert set(row) == {"path", "filename"}
+        with box.invoke("command.material.list", inputs={"location": "source"},
+                parameters={"max_items": 1}) as limited:
+            assert limited.outcome == "failed" and "storage.inventory_limit" in limited.diagnostic_codes
 
 
 def test_inspection_dispatch_checks_identity_and_returns_the_original_logical_value():

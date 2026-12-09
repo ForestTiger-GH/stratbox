@@ -10,7 +10,7 @@ from stratbox.core.observability.diagnostics import error_code
 from stratbox.core.storage.filestore import MutationRejected
 from stratbox.core.storage.streams import copy_stream, scan_identity
 from stratbox.core.materials.access import open_material
-from stratbox.core.materials.references import compact_reference, confirmed_reference, provider_scope, read_identity
+from stratbox.core.materials.references import compact_reference, confirmed_reference, provider_scope, read_identity, require_file_read
 from stratbox.core.formats.archives.members import ArchiveLimits, open_zip_stream
 from stratbox.core.formats.archives.store import validate_output_names
 
@@ -21,11 +21,9 @@ def copy_source(value, stream, context, identity):
             checkpoint=context.checkpoint, budget=getattr(context, "budget", None), resource="temporary_bytes")
 
 def missing(store, path):
-    stat = getattr(store, "stat", None)
-    if not callable(stat):
-        raise ExecutionFailure("storage.existence_observation_required")
+    require_file_read(store, "stat")
     try:
-        stat(path)
+        store.stat(path)
     except FileNotFoundError:
         return True
     return False
@@ -37,13 +35,21 @@ def verified_ancestor(reference, identity, context):
         pass
     return reference
 
-def copy_named(value, intent, context, *, update_intent=None, source_opener=None, effect_id=None):
-    store = context.provider("filestore")
-    validate = getattr(store, "validate_named_destination", None)
-    if callable(validate):
-        validate(intent.destination)
+def require_named_copy(store, policy):
+    """Check the adapter's required copy capabilities before claiming an effect."""
+    require_file_read(store, "read")
     if not callable(getattr(store, "stage_write", None)):
         raise ExecutionFailure("storage.conditional_staging_required")
+    if policy == "replace_if_matches":
+        require_file_read(store, "inspect")
+        if not callable(getattr(store, "guard_directory", None)):
+            raise ExecutionFailure("storage.conditional_provider_required")
+
+
+def copy_named(value, intent, context, *, update_intent=None, source_opener=None, effect_id=None):
+    store = context.provider("filestore")
+    if store.supports_read("validate_destination"):
+        store.validate_named_destination(intent.destination)
     if intent.policy == "create_only":
         try:
             existing = read_identity(store, intent.destination, intent.identity,
@@ -60,11 +66,8 @@ def copy_named(value, intent, context, *, update_intent=None, source_opener=None
                 guarantee="verified_existing_postcondition")
     revision = intent.expected_destination_revision
     if intent.policy == "replace_if_matches":
-        inspect = getattr(store, "inspect_file", None)
-        if not callable(inspect) or not callable(getattr(store, "guard_directory", None)):
-            raise ExecutionFailure("storage.conditional_provider_required")
         try:
-            observed = inspect(intent.destination)
+            observed = store.inspect_file(intent.destination)
         except FileNotFoundError:
             raise MutationRejected("Expected destination is absent", code="storage.destination_conflict") from None
         if observed.identity != intent.expected_destination or revision is not None and observed.revision != revision:
@@ -119,6 +122,7 @@ def named_observation(effect_id, intent, context):
     if intent.source is not None and intent.source_provider_scope is not None and intent.source_provider_scope != provider_scope(store, intent.source):
         return None
     if intent.operation in {"copy", "move"}:
+        require_file_read(store, "read")
         try:
             if read_identity(store, intent.destination, intent.identity, checkpoint=context.checkpoint) != intent.identity:
                 return None
@@ -137,10 +141,9 @@ def named_observation(effect_id, intent, context):
         if (proof.operation, proof.destination, proof.provider_scope, proof.identity) == (
                 intent.operation, intent.destination, intent.provider_scope, intent.identity):
             return proof
-    lookup = getattr(store, "inspect_named_transition", None)
-    if not callable(lookup):
+    if not store.supports_read("observe_transition"):
         return None
-    proof = lookup(effect_id, intent)
+    proof = store.inspect_named_transition(effect_id, intent)
     if (not isinstance(proof, NamedMaterialReceipt) or proof.operation != intent.operation
             or proof.destination != intent.destination or proof.provider_scope != intent.provider_scope
             or proof.identity != intent.identity):

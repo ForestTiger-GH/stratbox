@@ -110,6 +110,45 @@ def test_copy_uses_bounded_named_writer_and_keeps_the_original(tmp_path):
     assert (tmp_path / "exports/copy.bin").read_bytes() == data
 
 
+@pytest.mark.parametrize("operation, observe_absence, missing", [
+    ("move", True, "read"), ("delete", False, "stat"), ("delete", True, None),
+])
+def test_selected_maintenance_branch_requires_only_its_observations(tmp_path, operation, observe_absence, missing):
+    source = tmp_path / "source.bin"
+    body = b"original"
+    source.write_bytes(body)
+    local = LocalFileStore(tmp_path)
+
+    class TransitionStore:
+        provider_id = local.provider_id
+
+        def __init__(self):
+            self.mutations = 0
+            self.storage_scope = local.storage_scope
+            self.inspect_file = local.inspect_file
+            if observe_absence:
+                self.stat = local.stat
+
+        def apply_named_mutation(self, effect_id, intent, *, checkpoint):
+            self.mutations += 1
+            return local.apply_named_mutation(effect_id, intent, checkpoint=checkpoint)
+
+    store = TransitionStore()
+    action = {"operation": operation, "source": source.name, "destination": "moved.bin",
+              "expected_identity": ByteIdentity.of(body)}
+    with StrategyBox(providers={"filestore": store}) as box:
+        with apply(box, (action,)) as result:
+            if missing is None:
+                result.require()
+                assert result.output("outcomes")[0]["outcome"] == "succeeded"
+                assert store.mutations == 1 and not source.exists()
+            else:
+                assert result.outcome == "failed" and not result.effects
+                assert "provider.capability_missing" in result.diagnostic_codes
+                assert any(item.context.get("subject") == f"filestore.{missing}" for item in result.diagnostics)
+                assert store.mutations == 0 and source.read_bytes() == body
+
+
 @pytest.mark.parametrize("policy,changed", [("create_only", False), ("replace_if_matches", False), ("replace_if_matches", True)])
 def test_copy_destination_policy_and_exact_precondition_are_frozen(tmp_path, policy, changed):
     (tmp_path / "source.bin").write_bytes(b"new exact original")

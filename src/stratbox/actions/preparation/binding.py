@@ -169,6 +169,7 @@ def bind_command(definition, record, target, parameters, values, *, diagnostic_c
         parameters=effective, resources=definition.resources, effects=definition.effects,
         settlement_only=definition.settlement_only,
         required_providers=providers, optional_providers=optional - providers, reuse=reuse,
+        access_requirements=definition.access_requirements,
         source_requirements=requirements, acceptance=definition.acceptance, target=target,
         scientific_limitations=limitations, parameter_contracts=schemas,
         action_stage=definition.action_stage, data_stages=definition.data_stages,

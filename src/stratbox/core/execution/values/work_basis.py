@@ -58,6 +58,7 @@ def invocation_shape(command, values):
         'effects': command.effects,
         'required_providers': command.required_providers,
         'optional_providers': command.optional_providers,
+        'access_requirements': command.access_requirements,
         'logical_output': command.logical_output,
         'qualified_method': command.qualified_method,
         'settlement_only': command.settlement_only,

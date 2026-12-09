@@ -115,3 +115,28 @@ def test_real_sdk_decode_agrees_for_ram_staged_and_confirmed_retention(tmp_path,
             assert box.session.staging.status()['readers'] == 0
         finally:
             box.session.staging.release('matrix')
+
+
+@pytest.mark.parametrize('kind', ('xlsx', 'csv', 'json', 'dbf', 'docx', 'zip'))
+def test_unavailable_filestore_is_resolved_only_for_the_immutable_carrier(tmp_path, kind):
+    data, command = fixture(kind)
+    material = Material(data, source_id='fixture.matrix', metadata={'issue_id': '2026-11'})
+    with StrategyBox(providers={'filestore': LocalFileStore(tmp_path)}) as writer:
+        with writer.invoke('command.artifact.commit', inputs={
+                'material': material, 'destination': 'objects'}) as committed:
+            committed.require()
+            reference = committed.output('reference')
+    with StrategyBox(providers={'filestore': None}) as box:
+        with box.session.staging.builder('matrix', source_id='fixture.matrix') as builder:
+            builder.write(data)
+            staged = builder.seal()
+        try:
+            parameters = {'placement': 'buffered'} if kind == 'zip' else {}
+            for carrier in (material, staged):
+                with box.invoke(command, inputs={'material': carrier}, parameters=parameters) as ready:
+                    ready.require()
+            with box.invoke(command, inputs={'material': reference}, parameters=parameters) as blocked:
+                assert blocked.outcome == 'failed' and not blocked.outputs
+                assert 'provider.unavailable' in blocked.diagnostic_codes
+        finally:
+            box.session.staging.release('matrix')

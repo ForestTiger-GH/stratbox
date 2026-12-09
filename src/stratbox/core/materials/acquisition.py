@@ -9,6 +9,7 @@ from pathlib import PurePosixPath
 from types import BuiltinFunctionType, FunctionType, MethodType
 from urllib.parse import unquote, urlsplit
 
+from stratbox.shared.errors import StratboxError
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.errors.context import reference_context
 from stratbox.core.network.contracts import HttpFailure, HttpResponse, HttpStreamResponse
@@ -70,6 +71,16 @@ def _evidence(request, response, identity, *, retained=None):
         retained.reference.effect_id if retained else None)
 
 
+def _retained_material_available(retained, context):
+    try:
+        with context.open_material(retained.reference):
+            return True
+    except (OSError, ValueError, TypeError) as error:
+        if isinstance(error, StratboxError) and error.code.startswith("provider."):
+            raise
+        return False
+
+
 def _retained_basis(request, retained, context):
     if not isinstance(retained, RetainedRepresentation) or not retained.validators or request.method != 'GET':
         return None
@@ -103,11 +114,9 @@ def _retained_basis(request, retained, context):
                 or retained.vary != _vary(previous.headers)
                 or retained.request_identity and retained.request_identity != previous.request_identity):
             return None
-        with context.open_material(retained.reference):
-            pass
     except (OSError, ValueError, TypeError):
         return None
-    return retained
+    return retained if _retained_material_available(retained, context) else None
 
 
 def _conditional(request, retained):
@@ -322,11 +331,7 @@ def material_fetch(inputs, settings, parameters, context, *, placement=None):
         if valid:
             # The original was verified immediately before the request. Repeat
             # verification closes a deletion/corruption window during network IO.
-            try:
-                with context.open_material(retained.reference):
-                    pass
-            except (OSError,ValueError):
-                valid = False
+            valid = _retained_material_available(retained, context)
         if valid:
             evidence = _evidence(effective,response,retained.reference.identity,retained=retained)
             # Projection references can omit logical request metadata. Bind

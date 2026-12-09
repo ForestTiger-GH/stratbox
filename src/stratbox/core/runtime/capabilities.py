@@ -5,7 +5,11 @@ from stratbox.shared.errors import StratboxValueError
 
 from dataclasses import dataclass, field
 import re
-from typing import Callable, Iterable, Literal, Protocol
+from typing import TYPE_CHECKING, Callable, Iterable, Literal, Protocol
+from stratbox.core.runtime.file_access import file_access_failure
+
+if TYPE_CHECKING:
+    from stratbox.core.runtime.file_access import FileOffer
 
 Readiness = Literal["not_configured", "unavailable", "degraded", "ready"]
 _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", re.ASCII)
@@ -84,6 +88,15 @@ class SelectedProvider:
     binding: ProviderBinding | None
     reference: ProviderReference
     ownership: str
+    file_offer: FileOffer | None = None
+
+    def require_read_operations(self, requirements):
+        offer = self.file_offer
+        if offer is not None:
+            for requirement in requirements:
+                if (requirement.role == self.reference.role and requirement.required
+                        and requirement.operation not in offer.operations):
+                    raise file_access_failure(requirement.operation, selection=True)
 
 
 class ProviderSelectionPort(Protocol):

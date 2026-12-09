@@ -10,7 +10,7 @@ validates and identifies this complete selection before preparation.
 Contents:
 
 1. Ownership and public entry points — locate the implementation responsibility.
-2. Authoring an action — declare ports, parameters, composition and finite recipes.
+2. Authoring an action — declare ports, parameters, file access, composition and finite recipes.
 3. One coherent catalog selection — assemble explicit extensions and retain their lifetime.
 4. Request, intent, plan and binding — distinguish content identity from admission.
 5. Admission and actual effects — assess live providers and concrete destinations.
@@ -38,8 +38,8 @@ capabilities retain their own meaning in `core.runtime.capabilities`.
 ## 2. Authoring an action
 
 A command declares its method, inputs, outputs, caller parameter contracts,
-resource claims, effects, required/optional providers, acceptance, reuse and
-owned expected errors. Its `MethodRef` is explicit trusted code. Listing the
+resource claims, effects, required/optional providers, file access, acceptance,
+reuse and owned expected errors. Its `MethodRef` is explicit trusted code. Listing the
 catalog reads metadata without importing its implementation or scientific
 backends.
 
@@ -173,6 +173,24 @@ adaptation in the graph. All expression-bearing fields contribute dependencies.
 A map or repeat uses finite bounds; caller values can tighten authored limits.
 Unrolled cascade members are checked against their bound before graph creation.
 
+### 2.3. File access requirements
+
+Each `AccessRequirement("filestore", operation, required=True)` asks for one
+operation after the role has been selected. The role must appear in
+`required_providers` or `optional_providers`. The operation names are `read`,
+`enumerate`, `stat`, `inspect`, `scope`, `validate_destination`,
+`validate_layout` and `observe_transition`. The command's declarations form a
+canonical immutable tuple with one entry per role and operation. An empty
+tuple grants zero file read operations, including for commands that declare a
+storage effect.
+
+A required role can be selected before invocation. An optional role stays
+deferred until the method requests it, such as a decoder opening a retained
+material. Once the role is selected, all required operations must be supported.
+An optional operation may be absent. The method can check it through
+`supports_read(operation)` and select the corresponding fallback or emit a
+qualified failure for the requested mode.
+
 ## 3. One coherent catalog selection
 
 `catalog_snapshot(actions, domains, errors)` constructs an immutable coherent
@@ -275,6 +293,11 @@ Changing a plan's tasks, scopes, nested template, acceptance, constraints or
 identity-bearing values invalidates its seal. Execution checks the seal, schema,
 build and expected catalog; it never repairs an externally supplied fingerprint.
 
+The bound command carries the authored access requirements into the sealed
+closure and into the catalog correspondence check. Prepared plan schema epoch
+3 includes this declaration. Prepare a new plan from the original invocation
+when running a plan produced under an older epoch.
+
 Every `BoundCommand` and `PreparedScope` has a resolved `DiagnosticContract`.
 Commands include selected `CommandSpec` errors. Composite scopes include their
 own errors and the actual selected children and dynamic templates, rather than
@@ -321,6 +344,11 @@ which checks remain deferred. It creates no execution session and performs no
 network requests or external effects. Actual input evidence, provider state,
 effect acknowledgement and scientific acceptance still belong to execution.
 
+Operation checks use the immutable offer of an already selected adapter. A
+known offer can confirm a mandatory operation of a static command or block it
+with `provider.capability_missing`. Roles awaiting selection, conditional tasks,
+unexpanded branches and unavailable optional operations remain deferred.
+
 Readiness assessment has independent command, check, diagnostic, text and byte
 budgets. Defaults are `max_commands=1000`, `max_checks=2000`,
 `max_diagnostics=256`, `max_text=2048` and `max_bytes=262144`.
@@ -337,23 +365,24 @@ constraints, prepared facts and observed execution results:
 
 | Interface | What it establishes |
 | --- | --- |
-| `describe(action_id)` | Authored ports, parameter envelopes, acceptance, calls, error partitions, provider/effect requirements, per-task resource maxima and dynamic bounds. |
+| `describe(action_id)` | Authored ports, parameter envelopes, acceptance, calls, error partitions, provider/effect requirements, command file access, per-task resource maxima and dynamic bounds. |
 | `describe(action_id, target=..., snapshot=...)` | Applicable target bindings, exact domain parameter schemas and errors, selected source restrictions, and any missing required specialization. Composite branches remain potential until preparation. |
-| `describe_plan(plan)` | The selected outputs, task/scope obligations, bound input/output guards, diagnostic contract identities and partitions, deferred templates, stage/target metadata and explicit trust status. |
+| `describe_plan(plan)` | The selected outputs, task/scope obligations, bound input/output guards, command file access, diagnostic contract identities and partitions, deferred templates, stage/target metadata and explicit trust status. |
 | `describe_plan(plan, template_identity=...)` | Details of one immutable nested map/repeat/dispatch template within the verified root. An identity outside that root is rejected. |
 | `describe_diagnostic(result, diagnostic_id)` | One retained occurrence joined to its selected ErrorDefinition, safe context, causes, location, outcome and omitted-history count. A missing retained ID is an ordinary `KeyError`. |
 
-For action descriptions, `offset` and `limit` page ports, parameters and error
-refs; `detail_page` supplies counts and continuation. Composite resources report
-`per_task_resources` and an explicitly unresolved total-resource claim: concurrency
-and selected cardinality determine admission. This avoids inventing a precise
-aggregate from a conservative static graph.
+For action descriptions, `offset` and `limit` page ports, parameters, access
+requirements and error refs. `detail_page` supplies counts and continuation.
+Composite resources report `per_task_resources` and an explicitly unresolved
+total-resource claim: concurrency and selected cardinality determine admission.
+This avoids inventing a precise aggregate from a conservative static graph.
 
 For prepared descriptions, `offset`/`limit` page tasks and scopes.
 `detail_offset`/`detail_limit` independently page their dependency lists, error
-partitions, parameters, guards, alternatives and obligations. Large scientific
-inputs and settings are absent. Handler locators, raw source URLs and secret
-parameter defaults are excluded. Each response additionally obeys `max_bytes`;
+partitions, parameters, guards, alternatives, access requirements and
+obligations. Large scientific inputs and settings are absent. Handler locators,
+raw source URLs and secret parameter defaults are excluded. Each response
+additionally obeys `max_bytes`;
 item/depth/text/byte truncation is explicit and requires a smaller page or a
 continuation, rather than pretending that omitted detail was returned.
 

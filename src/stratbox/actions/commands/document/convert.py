@@ -2,7 +2,7 @@
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
-from stratbox.actions.commands._contracts import C, MATERIAL, P, READABLE
+from stratbox.actions.commands._contracts import C, MATERIAL, P, READABLE, RETAINED_FILE_ACCESS
 
 DEFINITION = C(
     'command.document.convert',
@@ -11,6 +11,7 @@ DEFINITION = C(
     resource='converter',
     providers=('document_converter',),
     optional_providers=('filestore',),
+    access_requirements=RETAINED_FILE_ACCESS,
     handler='stratbox.core.commands.decoding:document_convert',
     summary='Convert a document through a selected technical provider with conversion evidence.',
     description='Convert a document through a selected technical provider with conversion evidence.',

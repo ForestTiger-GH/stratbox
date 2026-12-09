@@ -18,7 +18,7 @@ DEFINITION = C(
      'reference': P('artifact', ImmutableMaterialRef),
      'key': P('product_member_key', MemberKey), 'profile': P('representation_profile', RepresentationProfile)},
     {'member': P('product_member', ProductMemberBinding)},
-    providers=('products', 'filestore'), resource='storage_read', observes_mutable_state=True,
+    providers=('products',), resource='storage_read', observes_mutable_state=True,
     parameters=parameter_contracts(('max_bytes', 'max_scan')),
     qualification_producers=frozenset({'product_member_binding', 'product_representation_binding'}),
     source_binding=SourceBindingPolicy(bind_target=False),

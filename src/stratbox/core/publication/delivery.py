@@ -11,12 +11,13 @@ from dataclasses import replace
 from datetime import datetime, timezone
 
 from stratbox.core.effects.contracts import EffectEvidence
-from stratbox.core.materials.references import compact_reference, provider_scope
-from stratbox.core.materials.transfers import copy_named, named_observation
+from stratbox.core.materials.references import compact_reference, provider_scope, require_file_read
+from stratbox.core.materials.transfers import copy_named, named_observation, require_named_copy
 from stratbox.core.processing.products import publication_status
 from stratbox.core.publication.qualification import validate_product_edition
 from stratbox.core.publication.marker import marker_material
 from stratbox.core.runtime.products import delivery_binding
+from stratbox.core.storage.filestore import MutationRejected
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.expectations import evaluate_coverage
 from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
@@ -106,41 +107,30 @@ def _edition_gate(intent, provider, context):
     return edition
 
 
-def _destinations(intent, store, edition):
-    if not callable(getattr(store, 'stage_write', None)):
-        raise ExecutionFailure('storage.conditional_staging_required')
-    validate = getattr(store, 'validate_named_destination', None)
-    if not callable(validate):
-        raise ExecutionFailure('storage.conditional_provider_required')
-    checked = getattr(store, 'checked_file_path', None)
-    if not callable(checked):
-        raise ExecutionFailure('storage.conditional_provider_required')
-    if provider_scope(store, intent.destination_key) != intent.provider_scope:
-        raise ExecutionFailure('product.delivery_conflict')
+def _destinations(intent, store, edition, *, policy):
+    require_file_read(store, 'scope')
+    require_file_read(store, 'validate_layout')
     paths = [(member.destination, member.destination_provider_scope) for member in intent.members]
     if intent.marker_destination is not None:
         paths.append((intent.marker_destination, intent.marker_provider_scope))
-    for path, scope in paths:
-        validate(path)
-        if provider_scope(store, path) != scope:
-            raise ExecutionFailure('product.delivery_conflict')
-    import os
-    from pathlib import PurePath
-    namespace = PurePath(os.path.normcase(str(checked(intent.destination_key))))
-    normalized = [PurePath(os.path.normcase(str(checked(path)))) for path, _ in paths]
-    if (len(set(normalized)) != len(paths)
-            or any(path == namespace or not path.is_relative_to(namespace) for path in normalized)
-            or any(left in right.parents for left in normalized for right in normalized if left != right)):
-        raise ExecutionFailure('product.delivery_invalid')
-    if intent.policy == 'replace_if_matches' and (
-            not callable(getattr(store, 'inspect_file', None))
-            or not callable(getattr(store, 'guard_directory', None))):
-        raise ExecutionFailure('storage.conditional_provider_required')
     total = sum(member.artifact.byte_identity.size for member in intent.members)
     if intent.marker_destination is not None:
         total += marker_material(intent, edition).identity.size
     if total > intent.max_bytes:
         raise ExecutionFailure('storage.output_limit')
+    try:
+        for path, scope in ((intent.destination_key, intent.provider_scope), *paths):
+            if provider_scope(store, path) != scope:
+                raise ExecutionFailure('product.delivery_conflict')
+    except (StratboxError, MutationRejected):
+        raise
+    except (OSError, ValueError) as error:
+        raise ExecutionFailure('product.delivery_invalid') from error
+    locations = tuple(path for path, _ in paths)
+    store.validate_delivery_layout(intent.destination_key, locations, policy=policy)
+    if store.supports_read('validate_destination'):
+        for location in locations:
+            store.validate_named_destination(location)
 
 
 def _canonical_effect(intent, provider, context, receipt=None):
@@ -176,18 +166,19 @@ def _canonical_effect(intent, provider, context, receipt=None):
 
 
 def delivery_prepare(inputs, settings, parameters, context):
-    intent, provider, store = inputs['intent'], context.provider('products'), context.provider('filestore')
+    intent, provider = inputs['intent'], context.provider('products')
     if not isinstance(intent, DeliveryIntent):
         raise ExecutionFailure('product.delivery_invalid')
     previous = provider.resolve_product_delivery(intent)
     if previous is None:
         edition = _edition_gate(intent, provider, context)
-        _destinations(intent, store, edition)
+        _destinations(intent, context.provider('filestore'), edition, policy=intent.policy)
     _canonical_effect(intent, provider, context)
     return {'intent': intent, 'members': intent.members}
 
 
 def _physical_copy(value, named, effect_id, context):
+    require_named_copy(context.provider('filestore'), named.policy)
     if getattr(context, 'budget', None):
         context.budget.account_output(effect_id, named.identity)
     def copy():
@@ -224,7 +215,7 @@ def delivery_apply(inputs, settings, parameters, context):
             _reconcile_physical(effect_id, context)
         return {'outcome': _outcome(intent, member, context)}
     edition = _edition_gate(intent, provider, context)
-    _destinations(intent, context.provider('filestore'), edition)
+    _destinations(intent, context.provider('filestore'), edition, policy=intent.policy)
     _physical_copy(member.artifact.reference, _member_intent(intent, member), effect_id, context)
     return {'outcome': _outcome(intent, member, context)}
 
@@ -253,7 +244,7 @@ def _marker(intent, provider, context):
             return _reconcile_physical(effect_id, context)
         return known
     edition = _edition_gate(intent, provider, context)
-    _destinations(intent, context.provider('filestore'), edition)
+    _destinations(intent, context.provider('filestore'), edition, policy='create_only')
     material = marker_material(intent, edition)
     named = NamedEffectIntent('copy', intent.marker_provider_scope, intent.marker_destination,
         material.identity, expected_source=material.identity, policy='create_only')

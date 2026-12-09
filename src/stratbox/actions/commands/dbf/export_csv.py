@@ -2,7 +2,7 @@
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
-from stratbox.actions.commands._contracts import ASSESSMENT, C, DBFPreservationPolicy, P, READABLE
+from stratbox.actions.commands._contracts import ASSESSMENT, C, DBFPreservationPolicy, P, READABLE, RETAINED_FILE_ACCESS
 
 DEFINITION = C(
     'command.dbf.export_csv',
@@ -15,6 +15,7 @@ DEFINITION = C(
     },
     resource='parse',
     optional_providers=('filestore',),
+    access_requirements=RETAINED_FILE_ACCESS,
     handler='stratbox.core.commands.tabular_export:dbf_export_csv',
     summary='Export DBF content into CSV and a separate preservation evidence representation.',
     description='Export DBF content into CSV and a separate preservation evidence representation.',

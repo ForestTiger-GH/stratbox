@@ -1,5 +1,5 @@
 """command.material.maintenance_apply: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import AccessRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.actions.commands._contracts import AcceptanceContract, C, Mapping, P, PortContract
@@ -23,6 +23,14 @@ DEFINITION = C(
     resource='storage_write',
     effects=('storage.write',),
     providers=('filestore',),
+    access_requirements=(
+        AccessRequirement('filestore', 'scope'),
+        AccessRequirement('filestore', 'inspect'),
+        AccessRequirement('filestore', 'read', required=False),
+        AccessRequirement('filestore', 'stat', required=False),
+        AccessRequirement('filestore', 'validate_destination', required=False),
+        AccessRequirement('filestore', 'observe_transition', required=False),
+    ),
     acceptance=AcceptanceContract(coherent_outputs=('receipts', 'outcomes'), partial_allowed=True),
     handler='stratbox.core.commands.maintenance:material_maintenance_apply',
     summary='Apply admitted maintenance and retain each member outcome.',

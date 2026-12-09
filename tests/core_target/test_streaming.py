@@ -33,7 +33,9 @@ def test_receive_retains_stream_without_a_buffered_body_then_reads_exact_bytes(t
         source_id="fixture.source", observation_id="capture", metadata={"issue_id":"2026-11"})
     settings = ExecutionSettings(max_retained_bytes=32768,
         run_limits=ExecutionBudget(requests=1, wire_bytes=len(data), temporary_bytes=2*len(data)))
-    with StrategyBox(providers={"http":transport,"filestore":store},settings=settings) as box:
+    effects = tmp_path / "effects"
+    with StrategyBox(providers={"http":transport,"filestore":store,
+            "effect_state":FileEffectState(effects)},settings=settings) as box:
         received = box.invoke("command.material.receive",inputs={"request":request,"destination":"originals"})
         assert received.outcome == "succeeded", received.diagnostics
         reference = received.output("reference")
@@ -44,7 +46,7 @@ def test_receive_retains_stream_without_a_buffered_body_then_reads_exact_bytes(t
         # into the receiving provider's independent conditional commit stage.
         assert received.resources["temporary_bytes"] == 2*len(data)
         assert received.output("evidence").material_identity == reference.identity
-    with StrategyBox(providers={"filestore":store}) as box:
+    with StrategyBox(providers={"filestore":store,"effect_state":FileEffectState(effects)}) as box:
         read = box.invoke("command.material.read",inputs={"location":reference})
         assert read.outcome == "succeeded", read.diagnostics
         assert read.output("material").data == data

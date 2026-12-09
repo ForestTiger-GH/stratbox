@@ -8,7 +8,7 @@ from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef, StagedMaterialRef
 from stratbox.shared.data.products import EncodedProduct
 from stratbox.core.storage.streams import open_provider, scan_identity
-from stratbox.core.materials.references import provider_scope, same_physical_reference
+from stratbox.core.materials.references import require_retained_reference
 
 
 def stable_material_charset(charset):
@@ -86,13 +86,7 @@ def open_verified_material(value, context):
             yield stream
     elif isinstance(value, ImmutableMaterialRef):
         store = context.provider("filestore")
-        if value.guarantee != "immutable_content" or not getattr(store, "immutable_content", False):
-            raise StratboxValueError("storage.immutable_provider_required")
-        if not value.provider_scope or value.provider_scope != provider_scope(store, value.location):
-            raise StratboxValueError("storage.provider_scope_conflict")
-        known = context.lookup_effect(value.effect_id) if value.effect_id else None
-        if known is None or known.status != "confirmed" or not same_physical_reference(known.value, value):
-            raise StratboxValueError("storage.confirmed_retention_required")
+        require_retained_reference(value, context, store)
         with open_provider(store, value.location) as stream:
             if not stream.seekable():
                 raise StratboxValueError("storage.seekable_reader_required")

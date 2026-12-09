@@ -175,6 +175,10 @@ def _contract_view(contract, *, offset=0, limit=25):
         'dynamic_actions': _entries(contract.dynamic_actions, offset=offset, limit=limit)}
 
 
+def _access_requirement_view(requirement):
+    return {'role': requirement.role, 'operation': requirement.operation, 'required': requirement.required}
+
+
 def _bounded_view(value, max_bytes):
     return project(value, max_items=20000, max_depth=24, max_text=2048, max_bytes=max_bytes)
 
@@ -208,6 +212,8 @@ def action_view(definition, *, snapshot, target=None, offset=0, limit=100, max_b
             settlement_only=definition.settlement_only,
             required_providers=page(sorted(definition.required_providers)),
             optional_providers=page(sorted(definition.optional_providers)),
+            access_requirements=_entries(definition.access_requirements, offset=offset, limit=limit,
+                transform=_access_requirement_view),
             domain_binding_required=definition.specification_required,
             reuse=project(definition.reuse, max_items=1000))
     derived = snapshot.contract_for(definition.id)
@@ -235,6 +241,8 @@ def action_view(definition, *, snapshot, target=None, offset=0, limit=100, max_b
         'deferred_constraints': len(snapshot.deferred_constraints.get(definition.id, ())),
         'effects': len(derived.effects), 'required_providers': len(derived.required_providers),
         'optional_providers': len(derived.optional_providers)}
+    if definition.kind == 'command':
+        counts['access_requirements'] = len(definition.access_requirements)
     if target is not None:
         from stratbox.actions.preparation.resolution import target_record, resolve_specialization
         from stratbox.actions.preparation.binding import bind_ports
@@ -344,6 +352,7 @@ def plan_view(plan, *, offset=0, limit=100, detail_offset=0, detail_limit=25,
                 settlement_only=command.settlement_only,
                 required_providers=detail(sorted(command.required_providers)),
                 optional_providers=detail(sorted(command.optional_providers)), resources=dict(command.resources),
+                access_requirements=detail(command.access_requirements, _access_requirement_view),
                 diagnostic_contract=_contract_view(command.diagnostic_contract,
                     offset=detail_offset, limit=detail_limit),
                 source_requirements=detail(command.source_requirements, lambda value: project(value, max_items=1000)),

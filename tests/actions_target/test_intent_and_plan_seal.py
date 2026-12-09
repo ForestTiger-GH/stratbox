@@ -5,11 +5,11 @@ import math
 import pytest
 
 from stratbox.actions.catalog import ActionCatalog, DomainCatalog
-from stratbox.actions.model import (CommandDefinition, MethodRef, PortContract,
-    OperationDefinition, GraphBody, Call, InputRef, OutputRef, AcceptanceContract)
+from stratbox.actions.model import (AccessRequirement, CommandDefinition, MethodRef, PortContract,
+    OperationDefinition, GraphBody, Call, DispatchCall, InputRef, MapCall, OutputRef, AcceptanceContract)
 from stratbox.actions.model.parameters import ParameterContract
 from stratbox.actions.model.invocation import ExecutionConstraints
-from stratbox.actions.plan.seal import seal_plan, verify_plan
+from stratbox.actions.plan.seal import plan_identity, seal_plan, verify_plan
 from stratbox.actions.preparation.requests import InvocationRequest
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.sdk import StrategyBox
@@ -19,13 +19,23 @@ def echo(inputs, settings, context):
     return {'value': inputs['value']}
 
 
-def box_for(parameters=None, domains=None):
+def box_for(parameters=None, domains=None, *, access=(), control='call'):
     command = CommandDefinition('command.test.intent', inputs={'value': PortContract('value')},
         outputs={'value': PortContract('value')}, method=MethodRef(__name__ + ':echo'),
-        parameters=parameters or {})
+        parameters=parameters or {}, optional_providers=frozenset(item.role for item in access),
+        access_requirements=access)
+    if control == 'map':
+        step = MapCall('echo', command.id, (1,), item_input='value', output_port='value')
+        output = OutputRef('echo', 'items')
+    elif control == 'dispatch':
+        step = DispatchCall('echo', 'selected', {'selected': command.id},
+            input_name='value', output_port='value', forwarded=InputRef('value'))
+        output = OutputRef('echo', 'value')
+    else:
+        step = Call('echo', command.id, {'value': InputRef('value')})
+        output = OutputRef('echo', 'value')
     operation = OperationDefinition('operation.test.intent', inputs=command.inputs, outputs=command.outputs,
-        body=GraphBody((Call('echo', command.id, {'value': InputRef('value')}),),
-                       {'value': OutputRef('echo', 'value')}))
+        body=GraphBody((step,), {'value': output}))
     return StrategyBox(catalog=ActionCatalog({value.id: value for value in (command, operation)}),
                        domains=domains if domains is not None else DomainCatalog({}))
 
@@ -148,3 +158,61 @@ def test_mutated_scientific_input_cannot_reuse_an_old_plan_identity():
         plan.tasks[0].inputs['value'][0] = 3
         with pytest.raises(ExecutionFailure, match='identity_mismatch'):
             box.run(plan)
+
+
+def test_operation_order_is_canonical_but_operation_and_requiredness_change_identity():
+    read = AccessRequirement('filestore', 'read')
+    scope = AccessRequirement('filestore', 'scope')
+    with box_for(access=(read, scope)) as first, box_for(access=(scope, read)) as second:
+        initial = first.prepare('command.test.intent', inputs={'value': 2})
+        same = second.prepare('command.test.intent', inputs={'value': 2})
+        assert initial.schema_epoch == 3 and initial.fingerprint == same.fingerprint
+        task, = initial.tasks
+        assert task.command.access_requirements == (read, scope)
+        changed = (
+            (replace(read, required=False), scope),
+            (replace(read, operation='enumerate'), scope),
+        )
+        for declarations in changed:
+            altered = replace(initial, tasks=(replace(task, command=replace(
+                task.command, access_requirements=declarations)),))
+            with pytest.raises(ValueError, match='plan.identity_mismatch'):
+                verify_plan(altered)
+            assert seal_plan(altered).fingerprint != initial.fingerprint
+        with pytest.raises(ValueError, match='plan.schema_mismatch'):
+            seal_plan(replace(initial, schema_epoch=2))
+
+
+@pytest.mark.parametrize('control', ('call', 'map', 'dispatch'))
+def test_changed_command_access_cannot_be_readmitted_with_a_new_seal(control):
+    with box_for(access=(AccessRequirement('filestore', 'read'),), control=control) as box:
+        plan = box.prepare('operation.test.intent', inputs={'value': 2})
+
+        def altered_leaf(owner):
+            task, = owner.tasks
+            command = replace(task.command, access_requirements=(AccessRequirement('filestore', 'enumerate'),))
+            return replace(owner, tasks=(replace(task, command=command),))
+
+        if control == 'call':
+            altered = altered_leaf(plan)
+        else:
+            task, = plan.tasks
+            update = ({'template': altered_leaf(task.template)} if control == 'map' else
+                      {'alternatives': {'selected': altered_leaf(task.alternatives['selected'])}})
+            altered = replace(plan, tasks=(replace(task, **update),))
+        sealed = seal_plan(altered)
+        assert verify_plan(sealed) == sealed
+        with pytest.raises(ExecutionFailure, match='plan.catalog_mismatch'):
+            box.run(sealed)
+        assert not box.session.journal.read()
+
+
+def test_direct_execution_rejects_noncanonical_access_after_snapshot():
+    requirements = AccessRequirement('filestore', 'read'), AccessRequirement('filestore', 'scope')
+    with box_for(access=requirements) as box:
+        initial = box.prepare('command.test.intent', inputs={'value': 2})
+        object.__setattr__(initial.tasks[0].command, 'access_requirements', tuple(reversed(requirements)))
+        altered = replace(initial, fingerprint=plan_identity(initial))
+        with pytest.raises(ExecutionFailure, match='definition.invalid_access_requirements'):
+            box.session.run(altered)
+        assert not box.session.journal.read()

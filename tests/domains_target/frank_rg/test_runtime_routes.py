@@ -19,9 +19,9 @@ class DeliveredFiles(LocalFileStore):
         super().__init__(root)
         self.reads = []
 
-    def open(self, location, mode="rb"):
+    def open_read(self, location):
         self.reads.append(str(location))
-        return super().open(location, mode)
+        return super().open_read(location)
 
 
 class ForbiddenHTTP:

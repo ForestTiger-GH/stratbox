@@ -2,7 +2,7 @@
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
-from stratbox.actions.commands._contracts import ASSESSMENT, ArchiveInventory, C, P, READABLE
+from stratbox.actions.commands._contracts import ASSESSMENT, ArchiveInventory, C, P, READABLE, RETAINED_FILE_ACCESS
 
 DEFINITION = C(
     'command.archive.inspect',
@@ -10,6 +10,7 @@ DEFINITION = C(
     {'inventory': P('archive_inventory', ArchiveInventory), 'assessment': ASSESSMENT},
     resource='parse',
     optional_providers=('archive_reader', 'filestore'),
+    access_requirements=RETAINED_FILE_ACCESS,
     handler='stratbox.core.commands.archives:archive_inspect',
     summary='Inspect bounded archive membership before extraction.',
     description='Inspect bounded archive membership before extraction.',

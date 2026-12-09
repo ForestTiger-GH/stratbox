@@ -199,6 +199,14 @@ class StrategyBox:
             return session.describe_role(role)
         return self._configuration.describe_role(role)
 
+    def _provider_read_operations(self, role):
+        if self._profile is not None:
+            return self._profile.provider_read_operations(role)
+        session = self._attachment.session_if_started()
+        if session is not None:
+            return session.provider_read_operations(role)
+        return None
+
     @property
     def _session(self):
         return self._attachment.session_if_started()

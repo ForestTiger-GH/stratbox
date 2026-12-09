@@ -21,7 +21,7 @@ from stratbox.shared.data.selection import SelectionReport, ObservationQuery
 from stratbox.shared.data.history import RevisionPolicy
 from stratbox.shared.data.processing import (SourceStatePage, StateProjectionCheckpoint, ProcessingAssessment,
     ProcessingGoal, ProcessingBasis, ProcessingPolicy, SourceObservation)
-from stratbox.actions.model import AcceptanceContract, CommandDefinition, PortContract, MethodRef, ReuseContract
+from stratbox.actions.model import AccessRequirement, AcceptanceContract, CommandDefinition, PortContract, MethodRef, ReuseContract
 from stratbox.shared.errors import StratboxValueError
 
 
@@ -34,11 +34,12 @@ READABLE = PortContract('material', (Material, IdentifiedMaterial, StagedMateria
 DATASET = P('dataset', SourceDataset)
 PHYSICAL = PortContract('physical',(WorkbookEvidence,DocumentEvidence,JsonEvidence,DbfEvidence,TableEvidenceSet,tuple),alternatives=frozenset({'result_collection'}),element_types=(WorkbookEvidence,DocumentEvidence,JsonEvidence,DbfEvidence,TableEvidenceSet))
 ASSESSMENT = P('assessment', Assessment, required=False)
+RETAINED_FILE_ACCESS = (AccessRequirement('filestore', 'read'), AccessRequirement('filestore', 'scope'))
 
 
 def C(identifier, inputs, outputs, *, handler, resource='cpu', resources=None, effects=(), providers=(),
       optional_providers=(), specialize=False, parameters=None, observes_mutable_state=False, acceptance=None,
-      reuse=None, work_dependencies=None, **metadata):
+      reuse=None, work_dependencies=None, access_requirements=(), **metadata):
     if reuse is None:
         reuse = ReuseContract()
     if observes_mutable_state and isinstance(reuse, ReuseContract) and reuse.inflight_eligible:
@@ -49,6 +50,7 @@ def C(identifier, inputs, outputs, *, handler, resource='cpu', resources=None, e
         specification_required=specialize,
         acceptance=acceptance or AcceptanceContract(),
         optional_providers=frozenset(optional_providers),
+        access_requirements=access_requirements,
         resources=resources if resources is not None else ({'cpu':1,'parse':1,'converter':1} if resource=='converter' else {'cpu': 1} if resource == 'calculate' else {resource: 1, 'cpu': 1} if resource in {'parse','solver','render'} else {resource: 1}), effects=frozenset(effects), required_providers=frozenset(providers),
         reuse=reuse,
     )

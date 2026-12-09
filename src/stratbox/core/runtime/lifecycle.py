@@ -123,17 +123,18 @@ class LifecycleProvider:
                 or reference.identity.size + 1 > max_bytes):
             return {'status': 'unknown', 'bytes_used': 0}
         try:
-            from stratbox.core.storage.streams import scan_identity
-            opener = getattr(store, 'open_read', None)
-            if not callable(opener):
-                return {'status': 'unavailable', 'bytes_used': 0}
-            with opener(reference.location) as stream:
+            from stratbox.core.storage.streams import open_provider, scan_identity
+            with open_provider(store, reference.location) as stream:
                 actual = scan_identity(stream, limit=max_bytes - 1)
         except FileNotFoundError:
             return {'status': 'missing', 'bytes_used': 0}
         except PermissionError:
             return {'status': 'denied', 'bytes_used': 0}
-        except (OSError, StratboxError):
+        except StratboxError as error:
+            if error.code == 'storage.streaming_read_required':
+                return {'status': 'unavailable', 'bytes_used': 0}
+            return {'status': 'unknown', 'bytes_used': max_bytes}
+        except OSError:
             return {'status': 'unknown', 'bytes_used': max_bytes}
         return {'status': 'available' if actual == reference.identity else 'changed',
                 'bytes_used': actual.size, 'observed_identity': actual}

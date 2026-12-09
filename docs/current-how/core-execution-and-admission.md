@@ -14,8 +14,8 @@ the following owners.
 
 | Owner | Authority |
 | --- | --- |
-| Runtime activation | Configured role selection, adapter creation, stable references and owned resource cleanup. |
-| Admission | Plan and effect constraints, verification of selected role references and binding history. |
+| Runtime activation | Configured role selection, adapter creation, stable references, file operation offers and owned resource cleanup. |
+| Admission | Plan and effect constraints, verification of selected role references and required file operations, and binding history. |
 | Coordinator | Decision order, shared condition, admission barrier, settlement and drain. |
 | Execution State | Validated run and task transitions, current task operations, registered tasks and scopes, cancellation and coherent status snapshots. |
 | Scheduling | Worker/resource claims, capacity and fair waiting tickets. |
@@ -31,6 +31,16 @@ Publication, Storage, Formats or Notifications. A `CommandContext` exposes
 declared provider views and effect/evidence ports. It holds no service, run or
 task object. A mutable provider operation requires the exact active effect
 lease; retained writer handles become unusable when that claim ends.
+
+At provider selection, the activation takes an immutable inventory of the
+adapter's supported file operations. It examines declared technical methods
+without performing file I/O. Admission checks every statically selected
+command's required operations before admitting the root plan. A dynamic
+instance applies the same checks to its selected closure. The first request of
+a deferred role checks that command's requirements before publishing the
+refined binding. Commands sharing an adapter receive their own views, limited
+to their declarations and available methods. File writes use effect grants
+for the exact intent, resource and operation.
 
 A root admission records `runtime_activation_id` and the selected provider
 references in its `ExecutionBinding`. Dynamic instances and refinements get
@@ -155,12 +165,14 @@ a retained representation, also retains its semantic view.
 Independent execution is the default. The selected method must declare its
 work dependencies and carry an explicit reuse policy. The service builds a
 versioned, service-local `WorkBasis` from the implementation, physical call
-shape, resolved inputs and parameters, available carrier authority, relevant
-qualification, the active build and catalog, the activation ID and stable
-selection tokens for roles declared by the command. Opening an unrelated role
-leaves this identity unchanged. Settings
-and named dependencies come from sealed values. A missing dependency, opaque
-implementation or unavailable exact identity leads to an independent call.
+shape including the file access declaration, resolved inputs and parameters,
+available carrier authority, relevant qualification, the active build and
+catalog, the activation ID and stable selection tokens for roles declared by
+the command. Opening an unrelated role
+leaves this identity unchanged. Required operation checking precedes sharing
+or completion reuse. An optional role can stay deferred for a buffered call.
+Settings and named dependencies come from sealed values. A missing dependency,
+opaque implementation or unavailable exact identity leads to an independent call.
 Reusable handlers keep invocation-specific run, task and occurrence IDs out
 of result data, apart from the run boundary of an implicit HTTP observation.
 The service drops its reuse indexes when it observes a change to the Python

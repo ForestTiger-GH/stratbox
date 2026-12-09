@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from hashlib import sha256
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.errors import StratboxValueError
+from stratbox.core.storage.filestore.ports import QualifiedFileScope, file_reader_method
 
 
 def scan_identity(stream, *, limit=None, checkpoint=lambda: None, budget=None,
@@ -46,12 +47,13 @@ def copy_stream(source, destination, *, limit=None, expected=None,
 
 @contextmanager
 def open_provider(store, location):
-    opener = getattr(store, "open", None)
-    if callable(opener):
-        with opener(str(location), "rb") as stream:
-            yield stream
-    elif callable(getattr(store, "open_read", None)):
+    reader = "open_read" if isinstance(store, QualifiedFileScope) else file_reader_method(store)
+    if reader == "open_read":
         with store.open_read(str(location)) as stream:
             yield stream
-    else:
+        return
+    if reader is None:
         raise StratboxValueError("storage.streaming_read_required")
+    # Trusted technical callers may still pass an adapter directly.
+    with store.open(str(location), "rb") as stream:
+        yield stream

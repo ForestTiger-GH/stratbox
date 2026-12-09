@@ -254,6 +254,10 @@ class ExecutionService:
     def describe_role(self, role):
         return self._activation.describe_role(role)
 
+    def provider_read_operations(self, role):
+        """Return the immutable operation names of an already selected adapter."""
+        return self._activation.provider_read_operations(role)
+
     def resolve_provider(self, role):
         with self._coordinator.resource_access():
             return self._activation.resolve(role).adapter

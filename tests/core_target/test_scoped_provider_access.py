@@ -25,10 +25,11 @@ def scope(identifier):
         retain=lambda occurrence: None, pin=lambda identity: None)
 
 
-def view(role, provider, owner, identifier):
+def view(role, provider, owner, identifier, *, reads=()):
     return scoped_provider(role, provider, active_claims=lambda: owner.active_claims(identifier),
         reconciling_claims=lambda: owner.reconciling_claims(identifier),
-        register_finalizer=lambda grant, callback: owner.register_finalizer(identifier, grant, callback))
+        register_finalizer=lambda grant, callback: owner.register_finalizer(identifier, grant, callback),
+        declared_reads=reads)
 
 
 def copy_intent(provider, destination, data=b'admitted'):
@@ -42,7 +43,7 @@ def proof(intent):
 def test_raw_store_write_and_mutation_during_read_are_refused(tmp_path):
     store = LocalFileStore(str(tmp_path))
     store.write_bytes('input', b'original')
-    selected = view('filestore', store, EffectOwner(lambda: None, capacity=10), 'one')
+    selected = view('filestore', store, EffectOwner(lambda: None, capacity=10), 'one', reads={'read'})
     with pytest.raises(ExecutionFailure, match='provider.undeclared'):
         selected.write_bytes('output', b'unguarded')
     with selected.open_read('input') as stream:
@@ -62,8 +63,9 @@ def test_read_only_text_reader_flush_never_forwards_an_adapter_write():
         def open_read(self, path):
             return raw
     owner = EffectOwner(lambda: None, capacity=10)
-    selected = view('filestore', Store(), owner, 'reader')
+    selected = view('filestore', Store(), owner, 'reader', reads={'read'})
     with selected.open_read('input') as stream:
+        assert stream.readable() and not stream.writable()
         assert stream.flush() is None
         with pytest.raises(ExecutionFailure, match='effect.inactive_authority'):
             stream.write(b'forbidden')
@@ -72,6 +74,72 @@ def test_read_only_text_reader_flush_never_forwards_an_adapter_write():
         with TextIOWrapper(stream, encoding='utf-8') as text:
             assert text.read() == 'first,second\n1,2\n'
     assert raw.closed and owner.statistics()['active_claims'] == 0
+
+
+def test_filestore_owns_narrow_read_surfaces_without_touching_denied_adapter_attributes():
+    class Store:
+        def __init__(self):
+            self.calls = []
+
+        def __getattribute__(self, name):
+            if name in {'open', 'read_bytes', 'walk', 'exists', 'checked_file_path', 'list', 'stat', 'open_read'}:
+                self.calls.append(name)
+            return object.__getattribute__(self, name)
+
+        def open_read(self, location):
+            return BytesIO(location.encode())
+
+        def list(self, location):
+            return [{'path': location + '/input', 'filename': 'input'}]
+
+    raw = Store()
+    owner = EffectOwner(lambda: None, capacity=10)
+    reader = view('filestore', raw, owner, 'reader', reads={'read', 'stat'})
+    inventory = view('filestore', raw, owner, 'inventory', reads={'enumerate'})
+    empty = view('filestore', raw, owner, 'empty')
+    assert reader.supports_read('read') and not reader.supports_read('stat')
+    assert inventory.supports_read('enumerate')
+    for selected, method, subject in ((reader, 'open', 'open'), (reader, 'read_bytes', 'read_bytes'),
+            (reader, 'walk', 'walk'), (reader, 'exists', 'exists'),
+            (reader, 'checked_file_path', 'checked_file_path'), (reader, 'list', 'enumerate'),
+            (inventory, 'open_read', 'read'), (empty, 'open_read', 'read')):
+        with pytest.raises(ExecutionFailure, match='provider.undeclared') as failure:
+            getattr(selected, method)('input')
+        assert failure.value.context == {'subject': 'filestore.' + subject}
+    with pytest.raises(ExecutionFailure, match='provider.undeclared'):
+        reader.supports_read('enumerate')
+    with pytest.raises(ExecutionFailure, match='provider.capability_missing') as failure:
+        reader.stat('input')
+    assert failure.value.context == {'subject': 'filestore.stat'}
+    assert not raw.calls
+    with reader.open_read('input') as stream:
+        assert stream.read() == b'input'
+    assert list(inventory.list('directory')) == [{'path': 'directory/input', 'filename': 'input'}]
+    assert raw.calls == ['open_read', 'list']
+
+
+@pytest.mark.parametrize('provider_id', ('fixture.files', None))
+def test_filestore_scope_is_qualified_without_publishing_provider_coordinates(provider_id, tmp_path):
+    class Store:
+        _root = tmp_path
+        immutable_content = True
+
+        @property
+        def provider_id(self):
+            calls.append('provider_id')
+            return provider_id
+
+    calls = []
+    raw = Store()
+    owner = EffectOwner(lambda: None, capacity=10)
+    selected = view('filestore', raw, owner, 'scoped', reads={'scope'})
+    assert selected.supports_read('scope')
+    assert selected.immutable_content is True
+    assert not hasattr(selected, '_root') and not hasattr(selected, 'provider_id')
+    assert not calls
+    original = provider_scope(raw, 'input')
+    assert provider_scope(selected, 'input') == original == selected.storage_scope('input')
+    assert str(tmp_path) not in selected.storage_scope('input')
 
 
 def test_active_storage_claim_cannot_authorize_channel_delivery(tmp_path):

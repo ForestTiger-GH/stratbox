@@ -9,7 +9,8 @@ from collections.abc import Mapping
 from dataclasses import fields
 from graphlib import CycleError, TopologicalSorter
 
-from stratbox.actions.plan.models import PreparedPlan, TemplateInput, ValueRef
+from stratbox.actions.model.access import normalize_access_requirements
+from stratbox.actions.plan.models import PLAN_SCHEMA_EPOCH, PreparedPlan, TemplateInput, ValueRef
 
 
 def _record(value, **changes):
@@ -61,6 +62,8 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
     """
     if not isinstance(plan, PreparedPlan):
         raise StratboxValueError('plan.prepared_plan_required')
+    if plan.schema_epoch != PLAN_SCHEMA_EPOCH:
+        raise StratboxValueError('plan.schema_mismatch')
     if _depth > max_depth:
         raise StratboxValueError('plan.template_depth')
     tasks = {task.task_id: task for task in plan.tasks}
@@ -171,6 +174,11 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
             deps.update(dependencies(getattr(task, name, None)))
         if hasattr(task, 'command'):
             from stratbox.actions.model.binding import LogicalOutputPolicy
+            requirements = getattr(task.command, 'access_requirements', None)
+            if type(requirements) is not tuple or requirements != normalize_access_requirements(
+                    requirements, task.command.required_providers | task.command.optional_providers):
+                raise StratboxValueError('definition.invalid_access_requirements',
+                    context={'subject': 'access_requirements'})
             if not isinstance(task.command.logical_output, LogicalOutputPolicy) or type(task.command.qualified_method) is not bool:
                 raise StratboxValueError('binding.policy_required')
             task.command.logical_output.validate_ports(task.command.inputs, task.command.outputs)

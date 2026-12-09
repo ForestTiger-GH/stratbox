@@ -7,6 +7,8 @@ from time import monotonic, sleep
 
 import pytest
 
+from stratbox.actions.model import AccessRequirement
+from stratbox.core.execution.values.work_basis import invocation_shape
 from stratbox.core.formats import decoding
 from stratbox.core.materials.references import provider_scope
 from stratbox.core.storage.filestore import LocalFileStore
@@ -34,6 +36,65 @@ def assert_refused(result, code):
     assert not result.outputs
     assert code in result.diagnostic_codes
     assert 'diagnostic.contract_violation' not in result.diagnostic_codes
+
+
+def test_filestore_operation_and_requiredness_are_part_of_invocation_shape():
+    with StrategyBox() as box:
+        plan = box.prepare('command.json.decode', inputs={'material': Material(PAYLOAD)})
+        command = plan.tasks[0].command
+        values = box.session._coordinator._values
+        shape = invocation_shape(command, values)
+        for operation, required in (('enumerate', True), ('read', False)):
+            changed = replace(command, access_requirements=(AccessRequirement('filestore', 'scope'),
+                AccessRequirement('filestore', operation, required=required)))
+            assert invocation_shape(changed, values) != shape
+        reordered = replace(command, access_requirements=tuple(reversed(command.access_requirements)))
+        assert invocation_shape(reordered, values) == shape
+
+
+@pytest.mark.parametrize('concurrent', (False, True), ids=('completed', 'inflight'))
+def test_missing_lazy_read_capability_does_not_join_buffered_work(tmp_path, monkeypatch, concurrent):
+    class InventoryStore:
+        def listdir(self, location):
+            pytest.fail('A decoder must never call inventory operations')
+
+    original = Material(PAYLOAD)
+    with StrategyBox(providers={'filestore': LocalFileStore(tmp_path)}) as writer:
+        with writer.invoke('command.artifact.commit', inputs={'material': original,
+                'destination': 'objects'}) as committed:
+            assert committed.outcome == 'succeeded', committed.diagnostics
+            reference = committed.output('reference')
+
+    entered, release = Event(), Event()
+    read = decoding.bounded_material_bytes
+
+    def controlled_read(value, context, *, max_bytes):
+        if concurrent and type(value) is Material:
+            entered.set()
+            assert release.wait(5)
+        return read(value, context, max_bytes=max_bytes)
+
+    monkeypatch.setattr(decoding, 'bounded_material_bytes', controlled_read)
+    with StrategyBox(providers={'filestore': InventoryStore()}) as box:
+        first = box.submit('command.json.decode', inputs={'material': original})
+        try:
+            if concurrent:
+                assert entered.wait(3)
+            else:
+                with first.result(3) as decoded:
+                    assert decoded.outcome == 'succeeded', decoded.diagnostics
+                    assert not decoded.binding.providers
+            second = box.submit('command.json.decode', inputs={'material': reference})
+            with second.result(3) as rejected:
+                assert_refused(rejected, 'provider.capability_missing')
+                assert not any(fact.kind in {'binding.resolved', 'work.joined', 'work.reused'}
+                    for fact in box.session.journal.read(run_id=rejected.run_id))
+        finally:
+            release.set()
+        if concurrent:
+            with first.result(3) as decoded:
+                assert decoded.outcome == 'succeeded', decoded.diagnostics
+                assert not decoded.binding.providers
 
 
 @pytest.mark.parametrize('concurrent', (False, True), ids=('completed', 'inflight'))

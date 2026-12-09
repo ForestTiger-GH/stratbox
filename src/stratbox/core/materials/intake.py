@@ -9,6 +9,8 @@ from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, Materi
 from stratbox.shared.data.publications import PublicationAsset
 from stratbox.shared.data.configuration import field_value, parameter
 from stratbox.core.materials.references import provider_scope as _provider_scope, read_bytes as _read
+from stratbox.core.materials.references import require_retained_reference
+from stratbox.core.storage.filestore.paths import child_path
 
 
 def request_prepare(inputs, settings, parameters, context):
@@ -37,9 +39,10 @@ def material_read(inputs, settings, parameters, context):
     if placement not in {"buffered", "staged"}:
         raise ExecutionFailure("material.placement_invalid")
     store = context.provider("filestore")
-    if isinstance(location, ImmutableMaterialRef) and location.provider_scope != _provider_scope(store, path):
-        raise ExecutionFailure("storage.provider_scope_conflict")
-    if expected is None and placement == "staged" and callable(getattr(store, "inspect_file", None)):
+    scope = _provider_scope(store, path)
+    if isinstance(location, ImmutableMaterialRef):
+        require_retained_reference(location, context, store, scope=scope)
+    if expected is None and placement == "staged" and store.supports_read("inspect"):
         expected = store.inspect_file(str(path)).identity
     if placement == "staged":
         from stratbox.core.storage.streams import open_provider, copy_stream
@@ -55,11 +58,11 @@ def material_read(inputs, settings, parameters, context):
             with open_provider(store, path) as stream:
                 identity = copy_stream(stream, stage.stream, limit=limit, expected=expected,
                     checkpoint=context.checkpoint, budget=context.budget, resource="input_bytes")
-            evidence = ReadEvidence(str(path), identity, datetime.now(timezone.utc), _provider_scope(store, path),
+            evidence = ReadEvidence(str(path), identity, datetime.now(timezone.utc), scope,
                                     "identity_checked" if expected is not None else "observed_copy")
             material = stage.seal(lineage=(*tuple(getattr(location, "lineage", ())), evidence))
         return {"material": material, "evidence": evidence}
-    data = _read(context.provider("filestore"), path, parameter(parameters, settings, "max_bytes", 128 * 1024 * 1024))
+    data = _read(store, path, parameter(parameters, settings, "max_bytes", 128 * 1024 * 1024))
     if getattr(context, "budget", None): context.budget.charge("input_bytes", len(data))
     source_id = getattr(location, "source_id", field_value(settings, "source_id", getattr(location, "metadata", {}).get("source_id")))
     metadata.setdefault("filename", Path(str(path)).name)
@@ -69,7 +72,7 @@ def material_read(inputs, settings, parameters, context):
         lineage=tuple(getattr(location, "lineage", ())))
     if expected is not None and expected != value.identity:
         raise ExecutionFailure("storage.identity_mismatch")
-    evidence = ReadEvidence(str(path), value.identity, datetime.now(timezone.utc), _provider_scope(store, path),
+    evidence = ReadEvidence(str(path), value.identity, datetime.now(timezone.utc), scope,
                             "identity_checked" if expected is not None else "observed_copy")
     from dataclasses import replace
     return {"material": replace(value, lineage=(*value.lineage, evidence)), "evidence": evidence}
@@ -77,23 +80,27 @@ def material_read(inputs, settings, parameters, context):
 def material_list(inputs, settings, parameters, context):
     store, location = context.provider("filestore"), inputs["location"]
     limit = parameter(parameters, settings, "max_items", 10000)
-    listing = getattr(store, "list", None) or getattr(store, "listdir", None)
-    if listing is None:
+    list_records = getattr(store, "list", None)
+    rich = callable(list_records)
+    listing = list_records if rich else getattr(store, "listdir", None)
+    if not callable(listing):
         raise ExecutionFailure("storage.list_protocol")
+    with_stat = not rich and store.supports_read("stat")
     result = []
     for item in listing(str(location)):
         context.checkpoint()
         if len(result) == limit:
             raise ExecutionFailure("storage.inventory_limit")
-        if isinstance(item, Mapping):
+        if rich:
             result.append(dict(item))
         else:
-            candidate = str(item)
-            path = candidate if Path(candidate).is_absolute() or str(location) in Path(candidate).parents else str(Path(str(location)) / candidate)
-            metadata = {"path": path, "filename": Path(candidate).name}
-            stat = getattr(store, "stat", None)
-            if stat:
-                state = stat(path)
-                metadata.update(size=state.st_size, mtime=state.st_mtime_ns)
+            try:
+                path = child_path(str(location), item)
+            except ValueError as error:
+                raise ExecutionFailure("storage.list_protocol") from error
+            metadata = {"path": path, "filename": item}
+            if with_stat:
+                state = store.stat(path)
+                metadata.update(size=state.size, mtime=state.mtime)
             result.append(metadata)
     return {"inventory": tuple(sorted(result, key=lambda item: item["path"]))}

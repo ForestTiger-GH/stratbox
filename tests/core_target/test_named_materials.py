@@ -136,6 +136,48 @@ def test_named_create_and_compare_replace_preserve_conflicting_destinations(tmp_
         assert stale.outcome == "failed" and target.read_bytes() == b"new"
 
 
+def test_rejected_replacement_rechecks_capabilities_before_claim_and_confirmed_receipt_replays(tmp_path):
+    class ReadbackStore(LocalFileStore):
+        inspect_file = None
+        stage_write = None
+
+    files, state = tmp_path / 'files', tmp_path / 'effects'
+    files.mkdir()
+    target = files / 'report.csv'
+    target.write_bytes(b'changed')
+    inputs = {'material': Material(b'replacement'), 'destination': target.name,
+              'expected_destination': ByteIdentity.of(b'original')}
+    parameters = {'policy': 'replace_if_matches', 'delivery_id': 'fixed-occurrence'}
+
+    def invoke(box):
+        return box.invoke('command.artifact.materialize', inputs=inputs, parameters=parameters)
+
+    with StrategyBox(providers={'filestore': LocalFileStore(files), 'effect_state': FileEffectState(state)}) as box:
+        with invoke(box) as result:
+            assert result.outcome == 'failed', result.diagnostics
+            rejected, = result.effects.values()
+            assert rejected.status == 'rejected'
+
+    target.write_bytes(b'original')
+    with StrategyBox(providers={'filestore': ReadbackStore(files), 'effect_state': FileEffectState(state)}) as box:
+        with invoke(box) as result:
+            assert result.outcome == 'failed', result.diagnostics
+            assert 'storage.conditional_staging_required' in result.diagnostic_codes
+            assert not result.effects
+            assert box.session.lookup_effect(rejected.effect_id) == rejected
+        assert target.read_bytes() == b'original'
+
+    with StrategyBox(providers={'filestore': LocalFileStore(files), 'effect_state': FileEffectState(state)}) as box:
+        with invoke(box) as result:
+            confirmed = output(result, 'receipt')
+            assert confirmed.status == 'confirmed' and confirmed.effect_id == rejected.effect_id
+
+    with StrategyBox(providers={'filestore': ReadbackStore(files), 'effect_state': FileEffectState(state)}) as box:
+        with invoke(box) as result:
+            assert output(result, 'receipt') == confirmed
+        assert target.read_bytes() == b'replacement'
+
+
 class LostNamedAcknowledgement(LocalFileStore):
     @contextmanager
     def stage_write(self, path):
@@ -242,8 +284,9 @@ def test_cleanup_requires_the_exact_requested_preservation_policy(tmp_path, mode
 
 
 @pytest.mark.parametrize("operation", ["move", "delete"])
-@pytest.mark.parametrize("proof_survives", [True, False])
-def test_mutation_reconciliation_requires_transition_evidence_not_path_absence(tmp_path, operation, proof_survives):
+@pytest.mark.parametrize("proof_survives, can_observe", [(True, True), (False, True), (True, False)])
+def test_mutation_reconciliation_requires_transition_evidence_not_path_absence(
+        tmp_path, operation, proof_survives, can_observe):
     class LostTransition(LocalFileStore):
         def apply_named_mutation(self, effect_id, intent, **kwargs):
             super().apply_named_mutation(effect_id, intent, **kwargs)
@@ -262,10 +305,15 @@ def test_mutation_reconciliation_requires_transition_evidence_not_path_absence(t
         assert result.outcome == "unknown", result.diagnostics
         effect, = result.effects.values()
         assert not source.exists()
-    with StrategyBox(providers={"filestore": LocalFileStore(files), "effect_state": FileEffectState(state)}) as box:
+    class PostconditionOnly(LocalFileStore):
+        inspect_named_transition = None
+
+    reader = LocalFileStore(files) if can_observe else PostconditionOnly(files)
+    with StrategyBox(providers={"filestore": reader, "effect_state": FileEffectState(state)}) as box:
         assessed = box.invoke("command.artifact.reconcile", inputs={"effect": effect})
-        assert output(assessed, "assessment").complete == proof_survives
-        assert box.session.lookup_effect(effect.effect_id).status == ("confirmed" if proof_survives else "unknown")
+        complete = proof_survives and can_observe
+        assert output(assessed, "assessment").complete == complete
+        assert box.session.lookup_effect(effect.effect_id).status == ("confirmed" if complete else "unknown")
         assert not source.exists()
 
 

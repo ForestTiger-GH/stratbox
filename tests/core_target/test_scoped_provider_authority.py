@@ -7,7 +7,7 @@ from threading import Event, RLock, Thread, current_thread
 import pytest
 
 from stratbox.actions.catalog import ActionCatalog, DomainCatalog
-from stratbox.actions.model import CommandDefinition, MethodRef, PortContract
+from stratbox.actions.model import AccessRequirement, CommandDefinition, MethodRef, PortContract
 from stratbox.core.effects.contracts import EffectScope
 from stratbox.core.effects.execution import EffectOwner
 from stratbox.core.materials.references import provider_scope
@@ -580,7 +580,8 @@ def test_sdk_shared_boundary_failure_keeps_its_exact_diagnostic_contract(tmp_pat
     raw = HTTP() if role == 'http' else LocalFileStore(str(tmp_path))
     command = CommandDefinition('command.fixture.boundary', outputs={'value': PortContract('value')},
         method=MethodRef(__name__ + ':' + handler), required_providers=frozenset((role,)),
-        effects=frozenset(effects))
+        effects=frozenset(effects),
+        access_requirements=(AccessRequirement('filestore', 'scope'),) if role == 'filestore' else ())
     with StrategyBox(catalog=ActionCatalog({command.id: command}), domains=DomainCatalog({}),
             providers={role: raw}) as box:
         with box.invoke(command.id) as result:

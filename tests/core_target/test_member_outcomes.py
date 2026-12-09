@@ -7,7 +7,7 @@ from threading import Event
 import pytest
 
 from stratbox.actions.catalog import standard_action_catalog
-from stratbox.actions.model import (CommandDefinition, OperationDefinition, MethodRef,
+from stratbox.actions.model import (AccessRequirement, CommandDefinition, OperationDefinition, MethodRef,
     PortContract, ReuseContract, AcceptanceContract, Call, CollectCall, GraphBody, OutputRef)
 from stratbox.actions.plan.models import BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef
 from stratbox.actions.preparation import prepare
@@ -75,6 +75,7 @@ def mapped(values, *, completion='all_selected', retain=False):
             {'material': PortContract('material', Material), 'destination': PortContract('destination', str)},
             {'reference': PortContract('artifact', ImmutableMaterialRef), 'receipt': PortContract('receipt')},
             effects=frozenset({'storage.write'}), required_providers=frozenset({'filestore'}),
+            access_requirements=(AccessRequirement('filestore', 'read'), AccessRequirement('filestore', 'scope')),
             action_stage='retain', data_stages={'reference': 'retained'})
         tasks.append(CommandTask('save', commit, {'material': Material(b'original'), 'destination': 'originals'}))
     tasks.append(CommandTask('work', command, {'value': TemplateInput('item'),

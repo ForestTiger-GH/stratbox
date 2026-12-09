@@ -8,9 +8,13 @@ from pathlib import PurePath
 from threading import Event, RLock
 from types import MappingProxyType
 
+from stratbox.core.runtime.file_access import (FILE_MUTATIONS, FILE_READ_OPERATIONS, FileOffer,
+    check_file_layout, checked_file_result, file_access_failure)
 from stratbox.core.runtime.grants import permits, permits_commit, read_request
+from stratbox.core.storage.filestore.ports import QualifiedFileScope
 from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.immutable import immutable
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.errors import StratboxValueError
@@ -44,12 +48,7 @@ def _access(reads, mutations=None, *, effect=None, replay=()):
         frozenset(replay))
 
 
-_FILE_READS = ('read_bytes open_read exists is_file is_dir stat listdir iter_names walk list '
-               'current_revision storage_scope directory_identity inspect_file inspect_file_budgeted '
-               'validate_named_destination inspect_named_transition checked_file_path')
-_FILE_WRITES = ('stage_write stage_content create_if_absent replace_if_revision create_immutable '
-                'remove_expected rename_expected record_named_transition apply_named_mutation guard_directory makedirs')
-_FILE = _access(_FILE_READS, _FILE_WRITES, effect='storage.write')
+_FILE = ProviderAccess(mutations={name: frozenset({'storage.write'}) for name in FILE_MUTATIONS})
 _CONTRACTS = MappingProxyType({
     'filestore': _FILE,
     'archive_reader': _access('open'),
@@ -196,6 +195,8 @@ class _ScopedStream(_Opaque):
                 with _get(self, '_lock'):
                     if _get(self, '_closed'):
                         raise ValueError('I/O operation on closed file')
+                    if name == 'writable' and _get(self, '_lease') is None:
+                        return False
                     result = getattr(stream, name)(*args, **kwargs)
                     if _get(self, '_lease') is not None:
                         if name == 'seek':
@@ -421,16 +422,19 @@ class _ScopedManager(_Opaque):
 
 
 class ScopedProvider(_Opaque):
-    __slots__ = ('_role', '_provider', '_contract', '_active', '_reconciling', '_register', '_declared_effects', '_selection', '_guards', '_guard_lock')
+    __slots__ = ('_role', '_provider', '_contract', '_active', '_reconciling', '_register', '_declared_effects',
+                 '_selection', '_guards', '_guard_lock', '_file_offer', '_declared_reads')
 
-    def __init__(self, role, provider, *, active_claims, reconciling_claims, register_finalizer, declared_effects, selection):
-        supplied = getattr(provider, 'command_access', None)
+    def __init__(self, role, provider, *, active_claims, reconciling_claims, register_finalizer, declared_effects,
+                 selection, declared_reads, file_offer):
+        supplied = getattr(provider, 'command_access', None) if role not in _CONTRACTS else None
         if supplied is not None and not isinstance(supplied, ProviderAccess):
             raise StratboxValueError('provider.capability_missing')
         for name, value in (('_role', role), ('_provider', provider),
                 ('_contract', _CONTRACTS.get(role, supplied or ProviderAccess())),
                 ('_active', active_claims), ('_reconciling', reconciling_claims),
-                ('_register', register_finalizer), ('_declared_effects', declared_effects), ('_selection', selection)):
+                ('_register', register_finalizer), ('_declared_effects', declared_effects), ('_selection', selection),
+                ('_file_offer', file_offer), ('_declared_reads', declared_reads)):
             _set(self, name, value)
         _set(self, '_guards', {})
         _set(self, '_guard_lock', RLock())
@@ -472,19 +476,105 @@ class ScopedProvider(_Opaque):
                     raise ExecutionFailure('effect.identity_conflict')
             return operation()
 
+    def _supports_file_read(self, operation):
+        if not isinstance(operation, str) or operation not in _get(self, '_declared_reads'):
+            raise file_access_failure(operation, undeclared=True)
+        return operation in _get(self, '_file_offer').operations
+
+    def _file_read(self, name, operation):
+        if operation not in _get(self, '_declared_reads'):
+            def undeclared(*args, **kwargs):
+                raise file_access_failure(operation, undeclared=True)
+            return undeclared
+        offer = _get(self, '_file_offer')
+        provider = _get(self, '_provider')
+        if operation not in offer.operations:
+            def unavailable(*args, **kwargs):
+                raise file_access_failure(operation)
+            return unavailable
+        if operation == 'scope':
+            from stratbox.core.materials.references import provider_scope_coordinate
+            def storage_scope(location):
+                return fingerprint(provider_scope_coordinate(provider, location,
+                    has_storage_scope='storage_scope' in offer.methods))
+            return storage_scope
+        if operation == 'read':
+            method = 'open_read' if 'open_read' in offer.methods else 'open'
+            def open_read(location):
+                opener = getattr(provider, method, None)
+                if not callable(opener):
+                    raise file_access_failure(operation)
+                return _ScopedStream(opener(location) if method == 'open_read' else opener(location, 'rb'))
+            return open_read
+        if name not in offer.methods:
+            raise AttributeError(name)
+        if operation == 'validate_layout':
+            def validate_layout(namespace, locations, *, policy):
+                check_file_layout(offer, policy)
+                validate = getattr(provider, name, None)
+                if not callable(validate):
+                    raise file_access_failure(operation)
+                return checked_file_result(name, operation, validate(namespace, locations, policy=policy))
+            return validate_layout
+        def read(*args, **kwargs):
+            method = getattr(provider, name, None)
+            if not callable(method):
+                raise file_access_failure(operation)
+            return checked_file_result(name, operation, method(*args, **kwargs))
+        return read
+
+    def _file_attribute(self, name):
+        if name == 'supports_read':
+            return _get(self, '_supports_file_read')
+        operation = FILE_READ_OPERATIONS.get(name)
+        if operation is not None:
+            return _get(self, '_file_read')(name, operation)
+        offer = _get(self, '_file_offer')
+        if name in {'provider_id', 'scope_id', 'immutable_content'}:
+            if 'scope' not in _get(self, '_declared_reads'):
+                raise file_access_failure('scope', undeclared=True)
+            if name in offer.metadata:
+                return offer.metadata[name]
+            raise AttributeError(name)
+        declared = _get(self, '_declared_effects')
+        if name in FILE_MUTATIONS and (declared is None or 'storage.write' in declared):
+            if name not in offer.methods:
+                raise AttributeError(name)
+            value = getattr(_get(self, '_provider'), name, None)
+            if not callable(value):
+                raise AttributeError(name)
+            return _get(self, '_mutation')(name, value)
+        def undeclared(*args, **kwargs):
+            raise file_access_failure(name, undeclared=True)
+        return undeclared
+
+    def _mutation(self, name, value):
+        role, provider, contract = _get(self, '_role'), _get(self, '_provider'), _get(self, '_contract')
+        def mutate(*args, **kwargs):
+            lease = _Lease(_get(self, '_active'), _get(self, '_reconciling'),
+                contract.mutations[name], _get(self, '_register'),
+                authorize=lambda grant: permits(grant, role, name, args, kwargs, provider,
+                    _get(self, '_selection'), guarded=_get(self, '_guarded')),
+                replay=name in contract.reconcilable_methods)
+            if name in {'stage_write', 'stage_content', 'guard_directory'}:
+                activate = (lambda lock: _get(self, '_activate_guard')(lease,
+                    args[0] if args else kwargs['path'], lock)) if name == 'guard_directory' else None
+                return _ScopedManager(lambda: value(*args, **kwargs), lease, name, activate)
+            if name in {'remove_expected', 'rename_expected'}:
+                return _get(self, '_guarded_operation')(lease,
+                    lambda: lease.complete(lambda: _detached(value(*args, **kwargs))))
+            return lease.complete(lambda: _detached(value(*args, **kwargs)))
+        return mutate
+
     def __getattr__(self, name):
         if name.startswith('_') or name in {'provider', 'store', 'root', 'directory', 'path', 'command_access'}:
             raise AttributeError(name)
         role, provider, contract = _get(self, '_role'), _get(self, '_provider'), _get(self, '_contract')
+        if role == 'filestore':
+            return _get(self, '_file_attribute')(name)
         value = getattr(provider, name)
         if not callable(value):
             return _metadata(value)
-        if role == 'filestore' and name == 'open':
-            def open_material(location, mode='rb'):
-                if mode not in {'r', 'rb'}:
-                    raise ExecutionFailure('provider.undeclared', context={'subject': 'filestore.open_write'})
-                return _ScopedStream(value(location, mode))
-            return open_material
         if role == 'archive_reader' and name == 'open':
             from stratbox.core.runtime.archive_access import ScopedArchiveManager
             def open_archive(stream, *, limits):
@@ -497,27 +587,11 @@ class ScopedProvider(_Opaque):
                 result = value(*args, **kwargs)
                 if name == 'open_read':
                     return _ScopedStream(result)
-                if name == 'checked_file_path':
-                    return PurePath(result)
                 return _detached(result) if role not in _CONTRACTS else result
             return read
         declared = _get(self, '_declared_effects')
         if name in contract.mutations and (declared is None or contract.mutations[name] & declared):
-            def mutate(*args, **kwargs):
-                lease = _Lease(_get(self, '_active'), _get(self, '_reconciling'),
-                    contract.mutations[name], _get(self, '_register'),
-                    authorize=lambda grant: permits(grant, role, name, args, kwargs, provider,
-                        _get(self, '_selection'), guarded=_get(self, '_guarded')),
-                    replay=name in contract.reconcilable_methods)
-                if name in {'stage_write', 'stage_content', 'guard_directory'}:
-                    activate = (lambda lock: _get(self, '_activate_guard')(lease,
-                        args[0] if args else kwargs['path'], lock)) if name == 'guard_directory' else None
-                    return _ScopedManager(lambda: value(*args, **kwargs), lease, name, activate)
-                if name in {'remove_expected', 'rename_expected'}:
-                    return _get(self, '_guarded_operation')(lease,
-                        lambda: lease.complete(lambda: _detached(value(*args, **kwargs))))
-                return lease.complete(lambda: _detached(value(*args, **kwargs)))
-            return mutate
+            return _get(self, '_mutation')(name, value)
         def undeclared(*args, **kwargs):
             raise ExecutionFailure('provider.undeclared', context={'subject': role + '.' + name})
         return undeclared
@@ -531,10 +605,22 @@ class _CallableHTTP(ScopedProvider):
         return _get(self, '_provider')(*args, **kwargs)
 
 
+class _ScopedFileStore(ScopedProvider, QualifiedFileScope):
+    __slots__ = ()
+
+
 def scoped_provider(role, provider, *, active_claims, reconciling_claims=lambda: frozenset(),
-                    register_finalizer=None, declared_effects=None, selection=None):
+                    register_finalizer=None, declared_effects=None, selection=None,
+                    declared_reads=frozenset(), file_offer=None):
     """Expose declared, argument-bound operations and owner-finalized stages."""
-    selected = _CallableHTTP if role == 'http' and callable(provider) else ScopedProvider
+    selected = ScopedProvider
+    if role == 'filestore':
+        selected = _ScopedFileStore
+        if file_offer is None:
+            file_offer = FileOffer.snapshot(provider)
+    elif role == 'http' and callable(provider):
+        selected = _CallableHTTP
     return selected(role, provider, active_claims=active_claims, reconciling_claims=reconciling_claims,
         register_finalizer=register_finalizer,
-        declared_effects=None if declared_effects is None else frozenset(declared_effects), selection=selection)
+        declared_effects=None if declared_effects is None else frozenset(declared_effects), selection=selection,
+        declared_reads=frozenset(declared_reads), file_offer=file_offer)

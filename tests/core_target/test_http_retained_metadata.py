@@ -119,6 +119,56 @@ def test_qualified_304_restores_compacted_request_metadata_without_changing_phys
     assert box.session.staging.status()['objects'] == 0
 
 
+def test_retained_fetch_reports_missing_read_before_http(tmp_path):
+    http = StreamingHTTP()
+    store = LocalFileStore(tmp_path / 'materials')
+    effects = tmp_path / 'effects'
+    request = RequestSpec('https://fixture.example/table.csv', source_id='fixture.table')
+    with StateEvidenceStore.open(tmp_path / 'journal') as journal:
+        with StrategyBox(store=journal, providers={'http': http, 'filestore': store,
+                'effect_state': FileEffectState(effects)}) as writer:
+            reference, evidence, evidence_use, _ = first_receive(writer, http, request)
+        retained = RetainedRepresentation(reference, evidence.representation_identity,
+            {'etag': evidence.headers['etag']}, evidence.observed_at, request_identity=evidence.request_identity,
+            evidence=evidence, evidence_use=evidence_use)
+        with StrategyBox(store=journal, providers={'http': http, 'filestore': object(),
+                'effect_state': FileEffectState(effects)}) as reader:
+            with reader.invoke('command.material.fetch', inputs={'request': request, 'retained': retained},
+                    parameters={'placement': 'staged'}) as result:
+                assert result.outcome == 'failed' and not result.outputs
+                assert 'provider.capability_missing' in result.diagnostic_codes
+                assert any(item.context.get('subject') == 'filestore.read' for item in result.diagnostics)
+                assert len(http.requests) == 1
+
+
+def test_304_retries_without_validators_if_retained_bytes_change_in_flight(acquisition, tmp_path, monkeypatch):
+    box, http = acquisition
+    request = RequestSpec('https://fixture.example/table.csv', source_id='fixture.table')
+    reference, evidence, evidence_use, _ = first_receive(box, http, request)
+    retained = RetainedRepresentation(reference, evidence.representation_identity,
+        {'etag': evidence.headers['etag']}, evidence.observed_at, request_identity=evidence.request_identity,
+        evidence=evidence, evidence_use=evidence_use)
+    transport = StreamingHTTP.exchange_into
+
+    def observe(transport_provider, request, sink, *, cancelled):
+        if 'if-none-match' in request.headers:
+            (tmp_path / 'materials' / reference.location).write_bytes(b'changed retained contents')
+        return transport(transport_provider, request, sink, cancelled=cancelled)
+
+    monkeypatch.setattr(StreamingHTTP, 'exchange_into', observe)
+    fresh_body = b'key,value\na,2\n'
+    http.responses.extend(((304, b'', {'ETag': 'same-edition'}),
+        (200, fresh_body, {'ETag': 'new-edition', 'Content-Type': 'text/csv'})))
+    with box.invoke('command.material.fetch', inputs={'request': request, 'retained': retained},
+            parameters={'placement': 'staged'}) as result:
+        result.require()
+        assert result.output('material').identity == ByteIdentity.of(fresh_body)
+        assert result.output('evidence').status_code == 200
+    assert len(http.requests) == 3
+    assert http.requests[-2].headers['if-none-match'] == 'same-edition'
+    assert 'if-none-match' not in http.requests[-1].headers
+
+
 def archive(box, material):
     arguments = {'inputs': {'members': (material,)}, 'parameters': {'placement': 'buffered'}}
     basis = box.processing_basis('command.archive.pack', **arguments)

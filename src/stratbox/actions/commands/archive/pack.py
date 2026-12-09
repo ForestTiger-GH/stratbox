@@ -2,7 +2,7 @@
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
-from stratbox.actions.commands._contracts import ASSESSMENT, C, P, READABLE, PortContract
+from stratbox.actions.commands._contracts import ASSESSMENT, C, P, READABLE, PortContract, RETAINED_FILE_ACCESS
 from stratbox.shared.data.expectations import CoverageEvaluation, ExpectationSet
 
 DEFINITION = C(
@@ -16,6 +16,7 @@ DEFINITION = C(
         'coverage': P('coverage_evaluation', CoverageEvaluation, required=False),
     },
     optional_providers=('filestore',),
+    access_requirements=RETAINED_FILE_ACCESS,
     handler='stratbox.core.commands.archives:archive_pack',
     summary='Build an archive from explicit materials and report its membership.',
     description='Build an archive from explicit materials and report its membership.',

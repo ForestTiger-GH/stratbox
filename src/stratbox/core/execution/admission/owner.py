@@ -177,7 +177,7 @@ class Admission:
         activation_id = self.runtime.activation_id
         if parent is not None and parent.runtime_activation_id != activation_id:
             raise ExecutionFailure('binding.provider_changed')
-        references, deferred = {}, set()
+        selected, deferred = {}, set()
         def inspect(current, conditional=False):
             for spec in current.tasks:
                 command = getattr(spec, 'command', None)
@@ -186,13 +186,16 @@ class Admission:
                     for role in sorted(roles):
                         if conditional or spec.condition is not None or role not in command.required_providers:
                             deferred.add(role)
-                        elif role not in references:
-                            references[role] = self.runtime.resolve(role).reference
+                        else:
+                            if role not in selected:
+                                selected[role] = self.runtime.resolve(role)
+                            selected[role].require_read_operations(command.access_requirements)
                 if getattr(spec, 'template', None) is not None:
                     inspect(spec.template, True)
                 for alternative in getattr(spec, 'alternatives', {}).values():
                     inspect(alternative, True)
         inspect(plan)
+        references = {role: item.reference for role, item in selected.items()}
         return ExecutionBinding.create(plan, references.values(),
             {**dict(self.settings.capacities), 'worker': self.settings.max_workers},
             reference_basis=plan.build_identity,
@@ -296,6 +299,8 @@ class Admission:
             previous = run.provider_references.get(role)
             if previous is not None and previous != reference:
                 raise ExecutionFailure('binding.provider_changed', context={'subject': role})
+            if task is not None:
+                selected.require_read_operations(task.spec.command.access_requirements)
             references = dict(run.provider_references)
             references[role] = reference
             previous_run = run.binding

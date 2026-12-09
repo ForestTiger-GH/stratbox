@@ -9,6 +9,7 @@ from stratbox.actions.model.immutable import freeze, fingerprint
 from stratbox.actions.model.reuse import ReuseContract, validate_command_reuse
 from stratbox.actions.model.parameters import ParameterContract
 from stratbox.actions.model.binding import SourceBindingPolicy, CarrierOutputPolicy, LogicalOutputPolicy
+from stratbox.actions.model.access import AccessRequirement, normalize_access_requirements
 
 @dataclass(frozen=True, slots=True)
 class ActionDefinition:
@@ -85,6 +86,7 @@ class CommandDefinition(ActionDefinition):
     reuse: ReuseContract = field(default_factory=ReuseContract)
     optional_providers: frozenset[str] = frozenset()
     settlement_only: bool = field(default=False, kw_only=True)
+    access_requirements: tuple[AccessRequirement, ...] = field(default=(), kw_only=True)
     kind = 'command'
 
     def __post_init__(self):
@@ -93,6 +95,8 @@ class CommandDefinition(ActionDefinition):
         object.__setattr__(self, 'resources', freeze(self.resources))
         for name in ('effects','required_providers','optional_providers'):
             object.__setattr__(self,name,frozenset(getattr(self,name)))
+        object.__setattr__(self, 'access_requirements', normalize_access_requirements(
+            self.access_requirements, self.required_providers | self.optional_providers))
         if type(self.settlement_only) is not bool or self.settlement_only and not self.effects:
             raise StratboxValueError('binding.policy_required', context={'subject': 'settlement_only'})
         validate_command_reuse(self.reuse, self.effects, settlement_only=self.settlement_only)
