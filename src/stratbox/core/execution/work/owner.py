@@ -44,21 +44,14 @@ class WorkOwner:
     def allows_reuse(self, command):
         return is_reuse_eligible(command) and self._activation_matches()
 
-    @staticmethod
-    def resolve_implementation(method):
-        try:
-            return method.resolve()
-        except Exception:
-            # The ordinary worker owns import and resolution diagnostics.
-            return None
-
-    def key(self, run, task, inputs, accepted_snapshot, *, parameters, implementation, http_provider=None):
+    def key(self, run, task, inputs, accepted_snapshot, *,
+            parameters, method_basis: tuple[str, str], http_provider=None):
         command = task.spec.command
-        if implementation is None or not self.allows_reuse(command):
+        if not self.allows_reuse(command):
             return None
         return build_key(self._values, self._runtime, self._python_activation,
             run, command, inputs, accepted_snapshot, parameters=parameters,
-            implementation=implementation, http_provider=http_provider)
+            method_basis=method_basis, http_provider=http_provider)
 
     def reserve_start(self, key, *, completed_eligible):
         generation_id = uuid4().hex

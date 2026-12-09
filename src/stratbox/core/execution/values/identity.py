@@ -13,8 +13,14 @@ def _code(code):
         code.co_flags, getattr(code, 'co_exceptiontable', b''))
 
 
+def _module_root(name):
+    if not isinstance(name, str):
+        raise StratboxTypeError('reuse.opaque_callable_state')
+    return str.partition(name, '.')[0]
+
+
 def code_identity(method):
-    method = method.resolve() if hasattr(method, "resolve") else method
+    """Fingerprint the already selected callable."""
     # A callable object's class name does not identify its captured state.
     # The caller disables reuse when an exact implementation identity is absent.
     # This covers bound methods and functools.partial as well as callable objects.
@@ -23,7 +29,7 @@ def code_identity(method):
                 or getattr(method, '__self__', None) is not None
                 and not isinstance(method.__self__, ModuleType)):
             raise StratboxTypeError('reuse.opaque_callable_state')
-    root = getattr(method, "__module__", "").split(".")[0]
+    root = _module_root(getattr(method, '__module__', None))
     seen, records = set(), []
     def visit(function):
         if not isinstance(function, FunctionType) or id(function) in seen: return
@@ -38,9 +44,9 @@ def code_identity(method):
             fingerprint((function.__defaults__, function.__kwdefaults__, tuple(closure)))))
         for name in function.__code__.co_names:
             dependency = function.__globals__.get(name)
-            if isinstance(dependency, FunctionType) and dependency.__module__.split(".")[0] in {"stratbox", root}:
+            if isinstance(dependency, FunctionType) and _module_root(dependency.__module__) in {"stratbox", root}:
                 visit(dependency)
-            elif isinstance(dependency, ModuleType) and dependency.__name__.split(".")[0] in {"stratbox", root}:
+            elif isinstance(dependency, ModuleType) and _module_root(vars(dependency).get('__name__')) in {"stratbox", root}:
                 for attribute in function.__code__.co_names:
                     visit(vars(dependency).get(attribute))
         wrapped = getattr(function, "__wrapped__", None)

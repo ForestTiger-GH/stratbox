@@ -81,6 +81,13 @@ MUTATIONS = frozenset({'write', 'write_bytes', 'commit', 'commit_staged', 'move'
 EXECUTION_STATE = 'stratbox.core.execution.state'
 PHYSICAL_WORK = 'stratbox.core.execution.work'
 EXECUTION_VALUES = 'stratbox.core.execution.values'
+EXECUTION_SCHEDULING = 'stratbox.core.execution.scheduling'
+EXECUTION_RUNNER = 'stratbox.core.execution.runner'
+EXECUTION_BACKEND = EXECUTION_RUNNER + '.backend'
+EXECUTION_BACKENDS = EXECUTION_RUNNER + '.backends'
+BACKEND_CONTRACT_IMPORTS = frozenset({
+    EXECUTION_RUNNER + '.methods', 'stratbox.core.execution.context',
+})
 WORK_ORCHESTRATORS = ('stratbox.core.execution.coordinator', 'stratbox.core.execution.acceptance')
 STATE_EVIDENCE = 'stratbox.core.storage.evidence'
 STATE_EVIDENCE_SQLITE = STATE_EVIDENCE + '.sqlite'
@@ -262,6 +269,14 @@ def boundary_reason(module, target):
         return 'retired implementation owner'
     if _matches(target, (EXECUTION_SERVICE, EXECUTION_SERVICE_EXPORT)) and module not in EXECUTION_SERVICE_IMPORTERS:
         return 'execution service imported outside a composition root'
+    concrete_backend = _matches(module, (EXECUTION_BACKENDS,))
+    if _matches(target, (EXECUTION_BACKENDS,)) and module != EXECUTION_SERVICE and not concrete_backend:
+        return 'concrete execution backend imported outside execution service composition'
+    if module == EXECUTION_BACKEND or concrete_backend:
+        internal_backend_import = concrete_backend and _matches(target, (EXECUTION_BACKEND, EXECUTION_BACKENDS))
+        if (target.partition('.')[0] not in sys.stdlib_module_names
+                and target not in BACKEND_CONTRACT_IMPORTS and not internal_backend_import):
+            return 'execution backend imports outside its call contract'
     if _matches(target, (RUNTIME_DISCOVERY,)) and module not in {RUNTIME_DISCOVERY, RUNTIME_ACTIVATION}:
         return 'provider discovery imported outside runtime activation'
     if _matches(module, (ADMISSION,)) and (
@@ -286,6 +301,8 @@ def boundary_reason(module, target):
             return 'physical work imports a runtime implementation'
     if _matches(module, (EXECUTION_VALUES,)) and _matches(target, (PHYSICAL_WORK,)):
         return 'execution values import physical work'
+    if _matches(module, (PHYSICAL_WORK, EXECUTION_VALUES)) and _matches(target, (EXECUTION_RUNNER,)):
+        return 'physical work or execution values import the runner'
     if module.startswith('stratbox.core.') and _matches(target, ('stratbox.sdk', 'stratbox.domains')):
         return 'technical core depends on an application or publisher'
     if module.startswith('stratbox.shared.') and _matches(target,
@@ -495,7 +512,7 @@ def inspect_source(repository):
     if set(top) != ROOTS:
         violations.append({'path': 'src/stratbox', 'line': 0, 'reason': 'unexpected top-level owners', 'owners': top})
     core_pools = [row for row in pools if row['module'].startswith('stratbox.core.')]
-    if len(core_pools) != 1 or any(not row['module'].startswith('stratbox.core.execution.') for row in core_pools):
+    if len(core_pools) != 1 or core_pools[0]['module'] != EXECUTION_SCHEDULING:
         violations.append({'path': '<worker pools>', 'line': 0, 'reason': 'exactly one execution worker pool is required', 'pools': core_pools})
     for module in RETIRED:
         if module in known:

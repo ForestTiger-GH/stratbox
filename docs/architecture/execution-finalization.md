@@ -30,20 +30,24 @@ lease allows an existing obligation to settle while preventing a new claim.
 Failure to publish a new accepted value afterwards preserves the independently
 durable effect outcome. Required facts remain subject to finite owner limits.
 
-`core.execution.acceptance` prepares a private candidate with exact input-use
-provenance. A bounded worker validates every selected port, seals its value and
-stages portable payload objects under a preparation lease. The immutable member
-records retain the actual producer policy, method and target identities, direct
-input-use bindings, source qualifications and certificate evidence.
+The local backend passes the command method's raw return to Runner. Runner
+checks its shape, outcome and findings, accounts for its outputs and seals a
+private physical `InvocationCompletion`. From that completion,
+`core.execution.acceptance` prepares a separate candidate for each logical
+consumer with its exact input-use provenance. A bounded worker validates every
+selected port, seals its value and stages portable payload objects under a
+preparation lease. The immutable member records retain the actual producer
+policy, method and target identities, direct input-use bindings, source
+qualifications and certificate evidence.
 
-The selected outputs of a command form one ordered atomic group. The canonical
-SQLite owner records every member, required root, direct dependency and compact
-fact in a single transaction. Failure before commit leaves no published member
-prefix. A previous independently committed command remains historical evidence
-when a later group fails. Explicit partial completion commits exactly the ports
-admitted by its declared outcome contract. A group containing only diagnostic
-outputs reported for an unsuccessful outcome uses `output.reported` and carries
-no successful data authority.
+The selected outputs of a validated candidate form one ordered atomic group.
+The canonical SQLite owner records every member, required root, direct
+dependency and compact fact in a single transaction. Failure before commit
+leaves no published member prefix. A previous independently committed command
+remains historical evidence when a later group fails. Explicit partial
+completion commits exactly the ports admitted by its declared outcome contract.
+A group containing only diagnostic outputs reported for an unsuccessful outcome
+uses `output.reported` and carries no successful data authority.
 
 The coordinator records the physical outcome when it observes the worker's
 settled response. The logical task enters `awaiting_acceptance` until it can

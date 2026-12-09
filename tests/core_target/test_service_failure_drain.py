@@ -16,6 +16,7 @@ from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.contracts import ExecutionSettings
+from stratbox.core.execution.runner.backends.local import LocalPythonBackend
 from stratbox.core.execution.state.run import RunState
 from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.evidence.sqlite import SQLiteStateEvidence
@@ -39,6 +40,19 @@ def fresh_probe():
     PROBE = Probe()
     yield
     PROBE.release.set()
+
+
+@pytest.fixture
+def backend_entered(monkeypatch):
+    entered = Event()
+    execute = LocalPythonBackend.execute
+
+    def observe(backend, method, inputs, settings, context):
+        entered.set()
+        return execute(backend, method, inputs, settings, context)
+
+    monkeypatch.setattr(LocalPythonBackend, 'execute', observe)
+    return entered
 
 
 def echo(inputs, settings, context):
@@ -312,7 +326,7 @@ def test_failure_rejects_new_work_but_waits_for_physical_mutation_truth(
         stop(service)
 
 
-def test_failure_before_dispatch_is_structured_and_admission_stays_closed():
+def test_failure_before_dispatch_is_structured_and_admission_stays_closed(backend_entered):
     journal = StateEvidenceStore(FailingStartJournal(None, capacity=10000, minimum_free_bytes=0))
     journal._backend.fail_next_start = True
     service = ExecutionService(store=journal)
@@ -320,6 +334,7 @@ def test_failure_before_dispatch_is_structured_and_admission_stays_closed():
         result = service.submit(one()).result(2)
         assert result.outcome == "failed" and not result.effects
         assert not PROBE.calls
+        assert not backend_entered.is_set()
         assert service.wait_closed(1) and service.state == "failed"
         assert "execution.coordinator_failed" in result.diagnostic_codes
         with pytest.raises(ExecutionFailure, match="service_failed"):
@@ -329,9 +344,10 @@ def test_failure_before_dispatch_is_structured_and_admission_stays_closed():
 
 
 @pytest.mark.parametrize("failure_point", ["submit", "handoff_refused", "handoff_interrupted"])
-def test_failed_physical_dispatch_closes_the_confirmed_attempt(monkeypatch, failure_point):
+def test_failed_physical_dispatch_closes_the_confirmed_attempt(monkeypatch, failure_point, backend_entered):
     worker_entered, release_worker = Event(), Event()
-    service = ExecutionService(settings=ExecutionSettings(max_workers=1))
+    journal = StateEvidenceStore.memory()
+    service = ExecutionService(settings=ExecutionSettings(max_workers=1), store=journal)
     staging_directory = service.staging.directory
     scheduler = service._coordinator.scheduler
     submit = scheduler.submit
@@ -378,6 +394,7 @@ def test_failed_physical_dispatch_closes_the_confirmed_attempt(monkeypatch, fail
         with handle.result(2) as result:
             assert result.outcome == "failed" and not result.outputs
             assert not PROBE.calls
+            assert not backend_entered.is_set()
             facts = service.journal.read(run_id=handle.run_id)
             started, = (fact for fact in facts if fact.kind == "work.started")
             finished, = (fact for fact in facts if fact.kind == "work.finished")
@@ -393,6 +410,7 @@ def test_failed_physical_dispatch_closes_the_confirmed_attempt(monkeypatch, fail
             monkeypatch.setattr(scheduler, "submit", submit)
             with service.run(one("after-submit-refusal"), timeout=2) as result:
                 assert result.outcome == "succeeded", result.diagnostics
+                assert backend_entered.is_set()
         else:
             assert service.wait_closed(2) and service.state == "failed"
             future, = submitted
@@ -405,7 +423,10 @@ def test_failed_physical_dispatch_closes_the_confirmed_attempt(monkeypatch, fail
         assert values["working_bytes"] == values["resident_bytes"] == 0
     finally:
         release_worker.set()
-        stop(service)
+        try:
+            stop(service)
+        finally:
+            journal.close()
 
 
 def test_async_cancel_keeps_the_worker_owned_until_noncooperative_work_returns():

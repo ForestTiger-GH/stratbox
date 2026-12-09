@@ -20,7 +20,7 @@ for the read contract and notebook example.
 | [Scheduling](scheduling.py) | Bounded worker pool, resource claims and wait order. |
 | [Graph](graph/) | Structural execution and release of unreachable logical outputs. |
 | [Values](values/) | Sealed descriptors and roots for live values and working memory. |
-| [Runner](runner/) | Single bound invocation and its sealed completion. |
+| [Runner](runner/) | Prepares the bound call, invokes the service's local Python backend on the worker and seals the completion. |
 | [Acceptance](acceptance/) | Candidate preparation and publication for each logical consumer. |
 
 `ExecutionSettings` supplies capacity and budget limits. `RunHandle` supports

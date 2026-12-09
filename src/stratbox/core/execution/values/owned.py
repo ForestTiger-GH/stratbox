@@ -15,6 +15,8 @@ from stratbox.shared.data.codecs.identity import fingerprint, fingerprint_and_en
 
 from stratbox.shared.data.codecs.isolation import (
     isolate as _isolate, measure_size as _size, cell_count as _cells, copy_memo)
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, Material, StagedMaterialRef
+from stratbox.shared.data.products import EncodedProduct
 
 
 
@@ -47,6 +49,39 @@ def input_values(values, *, max_nodes=100000):
                 for index, item in enumerate(value.values()))
         elif isinstance(value,(tuple,list)):
             pending.extend((item, safe_reference(f'{path}.{index}')) for index, item in enumerate(value))
+
+
+def input_materials(value):
+    """Deduplicate physical carriers within one boundary, without parent bodies.
+
+    A reference's lineage describes prior processing; it does not request those
+    bodies as additional command inputs. Compact and attributed references to
+    the same qualified physical object count as one supplied body.
+    """
+    pending, visited, references = [value], set(), {}
+    while pending:
+        item = pending.pop()
+        if id(item) in visited:
+            continue
+        visited.add(id(item))
+        if isinstance(item, StagedMaterialRef):
+            key = ("staged", item.session_id, item.stage_id)
+            if key in references and references[key] != item:
+                raise StratboxValueError("stage.conflicting_descriptor")
+            references[key] = item
+        elif isinstance(item, ImmutableMaterialRef):
+            key = ("retained", item.provider_id, item.provider_scope, item.location,
+                   item.identity, item.guarantee, item.effect_id, item.accepted_value_id)
+            references[key] = item
+        elif isinstance(item, (Material, EncodedProduct)):
+            continue  # Their supplied bytes are already measured as resident data.
+        elif isinstance(item, Mapping):
+            pending.extend(item.values())
+        elif isinstance(item, (tuple, list, set, frozenset)):
+            pending.extend(item)
+        elif is_dataclass(item) and not isinstance(item, type):
+            pending.extend(getattr(item, descriptor.name) for descriptor in fields(item))
+    return tuple(references.values())
 
 
 def _value_keys(values):
@@ -244,7 +279,6 @@ class OwnedValues:
         from uuid import uuid4
         from stratbox.shared.data.materials.carriers import staged_references
         from stratbox.shared.data.processing import processing_input_identity
-        from stratbox.core.execution.runner.accounting import _input_materials
         if detach:
             value = _isolate(value, max_bytes=self.max_bytes)
         candidates, active = {}, set()
@@ -287,11 +321,8 @@ class OwnedValues:
                 processing = None if bundle else processing_input_identity(item)
             except (ValueError, TypeError):
                 processing = exact
-            from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
-            from stratbox.shared.data.products import EncodedProduct
             from stratbox.shared.data.materials.attribution import IdentifiedMaterial
             from stratbox.shared.data.materials.acquisition import RequestSpec, request_identity
-            from stratbox.shared.data.materials.carriers import StagedMaterialRef
             physical = item.material if isinstance(item, IdentifiedMaterial) else item
             physical_identity = (physical.identity if isinstance(physical, (Material, EncodedProduct, ImmutableMaterialRef, StagedMaterialRef))
                 else request_identity(item) if isinstance(item, RequestSpec) else None)
@@ -323,7 +354,7 @@ class OwnedValues:
                 canonical_leaf = MappingProxyType(canonical_leaf)
             descriptor = OwnedValueDescriptor(uuid4().hex, exact, processing, size,
                 _cells(item), tuple(staged_references(item)),
-                sum(reference.identity.size for reference in _input_materials(item)),
+                sum(reference.identity.size for reference in input_materials(item)),
                 type(item).__module__ == 'stratbox.actions.plan.models' and type(item).__name__ in {'ValueRef', 'TemplateInput'}
                     or any(descriptor.expressions for descriptor in child_descriptors), physical_identity, canonical_leaf,
                 transport_identities, contains_enum)

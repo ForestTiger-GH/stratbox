@@ -91,12 +91,22 @@ run and task transitions. Graph determines the members and dependencies of a
 dynamic slice. Its admitted tasks and scopes enter the run registry with the
 parent's expansion step, so status reads see one coherent graph.
 
+A prepared command carries a `MethodRef`. The execution path is
+`MethodRef → binding → Runner → LocalPythonBackend → InvocationCompletion → Acceptance`.
+Binding selects the concrete callable for a generation. Runner isolates its
+arguments and supplies a `CommandContext` with scoped ports for declared
+capabilities. The local backend invokes the method synchronously as
+`method(inputs, settings, context)` on the worker that runs Runner. Runner
+checks the raw return and seals the physical completion.
+
 One bounded worker pool performs physical invocation and prepares acceptance
-candidates. Acceptance publishes exact output groups through the journal's
-canonical owner. The coordinator applies confirmed uses and the task outcome
-together under the condition. Execution State is the in-process lifecycle and
-status record. Journal facts support replay, and a durable journal preserves
-those facts across service restarts.
+candidates. Acceptance validates each logical consumer's outputs and evidence
+independently, including when a consumer joins shared work or takes a cached
+completion. It publishes exact output groups through the journal's canonical
+owner. The coordinator applies confirmed uses and the task outcome together
+under the condition. Execution State is the in-process lifecycle and status
+record. Journal facts support replay, and a durable journal preserves those
+facts across service restarts.
 
 Technical handlers under `core/commands` are thin binding adapters to
 Materials, Processing, Publication, Formats, Storage and Notifications. They

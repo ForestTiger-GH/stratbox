@@ -165,6 +165,64 @@ from ...runtime.capabilities import ProviderSelectionPort
     }
 
 
+def test_backend_imports_follow_the_call_contract_and_service_composition(tmp_path):
+    report = fixture(tmp_path, {
+        'core/execution/service.py': 'from .runner.backends.local import LocalPythonBackend\n',
+        'core/execution/scheduling.py': '''
+from concurrent.futures import ThreadPoolExecutor
+pool = ThreadPoolExecutor(1)
+''',
+        'core/execution/runner/methods.py': '',
+        'core/execution/runner/backends/__init__.py': '',
+        'core/execution/runner/invocation.py': '''
+from .backend import ExecutionBackend
+from .backends import local
+''',
+        'core/execution/runner/backend.py': '''
+from typing import Protocol
+from ..context import CommandContext
+from .methods import PythonMethod
+from ..admission import Admission
+''',
+        'core/execution/runner/backends/local.py': '''
+from collections.abc import Mapping
+from ...context import CommandContext
+from ..methods import PythonMethod
+from ...acceptance.engine import Acceptance
+''',
+        'core/execution/work/owner.py': 'from ..runner.methods import bind_for_reuse\n',
+        'core/execution/values/identity.py': 'from ..runner.methods import bind_method\n',
+    })
+    execution = 'stratbox.core.execution.'
+    observed = {
+        (row.get('module'), row.get('target'), row.get('kind'), row['reason'])
+        for row in report['violations']
+    }
+    composition = 'concrete execution backend imported outside execution service composition'
+    narrow_contract = 'execution backend imports outside its call contract'
+    runner_consumer = 'physical work or execution values import the runner'
+    assert observed == {
+        (execution + 'runner.invocation', execution + 'runner.backends', 'relative', composition),
+        (execution + 'runner.invocation', execution + 'runner.backends.local', 'relative', composition),
+        (execution + 'runner.backend', execution + 'admission', 'relative', narrow_contract),
+        (execution + 'runner.backends.local', execution + 'acceptance.engine', 'relative', narrow_contract),
+        (execution + 'work.owner', execution + 'runner.methods', 'relative', runner_consumer),
+        (execution + 'values.identity', execution + 'runner.methods', 'relative', runner_consumer),
+    }
+
+
+def test_physical_execution_types_stay_private_to_core_execution():
+    from stratbox import sdk
+    from stratbox.core import execution
+
+    internal = {
+        'ExecutionBackend', 'LocalPythonBackend', 'BoundMethod', 'MethodBindingFailure',
+        'MethodBinding', 'MethodBasis', 'PythonMethod', 'bind_method', 'bind_for_reuse',
+    }
+    assert internal.isdisjoint(sdk.__all__)
+    assert internal.isdisjoint(execution.__all__)
+
+
 def test_slot_and_lazy_module_string_cannot_reintroduce_retired_state(tmp_path):
     report = fixture(tmp_path, {
         'core/execution/context.py': "class CommandContext:\n    __slots__ = ('service',)\n",
@@ -195,6 +253,15 @@ pool = Pool(2)
 '''})
     assert len(report['executor_sites']) == 1
     assert report['executor_sites'][0]['kind'] == 'ThreadPoolExecutor'
+    assert any(row['reason'] == 'exactly one execution worker pool is required' for row in report['violations'])
+
+
+def test_single_execution_worker_pool_belongs_to_scheduling(tmp_path):
+    report = fixture(tmp_path, {'core/execution/runner/backends/local.py': '''
+from concurrent.futures import ThreadPoolExecutor
+pool = ThreadPoolExecutor(1)
+'''})
+    assert [row['module'] for row in report['executor_sites']] == ['stratbox.core.execution.runner.backends.local']
     assert any(row['reason'] == 'exactly one execution worker pool is required' for row in report['violations'])
 
 

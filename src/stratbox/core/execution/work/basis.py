@@ -9,7 +9,6 @@ from stratbox.actions.model.immutable import fingerprint as metadata_fingerprint
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.errors import StratboxError
 
-from stratbox.core.execution.values.identity import code_identity
 from stratbox.core.execution.work.reuse import qualification_neutral
 
 
@@ -173,7 +172,7 @@ def input_basis(values, run_id, command, inputs, parameters, http_provider):
 
 
 def build_key(values, runtime, python, run, command, inputs, accepted_snapshot, *,
-              parameters, implementation, http_provider):
+              parameters, method_basis: tuple[str, str], http_provider):
     """Project sealed, invocation-specific inputs onto the physical basis."""
     policy = command.logical_output
     try:
@@ -196,7 +195,7 @@ def build_key(values, runtime, python, run, command, inputs, accepted_snapshot, 
                 target = None
         provider_roles = command.required_providers | command.optional_providers
         return WorkBasis(command=command.id,
-            method=(command.method.locator, code_identity(implementation)),
+            method=method_basis,
             invocation_shape=invocation_shape(command, values), input_kind=policy.kind,
             inputs=(tuple(inputs), basis), settings=values.work_identity(settings),
             parameters=(tuple(parameters), values.work_identity(parameters)),

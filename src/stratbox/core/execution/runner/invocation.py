@@ -8,6 +8,8 @@ from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.data.codecs.isolation import isolate as _isolate
 from stratbox.core.execution.contracts import CommandCompletion, InvocationCompletion
 from stratbox.core.execution.runner.accounting import account_inputs, account_outputs
+from stratbox.core.execution.runner.backend import ExecutionBackend
+from stratbox.core.execution.runner.methods import MethodBinding, MethodBindingFailure, bind_method
 
 from stratbox.core.execution.acceptance.validation import validate as _validate
 
@@ -21,15 +23,17 @@ def prepare_parameters(command, resolved):
 
 
 class Runner:
-    def __init__(self, *, values, settings, worker_local, context, diagnostic, evidence, pin, condition):
+    def __init__(self, *, backend: ExecutionBackend, values, settings, worker_local,
+                 context, diagnostic, evidence, pin, condition):
+        self.backend = backend
         self.values, self.settings, self.worker_local = values, settings, worker_local
         self.context, self.diagnostic = context, diagnostic
         self.evidence, self.pin, self.condition = evidence, pin, condition
 
-    def execute(self, run, task, inputs, implementation=None):
+    def execute(self, run, task, inputs, binding: MethodBinding | None):
         self.worker_local.active = True
         try:
-            return self.invoke(run, task, _isolate(inputs, max_bytes=self.settings.max_retained_bytes), implementation)
+            return self.invoke(run, task, _isolate(inputs, max_bytes=self.settings.max_retained_bytes), binding)
         finally:
             self.worker_local.active = False
 
@@ -58,7 +62,7 @@ class Runner:
             self.worker_local.active = False
 
 
-    def invoke(self, run, task, inputs, implementation=None):
+    def invoke(self, run, task, inputs, binding: MethodBinding | None):
         command = task.spec.command
         parameters = prepare_parameters(command, task.bound_parameters)
         if command.parameter_contracts:
@@ -70,10 +74,10 @@ class Runner:
         if task.spec.command.scientific_limitations:
             raise ExecutionFailure('scientific.binding_unavailable', context={"subject":task.spec.command.scientific_limitations[0]})
         cells_before = account_inputs(context.budget, inputs)
-        method = implementation
-        if method is None:
-            selected = command.method
-            method = selected.resolve() if hasattr(selected, "resolve") else selected
+        if isinstance(binding, MethodBindingFailure):
+            raise binding.error
+        if binding is None:
+            binding = bind_method(command.method)
         for provider in getattr(task.spec.command, "required_providers", ()):
             context.provider(provider)
         for name, port in task.spec.command.inputs.items():
@@ -99,7 +103,7 @@ class Runner:
         # Labels projected from an entire input bundle cannot replace that check.
         # Every method receives an independent owner for mutable scientific
         # buffers; immutable source bytes remain shared by reference.
-        answer = method(inputs, _isolate(task.spec.command.settings,
+        answer = self.backend.execute(binding.handler, inputs, _isolate(task.spec.command.settings,
             max_bytes=self.settings.max_retained_bytes), context)
         from stratbox.shared.data.processing.basis import BasisUse
         consumed_basis = tuple(item for item in context.evidence if isinstance(item, BasisUse))

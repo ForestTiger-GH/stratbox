@@ -24,6 +24,7 @@ from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnaps
 from stratbox.core.execution.progress import ProgressSnapshot, project_progress, validate_progress_query
 from stratbox.core.execution.state.transitions import StateProtocolError, is_active, is_terminal, is_usable_completion
 from stratbox.core.execution.runner.invocation import prepare_parameters
+from stratbox.core.execution.runner.methods import BoundMethod, MethodBinding, bind_for_reuse
 from stratbox.core.execution.acceptance.validation import validate as _validate
 from stratbox.core.execution.graph.expressions import resolve, scope_origin
 from stratbox.core.execution.results import RunHandle, RunResult
@@ -946,7 +947,7 @@ class Coordinator:
         runtime.input_keys = self.acceptance.input_keys(run, task, inputs)
 
 
-    def _start_work(self, run, task, inputs, accepted_snapshot, key, claims, implementation=None):
+    def _start_work(self, run, task, inputs, accepted_snapshot, key, claims, binding: MethodBinding | None):
         task_id = task.spec.task_id
         command = task.spec.command
         physical_id = self.work.reserve_start(key, completed_eligible=command.reuse.completed_eligible)
@@ -980,7 +981,7 @@ class Coordinator:
                     run.finish_task(task_id, 'failed', reason='operation_failure')
                 self._settled_task(run, task)
                 return False
-            invocation = partial(self.runner.execute, run, task, task.runtime.owned_inputs, implementation)
+            invocation = partial(self.runner.execute, run, task, task.runtime.owned_inputs, binding)
             try:
                 future, worker_claims = self.work.dispatch(physical_id, command.action_stage, claims,
                     invocation, wake=self._wake)
@@ -1074,24 +1075,23 @@ class Coordinator:
         # Each logical consumer owns a temporal capture, including cache
         # hits and joins that do not construct a fresh physical context.
         runtime.basis_cut = basis_cut
-        key, implementation = None, None
+        key, binding = None, None
         if self.work.allows_reuse(spec.command):
-            try:
-                with outside(self._condition):
+            with outside(self._condition):
+                try:
                     parameters = prepare_parameters(spec.command, runtime.bound_parameters)
-                    implementation = self.work.resolve_implementation(spec.command.method)
-            except (StratboxError, TypeError, ValueError):
-                # The worker owns normalization and applicability failures.
-                pass
+                except (StratboxError, TypeError, ValueError):
+                    # The worker owns normalization and applicability failures.
+                    pass
+                else:
+                    binding = bind_for_reuse(spec.command.method)
             if not self._pending(run, task):
                 return False
-            if implementation is not None:
+            if isinstance(binding, BoundMethod) and binding.reuse_basis is not None:
                 key = self.work.key(run, task, inputs, accepted_snapshot, parameters=parameters,
-                    implementation=implementation, http_provider=http_provider)
+                    method_basis=binding.reuse_basis, http_provider=http_provider)
                 if key is not None:
                     runtime.bound_parameters = parameters
-                else:
-                    implementation = None
         consumer = (run.run_id, spec.task_id)
         if key is not None and spec.command.reuse.completed_eligible:
             completion = self.work.acquire_cached(key, consumer)
@@ -1124,7 +1124,7 @@ class Coordinator:
             if task.wait_ticket is None:
                 run.set_wait_ticket(spec.task_id, self.scheduler.issue_ticket())
             return False
-        return self._start_work(run, task, inputs, accepted_snapshot, key, claims, implementation)
+        return self._start_work(run, task, inputs, accepted_snapshot, key, claims, binding)
 
 
     def _coordinate(self):

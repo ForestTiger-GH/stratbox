@@ -18,11 +18,13 @@ the following owners.
 | Admission | Plan and effect constraints, verification of selected role references and required file operations, and binding history. |
 | Coordinator | Decision order, shared condition, admission barrier, settlement and drain. |
 | Execution State | Validated run and task transitions, current task operations, registered tasks and scopes, cancellation and coherent status snapshots. |
-| Scheduling | Worker/resource claims, capacity and fair waiting tickets. |
+| Scheduling | The shared worker pool, worker/resource claims, capacity and fair waiting tickets. |
 | Physical Work | Generation reservation and handoff, consumer demand, completion observation and cache retention. |
 | Graph | Dependency and readiness decisions, bounded map/repeat/dispatch slices, collection, structural outcomes and output reachability. |
 | Values | Sealed descriptors, live value roots and private working reservations. |
-| Runner | One bound method invocation with scoped context ports. |
+| Method binding | Resolving a `MethodRef` to a concrete callable and obtaining its code fingerprint when reuse is considered. |
+| Runner | Preparing scoped inputs and context, invoking the backend and sealing the physical completion. |
+| Execution backend | Synchronously calling the selected Python method and passing its raw return or exception to Runner. |
 | Acceptance | Candidate validation, atomic output groups, confirmed logical use records and scope obligations. |
 | Effects | Exact external intent, active claims, receipts and reconciliation. |
 | Observability | Diagnostic occurrences, required fact publication and optional observation. |
@@ -57,8 +59,11 @@ remain inspectable.
 `TaskState` records the lifecycle of one logical task, including the identity
 of its current operation. `TaskRuntime` holds working inputs, expansion data
 and resource references. A physical generation owns its worker future and
-claims. Each logical consumer holds the completion through its own settlement.
-Logical input preparation and acceptance jobs have their own worker claims.
+claims. `LocalPythonBackend` invokes the method on that worker. The future also
+covers Runner's preparation and sealing. `WorkOwner` releases the claims after
+observing the settled future. Each logical consumer holds the physical
+completion through its own acceptance and settlement. Logical input
+preparation and acceptance jobs have their own worker claims.
 
 Scheduling rotates admitted runs when choosing new physical producers. An
 already queued oldest conflicting resource claim retains its reservation,
@@ -165,15 +170,19 @@ a retained representation, also retains its semantic view.
 
 Independent execution is the default. The selected method must declare its
 work dependencies and carry an explicit reuse policy. The service builds a
-versioned, service-local `WorkBasis` from the implementation, physical call
-shape including the file access declaration, resolved inputs and parameters,
-available carrier authority, relevant qualification, the active build and
-catalog, the activation ID and stable selection tokens for roles declared by
-the command. Opening an unrelated role
-leaves this identity unchanged. Required operation checking precedes sharing
-or completion reuse. An optional role can stay deferred for a buffered call.
-Settings and named dependencies come from sealed values. A missing dependency,
-opaque implementation or unavailable exact identity leads to an independent call.
+versioned, service-local `WorkBasis` from the method locator and code fingerprint,
+physical call shape including the file access declaration, resolved inputs and
+parameters, available carrier authority, relevant qualification, the active
+build and catalog, the activation ID and stable selection tokens for roles
+declared by the command. Opening an unrelated role leaves this identity
+unchanged. Required operation checking precedes sharing or completion reuse.
+An optional role can stay deferred for a buffered call.
+Settings and named dependencies come from sealed values. The code fingerprint
+describes the same callable that Runner invokes for a new generation. When
+a missing dependency, opaque implementation or unavailable exact identity
+prevents key construction, execution keeps that callable and starts an
+independent generation. Canonical method identity continues to use the declared
+locator.
 Reusable handlers keep invocation-specific run, task and occurrence IDs out
 of result data, apart from the run boundary of an implicit HTTP observation.
 The service drops its reuse indexes when it observes a change to the Python
@@ -263,7 +272,9 @@ when the invocation exits. Result, cache, input and producer roots release at
 their own lifetime boundaries. `ExecutionService.statistics()` counts dispatched
 unfinished invocations in `active_physical_work`, indexed completions and bytes
 in `completed_work` and `cache_bytes`, and open logical result bytes in
-`retained_bytes`. In `ExecutionService.value_statistics()`, `resident_bytes`
+`retained_bytes`. For a command invocation, `work_seconds_by_phase` measures
+the entire worker task, including preparation, the backend call and sealing.
+In `ExecutionService.value_statistics()`, `resident_bytes`
 includes still-live roots of evicted entries, and `working_bytes` covers
 private working reservations. Managed bounds cover library-owned memory and
 supported containers. Arbitrary backend allocations can increase process
@@ -319,9 +330,10 @@ cannot convert a completed external mutation into a clean cancellation.
 
 `run(..., timeout=...)` sets an execution deadline and returns after the run's
 physical work settles. `handle.result(timeout=...)` limits only the caller's wait;
-it preserves the handle and does not establish cancellation or failure. A Python
-worker executing a backend which ignores checkpoints cannot be forcibly killed.
-Its actual work continues to own resources until it returns.
+it preserves the handle and does not establish cancellation or failure.
+Cancellation of a Python method is cooperative through context checkpoints.
+A method that continues executing holds its worker and claims through physical
+completion, including any remaining work in Runner.
 
 Each physical generation tracks active demand separately from consumers holding
 its result. It closes to later joins when its final demand ends. A later request
@@ -332,8 +344,9 @@ the longest remaining active demand for that generation.
 A cancellation during the `work.started` append can prevent a new worker
 handoff. If that start fact was confirmed, its matching finish records the
 cancellation with the same physical work identity.
-If dispatch succeeds and the logical handoff fails, the generation retains the
-submitted future through drain and the worker exits before entering the method.
+The worker can enter the backend after the handoff is confirmed. If dispatch
+succeeds and the logical handoff fails, the generation retains the submitted
+future through drain and the worker exits before entering the backend.
 
 `admission_pause(timeout=...)` temporarily rejects new submissions and drains
 already admitted work to a stable local cut. It preserves open results and

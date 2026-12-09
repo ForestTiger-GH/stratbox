@@ -92,6 +92,7 @@ class ExecutionService:
         from stratbox.core.execution.acceptance.engine import Acceptance
         from stratbox.core.execution.acceptance.scopes import ScopeAcceptance
         from stratbox.core.execution.graph.engine import GraphEngine
+        from stratbox.core.execution.runner.backends.local import LocalPythonBackend
         from stratbox.core.execution.runner.invocation import Runner
 
         if observer is not None and not callable(observer):
@@ -209,7 +210,7 @@ class ExecutionService:
                 failure=coordinator._record_failure, scope_diagnostic=coordinator._scope_diagnostic,
                 failed=lambda: coordinator._state == 'failed',
                 refresh_deadline=coordinator._refresh_deadline)
-            coordinator.runner = Runner(values=values, settings=settings,
+            coordinator.runner = Runner(backend=LocalPythonBackend(), values=values, settings=settings,
                 worker_local=coordinator._worker_local, context=coordinator._context,
                 diagnostic=coordinator._diagnostic, evidence=evidence, pin=acceptance.pin, condition=condition)
             dispatcher = None

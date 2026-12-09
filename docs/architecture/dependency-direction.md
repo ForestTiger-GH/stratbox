@@ -1,6 +1,6 @@
 # Dependency direction
 
-Definitions and prepared plans depend on pure model and shared data contracts. The execution service consumes prepared plans and resolves the already bound methods. Source interpretation depends on shared values and neutral technical utilities. The SDK joins the preparation and execution boundaries.
+Definitions and prepared plans depend on pure model and shared data contracts. The execution service consumes prepared plans and binds their method references to executable callables. Source interpretation depends on shared values and neutral technical utilities. The SDK joins the preparation and execution boundaries.
 
 No command definition imports a domain implementation. The explicit domain manifest loads root `DOMAIN` objects only. Each domain root links simple immutable mappings; there is no second builder or executable contribution registry.
 
@@ -15,12 +15,16 @@ actual binding/admission facts.
 
 The executable composition root is `core.execution.service`. Its coordinator
 receives independently constructed admission, scheduling, runner, graph, value,
-acceptance, effect, diagnostic and fact owners. The scheduling owner creates the
-single worker pool. Lower material, effect, format, storage, processing and
-publication owners consume shared contracts or narrow callable ports; they do
-not import command adapters or the service implementation. Operating profiles
-compose execution directly under `core.runtime.profiles`; they never import the
-SDK facade.
+acceptance, effect, diagnostic and fact owners. The service injects
+`LocalPythonBackend` into Runner through the internal `ExecutionBackend`
+protocol. Scheduling creates the single worker pool. `WorkOwner` owns the
+generation's submitted future and takes precomputed method identity data for
+work keys. Method resolution belongs to `runner.methods`.
+
+Lower material, effect, format, storage, processing and publication owners
+consume shared contracts or narrow callable ports. They do not import command
+adapters or the service implementation. Operating profiles compose execution
+directly under `core.runtime.profiles`, below the SDK facade.
 
 The runtime owner assembles options and adapters independently of Admission.
 Discovery supplies factory descriptors to activation, which validates and owns
