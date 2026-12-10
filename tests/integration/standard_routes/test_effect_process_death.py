@@ -82,7 +82,8 @@ def test_killed_external_writer_never_replays_unknown_or_forgets_confirmed_recei
     with StrategyBox(providers={'filestore': store, 'effect_state': state}) as box:
         result = box.invoke('command.artifact.commit', inputs={'material': Material(b'killed writer bytes'),
             'destination': 'objects'})
-        assert result.outcome == ('unknown' if window == 'external-commit' else 'succeeded')
+        assert result.outcome == 'succeeded', result.diagnostics
+        assert result.output('receipt').effect_id == historical.effect_id
         assert store.writes == 0
         reconciled = box.invoke('command.artifact.reconcile', inputs={'effect': historical})
         assert reconciled.outcome == 'succeeded' and reconciled.output('assessment').complete

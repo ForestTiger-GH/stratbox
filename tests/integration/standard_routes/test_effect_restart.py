@@ -39,7 +39,8 @@ def test_lost_save_acknowledgement_reconciles_after_restart_without_resend(tmp_p
         first.close()
     with StrategyBox(providers=providers()) as box:
         retry=box.invoke('command.artifact.commit',inputs={'material':original,'destination':'objects'})
-        assert retry.outcome=='unknown',retry.diagnostics
+        assert retry.outcome == 'succeeded', retry.diagnostics
+        assert retry.output('receipt').effect_id == effect.effect_id
         assert LostAcknowledgement.calls==1
         recovered=box.invoke('command.artifact.reconcile',inputs={'effect':effect})
         assert recovered.outcome=='succeeded',recovered.diagnostics
