@@ -15,10 +15,10 @@ from stratbox.shared.identity import ByteIdentity
 from stratbox.core.materials.access import material_properties, physical_material
 from stratbox.shared.data.configuration import parameter
 from stratbox.core.materials.references import (
-    compact_reference, provider_scope, read_identity, require_file_read, same_physical_reference,
+    compact_reference, named_copy_intent, provider_scope, same_physical_reference,
 )
 from stratbox.core.materials.transfers import (
-    copy_source, copy_named, named_observation, require_named_copy, verified_ancestor,
+    copy_source, copy_named, named_observation, require_named_copy, retained_observation, verified_ancestor,
 )
 
 
@@ -42,22 +42,23 @@ def _settled(receipt):
             outcome="unknown" if receipt.status == "unknown" else "failed",cause_refs=receipt.diagnostic_refs)
 
 
-def _retained_assessment(previous, current):
+def _retained_assessment(receipt, current, context):
     """Physical reuse cannot promote either occurrence's analytical limits.
 
     Keep an existing assessment verbatim, rather than unioning qualifications
     or combining membership sets that may describe different logical scopes.
     """
-    if previous == current:
-        return current
     if current is not None and not current.complete:
         return current
-    # None attaches no analytical claim. On a reused physical receipt it
-    # cannot support promotion to complete; on a fresh write both values
-    # already equal the current input's assessment.
-    if previous is None or not previous.complete:
-        return previous
-    return current
+    previous = receipt.retention_basis
+    if previous is None:
+        assessment = receipt.value.assessment
+        return assessment if assessment is None or not assessment.complete else current
+    if previous.assessment_status is None:
+        return None
+    if previous.assessment_complete:
+        return current
+    return context.read_retention_basis(receipt.effect_id, max_bytes=previous.size)['assessment']
 
 
 def artifact_commit(inputs, settings, parameters, context):
@@ -96,7 +97,10 @@ def artifact_commit(inputs, settings, parameters, context):
         source_uses=_unique((*properties["source_uses"], *(accepted["source_uses"] if accepted else ()))),
         metadata=metadata, assessment=getattr(value, "assessment", None) or getattr(material, "assessment", None))
 
-    def action():
+    verified = False
+
+    def write(expected):
+        nonlocal verified
         with store.stage_content(destination) as stage:
             if not callable(getattr(stage, "location", None)) or stage.location(identity) != path:
                 raise MutationRejected("Unqualified content address", code="storage.retained_location_conflict")
@@ -108,21 +112,36 @@ def artifact_commit(inputs, settings, parameters, context):
                 raise MutationRejected("Input could not be copied and verified", code=error_code(error)) from error
             if stage.commit(identity, checkpoint=context.checkpoint) != path:
                 raise ExecutionFailure("storage.retained_location_conflict")
-        if read_identity(store, path, identity, checkpoint=context.checkpoint) != identity:
+        if retained_observation(store, expected, context) is None:
             raise ExecutionFailure("storage.identity_mismatch")
-        return reference
+        verified = True
+        return expected
 
-    receipt = context.effect("storage.write", effect_id, action, resource=path, intent=reference)
+    def reconcile(previous):
+        nonlocal verified
+
+        def replay():
+            if not getattr(store, 'immutable_replay', False) or previous.retention_basis is None:
+                return None
+            context.read_retention_basis(effect_id, max_bytes=previous.retention_basis.size)
+            try:
+                return write(previous.intent)
+            except MutationRejected:
+                return None
+
+        observed = retained_observation(store, previous.intent, context, if_missing=replay)
+        verified = observed is not None
+        return observed
+
+    receipt = context.effect('storage.write', effect_id,
+        lambda: write(context.lookup_effect(effect_id).intent), resource=path,
+        intent=compact_reference(reference), retention_basis=reference, reconcile=reconcile)
     _settled(receipt)
     if not same_physical_reference(receipt.value, receipt.intent):
         raise ExecutionFailure("storage.retention_receipt_conflict")
     # The durable receipt keeps its original accepted provenance when a later
     # logical caller reuses the same physical storage obligation.
-    try:
-        available = read_identity(store, path, identity, checkpoint=context.checkpoint) == identity
-    except (OSError, ValueError):
-        available = False
-    if not available:
+    if not verified and retained_observation(store, receipt.value, context) is None:
         raise ExecutionFailure("storage.retained_postcondition_changed")
     # One physical storage receipt may serve several source/issue occurrences.
     # Its physical seal and original assessment remain the confirmed witness;
@@ -130,7 +149,7 @@ def artifact_commit(inputs, settings, parameters, context):
     # Returning the old metadata would misattribute equal bytes from a new issue.
     logical_reference = replace(receipt.value, lineage=reference.lineage,
         source_uses=reference.source_uses, metadata=reference.metadata,
-        assessment=_retained_assessment(receipt.value.assessment, reference.assessment))
+        assessment=_retained_assessment(receipt, reference.assessment, context))
     return {"reference": logical_reference, "receipt": receipt}
 
 def artifact_materialize(inputs, settings, parameters, context):
@@ -147,12 +166,8 @@ def artifact_materialize(inputs, settings, parameters, context):
         raise ExecutionFailure("storage.output_limit")
     ancestor = inputs.get("retained_ancestor", material if isinstance(material, ImmutableMaterialRef) else None)
     if ancestor is not None:
-        ancestor = compact_reference(verified_ancestor(ancestor, material.identity, context))
-    scope = provider_scope(store, destination)
-    intent = NamedEffectIntent("copy", scope, destination, material.identity,
-        source=ancestor.location if ancestor is not None else None,
-        expected_source=material.identity, expected_destination=expected, policy=policy,
-        retained_ancestor=ancestor, source_provider_scope=ancestor.provider_scope if ancestor is not None else None)
+        ancestor = verified_ancestor(ancestor, material.identity, context)
+    intent = named_copy_intent(store, destination, material.identity, ancestor=ancestor, expected=expected, policy=policy)
     delivery_id = parameter(parameters, settings, "delivery_id", context.run_id)
     effect_id = fingerprint(("named.copy", intent, delivery_id))
     previous = context.lookup_effect(effect_id)
@@ -162,12 +177,24 @@ def artifact_materialize(inputs, settings, parameters, context):
             store.validate_named_destination(destination)
     if getattr(context, "budget", None):
         context.budget.account_output(effect_id, material.identity)
-    receipt = context.effect("storage.write", effect_id,
-        lambda: copy_named(value, intent, context,
-            update_intent=lambda enriched: context.update_effect_intent(effect_id, enriched), effect_id=effect_id),
-        resource=destination, intent=intent)
+    verified = False
+
+    def action():
+        nonlocal verified
+        observed = copy_named(value, intent, context,
+            update_intent=lambda enriched: context.update_effect_intent(effect_id, enriched), effect_id=effect_id)
+        verified = True
+        return observed
+
+    def reconcile(previous):
+        nonlocal verified
+        observed = named_observation(effect_id, previous.intent, context)
+        verified = observed is not None
+        return observed
+
+    receipt = context.effect('storage.write', effect_id, action, resource=destination, intent=intent, reconcile=reconcile)
     _settled(receipt)
-    if read_identity(store, destination, material.identity, checkpoint=context.checkpoint) != material.identity:
+    if not verified and named_observation(effect_id, receipt.intent, context) is None:
         raise ExecutionFailure("storage.named_postcondition_changed")
     return {"receipt": receipt}
 
@@ -181,14 +208,7 @@ def artifact_reconcile(inputs, settings, parameters, context):
 
     def lookup(_):
         if isinstance(expected, ImmutableMaterialRef):
-            if not getattr(provider, "immutable_content", False) or expected.provider_scope != provider_scope(provider, expected.location):
-                return None
-            require_file_read(provider, 'read')
-            try:
-                actual = read_identity(provider, expected.location, expected.identity, checkpoint=context.checkpoint)
-            except (OSError, ValueError):
-                return None
-            return expected if actual == expected.identity else None
+            return retained_observation(provider, expected, context)
         if isinstance(expected, NamedEffectIntent):
             return named_observation(effect_id, expected, context)
         return None

@@ -17,6 +17,7 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.identity import ByteIdentity
 from stratbox.core.storage.checkpoints import json_bytes as _json, file_identity as _file_identity
 from stratbox.core.recovery.io import _export_remaining, _relative
+from stratbox.core.materials.references import compact_reference
 
 def _references(value, *, depth=0):
     if depth > 32:
@@ -79,6 +80,8 @@ def _export_dependencies(root, state, effects, providers, supplied, limits, *, s
             for reference in _dependency_stream(state, effects, supplied, store=store):
                 if not isinstance(reference, (ImmutableMaterialRef, SnapshotRef)):
                     raise StratboxTypeError('recovery.retained_reference_required')
+                if isinstance(reference, ImmutableMaterialRef):
+                    reference = compact_reference(reference)
                 key = fingerprint(reference)
                 if not db.execute('INSERT OR IGNORE INTO seen VALUES(?)', (key,)).rowcount:
                     continue
@@ -206,6 +209,8 @@ def _validate_dependency_closure(root, state, effects, limits, *, store):
             for reference in _dependency_stream(state, effects, (), store=store):
                 if not isinstance(reference, (ImmutableMaterialRef, SnapshotRef)):
                     raise StratboxValueError('recovery.reference_invalid')
+                if isinstance(reference, ImmutableMaterialRef):
+                    reference = compact_reference(reference)
                 key = fingerprint(reference)
                 if not db.execute('INSERT OR IGNORE INTO required VALUES(?)', (key,)).rowcount:
                     continue

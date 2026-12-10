@@ -4,11 +4,35 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
+import re
 
+from stratbox.shared.data.assessment import ASSESSMENT_STATUSES
 from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.immutable import immutable
 from stratbox.shared.data.codecs.isolation import isolate
+
+
+@dataclass(frozen=True, slots=True)
+class RetentionBasisRef:
+    """Immutable basis of the first claim for one physical retention."""
+
+    version: int
+    sha256: str
+    size: int
+    assessment_status: str | None
+    assessment_complete: bool
+
+    def __post_init__(self):
+        if (type(self.version) is not int or self.version != 1
+                or not isinstance(self.sha256, str) or re.fullmatch(r'[0-9a-f]{64}', self.sha256) is None
+                or type(self.size) is not int or self.size <= 0
+                or self.assessment_status is not None and (
+                    not isinstance(self.assessment_status, str) or self.assessment_status not in ASSESSMENT_STATUSES)
+                or type(self.assessment_complete) is not bool
+                or self.assessment_complete and self.assessment_status != 'complete'):
+            raise StratboxValueError('effect.retention_basis_invalid')
+
 
 @dataclass(frozen=True)
 class EffectReceipt:
@@ -23,6 +47,7 @@ class EffectReceipt:
     claim_id: str | None = None
     evidence: object = None
     diagnostic_refs: tuple[str, ...] = ()
+    retention_basis: RetentionBasisRef | None = None
 
     def __post_init__(self):
         object.__setattr__(self, "value", immutable(isolate(self.value)))
@@ -35,6 +60,8 @@ class EffectReceipt:
             raise StratboxValueError('effect.invalid_revision')
         if self.claim_id is not None and (not isinstance(self.claim_id, str) or not self.claim_id):
             raise StratboxValueError('effect.invalid_claim')
+        if self.retention_basis is not None and not isinstance(self.retention_basis, RetentionBasisRef):
+            raise StratboxValueError('effect.retention_basis_invalid')
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,9 +75,10 @@ class EffectAdmission:
     expected_state_identity: str | None = None
     replacement: bool = False
     deletion: bool = False
+    retention_basis_bytes: int = 0
 
     @classmethod
-    def create(cls, effect_id, kind, resource, intent):
+    def create(cls, effect_id, kind, resource, intent, *, retention_basis_bytes=0):
         def member(name):
             return intent.get(name) if isinstance(intent, Mapping) else getattr(intent, name, None)
         expected = tuple(member(name) for name in (
@@ -64,7 +92,7 @@ class EffectAdmission:
         deletion = operation in {'delete', 'move', 'withdraw'} or kind.endswith(('.delete', '.remove', '.move'))
         return cls(effect_id, kind, resource, fingerprint(intent), operation, policy,
             fingerprint(expected) if any(value is not None for value in expected) else None,
-            replacement, deletion)
+            replacement, deletion, retention_basis_bytes)
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,6 +103,7 @@ class EffectGrant:
     lease_id: str
     resource: str | None = field(compare=False, hash=False)
     intent: object = field(compare=False, hash=False)
+    reconciliation: bool = False
 
 
 @dataclass(frozen=True)

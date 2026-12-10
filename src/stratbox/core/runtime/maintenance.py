@@ -48,19 +48,6 @@ def _pressure(profile, dimension, used, capacity):
             profile._backpressure.add(dimension)
         return dimension in profile._backpressure
 
-def _commands(plan):
-    """Visit finite authored templates for admission only; never expand work."""
-    from stratbox.actions.plan.models import CommandTask, MapTask, RepeatTask, DispatchTask
-    for task in plan.tasks:
-        if isinstance(task, CommandTask):
-            yield task
-        elif isinstance(task, (MapTask, RepeatTask)):
-            yield from _commands(task.template)
-        elif isinstance(task, DispatchTask):
-            for alternative in task.alternatives.values():
-                yield from _commands(alternative)
-
-
 def admit_profile(profile, context):
     from stratbox.shared.errors.failures import ExecutionFailure
     from stratbox.core.execution.admission.binding import AdmissionDecision
@@ -82,9 +69,20 @@ def admit_profile(profile, context):
                           and task.command.settlement_only for task in plan.tasks):
         return AdmissionDecision.accept(context)
     physical = physical_usage(profile)
+    basis_bytes = context.effect.retention_basis_bytes if context.effect is not None else 0
     for volume in physical['volumes']:
         if volume['free_bytes'] < profile.limits.min_free_bytes:
             raise ExecutionFailure('profile.settlement_disk_reserve')
+        if basis_bytes and str(profile.directory) in volume['roots']:
+            from stratbox.core.effects.state.retention_basis import capacity_error
+            available = volume['free_bytes'] - profile.limits.min_free_bytes
+            if basis_bytes > available:
+                raise capacity_error('effect.retention_basis_disk_exhausted',
+                    current=0, required=basis_bytes, limit=available)
+    if basis_bytes and physical['owner_accounted_bytes'] + basis_bytes > profile.limits.max_owner_physical_bytes:
+        from stratbox.core.effects.state.retention_basis import capacity_error
+        raise capacity_error('effect.retention_basis_capacity_exhausted',
+            current=physical['owner_accounted_bytes'], required=basis_bytes, limit=profile.limits.max_owner_physical_bytes)
     if _pressure(profile, 'physical', physical['owner_accounted_bytes'], profile.limits.max_owner_physical_bytes):
         raise ExecutionFailure('profile.physical_maintenance_required')
     checkpoint = profile.journal.checkpoint()
@@ -98,10 +96,10 @@ def admit_profile(profile, context):
         raise ExecutionFailure('profile.projection_maintenance_required')
     # The effect owner atomically reserves each unknown receipt's maximum
     # terminal body at begin; settled work can complete below this threshold.
-    effects = profile.providers['effect_state'].usage()
-    effectful = context.effect is not None or any(task.command.effects for task in _commands(plan))
-    if effectful and effects.get('effective_hot_bytes', effects['hot_bytes']) >= effects['max_hot_bytes']:
-        raise ExecutionFailure('profile.effect_maintenance_required')
+    if context.effect is not None:
+        effects = profile.providers['effect_state'].usage()
+        if effects.get('effective_hot_bytes', effects['hot_bytes']) >= effects['max_hot_bytes']:
+            raise ExecutionFailure('profile.effect_maintenance_required')
     return AdmissionDecision.accept(context)
 
 def preview_maintenance(profile, *, session, policy=None):

@@ -7,6 +7,7 @@ from uuid import uuid4
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.effects.contracts import EffectGrant, EffectReceipt
 from stratbox.core.effects.evidence import same_effect_intent, valid_intent_update
+from stratbox.core.effects.state.retention_basis import BASIS_LIMIT, capacity_error, decode_basis
 
 
 class EffectState:
@@ -21,6 +22,8 @@ class EffectState:
         self.lock = RLock()
         self._cache_lock = RLock()
         self._receipts = OrderedDict()
+        self._retention_bases = {}
+        self._retention_basis_bytes = 0
         self._authority = None
         self._provider = None
         self._pins = {}
@@ -114,11 +117,37 @@ class EffectState:
     def save(self, receipt):
         with self.lock:
             provider, _ = self._bound_provider()
-            self._slot(receipt.effect_id, required=True, durable=provider is not None)
+            cacheable = self._slot(receipt.effect_id, required=provider is None, durable=provider is not None)
             if provider is not None:
                 receipt = provider.put(receipt)
-            self._remember(receipt)
+            if cacheable:
+                self._remember(receipt)
             return receipt
+
+    def retention_basis_limit(self):
+        with self.lock:
+            provider, _ = self._bound_provider()
+            return getattr(provider, 'max_retention_basis_bytes', BASIS_LIMIT)
+
+    def read_retention_basis(self, effect_id, *, max_bytes=BASIS_LIMIT):
+        if type(max_bytes) is not int or max_bytes <= 0:
+            raise ExecutionFailure('effect.retention_basis_invalid')
+        with self.lock:
+            provider, _ = self._bound_provider()
+            if provider is None:
+                receipt = self.lookup(effect_id)
+                reference = receipt.retention_basis if receipt is not None else None
+                body = self._retention_bases.get(reference.sha256) if reference is not None else None
+        if provider is not None:
+            read = getattr(provider, 'read_retention_basis', None)
+            if not callable(read):
+                raise ExecutionFailure('effect.retention_basis_invalid')
+            return read(effect_id, max_bytes=max_bytes)
+        if body is None:
+            raise ExecutionFailure('effect.retention_basis_invalid')
+        if reference.size > max_bytes:
+            raise capacity_error('effect.retention_basis_size_limit', current=0, required=reference.size, limit=max_bytes)
+        return decode_basis(body, reference)
 
     @staticmethod
     def _same_request(receipt, kind, resource, intent):
@@ -126,7 +155,7 @@ class EffectState:
                 or not same_effect_intent(receipt.intent, intent)):
             raise ExecutionFailure('effect.identity_conflict')
 
-    def begin(self, scope_id, kind, effect_id, resource, intent):
+    def begin(self, scope_id, kind, effect_id, resource, intent, *, retention_basis=None):
         """Return (receipt, claimed); unknown is never a fresh mutation grant."""
         with self.lock:
             previous = self.lookup(effect_id)
@@ -137,13 +166,29 @@ class EffectState:
                     return previous, False
             provider, _ = self._bound_provider()
             self._slot(effect_id, required=True, durable=provider is not None)
-            proposed = EffectReceipt(effect_id, kind, 'unknown', resource=resource, intent=intent)
+            ref = retention_basis.reference if retention_basis is not None else None
+            if previous is not None and previous.retention_basis is not None:
+                ref, intent = previous.retention_basis, previous.intent
+            proposed = EffectReceipt(effect_id, kind, 'unknown', resource=resource, intent=intent, retention_basis=ref)
             begin = getattr(provider, 'begin', None)
-            if callable(begin):
+            if ref is not None and provider is not None:
+                if not callable(begin) or not callable(getattr(provider, 'read_retention_basis', None)):
+                    raise ExecutionFailure('effect.retention_basis_invalid')
+                receipt, claimed = begin(proposed, retention_basis=retention_basis)
+                self._same_request(receipt, kind, resource, intent)
+                self._remember(receipt)
+            elif callable(begin):
                 receipt, claimed = begin(proposed)
                 self._same_request(receipt, kind, resource, intent)
                 self._remember(receipt)
             else:
+                if ref is not None and ref.sha256 not in self._retention_bases:
+                    current, required = self._retention_basis_bytes, ref.size
+                    if current + required > BASIS_LIMIT:
+                        raise capacity_error('effect.retention_basis_capacity_exhausted',
+                            current=current, required=required, limit=BASIS_LIMIT)
+                    self._retention_bases[ref.sha256] = retention_basis.body
+                    self._retention_basis_bytes += required
                 receipt, claimed = self.save(proposed), True
             with self._cache_lock:
                 self.pin(scope_id, effect_id)
@@ -166,7 +211,8 @@ class EffectState:
             previous = self.lookup(effect_id)
             if previous is None or previous.status != 'unknown':
                 raise ExecutionFailure('effect.intent_already_settled')
-            if not valid_intent_update(previous.intent, intent):
+            if (not valid_intent_update(previous.intent, intent)
+                    or previous.retention_basis is not None and previous.intent != intent):
                 raise ExecutionFailure('effect.intent_update_conflict')
             return self.save(replace(previous, intent=intent))
 
@@ -180,10 +226,8 @@ class EffectState:
 
     def reconciling_claims(self, scope_id):
         with self._cache_lock:
-            return frozenset(EffectGrant(effect_id, kind, lease_id,
-                    self._receipts[effect_id].resource, self._receipts[effect_id].intent)
-                for effect_id, kind, lease_id in self._reconciliation_scopes.get(scope_id, ())
-                if effect_id in self._receipts and (scope_id, effect_id, lease_id) not in self._closing)
+            return frozenset(grant for grant in self._reconciliation_scopes.get(scope_id, {}).values()
+                if (scope_id, grant.effect_id, grant.lease_id) not in self._closing)
 
     def register_finalizer(self, scope_id, grant, callback):
         """Retain one live provider resource until it closes or its action ends."""
@@ -191,7 +235,7 @@ class EffectState:
         token = uuid4().hex
         with self._cache_lock:
             active = self._active.get((scope_id, grant.effect_id)) == grant.lease_id
-            reconciling = (grant.effect_id, grant.kind, grant.lease_id) in self._reconciliation_scopes.get(scope_id, ())
+            reconciling = self._reconciliation_scopes.get(scope_id, {}).get(grant.effect_id) == grant
             if not (active or reconciling) or key in self._closing:
                 raise ExecutionFailure('effect.inactive_authority')
             if self._resource_count >= min(self.capacity, 1024):
@@ -212,8 +256,11 @@ class EffectState:
     def finalize_resources(self, scope_id, effect_id, error=None, *, reconciliation=False):
         """Revoke new mutation access, then finish owned I/O before settlement."""
         with self._cache_lock:
-            lease_id = (next((item[2] for item in self._reconciliation_scopes.get(scope_id, ())
-                if item[0] == effect_id), None) if reconciliation else self._active.get((scope_id, effect_id)))
+            if reconciliation:
+                grant = self._reconciliation_scopes.get(scope_id, {}).get(effect_id)
+                lease_id = grant.lease_id if grant is not None else None
+            else:
+                lease_id = self._active.get((scope_id, effect_id))
             key = scope_id, effect_id, lease_id
             self._closing.add(key)
             resources = tuple(self._resources.pop(key, {}).values())
@@ -227,24 +274,25 @@ class EffectState:
         if failure is not None:
             raise failure
 
-    def start_reconciliation(self, effect_id, *, scope_id=None, kind=None):
+    def start_reconciliation(self, receipt, *, scope_id=None):
+        effect_id = receipt.effect_id
         with self._cache_lock:
-            if effect_id in self._reconciling:
+            if effect_id in self._reconciling or any(key[1] == effect_id for key in self._active):
                 return False
             self._reconciling.add(effect_id)
             if scope_id is not None:
-                self._reconciliation_scopes.setdefault(scope_id, set()).add((effect_id, kind, uuid4().hex))
+                self._reconciliation_scopes.setdefault(scope_id, {})[effect_id] = EffectGrant(
+                    effect_id, receipt.kind, uuid4().hex, receipt.resource, receipt.intent, reconciliation=True)
             return True
 
-    def finish_reconciliation(self, effect_id, *, scope_id=None, kind=None):
+    def finish_reconciliation(self, effect_id, *, scope_id=None):
         with self._cache_lock:
             self._reconciling.discard(effect_id)
             if scope_id in self._reconciliation_scopes:
                 values = self._reconciliation_scopes[scope_id]
-                completed = tuple(item for item in values if item[:2] == (effect_id, kind))
-                values.difference_update(completed)
-                for _, _, lease_id in completed:
-                    self._closing.discard((scope_id, effect_id, lease_id))
+                completed = values.pop(effect_id, None)
+                if completed is not None:
+                    self._closing.discard((scope_id, effect_id, completed.lease_id))
                 if not values:
                     self._reconciliation_scopes.pop(scope_id)
 
@@ -258,7 +306,8 @@ class EffectState:
                 authoritative = None
             if authoritative is not None and authoritative.status == 'confirmed':
                 receipt = authoritative
-            self._remember(receipt)
+            if self._slot(receipt.effect_id, required=False, durable=provider is not None):
+                self._remember(receipt)
             return receipt
 
     def statistics(self):

@@ -19,8 +19,7 @@ def verified_checkpoint(package, manifest, cleanup, limits, *, admitted_types=No
         raise StratboxValueError('recovery.effect_owner_location_invalid')
     config = _read_json(saved_path / 'checkpoint.json', 65536)
     live = FileEffectState(database.parent, archive_directory=owner['archive_directory'],
-        admitted_types=admitted_types, max_receipt_bytes=config['max_receipt_bytes'],
-        max_hot_receipts=config['max_hot_receipts'], max_hot_bytes=config['max_hot_bytes'])
+        admitted_types=admitted_types, **FileEffectState.checkpoint_limits(config))
     if live.scope_id != saved.scope_id:
         raise StratboxValueError('recovery.effect_owner_scope_conflict')
     before = dict(live.recovery_metadata())
@@ -43,7 +42,8 @@ def verified_checkpoint(package, manifest, cleanup, limits, *, admitted_types=No
                 if latest != previous:
                     raise StratboxValueError('recovery.confirmed_effect_conflict')
             elif previous.status == 'unknown':
-                if (latest.claim_id != previous.claim_id or not valid_intent_update(previous.intent, latest.intent)):
+                if (latest.claim_id != previous.claim_id or latest.retention_basis != previous.retention_basis
+                        or not valid_intent_update(previous.intent, latest.intent)):
                     raise StratboxValueError('recovery.unknown_effect_conflict')
             elif not same_effect_intent(previous.intent, latest.intent):
                 raise StratboxValueError('recovery.effect_intent_conflict')

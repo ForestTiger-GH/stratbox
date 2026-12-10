@@ -89,8 +89,7 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
             if (destination / 'effects').exists():
                 config = _read_json(authoritative_effects / 'checkpoint.json', 65536)
                 effects = FileEffectState(destination / 'effects', admitted_types=admitted_types,
-                    max_receipt_bytes=config['max_receipt_bytes'], max_hot_receipts=config['max_hot_receipts'],
-                    max_hot_bytes=config['max_hot_bytes'])
+                    **FileEffectState.checkpoint_limits(config))
                 metadata = effects.recovery_metadata()
                 if metadata['namespace_state'] != 'closed' or metadata['recovery_manifest_id'] != manifest['package_id']:
                     raise StratboxValueError('recovery.partial_effect_owner_conflict')
@@ -98,6 +97,8 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
                 # authority. Any intervening original settlement requires a
                 # fresh explicit restore instead of an unnoticed mixed cut.
                 current = FileEffectState.checkpoint_view(authoritative_effects, admitted_types=admitted_types)
+                if effects.verify_retention_bases() != config['retention_basis_bytes']:
+                    raise StratboxValueError('recovery.partial_effect_authority_changed')
                 after = ''
                 seen = 0
                 while page := current.page(after=after, limit=256):

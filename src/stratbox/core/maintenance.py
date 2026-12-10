@@ -74,6 +74,9 @@ def _normalize_actions(actions, scope, common=()):
         expected = field_value(action, "expected_identity")
         if not isinstance(expected, ByteIdentity):
             raise ExecutionFailure("maintenance.expected_identity_required")
+        source_revision = field_value(action, "expected_source_revision")
+        if source_revision is not None and (not isinstance(source_revision, str) or not source_revision):
+            raise ExecutionFailure("maintenance.state_conflict")
         policy, expected_destination = field_value(action, "policy", "create_only"), field_value(action, "expected_destination")
         if (policy not in {"create_only", "replace_if_matches"}
                 or policy == "replace_if_matches" and (operation != "copy" or not isinstance(expected_destination, ByteIdentity))
@@ -90,6 +93,7 @@ def _normalize_actions(actions, scope, common=()):
         prerequisites = (*common, *(tuple(prerequisite(item) for item in field_value(action, "prerequisites", ()))))
         planned.append({"action_id": action_id, "depends_on": tuple(depends_on), "scope": scope,
             "source": source, "operation": operation, "destination": destination, "expected_identity": expected,
+            **({"expected_source_revision": source_revision} if source_revision is not None else {}),
             "policy": policy, "expected_destination": expected_destination,
             "expected_destination_revision": expected_revision, "retained_ancestor": ancestor,
             "prerequisites": prerequisites, "plan_identity": field_value(action, "plan_identity")})
@@ -117,7 +121,8 @@ def _perform(intent, effect_id, context):
         raise MutationRejected("Source is absent", code="maintenance.state_conflict") from None
     except Exception as error:
         raise MutationRejected("Source could not be verified", code=error_code(error)) from error
-    if observed.identity != intent.expected_source:
+    if (observed.identity != intent.expected_source or
+            intent.expected_source_revision is not None and observed.revision != intent.expected_source_revision):
         raise MutationRejected("Source changed", code="maintenance.state_conflict")
     enriched = replace(intent, expected_source_revision=observed.revision)
     context.update_effect_intent(effect_id, enriched)
@@ -199,6 +204,7 @@ def material_maintenance_apply(inputs, settings, parameters, context):
                     expected if operation in {"copy", "move"} else None, source, expected,
                     expected_destination=action["expected_destination"], policy=action["policy"], retained_ancestor=ancestor,
                     source_provider_scope=provider_scope(store, source),
+                    expected_source_revision=action.get("expected_source_revision"),
                     expected_destination_revision=action["expected_destination_revision"], prerequisites=prerequisites)
                 effect_id = fingerprint(("maintenance", action["plan_identity"] or plan_identity, action["action_id"], intent))
                 previous = context.lookup_effect(effect_id)

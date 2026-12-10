@@ -13,6 +13,11 @@ from stratbox.shared.identity import ByteIdentity, canonical_manifest_bytes
 from stratbox.shared.identifiers import safe_token
 
 
+ASSESSMENT_STATUSES = frozenset({
+    'complete', 'partial', 'unknown', 'conflicted', 'not_applicable', 'indeterminate', 'failed', 'conditional',
+})
+
+
 @dataclass(frozen=True, slots=True)
 class ProcessingFinding:
     __semantic_type_id__ = 'data.processing_finding'
@@ -178,7 +183,7 @@ class Assessment:
     coverage: object | None = None
 
     def __post_init__(self):
-        if self.status not in {'complete', 'partial', 'unknown', 'conflicted', 'not_applicable', 'indeterminate', 'failed', 'conditional'}:
+        if self.status not in ASSESSMENT_STATUSES:
             raise StratboxValueError('assessment.status_invalid')
         for name in ("findings", "expected", "observed"):
             values = tuple(getattr(self, name))

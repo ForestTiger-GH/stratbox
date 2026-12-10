@@ -250,6 +250,34 @@ def test_missing_named_output_without_surviving_source_stays_unresolved(tmp_path
         assert not (tmp_path / "files" / "report.zip").exists()
 
 
+@pytest.mark.parametrize('policy', ['create_only', 'replace_if_matches'])
+def test_same_named_delivery_reconciles_using_the_required_evidence(tmp_path, policy):
+    files, state = tmp_path / 'files', tmp_path / 'effects'
+    files.mkdir()
+    name = 'report.zip'
+    material = Material(b'exact replacement')
+    expected = None
+    if policy == 'replace_if_matches':
+        (files / name).write_bytes(b'original')
+        expected = ByteIdentity.of(b'original')
+    inputs = {'material': material, 'destination': name}
+    if expected is not None:
+        inputs['expected_destination'] = expected
+    parameters = {'delivery_id': 'fixed-named-delivery', 'policy': policy}
+    with StrategyBox(providers={'filestore': LostNamedAcknowledgement(files),
+            'effect_state': FileEffectState(state)}) as box:
+        with box.invoke('command.artifact.materialize', inputs=inputs, parameters=parameters) as lost:
+            assert lost.outcome == 'unknown', lost.diagnostics
+            pending, = lost.effects.values()
+    assert (files / name).read_bytes() == material.data
+    with StrategyBox(providers={'filestore': LocalFileStore(files), 'effect_state': FileEffectState(state)}) as box:
+        with box.invoke('command.artifact.materialize', inputs=inputs, parameters=parameters) as retry:
+            assert retry.outcome == ('succeeded' if policy == 'create_only' else 'unknown'), retry.diagnostics
+            current, = retry.effects.values()
+            assert current.effect_id == pending.effect_id and current.claim_id == pending.claim_id
+            assert current.status == ('confirmed' if policy == 'create_only' else 'unknown')
+
+
 def archive_prerequisite(box, material):
     packed = box.invoke("command.archive.pack", inputs={"members": (material,)})
     archive = output(packed, "material")
@@ -361,4 +389,5 @@ def test_retained_representation_preserves_partial_assessment_without_relabeling
                     assert logical_reference.assessment == changed.assessment
                     assert not logical_reference.assessment.complete
                     assert reused.output("receipt") == receipt
-                    assert reused.output("receipt").value.assessment == partial
+                    assert reused.output('receipt').value.assessment is None
+                    assert reused.output('receipt').retention_basis.assessment_status == partial.status

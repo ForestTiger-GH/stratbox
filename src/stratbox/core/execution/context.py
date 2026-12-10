@@ -66,6 +66,7 @@ class CommandPorts:
     verify_journal_source: Callable
     product_requirements: Callable | None = None
     scientific_inputs_qualified: Callable | None = None
+    read_retention_basis: Callable | None = None
 
 
 class CommandContext:
@@ -138,8 +139,16 @@ class CommandContext:
         return open_verified_material(value, self)
     def lookup_effect(self, effect_id): return self._ports.lookup_effect(effect_id)
     def reconcile_effect(self, effect_id, lookup): return self._ports.reconcile_effect(effect_id, lookup)
-    def effect(self, kind, effect_id, action, *, reconcile=None, resource=None, intent=None):
-        receipt = self._ports.execute_effect(kind, effect_id, action, reconcile=reconcile, resource=resource, intent=intent)
+    def read_retention_basis(self, effect_id, *, max_bytes):
+        if self._ports.read_retention_basis is None:
+            from stratbox.shared.errors.failures import ExecutionFailure
+            raise ExecutionFailure('effect.retention_basis_invalid')
+        return self._ports.read_retention_basis(effect_id, max_bytes=max_bytes)
+    def effect(self, kind, effect_id, action, *, reconcile=None, resource=None, intent=None, retention_basis=None):
+        options = dict(reconcile=reconcile, resource=resource, intent=intent)
+        if retention_basis is not None:
+            options['retention_basis'] = retention_basis
+        receipt = self._ports.execute_effect(kind, effect_id, action, **options)
         self.effect_receipts[effect_id] = receipt
         return receipt
     def update_effect_intent(self, effect_id, intent): return self._ports.update_intent(effect_id, intent)

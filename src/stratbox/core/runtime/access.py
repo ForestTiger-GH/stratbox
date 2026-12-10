@@ -48,7 +48,8 @@ def _access(reads, mutations=None, *, effect=None, replay=()):
         frozenset(replay))
 
 
-_FILE = ProviderAccess(mutations={name: frozenset({'storage.write'}) for name in FILE_MUTATIONS})
+_FILE = ProviderAccess(mutations={name: frozenset({'storage.write'}) for name in FILE_MUTATIONS},
+    reconcilable_methods=frozenset({'stage_content'}))
 _CONTRACTS = MappingProxyType({
     'filestore': _FILE,
     'archive_reader': _access('open'),
@@ -530,6 +531,10 @@ class ScopedProvider(_Opaque):
         if operation is not None:
             return _get(self, '_file_read')(name, operation)
         offer = _get(self, '_file_offer')
+        if name == 'immutable_replay':
+            from stratbox.core.storage.filestore import LocalFileStore
+            return (isinstance(_get(self, '_provider'), LocalFileStore)
+                and 'stage_content' in offer.methods and offer.metadata.get('immutable_content') is True)
         if name in {'provider_id', 'scope_id', 'immutable_content'}:
             if 'scope' not in _get(self, '_declared_reads'):
                 raise file_access_failure('scope', undeclared=True)

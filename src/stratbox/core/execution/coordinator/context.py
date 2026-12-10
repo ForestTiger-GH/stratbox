@@ -171,6 +171,24 @@ def make_context(coordinator, run, task, inputs):
     scope = EffectScope(scope_id,
         checkpoint, effect_admission, verify_providers, fact, failure, occurrence, retain, pin)
     effects = coordinator.effects
+
+    retention_commands = {'command.artifact.commit', 'command.material.receive'}
+    basis_readers = retention_commands | {'command.artifact.reconcile', 'command.product.bind',
+        'command.product.qualify', 'command.product.seal', 'command.release.assemble',
+        'command.release.publish', 'command.release.replace', 'command.delivery.prepare',
+        'command.delivery.apply', 'command.delivery.aggregate'}
+
+    def execute_effect(kind, effect_id, action, **options):
+        if options.get('retention_basis') is not None and command.id not in retention_commands:
+            raise ExecutionFailure('effect.retention_basis_invalid')
+        return effects.execute(scope, kind, effect_id, action, **options)
+
+    def read_retention_basis(effect_id, *, max_bytes):
+        checkpoint()
+        if command.id not in basis_readers:
+            raise ExecutionFailure('effect.retention_basis_invalid')
+        return effects.read_retention_basis(effect_id, max_bytes=max_bytes)
+
     def product_requirements(requirements):
         from stratbox.actions.catalog.product_contracts import resolve_product_requirements
         return resolve_product_requirements(run.catalog_snapshot, requirements)
@@ -186,13 +204,14 @@ def make_context(coordinator, run, task, inputs):
         diagnostic=diagnostic,
         stage=lambda **properties: coordinator.staging.builder('producer:' + task.physical_id, budget=budget, checkpoint=checkpoint, **properties),
         open_staged=coordinator.staging.open,
-        execute_effect=lambda kind, effect_id, action, **options: effects.execute(scope, kind, effect_id, action, **options),
+        execute_effect=execute_effect,
         lookup_effect=effects.lookup,
         reconcile_effect=lambda effect_id, lookup: effects.reconcile(effect_id, lookup, scope=scope),
         update_intent=lambda effect_id, intent: effects.update_intent(scope, effect_id, intent),
         journal_members=journal_members, verify_journal_source=verify_journal_source,
         product_requirements=product_requirements,
-        scientific_inputs_qualified=scientific_inputs_qualified)
+        scientific_inputs_qualified=scientific_inputs_qualified,
+        read_retention_basis=read_retention_basis)
     return CommandContext(run_id=run.run_id, task_id=task.spec.task_id, action_id=command.id,
         parameters=isolate(task.bound_parameters, max_bytes=coordinator.settings.max_retained_bytes),
         target=isolate(command.target if command.target is not None else run.plan.target, max_bytes=coordinator.settings.max_retained_bytes),

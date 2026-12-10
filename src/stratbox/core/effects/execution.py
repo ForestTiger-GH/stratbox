@@ -6,6 +6,8 @@ from stratbox.core.effects.contracts import EffectAdmission
 from stratbox.core.effects import evidence
 from stratbox.core.effects.reconciliation import reconcile_effect, reconcile_observation
 from stratbox.core.effects.state.cache import EffectState
+from stratbox.core.effects.state.retention_basis import prepare_basis
+from stratbox.core.materials.references import same_physical_reference
 
 
 class EffectOwner:
@@ -21,6 +23,9 @@ class EffectOwner:
 
     def lookup(self, effect_id):
         return self._state.lookup(effect_id)
+
+    def read_retention_basis(self, effect_id, *, max_bytes):
+        return self._state.read_retention_basis(effect_id, max_bytes=max_bytes)
 
     def cached(self, effect_id):
         return self._state.cached(effect_id)
@@ -63,11 +68,30 @@ class EffectOwner:
         scope.record('effect.intent_updated', effect_id=effect_id, effect_kind=receipt.kind)
         return receipt
 
-    def execute(self, scope, kind, effect_id, action, reconcile=None, resource=None, intent=None):
-        scope.admit(EffectAdmission.create(effect_id, kind, resource, intent))
+    def execute(self, scope, kind, effect_id, action, reconcile=None, resource=None, intent=None,
+                retention_basis=None):
         scope.checkpoint()
         scope.verify_providers()
-        previous, claimed = self._state.begin(scope.scope_id, kind, effect_id, resource, intent)
+        prepared = None
+        admitted_intent = intent
+        if retention_basis is not None:
+            if not same_physical_reference(intent, retention_basis) or kind != 'storage.write':
+                raise ExecutionFailure('effect.retention_basis_invalid')
+            previous = self._state.lookup(effect_id)
+            if previous is not None:
+                self._state._same_request(previous, kind, resource, intent)
+                admitted_intent = previous.intent
+            if previous is None or previous.status == 'rejected' and previous.retention_basis is None:
+                prepared = prepare_basis(retention_basis, max_bytes=self._state.retention_basis_limit())
+        elif reconcile is not None:
+            previous = self._state.lookup(effect_id)
+            if previous is not None:
+                self._state._same_request(previous, kind, resource, intent)
+                admitted_intent = previous.intent
+        scope.admit(EffectAdmission.create(effect_id, kind, resource, admitted_intent,
+            retention_basis_bytes=prepared.reference.size if prepared is not None else 0))
+        previous, claimed = self._state.begin(scope.scope_id, kind, effect_id, resource, intent,
+            retention_basis=prepared)
         try:
             scope.pin(effect_id)
             if not claimed:

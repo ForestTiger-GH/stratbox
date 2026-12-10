@@ -49,6 +49,13 @@ def _file(grant, method, args, kwargs, provider, guarded):
     if not _same(grant.resource, expected_resource):
         return False
     first = argument(args, kwargs, 0, 'path')
+    if grant.reconciliation:
+        from stratbox.core.storage.filestore import LocalFileStore
+        return (method == 'stage_content' and grant.kind == 'storage.write'
+            and isinstance(provider, LocalFileStore) and isinstance(intent, ImmutableMaterialRef)
+            and intent.guarantee == 'immutable_content' and intent.effect_id == grant.effect_id
+            and isinstance(intent.identity, ByteIdentity) and PurePath(destination).name == intent.identity.sha256
+            and _same(first, PurePath(destination).parent))
     if method == 'stage_content':
         return isinstance(intent, ImmutableMaterialRef) and _same(first, PurePath(destination).parent)
     if method == 'stage_write':

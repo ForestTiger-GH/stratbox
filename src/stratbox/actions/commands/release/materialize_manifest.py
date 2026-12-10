@@ -19,6 +19,7 @@ DEFINITION = C(
         AccessRequirement('filestore', 'scope'),
         AccessRequirement('filestore', 'validate_destination', required=False),
         AccessRequirement('filestore', 'inspect', required=False),
+        AccessRequirement('filestore', 'observe_transition', required=False),
     ),
     source_binding=SourceBindingPolicy(bind_target=False),
     handler='stratbox.core.commands.releases:release_materialize_manifest',

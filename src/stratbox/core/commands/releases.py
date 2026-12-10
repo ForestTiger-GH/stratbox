@@ -62,7 +62,7 @@ def _transition(inputs, context, operation):
         edition = provider.product_edition(transition.edition, max_bytes=64 * 1024**2)
         context.product_requirements(edition.manifest.requirements)
         validate_product_edition(provider, edition,
-            verify_availability=edition.manifest.requirements.policy.require_available)
+            verify_availability=edition.manifest.requirements.policy.require_available, context=context)
     binding = publication_binding(scope, transition)
     effect_id = 'product:' + fingerprint((scope, transition))
     receipt = context.effect('product.publication', effect_id,

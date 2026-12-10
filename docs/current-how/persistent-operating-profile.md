@@ -59,7 +59,8 @@ limits = PersistentLimits(
                   "max_archive_records": 2_000_000,
                   "max_archive_bytes": 4 * 1024**3},
     effects={"max_receipt_bytes": 1024**2,
-             "max_hot_receipts": 10_000, "max_hot_bytes": 64 * 1024**2},
+             "max_hot_receipts": 10_000, "max_hot_bytes": 64 * 1024**2,
+             "max_retention_basis_bytes": 64 * 1024**2},
     notifications={"capacity": 10_000, "history_limit": 10_000},
 )
 
@@ -77,6 +78,12 @@ for the chosen concurrency and settlement volume. The effect provider reserves
 each unresolved occurrence's maximum receipt body atomically before admitting
 its external mutation. Four simultaneous unresolved occurrences with a 16 MiB
 ceiling consume a 64 MiB reservation even when their initial intents are small.
+For immutable artifact retention, the effect owner records the physical intention
+and the first logical basis in the same SQLite transaction. Logical basis bodies
+are addressed by SHA-256, use a separate byte allowance and remain accessible when
+terminal receipts are archived. The profile includes their SQLite pages in its
+owner disk allowance. Accepted analytical references carry the current occurrence's
+logical information and name the confirmed physical effect they use.
 
 The profile supplies the same dataset provider through `datasets`,
 `dataset_reader` and `dataset_writer`. Additional providers, such as a notification
@@ -104,12 +111,12 @@ receipts keep their own durable identities.
 The profile uses storage epoch **4** and exports **`stratbox.recovery.v4`**
 packages. Its canonical ledger includes exact accepted product editions,
 logical slots and their publication transitions, plus product delivery intents
-and outcomes. Existing epoch-4 directories and v4 recovery packages open using
-their original on-disk format. A directory or SQLite owner from an earlier
-epoch is rejected before the runtime writes into it. Preserve the old directory with its evidence,
-receipts and unsettled obligations; open a fresh target profile for the current
-schema. Reusing a new path does not establish that an older uncertain action is
-safe to repeat.
+and outcomes. The compact retention format requires a fresh effect ledger when
+starting from a profile created before this format. A verified backup from the
+compact format includes first-claim evidence for both unknown and settled
+effects. Preserve earlier state and settle its uncertain effects with its
+original version. In a fresh profile use the normal explicit local-input route
+to admit original files with verified bytes and source coordinates.
 
 ## 2. Derive readiness for the concrete request
 

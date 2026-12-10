@@ -94,7 +94,7 @@ def _edition_gate(intent, provider, context):
     if intent.purpose == 'correction' and token.current != intent.edition:
         raise ExecutionFailure('product.publication_conflict')
     validate_product_edition(provider, edition, cut=cut,
-        policy='pinned' if intent.purpose == 'historical' else None)
+        policy='pinned' if intent.purpose == 'historical' else None, context=context)
     members = {member.key: member for member in edition.manifest.members}
     if any(member.key not in members or members[member.key].artifact != member.artifact
            for member in intent.members):

@@ -13,6 +13,7 @@ from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.state_evidence import AcceptedUseRef
 from stratbox.shared.identity import canonical_manifest_bytes
 from stratbox.shared.errors import StratboxValueError
+from stratbox.core.materials.references import retained_logical_reference, same_physical_reference
 
 
 @dataclass
@@ -25,6 +26,7 @@ class ProductReadBudget:
     records: dict = field(default_factory=dict)
     record_fields: dict = field(default_factory=dict)
     values: dict = field(default_factory=dict)
+    retained: dict = field(default_factory=dict)
 
     @property
     def remaining(self):
@@ -84,6 +86,21 @@ class ProductReadBudget:
             self.charge(size=size)
             self.values[reference] = value
         return self.values[reference]
+
+    def retention(self, reference, context):
+        effect_id = reference.effect_id
+        if effect_id not in self.retained:
+            receipt = context.lookup_effect(effect_id)
+            if (receipt is None or receipt.kind != 'storage.write' or receipt.status != 'confirmed'
+                    or not same_physical_reference(receipt.value, reference)):
+                raise StratboxValueError('product.retention_required')
+            self.retained[effect_id] = retained_logical_reference(receipt, context, max_bytes=self.remaining)
+            if receipt.retention_basis is not None:
+                self.charge(size=receipt.retention_basis.size)
+        retained = self.retained[effect_id]
+        if not same_physical_reference(retained, reference):
+            raise StratboxValueError('product.retention_required')
+        return retained
 
 def accepted_input(context, name, value, budget):
     record = context.accepted_input(name)
@@ -168,11 +185,8 @@ def verify_artifact(binding, *, content, budget, profile=None, context=None, phy
                 if not set(profile.required_metrics) <= actual:
                     raise StratboxValueError('product.artifact_binding_invalid')
     if context is not None:
-        from stratbox.core.materials.references import same_physical_reference
-        receipt = context.lookup_effect(binding.retention_effect_id)
-        if (receipt is None or receipt.kind != 'storage.write' or receipt.status != 'confirmed'
-                or not same_physical_reference(receipt.value, binding.reference)
-                or fingerprint(receipt.value) != fingerprint(binding.reference)):
+        retained = budget.retention(binding.reference, context)
+        if fingerprint(retained) != fingerprint(binding.reference):
             raise StratboxValueError('product.retention_required')
     if physical:
         observed = budget.provider.available(binding.reference, max_bytes=budget.remaining)

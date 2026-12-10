@@ -35,6 +35,20 @@ def verified_ancestor(reference, identity, context):
         pass
     return reference
 
+
+def retained_observation(store, expected, context, *, if_missing=None):
+    if (not getattr(store, 'immutable_content', False)
+            or expected.provider_scope != provider_scope(store, expected.location)):
+        return None
+    require_file_read(store, 'read')
+    try:
+        actual = read_identity(store, expected.location, expected.identity, checkpoint=context.checkpoint)
+    except FileNotFoundError:
+        return if_missing() if if_missing is not None else None
+    except (OSError, ValueError):
+        return None
+    return expected if actual == expected.identity else None
+
 def require_named_copy(store, policy):
     """Check the adapter's required copy capabilities before claiming an effect."""
     require_file_read(store, "read")

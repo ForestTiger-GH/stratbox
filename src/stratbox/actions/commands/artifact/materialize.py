@@ -31,6 +31,7 @@ DEFINITION = C(
         AccessRequirement('filestore', 'scope'),
         AccessRequirement('filestore', 'validate_destination', required=False),
         AccessRequirement('filestore', 'inspect', required=False),
+        AccessRequirement('filestore', 'observe_transition', required=False),
     ),
     handler='stratbox.core.commands.artifacts:artifact_materialize',
     summary='Deliver retained content under explicit destination preconditions.',

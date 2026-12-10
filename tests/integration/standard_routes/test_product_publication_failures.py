@@ -72,7 +72,10 @@ def test_physical_retention_survives_failed_logical_acceptance_and_exact_retry(t
         monkeypatch.setattr(profile.box.session.store._backend, 'commit_acceptance', commit)
         with profile.box.invoke('command.artifact.commit', inputs=request) as retried:
             assert retried.outcome == 'succeeded', retried.diagnostics
-            assert retried.output('reference') == retained
+            from stratbox.core.materials.references import same_physical_reference
+            reference = retried.output('reference')
+            assert same_physical_reference(reference, retained)
+            assert reference.metadata == profile.providers['effect_state'].read_retention_basis(receipt.effect_id)['metadata']
             assert retried.accepted_use('reference') is not None
             assert retried.effects[receipt.effect_id] == receipt
         assert profile.box.session.store.usage()['product_editions'] == 0

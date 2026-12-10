@@ -79,6 +79,7 @@ class PersistentLimits:
                 # This logical allowance covers 100 terminal reservations of 16 MiB
                 # plus room for settled evidence. Profile worker overrides do not resize it.
                 values.setdefault('max_hot_bytes', _DEFAULT_EFFECT_HOT_BYTES)
+                values.setdefault('max_retention_basis_total_bytes', self.max_owner_physical_bytes)
             if name == 'journal':
                 values.setdefault('settlement_reserve_records', 8)
                 if (type(values['settlement_reserve_records']) is not int

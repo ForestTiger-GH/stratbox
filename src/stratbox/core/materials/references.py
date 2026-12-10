@@ -1,6 +1,7 @@
 """Exact immutable references, provider scope and confirmed retention checks."""
 from dataclasses import replace
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.materials.effects import NamedEffectIntent
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.errors.failures import ExecutionFailure
@@ -39,8 +40,24 @@ def same_physical_reference(left, right):
     return all(getattr(left, name) == getattr(right, name) for name in (
         "location", "identity", "provider_id", "guarantee", "effect_id", "provider_scope", "accepted_value_id"))
 
+
+def retained_logical_reference(receipt, context, *, max_bytes):
+    """Hydrate and verify the retention owner's original logical reference."""
+    if receipt.retention_basis is None:
+        return receipt.value
+    basis = context.read_retention_basis(receipt.effect_id, max_bytes=max_bytes)
+    return replace(receipt.value, **basis)
+
 def compact_reference(reference):
-    return replace(reference, lineage=(), source_uses=(), metadata={})
+    return replace(reference, lineage=(), source_uses=(), metadata={}, assessment=None)
+
+
+def named_copy_intent(store, destination, identity, *, ancestor=None, expected=None, policy='create_only'):
+    ancestor = compact_reference(ancestor) if ancestor is not None else None
+    return NamedEffectIntent('copy', provider_scope(store, destination), destination, identity,
+        source=ancestor.location if ancestor is not None else None,
+        expected_source=identity, expected_destination=expected, policy=policy,
+        retained_ancestor=ancestor, source_provider_scope=ancestor.provider_scope if ancestor is not None else None)
 
 
 def evidence_reference(value):

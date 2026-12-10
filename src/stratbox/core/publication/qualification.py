@@ -247,7 +247,8 @@ def product_qualify(inputs, settings, parameters, context):
     return {'assessment': assessment}
 
 
-def validate_product_edition(provider, edition, *, cut=None, policy=None, verify_availability=False, budget=None):
+def validate_product_edition(provider, edition, *, cut=None, policy=None, verify_availability=False, budget=None,
+                             context=None):
     """Recheck canonical reliance at sealing/publication, including revocation."""
     if not isinstance(edition, ProductEdition):
         raise StratboxValueError('product.edition_invalid')
@@ -264,7 +265,7 @@ def validate_product_edition(provider, edition, *, cut=None, policy=None, verify
         raise StratboxValueError('product.edition_unqualified')
     current = evaluate_candidate(provider, candidate, edition.candidate, cut=cut, policy=policy,
         permitted_assumptions=assessment.permitted_assumptions,
-        verify_availability=verify_availability, budget=budget)
+        verify_availability=verify_availability, budget=budget, context=context)
     if not current.eligible:
         raise StratboxValueError('product.edition_unqualified')
     return current
@@ -281,7 +282,8 @@ def product_seal(inputs, settings, parameters, context):
         raise StratboxValueError('product.candidate_unqualified')
     edition = ProductEdition(candidate.manifest, candidate_ref, assessment_ref, assessment,
                              datetime.now(timezone.utc))
-    validate_product_edition(provider, edition, verify_availability=requirements.policy.require_available, budget=budget)
+    validate_product_edition(provider, edition, verify_availability=requirements.policy.require_available,
+        budget=budget, context=context)
     for use in edition.manifest.basis.uses:
         context.use(use)
     return {'edition': edition}

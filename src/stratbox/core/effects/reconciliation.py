@@ -8,7 +8,7 @@ from stratbox.core.effects import evidence
 def reconcile_observation(state, previous, lookup, *, scope=None):
     effect_id = previous.effect_id
     scope_id = scope.scope_id if scope is not None else None
-    if not state.start_reconciliation(effect_id, scope_id=scope_id, kind=previous.kind):
+    if not state.start_reconciliation(previous, scope_id=scope_id):
         return previous
     try:
         try:
@@ -41,7 +41,7 @@ def reconcile_observation(state, previous, lookup, *, scope=None):
                 effect_id=effect_id, effect_kind=previous.kind, outcome=recovered.status, reconciled=True)
         return recovered
     finally:
-        state.finish_reconciliation(effect_id, scope_id=scope_id, kind=previous.kind)
+        state.finish_reconciliation(effect_id, scope_id=scope_id)
 
 
 def reconcile_effect(state, effect_id, lookup, *, scope=None):

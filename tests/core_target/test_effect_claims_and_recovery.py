@@ -1,12 +1,18 @@
 """Durable revisions fence stale writers; restored history fences unseen work."""
 from dataclasses import dataclass, replace
+from hashlib import sha256
+import json
 import sqlite3
 
 import pytest
 
 from stratbox.core.effects.state import FileEffectState
 from stratbox.core.effects.contracts import EffectReceipt
+from stratbox.core.effects.state.retention_basis import prepare_basis
 from stratbox.core.execution.service import ExecutionService
+from stratbox.core.materials.references import compact_reference
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.identity import ByteIdentity
 
 
 def proposed(effect_id='one'):
@@ -207,3 +213,62 @@ def test_checkpoint_rejects_missing_admitted_codec_before_publishing_destination
     assert not (tmp_path / 'restored').exists()
     restored = FileEffectState.restore_checkpoint(tmp_path / 'checkpoint', tmp_path / 'restored', admitted_types=types)
     assert restored.get('one').value == CustomAcknowledgement('exact')
+
+
+def retained_claim(state, effect_id, metadata):
+    logical = ImmutableMaterialRef('objects/example', ByteIdentity.of(b'data'), effect_id=effect_id,
+        provider_scope='fixture', metadata=metadata)
+    prepared = prepare_basis(logical)
+    proposal = EffectReceipt(effect_id, 'storage.write', 'unknown', resource=logical.location,
+        intent=compact_reference(logical), retention_basis=prepared.reference)
+    return state.begin(proposal, retention_basis=prepared)[0]
+
+
+def test_basis_and_claim_roll_back_together_when_persistence_is_interrupted(tmp_path, monkeypatch):
+    state = FileEffectState(tmp_path)
+    with monkeypatch.context() as patch:
+        def interrupted(*args):
+            raise OSError('Interrupted after provisional basis insertion')
+        patch.setattr(state, '_write', interrupted)
+        with pytest.raises(OSError, match='provisional basis'):
+            retained_claim(state, 'one', {'source': 'first'})
+    reopened = FileEffectState(tmp_path)
+    assert reopened.get('one') is None
+    assert reopened.usage()['retention_basis_bytes'] == 0
+    new = retained_claim(reopened, 'one', {'source': 'new'})
+    assert reopened.read_retention_basis(new.effect_id)['metadata']['source'] == 'new'
+
+
+@pytest.mark.parametrize('damage', [None, 'delete', 'truncate', 'replace'])
+def test_checkpoint_retains_and_validates_first_claim_basis(tmp_path, damage):
+    state = FileEffectState(tmp_path / 'live')
+    cold = retained_claim(state, 'cold', {'source': 'completed', 'large': 'x' * 350_000})
+    cold = state.put(replace(cold, status='confirmed', value=cold.intent))
+    state.archive(('cold',))
+    unknown = retained_claim(state, 'unknown', {'source': 'interrupted', 'large': 'y' * 280_000})
+    package = tmp_path / 'checkpoint'
+    state.export_checkpoint(package)
+    if damage is None:
+        view = FileEffectState.checkpoint_view(package)
+        assert view.get('cold') == cold and view.get('unknown') == unknown
+        restored = FileEffectState.restore_checkpoint(package, tmp_path / 'restored')
+        assert restored.read_retention_basis('cold')['metadata']['source'] == 'completed'
+        assert restored.read_retention_basis('unknown')['metadata']['source'] == 'interrupted'
+        assert restored.put(replace(unknown, status='confirmed', value=unknown.intent)).status == 'confirmed'
+        return
+    database = package / 'effects.sqlite'
+    with sqlite3.connect(database) as db:
+        query = {'delete': 'DELETE FROM retention_basis_chunks',
+                 'truncate': 'UPDATE retention_basis_chunks SET data=substr(data,1,1)',
+                 'replace': 'UPDATE retention_basis_chunks SET data=zeroblob(length(data))'}[damage]
+        db.execute(query + ' WHERE sha256=? AND ordinal=0', (unknown.retention_basis.sha256,))
+    # A rewritten backup checksum cannot substitute the claim's original basis identity.
+    manifest_path = package / 'checkpoint.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    manifest['database_sha256'] = sha256(database.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    with pytest.raises(ValueError, match='retention_basis_invalid'):
+        FileEffectState.checkpoint_view(package)
+    with pytest.raises(ValueError, match='retention_basis_invalid'):
+        FileEffectState.restore_checkpoint(package, tmp_path / 'restored')
+    assert not (tmp_path / 'restored').exists()

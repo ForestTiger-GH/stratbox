@@ -40,13 +40,14 @@ def validate_effects(root, expected, *, admitted_types=None):
         hot = db.execute('SELECT count(*),coalesce(sum(length(body)),0) FROM receipts WHERE body IS NOT NULL').fetchone()
         unknown = db.execute("SELECT count(*),coalesce(sum(length(body)),0) FROM receipts WHERE status='unknown'").fetchone()
         archived = db.execute('SELECT count(*) FROM receipts WHERE archive_locator IS NOT NULL').fetchone()[0]
+        basis_size = db.execute('SELECT bytes FROM retention_basis_usage WHERE id=1').fetchone()[0]
         reserved = unknown[0] * expected['max_receipt_bytes'] - unknown[1]
         if (db.execute('SELECT receipts,bytes FROM hot_usage WHERE id=1').fetchone() != hot
                 or db.execute('SELECT receipts,bytes FROM unknown_usage WHERE id=1').fetchone() != unknown
                 or identity['namespace_state'] != expected['namespace_state']
                 or hot[1] != expected['hot_bytes'] or reserved != expected['reserved_bytes']
                 or hot[1] + reserved != expected['effective_hot_bytes']
-                or archived != expected['archived_count']):
+                or archived != expected['archived_count'] or basis_size != expected['retention_basis_bytes']):
             raise StratboxValueError('recovery.effect_checkpoint_conflict')
     return view
 

@@ -311,8 +311,9 @@ The canonical ledger includes exact product edition indexes, monotonic logical
 publication slots and transitions, and product delivery intents/outcomes.
 Current editions and pending deliveries protect their accepted evidence and
 payload dependencies. Recovery packages use **`stratbox.recovery.v4`** and verify
-those indexes and roots together with the independent effect receipts,
-source-state projection and required native payload closure.
+those indexes and roots together with the independent effect receipts, the first
+logical basis bound to each compact retention receipt, source-state projection
+and required native payload closure.
 
 An incompatible directory, SQLite owner or older recovery package fails
 admission before writes. Preserve the old closed profile, originals, explicitly
