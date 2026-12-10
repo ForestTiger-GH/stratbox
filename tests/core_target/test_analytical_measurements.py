@@ -124,7 +124,7 @@ def test_workspace_publishes_manifest_when_optional_transport_inspection_fails(t
     (source / name).write_bytes(b'publication')
     workspace = AnalyticalWorkspace(tmp_path / 'state', output_root=tmp_path / 'outputs',
                                     providers={'http': _BrokenStatistics()})
-    result = workspace.run('frank_rg', input_dir=source)
+    result = workspace.run('frank_rg', input_dir=source, expected_families=(rule.source_id,))
     assert result.outcome == 'succeeded', result.manifest.get('failure')
     assert result.manifest['parallelism']['http_measurement'] == 'error'
     assert result.manifest['parallelism']['peak_active_downloads'] is None

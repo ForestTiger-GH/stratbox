@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from stratbox.core.effects.state import FileEffectState
+from stratbox.core.materials.references import compact_reference, retained_logical_reference
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
@@ -58,7 +59,10 @@ def test_304_reuse_fulfills_a_new_destination_through_the_same_commit_path(tmp_p
         assert current.location == str(Path('second') / reference.identity.sha256)
         assert current.effect_id != reference.effect_id
         assert (tmp_path / current.location).read_bytes() == http.body
-        assert box.session.lookup_effect(current.effect_id).value == current
+        receipt = box.session.lookup_effect(current.effect_id)
+        assert receipt.status == 'confirmed'
+        assert receipt.value == compact_reference(current)
+        assert retained_logical_reference(receipt, providers['effect_state'], max_bytes=1024**2) == current
         assert box.session.staging.status()['objects'] == 0
     assert len(http.requests) == 2
 
