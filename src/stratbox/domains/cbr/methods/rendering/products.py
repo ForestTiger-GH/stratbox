@@ -26,9 +26,66 @@ def _pivot(rows, *, region_order=(), period_order=(), missing_display="source_to
         key = str(row["subject"]), str(row["period"])
         if key in cells:
             raise StratboxValueError("cbr.product_pivot_duplicate")
-        cells[key] = row.get("value") if row.get("value") is not None else row.get("raw_token") if missing_display == "source_token" and row.get("value_status") != "blank" else None
+        cells[key] = _display_value(row, missing_display)
     return (tuple(["Subject", *periods]), *(
         tuple([subject, *(cells.get((subject, period)) for period in periods)]) for subject in subjects))
+
+
+def _display_value(row, missing_display):
+    value = row.get("value")
+    if value is None and missing_display == "source_token" and row.get("value_status") != "blank":
+        return row.get("raw_token")
+    return value
+
+
+def _escrow_workbook(view, checkpoint):
+    import pandas as pd
+    from stratbox.core.formats.spreadsheets.workbook_bytes import openpyxl_bytes
+    from stratbox.domains.cbr.common.escrow import REVEALED_INDICATORS
+    from stratbox.domains.cbr.products._common import Sheet
+    from stratbox.domains.cbr.products.project_finance.workbook import build_escrow_workbook
+
+    sheets = tuple(Sheet(**item) for item in view.settings["sheets"])
+    periods = view.settings["period_order"]
+    regions = view.settings["region_order"]
+    geographic_issue = view.settings.get("geography_issue")
+    missing_display = view.settings.get("missing_display", "source_token")
+    cells_by_metric = {sheet.metric: {} for sheet in sheets}
+    geography, period_bases = {}, defaultdict(dict)
+    for ordinal, row in enumerate(view.value):
+        if ordinal % 1024 == 0:
+            checkpoint()
+        subject, period = str(row["subject"]), str(row.get("reporting_date", row["period"]))
+        metric = row["metric"]
+        cells = cells_by_metric.get(metric)
+        if cells is not None:
+            coordinate = subject, period
+            if coordinate in cells:
+                raise StratboxValueError("cbr.product_pivot_duplicate")
+            cells[coordinate] = _display_value(row, missing_display)
+            if metric in REVEALED_INDICATORS:
+                basis = dict(row.get("dimensions", ())).get("source_period_basis")
+                if period_bases[metric].setdefault(period, basis) != basis:
+                    raise StratboxValueError("cbr.product_pivot_duplicate")
+        previous = geography.get(subject)
+        if ((geographic_issue is None or geographic_issue == period)
+                and (previous is None or period > previous[0])):
+            dimensions = dict(row.get("dimensions", ()))
+            geography[subject] = period, dimensions.get("row_kind", ""), dimensions.get("federal_district")
+    pivots = {}
+    for sheet in sheets:
+        checkpoint()
+        cells = cells_by_metric[sheet.metric]
+        pivots[sheet.metric] = pd.DataFrame(
+            (tuple(cells.get((subject, period)) for period in periods) for subject in regions),
+            index=pd.Index(regions, name="Регион"), columns=periods, dtype=object)
+    metadata = tuple((subject, kind, district) for subject, (_, kind, district) in geography.items())
+    workbook = build_escrow_workbook(pivots, sheets, checkpoint=checkpoint, row_metadata=metadata,
+        period_bases=period_bases)
+    try:
+        return openpyxl_bytes(workbook, literal_text=True)
+    finally:
+        workbook.close()
 
 
 def render(inputs, settings, context):
@@ -52,6 +109,10 @@ def render(inputs, settings, context):
         styles = context.provider('excel_styles').registry()
         data = render_form_workbook(sheets, profile=view.value["layout"], style_registry=styles)
         return {"product": EncodedProduct(data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", view.lineage, source_uses=view.source_uses, assessment=view.assessment)}
+    if fmt == "xlsx" and view.settings.get("kind") == "escrow":
+        data = _escrow_workbook(view, context.checkpoint)
+        return {"product": EncodedProduct(data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            view.lineage, source_uses=view.source_uses, assessment=view.assessment)}
     rows = tuple(dict(row) for row in view.value)
     if fmt == "csv":
         return {"product": EncodedProduct(_csv(rows), "text/csv", view.lineage, source_uses=view.source_uses, assessment=view.assessment)}
@@ -61,29 +122,6 @@ def render(inputs, settings, context):
         return {"product": EncodedProduct(data, "application/x-ndjson" if fmt == "jsonl" else "application/json", view.lineage, source_uses=view.source_uses, assessment=view.assessment)}
     if fmt != "xlsx":
         raise StratboxValueError("cbr.product_format_unsupported")
-    if view.settings.get("kind") == "escrow":
-        import pandas as pd
-        from stratbox.domains.cbr.products.project_finance.workbook import build_escrow_workbook
-        from stratbox.domains.cbr.products._common import Sheet
-        from stratbox.core.formats.spreadsheets.workbook_bytes import openpyxl_bytes
-        sheets = tuple(Sheet(**dict(item)) for item in view.settings["sheets"])
-        periods = view.settings.get("period_order", ())
-        pivots = {}
-        for spec in sheets:
-            selected = tuple(row for row in rows if row["metric"] == spec.metric)
-            content = _pivot(selected, region_order=view.settings.get("region_order", ()),
-                period_order=periods, missing_display=view.settings.get("missing_display", "source_token"))
-            frame = pd.DataFrame(content[1:], columns=content[0], dtype=object).set_index("Subject")
-            frame.index.name = "Регион"
-            pivots[spec.metric] = frame
-        metadata = tuple(dict.fromkeys((row["subject"], dict(row.get("dimensions", ())).get("row_kind", ""),
-            dict(row.get("dimensions", ())).get("federal_district")) for row in rows))
-        workbook = build_escrow_workbook(pivots, sheets, checkpoint=context.checkpoint, row_metadata=metadata)
-        try:
-            data = openpyxl_bytes(workbook, literal_text=True)
-        finally:
-            workbook.close()
-        return {"product": EncodedProduct(data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", view.lineage, source_uses=view.source_uses, assessment=view.assessment)}
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill
     workbook = Workbook()

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from stratbox.domains.cbr.calculations.industry.actions import REQUIRED, calculate
+from stratbox.domains.cbr.calculations.industry.actions import AGRICULTURE, REQUIRED, calculate
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.assessment import Assessment
@@ -115,3 +115,13 @@ def test_missing_component_rows_refuse_before_creating_an_evaluation():
     with pytest.raises(ValueError, match='apk_required_industries_missing'):
         calculate({'dataset': dataset}, spec.settings, context)
     assert not evaluations
+
+
+def test_apk_uses_exact_four_operands_without_requiring_the_lpk_only_operand():
+    dataset = _small_dataset()
+    dataset = replace(dataset, rows=tuple(row for row in dataset.rows if row['metric'] != AGRICULTURE))
+    spec = DOMAIN.calculations['cbr.corporate_lending.debt_apk'].commands['command.calculate.formula']
+    context = SimpleNamespace(parameters={'metrics': ('apk',)}, checkpoint=lambda: None)
+    (row,) = calculate({'dataset': dataset}, spec.settings, context)['dataset'].rows
+    assert row['metric'] == 'apk' and row['value'] == Decimal(40)
+    assert set(row['operands']) == REQUIRED - {AGRICULTURE}

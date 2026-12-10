@@ -126,3 +126,41 @@ def format_progress(snapshot: ProgressSnapshot) -> str:
                  f'Cancelled: {outcomes.cancelled} | Unknown: {outcomes.unknown}')
     lines.extend(_progress_table(snapshot))
     return '\n'.join(lines)
+
+
+def format_analytical_progress(snapshot) -> str:
+    """Format coverage and logical and physical work in their own units."""
+    state = snapshot.status
+    if snapshot.cancel_requested and snapshot.outcome is None:
+        state = 'cancellation requested'
+    lines = [f'{snapshot.task} [{snapshot.run_id}] · {state} · {int(snapshot.elapsed_seconds)} s']
+    for name, group in snapshot.coverage.items():
+        total = (f"{group['expected']} expected, {group['remaining']} remaining" if group['closed']
+                 else f"{group['known']} known, inventory open")
+        lines.append(f"{name}: {group['processed']} processed, {group['missing']} missing, "
+                     f"{group['failed']} failed, {total}")
+    logical = snapshot.logical
+    if logical.get('known', 0) or logical.get('active_plans', 0):
+        lines.append(f"Logical commands: {logical.get('known', 0)} known, "
+                     f"{logical.get('settled', 0)} settled, {logical.get('succeeded', 0)} succeeded, "
+                     f"{logical.get('remaining', 0)} known remaining")
+    physical = snapshot.physical
+    if physical:
+        lines.append(f"Physical work: {physical.get('invocations_finished', 0)} finished, "
+                     f"{physical.get('invocations_active', 0)} active handler calls, "
+                     f"{physical.get('cache_hits', 0)} cache hits, "
+                     f"{physical.get('joined_with_invocation', 0)} shared calls")
+    for name, phase in snapshot.phases.items():
+        if phase['active']:
+            lines.append(f"{name}: active, {int(phase['elapsed_seconds'])} s")
+            action = phase.get('active_action')
+            if action is not None:
+                for stage in action['stages']:
+                    lines.append(f"  {action['action']} · {stage['stage']}: "
+                                 f"{stage['settled']} of {stage['known']} known settled")
+        if phase.get('products'):
+            statuses = ', '.join(f'{count} {status}' for status, count in sorted(phase['products'].items()))
+            lines.append(f'Products: {statuses}')
+    if snapshot.outcome is not None:
+        lines.append(f"Coverage: {snapshot.outcome['coverage']}")
+    return '\n'.join(lines)

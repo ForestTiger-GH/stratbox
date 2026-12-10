@@ -6,16 +6,18 @@ import re
 from urllib.parse import unquote, urlsplit
 
 from stratbox.actions.model.targets import SeriesTarget
+from stratbox.core.materials.references import same_physical_reference
 from stratbox.shared.data.processing import SourceStateKey
 from stratbox.shared.data.selection import IssueQuery, SourceQuery
 
 from ._archive import archive, json_material
 from ._retained import retained_materials
-from ._parallel import completed, parallelism
+from ._parallel import parallelism
 from ._measurements import phase
 
 
 _REPORT = 'collection_report.json'
+_GROUP = 'source_workbooks'
 _WORKBOOKS = {'xls', 'xlsx', 'xlsb', 'xlsm'}
 _FACETS = {'publisher_id': ('cbr',), 'target_kind': ('series',), 'issue_model': ('rolling',),
            'delivery_mode': ('fixed_url',), 'artifact_category': ('workbook',)}
@@ -27,6 +29,10 @@ def _selection(box, source_ids):
     if isinstance(source_ids, (str, bytes)):
         raise ValueError('Specify a sequence of exact CBR source IDs.')
     ids = tuple(source_ids)
+    if any(not isinstance(source_id, str) or not source_id for source_id in ids):
+        raise ValueError('Each CBR source ID must be a nonempty string.')
+    if len(set(ids)) != len(ids):
+        raise ValueError('Specify each CBR source ID only once.')
     selection = box.sources.select(SourceQuery(includes=ids, order=ids))
     for source_id in selection.source_ids:
         descriptor = box.sources.descriptor(source_id)
@@ -37,9 +43,12 @@ def _selection(box, source_ids):
 
 def _assign_name(name, source_id, used):
     if name.casefold() in used:
-        name = f'{source_id}-{name}'
-    if name.casefold() in used:
-        raise ValueError(f'Cannot assign a unique ZIP name for {source_id}: {name}')
+        base = name
+        name = f'{source_id}-{base}'
+        index = 2
+        while name.casefold() in used:
+            name = f'{source_id}-{index}-{base}'
+            index += 1
     used.add(name.casefold())
     return name
 
@@ -57,56 +66,124 @@ def _planned_sources(box, selection):
     return planned
 
 
-def _capture(result, *, local=False):
+def _failure(result, stage):
+    row = {'status': 'failed', 'stage': stage, 'action_run_id': result.run_id,
+           'reason': next(iter(result.diagnostic_codes), 'workbook_action_failed')}
+    http_failure = next((item for item in result.diagnostics if item.code.startswith('http.')), None)
+    if http_failure is not None:
+        row.update(status='missing' if http_failure.code == 'http.not_found' else 'failed',
+                   reason=http_failure.code, http_status=http_failure.context.get('status_code'),
+                   http_stage=http_failure.context.get('stage'))
+    elif result.unresolved_effect_ids:
+        row.update(reason='receipt_unconfirmed', stage='retention', unresolved_effect_ids=result.unresolved_effect_ids)
+    return row
+
+
+def _capture(result, reference, acquisition):
+    row = {**acquisition, 'action_run_id': result.run_id}
     if result.outcome != 'succeeded':
-        status = 'missing' if 'http.not_found' in result.diagnostic_codes else 'failed'
-        return None, None, None, status, result.diagnostics
+        return None, {**row, **_failure(result, 'inspection'), 'sha256': reference.identity.sha256,
+                      'bytes': reference.identity.size}
     inspection = result.output('inspection')
-    if inspection.format not in _WORKBOOKS:
-        return None, inspection, None, 'failed', ()
-    if local:
-        return None, inspection, None, 'processed', ()
-    if result.output('receipt').status != 'confirmed':
-        return None, inspection, None, 'failed', result.diagnostics
-    return result.output('reference'), inspection, result.output('evidence'), 'processed', ()
+    row.update(status='failed', format=inspection.format, inspection=inspection.status,
+               sha256=inspection.material_identity.sha256, bytes=inspection.material_identity.size)
+    if inspection.format not in _WORKBOOKS or inspection.status not in {'recognized', 'mismatch'}:
+        row.update(reason='unexpected_workbook_envelope', stage='inspection', findings=inspection.findings)
+        return None, row
+    if inspection.material_identity != reference.identity:
+        row.update(reason='retained_identity_mismatch', stage='inspection')
+        return None, row
+    row.update(status='processed', effect_id=reference.effect_id)
+    return reference, row
 
 
-def _retained_results(context, planned, candidates):
-    jobs, captured = [], {}
-    for source_id in planned:
-        candidate = candidates.get(SourceStateKey(source_id, '', 'main'))
-        if candidate is None:
-            captured[source_id] = None, None, None, 'missing', ()
-            continue
-        jobs.append((source_id, 'command.material.inspect', {'inputs': {'material': candidate.reference}}))
-    with completed(context.box, jobs, window=parallelism(context)) as results:
+def _inspect_results(context, materials, window):
+    jobs = ((source_id, 'command.material.inspect', {'inputs': {'material': reference}})
+            for source_id, (reference, _) in materials.items())
+    with context.completed(jobs, window=window) as results:
         for source_id, result in results:
-            candidate = candidates[SourceStateKey(source_id, '', 'main')]
-            _, inspection, _, status, diagnostics = _capture(result, local=True)
-            evidence = candidate.baseline.evidence if candidate.baseline is not None else None
-            captured[source_id] = (candidate.reference if status == 'processed' else None, inspection,
-                                   evidence, status, diagnostics)
+            reference, acquisition = materials[source_id]
+            verified, row = _capture(result, reference, acquisition)
+            yield source_id, verified, row, result.diagnostics
+
+
+def _retained_results(context, planned, candidates, failures, window):
+    materials = {}
     for source_id in planned:
-        yield source_id, captured[source_id]
+        key = SourceStateKey(source_id, '', 'main')
+        candidate = candidates.get(key)
+        if candidate is None:
+            reason = failures[key]
+            yield source_id, None, {
+                'status': 'missing' if reason in {'retained_original_unavailable', 'retained_file_missing'}
+                else 'failed',
+                'reason': reason, 'stage': 'retention',
+            }, ()
+            continue
+        materials[source_id] = candidate.reference, {'entrance': 'retained'}
+    yield from _inspect_results(context, materials, window)
 
 
 def _remote_results(context, planned, candidates, window):
     destination = context.workspace / 'retained' / 'cbr-originals'
-    jobs = []
-    for source_id in planned:
-        candidate = candidates.get(SourceStateKey(source_id, '', 'main'))
-        inputs = {'query': IssueQuery(mode='rolling'),
-                  'destination': context.relative(destination / source_id)}
-        if candidate is not None and candidate.baseline is not None:
-            inputs['retained'] = candidate.baseline
-        jobs.append((source_id, 'operation.material.receive',
-                     {'target': SeriesTarget(source_id), 'inputs': inputs}))
-    captured = {}
-    with completed(context.box, jobs, window=window) as results:
+    prepare = ((source_id, 'command.request.prepare', {'target': SeriesTarget(source_id),
+                'inputs': {'query': IssueQuery(mode='rolling')}, 'parameters': {'role': 'asset'}})
+               for source_id in planned)
+    receive, materials = {}, {}
+    with context.completed(prepare, window=window) as results:
         for source_id, result in results:
-            captured[source_id] = _capture(result)
+            if result.outcome != 'succeeded':
+                yield source_id, None, _failure(result, 'preparation'), result.diagnostics
+                continue
+            candidate = candidates.get(SourceStateKey(source_id, '', 'main'))
+            inputs = {'request': result.output('request'),
+                      'destination': context.relative(destination / source_id)}
+            if candidate is not None and candidate.baseline is not None:
+                inputs['retained'] = candidate.baseline
+            receive[source_id] = (source_id, 'command.material.receive', {'inputs': inputs})
+    # Archive acquisition needs exact bytes and a workbook envelope. The
+    # source's analytical identification applies the fixed decoder contract,
+    # which may lag a real change in the format served at the same URL.
+    with context.completed((receive[key] for key in planned if key in receive), window=window) as results:
+        for source_id, result in results:
+            if result.outcome != 'succeeded':
+                yield source_id, None, _failure(result, 'acquisition'), result.diagnostics
+                continue
+            receipt = result.output('receipt')
+            evidence = result.output('evidence')
+            reference = result.output('reference')
+            if receipt.status != 'confirmed' or not same_physical_reference(reference, receipt.value):
+                yield source_id, None, {
+                    'status': 'failed', 'reason': 'receipt_unconfirmed', 'stage': 'retention',
+                    'action_run_id': result.run_id, 'effect_id': receipt.effect_id,
+                    'http_status': evidence.status_code,
+                }, result.diagnostics
+                continue
+            materials[source_id] = reference, {
+                'entrance': 'conditional_reuse' if evidence.status_code == 304 else 'requested',
+                'http_status': evidence.status_code, 'acquisition_run_id': result.run_id,
+            }
+    yield from _inspect_results(context, materials, window)
+
+
+def _assign_members(planned, observed):
+    names = {source_id: name for source_id, (_, name) in planned.items()}
+    used = {name.casefold() for name in names.values()} | {_REPORT.casefold()}
+    members, rows = {}, []
     for source_id in planned:
-        yield source_id, captured[source_id]
+        reference, detail = observed[source_id]
+        name = names[source_id]
+        row = dict(detail, name=name, member_name=None)
+        if reference is not None:
+            suffix = '.' + row['format']
+            if Path(name).suffix.lower() != suffix:
+                used.remove(name.casefold())
+                name = _assign_name(f'{Path(name).stem}{suffix}', source_id, used)
+                names[source_id] = name
+            row.update(name=name, member_name=name)
+            members[name] = reference
+        rows.append(row)
+    return members, rows, names
 
 
 def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR Collected Files.zip', window=None):
@@ -115,50 +192,44 @@ def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR C
             or '\\' in archive_filename or not archive_filename.lower().endswith('.zip')):
         raise ValueError('Choose a ZIP filename without a directory.')
     window = parallelism(context, window)
+    context.allow_partial = allow_partial
     with phase(context, 'discovery'):
         selection = _selection(context.box, source_ids)
         if not selection.source_ids:
             raise ValueError('Select at least one rolling fixed-URL CBR workbook.')
         planned = _planned_sources(context.box, selection)
+        context.expect(_GROUP, planned, source=selection.identity)
+        context.require_product('archive', archive_filename, members=(*planned, _REPORT))
+        context.require_product('report', _REPORT, role='report')
         keys = tuple(SourceStateKey(source_id, '', 'main') for source_id in planned)
-        candidates = {} if context.mode == 'refresh' else retained_materials(context.box, keys)
+        failures = {}
+        candidates = {} if context.mode == 'refresh' else retained_materials(context.box, keys, failures=failures)
     local = context.mode in {'offline', 'rebuild'}
+    observed = {}
     with phase(context, 'acquisition'):
-        received = tuple(_retained_results(context, planned, candidates) if local else
-                         _remote_results(context, planned, candidates, window))
-    expected_names = {source_id: name for source_id, (_, name) in planned.items()}
-    used = {name.casefold() for name in expected_names.values()} | {_REPORT.casefold()}
-    members, outcomes = {}, []
-    for source_id, (reference, inspection, evidence, status, diagnostics) in received:
-        url, name = planned[source_id]
-        row = {'source_id': source_id, 'url': url, 'name': name, 'status': status}
-        if reference is not None:
-            if Path(name).suffix.lower() != '.' + inspection.format:
-                used.remove(name.casefold())
-                name = _assign_name(f'{Path(name).stem}.{inspection.format}', source_id, used)
-                expected_names[source_id] = name
-            row.update(name=name, format=inspection.format, sha256=reference.identity.sha256,
-                       bytes=reference.identity.size, entrance='retained' if local else 'requested',
-                       http_status=evidence.status_code if evidence is not None else None)
-            members[name] = reference
-        if diagnostics:
-            row['diagnostics'] = [{'code': value.code, 'diagnostic_id': value.diagnostic_id}
-                                  for value in diagnostics]
-        elif status != 'processed':
-            row['reason'] = ('retained_original_unavailable' if inspection is None and local else
-                             'unexpected_workbook_envelope' if inspection is not None else 'receipt_unconfirmed')
-        context.record(source_id, status=status, diagnostic=diagnostics, detail=row)
-        outcomes.append(row)
+        received = (_retained_results(context, planned, candidates, failures, window) if local else
+                    _remote_results(context, planned, candidates, window))
+        for source_id, reference, row, diagnostics in received:
+            url, name = planned[source_id]
+            row.update(source_id=source_id, url=url, expected_name=name)
+            if diagnostics:
+                row['diagnostics'] = [{'code': value.code, 'diagnostic_id': value.diagnostic_id}
+                                      for value in diagnostics]
+            context.record(source_id, group=_GROUP, status=row['status'], diagnostic=diagnostics, detail=row)
+            observed[source_id] = reference, row
+    members, outcomes, expected_names = _assign_members(planned, observed)
     report = {'selection_identity': selection.identity, 'selected_sources': list(selection.source_ids),
+              'declaration_basis': selection.declaration_basis, 'expected_names': expected_names,
               'expected': len(planned), 'processed': len(members), 'complete': len(planned) == len(members),
               'missing': sum(row['status'] == 'missing' for row in outcomes),
               'failed': sum(row['status'] == 'failed' for row in outcomes), 'sources': outcomes}
     report_material = json_material(report, _REPORT)
+    context.materialize(report_material, _REPORT, role='report', product_key='report')
     if not members or not allow_partial and not report['complete']:
-        context.materialize(report_material, _REPORT, role='report')
+        context.unavailable_product('archive', diagnostic='source_inventory_incomplete')
         raise RuntimeError('The selected CBR originals are incomplete. See the collection report.')
     members[_REPORT] = report_material
     reference, _, assessment = archive(context, members, scope='cbr.rolling_workbooks',
                                        expected_names=(*expected_names.values(), _REPORT))
-    context.materialize(reference, archive_filename)
+    context.materialize(reference, archive_filename, product_key='archive', members=tuple(members))
     return {'selected': len(planned), 'collected': len(members) - 1, 'coverage': assessment.status}

@@ -9,11 +9,13 @@ from numbers import Number
 
 import pandas as pd
 from openpyxl import Workbook
+from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.utils.dataframe import dataframe_to_rows
 
 from stratbox.domains.cbr.products._common import Sheet
+from stratbox.domains.cbr.common.escrow import CUMULATIVE_BASIS, MONTHLY_BASIS
 
 
 HEADER_FONT = Font(name="Arial", size=10, bold=True, color="000000")
@@ -25,6 +27,8 @@ BORDER_STYLE = Side(border_style="thin", color="D3D3D3")
 CELL_BORDER = Border(top=BORDER_STYLE, bottom=BORDER_STYLE, left=BORDER_STYLE, right=BORDER_STYLE)
 WIDTH_FIRST_COL = 25
 WIDTH_OTHER_COLS = 11
+_PERIOD_NOTES = {CUMULATIVE_BASIS: 'Накопленным итогом. Начало накопления не указано.',
+                 MONTHLY_BASIS: 'За предшествующий календарный месяц.'}
 
 
 def build_escrow_workbook(
@@ -34,6 +38,7 @@ def build_escrow_workbook(
     title_row_font: Font | None = None,
     checkpoint=None,
     row_metadata=(),
+    period_bases=None,
 ) -> Workbook:
     """Render one prepared indicator table per configured sheet."""
     workbook = Workbook()
@@ -55,9 +60,11 @@ def build_escrow_workbook(
         worksheet["A2"] = str(spec.title).upper()
         worksheet["A2"].font = title_font
 
-        rows = list(dataframe_to_rows(pivot_df, index=False, header=True))
+        rows = dataframe_to_rows(pivot_df, index=False, header=True)
         start_row = 4
         for row_idx, row in enumerate(rows, start_row):
+            if checkpoint is not None and (row_idx - start_row) % 32 == 0:
+                checkpoint()
             highlight_row = False
             if row_idx > start_row:
                 region_value = str(row[0])
@@ -97,6 +104,14 @@ def build_escrow_workbook(
 
         worksheet.freeze_panes = "B5"
         worksheet.sheet_view.showGridLines = False
+        bases = (period_bases or {}).get(spec.metric, {})
+        if bases:
+            worksheet["A3"] = "Периоды указаны в примечаниях к датам"
+            worksheet["A3"].font = DATA_FONT
+            for col_idx, period in enumerate(pivot_df.columns[1:], 2):
+                note = _PERIOD_NOTES.get(bases.get(period))
+                if note is not None:
+                    worksheet.cell(start_row, col_idx).comment = Comment(note, "Stratbox")
 
     return workbook
 

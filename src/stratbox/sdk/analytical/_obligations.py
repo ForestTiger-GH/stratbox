@@ -1,0 +1,115 @@
+"""One inventory of analytical unit and product obligations."""
+from __future__ import annotations
+
+from collections import Counter
+from datetime import date
+from threading import RLock
+
+
+_STATES = ('pending', 'processed', 'missing', 'failed', 'not_attempted')
+
+
+def unit_key(value):
+    if isinstance(value, date):
+        return value.isoformat()
+    return str(value)
+
+
+class _Group:
+    def __init__(self, source, closed, required, phase):
+        self.source, self.closed, self.required, self.phase = source, closed, required, phase
+        self.units = {}
+        self.counts = Counter()
+
+    def summary(self):
+        known = len(self.units)
+        return {'source': self.source, 'closed': self.closed, 'required': self.required,
+                'phase': self.phase, 'known': known, 'expected': known if self.closed else None,
+                **{status: self.counts[status] for status in _STATES},
+                'remaining': self.counts['pending'] + self.counts['not_attempted'] if self.closed else None}
+
+    def put(self, key, record):
+        status = record['status']
+        old = self.units.get(key)
+        if old is not None:
+            if old['status'] == 'processed' and status != 'processed':
+                return
+            self.counts[old['status']] -= 1
+        self.units[key] = record
+        self.counts[status] += 1
+
+
+class Obligations:
+    def __init__(self):
+        self._lock = RLock()
+        self._groups = {}
+
+    def expect(self, group, keys, *, source, closed=True, required=True, phase=None):
+        keys = tuple(map(unit_key, keys))
+        with self._lock:
+            inventory = self._groups.get(group)
+            if inventory is None:
+                inventory = self._groups[group] = _Group(source, closed, required, phase)
+            elif (inventory.source, inventory.required, inventory.phase) != (source, required, phase):
+                raise ValueError(f'Inconsistent analytical inventory: {group}')
+            inventory.closed = closed
+            for key in keys:
+                if key not in inventory.units:
+                    inventory.put(key, {'status': 'pending'})
+
+    def record(self, group, key, record):
+        key = unit_key(key)
+        with self._lock:
+            inventory = self._groups.get(group)
+            if inventory is None:
+                inventory = self._groups[group] = _Group('route_observations', False, False, None)
+            if inventory.closed and key not in inventory.units:
+                raise ValueError(f'Unit {key!r} is outside closed inventory {group!r}')
+            inventory.put(key, record)
+
+    def groups(self):
+        with self._lock:
+            return {key: value.summary() for key, value in self._groups.items()}
+
+    def finish(self):
+        with self._lock:
+            units = {}
+            units_by_group = {}
+            for group, inventory in self._groups.items():
+                for key, unit in inventory.units.items():
+                    if unit['status'] == 'pending':
+                        inventory.put(key, {'status': 'not_attempted'})
+                units_by_group[group] = dict(inventory.units)
+                for key, record in inventory.units.items():
+                    units[key if key not in units else f'{group}/{key}'] = record
+            return {'groups': self.groups(), 'units': units, 'units_by_group': units_by_group}
+
+
+def finalize(groups, products, *, failure=None, cancelled=False, allow_partial=False):
+    """Derive coverage independently of export and execution status."""
+    relevant = tuple(group for group in groups.values() if group['required'])
+    if not relevant:
+        coverage = 'not_applicable'
+    elif any(not group['closed'] for group in relevant):
+        coverage = 'unknown'
+    elif all(group['processed'] == group['expected'] for group in relevant):
+        coverage = 'complete'
+    elif any(group['processed'] for group in relevant):
+        coverage = 'partial'
+    else:
+        coverage = 'none'
+
+    required = tuple(product for product in products if product['required'])
+    if cancelled:
+        execution = 'cancelled'
+    elif failure == 'unknown' or any(product['delivery'] in ('unknown', 'initiated') for product in required):
+        execution = 'unknown'
+    elif failure or any(product['delivery'] not in {'confirmed', 'unavailable'} for product in required):
+        execution = 'failed'
+    elif (coverage in {'unknown', 'partial', 'none'} or
+          any(product['delivery'] == 'unavailable' for product in required)):
+        ready = any(p['delivery'] == 'confirmed' and p['role'] in {'result', 'workbook'} for p in products)
+        execution = 'partial' if allow_partial and ready else 'failed'
+    else:
+        execution = 'succeeded'
+    return {'execution': execution, 'coverage': coverage}

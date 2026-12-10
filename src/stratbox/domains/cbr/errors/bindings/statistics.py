@@ -8,6 +8,7 @@ CALCULATIONS_INDUSTRY_ACTIONS_CALCULATE = (
     ErrorRef('cbr.apk_finite_operands_required'),
     ErrorRef('cbr.apk_precision_limit'),
     ErrorRef('cbr.apk_required_industries_missing'),
+    ErrorRef('cbr.apk_metric_selection_invalid'),
 )
 
 METHODS_TABLES_CORPORATE_LENDING_EXTRACTION_EXTRACT = (

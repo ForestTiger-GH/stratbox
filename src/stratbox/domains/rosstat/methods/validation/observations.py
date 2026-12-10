@@ -8,6 +8,9 @@ def validate(inputs, settings, context):
     dataset = inputs["dataset"]
     if not isinstance(dataset, SourceDataset) or dataset.source_id != settings.source_id:
         raise StratboxValueError("rosstat.dataset_source_conflict")
+    allow_unparsed = settings.kind == "kep2" and dataset.assessment.status == "partial"
+    original_digests = {use.coordinate.material_identity.sha256 for use in dataset.source_uses
+                        if use.coordinate.material_identity is not None} if allow_unparsed else set()
     seen = set()
     for row in dataset.rows:
         context.checkpoint()
@@ -18,8 +21,12 @@ def validate(inputs, settings, context):
         seen.add(key)
         if row["measure_kind"] == "index" and row["unit"] != "percent":
             raise StratboxValueError("rosstat.index_unit_invalid")
-        if row["value_status"] == "unparsed" or row["unit"] is None:
+        if row["unit"] is None:
             raise StratboxValueError("rosstat.unresolved_semantics")
+        if row["value_status"] == "unparsed":
+            digest, _, locator = str(row.get("evidence_ref", "")).partition("#")
+            if row["value"] is not None or digest not in original_digests or locator != row.get("source_locator"):
+                raise StratboxValueError("rosstat.unresolved_semantics")
         if settings.kind == "population" and (row["period_kind"] != "as_of" or row["unit"] != "person"):
             raise StratboxValueError("rosstat.population_stock_semantics_required")
     from stratbox.domains.lifecycle import certify_observed_rows

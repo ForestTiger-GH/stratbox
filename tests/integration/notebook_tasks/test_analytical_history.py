@@ -30,7 +30,8 @@ def test_escrow_reopens_saved_history_changes_geography_and_retains_originals(tm
     output = tmp_path / 'output'
     live = AnalyticalWorkspace(workspace, output_root=output, providers={'http': http})
     report = live.run('escrow_history')
-    assert report.manifest['outcome'] == {'execution': 'succeeded', 'coverage': 'complete'}, report.manifest
+    assert report.manifest['outcome'] == {'execution': 'partial', 'coverage': 'unknown'}, report.manifest
+    assert report.manifest['coverage']['groups']['publications']['expected'] is None
     with ZipFile(report.files()[0]) as bundle:
         assert bundle.read('sources/2026-06-01/01062026.xlsx') == raw
         with BytesIO(bundle.read('Escrow Accounts.xlsx')) as data:
@@ -43,11 +44,50 @@ def test_escrow_reopens_saved_history_changes_geography_and_retains_originals(tm
         output_format='xlsx')
     assert repeated.manifest['outcome'] == report.manifest['outcome'], repeated.manifest
     assert repeated.manifest['metrics']['sources'][0]['reused']
+    assert repeated.manifest['metrics']['durable_reuse']['operation.observations.history']['hit'] == 1
     assert http.requests == [index, url]
     book = load_workbook(repeated.files()[0], data_only=True)
     assert book['КДКД']['A5'].value == 'Example region'
     assert book['КДКД'].max_row == 5
     book.close()
+    renamed = offline.run('escrow_history', regions_mode='custom', custom_regions=('Example region',),
+        output_format='xlsx', output_basename='Renamed escrow')
+    assert renamed.files()[0].name == 'Renamed escrow.xlsx'
+    assert renamed.manifest['metrics']['durable_reuse']['operation.product.retain']['hit'] == 1
+    assert renamed.manifest['metrics']['workbook_sha256'] == repeated.manifest['metrics']['workbook_sha256']
+
+
+def test_escrow_distinguishes_cumulative_and_monthly_publication_columns(tmp_path):
+    from stratbox.domains.cbr.common.escrow import CUMULATIVE_BASIS, MONTHLY_BASIS
+
+    issues = ('2026-07-01', '2026-08-01')
+    cumulative = _ten_measure_publication()
+    with BytesIO() as data:
+        book = load_workbook(BytesIO(cumulative))
+        book.active['K1'] = 'Кол-во «раскрытых» счетов эскроу за месяц'
+        book.active['L1'] = 'Сумма средств, перечисленных с «раскрытых» счетов эскроу за месяц, млн руб.'
+        book.save(data)
+        book.close()
+        monthly = data.getvalue()
+    originals = {issue: Material(raw, source_id=SOURCE, metadata={'issue_id': issue})
+        for issue, raw in zip(issues, (cumulative, monthly), strict=True)}
+    workspace = AnalyticalWorkspace(tmp_path / 'work', output_root=tmp_path / 'out', mode='offline')
+    result = workspace.run('escrow_history', issues=issues, original_inputs=originals, output_format='xlsx')
+    assert result.manifest['outcome'] == {'execution': 'succeeded', 'coverage': 'complete'}, result.manifest
+    report = result.manifest['metrics']
+    assert report['periods'] == list(issues)
+    assert report['observations'] == 60
+    assert [set(row['revealed_accounts_period_basis'].values()) for row in report['sources']] == [
+        {CUMULATIVE_BASIS}, {MONTHLY_BASIS}]
+    book = load_workbook(result.files()[0], data_only=True)
+    try:
+        assert len(book.sheetnames) == 10
+        for sheet in ('КРСЭ', 'ССПСРСЭМР'):
+            assert tuple(book[sheet].cell(4, column).value for column in (2, 3)) == issues
+            assert 'Накопленным итогом' in book[sheet]['B4'].comment.text
+            assert 'календарный месяц' in book[sheet]['C4'].comment.text
+    finally:
+        book.close()
 
 
 def test_industry_distinguishes_independent_series_dates_and_published_from_derived(tmp_path):
@@ -75,6 +115,32 @@ def test_industry_distinguishes_independent_series_dates_and_published_from_deri
                         assert Decimal(str(book['итого']['B4'].value)) == (
                             174 if item['origin'] == 'derived' else 3000)
                     book.close()
+
+
+def test_industry_preserves_published_total_when_derived_cells_fail(tmp_path):
+    from tests.unit.macrobanks.test_cbr_industries_0104a_issuance import _book
+
+    issue = '2019-02-01'
+    source = SOURCES['issuance']
+    material = Material(_book(blank_component=True), source_id=source,
+        metadata={'issue_id': issue, 'name': '01_04_A_New_loans_corp_20190201.xlsx'})
+    workspace = AnalyticalWorkspace(tmp_path / 'work', output_root=tmp_path / 'out', mode='offline')
+    result = workspace.run('industry_apk', series=('issuance',), issues={'issuance': (issue,)},
+        original_inputs={'issuance': {issue: material}}, allow_missing_values=False)
+    series = result.manifest['metrics']['series']['issuance']
+    assert list(series['products']) == ['total'], result.manifest
+    assert series['sources'][0]['unavailable_metrics'] == ['apk']
+    assert result.manifest['coverage']['groups']['issuance_publications']['processed'] == 1
+    assert result.manifest['coverage']['groups']['issuance_metrics']['failed'] == 1
+    assert result.files()[0].name == 'CBR_Industries_APK_Total_PARTIAL.zip'
+    with ZipFile(result.files()[0]) as bundle:
+        name = series['products']['total']['name']
+        assert set(bundle.namelist()) == {name, 'industry-report.json'}
+        book = load_workbook(BytesIO(bundle.read(name)), read_only=True, data_only=True)
+        try:
+            assert book['итого']['B4'].value == 3000
+        finally:
+            book.close()
 
 
 def test_escrow_latest_geography_stays_anchored_when_its_publication_is_missing(tmp_path):

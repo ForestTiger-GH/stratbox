@@ -1,17 +1,19 @@
 """Finite CBR histories assembled from registered source and product actions."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
 from datetime import date
+from importlib.metadata import PackageNotFoundError, version
 import json
 from pathlib import Path, PurePosixPath
 from tempfile import NamedTemporaryFile
+from time import monotonic
 from urllib.parse import urlsplit
 
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.history import HistoryLimits, RevisionPolicy
-from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, Material
 from stratbox.shared.data.processing.state import SourceStateKey
 from stratbox.shared.data.publications import PublicationAsset
 from stratbox.shared.data.selection import IssueQuery, publication_key
@@ -20,9 +22,9 @@ from stratbox.shared.errors import StratboxError
 
 from ._file_originals import RETAIN_FILE, retained_material
 from ._measurements import phase
-from ._parallel import completed, parallelism
+from ._parallel import parallelism
 from ._publication_index import observed_publications
-from ._retained import retained_materials
+from ._retained import _available, retained_materials
 
 
 FAILURES = (StratboxError, OSError, ValueError, RuntimeError)
@@ -41,26 +43,70 @@ class IssueResult:
     cache_hit: bool = False
 
 
-def record_failure(context, key, error):
-    context.record(key, status='failed',
-        diagnostic=getattr(error, 'diagnostic', None) or getattr(error, 'code', type(error).__name__),
+def record_failure(context, key, error, *, group='units', product_key=None):
+    code = getattr(error, 'code', type(error).__name__)
+    context.record(key, group=group, status='failed',
+        diagnostic=getattr(error, 'diagnostic', None) or code,
         detail=str(error))
+    if product_key is not None:
+        context.fail_product(product_key, status='unknown' if getattr(error, 'outcome', None) == 'unknown'
+            else 'failed', diagnostic=code)
 
 
 def _reference_file(context, basis):
-    return context.workspace / 'history_refs' / (fingerprint((context.box.build_identity, basis)) + '.json')
+    versions = getattr(context, '_history_dependencies', None)
+    if versions is None:
+        versions = {}
+        for name in ('numpy', 'openpyxl', 'pandas'):
+            try:
+                versions[name] = version(name)
+            except PackageNotFoundError:
+                versions[name] = None
+        context._history_dependencies = versions
+    key = fingerprint((context.box.build_identity, versions, basis))
+    return context.workspace / 'history_refs' / (key + '.json')
 
 
-def cached_dataset(context, basis):
+def _replay(context, basis, state, *, seconds=0):
+    counters = getattr(context, '_history_replay', None)
+    if counters is None:
+        counters = context._history_replay = defaultdict(Counter)
+    action = counters[basis[0]]
+    action[state] += 1
+    action['seconds'] += seconds
+
+
+def replay_summary(context):
+    return {action: {**counts, 'seconds': round(counts['seconds'], 6)}
+        for action, counts in sorted(getattr(context, '_history_replay', {}).items())}
+
+
+def _cached_value(context, basis):
     if context.mode not in {'update', 'offline'}:
+        _replay(context, basis, 'bypass')
         return None
+    started = monotonic()
     try:
         ref = AcceptedUseRef(**json.loads(_reference_file(context, basis).read_text(encoding='utf-8')))
         value = context.box.evidence.value(ref, max_bytes=_REPLAY_LIMIT)
-    except _CACHE_ERRORS:
+    except FileNotFoundError:
+        _replay(context, basis, 'miss', seconds=monotonic() - started)
         return None
-    if isinstance(value, SourceDataset):
-        return value, ref
+    except _CACHE_ERRORS as error:
+        code = getattr(error, 'code', type(error).__name__)
+        reason = ('payload_missing' if code in {'evidence.object_missing', 'evidence.payload_unavailable'}
+            else 'identity_error' if code == 'evidence.object_corrupt' else 'unusable')
+        _replay(context, basis, reason, seconds=monotonic() - started)
+        return None
+    _replay(context, basis, 'hydrated', seconds=monotonic() - started)
+    return value, ref
+
+
+def cached_dataset(context, basis):
+    cached = _cached_value(context, basis)
+    if cached is not None and isinstance(cached[0], SourceDataset):
+        _replay(context, basis, 'hit')
+        return cached
     return None
 
 
@@ -95,7 +141,7 @@ def resolved_history(context, target, refs, requested, revision_policy, *, max_r
     cached = cached_dataset(context, basis)
     if cached is not None:
         return cached
-    with phase(context, 'calculation'), context.box.invoke('operation.observations.history', **arguments) as history:
+    with phase(context, 'calculation'), context.invoke('operation.observations.history', **arguments) as history:
         history.require()
         data = history.output('dataset')
         reference = history.accepted_use('dataset')
@@ -109,10 +155,41 @@ def product_request(context, target, ref, parameters):
             'parameters': {'format': 'xlsx', **parameters}}
 
 
+def product_basis(target, ref, parameters):
+    return 'operation.product.retain', target, ref, {'format': 'xlsx', **parameters}
+
+
+def cached_product(context, basis):
+    cached = _cached_value(context, basis)
+    if cached is None:
+        return None
+    reference, _ = cached
+    if isinstance(reference, ImmutableMaterialRef) and _available(context.box, context.store, reference):
+        _replay(context, basis, 'hit')
+        return reference
+    _replay(context, basis, 'retention_unavailable')
+    return None
+
+
+def remember_product(context, basis, result):
+    refs = result.accepted_uses.get('reference', ())
+    if len(refs) == 1:
+        try:
+            remember_dataset(context, basis, refs[0])
+        except OSError:
+            _replay(context, basis, 'index_unavailable')
+
+
 def product_reference(context, target, ref, parameters):
-    with phase(context, 'rendering'), context.box.invoke('operation.product.retain',
+    basis = product_basis(target, ref, parameters)
+    cached = cached_product(context, basis)
+    if cached is not None:
+        return cached
+    with phase(context, 'rendering'), context.invoke('operation.product.retain',
             **product_request(context, target, ref, parameters)) as rendered:
-        return rendered.require().output('reference')
+        reference = rendered.require().output('reference')
+        remember_product(context, basis, rendered)
+        return reference
 
 
 def _normalize_issues(values):
@@ -195,6 +272,7 @@ class HistorySelection:
     originals: dict
     accepted: dict
     coverage_prefix: str = ''
+    coverage_group: str = 'publications'
 
 
 @dataclass(frozen=True)
@@ -206,15 +284,17 @@ class _IssueEntrance:
 
 
 def select_issues(context, target, *, date_from, date_to, issues, original_inputs, accepted_issues,
-                  source_inputs=None, coverage_prefix='', pool=None):
+                  source_inputs=None, coverage_prefix='', coverage_group='publications', pool=None):
     """Freeze a series' independent obligations before any original is received."""
     originals = _normalize_inputs(original_inputs)
     accepted = _normalize_inputs(accepted_issues)
     with phase(context, 'discovery'):
         requested, assets, ambiguous, coverage_scope = _select_issues(
             context, target, date_from, date_to, issues, originals.keys() | accepted.keys(), source_inputs, pool)
+    context.expect(coverage_group, (coverage_prefix + issue for issue in requested),
+        source=coverage_scope, closed=coverage_scope == 'explicit_requested_issues', phase='extraction')
     return HistorySelection(target, requested, coverage_scope, assets, ambiguous, originals,
-                            accepted, coverage_prefix)
+                            accepted, coverage_prefix, coverage_group)
 
 
 def acquire_issues(context, selections):
@@ -260,24 +340,27 @@ def acquire_issues(context, selections):
                             acquired[key] = _IssueEntrance(entrances, filename,
                                 entrances.get('material'), 'supplied_original')
                     elif issue in selected.ambiguous:
-                        context.record(coverage_key, status='failed', diagnostic='publication.ambiguous_asset',
+                        context.record(coverage_key, group=selected.coverage_group,
+                            status='failed', diagnostic='publication.ambiguous_asset',
                             detail='The issue has multiple unqualified alternatives.')
                     elif issue in selected.assets:
                         asset = selected.assets[issue]
                         saved = retained.get(asset_key(asset))
                         if context.mode in {'rebuild', 'offline'}:
                             if saved is None:
-                                context.record(coverage_key, status='missing', diagnostic='original_not_retained')
+                                context.record(coverage_key, group=selected.coverage_group,
+                                    status='missing', diagnostic='original_not_retained')
                             else:
                                 acquired[key] = _IssueEntrance({'material': saved.reference},
                                     _filename(asset), saved.reference, 'retained_original')
                         else:
                             jobs.append((key, 'operation.material.receive', _receive_request(context, asset, saved)))
                     else:
-                        context.record(coverage_key, status='missing', diagnostic='publication_not_observed')
+                        context.record(coverage_key, group=selected.coverage_group,
+                            status='missing', diagnostic='publication_not_observed')
                 except FAILURES as error:
-                    record_failure(context, coverage_key, error)
-        with completed(context.box, jobs, window=parallelism(context)) as results:
+                    record_failure(context, coverage_key, error, group=selected.coverage_group)
+        with context.completed(jobs, window=parallelism(context)) as results:
             for key, result in results:
                 selected, issue = by_key[key], key[1]
                 try:
@@ -291,7 +374,7 @@ def acquire_issues(context, selections):
                         filename, entrance = _filename(selected.assets[issue]), 'observed_source_asset'
                     acquired[key] = _IssueEntrance({'material': material}, filename, original, entrance)
                 except FAILURES as error:
-                    record_failure(context, selected.coverage_prefix + issue, error)
+                    record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)
     return acquired
 
 
@@ -339,10 +422,10 @@ def iter_acquired_selections(context, selections, acquired):
                         jobs.append((key, 'scenario.series.refresh', kwargs))
                         metadata[key] = basis, prepared
             except FAILURES as error:
-                record_failure(context, selected.coverage_prefix + issue, error)
+                record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)
         if value is not None:
             yield selected.target, value
-    with completed(context.box, jobs, window=parallelism(context)) as results:
+    with context.completed(jobs, window=parallelism(context)) as results:
         while True:
             value = None
             with phase(context, 'extraction'):
@@ -361,7 +444,7 @@ def iter_acquired_selections(context, selections, acquired):
                         remember_dataset(context, basis, ref)
                     value = IssueResult(issue, data, ref, prepared.original, prepared.filename, prepared.entrance)
                 except FAILURES as error:
-                    record_failure(context, selected.coverage_prefix + issue, error)
+                    record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)
             if value is not None:
                 yield selected.target, value
 

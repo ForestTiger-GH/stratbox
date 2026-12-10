@@ -48,6 +48,16 @@ class PhaseTimings:
                 now - self._started[name] if self._active[name] else 0), 6)
                 for name, seconds in self._elapsed.items()}
 
+    def active_phase(self):
+        with self._lock:
+            return max(self._started, key=self._started.get, default=None)
+
+    def progress(self):
+        with self._lock:
+            timings = self.snapshot()
+            return {name: {'active': self._active[name] > 0,
+                           'elapsed_seconds': timings[name + '_seconds']} for name in PHASES}
+
 
 def phase(context, name):
     """Allow the lightweight example contexts to use the same route functions."""

@@ -25,7 +25,7 @@ def monthly(inputs, settings, context):
         raise StratboxValueError("rosstat.kep2.monthly_query_required")
     query = replace(query, filters={**query.filters, "frequency": ("monthly",)})
     selected = select_observations(dataset, query)
-    if not selected.rows:
+    if not any(row["value"] is not None for row in selected.rows):
         raise StratboxValueError("rosstat.kep2.monthly_values_required")
     layout = _settings(context.parameters)
     return {"view": View(selected, {"view_id": "rosstat.kep2.monthly",

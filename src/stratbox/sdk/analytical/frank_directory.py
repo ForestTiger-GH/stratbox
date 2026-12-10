@@ -7,28 +7,67 @@ from io import StringIO
 from pathlib import Path
 
 from stratbox.actions.model.targets import FeedTarget
+from stratbox.core.limits import BudgetMeter, ExecutionBudget
+from stratbox.domains.frank_rg.common.recognition import RULES
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.errors import StratboxError, StratboxValueError
 
 from ._archive import archive, json_material
-from ._measurements import phase
-from ._parallel import completed, parallelism
 from ._file_originals import RETAIN_BYTES
+from ._measurements import phase
+from ._parallel import parallelism
 
 
 _FEED = FeedTarget('frank_rg.delivered_reports')
 _REPORT = 'selection_report.json'
+_ARCHIVE = 'FRG_latest.zip'
+_FAMILIES = tuple(rule.source_id for rule in RULES)
+_GROUP = 'report_families'
 _MODES = {'archive_only', 'copy_latest', 'rename_remove_old'}
 
 
-def _catalog(box, location, max_files):
-    with box.invoke('command.material.list', inputs={'location': location},
-                    parameters={'max_items': max_files}) as listed:
+def _catalog(context, location, max_files):
+    with context.invoke('command.material.list', inputs={'location': location},
+                        parameters={'max_items': max_files}) as listed:
         inventory = listed.require().output('inventory')
-    with box.invoke('command.publication.scan', target=_FEED, inputs={'index': inventory},
-                    parameters={'max_items': max_files}) as scanned:
-        recognized = scanned.require().output('listing').entries
-    return inventory, recognized
+    with context.invoke('command.publication.scan', target=_FEED, inputs={'index': inventory},
+                        parameters={'max_items': max_files}) as scanned:
+        listing = scanned.require().output('listing')
+    return inventory, listing
+
+
+def _families(expected_families):
+    if expected_families is None:
+        return _FAMILIES
+    if not isinstance(expected_families, (tuple, list)) or not expected_families:
+        raise ValueError('Choose a nonempty list of expected Frank RG family IDs.')
+    if (any(not isinstance(family, str) or family not in _FAMILIES for family in expected_families)
+            or len(set(expected_families)) != len(expected_families)):
+        raise ValueError('Expected Frank RG families must be distinct IDs from the Frank RG catalog.')
+    return tuple(family for family in _FAMILIES if family in expected_families)
+
+
+def _versions(versions):
+    return tuple(sorted((path, value.identity, value.revision) for path, value in versions.items()))
+
+
+def _recheck_maintenance(context, location, max_files, families, assets, versions, actions):
+    _, current = _catalog(context, location, max_files)
+    observed = tuple(asset.locator for asset in current.entries if asset.source_id in families)
+    if observed != tuple(asset.locator for asset in assets):
+        return 'frank_rg.maintenance_inventory_changed'
+    for path, version in versions.items():
+        try:
+            revision = context.store.current_revision(path)
+        except (OSError, ValueError):
+            return 'frank_rg.maintenance_source_changed'
+        if version.revision != revision:
+            return 'frank_rg.maintenance_source_changed'
+    if any((destination := Path(action['destination'])).exists() or destination.is_symlink()
+           for action in actions if action['operation'] in {'copy', 'move'}):
+        return 'frank_rg.maintenance_destination_changed'
+    return None
 
 
 def _latest_candidates(recognized, observe):
@@ -42,8 +81,15 @@ def _latest_candidates(recognized, observe):
                             key=lambda asset: (asset.metadata['filename'] != asset.metadata['canonical_filename'],
                                                asset.locator))
         winner = candidates[0]
-        if len(candidates) > 1:
+        try:
             identities = {observe(asset).identity for asset in candidates}
+        except (StratboxError, OSError) as exc:
+            if getattr(exc, 'outcome', None) == 'cancelled':
+                raise
+            issues[source_id] = {'code': getattr(exc, 'code', 'frank_rg.member_unavailable'),
+                                 'paths': [asset.locator for asset in candidates]}
+            continue
+        if len(candidates) > 1:
             if len(identities) > 1:
                 issues[source_id] = {'code': 'frank_rg.conflicting_latest',
                                      'paths': [asset.locator for asset in candidates]}
@@ -68,9 +114,11 @@ def _planned_actions(assets, selected, conflicts, mode, observe):
             conflicts[source_id] = {'code': 'frank_rg.destination_occupied',
                                     'paths': [str(source), str(destination)]}
             continue
+        version = observe(asset)
         actions.append({'action_id': 'latest:' + source_id, 'source': asset.locator,
                         'operation': 'move' if mode == 'rename_remove_old' else 'copy',
-                        'destination': str(destination), 'expected_identity': observe(asset).identity})
+                        'destination': str(destination), 'expected_identity': version.identity,
+                        'expected_source_revision': version.revision})
     if mode == 'rename_remove_old' and not conflicts:
         dependencies = {action['action_id'] for action in actions}
         selected_paths = {asset.locator for asset in selected.values()}
@@ -78,8 +126,10 @@ def _planned_actions(assets, selected, conflicts, mode, observe):
             if asset.locator in selected_paths:
                 continue
             latest_action = 'latest:' + asset.source_id
+            version = observe(asset)
             actions.append({'action_id': f'old:{index}', 'source': asset.locator,
-                            'operation': 'delete', 'expected_identity': observe(asset).identity,
+                            'operation': 'delete', 'expected_identity': version.identity,
+                            'expected_source_revision': version.revision,
                             'depends_on': (latest_action,) if latest_action in dependencies else ()})
     return actions
 
@@ -95,9 +145,12 @@ def _retain_files(context, assets, observe, max_bytes):
         'snapshot': snapshot,
     }) for identity, asset in selected.items())
     references = {}
-    with phase(context, 'acquisition'), completed(context.box, jobs, window=parallelism(context)) as results:
+    with phase(context, 'acquisition'), context.completed(jobs, window=parallelism(context)) as results:
         for identity, result in results:
-            references[identity] = result.require().output('reference')
+            result.require()
+            if result.output('receipt').status != 'confirmed':
+                raise RuntimeError('A Frank RG input has no confirmed retention receipt.')
+            references[identity] = result.output('reference')
     return references
 
 
@@ -122,51 +175,18 @@ def _apply(context, location, inventory, actions, references):
             edit['retained_ancestor'] = reference
         plan_actions.append(edit)
     parameters = {'scope': location, 'max_actions': max(1000, len(plan_actions))}
-    with context.box.invoke('command.material.maintenance_plan', inputs={'inventory': inventory},
+    with context.invoke('command.material.maintenance_plan', inputs={'inventory': inventory},
                             parameters={**parameters, 'actions': tuple(plan_actions)}) as prepared:
         plan = prepared.require().output('plan')
-    with context.box.invoke('command.material.maintenance_apply', inputs={'plan': plan}, parameters={
+    with context.invoke('command.material.maintenance_apply', inputs={'plan': plan}, parameters={
         **parameters, 'require_preservation': True, 'preserve_sources': True,
     }) as applied:
         outcomes = tuple(dict(value) for value in applied.outputs.get('outcomes', ()))
-        diagnostic_ids = [item.diagnostic_id for item in applied.diagnostics]
-        return applied.outcome, outcomes, diagnostic_ids
+        diagnostics = [{'id': item.diagnostic_id, 'code': item.code} for item in applied.diagnostics]
+        return applied.outcome, outcomes, diagnostics
 
 
-def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmation=None,
-        zip_compression='stored', include_report_in_zip=True, show_catalog=True,
-        max_files=1000, max_archive_gib=16):
-    """Run one reviewed selection and optionally apply exact file mutations.
-
-    Rename-and-remove requires a preview before any mutations. Its
-    confirmation binds the source versions, paths and requested actions.
-    """
-    if cleanup_mode not in _MODES or zip_compression not in {'stored', 'deflated'}:
-        raise ValueError('Select a supported cleanup mode and ZIP compression.')
-    if type(max_files) is not int or not 1 <= max_files <= 10000:
-        raise ValueError('Choose an integer file limit from 1 to 10000.')
-    if type(max_archive_gib) is not int or max_archive_gib <= 0:
-        raise ValueError('Choose a positive integer ZIP limit in GiB.')
-    max_bytes = max_archive_gib * 1024**3
-    folder = Path(input_dir).expanduser().resolve(strict=True)
-    if not folder.is_dir():
-        raise NotADirectoryError(folder)
-    location = context.relative(folder)
-    with phase(context, 'discovery'):
-        inventory, recognized = _catalog(context.box, location, max_files)
-    recognized_by_path = {asset.locator: asset for asset in recognized}
-    versions = {}
-
-    def observe(asset):
-        location = asset.locator
-        if location not in versions:
-            versions[location] = context.store.inspect_file(location)
-        return versions[location]
-
-    selected, conflicts, duplicates = _latest_candidates(recognized, observe)
-    if not recognized:
-        raise ValueError('The selected directory contains no recognized Frank RG reports.')
-    actions = _planned_actions(recognized, selected, conflicts, cleanup_mode, observe)
+def _selection_summary(selected, observe):
     selection = []
     for asset in selected.values():
         version = observe(asset)
@@ -176,64 +196,166 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
     names = [item['canonical_filename'] for item in selection]
     if len({name.casefold() for name in names}) != len(names):
         raise ValueError('The selected report families have conflicting archive names.')
+    return selection
+
+
+def _maintain(context, *, location, max_files, inventory, families, scoped, actions, versions, references,
+              max_member_bytes, observe, confirmation):
+    by_path = {asset.locator: asset for asset in scoped}
+    remaining = tuple(by_path[action['source']] for action in actions
+                      if action['expected_identity'] not in references)
+    if remaining:
+        references.update(_retain_files(context, remaining, observe, max_member_bytes))
+    backups = {action['source']: {
+        'location': references[action['expected_identity']].location,
+        'effect_id': references[action['expected_identity']].effect_id,
+        'sha256': action['expected_identity'].sha256,
+    } for action in actions}
+    review_name = 'FRG_maintenance_backups.json'
+    context.materialize(json_material({'confirmation': confirmation, 'backups': backups}, review_name),
+                        review_name, role='report')
+    invalid = _recheck_maintenance(context, location, max_files, families, scoped, versions, actions)
+    if invalid:
+        return 'blocked', (), ({'code': invalid},), backups
+    try:
+        outcome, outcomes, diagnostics = _apply(context, location, inventory, actions, references)
+    except (StratboxError, OSError) as exc:
+        if getattr(exc, 'outcome', None) == 'cancelled':
+            raise
+        outcome, outcomes, diagnostics = (getattr(exc, 'outcome', 'failed'), (),
+            ({'code': getattr(exc, 'code', 'frank_rg.maintenance_failed')},))
+    return outcome, outcomes, diagnostics, backups
+
+
+def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmation=None,
+        zip_compression='stored', include_report_in_zip=True, show_catalog=True,
+        max_files=1000, max_archive_gib=16, expected_families=None, allow_partial=True,
+        max_member_bytes=None, max_unpacked_bytes=None):
+    """Qualify the requested report families and archive their exact latest bytes."""
+    if cleanup_mode not in _MODES or zip_compression not in {'stored', 'deflated'}:
+        raise ValueError('Select a supported cleanup mode and ZIP compression.')
+    if type(max_files) is not int or not 1 <= max_files <= 10000:
+        raise ValueError('Choose an integer file limit from 1 to 10000.')
+    if type(max_archive_gib) is not int or max_archive_gib <= 0:
+        raise ValueError('Choose a positive integer ZIP limit in GiB.')
+    if any(type(value) is not bool for value in (include_report_in_zip, show_catalog, allow_partial)):
+        raise TypeError('Frank RG output switches must be booleans.')
+    families = _families(expected_families)
+    max_bytes = max_archive_gib * 1024**3
+    max_member_bytes = max_bytes if max_member_bytes is None else max_member_bytes
+    max_unpacked_bytes = max_bytes if max_unpacked_bytes is None else max_unpacked_bytes
+    if any(type(value) is not int or value < 1 for value in (max_member_bytes, max_unpacked_bytes)):
+        raise ValueError('Choose positive byte limits for a Frank RG member and the unpacked archive.')
+    context.expect(_GROUP, families, source='frank_rg.delivered_reports', phase='discovery')
+    context.require_product('selection_report', _REPORT, role='report')
+    context.require_product('archive', _ARCHIVE)
+    context.allow_partial = allow_partial
+    folder = Path(input_dir).expanduser().resolve(strict=True)
+    if not folder.is_dir():
+        raise NotADirectoryError(folder)
+    location = context.relative(folder)
+    with phase(context, 'discovery'):
+        inventory, listing = _catalog(context, location, max_files)
+    recognized = listing.entries
+    recognized_by_path = {asset.locator for asset in recognized}
+    scoped = tuple(asset for asset in recognized if asset.source_id in families)
+    versions = {}
+
+    def observe(asset):
+        path = asset.locator
+        if path not in versions:
+            size = asset.metadata['size']
+            if size is not None and size > max_member_bytes:
+                raise StratboxValueError('archive.member_size_limit')
+            with phase(context, 'discovery'):
+                versions[path] = context.store.inspect_file_budgeted(path,
+                    budget=BudgetMeter(ExecutionBudget(input_bytes=max_member_bytes)))
+        return versions[path]
+
+    selected, family_conflicts, duplicates = _latest_candidates(scoped, observe)
+    selection = _selection_summary(selected, observe)
+    by_family = {item['source_id']: item for item in selection}
+    missing = tuple(family for family in families if family not in selected and family not in family_conflicts)
+    for family in families:
+        if family in family_conflicts:
+            context.record(family, group=_GROUP, status='failed', detail=family_conflicts[family])
+        elif family in selected:
+            context.record(family, group=_GROUP, detail=by_family[family])
+        else:
+            context.record(family, group=_GROUP, status='missing', diagnostic={'code': 'frank_rg.family_missing'})
+    complete = not missing and not family_conflicts
+    maintenance_conflicts = dict(family_conflicts)
+    actions = []
+    if cleanup_mode != 'rename_remove_old' or complete:
+        try:
+            actions = _planned_actions(scoped, selected, maintenance_conflicts, cleanup_mode, observe)
+        except (StratboxError, OSError) as exc:
+            if getattr(exc, 'outcome', None) == 'cancelled':
+                raise
+            maintenance_conflicts['inventory'] = {'code': getattr(exc, 'code', 'frank_rg.member_unavailable')}
+    cleanup_blocked = cleanup_mode == 'rename_remove_old' and (not complete or bool(maintenance_conflicts))
+    if cleanup_blocked:
+        actions = []
+    digest = fingerprint((location, cleanup_mode, families, zip_compression, include_report_in_zip, allow_partial,
+                          _versions(versions), tuple(actions), tuple(selection), maintenance_conflicts))
     planned = [{**{key: value for key, value in action.items() if key != 'expected_identity'},
                 'source_sha256': action['expected_identity'].sha256} for action in actions]
-    digest = fingerprint((location, cleanup_mode, zip_compression, include_report_in_zip,
-                          tuple(sorted((path, item.identity, item.revision) for path, item in versions.items())),
-                          tuple(actions), tuple(selection), conflicts))
+    cleanup_status = ('blocked' if cleanup_blocked or maintenance_conflicts and not actions and cleanup_mode == 'copy_latest'
+                      else 'awaiting_confirmation'
+                      if cleanup_mode == 'rename_remove_old' and actions and confirmation != digest else
+                      'ready' if actions else 'not_requested' if cleanup_mode == 'archive_only' else 'no_changes')
+    member_names = tuple(item['canonical_filename'] for item in selection)
+    if include_report_in_zip:
+        member_names = (*member_names, _REPORT)
     report = {'confirmation': digest, 'input_directory': location, 'cleanup_mode': cleanup_mode,
               'zip_compression': zip_compression, 'selected': selection, 'duplicate_resolutions': duplicates,
               'unknown_files': [row['path'] for row in inventory if row['path'] not in recognized_by_path],
-              'conflicts': conflicts, 'inventory_count': len(inventory), 'recognized_count': len(recognized),
+              'recognition_findings': listing.assessment.findings,
+              'expected_families': families, 'missing_families': missing, 'family_conflicts': family_conflicts,
+              'maintenance_conflicts': maintenance_conflicts, 'archive_members': member_names if selection else (),
+              'coverage': 'complete' if complete else 'partial' if selection else 'none',
+              'inventory_count': len(inventory), 'recognized_count': len(recognized),
               'planned_actions': planned}
-    context.materialize(json_material(report, _REPORT), _REPORT, role='report')
+    context.require_product('archive', _ARCHIVE, members=member_names if selection else ())
+    report_material = json_material(report, _REPORT)
+    context.materialize(report_material, _REPORT, role='report', product_key='selection_report')
     if show_catalog:
         _publish_catalog(context, recognized, selected)
 
-    preview = cleanup_mode == 'rename_remove_old' and bool(conflicts or actions and confirmation != digest)
-    if preview or not selected:
-        for source_id in {*selected, *conflicts}:
-            if source_id in conflicts:
-                context.record(source_id, status='failed', detail=conflicts[source_id])
-            else:
-                context.record(source_id, detail='previewed')
-        return {'phase': 'blocked' if conflicts else 'awaiting_confirmation',
-                'confirmation': digest, 'planned_actions': len(actions)}
+    metrics = {'phase': cleanup_status if cleanup_status in {'blocked', 'awaiting_confirmation'} else 'archived',
+               'maintenance_status': cleanup_status, 'confirmation': digest,
+               'families': len(selected), 'expected_families': len(families), 'planned_actions': len(actions)}
+    if not selected or (not complete and not allow_partial):
+        metrics['phase'] = 'blocked'
+        context.fail_product('archive', diagnostic={'code': 'frank_rg.archive_members_unavailable'})
+        return metrics
 
-    references = _retain_files(context, selected.values(), observe, max_bytes)
-    members = {}
-    for asset in selected.values():
-        identity = observe(asset).identity
-        members[asset.metadata['canonical_filename']] = references[identity]
+    references = _retain_files(context, selected.values(), observe, max_member_bytes)
+    members = {asset.metadata['canonical_filename']: references[observe(asset).identity]
+               for asset in selected.values()}
     if include_report_in_zip:
-        members[_REPORT] = json_material(report, _REPORT)
-    reference, _, _ = archive(context, members, scope='frank_rg.latest', expected_names=members,
-                              compression=zip_compression, max_bytes=max_bytes)
-    archive_name = f'FRG_latest_{len(selected)}_families_{reference.identity.sha256[:16]}.zip'
-    context.materialize(reference, archive_name)
+        members[_REPORT] = report_material
+    reference, _, _ = archive(context, members, scope='frank_rg.latest', expected_names=member_names,
+                              compression=zip_compression, max_bytes=max_bytes,
+                              max_member_bytes=max_member_bytes, max_unpacked_bytes=max_unpacked_bytes)
+    context.materialize(reference, _ARCHIVE, product_key='archive', members=member_names)
+    metrics['archive_sha256'] = reference.identity.sha256
 
-    errors = dict(conflicts)
-    if actions:
-        remaining = tuple(recognized_by_path[action['source']] for action in actions
-                          if action['expected_identity'] not in references)
-        if remaining:
-            references.update(_retain_files(context, remaining, observe, max_bytes))
-        outcome, outcomes, diagnostic_ids = _apply(context, location, inventory, actions, references)
-        backup_paths = {action['source']: references[action['expected_identity']].location for action in actions
-                        if action['operation'] in {'move', 'delete'}}
+    if cleanup_status == 'ready':
+        try:
+            outcome, outcomes, diagnostics, backups = _maintain(context, location=location,
+                max_files=max_files, inventory=inventory, families=families, scoped=scoped, actions=actions,
+                versions=versions, references=references, max_member_bytes=max_member_bytes,
+                observe=observe, confirmation=digest)
+        except (StratboxError, OSError) as exc:
+            if isinstance(exc, StratboxError) and exc.outcome == 'cancelled':
+                raise
+            outcome, outcomes, diagnostics, backups = (getattr(exc, 'outcome', 'failed'), (),
+                ({'code': getattr(exc, 'code', 'frank_rg.maintenance_failed')},), {})
+        metrics['maintenance_status'] = outcome
         report_name = 'FRG_maintenance_report.json'
-        context.materialize(json_material({'archive': archive_name, 'archive_sha256': reference.identity.sha256,
-                                           'outcome': outcome, 'actions': outcomes, 'diagnostic_ids': diagnostic_ids,
-                                           'retained_originals': backup_paths},
+        context.materialize(json_material({'archive': _ARCHIVE, 'archive_sha256': reference.identity.sha256,
+                                           'outcome': outcome, 'actions': outcomes, 'diagnostics': diagnostics,
+                                           'retained_originals': {path: value['location'] for path, value in backups.items()}},
                                           report_name), report_name, role='report')
-        completed = {item['action_id']: item for item in outcomes}
-        for action in actions:
-            result = completed.get(action['action_id'])
-            if result is None or result['outcome'] != 'succeeded':
-                errors[recognized_by_path[action['source']].source_id] = result or {'outcome': outcome}
-    for source_id in sorted({*selected, *errors}):
-        if source_id in errors:
-            context.record(source_id, status='failed', detail=errors[source_id])
-        else:
-            context.record(source_id, detail={'issue_id': selected[source_id].issue_id})
-    return {'phase': 'archived', 'families': len(selected), 'planned_actions': len(actions)}
+    return metrics

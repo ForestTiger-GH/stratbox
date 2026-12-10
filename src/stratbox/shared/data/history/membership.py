@@ -122,6 +122,9 @@ class HistoryMembership:
 
     @property
     def missing_expectations(self):
+        expectations = self.all_expectations
+        if not expectations:
+            return ()
         members = {member.identity: member for member in self.members}
         eligible = set(self.eligible_candidates)
         observed = {}
@@ -148,7 +151,7 @@ class HistoryMembership:
             for coordinate in observed[key]:
                 coordinates_index.setdefault((member.source_id, member.issue_id, coordinate), set()).add(key)
         missing = []
-        for item in self.all_expectations:
+        for item in expectations:
             candidates = scoped.get((item.source_id, item.issue_id, item.asset_id or None, item.revision_id), set())
             if item.coordinates:
                 matching_sets = (candidates, *(coordinates_index.get((item.source_id, item.issue_id, coordinate), set())
@@ -171,8 +174,4 @@ class HistoryMembership:
 
     @property
     def complete(self):
-        from stratbox.shared.data.expectations import membership_status
-        expected = tuple(value.identity for value in self.all_expectations)
-        missing = {value.identity for value in self.missing_expectations}
-        return membership_status(expected, (value for value in expected if value not in missing),
-            expectation_closed=True, observation_closed=True) == 'complete' and not self.missing_coordinates
+        return not self.missing_expectations and not self.missing_coordinates

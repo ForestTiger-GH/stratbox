@@ -16,9 +16,13 @@ def prepare(rows, parameters=None):
     include_metadata = parameters.get("include_metadata", False)
     if type(include_metadata) is not bool:
         raise StratboxValueError("cbr.product_include_metadata_boolean_required")
-    geography = {}
+    geography, periods = {}, {}
     for row in rows:
-        key = row["subject"], row["reporting_date"]
+        reporting_date = row["reporting_date"]
+        period = row["reference_period"]
+        if periods.setdefault(reporting_date, period) != period:
+            raise StratboxValueError("cbr.product_industry_period_conflict")
+        key = row["subject"], reporting_date
         descriptor = (row["subject_label"], row["subject_kind"], row["subject_parent"], row["subject_order"])
         if key in geography and geography[key] != descriptor:
             raise StratboxValueError("cbr.product_industry_geography_conflict")
@@ -39,7 +43,7 @@ def prepare(rows, parameters=None):
     if len(metrics) != 1:
         raise StratboxValueError("cbr.product_single_industry_required")
     metric = next(iter(metrics))
-    dates = tuple(sorted({row["reporting_date"] for row in rows}))
+    dates = tuple(sorted(periods))
     labels = {row["metric_label"] for row in rows}
     if len(labels) != 1:
         raise StratboxValueError("cbr.product_industry_label_conflict")
@@ -72,7 +76,7 @@ def prepare(rows, parameters=None):
         matrix = tuple((subject, *subjects[subject][:3], *(values.get((subject, day)) for day in dates)) for subject in ordered)
         sheets.append((sheet_name, measure, currency, matrix))
     return {"kind": "prepared_industry", "metric": metric, "name": name, "dates": dates,
-        "flow": flow, "sheets": tuple(sheets), "periods": tuple(sorted({row["reference_period"] for row in rows})),
+        "flow": flow, "sheets": tuple(sheets), "periods": tuple(periods[day] for day in dates),
         "geography_policy": policy, "geography_date": edition,
         "geography_history": tuple((subject, day, *descriptor) for (subject, day), descriptor in sorted(geography.items())),
         "include_metadata": include_metadata}

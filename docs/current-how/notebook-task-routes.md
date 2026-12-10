@@ -16,6 +16,7 @@ selected scope.
 2. Exact inputs — preserve acceptance across separate calls.
 3. Original archives — compare retained bytes against independent inventory.
 4. Verification limits — distinguish controlled routes from publisher coverage.
+5. Run results — inspect coverage, delivered products and interrupted runs.
 
 ## 1. Seven task selections
 
@@ -56,8 +57,8 @@ models. DBF export preserves technical fields and deletion evidence without
 asserting their economic interpretation.
 
 A bank form and a consolidated group form keep different subject namespaces.
-Use separate finite calls when their subject selections differ; equal numeric
-registration tokens do not merge bank and group populations.
+Select bank and group registration numbers independently in a mixed run. Equal
+numeric registration tokens remain distinct in interpretation and output.
 
 ## 2. Carry exact accepted inputs between calls
 
@@ -144,3 +145,41 @@ scientific limits, qualification rules and retained entrances.
 `sources.readiness()` pages declaration and exact engineering verification
 scopes. These declarations do not establish accepted scientific authority;
 `preflight()` separately checks the actual runtime providers and selected plan.
+
+
+## 5. Inspect a run result and its deliveries
+
+A version 3 manifest records the request, its normalized identity, the build,
+the covered source units, the required products and the retained effect proof
+for each confirmed delivery. A group has a named source and a closed or open
+inventory. Closed groups report an expected count and remaining units. Open
+groups report their known units and keep the total unknown. Scientific and
+technical processing failures remain attached to their own units.
+
+| Manifest field | Question answered |
+| --- | --- |
+| `outcome.execution` | Did the requested task succeed, produce a qualified partial result, fail, leave an uncertain effect, or stop after cancellation? |
+| `outcome.coverage` | Did the inputs cover the declared inventories independently of delivery? |
+| `coverage.groups` and `coverage.units_by_group` | Which source units were expected, processed, missing, failed, or left unattempted? |
+| `products` and `artifacts` | Which products were required, and which paths and byte identities were confirmed by the effect owner? |
+| `physical_work` and `journal` | What did the execution service perform, and where are the underlying facts and diagnostics? |
+
+`AnalyticalResult.downloads()` returns the available primary deliveries, with
+confirmed standalone workbooks available when a primary package is missing.
+`files(role="report")` selects confirmed auxiliary reports. Reopen a run with
+`workspace.open_result(task, run_id)`. Opening verifies the current delivery
+against its recorded effect and byte identity. The reopened result reports
+current availability, and the published manifest preserves the original
+execution record. An interrupted run can settle an already recorded uncertain
+effect and reconstruct the result. Unstarted
+preparation or calculation begins in a new run.
+
+| Mode | Input and computation policy |
+| --- | --- |
+| `update` | Use qualified retained inputs and check the publisher where the selected source supports it. |
+| `refresh` | Request the chosen originals again and rebuild dependent work. |
+| `offline` | Use explicitly supplied or previously confirmed originals and qualified durable results. |
+| `rebuild` | Work offline and recompute derived results from the selected originals. |
+
+Retain the workspace directory across Colab sessions to reuse accepted inputs
+and prior results. Each submission receives a fresh run ID and output directory.

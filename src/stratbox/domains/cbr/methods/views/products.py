@@ -53,7 +53,7 @@ def prepare(inputs, settings, context):
     if not isinstance(dataset, SourceDataset):
         raise StratboxValueError("cbr.product_dataset_required")
     from stratbox.domains.cbr.common.subjects import subject_choices, select_subject_rows
-    from stratbox.shared.data.selection import ObservationQuery, observation_query, select_observations
+    from stratbox.shared.data.selection import observation_query, select_observations
     choices = subject_choices(dataset.rows, context.parameters)
     metrics = context.parameters.get("metrics")
     query = observation_query(context.parameters.get("observation_query", {}))
@@ -64,6 +64,7 @@ def prepare(inputs, settings, context):
         query = replace(query, metrics=tuple(str(value) for value in metrics))
     selected_dataset = select_observations(dataset, query)
     rows, _ = select_subject_rows(selected_dataset.rows, choices)
+    assessment = selected_dataset.assessment
     if not rows:
         raise StratboxValueError("cbr.product_selection_empty")
     if settings.kind == "forms":
@@ -77,21 +78,29 @@ def prepare(inputs, settings, context):
             (*dataset.lineage, dataset.identity, selected_dataset.identity), source_uses=dataset.source_uses,
             assessment=selected_dataset.assessment)}
     if settings.kind == "escrow":
-        periods = tuple(sorted({str(row["period"]) for row in rows}))
+        periods = tuple(sorted({str(row.get("reporting_date", row["period"])) for row in rows}))
         require_complete = context.parameters.get("require_complete_history", True)
         if type(require_complete) is not bool:
             raise StratboxValueError("cbr.product_history_requirement_boolean_required")
         if require_complete:
             membership = getattr(dataset, "history_membership", None)
-            if not selected_dataset.assessment.complete or (len(periods) > 1
+            if not assessment.complete or (len(periods) > 1
                     and (membership is None or not membership.complete)):
                 raise StratboxValueError("cbr.product_history_incomplete")
-        latest = max(str(row["period"]) for row in rows)
-        regions = tuple(dict.fromkeys(row["subject"] for row in rows if str(row["period"]) == latest))
+        latest = periods[-1]
+        regions = tuple(dict.fromkeys(row["subject"] for row in rows
+            if str(row.get("reporting_date", row["period"])) == latest))
         selected = tuple(context.parameters.get("regions", regions))
-        if not selected or len(set(selected)) != len(selected) or not set(selected) <= {row["subject"] for row in rows}:
+        selected_set = set(selected)
+        if not selected or len(selected_set) != len(selected) or not selected_set <= {row["subject"] for row in rows}:
             raise StratboxValueError("cbr.product_region_selection_invalid")
-        rows = tuple(row for row in rows if row["subject"] in selected)
+        rows = tuple(row for row in rows if row["subject"] in selected_set)
+        observed = {row["metric"] for row in rows}
+        missing = tuple(sheet.metric for sheet in settings.sheets
+            if (metrics is None or sheet.metric in metrics) and sheet.metric not in observed)
+        if missing:
+            assessment = replace(assessment, status="partial" if assessment.complete else assessment.status,
+                findings=tuple(dict.fromkeys((*assessment.findings, "escrow_indicator_not_observed"))))
     missing_display = context.parameters.get("missing_display", "source_token")
     if missing_display not in {"source_token", "blank"}:
         raise StratboxValueError("cbr.product_missing_display_invalid")
@@ -101,6 +110,7 @@ def prepare(inputs, settings, context):
         for sheet in settings.sheets if metrics is None or sheet.metric in metrics),
         "region_order": selected if settings.kind == "escrow" else (),
         "period_order": periods if settings.kind == "escrow" else (),
+        "geography_issue": context.parameters.get("geography_issue") if settings.kind == "escrow" else None,
         "missing_display": missing_display,
-        "coverage": selected_dataset.assessment}, (*dataset.lineage, dataset.identity, selected_dataset.identity),
-        source_uses=dataset.source_uses, assessment=selected_dataset.assessment)}
+        "coverage": assessment}, (*dataset.lineage, dataset.identity, selected_dataset.identity),
+        source_uses=dataset.source_uses, assessment=assessment)}

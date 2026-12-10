@@ -225,6 +225,24 @@ class _RarContents:
 class RarArchiveReader:
     """Optional rarfile adapter. Compressed members require a supported system extractor."""
 
+    def verify_compressed_support(self) -> None:
+        """Read and verify a compressed RAR5 member using the installed adapter."""
+        from base64 import b64decode
+        from hashlib import sha256
+
+        from ._rar_probe import COMPRESSED_RAR5, EXPECTED_SHA256
+
+        limits = ArchiveLimits(members=1, unpacked_bytes=2048, member_bytes=2048,
+                               packed_bytes=132, metadata_bytes=132)
+        with self.open(BytesIO(b64decode(COMPRESSED_RAR5)), limits=limits) as archive:
+            members = archive.members()
+            validate_members(members, limits)
+            if len(members) != 1 or members[0].name != "stest1.txt":
+                raise ArchiveError("archive.invalid_rar")
+            payload = _read_member(archive.open, members[0])
+        if sha256(payload).hexdigest() != EXPECTED_SHA256:
+            raise ArchiveError("archive.invalid_rar")
+
     @contextmanager
     def open(self, stream: BinaryIO, *, limits: ArchiveLimits = ArchiveLimits()):
         from stratbox.core.runtime.dependencies import require_extra

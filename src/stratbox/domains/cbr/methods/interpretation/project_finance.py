@@ -1,13 +1,31 @@
 """Methods interpretation project_finance."""
 from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.errors.context import reference_context
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
+from stratbox.domains.cbr.common.escrow import CUMULATIVE_BASIS, MONTHLY_BASIS, REVEALED_INDICATORS
 from stratbox.domains.cbr.common.provenance import source_use
 from stratbox.domains.cbr.common.issues import issue_parameters
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.physical import TableEvidenceSet
 from stratbox.shared.data.datasets.models import SourceDataset
+
+
+def _column_period(column, reporting_date):
+    from stratbox.domains.cbr.methods.tables.project_finance.columns import normalize_header_text
+
+    spec = column.spec
+    observed = reporting_date.isoformat()
+    if spec.code not in REVEALED_INDICATORS:
+        return observed, 'as_of', 'as_of', spec.quantity_kind
+    if 'за месяц' not in normalize_header_text(column.source_name):
+        return observed, 'as_of', CUMULATIVE_BASIS, spec.quantity_kind
+    if reporting_date.day != 1:
+        raise StratboxValueError('cbr.escrow_source_invalid', context={
+            'condition': 'date_invalid', **reference_context(value_ref=observed)})
+    end = reporting_date - timedelta(days=1)
+    period = end.replace(day=1).isoformat(), end.isoformat()
+    return period, 'interval', MONTHLY_BASIS, spec.quantity_kind or 'flow'
 
 
 def interpret(inputs, settings, context):
@@ -21,7 +39,7 @@ def interpret(inputs, settings, context):
     parameters = issue_parameters(inputs, context, tables.issue_id)
     observed = str(parameters.get("as_of") or parameters.get("issue_id") or tables.issue_id)
     try:
-        date.fromisoformat(observed)
+        reporting_date = date.fromisoformat(observed)
     except ValueError as error:
         raise StratboxValueError('cbr.escrow_source_invalid', context={
             'condition': 'date_invalid', **reference_context(value_ref=observed)}) from error
@@ -31,9 +49,10 @@ def interpret(inputs, settings, context):
         unmapped.update(str(label) for _, label in unknown)
         findings.update("cbr.escrow.unmapped_header:" + str(label) for _, label in unknown)
         data = pd.DataFrame(table.rows, dtype=object)
+        readings = tuple((column, *_column_period(column, reporting_date)) for column in columns)
         for region in parse_escrow_rows(data):
             context.checkpoint()
-            for column in columns:
+            for column, period, period_kind, period_basis, measure_kind in readings:
                 token, kind, status, number = decode_cell(data.iat[region.source_row_index, column.source_index])
                 if status == "unparsed" or status == "formula_unresolved":
                     findings.add("cbr.escrow.unparsed_cell")
@@ -41,13 +60,14 @@ def interpret(inputs, settings, context):
                 spec = column.spec
                 output.append({"metric": spec.code, "subject": region.entity_name,
                     "subject_order": region.display_order,
-                    "subject_namespace": "cbr.published_territory", "period": observed, "period_kind": "as_of",
-                    "unit": spec.unit, "scale": Decimal(spec.scale), "measure_kind": spec.quantity_kind,
-                    "perimeter": "national" if region.row_kind == "country" else "published_territory",
+                    "subject_namespace": "cbr.published_territory", "period": period, "period_kind": period_kind,
+                    "reporting_date": observed, "unit": spec.unit, "scale": Decimal(spec.scale),
+                    "measure_kind": measure_kind,
+                    "perimeter": "national" if region.row_kind == "rf_total" else "published_territory",
                     "value": number, "value_status": mapped_status, "raw_token": token,
                     "dimensions": (("row_kind", region.row_kind),
                         ("federal_district", region.federal_district_name or ""),
-                        ("source_period_basis", "cumulative_start_unspecified" if spec.quantity_kind is None else "as_of")),
+                        ("source_period_basis", period_basis)),
                     "evidence_ref": f"sha256:{tables.material.identity.sha256}#{table.name}!row={table.header_row + region.source_row_index + 2}&column={column.source_index + 1}"})
     if not output:
         raise StratboxValueError("cbr.escrow_no_observations")

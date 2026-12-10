@@ -63,10 +63,10 @@ ESCROW = author_source(SeriesSpec(
          parameters=parameter_contracts(('as_of', 'issue_id')), direct_errors=METHODS_INTERPRETATION_PROJECT_FINANCE_INTERPRET),
     }),
 ), SourceProfile(
-    measurement='published_as_of_with_per_measure_cumulative_unknown',
+    measurement='published_as_of_and_publisher_declared_monthly_flow',
     scientific_scope='Reviewed escrow columns and published geographic rows; cumulative start remains unknown where unspecified.',
-    limitations=('Public issue absence requires independent closed membership and a current complete observation.', 'No publication due window or authoritative revision ordering is declared for this source.', 'Current reference contents do not prove historical subject or classification membership.', 'Transferred escrow amounts retain unspecified cumulative start; no inferred monthly flow.'),
-    quantities=('stock', 'count', 'ratio'),
+    limitations=('Public issue absence requires independent closed membership and a current complete observation.', 'No publication due window or authoritative revision ordering is declared for this source.', 'Current reference contents do not prove historical subject or classification membership.', 'Released escrow accounts and amounts retain an unspecified cumulative start where applicable. Monthly flows are admitted only from explicitly labeled source columns.'),
+    quantities=('stock', 'count', 'ratio', 'flow'),
     expected_members=(),
     references=('geography',),
     status='partial_scope',

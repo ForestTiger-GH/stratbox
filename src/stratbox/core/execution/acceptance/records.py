@@ -79,14 +79,18 @@ def accepted_record(values, persistent_authority, run, task, name, value, inputs
     if not uses:
         uses.extend(inherited)
     source_id = getattr(value, 'source_id', None)
-    if source_id and not uses:
+    acquisition = command.logical_output.authority in {'acquisition', 'delivered_acquisition'}
+    if source_id and (acquisition or not uses):
         metadata = getattr(physical, 'metadata', {})
-        uses.append(SourceUse(SourceCoordinate(source_id,
+        identity = getattr(physical, 'identity', None)
+        coordinate = SourceCoordinate(source_id,
             issue_id=getattr(value, 'issue_id', None) or metadata.get('issue_id') or None,
-            asset_id=metadata.get('asset_id'), material_identity=getattr(physical, 'identity', None)
-                if hasattr(getattr(physical, 'identity', None), 'sha256') else None),
-            'acquisition' if command.logical_output.authority in {'acquisition', 'delivered_acquisition'} else 'result',
-            'observed'))
+            asset_id=metadata.get('asset_id'), material_identity=identity if hasattr(identity, 'sha256') else None)
+        # An accepted request can supply the source coordinate before there
+        # are bytes. Its inherited use does not cover the acquired body.
+        if not uses or (acquisition and coordinate.material_identity is not None
+                        and not any(use.coordinate == coordinate for use in uses)):
+            uses.append(SourceUse(coordinate, 'acquisition' if acquisition else 'result', 'observed'))
     uses, trusted = _unique(uses), _unique(trusted)
     if len(uses) > 10000 or len(trusted) > 10000:
         raise StratboxValueError('value.source_metadata_limit')

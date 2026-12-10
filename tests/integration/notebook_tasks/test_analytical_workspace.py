@@ -15,8 +15,9 @@ def test_analytical_workspace_delivers_distinct_runs_and_advances_owned_projecti
     name = 'FRG. Экспресс-мониторинг рынка. Выдачи. 2026-06-01.xlsx'
     (source / name).write_bytes(b'publication')
     workspace = AnalyticalWorkspace(tmp_path / 'state', output_root=tmp_path / 'outputs')
-    first = workspace.run('frank_rg', input_dir=source)
-    second = workspace.run('frank_rg', input_dir=source)
+    scope = ('frg.express.issuance',)
+    first = workspace.run('frank_rg', input_dir=source, expected_families=scope)
+    second = workspace.run('frank_rg', input_dir=source, expected_families=scope)
     assert first.outcome == second.outcome == 'succeeded'
     assert second.manifest['request']['parallelism'] == 100
     assert second.manifest['parallelism']['configured_workers'] == 100

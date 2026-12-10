@@ -245,7 +245,7 @@ def test_public_issuance_chain_keeps_parents_and_accepts_layout_changes():
     assert {row["period"] for row in source.rows} == {("2019-01-01", "2019-01-31")}
     result = calculate({"dataset": source}, DOMAIN.calculations["cbr.corporate_lending.issuance_apk"].commands["command.calculate.formula"].settings, context)["dataset"]
     assert material.identity in result.lineage
-    assert all(len(row["operands"]) == 5 for row in result.rows)
+    assert all(len(row["operands"]) == {"apk": 4, "lpk": 3}[row["metric"]] for row in result.rows)
 
 
 

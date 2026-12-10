@@ -1,5 +1,6 @@
 """Public form run using individual calendars and namespaced selections."""
 from datetime import date, datetime, timezone
+import json
 from threading import Barrier
 
 from openpyxl import load_workbook
@@ -42,7 +43,7 @@ def test_missing_form_and_absent_subject_preserve_other_workbooks(tmp_path):
         banking_groups=(('2000', 'Selected group'),), zip_output=False)
     result = ws.run('banking_forms', **options)
 
-    assert result.outcome == 'succeeded', result.manifest
+    assert result.outcome == 'partial', result.manifest
     assert result.manifest['outcome']['coverage'] == 'partial'
     forms = result.manifest['metrics']['forms']
     assert forms['135']['expected'] == ['2026-10-01', '2026-11-01']
@@ -53,6 +54,8 @@ def test_missing_form_and_absent_subject_preserve_other_workbooks(tmp_path):
     assert forms['135']['analytical_coverage'] == 'partial'
     assert set(forms) == {'135', '802', '805'}
     assert len(result.files()) == 2
+    forms_report, = result.files(role='report')
+    assert json.loads(forms_report.read_bytes())['forms']['805']['issues']['2026-10-01']['status'] == 'missing'
 
     def cells(code):
         book = load_workbook(result.output_dir / f'CBR_0409{code}_SELECTED.xlsx',
@@ -67,6 +70,8 @@ def test_missing_form_and_absent_subject_preserve_other_workbooks(tmp_path):
     replay = ws.run('banking_forms', **options)
     assert replay.manifest['metrics']['forms']['135']['issues']['2026-10-01']['cache_hit']
     assert replay.manifest['metrics']['forms']['802']['issues']['2026-10-01']['cache_hit']
+    assert replay.manifest['metrics']['forms']['135']['history_cache_hit']
+    assert replay.manifest['metrics']['forms']['802']['workbook_cache_hit']
 
 
 def test_feed_rebuild_restores_exact_qualified_archive_after_304(tmp_path):
@@ -115,6 +120,16 @@ def test_feed_rebuild_restores_exact_qualified_archive_after_304(tmp_path):
         'execution': 'succeeded', 'coverage': 'complete'}
     assert provider.conditional == [None, '"form-revision"']
     assert repeat.manifest['metrics']['forms']['135']['issues'][issue]['cache_hit']
+    relabelled = online.run('banking_forms', **{**options, 'banks': (('2000', 'Updated label'),)})
+    metrics = relabelled.manifest['metrics']['forms']['135']
+    assert metrics['issues'][issue]['cache_hit'] and metrics['history_cache_hit']
+    assert not metrics['workbook_cache_hit']
+    path, = relabelled.files()
+    workbook = load_workbook(path, read_only=True, data_only=True)
+    try:
+        assert any('Updated label' in row for sheet in workbook for row in sheet.values)
+    finally:
+        workbook.close()
 
     replay = AnalyticalWorkspace(root, output_root=output, mode='rebuild').run(
         'banking_forms', **{**options, 'banks': (('2000', 'Updated label'),)})
@@ -174,3 +189,28 @@ def test_selected_forms_share_acquisition_before_any_form_is_extracted(tmp_path,
     assert len(result.files()) == 2
     assert all(value['status'] == 'complete_requested_scope'
                for value in result.manifest['metrics']['forms'].values())
+
+
+def test_805_links_registrations_to_the_physical_namespace_and_preserves_zero(tmp_path):
+    originals = tmp_path / 'originals'
+    originals.mkdir()
+    (originals / '805-20260401.dbf').write_bytes(character_dbf(
+        ('REGN_GKO', 'NAME_NORM', 'FAKT_ZN'), (('2000', 'H20.0', '0'),)))
+    (originals / '805-20260701.dbf').write_bytes(character_dbf(
+        ('REGN', 'C1_3', 'C2_3'), (('2000', 'H20.0', '15.2'),)))
+    ws = AnalyticalWorkspace(tmp_path / 'work', output_root=tmp_path / 'output', mode='offline')
+    result = ws.run('banking_forms', form_codes=('805',), originals_dir=originals,
+        date_from='2026-04-01', date_to='2026-07-01', banks=(('2000', 'Bank 2000'),),
+        banking_groups=(('2000', 'Group 2000'),), zip_output=False)
+    assert result.outcome == 'succeeded', result.manifest
+    report = result.manifest['metrics']['forms']['805']
+    assert report['issues']['2026-04-01']['absent_subjects'] == [['cbr.bank.registration', '2000']]
+    assert report['issues']['2026-07-01']['absent_subjects'] == [['cbr.banking_group.registration', '2000']]
+    path, = result.files()
+    workbook = load_workbook(path, read_only=True, data_only=True)
+    try:
+        all_rows = [row for sheet in workbook for row in sheet.values]
+        assert any('Group 2000' in row and 0 in row and 15.2 not in row for row in all_rows)
+        assert any('Bank 2000' in row and 15.2 in row and 0 not in row for row in all_rows)
+    finally:
+        workbook.close()

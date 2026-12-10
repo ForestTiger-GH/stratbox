@@ -1,17 +1,27 @@
 """Local paths, coverage, and deliveries for finite analytical SDK routes."""
 from __future__ import annotations
 
+from collections import Counter
+from contextlib import contextmanager
 from pathlib import Path
+from threading import RLock
+from zipfile import BadZipFile, ZipFile
 
-from stratbox.shared.errors import Diagnostic, diagnostic_view
+from stratbox.core.materials.access import physical_material
+from stratbox.core.materials.references import named_copy_intent
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.errors import Diagnostic, StratboxError, diagnostic_view
 
 from ._measurements import PhaseTimings
 from ._file_originals import RETAIN_BYTES
+from ._obligations import Obligations, unit_key
 from ._parallel import completed
+from ._run_state import output_path, proof_matches, request_digest
 
 
 class TaskContext:
-    def __init__(self, profile, workspace, output_dir, mode):
+    def __init__(self, profile, workspace, output_dir, mode, *, run_state=None, progress=None):
         self.box = profile.box
         self.store = profile.providers['filestore']
         self.workspace = workspace
@@ -21,9 +31,55 @@ class TaskContext:
         self.timings = PhaseTimings()
         self.artifacts = {}
         self.coverage = {}
+        self.products = {}
+        self._products_lock = RLock()
+        self._product_counts = Counter()
+        self.obligations = Obligations()
+        self.allow_partial = False
+        self._progress = progress
+        self._run_state = run_state
 
+    @contextmanager
     def phase(self, name):
-        return self.timings.measure(name)
+        if self._progress is not None and name not in {'reporting', 'state_update'}:
+            self._progress.check()
+        with self.timings.measure(name):
+            yield
+
+    def submit(self, action, **arguments):
+        if self._progress is None:
+            return self.box.submit(action, **arguments)
+        self._progress.check()
+        return self._progress.register(self.box.submit(action, **arguments), action, self.timings.active_phase())
+
+    def invoke(self, action, **arguments):
+        if self._progress is None:
+            return self.box.invoke(action, **arguments)
+        handle = self.submit(action, **arguments)
+        result = None
+        try:
+            result = handle.result()
+            return result
+        finally:
+            try:
+                self._progress.settle(handle, result)
+            except BaseException:
+                if result is not None:
+                    result.close()
+                raise
+
+    def completed(self, jobs, **options):
+        return completed(self.box, jobs, submit=self.submit,
+                         settle=self._progress.settle if self._progress is not None else None, **options)
+
+    def expect(self, group, keys, *, source, closed=True, required=True, phase=None):
+        self.obligations.expect(group, keys, source=source, closed=closed,
+                                required=required, phase=phase)
+        self._checkpoint_coverage()
+
+    def _checkpoint_coverage(self):
+        if self._run_state is not None:
+            self._run_state.update(groups=self.obligations.groups(), allow_partial=self.allow_partial)
 
     @staticmethod
     def relative(path):
@@ -31,13 +87,10 @@ class TaskContext:
         return Path(path).expanduser().absolute().as_posix()
 
     def _output_path(self, name):
-        name = Path(name)
-        if name.is_absolute() or not name.parts or '..' in name.parts or name == Path('manifest.json'):
-            raise ValueError(f'Invalid task output path: {name}')
-        return self.store.checked_file_path(self.relative(self.output_dir / name))
+        return self.store.checked_file_path(self.relative(output_path(self.output_dir, name)))
 
-    def record(self, key, *, status='processed', diagnostic=None, detail=None):
-        if status not in {'processed', 'missing', 'failed'}:
+    def record(self, key, *, group='units', status='processed', diagnostic=None, detail=None):
+        if status not in {'processed', 'missing', 'failed', 'not_attempted'}:
             raise ValueError(f'Invalid coverage status: {status}')
         diagnostics = diagnostic if isinstance(diagnostic, (tuple, list)) else (diagnostic,)
         record = {'status': status}
@@ -46,33 +99,135 @@ class TaskContext:
                                      for item in diagnostics]
         if detail is not None:
             record['detail'] = detail
-        self.coverage[str(key)] = record
+        self.obligations.record(group, key, record)
+        key = unit_key(key)
+        if self.coverage.get(key, {}).get('status') != 'processed' or status == 'processed':
+            self.coverage[key] = record
 
-    def artifact(self, path, *, role='result', identity=None, effect_id=None):
-        path = self.store.checked_file_path(self.relative(path))
+    def require_product(self, key, name, *, role='result', members=None, required=True):
+        name = self._output_path(name).relative_to(self.output_dir).as_posix()
+        key = str(key)
+        product = self.products.get(key, {})
+        if product and product['delivery'] != 'pending':
+            raise ValueError(f'Product has already started delivery: {key}')
+        if any(other != key and value['name'] == name for other, value in self.products.items()):
+            raise ValueError(f'Output name is already assigned to another product: {name}')
+        record = {**product, 'product_key': key, 'name': name, 'role': role, 'required': required,
+                  'delivery': 'pending'}
+        if members is not None:
+            record['expected_members'] = tuple(map(str, members))
+        self._product(record)
+        return key
+
+    def _product(self, entry):
+        if self._run_state is not None:
+            self._run_state.product(entry)
+        key = entry['product_key']
+        with self._products_lock:
+            previous = self.products.get(key)
+            if previous is not None:
+                self._product_counts[previous['delivery']] -= 1
+            self.products[key] = entry
+            self._product_counts[entry['delivery']] += 1
+
+    def product_counts(self):
+        with self._products_lock:
+            return dict(+self._product_counts)
+
+    def fail_product(self, key, *, status='failed', diagnostic=None):
+        if status not in {'failed', 'unknown'}:
+            raise ValueError(f'Invalid product failure status: {status}')
+        product = self.products[str(key)]
+        if product['delivery'] in {'confirmed', 'unknown'}:
+            return
+        self._product({**product, 'delivery': status, 'diagnostic': diagnostic})
+
+    def unavailable_product(self, key, *, diagnostic):
+        product = self.products[str(key)]
+        if product['delivery'] in {'pending', 'failed'}:
+            self._product({**product, 'delivery': 'unavailable', 'diagnostic': diagnostic})
+
+    def _declared_product(self, name, role, key):
+        key = name if key is None else str(key)
+        if key not in self.products:
+            self.require_product(key, name, role=role, required=role in {'result', 'workbook'})
+        product = self.products[key]
+        if product['name'] != name or product['delivery'] != 'pending':
+            raise ValueError(f'Unexpected delivery for product {key}: {name}')
+        return product
+
+    def artifact(self, path, *, role='result', identity=None, effect_id=None, product_key=None):
+        path = self._output_path(Path(path).relative_to(self.output_dir))
         name = path.relative_to(self.output_dir).as_posix()
-        if name == 'manifest.json':
-            raise ValueError('manifest.json is reserved for the task report.')
-        if identity is None:
-            identity = self.store.inspect_file(str(path)).identity
-        record = {'name': name, 'role': role, 'size': identity.size, 'sha256': identity.sha256,
-                  'delivery': 'confirmed' if effect_id else 'local_file_verified'}
-        if effect_id is not None:
-            record['effect_id'] = effect_id
-        self.artifacts[name] = record
+        recorded = self.store.inspect_file(str(path)).identity
+        if identity is not None and recorded != identity:
+            raise ValueError(f'Delivery identity changed: {name}')
+        if effect_id is None:
+            self.artifacts[name] = {'name': name, 'role': role, 'size': recorded.size,
+                                    'sha256': recorded.sha256, 'delivery': 'local_file_verified'}
+            return path
+        product = self.products[product_key]
+        receipt = self.box.session.lookup_effect(effect_id)
+        if not proof_matches(receipt, path, product, self.store):
+            raise ValueError(f'Delivery receipt does not identify the product: {name}')
+        if 'members' in product:
+            with ZipFile(path) as archive:
+                actual = archive.namelist()
+            if len(actual) != len(product['members']) or set(actual) != set(product['members']):
+                raise ValueError(f'Archive membership does not identify the product: {name}')
+            product = {**product, 'members': actual}
+        product = {**product, 'delivery': 'confirmed'}
+        self._product(product)
+        self.artifacts[name] = product.copy()
         return path
 
-    def materialize(self, material, relative_name, *, role='result'):
+    def materialize(self, material, relative_name, *, role='result', product_key=None, members=None):
         destination = self._output_path(relative_name)
-        with self.phase('delivery'), self.box.invoke('command.artifact.materialize', inputs={
-                'material': material, 'destination': self.relative(destination)}) as result:
-            receipt = result.require().output('receipt')
-            if receipt.status != 'confirmed':
-                raise RuntimeError(f'Delivery remains {receipt.status}: {relative_name}')
-        return self.artifact(destination, role=role, identity=material.identity, effect_id=receipt.effect_id)
+        name = destination.relative_to(self.output_dir).as_posix()
+        product = self._declared_product(name, role, product_key)
+        product_key = product['product_key']
+        physical = physical_material(material)
+        ancestor = physical if isinstance(physical, ImmutableMaterialRef) else None
+        intent = named_copy_intent(self.store, str(destination), physical.identity, ancestor=ancestor)
+        run_id = self.output_dir.name if self._run_state is not None else str(self.output_dir)
+        delivery_id = request_digest([run_id, product_key])
+        effect_id = fingerprint(('named.copy', intent, delivery_id))
+        started = {**product, 'delivery': 'initiated', 'effect_id': effect_id, 'delivery_id': delivery_id,
+                   'size': physical.identity.size, 'sha256': physical.identity.sha256}
+        if ancestor is not None:
+            started['retained'] = {'location': ancestor.location, 'effect_id': ancestor.effect_id,
+                                   'provider_scope': ancestor.provider_scope,
+                                   'accepted_value_id': ancestor.accepted_value_id}
+        if members is not None:
+            started['members'] = tuple(map(str, members))
+        self._checkpoint_coverage()
+        self._product(started)
+        try:
+            with self.phase('delivery'), self.invoke('command.artifact.materialize', inputs={
+                    'material': material, 'destination': str(destination)},
+                    parameters={'delivery_id': delivery_id}) as result:
+                receipt = result.require().output('receipt')
+                if receipt.status != 'confirmed' or receipt.effect_id != effect_id:
+                    self.fail_product(product_key, status='unknown', diagnostic='delivery.receipt_mismatch')
+                    raise RuntimeError(f'Delivery remains unresolved: {name}')
+            return self.artifact(destination, identity=physical.identity, effect_id=effect_id,
+                                 product_key=product_key)
+        except Exception as error:
+            recorded = self.box.session.lookup_effect(effect_id)
+            if recorded is not None and recorded.status == 'confirmed':
+                try:
+                    self.artifact(destination, identity=physical.identity, effect_id=effect_id,
+                                  product_key=product_key)
+                except (OSError, ValueError, StratboxError, BadZipFile):
+                    pass
+            uncertain = (recorded is not None and recorded.status == 'unknown'
+                         or getattr(error, 'outcome', None) == 'unknown')
+            self.fail_product(product_key, status='unknown' if uncertain else 'failed',
+                              diagnostic=getattr(error, 'code', str(error)))
+            raise
 
     def bundle(self, relative_name, members, *, compression='deflated', max_bytes=16 * 1024**3,
-               max_members=None, max_unpacked_bytes=None, role='result'):
+               max_members=None, max_unpacked_bytes=None, role='result', product_key=None):
         """Package exact named values through the streaming archive Action."""
         if not members:
             raise ValueError('An archive requires at least one member.')
@@ -88,17 +243,17 @@ class TaskContext:
                 'inputs': {'location': self.relative(material), 'destination': 'bundle-members'},
                 'parameters': {'max_bytes': max_bytes},
             }) for name, material in inputs.items() if isinstance(material, (str, Path)))
-            with completed(self.box, jobs, window=self.parallelism) as results:
+            with self.completed(jobs, window=self.parallelism) as results:
                 for name, retained in results:
                     retained.require()
                     if retained.output('receipt').status != 'confirmed':
                         raise RuntimeError(f'Archive member retention remains unconfirmed: {name}')
                     inputs[name] = retained.output('reference')
             entries = tuple({'name': str(name), 'material': material} for name, material in inputs.items())
-            with self.box.invoke('operation.archive.retain', inputs={
+            with self.invoke('operation.archive.retain', inputs={
                     'members': entries, 'destination': 'bundles'}, parameters=parameters) as packed:
                 packed.require()
                 if packed.output('receipt').status != 'confirmed':
                     raise RuntimeError('Archive retention remains unconfirmed.')
                 reference = packed.output('reference')
-        return self.materialize(reference, relative_name, role=role)
+        return self.materialize(reference, relative_name, role=role, product_key=product_key, members=members)

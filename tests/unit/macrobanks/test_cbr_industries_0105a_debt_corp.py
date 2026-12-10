@@ -749,7 +749,7 @@ def test_public_debt_chain_checks_tables_and_preserves_the_original_identity():
     assert original.identity in derived.lineage
     assert source.identity == source_identity
     assert {row["metric"] for row in derived.rows} == {"apk", "lpk"}
-    assert all(row["operands"] and len(row["operands"]) == 5 for row in derived.rows)
+    assert all(len(row["operands"]) == {"apk": 4, "lpk": 3}[row["metric"]] for row in derived.rows)
     source.native.df_stream.loc[0, "value"] = 999
     assert source.identity != source_identity
 

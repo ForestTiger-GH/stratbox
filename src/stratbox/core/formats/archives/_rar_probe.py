@@ -1,0 +1,22 @@
+"""A 132-byte compressed fixture for checking the real optional RAR backend."""
+
+# rarfile test/files/rar5-times.rar, revision d2f7df6fc843dae356fd6b0a85971dc36fd6e757.
+# Copyright (c) 2005-2026 Marko Kreen <markokr@gmail.com>
+#
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose with or without fee is hereby granted, provided that the above
+# copyright notice and this permission notice appear in all copies.
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+# WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+# MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+# ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+# WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+# ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+# OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+COMPRESSED_RAR5 = (
+    "UmFyIRoHAQDz4YLrCwEFBwAGAQGAgIAAWZ3nQygCAwu3AASAEKSDAqLmt8WAAwEKc3Rlc3Qx"
+    "LnR4dAoDC52M9E0EeEFXxKo0RDQk+jLrR/rETX295gWAggqMwQMqlcoim1Aak91A/ABAAgDU"
+    "YAQ27RX5t1SDKmROzXwf4B13VlEDBQQA"
+)
+EXPECTED_SHA256 = "2eaebb4c18cdef7f20089f8a2fa3475bc59c2a193f66e2f1513609a4bef13e22"

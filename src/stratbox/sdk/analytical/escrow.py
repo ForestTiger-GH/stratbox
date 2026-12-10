@@ -1,19 +1,42 @@
 """Escrow publications, territorial selection and the ten-sheet workbook."""
 
+from collections.abc import Mapping
 import json
-from pathlib import PurePath
+from pathlib import Path, PurePath, PurePosixPath
+from urllib.parse import urlsplit
 
-from stratbox.domains.cbr.common.escrow import ESCROW_INDICATOR_SPECS
+from stratbox.domains.cbr.common.escrow import ESCROW_INDICATOR_SPECS, REVEALED_INDICATORS
 from stratbox.shared.data.materials.carriers import Material
 
 from ._cbr_history import (
-    FAILURES, collect_issues, issue_summary, product_reference, record_failure, resolved_history,
+    FAILURES, acquire_issues, issue_summary, iter_acquired_issues, product_reference, record_failure,
+    replay_summary, resolved_history, select_issues,
 )
 
 
 SOURCE = 'cbr.project_finance.escrow'
 PRODUCT = 'cbr.escrow.history'
 _INDICATORS = tuple(spec.code for spec in ESCROW_INDICATOR_SPECS)
+
+
+def _original_member(issue, filename):
+    return f'sources/{issue}/{filename or "escrow.xlsx"}'
+
+
+def _expected_originals(selection):
+    for issue in selection.requested:
+        supplied = selection.originals.get(issue)
+        if isinstance(supplied, (str, Path)):
+            name = Path(supplied).name
+        elif isinstance(supplied, Material):
+            name = supplied.metadata.get('name')
+        elif isinstance(supplied, Mapping):
+            name = getattr(supplied.get('material'), 'metadata', {}).get('name')
+        elif issue in selection.assets:
+            name = PurePosixPath(urlsplit(selection.assets[issue].locator).path).name
+        else:
+            continue
+        yield _original_member(issue, name)
 
 
 def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_regions=(),
@@ -32,67 +55,123 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         raise ValueError('revision_policy must be reject, latest or earliest.')
     if not output_basename or output_basename in {'.', '..'} or PurePath(output_basename).name != output_basename:
         raise ValueError('output_basename must be a plain filename.')
+    if type(allow_partial) is not bool or type(include_originals_in_zip) is not bool:
+        raise ValueError('allow_partial and include_originals_in_zip must be booleans.')
 
-    requested, scope, found = collect_issues(context, SOURCE, date_from=date_from, date_to=date_to,
-        issues=issues, original_inputs=original_inputs, accepted_issues=accepted_issues,
-        source_inputs=source_inputs)
+    context.allow_partial = allow_partial
+    name = f'{output_basename}.xlsx'
+    has_archive = output_format == 'zip'
+    with_originals = has_archive and include_originals_in_zip
+    context.require_product('workbook', name, role='workbook' if has_archive else 'result')
+    if has_archive:
+        context.require_product('archive', f'{output_basename}.zip', members=(name, 'escrow-report.json'))
+    try:
+        selection = select_issues(context, SOURCE, date_from=date_from, date_to=date_to,
+            issues=issues, original_inputs=original_inputs, accepted_issues=accepted_issues,
+            source_inputs=source_inputs)
+    except FAILURES as error:
+        context.expect('publications', ('publications',), source='discovery', closed=False, phase='discovery')
+        record_failure(context, 'publications', error, group='publications')
+        context.fail_product('workbook', diagnostic='escrow_inventory_unavailable')
+        if has_archive:
+            context.fail_product('archive', diagnostic='escrow_inventory_unavailable')
+        return {'coverage_scope': 'unavailable', 'regions_mode': regions_mode}
+    requested, scope = selection.requested, selection.coverage_scope
     regions = tuple(custom_regions) if regions_mode == 'custom' else ()
     geographic_issue = max(requested, default=None) if regions_mode == 'latest' else None
-    references, originals, source_report = {}, {}, []
-    for item in found:
-        publication = issue_summary(item)
-        observed_indicators = {row['metric'] for row in item.dataset.rows}
-        publication['indicators_not_observed'] = tuple(code for code in _INDICATORS if code not in observed_indicators)
-        if item.issue == geographic_issue:
-            regions = tuple(dict.fromkeys(row['subject'] for row in sorted(item.dataset.rows,
-                key=lambda row: row['subject_order'])))
-        if output_format == 'zip' and include_originals_in_zip:
-            if item.original is None:
-                context.record(f'originals/{item.issue}', status='missing', diagnostic='original_not_supplied')
+    if regions_mode == 'latest':
+        context.expect('geography', ('geography',), source='latest_selected_publication', phase='extraction')
+    if with_originals:
+        context.expect('originals', (f'originals/{issue}' for issue in requested), source=scope,
+            closed=scope == 'explicit_requested_issues', phase='acquisition')
+        context.require_product('archive', f'{output_basename}.zip',
+            members=(name, *_expected_originals(selection), 'escrow-report.json'))
+    context.expect('workbook_indicators', _INDICATORS, source='escrow_indicator_registry', phase='calculation')
+    references, originals, source_report, missing_originals, covered_indicators = {}, {}, [], set(requested), set()
+    acquired = acquire_issues(context, (selection,))
+    if with_originals:
+        for issue in requested:
+            entrance = acquired.get((SOURCE, issue))
+            if entrance is None or entrance.original is None:
+                context.record(f'originals/{issue}', group='originals', status='missing',
+                    diagnostic='original_not_supplied' if issue in selection.accepted else 'original_not_available')
             else:
-                originals[f'sources/{item.issue}/{item.filename or "escrow.xlsx"}'] = item.original
-        context.record(item.issue, status='processed')
+                originals[_original_member(issue, entrance.filename)] = entrance.original
+                missing_originals.remove(issue)
+                context.record(f'originals/{issue}', group='originals')
+    for item in iter_acquired_issues(context, selection, acquired):
+        publication = issue_summary(item)
+        observed_indicators, geography, revealed_basis = set(), {}, {}
+        for row in item.dataset.rows:
+            metric = row['metric']
+            observed_indicators.add(metric)
+            if metric in REVEALED_INDICATORS and metric not in revealed_basis:
+                revealed_basis[metric] = dict(row['dimensions']).get('source_period_basis')
+            if item.issue == geographic_issue:
+                geography.setdefault(row['subject'], row['subject_order'])
+        covered_indicators.update(observed_indicators)
+        publication['indicators_not_observed'] = tuple(code for code in _INDICATORS
+            if code not in observed_indicators)
+        publication['revealed_accounts_period_basis'] = revealed_basis
+        if item.issue == geographic_issue:
+            regions = tuple(sorted(geography, key=geography.__getitem__))
+            if regions:
+                context.record('geography', group='geography')
+        context.record(item.issue, group=selection.coverage_group)
         references[item.issue] = item.accepted
         source_report.append(publication)
 
     source_report.sort(key=lambda item: item['issue'])
 
+    missing_indicators = tuple(code for code in _INDICATORS if code not in covered_indicators)
     details = {'requested_issues': requested, 'coverage_scope': scope, 'regions_mode': regions_mode,
-        'regions': regions, 'geography_issue': geographic_issue, 'sources': source_report}
+        'regions': regions, 'geography_issue': geographic_issue, 'sources': source_report,
+        'originals_not_archived': tuple(sorted(missing_originals)) if with_originals else (),
+        'indicators_not_observed': missing_indicators}
+    for indicator in _INDICATORS:
+        if indicator in covered_indicators:
+            context.record(indicator, group='workbook_indicators')
+        else:
+            context.record(indicator, group='workbook_indicators', status='missing',
+                diagnostic='indicator_not_observed_in_history')
     if not requested:
-        context.record('publications', status='missing', diagnostic='no_escrow_publications')
+        context.record('publications', group=selection.coverage_group, status='missing',
+            diagnostic='no_escrow_publications')
+        return details
+    if not regions:
+        context.record('geography', group='geography', status='missing', diagnostic='latest_geography_unavailable',
+            detail=f'The requested geographic basis is publication {geographic_issue}.')
         return details
     if not references:
         return details
-    if not regions:
-        context.record('geography', status='missing', diagnostic='latest_geography_unavailable',
-            detail=f'The requested geographic basis is publication {geographic_issue}.')
-        return details
-    if not allow_partial and len(references) != len(requested):
-        context.record('workbook', status='failed', diagnostic='incomplete_history')
+    incomplete = (scope != 'explicit_requested_issues' or len(references) != len(requested)
+        or bool(missing_indicators) or with_originals and bool(missing_originals))
+    if incomplete and not allow_partial:
+        context.fail_product('workbook', diagnostic='incomplete_history')
         return details
 
     try:
         history, ref = resolved_history(context, SOURCE,
             tuple(references[issue] for issue in sorted(references)), requested, revision_policy)
         book = product_reference(context, PRODUCT, ref,
-            {'regions': regions, 'require_complete_history': not allow_partial})
-        name = f'{output_basename}.xlsx'
-        context.materialize(book, name, role='workbook' if output_format == 'zip' else 'result')
+            {'regions': regions, 'geography_issue': geographic_issue, 'require_complete_history': not allow_partial})
+        context.materialize(book, name, role='workbook' if has_archive else 'result', product_key='workbook')
     except FAILURES as error:
-        record_failure(context, 'workbook', error)
+        record_failure(context, 'workbook', error, product_key='workbook')
+        details['durable_reuse'] = replay_summary(context)
         return details
-    details.update(periods=tuple(sorted({str(row['period']) for row in history.rows})),
+    details.update(periods=tuple(sorted({str(row.get('reporting_date', row['period'])) for row in history.rows})),
         indicators=_INDICATORS, observations=len(history.rows), history_coverage=history.assessment.status,
-        history_findings=history.assessment.findings, workbook_sha256=book.identity.sha256)
-    if output_format == 'zip':
+        history_findings=history.assessment.findings, workbook_sha256=book.identity.sha256,
+        durable_reuse=replay_summary(context))
+    if has_archive:
         report = Material(json.dumps({**details, 'coverage': context.coverage},
             ensure_ascii=False, indent=2, default=str).encode(), 'application/json')
-        incomplete = not history.assessment.complete or any(
-            unit['status'] != 'processed' for unit in context.coverage.values())
+        incomplete = incomplete or not history.assessment.complete
         archive_name = output_basename + ('_PARTIAL.zip' if incomplete else '.zip')
+        context.require_product('archive', archive_name)
         try:
-            context.bundle(archive_name, {name: book, **originals, 'escrow-report.json': report})
+            context.bundle(archive_name, {name: book, **originals, 'escrow-report.json': report}, product_key='archive')
         except FAILURES as error:
-            record_failure(context, 'archive', error)
+            record_failure(context, 'archive', error, product_key='archive')
     return details

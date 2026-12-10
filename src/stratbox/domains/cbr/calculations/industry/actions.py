@@ -1,7 +1,6 @@
 """Published industry components form explicit same-period LPK and APK formulas."""
 from stratbox.shared.errors import StratboxValueError
 from collections import defaultdict
-from collections.abc import Mapping
 from datetime import date, timedelta
 import calendar
 from stratbox.shared.data.codecs.identity import fingerprint
@@ -14,7 +13,6 @@ FORESTRY_AGRICULTURE = "agriculture_hunting_forestry"
 FOOD = "manufacturing_food_beverages_tobacco"
 MACHINERY = "manufacturing_machinery_agriculture_forestry"
 WOOD = "manufacturing_wood_products"
-REQUIRED = frozenset({AGRICULTURE, FORESTRY_AGRICULTURE, FOOD, MACHINERY, WOOD})
 
 
 _NATIVE_SOURCES = {
@@ -25,6 +23,7 @@ _FORMULAS = (
     ('lpk', ((WOOD, 1), (FORESTRY_AGRICULTURE, 1), (AGRICULTURE, -1))),
     ('apk', ((FOOD, 1), (MACHINERY, 1), (WOOD, 1), (FORESTRY_AGRICULTURE, 1))),
 )
+REQUIRED = frozenset(name for _, formula in _FORMULAS for name, _ in formula)
 
 
 def _native_scope(dataset, settings, grouped):
@@ -89,47 +88,50 @@ def calculate(inputs, settings, context):
     dataset = inputs["dataset"]
     if not isinstance(dataset, SourceDataset) or dataset.source_id != settings.series_id:
         raise StratboxValueError("cbr.apk_dataset_source_mismatch")
+    requested = getattr(context, 'parameters', {}).get('metrics')
+    formulas = _FORMULAS if requested is None else tuple(formula for formula in _FORMULAS
+        if formula[0] in requested)
+    if not formulas or requested is not None and len(formulas) != len(requested):
+        raise StratboxValueError('cbr.apk_metric_selection_invalid')
+    required = frozenset(name for _, formula in formulas for name, _ in formula)
     grouped = defaultdict(dict)
-    templates = {}
     for row in dataset.rows:
         context.checkpoint()
         metric = row.get("metric")
         if metric in {"apk", "lpk"}:
             raise StratboxValueError("cbr.apk_already_calculated")
-        if metric not in REQUIRED:
+        if metric not in required:
             continue
         key = (row.get("subject_namespace"), row.get("subject"), str(row.get("period")),
             row.get("period_kind"), row.get("measure_kind"), row.get("frequency"), row.get("perimeter"),
-            row.get("unit"), row.get("scale"), row.get("dimensions", ()))
+            row.get("unit"), row.get("scale"), row.get("dimensions", ()), row.get('reporting_date'),
+            row.get('reference_period'))
         if metric in grouped[key]:
             raise StratboxValueError("cbr.apk_duplicate_operand")
         grouped[key][metric] = row
-        templates[key] = row
     if not grouped:
         raise StratboxValueError("cbr.apk_required_industries_missing")
     output, findings = [], set()
-    for key, operands in grouped.items():
-        if set(operands) != REQUIRED:
+    for operands in grouped.values():
+        if set(operands) != required:
             raise StratboxValueError("cbr.apk_required_industries_missing")
-        complete = all(row.get("value") is not None for row in operands.values())
-        numbers = {name: Decimal(str(row["value"])) for name, row in operands.items()} if complete else {}
-        if complete:
-            if not all(value.is_finite() for value in numbers.values()):
-                raise StratboxValueError("cbr.apk_finite_operands_required")
-            span = max(value.adjusted() for value in numbers.values()) - min(value.as_tuple().exponent for value in numbers.values()) + 4
-            if span > 100000:
-                raise StratboxValueError("cbr.apk_precision_limit")
-            with localcontext() as arithmetic:
-                arithmetic.prec = max(28, span)
-                lpk = numbers[WOOD] + numbers[FORESTRY_AGRICULTURE] - numbers[AGRICULTURE]
-                apk = numbers[AGRICULTURE] + numbers[FOOD] + numbers[MACHINERY] + lpk
-        else:
-            lpk = apk = None
-        if not complete:
-            findings.add("cbr.apk_missing_operand_values")
-        evidence = tuple(str(operands[name]["evidence_ref"]) for name in sorted(operands))
-        for metric, value in (("lpk", lpk), ("apk", apk)):
-            row = dict(templates[key])
+        for metric, formula in formulas:
+            source_rows = tuple(operands[name] for name, _ in formula)
+            if any(row.get('value') is None for row in source_rows):
+                value = None
+                findings.add("cbr.apk_missing_operand_values")
+            else:
+                numbers = tuple(Decimal(str(row['value'])) for row in source_rows)
+                if not all(number.is_finite() for number in numbers):
+                    raise StratboxValueError("cbr.apk_finite_operands_required")
+                span = max(number.adjusted() for number in numbers) - min(number.as_tuple().exponent for number in numbers) + 4
+                if span > 100000:
+                    raise StratboxValueError("cbr.apk_precision_limit")
+                with localcontext() as arithmetic:
+                    arithmetic.prec = max(28, span)
+                    value = sum(number * weight for number, (_, weight) in zip(numbers, formula, strict=True))
+            evidence = tuple(str(row['evidence_ref']) for row in source_rows)
+            row = dict(source_rows[0])
             row.update(metric=metric, value=value, value_status="derived" if value is not None else "missing",
                 metric_label="АПК" if metric == "apk" else "ЛПК", metric_order=27 if metric == "apk" else 28,
                 raw_token=None, evidence_ref="cbr.industry_formula:" + metric,
@@ -160,9 +162,9 @@ def calculate(inputs, settings, context):
                 tuple(QualificationFinding(problem, 'unknown', 'cbr.apk.' + problem)
                     for problem in dict.fromkeys(problems)))
             qualify('dataset', evaluation, proof={
-                'formula_identity': fingerprint(_FORMULAS), 'formulas': _FORMULAS,
+                'formula_identity': fingerprint(formulas), 'formulas': formulas,
                 'source_id': dataset.source_id, 'source_issue': dataset.issue_id,
-                'required_publisher_categories': tuple(sorted(REQUIRED)),
+                'required_publisher_categories': tuple(sorted(required)),
                 'matched_groups': len(grouped), 'source_operand_rows': sum(map(len, grouped.values())),
                 'unit': 'RUB', 'scale': Decimal(1000000), 'perimeter': 'CORPORATE_TOTAL',
                 'measure_kind': declared[2], 'scope_problems': tuple(dict.fromkeys(problems)),

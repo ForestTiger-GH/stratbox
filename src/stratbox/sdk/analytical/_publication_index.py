@@ -22,14 +22,14 @@ def observed_publications(context, target, query, *, index=None, listing=None, p
             raise FileNotFoundError(f'No retained publication index for {source_id}. Run update first or supply an index.')
         index = snapshot
     if isinstance(index, (str, Path)):
-        with box.invoke('command.material.read', inputs={'location': context.relative(index)}) as loaded:
+        with context.invoke('command.material.read', inputs={'location': context.relative(index)}) as loaded:
             index = loaded.require().output('material')
     inputs = {'query': query}
     if index is not None:
         inputs['index'] = index
     if listing is not None:
         inputs['listing'] = listing
-    with box.invoke('operation.source.check', target=target, inputs=inputs) as checked:
+    with context.invoke('operation.source.check', target=target, inputs=inputs) as checked:
         checked.require()
         selection, report = checked.output('selection'), checked.output('report')
         listing = checked.output('listing')
@@ -48,7 +48,7 @@ def observed_publications(context, target, query, *, index=None, listing=None, p
             named['expected_destination'] = previous
             parameters['policy'] = 'replace_if_matches'
         if previous != evidence.identity:
-            with box.invoke('command.artifact.materialize', inputs=named, parameters=parameters) as retained:
+            with context.invoke('command.artifact.materialize', inputs=named, parameters=parameters) as retained:
                 if retained.require().output('receipt').status != 'confirmed':
                     raise RuntimeError(f'Could not retain the publication index for {source_id}.')
     return selection, report, listing

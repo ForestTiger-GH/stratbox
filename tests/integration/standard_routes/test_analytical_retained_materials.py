@@ -10,14 +10,15 @@ from stratbox.shared.identity import ByteIdentity
 
 
 class FixtureHTTP:
-    def __init__(self, status, body=b''):
+    def __init__(self, status, body=b'', *, etag='issue-v1'):
         self.status, self.body, self.requests = status, body, []
+        self.etag = etag
 
     def exchange_into(self, request, sink, *, cancelled):
         assert not cancelled()
         self.requests.append(request)
         sink.write(self.body)
-        response = HttpResponse(self.status, b'', {'ETag': 'issue-v1', 'Content-Type': 'text/csv'},
+        response = HttpResponse(self.status, b'', {'ETag': self.etag, 'Content-Type': 'text/csv'},
             datetime.now(timezone.utc), 'https://fixture.example/',
             target_sha256=sha256(request.url.encode()).hexdigest(), wire_size=len(self.body))
         return HttpStreamResponse(response, ByteIdentity.of(self.body))
@@ -59,6 +60,15 @@ def test_retained_original_reopens_after_restart_and_uses_exact_validators(tmp_p
             assert evidence.status_code == 304
             assert http.requests[0].headers['if-none-match'] == 'issue-v1'
 
+    http = FixtureHTTP(200, contents, etag='issue-v2')
+    with LocalProfile(**options, providers={'http': http}) as profile:
+        entry = retained_materials(profile.box, (key,))[key]
+        same, evidence = _receive(profile.box, key.issue_id, baseline=entry.baseline)
+        assert http.requests[0].headers['if-none-match'] == 'issue-v1'
+        assert same.identity == original.identity
+        assert evidence.status_code == 200 and retained_materials(profile.box, (key,))[key].baseline.validators == {
+            'etag': 'issue-v2'}
+
     with LocalProfile(**options, providers={'http': FixtureHTTP(200, b'key,value\na,2\n')}) as profile:
         revised, _ = _receive(profile.box, key.issue_id)
         assert revised.identity != original.identity
@@ -67,4 +77,12 @@ def test_retained_original_reopens_after_restart_and_uses_exact_validators(tmp_p
     (options['artifact_root'] / revised.location).write_bytes(b'wrong')
     with LocalProfile(**options) as profile:
         assert (options['artifact_root'] / original.location).read_bytes() == contents
-        assert retained_materials(profile.box, (key,)) == {}
+        failures = {}
+        assert retained_materials(profile.box, (key,), failures=failures) == {}
+        assert failures[key] == 'retained_identity_mismatch'
+
+    (options['artifact_root'] / revised.location).unlink()
+    with LocalProfile(**options) as profile:
+        failures = {}
+        assert retained_materials(profile.box, (key,), failures=failures) == {}
+        assert failures[key] == 'retained_file_missing'

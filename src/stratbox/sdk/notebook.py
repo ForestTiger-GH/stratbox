@@ -82,3 +82,32 @@ def display_progress(
             update(text)
             visible = text
     return snapshot
+
+
+def display_analytical_progress(handle, *, poll_interval=1.0, timeout=None):
+    """Display analytical task snapshots while the caller waits."""
+    from stratbox.sdk.formatting import format_analytical_progress
+
+    interval = _seconds(poll_interval, 'poll_interval')
+    if interval <= 0:
+        raise ValueError('poll_interval must be positive')
+    interval = min(interval, TIMEOUT_MAX)
+    budget = None if timeout is None else _seconds(timeout, 'timeout')
+    if budget is not None and budget < 0:
+        raise ValueError('timeout must be nonnegative')
+    deadline = None if budget is None else monotonic() + budget
+
+    snapshot = handle.progress()
+    visible = format_analytical_progress(snapshot)
+    update = _display_output(visible)
+    while snapshot.outcome is None:
+        remaining = interval if deadline is None else min(interval, deadline - monotonic())
+        if remaining <= 0:
+            break
+        handle._wait(remaining)
+        snapshot = handle.progress()
+        text = format_analytical_progress(snapshot)
+        if text != visible:
+            update(text)
+            visible = text
+    return snapshot

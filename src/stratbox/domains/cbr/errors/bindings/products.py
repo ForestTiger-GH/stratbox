@@ -13,6 +13,7 @@ METHODS_VIEWS_PRODUCTS_PREPARE = (
     ErrorRef('cbr.product_industry_duplicate'),
     ErrorRef('cbr.product_industry_geography_conflict'),
     ErrorRef('cbr.product_industry_label_conflict'),
+    ErrorRef('cbr.product_industry_period_conflict'),
     ErrorRef('cbr.product_industry_sheet_set_incomplete'),
     ErrorRef('cbr.product_missing_display_invalid'),
     ErrorRef('cbr.product_region_selection_invalid'),

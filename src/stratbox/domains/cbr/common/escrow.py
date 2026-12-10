@@ -36,6 +36,9 @@ ESCROW_COLUMN_RULES = (
     EscrowColumnRule(**{'indicator_code': 'revealed_escrow_amount_mln_rub', 'required_tokens': ('сумма', 'средств', 'перечисленных', 'раскрытых', 'счетов', 'эскроу', 'млн', 'руб'), 'forbidden_tokens': (), 'required': True}),
 )
 INDICATORS = {item.code: item for item in ESCROW_INDICATOR_SPECS}
+REVEALED_INDICATORS = frozenset({'revealed_escrow_accounts_count', 'revealed_escrow_amount_mln_rub'})
+CUMULATIVE_BASIS = 'cumulative_start_unspecified'
+MONTHLY_BASIS = 'preceding_calendar_month'
 
 def required_indicators():
     """Source admission requirements, independent of output selection."""

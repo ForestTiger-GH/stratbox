@@ -21,7 +21,7 @@ def parallelism(context, override=None):
 
 
 @contextmanager
-def completed(box, jobs, *, window, reserve=0, max_jobs=10000):
+def completed(box, jobs, *, window, reserve=0, max_jobs=10000, submit=None, settle=None):
     """Yield ``(key, result)`` pairs as a frozen selection finishes.
 
     Jobs are ``(key, action, invocation_arguments)`` triples. Each result stays
@@ -47,6 +47,7 @@ def completed(box, jobs, *, window, reserve=0, max_jobs=10000):
     if selected and available < 1:
         raise ExecutionFailure('admission.open_runs')
     window = min(window, max(1, available), settings.max_pending_runs)
+    submit = box.submit if submit is None else submit
     pending = {}
     remaining = iter(selected)
 
@@ -56,7 +57,7 @@ def completed(box, jobs, *, window, reserve=0, max_jobs=10000):
             if job is None:
                 return
             key, action, arguments = job
-            handle = box.submit(action, **arguments)
+            handle = submit(action, **arguments)
             pending[handle] = key
 
     def iterate():
@@ -64,12 +65,18 @@ def completed(box, jobs, *, window, reserve=0, max_jobs=10000):
         while pending:
             handle = RunHandle.wait_any(pending)[0]
             key = pending[handle]
-            result = handle.result()
+            result = None
             try:
+                result = handle.result()
                 yield key, result
             finally:
-                result.close()
                 pending.pop(handle)
+                try:
+                    if settle is not None:
+                        settle(handle, result)
+                finally:
+                    if result is not None:
+                        result.close()
             fill()
 
     results = iterate()
@@ -83,5 +90,13 @@ def completed(box, jobs, *, window, reserve=0, max_jobs=10000):
                 with suppress(Exception):
                     handle.cancel()
             for handle in pending:
+                result = None
                 with suppress(Exception):
-                    handle.result().close()
+                    result = handle.result()
+                try:
+                    if settle is not None:
+                        with suppress(Exception):
+                            settle(handle, result)
+                finally:
+                    if result is not None:
+                        result.close()

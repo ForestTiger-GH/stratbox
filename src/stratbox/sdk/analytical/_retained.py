@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 
-from stratbox.core.materials.references import provider_scope, same_physical_reference
+from stratbox.core.materials.references import provider_scope, provider_scope_id, same_physical_reference
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.acquisition import FetchEvidence, RetainedRepresentation
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
@@ -34,17 +34,28 @@ def _read_pages(box, keys, horizon):
             return
 
 
-def _available(box, store, reference):
+def _unavailable_reason(box, store, reference):
     receipt = box.session.lookup_effect(reference.effect_id) if reference.effect_id else None
     if (receipt is None or receipt.status != 'confirmed'
-            or not same_physical_reference(reference, receipt.value)
-            or not getattr(store, 'immutable_content', False)):
-        return False
+            or not same_physical_reference(reference, receipt.value)):
+        return 'retained_receipt_unconfirmed'
+    if not getattr(store, 'immutable_content', False):
+        return 'retained_provider_mismatch'
     try:
-        return (reference.provider_scope == provider_scope(store, reference.location)
-                and store.inspect_file(reference.location).identity == reference.identity)
+        if (reference.provider_id != provider_scope_id(store)
+                or reference.provider_scope != provider_scope(store, reference.location)):
+            return 'retained_provider_mismatch'
+        if store.inspect_file(reference.location).identity != reference.identity:
+            return 'retained_identity_mismatch'
+    except FileNotFoundError:
+        return 'retained_file_missing'
     except (OSError, ValueError):
-        return False
+        return 'retained_file_unreadable'
+    return None
+
+
+def _available(box, store, reference):
+    return _unavailable_reason(box, store, reference) is None
 
 
 def _acquisition(box, observation, reference):
@@ -73,7 +84,7 @@ def _acquisition(box, observation, reference):
         observation.observed_at, vary, evidence.request_identity, evidence=evidence, evidence_use=use)
 
 
-def _retained_at_cut(box, store, keys, horizon):
+def _retained_at_cut(box, store, keys, horizon, failures):
     selected = frozenset(keys)
     candidates, observations = defaultdict(dict), {}
     for page in _read_pages(box, keys, horizon):
@@ -96,10 +107,14 @@ def _retained_at_cut(box, store, keys, horizon):
                 observations[value.key] = value
     for key in keys:
         observation = observations.get(key)
+        revisions = sorted(candidates[key].values(), key=lambda item: item.sequence, reverse=True)
+        identity = (observation.material_identity if observation is not None else
+                    revisions[0].retained_reference.identity if revisions else None)
         checked = set()
-        for candidate in sorted(candidates[key].values(), key=lambda item: item.sequence, reverse=True):
+        reason = None
+        for candidate in revisions:
             compact = candidate.retained_reference
-            if observation is not None and compact.identity != observation.material_identity:
+            if compact.identity != identity:
                 # When a revision is known, only its bytes may be reopened as
                 # the retained original for this issue. Older receipts can
                 # still serve a newer observation of exactly the same bytes.
@@ -107,7 +122,9 @@ def _retained_at_cut(box, store, keys, horizon):
             if compact.effect_id in checked:
                 continue
             checked.add(compact.effect_id)
-            if not _available(box, store, compact):
+            unavailable = _unavailable_reason(box, store, compact)
+            if unavailable is not None:
+                reason = reason or unavailable
                 continue
             record = box.evidence.accepted(candidate.accepted_use_ref)
             reference = record.get('retained_reference')
@@ -120,14 +137,19 @@ def _retained_at_cut(box, store, keys, horizon):
             baseline = acquisition if acquisition and acquisition.validators and '*' not in acquisition.vary else None
             yield key, RetainedMaterial(reference, baseline, candidate.accepted_use_ref, acquisition)
             break
+        else:
+            failures[key] = reason or ('retained_file_missing' if identity is not None else
+                                       'retained_original_unavailable')
 
 
-def retained_materials(box, keys) -> dict[SourceStateKey, RetainedMaterial]:
+def retained_materials(box, keys, *, failures=None) -> dict[SourceStateKey, RetainedMaterial]:
     """Return physically available originals for exact requested issue/asset keys.
 
     An empty issue string addresses a rolling publication. Omitted coordinates
     are not wildcard selections. A persistent local original remains usable
     when no admissible conditional HTTP evidence exists.
+
+    The optional failures mapping receives a reason for each unavailable key.
     """
     requested = tuple(keys)
     if any(not isinstance(key, SourceStateKey) for key in requested):
@@ -139,8 +161,12 @@ def retained_materials(box, keys) -> dict[SourceStateKey, RetainedMaterial]:
     horizon = box.session.journal.checkpoint().tail
     box.state.advance(page_limit=256, max_pages=1000)
     store = box.session.resolve_provider('filestore')
-    retained = {}
+    retained, unavailable = {}, {}
     for offset in range(0, len(exact), 250):
-        retained.update(_retained_at_cut(box, store, exact[offset:offset + 250], horizon))
+        retained.update(_retained_at_cut(box, store, exact[offset:offset + 250], horizon, unavailable))
+    if failures is not None:
+        failures.update({key: unavailable[coordinate] for key in requested
+                         if (coordinate := SourceStateKey(key.source_id, key.issue_id or '', key.asset_id))
+                         in unavailable})
     return {key: retained[coordinate] for key in requested
             if (coordinate := SourceStateKey(key.source_id, key.issue_id or '', key.asset_id)) in retained}

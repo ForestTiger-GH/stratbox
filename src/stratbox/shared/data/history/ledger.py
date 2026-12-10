@@ -229,8 +229,9 @@ def _assess_history(membership, *, qualification):
     coverage = membership.selection_coverage
     if coverage is not None:
         observed_coordinates = tuple(decision.coordinate for decision in membership.revisions if decision.selected_candidates)
+        observed_set = set(observed_coordinates)
         coverage = replace(coverage, selected=observed_coordinates,
-            missing=tuple(coordinate for coordinate in coverage.requested if coordinate not in set(observed_coordinates)))
+            missing=tuple(coordinate for coordinate in coverage.requested if coordinate not in observed_set))
     elif expected:
         from stratbox.shared.data.expectations import ExpectationSet, evaluate_coverage, member_key
         scope = fingerprint(('history_expected_scope', membership.semantics_identity, membership.policy_identity))
@@ -239,7 +240,8 @@ def _assess_history(membership, *, qualification):
         coverage = evaluate_coverage(expectation,
             tuple(member_key('issue', scope, value) for value in expected if value not in missing),
             phase='selected', observation_closed=True, max_members=min(1000000, membership.limits.max_coordinates))
-    return _combine_assessments((member.assessment for member in members), complete=membership.complete,
+    return _combine_assessments((member.assessment for member in members),
+        complete=not missing and not membership.missing_coordinates,
         qualifications=(qualification,), expected=expected,
         observed=tuple(value for value in expected if value not in missing), coverage=coverage)
 

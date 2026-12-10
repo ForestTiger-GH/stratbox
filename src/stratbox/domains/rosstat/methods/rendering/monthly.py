@@ -34,7 +34,7 @@ def render_monthly_workbook(inputs, settings, context):
     from openpyxl.utils import get_column_letter
     dataset = view.value
     layout = _settings(view.settings)
-    index, dates = {}, set()
+    index, dates, reported_dates = {}, set(), set()
     selected_indicators = set(view.settings.get("requested_indicators", ()))
     selected_measures = set(view.settings.get("requested_measures", ()))
     for row in dataset.rows:
@@ -53,6 +53,9 @@ def render_monthly_workbook(inputs, settings, context):
         selected_measures.add(row["measure"])
         if layout.include_empty_periods or row["value"] is not None:
             dates.add(display)
+        if row["value"] is not None:
+            start = row["period_start"]
+            reported_dates.add(date.fromisoformat(start) if isinstance(start, str) else start)
     periods = tuple(sorted(dates))
     if not periods:
         raise StratboxValueError("rosstat.kep2.product_empty")
@@ -97,8 +100,10 @@ def render_monthly_workbook(inputs, settings, context):
         sheet.auto_filter.ref = f"A{layout.header_row}:{sheet.cell(max(layout.header_row, ordinal - 2), len(periods) + 2).coordinate}"
         if layout.include_evidence:
             evidence = book.create_sheet("Evidence")
-            names = ("indicator_id", "measure", "period_start", "period_end", "display_date", "value", "value_status",
-                "unit", "scale", "unit_literal", "raw_token", "footnotes", "number_format", "evidence_ref")
+            names = ("indicator_id", "measure", "issue_id", "period_start", "period_end", "display_date",
+                "value", "value_status", "unit", "scale", "unit_literal", "dimensions", "raw_token", "footnotes",
+                "number_format", "formula", "source_kind", "source_sheet", "source_row", "source_column",
+                "source_year_literal", "period_label_literal", "evidence_ref")
             evidence.append(names)
             for row in dataset.rows:
                 context.checkpoint()
@@ -108,6 +113,10 @@ def render_monthly_workbook(inputs, settings, context):
         if layout.include_metadata:
             metadata = book.create_sheet("Metadata")
             metadata.append(("source_id", dataset.source_id))
+            metadata.append(("issue_id", dataset.issue_id))
+            if reported_dates:
+                metadata.append(("first_reported_month", min(reported_dates).isoformat()))
+                metadata.append(("last_reported_month", max(reported_dates).isoformat()))
             metadata.append(("dataset_identity", dataset.identity))
             metadata.append(("coverage", dataset.assessment.status))
             metadata.append(("scope", "Explicit monthly subset of reviewed source indicators; native index bases preserved."))

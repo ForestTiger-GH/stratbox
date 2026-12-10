@@ -111,6 +111,7 @@ _CONTRACTS = {
     'request': ParameterContract(object, nullable=True, role='configuration', description='Typed request configuration owned by the selected method.'),
     'require_canonical_geography': ParameterContract(bool, description='Whether to require canonical geography.'),
     'require_complete_history': ParameterContract(bool, description='Whether to require complete history.'),
+    'geography_issue': ParameterContract(str, nullable=True, description='Escrow publication date used to display the requested territorial geography.'),
     'require_preservation': ParameterContract(bool, description='Whether to require preservation.'),
     'required_indicators': ParameterContract((tuple, list, frozenset, set), nullable=True, role='selection', description='Selected required indicators in the declared order.'),
     'required_text': ParameterContract((tuple, list, frozenset, set), nullable=True, role='selection', description='Selected required text in the declared order.'),

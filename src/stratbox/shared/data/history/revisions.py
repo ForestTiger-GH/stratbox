@@ -27,13 +27,16 @@ def resolve_revisions(datasets, policy):
     by_member = {member.identity: member for member in members}
     by_row = {row.identity: row.value for row in rows}
     order = {key: index for index, key in enumerate(policy.ordered_revisions or policy.ordered_issues)}
+    policy_identity = policy.identity
+    revision_rule_identity = policy.rule.identity if policy.rule is not None else None
+    pinned_revisions = frozenset(policy.pinned_revisions)
     def chronology(candidate):
         member = by_member[candidate.member_id]
         revision = member.revision
         if revision is None or revision.chronology is None:
             raise StratboxValueError('history.revision_chronology_required')
         if policy.rule is not None and (member.source_id != policy.rule.source_id
-                or revision.chronology.rule_identity != policy.rule.identity):
+                or revision.chronology.rule_identity != revision_rule_identity):
             raise StratboxValueError('history.revision_rule_scope_mismatch')
         return revision.chronology
     def rank(candidate):
@@ -59,7 +62,7 @@ def resolve_revisions(datasets, policy):
             return False
         if policy.mode == 'pinned_exact':
             member = by_member[candidate.member_id]
-            return member.revision is not None and member.revision.identity in policy.pinned_revisions
+            return member.revision is not None and member.revision.identity in pinned_revisions
         if policy.mode == 'as_known_at':
             known = chronology(candidate).known_at
             cut = policy.knowledge_cut
@@ -144,11 +147,12 @@ def resolve_revisions(datasets, policy):
                 raise StratboxValueError("history.ambiguous_same_revision")
             rule = 'latest' if latest else 'earliest'
         selected_ids = tuple(sorted(item.identity for item in selected))
+        selected_set = set(selected_ids)
         # A stable representative makes input permutation irrelevant while the
         # decision still names every equal candidate's exact source evidence.
         decisions.append(RevisionDecision(coordinate, selected_ids,
-            tuple(sorted(item.identity for item in all_candidates if item.identity not in set(selected_ids))),
-            rule, selected_ids[0] if selected_ids else None, policy.identity))
+            tuple(sorted(item.identity for item in all_candidates if item.identity not in selected_set)),
+            rule, selected_ids[0] if selected_ids else None, policy_identity))
     if sum(bool(decision.selected_candidates) for decision in decisions) > policy.max_rows:
         raise StratboxValueError("history.row_limit")
     expected = {item.identity: item for item in (*policy.expected_members, *_expectations(members, policy.expected_issues))}
@@ -159,7 +163,7 @@ def resolve_revisions(datasets, policy):
     membership = HistoryMembership(HISTORY_SCHEMA, members, rows, candidates, active, tuple(decisions),
         fingerprint(stable_semantics(datasets[0])), grain=grain, expectations=inherited,
         view_expectations=tuple(expected[key] for key in sorted(expected)),
-        eligible_candidates=tuple(sorted(eligible_ids)), policy_identity=policy.identity,
+        eligible_candidates=tuple(sorted(eligible_ids)), policy_identity=policy_identity,
         selection_identity=selection.selector_identity if selection is not None else None,
         selection_coverage=selection,
         selection_scopes=tuple(selection_scopes[key] for key in sorted(selection_scopes)), limits=policy.limits)

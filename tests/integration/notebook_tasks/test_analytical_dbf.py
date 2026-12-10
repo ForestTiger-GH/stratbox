@@ -11,6 +11,7 @@ import pytest
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.network.contracts import HttpStreamResponse
 from stratbox.sdk import LocalProfile
+from stratbox.sdk.analytical import AnalyticalWorkspace
 from stratbox.sdk.analytical import dbf_exports
 from stratbox.sdk.analytical._context import TaskContext
 from stratbox.sdk.analytical.dbf_exports import run
@@ -31,6 +32,11 @@ def _index(*urls):
 
 def _context(tmp_path, profile, name, mode):
     return TaskContext(profile, tmp_path / 'work', tmp_path / name, mode)
+
+
+def _archive_path(context):
+    name, = (name for name, artifact in context.artifacts.items() if artifact['role'] == 'result')
+    return context.output_dir / name
 
 
 class _ConcurrentHTTP(ResourceHTTP):
@@ -61,7 +67,7 @@ def test_selects_all_digital_forms_then_rebuilds_offline_without_network(tmp_pat
     assert summary['complete'] and summary['selected_publications'] == 2 and summary['selected_dbf_members'] == 2
     prefix = 'regulatory-reporting/2026/2026-04-01/form-0409101/'
     csv_name = prefix + 'tables/original.csv'
-    with ZipFile(live.output_dir / next(iter(live.artifacts))) as archive:
+    with ZipFile(_archive_path(live)) as archive:
         assert archive.getinfo(csv_name).compress_type == ZIP_STORED
         assert archive.read(prefix + '_original/101-20260401.zip') == first_zip
         assert list(csv.reader(StringIO(archive.read(csv_name).decode()))) == [
@@ -76,9 +82,11 @@ def test_selects_all_digital_forms_then_rebuilds_offline_without_network(tmp_pat
         assert json.loads(archive.read('regulatory-reporting/2026/2026-04-01/_manifest.json'))['forms'] == [manifest]
     with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path, providers={'http': http}) as profile:
         rebuilt = _context(tmp_path, profile, 'rebuilt', 'offline')
-        assert run(rebuilt, **options)['complete']
+        replay = run(rebuilt, **options)
+        assert replay['complete'] and replay['reused_member_inventories'] == 2
+        assert replay['reused_dbf_members'] == 2
     assert len(http.requests) == 3
-    with ZipFile(rebuilt.output_dir / next(iter(rebuilt.artifacts))) as archive:
+    with ZipFile(_archive_path(rebuilt)) as archive:
         assert archive.read(csv_name) == b'CODE,VALUE\n001,0001.20\n002,0002.30\n'
         assert json.loads(archive.read(csv_name + '.preservation.json'))['encoding']['effective'] == 'cp1251'
     with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path, providers={'http': http}) as profile:
@@ -86,7 +94,8 @@ def test_selects_all_digital_forms_then_rebuilds_offline_without_network(tmp_pat
         adjusted = {**options, 'encoding_overrides': {}}
         repeated = run(refreshed, **adjusted)
     assert repeated['reused_dbf_members'] == 1
-    with ZipFile(refreshed.output_dir / next(iter(refreshed.artifacts))) as archive:
+    assert repeated['reused_member_inventories'] == 2
+    with ZipFile(_archive_path(refreshed)) as archive:
         assert json.loads(archive.read(csv_name + '.preservation.json'))['encoding']['effective'] == 'cp866'
 
 
@@ -109,9 +118,9 @@ def test_partial_dbf_archive_preserves_success_and_reports_typed_probe_404(tmp_p
             format_preference=('zip',), probe_missing_selected_forms=True, strict=False, include_year_dir=False)
         assert profile.box.session.staging.status()['objects'] == 0
     assert not result['complete'] and result['failed_publications'] == result['missing_publications'] == 1
-    archive_name, = context.artifacts
-    assert archive_name.endswith('_partial.zip')
-    with ZipFile(context.output_dir / archive_name) as archive:
+    archive_path = _archive_path(context)
+    assert archive_path.name.endswith('_partial.zip')
+    with ZipFile(archive_path) as archive:
         success = 'regulatory-reporting/2026-04-01/form-0409101/'
         missing = 'regulatory-reporting/2026-05-01/form-0409101/'
         assert archive.read(success + 'ok.csv') == b'CODE,VALUE\n001,0.00\n002,0002.30\n'
@@ -178,7 +187,7 @@ def test_member_retention_failure_preserves_success_and_counts_full_selected_inv
         context = _context(tmp_path, profile, 'result', 'update')
         summary = run(context, **options)
         assert not summary['complete'] and summary['selected_dbf_members'] == 2
-        with ZipFile(context.output_dir / next(iter(context.artifacts))) as archive:
+        with ZipFile(_archive_path(context)) as archive:
             prefix = 'regulatory-reporting/2026/2026-04-01/form-0409101/'
             assert archive.read(prefix + 'good.csv') == b'CODE,VALUE\n001,1.00\n002,0002.30\n'
             manifest = json.loads(archive.read(prefix + '_manifest.json'))
@@ -189,3 +198,38 @@ def test_member_retention_failure_preserves_success_and_counts_full_selected_inv
             run(limited, **options, max_dbf_members=1)
         assert profile.box.session.statistics()['open_runs'] == 0
         assert profile.box.session.staging.status()['objects'] == 0
+
+
+def test_supplied_index_uses_fallback_after_probe_404_and_does_not_fetch_a_listing(tmp_path):
+    issue = '2026-04-01'
+    rar, dbf = _url('101-20260401.rar'), _url('101-20260401.dbf')
+    index = tmp_path / 'index.html'
+    index.write_bytes(_index(_url('999-20260401.zip'))[0])
+    http = _WithMissingProbe({dbf: (dbf_bytes(b'0001.20'), 'application/octet-stream')})
+    workspace = AnalyticalWorkspace(tmp_path / 'work', output_root=tmp_path / 'output', providers={'http': http})
+    result = workspace.run('dbf_csv', index=index, dates_override=(issue,), form_codes=('101',),
+                           probe_missing_selected_forms=True, format_preference=('rar', 'dbf'))
+    assert result.outcome == 'succeeded', result.manifest
+    assert http.requests == [rar, dbf]
+    archive, = result.files()
+    prefix = 'regulatory-reporting/2026/2026-04-01/form-0409101/'
+    with ZipFile(archive) as bundle:
+        assert bundle.read(prefix + '101-20260401.csv') == b'CODE,VALUE\n001,0001.20\n002,0002.30\n'
+        report = json.loads(bundle.read(prefix + '_manifest.json'))
+    assert report['source']['url'] == dbf
+    assert report['acquisition_attempts'][0]['code'] == 'http.not_found'
+    assert result.manifest['outcome']['coverage'] == 'complete'
+
+
+def test_strict_physical_failure_delivers_only_report(tmp_path):
+    originals = tmp_path / 'originals'
+    originals.mkdir()
+    (originals / '101-20260401.zip').write_bytes(archive_bytes({
+        'VALID.DBF': dbf_bytes(b'0'), 'BAD.DBF': b'Not a DBF.'}))
+    ws = AnalyticalWorkspace(tmp_path / 'work', output_root=tmp_path / 'output', mode='offline')
+    result = ws.run('dbf_csv', originals_dir=originals, dates_override=('2026-04-01',), form_codes=('101',))
+    assert result.outcome == 'failed' and result.files() == ()
+    path, = result.files(role='report')
+    report = json.loads(path.read_bytes())
+    assert report['publication_status'] == 'blocked'
+    assert report['forms']['2026-04-01'][0]['status'] == 'partial'
