@@ -88,13 +88,15 @@ def _manifest(value):
                     media_type='application/json')
 
 
-def _diagnostic(error, result=None):
+def _diagnostic(error, result=None, *, preferred=()):
     occurrence = getattr(error, 'diagnostic', None)
-    if occurrence is None and result is not None and result.diagnostics:
-        occurrence = result.diagnostics[0]
+    diagnostics = result.diagnostics if result is not None else ()
+    if diagnostics:
+        occurrence = next((item for item in diagnostics if item.code.startswith(preferred)),
+                          occurrence or diagnostics[0])
     return {'code': occurrence.code if occurrence is not None else error_code(error),
             **({'diagnostic_ref': occurrence.diagnostic_id, 'action': occurrence.location.action_id,
-                'context': dict(occurrence.context)}
+                'context': dict(occurrence.context), 'diagnostics': list(dict.fromkeys(item.code for item in diagnostics))}
                if occurrence is not None else {}),
             'message': str(error)[:2048]}
 
@@ -209,7 +211,7 @@ def _receive_all(context, forms, retained, window, unavailable=None):
                     form.receive(result)
                 except (RuntimeError, ValueError, OSError, StratboxError) as error:
                     form.material = None
-                    diagnostic = _diagnostic(error, result)
+                    diagnostic = _diagnostic(error, result, preferred=('http.', 'material.', 'storage.'))
                     form.manifest['acquisition_attempts'].append({'locator': form.asset.locator,
                         'format': form.asset.format, **diagnostic})
                     if any(item.code == 'http.not_found' for item in result.diagnostics):
@@ -224,7 +226,7 @@ def _receive_all(context, forms, retained, window, unavailable=None):
                                 form.failure(fallback_error)
                             continue
                         form.status = 'missing'
-                    form.failure(error, result=result)
+                    form.manifest['failures'].append(diagnostic)
         jobs = following
     for form in forms:
         if form.material is not None:

@@ -56,6 +56,11 @@ Physical fields for forms
 models. DBF export preserves technical fields and deletion evidence without
 asserting their economic interpretation.
 
+Escrow issues from 2026-08-01 identify released-account counts and amounts as
+monthly. Earlier issues provide cumulative values with an unspecified starting
+date. The ten-sheet workbook carries that change in its period labels and
+preserves the published average and weighted interest-rate distinctions.
+
 A bank form and a consolidated group form keep different subject namespaces.
 Select bank and group registration numbers independently in a mixed run. Equal
 numeric registration tokens remain distinct in interpretation and output.
