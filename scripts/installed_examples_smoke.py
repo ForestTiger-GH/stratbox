@@ -192,7 +192,7 @@ def qualify(runtime: Path, repository: Path) -> dict:
                         'industry_apk', 'banking_forms', 'escrow_history')],
                 'supplemental_profiles': [
                     {'role': role, 'path': 'tests/integration/notebook_tasks/' + filename,
-                        'mode': 'calls', 'timeout_seconds': 1800 if role == 'industry_apk' else 600,
+                        'mode': 'calls', 'timeout_seconds': 1800 if role in {'industry_apk', 'generated_clients'} else 600,
                         'calls': [{'function': function, **({'tmp_path': str(root / 'full-task-goals' / role / str(index))}
                             if needs_tmp else {}), **({'arguments': arguments} if arguments else {})}
                             for index, (function, needs_tmp, arguments) in enumerate(calls)]}
@@ -229,8 +229,12 @@ def qualify(runtime: Path, repository: Path) -> dict:
                             ('test_full_escrow_task_discovers_history_exports_ten_measures_and_reuses_accepted_issues', True, {}),
                             ('test_escrow_task_reports_missing_requested_issue_without_promoting_full_history', True, {}),
                             ('test_date_object_late_entrance_runs_without_discovery_or_network', True, {}))),
+                        ('generated_clients', 'test_build_analytical_notebooks.py', tuple(
+                            ('smoke_generated_notebook', True, {'task': task}) for task in (
+                                'frank_rg', 'cbr_originals', 'dbf_csv', 'kep2', 'industry_apk',
+                                'banking_forms', 'escrow_history'))),
                     )],
-                'scope': 'Seven primitive entrances plus complete reviewed application goals: version-aware Frank preview/preservation/apply, partial multi-source originals, actual-cadence DBF batches/manifests, three-block monthly KEP2 XLSX, four industry history workbooks, selected-bank form workbooks and discovered/reused ten-measure escrow export. Controlled inputs retain explicit scientific and historical limits.'},
+                'scope': 'Seven primitive entrances, complete reviewed application goals and all generated notebook clients through both installed analytical SDK entrances. Controlled inputs retain explicit scientific and historical limits.'},
         ])
 
         def execute(spec: dict, label: str) -> tuple[dict, str, str]:

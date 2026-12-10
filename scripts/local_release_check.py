@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+from hashlib import sha256
 import json
 from pathlib import Path
+from shutil import copyfileobj
 import subprocess
 import sys
 import tempfile
@@ -15,9 +17,19 @@ else:
     from qualification_inventory import source_digest
 
 ROOT = Path(__file__).resolve().parents[1]
+PACKAGE_INPUTS = ('src/stratbox', 'README.md', 'pyproject.toml', 'MANIFEST.in')
 
 
-def check(report_path: Path, *, full_pytest=True):
+def _checkout():
+    commit = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True,
+                            text=True, check=True).stdout.strip()
+    changes = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=normal',
+                              '--', *PACKAGE_INPUTS], cwd=ROOT, capture_output=True,
+                             text=True, check=True).stdout
+    return commit, not changes
+
+
+def check(report_path: Path, *, full_pytest=True, wheel_directory: Path | None = None):
     # The interpreter may also own an editable installation of the comparison
     # baseline. Select the checkout being packaged before measuring identity.
     source = ROOT / 'src'
@@ -30,8 +42,8 @@ def check(report_path: Path, *, full_pytest=True):
     report={'started_at':datetime.now(timezone.utc).isoformat(),'steps':[],'result':'incomplete'}
     report['source_build_identity'] = source_build
     report['source_before_sha256'] = source_digest(ROOT)
-    report['source_commit'] = subprocess.run(['git','rev-parse','HEAD'],cwd=ROOT,
-        capture_output=True,text=True,check=True).stdout.strip()
+    source_commit, clean_package_inputs = _checkout()
+    report['source_commit'] = source_commit
     def run(name,args,cwd=ROOT,*,capture=False):
         process=subprocess.run(args,cwd=cwd,check=False,capture_output=capture,text=capture)
         report['steps'].append({'name':name,'exit_code':process.returncode})
@@ -54,6 +66,9 @@ def check(report_path: Path, *, full_pytest=True):
             wheels=list(dist.glob('*.whl'));sources=list(dist.glob('*.tar.gz'))
             if len(wheels)!=1 or len(sources)!=1:
                 raise RuntimeError('Expected one wheel and one source archive')
+            wheel = wheels[0]
+            wheel_record = {'filename': wheel.name, 'sha256': sha256(wheel.read_bytes()).hexdigest(),
+                            'build_identity': source_build}
             for artifact in (*wheels,*sources):
                 run('archive:'+artifact.name,[sys.executable,'scripts/inspect_reference_wheel.py',str(artifact)])
             installed=directory/'installed'
@@ -100,11 +115,19 @@ with StrategyBox() as box:
                 str(ROOT/'scripts/installed_examples_smoke.py'),str(sdist_installed),str(ROOT)],
                 directory,capture=True)
             report['sdist_installed_example_catalog']=json.loads(catalog_examples)
-        report['source_after_sha256'] = source_digest(ROOT)
-        report['source_unchanged'] = (implementation_identity() == source_build
-            and report['source_before_sha256'] == report['source_after_sha256'])
-        if not report['source_unchanged']:
-            raise RuntimeError('Source build changed during release qualification')
+            report['source_after_sha256'] = source_digest(ROOT)
+            report['source_unchanged'] = (implementation_identity() == source_build
+                and report['source_before_sha256'] == report['source_after_sha256'])
+            if not report['source_unchanged']:
+                raise RuntimeError('Source build changed during release qualification')
+            # A tested dirty build has a content identity but cannot claim to be an exact Git revision.
+            if clean_package_inputs and _checkout() == (source_commit, True):
+                wheel_record['source_revision'] = source_commit
+            if wheel_directory is not None:
+                wheel_directory.mkdir(parents=True, exist_ok=True)
+                with wheel.open('rb') as packaged, (wheel_directory / wheel.name).open('xb') as destination:
+                    copyfileobj(packaged, destination)
+        report['release_wheel'] = wheel_record
         report['result']='passed'
     except Exception as error:
         report['result']='failed';report['error']=str(error)
@@ -120,8 +143,9 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report',type=Path,default=ROOT/'_mw/epochs-001-strategy-box-development/refactoring/standard-commands/release-check.json')
     parser.add_argument('--skip-pytest',action='store_true')
+    parser.add_argument('--wheel-directory', type=Path, help='Keep the verified wheel in this directory.')
     args=parser.parse_args()
-    result=check(args.report,full_pytest=not args.skip_pytest)
+    result=check(args.report, full_pytest=not args.skip_pytest, wheel_directory=args.wheel_directory)
     print('Local release:',result['result'])
     return result['result']!='passed'
 

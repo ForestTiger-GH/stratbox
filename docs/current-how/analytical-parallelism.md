@@ -18,9 +18,12 @@ completes, subject to resource capacity and the task's dependencies.
 
 ```python
 from stratbox.sdk.analytical import AnalyticalWorkspace
+from stratbox.sdk.notebook import display_analytical_progress
 
 workspace = AnalyticalWorkspace(".stratbox", output_root="exports")
-result = workspace.run("escrow_history", date_from="2025-01-01")
+handle = workspace.submit("escrow_history", date_from="2025-01-01")
+display_analytical_progress(handle)
+result = handle.result()
 print(result.manifest["parallelism"])
 ```
 
@@ -113,8 +116,8 @@ an independently expandable execution graph.
 
 ## 4. Read the manifest measurements
 
-Analytical manifests use `schema_version = 2` and include the following
-measurements, including failed task outcomes when the profile remains usable:
+Analytical manifests use `schema_version = 3` and report both task outcomes
+and measurements from the available owners.
 
 | Field | Meaning |
 | --- | --- |
@@ -131,15 +134,18 @@ measurements, including failed task outcomes when the profile remains usable:
 | `parallelism.http_measurement_scope` | `transport_lifetime` when counters are available |
 | `timing.*_seconds` | Wall-clock intervals for discovery, acquisition, extraction, calculation, rendering, delivery, reporting and state update |
 | `timing.worker_time` | Summed physical worker occupation by action phase, input preparation and acceptance preparation |
+| `physical_work.service` | Unique physical invocations across plans in this task's execution service |
+| `physical_work.actions` | Settled plan accounting by action, including joins, cache hits and timing at each action boundary |
+| `resources.storage_before` / `storage_after` | Owner database, WAL, objects, effect and projection usage at the start and end |
 | `resources.values` | Current and peak resident/working/combined bytes owned by the execution value store |
 | `resources.process_memory_before` / `process_memory_after` | Available process-lifetime RSS high-water marks and their measurement method |
 
 The profile creates a new scheduler per analytical run. A supplied HTTP
 provider may survive several runs, so its lifetime peak can include earlier
 requests. Measurement reads only a transport already selected by the runtime.
-For an offline fixture, pass the transport stub in `providers={"http": stub}`
-when constructing the analytical workspace. Missing transport instrumentation
-yields null measurements.
+For a controlled network fixture in update mode, pass the transport stub in
+`providers={"http": stub}`. Offline and rebuild modes block HTTP requests.
+Missing transport instrumentation yields null measurements.
 Malformed or failing optional provider instrumentation leaves the analytical
 outcome report available.
 
@@ -154,6 +160,15 @@ Owned-value peaks cover the execution value store. Process RSS has a wider
 scope, including interpreter and parser allocations, and can predate the run.
 An unavailable platform counter is null. No process-lifetime value is labeled
 as a peak isolated to this run.
+
+`AnalyticalTaskHandle.progress()` projects the same grouped coverage as the
+manifest. While the task can create plans, it reports known and settled logical
+commands with an open total. The physical counter counts the invocations of
+shared work once. Cache hits, joined consumers, active handler calls and active
+workers use their own counters. The terminal snapshot remains available after
+the profile closes. A timed-out wait leaves the handle usable. `cancel()`
+stops new admissions and forwards cancellation to active work, preserving
+deliveries already confirmed.
 
 ## 5. Keep byte budgets independent of concurrency
 
@@ -200,3 +215,16 @@ integration tests. Their controlled cases establish actual concurrency,
 continuous refill, ownership, failure cleanup, preserved coverage and the
 58-issue payload boundary. Publisher-wide elapsed-time improvements depend on
 the selected history, actual source availability and the execution host.
+
+
+Run a controlled route comparison from a declared corpus:
+
+```sh
+python scripts/benchmark_analytical_routes.py case.json --output route-benchmark.json
+```
+
+The benchmark runs cold and repeated samples in fresh interpreters and records
+the input digests, task manifests and semantic product comparisons. A case can
+also declare a changed publication, a changed option and a retained offline
+variant. A single sample records the measured scale. Multiple independent
+samples support the displayed median and range.
