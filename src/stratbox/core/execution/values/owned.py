@@ -29,11 +29,14 @@ from stratbox.shared.data.products import EncodedProduct
 
 
 
-def input_values(values, *, max_nodes=100000):
+MAX_INPUT_VALUE_NODES = 100000
+
+
+def input_values(values, *, max_nodes=MAX_INPUT_VALUE_NODES, scanned=0):
     """Visit only graph containers, keeping scientific payloads as one value."""
     from stratbox.shared.errors.context import safe_reference
     seen, pending = set(), [(value, f'input.{index}') for index, value in enumerate(values)]
-    visited = 0
+    visited = scanned
     while pending:
         value, path = pending.pop()
         if id(value) in seen:

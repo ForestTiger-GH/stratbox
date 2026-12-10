@@ -13,7 +13,11 @@ from stratbox.core.runtime.profiles import OperatingProfile
 from stratbox.core.runtime.source_projection import bind_source_state
 from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.source_state import MemorySourceState
+from stratbox.sdk import StrategyBox
+from stratbox.shared.data.lifecycle import KnowledgeCut
 from stratbox.shared.errors.failures import ExecutionFailure
+from tests.integration.standard_routes.test_lifecycle_science import TARGET, scientific_domain, source
+from tests.integration.standard_routes.test_required_qualification_reliance import strict_action
 
 
 @pytest.mark.parametrize(('role', 'missing_method'), (
@@ -25,6 +29,7 @@ from stratbox.shared.errors.failures import ExecutionFailure
     ('evidence', 'supersession_candidate'),
     ('evidence', 'accepted_fact'),
     ('evidence', 'observation_proof'),
+    ('evidence', 'verify_qualification_reliance'),
     ('acceptance', 'retain_prepared'),
     ('capacity', 'reconcile_projection_capacity'),
     ('lifecycle', 'observe_change'),
@@ -49,6 +54,34 @@ def test_invalid_port_is_rejected_before_an_injected_store_is_mutated(role, miss
         store.bind_source_state.assert_not_called()
         checkpoint = owner.journal.checkpoint()
         assert checkpoint.tail == 0 and not checkpoint.consumers
+
+
+@pytest.mark.parametrize('bad_cut', (None, 'not-a-cut', KnowledgeCut('foreign', 1, 0)))
+def test_invalid_reliance_cut_is_refused_before_cache_acquisition(monkeypatch, bad_cut):
+    with StateEvidenceStore.memory() as owner, StrategyBox(store=owner) as box:
+        strict = strict_action(cached=True)
+        snapshot = box.overlay(strict, domains=(scientific_domain(positive_validator=True),))
+        original = box.invoke('command.observations.validate', target=TARGET,
+            inputs={'dataset': source()}, snapshot=snapshot)
+        assert original.outcome == 'succeeded', original.diagnostic_codes
+        inputs = {'dataset': original.accepted_use('dataset')}
+        first = box.invoke(strict.id, inputs=inputs, snapshot=snapshot)
+        assert first.outcome == 'succeeded', first.diagnostic_codes
+
+        verify = Mock(return_value=bad_cut)
+        work = box.session._coordinator.work
+        acquire = Mock(wraps=work.acquire_cached)
+        monkeypatch.setattr(owner.evidence, 'verify_qualification_reliance', verify)
+        monkeypatch.setattr(work, 'acquire_cached', acquire)
+        result = box.invoke(strict.id, inputs=inputs, snapshot=snapshot)
+
+        assert result.outcome == 'failed', result.diagnostic_codes
+        assert 'evidence.provider_unsupported' in result.diagnostic_codes
+        assert not any(result.accepted_uses.values())
+        verify.assert_called_once()
+        acquire.assert_not_called()
+        assert not any(fact.kind in {'work.started', 'work.joined', 'work.reused'}
+            for fact in owner.journal.read(run_id=result.run_id))
 
 
 @pytest.mark.parametrize('injected', (False, True))

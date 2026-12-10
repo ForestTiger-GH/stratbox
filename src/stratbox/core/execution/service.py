@@ -91,6 +91,7 @@ class ExecutionService:
         from stratbox.core.execution.work.owner import WorkOwner
         from stratbox.core.effects.execution import EffectOwner
         from stratbox.core.execution.admission.owner import Admission
+        from stratbox.core.execution.admission.reliance import InputRelianceAdmission
         from stratbox.core.execution.acceptance.engine import Acceptance
         from stratbox.core.execution.acceptance.scopes import ScopeAcceptance
         from stratbox.core.execution.graph.engine import GraphEngine
@@ -183,7 +184,9 @@ class ExecutionService:
                     lifecycle=selected_adapter('lifecycle'),
                     effect_lookup=effects.lookup))
                 rollback.callback(activation.unregister, 'products')
+            input_reliance_admission = InputRelianceAdmission(values=values, evidence=evidence)
             coordinator = Coordinator(settings=settings, journal=journal, evidence=evidence, values=values,
+                input_reliance_admission=input_reliance_admission,
                 staging=staging, scheduler=scheduler, build_identity=build, error_catalog=errors,
                 catalog_identity=catalog_identity, cleanup=cleanup if cleanup is not None else activation.close,
                 clock_ns=monotonic_ns if _clock_ns is None else _clock_ns)
@@ -203,7 +206,7 @@ class ExecutionService:
                 pinned=coordinator._pinned_accepted, authority=evidence.authority,
                 prepare_value=acceptance.prepare_value, retain_prepared=acceptance.retain_prepared,
                 release_prepared=acceptance.release_prepared,
-                qualification_reliance=evidence.verify_qualification_reliance,
+                input_reliance_admission=input_reliance_admission,
                 stream_id=journal.stream_id)
             coordinator.scopes = ScopeAcceptance(values=values, records=coordinator.acceptance.records,
                 commit_group=coordinator._commit_acceptance, diagnostic=coordinator._scope_diagnostic)
@@ -217,6 +220,7 @@ class ExecutionService:
             coordinator.runner = Runner(backend=LocalPythonBackend(), values=values, settings=settings,
                 worker_local=coordinator._worker_local, context=coordinator._context,
                 diagnostic=coordinator._diagnostic, evidence=evidence, pin=acceptance.pin, condition=condition,
+                input_reliance_admission=input_reliance_admission,
                 measure_invocation=coordinator.work.measure_invocation, clock_ns=coordinator.clock_ns)
             dispatcher = None
             if observer is not None:

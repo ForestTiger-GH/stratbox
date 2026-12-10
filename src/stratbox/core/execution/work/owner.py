@@ -183,6 +183,15 @@ class WorkOwner:
     def accounting_snapshot(self, *, state='open'):
         return self._accounting.snapshot(state=state)
 
+    def has_candidate(self, key, *, completed_eligible):
+        if key is None or self._python_activation is None:
+            return False
+        generation = self._generations.get(self._inflight.get(key))
+        cached = completed_eligible and key in self._completed
+        active = (generation is not None and generation.state == 'running'
+                  and generation.future is not None and not generation.future.done())
+        return (cached or active) and python_activation() == self._python_activation
+
     def join_target(self, key):
         if key is None or not self._activation_matches():
             return None

@@ -44,3 +44,28 @@ def test_shared_scientific_input_check_partitions_qualified_and_replayed_equal_b
                 assert checked.output('qualified') is expected
         assert CALLS == [True, False]
         assert not box.evidence.qualifications(replayed_ref).claims
+
+
+def test_shared_science_preserves_exact_and_detached_equal_nested_bindings():
+    CALLS.clear()
+    probe = CommandDefinition('command.fixture.scientific-collection-probe',
+        inputs={'datasets': PortContract('datasets', tuple, element_types=(SourceDataset,))},
+        outputs={'qualified': PortContract('qualified', bool)},
+        method=MethodRef(__name__ + ':scientific_input_probe', work_dependencies=()),
+        reuse=ReuseContract.deterministic_work(completed=True))
+    with StrategyBox() as box:
+        snapshot = box.overlay(probe, domains=(scientific_domain(positive_validator=True),))
+        with box.invoke('command.observations.validate', target=TARGET,
+                inputs={'dataset': source()}, snapshot=snapshot) as validated:
+            assert validated.outcome == 'succeeded', validated.diagnostics
+            accepted = box.evidence.bind(validated.accepted_use('dataset'))
+            detached = validated.output('dataset')
+        bound = (accepted, accepted)
+        mixed = (accepted, detached)
+        for datasets, expected, cache_hits in ((bound, True, 0), (mixed, False, 0),
+                                                (bound, True, 1), (mixed, False, 1)):
+            with box.invoke(probe.id, inputs={'datasets': datasets}, snapshot=snapshot) as checked:
+                assert checked.outcome == 'succeeded', checked.diagnostics
+                assert checked.output('qualified') is expected
+                assert checked.work_accounting.total.counts.cache_hits == cache_hits
+        assert CALLS == [True, False]

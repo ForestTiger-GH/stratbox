@@ -316,7 +316,7 @@ def test_component_links_follow_parent_eviction_and_pinned_capacity(values):
     acceptance = Acceptance(values=values, condition=None, worker_local=None,
         settings=SimpleNamespace(max_accepted_values=10), commit_group=None, pinned=lambda: pinned,
         authority=None, prepare_value=None, retain_prepared=None, release_prepared=None,
-        qualification_reliance=None)
+        input_reliance_admission=None)
     acceptance.records = AcceptedIndex(max_components=2)
     acceptance.records[old['id']] = old
     with pytest.raises(ExecutionFailure, match='value.acceptance_metadata_capacity_exhausted'):

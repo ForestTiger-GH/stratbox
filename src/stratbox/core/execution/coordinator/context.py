@@ -7,6 +7,7 @@ from stratbox.shared.data.codecs.immutable import immutable
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.context import CommandContext, CommandPorts, ProducerMeter, ProviderSelection
 from stratbox.core.execution.admission.binding import AdmissionContext
+from stratbox.core.execution.admission.reliance import scientific_input_obligations
 from stratbox.core.execution.work.reuse import qualification_neutral
 from stratbox.core.effects.contracts import EffectScope
 from stratbox.shared.data.state_evidence import AuthorityQuery
@@ -84,7 +85,6 @@ def make_context(coordinator, run, task, inputs):
     def scientific_inputs_qualified(*, permitted_assumptions=()):
         if neutral:
             return False
-        from stratbox.core.execution.acceptance.reliance import scientific_input_obligations
         with condition:
             # Isolated handler views are not registered value-store objects.
             # Use the exact owned inputs whose occurrences the snapshot binds.

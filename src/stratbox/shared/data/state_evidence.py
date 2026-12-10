@@ -11,6 +11,8 @@ import re
 from stratbox.shared.data.source_context import SourceCoordinate
 from stratbox.shared.errors import StratboxValueError
 
+MAX_RELIANCE_OBLIGATIONS = 1_000
+
 
 def _text(value, maximum=512):
     return isinstance(value, str) and 0 < len(value) <= maximum

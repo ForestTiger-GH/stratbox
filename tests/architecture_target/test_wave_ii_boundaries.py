@@ -316,6 +316,18 @@ def preflight(box):
     assert not any(row.get('module') == 'stratbox.core.runtime.activation' for row in report['violations'])
 
 
+def test_input_reliance_admission_owns_the_logical_check():
+    execution = 'stratbox.core.execution.'
+    admission = execution + 'admission.reliance'
+    for owner in ('runner.invocation', 'acceptance.engine', 'coordinator.engine'):
+        assert boundary_reason(admission, execution + owner)
+        assert boundary_reason(execution + owner, admission) is None
+    for owner in ('work.owner', 'runner.backend', 'runner.backends.local'):
+        assert boundary_reason(execution + owner, admission)
+    assert boundary_reason(admission, 'stratbox.core.storage.evidence.sqlite')
+    assert boundary_reason(admission, 'stratbox.shared.data.lifecycle') is None
+
+
 def test_evidence_sqlite_is_private_and_storage_has_no_observability_imports(tmp_path):
     report = fixture(tmp_path, {
         'core/storage/evidence/sqlite.py': 'class SQLiteStateEvidence: pass\n',

@@ -16,6 +16,7 @@ the following owners.
 | --- | --- |
 | Runtime activation | Configured role selection, adapter creation, stable references, file operation offers and owned resource cleanup. |
 | Admission | Plan and effect constraints, verification of selected role references and required file operations, and binding history. |
+| Input reliance admission | Exact input occurrences and the canonical qualifications required for a logical command to use them. |
 | Coordinator | Decision order, shared condition, admission barrier, settlement and drain. |
 | Execution State | Validated run and task transitions, current task operations, registered tasks and scopes, cancellation and coherent status snapshots. |
 | Scheduling | The shared worker pool, worker/resource claims, capacity and fair waiting tickets. |
@@ -112,6 +113,33 @@ storage; it is distinct from serialized input/output budgets and a process-wide
 operating-system memory limit. Unsupported hidden mutable payloads are rejected
 rather than treated as small immutable handles.
 
+### Canonical input reliance at command admission
+
+After restoring and sealing a command's inputs, the coordinator uses one
+immutable `AcceptedSnapshot` to bind each applicable requirement to the actual
+accepted occurrence at its port. The package includes positive qualifications
+declared by the ports and positive qualifications selected for the actual
+operands of scientific commands. It checks each distinct combination of exact
+occurrence, requirement and permitted assumptions once. The snapshot still
+preserves each port's origin for provenance.
+
+When there is a candidate route, a single canonical read checks the package
+at one cut and evaluation time. This read releases the coordinator condition so
+callers can still cancel and inspect progress. The coordinator confirms the
+task can proceed before acquiring a cached completion, joining an active
+generation or reserving a new start. Each logical consumer owns its package
+and its `basis_cut`, including when the package is empty. A refusal at this
+boundary records a diagnostic at `admission.input_reliance` before any of the
+three route actions. [Input reliance admission](../../src/stratbox/core/execution/admission/reliance.py)
+
+Runner rechecks the producer's positive reliance immediately before invoking
+the backend. Acceptance checks the logical consumer's package together with
+any additional obligations of the selected output claims. The canonical owner
+checks a new publication under its publication lock, including the obligations
+carried by a successful session-only member. These checks use fresh cuts and
+preserve the consumer's original `basis_cut`. Exact replay of a confirmed
+publication returns the original confirmation. [Acceptance](../../src/stratbox/core/execution/acceptance/engine.py)
+
 ## Output use and member completion
 
 A readable value has a producing outcome, a logical disposition and a purpose.
@@ -152,9 +180,9 @@ cached decode. An unavailable sealed physical identity declines sharing.
 Semantic work identity includes the selected input qualification: exact source
 and certificate identities, trust restrictions, producer/processing basis,
 component selections and ambiguous evidence. One immutable input snapshot serves
-the reuse decision, physical invocation and logical acceptance, and its lifetime
-ends with the task. Equal qualifications can share work without conflating their
-separate accepted occurrences.
+input reliance admission, the reuse decision, physical invocation and logical
+acceptance, and its lifetime ends with the task. Equal qualifications can share
+work while retaining separate accepted occurrences and reliance decisions.
 For shareable semantic invocations, `accepted_input()` exposes only the bounded
 qualification fields represented by that key. Occurrence IDs, raw journal facts
 and containing-component indexes remain internal. Effectful/nonshared invocations
@@ -203,9 +231,10 @@ record, so an unqualified occurrence cannot inherit the authority of an equal
 qualified value. Detached ambiguous values require their own evidence.
 Bare scalar literals never acquire provenance from an equal earlier output.
 Their content can remain a reusable control input after a previous result is
-closed. An explicit `ValueRef` still selects the intended accepted scalar use;
-detached typed scientific values and container members keep their qualified
-content lookup.
+closed. An explicit `ValueRef` selects the intended accepted scalar use.
+Detached typed values and container members can use unique content matches
+for source and certificate evidence. A positive qualification requirement
+needs an exact binding to the accepted occurrence.
 
 Once the physical result is available, the task enters `awaiting_acceptance`
 until a worker can validate and prepare its private candidate in `accepting`.

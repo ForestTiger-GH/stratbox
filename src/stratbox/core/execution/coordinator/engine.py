@@ -37,11 +37,13 @@ from stratbox.core.execution.coordinator.synchronization import synchronized, ou
 
 class Coordinator:
     def __init__(self, *, settings, journal, evidence, values, staging, scheduler,
-                 build_identity, error_catalog, catalog_identity, cleanup, clock_ns=monotonic_ns):
+                 input_reliance_admission, build_identity, error_catalog, catalog_identity, cleanup,
+                 clock_ns=monotonic_ns):
         self.settings = settings
         self.journal, self.evidence = journal, evidence
         self.error_catalog, self.catalog_identity = error_catalog, catalog_identity
         self.build_identity = build_identity
+        self.input_reliance_admission = input_reliance_admission
         self.clock_ns = clock_ns
         self._condition = Condition(RLock())
         self._state, self._failure = 'running', None
@@ -606,6 +608,7 @@ class Coordinator:
                 for prefix in ('input:', 'acceptance:', 'plan-input:'):
                     self._release(prefix + owner)
                 runtime.owned_inputs = runtime.accepted_snapshot = runtime.bound_parameters = None
+                runtime.input_reliance = None
                 runtime.physical_completion = None
                 runtime.authority_queries.clear()
                 runtime.input_keys.clear()
@@ -1018,7 +1021,7 @@ class Coordinator:
                 run.finish_task(task_id, outcome, reason='graph', token=token, findings=(finding,))
 
 
-    def _pin_inputs(self, run, task, inputs, accepted_snapshot):
+    def _pin_inputs(self, run, task, inputs, accepted_snapshot, input_reliance, basis_cut):
         owner = run.run_id + ':' + task.spec.task_id
         runtime = task.runtime
         self._pin((inputs, runtime.bound_parameters), 'input:' + owner)
@@ -1026,9 +1029,12 @@ class Coordinator:
         runtime.owned_inputs = inputs
         runtime.accepted_snapshot = accepted_snapshot
         runtime.input_keys = self.acceptance.input_keys(run, task, inputs)
+        runtime.input_reliance = input_reliance
+        runtime.basis_cut = basis_cut
 
 
-    def _start_work(self, run, task, inputs, accepted_snapshot, key, claims, binding: MethodBinding | None):
+    def _start_work(self, run, task, inputs, accepted_snapshot, input_reliance, basis_cut,
+                    key, claims, binding: MethodBinding | None):
         task_id = task.spec.task_id
         command = task.spec.command
         admission = run.begin_timing('admission', 'command', self.clock_ns(), descriptor=task.descriptor)
@@ -1044,7 +1050,7 @@ class Coordinator:
                     self._values.size(inputs) + self._values.size(command.settings)
                     + self._values.size(task.runtime.bound_parameters)
                     + self._values.size(command.target if command.target is not None else run.plan.target))
-                self._pin_inputs(run, task, inputs, accepted_snapshot)
+                self._pin_inputs(run, task, inputs, accepted_snapshot, input_reliance, basis_cut)
             except (ValueError, ExecutionFailure) as error:
                 self.work.abort_start(physical_id)
                 run.abandon_work_start(task_id, token)
@@ -1101,6 +1107,22 @@ class Coordinator:
         if admitted is None:
             return False
         return self._start_work(run, task, *admitted)
+
+
+    def _available_work_claims(self, task):
+        claims = self.scheduler.claims(task.spec)
+        waiter = self.scheduler.reservation_waiter(self._runs)
+        reserved = self.scheduler.claims(waiter.spec) if waiter is not None and waiter is not task else {}
+        if any(self.scheduler.used.get(resource, 0) + amount + reserved.get(resource, 0)
+                > self.scheduler.capacity(resource) for resource, amount in claims.items() if amount):
+            return None
+        return claims
+
+
+    def _wait_for_work_claims(self, run, task):
+        run.wait_for(task, 'claims', self.clock_ns())
+        if task.wait_ticket is None:
+            run.set_wait_ticket(task.spec.task_id, self.scheduler.issue_ticket())
 
 
     def _admit_command(self, run, task):
@@ -1162,18 +1184,11 @@ class Coordinator:
         accepted_snapshot = self.acceptance.snapshot_for(run, task, inputs)
         try:
             self.admission.reserve_completion(run, task, accepted_snapshot, inputs=inputs)
-            if not self._pending(run, task):
-                return
-            with outside(self._condition):
-                basis_cut = self.evidence.knowledge_cut()
         except Exception as error:
             self._terminal_error(run, task, error, stage='admission.completion')
             return
         if not self._pending(run, task):
             return
-        # Each logical consumer owns a temporal capture, including cache
-        # hits and joins that do not construct a fresh physical context.
-        runtime.basis_cut = basis_cut
         key, binding = None, None
         if self.work.allows_reuse(spec.command):
             with outside(self._condition):
@@ -1191,12 +1206,34 @@ class Coordinator:
                     method_basis=binding.reuse_basis, http_provider=http_provider)
                 if key is not None:
                     runtime.bound_parameters = parameters
+
+        completed_eligible = spec.command.reuse.completed_eligible
+        if (not self.work.has_candidate(key, completed_eligible=completed_eligible)
+                and self._available_work_claims(task) is None):
+            self._wait_for_work_claims(run, task)
+            return
+
+        try:
+            input_reliance = self.input_reliance_admission.prepare(spec.command, inputs, accepted_snapshot)
+            with outside(self._condition):
+                basis_cut = self.input_reliance_admission.admit(input_reliance)
+        except Exception as error:
+            if self._pending(run, task):
+                self._terminal_error(run, task, error, stage='admission.input_reliance')
+            self._settled_task(run, task)
+            return
+        if not self._pending(run, task):
+            self._settled_task(run, task)
+            return
+
+        # A candidate can change while the canonical reader holds the store.
+        # Acquire resources for this consumer only after the actual route is selected.
         consumer = (run.run_id, spec.task_id)
-        if key is not None and spec.command.reuse.completed_eligible:
+        if key is not None and completed_eligible:
             completion = self.work.acquire_cached(key, consumer)
             if completion is not None:
                 try:
-                    self._pin_inputs(run, task, inputs, accepted_snapshot)
+                    self._pin_inputs(run, task, inputs, accepted_snapshot, input_reliance, basis_cut)
                     future = Future()
                     future.set_result(completion)
                     run.reuse_work(spec.task_id, None, key, future, completion.outcome, completion)
@@ -1208,25 +1245,22 @@ class Coordinator:
         target = self.work.join_target(key)
         if target is not None:
             generation_id, future = target
-            self._pin_inputs(run, task, inputs, accepted_snapshot)
+            self._pin_inputs(run, task, inputs, accepted_snapshot, input_reliance, basis_cut)
             if run.join_work(spec.task_id, generation_id, generation_id, key, future):
                 self.work.attach(generation_id, future, consumer, run)
                 run.record_count('joined_consumers', descriptor=task.descriptor)
                 run.wait_for(task, 'shared_completion', self.clock_ns())
                 self._fact(run, 'work.joined', task)
-            # A raced completion leaves the input pins available for the retry.
+            else:
+                # Keep the input pins, but capture a fresh admission on retry.
+                runtime.input_reliance = runtime.basis_cut = runtime.accepted_snapshot = None
             return
 
-        claims = self.scheduler.claims(spec)
-        waiter = self.scheduler.reservation_waiter(self._runs)
-        reserved = self.scheduler.claims(waiter.spec) if waiter is not None and waiter is not task else {}
-        if any(self.scheduler.used.get(resource, 0) + amount + reserved.get(resource, 0)
-                > self.scheduler.capacity(resource) for resource, amount in claims.items() if amount):
-            run.wait_for(task, 'claims', self.clock_ns())
-            if task.wait_ticket is None:
-                run.set_wait_ticket(spec.task_id, self.scheduler.issue_ticket())
+        claims = self._available_work_claims(task)
+        if claims is None:
+            self._wait_for_work_claims(run, task)
             return
-        return inputs, accepted_snapshot, key, claims, binding
+        return inputs, accepted_snapshot, input_reliance, basis_cut, key, claims, binding
 
 
     def _coordinate(self):

@@ -71,6 +71,7 @@ RUNTIME = 'stratbox.core.runtime'
 RUNTIME_DISCOVERY = RUNTIME + '.discovery'
 RUNTIME_ACTIVATION = RUNTIME + '.activation'
 ADMISSION = 'stratbox.core.execution.admission'
+INPUT_RELIANCE_ADMISSION = ADMISSION + '.reliance'
 ADMISSION_PROVIDER_CONSTRUCTORS = ('stratbox.core.storage.filestore',
     'stratbox.core.network.transport', RUNTIME + '.secrets')
 BROAD_CONTEXT = frozenset({'service', 'run', 'task', '_runtime', 'runtime', 'backend',
@@ -284,6 +285,12 @@ def boundary_reason(module, target):
             _matches(target, ADMISSION_PROVIDER_CONSTRUCTORS) or
             (_matches(target, (RUNTIME,)) and not _matches(target, (RUNTIME + '.capabilities',)))):
         return 'admission imports a provider implementation'
+    if _matches(module, (INPUT_RELIANCE_ADMISSION,)) and _matches(
+            target, (*WORK_ORCHESTRATORS, EXECUTION_RUNNER, STATE_EVIDENCE_SQLITE)):
+        return 'input reliance admission imports execution orchestration or SQLite'
+    if (_matches(module, (PHYSICAL_WORK, EXECUTION_BACKEND, EXECUTION_BACKENDS))
+            and _matches(target, (INPUT_RELIANCE_ADMISSION,))):
+        return 'physical work or backend imports input reliance admission'
     if module == 'stratbox.sdk.readiness' and _matches(target, (RUNTIME_ACTIVATION,)):
         return 'preflight imports active runtime'
     if _matches(module, (STATE_EVIDENCE,)) and _matches(target, ('stratbox.core.observability',)):

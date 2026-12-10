@@ -250,6 +250,31 @@ they do not enlarge the underlying relation search.
 This relation governs accepted scientific results. Product editions, publication
 withdrawal, destination replacement and delivery remain separate lifecycles.
 
+### 4.2. Positive reliance on accepted inputs
+
+A command satisfies a positive input qualification through an explicit
+canonical reference or graph binding to the exact accepted occurrence, with
+the required rule, scope, outcome and permitted assumptions. A detached value
+remains available for ordinary inspection under the input contract. Scientific
+commands also check the positive qualifications they rely on for actual data
+operands. A scientific method may return a preliminary result when the input
+contracts allow it and the available evidence is insufficient to support a
+positive output claim.
+
+The canonical reader evaluates a package of obligations on one knowledge cut
+with one evaluation time and a shared reading budget. A relevant revocation,
+dispute or incomplete proof prevents positive use when that package is checked.
+A scope outside the change still has its own assessment. Historical inspection
+can still read the stored body and its claims. A later source issue or method
+revision can affect freshness independently of reliance on the pinned version.
+[Canonical package verification](../../src/stratbox/core/storage/evidence/reliance.py)
+
+Each consuming command captures the cut as it selects its execution route.
+The method and logical acceptance have their own recheck boundaries, and a
+new canonical publication rechecks the obligations of all its members under
+the publication lock. An exact replay preserves its confirmed publication.
+[Command admission](core-execution-and-admission.md#canonical-input-reliance-at-command-admission)
+
 ## 5. Selective work
 
 `ProcessingGoal` states explicit scoped requirements. Each requirement can

@@ -152,10 +152,17 @@ def _provenance_projection(record, identity):
         'trusted_validation_certificates': (), 'certificate_dependencies': (), 'components': {}})
 
 
-def _select_records(index, values, run, reference, value, *, projection_root=_UNSET, restored=None):
+def _select_records(index, values, run, reference, value, *, projection_root=_UNSET, restored=None,
+                    qualification_bindings=None, path=()):
     """Return committed uses and rejected ambiguous candidates separately."""
     from stratbox.shared.data.state_evidence import AcceptedUseRef
     from stratbox.actions.plan.models import CanonicalValueRef
+
+    def selected(records=(), rejected=(), *, exact=False):
+        if qualification_bindings is not None and exact and records:
+            qualification_bindings[path] = records
+        return records, rejected
+
     forced = isinstance(reference, CanonicalValueRef)
     if forced:
         reference = reference.reference
@@ -163,13 +170,13 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
         # A literal reference in a control port remains a literal. Hydrated
         # body bindings select their exact historical occurrence first.
         if isinstance(value, AcceptedUseRef) and not forced:
-            return (), ()
+            return selected()
         record = (restored or {}).get(reference)
         if (record is None or record.get('accepted_use_ref') != reference
                 or record['id'] != reference.accepted_value_id
                 or values.identity(value) != reference.value_identity):
             raise ExecutionFailure('evidence.accepted_use_invalid')
-        return _project_records((record,), values, value), ()
+        return selected(_project_records((record,), values, value), exact=True)
     if isinstance(reference, ValueRef):
         seen = set()
         while isinstance(reference, ValueRef):
@@ -181,16 +188,16 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
             seen.add(key)
             producer = run.tasks.get(reference.task_id)
             if producer is None:
-                return (), ()
+                return selected()
             use = producer.output_uses.get(reference.port)
             if use is None or use.disposition != 'accepted' or not is_usable_completion(use.outcome):
-                return (), ()
+                return selected()
             record = producer.output_records.get(reference.port)
             if record is not None:
                 # A prepared record is private until the mandatory append succeeds.
                 committed = index.get(record['id'])
                 if committed is None:
-                    return (), ()
+                    return selected()
                 projected = _project_records((committed,), values, value)
                 root = projection_root if projection_root is not _UNSET else getattr(
                     producer, 'outputs', {}).get(reference.port, _UNSET)
@@ -200,7 +207,7 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
                     projected = (_provenance_projection(committed, identity),)
                 if reference.path:
                     projected = tuple(MappingProxyType({**item, 'input_path': reference.path}) for item in projected)
-                return projected, ()
+                return selected(projected, exact=True)
             bindings = (getattr(producer, 'expansion', None) or {}).get('output_bindings', {})
             if reference.port in bindings:
                 root = projection_root if projection_root is not _UNSET else getattr(
@@ -208,28 +215,31 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
                 try:
                     reference, projection_root = _binding_projection(bindings[reference.port], root, reference.path)
                 except (KeyError, ExecutionFailure):
-                    return (), ()
+                    return selected()
                 continue
             origins = _unique(record for origin in (use.origins or (use.origin,))
                 if is_usable_completion(origin[4]) and origin[5] == 'accepted'
                 for record in index.for_origin(origin[:4]))
-            return _project_records(origins, values, value), ()
-        return _select_records(index, values, run, reference, value, projection_root=projection_root, restored=restored)
+            return selected(_project_records(origins, values, value), exact=True)
+        return _select_records(index, values, run, reference, value, projection_root=projection_root,
+            restored=restored, qualification_bindings=qualification_bindings, path=path)
     if isinstance(reference, Mapping) and isinstance(value, Mapping):
-        selected = tuple(_select_records(index, values, run, part, value[name], restored=restored)
+        children = tuple(_select_records(index, values, run, part, value[name], restored=restored,
+            qualification_bindings=qualification_bindings, path=(*path, name))
             for name, part in reference.items() if name in value)
-        return tuple(_unique(record for pair in selected for record in pair[side]) for side in (0, 1))
-    if isinstance(reference, (tuple, list)) and isinstance(value, (tuple, list)):
-        selected = tuple(_select_records(index, values, run, part, item, restored=restored)
-            for part, item in zip(reference, value))
-        return tuple(_unique(record for pair in selected for record in pair[side]) for side in (0, 1))
-    if _control_literal(value):
-        return (), ()
-    identity = values.identity(value)
-    matches = _unique((*index.for_value(identity), *index.for_component(identity)))
-    # A detached value without its input reference cannot choose between
-    # several equal payloads with different logical producing occurrences.
-    return (matches, ()) if len(matches) == 1 else ((), matches)
+    elif isinstance(reference, (tuple, list)) and isinstance(value, (tuple, list)):
+        children = tuple(_select_records(index, values, run, part, item, restored=restored,
+            qualification_bindings=qualification_bindings, path=(*path, offset))
+            for offset, (part, item) in enumerate(zip(reference, value)))
+    else:
+        if _control_literal(value):
+            return selected()
+        identity = values.identity(value)
+        matches = _unique((*index.for_value(identity), *index.for_component(identity)))
+        # Source and certificate evidence can resolve a unique content view.
+        # A detached literal does not bind an occurrence for claim reliance.
+        return selected(matches) if len(matches) == 1 else selected(rejected=matches)
+    return tuple(_unique(record for pair in children for record in pair[side]) for side in (0, 1))
 
 
 def reference_records(index, values, run, reference, value):
@@ -282,6 +292,7 @@ class AcceptedSnapshot:
     ambiguous_values: frozenset[str] = frozenset()
     ambiguous_source_uses: frozenset[str] = frozenset()
     ambiguous_certificates: frozenset[str] = frozenset()
+    qualification_bindings: Mapping = field(default_factory=dict, repr=False)
     _evidence: EvidenceScope | None = field(default=None, init=False, repr=False, compare=False)
 
     @property
@@ -294,8 +305,10 @@ class AcceptedSnapshot:
             object.__setattr__(self, '_evidence', EvidenceScope(self.records))
         return self._evidence
 
-    def single(self, name, identity=None):
-        records = tuple(record for record in self.inputs.get(name, ())
+    def single(self, name, identity=None, *, exact_qualification=False):
+        candidates = (self.qualification_bindings.get(name, {}).get((), ())
+            if exact_qualification else self.inputs.get(name, ()))
+        records = tuple(record for record in candidates
             if identity is None or record['value_identity'] == identity)
         return records[0] if len(records) == 1 else None
 
@@ -323,13 +336,23 @@ class AcceptedSnapshot:
                 tuple(record.get('validation_certificates', ())),
                 tuple(record.get('certificate_dependencies', ())),
                 tuple(fingerprint(claim) for claim in record.get('qualification_claims', ())))
+
+        def claim_basis(record):
+            return (record.get('component_identity', record['value_identity']), tuple(sorted(
+                fingerprint((claim.kind, claim.scope, claim.rule, claim.outcome, claim.assumptions))
+                for claim in record.get('qualification_claims', ()))))
+
+        qualification_basis = tuple(sorted((name, fingerprint(path), tuple(sorted(map(claim_basis, records))))
+            for name, bindings in self.qualification_bindings.items() for path, records in bindings.items()
+            if any(record.get('qualification_claims') for record in records)))
         return (
             tuple((name, tuple(sorted(record_basis(record) for record in records)))
                 for name, records in sorted(self.inputs.items())),
             tuple(sorted({record_basis(record) for record in self.evidence.records})),
             tuple((name, tuple(sorted(identities))) for name, identities in sorted(self.value_ids.items())),
             tuple(sorted(self.explicit)), tuple(sorted(self.ambiguous_values)),
-            tuple(sorted(self.ambiguous_source_uses)), tuple(sorted(self.ambiguous_certificates)))
+            tuple(sorted(self.ambiguous_source_uses)), tuple(sorted(self.ambiguous_certificates)),
+            qualification_basis)
 
     def verify(self, value, *, field=None, authorities=None, persistent=None, accepted_use_ref=None,
                value_identity=None):
@@ -377,11 +400,13 @@ def snapshot_inputs(index, values, run, task, inputs=None):
     from stratbox.core.execution.values.owned import input_values
     inputs = task.owned_inputs if inputs is None else inputs
     references = task.spec.inputs
-    selected, identities, explicit, rejected = {}, {}, set(), []
+    selected, identities, qualification_bindings, explicit, rejected = {}, {}, {}, set(), []
     for name, value in (inputs or {}).items():
         reference = references.get(name, value)
+        bindings = {}
         selected[name], ambiguous = _select_records(index, values, run, reference, value,
-            restored=getattr(task, 'restored_input_records', {}))
+            restored=getattr(task, 'restored_input_records', {}), qualification_bindings=bindings)
+        qualification_bindings[name] = MappingProxyType(bindings)
         rejected.extend(ambiguous)
         embedded = _retained_evidence(value)
         embedded_ids = tuple(fingerprint(item) for item in embedded)
@@ -394,4 +419,5 @@ def snapshot_inputs(index, values, run, task, inputs=None):
     return AcceptedSnapshot(MappingProxyType(selected), MappingProxyType(identities), frozenset(explicit),
         frozenset(record.get('component_identity', record['value_identity']) for record in rejected),
         frozenset(identity for record in rejected for identity in record.get('source_use_ids', ())),
-        frozenset(identity for record in rejected for identity in record.get('certificate_ids', ())))
+        frozenset(identity for record in rejected for identity in record.get('certificate_ids', ())),
+        MappingProxyType(qualification_bindings))

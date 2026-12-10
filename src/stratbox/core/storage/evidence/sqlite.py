@@ -34,7 +34,9 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.immutable import immutable
 from stratbox.shared.data.journal import JournalFact, JournalPage, _integer
 from stratbox.shared.data.state_evidence import (
-    ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage)
+    ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage,
+    MAX_RELIANCE_OBLIGATIONS,
+)
 from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError
 
 _GROWING = frozenset({'origin_uses', 'source_uses', 'trusted_source_uses', 'assessment',
@@ -649,7 +651,8 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
             required_qualifications = []
             for record in records:
                 required = record.get('required_input_qualifications', ())
-                if not isinstance(required, tuple) or len(required_qualifications) + len(required) > 1000:
+                if (not isinstance(required, tuple)
+                        or len(required_qualifications) + len(required) > MAX_RELIANCE_OBLIGATIONS):
                     raise StratboxValueError('qualification.authority_required')
                 required_qualifications.extend(required)
             self.verify_qualification_reliance(tuple(required_qualifications))

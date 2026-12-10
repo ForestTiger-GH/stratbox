@@ -27,11 +27,13 @@ def prepare_parameters(command, resolved):
 class Runner:
     def __init__(self, *, backend: ExecutionBackend, values, settings, worker_local,
                  context, diagnostic, evidence, pin, condition, measure_invocation,
+                 input_reliance_admission,
                  clock_ns=monotonic_ns):
         self.backend = backend
         self.values, self.settings, self.worker_local = values, settings, worker_local
         self.context, self.diagnostic = context, diagnostic
         self.evidence, self.pin, self.condition = evidence, pin, condition
+        self.input_reliance_admission = input_reliance_admission
         self.measure_invocation, self.clock_ns = measure_invocation, clock_ns
 
     @contextmanager
@@ -84,6 +86,10 @@ class Runner:
             inputs = _isolate(inputs, max_bytes=self.settings.max_retained_bytes)
             binding, isolated_settings, context, cells_before = self._prepare_invocation(
                 run, task, inputs, binding)
+            obligations = task.input_reliance.obligations
+            if obligations:
+                self.input_reliance_admission.recheck(obligations)
+                context.checkpoint()
         with self.measure_invocation(run, task):
             answer = self.backend.execute(binding.handler, inputs, isolated_settings, context)
         with self._measure_phase(run, task, 'acceptance', 'runner_output'):
@@ -110,22 +116,8 @@ class Runner:
         for name, port in task.spec.command.inputs.items():
             if name in inputs:
                 _validate(port, inputs[name])
-                if port.qualification_requirements:
-                    snapshot = task.accepted_snapshot
-                    record = snapshot.single(name, self.values.identity(task.owned_inputs[name])) if snapshot is not None else None
-                    from stratbox.core.execution.acceptance.reliance import qualified_input_obligations
-                    obligations = qualified_input_obligations(port, record,
-                        self.values.identity(task.owned_inputs[name]))
-                    self.evidence.verify_qualification_reliance(obligations)
             elif getattr(port, "required", True):
                 raise ExecutionFailure('input.required', context={"subject":name})
-        from stratbox.shared.data.configuration import field_value
-        if field_value(task.spec.command.settings, 'semantic_profile') == 'scientific':
-            from stratbox.core.execution.acceptance.reliance import scientific_input_obligations
-            _, obligations = scientific_input_obligations(task.owned_inputs, task.accepted_snapshot,
-                self.values, permitted_assumptions=tuple(field_value(task.spec.command.settings,
-                    'permitted_assumptions', ())))
-            self.evidence.verify_qualification_reliance(obligations)
         # Each source-qualified port validates its actual typed SourceUse facts.
         # Labels projected from an entire input bundle cannot replace that check.
         # Every method receives an independent owner for mutable scientific

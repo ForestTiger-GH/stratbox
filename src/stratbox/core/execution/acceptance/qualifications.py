@@ -187,7 +187,7 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
     by_identity = {}
     for previous in accepted_inputs.evidence.records:
         by_identity.setdefault(previous.get('component_identity', previous['value_identity']), []).append(previous)
-    from stratbox.core.execution.acceptance.reliance import scientific_input_obligations
+    from stratbox.core.execution.admission.reliance import scientific_input_obligations
     scientific_inputs_qualified, scientific_obligations = scientific_input_obligations(
         inputs, accepted_inputs, values,
         permitted_assumptions=tuple(getattr(value, 'semantics', {}).get('assumptions', ())))

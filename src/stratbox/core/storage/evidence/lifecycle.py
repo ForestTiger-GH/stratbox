@@ -132,8 +132,8 @@ class LifecycleJournal:
             raise StratboxValueError('evidence.ledger_corrupt')
         return floor,self._tail
 
-    def verify_qualification_reliance(self, obligations, *, max_scan=10000, max_bytes=4*1024**2):
-        """Verify actual positive reliance under the canonical owner lock."""
+    def verify_qualification_reliance(self, obligations, *, max_scan=10000, max_bytes=4*1024**2) -> KnowledgeCut | None:
+        """Return the exact cut used to verify a nonempty reliance batch."""
         from stratbox.core.storage.evidence.reliance import verify_qualification_reliance
         return verify_qualification_reliance(self, obligations, max_scan=max_scan, max_bytes=max_bytes)
 

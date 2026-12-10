@@ -5,6 +5,7 @@ from contextlib import contextmanager, suppress
 
 from stratbox.core.storage.evidence.sqlite import SQLiteStateEvidence
 from stratbox.shared.data.journal import _integer
+from stratbox.shared.data.lifecycle import KnowledgeCut
 from stratbox.shared.errors import StratboxRuntimeError, StratboxTypeError, StratboxValueError
 
 
@@ -100,7 +101,8 @@ class EvidenceReader(_View):
     def retirement_records(self, fact):
         return self._backend.retirement_records(fact)
 
-    def verify_qualification_reliance(self, obligations, **bounds):
+    def verify_qualification_reliance(self, obligations, **bounds) -> KnowledgeCut | None:
+        """Return the confirmed cut for a positive batch, or None for an empty batch."""
         return self._backend.verify_qualification_reliance(obligations, **bounds)
 
     def knowledge_cut(self):

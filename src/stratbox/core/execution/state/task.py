@@ -72,6 +72,7 @@ class TaskRuntime:
     owned_inputs: object = None
     bound_parameters: object = None
     accepted_snapshot: object = None
+    input_reliance: object = None
     input_keys: set = field(default_factory=set)
     restored_input_records: dict = field(default_factory=dict)
     restored_input_values: dict = field(default_factory=dict)

@@ -2,13 +2,14 @@
 from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from itertools import chain
 from types import MappingProxyType
 from stratbox.shared.errors.failures import ExecutionFailure, error_code
 from stratbox.core.execution.runner.accounting import account_inputs, account_outputs
 from stratbox.core.execution.acceptance.uses import output_use
 from stratbox.core.execution.acceptance.index import AcceptedIndex, snapshot_inputs, reference_records
 from stratbox.shared.data.codecs.identity import fingerprint
-from stratbox.shared.data.state_evidence import AcceptedUseRef
+from stratbox.shared.data.state_evidence import AcceptedUseRef, MAX_RELIANCE_OBLIGATIONS
 from stratbox.core.execution.coordinator.synchronization import outside
 from stratbox.core.execution.state.transitions import is_usable_completion
 
@@ -59,14 +60,14 @@ class ConfirmedAcceptance:
 
 class Acceptance:
     def __init__(self, *, values, condition, worker_local, settings, commit_group, pinned, authority,
-                 prepare_value, retain_prepared, release_prepared, qualification_reliance, stream_id=None):
+                 prepare_value, retain_prepared, release_prepared, input_reliance_admission, stream_id=None):
         self.values, self.condition, self.worker_local = values, condition, worker_local
         self.settings, self.commit_group = settings, commit_group
         self.pinned, self.authority = pinned, authority
         self.prepare_value = prepare_value
         self._retain_prepared = retain_prepared
         self._release_prepared = release_prepared
-        self.qualification_reliance = qualification_reliance
+        self.input_reliance_admission = input_reliance_admission
         self.stream_id = stream_id
         self.records = AcceptedIndex()
 
@@ -111,19 +112,11 @@ class Acceptance:
         self.worker_local.active = True
         lease_id = run.run_id + ':' + task.spec.task_id
         try:
+            from stratbox.core.execution.acceptance.qualifications import qualify_record
             from stratbox.core.execution.acceptance.records import accepted_record, accepted_metadata
             from stratbox.core.execution.context import _LockedMeter
             from stratbox.shared.data.processing import processing_basis
             outputs, outcome, findings = completion.outputs, completion.outcome, completion.findings
-            required_qualifications = []
-            for input_name, port in task.spec.command.inputs.items():
-                if port.qualification_requirements and input_name in task.owned_inputs:
-                    identity = self.values.identity(task.owned_inputs[input_name])
-                    record = accepted_index.single(input_name, identity)
-                    from stratbox.core.execution.acceptance.reliance import qualified_input_obligations
-                    required_qualifications.extend(qualified_input_obligations(port, record, identity))
-            required_qualifications = tuple(dict.fromkeys(required_qualifications))
-            self.qualification_reliance(required_qualifications)
             logical = self.logical_outputs(run, task, outputs)
             with self.condition:
                 cancelled = run.cancel_requested or task.cancelled
@@ -145,7 +138,10 @@ class Acceptance:
                         cells_before=meter.used('cells'),
                         output_owner=(run.run_id, task.spec.task_id, 'evaluations'))
             records = {}
-            if is_usable_completion(outcome):
+            usable = is_usable_completion(outcome)
+            reliance = task.input_reliance
+            common = reliance.obligations if usable else reliance.declared
+            if usable:
                 command = task.spec.command
                 # Dynamic graph containers are sealed here; their children are
                 # already private and retain their existing descriptors.
@@ -166,7 +162,6 @@ class Acceptance:
                         continue
                     record = accepted_record(self.values, self.authority, run, task, name, value, task.owned_inputs,
                         value_identity=key, basis=basis, accepted_index=accepted_index)
-                    from stratbox.core.execution.acceptance.qualifications import qualify_record
                     qualify_record(record, run=run, task=task, name=name, value=value,
                         inputs=task.owned_inputs, outputs=selected, accepted_inputs=accepted_index, values=self.values,
                         prepare_value=self.prepare_value, lease_id=lease_id,
@@ -177,16 +172,39 @@ class Acceptance:
                             authority=lambda claim: claim.subject.pending_member == name
                                 and claim.subject.value_identity == key)
                     record['required_input_qualifications'] = tuple(dict.fromkeys((
-                        *required_qualifications, *record.get('required_input_qualifications', ()))))
-                    self.qualification_reliance(record['required_input_qualifications'])
-                    record['manifest'] = accepted_metadata(record, value, inputs=task.owned_inputs, outputs=selected)
-                    payload = self.values.prepare_payload(value, prepare=self.prepare_value,
-                        retain=self._retain_prepared, lease_id=lease_id)
-                    record['manifest']['payload_status'] = 'retained' if payload is not None else 'session_only'
-                    if payload is not None:
-                        record['manifest']['value_payload_ref'] = payload
-                    records[name] = MappingProxyType(record)
-            return PreparedAcceptance(MappingProxyType(selected), outcome, findings, MappingProxyType(records))
+                        *common, *record.get('required_input_qualifications', ()))))
+                    records[name] = record
+            with self.condition:
+                cancelled = run.cancel_requested or task.cancelled
+            if outcome != 'cancelled' and (not cancelled or outcome == 'unknown'):
+                per_record = tuple(record['required_input_qualifications'] for record in records.values())
+                if usable:
+                    # Session-only members each carry the common package in the envelope.
+                    serialized_count = sum(map(len, per_record)) + (len(selected) - len(records)) * len(common)
+                    if serialized_count > MAX_RELIANCE_OBLIGATIONS:
+                        raise ExecutionFailure('qualification.authority_required')
+                obligations = tuple(dict.fromkeys(chain(common, *per_record)))
+                try:
+                    self.input_reliance_admission.recheck(obligations)
+                except Exception:
+                    with self.condition:
+                        cancelled = run.cancel_requested or task.cancelled
+                    if not cancelled or outcome == 'unknown':
+                        raise
+            if cancelled and outcome not in {'cancelled', 'unknown'}:
+                candidate = PreparedAcceptance(MappingProxyType(selected), outcome, findings, MappingProxyType({}))
+                return candidate.select(task, 'cancelled')
+            for name, record in records.items():
+                value = selected[name]
+                manifest = accepted_metadata(record, value, inputs=task.owned_inputs, outputs=selected)
+                payload = self.values.prepare_payload(value, prepare=self.prepare_value,
+                    retain=self._retain_prepared, lease_id=lease_id)
+                manifest['payload_status'] = 'retained' if payload is not None else 'session_only'
+                if payload is not None:
+                    manifest['value_payload_ref'] = payload
+                record['manifest'] = manifest
+            return PreparedAcceptance(MappingProxyType(selected), outcome, findings,
+                MappingProxyType({name: MappingProxyType(record) for name, record in records.items()}))
         finally:
             self.worker_local.active = False
 
@@ -229,12 +247,15 @@ class Acceptance:
         incoming, victims = self.reserve(records) if accepted else (frozenset(), ())
         uses = {name: output_use(run, task, name, outcome=candidate.outcome) for name in candidate.outputs}
         command = task.spec.command
+        session_reliance = task.input_reliance.obligations if accepted and len(records) != len(uses) else ()
         members = []
         for name, value in candidate.outputs.items():
             record = records.get(name)
             metadata = dict(record['manifest']) if record is not None else {
                 'payload_status': 'session_only',
                 'value_kind': type(value).__module__ + ':' + type(value).__qualname__}
+            if record is None and session_reliance:
+                metadata['required_input_qualifications'] = session_reliance
             metadata.update(uses[name].fact())
             metadata.update(output_name=name, action_stage=command.action_stage,
                 data_stage=command.data_stages.get(name), output_authority_epoch=2)

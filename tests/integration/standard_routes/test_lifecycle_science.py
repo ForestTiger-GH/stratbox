@@ -167,7 +167,7 @@ def test_exact_accepted_validated_operands_establish_calculation_claim_with_proo
         original_claims = box.evidence.qualifications(original_ref).claims
         assert any(claim.kind == 'valid_observations' for claim in original_claims)
         result = box.invoke('command.calculate.change', target=TARGET,
-            inputs={'observations': validated.output('dataset')}, snapshot=snapshot)
+            inputs={'observations': box.evidence.bind(original_ref)}, snapshot=snapshot)
         assert result.outcome == 'succeeded', result.diagnostic_codes
         ref = result.accepted_use('dataset')
         claims = box.evidence.qualifications(ref).claims

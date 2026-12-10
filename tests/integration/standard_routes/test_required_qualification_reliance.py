@@ -85,6 +85,37 @@ def test_completed_work_cannot_rely_on_a_later_revoked_qualification():
         assert not any(second.accepted_uses.values())
 
 
+def test_strict_consumer_cannot_inherit_qualification_from_equal_replayed_body():
+    CALLS.clear()
+    command = strict_action()
+    with StrategyBox() as box:
+        snapshot = box.overlay(command, domains=(scientific_domain(positive_validator=True),))
+        with box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()},
+                        snapshot=snapshot) as original:
+            assert original.outcome == 'succeeded', original.diagnostic_codes
+            reference = original.accepted_use('dataset')
+        with box.invoke('command.value.encode', inputs={'value': box.evidence.bind(reference)},
+                        snapshot=snapshot) as encoded:
+            assert encoded.outcome == 'succeeded', encoded.diagnostic_codes
+            representation = encoded.accepted_use('representation')
+        with box.invoke('command.value.decode', inputs={'representation': box.evidence.bind(representation)},
+                        snapshot=snapshot) as decoded:
+            assert decoded.outcome == 'succeeded', decoded.diagnostic_codes
+            replayed = decoded.accepted_use('value')
+        assert replayed != reference and replayed.value_identity == reference.value_identity
+        assert not box.evidence.qualifications(replayed).claims
+
+        with box.invoke(command.id, inputs={'dataset': replayed}, snapshot=snapshot) as result:
+            assert result.outcome == 'failed', result.diagnostic_codes
+            assert any(item.code == 'qualification.authority_required'
+                       and item.location.stage == 'admission.input_reliance' for item in result.diagnostics)
+            assert not CALLS
+            assert result.work_accounting.total.counts.producer_handoffs == 0
+        with box.invoke(command.id, inputs={'dataset': reference}, snapshot=snapshot) as result:
+            assert result.outcome == 'succeeded', result.diagnostic_codes
+            assert CALLS == ['executed']
+
+
 def test_atomic_commit_rechecks_qualification_after_preparation(monkeypatch):
     CALLS.clear()
     with StrategyBox() as box:
