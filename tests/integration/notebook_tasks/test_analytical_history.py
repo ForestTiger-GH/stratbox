@@ -146,13 +146,14 @@ def test_industry_preserves_published_total_when_derived_cells_fail(tmp_path):
 def test_escrow_latest_geography_stays_anchored_when_its_publication_is_missing(tmp_path):
     observed, missing = '2026-06-01', '2026-07-01'
     original = Material(_ten_measure_publication(), source_id=SOURCE, metadata={'issue_id': observed})
-    supplied_index = Material(b'<html>No July issue was observed.</html>', 'text/html', SOURCE + '.index')
     workspace = AnalyticalWorkspace(tmp_path / 'work', output_root=tmp_path / 'out', mode='offline')
     result = workspace.run('escrow_history', issues=(observed, missing), output_format='xlsx',
-        original_inputs={observed: original}, source_inputs={'index': supplied_index})
+        original_inputs={observed: original})
     assert result.manifest['outcome'] == {'execution': 'failed', 'coverage': 'partial'}
     assert result.manifest['metrics']['geography_issue'] == missing
     assert result.manifest['coverage']['units']['geography']['status'] == 'missing'
+    assert result.manifest['coverage']['units'][missing]['status'] == 'failed'
+    assert result.manifest['coverage']['units'][observed]['status'] == 'processed'
     assert not result.files()
 
 

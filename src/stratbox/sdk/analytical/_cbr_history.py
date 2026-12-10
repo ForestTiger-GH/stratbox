@@ -230,15 +230,20 @@ def _select_issues(context, target, date_from, date_to, issues, supplied, source
         raise ValueError('Explicit issues must lie inside the selected dates.')
     outstanding = tuple(issue for issue in explicit if issue not in selected_supplied)
     if explicit and not outstanding or not explicit and selected_supplied and context.mode == 'offline' and not source_inputs:
-        return tuple(sorted(explicit or selected_supplied)), {}, set(), 'explicit_requested_issues'
+        return tuple(sorted(explicit or selected_supplied)), {}, set(), 'explicit_requested_issues', None
     query = IssueQuery(
         mode='exact' if explicit else ('range' if first or last else 'observed'),
         issues=outstanding, date_from=first, date_to=last, formats=('xlsx',),
         ambiguity='report', max_items=1000,
     )
-    assets, ambiguous = _publication_selection(context, target, query, source_inputs, pool)
+    try:
+        assets, ambiguous = _publication_selection(context, target, query, source_inputs, pool)
+    except FAILURES as error:
+        if not explicit:
+            raise
+        return tuple(sorted(explicit)), {}, set(), 'explicit_requested_issues', error
     return tuple(sorted(explicit or selected_supplied | assets.keys() | ambiguous)), assets, ambiguous, (
-        'explicit_requested_issues' if explicit else 'observed_index_window')
+        'explicit_requested_issues' if explicit else 'observed_index_window'), None
 
 
 def _filename(asset):
@@ -273,6 +278,7 @@ class HistorySelection:
     accepted: dict
     coverage_prefix: str = ''
     coverage_group: str = 'publications'
+    discovery_failure: Exception | None = None
 
 
 @dataclass(frozen=True)
@@ -289,12 +295,12 @@ def select_issues(context, target, *, date_from, date_to, issues, original_input
     originals = _normalize_inputs(original_inputs)
     accepted = _normalize_inputs(accepted_issues)
     with phase(context, 'discovery'):
-        requested, assets, ambiguous, coverage_scope = _select_issues(
+        requested, assets, ambiguous, coverage_scope, discovery_failure = _select_issues(
             context, target, date_from, date_to, issues, originals.keys() | accepted.keys(), source_inputs, pool)
     context.expect(coverage_group, (coverage_prefix + issue for issue in requested),
         source=coverage_scope, closed=coverage_scope == 'explicit_requested_issues', phase='extraction')
     return HistorySelection(target, requested, coverage_scope, assets, ambiguous, originals,
-                            accepted, coverage_prefix, coverage_group)
+                            accepted, coverage_prefix, coverage_group, discovery_failure)
 
 
 def acquire_issues(context, selections):
@@ -355,6 +361,8 @@ def acquire_issues(context, selections):
                                     _filename(asset), saved.reference, 'retained_original')
                         else:
                             jobs.append((key, 'operation.material.receive', _receive_request(context, asset, saved)))
+                    elif selected.discovery_failure is not None:
+                        record_failure(context, coverage_key, selected.discovery_failure, group=selected.coverage_group)
                     else:
                         context.record(coverage_key, group=selected.coverage_group,
                             status='missing', diagnostic='publication_not_observed')
