@@ -2,6 +2,7 @@
 from dataclasses import asdict
 from collections.abc import Mapping
 
+from stratbox.core.materials.references import retained_logical_reference
 from stratbox.shared.data.archives import ArchiveInventory
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
@@ -16,20 +17,30 @@ _MAX_INDEX_BYTES = 2 * 1024**2
 _MAX_INVENTORY_BYTES = 16 * 1024**2
 
 
+def _retained(context, effects, record):
+    reference = record.get('retained_reference')
+    if not isinstance(reference, ImmutableMaterialRef) or not _available(context.box, context.store, reference):
+        return None
+    receipt = context.box.session.lookup_effect(reference.effect_id)
+    if receipt is None or receipt.status != 'confirmed' or receipt.kind != 'storage.write':
+        return None
+    return retained_logical_reference(receipt, effects, max_bytes=_MAX_INVENTORY_BYTES)
+
+
 def inventory_path(context, source_key, identity, archive_format, selection):
     basis = fingerprint((context.box.build_identity, source_key, identity, archive_format, selection))
     return context.workspace / 'retained' / 'dbf' / 'member_inventories' / (basis + '.json')
 
 
-def reopen_members(context, path, identity, archive_format, max_bytes):
+def reopen_members(context, path, source_key, identity, archive_format, max_bytes):
     if context.mode not in {'offline', 'update'} or identity.size > max_bytes:
         return None
     try:
         if path.stat().st_size > _MAX_INDEX_BYTES:
             return None
         index = read_json(path)
-        inventory = context.box.evidence.value(AcceptedUseRef(**index['inventory']),
-            max_bytes=_MAX_INVENTORY_BYTES)
+        inventory_ref = AcceptedUseRef(**index['inventory'])
+        inventory = context.box.evidence.value(inventory_ref, max_bytes=_MAX_INVENTORY_BYTES)
         if (not isinstance(inventory, ArchiveInventory) or inventory.parent_identity != identity
                 or inventory.format != archive_format
                 or inventory.coverage not in {'selected_members_verified', 'all_members_verified'}):
@@ -38,15 +49,24 @@ def reopen_members(context, path, identity, archive_format, max_bytes):
         if (not selected or len(selected) != len(index['members'])
                 or sum(item.size for item in selected.values()) > max_bytes):
             return None
+        effects = context.box.session.resolve_provider('effect_state')
+        inventory_run = context.box.evidence.accepted(inventory_ref).get('run_id')
+        if not inventory_run:
+            return None
         members = {}
         for stored in index['members']:
-            value = context.box.evidence.value(AcceptedUseRef(**stored))
-            if not isinstance(value, ImmutableMaterialRef):
+            record = context.box.evidence.accepted(AcceptedUseRef(**stored))
+            if record.get('run_id') != inventory_run:
+                return None
+            value = _retained(context, effects, record)
+            if value is None:
                 return None
             name = value.metadata.get('member')
             if (name not in selected or name in members or selected[name] != value.identity
                     or value.metadata.get('parent') != identity.sha256
-                    or not _available(context.box, context.store, value)):
+                    or value.source_id != source_key.source_id
+                    or value.metadata.get('issue_id') != source_key.issue_id
+                    or value.metadata.get('container_asset_id') != source_key.asset_id):
                 return None
             members[name] = value
         return inventory, tuple(members[name] for name in selected)
@@ -86,9 +106,10 @@ def reopen_export(context, path, source_key, member, identity, policy):
         runs = {value.get('run_id') for value in records}
         if runs != {index['run_id']} or not index['run_id'] or records[-1].get('output_name') != 'summary':
             return None
-        csv, evidence, summary = (context.box.evidence.value(ref) for ref in refs)
-        if not (isinstance(csv, ImmutableMaterialRef) and isinstance(evidence, ImmutableMaterialRef)
-                and isinstance(summary, Mapping)):
+        effects = context.box.session.resolve_provider('effect_state')
+        csv, evidence = (_retained(context, effects, record) for record in records[:2])
+        summary = context.box.evidence.value(refs[-1])
+        if csv is None or evidence is None or not isinstance(summary, Mapping):
             return None
         if (csv.metadata.get('representation') != 'dbf_csv'
                 or evidence.metadata.get('representation') != 'dbf_preservation'
@@ -101,8 +122,7 @@ def reopen_export(context, path, source_key, member, identity, policy):
                     or metadata.get('source_id') != source_key.source_id
                     or metadata.get('issue_id') != source_key.issue_id
                     or metadata.get('container_asset_id', metadata.get('asset_id')) != source_key.asset_id
-                    or (metadata.get('member') or metadata.get('filename')) != member
-                    or not _available(context.box, context.store, value)):
+                    or (metadata.get('member') or metadata.get('filename')) != member):
                 return None
         return csv, evidence, dict(summary)
     except (OSError, ValueError, TypeError, KeyError, StratboxError):

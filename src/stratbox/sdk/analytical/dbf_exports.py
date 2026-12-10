@@ -268,14 +268,15 @@ def _unpack_all(context, forms, window, max_bytes, max_members):
         else:
             key = _source_key(form.asset)
             path = inventory_path(context, key, form.material.identity, form.asset.format, _DBF_MEMBERS)
-            cached = reopen_members(context, path, form.material.identity, form.asset.format, max_bytes)
+            cached = reopen_members(context, path, key, form.material.identity, form.asset.format, max_bytes)
             if cached is not None:
                 admitted(form, *cached)
                 form.reused_inventory = True
                 form.manifest['member_inventory_reused'] = True
                 continue
             inventory_paths[key] = path
-            destination = context.workspace / 'retained' / 'dbf' / 'members' / fingerprint(key)
+            destination = context.workspace / 'retained' / 'dbf' / 'members' / fingerprint(
+                (key, form.material.identity))
             jobs.append((form, RETAIN_MEMBERS.id, {'snapshot': snapshot,
                 'inputs': {'material': form.material, 'selection': _DBF_MEMBERS,
                            'destination': context.relative(destination)},
@@ -347,7 +348,8 @@ def _export_jobs(context, forms, located, policy):
                 form.reused_members += 1
                 context.record(_member_key(form, name), group=_MEMBERS)
                 continue
-            destination = context.workspace / 'retained' / 'dbf' / 'csv' / fingerprint((*coordinate, name))
+            destination = context.workspace / 'retained' / 'dbf' / 'csv' / fingerprint(
+                (source, name, dbf.identity, member_policy))
             yield ((form, name, csv_name, replay_path), 'operation.dbf.export_csv', {'inputs': {'material': dbf,
                 'policy': member_policy, 'destination': context.relative(destination)}, 'parameters': {'placement': 'staged'}})
 

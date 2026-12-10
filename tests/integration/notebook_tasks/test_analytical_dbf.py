@@ -97,6 +97,9 @@ def test_selects_all_digital_forms_then_rebuilds_offline_without_network(tmp_pat
     assert repeated['reused_member_inventories'] == 2
     with ZipFile(_archive_path(refreshed)) as archive:
         assert json.loads(archive.read(csv_name + '.preservation.json'))['encoding']['effective'] == 'cp866'
+    with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path, providers={'http': http}) as profile:
+        repeated_policy = _context(tmp_path, profile, 'repeated_policy', 'offline')
+        assert run(repeated_policy, **adjusted)['reused_dbf_members'] == 2
 
 
 class _WithMissingProbe(ResourceHTTP):
