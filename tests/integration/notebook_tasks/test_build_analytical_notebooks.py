@@ -103,15 +103,11 @@ def _scenario(task, inputs):
     elif task == 'industry_apk':
         from tests.integration.notebook_tasks.test_industry import originals
 
-        issues, materials = {}, {}
-        for item in originals():
-            if item.family in issues:
-                continue
-            issues[item.family] = (item.issue_id,)
-            path = inputs / item.source_name
-            path.write_bytes(item.material.data)
-            materials[item.family] = {item.issue_id: path}
-        options = {'issues': issues, 'original_inputs': materials}
+        item = next(item for item in originals() if item.family == 'debt')
+        path = inputs / item.source_name
+        path.write_bytes(item.material.data)
+        options = {'series': (item.family,), 'issues': {item.family: (item.issue_id,)},
+                   'original_inputs': {item.family: {item.issue_id: path}}}
     elif task == 'kep2':
         from tests.domains_target.rosstat.fixtures import synthetic_kep2_bytes
 
@@ -170,7 +166,8 @@ def smoke_generated_notebook(tmp_path, task):
     inputs = tmp_path / 'inputs'
     inputs.mkdir()
     options, providers = _scenario(task, inputs)
-    namespace.update(WORK_DIR=tmp_path / 'state', OUTPUT_DIR=tmp_path / 'results', MAX_PARALLEL=2,
+    namespace.update(WORK_DIR=tmp_path / 'state', OUTPUT_DIR=tmp_path / 'results',
+        MAX_PARALLEL=1 if task == 'industry_apk' else 2,
         RUN_MODE='update' if providers else 'offline', IN_COLAB=False, AUTO_DOWNLOAD=False,
         INSTALL_VERIFIED=True, INSTALLATION={}, installed_dist=distribution('stratbox'), release_record=None,
         current_provenance=lambda: {})
@@ -192,6 +189,13 @@ def smoke_generated_notebook(tmp_path, task):
         assert paths
         for path in paths:
             _inspect_product(path)
+        if task == 'industry_apk':
+            products = result.manifest['metrics']['series']['debt']['products']
+            assert set(products) == {'apk', 'total'}
+            archive, = paths
+            with ZipFile(archive) as bundle:
+                assert {name for name in bundle.namelist() if name.endswith('.xlsx')} == {
+                    item['name'] for item in products.values()}
         if show_progress:
             assert namespace['task_handle'].done()
             assert namespace['task_handle'].result() is result

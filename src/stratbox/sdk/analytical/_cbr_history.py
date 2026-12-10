@@ -30,6 +30,7 @@ from ._retained import _available, retained_materials
 FAILURES = (StratboxError, OSError, ValueError, RuntimeError)
 _CACHE_ERRORS = (*FAILURES, TypeError)
 _REPLAY_LIMIT = 256 * 1024**2
+_EXTRACT_WORKBOOK = 'operation.series.extract_workbook'
 
 
 @dataclass(frozen=True)
@@ -390,7 +391,7 @@ def _refresh_request(context, selected, issue, prepared):
     material = prepared.entrances.get('material')
     name = prepared.filename or getattr(material, 'metadata', {}).get('name')
     if material is not None:
-        basis = 'scenario.series.refresh', selected.target, issue, material.identity, name
+        basis = _EXTRACT_WORKBOOK, selected.target, issue, material.identity, name
         cached = cached_dataset(context, basis)
         if cached is not None:
             data, ref = cached
@@ -427,7 +428,7 @@ def iter_acquired_selections(context, selections, acquired):
                         value = request
                     else:
                         kwargs, basis = request
-                        jobs.append((key, 'scenario.series.refresh', kwargs))
+                        jobs.append((key, _EXTRACT_WORKBOOK, kwargs))
                         metadata[key] = basis, prepared
             except FAILURES as error:
                 record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)

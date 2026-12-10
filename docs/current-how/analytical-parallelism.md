@@ -83,6 +83,11 @@ acquisition and retained before the acquisition result closes. Keeping the
 complete original inventory therefore keeps durable references, rather than a
 Python byte string for every workbook.
 
+Escrow and industry issues enter `operation.series.extract_workbook` after that
+acquisition. The operation decodes, interprets and validates the exact selected
+workbook. Durable references for source issues, histories and workbooks key reuse
+to the input identity, application build, relevant library versions and parameters.
+
 Dependency barriers remain where they express the task: all original requests
 finish before heavy processing; history resolution requires its selected
 accepted issues; the final ZIP requires its members. A single scientific
