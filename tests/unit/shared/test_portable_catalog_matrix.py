@@ -38,7 +38,9 @@ from stratbox.shared.data.publications import PublicationAsset, PublicationListi
 from stratbox.shared.data.selection import SourceQuery, SourceSelection, IssueQuery, SelectionReport, SubjectChoice, ObservationQuery, MemberOutcome, observation_key
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse, ValueContext
 from stratbox.shared.data.timeseries import TimeSeries, AdjustmentDiagnostics, TimeSeriesAdjustment
-from stratbox.shared.data.workbook_cells import WorkbookCell, SheetCells, WorkbookCells, validate_sheet_cells
+from stratbox.shared.data.workbook_cells import (
+    SelectedWorkbookCells, SheetCells, WorkbookCell, WorkbookCells, validate_sheet_cells,
+)
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.evidence import SourcePayload, AcquisitionReceipt, AcquiredSource, UsedInputReceipt, StoredBytesReceipt, MaterialReference, PublicationReceipt
 from stratbox.shared.errors.contracts import ErrorRef, ContextField, ErrorDefinition, ErrorCategory, DiagnosticContract
@@ -62,6 +64,7 @@ def physical_fixtures():
     workbook = Workbook()
     workbook.active.title = 'Values'
     workbook.active['A1'] = 12.5
+    workbook.create_sheet('Notes')['A1'] = 'Unselected worksheet'
     sink = BytesIO()
     workbook.save(sink)
     workbook.close()
@@ -69,7 +72,10 @@ def physical_fixtures():
     cell = WorkbookCell(1, 1, 'A1', Decimal('12.5'), '12.5', 'n')
     sheet = SheetCells('Values', 0, 1, 1, (cell,))
     validate_sheet_cells(sheet)
-    cells = WorkbookCells((sheet,), material.identity)
+    note = WorkbookCell(1, 1, 'A1', 'Unselected worksheet', None, 'inlineStr')
+    notes = SheetCells('Notes', 1, 1, 1, (note,))
+    validate_sheet_cells(notes)
+    cells = WorkbookCells((sheet, notes), material.identity)
     # A dBASE III table: one numeric field, one non-deleted lexical record.
     raw = bytearray(72)
     raw[0:4] = bytes((3, 126, 11, 29))
@@ -159,6 +165,8 @@ def standard_fixtures():
                              'RUB', 'daily', 'stock', lineage=(identity,), assessment=assessment, source_uses=(use,))
     adjustment = AdjustmentDiagnostics(fingerprint(time_series), {'periods_preserved': True}, assessment=assessment)
     xlsx, cell, sheet, cells, dbf_header, dbf_field, dbf_record, dbf = physical_fixtures()
+    selected_cells = SelectedWorkbookCells((sheet,), xlsx.identity,
+        tuple(item.name for item in cells.sheets), 'fixture.values_only')
     block = DocumentBlock(0, 'paragraph', text='Balance: 12.50 RUB', page=1, locator='page:1')
     document_material = Material(b'Balance: 12.50 RUB', 'text/plain', SOURCE)
     document = DocumentStructure('text', (block,), document_material.identity)
@@ -223,7 +231,7 @@ def standard_fixtures():
         MemberOutcome(SOURCE + ':' + ISSUE, 0, 'succeeded', available_stages=('observations',), references=(material_ref,)),
         coordinate, use, ValueContext((use,)), time_series, adjustment,
         TimeSeriesAdjustment(fingerprint(time_series), time_series, time_series, 'identity_check', adjustment, assessment),
-        cell, sheet, cells, identity, payload, receipt, AcquiredSource(payload, receipt), used,
+        cell, sheet, cells, selected_cells, identity, payload, receipt, AcquiredSource(payload, receipt), used,
         StoredBytesReceipt(material_ref.location, identity, 'stored', 'atomic_create', 'filestore', store_scope='fixture-store'),
         MaterialReference(material_ref.location, 'filestore', identity, material.media_type, SOURCE, store_scope='fixture-store'),
         PublicationReceipt('fixture-owner', 'fixture-destination', 'release-1', 'transition-1', identity, 'confirmed'),

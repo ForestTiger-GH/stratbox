@@ -173,12 +173,17 @@ calls. Different phases can overlap; for example, output delivery can occur
 inside a rendering interval. Their values must not be added as if they were
 disjoint. Worker occupation is a sum across workers and can exceed total
 elapsed time. Acceptance worker time covers preparation; coordinator commit
-work remains part of task elapsed time.
+work remains part of task elapsed time. Total task timing ends before manifest
+publication. The delivery phase measures local delivery. Notebook rendering,
+verification of displayed files and browser transfer have their own user time.
 
 Owned-value peaks cover the execution value store. Process RSS has a wider
 scope, including interpreter and parser allocations, and can predate the run.
 An unavailable platform counter is null. No process-lifetime value is labeled
-as a peak isolated to this run.
+as a peak isolated to this run. Storage deltas use owner-accounted physical
+bytes and object bytes when both endpoints are available. These counters cover
+the storage owner and exclude external inputs, delivered files and other
+arbitrary workspace contents.
 
 `AnalyticalTaskHandle.progress()` projects the same grouped coverage as the
 manifest. While the task can create plans, it reports known and settled logical
@@ -220,10 +225,33 @@ python scripts/build_analytical_notebooks.py \
 ```
 
 Each notebook has `MAX_PARALLEL = 100`, passes it to `AnalyticalWorkspace`,
-installs an exact public source commit and displays both capacity and observed
-measurements. It also exposes `LOCAL_WHEEL` for a deliberately selected local
-distribution. Generated notebooks contain no executed output. The archive is
-deterministic for an identical revision and builder.
+and installs the exact public core commit supplied to `--revision`. The same
+SHA appears in notebook metadata, Settings, Install and the generated README.
+The builder and the installed core may come from different revisions. Generated
+notebooks have five code cells with empty outputs. The archive is deterministic
+for an identical core pin and builder.
+
+`SHOW_PROGRESS` enables live reporting. `PROGRESS_DETAIL` accepts `compact`,
+`standard` and `detailed`, and `PROGRESS_POLL_SECONDS` is a finite positive
+refresh interval. These settings affect presentation. The final Results cell
+reports the Run ID, execution, coverage and delivery with either progress
+setting. It reads phase and worker times, configured and observed concurrency,
+logical commands, unique service calls, reuse, managed memory and recorded
+storage usage. It shows unavailable measurements explicitly and preserves
+observed zeros. Logical commands and reuse have separate accounting scopes.
+The same view works with a result reopened through `OPEN_RUN_ID`.
+
+To qualify the builder and both installed distributions, run
+`python scripts/local_release_check.py --report /tmp/stratbox-release-check.json`
+in a local test environment. The `generated_clients` smoke executes all seven
+clients against an installed wheel and an installed source distribution. It
+supplies verified installation state and controlled inputs. For the Install
+cell itself, use a fresh kernel. It verifies the Git repository and full commit
+through the installed distribution's provenance. With `LOCAL_WHEEL`, the cell
+verifies the wheel hash. A `LOCAL_WHEEL_RELEASE_RECORD` from qualification on the
+exact pinned core checkout also binds the core SHA and build identity. Use a
+fresh kernel after changing the build. Colab browser transfer and system RAR
+extraction have separate environment checks.
 
 Local concurrency qualification is exercised by
 `tests/core_target/test_parallelism_profile.py`,
@@ -255,6 +283,19 @@ with `{"path": "original.xlsx", "missing": true}` to test retained-source reuse.
 The report counts partial or unsuccessful coverage separately from complete
 samples. Use `--instrument` in a separate series to inspect admission, readiness,
 payload and storage calls. Inclusive call times can overlap.
+
+For worker scaling, compare `4`, `8`, `16`, `32`, `64` and `100` on the same
+hash-pinned inputs and explicit selection, starting with `industry_apk` debt and
+issuance, then `escrow_history` and `dbf_csv`. Use one case and report directory
+per worker count with a warmup and at least three measured samples. Each
+sample pairs a cold profile and repeated work in that profile, in fresh
+processes. Record the core SHA, Python and parser versions, host CPU, memory and
+storage. Keep any live acquisition series separate from offline or replayed
+inputs. Compare outcome, covered units and semantic products across worker
+counts as well as within a case. Report median and range for complete samples
+alongside worker peaks, extraction and calculation intervals, service calls,
+reuse, managed memory and storage. Measure the progress interface and browser
+transfer separately on a short Colab case.
 
 Use the execution harness to measure cold standard catalog assembly, warm
 lookup and repeated plan preparation. The cold SDK constructor runs in an

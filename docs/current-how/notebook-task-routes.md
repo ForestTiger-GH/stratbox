@@ -43,13 +43,18 @@ they do not implement another scheduler, retry engine or acceptance authority.
 | `banking_forms` | `export_banking_forms` | Explicit bank/group subjects, dates, source originals and reviewed financial models, one XLSX per supported form, unsupported models reported separately |
 | `escrow_history` | `export_escrow_history` | Discover issues from a start date or reuse accepted inputs, resolve revisions, export ten measures across geographies and report source files/failures |
 
-Industry and bank-form analytical functions accept exact selected originals.
-Discovery/acquisition can precede them through the ordinary source Actions;
-local cached originals are an explicit supported entrance. Independent expected
-dates are supplied before processing. The bank date helper expands the caller's
-cadence and anchor; it does not assert a publisher calendar. A date-window DBF
-task uses each form's actual observed issue dates, while an explicit date list
-requests its declared Cartesian form/date membership.
+In the generated notebooks, change domain arguments in `OPTIONS`. Exact
+selectors declare scope independently of successful discovery or processing.
+
+| Task | Exact selection and local input |
+| --- | --- |
+| `cbr_originals` | `source_ids=None` selects the SDK catalog of fixed-link original workbooks. Use a tuple such as `("cbr.funding.dep_corp",)` to narrow the inventory. |
+| `escrow_history` | Use `issues=("2026-06-01",)` with `original_inputs={"2026-06-01": path}` for a selected publication. `issues=()` selects automatically. Discovery within inclusive bounds is an observed index window. With `regions_mode="latest"`, geography comes from the latest requested issue, so that issue is needed even for a partial workbook. `custom_regions` accepts unique exact publication names. |
+| `industry_apk` | `issues` maps each selected family (`debt`, `issuance`) to its own publication dates. Supply a nonempty tuple per family to fix both inventories. A missing or empty tuple falls back to discovery for that family. `original_inputs` maps family and date to a local book. `geography_policy="as_of"` requires `geography_date`. |
+| `dbf_csv` | A nonempty `dates_override` such as `("2026-04-01",)` supersedes both bounds. Pair it with `form_codes=("101",)` and `probe_missing_selected_forms=True` to check the full form/date grid against an index. Ordinary index discovery is observed; local `originals_dir` qualifies the supplied materials. Choose either `originals_dir` or `index`. |
+| `banking_forms` | `subjects_by_form` maps a selected form to `(namespace, registration_id, display_label)` triples. Forms 101, 102, 123 and 135 use `cbr.bank.registration`, 802 uses `cbr.banking_group.registration`, and 805 accepts both. Set equal date bounds to select one date. |
+| `kep2` | Set `source` to the local original. Set `issue` to `YYYY-MM` when the filename provides no inferable month or when reopening the original from retained state for a new run. `include_csv=True` requests the long CSV alongside the XLSX. |
+| `frank_rg` | Place local reports in `/content/frank-inputs` in Colab or set `input_dir` explicitly. The default selection covers 14 report families. Supply a subset when the archive should cover only those families. `archive_only` preserves the input files. |
 
 Physical fields for forms
 134 and 803 remain available independently of their unsupported financial
@@ -177,19 +182,25 @@ technical processing failures remain attached to their own units.
 | --- | --- |
 | `outcome.execution` | Did the requested task succeed, produce a qualified partial result, fail, leave an uncertain effect, or stop after cancellation? |
 | `outcome.coverage` | Did the inputs cover the declared inventories independently of delivery? |
+| `products[].delivery` | What is the recorded local delivery status of each product? Results also checks whether its file is currently available. |
 | `coverage.groups` and `coverage.units_by_group` | Which source units were expected, processed, missing, failed, or left unattempted? |
 | `products` and `artifacts` | Which products were required, and which paths and byte identities were confirmed by the effect owner? |
 | `physical_work` and `journal` | What did the execution service perform, and where are the underlying facts and diagnostics? |
 
 `AnalyticalResult.downloads()` returns the available primary deliveries, with
 confirmed standalone workbooks available when a primary package is missing.
-`files(role="report")` selects confirmed auxiliary reports. Reopen a run with
-`workspace.open_result(task, run_id)`. Opening verifies the current delivery
-against its recorded effect and byte identity. The reopened result reports
-current availability, and the published manifest preserves the original
-execution record. An interrupted run can settle an already recorded uncertain
-effect and reconstruct the result. Unstarted
-preparation or calculation begins in a new run.
+`files(role="report")` selects confirmed auxiliary reports. In a notebook set
+`OPEN_RUN_ID` to the saved value in Settings and execute the cells in order. In
+an already prepared kernel, assigning `OPEN_RUN_ID` directly lets you rerun
+Run or reopen and Results immediately. In Python call
+`workspace.open_result(task, run_id)`. The Run ID has
+the format `YYYYMMDDThhmmssZ-12hex`. Opening uses the stored request and verifies
+the current delivery against its recorded effect, destination and byte identity.
+Results reads current availability from the reopened result and lists verified
+products separately from reports. A confirmed artifact can be available even
+when coverage is unknown or partial. An interrupted run can settle an already
+recorded uncertain effect and reconstruct the result. Unstarted preparation or
+calculation begins in a new run with `OPEN_RUN_ID = None`.
 
 | Mode | Input and computation policy |
 | --- | --- |
@@ -198,5 +209,34 @@ preparation or calculation begins in a new run.
 | `offline` | Use explicitly supplied or previously confirmed originals and qualified durable results. |
 | `rebuild` | Work offline and recompute derived results from the selected originals. |
 
-Retain the workspace directory across Colab sessions to reuse accepted inputs
-and prior results. Each submission receives a fresh run ID and output directory.
+### 5.1. Move completed state between sessions
+
+By default Colab uses `/content/.stratbox/<task>/` for the profile, retained
+data and run checkpoints, and `/content/Stratbox Results/<task>/` for the
+delivered files and published manifests. Each new submission receives a fresh
+Run ID and output directory.
+
+1. Wait for the run and profile writes to finish and ensure no other process
+   writes to those directories. Record the task, Run ID, core version and SHA,
+   and both absolute roots.
+2. Archive both complete task directories together or as a matched pair, with
+   snapshots outside the active trees. Copy the closed snapshots to durable
+   storage and verify their SHA-256 checksums. Save separate manual originals
+   when they are needed for a new computation.
+3. Before creating Workspace in the new session, restore both task directories
+   to their recorded absolute roots with the same nesting. Restore into empty
+   destinations to preserve the association between manifests and receipts.
+4. Install the matching core, set `OPEN_RUN_ID`, run the cells and compare the
+   Run ID, verified paths and file checksums with the original session.
+
+The recorded destination is absolute, and the delivery receipt binds that
+address. Restoring to another absolute output path can leave the old delivery
+unavailable. The `stratbox.recovery.v4` export preserves the profile. Reopening
+also requires the analytical run checkpoints and delivered files.
+
+Core 0.35.1 and 0.37.1 use storage epoch 4 and `stratbox.recovery.v4`. When
+changing between these builds, restore a copy at the same paths in an isolated
+session, check the historical delivery and perform a separate offline run.
+Build identity and reader versions can affect admission of derived work.
+Record historical delivery, accepted-original reuse and recomputation as
+separate observations.

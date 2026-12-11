@@ -17,8 +17,9 @@ DEFAULT_PARALLELISM = run_path(str(
 TASKS = {
     'frank_rg': (
         'Stratbox_Frank_RG_Colab.ipynb', 'Frank RG report archive', '', False,
-        'Place report files in one directory and set `input_dir`. The default preserves the input files.', '''
-        "input_dir": str(BASE_DIR),
+        'In Colab, create `/content/frank-inputs` and upload the reports there, or set `input_dir` '
+        'to an existing directory. The default archives the latest reports and preserves the input files.', '''
+        "input_dir": str(BASE_DIR / "frank-inputs"),
         "expected_families": None,  # All 14 families, or a tuple of exact family IDs
         "allow_partial": True,
         "cleanup_mode": "archive_only",  # archive_only, copy_latest, rename_remove_old
@@ -31,38 +32,45 @@ TASKS = {
         '''),
     'cbr_originals': (
         'Stratbox_CBR_File_Archiver_Colab.ipynb', 'Bank of Russia original workbooks', 'http', False,
-        'Collect selected original workbooks into one ZIP. `None` selects the fixed workbook URLs in the catalog.', '''
-        "source_ids": None,  # Or a tuple of exact catalog source IDs
+        'Collect selected original workbooks into one ZIP. `source_ids=None` selects the catalog’s '
+        'fixed workbook URLs. Coverage is measured against the selected set.', '''
+        "source_ids": None,  # For one catalog entry, use ("cbr.funding.dep_corp",)
         "allow_partial": True,
         "archive_filename": "CBR Collected Files.zip",
         '''),
     'escrow_history': (
         'Stratbox_CBR_Escrow_Colab.ipynb', 'Bank of Russia escrow history',
         'http,dataframe,excel,excel-legacy', False,
-        'Export ten escrow measures across territories. Use ISO dates to restrict the history. '
-        'Empty bounds select the available history and may leave the source inventory open.', '''
+        'Export ten escrow measures across territories. Explicit `issues` define the requested dates '
+        'within the inclusive bounds. With automatic index selection, the total inventory can remain '
+        'open even with both bounds set. Offline runs can use supplied or retained issues without an index. '
+        'The latest territory set requires the newest requested issue.', '''
         "date_from": None,  # For example "2025-01-01"
         "date_to": None,
+        "issues": (),  # Explicit publication dates, YYYY-MM-DD. For example ("2026-06-01",)
         "regions_mode": "latest",  # latest or custom
-        "custom_regions": (),  # Exact territory labels from the publications
+        "custom_regions": (),  # Exact, unique territory labels from the publications
         "revision_policy": "reject",
         "output_format": "zip",  # zip or xlsx
         "include_originals_in_zip": True,
         "output_basename": "Escrow Accounts",
         "allow_partial": True,
-        "original_inputs": None,  # Optional mapping of ISO issue dates to local workbook paths
+        "original_inputs": None,  # For example {"2026-06-01": str(BASE_DIR / "01062026.xlsx")}
         '''),
     'industry_apk': (
         'Stratbox_CBR_Industries_APK_Regions_Colab.ipynb', 'Bank of Russia industry and APK histories',
         'http,dataframe,excel,excel-legacy', False,
-        'Export debt and issuance workbooks. Originals for both families are collected before extraction.', '''
+        'Export debt and issuance workbooks. Each series has its own publication calendar and takes '
+        'its own explicit issue dates within the inclusive bounds. A missing or empty issue list uses '
+        'automatic discovery for that series. For a fixed two-series comparison, set both lists.', '''
         "date_from": "2019-02-01",
         "date_to": None,
         "series": ("debt", "issuance"),
+        "issues": None,  # For example {"debt": ("2026-01-01",), "issuance": ("2026-08-01",)}
         "industry_codes": ("apk", "total"),
         "include_metadata": False,
         "geography_policy": "latest",  # latest, strict or as_of
-        "geography_date": None,  # YYYY-MM-DD for as_of
+        "geography_date": None,  # Required for as_of, YYYY-MM-DD
         "revision_policy": "reject",
         "allow_missing_values": True,
         "zip_output": True,
@@ -71,9 +79,10 @@ TASKS = {
         '''),
     'kep2': (
         'Stratbox_Rosstat_KEP_Indices_Colab.ipynb', 'Rosstat KEP2 monthly indices', 'excel', False,
-        'Upload a KEP2 workbook and set `source`. A filename such as `2026-09.xlsx` supplies the issue month.', '''
+        'Upload a KEP2 workbook and set `source`. A filename such as `2026-09.xlsx` supplies the issue month. '
+        'Set `issue` explicitly for other filenames or when using a retained original without the source file.', '''
         "source": str(BASE_DIR / "2026-09.xlsx"),
-        "issue": None,
+        "issue": None,  # YYYY-MM
         "output_filename": "rosstat_output.xlsx",
         "include_evidence": True,
         "include_metadata": True,
@@ -81,12 +90,14 @@ TASKS = {
         '''),
     'dbf_csv': (
         'Stratbox_CBR_DBF_to_CSV_Colab.ipynb', 'Bank of Russia DBF to CSV', 'http,rar', True,
-        'Export technical CSV and field descriptions. `form_codes=None` selects discovered numeric forms.', '''
+        'Export technical CSV and field descriptions. `form_codes=None` selects discovered numeric forms. '
+        'Set either `originals_dir` for local files or `index` for a saved publisher index. '
+        'A nonempty `dates_override` replaces both date bounds.', '''
         "date_from": "2023-01-01",
         "date_to": "2028-01-01",
-        "dates_override": None,  # For example ("2026-11-01", "2026-10-01")
-        "form_codes": None,  # For example ("101", "102", "802")
-        "probe_missing_selected_forms": False,
+        "dates_override": None,  # For example ("2026-04-01",)
+        "form_codes": None,  # For example ("101",)
+        "probe_missing_selected_forms": False,  # Probe each explicit form and date when using the index.
         "format_preference": ("rar", "zip", "dbf"),
         "series_dir_name": "regulatory-reporting",
         "include_year_dir": True,
@@ -101,42 +112,59 @@ TASKS = {
     'banking_forms': (
         'Stratbox_CBR_Forms_Semantics_Colab.ipynb', 'Bank of Russia banking form histories',
         'http,dataframe,excel,dbf,rar', True,
-        'Export analytical workbooks by form. Each form keeps its publication calendar and subject namespace.', '''
+        'Export analytical workbooks by form. Forms 101, 102, 123 and 135 use bank registrations. '
+        'Form 802 uses banking group registrations. Form 805 accepts both namespaces, so a bank and a '
+        'group with the same registration number remain distinct subjects.', '''
         "form_codes": ("101", "102", "123", "135", "802", "805"),
         "date_from": "2024-01-01",
         "date_to": None,
         "banks": None,  # For example ((1481, "Selected bank"),)
         "banking_groups": None,  # Exact group IDs and display names, separate from bank IDs.
-        "subjects_by_form": None,  # Exact subject selections when form populations differ
+        # Map a selected form to (namespace, registration_id, display_label) triples.
+        # For example {"135": [("cbr.bank.registration", 1481, "Selected bank")]}
+        "subjects_by_form": None,
         "allow_partial": True,
         "format_preference": ("rar", "zip", "dbf"),
         "probe_missing_selected_forms": True,
-        "originals_dir": None,  # Original filenames such as 135-20261101.rar
+        "originals_dir": None,  # Original filenames such as 135-20261101.dbf
         "index": None,  # Optional saved publisher index HTML
         "zip_output": True,
         '''),
 }
 
 TASK_GUIDE = {
-    'frank_rg': ('Local directory of supplied reports', 'Latest reports ZIP, selection report and optional CSV',
-                 'All modes use local files'),
-    'cbr_originals': ('Publisher or retained copies. Optional exact source IDs', 'Original workbooks ZIP and collection report',
-                      'Update and refresh check publisher; offline and rebuild use retained originals'),
-    'escrow_history': ('Publisher, retained copies or local workbooks by issue',
+    'frank_rg': ('Local report directory, by default `/content/frank-inputs` in Colab',
+                 'Latest reports ZIP, selection report and optional CSV',
+                 'All modes use local files. `expected_families=None` selects all 14 families. '
+                 'Supply a tuple of exact family IDs for a subset'),
+    'cbr_originals': ('Fixed catalog workbook URLs or retained copies. '
+                      'For one source, set `source_ids=("cbr.funding.dep_corp",)`',
+                      'Original workbooks ZIP and collection report',
+                      'Update and refresh check the publisher. Offline and rebuild use retained originals'),
+    'escrow_history': ('Publisher, retained copies or local workbooks by issue. '
+                       'For example, select `issues=("2026-06-01",)` and supply '
+                       '`original_inputs={"2026-06-01": str(BASE_DIR / "01062026.xlsx")}`',
                        'Ten-sheet XLSX or ZIP with XLSX and optional originals',
+                       'Index discovery gives an observed inventory. Explicit issues give a fixed selection. '
                        'Offline and rebuild use local or retained inputs'),
-    'industry_apk': ('Publisher, retained copies or local workbooks by source and issue',
+    'industry_apk': ('Publisher, retained copies or local workbooks in `original_inputs[family][date]`. '
+                     'Set dates per series in `issues` for a fixed comparison',
                      'APK and total debt and issuance books, separately or in ZIP',
                      'Offline and rebuild use local or retained inputs'),
     'kep2': ('Local KEP2 XLSX. Use an ISO issue month in its name or set issue explicitly',
              'Monthly XLSX and optional CSV',
              'Specify the issue explicitly for retained replay after removing the local file'),
-    'dbf_csv': ('Publisher index, retained copies or local RAR, ZIP or DBF files',
+    'dbf_csv': ('Publisher index, retained copies or local RAR, ZIP or DBF files. '
+                'Use either `originals_dir` or `index`',
                 'CSV ZIP with preservation sidecars and manifests, plus the collection report',
-                'Offline and rebuild use local or retained inputs, with an optional saved index'),
-    'banking_forms': ('Publisher, retained copies or local form archives and optional saved index',
+                '`dates_override=("2026-04-01",)` replaces the bounds and `form_codes=("101",)` '
+                'selects one form. With index discovery, set `probe_missing_selected_forms=True` to check '
+                'every selected form and date'),
+    'banking_forms': ('Publisher, retained copies or local form files and optional saved index. '
+                      'For `135-20261101.dbf`, set form `135` and both date bounds to `2026-11-01`',
                       'Form-specific XLSX books, separately or in ZIP, and forms report',
-                      'Offline and rebuild use local or retained inputs'),
+                      'Offline and rebuild use local or retained inputs. '
+                      'Use `subjects_by_form` for exact namespaced registrations. Export forms 134 and 803 through DBF to CSV'),
 }
 
 SETTINGS = '''
@@ -153,7 +181,7 @@ REVISION = {revision!r}
 INSTALL_VERIFIED = False
 WORKSPACE_READY = False
 BASE_DIR = Path("/content") if IN_COLAB else Path.cwd()
-# Choose a persistent mounted location to reuse retained work across Colab sessions.
+# Keep these roots local in Colab. Save both directories after the run has closed.
 # For an older receipt-format profile, choose a new WORK_DIR and point OPTIONS to your existing originals.
 WORK_DIR = BASE_DIR / ".stratbox"
 OUTPUT_DIR = BASE_DIR / "Stratbox Results"
@@ -161,6 +189,9 @@ RUN_MODE = "update"  # update, refresh, offline or rebuild
 MAX_PARALLEL = {parallelism}  # Lower this on a constrained host.
 AUTO_DOWNLOAD = True
 SHOW_PROGRESS = True
+PROGRESS_DETAIL = "standard"  # compact, standard, detailed
+PROGRESS_POLL_SECONDS = 1.0
+OPEN_RUN_ID = None  # Set a saved run ID to reopen it instead of starting a new run.
 LOCAL_WHEEL = None  # Optional .whl path for local verification.
 LOCAL_WHEEL_RELEASE_RECORD = None  # Optional release_wheel record or local_release_check report.
 {rar_settings}
@@ -285,6 +316,7 @@ if not rar_ready:
 '''
 
 ENVIRONMENT = '''
+WORKSPACE_READY = False
 if not globals().get("INSTALL_VERIFIED"):
     raise RuntimeError("Run Install successfully in this Python session before opening Workspace.")
 
@@ -308,29 +340,49 @@ WORKSPACE_READY = True
 '''
 
 RUN = '''
+from math import isfinite
+
 if not globals().get("WORKSPACE_READY"):
-    raise RuntimeError("Run Install and Workspace before starting the task.")
+    raise RuntimeError("Run Install and Workspace before starting or reopening the task.")
 if globals().get("task_handle") is not None and not task_handle.done():
     raise RuntimeError("The previous run is still closing. Retrieve it with result = task_handle.result().")
 
 result = None
 task_handle = None
-if SHOW_PROGRESS:
-    task_handle = workspace.submit(TASK, **OPTIONS)
+if OPEN_RUN_ID is not None:
     try:
+        result = workspace.open_result(TASK, OPEN_RUN_ID)
+    except Exception as error:
+        print(f"Could not reopen {TASK} run {OPEN_RUN_ID!r}: {error}")
+        raise
+    print(f"Reopened run {result.manifest['task']['run_id']}. Manifest: {result.manifest_path}")
+elif SHOW_PROGRESS:
+    if not isinstance(PROGRESS_DETAIL, str) or PROGRESS_DETAIL not in ("compact", "standard", "detailed"):
+        raise ValueError("PROGRESS_DETAIL must be compact, standard or detailed.")
+    try:
+        valid_poll_interval = (type(PROGRESS_POLL_SECONDS) in (int, float)
+                               and PROGRESS_POLL_SECONDS > 0 and isfinite(PROGRESS_POLL_SECONDS))
+    except OverflowError:
+        valid_poll_interval = False
+    if not valid_poll_interval:
+        raise ValueError("PROGRESS_POLL_SECONDS must be a finite positive number.")
+
+    def show_run_progress(handle):
         try:
-            display_analytical_progress(task_handle, detail="standard")
+            display_analytical_progress(handle, detail=PROGRESS_DETAIL, poll_interval=PROGRESS_POLL_SECONDS)
         except Exception as error:
             print(f"Progress display stopped ({type(error).__name__}). Waiting for the task result.")
+
+    task_handle = workspace.submit(TASK, **OPTIONS)
+    try:
+        print(f"Run ID: {task_handle.run_id}")
+        show_run_progress(task_handle)
         result = task_handle.result()
     except KeyboardInterrupt:
         task_handle.cancel()
         print("Cancellation requested. Wait for active calls to close. "
               "Resume waiting with result = task_handle.result().")
-        try:
-            display_analytical_progress(task_handle, detail="standard")
-        except Exception:
-            pass
+        show_run_progress(task_handle)
         result = task_handle.result()
 else:
     result = workspace.run(TASK, **OPTIONS)
@@ -338,21 +390,133 @@ else:
 
 RESULTS = '''
 if globals().get("result") is None:
-    raise RuntimeError("Run the task or retrieve its result with result = task_handle.result().")
+    raise RuntimeError("Run or reopen the task, or retrieve its result with result = task_handle.result().")
+
+from collections import Counter
+
+
+def measured(value, unit=""):
+    if value is None:
+        return "unavailable"
+    if isinstance(value, float):
+        return f"{value:.6g}{unit}"
+    return f"{value}{unit}"
+
+
+def fields(values, keys, unit=""):
+    return ", ".join(f"{key}={measured(values.get(key), unit)}" for key in keys)
+
+
+def show_execution_measurements(manifest):
+    timing = manifest.get("timing") or {}
+    elapsed = timing.get("total_seconds")
+    if elapsed is None:
+        elapsed = (manifest.get("metrics") or {}).get("elapsed_seconds")
+    print("Run time before manifest publication:", measured(elapsed, " s"))
+    phases = ("discovery", "acquisition", "extraction", "calculation", "rendering",
+              "delivery", "reporting", "state_update")
+    intervals = {phase: timing.get(f"{phase}_seconds") for phase in phases}
+    print("Stage intervals (may overlap, delivery is local):", fields(intervals, phases, " s"))
+
+    workers = timing.get("worker_time") or {}
+    seconds = workers.get("seconds_by_phase") or {}
+    completed = workers.get("completed_by_phase") or {}
+    worker_phases = dict.fromkeys((*seconds, *completed))
+    print("Summed worker time:", ", ".join(
+        f"{phase}={measured(seconds.get(phase), ' s')} "
+        f"({measured(completed.get(phase))} completed)" for phase in worker_phases
+    ) or "unavailable")
+
+    parallelism = manifest.get("parallelism") or {}
+    print("Parallelism:", fields(parallelism, ("configured_workers", "peak_active_workers")))
+    capacity = ("configured_active_runs", "configured_network", "configured_storage_write",
+                "configured_http_per_origin")
+    if any(parallelism.get(key) is not None for key in capacity):
+        print("Pool limits:", fields(parallelism, capacity))
+    http = ("peak_active_downloads", "peak_streaming_downloads")
+    if any(parallelism.get(key) is not None for key in http):
+        print("HTTP peaks:", fields(parallelism, (*http, "http_measurement_scope")))
+
+    work = manifest.get("progress_work") or {}
+    print("Logical commands:", fields(work.get("logical") or {}, (
+        "total_status", "known", "settled", "succeeded", "failed", "partial",
+        "cancelled", "unknown", "blocked", "skipped")))
+    service = (manifest.get("physical_work") or {}).get("service") or {}
+    print("Unique service invocations:", fields(service, (
+        "invocations_started", "invocations_finished", "backend_raised")))
+    print("Work reuse (counters can overlap):", fields(work.get("physical") or {}, (
+        "scope", "cache_hits", "joined_consumers", "invocations_avoided")))
+
+    resources = manifest.get("resources") or {}
+    print("Managed memory peaks:", fields(resources.get("values") or {}, (
+        "peak_resident_bytes", "peak_working_bytes", "peak_owned_bytes"), " B"))
+    rss = {when: (resources.get(f"process_memory_{when}") or {}).get("peak_rss_bytes")
+           for when in ("before", "after")}
+    if any(value is not None for value in rss.values()):
+        print("Process-lifetime RSS peak (may include earlier runs):", fields(rss, rss, " B"))
+    storage = {when: (resources.get(f"storage_{when}") or {}).get("physical") or {}
+               for when in ("before", "after")}
+    print("Storage accounted for by its owner (excluding output files):")
+    for key in ("owner_accounted_bytes", "object_bytes"):
+        before, after = (storage[when].get(key) for when in ("before", "after"))
+        change = f"{after - before:+d} B" if before is not None and after is not None else "unavailable"
+        print(f"  {key} | before={measured(before, ' B')} | after={measured(after, ' B')} | change={change}")
+
+
+def show_coverage(coverage):
+    from stratbox.sdk.analytical.machine import fulfillment_summary
+
+    fulfillment = fulfillment_summary(coverage.get("fulfillment")) or {}
+    identity = ("run_id", "scope_id", "rule_id", "phase", "basis_identity", "expectation_identity")
+    records = {tuple(record[field] for field in identity): record
+               for record in fulfillment.get("records", ())}
+    links = fulfillment.get("inventory_links", {})
+    for name, group in coverage.get("groups", {}).items():
+        scope = (fields(group, ("expected", "remaining")) if group.get("closed")
+                 else f"{fields(group, ('known',))} (open inventory, total unknown)")
+        print(f"{name} | {fields(group, ('source', 'required'))} | {scope} | "
+              f"{fields(group, ('processed', 'missing', 'failed', 'not_attempted'))}")
+        if name in links:
+            record = records.get(tuple(links[name]))
+            if record is None:
+                print("  Fulfillment: linked record unavailable in this page.")
+            else:
+                details = ("rule_id", "phase", "status") + tuple(
+                    key for key in ("counts", "admission", "reason_code") if record[key] is not None)
+                print("  Fulfillment:", fields(record, details))
+
+    related = coverage.get("related_obligations") or ()
+    if related:
+        print("Related obligations (up to 5 shown, see run manifest):")
+        for record in related[:5]:
+            print(" ", fields(record, ("run_id", "rule_id", "phase", "status", "coverage_status")))
+
 
 manifest = result.manifest
+run_id = manifest["task"]["run_id"]
 outcome = manifest["outcome"]
-print("Execution:", outcome["execution"], "| Coverage:", outcome["coverage"])
+print("Run ID:", run_id, "| Execution:", outcome["execution"], "| Coverage:", outcome["coverage"], flush=True)
+
+files, downloads = result.presentation()
+verified_files = {path.relative_to(result.output_dir).as_posix(): path for path in files}
+main_products, reports = [], []
+for product in manifest.get("products") or ():
+    path = verified_files.pop(product.get("name"), None)
+    delivery = product["delivery"]
+    if delivery == "confirmed" and path is None:
+        delivery = "unavailable"
+    group = reports if product["role"] == "report" else main_products
+    group.append({**product, "delivery": delivery, "path": path})
+
+delivery_counts = Counter(product["delivery"] for product in main_products)
+delivery_summary = ", ".join(f"{count} {status}" for status, count in sorted(delivery_counts.items()))
+print("Delivery (main products):", delivery_summary or "no main products")
 if manifest.get("failure"):
     failure = manifest["failure"]
     print(failure.get("code", failure.get("type", "Failure")), failure.get("message", ""))
 
-for name, group in manifest["coverage"].get("groups", {}).items():
-    expected = group.get("expected")
-    scope = f"of {expected} expected" if expected is not None else f"of {group['known']} known (open inventory)"
-    print(f"{name} | {group['processed']} processed {scope} | "
-          f"{group['missing']} missing | {group['failed']} failed | "
-          f"{group.get('remaining') if expected is not None else 'undetermined'} remaining")
+show_execution_measurements(manifest)
+show_coverage(manifest.get("coverage") or {})
 
 journal = manifest.get("journal", {})
 if journal.get("source_state_failure"):
@@ -376,30 +540,44 @@ def show_file(path):
         display(FileLink(str(path.relative_to(Path.cwd()))))
 
 
-files, downloads = result.presentation()
-verified_files = {path.relative_to(result.output_dir).as_posix(): path for path in files}
-for product in manifest.get("products", ()):
-    name = product.get("name") or product["product_key"]
-    path = verified_files.pop(product.get("name"), None)
-    delivery = product.get("delivery", "pending")
-    if delivery == "confirmed" and path is None:
-        delivery = "unavailable"
-    print(f"{name} | {product['role']} | {delivery}")
-    if path is not None and delivery == "confirmed":
+def show_products(title, products):
+    available = sum(product["delivery"] == "confirmed" for product in products)
+    required = sum(product["required"] for product in products)
+    print(f"{title}: {available} available and confirmed | {required} required")
+    for product in products:
+        name = product.get("name") or product["product_key"]
+        delivery = product["delivery"]
+        print(f"{name} | {product['role']} | {delivery}")
+        if delivery == "confirmed":
+            show_file(product["path"])
+
+
+if outcome["coverage"] in {"unknown", "partial", "none", "conflicted"} or (
+        files and outcome["execution"] != "succeeded"):
+    print("Coverage or execution is limited. Review coverage and delivery before using the files.")
+
+show_products("Main products", main_products)
+show_products("Reports", reports)
+if verified_files:
+    print("Other verified files:")
+    for path in verified_files.values():
         show_file(path)
-for path in verified_files.values():
-    show_file(path)
 print("Run manifest:")
 show_file(result.manifest_path)
 
-if AUTO_DOWNLOAD and IN_COLAB:
-    from google.colab import files as colab_files
-
-    for path in downloads:
-        try:
-            colab_files.download(str(path))
-        except Exception as error:
-            print(f"Browser download failed ({type(error).__name__}). Open the file manually at {path}")
+if AUTO_DOWNLOAD and IN_COLAB and downloads:
+    try:
+        from google.colab import files as colab_files
+    except Exception as error:
+        print(f"Browser downloads unavailable ({type(error).__name__}). Run ID {run_id}. "
+              "Use the paths shown above.")
+    else:
+        for path in downloads:
+            try:
+                colab_files.download(str(path))
+            except Exception as error:
+                print(f"Browser download failed ({type(error).__name__}). Run ID {run_id}. "
+                      f"Open the file manually at {path}")
 '''
 
 
@@ -433,7 +611,7 @@ def build(output, *, revision, archive=None):
             ('code', INSTALL.format(extras=extras, revision=revision) + (RAR_SETUP if rar else '')),
             ('markdown', '## 3. Workspace'),
             ('code', ENVIRONMENT),
-            ('markdown', '## 4. Run'),
+            ('markdown', '## 4. Run or reopen'),
             ('code', RUN),
             ('markdown', '## 5. Results'),
             ('code', RESULTS),
@@ -454,17 +632,16 @@ def build(output, *, revision, archive=None):
     readme = output / 'README.md'
     readme.write_text(
         '# Stratbox analytical notebooks\n\n'
-        f'Source revision: `{revision}`.\n\n'
-        'Open one notebook in Google Colab, adjust its first settings cell, and run the cells in order. '
+        f'Installed core revision: `{revision}`.\n\n'
+        'Open one notebook in Google Colab or local Jupyter, adjust Settings, and run the cells in order. '
         f'`MAX_PARALLEL = {DEFAULT_PARALLELISM}` controls the shared executor, standard resource capacities, '
         'the default HTTP transport and analytical admission. A smaller value is useful on a constrained host. '
-        'The result manifest separates configured capacity from observed concurrency and coverage.\n\n'
-        'Colab local storage is temporary. Set `WORK_DIR` to a persistent mounted location to reuse accepted '
-        'data across runtimes. Choose a new `WORK_DIR` when an older receipt-format profile exists. '
-        'Your original files can still be selected through the input settings. '
-        'After changing the installed Stratbox revision or wheel, start a fresh Python '
-        'session and rerun Settings and Install. A local wheel can be verified against a release report through '
-        '`LOCAL_WHEEL_RELEASE_RECORD`.\n\n'
+        '`SHOW_PROGRESS` enables live progress. `PROGRESS_DETAIL` accepts `compact`, `standard` or '
+        '`detailed`. `PROGRESS_POLL_SECONDS` controls the display refresh interval.\n\n'
+        'Install verifies the exact Git revision. For a qualified local wheel, set `LOCAL_WHEEL` and '
+        '`LOCAL_WHEEL_RELEASE_RECORD` to the matching wheel and release record. The record binds the revision, '
+        'wheel SHA-256 and build identity. After changing the installed revision or wheel, start a fresh '
+        'Python session and rerun Settings and Install.\n\n'
         '| Task | Notebook | Required inputs | Products | Mode details |\n'
         '| --- | --- | --- | --- | --- |\n' +
         ''.join(f'| `{task}` | [{values[0]}]({values[0]}) | ' + ' | '.join(TASK_GUIDE[task]) + ' |\n'
@@ -473,10 +650,26 @@ def build(output, *, revision, archive=None):
         '`offline` and `rebuild` use explicit or retained originals without network access. '
         'A compressed RAR requires an external extractor. The banking notebooks test that capability '
         'and allow ZIP and direct DBF inputs when it is unavailable. '
-        'Use ISO dates for date filters. An open date bound can leave the coverage denominator unknown.\n\n'
-        'Every invocation creates its own output directory and manifest. Review execution outcome and coverage '
-        'before treating an output as complete. The Results cell lists the verified files and their paths. '
-        'Use those paths for manual download when browser transfer fails.\n', encoding='utf-8')
+        'Use ISO dates for date filters. Discovery can leave the coverage denominator unknown.\n\n'
+        'Set `OPEN_RUN_ID = None` for a new run, or enter a saved Run ID in Settings to reopen it. '
+        'Opening uses the original task and workspace roots. Results shows execution, coverage and delivery '
+        'independently, with measured work and currently verified files. Use the displayed paths for '
+        'manual download if a browser transfer fails.\n\n'
+        '## Save and reopen a run in another session\n\n'
+        'Colab keeps active state under `/content/.stratbox` and output under `/content/Stratbox Results` '
+        'by default. Local Jupyter uses the same folder names under the working directory.\n\n'
+        '1. Wait for execution and profile writes to finish, including other processes using either tree. '
+        '   Record the task, Run ID, core version and revision, and the original absolute values of '
+        '   `WORK_DIR` and `OUTPUT_DIR`.\n'
+        '2. Archive both complete task directories under these roots together or as a matched pair. '
+        '   Write the snapshots outside those trees, copy them to durable storage and verify their '
+        '   SHA-256 checksums. Save separate manual originals if needed for a new calculation.\n'
+        '3. In a fresh session restore both directories to their original absolute paths before creating '
+        '   Workspace. Use empty destinations so files from different snapshots stay separate.\n'
+        '4. Install the matching core, set `OPEN_RUN_ID` and run the cells. Compare the ID, available paths '
+        '   and file SHA-256 checksums with the original session.\n\n'
+        'The profile recovery export preserves the profile. Reopening also requires the run checkpoints '
+        'and delivered files.\n', encoding='utf-8')
     paths.append(readme)
     if archive is not None:
         archive = Path(archive)
