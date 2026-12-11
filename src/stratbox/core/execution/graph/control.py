@@ -268,7 +268,7 @@ class GraphControl:
                 basis = project(root, binding.path)
                 value = project(basis, wanted)
                 records = exact_control_records(self.records, self.values, run, binding, basis)
-                self._add_occurrence(occurrences, _Occurrence(binding, basis, {
+                occurrences.append(_Occurrence(binding, basis, {
                     'task_id': binding.task_id, 'scope_id': producer.descriptor.scope_id,
                     'port': binding.port, 'path': binding.path, 'at': at,
                     'output_outcome': use.outcome, 'output_disposition': use.disposition},
@@ -288,7 +288,7 @@ class GraphControl:
                         if self.values.identity(value) != reference.value_identity:
                             raise ExecutionFailure('evidence.object_corrupt')
                 basis = project(restored[reference], binding.path)
-                self._add_occurrence(occurrences, _Occurrence(binding, basis,
+                occurrences.append(_Occurrence(binding, basis,
                     {'at': at, 'path': binding.path}, (reference,)))
                 return basis, project(basis, wanted)
             if binding is ABSENT:
@@ -310,16 +310,6 @@ class GraphControl:
         if not occurrences:
             self.values.pin_graph(basis, owner)
         return _Operand(role, source, binding, value, basis, tuple(occurrences))
-
-    @staticmethod
-    def _add_occurrence(occurrences, occurrence):
-        # The portable journal record has a finite collection-field limit.
-        # Large literal collections need one receipt; explicit dependencies
-        # must all fit, so their coordinates are never silently truncated.
-        limit = 64
-        if len(occurrences) >= limit:
-            raise _limit('source_occurrences', len(occurrences) + 1, limit)
-        occurrences.append(occurrence)
 
     def _describe(self, run, operand, kind, selection):
         source, occurrences = operand.source, operand.occurrences

@@ -212,6 +212,34 @@ def test_map_has_one_bounded_membership_receipt_and_distinct_duplicate_indices(c
             assert completed.scope_id == decision.scope_id and completed.scope_id
 
 
+@pytest.mark.parametrize(('max_record_bytes', 'admitted'), [(16_384, False), (65_536, True)])
+def test_composed_map_evidence_obeys_the_journal_record_budget(max_record_bytes, admitted):
+    work = command()
+    count = 65
+    route = operation('composed-map', (
+        Call('source', work.id, {'value': 7}),
+        MapCall('members', work.id, (OutputRef('source'),) * count,
+            item_input='value', output_port='value', window=4)),
+        {'items': OutputRef('members', 'items')}, ports={'items': ITEMS})
+
+    with StateEvidenceStore.memory(max_record_bytes=max_record_bytes) as store:
+        with fixture_box(store, work, route) as box:
+            with box.submit(route.id).result(WAIT) as result:
+                facts = history(store, result.run_id)
+                instances = tuple(fact for fact in facts if fact.kind == 'instance.admitted')
+                if admitted:
+                    assert result.outcome == 'succeeded', result.diagnostic_codes
+                    decision, = receipts(facts)
+                    occurrences = decision.data['sources'][0]['occurrences']
+                    assert tuple(item['at'] for item in occurrences) == tuple((i,) for i in range(count))
+                    assert result.output('items') == (7,) * count
+                    assert len(instances) == count
+                else:
+                    assert result.outcome == 'failed'
+                    assert 'graph.control_limit' in result.diagnostic_codes
+                    assert not receipts(facts) and not instances
+
+
 def test_unordered_map_is_rejected_without_a_membership_receipt():
     work, route = map_fixture()
     with StateEvidenceStore.memory() as store, fixture_box(store, work, route) as box:
