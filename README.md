@@ -5,13 +5,14 @@ numerical data. The same command contracts serve notebooks, applications and
 machine clients. Domain records supply the methods and exact rules for each
 continuing table series.
 
-The package has five owners:
+The package has six owners:
 
 - `actions`: standard commands, operations, scenarios, cascades, preparation
   and plans.
 - `core`: direct execution, bounded resources, technical providers, effects,
   journals and notification delivery.
 - `domains`: explicit immutable publisher catalogs and narrow scientific methods.
+- `forecasting`: forecast documents, economic rules, local revisions and exports.
 - `shared`: values, identity, dates, qualifications and reference contents.
 - `sdk`: one public discovery and invocation facade.
 
@@ -68,6 +69,8 @@ print(result.manifest_path)
 - [Static domain catalogs and scientific coverage](docs/current-how/independent-domain-data-routes.md)
 - [Authored definitions and scoped readiness](docs/current-how/domain-definitions-and-readiness.md)
 - [Notebook task routes and retained inputs](docs/current-how/notebook-task-routes.md)
+- [Regional mart pilot and prepared inputs](docs/current-how/regional-mart.md)
+- [Forecast authoring, editions and XLSX export](docs/current-how/forecasting.md)
 - [Shared parallelism, analytical phases and Colab clients](docs/current-how/analytical-parallelism.md)
 - [Installation and local verification](docs/how/install-and-run-core.md)
 - [Maintained analytical knowledge](docs/README.md)

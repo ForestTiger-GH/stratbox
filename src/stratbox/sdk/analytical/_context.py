@@ -8,9 +8,10 @@ from threading import RLock
 from zipfile import BadZipFile, ZipFile
 
 from stratbox.core.materials.access import physical_material
-from stratbox.core.materials.references import named_copy_intent
+from stratbox.core.materials.references import named_copy_intent, provider_scope
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+from stratbox.shared.data.product_lifecycle import DeliveryIntent, DeliveryMember
 from stratbox.shared.errors import Diagnostic, StratboxError, diagnostic_view
 
 from ._measurements import PhaseTimings
@@ -35,6 +36,7 @@ class TaskContext:
         self._products_lock = RLock()
         self._product_counts = Counter()
         self.obligations = Obligations()
+        self.fulfillment = None
         self.allow_partial = False
         self._progress = progress
         self._run_state = run_state
@@ -76,6 +78,11 @@ class TaskContext:
         self.obligations.expect(group, keys, source=source, closed=closed,
                                 required=required, phase=phase)
         self._checkpoint_coverage()
+
+    def confirm_coverage(self, run_id, projection):
+        self.fulfillment = {'run_id': run_id, **projection}
+        if self._run_state is not None:
+            self._run_state.update(fulfillment=self.fulfillment)
 
     def _checkpoint_coverage(self):
         if self._run_state is not None:
@@ -257,3 +264,50 @@ class TaskContext:
                     raise RuntimeError('Archive retention remains unconfirmed.')
                 reference = packed.output('reference')
         return self.materialize(reference, relative_name, role=role, product_key=product_key, members=members)
+
+    def deliver_edition(self, edition, edition_ref, products, *, marker, publication=None):
+        """Record exact member effects before applying one grouped delivery."""
+        by_member = {member.key: member for member in edition.manifest.members}
+        known = {}
+        members = []
+        for rule in edition.manifest.requirements.member_rules:
+            name, role = products[rule.role]
+            product = self._declared_product(name, role, rule.role)
+            location = self._output_path(name)
+            scope = provider_scope(self.store, str(location))
+            member = DeliveryMember(rule.key, by_member[rule.key].artifact, str(location), scope)
+            known[rule.key] = product, location, member
+            members.append(member)
+        marker_path = str(self._output_path(marker))
+        directory = str(self.output_dir)
+        intent = DeliveryIntent(request_digest([self.output_dir.name, edition_ref.accepted_value_id]),
+            edition_ref, edition.manifest.requirements.expectation, tuple(members),
+            provider_scope(self.store, directory), directory, marker_destination=marker_path,
+            marker_provider_scope=provider_scope(self.store, marker_path),
+            purpose='current' if publication is not None else 'historical', expected=publication,
+            knowledge_cut=self.box.evidence.knowledge_cut())
+        self._checkpoint_coverage()
+        for product, _, member in known.values():
+            identity = member.artifact.byte_identity
+            self._product({**product, 'delivery': 'initiated', 'delivery_id': intent.delivery_id,
+                'effect_id': intent.member_effect_id(member), 'sha256': identity.sha256, 'size': identity.size})
+        try:
+            with self.phase('delivery'), self.invoke('operation.delivery.deliver', inputs={'intent': intent}) as result:
+                receipt = result.require().output('delivery')
+        finally:
+            for product, location, member in known.values():
+                key = product['product_key']
+                effect_id = intent.member_effect_id(member)
+                effect = self.box.session.lookup_effect(effect_id)
+                if effect is not None and effect.status == 'confirmed':
+                    self.artifact(location, identity=member.artifact.byte_identity,
+                                  effect_id=effect_id, product_key=key)
+                else:
+                    self.fail_product(key, status='unknown' if effect is not None and effect.status == 'unknown'
+                                      else 'failed', diagnostic='delivery.effect_not_confirmed')
+        if receipt.outcome != 'confirmed' or receipt.marker_effect_id is None:
+            from stratbox.shared.errors.failures import ExecutionFailure
+            raise ExecutionFailure('product.delivery_unknown' if receipt.outcome == 'unknown'
+                                   else 'product.delivery_rejected',
+                                   outcome='unknown' if receipt.outcome == 'unknown' else 'failed')
+        return receipt

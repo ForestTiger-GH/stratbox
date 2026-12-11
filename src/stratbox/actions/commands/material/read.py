@@ -16,9 +16,9 @@ DEFINITION = C(
     resource='storage_read',
     providers=('filestore',),
     access_requirements=(
-        AccessRequirement('filestore', 'read'),
-        AccessRequirement('filestore', 'scope'),
-        AccessRequirement('filestore', 'inspect', required=False),
+        AccessRequirement('filestore', 'read', input_name='location'),
+        AccessRequirement('filestore', 'scope', input_name='location'),
+        AccessRequirement('filestore', 'inspect', required=False, input_name='location'),
     ),
     observes_mutable_state=True,
     handler='stratbox.core.commands.materials:material_read',

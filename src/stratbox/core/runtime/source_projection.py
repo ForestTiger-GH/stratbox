@@ -1,10 +1,10 @@
 """Compose source-state replay from its history, evidence and capacity ports."""
 
+from stratbox.core.storage.source_state.projection import SourceStateIndex
+
 
 def advance_source_state(source_state, journal, evidence, reconcile_capacity, *,
                          max_pages=10, page_limit=1000, consumer_id='source-state'):
-    from stratbox.core.observability.projections import SourceStateIndex
-
     return SourceStateIndex(source_state, consumer_id=consumer_id).advance(journal,
         evidence=evidence, reconcile_capacity=reconcile_capacity,
         max_pages=max_pages, page_limit=page_limit)

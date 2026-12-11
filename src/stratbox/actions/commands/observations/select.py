@@ -1,5 +1,5 @@
 """command.observations.select: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.actions.commands._contracts import ASSESSMENT, C, DATASET, Mapping, ObservationQuery, P
@@ -8,6 +8,7 @@ DEFINITION = C(
     'command.observations.select',
     {'dataset': DATASET, 'query': P('observation_query', (ObservationQuery, Mapping))},
     {'dataset': DATASET, 'assessment': ASSESSMENT, 'coverage': P('coverage', required=False)},
+    evidence_requirements=(EvidenceRequirement('validation_certificate', ('dataset',)),),
     handler='stratbox.core.commands.observations:observations_select',
     summary='Select observations and report expected membership coverage.',
     description='Select observations and report expected membership coverage.',

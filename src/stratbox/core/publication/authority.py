@@ -170,7 +170,10 @@ def verify_artifact(binding, *, content, budget, profile=None, context=None, phy
         inspect_view=bool(profile is not None and profile.required_metrics))
     if profile is not None:
         media_type = getattr(value, 'media_type', None)
+        descriptor = getattr(value, 'descriptor', {})
+        declared_profile = descriptor.get('representation_profile')
         if (binding.profile_identity != profile.identity
+                or declared_profile is not None and declared_profile != profile.profile_id
                 or media_type is not None and media_type.split(';', 1)[0].strip().lower() != profile.media_type):
             raise StratboxValueError('product.artifact_binding_invalid')
         if profile.required_metrics:

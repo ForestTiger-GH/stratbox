@@ -95,6 +95,9 @@ class EvidenceReader(_View):
     def acceptance_records(self, fact):
         return self._backend.acceptance_records(fact)
 
+    def fulfillment(self, run_id, **selection):
+        return self._backend.fulfillment(run_id, **selection)
+
     def acceptance_page(self, fact, **selection):
         return self._backend.acceptance_page(fact, **selection)
 

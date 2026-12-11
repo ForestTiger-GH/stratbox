@@ -360,7 +360,7 @@ def run_sample(repository, case, variant, *, allocations=True):
     from stratbox.actions.catalog import ActionCatalog, DomainCatalog, catalog_snapshot
     from stratbox.actions.model import CommandDefinition, MethodRef, PortContract, ReuseContract
     from stratbox.core.execution.contracts import ExecutionSettings
-    from stratbox.core.observability.projections import SourceStateIndex
+    from stratbox.core.storage.source_state.projection import SourceStateIndex
     from stratbox.core.storage.source_state import SQLiteSourceState
     from stratbox.shared.data.datasets.models import SourceDataset
     from stratbox.shared.data.source_context import SourceCoordinate, SourceUse

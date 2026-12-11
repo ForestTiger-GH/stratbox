@@ -1,7 +1,11 @@
 """command.observations.align: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.commands._diagnostics import (
+    OBSERVATION_REVISION_HISTORY_ERRORS, PORTABLE_OBSERVATION_VALUE_ERRORS,
+)
+from stratbox.actions.model import EvidenceRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
+from stratbox.shared.errors.contracts import error_refs
 from stratbox.shared.data.datasets.models import IntegratedDataset
 from stratbox.actions.commands._contracts import ASSESSMENT, C, DATASET, P
 
@@ -9,6 +13,7 @@ DEFINITION = C(
     'command.observations.align',
     {'dataset': DATASET},
     {'dataset': P('dataset', IntegratedDataset), 'assessment': ASSESSMENT},
+    evidence_requirements=(EvidenceRequirement('validation_certificate', ('dataset',)),),
     handler='stratbox.core.commands.observations:observations_align',
     summary='Align observations under the selected domain correspondence rules.',
     description='Align observations under the selected domain correspondence rules.',
@@ -21,58 +26,12 @@ DEFINITION = C(
     ),
     data_stages={},
     action_stage='align',
-    direct_errors=(
-        ErrorRef('codec.cyclic_value'),
-        ErrorRef('codec.invalid_limits'),
-        ErrorRef('codec.invalid_semantic_type'),
-        ErrorRef('codec.invalid_type_schema'),
-        ErrorRef('codec.ndarray_dtype_not_admitted'),
-        ErrorRef('codec.structure_limit'),
-        ErrorRef('dataframe.dtype_unsupported'),
-        ErrorRef('dataframe.scalar_unsupported'),
-        ErrorRef('dataframe.timezone_unsupported'),
+    direct_errors=error_refs((
+        *PORTABLE_OBSERVATION_VALUE_ERRORS,
+        *OBSERVATION_REVISION_HISTORY_ERRORS,
         ErrorRef('dataset.required'),
-        ErrorRef('history.candidate_binding_invalid'),
-        ErrorRef('history.candidate_identity_mismatch'),
-        ErrorRef('history.candidate_invalid'),
-        ErrorRef('history.candidate_limit'),
-        ErrorRef('history.candidate_ordinal_conflict'),
-        ErrorRef('history.coordinate_limit'),
-        ErrorRef('history.dataset_required'),
-        ErrorRef('history.decision_evidence_incomplete'),
-        ErrorRef('history.decision_scope_invalid'),
-        ErrorRef('history.duplicate_expectation'),
-        ErrorRef('history.duplicate_identity'),
-        ErrorRef('history.eligible_candidate_invalid'),
-        ErrorRef('history.expectation_invalid'),
-        ErrorRef('history.grain_mismatch'),
-        ErrorRef('history.limit_invalid'),
-        ErrorRef('history.member_invalid'),
-        ErrorRef('history.member_limit'),
-        ErrorRef('history.member_required'),
-        ErrorRef('history.revision_asset_mismatch'),
-        ErrorRef('history.revision_decision_invalid'),
-        ErrorRef('history.revision_member_mismatch'),
-        ErrorRef('history.row_identity_mismatch'),
-        ErrorRef('history.row_required'),
-        ErrorRef('history.selected_candidate_ineligible'),
-        ErrorRef('history.selection_coverage_invalid'),
-        ErrorRef('history.semantic_binding_mismatch'),
-        ErrorRef('history.typed_ledger_required'),
-        ErrorRef('history.typed_limits_required'),
-        ErrorRef('history.unbound_row_payload'),
-        ErrorRef('history.unsupported_schema'),
-        ErrorRef('history.view_binding_mismatch'),
-        ErrorRef('history.view_scope_mismatch'),
-        ErrorRef('history.witness_limit'),
-        ErrorRef('identity.cyclic_value'),
-        ErrorRef('identity.decimal_nan'),
-        ErrorRef('identity.opaque_value'),
-        ErrorRef('identity.structure_limit'),
         ErrorRef('mapping.unresolved'),
         ErrorRef('observations.duplicate_grain'),
         ErrorRef('source.typed_uses_required'),
-        ErrorRef('validation.history_evidence_unverified'),
-        ErrorRef('validation.typed_certificate_required'),
-    ),
+    )),
 )

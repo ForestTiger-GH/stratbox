@@ -213,6 +213,18 @@ closure the handle continues to read the final progress, and service lookup
 by run ID raises `KeyError`. Use `workload_snapshot()` for expansion counters
 and `snapshot()` for individual task states.
 
+`RunHandle.activity(limit=50)` describes active physical command stages. A
+joined command shows the same `activity_id` and the shared consumer count in
+each participating run. Each row has its own phase, attempt, unit and optional
+total. The estimate applies to that stage after repeated positive progress
+measurements. It expires during a pause and has no value for unknown totals.
+The handle returns an empty activity page after settlement.
+
+`stratbox.sdk.machine.progress_view(handle)` returns the `stratbox.progress/1`
+projection with logical, physical activity and fulfillment summaries. Check
+each part's revision when displaying a live read. A physical stage can finish
+while the logical result still awaits acceptance or finalization.
+
 ### 4.1. Live display in Colab or Jupyter
 
 Run this cell with a local FNS SME JSON publication and its matching issue date.
@@ -240,7 +252,7 @@ request = InvocationRequest(
 with StrategyBox() as box:
     plan = box.prepare("cascade.sources.refresh", inputs={"members": (request,)})
     handle = box.submit(plan)
-    final = display_progress(handle, poll_interval=0.5)
+    final = display_progress(handle, poll_interval=0.5, show_activity=True)
     with handle.result() as result:
         print(format_result(result))
         assert final.run_outcome == result.outcome
@@ -258,6 +270,8 @@ The same regular refresh route is available from the command line.
 ```sh
 python examples/action_session.py fns_sme_2026-11-10.json --issue 2026-11-10 --progress
 ```
+
+Use `--progress-json` for the final machine-readable view.
 
 ### 4.2. Physical work accounting
 
@@ -387,3 +401,19 @@ selected static command blocks preflight. This assessment keeps provider and
 execution-session startup lazy. Sensitive parameter values are redacted by their
 declared contract.
 See [the fundamental contracts guide](actions-and-fundamental-contracts.md).
+
+### Subject fulfillment
+
+An Action may declare `FulfillmentRule` entries on a logical scope. The rule
+compares an independently supplied `ExpectationSet` with membership from a
+named accepted witness output. The compiler retains witness ports even when
+the caller selects a narrower public output list. A strict rule gates its
+declared ports and their coherent group. Reporting rules preserve the Action
+execution outcome while exposing the observed completeness separately.
+
+Use `handle.fulfillment()` during a run and `result.fulfillment()` after it
+settles. `box.evidence.fulfillment(run_id, scope_id=...)` reads confirmed
+records with a bounded cursor. An evaluation records the expectation identity,
+phase, exact witness uses and coverage counts. Unknown observation distinguishes
+unobserved positions from confirmed omissions. Scope completion and file
+delivery remain independently queryable through their existing contracts.

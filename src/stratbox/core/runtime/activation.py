@@ -4,6 +4,7 @@ from __future__ import annotations
 from contextlib import ExitStack
 from copy import deepcopy
 from dataclasses import dataclass
+from inspect import getattr_static
 from pathlib import Path
 from threading import Condition, RLock, get_ident
 from types import MappingProxyType
@@ -17,6 +18,7 @@ from stratbox.core.runtime.capabilities import (
 from stratbox.core.runtime.configuration import TECHNICAL_ROLES, RuntimeConfiguration, describe_binding
 from stratbox.core.runtime.discovery import RuntimeProviderError, discover_provider_factory
 from stratbox.core.runtime.file_access import FileOffer
+from stratbox.core.runtime.http_access import HttpOffer, implemented_method
 from stratbox.core.runtime.providers import local_provider
 from stratbox.shared.errors import StratboxTypeError
 from stratbox.shared.errors.context import reference_context
@@ -143,13 +145,22 @@ class RuntimeActivation:
 
     def _selection(self, role, value, adapter, ownership, *, identity=None):
         token = self._token(role) if identity is None else identity
-        file_offer = FileOffer.snapshot(adapter) if role == 'filestore' else None
+        offers = {}
+        if role == 'filestore':
+            offers['file_offer'] = FileOffer.snapshot(adapter)
+        elif role == 'http':
+            offers['http_offer'] = HttpOffer.snapshot(adapter)
+        elif role in {'dataset_reader', 'dataset_writer'}:
+            operations = {name for name in ('query', 'storage_scope') if implemented_method(adapter, name)}
+            if isinstance(getattr_static(adapter, 'scope_id', None), str):
+                operations.add('storage_scope')
+            offers['read_offer'] = frozenset(operations)
         if isinstance(value, ProviderBinding):
             value = select_provider(CapabilityRequirement(role), (value,))
             scope = fingerprint(value.scope_id) if value.scope_id is not None else None
             reference = ProviderReference(role, token, value.provider_id, scope, value.capability.guarantees)
-            return SelectedProvider(adapter, value, reference, ownership, file_offer)
-        return SelectedProvider(adapter, None, ProviderReference(role, token), ownership, file_offer)
+            return SelectedProvider(adapter, value, reference, ownership, **offers)
+        return SelectedProvider(adapter, None, ProviderReference(role, token), ownership, **offers)
 
     def register(self, role, adapter, *, owned=False):
         """Register a service or profile role during composition."""
@@ -189,9 +200,7 @@ class RuntimeActivation:
 
     def provider_read_operations(self, role):
         selected = self.peek(role)
-        if selected is not None and selected.file_offer is not None:
-            return selected.file_offer.operations
-        return None
+        return selected.operations if selected is not None else None
 
     def describe_role(self, role):
         with self._condition:

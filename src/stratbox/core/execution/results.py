@@ -2,6 +2,8 @@
 from __future__ import annotations
 from collections.abc import Mapping
 from concurrent.futures import FIRST_COMPLETED, wait
+from dataclasses import replace
+from stratbox.shared.data.expectations.fulfillment import fulfillment_page
 from threading import RLock
 from types import MappingProxyType
 from stratbox.shared.errors import DiagnosticLocation
@@ -9,6 +11,7 @@ from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.data.codecs.isolation import isolate
 from stratbox.core.observability.diagnostics import diagnostic_for
 from stratbox.core.execution.progress import ProgressSnapshot
+from stratbox.core.execution.activity import ActivitySnapshot
 from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnapshot
 from stratbox.core.execution.work_accounting import WorkAccountingSnapshot
 
@@ -32,7 +35,7 @@ class RunResult:
     """Detached metadata plus a single release capability for retained outputs."""
     def __init__(self, *, run_id, action_id, binding, error_catalog, outcome, outputs, diagnostics,
                  scopes, effects, effect_ids, unresolved_effect_ids, resources, failure_refs,
-                 diagnostics_omitted_count, accepted_keys, accepted_uses, release):
+                 diagnostics_omitted_count, accepted_keys, accepted_uses, release, fulfillment_snapshot=((), (), 0)):
         self.run_id, self.action_id, self.binding = run_id, action_id, binding
         self.intent_id, self.plan_identity = binding.intent_id, binding.plan_identity
         self.catalog_identity, self.binding_id = binding.catalog_identity, binding.binding_id
@@ -49,6 +52,7 @@ class RunResult:
         self.accepted_uses = MappingProxyType({name: tuple(refs) for name, refs in accepted_uses.items()})
         self._release, self._closed, self._lock = release, False, RLock()
         self._work_accounting: WorkAccountingSnapshot | None = None
+        self._fulfillment_snapshot = fulfillment_snapshot
 
     @property
     def diagnostic_codes(self): return tuple(value.code for value in self.diagnostics)
@@ -65,6 +69,14 @@ class RunResult:
         if self._work_accounting is not None:
             raise RuntimeError('Work accounting has already been published')
         self._work_accounting = snapshot
+
+    def fulfillment(self, scope_id=None, *, offset=0, limit=100, max_bytes=65536):
+        return _fulfillment_page(self._fulfillment_snapshot, scope_id, offset, limit, max_bytes,
+                                 availability='not_recorded')
+
+    @property
+    def has_fulfillment(self):
+        return bool(self._fulfillment_snapshot[0])
 
     def diagnostic(self, diagnostic_id):
         for occurrence in self.diagnostics:
@@ -116,12 +128,14 @@ class RunResult:
 
 class RunHandle:
     """One run's wait, cancellation and snapshot capabilities."""
-    def __init__(self, run_id, future, *, cancel, snapshot, workload_snapshot, progress, work_accounting):
+    def __init__(self, run_id, future, *, cancel, snapshot, workload_snapshot, progress, work_accounting, activity, fulfillment=None):
         self.run_id, self._future = run_id, future
         self._cancel, self._snapshot = cancel, snapshot
         self._workload_snapshot = workload_snapshot
         self._progress = progress
+        self._fulfillment = fulfillment
         self._work_accounting = work_accounting
+        self._activity = activity
     def result(self, timeout=None): return self._future.result(timeout=timeout)
     def done(self): return self._future.done()
     @staticmethod
@@ -141,6 +155,12 @@ class RunHandle:
     def cancel(self, scope_id=None): return self._cancel(scope_id)
     def snapshot(self): return self._snapshot()
 
+    def fulfillment(self, scope_id=None, *, offset=0, limit=100, max_bytes=65536):
+        if self.done():
+            return self.result().fulfillment(scope_id, offset=offset, limit=limit, max_bytes=max_bytes)
+        snapshot = self._fulfillment(scope_id) if self._fulfillment is not None else ((), (), 0)
+        return _fulfillment_page(snapshot, scope_id, offset, limit, max_bytes, availability='pending')
+
     def workload_snapshot(self) -> WorkloadSnapshot:
         """Read the run's logical command counts and expansion state."""
         return self._workload_snapshot()
@@ -158,3 +178,18 @@ class RunHandle:
     ) -> WorkAccountingSnapshot:
         """Read work counts and timing, including after this run's result closes."""
         return self._work_accounting(group_by=group_by, key=key, offset=offset, limit=limit)
+
+    def activity(self, *, offset: int = 0, limit: int = 50) -> ActivitySnapshot:
+        """Read a bounded page of active physical stages for this run."""
+        return self._activity(offset=offset, limit=limit)
+
+
+def _fulfillment_page(snapshot, scope_id, offset, limit, max_bytes, *, availability):
+    records, references, version = snapshot
+    page = fulfillment_page(records, scope_id=scope_id, offset=offset, limit=limit,
+        max_bytes=max_bytes, version=version, availability=availability)
+    if not page.records:
+        return page
+    scope_refs = dict(references)
+    return replace(page, availability='recorded',
+        publication_refs=tuple(dict.fromkeys(scope_refs[record.scope_id] for record in page.records)))

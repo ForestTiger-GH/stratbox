@@ -1,5 +1,5 @@
 """command.material.receive: authored command contract."""
-from stratbox.actions.model import AccessRequirement, SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, AccessRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.materials.acquisition import RequestSpec
@@ -26,9 +26,11 @@ DEFINITION = C(
     effects=('network.read', 'storage.write'),
     providers=('http', 'filestore'),
     access_requirements=(
+        AccessRequirement('http', 'fetch_streamed', input_name='request'),
         AccessRequirement('filestore', 'read'),
         AccessRequirement('filestore', 'scope'),
     ),
+    evidence_requirements=(EvidenceRequirement('acquisition', ('retained',)),),
     handler='stratbox.core.commands.materials:material_receive',
     summary='Stream a remote representation into retained storage and preserve its receipt.',
     description='Stream a remote representation into retained storage and preserve its receipt.',

@@ -1,0 +1,41 @@
+"""Canonical forecasting diagnostics and authoring failures."""
+from stratbox.shared.errors.contracts import ErrorCategory, ErrorDefinition
+
+_MESSAGES = {
+    'arithmetic_failed': 'The declared precision and numeric bounds cannot represent the calculation.',
+    'cell_duplicate': 'A single patch addresses the same forecast cell more than once.',
+    'cell_invalid': 'The forecast cell is outside the configured indicators, scenarios or periods.',
+    'clipboard_bounds': 'The clipboard range exceeds the selected forecast coordinates.',
+    'clipboard_invalid': 'The clipboard data does not have a supported tabular layout.',
+    'cycle': 'The calculation depends on a cycle in the authored rule graph.',
+    'discrepancy': 'The entered or calculated value differs from the checked rule result.',
+    'document_exists': 'The forecast document identifier already exists.',
+    'document_invalid': 'The authored document violates its model contract.',
+    'document_missing': 'The requested forecast draft or draft version is missing.',
+    'export_invalid': 'The forecast cannot be exported with the requested options.',
+    'export_unverified': 'The saved forecast export differs from the rendered bytes.',
+    'facts_ambiguous': 'More than one accepted observation matches a requested historical coordinate.',
+    'facts_invalid': 'Accepted historical observations do not match the requested basis and cutoff.',
+    'facts_read_only': 'A forecast cell on or before the fact cutoff is read-only.',
+    'heading_duplicate': 'A clipboard heading is repeated or resolves to multiple indicators.',
+    'heading_unknown': 'A clipboard heading does not match an indicator identifier or exact title.',
+    'locale_invalid': 'The requested numeric locale is unsupported.',
+    'missing_base': 'A calculation operand is missing from forecast values and accepted facts.',
+    'patch_invalid': 'The proposed patch contains invalid cell edits or notes.',
+    'period_invalid': 'The period is not a canonical calendar year, quarter or month.',
+    'primary_missing': 'The rule requires a primary entered value at its output coordinate.',
+    'revision_missing': 'The requested sealed forecast revision is missing.',
+    'rule_invalid': 'The forecast rule set violates its declaration contract.',
+    'rule_period_invalid': 'The rule operands do not form the required comparable or complete calendar periods.',
+    'schema_invalid': 'The local forecast data does not match the supported schema and identity.',
+    'storage_unavailable': 'The local forecast database cannot complete the requested operation.',
+    'seal_blocked': 'The current draft has blocking calculation findings.',
+    'unit_mismatch': 'The operand and output units do not match the declared calculation.',
+    'value_invalid': 'The value is not a finite Decimal under the declared numeric format and bounds.',
+    'version_conflict': 'The forecast draft changed since the caller selected its expected version.',
+    'weight_invalid': 'A weighted average requires nonnegative weights.',
+    'zero_denominator': 'The calculation has a zero denominator.',
+}
+
+DEFINITIONS = tuple(ErrorDefinition(f'forecast.{code}', ErrorCategory.VALIDATION, code.replace('_', ' ').capitalize(),
+                                    message, 'stratbox.forecasting') for code, message in _MESSAGES.items())

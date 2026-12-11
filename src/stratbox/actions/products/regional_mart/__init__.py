@@ -1,0 +1,1 @@
+"""Multidomain regional mart product."""

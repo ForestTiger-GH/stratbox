@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from dataclasses import fields
 from graphlib import CycleError, TopologicalSorter
 
-from stratbox.actions.model.access import normalize_access_requirements
+from stratbox.actions.model.access import normalize_access_requirements, normalize_evidence_requirements
 from stratbox.actions.model.graph import ControlInput, control_path, control_qualifications, control_scalar, repeat_predicate
 from stratbox.actions.model.immutable import fingerprint
 from stratbox.actions.plan.models import (
@@ -157,6 +157,13 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
                 names.update(scope.outputs)
         active_guards.add(guard)
         result = set().union(*(dependencies(scope.outputs[name]) for name in names))
+        for item in scope.fulfillment:
+            if guard.port in scope.fulfillment_ports(item.rule):
+                result.update(dependencies(scope.outputs[item.rule.witness_port]))
+                result.update(dependencies(item.expectation))
+        for name in names:
+            for prerequisite in scope.fulfillment_guards.get(name, ()):
+                result.update(guarded(prerequisite))
         result.update(dependencies(scope.condition, controls=True))
         for source in _controls(scope.condition):
             for prerequisite in source.guards:
@@ -205,10 +212,14 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
         if set(scope.outputs) != set(scope.output_contracts):
             raise StratboxValueError('plan.scope_output_contracts')
         dependencies(scope.outputs)
+        for item in scope.fulfillment:
+            dependencies(item.expectation)
         conditions(scope.condition)
         dependencies(scope.condition, controls=True)
         scope_guards = tuple(guard for source in _controls(scope.condition) for guard in source.guards)
-        for guard in scope_guards:
+        for guard in (*scope_guards, *(guard for guards in scope.fulfillment_guards.values() for guard in guards)):
+            if guard.scope_id == scope.scope_id:
+                raise StratboxValueError('plan.scope_cycle')
             guarded(guard)
         if scope.parent_id is not None and scope.parent_id not in all_scopes and scope.parent_id not in ports:
             raise StratboxValueError('plan.unknown_parent_scope')
@@ -279,9 +290,14 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
             from stratbox.actions.model.binding import LogicalOutputPolicy
             requirements = getattr(task.command, 'access_requirements', None)
             if type(requirements) is not tuple or requirements != normalize_access_requirements(
-                    requirements, task.command.required_providers | task.command.optional_providers):
+                    requirements, task.command.required_providers | task.command.optional_providers,
+                    task.command.inputs, task.command.parameter_contracts):
                 raise StratboxValueError('definition.invalid_access_requirements',
                     context={'subject': 'access_requirements'})
+            evidence = task.command.evidence_requirements
+            if type(evidence) is not tuple or evidence != normalize_evidence_requirements(evidence, task.command.inputs):
+                raise StratboxValueError('definition.invalid_access_requirements',
+                    context={'subject': 'evidence_requirements'})
             if not isinstance(task.command.logical_output, LogicalOutputPolicy) or type(task.command.qualified_method) is not bool:
                 raise StratboxValueError('binding.policy_required')
             task.command.logical_output.validate_ports(task.command.inputs, task.command.outputs)
@@ -324,7 +340,8 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
             captured = [validated.outputs]
             local_scopes = {scope.scope_id for scope in validated.scopes}
             for child_scope in validated.scopes:
-                captured.extend((child_scope.outputs, child_scope.condition))
+                captured.extend((child_scope.outputs, child_scope.condition,
+                                 *(item.expectation for item in child_scope.fulfillment)))
                 for source in _controls(child_scope.condition):
                     for guard in source.guards:
                         if guard.scope_id not in local_scopes:

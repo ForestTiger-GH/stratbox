@@ -5,7 +5,8 @@ from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import replace
 
-from stratbox.core.storage.source_state.ports import ProjectionBatch, merge_observation, observation_id, encode
+from stratbox.core.storage.source_state.errors import SourceStateCapacityExceeded
+from stratbox.core.storage.source_state.ports import ProjectionBatch, encode, merge_observation, observation_id
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.models import SnapshotRef
@@ -16,7 +17,6 @@ from stratbox.shared.data.processing import AcceptedUseSummary, SourceLink, Sour
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
 from stratbox.shared.data.state_evidence import AcceptedUseRef, ObjectRef
 from stratbox.shared.errors import StratboxValueError
-from stratbox.core.storage.source_state.errors import SourceStateCapacityExceeded
 
 
 _OUTPUT_AUTHORITIES = frozenset({'none', 'acquisition', 'delivered_acquisition',
@@ -47,7 +47,7 @@ def _compact_reference(reference):
     return reference if isinstance(reference, SnapshotRef) else None
 
 
-def _observation(data, fact, evidence_ref=None):
+def normalize_observation(data, fact, evidence_ref=None):
     if isinstance(data, SourceObservation):
         return replace(data, sequence=fact.sequence, retained_reference=_compact_reference(data.retained_reference))
     if not isinstance(data, Mapping) or not data.get('source_id') or not data.get('evidence_identity'):
@@ -125,7 +125,7 @@ def project_page(page, evidence=None, *, max_records=100000, max_bytes=64 * 1024
             manifest_ref = (data.get('record_ref') or data.get('manifest_ref')
                 or fact.data.get('manifest_ref') or fact.data.get('details_ref'))
             if fact.kind == 'source.observed':
-                observation = _observation(data, fact, data.get('observation_proof_ref') or manifest_ref)
+                observation = normalize_observation(data, fact, data.get('observation_proof_ref') or manifest_ref)
                 if observation is not None:
                     add_observation(observation)
                 continue
@@ -153,7 +153,7 @@ def project_page(page, evidence=None, *, max_records=100000, max_bytes=64 * 1024
             authority = _output_authority(data)
             proof_identity = data.get('observation', {}).get('evidence_identity') if isinstance(data.get('observation'), Mapping) else None
             proof_ref = data.get('observation_proof_ref') or (manifest_ref if data.get('acquisition_evidence_id') == proof_identity else None)
-            observation = _observation(data.get('observation'), fact, proof_ref)
+            observation = normalize_observation(data.get('observation'), fact, proof_ref)
             if observation is not None:
                 add_observation(replace(observation, retained_reference=None))
             uses = tuple(data.get('source_uses', ()))

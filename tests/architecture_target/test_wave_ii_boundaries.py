@@ -7,7 +7,7 @@ from scripts.qualification_wave_ii import boundary_reason, inspect_source, stron
 
 def fixture(tmp_path, files):
     root = tmp_path / 'src' / 'stratbox'
-    for owner in ('actions', 'core', 'domains', 'shared', 'sdk'):
+    for owner in ('actions', 'core', 'domains', 'forecasting', 'shared', 'sdk'):
         path = root / owner / '__init__.py'
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('')
@@ -328,6 +328,13 @@ def test_input_reliance_admission_owns_the_logical_check():
     assert boundary_reason(admission, 'stratbox.shared.data.lifecycle') is None
 
 
+def test_catalog_verification_depends_on_plan_structure():
+    plan = 'stratbox.actions.plan.models'
+    verification = 'stratbox.actions.preparation.verification'
+    assert boundary_reason(plan, verification) == 'sealed plan imports action preparation'
+    assert boundary_reason(verification, plan) is None
+
+
 def test_evidence_sqlite_is_private_and_storage_has_no_observability_imports(tmp_path):
     report = fixture(tmp_path, {
         'core/storage/evidence/sqlite.py': 'class SQLiteStateEvidence: pass\n',
@@ -335,7 +342,10 @@ def test_evidence_sqlite_is_private_and_storage_has_no_observability_imports(tmp
         'core/storage/evidence/recovery.py': 'from . import sqlite\n',
         'core/storage/evidence/read.py': '''
 def load():
-    from ...observability.projections import SourceStateIndex
+    from ...observability import journal
+''',
+        'core/storage/source_state/capacity.py': '''
+from ...observability import journal
 ''',
         'core/notifications/sample.py': '''
 from ..storage.evidence.store import SQLiteStateEvidence as Implementation
@@ -353,6 +363,7 @@ def backend():
         for row in violations
     } == {
         ('stratbox.core.storage.evidence.read', 'relative', 'canonical evidence imports observability'),
+        ('stratbox.core.storage.source_state.capacity', 'relative', 'source state imports observability'),
         ('stratbox.core.notifications.sample', 'relative', 'SQLite evidence backend imported outside storage composition'),
         ('stratbox.sdk.state', 'relative', 'SQLite evidence backend imported outside storage composition'),
         ('stratbox.sdk.state', 'dynamic_literal', 'SQLite evidence backend imported outside storage composition'),

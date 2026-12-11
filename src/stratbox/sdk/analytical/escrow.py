@@ -7,6 +7,9 @@ from urllib.parse import urlsplit
 
 from stratbox.domains.cbr.common.escrow import ESCROW_INDICATOR_SPECS, REVEALED_INDICATORS
 from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.expectations import ExpectationSet, member_key
+from stratbox.sdk.machine_evidence import fulfillment_page_view
 
 from ._cbr_history import (
     FAILURES, acquire_issues, issue_summary, iter_acquired_issues, product_reference, record_failure,
@@ -38,6 +41,32 @@ def _expected_originals(selection):
             continue
         yield _original_member(issue, name)
 
+
+
+def _accepted_coverage(context, selection, references, geographic_issue, revision_policy, regions):
+    requested = selection.requested
+    closed = selection.coverage_scope == 'explicit_requested_issues'
+    basis = fingerprint((PRODUCT, requested, selection.coverage_scope, geographic_issue,
+                         revision_policy, regions, _INDICATORS))
+
+    def expected(group, kind, keys, *, closed=True):
+        return ExpectationSet(group, basis, tuple(member_key(kind, group, key) for key in keys), closed=closed)
+
+    outcomes = context.obligations.groups()[selection.coverage_group]
+    observed_closed = not any(outcomes[state] for state in ('failed', 'pending', 'not_attempted'))
+    with context.invoke('command.observations.escrow_coverage', inputs={
+            'publications': expected('publications', 'issue', requested, closed=closed),
+            'geography': expected('geography', 'issue', (geographic_issue,) if geographic_issue else ()),
+            'workbook_indicators': expected('workbook_indicators', 'coordinate', _INDICATORS),
+            'datasets': tuple(context.box.evidence.bind(references[issue]) for issue in sorted(references)),
+            'observation_closed': observed_closed}) as result:
+        result.require()
+        page = result.fulfillment()
+        if len(page.records) != 3:
+            raise RuntimeError('Escrow coverage is unavailable.')
+        coverage = fulfillment_page_view(page)
+        context.confirm_coverage(result.run_id, coverage)
+        return coverage, all(record.status == 'complete' for record in page.records)
 
 def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_regions=(),
         revision_policy='reject', output_format='zip', include_originals_in_zip=True,
@@ -138,14 +167,15 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         context.record('publications', group=selection.coverage_group, status='missing',
             diagnostic='no_escrow_publications')
         return details
+    details['fulfillment'], complete = _accepted_coverage(
+        context, selection, references, geographic_issue, revision_policy, tuple(custom_regions))
     if not regions:
         context.record('geography', group='geography', status='missing', diagnostic='latest_geography_unavailable',
             detail=f'The requested geographic basis is publication {geographic_issue}.')
         return details
     if not references:
         return details
-    incomplete = (scope != 'explicit_requested_issues' or len(references) != len(requested)
-        or bool(missing_indicators) or with_originals and bool(missing_originals))
+    incomplete = not complete or with_originals and bool(missing_originals)
     if incomplete and not allow_partial:
         context.fail_product('workbook', diagnostic='incomplete_history')
         return details

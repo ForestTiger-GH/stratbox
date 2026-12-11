@@ -39,8 +39,9 @@ _TASKS = {
     'kep2': 'kep2',
     'dbf_csv': 'dbf_exports',
     'banking_forms': 'banking_forms',
+    'regional_mart': 'regional_mart',
 }
-_LOCAL_INPUTS = ('input_dir', 'source', 'originals_dir', 'index')
+_LOCAL_INPUTS = ('input_dir', 'source', 'originals_dir', 'index', 'data_root')
 _MODES = frozenset({'update', 'rebuild', 'refresh', 'offline'})
 
 
@@ -331,6 +332,8 @@ class AnalyticalWorkspace:
                         failed = error.outcome if isinstance(error, StratboxError) else 'failed'
                         failure = _exception(error, catalog=box.snapshot.errors)
                     coverage = context.obligations.finish()
+                    if context.fulfillment is not None:
+                        coverage['fulfillment'] = context.fulfillment
                     state.update(status='finalizing', groups=coverage['groups'],
                                  allow_partial=context.allow_partial, route_failure=failed)
                     with context.phase('reporting'):
@@ -355,7 +358,7 @@ class AnalyticalWorkspace:
             if cancelled:
                 state.update(cancelled=True)
             outcome = finalize(coverage['groups'], products, failure=failed,
-                               cancelled=cancelled,
+                               cancelled=cancelled, fulfillment=coverage.get('fulfillment'),
                                allow_partial=context.allow_partial if context is not None else False)
             elapsed = round(monotonic() - progress.started, 6)
             timings = context.timings.snapshot() if context is not None else {}
@@ -441,7 +444,8 @@ class AnalyticalWorkspace:
                 group['pending'] = 0
             outcome = finalize(groups, products,
                 failure=entry.get('route_failure') if entry['status'] == 'finalizing' else 'failed',
-                cancelled=entry.get('cancelled', False), allow_partial=entry.get('allow_partial', False))
+                cancelled=entry.get('cancelled', False), allow_partial=entry.get('allow_partial', False),
+                fulfillment=entry.get('fulfillment'))
             manifest = {'schema_version': 3, 'task': entry['task'], 'request': entry['request'],
                         'request_sha256': entry['request_sha256'],
                         'normalized_request': entry['normalized_request'], 'outcome': outcome,
@@ -449,9 +453,12 @@ class AnalyticalWorkspace:
                         'journal': {'stream_id': entry.get('journal_stream_id'),
                                     'after': entry.get('journal_after')},
                         'diagnostics': [], 'failure': {'code': 'analytical.interrupted'}}
+            if entry.get('fulfillment') is not None:
+                manifest['coverage']['fulfillment'] = entry['fulfillment']
         elif manifest['outcome']['execution'] == 'unknown' and unresolved:
             manifest['outcome'] = finalize(manifest['coverage']['groups'], products,
-                                           allow_partial=entry.get('allow_partial', False))
+                                           allow_partial=entry.get('allow_partial', False),
+                                           fulfillment=manifest['coverage'].get('fulfillment'))
         if (manifest['outcome']['execution'] not in {'cancelled', 'unknown'} and
                 any(p['required'] and p['delivery'] == 'invalid' for p in products)):
             manifest['outcome']['execution'] = 'failed'

@@ -85,19 +85,33 @@ class Obligations:
             return {'groups': self.groups(), 'units': units, 'units_by_group': units_by_group}
 
 
-def finalize(groups, products, *, failure=None, cancelled=False, allow_partial=False):
+def finalize(groups, products, *, failure=None, cancelled=False, allow_partial=False, fulfillment=None):
     """Derive coverage independently of export and execution status."""
-    relevant = tuple(group for group in groups.values() if group['required'])
-    if not relevant:
+    confirmed = {item['rule_id']: item['status'] for item in (fulfillment or {}).get('records', ())}
+    statuses = []
+    for group_id, group in groups.items():
+        if not group['required']:
+            continue
+        if group_id in confirmed:
+            statuses.append(confirmed[group_id])
+        elif not group['closed']:
+            statuses.append('unknown')
+        elif group['processed'] == group['expected']:
+            statuses.append('complete')
+        else:
+            statuses.append('partial' if group['processed'] else 'none')
+    if not statuses:
         coverage = 'not_applicable'
-    elif any(not group['closed'] for group in relevant):
+    elif 'conflicted' in statuses:
+        coverage = 'conflicted'
+    elif 'unknown' in statuses:
         coverage = 'unknown'
-    elif all(group['processed'] == group['expected'] for group in relevant):
+    elif all(status == 'complete' for status in statuses):
         coverage = 'complete'
-    elif any(group['processed'] for group in relevant):
-        coverage = 'partial'
-    else:
+    elif all(status == 'none' for status in statuses):
         coverage = 'none'
+    else:
+        coverage = 'partial'
 
     required = tuple(product for product in products if product['required'])
     if cancelled:
@@ -106,7 +120,7 @@ def finalize(groups, products, *, failure=None, cancelled=False, allow_partial=F
         execution = 'unknown'
     elif failure or any(product['delivery'] not in {'confirmed', 'unavailable'} for product in required):
         execution = 'failed'
-    elif (coverage in {'unknown', 'partial', 'none'} or
+    elif (coverage in {'unknown', 'partial', 'none', 'conflicted'} or
           any(product['delivery'] == 'unavailable' for product in required)):
         ready = any(p['delivery'] == 'confirmed' and p['role'] in {'result', 'workbook'} for p in products)
         execution = 'partial' if allow_partial and ready else 'failed'

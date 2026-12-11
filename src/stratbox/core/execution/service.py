@@ -3,6 +3,7 @@ from __future__ import annotations
 from contextlib import ExitStack, contextmanager, suppress
 from functools import partial
 from stratbox.core.execution.coordinator.engine import Coordinator
+from stratbox.core.execution.activity import ActivitySnapshot
 from stratbox.core.execution.progress import ProgressSnapshot
 from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnapshot
 from stratbox.core.execution.work_accounting import SessionWorkAccountingSnapshot, WorkAccountingSnapshot
@@ -284,6 +285,10 @@ class ExecutionService:
     def physical_work_accounting(self) -> SessionWorkAccountingSnapshot:
         """Read unique physical work dispatched through this execution service."""
         return self._coordinator.physical_work_accounting()
+
+    def activity(self, run_id: str, *, offset: int = 0, limit: int = 50) -> ActivitySnapshot:
+        """Read a bounded page of active physical stages for a retained run."""
+        return self._coordinator.activity(run_id, offset=offset, limit=limit)
 
     def cancel(self, run_id, scope_id=None): return self._coordinator.cancel(run_id, scope_id)
     def result(self, run_id, timeout=None): return self._coordinator.result(run_id, timeout)

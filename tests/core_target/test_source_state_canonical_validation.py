@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from stratbox.core.storage.evidence.store import StateEvidenceStore
-from stratbox.core.observability.projections.source_state import SourceStateIndex, project_page
+from stratbox.core.storage.source_state.projection import SourceStateIndex, project_page
 from stratbox.core.storage.source_state import MemorySourceState, SQLiteSourceState, SourceStateRetention
 from stratbox.core.storage.source_state.errors import SourceStateCapacityExceeded
 from stratbox.shared.data.codecs.identity import fingerprint

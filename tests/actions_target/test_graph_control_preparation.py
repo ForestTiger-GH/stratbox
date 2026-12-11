@@ -11,7 +11,7 @@ from stratbox.actions.model import (
     RepeatUntil, SemanticPredicate,
 )
 from stratbox.actions.plan import ValueRef, seal_plan, verify_plan
-from stratbox.actions.plan.binding import validate_catalog_binding
+from stratbox.actions.preparation.verification import validate_catalog_binding
 from stratbox.actions.plan.models import OutputGuard, PLAN_SCHEMA_EPOCH
 from stratbox.actions.preparation import prepare
 from stratbox.shared.data.qualifications import QualificationRequirement, ScopeRef
@@ -67,7 +67,7 @@ def test_scope_and_tasks_share_one_closed_operand_for_qualified_component():
     assert condition.source.scope_use == OutputGuard('root/source', 'value')
     assert condition.source.guards == (condition.source.scope_use, OutputGuard('root/source/inner', 'value'))
     assert task.deps == ('root/source/inner/emit',)
-    assert plan.schema_epoch == PLAN_SCHEMA_EPOCH == 4
+    assert plan.schema_epoch == PLAN_SCHEMA_EPOCH == 5
 
 
 @pytest.mark.parametrize('change', [

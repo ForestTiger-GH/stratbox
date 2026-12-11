@@ -72,6 +72,14 @@ def test_binary_xls_keeps_decoded_precision_without_claiming_source_numeric_text
     assert physical.workbook.sheets[0].merged_ranges==("A2:C2",)
     assert physical.assessment.status=="partial" and "decoded_binary" in physical.assessment.qualifications
     assert restore_tree(canonical_tree(physical))==physical
+    assert restore_tree(canonical_tree(physical)).read_attestation == physical.read_attestation
+    assert physical.read_attestation.format == "xls"
+    assert "numeric_lexemes" not in physical.read_attestation.properties
+    with StrategyBox() as box:
+        with box.invoke("command.workbook.decode", inputs={"material": Material(stream.getvalue())},
+                        parameters={"workbook_read_profile": "exact_source"}) as strict:
+            assert strict.outcome == "failed"
+            assert "workbook.read_profile_unsatisfied" in {item.code for item in strict.diagnostics}
 
 
 def test_empty_cached_strings_and_unpopulated_geometry_are_retained():

@@ -124,16 +124,12 @@ def _record_coverage(context, dataset):
 
 
 def _extract(context, original, issue):
-    box = context.box
-    with context.invoke("operation.series.extract_workbook", inputs={"material": original},
-                    target=SOURCE, parameters={"issue_id": issue, "required_indicators": INDICATORS}) as result:
+    destination = context.relative(context.workspace / "retained" / "observations" / issue)
+    with context.invoke("scenario.series.refresh", inputs={"material": original, "destination": destination},
+                    target=SOURCE, parameters={"format": "xlsx", "issue_id": issue, "required_indicators": INDICATORS,
+                        "workbook_read_profile": "exact_source"}) as result:
         result.require()
-        reference = result.accepted_use("dataset")
-        dataset = result.output("dataset")
-    with context.invoke("operation.dataset.retain", inputs={"dataset": box.evidence.bind(reference),
-            "destination": context.relative(context.workspace / "retained" / "observations" / issue)}) as retained:
-        representation = retained.require().output("reference")
-    return reference, dataset, representation
+        return result.accepted_use("dataset"), result.output("dataset"), result.output("reference")
 
 
 def _delivery_failure(context, product_key, error):

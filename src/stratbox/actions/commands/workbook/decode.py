@@ -1,5 +1,5 @@
 """command.workbook.decode: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import SourceBindingPolicy, WorkDependency
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.physical import WorkbookEvidence
@@ -15,9 +15,11 @@ DEFINITION = C(
     optional_providers=('filestore',),
     access_requirements=RETAINED_FILE_ACCESS,
     handler='stratbox.core.commands.decoding:workbook_decode',
+    work_dependencies=(WorkDependency('workbook_parser', 'revision', 'workbook.physical.v1'),),
     summary='Decode workbook cells with bounded physical evidence and source lineage.',
     description='Decode workbook cells with bounded physical evidence and source lineage.',
-    parameters=parameter_contracts(('format', 'issue_id', 'max_cells', 'max_materialized_bytes', 'source_id')),
+    parameters=parameter_contracts(('format', 'issue_id', 'max_cells', 'max_materialized_bytes', 'source_id',
+        'workbook_read_profile')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'physical': 'physical'},
     action_stage='decode',
@@ -85,6 +87,7 @@ DEFINITION = C(
         ErrorRef('workbook.missing_main_part'),
         ErrorRef('workbook.nonfinite_binary_number'),
         ErrorRef('workbook.not_spreadsheet'),
+        ErrorRef('workbook.read_profile_unsatisfied'),
         ErrorRef('workbook.relationship_invalid'),
         ErrorRef('workbook.row_invalid'),
         ErrorRef('workbook.size_limit'),

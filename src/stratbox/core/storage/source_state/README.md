@@ -1,8 +1,9 @@
 # Normalized source state
 
-This owner derives query state from verified `acceptance.committed` manifests
-and `source.observed` events. The canonical accepted-use ledger owns committed
-authority and direct dependencies. Projection rows never create authority.
+This owner derives query state from verified `acceptance.committed` manifests,
+`source.observed` events and `accepted.retired` references. Replay, capacity
+estimation and canonical validation share the projection interpreter. The
+canonical accepted-use ledger owns committed authority and direct dependencies.
 
 ## Physical layout
 

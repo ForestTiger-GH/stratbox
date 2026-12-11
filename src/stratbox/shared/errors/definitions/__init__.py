@@ -31,6 +31,7 @@ from stratbox.shared.errors.definitions.domain import DEFINITIONS as _domain
 from stratbox.shared.errors.definitions.effect import DEFINITIONS as _effect
 from stratbox.shared.errors.definitions.evidence import DEFINITIONS as _evidence
 from stratbox.shared.errors.definitions.execution import DEFINITIONS as _execution
+from stratbox.shared.errors.definitions.forecast import DEFINITIONS as _forecast
 from stratbox.shared.errors.definitions.format import DEFINITIONS as _format
 from stratbox.shared.errors.definitions.formula import DEFINITIONS as _formula
 from stratbox.shared.errors.definitions.geography import DEFINITIONS as _geography
@@ -77,6 +78,7 @@ from stratbox.shared.errors.definitions.readiness import DEFINITIONS as _readine
 from stratbox.shared.errors.definitions.recipe import DEFINITIONS as _recipe
 from stratbox.shared.errors.definitions.recovery import DEFINITIONS as _recovery
 from stratbox.shared.errors.definitions.reference import DEFINITIONS as _reference
+from stratbox.shared.errors.definitions.regional_mart import DEFINITIONS as _regional_mart
 from stratbox.shared.errors.definitions.release import DEFINITIONS as _release
 from stratbox.shared.errors.definitions.request import DEFINITIONS as _request
 from stratbox.shared.errors.definitions.resource import DEFINITIONS as _resource
@@ -107,6 +109,7 @@ DEFINITIONS = (
     *_calendar,
     *_expectation,
     *_lifecycle_membership,
+    *_regional_mart,
     *_evidence,
     *_acceptance,
     *_acquisition,
@@ -139,6 +142,7 @@ DEFINITIONS = (
     *_domain,
     *_effect,
     *_execution,
+    *_forecast,
     *_format,
     *_formula,
     *_geography,

@@ -80,6 +80,7 @@ class TaskProgress:
         self._logical, self._reuse = Counter(), Counter()
         self._accounting = defaultdict(Counter)
         self._version = self._revision = 0
+        self._logical_incomplete = False
         self._cancel = self._closed = False
         self._context = self._service = self._final = self._last = None
 
@@ -113,6 +114,7 @@ class TaskProgress:
         except Exception:
             with self._lock:
                 self._active.pop(handle, None)
+                self._logical_incomplete = True
                 self._version += 1
             raise
         with self._lock:
@@ -121,6 +123,7 @@ class TaskProgress:
                 return
             self._version += 1
             self._logical.update(_logical(progress))
+            self._logical_incomplete |= progress.total.workload.total_status != 'exact'
             self._reuse.update(_reuse(accounting))
             action_id, phase = action
             summary = self._accounting[action_id]
@@ -149,6 +152,7 @@ class TaskProgress:
     def close_admission(self):
         with self._lock:
             self._closed = True
+            self._version += 1
             return self._cancel
 
     def measurements(self):
@@ -164,7 +168,8 @@ class TaskProgress:
             self._final = AnalyticalProgressSnapshot(
                 self.run_id, self.task, self._revision, outcome['execution'], self._cancel,
                 round(monotonic() - self.started, 6), groups or {},
-                {**self._logical, 'active_plans': 0, 'total_status': 'exact'},
+                {**self._logical, 'active_plans': 0, 'admission_closed': True,
+                    'total_status': 'incomplete' if self._logical_incomplete else 'exact'},
                 {**(physical or {}), **self._reuse}, phases or {}, dict(outcome))
             self._context = self._service = None
             self._version += 1
@@ -177,6 +182,7 @@ class TaskProgress:
                 version, active, context, service = (self._version, tuple(self._active.items()),
                                                        self._context, self._service)
                 logical, reuse = self._logical.copy(), self._reuse.copy()
+                incomplete, closed = self._logical_incomplete, self._closed
             for handle, _ in active:
                 logical.update(_logical(handle.progress(group_by=None)))
                 reuse.update(_reuse(handle.work_accounting(group_by=None)))
@@ -189,7 +195,8 @@ class TaskProgress:
                     phases[phase]['active_action'] = {
                         'action': action, 'stages': [{'stage': row.key,
                             'known': row.counts.workload.known_commands, 'settled': row.counts.workload.settled}
-                            for row in snapshot.rows]}
+                            for row in snapshot.rows],
+                        'activity': handle.activity(limit=2).as_dict()['rows']}
             if context is not None:
                 phases['delivery']['products'] = context.product_counts()
             physical = service.physical_work_accounting().as_dict() if service is not None else {}
@@ -199,9 +206,11 @@ class TaskProgress:
                 if version == self._version:
                     self._revision += 1
                     self._last = AnalyticalProgressSnapshot(
-                        self.run_id, self.task, self._revision, 'running' if context else 'starting',
+                        self.run_id, self.task, self._revision,
+                        'finishing' if closed else 'running' if context else 'starting',
                         self._cancel, round(monotonic() - self.started, 6), groups,
-                        {**logical, 'active_plans': len(active), 'total_status': 'open'},
+                        {**logical, 'active_plans': len(active), 'admission_closed': closed,
+                            'total_status': ('incomplete' if incomplete else 'exact') if closed and not active else 'open'},
                         {**physical, **reuse}, phases)
                     return deepcopy(self._last)
         with self._lock:

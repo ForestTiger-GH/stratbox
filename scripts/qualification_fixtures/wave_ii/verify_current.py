@@ -46,7 +46,7 @@ with LocalProfile(root / 'profile', artifact_root=root / 'artifacts',
     with SQLiteSourceState(root / 'replayed-source-state.sqlite') as replayed:
         evidence_store = getattr(profile.box.session, 'store', None)
         if evidence_store is None:
-            from stratbox.core.observability.projections.source_state import SourceStateIndex
+            from stratbox.core.storage.source_state.projection import SourceStateIndex
 
             SourceStateIndex(replayed, consumer_id='wave-ii-cutover-replay').advance(profile.journal)
         else:

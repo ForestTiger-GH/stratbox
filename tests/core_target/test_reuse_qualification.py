@@ -7,7 +7,7 @@ from time import monotonic, sleep
 import pytest
 
 from plan_helpers import authored_plan
-from stratbox.actions.model import LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
+from stratbox.actions.model import EvidenceRequirement, LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.execution.service import ExecutionService
@@ -104,10 +104,14 @@ def probe_inspection(inputs, settings, context):
 
 
 def command(method, *, authority='none', inputs=None, outputs=None, settings=None, reuse=False):
+    operations = {'probe': ('source_use', ('material',)), 'physical_probe': ('source_use', ('material',)),
+        'probe_inspection': ('inspection', ('inspection',))}
+    requirement = operations.get(method)
     return BoundCommand('command.fixture.reuse_' + method + '.' + authority,
         MethodRef(__name__ + ':' + method, work_dependencies=() if reuse else None), settings or {}, inputs or {},
         outputs or {'value': PortContract('value')}, resources={'cpu': 1},
         reuse=ReuseContract.deterministic_work(completed=True) if reuse else ReuseContract(),
+        evidence_requirements=(EvidenceRequirement(*requirement),) if requirement else (),
         logical_output=LogicalOutputPolicy(authority=authority))
 
 

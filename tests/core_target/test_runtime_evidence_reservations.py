@@ -382,7 +382,7 @@ def test_append_only_provider_is_rejected_at_service_construction():
 
 def test_repeated_service_reuses_the_journals_bound_projection_after_safe_prune():
     from stratbox.actions.catalog.assembly import catalog_snapshot
-    from stratbox.core.observability.projections.source_state import SourceStateIndex
+    from stratbox.core.storage.source_state.projection import SourceStateIndex
     from stratbox.sdk.bootstrap import payload_codecs
 
     codecs = payload_codecs(catalog_snapshot())
@@ -415,7 +415,7 @@ def test_settlement_capability_is_bound_and_cannot_be_changed_by_resealing(decla
     from stratbox.actions.catalog import ActionCatalog, DomainCatalog, catalog_snapshot
     from stratbox.actions.model import CommandDefinition
     from stratbox.actions.preparation import prepare
-    from stratbox.actions.plan.binding import validate_catalog_binding
+    from stratbox.actions.preparation.verification import validate_catalog_binding
     from stratbox.actions.plan.seal import seal_plan
     definition = CommandDefinition('command.fixture.settlement-policy',
         outputs={'value': PortContract('value')}, method=MethodRef(__name__ + ':echo'),

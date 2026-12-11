@@ -14,7 +14,7 @@ the following owners.
 
 | Owner | Authority |
 | --- | --- |
-| Runtime activation | Configured role selection, adapter creation, stable references, file operation offers and owned resource cleanup. |
+| Runtime activation | Configured role selection, adapter creation, stable references, operation offers and owned resource cleanup. |
 | Admission | Plan and effect constraints, verification of selected role references and required file operations, and binding history. |
 | Input reliance admission | Exact input occurrences and the canonical qualifications required for a logical command to use them. |
 | Coordinator | Decision order, shared condition, admission barrier, settlement and drain. |
@@ -37,14 +37,28 @@ task object. A mutable provider operation requires the exact active effect
 lease; retained writer handles become unusable when that claim ends.
 
 At provider selection, the activation takes an immutable inventory of the
-adapter's supported file operations. It examines declared technical methods
-without performing file I/O. Admission checks every statically selected
+adapter's supported file, HTTP and dataset read operations. It examines
+technical methods without invoking them. Admission checks every statically selected
 command's required operations before admitting the root plan. A dynamic
 instance applies the same checks to its selected closure. The first request of
 a deferred role checks that command's requirements before publishing the
 refined binding. Commands sharing an adapter receive their own views, limited
 to their declarations and available methods. File writes use effect grants
 for the exact intent, resource and operation.
+
+`command.material.fetch` selects `http.fetch_buffered` or `http.fetch_streamed`
+using the effective `placement`. `command.material.receive` requires streaming.
+When placement comes from another task, the coordinator checks the selected
+operation after resolving the parameter and before routing any physical work.
+The HTTP view binds the admitted request, including its endpoint and limits,
+and expires with the invocation. Conditional validators come from the retained
+representation supplied to the command and checked by acquisition.
+
+Additional evidence reads identify their input ports in `EvidenceRequirement`.
+An accepted occurrence from an unrelated port cannot establish a qualification.
+Historical authority reads require a reference admitted through those ports.
+Notification preparation proves the supplied journal page or facts before it
+can read member evidence from those facts.
 
 A root admission records `runtime_activation_id` and the selected provider
 references in its `ExecutionBinding`. Dynamic instances and refinements get

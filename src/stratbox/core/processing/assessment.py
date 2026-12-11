@@ -91,16 +91,19 @@ def _qualification(output, requirement, policy, instant):
 def _currentness(output, requirement, policy, instant, state):
     if requirement.currentness == 'not_required':
         return 'pass'
+    requested_policy = 'as_of' if requirement.currentness == 'as_known' else requirement.currentness
     matches = [value for value in policy.currentness if not value.qualification_only and value.accepted_use == output.accepted_use_ref
-        and (requirement.scope is None or value.scope.contains(requirement.scope)) and value.evaluated_at <= instant]
+        and (requirement.scope is None or value.scope.contains(requirement.scope)) and value.evaluated_at <= instant
+        and value.policy == requested_policy
+        and value.knowledge_cut.stream_id == state.checkpoint.stream_id
+        and value.knowledge_cut.sequence <= state.checkpoint.applied_through
+        and (policy.knowledge_cut is None or value.knowledge_cut == policy.knowledge_cut)]
     if any(value.status in {'invalidated', 'disputed'} for value in matches):
         return 'conflict'
     acceptable = {'current'} if requirement.currentness == 'latest' else {'current', 'historical'}
     if any(value.status in acceptable and value.complete
-        and value.knowledge_cut.stream_id == state.checkpoint.stream_id
-        and (policy.knowledge_cut is None or value.knowledge_cut == policy.knowledge_cut)
-        and (requirement.currentness != 'latest' or value.policy == 'latest'
-             and value.knowledge_cut.sequence >= state.checkpoint.observed_tail) for value in matches):
+        and (requirement.currentness != 'latest'
+             or value.knowledge_cut.sequence >= state.checkpoint.observed_tail) for value in matches):
         return 'pass'
     return 'stale' if any(value.status in {'stale', 'superseded'} for value in matches) else 'unknown'
 

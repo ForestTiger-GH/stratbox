@@ -13,7 +13,7 @@ from stratbox.actions.model import (
     OperationDefinition, OutputRef, ParameterContract, PortContract, ReuseContract, SemanticPredicate,
 )
 from stratbox.core.execution.contracts import CommandCompletion
-from stratbox.core.observability.projections.source_state import SourceStateIndex
+from stratbox.core.storage.source_state.projection import SourceStateIndex
 from stratbox.core.storage.source_state import MemorySourceState
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.history import make_validation_certificate

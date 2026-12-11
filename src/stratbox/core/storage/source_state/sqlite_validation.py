@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 from stratbox.core.storage.source_state.errors import SourceStateCapacityExceeded
 from stratbox.core.storage.source_state.ports import decode, encode, link_fold, observation_fold, observation_id
+from stratbox.core.storage.source_state.projection import normalize_observation, project_page
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.journal import JournalFact, JournalPage
 from stratbox.shared.data.processing import AcceptedUseSummary, SourceObservation
@@ -30,7 +31,6 @@ class SQLiteValidation:
         their exact canonical occurrence. A stale seed must replay its suffix
         before this check, including any accepted-use retirement events.
         """
-        from stratbox.core.observability.projections.source_state import _observation, project_page
         from stratbox.core.storage.evidence.proofs import expand_record
 
         record_limit = self.max_records + self.max_archive_records if max_records is None else max_records
@@ -121,7 +121,7 @@ class SQLiteValidation:
                     _require(details.get('observation_id') and details.get('observed_at'))
                     fact = JournalFact(proof['sequence'], 'source.observed', details['observation_id'], '', None,
                         None, None, None, {}, details['observed_at'], head.stream_id)
-                    expected = _observation(details, fact, value.evidence_ref)
+                    expected = normalize_observation(details, fact, value.evidence_ref)
                     if value.evidence_ref.kind == 'source.observation':
                         expected = replace(expected, retained_reference=None)
                     _require(value == expected)

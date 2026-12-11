@@ -1,5 +1,5 @@
 """Bound adapters for finite conditional file maintenance."""
-import stratbox.core.maintenance as mechanisms
+import stratbox.core.materials.maintenance as mechanisms
 
 
 def material_maintenance_plan(inputs, settings, context):

@@ -26,6 +26,7 @@ def resolve_processing_evidence(provider, goal, state, policy, *, evaluation_tim
         policy = ProcessingPolicy(**policy)
     cut = provider.knowledge_cut()
     claims, assessments, verified_availability, verified_coverage, remaining = [], [], [], [], max_bytes
+    records = {}
     # Reject fabricated accepted references before replacing the projection.
     # The canonical projection is then re-read so a truncated or edited caller
     # page cannot omit competing results or invent effect/retention state.
@@ -35,6 +36,7 @@ def resolve_processing_evidence(provider, goal, state, policy, *, evaluation_tim
             remaining -= len(encode(record))
             if remaining <= 0:
                 raise StratboxValueError('evidence.page_limit')
+            records[supplied.accepted_use_ref] = record
     keys = tuple(dict.fromkeys(requirement.source_key or goal.key for requirement in goal.requirements))
     state = provider.source_state(keys, stream_id=cut.stream_id, minimum_applied_through=cut.sequence,
         limit=policy.max_candidates, max_bytes=remaining, scan_limit=min(100000, policy.max_candidates * 10),
@@ -53,11 +55,14 @@ def resolve_processing_evidence(provider, goal, state, policy, *, evaluation_tim
         if not relevant:
             continue
         if remaining <= 0:
+            state = replace(state, truncated=True)
             break
-        record = provider.accepted_record(ref, max_bytes=remaining)
-        remaining -= len(encode(record))
+        record = records.pop(ref, None)
+        if record is None:
+            record = provider.accepted_record(ref, max_bytes=remaining)
+            remaining -= len(encode(record))
         canonical_stage = record.get('data_stage')
-        canonical_reference = record.get('retained_reference')
+        canonical_reference = record.get('retained_reference') if record.get('persistent') is True else None
         source_keys = tuple(SourceStateKey(use.coordinate.source_id, use.coordinate.issue_id or '', use.coordinate.asset_id)
             for use in record.get('source_uses', ()) if use.coordinate.source_id)
         if not source_keys and record.get('source_id'):
@@ -66,11 +71,14 @@ def resolve_processing_evidence(provider, goal, state, policy, *, evaluation_tim
                 or record.get('value_identity') != output.value_identity
                 or canonical_stage != output.stage
                 or fingerprint(tuple(record.get('processing_basis', ()))) != output.basis_identity
+                or canonical_reference is not None and
+                   retained_reference_identity(canonical_reference) != retained_reference_identity(output.retained_reference)
                 or not any(any(matches(key, actual) for key in keys) for actual in source_keys)
                 or output.payload_status != record.get('payload_status', 'session_only')
                 or output.output_name != record.get('output_name')):
             raise StratboxValueError('processing.canonical_state_mismatch')
         if remaining <= 0:
+            state = replace(state, truncated=True)
             break
         page = provider.qualifications(ref, limit=1000, scan_limit=1000, max_bytes=remaining, cut=cut)
         remaining -= page.bytes_used

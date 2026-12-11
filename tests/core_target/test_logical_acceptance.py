@@ -9,7 +9,7 @@ from unittest.mock import Mock
 import pytest
 
 from plan_helpers import authored_plan
-from stratbox.actions.model import LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
+from stratbox.actions.model import EvidenceRequirement, LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, PreparedScope, ValueRef
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.storage.evidence.store import StateEvidenceStore
@@ -92,10 +92,16 @@ def shared_persisted_acquisition(inputs, settings, context):
 
 
 def command(method, *, authority='none', inputs=None, outputs=None, reusable=False):
+    operations = {'verify_inspection': ('inspection', ('inspection',)),
+        'verify_source': ('source_use', ('material',)),
+        'verify_persisted_acquisition': ('acquisition', ('evidence', 'reference')),
+        'shared_persisted_acquisition': ('acquisition', ('evidence', 'reference'))}
+    requirement = operations.get(method)
     return BoundCommand('command.fixture.' + method + '.' + authority,
         MethodRef(__name__ + ':' + method, work_dependencies=() if reusable else None),
         {}, inputs or {}, outputs or {'value': PortContract('value')},
         reuse=ReuseContract.deterministic_work(completed=True) if reusable else ReuseContract(),
+        evidence_requirements=(EvidenceRequirement(*requirement),) if requirement else (),
         logical_output=LogicalOutputPolicy(authority=authority))
 
 
@@ -611,7 +617,7 @@ def test_retirement_invalidates_exact_runtime_qualification_before_admission_res
             service.invalidate_accepted_uses((reference,))
         journal.journal.register_consumer('fixture.retirement')
         journal.journal.acknowledge('fixture.retirement', journal.journal.read_page())
-        from stratbox.core.observability.projections.source_state import SourceStateIndex
+        from stratbox.core.storage.source_state.projection import SourceStateIndex
         SourceStateIndex(service.providers['source_state']).advance(journal.journal, evidence=journal.evidence, reconcile_capacity=journal.capacity.reconcile_projection_capacity)
         with service.admission_pause():
             journal.retire_accepted((reference,))

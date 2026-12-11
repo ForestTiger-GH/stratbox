@@ -239,7 +239,7 @@ class EvidenceOwners:
 
     def advance(self, state, *, max_pages, page_limit):
         if self.capacity is None:
-            from stratbox.core.observability.projections.source_state import SourceStateIndex
+            from stratbox.core.storage.source_state.projection import SourceStateIndex
             return SourceStateIndex(state).advance(self.journal, max_pages=max_pages, page_limit=page_limit)
         from stratbox.core.runtime.source_projection import advance_source_state
         return advance_source_state(state, self.journal, self.evidence, self.capacity.reconcile_projection_capacity,

@@ -552,8 +552,7 @@ def test_scoped_http_rejects_non_read_only_request_before_adapter(entry):
 
 
 def bad_http(inputs, settings, context):
-    return {'value': context.provider('http').fetch(
-        RequestSpec('https://fixture.example/data', method='POST', read_only=False))}
+    return {'value': context.provider('http').fetch_buffered(replace(inputs['request'], read_only=False))}
 
 
 def escaped_writer(inputs, settings, context):
@@ -578,13 +577,17 @@ def escaped_writer(inputs, settings, context):
 ))
 def test_sdk_shared_boundary_failure_keeps_its_exact_diagnostic_contract(tmp_path, handler, role, effects, expected):
     raw = HTTP() if role == 'http' else LocalFileStore(str(tmp_path))
-    command = CommandDefinition('command.fixture.boundary', outputs={'value': PortContract('value')},
+    inputs = {'request': RequestSpec('https://fixture.example/data', method='POST')} if role == 'http' else {}
+    command = CommandDefinition('command.fixture.boundary',
+        inputs={name: PortContract(name, type(value)) for name, value in inputs.items()},
+        outputs={'value': PortContract('value')},
         method=MethodRef(__name__ + ':' + handler), required_providers=frozenset((role,)),
         effects=frozenset(effects),
-        access_requirements=(AccessRequirement('filestore', 'scope'),) if role == 'filestore' else ())
+        access_requirements=(AccessRequirement('filestore', 'scope'),) if role == 'filestore' else (
+            AccessRequirement('http', 'fetch_buffered', input_name='request'),))
     with StrategyBox(catalog=ActionCatalog({command.id: command}), domains=DomainCatalog({}),
             providers={role: raw}) as box:
-        with box.invoke(command.id) as result:
+        with box.invoke(command.id, inputs=inputs) as result:
             assert result.outcome == 'failed'
             assert expected in result.diagnostic_codes
             assert 'diagnostic.contract_violation' not in result.diagnostic_codes

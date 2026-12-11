@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.core.storage.evidence.store import StateEvidenceStore
-from stratbox.core.observability.projections.source_state import SourceStateIndex
+from stratbox.core.storage.source_state.projection import SourceStateIndex
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.sdk import StrategyBox

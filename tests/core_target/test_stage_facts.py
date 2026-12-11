@@ -6,7 +6,7 @@ from stratbox.actions.model import CommandDefinition, MethodRef, PortContract
 from stratbox.actions.preparation import prepare
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.storage.evidence.store import StateEvidenceStore
-from stratbox.core.observability.projections.source_state import project_page
+from stratbox.core.storage.source_state.projection import project_page
 
 
 def number(inputs, settings, context):

@@ -29,7 +29,7 @@ from stratbox.shared.errors.failures import ExecutionFailure
 
 
 def _member_id(intent, member):
-    return fingerprint(('product.delivery.member', intent.identity, member.key.identity))
+    return intent.member_effect_id(member)
 
 
 def _member_intent(intent, member):

@@ -49,7 +49,7 @@ def read_workbook_cells(data: bytes, *, budget=None, checkpoint=None, _profile=N
 
 
 def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
-                               checkpoint=None, _profile=None) -> WorkbookCells:
+                               checkpoint=None, _profile=None, progress=None) -> WorkbookCells:
     """Preserve exact numeric lexemes and cached formulas from a seekable package.
 
     Cell materialization remains bounded independently of the original carrier.
@@ -89,7 +89,10 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
         properties = workbook.find(_NS + "workbookPr")
         epoch = CALENDAR_MAC_1904 if properties is not None and properties.get("date1904") in {"1", "true"} else CALENDAR_WINDOWS_1900
         sheets = []
-        for index, sheet in enumerate(workbook.findall(_NS + "sheets/" + _NS + "sheet")):
+        declared_sheets = workbook.findall(_NS + "sheets/" + _NS + "sheet")
+        if progress is not None:
+            progress(0, len(declared_sheets))
+        for index, sheet in enumerate(declared_sheets):
             relation = rels.get(sheet.get(_REL + "id"))
             if relation is None or relation.get("TargetMode") == "External":
                 raise WorkbookError("workbook.cells.sheet_relation_invalid")
@@ -179,6 +182,8 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
             value = SheetCells(sheet.get("name", ""), index, rows, columns, tuple(cells), merges)
             validate_sheet_cells(value)
             sheets.append(value)
+            if progress is not None:
+                progress(index + 1, len(declared_sheets))
     if not sheets or len({sheet.name for sheet in sheets}) != len(sheets):
         raise WorkbookError("workbook.cells.sheets_invalid")
     return WorkbookCells(tuple(sheets), identity)

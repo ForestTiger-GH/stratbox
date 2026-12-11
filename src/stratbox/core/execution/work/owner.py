@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from itertools import islice
 from time import monotonic, monotonic_ns
 from types import MappingProxyType
 from uuid import uuid4
 
+from stratbox.core.execution.activity import ProgressReporter, _ActivityCounter
 from stratbox.core.execution.state.transitions import StateProtocolError, require
 from stratbox.core.execution.state.work_accounting import _SessionWorkAccounting
 from stratbox.core.execution.work.basis import build_key, python_activation
@@ -31,6 +33,8 @@ class WorkOwner:
         self._retained_limit = max_retained_bytes
         self._clock_ns = clock_ns
         self._accounting = _SessionWorkAccounting()
+        self._activity_index = {}
+        self._activity_revision = 0
         self._generations = {}
         self._inflight = {}
         self._completed = {}
@@ -49,13 +53,13 @@ class WorkOwner:
         return is_reuse_eligible(command) and self._activation_matches()
 
     def key(self, run, task, inputs, accepted_snapshot, *,
-            parameters, method_basis: tuple[str, str], http_provider=None):
+            parameters, method_basis: tuple[str, str], http_protocol=None):
         command = task.spec.command
         if not self.allows_reuse(command):
             return None
         return build_key(self._values, self._runtime, self._python_activation,
             run, command, inputs, accepted_snapshot, parameters=parameters,
-            method_basis=method_basis, http_provider=http_provider)
+            method_basis=method_basis, http_protocol=http_protocol)
 
     def reserve_start(self, key, *, completed_eligible):
         generation_id = uuid4().hex
@@ -79,6 +83,7 @@ class WorkOwner:
             del self._inflight[generation.work_key]
 
     def _release_generation(self, generation):
+        self._close_activity(generation)
         self._generations.pop(generation.generation_id)
         owner = 'producer:' + generation.generation_id
         try:
@@ -174,6 +179,7 @@ class WorkOwner:
             ended_ns = self._clock_ns()
             with self._condition:
                 generation.invocation_state = 'finished'
+                self._close_activity(generation)
                 self._accounting.finish_invocation(ended_ns - started_ns, raised=raised)
                 run.record_count('invocations_finished', descriptor=descriptor)
                 if raised:
@@ -182,6 +188,55 @@ class WorkOwner:
 
     def accounting_snapshot(self, *, state='open'):
         return self._accounting.snapshot(state=state)
+
+    def progress_reporter(self, generation_id, command_id):
+        def publish(phase, unit, completed, total, attempt):
+            with self._condition:
+                generation = self._generations.get(generation_id)
+                if (generation is None or generation.state != 'running'
+                        or generation.invocation_state != 'running' or not generation.demands):
+                    return False
+                first = generation.activity is None
+                if first:
+                    generation.activity = _ActivityCounter()
+                    generation.activity_command = command_id
+                changed = generation.activity.report(phase, unit, completed, total, attempt, self._clock_ns())
+                if first:
+                    self._sync_activity(generation)
+                elif changed:
+                    self._activity_revision += 1
+                return changed
+        return ProgressReporter(publish)
+
+    def _sync_activity(self, generation):
+        previous = generation.activity_runs
+        current = {run_id for run_id, _ in generation.demands} if generation.activity is not None else set()
+        for run_id in previous - current:
+            members = self._activity_index[run_id]
+            del members[generation.generation_id]
+            if not members:
+                del self._activity_index[run_id]
+        for run_id in current - previous:
+            self._activity_index.setdefault(run_id, {})[generation.generation_id] = generation
+        generation.activity_runs = current
+        if current or previous:
+            self._activity_revision += 1
+
+    def _close_activity(self, generation):
+        if generation.activity is not None:
+            generation.activity = None
+            generation.activity_command = None
+            self._sync_activity(generation)
+
+    def capture_activity(self, run_id, offset, limit):
+        """Capture at most one page of immutable reports under the condition."""
+        members = self._activity_index.get(run_id, {})
+        count = len(members)
+        stop = min(offset + limit, count)
+        selected = islice(members.values(), offset, stop) if offset < count else ()
+        rows = tuple((item.activity.published, item.generation_id, item.activity_command, len(item.demands))
+            for item in selected)
+        return self._activity_revision, self._clock_ns(), rows, stop if stop < count else None
 
     def has_candidate(self, key, *, completed_eligible):
         if key is None or self._python_activation is None:
@@ -214,15 +269,19 @@ class WorkOwner:
                 'Physical work join lost its generation')
         generation.consumers.add(consumer)
         generation.demands[consumer] = run
+        if generation.activity is not None:
+            self._sync_activity(generation)
 
     def _stop_demand(self, generation):
         generation.demands.clear()
         generation.demand_interrupted = True
         if generation.state in {'reserved', 'running'}:
             generation.state = 'cancelling'
+        self._close_activity(generation)
         self._unindex(generation)
 
     def _refresh_demand(self, generation, now):
+        previous_count = len(generation.demands)
         for consumer, run in tuple(generation.demands.items()):
             if (not run.requests_execution(consumer[1])
                     or run.deadline is not None and now >= run.deadline):
@@ -230,6 +289,8 @@ class WorkOwner:
         if (not generation.demands and generation.state == 'running'
                 and not generation.future.done()):
             self._stop_demand(generation)
+        elif generation.activity is not None and len(generation.demands) != previous_count:
+            self._sync_activity(generation)
         return generation.demands
 
     def refresh_demand_for_run(self, run_id):
@@ -341,7 +402,8 @@ class WorkOwner:
         if generation is None:
             return
         generation.consumers.discard(consumer)
-        generation.demands.pop(consumer, None)
+        if generation.demands.pop(consumer, None) is not None and generation.activity is not None:
+            self._sync_activity(generation)
         if generation.future is not None and generation.future.done():
             if not generation.consumers:
                 self.observe_completion(generation_id, generation.future)

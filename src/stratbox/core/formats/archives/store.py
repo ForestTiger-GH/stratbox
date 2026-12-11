@@ -117,7 +117,7 @@ def encode_zip(
     entries: tuple[ArchiveEntry, ...], sink: BinaryIO, *, open_member,
     compression: str = "deflated", limits: ArchiveWriteLimits = ArchiveWriteLimits(),
     max_output_bytes: int = 64 * 1024**3, checkpoint=lambda: None, budget=None,
-    deterministic: bool = True,
+    deterministic: bool = True, progress=None,
 ) -> ArchiveEncodingEvidence:
     """Encode and verify complete bytes without creating any persistent effect.
 
@@ -145,10 +145,14 @@ def encode_zip(
     if budget is not None:
         budget.charge("objects", len(entries))
     method = ZIP_STORED if compression == "stored" else ZIP_DEFLATED
+    if progress is not None:
+        progress(0)
     with ZipFile(_BoundedZipSink(sink, max_output_bytes), "w", compression=method, allowZip64=True) as archive:
-        for entry in entries:
+        for completed, entry in enumerate(entries, 1):
             checkpoint()
             _copy_member(archive, entry, open_member, method, checkpoint, budget)
+            if progress is not None:
+                progress(completed)
     sink.flush()
     size = sink.seek(0, 2)
     read_limits = ArchiveLimits(max(1, limits.members), max(1, limits.input_bytes),

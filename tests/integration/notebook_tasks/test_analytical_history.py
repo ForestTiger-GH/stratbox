@@ -149,7 +149,12 @@ def test_escrow_latest_geography_stays_anchored_when_its_publication_is_missing(
     workspace = AnalyticalWorkspace(tmp_path / 'work', output_root=tmp_path / 'out', mode='offline')
     result = workspace.run('escrow_history', issues=(observed, missing), output_format='xlsx',
         original_inputs={observed: original})
-    assert result.manifest['outcome'] == {'execution': 'failed', 'coverage': 'partial'}
+    assert result.manifest['outcome'] == {'execution': 'failed', 'coverage': 'unknown'}
+    fulfillment = result.manifest['coverage']['fulfillment']
+    publications = next(row for row in fulfillment['records'] if row['rule_id'] == 'publications')
+    assert publications['coverage']['counts']['satisfied'] == 1
+    assert publications['coverage']['counts']['not_observed'] == 1
+    assert publications['coverage']['counts']['missing'] == 0
     assert result.manifest['metrics']['geography_issue'] == missing
     assert result.manifest['coverage']['units']['geography']['status'] == 'missing'
     assert result.manifest['coverage']['units'][missing]['status'] == 'failed'
@@ -322,3 +327,31 @@ def test_escrow_history_science_and_identity_are_equal_across_worker_profiles():
                     history.accepted_use('decisions').value_identity))
     assert len(set(builds)) == 1, 'A source edit changed the build between the compared profiles.'
     assert all(result == results[0] for result in results[1:])
+
+
+def test_escrow_confirmed_gap_is_shared_by_strict_partial_and_reopened_runs(tmp_path):
+    issues = ('2026-05-01', '2026-06-01', '2026-07-01')
+    original = _ten_measure_publication()
+    supplied = {issue: Material(original, source_id=SOURCE, metadata={'issue_id': issue})
+                for issue in (issues[0], issues[-1])}
+    index = Material(b'<html><body></body></html>', 'text/html', SOURCE + '.index')
+    workspace = AnalyticalWorkspace(tmp_path / 'work', output_root=tmp_path / 'out', mode='offline')
+    request = dict(issues=issues, original_inputs=supplied, source_inputs={'index': index}, output_format='xlsx')
+    strict = workspace.run('escrow_history', **request, allow_partial=False)
+    partial = workspace.run('escrow_history', **request, allow_partial=True)
+
+    def publication_coverage(result):
+        fulfillment = result.manifest['coverage']['fulfillment']
+        return next(record['coverage'] for record in fulfillment['records'] if record['rule_id'] == 'publications')
+
+    assert strict.manifest['outcome'] == {'execution': 'failed', 'coverage': 'partial'}
+    assert partial.manifest['outcome'] == {'execution': 'partial', 'coverage': 'partial'}
+    assert not strict.files()
+    assert len(partial.files()) == 1
+    coverage = publication_coverage(strict)
+    assert coverage == publication_coverage(partial)
+    assert coverage['counts']['satisfied'] == 2 and coverage['counts']['missing'] == 1
+    assert coverage['missing_examples'][0]['coordinate'] == [['identity', issues[1]]]
+    reopened = workspace.open_result('escrow_history', partial.manifest['task']['run_id'])
+    assert publication_coverage(reopened) == coverage
+    assert reopened.files() == partial.files()

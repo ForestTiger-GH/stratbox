@@ -75,6 +75,12 @@ class EvidenceAPI:
     def fact(self, fact, *, max_bytes=4 * 1024**2):
         return self._evidence.resolve_fact(fact, max_bytes=max_bytes)
 
+    def fulfillment(self, run_id, *, scope_id=None, cursor=None, limit=100,
+                    scan_limit=1000, max_bytes=65536):
+        """Read confirmed scope records at a bounded journal cut."""
+        return self._evidence.fulfillment(run_id, scope_id=scope_id, cursor=cursor, limit=limit,
+            scan_limit=scan_limit, max_bytes=max_bytes)
+
     def acceptance(self, fact, *, limit=100, scan_limit=1000, max_bytes=1024**2, cursor=None):
         """Return compact member summaries with an exact manifest and continuation."""
         return AcceptancePage.from_mapping(self._evidence.acceptance_page(fact, limit=limit,

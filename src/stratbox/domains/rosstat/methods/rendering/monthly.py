@@ -53,7 +53,7 @@ def render_monthly_workbook(inputs, settings, context):
         selected_measures.add(row["measure"])
         if layout.include_empty_periods or row["value"] is not None:
             dates.add(display)
-        if row["value"] is not None:
+        if layout.include_metadata and row["value"] is not None:
             start = row["period_start"]
             reported_dates.add(date.fromisoformat(start) if isinstance(start, str) else start)
     periods = tuple(sorted(dates))

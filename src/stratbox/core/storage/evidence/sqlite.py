@@ -39,7 +39,7 @@ from stratbox.shared.data.state_evidence import (
 )
 from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError
 
-_GROWING = frozenset({'origin_uses', 'source_uses', 'trusted_source_uses', 'assessment',
+_GROWING = frozenset({'fulfillment', 'origin_uses', 'source_uses', 'trusted_source_uses', 'assessment',
     'findings', 'coverage', 'certificate_dependencies', 'certificate_ids', 'graph',
     'nodes', 'edges', 'outputs', 'outcomes', 'members', 'diagnostics', 'processing_basis',
     'dependencies', 'required_scopes', 'statuses', 'diagnostic'})
@@ -645,6 +645,9 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
             existing = self.resolve_commit(commit_id, **expected)
             if existing is not None:
                 return existing
+            from stratbox.core.storage.evidence.fulfillment import validate_fulfillment_group
+            validate_fulfillment_group(self, data, run_id=run_id, scope_id=scope_id,
+                kind=kind, sequence=self._tail + 1)
             # A claim's immutable witness remains historical evidence after
             # revocation. A new strict use must still be suitable at this exact
             # atomic publication boundary, including changes after preparation.
@@ -867,6 +870,12 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
             row = self._accepted_row(ref)
             record_ref = decode(row[4])
             return {**self._public_record(self.objects.get(record_ref, max_bytes=max_bytes)), 'record_ref': record_ref}
+
+    def fulfillment(self, run_id, *, scope_id=None, cursor=None, limit=100,
+                    scan_limit=1000, max_bytes=65536):
+        from stratbox.core.storage.evidence.fulfillment import read_fulfillment
+        return read_fulfillment(self, run_id, scope_id=scope_id, cursor=cursor,
+            limit=limit, scan_limit=scan_limit, max_bytes=max_bytes, decode_fact=_fact)
 
     def acceptance_page(self, fact, *, limit=100, scan_limit=1000, max_bytes=1024**2, cursor=None):
         """Page compact group members without reading skipped records or proofs.
@@ -1582,6 +1591,9 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
                 common = dict(self.resolve_fact(fact).data)
                 for name in ('commit_id','manifest_ref','context_ref','member_count','accepted_count','output_authority_epoch'):
                     common.pop(name,None)
+                from stratbox.core.storage.evidence.fulfillment import validate_fulfillment_group
+                validate_fulfillment_group(self, common, run_id=fact.run_id, scope_id=fact.scope_id,
+                    kind=fact.kind, sequence=sequence, historical=True)
                 expected_context = self._commit_context(kind=fact.kind,run_id=fact.run_id,scope_id=fact.scope_id,
                     command_id=fact.command_id,physical_work_id=fact.physical_work_id,attempt_id=fact.attempt_id,data=common)
                 if context != expected_context or digest != fingerprint((refs,context_ref)) or len(refs) != fact.data.get('member_count'):

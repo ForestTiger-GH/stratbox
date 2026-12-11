@@ -1,5 +1,5 @@
 """command.notification.prepare: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.actions.commands._contracts import C, JournalPage, P
@@ -13,6 +13,10 @@ DEFINITION = C(
     {'intents': P('notification_intents', tuple)},
     effects=('notification.state',),
     providers=('notification_state',),
+    evidence_requirements=(
+        EvidenceRequirement('journal_source', ('facts', 'page')),
+        EvidenceRequirement('journal_member', ('facts', 'page')),
+    ),
     handler='stratbox.core.commands.notifications:notification_prepare',
     summary='Derive notification intents from an acknowledged journal interval.',
     description='Derive notification intents from an acknowledged journal interval.',

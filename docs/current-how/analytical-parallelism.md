@@ -27,6 +27,12 @@ result = handle.result()
 print(result.manifest["parallelism"])
 ```
 
+The live display reports subject coverage, known logical commands and physical
+invocations separately. Active commands can additionally report units such as
+decoded bytes, workbook sheets and solver targets. During finalization the
+snapshot can retain an `incomplete` logical total if a child graph closed with
+unresolved expansion. `admission_closed` reports the composition boundary.
+
 `parallelism` must be a positive integer. Omitting it preserves an explicitly
 supplied `ExecutionSettings` or selects the standard profile. A supplied value
 uses `settings.with_parallelism(value)`, retaining byte, queue, staging and

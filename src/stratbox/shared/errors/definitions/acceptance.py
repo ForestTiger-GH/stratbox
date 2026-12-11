@@ -2,6 +2,12 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
+    ErrorDefinition('acceptance.fulfillment_blocked', ErrorCategory.VALIDATION,
+        'Fulfillment obligation blocked the output',
+        'The confirmed subject coverage did not meet the scope policy for this output.',
+        'stratbox.core.execution.acceptance.fulfillment', context_schema={
+            'subject': ContextField('reference'), 'outcome': ContextField('reference')}),
+
     ErrorDefinition('acceptance.commit_unknown', ErrorCategory.OBSERVABILITY, 'Acceptance commit unresolved', 'The exact atomic acceptance commitment could not be resolved after an interrupted response. Its outputs remain unavailable until the canonical ledger establishes the outcome.', 'stratbox.core.storage.evidence.acceptance', default_retry=RetryAdvice.RECONCILE_FIRST),
     ErrorDefinition('acceptance.commit_conflict', ErrorCategory.OBSERVABILITY, 'Acceptance commit content conflict', 'A commit identifier was presented with different immutable members or occurrence metadata.', 'stratbox.core.storage.evidence.acceptance', default_retry=RetryAdvice.NEVER),
     ErrorDefinition('acceptance.exact_use_required', ErrorCategory.VALIDATION, 'Exact accepted use required', 'The selected result has no unique committed accepted use. Select an exact member reference before requesting historical authority.', 'stratbox.core.execution.results'),

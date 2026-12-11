@@ -89,6 +89,11 @@ class DeliveryIntent(Identity):
         boolean(self.allow_partial, 'product.delivery_invalid')
         object.__setattr__(self, 'members', tuple(sorted(self.members, key=lambda member: member.key.identity)))
 
+    def member_effect_id(self, member: DeliveryMember) -> str:
+        from stratbox.shared.data.codecs.identity import fingerprint
+
+        return fingerprint(('product.delivery.member', self.identity, member.key.identity))
+
 
 @dataclass(frozen=True, slots=True)
 class DeliveryMemberOutcome(Identity):

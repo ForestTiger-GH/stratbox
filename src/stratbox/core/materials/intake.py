@@ -29,9 +29,9 @@ def request_prepare(inputs, settings, parameters, context):
 def material_read(inputs, settings, parameters, context):
     location = inputs["location"]
     expected = getattr(location, "identity", None)
-    path = getattr(location, "location", getattr(location, "locator", getattr(location, "path", location)))
+    from stratbox.core.materials.references import material_location
+    path = material_location(location)
     if isinstance(location, Mapping):
-        path = location.get("location", location.get("path", location.get("locator")))
         expected = location.get("identity")
     metadata = {**dict(getattr(location, "metadata", {})), "location": str(path)}
     expected = expected or metadata.get("identity") or parameter(parameters, settings, "expected_identity")

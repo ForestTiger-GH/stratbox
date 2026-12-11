@@ -149,9 +149,12 @@ def solve_target_minmax(
     *,
     model_layer: str = 'STRICT_MINMAX',
     session_setup=None,
+    progress=None,
 ) -> SorsMinMaxExecution:
     if targets_grid.empty:
         return SorsMinMaxExecution(pd.DataFrame(), pd.DataFrame(), None, None, 'NO_TARGETS')
+    if progress is not None:
+        progress(0, len(targets_grid))
     records: list[dict[str, object]] = []
     bounds: list[dict[str, object]] = []
     backend: str | None = None
@@ -220,6 +223,8 @@ def solve_target_minmax(
                         'connected_component_ids': getattr(row, 'connected_component_ids', ()),
                     }
                 )
+                if progress is not None:
+                    progress(position, len(targets_grid))
     except SorsSolverDependencyError as exc:
         return SorsMinMaxExecution(
             pd.DataFrame(),

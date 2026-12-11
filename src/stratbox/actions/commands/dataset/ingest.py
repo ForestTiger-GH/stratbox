@@ -1,5 +1,5 @@
 """command.dataset.ingest: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import AccessRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.datasets.models import SnapshotRef
@@ -12,6 +12,7 @@ DEFINITION = C(
     resource='storage_write',
     effects=('dataset.write',),
     providers=('dataset_writer',),
+    access_requirements=(AccessRequirement('dataset_writer', 'storage_scope', input_name='destination'),),
     handler='stratbox.core.commands.datasets:dataset_ingest',
     summary='Persist a dataset through its selected writer and return a receipt.',
     description='Persist a dataset through its selected writer and return a receipt.',

@@ -355,7 +355,7 @@ def test_one_million_deleted_ordinals_stream_to_evidence_without_row_collection(
 def test_seekable_workbook_keeps_raw_numeric_text_and_formula_without_compressed_buffer(context, monkeypatch):
     from decimal import Decimal
     import openpyxl
-    from stratbox.core.formats import decoding
+    from stratbox.core.formats.spreadsheets import decoding
     workbook = openpyxl.Workbook()
     workbook.active["A1"] = 1.2
     workbook.active["A1"].number_format = "0.000"
@@ -369,13 +369,17 @@ def test_seekable_workbook_keeps_raw_numeric_text_and_formula_without_compressed
     with context.stage() as stage:
         stage.write(zip_bytes(parts, method=ZIP_DEFLATED))
         source = stage.seal()
-    context.parameters = {"max_materialized_bytes": 1}
+    context.parameters = {"max_materialized_bytes": 1, "workbook_read_profile": "exact_source"}
     monkeypatch.setattr(decoding, "bounded_material_bytes", lambda *a, **kw: pytest.fail("Compressed workbook materialized"))
     physical = decoding.workbook_decode({"material": source}, None, context.parameters, context)["physical"]
     cell = physical.workbook.sheets[0].cells[0]
     assert physical.material is source and physical.workbook.identity == source.identity
     assert cell.raw_token == "001.200" and cell.value == Decimal("1.200")
     assert cell.formula == "SUM(B1:C1)" and cell.number_format == "0.000"
+    assert physical.read_attestation.format == "xlsx"
+    assert {"formula_expressions", "numeric_lexemes", "worksheet_extent"} <= physical.read_attestation.properties
+    assert replace(physical, assessment=replace(physical.assessment,
+        qualifications=frozenset({"decoded_physical"}))).read_attestation is None
     assert context.staging.status()["readers"] == 0
 
 
@@ -430,6 +434,42 @@ def test_json_rejects_duplicate_members_and_nonfinite_constants(context, body, e
 
     with pytest.raises(ExecutionFailure, match=expected):
         json_decode({"material": Material(body)}, None, context)
+
+
+@pytest.mark.parametrize(("body", "parameters", "diagnostic"), (
+    (b'{"array":[[0]]}', {"max_nesting": 2}, "json.structure_limit"),
+    (b'[false,null,{"x":0}]', {"max_nodes": 4}, "json.structure_limit"),
+    (b'[1.234e+25]', {"max_number_chars": 8}, "json.number_limit"),
+    (b'{"x":1,"\\u0078":2}', {}, "json.duplicate_key"),
+))
+def test_json_admits_values_and_lexemes_within_structural_bounds(context, body, parameters, diagnostic):
+    from stratbox.core.commands.decoding import json_decode
+    from stratbox.shared.errors.failures import ExecutionFailure
+
+    context.parameters = parameters
+    with pytest.raises(ExecutionFailure, match=diagnostic):
+        json_decode({"material": Material(body)}, None, context)
+
+
+def test_docx_grid_and_package_preflight_bound_materialization(context, monkeypatch):
+    from docx import Document
+    from stratbox.core.commands.decoding import document_decode
+    from stratbox.shared.errors.failures import ExecutionFailure
+
+    document = Document()
+    document.add_table(rows=2, cols=2)
+    stream = BytesIO()
+    document.save(stream)
+    context.parameters = {"max_cells": 3}
+    with pytest.raises(ExecutionFailure, match="document.structure_limit"):
+        document_decode({"material": Material(stream.getvalue())}, None, context)
+
+    with ZipFile(stream) as package:
+        parts = [(name, package.read(name)) for name in package.namelist()]
+    parts.append(("customXml/oversize.xml", b"<a>" * 100 + b"</a>" * 100))
+    monkeypatch.setattr("docx.Document", lambda *_: pytest.fail("Document loaded before ZIP preflight"))
+    with pytest.raises(ValueError, match="xml.structure_limit"):
+        document_decode({"material": Material(zip_bytes(parts))}, None, context)
 
 
 def test_sdk_staged_dbf_export_is_composable_with_csv_and_archive_commands():

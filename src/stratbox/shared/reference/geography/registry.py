@@ -7,6 +7,8 @@ from stratbox.shared.reference.assets import ReferenceError, load_reference
 from stratbox.shared.errors.context import reference_context
 from stratbox.shared.reference.geography.models import RegionNameRule, GEOGRAPHY_KINDS
 from stratbox.shared.reference.geography.names import normalize_region_label
+from stratbox.shared.data.coverage import SnapshotCoverage
+from stratbox.shared.reference.geography.territories import TerritoryDataset, TerritoryTransition, TerritoryUnit
 _PACKAGE = 'stratbox.shared.reference.geography'
 _FIELDS = {'rule_id', 'alias', 'canonical_name', 'subject_namespace', 'subject_id', 'kind', 'perimeter_id', 'source_family', 'effective_from', 'effective_to', 'review_basis'}
 
@@ -80,3 +82,32 @@ def read_rules() -> tuple[tuple[RegionNameRule, ...], str]:
                 **reference_context(rule_ref=ident)})
         rules.append(RegionNameRule(ident, alias, canonical, namespace, code, kind, item.get('perimeter_id') or None, item.get('source_family') or None, start, end, basis))
     return (validate_region_rules(rules), bundle.snapshot_identity.sha256)
+
+
+def read_territories() -> TerritoryDataset:
+    """Return the reviewed subset with dated administrative membership."""
+    bundle = load_reference(_PACKAGE)
+    lineage = []
+
+    def rows(role):
+        text = bundle.read(role, inputs=lineage).decode('utf-8-sig')
+        return csv.DictReader(StringIO(text))
+
+    units = tuple(TerritoryUnit(
+        row['namespace'], row['code'], row['name_ru'], row['kind'],
+        date.fromisoformat(row['effective_from']),
+        date.fromisoformat(row['effective_to']) if row['effective_to'] else None,
+        row['parent_namespace'] or None, row['parent_code'] or None,
+        row['perimeter_id'], row['evidence_ref']) for row in rows('territories'))
+    transitions = tuple(TerritoryTransition(
+        row['predecessor_namespace'], row['predecessor_code'], row['successor_namespace'],
+        row['successor_code'], row['kind'], date.fromisoformat(row['effective_on']),
+        row['evidence_ref']) for row in rows('transitions'))
+    dataset = TerritoryDataset('reference.geography.territories', 'pilot-1', units, transitions,
+                               tuple(lineage), SnapshotCoverage('partial', 'Reviewed territory subset.'))
+    boundaries = {unit.effective_from for unit in units}
+    for boundary in sorted(boundaries):
+        for unit in units:
+            if unit.covers(boundary):
+                dataset.ancestors(unit.namespace, unit.code, as_of=boundary)
+    return dataset

@@ -115,6 +115,8 @@ class GraphEngine:
             needed = refs(run.plan.outputs)
             for scope in (*run.plan.scopes, *run.extra_scopes):
                 needed.update(refs(scope.outputs))
+                for item in scope.fulfillment:
+                    needed.update(refs(item.expectation))
                 needed.update(condition_refs(run, scope.condition))
             for task in run.tasks.values():
                 if task.state not in {'pending', 'expanding', 'preparing_inputs'}:
@@ -133,6 +135,8 @@ class GraphEngine:
                     needed.update(spec.deps)
                 for name in ('inputs', 'items', 'initial', 'selector', 'forwarded'):
                     needed.update(refs(getattr(spec, name, ())))
+                for guard in spec.input_guards:
+                    needed.update(refs(guard.value))
                 needed.update(condition_refs(run, spec.condition))
                 if hasattr(spec, 'command'):
                     needed.update(refs(spec.command.parameters))
@@ -330,6 +334,10 @@ class GraphEngine:
                 nested_tasks.append(replace_record(child, **changes))
             nested_scopes = tuple(replace_record(scope, parent_id=scope_key(scope.parent_id),
                 outputs=expression(scope.outputs), condition=expression(scope.condition),
+                fulfillment_guards={name: tuple(replace(guard, scope_id=scope_key(guard.scope_id))
+                    for guard in guards) for name, guards in scope.fulfillment_guards.items()},
+                fulfillment=tuple(replace_record(item, expectation=expression(item.expectation))
+                                  for item in scope.fulfillment),
                 required_tasks=tuple(task_key(key) for key in scope.required_tasks),
                 required_scopes=tuple(scope_key(key) for key in scope.required_scopes),
                 required_checks=tuple(task_key(key) for key in scope.required_checks),
@@ -364,6 +372,10 @@ class GraphEngine:
                 parent_id=(prefix + scope.parent_id if scope.parent_id in local_scopes
                     else scope.parent_id or parent_task),
                 outputs=substitute(scope.outputs),
+                fulfillment_guards={name: tuple(replace(guard, scope_id=substitute_scope(guard.scope_id))
+                    for guard in guards) for name, guards in scope.fulfillment_guards.items()},
+                fulfillment=tuple(replace_record(item, expectation=substitute(item.expectation))
+                                  for item in scope.fulfillment),
                 required_tasks=tuple(prefix+key if key in local else key for key in scope.required_tasks),
                 required_scopes=tuple(prefix+key if key in local_scopes else key for key in scope.required_scopes),
                 required_checks=tuple(prefix+key if key in local else key for key in scope.required_checks),

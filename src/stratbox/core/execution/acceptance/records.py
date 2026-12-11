@@ -31,6 +31,8 @@ def accepted_record(values, persistent_authority, run, task, name, value, inputs
     trusted = [use for use, qualified in scope.sources.values() if qualified]
     trusted_certificates = {key for key, qualified in scope.certificates.items() if qualified}
     certificates = tuple(getattr(value, 'validation_certificates', ()))
+    certificate_ids = tuple(fingerprint(certificate) for certificate in certificates)
+    certificate_identities = {id(certificate): identity for certificate, identity in zip(certificates, certificate_ids)}
     inherited_certificates = set(accepted_index.evidence.certificates)
     described_certificates = set()
     for item in input_values(inputs.values()):
@@ -39,7 +41,8 @@ def accepted_record(values, persistent_authority, run, task, name, value, inputs
             for certificate in getattr(item, 'validation_certificates', ()):
                 if id(certificate) not in described_certificates:
                     described_certificates.add(id(certificate))
-                    inherited_certificates.add(fingerprint(certificate))
+                    identity = certificate_identities.get(id(certificate))
+                    inherited_certificates.add(fingerprint(certificate) if identity is None else identity)
     uses = list(getattr(value, 'source_uses', ()))
     physical = value.material if isinstance(value, IdentifiedMaterial) else value
     if isinstance(value, IdentifiedMaterial):
@@ -101,16 +104,15 @@ def accepted_record(values, persistent_authority, run, task, name, value, inputs
     if command.logical_output.authority == 'validation' and certificates:
         from stratbox.shared.data.history import verify_history_certificates
         def authority(certificate):
-            certificate_id = fingerprint(certificate)
+            certificate_id = certificate_identities[id(certificate)]
             if certificate_id not in inherited_certificates:
                 return True
             return accepted_index.verify(certificate, field='validation_certificates',
                 persistent=lambda subject, ref: persistent_authority(AuthorityQuery(
-                    'validation_certificate', fingerprint(subject), accepted_use=ref)).authorized)
+                    'validation_certificate', certificate_id, accepted_use=ref)).authorized)
         if not all(authority(certificate) for certificate in certificates) or not verify_history_certificates(value, authority):
             raise StratboxValueError('validation.certificate_authority_or_binding_required')
-        trusted_certificates.update(fingerprint(certificate) for certificate in certificates)
-    certificate_ids = tuple(fingerprint(certificate) for certificate in certificates)
+        trusted_certificates.update(certificate_ids)
     record = {'id': fingerprint((run.run_id, task.spec.task_id, name, value_identity)),
             'value_identity': value_identity,
             'origin': (run.run_id, task.spec.scope_id, task.spec.task_id, name),

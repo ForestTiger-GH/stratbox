@@ -1,5 +1,5 @@
 """command.source.assess: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.assessment import UpdateAssessment
@@ -18,6 +18,10 @@ DEFINITION = C(
         'acquisition_evidence': P('fetch_evidence', FetchEvidence, required=False),
     },
     {'assessment': P('update_assessment', UpdateAssessment)},
+    evidence_requirements=(
+        EvidenceRequirement('acquisition', ('acquisition_evidence',)),
+        EvidenceRequirement('source_use', ('evidence', 'baseline')),
+    ),
     handler='stratbox.core.commands.publications:source_assess',
     summary='Compare observed source evidence with a qualified baseline.',
     description='Compare observed source evidence with a qualified baseline.',

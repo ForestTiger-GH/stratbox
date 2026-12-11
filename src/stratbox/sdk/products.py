@@ -25,8 +25,7 @@ class ProductAPI:
                 or not 1 <= limit <= 200 or query is not None and not isinstance(query, str)):
             raise StratboxValueError('sdk.page_invalid')
         selected = self._box._select_snapshot(snapshot)
-        records = sorted((product for name, domain in selected.domains.domains.items()
-            if domain_id is None or domain_id == name for product in domain.products.values()
+        records = sorted((product for product in selected.domains.products(domain_id)
             if query is None or query.casefold() in product.id.casefold()), key=lambda record: record.id)
         stop = min(offset + limit, len(records))
         return CatalogPage(tuple(records[offset:stop]), offset, len(records),

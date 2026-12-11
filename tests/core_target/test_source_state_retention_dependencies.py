@@ -2,7 +2,7 @@
 import pytest
 
 from stratbox.core.storage.evidence.store import StateEvidenceStore
-from stratbox.core.observability.projections.source_state import SourceStateIndex
+from stratbox.core.storage.source_state.projection import SourceStateIndex
 from stratbox.core.storage.source_state import SQLiteSourceState, SourceStateRetention
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.identity import ByteIdentity

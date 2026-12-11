@@ -11,7 +11,7 @@ import pytest
 from stratbox.core.effects.state import FileEffectState
 from stratbox.core.network.contracts import HttpResponse, HttpStreamResponse
 from stratbox.core.storage.evidence.store import StateEvidenceStore
-from stratbox.core.observability.projections.source_state import _compact_reference
+from stratbox.core.storage.source_state.projection import _compact_reference
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.assessment import Assessment

@@ -11,12 +11,47 @@ from stratbox.shared.identity import ByteIdentity
 
 
 
+@dataclass(frozen=True, slots=True)
+class WorkbookReadAttestation:
+    """Verified properties of the decoder actually used for the workbook."""
+
+    revision: str
+    format: str
+    properties: frozenset[str]
+
+
+_WORKBOOK_READ_REVISION = "workbook.physical.v1"
+_OOXML_READ_PROPERTIES = frozenset({"decoded_values", "coordinates", "worksheet_extent", "merged_ranges",
+    "formula_expressions", "numeric_lexemes"})
+_EXCEL_READ_PROPERTIES = {
+    "xlsx": _OOXML_READ_PROPERTIES,
+    "xlsm": _OOXML_READ_PROPERTIES,
+    "xls": frozenset({"decoded_values", "coordinates", "merged_ranges"}),
+    "xlsb": frozenset({"decoded_values", "coordinates"}),
+}
+
+
+def workbook_read_attestation(format: str) -> WorkbookReadAttestation:
+    return WorkbookReadAttestation(_WORKBOOK_READ_REVISION, format, _EXCEL_READ_PROPERTIES[format])
+
+
 @dataclass(frozen=True)
 class WorkbookEvidence:
     __semantic_type_id__ = 'data.workbook_evidence'
     material: Material
     workbook: object
     assessment: Assessment = Assessment()
+
+    @property
+    def read_attestation(self) -> WorkbookReadAttestation | None:
+        # The marker is part of the accepted evidence's portable identity.
+        # Historical evidence has no marker and keeps its original digest.
+        formats = [
+            format
+            for format in _EXCEL_READ_PROPERTIES
+            if f"{_WORKBOOK_READ_REVISION}.{format}" in self.assessment.qualifications
+        ]
+        return workbook_read_attestation(formats[0]) if len(formats) == 1 else None
 
 
 @dataclass(frozen=True)

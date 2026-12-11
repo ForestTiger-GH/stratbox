@@ -1,5 +1,5 @@
 """command.table.interpret: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.physical import TableEvidenceSet
@@ -10,6 +10,7 @@ DEFINITION = C(
     {'tables': P('tables', TableEvidenceSet), 'issue': P('issue', required=False)},
     {'dataset': DATASET, 'assessment': ASSESSMENT},
     specialize=True,
+    evidence_requirements=(EvidenceRequirement('validation_certificate', ('tables',)),),
     handler='stratbox.core.commands.observations:table_interpret',
     summary='Interpret selected cells into source-specific observation semantics.',
     description='Interpret selected cells into source-specific observation semantics.',

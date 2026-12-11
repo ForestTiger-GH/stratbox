@@ -56,7 +56,7 @@ All entries below use `prepare`, `invoke`, `submit` and the normal execution ser
 The implementations have distinct functional owners: `core.materials` owns
 acquisition and qualified access, `core.processing` owns processing assessment,
 `core.publication` owns retained artifacts and release publication,
-and `core.maintenance` owns explicit file plans. Command modules adapt their
+and `core.materials.maintenance` owns explicit file plans. Command modules adapt their
 declared calls to these owners. Assessment returns decisions through the ordinary
 action path and creates no additional executor or route registry.
 
@@ -84,6 +84,10 @@ Maps and collections return keyed `MemberOutcome` records in the original select
 Keep producing `RunResult` objects open while dependent submissions are being admitted. The runtime pins declared staged inputs for admitted work, then releases their ownership when dependants and results finish. Close results deterministically with `with` or `close()`. Staged tokens are not portable storage references: portable serialization rejects them, and restart requires an actual retained reference. Immutable content receipts and named-delivery receipts describe different storage obligations.
 
 The service controls live staged bytes, objects and readers. Per-run budgets separately count cumulative work such as transferred, decoded, temporary and output bytes. Streaming does not imply that every decoder has constant memory: a particular physical format may still need bounded materialization. The caller and command declare the corresponding limits.
+
+Workbook evidence exposes a versioned `read_attestation` for the decoder actually used. The `workbook_read_profile="exact_source"` request requires the source numeric lexemes and available formula expressions captured by the OOXML decoder. Binary workbooks can be decoded under the default profile with a partial assessment. The attestation distinguishes discovered coordinates, declared extent and merged ranges. Historical workbook evidence keeps its serialized identity and has no read attestation.
+
+JSON charges nodes while reading them and bounds nesting and numeric lexemes before materializing values. DOCX verifies bounded package XML before opening the document and charges table cells before retaining rows. PDF checks its budget between pages and accounts for extracted text, while the PDF library may allocate one page's working data internally. DOCX qualifies main-body content and PDF qualifies extracted text.
 
 Accepted-use identity distinguishes equal physical values produced under
 different qualification. A downstream `ValueRef` selects its actual producer;

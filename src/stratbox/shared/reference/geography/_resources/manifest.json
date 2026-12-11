@@ -11,6 +11,26 @@
       "size": 2208,
       "media_type": "text/csv",
       "required": true
+    },
+    {
+      "role": "territories",
+      "path": "territories.csv",
+      "sha256": "3dcc0b2ddf5aa9bd2e82f46933468541d9d028dcac47e86b5c0470c0f98be111",
+      "size": 3474,
+      "media_type": "text/csv",
+      "required": true,
+      "origin_kind": "curated_policy",
+      "source_url": "https://base.garant.ru/12119586/"
+    },
+    {
+      "role": "transitions",
+      "path": "transitions.csv",
+      "sha256": "cfac098707d956e9b5fa2938718546b8f4bfa3e407161a1af7a76ea7195a5e6a",
+      "size": 353,
+      "media_type": "text/csv",
+      "required": true,
+      "origin_kind": "curated_policy",
+      "source_url": "https://28.rosstat.gov.ru/storage/2026/03-05/jfBe4Jto/2026_new1.pdf"
     }
   ]
 }

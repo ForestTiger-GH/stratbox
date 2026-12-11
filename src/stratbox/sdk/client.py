@@ -337,7 +337,7 @@ class StrategyBox:
                     raise StratboxValueError('catalog.domain_identity')
                 values[domain.id] = domain
             selected = catalog_snapshot(actions=base.actions.with_definitions(*actions),
-                domains=DomainCatalog(values), errors=base.errors.with_definitions(errors))
+                domains=DomainCatalog(values, base.domains.neutral_products), errors=base.errors.with_definitions(errors))
             return self._select_snapshot(selected)
 
     def _intent_snapshot(self, intent):

@@ -22,6 +22,10 @@ def _eligible(kind, value, record, consumed_basis, scientific_inputs_qualified):
     if kind == 'valid_observations':
         if not isinstance(value, SourceDataset) or not record.get('trusted_validation_certificates'):
             return False
+        if record.get('authority') == 'validation' and record.get('validation_certificates'):
+            # accepted_record verified these exact witnesses against the same
+            # sealed output and input acceptance snapshot in this preparation.
+            return True
         from stratbox.shared.data.history import verify_history_certificates
         trusted = frozenset(record['trusted_validation_certificates'])
         return verify_history_certificates(value, lambda certificate: fingerprint(certificate) in trusted)
@@ -194,13 +198,15 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
     explicit, native_obligations = _explicit_evaluations(command, name, accepted_inputs,
         evaluations=evaluations, scientific_inputs_qualified=scientific_inputs_qualified, inputs=inputs)
     explicit_by_rule = {rule.ref: pending for rule, pending in explicit}
-    applicable = tuple(rule for rule in rules if _eligible(rule.kind, value, record, actual,
-        scientific_inputs_qualified))
+    eligible = {kind: _eligible(kind, value, record, actual, scientific_inputs_qualified)
+        for kind in dict.fromkeys(rule.kind for rule in rules)}
+    applicable = tuple(rule for rule in rules if eligible[rule.kind])
     applicable = (*tuple(rule for rule in applicable if rule.ref not in explicit_by_rule),
         *(rule for rule, _ in explicit))
     if ('valid_observations' in command.qualification_producers
-            and _eligible('valid_observations', value, record, actual, scientific_inputs_qualified)
-            and not any(rule.kind == 'valid_observations' for rule in applicable)):
+            and not any(rule.kind == 'valid_observations' for rule in applicable)
+            and (eligible['valid_observations'] if 'valid_observations' in eligible
+                else _eligible('valid_observations', value, record, actual, scientific_inputs_qualified))):
         applicable = (*applicable, RuleDefinition(RuleRef(command.id + '.valid_observations',
             fingerprint(('certificate_bound_membership', method, run.plan.build_identity))),
             'valid_observations', scope, (method,), ('value.canonical', 'value.manifest')))

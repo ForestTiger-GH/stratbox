@@ -109,7 +109,7 @@ class RunState:
         '_provider_references_view', '_started_work', '_journal_failed', '_acceptance_unknown',
         '_workload', '_work_accounting', 'clock_ns', '_slot_wait', '_finalization',
         '_control_attempts', '_control_results', '_task_control_uses', '_scope_control_uses',
-        '_cancelled_control_scopes',
+        '_cancelled_control_scopes', '_fulfillment', '_fulfillment_refs',
     )
 
     def __init__(self, run_id, plan, *, deadline=None, binding=None, provider_references=None,
@@ -150,6 +150,20 @@ class RunState:
         self._task_control_uses = {}
         self._scope_control_uses = {}
         self._cancelled_control_scopes = set()
+        self._fulfillment = {}
+        self._fulfillment_refs = {}
+
+    def record_fulfillment(self, scope_id, records, reference):
+        self._fulfillment[scope_id] = tuple(records)
+        if reference is not None:
+            self._fulfillment_refs[scope_id] = reference
+        self._changed()
+
+    def fulfillment_snapshot(self, scope_id=None):
+        keys = self._fulfillment.keys() if scope_id is None else (scope_id,)
+        return (tuple(record for key in keys for record in self._fulfillment.get(key, ())),
+                tuple((key, self._fulfillment_refs[key]) for key in keys if key in self._fulfillment_refs),
+                self._revision)
 
     def record_count(self, counter, *, descriptor=None):
         self._work_accounting.record_count(counter, descriptor=descriptor)
@@ -881,7 +895,7 @@ class RunState:
         task.runtime.control_bodies = None
         task.runtime.expansion = ({'output_bindings': finish.output_bindings}
             if finish.output_bindings is not None else None)
-        if finish.reason == 'confirmed':
+        if finish.reason == 'confirmed' and not getattr(getattr(task.spec, 'command', None), 'fulfillment', ()):
             self._accepted_scopes.update((task.descriptor.scope_id, name) for name in finish.outputs)
         if finish.reason == 'commit_unknown' or task.state == 'committing' and finish.reason == 'drain':
             self._acceptance_unknown = True

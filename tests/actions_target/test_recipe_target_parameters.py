@@ -10,7 +10,7 @@ from stratbox.actions.model import (
     MethodRef, OperationDefinition, OutputRef, ParameterContract, PortContract,
 )
 from stratbox.actions.model.domains import CommandSpec, DomainSpec, ObservationSemantics, PublicationSpec, SeriesSpec
-from stratbox.actions.plan.binding import validate_catalog_binding
+from stratbox.actions.preparation.verification import validate_catalog_binding
 from stratbox.actions.preparation import prepare
 
 NUMBER = PortContract('integer', int)

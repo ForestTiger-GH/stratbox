@@ -8,7 +8,7 @@ import pytest
 
 from stratbox.core.execution.results import RunResult
 from stratbox.core.storage.evidence.store import StateEvidenceStore
-from stratbox.core.observability.projections import SourceStateIndex
+from stratbox.core.storage.source_state.projection import SourceStateIndex
 from stratbox.core.storage.source_state import MemorySourceState
 from stratbox.sdk.evidence_models import AcceptancePage, EvidenceSummary
 from stratbox.sdk.machine import (acceptance_page_view, dependency_page_view, evidence_summary_view,

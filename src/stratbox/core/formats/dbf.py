@@ -17,9 +17,14 @@ DBF — старый, но живой формат (часто встречае�
 
 from __future__ import annotations
 
-from typing import Any
+from stratbox.core.materials.access import open_material
+from stratbox.core.materials.attribution import evidence_original
+from stratbox.shared.data.configuration import parameter
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.dbf import DbfEvidence
+from stratbox.shared.errors import StratboxValueError
 
-import pandas as pd
+from typing import Any, TYPE_CHECKING
 
 from stratbox.core.storage.filestore import FileStore
 from stratbox.core.runtime.providers import default_filestore
@@ -27,6 +32,9 @@ from stratbox.core.storage.bytes import read_bounded_bytes, write_bytes
 from stratbox.core.limits import BudgetMeter
 from stratbox.core.formats.dbf_bytes import open_dbf_bytes
 from stratbox.core.runtime.dependencies import require_extra
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 def read_df(path: str, encoding: str = "cp866", store: FileStore | None = None, *,
@@ -38,6 +46,7 @@ def read_df(path: str, encoding: str = "cp866", store: FileStore | None = None, 
     - encoding: часто для русских DBF подходит cp866 или cp1251 (зависит от источника)
     - kwargs: пробрасывается в dbfread.DBF(...)
     """
+    pd = require_extra("pandas", "dataframe")
     data = read_bounded_bytes(path, store=default_filestore(store),
                               limit=limit, budget=budget)
     with open_dbf_bytes(data, encoding=encoding, budget=budget, **kwargs) as table:
@@ -61,6 +70,7 @@ def write_df(path: str, df: pd.DataFrame, store: FileStore | None = None) -> Non
     Требует: pip install dbf
     """
     dbf = require_extra("dbf", "dbf-write")
+    pd = require_extra("pandas", "dataframe")
 
     def _field_spec(col: str, series: pd.Series) -> str:
         # Упрощенные правила:
@@ -128,3 +138,27 @@ def write_df(path: str, df: pd.DataFrame, store: FileStore | None = None) -> Non
 
         data = tmp_path.read_bytes()
         write_bytes(path, data, store=store)
+
+
+def dbf_decode(inputs, settings, parameters, context):
+    from stratbox.core.formats.dbf_lossless import decode_dbf_stream
+    from stratbox.shared.data.dbf import DBFPreservationPolicy
+    from stratbox.core.formats.tabular_export import dbf_encoding
+    original = inputs["material"]
+    material = evidence_original(original)
+    policy = inputs.get("policy", parameter(parameters, settings, "policy", None))
+    if policy is None:
+        policy = DBFPreservationPolicy(encoding=parameter(parameters, settings, "encoding", "cp866"),
+            encoding_basis=parameter(parameters, settings, "encoding_basis", "caller"))
+    if not isinstance(policy, DBFPreservationPolicy):
+        raise StratboxValueError("dbf.preservation_policy_invalid")
+    encoding, basis, _ = dbf_encoding(policy, original)
+    with open_material(original, context) as stream:
+        value = decode_dbf_stream(stream, material.identity, encoding=encoding, encoding_basis=basis,
+            max_records=parameter(parameters, settings, "max_records", 5_000_000),
+            max_cells=parameter(parameters, settings, "max_cells", 50_000_000),
+            budget=getattr(context, "budget", None), checkpoint=context.checkpoint)
+    header = value.header
+    return {"physical": DbfEvidence(material, value.fields, value.records,
+        decoded_identity=fingerprint((material.identity, value.fields, value.records, value.encoding, header)),
+        encoding=value.encoding, header=header)}

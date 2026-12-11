@@ -355,6 +355,17 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
 
 
 def validate_domains(actions, domains, errors):
+    admitted_methods = set()
+    for action in actions.list(kind='command'):
+        admitted_methods.add(action.id)
+        if action.method is not None:
+            admitted_methods.add(action.method.locator)
+    for product in domains.neutral_products.values():
+        # A neutral definition uses catalogued commands without publisher qualification rules.
+        if (product.commands or product.lifecycle is not None
+                or any(profile.renderer_id not in admitted_methods for profile in product.product_contract.profiles)
+                or any(set(rule.producer_ids) - admitted_methods for rule in product.product_contract.member_rules)):
+            raise StratboxValueError('product.definition_unavailable')
     for domain in domains.domains.values():
         records = (*domain.series.values(), *domain.calculations.values(), *domain.products.values(),
                    *domain.common.get('publications', {}).values())

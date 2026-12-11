@@ -10,7 +10,8 @@ from stratbox.actions.model.immutable import freeze, fingerprint
 from stratbox.actions.model.reuse import ReuseContract, validate_command_reuse
 from stratbox.actions.model.parameters import ParameterContract
 from stratbox.actions.model.binding import SourceBindingPolicy, CarrierOutputPolicy, LogicalOutputPolicy
-from stratbox.actions.model.access import AccessRequirement, normalize_access_requirements
+from stratbox.actions.model.fulfillment import FulfillmentRule, validate_fulfillment
+from stratbox.actions.model.access import AccessRequirement, EvidenceRequirement, normalize_access_requirements, normalize_evidence_requirements
 
 @dataclass(frozen=True, slots=True)
 class ActionDefinition:
@@ -33,6 +34,7 @@ class ActionDefinition:
     data_stages: Mapping[str, str] = field(default_factory=dict, kw_only=True)
     recipe_bounds: Mapping[str, int] = field(default_factory=dict, kw_only=True)
     qualification_producers: frozenset[str] = field(default=frozenset(), kw_only=True)
+    fulfillment: tuple[FulfillmentRule, ...] = field(default=(), kw_only=True)
     recipe_control_requirements: Mapping[str, tuple[QualificationRequirement, ...]] = field(default_factory=dict, kw_only=True)
 
     def __post_init__(self):
@@ -84,6 +86,7 @@ class ActionDefinition:
         for name in ('inputs', 'outputs', 'parameters', 'entrances'): object.__setattr__(self, name, freeze(getattr(self, name)))
         if any(not isinstance(p, PortContract) for p in (*self.inputs.values(), *self.outputs.values())):
             raise StratboxTypeError('definition.invalid_ports')
+        validate_fulfillment(self.fulfillment, self.inputs, self.outputs)
         if not set(self.acceptance.coherent_outputs) <= self.outputs.keys(): raise StratboxValueError('definition.unknown_acceptance_output')
 
     @property
@@ -100,6 +103,7 @@ class CommandDefinition(ActionDefinition):
     optional_providers: frozenset[str] = frozenset()
     settlement_only: bool = field(default=False, kw_only=True)
     access_requirements: tuple[AccessRequirement, ...] = field(default=(), kw_only=True)
+    evidence_requirements: tuple[EvidenceRequirement, ...] = field(default=(), kw_only=True)
     kind = 'command'
 
     def __post_init__(self):
@@ -109,7 +113,10 @@ class CommandDefinition(ActionDefinition):
         for name in ('effects','required_providers','optional_providers'):
             object.__setattr__(self,name,frozenset(getattr(self,name)))
         object.__setattr__(self, 'access_requirements', normalize_access_requirements(
-            self.access_requirements, self.required_providers | self.optional_providers))
+            self.access_requirements, self.required_providers | self.optional_providers,
+            self.inputs, self.parameters))
+        object.__setattr__(self, 'evidence_requirements', normalize_evidence_requirements(
+            self.evidence_requirements, self.inputs))
         if type(self.settlement_only) is not bool or self.settlement_only and not self.effects:
             raise StratboxValueError('binding.policy_required', context={'subject': 'settlement_only'})
         validate_command_reuse(self.reuse, self.effects, settlement_only=self.settlement_only)

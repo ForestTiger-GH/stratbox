@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from stratbox.core.observability.projections.source_state import SourceStateIndex
+from stratbox.core.storage.source_state.projection import SourceStateIndex
 from stratbox.core.storage.staging_ownership import cleanup_abandoned_staging
 from stratbox.sdk.profile import LocalProfile
 from stratbox.shared.data.materials.carriers import Material

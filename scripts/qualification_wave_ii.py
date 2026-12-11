@@ -24,8 +24,11 @@ else:
     from qualification_evidence import write_evidence
 
 
-ROOTS = frozenset({'actions', 'core', 'domains', 'shared', 'sdk'})
+ROOTS = frozenset({'actions', 'core', 'domains', 'forecasting', 'shared', 'sdk'})
 RETIRED = (
+    'stratbox.actions.plan.binding',
+    'stratbox.core.maintenance',
+    'stratbox.core.observability.projections',
     'stratbox.core.execution.errors',
     'stratbox.core.execution.effect_state',
     'stratbox.core.execution.effect_evidence',
@@ -91,6 +94,7 @@ BACKEND_CONTRACT_IMPORTS = frozenset({
 })
 WORK_ORCHESTRATORS = ('stratbox.core.execution.coordinator', 'stratbox.core.execution.acceptance')
 STATE_EVIDENCE = 'stratbox.core.storage.evidence'
+SOURCE_STATE = 'stratbox.core.storage.source_state'
 STATE_EVIDENCE_SQLITE = STATE_EVIDENCE + '.sqlite'
 STATE_EVIDENCE_SQLITE_EXPORTS = frozenset({
     STATE_EVIDENCE + '.SQLiteStateEvidence',
@@ -269,6 +273,8 @@ def strongly_connected(graph):
 def boundary_reason(module, target):
     if _matches(target, RETIRED):
         return 'retired implementation owner'
+    if _matches(module, ('stratbox.actions.plan',)) and _matches(target, ('stratbox.actions.preparation',)):
+        return 'sealed plan imports action preparation'
     if _matches(target, (EXECUTION_SERVICE, EXECUTION_SERVICE_EXPORT)) and module not in EXECUTION_SERVICE_IMPORTERS:
         return 'execution service imported outside a composition root'
     concrete_backend = _matches(module, (EXECUTION_BACKENDS,))
@@ -295,6 +301,8 @@ def boundary_reason(module, target):
         return 'preflight imports active runtime'
     if _matches(module, (STATE_EVIDENCE,)) and _matches(target, ('stratbox.core.observability',)):
         return 'canonical evidence imports observability'
+    if _matches(module, (SOURCE_STATE,)) and _matches(target, ('stratbox.core.observability',)):
+        return 'source state imports observability'
     if target in STATE_EVIDENCE_SQLITE_EXPORTS or (
             _matches(target, (STATE_EVIDENCE_SQLITE,)) and module not in {
                 STATE_EVIDENCE + '.store', STATE_EVIDENCE + '.recovery'}):
@@ -416,7 +424,7 @@ def inspect_source(repository):
                         changed = True
         is_consumer = _matches(module, ('stratbox.core.commands', 'stratbox.domains',
             'stratbox.core.materials', 'stratbox.core.processing', 'stratbox.core.publication',
-            'stratbox.core.maintenance', 'stratbox.core.notifications', 'stratbox.core.effects'))
+            'stratbox.core.materials.maintenance', 'stratbox.core.notifications', 'stratbox.core.effects'))
         universal = module.startswith('stratbox.core.execution.') and not module.endswith(('.context', '.contracts', '.ports'))
         execution_state_consumer = (_matches(module, ('stratbox.core.execution',))
                                     and not _matches(module, (EXECUTION_STATE,)))

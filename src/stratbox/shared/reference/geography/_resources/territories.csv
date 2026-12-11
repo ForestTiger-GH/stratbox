@@ -1,0 +1,21 @@
+namespace,code,name_ru,kind,effective_from,effective_to,parent_namespace,parent_code,perimeter_id,evidence_ref
+iso3166-1-alpha2,RU,Российская Федерация,country,2000-05-13,,,,source-declared,ISO 3166-1 RU
+rf-federal-district,central,Центральный федеральный округ,federal_district,2000-05-13,,iso3166-1-alpha2,RU,historical-district,Russian Presidential Decree 849
+rf-federal-district,northwestern,Северо-Западный федеральный округ,federal_district,2000-06-21,,iso3166-1-alpha2,RU,historical-district,Russian Presidential Decrees 849 and 1149
+rf-federal-district,ural,Уральский федеральный округ,federal_district,2000-05-13,,iso3166-1-alpha2,RU,historical-district,Russian Presidential Decree 849
+rf-federal-district,siberian,Сибирский федеральный округ,federal_district,2000-05-13,,iso3166-1-alpha2,RU,historical-district,Russian Presidential Decree 849
+rf-federal-district,far-eastern,Дальневосточный федеральный округ,federal_district,2000-05-13,,iso3166-1-alpha2,RU,historical-district,Russian Presidential Decree 849
+iso3166-2,RU-MOW,г. Москва,subject,2000-05-13,,rf-federal-district,central,subject,Russian Presidential Decree 849 and ISO 3166-2
+iso3166-2,RU-MOS,Московская область,subject,2000-05-13,,rf-federal-district,central,subject,Russian Presidential Decree 849 and ISO 3166-2
+iso3166-2,RU-ARK,Архангельская область,subject,2000-06-21,,rf-federal-district,northwestern,subject,Russian Presidential Decrees 849 and 1149 and ISO 3166-2
+iso3166-2,RU-NEN,Ненецкий автономный округ,subject,2000-06-21,,rf-federal-district,northwestern,subject,Russian Presidential Decrees 849 and 1149 and ISO 3166-2
+iso3166-2,RU-TYU,Тюменская область,subject,2000-05-13,,rf-federal-district,ural,subject,Russian Presidential Decree 849 and ISO 3166-2
+iso3166-2,RU-KHM,Ханты-Мансийский автономный округ — Югра,subject,2003-07-25,,rf-federal-district,ural,subject,Russian Presidential Decree 849 and ISO 3166-2
+iso3166-2,RU-YAN,Ямало-Ненецкий автономный округ,subject,2000-05-13,,rf-federal-district,ural,subject,Russian Presidential Decree 849 and ISO 3166-2
+iso3166-2,RU-AL,Республика Алтай,subject,2000-05-13,,rf-federal-district,siberian,subject,Russian Presidential Decree 849 and ISO 3166-2
+iso3166-2,RU-ALT,Алтайский край,subject,2000-05-13,,rf-federal-district,siberian,subject,Russian Presidential Decree 849 and ISO 3166-2
+iso3166-2,RU-BU,Республика Бурятия,subject,2000-05-13,2018-11-02,rf-federal-district,siberian,subject,Russian Presidential Decree 849 and ISO 3166-2
+iso3166-2,RU-BU,Республика Бурятия,subject,2018-11-03,,rf-federal-district,far-eastern,subject,Russian Presidential Decree 632 and ISO 3166-2
+iso3166-2,RU-ZAB,Забайкальский край,subject,2008-03-01,2018-11-02,rf-federal-district,siberian,subject,Russian Presidential Decree 849 and ISO 3166-2
+iso3166-2,RU-ZAB,Забайкальский край,subject,2018-11-03,,rf-federal-district,far-eastern,subject,Russian Presidential Decree 632 and ISO 3166-2
+iso3166-2,RU-SA,Республика Саха (Якутия),subject,2000-05-13,,rf-federal-district,far-eastern,subject,Russian Presidential Decree 849 and ISO 3166-2

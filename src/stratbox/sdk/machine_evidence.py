@@ -195,6 +195,24 @@ def journal_page_view(page, *, offset=0, limit=100, max_bytes=65536):
         (('facts', page.facts, len(page.facts), _fact),), offset=offset, limit=limit, max_bytes=max_bytes)
 
 
+def fulfillment_page_view(page, *, offset=0, limit=100, max_bytes=65536):
+    from dataclasses import asdict
+    from stratbox.shared.data.expectations import FulfillmentPage
+
+    _expect(page, FulfillmentPage)
+
+    def record_view(record):
+        return {**asdict(record), 'status': record.status}
+
+    return _pack('stratbox.fulfillment-page/1', {
+        'availability': page.availability, 'version': page.version, 'next_offset': page.next_offset,
+        'next_cursor': page.next_cursor, 'publication_refs': page.publication_refs,
+        'complete': page.next_cursor is None and page.next_offset is None
+            and page.availability in {'recorded', 'not_recorded'}},
+        (('records', page.records, len(page.records), record_view),),
+        offset=offset, limit=limit, max_bytes=max_bytes)
+
+
 def result_view(result, *, offset=0, limit=100, detail_offset=0, detail_limit=100, max_bytes=65536):
     from stratbox.core.execution.results import RunResult
     _expect(result, RunResult)
@@ -211,6 +229,7 @@ def result_view(result, *, offset=0, limit=100, detail_offset=0, detail_limit=10
         'outcome': result.outcome, 'intent_id': result.intent_id, 'plan_identity': result.plan_identity,
         'catalog_identity': result.catalog_identity, 'binding_id': result.binding_id,
         'runtime_values': 'released' if result._closed else 'owned', 'values_included': False,
+        'fulfillment_available': result.has_fulfillment,
         'diagnostics_omitted_count': result.diagnostics_omitted_count, 'complete': not result.diagnostics_truncated}, (
             ('outputs', result.accepted_uses.items(), len(result.accepted_uses), output),
             ('diagnostic_refs', result.diagnostics, len(result.diagnostics), lambda value: value.diagnostic_id),

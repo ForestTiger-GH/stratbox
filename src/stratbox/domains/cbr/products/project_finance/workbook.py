@@ -39,6 +39,7 @@ def build_escrow_workbook(
     checkpoint=None,
     row_metadata=(),
     period_bases=None,
+    progress=None,
 ) -> Workbook:
     """Render one prepared indicator table per configured sheet."""
     workbook = Workbook()
@@ -47,7 +48,7 @@ def build_escrow_workbook(
     title_font = title_row_font or Font(name="Times New Roman", size=10, bold=True)
     used_sheet_names = set()
     row_kinds = {region: kind for region, kind, district in row_metadata}
-    for spec in indicator_specs:
+    for completed, spec in enumerate(indicator_specs, 1):
         if checkpoint is not None:
             checkpoint()
         pivot_df = pivots[spec.metric].reset_index()
@@ -112,6 +113,8 @@ def build_escrow_workbook(
                 note = _PERIOD_NOTES.get(bases.get(period))
                 if note is not None:
                     worksheet.cell(start_row, col_idx).comment = Comment(note, "Stratbox")
+        if progress is not None:
+            progress(completed)
 
     return workbook
 

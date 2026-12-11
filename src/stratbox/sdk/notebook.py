@@ -52,6 +52,7 @@ def display_progress(
     key: str | None = None,
     offset: int = 0,
     limit: int = 100,
+    show_activity: bool = False,
 ) -> ProgressSnapshot:
     """Show progress until the run finishes or the caller's wait budget expires.
 
@@ -69,7 +70,7 @@ def display_progress(
 
     query = {'group_by': group_by, 'key': key, 'offset': offset, 'limit': limit}
     snapshot = handle.progress(**query)
-    visible = format_progress(snapshot)
+    visible = format_progress(snapshot, activity=handle.activity(limit=2) if show_activity else None)
     update = _display_output(visible)
     while snapshot.finalization_status != 'finished':
         wait_for = interval if deadline is None else min(interval, deadline - monotonic())
@@ -77,7 +78,7 @@ def display_progress(
             break
         RunHandle.wait_any((handle,), timeout=wait_for)
         snapshot = handle.progress(**query)
-        text = format_progress(snapshot)
+        text = format_progress(snapshot, activity=handle.activity(limit=2) if show_activity else None)
         if text != visible:
             update(text)
             visible = text

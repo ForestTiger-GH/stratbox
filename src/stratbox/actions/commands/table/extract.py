@@ -1,5 +1,5 @@
 """command.table.extract: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.physical import TableEvidenceSet
@@ -11,6 +11,10 @@ DEFINITION = C(
     {'tables': P('tables', TableEvidenceSet), 'coverage': ASSESSMENT},
     resource='parse',
     specialize=True,
+    evidence_requirements=(
+        EvidenceRequirement('validation_certificate', ('physical',)),
+        EvidenceRequirement('source_use', ('physical',)),
+    ),
     handler='stratbox.core.commands.observations:table_extract',
     summary='Select the domain-declared tables from qualified physical evidence.',
     description='Select the domain-declared tables from qualified physical evidence.',

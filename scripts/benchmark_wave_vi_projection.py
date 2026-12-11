@@ -21,7 +21,7 @@ from types import SimpleNamespace
 
 def sample(repository, count):
     sys.path.insert(0, str(repository / 'src'))
-    from stratbox.core.observability.projections.source_state import project_page
+    from stratbox.core.storage.source_state.projection import project_page
     from stratbox.core.storage.source_state.sqlite import SQLiteSourceState
     from stratbox.shared.data.journal import JournalFact, JournalPage
     from stratbox.shared.data.source_context import SourceCoordinate, SourceUse

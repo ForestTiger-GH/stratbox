@@ -1,12 +1,12 @@
 """command.material.fetch: authored command contract."""
-from stratbox.actions.model import CarrierOutputPolicy, ReuseContract, SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, AccessRequirement, CarrierOutputPolicy, ReuseContract, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.attribution import IdentifiedMaterial
 from stratbox.shared.data.materials.acquisition import RequestSpec
 from stratbox.shared.data.materials.acquisition import FetchEvidence
-from stratbox.actions.commands._contracts import C, P, READABLE, RetainedRepresentation, RETAINED_FILE_ACCESS
+from stratbox.actions.commands._contracts import C, P, READABLE, RetainedRepresentation
 
 from stratbox.actions.model.binding import LogicalOutputPolicy
 
@@ -22,7 +22,14 @@ DEFINITION = C(
     effects=('network.read',),
     providers=('http',),
     optional_providers=('filestore',),
-    access_requirements=RETAINED_FILE_ACCESS,
+    access_requirements=(
+        AccessRequirement('filestore', 'read', input_name='retained'),
+        AccessRequirement('filestore', 'scope', input_name='retained'),
+        AccessRequirement('http', 'fetch_buffered', required=False, input_name='request',
+            when=('placement', 'buffered', 'buffered')),
+        AccessRequirement('http', 'fetch_streamed', required=False, input_name='request',
+            when=('placement', 'staged', 'buffered'))),
+    evidence_requirements=(EvidenceRequirement('acquisition', ('retained',)),),
     handler='stratbox.core.commands.materials:material_fetch',
     reuse=ReuseContract.observation(),
     work_dependencies=(),

@@ -1,10 +1,12 @@
 """Fixed domain manifest and direct record lookup without contribution assembly."""
 from stratbox.shared.errors import ErrorRef, StratboxValueError
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from collections.abc import Mapping
 from importlib import import_module
 from functools import lru_cache
 from stratbox.actions.model import DomainSpec, PublicationSpec, freeze
+from stratbox.actions.model.domains import ProductSpec
+from stratbox.actions.products.regional_mart.definition import REGIONAL_MART
 
 DOMAINS = freeze({
     'cbr': 'stratbox.domains.cbr.domain:DOMAIN',
@@ -17,12 +19,16 @@ DOMAINS = freeze({
 @dataclass(frozen=True)
 class DomainCatalog:
     domains: Mapping[str, DomainSpec]
+    neutral_products: Mapping[str, ProductSpec] = field(default_factory=dict)
 
     def __post_init__(self):
         object.__setattr__(self, 'domains', freeze(self.domains))
+        object.__setattr__(self, 'neutral_products', freeze(self.neutral_products))
         if any(not isinstance(v, DomainSpec) or key != v.id for key, v in self.domains.items()):
             raise StratboxValueError('catalog.domain_identity')
-        seen = set()
+        if any(not isinstance(v, ProductSpec) or key != v.id for key, v in self.neutral_products.items()):
+            raise StratboxValueError('catalog.domain_identity')
+        seen = set(self.neutral_products)
         for domain in self.domains.values():
             publications = domain.common.get('publications', {})
             if (not isinstance(publications, Mapping) or any(not isinstance(value, PublicationSpec) or key != value.id
@@ -35,6 +41,8 @@ class DomainCatalog:
 
     def get(self, identifier, *, kind=None):
         matches = []
+        if kind in {None, 'product'} and identifier in self.neutral_products:
+            matches.append(self.neutral_products[identifier])
         for domain in self.domains.values():
             groups={'series':domain.series, 'calculation':domain.calculations, 'product':domain.products}
             for name, group in groups.items():
@@ -48,6 +56,13 @@ class DomainCatalog:
                 else ErrorRef('catalog.target_ambiguous'),context={'subject':identifier})
         return matches[0]
 
+    def products(self, domain_id=None):
+        if domain_id is None:
+            yield from self.neutral_products.values()
+        for name, domain in self.domains.items():
+            if domain_id is None or domain_id == name:
+                yield from domain.products.values()
+
 
 def load_domains(ids=None):
     return _load_domains(tuple(DOMAINS) if ids is None else tuple(ids))
@@ -60,4 +75,4 @@ def _load_domains(selected):
         if name not in DOMAINS: raise StratboxValueError('catalog.unknown_domain', context={"subject": name})
         module, attr = DOMAINS[name].split(':')
         values[name] = getattr(import_module(module), attr)
-    return DomainCatalog(values)
+    return DomainCatalog(values, {REGIONAL_MART.id: REGIONAL_MART})

@@ -28,6 +28,7 @@ def inspect_xml(
     start: Callable[[str, dict[str, str]], None] | None = None,
     text_limit: int | None = None,
     cancelled: Callable[[], bool] | None = None,
+    checkpoint: Callable[[], None] | None = None,
 ) -> None:
     """Scan bounded input by bytes and parser events, without building a tree."""
     parser = expat.ParserCreate(namespace_separator="}")
@@ -70,6 +71,8 @@ def inspect_xml(
         while True:
             if cancelled is not None and cancelled():
                 raise XmlError("operation.cancelled")
+            if checkpoint is not None:
+                checkpoint()
             if budget is not None:
                 budget.checkpoint()
             chunk = stream.read(min(65536, limit - size + 1))

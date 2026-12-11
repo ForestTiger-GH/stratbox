@@ -82,38 +82,41 @@ class Runner:
 
 
     def invoke(self, run, task, inputs, binding: MethodBinding | None):
-        with self._measure_phase(run, task, 'input_preparation', 'producer'):
-            inputs = _isolate(inputs, max_bytes=self.settings.max_retained_bytes)
-            binding, isolated_settings, context, cells_before = self._prepare_invocation(
-                run, task, inputs, binding)
-            obligations = task.input_reliance.obligations
-            if obligations:
-                self.input_reliance_admission.recheck(obligations)
-                context.checkpoint()
-        with self.measure_invocation(run, task):
-            answer = self.backend.execute(binding.handler, inputs, isolated_settings, context)
+        context = None
+        try:
+            with self._measure_phase(run, task, 'input_preparation', 'producer'):
+                inputs = _isolate(inputs, max_bytes=self.settings.max_retained_bytes)
+                command = task.spec.command
+                parameters = prepare_parameters(command, task.bound_parameters)
+                if command.parameter_contracts:
+                    with self.condition:
+                        task.runtime.bound_parameters = freeze(parameters)
+                context = self.context(run, task, inputs)
+                binding, isolated_settings, cells_before = self._prepare_invocation(command, inputs, binding, context)
+                obligations = task.input_reliance.obligations
+                if obligations:
+                    self.input_reliance_admission.recheck(obligations)
+                    context.checkpoint()
+            with self.measure_invocation(run, task):
+                answer = self.backend.execute(binding.handler, inputs, isolated_settings, context)
+        finally:
+            if context is not None:
+                context._close()
         with self._measure_phase(run, task, 'acceptance', 'runner_output'):
             return self._normalize_answer(run, task, answer, context, cells_before)
 
-    def _prepare_invocation(self, run, task, inputs, binding: MethodBinding | None):
-        command = task.spec.command
-        parameters = prepare_parameters(command, task.bound_parameters)
-        if command.parameter_contracts:
-            parameters = freeze(parameters)
-            with self.condition:
-                task.runtime.bound_parameters = parameters
-        context = self.context(run, task, inputs)
+    def _prepare_invocation(self, command, inputs, binding: MethodBinding | None, context):
         context.checkpoint()
-        if task.spec.command.scientific_limitations:
-            raise ExecutionFailure('scientific.binding_unavailable', context={"subject":task.spec.command.scientific_limitations[0]})
+        if command.scientific_limitations:
+            raise ExecutionFailure('scientific.binding_unavailable', context={'subject': command.scientific_limitations[0]})
         cells_before = account_inputs(context.budget, inputs)
         if isinstance(binding, MethodBindingFailure):
             raise binding.error
         if binding is None:
             binding = bind_method(command.method)
-        for provider in getattr(task.spec.command, "required_providers", ()):
+        for provider in command.required_providers:
             context.provider(provider)
-        for name, port in task.spec.command.inputs.items():
+        for name, port in command.inputs.items():
             if name in inputs:
                 _validate(port, inputs[name])
             elif getattr(port, "required", True):
@@ -123,7 +126,7 @@ class Runner:
         # Every method receives an independent owner for mutable scientific
         # buffers; immutable source bytes remain shared by reference.
         isolated_settings = _isolate(command.settings, max_bytes=self.settings.max_retained_bytes)
-        return binding, isolated_settings, context, cells_before
+        return binding, isolated_settings, cells_before
 
     def _normalize_answer(self, run, task, answer, context, cells_before):
         from stratbox.shared.data.processing.basis import BasisUse

@@ -9,7 +9,7 @@ import pytest
 
 from test_logical_acceptance import command as evidence_command, identify, plan
 from test_component_acceptance import bind, container_record, seed
-from stratbox.actions.model import MethodRef, PortContract, ReuseContract
+from stratbox.actions.model import EvidenceRequirement, MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, ValueRef
 from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.acceptance.index import AcceptedIndex
@@ -46,7 +46,8 @@ def work(method, *, source=False, reuse=False):
     return BoundCommand('command.fixture.scalar_provenance.' + method,
         MethodRef(__name__ + ':' + method, work_dependencies=() if reuse else None), {},
         {'value': PortContract('value'), **({'source': PortContract('source', IdentifiedMaterial)} if source else {})},
-        {'value': PortContract('value')}, reuse=ReuseContract.deterministic_work(completed=True) if reuse else ReuseContract())
+        {'value': PortContract('value')}, reuse=ReuseContract.deterministic_work(completed=True) if reuse else ReuseContract(),
+        evidence_requirements=(EvidenceRequirement('source_use', ('value',)),) if method == 'inspect_use' else ())
 
 
 def source_tasks():

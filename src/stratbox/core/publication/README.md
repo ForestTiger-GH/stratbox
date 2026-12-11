@@ -9,4 +9,4 @@ Artifact mechanisms use [Materials](../materials/) for readers and transfer
 verification. Release assembly checks retained membership and logical lineage;
 publication confirms the destination through a conditional provider write and
 exact readback. Generic finite file maintenance belongs to the independent
-[maintenance owner](../maintenance.py).
+[maintenance owner](../materials/maintenance.py).

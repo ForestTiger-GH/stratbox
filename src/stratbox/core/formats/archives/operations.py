@@ -11,6 +11,7 @@ from stratbox.core.formats.archives.members import (
     ArchiveError, ArchiveLimits, open_zip_stream, validate_members, zip_members,
 )
 from stratbox.core.formats.archives.store import ArchiveEntry, ArchiveWriteLimits, encode_zip
+from stratbox.core.execution.context import command_progress
 from stratbox.shared.data.archives import ArchiveInventory, ArchiveInventoryMember, ArchiveMemberSelection
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.expectations import ExpectationSet, MemberKey, evaluate_coverage
@@ -110,7 +111,9 @@ def archive_unpack(inputs, settings, parameters, context):
     with _contents(value, context, limits) as (format, members, open_member):
         selected = _selection(inputs, settings, parameters, members)
         validate_members(selected, limits)
-        for member in selected:
+        progress = command_progress(context)
+        progress.report(phase='archive_extract', unit='members', completed=0, total=len(selected))
+        for completed, member in enumerate(selected, 1):
             context.checkpoint()
             metadata = {**properties["metadata"], "member": member.name,
                 "parent": material.identity.sha256,
@@ -143,6 +146,7 @@ def archive_unpack(inputs, settings, parameters, context):
                     raise ArchiveError("archive.member_identity_mismatch")
                 identities[member.name] = identity
                 result.append(extracted)
+            progress.report(phase='archive_extract', unit='members', completed=completed, total=len(selected))
         inventory = _inventory(material.identity, format, members)
         dispositions = tuple(replace(member,
             disposition="verified" if member.name in identities else
@@ -199,13 +203,16 @@ def archive_pack(inputs, settings, parameters, context):
         raise ArchiveError("archive.member_size_limit")
     max_bytes = parameter(parameters, settings, "max_bytes", 64 * 1024**3 if placement == "staged" else 128 * 1024**2)
     compression = parameter(parameters, settings, "compression", "deflated")
+    progress = command_progress(context)
     with representation_writer(context, placement=placement, max_bytes=max_bytes,
             media_type="application/zip", metadata={"members": tuple(manifest), "compression": compression},
             lineage=tuple(entry.identity for entry in entries), source_uses=tuple(uses)) as writer:
         encoded = encode_zip(tuple(entries), writer.stream,
             open_member=lambda value: open_material(value, context), compression=compression,
             limits=ArchiveWriteLimits(limits.members, limits.unpacked_bytes), max_output_bytes=max_bytes,
-            checkpoint=context.checkpoint, budget=getattr(context, "budget", None))
+            checkpoint=context.checkpoint, budget=getattr(context, "budget", None),
+            progress=lambda completed: progress.report(phase='archive_pack', unit='members',
+                completed=completed, total=len(entries)))
         material = writer.seal()
         if material.identity != encoded.identity:
             raise ArchiveError("archive.verification_failed")

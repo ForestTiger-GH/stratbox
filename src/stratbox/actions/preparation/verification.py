@@ -72,9 +72,9 @@ def _authored_guards(operand, scope, scopes, tasks, snapshot):
         child = scopes.get(name)
         if child is None:
             return set(), None, name in tasks
-        if child.kind == 'command':
-            return set(), None, True
         use = OutputGuard(child.scope_id, operand.port)
+        if child.kind == 'command':
+            return ({use}, use, True) if child.fulfillment else (set(), None, True)
         definition = snapshot.actions.get(child.action_id)
         if definition.recipe is not None or operand.port not in definition.body.outputs:
             return {use}, use, False
@@ -284,7 +284,7 @@ def _required_members(scope, definition, tasks, scopes, snapshot):
     if scope.required:
         for child in children:
             if child.required:
-                members = scope.required_tasks if child.kind == 'command' else scope.required_scopes
+                members = scope.required_tasks if child.kind == 'command' and not child.fulfillment else scope.required_scopes
                 if child.scope_id not in members:
                     raise StratboxValueError('plan.catalog_mismatch')
         if any(task.required and task.task_id not in scope.required_tasks for task in tasks.values()
@@ -304,7 +304,7 @@ def _required_members(scope, definition, tasks, scopes, snapshot):
             if not isinstance(source, Call) or source.action_id != child.action_id:
                 raise StratboxValueError('plan.catalog_mismatch')
             if source.required:
-                members = scope.required_tasks if child.kind == 'command' else scope.required_scopes
+                members = scope.required_tasks if child.kind == 'command' and not child.fulfillment else scope.required_scopes
                 if child.scope_id not in members:
                     raise StratboxValueError('plan.catalog_mismatch')
     for field in ('required_checks', 'required_effects', 'required_completions'):
@@ -429,7 +429,8 @@ def validate_catalog_binding(plan, snapshot, *, _iteration=None):
                 requirements = {'condition': own_condition.source.qualifications} if own_condition is not None else {}
                 verify_control_requirements(owner.recipe_control_requirements, name, requirements,
                                             code='plan.catalog_mismatch')
-        if scope.kind != definition.kind or scope.acceptance != definition.acceptance:
+        if (scope.kind != definition.kind or scope.acceptance != definition.acceptance
+                or tuple(item.rule for item in scope.fulfillment) != definition.fulfillment):
             raise StratboxValueError('plan.catalog_mismatch')
         if scope.action_stage != definition.action_stage or scope.data_stages != {
                 name: stage for name, stage in definition.data_stages.items() if name in scope.outputs}:
@@ -440,6 +441,12 @@ def validate_catalog_binding(plan, snapshot, *, _iteration=None):
                 raise StratboxValueError('plan.catalog_mismatch')
             expected_contract = command.command.diagnostic_contract
             expected_ports = command.command.outputs
+            for item in scope.fulfillment:
+                name = item.rule.witness_port
+                if scope.outputs[name] != ValueRef(command.task_id, name) or (
+                        isinstance(item.rule.expectation, str)
+                        and not _matches(command.inputs.get(item.rule.expectation), item.expectation)):
+                    raise StratboxValueError('plan.catalog_mismatch')
             if scope.target != command.command.target:
                 raise StratboxValueError('plan.catalog_mismatch')
             if (scope.required_tasks != (command.task_id,) or scope.required_scopes
@@ -459,6 +466,27 @@ def validate_catalog_binding(plan, snapshot, *, _iteration=None):
             expected_contract = scope_contract(definition, scope.scope_id, owned,
                 children, scope.output_contracts, snapshot.errors, condition=scope.condition)
             _required_members(scope, definition, tasks, scopes, snapshot)
+            def restricted(guard):
+                child = scopes.get(guard.scope_id)
+                return (child is not None and child.scope_id.startswith(scope.scope_id + '/')
+                    and any(guard.port in child.fulfillment_ports(item.rule) for item in child.fulfillment))
+
+            for name in scope.outputs:
+                actual_guards = set(scope.fulfillment_guards.get(name, ()))
+                if not all(map(restricted, actual_guards)):
+                    raise StratboxValueError('plan.catalog_mismatch')
+                if definition.recipe is None and name in definition.body.outputs:
+                    required_guards, _, known = _authored_guards(
+                        definition.body.outputs[name], scope, scopes, tasks, snapshot)
+                    expected_guards = {guard for guard in required_guards if restricted(guard)}
+                    if not expected_guards <= actual_guards or known and expected_guards != actual_guards:
+                        raise StratboxValueError('plan.catalog_mismatch')
+            if definition.recipe is None:
+                for item in scope.fulfillment:
+                    name = item.rule.witness_port
+                    authored = _expression(definition.body.outputs[name], scope, scopes, tasks)
+                    if authored is _UNKNOWN or not _matches(authored, scope.outputs[name]):
+                        raise StratboxValueError('plan.catalog_mismatch')
         if set(scope.output_contracts) - expected_ports.keys():
             raise StratboxValueError('plan.catalog_mismatch')
         for name, port in scope.output_contracts.items():

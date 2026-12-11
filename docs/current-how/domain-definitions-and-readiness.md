@@ -87,6 +87,12 @@ controlled verification, publisher materials, historical scope, environment and
 operational measurements. Each executed evidence row carries its own finite
 scope, assertion outcome and execution outcome.
 
+Command descriptions and prepared-plan views expose provider operations and
+the inputs that authorize evidence reads. Preflight can inspect the offer of
+an already selected adapter. A deferred role, dynamic placement or request
+subject is checked during admission and invocation. Preflight performs no
+source I/O.
+
 Evidence identifies the exact catalog, source tree and complete binding. A
 changed binding cannot reuse its former verification. Publisher and historical
 verification additionally require exact material identities; checking method

@@ -6,3 +6,7 @@ from stratbox.shared.data.expectations.evaluation import evaluate_coverage, memb
 
 __all__ = ["AlternativeGroup", "CoverageCounts", "CoverageEvaluation", "ExpectationSet", "MemberKey",
            "member_key", "evaluate_coverage", "membership_status"]
+
+from stratbox.shared.data.expectations.fulfillment import CoverageObservation, FulfillmentPage, FulfillmentRecord
+
+__all__ += ["CoverageObservation", "FulfillmentPage", "FulfillmentRecord"]

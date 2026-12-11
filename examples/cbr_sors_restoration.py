@@ -59,8 +59,11 @@ def main():
                 material = Material(path.read_bytes(),
                     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                     declaration['source_id'], metadata={'name': path.name, 'issue_id': args.as_of})
+                parameters = {'source_name': path.name}
+                if declaration['source_id'] != 'cbr.corporate_lending.debt_0105a':
+                    parameters['corporate_period'] = args.as_of
                 datasets[role] = value(box.invoke('operation.series.extract_workbook',
-                    inputs={'material': material}, parameters={'source_name': path.name},
+                    inputs={'material': material}, parameters=parameters,
                     target=SeriesTarget(declaration['source_id'])), 'dataset')
         config = SorsRunConfig(args.as_of, optimization=SorsOptimizationConfig(
             mode=args.optimization, max_targets=args.max_targets))

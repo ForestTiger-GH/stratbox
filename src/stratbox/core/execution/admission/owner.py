@@ -199,7 +199,7 @@ class Admission:
                         else:
                             if role not in selected:
                                 selected[role] = self.runtime.resolve(role)
-                            selected[role].require_read_operations(command.access_requirements)
+                            selected[role].require_read_operations(command, command.parameters)
                 if getattr(spec, 'template', None) is not None:
                     inspect(spec.template, True)
                 for alternative in getattr(spec, 'alternatives', {}).values():
@@ -310,7 +310,7 @@ class Admission:
             if previous is not None and previous != reference:
                 raise ExecutionFailure('binding.provider_changed', context={'subject': role})
             if task is not None:
-                selected.require_read_operations(task.spec.command.access_requirements)
+                selected.require_read_operations(task.spec.command, task.bound_parameters)
             references = dict(run.provider_references)
             references[role] = reference
             previous_run = run.binding

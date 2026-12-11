@@ -22,6 +22,7 @@ from stratbox.shared.data.materials.carriers import staged_references
 from stratbox.core.execution.state.run import RunState
 from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnapshot
 from stratbox.core.execution.progress import ProgressSnapshot, project_progress, validate_progress_query
+from stratbox.core.execution.activity import ActivitySnapshot, validate_activity_query
 from stratbox.core.execution.work_accounting import validate_work_accounting_query
 from stratbox.core.execution.state.transitions import StateProtocolError, is_active, is_terminal, is_usable_completion
 from stratbox.core.execution.runner.invocation import prepare_parameters
@@ -454,7 +455,7 @@ class Coordinator:
                     expected_catalog=expected_catalog if expected_catalog is not None else self.catalog_identity,
                     capacities={**dict(self.settings.capacities), 'worker': self.settings.max_workers})
                 if catalog_snapshot is not None:
-                    from stratbox.actions.plan.binding import validate_catalog_binding
+                    from stratbox.actions.preparation.verification import validate_catalog_binding
                     validate_catalog_binding(owned, catalog_snapshot)
             except ValueError as error:
                 raise ExecutionFailure(normalize_exception(error,catalog=selected_errors,
@@ -582,6 +583,9 @@ class Coordinator:
         with self._condition:
             captured = self._runs[run_id].capture_work_accounting(group_by, key, offset, limit)
         return captured.project()
+
+    def activity(self, run_id, *, offset=0, limit=50):
+        return self._run_activity(run_id, offset=offset, limit=limit)
 
     @synchronized
     def physical_work_accounting(self):
@@ -870,7 +874,7 @@ class Coordinator:
             children_ok = all(is_usable_completion(state) for state in child_states)
             required = [run.tasks[key] for key in scope.required_tasks if key in run.tasks]
             values, errors, pending = self.scopes.assess(run, scope)
-            waiting, findings = self.scopes.assess_obligations(run, scope, scope.required_effects)
+            waiting, findings = self.scopes.assess_required_work(run, scope, scope.required_effects)
             accepted = {name: value for name, value in values.items() if name not in errors and name not in pending}
             if scope.condition and not run.control_allowed(scope_id=scope.scope_id):
                 # Finalization can still return a scope port whose acceptance
@@ -888,6 +892,14 @@ class Coordinator:
                 state = 'unknown' if run.acceptance_unknown else 'failed'
             elif state == 'failed':
                 state = unsuccessful((*child_states, *(task.state for task in required), 'failed'))
+            assessments = self.scopes.fulfillment(run, scope, final=True)
+            if state == 'succeeded' and any(record.policy == 'allow_known_partial'
+                    and record.status == 'partial' and record.admission == 'allowed' for record in assessments):
+                state = 'partial'
+            fulfillment_ref = self.scopes.publish_fulfillment(run, scope, assessments, state)
+            if fulfillment_ref is False:
+                state = 'unknown' if run.acceptance_unknown else 'failed'
+                available[scope.scope_id] = {}
             own = self._findings(run,
                 (*[item for codes in errors.values() for item in codes], *findings), scope=scope)
             causes = tuple(dict.fromkeys((
@@ -899,7 +911,8 @@ class Coordinator:
             self._fact(run, "scope.completed", scope_id=scope.scope_id, action_id=scope.action_id,
                 action_kind=scope.kind, parent_scope_id=scope.parent_id, required_scopes=scope.required_scopes, outcome=state,
                 origin=scope_origin(run,scope), diagnostic_refs=causes,
-                action_stage=scope.action_stage)
+                action_stage=scope.action_stage,
+                **({'fulfillment_ref': fulfillment_ref} if fulfillment_ref else {}))
             run.record_scope_outcome(scope.scope_id, state, causes)
             visiting.remove(scope.scope_id)
             return state
@@ -909,6 +922,8 @@ class Coordinator:
         root_scopes = [scope for scope in scopes.values() if scope.parent_id is None and scope.required]
         if any(not is_usable_completion(run.scopes[scope.scope_id]) for scope in root_scopes) and outcome not in {"unknown", "cancelled"}:
             outcome = "failed"
+        elif outcome == "succeeded" and any(run.scopes[scope.scope_id] == "partial" for scope in root_scopes):
+            outcome = "partial"
         if outcome != 'succeeded':
             run.record_failure_refs(tuple(dict.fromkeys((
                 *(ref for scope in root_scopes for ref in run.scope_failure_refs.get(scope.scope_id, ())),
@@ -1208,15 +1223,15 @@ class Coordinator:
             if self._pending(run, task):
                 run.finish_task(spec.task_id, 'blocked', reason='readiness', findings=(finding,))
             return
-        http_provider = None
+        http_protocol = None
         try:
             for role in spec.command.required_providers:
                 selected = self.admission.resolve_bound(run, role, task,
                     still_current=lambda: self._pending(run, task))
                 if selected is None:
                     return
-                if role == 'http':
-                    http_provider = selected.adapter
+                if role == 'http' and selected.http_offer is not None and selected.http_offer.stable_dispatch:
+                    http_protocol = selected.http_offer.protocol
                 if not self._pending(run, task):
                     return
         except ExecutionFailure as error:
@@ -1260,7 +1275,7 @@ class Coordinator:
                 return
             if isinstance(binding, BoundMethod) and binding.reuse_basis is not None:
                 key = self.work.key(run, task, inputs, accepted_snapshot, parameters=parameters,
-                    method_basis=binding.reuse_basis, http_provider=http_provider)
+                    method_basis=binding.reuse_basis, http_protocol=http_protocol)
                 if key is not None:
                     runtime.bound_parameters = parameters
 
@@ -1632,7 +1647,9 @@ class Coordinator:
             snapshot=lambda: self._run_snapshot(run),
             workload_snapshot=lambda: self._run_workload_snapshot(run),
             progress=partial(self._run_progress, run),
+            fulfillment=partial(self._run_fulfillment, run),
             work_accounting=partial(self._run_work_accounting, run),
+            activity=partial(self._run_activity, run),
         )
 
     @synchronized
@@ -1651,6 +1668,10 @@ class Coordinator:
     def _run_workload_snapshot(self, run: RunState) -> WorkloadSnapshot:
         return run.workload_snapshot()
 
+    @synchronized
+    def _run_fulfillment(self, run, scope_id):
+        return run.fulfillment_snapshot(scope_id)
+
     def _run_progress(
         self, run: RunState, *, group_by: ProgressGroup | None, key: str | None,
         offset: int, limit: int,
@@ -1665,6 +1686,17 @@ class Coordinator:
         with self._condition:
             captured = run.capture_work_accounting(group_by, key, offset, limit)
         return captured.project()
+
+    def _run_activity(self, run, *, offset, limit):
+        validate_activity_query(offset, limit)
+        with self._condition:
+            if isinstance(run, str):
+                run = self._runs[run]
+            state_revision, phase, done = run.revision, run.phase, run.future.done()
+            revision, now, rows, next_offset = self.work.capture_activity(run.run_id, offset, limit)
+        return ActivitySnapshot(run.run_id, revision, state_revision, phase, done,
+            tuple(report.row(generation, command, consumers, now) for report, generation, command, consumers in rows),
+            offset, next_offset)
 
     def _result_effects(self, run):
         effects, unresolved = {}, []
@@ -1696,7 +1728,7 @@ class Coordinator:
             resources=run.meter.usage(), failure_refs=run.failure_refs,
             diagnostics_omitted_count=getattr(run.diagnostics, 'omitted_count', 0),
             accepted_keys=accepted_keys, accepted_uses=self.acceptance.result_uses(run, outputs),
-            release=lambda: self._release_result(run, amount))
+            release=lambda: self._release_result(run, amount), fulfillment_snapshot=run.fulfillment_snapshot())
 
     @synchronized
     def _release_result(self, run, amount):

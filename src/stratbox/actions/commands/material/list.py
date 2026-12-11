@@ -11,8 +11,8 @@ DEFINITION = C(
     resource='storage_read',
     providers=('filestore',),
     access_requirements=(
-        AccessRequirement('filestore', 'enumerate'),
-        AccessRequirement('filestore', 'stat', required=False),
+        AccessRequirement('filestore', 'enumerate', input_name='location'),
+        AccessRequirement('filestore', 'stat', required=False, input_name='location'),
     ),
     observes_mutable_state=True,
     handler='stratbox.core.commands.materials:material_list',

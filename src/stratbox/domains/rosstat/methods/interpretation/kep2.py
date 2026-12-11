@@ -1,5 +1,6 @@
 """rosstat / methods / interpretation / kep2."""
 from __future__ import annotations
+from bisect import bisect_left, bisect_right
 from stratbox.shared.errors import StratboxValueError
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
@@ -158,9 +159,9 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None) -> Sour
     if len(contents) != 1:
         raise Kep2Error("rosstat.kep2.contents_required")
     table = contents[0]
-    lookup = {(cell.row, cell.column): cell for cell in table.cells}
+    lookup = {(cell.row, cell.column): cell for cell in table.cells if cell.column in {1, 2, 5, 6}}
     entries = []
-    for row in range(1, table.rows + 1):
+    for row in sorted({row for row, _ in lookup}):
         for sc, tc in ((1, 2), (5, 6)):
             sheet, title = _raw(lookup.get((row, sc))), _raw(lookup.get((row, tc)))
             if sheet and title and normalized(sheet) not in {"лист", "листы"} and normalized(title) not in {"раздел", "разделы"}:
@@ -178,6 +179,7 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None) -> Sour
         elif indicator.parent in assignments:
             assignments[indicator.id] = assignments[indicator.parent]
     by_sheet = {sheet.name: sheet for sheet in workbook.sheets}
+    sheet_indexes = {}
     values, sections, decisions, diagnostics = [], [], [], []
     all_titles = tuple(title for _, title in entries) + tuple(title for group in aliases.values() for title in group)
     for indicator in KEP2_INDICATORS:
@@ -189,8 +191,12 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None) -> Sour
             diagnostics.append("rosstat.kep2.indicator_missing:" + indicator.id)
             continue
         sheet = by_sheet[assignments[indicator.id]]
-        cells = {(cell.row, cell.column): cell for cell in sheet.cells}
-        first = {row: _raw(cells.get((row, 1))) or "" for row in range(1, sheet.rows + 1)}
+        if sheet.name not in sheet_indexes:
+            cells = {(cell.row, cell.column): cell for cell in sheet.cells if cell.column <= 18}
+            populated_rows = sorted({row for row, _ in cells})
+            first = {row: _raw(cells[(row, 1)]) or "" for row in populated_rows if (row, 1) in cells}
+            sheet_indexes[sheet.name] = cells, populated_rows, first
+        cells, populated_rows, first = sheet_indexes[sheet.name]
         # The reviewed method's A:R positions are a reviewed layout, not a universal
         # calendar guess. Admit that layout only when source headers agree.
         year_header = normalized(re.sub(r"\d+\)", "", _raw(cells.get((1, 2))) or ""))
@@ -214,8 +220,9 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None) -> Sour
             raise Kep2Error("rosstat.kep2.section_ambiguous")
         title_row = candidates[0]
         boundary = sheet.rows + 1
-        for row in range(title_row + 1, sheet.rows + 1):
-            text = first[row]
+        for row, text in first.items():
+            if row <= title_row:
+                continue
             # Full named sections and unit-bearing category headers bound the
             # target. In particular freight transport totals stop before cargo
             # transportation, rather than stealing another category's markers.
@@ -225,8 +232,9 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None) -> Sour
                 break
         markers = {}
         for measure, _, marker in KEP2_MEASURES[1:]:
-            found = [row for row in range(title_row + 1, boundary)
-                     if normalized(first[row]).startswith(normalized(marker))]
+            marker_text = normalized(marker)
+            found = [row for row, text in first.items()
+                     if title_row < row < boundary and normalized(text).startswith(marker_text)]
             if len(found) > 1:
                 raise Kep2Error("rosstat.kep2.marker_ambiguous")
             if found:
@@ -248,11 +256,14 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None) -> Sour
             finished = False
             headers = [" | ".join(_raw(cells.get((row, col))) or "" for col in range(1, 19)).rstrip(" |") for row in (1, 2)]
             notes = [text for text in first.values() if re.match(r"^\s*\d{1,3}\)", text)]
-            for row in range(anchor + 1, stop):
-                head, _ = strip_footnotes(first[row])
+            first_row = bisect_right(populated_rows, anchor)
+            last_row = bisect_left(populated_rows, stop)
+            for row in populated_rows[first_row:last_row]:
+                first_text = first.get(row, "")
+                head, _ = strip_footnotes(first_text)
                 if finished:
                     if head:
-                        notes.append(first[row])
+                        notes.append(first_text)
                     if re.fullmatch(r"(?:18|19|20|21)\d{2}(?:\.0)?",head):
                         diagnostics.append("rosstat.kep2.unreviewed_data_run:" + indicator.id + ":" + measure)
                         decisions.append(RowDecision(indicator.id,measure,sheet.name,row,int(float(head)),False,
@@ -260,10 +271,10 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None) -> Sour
                     continue
                 if re.fullmatch(r"(?:18|19|20|21)\d{2}(?:\.0)?", head):
                     current_year = int(float(head))
-                    current_year_literal = first[row]
+                    current_year_literal = first_text
                 elif head:
                     if current_year is not None:
-                        notes.append(first[row])
+                        notes.append(first_text)
                         finished = True
                     else:
                         headers.append(" | ".join(_raw(cells.get((row, col))) or "" for col in range(1, 19)).rstrip(" |"))

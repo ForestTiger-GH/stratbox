@@ -9,7 +9,7 @@ import pytest
 
 from stratbox.actions.model import AccessRequirement
 from stratbox.core.execution.work.basis import invocation_shape
-from stratbox.core.formats import decoding
+from stratbox.core.formats import json as decoding
 from stratbox.core.materials.references import provider_scope
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.staged_values import StagedValueStore

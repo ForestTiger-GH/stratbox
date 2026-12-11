@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 from stratbox.core.storage.source_state.errors import SourceStateCapacityExceeded
 from stratbox.core.storage.source_state.ports import encode, link_fold, observation_fold, observation_id
+from stratbox.core.storage.source_state.projection import project_page
 from stratbox.shared.data.journal import JournalFact, JournalPage
 from stratbox.shared.errors import StratboxValueError
 
@@ -60,7 +61,6 @@ class ProjectionCapacity:
             acceptance_records=lambda _: iter(prepared),
             resolve_fact=lambda _: SimpleNamespace(data=fact.data if data is None else data),
         )
-        from stratbox.core.observability.projections.source_state import project_page
         page = JournalPage(fact.stream_id, fact.sequence - 1, fact.sequence, (fact,), fact.sequence)
         batch = project_page(page, resolver)
         stream_size = len(fact.stream_id.encode('utf-8'))

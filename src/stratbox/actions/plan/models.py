@@ -9,12 +9,14 @@ from stratbox.actions.model.immutable import freeze, freeze_bindings, WeaklyRefe
 from stratbox.actions.model.invocation import ExecutionConstraints
 from stratbox.shared.errors import DiagnosticContract
 from stratbox.actions.model.binding import LogicalOutputPolicy
-from stratbox.actions.model.access import AccessRequirement, normalize_access_requirements
+from stratbox.actions.model.access import AccessRequirement, EvidenceRequirement, normalize_access_requirements, normalize_evidence_requirements
+from stratbox.actions.model.fulfillment import FulfillmentRule, validate_fulfillment
+from stratbox.shared.data.expectations import ExpectationSet
 from stratbox.actions.model.reuse import validate_command_reuse
 from stratbox.shared.execution import DEFAULT_PARALLELISM
 
 
-PLAN_SCHEMA_EPOCH = 4
+PLAN_SCHEMA_EPOCH = 5
 
 
 def _freeze_controls(task):
@@ -145,7 +147,9 @@ class BoundCommand:
     settlement_only: bool = field(default=False, kw_only=True)
     semantic_rules: tuple = field(default=(), kw_only=True)
     qualification_producers: frozenset[str] = field(default=frozenset(), kw_only=True)
+    fulfillment: tuple[FulfillmentRule, ...] = field(default=(), kw_only=True)
     access_requirements: tuple[AccessRequirement, ...] = field(default=(), kw_only=True)
+    evidence_requirements: tuple[EvidenceRequirement, ...] = field(default=(), kw_only=True)
 
     def __post_init__(self):
         if not isinstance(self.logical_output, LogicalOutputPolicy) or type(self.qualified_method) is not bool:
@@ -156,7 +160,10 @@ class BoundCommand:
         for name in ('effects', 'required_providers', 'optional_providers'):
             object.__setattr__(self, name, frozenset(getattr(self, name)))
         object.__setattr__(self, 'access_requirements', normalize_access_requirements(
-            self.access_requirements, self.required_providers | self.optional_providers))
+            self.access_requirements, self.required_providers | self.optional_providers,
+            self.inputs, self.parameter_contracts))
+        object.__setattr__(self, 'evidence_requirements', normalize_evidence_requirements(
+            self.evidence_requirements, self.inputs))
         if type(self.settlement_only) is not bool or self.settlement_only and not self.effects:
             raise StratboxValueError('binding.policy_required', context={'subject': 'settlement_only'})
         validate_command_reuse(self.reuse, self.effects, settlement_only=self.settlement_only)
@@ -285,6 +292,18 @@ class CollectTask:
     def dependencies(self): return self.deps
 
 @dataclass(frozen=True, slots=True)
+class PreparedFulfillmentRule:
+    rule: FulfillmentRule
+    expectation: ExpectationSet | TemplateInput | ValueRef
+
+    def __post_init__(self):
+        if (not isinstance(self.rule, FulfillmentRule)
+                or not isinstance(self.expectation, (ExpectationSet, TemplateInput, ValueRef))
+                or isinstance(self.rule.expectation, ExpectationSet) and self.expectation != self.rule.expectation):
+            raise StratboxValueError('expectation.invalid_evaluation_request')
+
+
+@dataclass(frozen=True, slots=True)
 class PreparedScope:
     scope_id: str
     action_id: str
@@ -303,8 +322,28 @@ class PreparedScope:
     action_stage: str | None = field(default=None, kw_only=True)
     data_stages: Mapping[str, str] = field(default_factory=dict, kw_only=True)
     target: object = field(default=None, kw_only=True)
+    fulfillment: tuple[PreparedFulfillmentRule, ...] = field(default=(), kw_only=True)
+    fulfillment_guards: Mapping[str, tuple[OutputGuard, ...]] = field(default_factory=dict, kw_only=True)
+
+    def fulfillment_ports(self, rule):
+        if rule.policy == 'report':
+            return frozenset()
+        ports = set(rule.controlled_ports or self.outputs)
+        coherent = set(self.acceptance.coherent_outputs)
+        if ports & coherent:
+            ports.update(coherent)
+        return frozenset(ports)
 
     def __post_init__(self):
+        if any(not isinstance(rule, PreparedFulfillmentRule) for rule in self.fulfillment):
+            raise StratboxValueError('expectation.invalid_evaluation_request')
+        validate_fulfillment(self.fulfillment, {}, self.outputs, bound=True)
+        if (self.fulfillment_guards.keys() - self.outputs.keys()
+                or any(not isinstance(guard, OutputGuard) or guard.scope_id == self.scope_id
+                       for guards in self.fulfillment_guards.values() for guard in guards)):
+            raise StratboxValueError('plan.unknown_guard_scope')
+        object.__setattr__(self, 'fulfillment_guards', freeze(self.fulfillment_guards))
+
         object.__setattr__(self, 'outputs', freeze_bindings(self.outputs))
         object.__setattr__(self, 'output_contracts', freeze(self.output_contracts))
         object.__setattr__(self, 'data_stages', freeze(self.data_stages))

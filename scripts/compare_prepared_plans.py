@@ -127,7 +127,7 @@ def fixtures(repository):
                 'exception_type': type(error).__name__, 'code': getattr(error, 'code', str(error))})
         else:
             if current:
-                from stratbox.actions.plan.binding import validate_catalog_binding
+                from stratbox.actions.preparation.verification import validate_catalog_binding
                 selected = catalogs.catalog_snapshot(kwargs.get('catalog'), kwargs.get('domains'), kwargs.get('errors'))
                 try:
                     validate_catalog_binding(plan, selected)

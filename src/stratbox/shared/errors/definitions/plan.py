@@ -3,7 +3,7 @@ from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorD
 
 DEFINITIONS = (
     ErrorDefinition('plan.build_mismatch', ErrorCategory.CATALOG, 'Build mismatch', 'The build mismatch condition is established by verify_plan when expected_build is not None and plan.build_identity != expected_build.', 'stratbox.actions.plan.seal'),
-    ErrorDefinition('plan.catalog_mismatch', ErrorCategory.CATALOG, 'Catalog mismatch', 'The catalog mismatch condition is established by validate_catalog_binding when scope.target != command.command.target.', 'stratbox.actions.plan.binding'),
+    ErrorDefinition('plan.catalog_mismatch', ErrorCategory.CATALOG, 'Catalog mismatch', 'The catalog mismatch condition is established by validate_catalog_binding when scope.target != command.command.target.', 'stratbox.actions.preparation.verification'),
     ErrorDefinition('plan.duplicate_scope', ErrorCategory.CATALOG, 'Duplicate scope', 'The duplicate scope condition is established by validate_plan when len(scopes) != len(plan.scopes).', 'stratbox.actions.plan.validation', context_schema={'subject': ContextField('reference')}),
     ErrorDefinition('plan.duplicate_task', ErrorCategory.CATALOG, 'Duplicate task', 'The duplicate task condition is established by ExecutionService.submit when len(ids) != len(set(ids)).', 'stratbox.core.execution.service', context_schema={'subject': ContextField('reference')}),
     ErrorDefinition('plan.effect_constraints_invalid', ErrorCategory.CATALOG, 'Effect constraints invalid', 'The effect constraints invalid condition is established by PreparedPlan.__post_init__ when not isinstance(self.effect_constraints, ExecutionConstraints).', 'stratbox.actions.plan.models'),

@@ -55,6 +55,7 @@ class CatalogSnapshot(WeaklyReferencable):
         object.__setattr__(self, 'rules', freeze(rules))
         object.__setattr__(self, 'contracts', derive_contracts(self.actions, self.errors))
         identity = fingerprint({'actions': self.actions.definitions, 'domains': self.domains.domains,
+            'neutral_products': self.domains.neutral_products,
             'errors': self.errors.definitions})
         object.__setattr__(self, 'identity', identity)
 

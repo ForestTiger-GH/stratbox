@@ -10,7 +10,8 @@ from types import MappingProxyType
 
 from stratbox.core.runtime.file_access import (FILE_MUTATIONS, FILE_READ_OPERATIONS, FileOffer,
     check_file_layout, checked_file_result, file_access_failure)
-from stratbox.core.runtime.grants import permits, permits_commit, read_request
+from stratbox.core.runtime.grants import argument, permits, permits_commit, read_request
+from stratbox.core.runtime.http_access import http_operations
 from stratbox.core.storage.filestore.ports import QualifiedFileScope
 from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.immutable import immutable
@@ -424,10 +425,11 @@ class _ScopedManager(_Opaque):
 
 class ScopedProvider(_Opaque):
     __slots__ = ('_role', '_provider', '_contract', '_active', '_reconciling', '_register', '_declared_effects',
-                 '_selection', '_guards', '_guard_lock', '_file_offer', '_declared_reads')
+                 '_selection', '_guards', '_guard_lock', '_file_offer', '_declared_reads', '_read_checks',
+                 '_listed_paths')
 
     def __init__(self, role, provider, *, active_claims, reconciling_claims, register_finalizer, declared_effects,
-                 selection, declared_reads, file_offer):
+                 selection, declared_reads, file_offer, read_checks):
         supplied = getattr(provider, 'command_access', None) if role not in _CONTRACTS else None
         if supplied is not None and not isinstance(supplied, ProviderAccess):
             raise StratboxValueError('provider.capability_missing')
@@ -435,10 +437,11 @@ class ScopedProvider(_Opaque):
                 ('_contract', _CONTRACTS.get(role, supplied or ProviderAccess())),
                 ('_active', active_claims), ('_reconciling', reconciling_claims),
                 ('_register', register_finalizer), ('_declared_effects', declared_effects), ('_selection', selection),
-                ('_file_offer', file_offer), ('_declared_reads', declared_reads)):
+                ('_file_offer', file_offer), ('_declared_reads', declared_reads), ('_read_checks', read_checks)):
             _set(self, name, value)
         _set(self, '_guards', {})
         _set(self, '_guard_lock', RLock())
+        _set(self, '_listed_paths', set() if role == 'filestore' and 'stat' in read_checks else None)
 
     def _guarded(self, grant, path):
         with _get(self, '_guard_lock'):
@@ -489,6 +492,7 @@ class ScopedProvider(_Opaque):
             return undeclared
         offer = _get(self, '_file_offer')
         provider = _get(self, '_provider')
+        check = _get(self, '_read_checks').get(operation)
         if operation not in offer.operations:
             def unavailable(*args, **kwargs):
                 raise file_access_failure(operation)
@@ -496,12 +500,16 @@ class ScopedProvider(_Opaque):
         if operation == 'scope':
             from stratbox.core.materials.references import provider_scope_coordinate
             def storage_scope(location):
+                if check is not None:
+                    check(location)
                 return fingerprint(provider_scope_coordinate(provider, location,
                     has_storage_scope='storage_scope' in offer.methods))
             return storage_scope
         if operation == 'read':
             method = 'open_read' if 'open_read' in offer.methods else 'open'
             def open_read(location):
+                if check is not None:
+                    check(location)
                 opener = getattr(provider, method, None)
                 if not callable(opener):
                     raise file_access_failure(operation)
@@ -518,10 +526,32 @@ class ScopedProvider(_Opaque):
                 return checked_file_result(name, operation, validate(namespace, locations, policy=policy))
             return validate_layout
         def read(*args, **kwargs):
+            path = argument(args, kwargs, 0, 'path')
+            if check is not None:
+                check(path)
+            listed = _get(self, '_listed_paths')
+            if listed is not None and operation == 'stat' and str(path).replace('\\', '/') not in listed:
+                raise file_access_failure(operation, undeclared=True)
             method = getattr(provider, name, None)
             if not callable(method):
                 raise file_access_failure(operation)
-            return checked_file_result(name, operation, method(*args, **kwargs))
+            result = checked_file_result(name, operation, method(*args, **kwargs))
+            if listed is None or operation != 'enumerate':
+                return result
+
+            from stratbox.core.storage.filestore.paths import child_path
+
+            def observed():
+                for item in result:
+                    try:
+                        child = child_path(str(path), item if name == 'listdir' else item['filename'])
+                    except ValueError as error:
+                        raise ExecutionFailure('storage.list_protocol') from error
+                    if name != 'listdir' and str(PurePath(item['path'])) != str(PurePath(child)):
+                        raise ExecutionFailure('storage.list_protocol')
+                    listed.add(child)
+                    yield item
+            return observed()
         return read
 
     def _file_attribute(self, name):
@@ -577,6 +607,8 @@ class ScopedProvider(_Opaque):
         role, provider, contract = _get(self, '_role'), _get(self, '_provider'), _get(self, '_contract')
         if role == 'filestore':
             return _get(self, '_file_attribute')(name)
+        if role in {'dataset_reader', 'dataset_writer'} and name not in contract.mutations:
+            return _get(self, '_dataset_attribute')(name)
         value = getattr(provider, name)
         if not callable(value):
             return _metadata(value)
@@ -601,6 +633,25 @@ class ScopedProvider(_Opaque):
             raise ExecutionFailure('provider.undeclared', context={'subject': role + '.' + name})
         return undeclared
 
+    def _dataset_attribute(self, name):
+        provider, role = _get(self, '_provider'), _get(self, '_role')
+        declared = _get(self, '_declared_reads')
+        if name in {'provider_id', 'scope_id'} and 'storage_scope' in declared:
+            return _metadata(getattr(provider, name))
+        if name not in declared:
+            def undeclared(*args, **kwargs):
+                raise ExecutionFailure('provider.undeclared', context={'subject': role + '.' + name})
+            return undeclared
+        method = getattr(provider, name)
+        if not callable(method):
+            raise AttributeError(name)
+        check = _get(self, '_read_checks').get(name)
+        def read(*args, **kwargs):
+            if check is not None:
+                check(argument(args, kwargs, 0, 'reference' if name == 'query' else 'destination'))
+            return method(*args, **kwargs)
+        return read
+
 
 class _CallableHTTP(ScopedProvider):
     __slots__ = ()
@@ -610,13 +661,36 @@ class _CallableHTTP(ScopedProvider):
         return _get(self, '_provider')(*args, **kwargs)
 
 
+class BoundHTTPProvider(_Opaque):
+    __slots__ = ('_operations', '_declared', 'accounts_http_budget')
+
+    def __init__(self, adapter, offer, requirements, inputs, *, checkpoint, remaining, budget):
+        _set(self, '_operations', http_operations(adapter, offer, requirements, inputs,
+            checkpoint=checkpoint, remaining=remaining, budget=budget))
+        _set(self, '_declared', frozenset(item.operation for item in requirements))
+        _set(self, 'accounts_http_budget', getattr(adapter, 'accounts_http_budget', False) is True)
+
+    def __getattr__(self, name):
+        if name.startswith('_'):
+            raise AttributeError(name)
+        operations = _get(self, '_operations')
+        if name in operations:
+            return operations[name]
+        if name in _get(self, '_declared'):
+            raise AttributeError(name)
+
+        def undeclared(*args, **kwargs):
+            raise ExecutionFailure('provider.undeclared', context={'subject': 'http.' + name})
+        return undeclared
+
+
 class _ScopedFileStore(ScopedProvider, QualifiedFileScope):
     __slots__ = ()
 
 
 def scoped_provider(role, provider, *, active_claims, reconciling_claims=lambda: frozenset(),
                     register_finalizer=None, declared_effects=None, selection=None,
-                    declared_reads=frozenset(), file_offer=None):
+                    declared_reads=frozenset(), file_offer=None, read_checks=None):
     """Expose declared, argument-bound operations and owner-finalized stages."""
     selected = ScopedProvider
     if role == 'filestore':
@@ -628,4 +702,4 @@ def scoped_provider(role, provider, *, active_claims, reconciling_claims=lambda:
     return selected(role, provider, active_claims=active_claims, reconciling_claims=reconciling_claims,
         register_finalizer=register_finalizer,
         declared_effects=None if declared_effects is None else frozenset(declared_effects), selection=selection,
-        declared_reads=frozenset(declared_reads), file_offer=file_offer)
+        declared_reads=frozenset(declared_reads), file_offer=file_offer, read_checks=read_checks or {})

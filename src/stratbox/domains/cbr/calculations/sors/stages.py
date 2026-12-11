@@ -6,6 +6,7 @@ Mutable numerical helpers are private to one action and copied before use.
 """
 from __future__ import annotations
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
+from stratbox.core.execution.context import command_progress
 from stratbox.domains.cbr.calculations.sors.fingerprints import implementation_fingerprint
 
 from copy import deepcopy
@@ -361,6 +362,7 @@ def constraints_build(inputs, settings, context):
     if not isinstance(bundle, SorsModelInputs):
         raise StratboxTypeError("sors.model_inputs_required")
     _check_build(bundle)
+    command_progress(context).report(phase='constraints', unit='constraints', completed=0)
     quantities = build_quantity_graph(bundle.bundle)
     admitted = replace(bundle, bundle=attach_observation_bindings(bundle.bundle, quantities))
     publication = build_publication_graph(quantities)
@@ -401,7 +403,14 @@ def bounds_propagate(inputs, settings, context):
         raise StratboxValueError("sors.deterministic_pass_limit")
     closure, ledger = deepcopy(state._closure), deepcopy(state._ledger)
     before = len(ledger.current_quantity_ids)
-    result = closure.run()
+    progress = command_progress(context)
+
+    def report_pass(completed):
+        _checkpoint(context)
+        progress.report(phase='propagation', unit='passes', completed=completed)
+
+    report_pass(0)
+    result = closure.run(progress=report_pass)
     ledger.promote_interval_facts(closure.quantities_grid, policy=RoundingPolicy(config.publication_step),
                                   point_tolerance=config.point_tolerance,
                                   restoration_pass=len(state.passes) + 1,
@@ -528,10 +537,11 @@ def bounds_optimize(inputs, settings, context):
     phase = state.optimization_phase
     bounds = solver_runs = profiles = selections = pd.DataFrame()
     before = _frames(closure.quantities_grid, ledger.facts_grid())
-    targets = select_optimization_targets(state.model.inputs.bundle, problem.compilation,
-                                          closure.quantities_grid, optimization,
-                                          already_fact_quantity_ids=ledger.current_quantity_ids)
     requested = inputs.get("targets")
+    disabled = optimization.mode == 'none' or state.optimization_complete
+    targets = (pd.DataFrame() if disabled and requested is None else
+        select_optimization_targets(state.model.inputs.bundle, problem.compilation,
+            closure.quantities_grid, optimization, already_fact_quantity_ids=ledger.current_quantity_ids))
     if requested is not None:
         requested = frozenset(str(value) for value in requested)
         available = set(targets.get("quantity_id", ()))
@@ -540,13 +550,18 @@ def bounds_optimize(inputs, settings, context):
         if not targets.empty:
             targets = targets[targets["quantity_id"].astype(str).isin(requested)].copy()
     status, complete, next_phase = "OPTIMAL", False, phase
-    if optimization.mode == "none" or state.optimization_complete:
+    progress = command_progress(context)
+
+    def report_targets(completed, total):
+        progress.report(phase='optimization', unit='targets', completed=completed, total=total)
+
+    if disabled:
         status, complete = "DISABLED" if optimization.mode == "none" else "OPTIMAL", True
     elif targets.empty:
         status, complete = "NO_TARGETS", True
     elif phase == "strict":
         if optimization.strict_minmax_enabled:
-            execution = solve_target_minmax(problem.compilation.problem, targets, optimization)
+            execution = solve_target_minmax(problem.compilation.problem, targets, optimization, progress=report_targets)
             bounds, solver_runs, status = execution.bounds_grid, execution.solver_runs_grid, execution.status
             updated, changed, proofs = apply_strict_minmax_bounds(
                 closure.quantities_grid, bounds, tolerance=config.point_tolerance,
@@ -575,7 +590,7 @@ def bounds_optimize(inputs, settings, context):
                 configure_optimal_face_session(session, profile, linf_extra=config.point_tolerance,
                                                l1_extra=config.point_tolerance)
             execution = solve_target_minmax(profile.problem, targets, optimization,
-                                              model_layer="ROUNDING_OPTIMAL_MINMAX", session_setup=setup)
+                model_layer="ROUNDING_OPTIMAL_MINMAX", session_setup=setup, progress=report_targets)
             bounds, status = execution.bounds_grid, execution.status
             solver_runs = _concat((solver_runs, execution.solver_runs_grid))
             _promote_rounding_optimal_buckets(bounds, closure.quantities_grid, ledger,
@@ -599,7 +614,7 @@ def bounds_optimize(inputs, settings, context):
                 configure_optimal_face_session(session, profile, linf_extra=config.point_tolerance,
                                                l1_extra=config.point_tolerance)
             execution = solve_target_minmax(profile.problem, targets, optimization,
-                                              model_layer="ROUNDING_OPTIMAL_MINMAX", session_setup=setup)
+                model_layer="ROUNDING_OPTIMAL_MINMAX", session_setup=setup, progress=report_targets)
             bounds, status = execution.bounds_grid, execution.status
             solver_runs = _concat((solver_runs, execution.solver_runs_grid))
             if status == "OPTIMAL":

@@ -3,7 +3,7 @@ from __future__ import annotations
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 
 from collections.abc import Mapping
-from dataclasses import fields, is_dataclass
+from dataclasses import asdict, fields, is_dataclass
 from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
@@ -12,7 +12,7 @@ from math import isfinite
 import json
 
 from stratbox.sdk.machine_evidence import (acceptance_page_view, dependency_page_view,
-    evidence_summary_view, journal_page_view, maintenance_report_view, result_view, source_state_page_view)
+    evidence_summary_view, fulfillment_page_view, journal_page_view, maintenance_report_view, result_view, source_state_page_view)
 
 
 def project(value, *, max_items=100, max_depth=10, max_text=2048, max_bytes=65536):
@@ -122,6 +122,29 @@ def invoke(box, request):
         anchor=request.get('anchor'), timeout=request.get('timeout'))
 
 
+def progress_view(handle, *, offset=0, limit=50):
+    """Return independently versioned command, activity and fulfillment summaries."""
+    logical = handle.progress(group_by=None)
+    activity = handle.activity(offset=offset, limit=limit)
+    try:
+        fulfillment = handle.fulfillment(limit=min(limit, 20), max_bytes=4 * 1024**2)
+    except StratboxValueError as error:
+        if error.code != 'evidence.page_limit':
+            raise
+        summary = {'availability': 'page_limit', 'records': []}
+    else:
+        summary = {'availability': fulfillment.availability, 'version': fulfillment.version,
+            'next_offset': fulfillment.next_offset, 'records': [{
+                'scope_id': record.scope_id, 'rule_id': record.rule_id, 'phase': record.phase,
+                'status': record.status, 'reason_code': record.reason_code, 'admission': record.admission,
+                'basis_identity': record.basis_identity,
+                'counts': asdict(record.coverage.counts) if record.coverage is not None else None,
+            } for record in fulfillment.records]}
+    return {'schema': 'stratbox.progress/1', 'logical': logical.as_dict(),
+        'activity': activity.as_dict(), 'fulfillment': summary,
+        'same_state_revision': logical.revision == activity.state_revision}
+
+
 def _entries(values, *, offset=0, limit=100, transform=None):
     values = tuple(values)
     stop = min(offset + limit, len(values))
@@ -176,7 +199,17 @@ def _contract_view(contract, *, offset=0, limit=25):
 
 
 def _access_requirement_view(requirement):
-    return {'role': requirement.role, 'operation': requirement.operation, 'required': requirement.required}
+    view = {'role': requirement.role, 'operation': requirement.operation, 'required': requirement.required}
+    if requirement.input_name is not None:
+        view['input_name'] = requirement.input_name
+    if requirement.when is not None:
+        parameter, value, default = requirement.when
+        view['when'] = {'parameter': parameter, 'equals': value, 'default': default}
+    return view
+
+
+def _evidence_requirement_view(requirement):
+    return {'operation': requirement.operation, 'inputs': requirement.inputs}
 
 
 def _bounded_view(value, max_bytes):
@@ -214,6 +247,8 @@ def action_view(definition, *, snapshot, target=None, offset=0, limit=100, max_b
             optional_providers=page(sorted(definition.optional_providers)),
             access_requirements=_entries(definition.access_requirements, offset=offset, limit=limit,
                 transform=_access_requirement_view),
+            evidence_requirements=_entries(definition.evidence_requirements, offset=offset, limit=limit,
+                transform=_evidence_requirement_view),
             domain_binding_required=definition.specification_required,
             reuse=project(definition.reuse, max_items=1000))
     derived = snapshot.contract_for(definition.id)
@@ -243,6 +278,7 @@ def action_view(definition, *, snapshot, target=None, offset=0, limit=100, max_b
         'optional_providers': len(derived.optional_providers)}
     if definition.kind == 'command':
         counts['access_requirements'] = len(definition.access_requirements)
+        counts['evidence_requirements'] = len(definition.evidence_requirements)
     if target is not None:
         from stratbox.actions.preparation.resolution import target_record, resolve_specialization
         from stratbox.actions.preparation.binding import bind_ports
@@ -353,6 +389,7 @@ def plan_view(plan, *, offset=0, limit=100, detail_offset=0, detail_limit=25,
                 required_providers=detail(sorted(command.required_providers)),
                 optional_providers=detail(sorted(command.optional_providers)), resources=dict(command.resources),
                 access_requirements=detail(command.access_requirements, _access_requirement_view),
+                evidence_requirements=detail(command.evidence_requirements, _evidence_requirement_view),
                 diagnostic_contract=_contract_view(command.diagnostic_contract,
                     offset=detail_offset, limit=detail_limit),
                 source_requirements=detail(command.source_requirements, lambda value: project(value, max_items=1000)),

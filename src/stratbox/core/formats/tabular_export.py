@@ -6,6 +6,7 @@ import csv
 import json
 
 from stratbox.core.formats.dbf_lossless import DBFReader
+from stratbox.core.execution.context import command_progress
 from stratbox.shared.data.dbf import DBFPreservationPolicy
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.canonical import canonical_tree
@@ -63,6 +64,9 @@ def dbf_export_csv(inputs, settings, parameters, context):
         reader = DBFReader(source, material.identity, encoding=encoding, encoding_basis=basis,
             max_records=max_records, max_cells=max_cells, budget=getattr(context, "budget", None),
             checkpoint=context.checkpoint)
+        progress = command_progress(context)
+        total = reader.header.record_count
+        progress.report(phase='dbf_scan', unit='records', completed=0, total=total)
         with representation_writer(context, placement=placement, max_bytes=max_csv,
                 media_type="text/csv", metadata={**metadata, "representation": "dbf_csv"}, **base) as csv_output, \
              representation_writer(context, placement=placement, max_bytes=max_evidence,
@@ -79,6 +83,8 @@ def dbf_export_csv(inputs, settings, parameters, context):
                 if policy.include_deleted or not record.deleted:
                     writer.writerow(record.values)
                     written += 1
+                if record.ordinal % 1024 == 0 or record.ordinal == total:
+                    progress.report(phase='dbf_scan', unit='records', completed=record.ordinal, total=total)
             csv_material = csv_output.seal()
             header = reader.header
             evidence = {

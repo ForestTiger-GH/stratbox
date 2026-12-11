@@ -91,6 +91,7 @@ def run_interval_closure(
     max_passes: int = 100,
     seed_quantity_ids: tuple[str, ...] | None = None,
     _topology: _ClosureTopology | None = None,
+    progress=None,
 ) -> SorsIntervalClosureResult:
     quantities = graph.quantities_grid.copy().reset_index(drop=True)
     topology = _topology or _compile_closure_topology(quantities, graph.relations_grid)
@@ -484,6 +485,8 @@ def run_interval_closure(
         if conflicts:
             conflict_grid = pd.DataFrame(conflicts).drop_duplicates('conflict_id')
             raise SorsIntervalClosureConflictError(conflict_grid)
+        if progress is not None:
+            progress(pass_number)
         if not changed_quantities:
             break
         for quantity_index in changed_quantities:
@@ -714,6 +717,7 @@ class SorsIntervalClosureState:
         self,
         *,
         seed_quantity_ids: tuple[str, ...] | None = None,
+        progress=None,
     ) -> SorsIntervalClosureResult:
         graph = SorsQuantityGraph(
             self.quantities_grid,
@@ -730,6 +734,7 @@ class SorsIntervalClosureState:
             max_passes=self.max_passes,
             seed_quantity_ids=seed_quantity_ids,
             _topology=self._topology,
+            progress=progress,
         )
         derivations, quantities = self._offset_derivations(
             result.derivations_grid, result.quantities_grid

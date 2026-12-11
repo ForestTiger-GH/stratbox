@@ -6,10 +6,11 @@ from stratbox.shared.errors import StratboxValueError
 from dataclasses import dataclass, field
 import re
 from typing import TYPE_CHECKING, Callable, Iterable, Literal, Protocol
-from stratbox.core.runtime.file_access import file_access_failure
+from stratbox.shared.errors.failures import ExecutionFailure
 
 if TYPE_CHECKING:
     from stratbox.core.runtime.file_access import FileOffer
+    from stratbox.core.runtime.http_access import HttpOffer
 
 Readiness = Literal["not_configured", "unavailable", "degraded", "ready"]
 _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", re.ASCII)
@@ -89,14 +90,29 @@ class SelectedProvider:
     reference: ProviderReference
     ownership: str
     file_offer: FileOffer | None = None
+    http_offer: HttpOffer | None = None
+    read_offer: frozenset[str] | None = None
 
-    def require_read_operations(self, requirements):
-        offer = self.file_offer
+    @property
+    def operations(self):
+        offer = self.file_offer or self.http_offer
+        return offer.operations if offer is not None else self.read_offer
+
+    def require_read_operations(self, command, parameters):
+        offer = self.operations
         if offer is not None:
-            for requirement in requirements:
-                if (requirement.role == self.reference.role and requirement.required
-                        and requirement.operation not in offer.operations):
-                    raise file_access_failure(requirement.operation, selection=True)
+            for requirement in command.access_requirements:
+                if (requirement.role == self.reference.role and requirement.selected(command.settings, parameters)
+                        and requirement.operation not in offer):
+                    code = missing_operation_code(requirement)
+                    raise ExecutionFailure(code, context={'subject': f'{requirement.role}.{requirement.operation}',
+                        'phase': 'selection'} if code == 'provider.capability_missing' else None)
+
+
+def missing_operation_code(requirement):
+    if requirement.role == 'http' and requirement.operation == 'fetch_streamed':
+        return 'http.streaming_provider_required'
+    return 'provider.capability_missing'
 
 
 class ProviderSelectionPort(Protocol):

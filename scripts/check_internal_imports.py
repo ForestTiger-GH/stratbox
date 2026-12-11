@@ -60,8 +60,10 @@ def check_source(root: Path = PACKAGE) -> list[str]:
             if relative.parts[0] == 'actions' and len(relative.parts) > 1 and relative.parts[1] in PURE_ACTIONS:
                 if module.startswith(('stratbox.core', 'stratbox.domains', 'stratbox.sdk')):
                     reason = 'standard definitions must be independent of implementations'
-            if relative.parts[0] == 'shared' and module.startswith(('stratbox.core', 'stratbox.domains', 'stratbox.actions', 'stratbox.sdk')):
+            if relative.parts[0] == 'shared' and module.startswith(('stratbox.core', 'stratbox.domains', 'stratbox.actions', 'stratbox.sdk', 'stratbox.forecasting')):
                 reason = 'shared values must be independent of implementation'
+            if relative.parts[0] == 'forecasting' and module.startswith(('stratbox.actions', 'stratbox.domains', 'stratbox.sdk')):
+                reason = 'forecasting must be independent of action orchestration and publisher catalogs'
             if relative.parts[0] == 'core' and module.startswith('stratbox.domains'):
                 reason = 'technical core cannot select publishers'
             if relative.parts[0] == 'domains' and module.startswith('stratbox.sdk'):

@@ -160,7 +160,9 @@ def extract_observations(flake, settings, *, periods=None, checkpoint=None, budg
     for sheet in flake.sheets:
         if checkpoint is not None:
             checkpoint()
-        cells = {(cell.row, cell.column): cell for cell in sheet.cells}
+        selective_history = selected is not None and settings.layout == 'history'
+        cells = {(cell.row, cell.column): cell for cell in sheet.cells
+            if not selective_history or cell.row <= 2 or cell.column == 1}
         at = lambda row, column: cells.get((row, column))
         val = lambda row, column: at(row, column).value if at(row, column) is not None else None
         title = normalize_text(val(1, 1)) or sheet.name
@@ -175,16 +177,22 @@ def extract_observations(flake, settings, *, periods=None, checkpoint=None, budg
             if len({day for _, day in date_columns}) != len(date_columns):
                 raise StratboxValueError("cbr.corporate.duplicate_date_column")
             available.update(day for _, day in date_columns)
+            if selective_history:
+                date_columns = [(column, day) for column, day in date_columns if day in selected]
+                columns = {column for column, _ in date_columns}
+                if not columns:
+                    continue
+                cells.update(((cell.row, cell.column), cell) for cell in sheet.cells
+                    if cell.row > 2 and cell.column in columns)
             row_stop = min(sheet.rows, 4) if settings.row_dimension == "portfolio" else sheet.rows
             for row in range(3, row_stop + 1):
                 label = normalize_text(val(row, 1))
                 if not label:
                     continue
                 for column, day in date_columns:
-                    if selected is None or day in selected:
-                        positions.append((row, column, day, label,
-                            label if settings.row_dimension == "activity" else "",
-                            label if settings.row_dimension == "geography" else ""))
+                    positions.append((row, column, day, label,
+                        label if settings.row_dimension == "activity" else "",
+                        label if settings.row_dimension == "geography" else ""))
         else:
             day = source_period(title, "flow" if measure == "issuance" else "stock")
             if day is None:

@@ -95,8 +95,14 @@ def _progress_table(snapshot: ProgressSnapshot) -> list[str]:
     return lines
 
 
-def format_progress(snapshot: ProgressSnapshot) -> str:
-    """Render a bounded logical-command progress snapshot as plain text."""
+def _activity_line(command, phase, unit, completed, total, estimate):
+    amount = str(completed) if total is None else f'{completed}/{total}'
+    remaining = '' if estimate is None else f" · about {round(estimate / 1e9)} s remaining"
+    return f"{command} · {phase.replace('_', ' ')}: {amount} {unit.replace('_', ' ')}{remaining}"
+
+
+def format_progress(snapshot: ProgressSnapshot, *, activity=None) -> str:
+    """Render bounded logical progress and optional physical stages as plain text."""
     counts = snapshot.total
     workload = counts.workload
     outcomes = workload.outcomes
@@ -125,6 +131,10 @@ def format_progress(snapshot: ProgressSnapshot) -> str:
                  f'Skipped: {outcomes.skipped} | Blocked: {outcomes.blocked} | '
                  f'Cancelled: {outcomes.cancelled} | Unknown: {outcomes.unknown}')
     lines.extend(_progress_table(snapshot))
+    if activity is not None:
+        for row in activity.rows[:2]:
+            lines.append(_activity_line(row.command_id, row.phase, row.unit, row.completed,
+                row.total, None if row.estimate is None else row.estimate.remaining_ns))
     return '\n'.join(lines)
 
 
@@ -158,6 +168,10 @@ def format_analytical_progress(snapshot) -> str:
                 for stage in action['stages']:
                     lines.append(f"  {action['action']} · {stage['stage']}: "
                                  f"{stage['settled']} of {stage['known']} known settled")
+                for row in action.get('activity', ()):
+                    estimate = row['estimate']
+                    lines.append('  ' + _activity_line(row['command_id'], row['phase'], row['unit'],
+                        row['completed'], row['total'], None if estimate is None else estimate['remaining_ns']))
         if phase.get('products'):
             statuses = ', '.join(f'{count} {status}' for status, count in sorted(phase['products'].items()))
             lines.append(f'Products: {statuses}')

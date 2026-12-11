@@ -2,7 +2,16 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from collections.abc import Callable
+from stratbox.core.execution.activity import ProgressReporter
 from stratbox.shared.errors.failures import ExecutionFailure
+
+
+_NO_PROGRESS = ProgressReporter()
+
+
+def command_progress(context):
+    """Use the optional command progress port when it is available."""
+    return getattr(context, 'progress', _NO_PROGRESS)
 
 
 class _LockedMeter:
@@ -67,6 +76,8 @@ class CommandPorts:
     product_requirements: Callable | None = None
     scientific_inputs_qualified: Callable | None = None
     read_retention_basis: Callable | None = None
+    close: Callable | None = None
+    progress: ProgressReporter = _NO_PROGRESS
 
 
 class CommandContext:
@@ -82,8 +93,13 @@ class CommandContext:
         self.evidence, self.qualifications, self.effect_receipts = [], [], {}
     @property
     def binding(self): return self._ports.binding()
+    @property
+    def progress(self): return self._ports.progress
     def spend(self, resource, amount): self.budget.charge(resource, amount)
     def checkpoint(self): self._ports.checkpoint()
+    def _close(self):
+        if self._ports.close is not None:
+            self._ports.close()
     def check_cancelled(self): self.checkpoint()
     def remaining_seconds(self):
         self.checkpoint()

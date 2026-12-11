@@ -61,7 +61,7 @@ FD_OKVED2 = author_source(SeriesSpec(
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.interpretation.statistics:interpret"),
             FD_OKVED2_TABLE, Applicability(source_ids=frozenset({FD_OKVED2_PUBLICATION.series_id})),
-         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings')), direct_errors=METHODS_INTERPRETATION_STATISTICS_INTERPRET),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings', 'corporate_period')), direct_errors=METHODS_INTERPRETATION_STATISTICS_INTERPRET),
     }),
 ), SourceProfile(
     measurement='credit_debt_stock',

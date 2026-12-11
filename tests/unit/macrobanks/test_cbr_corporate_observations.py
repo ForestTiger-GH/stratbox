@@ -157,6 +157,46 @@ def test_model_admission_selects_a_period_without_changing_the_source_value():
         source_records(workbook_flake(), "2026-06-01", "01_02_C")
 
 
+def test_workbook_operation_preserves_exact_native_witnesses_for_selected_period():
+    from stratbox.actions.model.targets import SeriesTarget
+    from stratbox.sdk import StrategyBox
+    from stratbox.shared.data.materials.carriers import Material
+
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.title = 'в рублях'
+    sheet.append(['Задолженность в рублях, млн руб.'])
+    sheet.append(['Категория', datetime(2026, 5, 1), datetime(2026, 6, 1)])
+    sheet.append(['01 Растениеводство', 17, '=B3+1'])
+    stream = BytesIO()
+    workbook.save(stream)
+    workbook.close()
+    target = SeriesTarget('cbr.corporate_lending.corp_debt_c')
+    material = Material(stream.getvalue(),
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', target.id,
+        metadata={'name': 'debt.xlsx', 'issue_id': '2026-06-01'})
+    with StrategyBox() as box:
+        def invoke(parameters):
+            return box.invoke('operation.series.extract_workbook', inputs={'material': material},
+                target=target, parameters=parameters)
+
+        with invoke({}) as result:
+            assert result.outcome == 'succeeded', result.diagnostic_codes
+            full = result.output('dataset').native
+        with invoke({'corporate_period': '2026-06-01'}) as result:
+            assert result.outcome == 'succeeded', result.diagnostic_codes
+            selected = result.output('dataset').native
+        assert selected.source_identity == full.source_identity
+        assert selected.available_periods == full.available_periods
+        assert selected.selected_periods == ('2026-06-01',)
+        assert selected.coverage.status == 'partial'
+        pd.testing.assert_frame_equal(selected.observations,
+            full.observations[full.observations['period'].eq('2026-06-01')].reset_index(drop=True))
+        with invoke({'corporate_period': '2025-01-01'}) as result:
+            assert result.outcome in {'failed', 'blocked'}
+            assert 'cbr.corporate.period_missing' in result.diagnostic_codes
+
+
 def test_tampering_and_raw_inputs_do_not_cross_prepared_boundaries(monkeypatch):
     from stratbox.domains.cbr.calculations.sors.inputs.common import source_dataset
     value = _extract(workbook_flake())

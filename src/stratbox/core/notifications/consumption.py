@@ -65,12 +65,14 @@ def _member_summary(record, budget):
 class _MemberViews:
     evidence: object
     fact: JournalFact
+    checkpoint: object
 
     def __iter__(self):
         return self.read(_MemberBudget())
 
     def read(self, budget):
         """Charge compact reads before advancing, with no shared-proof expansion."""
+        self.checkpoint()
         if budget.bytes_left < 1:
             raise NotificationRejected('notification.member_limit')
         details = self.fact.data.get('details_ref')
@@ -85,6 +87,7 @@ class _MemberViews:
         common = {key: value for key, value in common.items() if key in MEMBER_SUMMARY_FIELDS}
         cursor, offset = None, 0
         while True:
+            self.checkpoint()
             if budget.bytes_left < 1 or budget.members_left < 1 and offset < self.fact.data.get('member_count', 0):
                 raise NotificationRejected('notification.member_limit')
             requested = max(1, min(MEMBER_PAGE_ITEMS, budget.members_left))
@@ -112,9 +115,9 @@ class _MemberViews:
             cursor = page['next_cursor']
 
 
-def member_views(evidence, fact):
+def member_views(evidence, fact, *, checkpoint=lambda: None):
     """Return lazy compact members, sharing the preparation's finite read budget."""
-    return _MemberViews(evidence, fact)
+    return _MemberViews(evidence, fact, checkpoint)
 
 
 def verify_journal_source(journal, source):

@@ -188,7 +188,7 @@ class ProductCrossMemberRule(Identity):
     roles: tuple[str, ...]
 
     def __post_init__(self):
-        if self.kind not in {'same_period', 'same_unit', 'same_perimeter', 'distinct_content'}:
+        if self.kind not in {'same_period', 'same_unit', 'same_perimeter', 'same_content', 'distinct_content'}:
             raise StratboxValueError('product.contract_invalid')
         texts(self.roles, 'product.contract_invalid', 1000)
         if len(self.roles) < 2:

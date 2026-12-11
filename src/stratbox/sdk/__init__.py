@@ -1,7 +1,9 @@
 """Portable discovery, explicit authoring and one invocation facade."""
 from stratbox.sdk.client import StrategyBox, CatalogPage
 from stratbox.sdk.evidence_models import AcceptancePage, EvidenceSummary
+from stratbox.sdk.forecasting import ForecastWorkspace
 from stratbox.core.execution.progress import ProgressCounts, ProgressRow, ProgressSnapshot
+from stratbox.core.execution.activity import ActivityRow, ActivitySnapshot, EtaEstimate
 from stratbox.core.execution.work_accounting import (
     SessionWorkAccountingSnapshot, WorkAccountingCounts, WorkAccountingRow, WorkAccountingSnapshot,
     WorkPhase, WorkPhases, WorkPhaseTotals, WorkTimingDetail,
@@ -20,8 +22,9 @@ from stratbox.actions.model import (
 )
 
 __all__ = (
-    'AcceptancePage', 'EvidenceSummary',
+    'AcceptancePage', 'EvidenceSummary', 'ForecastWorkspace',
     'ProgressCounts', 'ProgressRow', 'ProgressSnapshot', 'format_progress',
+    'ActivityRow', 'ActivitySnapshot', 'EtaEstimate',
     'SessionWorkAccountingSnapshot', 'WorkAccountingCounts', 'WorkAccountingRow', 'WorkAccountingSnapshot',
     'WorkPhase', 'WorkPhases', 'WorkPhaseTotals', 'WorkTimingDetail',
     'ObjectRef', 'AcceptedUseRef', 'AuthorityQuery', 'AuthorityDecision', 'DependencyEdge', 'DependencyPage',

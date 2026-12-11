@@ -10,6 +10,7 @@ from stratbox.core.execution.contracts import InvocationCompletion
 from stratbox.shared.data.state_evidence import AuthorityQuery
 
 if TYPE_CHECKING:
+    from stratbox.core.execution.activity import _ActivityCounter
     from stratbox.core.execution.state.run import RunState
 
 
@@ -42,6 +43,9 @@ class _Generation:
     authority_queries: dict[str, AuthorityQuery] = field(default_factory=dict)
     persistent_authority_read: bool = False
     observation: WorkObservation | None = None
+    activity: _ActivityCounter | None = None
+    activity_command: str | None = None
+    activity_runs: set[str] = field(default_factory=set)
 
 
 @dataclass(slots=True)

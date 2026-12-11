@@ -6,7 +6,7 @@ import pytest
 
 from plan_helpers import authored_plan
 from stratbox.actions.catalog.diagnostics import diagnostic_contract
-from stratbox.actions.model import LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
+from stratbox.actions.model import EvidenceRequirement, LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, PreparedPlan, ValueRef
 from stratbox.core.execution.acceptance.index import AcceptedSnapshot
 from stratbox.core.execution.service import ExecutionService
@@ -97,7 +97,8 @@ def test_source_projection_readiness_cannot_grant_hash_only_authority(readiness)
         readiness, state, scope_id='fixture.proofs')
     use = SourceUse(SourceCoordinate('fixture.source'), qualification='verified')
     command = BoundCommand('command.fixture.verify_bound_source', MethodRef(__name__ + ':verify_source'), {},
-        {'use': PortContract('source_use', SourceUse)}, {'value': PortContract('flag', bool)})
+        {'use': PortContract('source_use', SourceUse)}, {'value': PortContract('flag', bool)},
+        evidence_requirements=(EvidenceRequirement('source_use', ('use',)),))
     plan = authored_plan(PreparedPlan('qualification.bound-proof',
         (CommandTask('verify', command, {'use': use}),), (), {'value': ValueRef('verify')},
         'qualification.bound-proof', 'test'))

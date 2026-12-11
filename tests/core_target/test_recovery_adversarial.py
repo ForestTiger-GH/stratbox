@@ -228,7 +228,7 @@ def test_restore_preserves_a_typed_evidence_rejection(tmp_path, monkeypatch):
 
 
 def test_restore_preserves_exact_post_cut_tail_and_replays_projection(tmp_path):
-    from stratbox.core.observability.projections.source_state import SourceStateIndex
+    from stratbox.core.storage.source_state.projection import SourceStateIndex
     from stratbox.shared.data.processing import SourceStateKey
     package, limits = tmp_path / 'backup', PersistentLimits()
     with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files', limits=limits) as profile:
@@ -261,7 +261,7 @@ def test_restore_preserves_exact_post_cut_tail_and_replays_projection(tmp_path):
 
 @pytest.mark.parametrize('damage', ('expired', 'diverged', 'missing'))
 def test_restore_rejects_unrecoverable_original_suffix_before_writer_transfer(tmp_path, damage):
-    from stratbox.core.observability.projections.source_state import SourceStateIndex
+    from stratbox.core.storage.source_state.projection import SourceStateIndex
     package = tmp_path / 'backup'
     with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files') as profile:
         for number in range(2):

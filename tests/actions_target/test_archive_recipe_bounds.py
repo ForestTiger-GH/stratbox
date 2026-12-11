@@ -52,5 +52,5 @@ def test_generic_archive_members_do_not_inherit_the_container_format():
     assert 'xlsx' in dispatch.alternatives and 'csv' in dispatch.alternatives
     assert not {'zip', 'rar'} & dispatch.alternatives.keys()
     from stratbox.actions.catalog import catalog_snapshot
-    from stratbox.actions.plan.binding import validate_catalog_binding
+    from stratbox.actions.preparation.verification import validate_catalog_binding
     validate_catalog_binding(plan, catalog_snapshot(domains=domains))

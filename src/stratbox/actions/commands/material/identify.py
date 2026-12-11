@@ -1,5 +1,5 @@
 """command.material.identify: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.materials.attribution import SourceClaim
@@ -28,6 +28,11 @@ DEFINITION = C(
         'asset': P('asset', PublicationAsset, required=False),
     },
     {'material': READABLE, 'assessment': ASSESSMENT},
+    evidence_requirements=(
+        EvidenceRequirement('inspection', ('inspection',)),
+        EvidenceRequirement('acquisition', ('retained', 'evidence')),
+        EvidenceRequirement('source_use', ('material',)),
+    ),
     handler='stratbox.core.commands.materials:material_identify',
     summary='Qualify source attribution against material, acquisition and inspection evidence.',
     description='Qualify source attribution against material, acquisition and inspection evidence.',

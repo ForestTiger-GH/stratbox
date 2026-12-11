@@ -6,6 +6,7 @@ from dataclasses import dataclass, field, fields
 import json
 from stratbox.shared.errors import Diagnostic, DiagnosticLocation, standard_error_catalog
 from stratbox.shared.errors.context import safe_reference, reference_context
+from stratbox.core.runtime.capabilities import missing_operation_code
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,7 +129,7 @@ def assess_plan(box, plan, *, resolve_methods=True, max_checks=2000,
     from stratbox.core.observability.diagnostics import normalize_exception
     snapshot = box._plan_snapshot(plan)
     verify_plan(plan, expected_build=box.build_identity, expected_catalog=snapshot.identity)
-    from stratbox.actions.plan.binding import validate_catalog_binding
+    from stratbox.actions.preparation.verification import validate_catalog_binding
     validate_catalog_binding(plan, snapshot)
     budget = _ReadinessBudget(max_bytes, max_text)
     checks, diagnostics = _LimitedList(max_checks, 'checks', budget), _LimitedList(max_diagnostics, 'diagnostics', budget)
@@ -181,17 +182,20 @@ def assess_plan(box, plan, *, resolve_methods=True, max_checks=2000,
                 role = requirement.role
                 subject = role + '.' + requirement.operation
                 deferred_role = conditional or role in command.optional_providers
-                operation_conditional = deferred_role or not requirement.required
+                selected_operation = requirement.selected(command.settings, command.parameters)
+                operation_conditional = deferred_role or selected_operation is not True
                 if not deferred_role and role not in provider_offers:
                     provider_offers[role] = box._provider_read_operations(role)
                 offer = None if deferred_role else provider_offers[role]
                 if offer is not None and requirement.operation not in offer and not operation_conditional:
-                    occurrence = failure(StratboxValueError('provider.capability_missing',
-                        context=reference_context(subject=subject, phase='selection')), task, 'preflight')
+                    code = missing_operation_code(requirement)
+                    context = reference_context(subject=subject, phase='selection') if code == 'provider.capability_missing' else None
+                    occurrence = failure(StratboxValueError(code, context=context), task, 'preflight')
                     checks.append(ReadinessCheck(occurrence.code, 'provider_operation', 'blocked',
                                                  path, subject, diagnostic_id=occurrence.diagnostic_id))
                 else:
-                    status = 'ready' if offer is not None and requirement.operation in offer else 'deferred'
+                    status = ('ready' if offer is not None and requirement.operation in offer
+                        and selected_operation is not None else 'deferred')
                     checks.append(ReadinessCheck('readiness.provider_operation', 'provider_operation', status,
                                                  path, subject, operation_conditional))
             if command.source_requirements:

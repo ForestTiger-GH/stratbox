@@ -187,6 +187,8 @@ def system_error_codes(definition, *, inputs=None, outputs=None,
                           'material.wrapper_depth_limit', 'source.context_conflict',
                           'source.claim_required', 'source.typed_uses_required'))
     acceptance = definition.acceptance
+    if getattr(definition, 'fulfillment', ()):
+        codes.add('acceptance.fulfillment_blocked')
     if acceptance.coherent_outputs:
         codes.add('acceptance.coherent_outputs_missing')
     if obligations or acceptance.required_checks or acceptance.required_effects:

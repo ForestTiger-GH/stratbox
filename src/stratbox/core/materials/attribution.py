@@ -26,6 +26,17 @@ def buffered_material(value):
     return replace(carrier, source_id=semantics.source_id,
                    metadata=semantics.metadata, source_uses=semantics.source_uses)
 
+def evidence_original(value):
+    """Retain the original carrier and its logical attribution in physical evidence."""
+    semantics = resolve_material_semantics(value)
+    if not isinstance(semantics.carrier, Material):
+        return value
+    material = buffered_material(value)
+    if semantics.attribution is not None:
+        return IdentifiedMaterial(material, semantics.attribution,
+            getattr(value, 'assessment', Assessment()), semantics.source_uses)
+    return material
+
 def _request_identity(request):
     return request_identity(request)
 

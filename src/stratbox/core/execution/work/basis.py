@@ -62,6 +62,7 @@ def invocation_shape(command, values):
         'required_providers': command.required_providers,
         'optional_providers': command.optional_providers,
         'access_requirements': command.access_requirements,
+        'evidence_requirements': command.evidence_requirements,
         'logical_output': command.logical_output,
         'qualified_method': command.qualified_method,
         'settlement_only': command.settlement_only,
@@ -129,8 +130,8 @@ def physical_input_basis(values, item):
     return descriptor.physical_identity, getattr(material, 'charset', None), access
 
 
-def acquisition_basis(values, run_id, command, inputs, parameters, http_provider):
-    from stratbox.core.materials.acquisition import acquisition_placement, transport_contract
+def acquisition_basis(values, run_id, command, inputs, parameters, http_protocol):
+    from stratbox.core.materials.acquisition import acquisition_placement
     from stratbox.shared.data.materials.acquisition import RequestSpec
 
     name = command.logical_output.input_name
@@ -142,7 +143,7 @@ def acquisition_basis(values, run_id, command, inputs, parameters, http_provider
     if command.effects or 'http' in command.required_providers or 'http' in command.optional_providers:
         if placement != 'buffered' or 'retained' in inputs:
             return None
-        transport = transport_contract(http_provider)
+        transport = http_protocol
         if transport is None:
             return None
     descriptor = values.descriptor(request)
@@ -156,10 +157,10 @@ def acquisition_basis(values, run_id, command, inputs, parameters, http_provider
         {port: values.work_identity(value) for port, value in inputs.items() if port != name})
 
 
-def input_basis(values, run_id, command, inputs, parameters, http_provider):
+def input_basis(values, run_id, command, inputs, parameters, http_protocol):
     policy = command.logical_output
     if policy.kind == 'acquisition':
-        return acquisition_basis(values, run_id, command, inputs, parameters, http_provider)
+        return acquisition_basis(values, run_id, command, inputs, parameters, http_protocol)
     if policy.kind == 'material_binding':
         from stratbox.core.materials.access import stable_material_charset
 
@@ -172,11 +173,11 @@ def input_basis(values, run_id, command, inputs, parameters, http_provider):
 
 
 def build_key(values, runtime, python, run, command, inputs, accepted_snapshot, *,
-              parameters, method_basis: tuple[str, str], http_provider):
+              parameters, method_basis: tuple[str, str], http_protocol):
     """Project sealed, invocation-specific inputs onto the physical basis."""
     policy = command.logical_output
     try:
-        basis = input_basis(values, run.run_id, command, inputs, parameters, http_provider)
+        basis = input_basis(values, run.run_id, command, inputs, parameters, http_protocol)
         dependencies = dependency_basis(command.method.work_dependencies, values,
             inputs=inputs, settings=command.settings, parameters=parameters)
         if basis is None or dependencies is None:

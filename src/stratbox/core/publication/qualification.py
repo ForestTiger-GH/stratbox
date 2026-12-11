@@ -93,8 +93,9 @@ def _member(candidate, member, rule, budget, cut, *, policy, assumptions, contex
         budget.charge(size=current.bytes_used, scanned=current.scanned)
         if not current.complete or current.status not in ({'current'} if policy == 'latest' else {'current', 'historical'}):
             raise StratboxValueError('product.member_unqualified')
-    needs_dimensions = bool(rule.required_metrics or rule.required_perimeter
-        or manifest.scope.measurement_window or manifest.requirements.cross_member_rules)
+    needs_dimensions = bool(rule.required_metrics or rule.required_perimeter or manifest.scope.measurement_window
+        or any(relation.kind not in {'same_content', 'distinct_content'}
+               for relation in manifest.requirements.cross_member_rules))
     coordinates = dimensions(value, budget) if needs_dimensions else {}
     if rule.required_metrics and not {fingerprint(metric) for metric in rule.required_metrics} <= coordinates['metric']:
         raise StratboxValueError('product.member_unqualified')
@@ -208,9 +209,9 @@ def evaluate_candidate(provider, candidate, candidate_ref, *, cut=None, policy=N
             if any(value is None for value in selected):
                 findings.append(QualificationFinding('relationship', 'unknown', 'product.member_unqualified'))
                 continue
-            if rule.kind == 'distinct_content':
+            if rule.kind in {'same_content', 'distinct_content'}:
                 refs = [member.content for member in manifest.members if rules[member.key].role in rule.roles]
-                valid = len(refs) == len(set(refs))
+                valid = len(set(refs)) == (1 if rule.kind == 'same_content' else len(refs))
             else:
                 dimension = rule.kind.removeprefix('same_')
                 values = [value.get(dimension) for value in selected]

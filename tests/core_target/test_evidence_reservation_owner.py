@@ -8,7 +8,7 @@ import pytest
 
 from stratbox.core.runtime.source_projection import bind_source_state
 from stratbox.core.storage.evidence.store import StateEvidenceStore
-from stratbox.core.observability.projections.source_state import SourceStateIndex
+from stratbox.core.storage.source_state.projection import SourceStateIndex
 from stratbox.core.storage.source_state import MemorySourceState, SQLiteSourceState
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
 

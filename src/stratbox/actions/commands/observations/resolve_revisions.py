@@ -1,5 +1,5 @@
 """command.observations.resolve_revisions: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.history import RevisionDecisions
@@ -17,6 +17,7 @@ DEFINITION = C(
         'decisions': P('revision_decisions', RevisionDecisions),
         'assessment': ASSESSMENT,
     },
+    evidence_requirements=(EvidenceRequirement('validation_certificate', ('datasets',)),),
     handler='stratbox.core.commands.observations:observations_resolve_revisions',
     summary='Resolve publication revisions under an explicit revision policy.',
     description='Resolve publication revisions under an explicit revision policy.',

@@ -219,6 +219,12 @@ class Compiler:
                         from stratbox.actions.catalog.product_contracts import resolve_product_requirements
                         resolve_product_requirements(self.snapshot, value)
 
+    @staticmethod
+    def fulfillment(definition, values):
+        return tuple(PreparedFulfillmentRule(rule, _unwrap(values.get(rule.expectation))
+            if isinstance(rule.expectation, str) else rule.expectation)
+            for rule in definition.fulfillment)
+
     def compile(self, identifier, values, parameters, target, selected, prefix, parent=None, required=True, *, condition=()):
         definition=self.catalog.get(identifier)
         ancestry = (*self.expansion_ancestry, *self.stack)
@@ -243,6 +249,8 @@ class Compiler:
         if not set(selected)<=definition.outputs.keys(): raise StratboxValueError('invocation.unknown_output')
         requested=tuple(selected)
         acceptance_outputs=set(definition.acceptance.coherent_outputs)
+        for rule in definition.fulfillment:
+            acceptance_outputs.update((rule.witness_port, *rule.controlled_ports))
         for predicate in definition.acceptance.predicates:
             first=predicate.path.split('.',1)[0]
             acceptance_outputs.update((first,) if first in definition.outputs else definition.outputs)
@@ -262,7 +270,11 @@ class Compiler:
             outputs={name:ValueRef(prefix,name) for name in selected}
             self.scopes.append(PreparedScope(prefix,identifier,'command',parent,outputs,{name:bound.outputs[name] for name in selected},bound.acceptance,(prefix,),required=required, condition=condition,
                 diagnostic_contract=bound.diagnostic_contract, action_stage=bound.action_stage,
-                data_stages={name: stage for name, stage in bound.data_stages.items() if name in selected}, target=target))
+                data_stages={name: stage for name, stage in bound.data_stages.items() if name in selected}, target=target,
+                fulfillment=self.fulfillment(definition, values)))
+            if definition.fulfillment:
+                return {name: GuardedValue(outputs[name], (OutputGuard(prefix, name),),
+                                           OutputGuard(prefix, name)) for name in requested}
             return {name:outputs[name] for name in requested}
         unknown=set(values)-set(definition.inputs)-set(definition.entrances)
         if unknown: raise StratboxValueError('invocation.unknown_input', context={"subject": sorted(unknown)[0]})
@@ -466,7 +478,8 @@ class Compiler:
             # Optionality belongs to this member's relationship with its
             # parent. Its own completion obligations survive that relationship.
             if step.required or name in obligations:
-                if isinstance(step, Call) and self.catalog.get(step.action_id).kind != 'command':
+                if isinstance(step, Call) and (self.catalog.get(step.action_id).kind != 'command'
+                        or self.catalog.get(step.action_id).fulfillment):
                     local_scopes.append(path)
                 else:
                     local_tasks.append(path)
@@ -479,11 +492,19 @@ class Compiler:
         output_contracts = {name:definition.outputs[name] for name in selected}
         diagnostic = scope_contract(definition, prefix, self.tasks[initial_tasks:],
             self.scopes[initial_scopes:], output_contracts, self.snapshot.errors, condition=inherited_condition)
+        strict_scopes = {scope.scope_id: scope for scope in self.scopes[initial_scopes:]
+                         if any(item.rule.policy != 'report' for item in scope.fulfillment)}
+        guarded_outputs = {name: tuple(sorted((guard for guard in _guards(output)
+            if guard.scope_id in strict_scopes and any(guard.port in strict_scopes[guard.scope_id].fulfillment_ports(item.rule)
+                for item in strict_scopes[guard.scope_id].fulfillment)), key=lambda guard: (guard.scope_id, guard.port)))
+            for name, output in outputs.items()} if strict_scopes else {}
         self.scopes.append(PreparedScope(prefix,definition.id,definition.kind,parent,_unwrap(outputs),
             output_contracts,definition.acceptance,tasks,children,required,
             roots_tasks(checks),roots_tasks(effects), condition=inherited_condition, diagnostic_contract=diagnostic,
             action_stage=definition.action_stage,
-            data_stages={name: stage for name, stage in definition.data_stages.items() if name in selected}, target=target))
+            data_stages={name: stage for name, stage in definition.data_stages.items() if name in selected}, target=target,
+            fulfillment=self.fulfillment(definition, values),
+            fulfillment_guards={name: guards for name, guards in guarded_outputs.items() if guards}))
         return outputs
 
     def finish(self, identifier, outputs, target):

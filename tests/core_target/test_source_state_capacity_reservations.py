@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from stratbox.core.storage.evidence.store import StateEvidenceStore
-from stratbox.core.observability.projections.source_state import SourceStateIndex
+from stratbox.core.storage.source_state.projection import SourceStateIndex
 from stratbox.core.runtime.source_projection import bind_source_state
 from stratbox.core.storage.source_state import MemorySourceState, SQLiteSourceState
 from stratbox.core.storage.source_state.errors import SourceStateCapacityExceeded
@@ -103,7 +103,7 @@ def test_session_only_reported_member_keeps_canonical_sibling_and_capacity_cut_e
 
 @pytest.mark.parametrize('change', ('accepted_record', 'partial_identity', 'retained_payload', 'missing_kind'))
 def test_missing_canonical_identity_never_becomes_a_session_only_projection_escape(state, change):
-    from stratbox.core.observability.projections.source_state import project_page
+    from stratbox.core.storage.source_state.projection import project_page
     with StateEvidenceStore.memory() as owner:
         journal = owner.journal
         fact = commit(owner.acceptance, 'canonical')

@@ -6,7 +6,7 @@ import pytest
 from stratbox.actions.catalog import ActionCatalog, DomainCatalog, standard_action_catalog
 from stratbox.actions.model import Call, GraphBody, InputRef, MethodRef, OperationDefinition, OutputRef
 from stratbox.core.storage.evidence.store import StateEvidenceStore
-from stratbox.core.observability.projections.source_state import SourceStateIndex
+from stratbox.core.storage.source_state.projection import SourceStateIndex
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import MemorySourceState, SQLiteSourceState
 from stratbox.sdk import StrategyBox
@@ -133,7 +133,7 @@ def test_explicit_none_never_inherits_legacy_action_name_authority(action, outpu
 
 def test_loose_legacy_accepted_event_is_refused_before_projection(monkeypatch):
     from datetime import datetime, timezone
-    from stratbox.core.observability.projections.source_state import project_page
+    from stratbox.core.storage.source_state.projection import project_page
     from stratbox.shared.data.journal import JournalFact, JournalPage
     monkeypatch.setattr('stratbox.actions.catalog.standard_action_catalog', unavailable_catalog)
     journal, state = StateEvidenceStore.memory(), MemorySourceState()

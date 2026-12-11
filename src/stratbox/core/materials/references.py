@@ -1,4 +1,5 @@
 """Exact immutable references, provider scope and confirmed retention checks."""
+from collections.abc import Mapping
 from dataclasses import replace
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 from stratbox.shared.data.materials.effects import NamedEffectIntent
@@ -7,6 +8,12 @@ from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.storage.filestore.ports import QualifiedFileScope, implemented_file_method
 from stratbox.core.storage.streams import open_provider, scan_identity
+
+
+def material_location(value):
+    if isinstance(value, Mapping):
+        return value.get('location', value.get('path', value.get('locator')))
+    return getattr(value, 'location', getattr(value, 'locator', getattr(value, 'path', value)))
 
 
 def require_file_read(store, operation):

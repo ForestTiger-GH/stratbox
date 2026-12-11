@@ -12,7 +12,7 @@ from stratbox.actions.model import (
 )
 from stratbox.actions.model.domains import CommandSpec, DomainSpec, PublicationSpec, SeriesSpec, ObservationSemantics
 from stratbox.actions.plan import CommandTask
-from stratbox.actions.plan.binding import validate_catalog_binding
+from stratbox.actions.preparation.verification import validate_catalog_binding
 from stratbox.actions.plan.seal import seal_plan, verify_plan
 from stratbox.actions.preparation import prepare
 from stratbox.shared.errors import ErrorCategory, ErrorDefinition, ErrorRef, standard_error_catalog

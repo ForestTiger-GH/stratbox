@@ -25,7 +25,7 @@ def _tightened_policy(authored, requested):
 def _verify_adhoc(snapshot, contract):
     if not isinstance(contract, ProductContract) or not contract.product_id.startswith('adhoc:'):
         raise StratboxValueError('product.definition_mismatch')
-    targets, methods, renderers, originals = set(), set(), set(), set()
+    targets, methods, renderers, originals = set(snapshot.domains.neutral_products), set(), set(), set()
     for action in snapshot.actions.list():
         method = getattr(action, 'method', None)
         if method is not None:

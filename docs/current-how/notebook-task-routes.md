@@ -142,7 +142,11 @@ both installed distribution routes, verifies module origins and keeps a separate
 outcome per task profile. Controlled data establish the stated mechanics and
 artifact semantics; they do not establish every publisher's historical layout
 or a complete production workload. The standalone 20-example runner preserves
-its earlier limited profile evidence. Its SORS CLI check is distinct from the
+its earlier limited profile evidence. The SORS CLI uses `--as-of` to select
+the native corporate observations required from each eligible workbook before
+building the model. `corporate_period` retains the available-period inventory,
+the selected period and the original source coordinates and formula evidence.
+The standalone 01_05_A interpreter owns its independent legacy grid. The SORS CLI check is distinct from the
 successful strict numerical and crosswalk/product checks in the installed gate.
 
 `sources.describe()` reports the authored calendar, revision competence,

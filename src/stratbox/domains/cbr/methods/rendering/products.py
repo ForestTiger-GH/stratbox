@@ -6,6 +6,7 @@ from io import StringIO
 import csv
 import json
 from decimal import Decimal
+from stratbox.core.execution.context import command_progress
 from stratbox.shared.data.products import EncodedProduct, View
 
 
@@ -38,7 +39,7 @@ def _display_value(row, missing_display):
     return value
 
 
-def _escrow_workbook(view, checkpoint):
+def _escrow_workbook(view, checkpoint, progress):
     import pandas as pd
     from stratbox.core.formats.spreadsheets.workbook_bytes import openpyxl_bytes
     from stratbox.domains.cbr.common.escrow import REVEALED_INDICATORS
@@ -52,9 +53,11 @@ def _escrow_workbook(view, checkpoint):
     missing_display = view.settings.get("missing_display", "source_token")
     cells_by_metric = {sheet.metric: {} for sheet in sheets}
     geography, period_bases = {}, defaultdict(dict)
+    progress.report(phase='render_rows', unit='rows', completed=0, total=len(view.value))
     for ordinal, row in enumerate(view.value):
         if ordinal % 1024 == 0:
             checkpoint()
+            progress.report(phase='render_rows', unit='rows', completed=ordinal, total=len(view.value))
         subject, period = str(row["subject"]), str(row.get("reporting_date", row["period"]))
         metric = row["metric"]
         cells = cells_by_metric.get(metric)
@@ -72,6 +75,7 @@ def _escrow_workbook(view, checkpoint):
                 and (previous is None or period > previous[0])):
             dimensions = dict(row.get("dimensions", ()))
             geography[subject] = period, dimensions.get("row_kind", ""), dimensions.get("federal_district")
+    progress.report(phase='render_rows', unit='rows', completed=len(view.value), total=len(view.value))
     pivots = {}
     for sheet in sheets:
         checkpoint()
@@ -80,9 +84,14 @@ def _escrow_workbook(view, checkpoint):
             (tuple(cells.get((subject, period)) for period in periods) for subject in regions),
             index=pd.Index(regions, name="Регион"), columns=periods, dtype=object)
     metadata = tuple((subject, kind, district) for subject, (_, kind, district) in geography.items())
+    def report_sheets(completed):
+        progress.report(phase='render_sheets', unit='sheets', completed=completed, total=len(sheets))
+
+    report_sheets(0)
     workbook = build_escrow_workbook(pivots, sheets, checkpoint=checkpoint, row_metadata=metadata,
-        period_bases=period_bases)
+        period_bases=period_bases, progress=report_sheets)
     try:
+        progress.report(phase='render_finalize', unit='files', completed=0, total=1)
         return openpyxl_bytes(workbook, literal_text=True)
     finally:
         workbook.close()
@@ -93,6 +102,7 @@ def render(inputs, settings, context):
     if not isinstance(view, View):
         raise StratboxValueError("cbr.prepared_view_required")
     fmt = context.parameters.get("format", "xlsx")
+    progress = command_progress(context)
     if isinstance(view.value, Mapping) and view.value.get("kind") == "prepared_industry":
         if fmt != "xlsx":
             raise StratboxValueError("cbr.product_industry_format_unsupported")
@@ -110,7 +120,7 @@ def render(inputs, settings, context):
         data = render_form_workbook(sheets, profile=view.value["layout"], style_registry=styles)
         return {"product": EncodedProduct(data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", view.lineage, source_uses=view.source_uses, assessment=view.assessment)}
     if fmt == "xlsx" and view.settings.get("kind") == "escrow":
-        data = _escrow_workbook(view, context.checkpoint)
+        data = _escrow_workbook(view, context.checkpoint, progress)
         return {"product": EncodedProduct(data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             view.lineage, source_uses=view.source_uses, assessment=view.assessment)}
     rows = tuple(dict(row) for row in view.value)
@@ -148,7 +158,8 @@ def render(inputs, settings, context):
             name = "Office counts" if view.settings.get("kind") == "offices" else str(row.get("form") or "Statistics")
             groups[(name, name, "#,##0.##########")].append(row)
     used = set()
-    for (name, title, number_format), selected in groups.items():
+    progress.report(phase='render_sheets', unit='sheets', completed=0, total=len(groups))
+    for completed, ((name, title, number_format), selected) in enumerate(groups.items(), 1):
         context.checkpoint()
         name = "".join(c for c in name if c not in "[]:*?/\\")[:31] or "Table"
         if name.casefold() in used:
@@ -174,10 +185,12 @@ def render(inputs, settings, context):
                     cell.number_format = number_format
         sheet.freeze_panes = "B5"
         sheet.sheet_view.showGridLines = False
+        progress.report(phase='render_sheets', unit='sheets', completed=completed, total=len(groups))
     if not workbook.worksheets:
         raise StratboxValueError("cbr.product_no_sheets")
     from stratbox.core.formats.spreadsheets.workbook_bytes import openpyxl_bytes
     try:
+        progress.report(phase='render_finalize', unit='files', completed=0, total=1)
         data = openpyxl_bytes(workbook, literal_text=True)
     finally:
         workbook.close()

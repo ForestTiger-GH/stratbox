@@ -55,10 +55,12 @@ def interpret(inputs, settings, context):
     model_input = None
     if settings.corporate is not None:
         from stratbox.domains.cbr.methods.tables.corporate_lending.observations import extract_observations
+        period = context.parameters.get('corporate_period')
         try:
-            model_input = extract_observations(native, settings.corporate, checkpoint=context.checkpoint)
+            model_input = extract_observations(native, settings.corporate,
+                periods=(period,) if period is not None else None, checkpoint=context.checkpoint)
         except StratboxValueError as error:
-            if not error.code.startswith("cbr.corporate."):
+            if period is not None or not error.code.startswith("cbr.corporate."):
                 raise
             context.diagnostic(error, stage="interpretation")
             findings.add(error.code)

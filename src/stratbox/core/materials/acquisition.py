@@ -4,15 +4,15 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime, timezone
 from hashlib import sha256
-from inspect import getattr_static
+from itertools import count
 from pathlib import PurePosixPath
-from types import BuiltinFunctionType, FunctionType, MethodType
-from urllib.parse import unquote, urlsplit
+from urllib.parse import urlsplit
 
 from stratbox.shared.errors import StratboxError
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.errors.context import reference_context
 from stratbox.core.network.contracts import HttpFailure, HttpResponse, HttpStreamResponse
+from stratbox.core.runtime.http_access import conditional_request
 from stratbox.shared.data.materials.acquisition import RetainedRepresentation, representation_identity
 from stratbox.shared.data.materials.acquisition import FetchEvidence, RequestSpec, request_identity
 from stratbox.shared.data.materials.carriers import Material
@@ -28,20 +28,6 @@ def _headers(values):
 
 def _vary(headers):
     return tuple(sorted({name.strip().lower() for name in headers.get('vary','').split(',') if name.strip()}))
-
-
-def _exchange(request, context):
-    from stratbox.core.network.contracts import HttpRequest, HttpsEndpoint, public_https_parts
-    try:
-        parts = public_https_parts(request.url)
-        endpoint = HttpsEndpoint(parts.hostname, unquote(parts.path, errors='strict') or '/', allow_query=True)
-    except ValueError as error:
-        raise ExecutionFailure('http.destination_forbidden') from error
-    remaining = context.remaining_seconds() if hasattr(context,'remaining_seconds') else request.timeout
-    return HttpRequest(request.method, request.url, (endpoint,),
-        headers=request.headers, body=request.body, form_fields=request.form,
-        deadline_seconds=min(request.timeout, remaining), max_response_bytes=request.max_bytes,
-        read_only_post=request.method == 'POST' and request.read_only, budget=getattr(context,'budget',None))
 
 
 def _evidence(request, response, identity, *, retained=None):
@@ -117,17 +103,6 @@ def _retained_basis(request, retained, context):
     except (OSError, ValueError, TypeError):
         return None
     return retained if _retained_material_available(retained, context) else None
-
-
-def _conditional(request, retained):
-    headers = {key:value for key,value in request.headers.items()
-               if key.lower() not in {'if-none-match','if-modified-since'}}
-    if retained:
-        if 'etag' in retained.validators:
-            headers['If-None-Match'] = retained.validators['etag']
-        elif 'last-modified' in retained.validators:
-            headers['If-Modified-Since'] = retained.validators['last-modified']
-    return replace(request,headers=headers)
 
 
 def _account(context, response, size, before):
@@ -207,44 +182,13 @@ def _request_metadata(request):
     return {**request_material_defaults(request), **request.metadata}
 
 
-def _buffered_transport(provider, lookup):
-    fetch = lookup(provider, 'fetch', None)
-    if fetch is not None:
-        return 'legacy', fetch
-    if callable(provider):
-        return 'legacy', provider
-    for name in ('exchange', 'request', 'send'):
-        send = lookup(provider, name, None)
-        if send is not None:
-            return 'projected', send
-    return None, None
-
-
-def transport_contract(provider):
-    """Classify an activated adapter without evaluating provider descriptors."""
-    # Dynamic method lookup can expose a different contract on the worker.
-    provider_type = type(provider)
-    if (getattr_static(provider_type, '__getattribute__') is not object.__getattribute__
-            or getattr_static(provider_type, '__getattr__', None) is not None):
-        return None
-
-    def static_method(value, name, default):
-        member = getattr_static(value, name, default)
-        if member is not default and type(member) not in (FunctionType, MethodType, BuiltinFunctionType):
-            raise TypeError
-        return member
-
-    try:
-        return _buffered_transport(provider, static_method)[0]
-    except TypeError:
-        return None
-
-
 def acquisition_placement(settings, parameters):
     return parameter(parameters, settings, 'placement', 'buffered')
 
 
-def _attempt(request, placement, context):
+def _attempt(request, placement, context, *, attempts):
+    from stratbox.core.execution.context import command_progress
+    progress = command_progress(context)
     provider = context.provider('http')
     context.checkpoint()
     budget = getattr(context,'budget',None)
@@ -253,24 +197,36 @@ def _attempt(request, placement, context):
         budget.charge('requests',1)
     metadata = _request_metadata(request)
     if placement == 'staged':
-        send = getattr(provider,'exchange_into',None)
-        if not callable(send):
-            raise ExecutionFailure('http.streaming_provider_required')
         with context.stage(source_id=request.source_id,metadata=metadata) as stage:
             class Sink:
+                received = 0
+                attempt = None
+
                 def write(self,data):
                     if stage.tell() + len(data) > request.max_bytes:
                         raise ExecutionFailure('http.response_limit', context={**_request_context(request),
                             'received_bytes':stage.tell() + len(data), 'limit_bytes':request.max_bytes})
-                    return stage.write(data)
+                    written = stage.write(data)
+                    if written:
+                        if self.attempt is None:
+                            self.attempt = next(attempts)
+                        self.received += written
+                        progress.report(phase='download', unit='decoded_bytes',
+                            completed=self.received, attempt=self.attempt)
+                    return written
                 def seek(self,*args): return stage.seek(*args)
                 def tell(self): return stage.tell()
-                def truncate(self,*args): return stage.truncate(*args)
+                def truncate(self,*args):
+                    size = stage.truncate(*args)
+                    if size == 0:
+                        self.received = 0
+                        self.attempt = None
+                    return size
                 def flush(self): return stage.flush()
             def cancelled():
                 context.checkpoint()
                 return False
-            response = send(_exchange(request,context),Sink(),cancelled=cancelled)
+            response = provider.fetch_streamed(request, Sink(), cancelled=cancelled)
             _transport_failure(response, request)
             if not isinstance(response,HttpStreamResponse):
                 raise ExecutionFailure('http.invalid_response',context={**_request_context(request), 'response_kind':type(response).__name__})
@@ -291,10 +247,7 @@ def _attempt(request, placement, context):
                 raise ExecutionFailure('http.stream_identity_mismatch', context=_request_context(request))
             _account(context,observed,identity.size,before)
             return material,observed
-    contract, send = _buffered_transport(provider, getattr)
-    if not callable(send):
-        raise ExecutionFailure('http.provider_protocol')
-    response = send(request if contract == 'legacy' else _exchange(request, context))
+    response = provider.fetch_buffered(request)
     response = _buffered_response(response,request)
     status,body = response.status_code,response.body
     if status == 304:
@@ -322,8 +275,9 @@ def material_fetch(inputs, settings, parameters, context, *, placement=None):
     if placement not in {'buffered','staged'}:
         raise ExecutionFailure('material.placement_invalid')
     retained = _retained_basis(request,inputs.get('retained'),context)
-    effective = _conditional(request,retained)
-    material,response = _attempt(effective,placement,context)
+    effective = conditional_request(request,retained)
+    attempts = count(1)
+    material,response = _attempt(effective,placement,context,attempts=attempts)
     if getattr(response,'status_code',200) == 304:
         headers = _headers(getattr(response,'headers',{}))
         valid = retained is not None and ('vary' not in headers or _vary(headers) == retained.vary)
@@ -344,8 +298,8 @@ def material_fetch(inputs, settings, parameters, context, *, placement=None):
                 'charset':reference.charset})
             return {'material':logical,'evidence':evidence,'request':effective}
         # At most one unconditional retry, including an unsolicited 304.
-        effective = _conditional(request,None)
-        material,response = _attempt(effective,placement,context)
+        effective = conditional_request(request,None)
+        material,response = _attempt(effective,placement,context,attempts=attempts)
         if getattr(response,'status_code',200) == 304:
             raise ExecutionFailure('http.retained_body_required', context=_request_context(effective))
     evidence = material.lineage[-1]

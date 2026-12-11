@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from stratbox.core.storage.evidence.store import StateEvidenceStore
-from stratbox.core.observability.projections.source_state import SourceStateIndex, project_page
+from stratbox.core.storage.source_state.projection import SourceStateIndex, project_page
 from stratbox.core.storage.source_state import MemorySourceState, SQLiteSourceState
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.identity import fingerprint

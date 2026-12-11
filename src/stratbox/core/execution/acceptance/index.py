@@ -319,6 +319,14 @@ class AcceptedSnapshot:
     def records(self):
         return _unique(record for records in self.inputs.values() for record in records)
 
+    def restrict_to(self, names):
+        return replace(self,
+            inputs=MappingProxyType({name: self.inputs[name] for name in names if name in self.inputs}),
+            value_ids=MappingProxyType({name: self.value_ids[name] for name in names if name in self.value_ids}),
+            explicit=self.explicit.intersection(names),
+            qualification_bindings=MappingProxyType({name: self.qualification_bindings[name]
+                for name in names if name in self.qualification_bindings}))
+
     @property
     def evidence(self):
         if self._evidence is None:
