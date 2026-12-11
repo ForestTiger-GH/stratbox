@@ -230,7 +230,10 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
         for name in (*scope.required_checks, *scope.required_effects,
                      *scope.acceptance.required_checks, *scope.acceptance.required_effects):
             obligation(scope, name)
-        scope_edges[scope.scope_id] = (set(scope.required_scopes) | {guard.scope_id for guard in scope_guards}) & scopes.keys()
+        fulfillment_dependencies = {guard.scope_id for guards in scope.fulfillment_guards.values()
+                                    for guard in guards}
+        scope_edges[scope.scope_id] = (set(scope.required_scopes) | fulfillment_dependencies
+            | {guard.scope_id for guard in scope_guards}) & scopes.keys()
     _acyclic(scope_edges, 'plan.scope_cycle')
     _acyclic({name: {scope.parent_id} & scopes.keys() for name, scope in scopes.items()}, 'plan.scope_parent_cycle')
     dependencies(plan.outputs)

@@ -208,6 +208,14 @@ def _access_requirement_view(requirement):
     return view
 
 
+def _fulfillment_rule_view(rule):
+    expectation = ({'input': rule.expectation} if isinstance(rule.expectation, str)
+                   else {'identity': rule.expectation.identity})
+    return {'id': rule.id, 'phase': rule.phase, 'expectation': expectation,
+        'witness_port': rule.witness_port, 'policy': rule.policy,
+        'controlled_ports': rule.controlled_ports, 'allow_empty': rule.allow_empty}
+
+
 def _evidence_requirement_view(requirement):
     return {'operation': requirement.operation, 'inputs': requirement.inputs}
 
@@ -231,6 +239,7 @@ def action_view(definition, *, snapshot, target=None, offset=0, limit=100, max_b
         'outputs': {name: _port_view(port) for name, port in members(definition.outputs)},
         'parameters': {name: _parameter_view(contract) for name, contract in members(parameters)},
         'acceptance': project(definition.acceptance, max_items=1000),
+        'fulfillment': _entries(definition.fulfillment, offset=offset, limit=limit, transform=_fulfillment_rule_view),
         'entrances': project(definition.entrances, max_items=1000),
         'action_stage': definition.action_stage, 'data_stages': dict(members(definition.data_stages)),
         'source_binding': project(definition.source_binding, max_items=1000),
@@ -415,6 +424,7 @@ def plan_view(plan, *, offset=0, limit=100, detail_offset=0, detail_limit=25,
         'checks': detail(scope.required_checks), 'effects': detail(scope.required_effects),
         'required_tasks': detail(scope.required_tasks), 'required_scopes': detail(scope.required_scopes),
         'acceptance': project(scope.acceptance, max_items=1000),
+        'fulfillment': detail(scope.fulfillment, lambda item: _fulfillment_rule_view(item.rule)),
         'diagnostic_contract': _contract_view(scope.diagnostic_contract,
             offset=detail_offset, limit=detail_limit)}
         for scope in plan.scopes[offset:offset + limit]]
