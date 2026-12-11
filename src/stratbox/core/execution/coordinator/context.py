@@ -328,7 +328,8 @@ def make_context(coordinator, run, task, inputs):
             kind, resource, intent = request
             if (receipt.kind == kind and receipt.resource == resource and same_effect_intent(receipt.intent, intent)):
                 return receipt
-            raise ExecutionFailure('effect.identity_conflict')
+            subject = 'resource' if receipt.resource != resource else 'intent'
+            raise ExecutionFailure('effect.identity_conflict', context={'subject': subject})
         if receipt.kind != declared_kind or not subjects.matches_receipt(receipt):
             return None
         subjects.admit_receipt(receipt)

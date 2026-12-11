@@ -56,12 +56,14 @@ def deliver_notification(intent, *, provider, binding, state, effect, lookup):
         raise ExecutionFailure('notification.intent_identity_required')
     sealed=immutable(dict(intent))
     channel_scope=_channel_scope(provider, binding, intent.get('route'))
-    previous=lookup(intent['id'])
-    if previous is not None and previous.resource!=channel_scope:
-        raise ExecutionFailure('notification.channel_scope_conflict')
-    if previous is not None and (previous.kind!='notification.deliver'
-            or previous.intent is None or fingerprint(previous.intent)!=fingerprint(sealed)):
-        raise ExecutionFailure('notification.intent_content_conflict')
+    try:
+        previous = lookup(intent['id'], expected=('notification.deliver', channel_scope, sealed))
+    except ExecutionFailure as error:
+        if error.code != 'effect.identity_conflict':
+            raise
+        code = ('notification.channel_scope_conflict' if error.context.get('subject') == 'resource'
+                else 'notification.intent_content_conflict')
+        raise ExecutionFailure(code) from None
     subscription = intent.get("subscription_id")
     if subscription is not None and (not callable(getattr(state, "acknowledge", None))
             or not callable(getattr(state,'intent',None))):

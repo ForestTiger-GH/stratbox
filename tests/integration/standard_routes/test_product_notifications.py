@@ -64,6 +64,12 @@ def test_product_notifications_select_exact_committed_facts_and_do_not_republish
             assert failed.outcome == 'unknown'
         with box.invoke('command.notification.deliver', inputs={'intent': intents[0]}) as retry:
             assert retry.outcome == 'unknown'
+        for change, expected_code in (
+                ({'route': 'other-channel'}, 'notification.channel_scope_conflict'),
+                ({'payload': {'kind': 'different'}}, 'notification.intent_content_conflict')):
+            with box.invoke('command.notification.deliver', inputs={'intent': {**intents[0], **change}}) as refused:
+                assert refused.outcome == 'failed'
+                assert expected_code in refused.diagnostic_codes
         assert channel.calls == 1 and len(state.pending('product-facts')) == 3
         assert box.products.current(first.scope.slot) == withdrawal.current
         assert len(box.products.history(slot=first.scope.slot).records) == 3
