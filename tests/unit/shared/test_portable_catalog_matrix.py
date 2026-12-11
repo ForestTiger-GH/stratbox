@@ -238,7 +238,7 @@ def lifecycle_fixtures(samples):
     authority to the fixture's candidate claims or manually authored reports.
     """
     from stratbox.shared.data.expectations import (
-        MemberKey, AlternativeGroup, ExpectationSet, evaluate_coverage,
+        MemberKey, AlternativeGroup, CoverageObservation, ExpectationSet, FulfillmentRecord, evaluate_coverage,
     )
     from stratbox.shared.time.calendars import (
         CalendarSegment, CalendarException, CalendarRule, enumerate_expectations,
@@ -293,6 +293,10 @@ def lifecycle_fixtures(samples):
         required=(first,), alternatives=(alternative,), closed=True)
     coverage = evaluate_coverage(expectation, (first, second), phase='accepted',
         observation_closed=True)
+    witnessed = CoverageObservation((first, second), closed=True)
+    fulfilled = FulfillmentRecord('run-1', 'root', 'command.fixture.interpret', 'balance',
+        'accepted', expectation.basis_identity, expectation.identity, 'report',
+        'assessed', 'complete', 'allowed', coverage, (accepted,), 'succeeded')
     segment = CalendarSegment(DAY, DAY + timedelta(days=1), 'day',
         due_after_days=0, evidence_ref='controlled-calendar-fixture')
     exception = CalendarException(DAY, 'include', 'controlled-calendar-fixture')
@@ -323,7 +327,7 @@ def lifecycle_fixtures(samples):
         OperandRole('balance', 'stock', 'RUB'),
         RatioSignature('fixture.balance_per_subject', OperandRole('balance', 'stock', 'RUB'),
             OperandRole('subjects', 'count', 'person'), 'RUB/person'),
-        coverage.counts, coverage, segment, exception, calendar,
+        coverage.counts, coverage, witnessed, fulfilled, segment, exception, calendar,
         calendar_expectation.issues[0], calendar_expectation, cut,
         BasisQuery(subject_key=basis_key, scope=scope, cut=cut), basis_record, basis_page,
         change, ChangeQuery(basis_key, cut=cut), change_record, change_page,
