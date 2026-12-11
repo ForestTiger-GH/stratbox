@@ -10,7 +10,9 @@ from openpyxl import load_workbook
 from stratbox.domains.cbr.common.contracts import FamilySettings, SourceRequirement
 from stratbox.domains.cbr.common.provenance import source_use
 from stratbox.domains.cbr.methods.validation.industries import validate
-from stratbox.domains.cbr.calculations.industry.actions import calculate, REQUIRED
+from stratbox.domains.cbr.calculations.industry.actions import (
+    AGRICULTURE, FOOD, FORESTRY_AGRICULTURE, MACHINERY, REQUIRED, WOOD, calculate,
+)
 from stratbox.domains.cbr.methods.views.industries import prepare as industry_prepare
 from stratbox.domains.cbr.methods.rendering.industries import render as industry_render
 from stratbox.shared.data.history import RevisionPolicy, resolve_revisions
@@ -109,12 +111,20 @@ def test_apk_requires_entire_operand_closure_and_keeps_missing_distinct_from_zer
     settings = FamilySettings(SOURCE, "industry_debt")
     complete = calculate({"dataset": source}, settings, context())["dataset"]
     assert {row["metric"] for row in complete.rows} == {"apk", "lpk"}
-    assert all(len(row["operands"]) == 5 for row in complete.rows)
+    assert {row["metric"]: row["operands"] for row in complete.rows} == {
+        "lpk": tuple(f"fixture:{metric}" for metric in (WOOD, FORESTRY_AGRICULTURE, AGRICULTURE)),
+        "apk": tuple(f"fixture:{metric}" for metric in (FOOD, MACHINERY, WOOD, FORESTRY_AGRICULTURE)),
+    }
     with pytest.raises(ValueError, match="required_industries_missing"):
         calculate({"dataset": replace(source, rows=rows[:-1])}, settings, context())
-    missing = replace(source, rows=({**rows[0], "value": None, "value_status": "blank"}, *rows[1:]))
+    missing = replace(source, rows=tuple(
+        {**row, "value": None, "value_status": "blank"} if row["metric"] == AGRICULTURE else row
+        for row in rows))
     output = calculate({"dataset": missing}, settings, context())["dataset"]
-    assert not output.assessment.complete and all(row["value"] is None for row in output.rows)
+    values = {row["metric"]: row["value"] for row in output.rows}
+    assert not output.assessment.complete
+    assert values["lpk"] is None
+    assert values["apk"] == next(row["value"] for row in complete.rows if row["metric"] == "apk")
 
 
 def test_partial_source_assessment_keeps_exact_observed_row_validity_separate():

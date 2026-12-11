@@ -107,6 +107,8 @@ def test_standard_filestore_roles_have_their_exact_operation_contracts():
         'delivery.apply': ('', 'read scope validate_destination validate_layout inspect observe_transition'),
         'delivery.reconcile': ('', 'read scope observe_transition'),
         'delivery.aggregate': ('', 'read scope validate_destination validate_layout'),
+        'regional_mart.admit_inputs': ('read scope', ''),
+        'regional_mart.assemble': ('read scope', ''),
     }
     optional_role = {
         'material.inspect', 'material.fetch', 'archive.inspect', 'archive.pack', 'archive.unpack',
@@ -117,11 +119,12 @@ def test_standard_filestore_roles_have_their_exact_operation_contracts():
     assert {name for name, entry in commands.items() if 'filestore' in entry.required_providers} == required_role.keys()
     assert {name for name, entry in commands.items() if 'filestore' in entry.optional_providers} == optional_role
     for name in optional_role:
-        assert commands[name].access_requirements == (
-            AccessRequirement('filestore', 'read'), AccessRequirement('filestore', 'scope'))
+        bound_input = 'retained' if name == 'material.fetch' else None
+        assert tuple(item for item in commands[name].access_requirements if item.role == 'filestore') == (
+            AccessRequirement('filestore', 'read', input_name=bound_input),
+            AccessRequirement('filestore', 'scope', input_name=bound_input))
     for name, (required, optional) in required_role.items():
-        declarations = commands[name].access_requirements
+        declarations = tuple(item for item in commands[name].access_requirements if item.role == 'filestore')
         assert {item.operation for item in declarations if item.required} == set(required.split())
         assert {item.operation for item in declarations if not item.required} == set(optional.split())
-        assert {item.role for item in declarations} == {'filestore'}
     assert commands['product.bind'].required_providers == frozenset({'products'})

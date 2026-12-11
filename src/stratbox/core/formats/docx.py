@@ -102,10 +102,10 @@ def admit_docx(stream, size, *, budget, checkpoint):
 
 
 def physical_blocks(stream, size, *, budget, checkpoint, max_cells, max_text_bytes):
-    admit_docx(stream, size, budget=budget, checkpoint=checkpoint)
     Document = require_extra('docx', 'documents').Document
     Table = require_extra('docx.table', 'documents').Table
     Paragraph = require_extra('docx.text.paragraph', 'documents').Paragraph
+    admit_docx(stream, size, budget=budget, checkpoint=checkpoint)
     document = Document(stream)
     cells = text_bytes = ordinal = 0
 

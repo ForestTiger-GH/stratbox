@@ -19,7 +19,8 @@ def freeze(value, *, _typed=False, _memo=None):
     memo = {} if _memo is None else _memo
     key = (id(value), _typed)
     if key in memo: return memo[key]
-    if type(value).__module__.startswith('pandas.') and hasattr(value, 'copy') and hasattr(value, 'columns'):
+    module = type(value).__module__
+    if module.partition('.')[0] == 'pandas' and hasattr(value, 'copy') and hasattr(value, 'columns'):
         copied = value.copy(deep=True)
         memo[key] = copied
         return copied
@@ -98,7 +99,7 @@ def canonical(value, *, _runtime=False, _resolver=None):
         if value != value or value in (float('inf'), -float('inf')):
             raise StratboxValueError('metadata.nonfinite')
         return {'float': value.hex()}
-    if type(value).__module__.startswith(('pandas.', 'numpy')):
+    if type(value).__module__.partition('.')[0] in {'pandas', 'numpy'}:
         from stratbox.shared.data.codecs.identity import fingerprint as value_fingerprint
         return {'runtime_value': type(value).__module__ + ':' + type(value).__qualname__,
                 'content_identity': value_fingerprint(value)}

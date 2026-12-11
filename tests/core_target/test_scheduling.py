@@ -8,7 +8,7 @@ from time import monotonic, sleep
 
 import pytest
 
-from stratbox.actions.model import LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
+from stratbox.actions.model import AccessRequirement, LogicalOutputPolicy, MethodRef, PortContract, ReuseContract
 from stratbox.actions.plan.models import BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.execution.service import ExecutionService
@@ -559,6 +559,7 @@ def http_plan(request):
         {"request": PortContract("request", RequestSpec)}, {"material": PortContract("material", Material),
         "evidence": PortContract("evidence"),"request":PortContract("request",RequestSpec)}, resources={"network": 1}, effects=frozenset({"network.read"}),
         required_providers=frozenset({"http"}),
+        access_requirements=(AccessRequirement('http', 'fetch_buffered', input_name='request'),),
         reuse=ReuseContract.observation(),
         logical_output=LogicalOutputPolicy('acquisition', 'request', ('material',), 'request', 'acquisition', ignore_settings=True))
     return plan((CommandTask("fetch", work, {"request": request}),), {"material": ValueRef("fetch", "material")})

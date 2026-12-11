@@ -15,7 +15,7 @@ from stratbox.shared.reference.assets import ReferenceError, load_reference
 @pytest.mark.parametrize("package,count", [
     ("stratbox.shared.reference.banks", 4),
     ("stratbox.shared.reference.okved2", 3),
-    ("stratbox.shared.reference.geography", 1),
+    ("stratbox.shared.reference.geography", 3),
 ])
 def test_complete_packaged_reference_and_deterministic_snapshot(package, count):
     bundle = load_reference(package)

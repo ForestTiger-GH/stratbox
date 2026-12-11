@@ -113,7 +113,7 @@ def _control_literal(value):
     kind = type(value)
     if any(base.__module__ == 'numpy' and base.__name__ == 'generic' for base in kind.__mro__):
         return True
-    return kind.__module__.startswith('pandas.') and kind.__name__ in {'NAType', 'NaTType'}
+    return kind.__module__.partition('.')[0] == 'pandas' and kind.__name__ in {'NAType', 'NaTType'}
 
 
 _UNSET = object()

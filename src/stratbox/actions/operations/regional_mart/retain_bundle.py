@@ -2,21 +2,12 @@
 
 from stratbox.actions.commands.artifact.commit import DEFINITION as COMMIT
 from stratbox.actions.commands.product.bind import DEFINITION as BIND
-from stratbox.actions.commands.regional_mart.definitions import ADMIT, ASSEMBLE, RENDER, VERIFY
+from stratbox.actions.commands.regional_mart.assemble import DEFINITION as ASSEMBLE
+from stratbox.actions.commands.regional_mart.render import DEFINITION as RENDER
+from stratbox.actions.commands.regional_mart.verify import DEFINITION as VERIFY
 from stratbox.actions.model import Call, InputRef, OutputRef
 from stratbox.actions.operations._builders import op
 from stratbox.actions.products.regional_mart.profile import MEMBERS, ROLES
-
-
-def _single(command):
-    return op(command.id.replace('command.', 'operation.', 1), command.inputs,
-              (Call('execute', command.id, {key: InputRef(key) for key in command.inputs}),),
-              {key: OutputRef('execute', key) for key in command.outputs}, contracts=command.outputs,
-              summary=command.summary)
-
-
-ADMIT_INPUTS = _single(ADMIT)
-ASSEMBLE_MATRIX = _single(ASSEMBLE)
 
 _steps = [Call(f'render_{role}', RENDER.id, {'dataset': InputRef('dataset'), 'role': role}) for role in ROLES]
 _steps.append(Call('verify', VERIFY.id, {'dataset': InputRef('dataset'),
@@ -32,7 +23,7 @@ for _role in MEMBERS:
         'key': InputRef(f'{_role}_key'), 'profile': InputRef(f'{_role}_profile'),
     }))
 
-RETAIN_BUNDLE = op('operation.regional_mart.retain_bundle', {
+DEFINITION = op('operation.regional_mart.retain_bundle', {
     'dataset': ASSEMBLE.outputs['dataset'], 'allow_partial': VERIFY.inputs['allow_partial'],
     **{f'{role}_key': BIND.inputs['key'] for role in MEMBERS},
     **{f'{role}_profile': BIND.inputs['profile'] for role in MEMBERS},

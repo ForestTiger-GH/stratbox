@@ -360,7 +360,7 @@ class OwnedValues:
             if isinstance(item, bytes):
                 from hashlib import sha256
                 canonical_leaf = {'bytes': sha256(item).hexdigest(), 'size': len(item)}
-            elif (module.startswith(('pandas.', 'numpy'))
+            elif (module.partition('.')[0] in {'pandas', 'numpy'}
                     or is_dataclass(item) and module.startswith('stratbox.shared.data.')) and exact is not None:
                 canonical_leaf = {'runtime_value': module + ':' + type(item).__qualname__, 'content_identity': exact}
             elif not isinstance(item, (Mapping, tuple, list, type)) and not getattr(type(item), '__authored_definition__', False):

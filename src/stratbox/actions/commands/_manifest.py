@@ -84,7 +84,10 @@ from stratbox.actions.commands.delivery.aggregate import DEFINITION as _78
 from stratbox.actions.commands.product.bind import DEFINITION as _79
 
 from stratbox.actions.commands.release.materialize_manifest import DEFINITION as _80
-from stratbox.actions.commands.regional_mart.definitions import ADMIT, ASSEMBLE, RENDER, VERIFY
+from stratbox.actions.commands.regional_mart.admit_inputs import DEFINITION as ADMIT
+from stratbox.actions.commands.regional_mart.assemble import DEFINITION as ASSEMBLE
+from stratbox.actions.commands.regional_mart.render import DEFINITION as RENDER
+from stratbox.actions.commands.regional_mart.verify import DEFINITION as VERIFY
 
 from stratbox.actions.commands.observations.escrow_coverage import DEFINITION as _ESCROW_COVERAGE
 
