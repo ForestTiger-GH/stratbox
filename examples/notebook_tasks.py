@@ -12,7 +12,14 @@ not establish unrestricted publisher or historical layout qualification.
     with box.run(box.prepare(request)) as result:
         print(result.outcome)
 
-Supply explicit inputs; no example here fetches or invents absent source data.
+Inspect the child Actions of a finite analytical workspace task with local
+inputs specified by the caller:
+
+    from stratbox.sdk.notebook import display_analytical_progress
+
+    handle = workspace.submit('kep2', source=local_workbook, include_csv=True)
+    display_analytical_progress(handle)
+    print(handle.result().files())
 """
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -32,9 +39,7 @@ ROLES = MappingProxyType({
     'frank_rg': NotebookRole('scenario.series.refresh', 'frg.express.portfolios'),
     'cbr_originals': NotebookRole('scenario.archive.originals', None),
     'dbf_csv': NotebookRole('operation.dbf.export_csv', None),
-    'kep2': NotebookRole('scenario.analysis.prepare', 'rosstat.short_term_indicators', (
-        ('formation', 'retain'), ('product_target', 'rosstat.kep2.monthly'),
-    )),
+    'kep2': NotebookRole('scenario.kep2.render', 'rosstat.kep2.monthly'),
     'industry_apk': NotebookRole('scenario.analysis.prepare', 'cbr.corporate_lending.debt_apk', (
         ('calculation', 'operation.calculate.formula'),
     )),
@@ -58,7 +63,8 @@ FULL_TASK_ROUTES = MappingProxyType({
 def task_request(role, *, inputs, parameters=None, target=None):
     """Select one primitive stage; full task obligations use FULL_TASK_ROUTES.
 
-    KEP2 accepts an interpreted dataset; industry/APK accepts exact published
+    KEP2 accepts an exact bound dataset and requested representations.
+    Industry/APK accepts exact published
     component operands; history requires exact accepted inputs (use
     ``box.evidence.bind(result.accepted_use('dataset'))``) and an explicit
     caller-selected RevisionPolicy. Equal raw values carry no accepted authority.

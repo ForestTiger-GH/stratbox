@@ -239,6 +239,10 @@ Results consuming the old occurrence become `stale`; they receive no successor
 on its behalf. Pinned and as-of requests preserve qualified historical use and
 expose no successor. Qualification-only checks retain their separate revocation
 semantics. Original acceptance and direct dependencies remain immutable.
+For a local acquisition, a historical inquiry can verify the exact
+`ReadEvidence` accepted alongside the selected material. Its observation
+clock sets the earliest evidenced date of the acquired bytes. This witness
+supplies local acquisition evidence. Publisher order has its own proof.
 
 `box.describe_lifecycle(...)` exposes the successor as an opaque
 `stream_id` / `accepted_value_id` / `value_identity` reference. It reports the
@@ -289,6 +293,15 @@ through the same compiler. `operation.processing.apply` compiles a finite
 decision set into one ordinary graph. These surfaces preserve one executor and
 caller-owned source selection, scientific operands and effect destinations.
 
+The assessment command resolves Source State, accepted occurrences and
+qualification evidence at one `KnowledgeCut`, returned as
+`ProcessingAssessment.checkpoint`. The supplied state page identifies the
+stream. The assessor reads the canonical projection for the requested keys and
+requires its applied sequence to match the cut. Advancing projection, retired
+history or a read budget that prevents a complete assessment yields an
+`incomplete` decision. The selected `AcceptedUseRef` appears on a fulfilled
+decision. A planned command records its own actual input use at acceptance.
+
 Qualified originals, physical evidence, tables or observations can provide a
 later entrance when the declared route allows it. Exact available accepted
 results can satisfy a requirement. A method or reference change can require
@@ -299,10 +312,17 @@ reconciliation before another mutation.
 
 Use `box.evidence.bind(reference)` when a command should consume the canonical
 body of an exact accepted occurrence, including after cold restart. This creates
-an explicit control binding for ordinary preparation and preserves the exact
-input dependency. Passing an `AcceptedUseRef` as a literal portable value keeps
-that reference as data. Reading equal bytes from a different occurrence supplies
-no replacement authority.
+an explicit input binding for ordinary preparation and preserves the exact
+input dependency. In a selective plan, `entrance_input` binds the decision's
+exact entrance. A step using `decision_inputs` can consume a prior fulfilled
+source decision by ordinal. A port explicitly accepting `AcceptedUseRef`
+receives the reference itself. The result list retains references for fulfilled
+decisions and ordinary outputs for executed steps.
+
+The assessor checks canonical payload availability separately from a retained
+file or dataset snapshot. A historical edition retains its acceptance and
+qualification when a physical copy disappears. An action requesting data must
+use a presently verified entrance.
 
 `processing_basis` remains a direct-command comparison helper. Its returned
 fingerprint participates in work matching; exact canonical consumption and

@@ -37,6 +37,15 @@ def sme_value(day=date(2026, 11, 10), *, payload=None):
 
 
 def test_catalog_is_exact_immutable_and_every_method_resolves():
+    from stratbox.actions.catalog import DomainCatalog, load_domains
+
+    selected = load_domains(('fns',))
+    assert selected.domains['fns'] is DOMAIN
+    detached = DomainCatalog(selected.domains, selected.neutral_products)
+    assert detached == selected
+    assert detached.domains['fns'] is not DOMAIN
+    with pytest.raises(TypeError):
+        selected.domains['fns'] = None
     assert set(DOMAIN.series) == {"fns.sme", "fns.1yur"}
     with pytest.raises(TypeError):
         DOMAIN.series["invented"] = None
@@ -130,12 +139,12 @@ def test_legal_part_two_cannot_masquerade_as_part_one():
     assert failure.value.code=='fns.source.source_only_part_ii_present'
 
 
-def test_standard_archive_recipe_selects_part_one_after_decoding_workbook_collection():
+def test_standard_archive_recipe_selects_part_one_before_decoding():
     from stratbox.core.formats.archives.members import zip_bytes
     from stratbox.sdk import StrategyBox
     day, _, indicators, kinds = FORM_EPOCHS[-1]
     data = form_workbook(indicators, kinds)
-    original = Material(zip_bytes({"release_I.xlsx": data, "release_II.xlsx": data,
+    original = Material(zip_bytes({"release_I.xlsx": data, "release_II.xlsx": b"Unavailable workbook bytes",
         "readme.txt": b"Publication companion"}), "application/zip", "fns.1yur")
     with StrategyBox() as box:
         result = box.invoke("operation.series.extract_archive", target="fns.1yur",
@@ -145,6 +154,9 @@ def test_standard_archive_recipe_selects_part_one_after_decoding_workbook_collec
         value = result.output("dataset")
         assert value.rows and all("member=release_I.xlsx" in row["evidence_ref"] for row in value.rows)
         assert any("release_II.xlsx" in finding for finding in value.assessment.findings)
+        assert value.semantics['archive_coverage'] == 'selected_members_verified'
+        assert value.semantics['archive_identity'] == original.identity.sha256
+        assert original.identity in value.lineage
         assert value.source_uses[0].coordinate.issue_id == day.isoformat()
 
 

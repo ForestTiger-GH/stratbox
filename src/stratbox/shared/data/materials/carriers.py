@@ -95,19 +95,26 @@ class StagedMaterialRef:
         object.__setattr__(self, "source_uses", immutable(self.source_uses))
 
 
-def staged_references(value):
+def staged_references(value, *, _owned=None):
     """Visit bounded graph containers without traversing scientific buffers."""
     seen, found = set(), {}
+    def remember(item):
+        key = (item.session_id, item.stage_id)
+        previous = found.get(key)
+        if previous is not None and previous != item:
+            raise StratboxValueError("stage.conflicting_descriptor")
+        found[key] = item
+
     def visit(item):
         if id(item) in seen:
             return
         seen.add(id(item))
-        if isinstance(item, StagedMaterialRef):
-            key = (item.session_id, item.stage_id)
-            previous = found.get(key)
-            if previous is not None and previous != item:
-                raise StratboxValueError("stage.conflicting_descriptor")
-            found[key] = item
+        cached = _owned(item) if _owned is not None else None
+        if cached is not None:
+            for reference in cached:
+                remember(reference)
+        elif isinstance(item, StagedMaterialRef):
+            remember(item)
         elif isinstance(item, Mapping):
             for part in item.values():
                 visit(part)

@@ -122,27 +122,79 @@ def invoke(box, request):
         anchor=request.get('anchor'), timeout=request.get('timeout'))
 
 
-def progress_view(handle, *, offset=0, limit=50):
-    """Return independently versioned command, activity and fulfillment summaries."""
-    logical = handle.progress(group_by=None)
-    activity = handle.activity(offset=offset, limit=limit)
-    try:
-        fulfillment = handle.fulfillment(limit=min(limit, 20), max_bytes=4 * 1024**2)
-    except StratboxValueError as error:
-        if error.code != 'evidence.page_limit':
-            raise
-        summary = {'availability': 'page_limit', 'records': []}
-    else:
-        summary = {'availability': fulfillment.availability, 'version': fulfillment.version,
-            'next_offset': fulfillment.next_offset, 'records': [{
-                'scope_id': record.scope_id, 'rule_id': record.rule_id, 'phase': record.phase,
-                'status': record.status, 'reason_code': record.reason_code, 'admission': record.admission,
-                'basis_identity': record.basis_identity,
-                'counts': asdict(record.coverage.counts) if record.coverage is not None else None,
-            } for record in fulfillment.records]}
-    return {'schema': 'stratbox.progress/1', 'logical': logical.as_dict(),
-        'activity': activity.as_dict(), 'fulfillment': summary,
-        'same_state_revision': logical.revision == activity.state_revision}
+def _logical_progress(known, completed, total_status, states, **metadata):
+    return {'known': known, 'completed': completed, 'settled': completed,
+        'planned': known if total_status == 'exact' else None, 'total_status': total_status,
+        'states': states, **metadata}
+
+
+def _scope_progress_row(row):
+    workload = row.counts.workload
+    states = {**asdict(workload.outcomes), 'pending': workload.pending, 'active': workload.active}
+    return {'scope_id': row.scope_id, 'parent_id': row.parent_id, 'kind': row.kind, 'action_id': row.action_id,
+        'required': row.required, 'task_id': row.task_id, 'task_state': row.task_state,
+        'children_known': row.children_known, 'open_horizon': row.open_horizon, 'phase': row.phase,
+        'confirmed_outcome': row.confirmed_outcome, 'logical': _logical_progress(
+            workload.known_commands, workload.settled, workload.total_status, states)}
+
+
+def _progress_page(revision, items, *, offset=0, next_offset=None, **metadata):
+    return {'revision': revision, 'offset': offset, 'next_offset': next_offset,
+        'items': items, **metadata}
+
+
+def _progress_document(*, run_kind, run_id, action_id, revision, phase, state, cancel_requested,
+                       logical, hierarchy, obligations, physical, timing, activity, delivery, **metadata):
+    return {'schema': 'stratbox.progress/2', 'run_kind': run_kind, 'run_id': run_id, 'action_id': action_id,
+        'revision': revision, 'phase': phase, 'execution_outcome': state, 'cancel_requested': cancel_requested,
+        'logical': logical, 'outcome': {'phase': phase, 'state': state, 'cancellation_requested': cancel_requested},
+        'timing': timing, 'delivery': delivery, 'physical': physical, 'obligations': obligations,
+        'hierarchy': hierarchy, 'activity': activity, **metadata}
+
+
+def progress_view(handle, *, parent_id=None, offset=0, limit=50, max_bytes=65536, logical_snapshot=None):
+    """Read bounded execution pages, with explicit revisions for separately captured sources."""
+    logical = handle.progress(group_by=None) if logical_snapshot is None else logical_snapshot
+    if logical.run_id != handle.run_id:
+        raise ValueError('Progress belongs to a different run.')
+    hierarchy = handle.scope_progress(parent_id, offset=offset, limit=limit)
+    obligations = handle.obligation_progress(offset=offset, limit=limit)
+    accounting = handle.work_accounting(group_by=None)
+    report = handle.activity(offset=offset, limit=limit)
+    activity = report.as_dict()
+    activity_rows = activity.pop('rows')
+    activity = _progress_page(report.activity_revision, activity_rows, offset=offset,
+        next_offset=report.next_offset, state_revision=report.state_revision,
+        execution_domain_id=handle.execution_domain_id, rows=activity_rows)
+    workload = logical.total.workload
+    states = {**asdict(workload.outcomes), 'pending': workload.pending, 'active': workload.active}
+    fulfillment_rows = [asdict(row) for row in obligations.rows]
+    recorded = [row for row in fulfillment_rows if row['status'] == 'recorded']
+    delivery = handle.delivery_progress()
+    revisions = (accounting.state_revision, hierarchy.state_revision, obligations.state_revision,
+                 report.state_revision, delivery['revision'])
+    estimate = handle.estimate()
+    return project(_progress_document(
+        run_kind='action', run_id=logical.run_id, action_id=handle.action_id, revision=logical.revision,
+        phase=logical.phase, state=logical.run_outcome, cancel_requested=logical.cancel_requested,
+        logical=_logical_progress(workload.known_commands, workload.settled, workload.total_status, states,
+            revision=logical.revision, phase=logical.phase, run_outcome=logical.run_outcome,
+            remaining_known_commands=logical.total.remaining_known_commands,
+            finalization_status=logical.finalization_status, settled_fraction=logical.total.settled_fraction),
+        hierarchy=_progress_page(hierarchy.state_revision, [_scope_progress_row(row) for row in hierarchy.rows],
+            offset=offset, next_offset=hierarchy.next_offset, parent_id=parent_id),
+        obligations=_progress_page(obligations.state_revision, fulfillment_rows, offset=offset,
+            next_offset=obligations.next_offset),
+        physical={'scope': 'run_producer', 'revision': accounting.revision,
+            'state_revision': accounting.state_revision, **accounting.total.counts.as_dict()},
+        timing={'elapsed_ns': accounting.elapsed_ns, 'estimate': estimate,
+            'state_revision': accounting.state_revision},
+        activity=activity, delivery=delivery,
+        fulfillment={'availability': 'recorded' if recorded else 'not_recorded' if handle.done() else 'pending',
+            'version': obligations.state_revision, 'next_offset': obligations.next_offset, 'records': recorded},
+        same_state_revision=all(item == logical.revision for item in revisions),
+    ), max_items=10000, max_bytes=max_bytes)
+
 
 
 def _entries(values, *, offset=0, limit=100, transform=None):
@@ -202,6 +254,8 @@ def _access_requirement_view(requirement):
     view = {'role': requirement.role, 'operation': requirement.operation, 'required': requirement.required}
     if requirement.input_name is not None:
         view['input_name'] = requirement.input_name
+    if requirement.related_inputs:
+        view['related_inputs'] = list(requirement.related_inputs)
     if requirement.when is not None:
         parameter, value, default = requirement.when
         view['when'] = {'parameter': parameter, 'equals': value, 'default': default}

@@ -6,6 +6,7 @@ from dataclasses import dataclass, field, fields, is_dataclass, replace
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.immutable import immutable
 from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.workbook_cells import SelectedWorkbookCells
 from stratbox.shared.identity import ByteIdentity
 
 
@@ -21,6 +22,7 @@ class WorkbookReadAttestation:
 
 
 _WORKBOOK_READ_REVISION = "workbook.physical.v1"
+_SELECTED_WORKBOOK_READ_REVISION = "workbook.physical.v2"
 _OOXML_READ_PROPERTIES = frozenset({"decoded_values", "coordinates", "worksheet_extent", "merged_ranges",
     "formula_expressions", "numeric_lexemes"})
 _EXCEL_READ_PROPERTIES = {
@@ -31,8 +33,12 @@ _EXCEL_READ_PROPERTIES = {
 }
 
 
-def workbook_read_attestation(format: str) -> WorkbookReadAttestation:
-    return WorkbookReadAttestation(_WORKBOOK_READ_REVISION, format, _EXCEL_READ_PROPERTIES[format])
+def workbook_read_attestation(format: str, *, selected: bool = False) -> WorkbookReadAttestation:
+    properties = _EXCEL_READ_PROPERTIES[format]
+    if selected and format in {"xlsx", "xlsm"}:
+        return WorkbookReadAttestation(_SELECTED_WORKBOOK_READ_REVISION, format,
+            properties | {"selected_sheet_scope"})
+    return WorkbookReadAttestation(_WORKBOOK_READ_REVISION, format, properties)
 
 
 @dataclass(frozen=True)
@@ -46,12 +52,15 @@ class WorkbookEvidence:
     def read_attestation(self) -> WorkbookReadAttestation | None:
         # The marker is part of the accepted evidence's portable identity.
         # Historical evidence has no marker and keeps its original digest.
+        selected = isinstance(self.workbook, SelectedWorkbookCells)
+        revision = _SELECTED_WORKBOOK_READ_REVISION if selected else _WORKBOOK_READ_REVISION
         formats = [
             format
             for format in _EXCEL_READ_PROPERTIES
-            if f"{_WORKBOOK_READ_REVISION}.{format}" in self.assessment.qualifications
+            if f"{revision}.{format}" in self.assessment.qualifications
+            and (not selected or format in {"xlsx", "xlsm"})
         ]
-        return workbook_read_attestation(formats[0]) if len(formats) == 1 else None
+        return workbook_read_attestation(formats[0], selected=selected) if len(formats) == 1 else None
 
 
 @dataclass(frozen=True)

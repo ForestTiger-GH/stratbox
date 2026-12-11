@@ -76,7 +76,13 @@ def assess_fulfillment(run, scope, item, *, values, records, final=False):
     else:
         reason = 'expectation_unavailable'
     admission = _admission(rule, coverage) if applicability == 'assessed' else applicability
-    identity = fingerprint(('fulfillment/unavailable', run.run_id, scope.scope_id, rule.id))
-    return FulfillmentRecord(run.run_id, scope.scope_id, scope.action_id, rule.id, rule.phase,
-        expectation.basis_identity if expectation else identity, expectation.identity if expectation else identity,
+    if expectation is None:
+        basis_identity = expectation_identity = fingerprint(('fulfillment/unavailable', run.run_id, scope.scope_id, rule.id))
+    else:
+        basis_identity = expectation.basis_identity
+        expectation_identity = coverage.expectation_identity if coverage is not None else expectation.identity
+    record = FulfillmentRecord(run.run_id, scope.scope_id, scope.action_id, rule.id, rule.phase,
+        basis_identity, expectation_identity,
         rule.policy, applicability, reason, admission, coverage, refs, decision_ids=decisions)
+    run.observe_fulfillment(record, expectation)
+    return record

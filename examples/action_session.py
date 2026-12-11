@@ -18,6 +18,7 @@ def main():
     progress = parser.add_mutually_exclusive_group()
     progress.add_argument('--progress', action='store_true', help='Show live command progress and physical stages')
     progress.add_argument('--progress-json', action='store_true', help='Print the final machine-readable progress view')
+    parser.add_argument('--detail', choices=('compact', 'standard', 'detailed'), default='standard')
     args = parser.parse_args()
     source = 'fns.sme'
     material = Material(args.file.read_bytes(), 'application/json', source)
@@ -33,7 +34,7 @@ def main():
         wait_budget = 60.0
         if args.progress:
             deadline = monotonic() + wait_budget
-            display_progress(handle, timeout=max(0.0, deadline - monotonic()), show_activity=True)
+            display_progress(handle, timeout=max(0.0, deadline - monotonic()), detail=args.detail)
             wait_budget = max(0.0, deadline - monotonic())
 
         with handle.result(timeout=wait_budget) as result:

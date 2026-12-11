@@ -63,7 +63,7 @@ def input_values(values, *, max_nodes=MAX_INPUT_VALUE_NODES, scanned=0):
             pending.extend((item, safe_reference(f'{path}.{index}')) for index, item in enumerate(value))
 
 
-def input_materials(value):
+def input_materials(value, *, _owned=None):
     """Deduplicate physical carriers within one boundary, without parent bodies.
 
     A reference's lineage describes prior processing; it does not request those
@@ -71,20 +71,27 @@ def input_materials(value):
     the same qualified physical object count as one supplied body.
     """
     pending, visited, references = [value], set(), {}
+    def remember(item):
+        if isinstance(item, StagedMaterialRef):
+            key = ("staged", item.session_id, item.stage_id)
+            if key in references and references[key] != item:
+                raise StratboxValueError("stage.conflicting_descriptor")
+        else:
+            key = ("retained", item.provider_id, item.provider_scope, item.location,
+                   item.identity, item.guarantee, item.effect_id, item.accepted_value_id)
+        references[key] = item
+
     while pending:
         item = pending.pop()
         if id(item) in visited:
             continue
         visited.add(id(item))
-        if isinstance(item, StagedMaterialRef):
-            key = ("staged", item.session_id, item.stage_id)
-            if key in references and references[key] != item:
-                raise StratboxValueError("stage.conflicting_descriptor")
-            references[key] = item
-        elif isinstance(item, ImmutableMaterialRef):
-            key = ("retained", item.provider_id, item.provider_scope, item.location,
-                   item.identity, item.guarantee, item.effect_id, item.accepted_value_id)
-            references[key] = item
+        cached = _owned(item) if _owned is not None else None
+        if cached is not None:
+            for reference in cached:
+                remember(reference)
+        elif isinstance(item, (StagedMaterialRef, ImmutableMaterialRef)):
+            remember(item)
         elif isinstance(item, (Material, EncodedProduct)):
             continue  # Their supplied bytes are already measured as resident data.
         elif isinstance(item, Mapping):
@@ -125,7 +132,7 @@ class OwnedValueDescriptor:
     resident_bytes: int
     cells: int
     staged_references: tuple
-    input_material_bytes: int
+    input_references: tuple
     expressions: bool = False
     physical_identity: object = None
     canonical_leaf: object = None
@@ -369,9 +376,20 @@ class OwnedValues:
                     canonical_leaf = {'runtime_type': module + ':' + type(item).__qualname__, 'fingerprint': declared}
             if canonical_leaf is not None:
                 canonical_leaf = MappingProxyType(canonical_leaf)
+            if children:
+                sealed_children = {id(child): descriptor for child, descriptor in zip(children, child_descriptors)}
+
+                def known(part, field):
+                    covered = sealed_children.get(id(part))
+                    return getattr(covered, field) if covered is not None else None
+
+                cells = _cells(item, _owned=lambda part: known(part, 'cells'))
+                staged = staged_references(item, _owned=lambda part: known(part, 'staged_references'))
+                inputs = input_materials(item, _owned=lambda part: known(part, 'input_references'))
+            else:
+                cells, staged, inputs = _cells(item), staged_references(item), input_materials(item)
             descriptor = OwnedValueDescriptor(uuid4().hex, exact, processing, size,
-                _cells(item), tuple(staged_references(item)),
-                sum(reference.identity.size for reference in input_materials(item)),
+                cells, staged, inputs,
                 isinstance(item, (ValueRef, TemplateInput, CanonicalValueRef))
                     or any(descriptor.expressions for descriptor in child_descriptors), physical_identity, canonical_leaf,
                 transport_identities, contains_enum)

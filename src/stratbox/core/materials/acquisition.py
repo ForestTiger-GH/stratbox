@@ -241,8 +241,8 @@ def _attempt(request, placement, context, *, attempts):
             if identity.size > request.max_bytes:
                 raise ExecutionFailure('http.response_limit',context={**_request_context(request), 'received_bytes':identity.size,'limit_bytes':request.max_bytes})
             evidence = _evidence(request,observed,identity)
-            stage.properties['media_type'] = _headers(observed.headers).get('content-type','application/octet-stream').split(';')[0]
-            material = stage.seal(lineage=(evidence,))
+            media_type = _headers(observed.headers).get('content-type', 'application/octet-stream').split(';')[0]
+            material = stage.seal(lineage=(evidence,), media_type=media_type)
             if material.identity != identity:
                 raise ExecutionFailure('http.stream_identity_mismatch', context=_request_context(request))
             _account(context,observed,identity.size,before)

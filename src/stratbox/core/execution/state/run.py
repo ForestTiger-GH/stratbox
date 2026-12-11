@@ -5,6 +5,7 @@ from __future__ import annotations
 from concurrent.futures import Future
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from hashlib import sha256
 from threading import Event
 from time import monotonic_ns
 from types import MappingProxyType
@@ -12,6 +13,9 @@ from typing import Callable, Literal
 
 from stratbox.shared.errors.failures import DiagnosticReference, ExecutionFailure
 
+from .delivery import DeliveryIndex
+from .hierarchy import ScopeHierarchy
+from .obligations import ObligationIndex
 from .snapshots import ProgressGroup, ProgressInput, RunStateSnapshot, WorkloadSnapshot
 from .task import AcceptanceCommit, TaskOperation, TaskState, WorkStart, workload_scope_ids
 from .transitions import RESULT_OUTCOMES, RunPhase, TaskStage, is_active, is_terminal, require, validate_finish
@@ -25,6 +29,10 @@ _FINALIZATION_STATUS: dict[str, Literal['pending', 'in_progress', 'finished']] =
     RunPhase.FINISHING.value: 'in_progress',
     RunPhase.FINISHED.value: 'finished',
 }
+
+
+def _timing_key(*parts):
+    return sha256(repr(parts).encode('utf-8')).hexdigest()
 
 
 @dataclass(slots=True)
@@ -109,11 +117,13 @@ class RunState:
         '_provider_references_view', '_started_work', '_journal_failed', '_acceptance_unknown',
         '_workload', '_work_accounting', 'clock_ns', '_slot_wait', '_finalization',
         '_control_attempts', '_control_results', '_task_control_uses', '_scope_control_uses',
-        '_cancelled_control_scopes', '_fulfillment', '_fulfillment_refs',
+        '_cancelled_control_scopes', '_fulfillment', '_fulfillment_refs', '_hierarchy', '_obligations', '_delivery', '_observe_timing',
+        '_timing_build', '_timing_catalog', '_finalization_started_ns', 'estimate_cache',
     )
 
     def __init__(self, run_id, plan, *, deadline=None, binding=None, provider_references=None,
-                 catalog_snapshot=None, error_catalog=None, submitted_ns=None, clock_ns=monotonic_ns):
+                 catalog_snapshot=None, error_catalog=None, submitted_ns=None, clock_ns=monotonic_ns,
+                 timing_observer=None):
         self._run_id = run_id
         self._action_id = getattr(plan, 'action_id', None)
         self._deadline = deadline
@@ -152,12 +162,31 @@ class RunState:
         self._cancelled_control_scopes = set()
         self._fulfillment = {}
         self._fulfillment_refs = {}
+        self._hierarchy = ScopeHierarchy()
+        self._obligations = ObligationIndex()
+        self._delivery = DeliveryIndex()
+        self._observe_timing = timing_observer
+        self._timing_build = getattr(plan, 'build_identity', None)
+        self._timing_catalog = getattr(plan, 'catalog_identity', None)
+        self._finalization_started_ns = self.estimate_cache = None
 
     def record_fulfillment(self, scope_id, records, reference):
         self._fulfillment[scope_id] = tuple(records)
         if reference is not None:
             self._fulfillment_refs[scope_id] = reference
+            self._obligations.publish(records, reference)
         self._changed()
+
+    def observe_fulfillment(self, record, expectation):
+        if self._obligations.observe(record, expectation):
+            self._changed()
+
+    def observe_delivery(self, receipt):
+        if receipt is not None and self._delivery.observe(receipt):
+            self._changed()
+
+    def delivery_progress(self):
+        return {'revision': self.revision, **self._delivery.snapshot()}
 
     def fulfillment_snapshot(self, scope_id=None):
         keys = self._fulfillment.keys() if scope_id is None else (scope_id,)
@@ -311,13 +340,20 @@ class RunState:
 
     def _set_task_stage(self, task, stage):
         if task.descriptor.kind == 'command':
+            if (self._observe_timing is not None and task.runtime.first_active_ns is None
+                    and stage != 'pending' and not is_terminal(stage)):
+                task.runtime.first_active_ns = self.clock_ns()
             self._workload.change_command_stage(task.descriptor, task.state, stage)
         task._state = stage
 
     def _new_tasks(self, specs, binding, parent_task_id=None, *, origins=None):
         pending = {}
         memberships = {}
-        parent_scopes = self._task(parent_task_id).descriptor.workload_scope_ids if parent_task_id is not None else ()
+        parent_scopes = expansion_ancestors = ()
+        if parent_task_id is not None:
+            parent = self._task(parent_task_id).descriptor
+            parent_scopes = parent.workload_scope_ids
+            expansion_ancestors = (*parent.expansion_ancestors, parent.task_id)
         origins = {} if origins is None else dict(origins)
         for spec in specs:
             require(spec.task_id not in self._tasks and spec.task_id not in pending,
@@ -326,7 +362,8 @@ class RunState:
             if membership is None:
                 membership = memberships[spec.scope_id] = workload_scope_ids(spec.scope_id, parent_scopes)
             pending[spec.task_id] = TaskState(spec, binding=binding, parent_task_id=parent_task_id,
-                                             origins=origins, scope_membership=membership)
+                                             origins=origins, scope_membership=membership,
+                                             expansion_ancestors=expansion_ancestors)
         return pending
 
     def _new_scope_contracts(self, scopes):
@@ -349,8 +386,10 @@ class RunState:
         self._tasks.update(tasks)
         self._diagnostic_contracts.update(contracts)
         self._workload.apply_registration(workload)
+        self._hierarchy.register(scopes, tasks)
         for scope in scopes:
             self._workload.register_work_accounting_stage(getattr(scope, 'action_stage', None))
+            self._obligations.register(scope)
         self._registered = True
         self._changed()
 
@@ -385,8 +424,10 @@ class RunState:
         task.runtime.expansion = expansion
         self._set_task_stage(task, TaskStage.EXPANDING.value)
         self._workload.apply_step(parent_task_id, updated_workload, workload)
+        self._hierarchy.register(scopes, tasks)
         for scope in scopes:
             self._workload.register_work_accounting_stage(getattr(scope, 'action_stage', None))
+            self._obligations.register(scope)
         self._changed()
 
     def _expanding_task(self, task_id):
@@ -442,6 +483,7 @@ class RunState:
         self.close_timing(self._slot_wait, now)
         self._slot_wait = None
         self._finalization = self.begin_timing('finalization', 'run', now)
+        self._finalization_started_ns = now
         self._phase = RunPhase.FINISHING.value
         self._changed()
 
@@ -454,12 +496,43 @@ class RunState:
         self.close_timing(self._finalization, now)
         self._finalization = None
         self._work_accounting.freeze(now)
+        if self._observe_timing is not None:
+            self._observe_timing(self.finalization_timing_key(), self.run_id,
+                now - self._finalization_started_ns,
+                successful=result.outcome == 'succeeded' and not self.cancel_requested)
         self._outcome = result.outcome
         self._phase = RunPhase.FINISHED.value
         self._changed()
         if publish_accounting is not None:
             publish_accounting(self.capture_work_accounting(None, None, 0, 100).project())
         self._runtime.future.set_result(result)
+
+    def finalization_timing_key(self):
+        return _timing_key('finalization', self._timing_build, self._timing_catalog,
+                          self.action_id, len(self._tasks).bit_length())
+
+    def command_timing_key(self, task, phase, mode=None):
+        command = task.spec.command
+        target = command.target
+        source = getattr(target, 'source_id', None)
+        return _timing_key(phase, self._timing_build, self._timing_catalog,
+                          command.id, command.method.locator, source, mode or task.execution_mode or 'producer')
+
+    def _observe_task_timing(self, task, finished):
+        if self._observe_timing is None or task.runtime.first_active_ns is None:
+            return
+        runtime = task.runtime
+        ended = self.clock_ns()
+        identity = _timing_key(self.run_id, task.descriptor.task_id)
+        successful = (finished.outcome == 'succeeded' and not finished.cancel_requested
+                      and not self.cancel_requested and not self.journal_failed)
+        self._observe_timing(self.command_timing_key(task, 'command'), identity,
+            ended - runtime.first_active_ns, successful=successful)
+        if runtime.invocation_ns is not None:
+            self._observe_timing(self.command_timing_key(task, 'invocation'), identity,
+                runtime.invocation_ns, successful=successful)
+            self._observe_timing(self.command_timing_key(task, 'acceptance_tail'), identity,
+                ended - runtime.invocation_ended_ns, successful=successful)
 
     def requests_execution(self, task_id):
         task = self._task(task_id)
@@ -904,6 +977,8 @@ class RunState:
         if task.descriptor.kind in EXPANSION_KINDS:
             self._workload.close_structure(task.descriptor.task_id,
                 condition_skipped=finish.reason == 'readiness' and finish.outcome == 'skipped')
+        if task.descriptor.kind == 'command':
+            self._observe_task_timing(task, finish)
         self._set_task_stage(task, finish.outcome)
         task._wait_ticket = None
 
@@ -966,6 +1041,14 @@ class RunState:
         rows, group_count, next_offset = self._workload.group_snapshot(
             group_by, key, offset, limit, run.workload.total_status)
         return ProgressInput(run, group_by, rows, offset, group_count, next_offset)
+
+    def capture_scope_progress(self, parent_id, offset, limit):
+        rows, next_offset = self._hierarchy.capture(self, self._workload, parent_id, offset, limit)
+        return self.run_id, self.revision, parent_id, rows, offset, next_offset
+
+    def capture_obligation_progress(self, scope_id, offset, limit):
+        rows, next_offset = self._obligations.capture(scope_id, offset, limit)
+        return self.run_id, self.revision, scope_id, rows, offset, next_offset
 
     def capture_work_accounting(self, group_by, key, offset, limit):
         index = self._work_accounting

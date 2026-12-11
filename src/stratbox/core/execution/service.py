@@ -4,7 +4,8 @@ from contextlib import ExitStack, contextmanager, suppress
 from functools import partial
 from stratbox.core.execution.coordinator.engine import Coordinator
 from stratbox.core.execution.activity import ActivitySnapshot
-from stratbox.core.execution.progress import ProgressSnapshot
+from stratbox.core.execution.estimation import RunEstimate
+from stratbox.core.execution.progress import ObligationProgressSnapshot, ProgressSnapshot, ScopeProgressSnapshot
 from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnapshot
 from stratbox.core.execution.work_accounting import SessionWorkAccountingSnapshot, WorkAccountingSnapshot
 
@@ -73,7 +74,7 @@ class ExecutionService:
 
     def _attach_activation(self, activation, *, observer=None, admission_guard=None,
                            build_identity=None, error_catalog=None, catalog_identity=None,
-                           payload_codecs=None, cleanup=None, _clock_ns=None):
+                           payload_codecs=None, cleanup=None, _clock_ns=None, timing_history=None):
         from time import monotonic_ns
         from stratbox.shared.errors import StratboxTypeError, standard_error_catalog
         from stratbox.shared.build import implementation_identity
@@ -191,7 +192,7 @@ class ExecutionService:
                 input_reliance_admission=input_reliance_admission,
                 staging=staging, scheduler=scheduler, build_identity=build, error_catalog=errors,
                 catalog_identity=catalog_identity, cleanup=cleanup if cleanup is not None else activation.close,
-                clock_ns=monotonic_ns if _clock_ns is None else _clock_ns)
+                clock_ns=monotonic_ns if _clock_ns is None else _clock_ns, timing_history=timing_history)
             condition = coordinator._condition
             coordinator.effects = effects
             coordinator.work = WorkOwner(values=values, staging=staging, condition=condition,
@@ -273,6 +274,20 @@ class ExecutionService:
     ) -> ProgressSnapshot:
         """Read progress of a live or retained run by ID."""
         return self._coordinator.progress(run_id, group_by=group_by, key=key, offset=offset, limit=limit)
+
+    def estimate(self, run_id: str) -> RunEstimate | None:
+        """Read the completion estimate, if the live run supports one."""
+        return self._coordinator.estimate(run_id)
+
+    def scope_progress(self, run_id: str, parent_id: str | None = None, *,
+                       offset: int = 0, limit: int = 50) -> ScopeProgressSnapshot:
+        """Read one branch of the live or retained run's hierarchy."""
+        return self._coordinator.scope_progress(run_id, parent_id, offset=offset, limit=limit)
+
+    def obligation_progress(self, run_id: str, scope_id: str | None = None, *,
+                            offset: int = 0, limit: int = 50) -> ObligationProgressSnapshot:
+        """Read bounded operational obligations and their publication states."""
+        return self._coordinator.obligation_progress(run_id, scope_id, offset=offset, limit=limit)
 
     def work_accounting(
         self, run_id: str, *, group_by: ProgressGroup | None = 'stage', key: str | None = None,

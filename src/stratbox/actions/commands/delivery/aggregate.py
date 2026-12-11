@@ -1,9 +1,9 @@
 """Record observed delivery members against their independent obligations."""
-from stratbox.actions.commands._contracts import C, P, PortContract
+from stratbox.actions.commands._contracts import C, P, product_access, PortContract
 from stratbox.actions.commands.delivery._contracts import DELIVERY_ERRORS
 from stratbox.shared.data.product_lifecycle import DeliveryIntent, DeliveryMemberOutcome, ProductDeliveryReceipt
 
-from stratbox.actions.model import AccessRequirement, SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, AccessRequirement, SourceBindingPolicy
 
 DEFINITION = C(
     'command.delivery.aggregate',
@@ -13,7 +13,9 @@ DEFINITION = C(
      'execution_outcomes': P('unit_outcomes', tuple, required=False, role='diagnostic')},
     {'delivery': P('product_delivery_receipt', ProductDeliveryReceipt)},
     providers=('products', 'filestore'), resource='storage_write',
-    access_requirements=(
+    evidence_requirements=(EvidenceRequirement('retention_read', ('intent',)),),
+    access_requirements=product_access(('intent',), 'resolve_product_delivery', 'product_edition', 'product_token', 'product_history',
+                'product_delivery', 'product_edition_record', 'accepted_record', 'value', 'value_size', 'qualifications', 'currentness', 'available') + product_access((), 'knowledge_cut', 'storage_scope') + (
         AccessRequirement('filestore', 'read', required=False),
         AccessRequirement('filestore', 'scope', required=False),
         AccessRequirement('filestore', 'validate_destination', required=False),

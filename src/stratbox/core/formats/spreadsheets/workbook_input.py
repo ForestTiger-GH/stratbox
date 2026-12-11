@@ -36,6 +36,7 @@ _WORKBOOK_TYPES = {
 }
 _ENGINES = {"xlsx": "openpyxl", "xlsm": "openpyxl", "xlsb": "pyxlsb", "xls": "xlrd"}
 _EXTRAS = {"openpyxl": "excel", "pyxlsb": "excel-binary", "xlrd": "excel-legacy"}
+_OOXML_WORKSHEET = "http://schemas.openxmlformats.org/spreadsheetml/2006/main}worksheet"
 
 
 class WorkbookError(StratboxValueError):
@@ -50,6 +51,7 @@ class WorkbookProfile:
     observed_cells: int | None
     largest_sheet_extent: int = 0
     total_sheet_extent: int = 0
+    worksheet_parts: frozenset[str] = frozenset()
 
     def check_materialization(self, budget: BudgetMeter | None = None) -> None:
         if self.largest_sheet_extent > _CELL_LIMIT:
@@ -225,6 +227,7 @@ def workbook_profile_stream(
     stream, size: int, *, budget: BudgetMeter | None = None,
     depth: int = 1, cancelled: Callable[[], bool] | None = None,
     archive_limits: ArchiveLimits = _LIMITS,
+    checkpoint: Callable[[], None] | None = None,
 ) -> WorkbookProfile:
     """Admit a seekable workbook package without buffering its compressed bytes.
 
@@ -246,10 +249,16 @@ def workbook_profile_stream(
     largest_extent = 0
     total_extent = 0
     relation_ids: set[str] = set()
+    worksheet_parts: set[str] = set()
     current_part = ""
+    first_element = True
 
     def node(name, attributes):
-        nonlocal cells, external, row_limit, column_limit
+        nonlocal cells, external, row_limit, column_limit, first_element
+        if first_element:
+            if name == _OOXML_WORKSHEET:
+                worksheet_parts.add(current_part)
+            first_element = False
         tag = name.rsplit("}", 1)[-1]
         if tag == "Relationship" and current_part.lower().endswith(".rels"):
             reference = attributes.get("Id")
@@ -336,12 +345,16 @@ def workbook_profile_stream(
             )
             binary_bytes = 0
             for name in sorted(names):
+                if checkpoint is not None:
+                    checkpoint()
                 current_part = name
+                first_element = True
                 relation_ids.clear()
                 row_limit = column_limit = 0
                 if name != "[Content_Types].xml" and (name in xml_parts or name.lower().endswith((".xml", ".rels"))):
                     with package.open(name) as stream:
-                        inspect_xml(stream, budget=budget, start=node, text_limit=131_072, cancelled=cancelled)
+                        inspect_xml(stream, budget=budget, start=node, text_limit=131_072,
+                            cancelled=cancelled, checkpoint=checkpoint)
                     largest_extent = max(largest_extent, row_limit * column_limit)
                     total_extent += row_limit * column_limit
                 elif kind == "xlsb" and name.startswith("xl/worksheets/") and name.endswith(".bin"):
@@ -360,7 +373,8 @@ def workbook_profile_stream(
                     raise WorkbookError("workbook.cell_limit")
             if kind == "xlsb" and budget is not None:
                 budget.charge("temporary_bytes", binary_bytes)
-            return WorkbookProfile(kind, active, external, cells, largest_extent, total_extent)
+            return WorkbookProfile(kind, active, external, cells, largest_extent, total_extent,
+                frozenset(worksheet_parts))
     except (XmlError, ArchiveError) as error:
         raise WorkbookError(error.ref, context=error.context) from error
 

@@ -138,43 +138,127 @@ def format_progress(snapshot: ProgressSnapshot, *, activity=None) -> str:
     return '\n'.join(lines)
 
 
-def format_analytical_progress(snapshot) -> str:
+
+def _work_amount(work):
+    completed = work.get('completed', work.get('settled', 0))
+    known = work.get('known', 0)
+    status = work.get('total_status', 'open')
+    if status == 'exact':
+        return f'{completed}/{work.get("planned", known)} commands settled'
+    return f'{completed} settled, {known} known commands ({status})'
+
+
+def _timing_line(timing):
+    elapsed = timing.get('elapsed_ns')
+    if elapsed is None:
+        return None
+    text = f'{elapsed // 10**9} s elapsed'
+    estimate = timing.get('estimate')
+    if estimate:
+        lower = estimate.get('remaining_lower_ns')
+        upper = estimate.get('remaining_upper_ns')
+        if type(lower) is int and type(upper) is int:
+            text += f' · approximately {lower / 10**9:.1f}–{upper / 10**9:.1f} s remaining'
+    return text
+
+
+def _activity_rows(view):
+    for row in view.get('items', ()):
+        estimate = row.get('estimate') or {}
+        yield _activity_line(row['command_id'], row['phase'], row['unit'], row['completed'],
+                             row.get('total'), estimate.get('remaining_ns'))
+
+
+def _delivery_line(delivery):
+    products = delivery.get('products', delivery)
+    counts = ', '.join(f'{amount} {status}' for status, amount in sorted(products.items()) if type(amount) is int)
+    return f'Products: {counts}' if counts else None
+
+
+def _obligation_line(row):
+    expected = row.get('expected')
+    counts = row.get('counts') or {}
+    status = row.get('coverage_status') or row.get('status') or 'pending'
+    if 'expected' not in row and status in {'complete', 'partial'}:
+        expected = counts.get('required')
+    quantity = f'{expected} expected' if expected is not None else 'open inventory'
+    matched = f"{counts['satisfied']} confirmed, " if 'satisfied' in counts else ''
+    return f"  {row['rule_id']}: {matched}{quantity} · {status}"
+
+
+def format_progress_view(view, *, detail='standard', include_activity=True):
+    """Render a common action or group projection with independent sections."""
+    outcome = view['outcome']
+    phase = outcome['phase']
+    action_id = view.get('action_id')
+    identity = f"{action_id} [{view['run_id']}]" if action_id else f"Run {view['run_id']}"
+    lines = [f"{identity} · {phase} · {_work_amount(view['logical'])}"]
+    if outcome.get('cancellation_requested') and phase != 'finished':
+        lines.append('Cancellation requested')
+    state = outcome.get('state')
+    if state is not None:
+        lines.append(f'Run outcome: {state}')
+    if (timing := _timing_line(view.get('timing', {}))) is not None:
+        lines.append(timing)
+    if detail != 'compact':
+        hierarchy = view.get('hierarchy', {})
+        for row in hierarchy.get('items', ()):
+            label = row.get('label') or row.get('action_id') or row.get('scope_id') or row.get('slot_id')
+            step = row.get('confirmed_outcome') or row.get('phase') or row.get('state', 'pending')
+            lines.append(f"  {label} · {step} · {_work_amount(row.get('logical', {}))}")
+        if hierarchy.get('next_offset') is not None:
+            lines.append(f"More steps at offset {hierarchy['next_offset']}")
+        for row in view.get('obligations', {}).get('items', ()):
+            lines.append(_obligation_line(row))
+        physical = view.get('physical', {})
+        if physical.get('invocations_started'):
+            lines.append(f"Physical work: {physical.get('invocations_finished', 0)} finished, "
+                         f"{physical.get('cache_hits', 0)} cache hits")
+        if (delivery := _delivery_line(view.get('delivery', {}))) is not None:
+            lines.append(delivery)
+    if include_activity:
+        lines.extend(_activity_rows(view.get('activity', {})))
+    return '\n'.join(lines)
+
+
+def format_analytical_progress(snapshot, *, detail='standard') -> str:
     """Format coverage and logical and physical work in their own units."""
     state = snapshot.status
     if snapshot.cancel_requested and snapshot.outcome is None:
         state = 'cancellation requested'
     lines = [f'{snapshot.task} [{snapshot.run_id}] · {state} · {int(snapshot.elapsed_seconds)} s']
-    for name, group in snapshot.coverage.items():
-        total = (f"{group['expected']} expected, {group['remaining']} remaining" if group['closed']
-                 else f"{group['known']} known, inventory open")
-        lines.append(f"{name}: {group['processed']} processed, {group['missing']} missing, "
-                     f"{group['failed']} failed, {total}")
     logical = snapshot.logical
     if logical.get('known', 0) or logical.get('active_plans', 0):
-        lines.append(f"Logical commands: {logical.get('known', 0)} known, "
-                     f"{logical.get('settled', 0)} settled, {logical.get('succeeded', 0)} succeeded, "
-                     f"{logical.get('remaining', 0)} known remaining")
-    physical = snapshot.physical
-    if physical:
-        lines.append(f"Physical work: {physical.get('invocations_finished', 0)} finished, "
-                     f"{physical.get('invocations_active', 0)} active handler calls, "
-                     f"{physical.get('cache_hits', 0)} cache hits, "
-                     f"{physical.get('joined_with_invocation', 0)} shared calls")
-    for name, phase in snapshot.phases.items():
-        if phase['active']:
-            lines.append(f"{name}: active, {int(phase['elapsed_seconds'])} s")
-            action = phase.get('active_action')
-            if action is not None:
-                for stage in action['stages']:
-                    lines.append(f"  {action['action']} · {stage['stage']}: "
-                                 f"{stage['settled']} of {stage['known']} known settled")
-                for row in action.get('activity', ()):
-                    estimate = row['estimate']
-                    lines.append('  ' + _activity_line(row['command_id'], row['phase'], row['unit'],
-                        row['completed'], row['total'], None if estimate is None else estimate['remaining_ns']))
-        if phase.get('products'):
-            statuses = ', '.join(f'{count} {status}' for status, count in sorted(phase['products'].items()))
-            lines.append(f'Products: {statuses}')
+        lines.append(f'Logical commands: {_work_amount(logical)}')
+    if detail != 'compact':
+        for name, group in snapshot.coverage.items():
+            total = (f"{group['expected']} expected, {group['remaining']} remaining" if group['closed']
+                     else f"{group['known']} known, inventory open")
+            lines.append(f"{name}: {group['processed']} processed, {group['missing']} missing, "
+                         f"{group['failed']} failed, {total}")
+        physical = snapshot.physical
+        if physical:
+            lines.append(f"Physical work: {physical.get('invocations_finished', 0)} finished, "
+                         f"{physical.get('invocations_active', 0)} active handler calls, "
+                         f"{physical.get('cache_hits', 0)} cache hits, "
+                         f"{physical.get('joined_with_invocation', 0)} shared calls")
+        for name, phase in snapshot.phases.items():
+            if phase['active']:
+                lines.append(f"{name}: active, {int(phase['elapsed_seconds'])} s")
+                for action in phase.get('active_actions', ()):
+                    lines.append(f"  {action['action_id']} [{action['run_id']}]")
+        from stratbox.sdk.analytical.machine import fulfillment_summary
+        primary = fulfillment_summary(snapshot.confirmed)
+        records = (*(primary or {}).get('records', ()), *snapshot.related_obligations)
+        keyed = {}
+        for row in records:
+            identity = (row['run_id'], row['scope_id'], row['rule_id'], row['phase'])
+            keyed.setdefault(identity, row)
+        lines.extend(_obligation_line(row) for row in tuple(keyed.values())[:16])
+        if (delivery := _delivery_line(snapshot.phases.get('delivery', {}).get('products', {}))) is not None:
+            lines.append(delivery)
+    activity = snapshot.activity[:1] if detail == 'compact' else snapshot.activity
+    lines.extend(_activity_rows({'items': activity}))
     if snapshot.outcome is not None:
         lines.append(f"Coverage: {snapshot.outcome['coverage']}")
     return '\n'.join(lines)

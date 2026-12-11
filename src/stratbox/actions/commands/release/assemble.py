@@ -1,5 +1,5 @@
 """Assemble an independently required, exactly bound product candidate."""
-from stratbox.actions.commands._contracts import C, P, PortContract
+from stratbox.actions.commands._contracts import C, P, product_access, PortContract
 from stratbox.shared.data.product_lifecycle import (
     ProductCandidate, ProductManifest, ProductMemberBinding, ProductRequirements,
 )
@@ -21,6 +21,7 @@ DEFINITION = C(
      'coverage': P('coverage_evaluation', CoverageEvaluation)},
     providers=('products',), observes_mutable_state=True,
     qualification_producers=frozenset({'product_composition'}),
+    access_requirements=product_access(('members',), 'accepted_record'),
     source_binding=SourceBindingPolicy(bind_target=False),
     handler='stratbox.core.commands.releases:release_assemble',
     parameters=parameter_contracts(('observation_closed',)),

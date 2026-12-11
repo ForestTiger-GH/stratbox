@@ -838,20 +838,27 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
             raise StratboxValueError('evidence.accepted_use_missing')
         return row
 
-    def accepted_record(self, ref, *, max_bytes=None, proof_fields=None):
+    def accepted_record(self, ref, *, max_bytes=None, proof_fields=None, cut=None, report_bytes=False):
         """Resolve one exact occurrence and only explicitly requested proofs.
 
         Omitted proof fields are not negative evidence. Consumers needing a
         qualification use its canonical query rather than unrelated metadata.
+        A composite reader can request the encoded charge for the returned
+        compact record and every logical proof traversal.
         """
         with self._lock:
+            if cut is not None:
+                self._require_confirmed_cut()
+                cut = self._lifecycle_cut(cut)
             row = self._accepted_row(ref)
+            if cut is not None and row[3] > cut.sequence:
+                raise StratboxValueError('evidence.accepted_use_missing')
             record_ref = decode(row[4])
-            if proof_fields is None:
+            if proof_fields is None and not report_bytes:
                 record = self._record_body(record_ref, max_bytes=max_bytes)
             else:
                 from stratbox.core.storage.evidence.proofs import PROOF_FIELDS
-                if (not isinstance(proof_fields, tuple)
+                if proof_fields is not None and (not isinstance(proof_fields, tuple)
                         or any(not isinstance(name, str) or name not in PROOF_FIELDS for name in proof_fields)
                         or len(proof_fields) != len(set(proof_fields))):
                     raise StratboxValueError('evidence.query_invalid')
@@ -859,9 +866,11 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
                 _integer(maximum, 'journal.invalid_limits', minimum=1)
                 compact = self._public_record(self.objects.get(record_ref, max_bytes=maximum))
                 selected = {name: proof for name, proof in compact.get('proof_refs', {}).items()
-                    if name in proof_fields}
-                record = expand_record({**compact, 'proof_refs': selected}, self.objects,
-                    max_bytes=maximum - record_ref.size)
+                    if proof_fields is None or name in proof_fields}
+                record, proof_bytes = expand_record({**compact, 'proof_refs': selected}, self.objects,
+                    max_bytes=maximum - record_ref.size, report_bytes=True)
+                if report_bytes:
+                    return {**record, 'record_ref': record_ref}, record_ref.size + proof_bytes
             return {**record, 'record_ref': record_ref}
 
     def accepted_summary(self, ref, *, max_bytes=1024**2):

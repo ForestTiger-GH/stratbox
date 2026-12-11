@@ -185,6 +185,8 @@ class WorkOwner:
                 if raised:
                     run.record_count('backend_raised', descriptor=descriptor)
                 run.close_timing(timing, ended_ns, started_ns=started_ns)
+                task.runtime.invocation_ns = ended_ns - started_ns
+                task.runtime.invocation_ended_ns = ended_ns
 
     def accounting_snapshot(self, *, state='open'):
         return self._accounting.snapshot(state=state)
@@ -234,7 +236,8 @@ class WorkOwner:
         count = len(members)
         stop = min(offset + limit, count)
         selected = islice(members.values(), offset, stop) if offset < count else ()
-        rows = tuple((item.activity.published, item.generation_id, item.activity_command, len(item.demands))
+        rows = tuple((item.activity.published, item.generation_id, item.activity_command, len(item.demands),
+                      item.producer[0] if item.producer is not None else None)
             for item in selected)
         return self._activity_revision, self._clock_ns(), rows, stop if stop < count else None
 

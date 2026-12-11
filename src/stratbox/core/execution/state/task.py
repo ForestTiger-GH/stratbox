@@ -55,12 +55,13 @@ class TaskDescriptor:
     command_id: str | None = None
     action_stage: str | None = None
     workload_scope_ids: tuple[str, ...] = ()
+    expansion_ancestors: tuple[str, ...] = ()
 
     @classmethod
-    def from_spec(cls, spec, parent_task_id=None, *, origins=None, scope_membership=()):
+    def from_spec(cls, spec, parent_task_id=None, *, origins=None, scope_membership=(), expansion_ancestors=()):
         action_stage, command_id = command_classification(spec)
         return cls(spec.task_id, spec.scope_id, spec.required, getattr(spec, 'kind', 'command'),
-                   spec_origin(spec, origins), parent_task_id, command_id, action_stage, scope_membership)
+                   spec_origin(spec, origins), parent_task_id, command_id, action_stage, scope_membership, expansion_ancestors)
 
 
 @dataclass(slots=True)
@@ -86,6 +87,9 @@ class TaskRuntime:
     settlement_only: bool = False
     physical_completion: object = None
     work_wait: tuple[str, int] | None = None
+    first_active_ns: int | None = None
+    invocation_ns: int | None = None
+    invocation_ended_ns: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,10 +125,10 @@ class TaskState:
         '_terminal_cancel_requested',
     )
 
-    def __init__(self, spec, *, binding=None, parent_task_id=None, origins=None, scope_membership=()):
+    def __init__(self, spec, *, binding=None, parent_task_id=None, origins=None, scope_membership=(), expansion_ancestors=()):
         self._spec = spec
         self._descriptor = TaskDescriptor.from_spec(
-            spec, parent_task_id, origins=origins, scope_membership=scope_membership)
+            spec, parent_task_id, origins=origins, scope_membership=scope_membership, expansion_ancestors=expansion_ancestors)
         self._runtime = TaskRuntime()
         self._state = TaskStage.PENDING.value
         self._cancelled = False
@@ -191,6 +195,10 @@ class TaskState:
     @property
     def physical_outcome(self):
         return self._physical_outcome
+
+    @property
+    def execution_mode(self):
+        return self._execution_mode
 
     @property
     def physical_producer(self):

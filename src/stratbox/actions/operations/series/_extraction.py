@@ -48,6 +48,23 @@ def archive(definition, values, parameters, record, catalog=None):
     publication = getattr(record, 'publication', record)
     settings = getattr(publication, 'settings', None)
     archive_mode = getattr(publication, 'archive_mode', None) or (settings.get('archive_mode') if hasattr(settings, 'get') else getattr(settings, 'archive_mode', None))
+    material = InputRef('material')
+    if archive_mode == 'workbook_collection' and 'command.archive.select' in getattr(record, 'commands', {}):
+        steps = (
+            Call('inspect', 'command.archive.inspect', {'material': material}),
+            Call('selection', 'command.archive.select', {'inventory': OutputRef('inspect', 'inventory')}),
+            Call('unpack', 'command.archive.unpack', {
+                'material': material, 'selection': OutputRef('selection', 'selection')}),
+            MapCall('decode', 'command.workbook.decode', OutputRef('unpack', 'members'),
+                item_input='material', output_port='physical'),
+            Call('select', 'command.table.extract', {'physical': OutputRef('decode', 'items'),
+                'inventory': OutputRef('unpack', 'inventory')}),
+            Call('interpret', 'command.table.interpret', {
+                'tables': OutputRef('select', 'tables'), 'issue': InputRef('issue')}),
+            Call('validate', 'command.observations.validate', {'dataset': OutputRef('interpret', 'dataset')}),
+        )
+        return replace(definition, body=GraphBody(steps, {'dataset': OutputRef('validate', 'dataset')},
+            required_checks=('validate',)))
     if archive_mode in {'workbook_collection', 'dbf_collection'}:
         formats = ('dbf',) if archive_mode == 'dbf_collection' else ('xls', 'xlsx', 'xlsb', 'xlsm')
         decoder = 'command.dbf.decode' if archive_mode == 'dbf_collection' else 'command.workbook.decode'

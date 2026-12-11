@@ -149,7 +149,11 @@ def test_template_only_change_selects_and_executes_render_from_the_qualified_vie
     assert plan.tasks[0].inputs['view'].reference == view.accepted_use('view')
     updated = box.run(plan)
     assert updated.outcome == 'succeeded', updated.diagnostic_codes
-    assert fingerprint(_command_record(box,updated,'command.product.render','product')['processing_basis']) == wanted
+    accepted = _command_record(box, updated, 'command.product.render', 'product')
+    assert fingerprint(accepted['processing_basis']) == wanted
+    view_uses = tuple(use for use in accepted['basis_uses'] if use.kind == 'data' and use.role == 'view')
+    assert len(view_uses) == 1
+    assert view_uses[0].accepted_use == decision.accepted_use == view.accepted_use('view')
     product, = updated.output('results')
     assert product.data.splitlines()[0] == b'metric,subject,period,value'
     assert source.output('dataset').rows == view.output('view').value.rows

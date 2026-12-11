@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from itertools import islice
 
-from stratbox.sdk.machine import project
+from stratbox.core.execution.progress import validate_progress_page
+from stratbox.sdk.machine import _logical_progress, _progress_document, _progress_page, project
 
 from ._progress import AnalyticalProgressSnapshot
 from .workspace import AnalyticalResult
@@ -50,26 +52,70 @@ def analytical_task_catalog() -> tuple[dict, ...]:
     )
 
 
-def analytical_progress_view(snapshot: AnalyticalProgressSnapshot, *, max_bytes: int = 65536) -> dict:
-    """Project a task revision without paths, provider handles or evidence payloads."""
+def _analytical_logical(logical, revision):
+    states = {name: logical.get(name, 0) for name in (
+        'succeeded', 'partial', 'failed', 'skipped', 'blocked', 'cancelled', 'unknown', 'pending', 'active')}
+    return _logical_progress(logical.get('known', 0), logical.get('settled', 0),
+        logical.get('total_status', 'open'), states, revision=revision,
+        active_plans=logical.get('active_plans', 0), admission_closed=logical.get('admission_closed', False))
+
+
+def analytical_progress_view(snapshot: AnalyticalProgressSnapshot, *, limit: int = 20,
+                             obligation_offset: int = 0, max_bytes: int = 65536) -> dict:
+    """Project a task and one page of related runs through the common progress contract."""
     if not isinstance(snapshot, AnalyticalProgressSnapshot):
         raise TypeError('Expected an analytical progress snapshot.')
-    return project({
-        'schema': 'stratbox.analytical.progress/1',
-        'run_kind': 'analytical_task',
-        'run_id': snapshot.run_id,
-        'action_id': snapshot.task,
-        'revision': snapshot.revision,
-        'phase': snapshot.status if snapshot.outcome is None else 'finished',
-        'execution_outcome': snapshot.outcome['execution'] if snapshot.outcome else None,
-        'cancel_requested': snapshot.cancel_requested,
-        'elapsed_seconds': snapshot.elapsed_seconds,
-        'logical': snapshot.logical,
-        'coverage': snapshot.coverage,
-        'delivery': snapshot.phases.get('delivery', {}).get('products', {}),
-        'phases': {name: row.get('status') for name, row in snapshot.phases.items()},
-    }, max_items=1000, max_bytes=max_bytes)
+    validate_progress_page(None, obligation_offset, limit)
+    elapsed_ns = round(snapshot.elapsed_seconds * 1_000_000_000)
+    confirmed = fulfillment_summary(snapshot.confirmed)
+    confirmed_rows = confirmed['records'] if confirmed is not None else []
+    rows = [dict(group, group_id=key, status='operational') for key, group in snapshot.coverage.items()]
+    rows.extend({**record, 'coverage_status': record['status'], 'status': 'recorded'}
+                for record in confirmed_rows)
+    primary = {(record['run_id'], record['scope_id'], record['rule_id'], record['phase'])
+               for record in confirmed_rows}
+    rows.extend(record for record in snapshot.related_obligations
+                if (record['run_id'], record['scope_id'], record['rule_id'], record['phase']) not in primary)
+    active = snapshot.active_runs[:limit]
+    obligations = rows[obligation_offset:obligation_offset + limit]
+    end = obligation_offset + len(obligations)
+    remaining = snapshot.active_runs_remaining + len(snapshot.active_runs) - len(active)
+    return project(_progress_document(
+        run_kind='analytical_task', run_id=snapshot.run_id, action_id=snapshot.task,
+        revision=snapshot.revision, phase=snapshot.status if snapshot.outcome is None else 'finished',
+        state=snapshot.outcome['execution'] if snapshot.outcome else None,
+        cancel_requested=snapshot.cancel_requested,
+        logical=_analytical_logical(snapshot.logical, snapshot.revision),
+        hierarchy=_progress_page(snapshot.revision, list(active), offset=snapshot.active_runs_offset,
+            next_offset=snapshot.active_runs_offset + len(active) if remaining else None, remaining=remaining),
+        obligations=_progress_page(snapshot.revision, obligations, offset=obligation_offset,
+            next_offset=end if len(rows) > end else None, coverage=snapshot.coverage,
+            coverage_status=snapshot.outcome['coverage'] if snapshot.outcome else None),
+        physical=snapshot.physical,
+        timing={'elapsed_ns': elapsed_ns, 'estimate': None},
+        activity=_progress_page(snapshot.revision, list(snapshot.activity[:limit]),
+            truncated=snapshot.activity_truncated or len(snapshot.activity) > limit,
+            source_revisions={row['run_id']: row['activity_revision'] for row in active}),
+        delivery=snapshot.phases.get('delivery', {}).get('products', {}),
+        elapsed_seconds=snapshot.elapsed_seconds, coverage=snapshot.coverage,
+        fulfillment=confirmed, phases={name: row.get('status') or ('active' if row.get('active') else 'idle')
+            for name, row in snapshot.phases.items()},
+        coverage_status=snapshot.outcome['coverage'] if snapshot.outcome else None,
+    ), max_items=10000, max_bytes=max_bytes)
 
+
+def _terminal_progress(manifest, limit):
+    task, outcome = manifest['task'], manifest['outcome']
+    work = manifest.get('progress_work', {})
+    return analytical_progress_view(AnalyticalProgressSnapshot(
+        task['run_id'], task['name'], 0, outcome['execution'],
+        work.get('cancel_requested', outcome['execution'] == 'cancelled'),
+        manifest['metrics'].get('elapsed_seconds', 0), manifest['coverage']['groups'],
+        work.get('logical', {'total_status': 'incomplete', 'admission_closed': True}),
+        work.get('physical', {}), {'delivery': {'products': dict(Counter(
+            row['delivery'] for row in manifest['products']))}},
+        outcome, confirmed=manifest['coverage'].get('fulfillment'),
+        related_obligations=tuple(manifest['coverage'].get('related_obligations', ()))), limit=limit)
 
 def analytical_result_view(result: AnalyticalResult, *, offset: int = 0, limit: int = 50,
                            max_bytes: int = 65536) -> dict:
@@ -100,6 +146,7 @@ def analytical_result_view(result: AnalyticalResult, *, offset: int = 0, limit: 
         'coverage': manifest['coverage']['groups'],
         'fulfillment': fulfillment_summary(manifest['coverage'].get('fulfillment')),
         'edition_identity': manifest.get('metrics', {}).get('edition_identity'),
+        'progress': _terminal_progress(manifest, limit),
         'deliveries': rows, 'total_deliveries': len(products), 'offset': offset,
         'next_offset': offset + len(rows) if offset + len(rows) < len(products) else None,
         'diagnostic_codes': list(dict.fromkeys(item['code'] for item in (failure, *diagnostics) if item.get('code'))),
@@ -111,10 +158,11 @@ def fulfillment_summary(page: dict | None) -> dict | None:
     if page is None:
         return None
     keys = ('run_id', 'scope_id', 'action_id', 'rule_id', 'phase', 'status', 'basis_identity', 'expectation_identity',
-            'applicability', 'admission', 'reason_code')
+            'applicability', 'admission', 'reason_code', 'publication_ref')
     return {'availability': page.get('availability'), 'version': page.get('version'),
             'next_offset': page.get('next_offset'), 'next_cursor': page.get('next_cursor'),
             'publication_refs': page.get('publication_refs', []),
+            'inventory_links': page.get('inventory_links', {}),
             'records': [{**{key: rule.get(key) for key in keys},
                          'counts': (rule.get('coverage') or {}).get('counts')}
                         for rule in page.get('records', ())]}

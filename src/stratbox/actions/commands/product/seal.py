@@ -1,9 +1,9 @@
 """Seal a qualified edition through ordinary canonical result acceptance."""
-from stratbox.actions.commands._contracts import C, P
+from stratbox.actions.commands._contracts import C, P, product_access
 from stratbox.shared.data.product_lifecycle import ProductCandidate, ProductAssessment, ProductEdition
 from stratbox.shared.errors import ErrorRef
 
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, SourceBindingPolicy
 
 DEFINITION = C(
     'command.product.seal',
@@ -12,6 +12,9 @@ DEFINITION = C(
     {'edition': P('product_edition', ProductEdition)},
     providers=('products',), observes_mutable_state=True,
     qualification_producers=frozenset({'product_publication_eligibility'}),
+    evidence_requirements=(EvidenceRequirement('retention_read', ('candidate',)),),
+    access_requirements=product_access(('candidate', 'assessment'), 'accepted_record', 'value', 'value_size', 'qualifications', 'currentness',
+                'available') + product_access((), 'knowledge_cut'),
     source_binding=SourceBindingPolicy(bind_target=False),
     handler='stratbox.core.commands.products:product_seal',
     summary='Seal an immutable edition from exact accepted candidate and assessment occurrences.',

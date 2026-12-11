@@ -1,5 +1,5 @@
 """Bind exact accepted content and representation to independent member coordinates."""
-from stratbox.actions.commands._contracts import C, P, PortContract
+from stratbox.actions.commands._contracts import C, P, product_access, PortContract
 from stratbox.shared.data.expectations import MemberKey
 from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
 from stratbox.shared.data.products import EncodedProduct
@@ -7,7 +7,7 @@ from stratbox.shared.data.product_lifecycle import ProductMemberBinding, Represe
 from stratbox.shared.errors import ErrorRef
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, SourceBindingPolicy
 
 DEFINITION = C(
     'command.product.bind',
@@ -21,6 +21,8 @@ DEFINITION = C(
     providers=('products',), resource='storage_read', observes_mutable_state=True,
     parameters=parameter_contracts(('max_bytes', 'max_scan')),
     qualification_producers=frozenset({'product_member_binding', 'product_representation_binding'}),
+    evidence_requirements=(EvidenceRequirement('retention_read', ('reference',)),),
+    access_requirements=product_access(('content', 'representation', 'reference'), 'accepted_record', 'value', 'value_size', 'available'),
     source_binding=SourceBindingPolicy(bind_target=False),
     handler='stratbox.core.commands.products:product_bind',
     summary='Bind exact accepted content and representation to a verified retained artifact.',

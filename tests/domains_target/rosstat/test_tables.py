@@ -118,6 +118,29 @@ def test_kep2_duplicate_year_drift_and_ambiguous_sheet_are_rejected(physical):
         extract_kep2(Kep2Settings(replace(workbook, sheets=(*workbook.sheets, replace(sheet, name="1.6", index=len(workbook.sheets))))))
 
 
+def test_selected_kep2_scope_preserves_physical_and_interpreted_cells(physical):
+    from stratbox.domains.rosstat.methods.tables.extraction import decode_kep2
+    from stratbox.shared.data.workbook_cells import SelectedWorkbookCells
+
+    full, tables, _ = physical
+    ctx = context(required_indicators=('investment',), workbook_sheet_scope='method',
+        workbook_read_profile='exact_source')
+    scoped = decode_kep2({'material': full.material}, RULES, ctx)['physical']
+    assert isinstance(scoped.workbook, SelectedWorkbookCells)
+    assert scoped.workbook.sheet_inventory == tuple(sheet.name for sheet in full.workbook.sheets)
+    assert scoped.workbook.sheets == tuple(sheet for sheet in full.workbook.sheets
+        if sheet.name in {'Содержание', '1.6 '})
+    assert scoped.workbook.identity == full.workbook.identity
+    actual_tables = _tables_extract({'physical': scoped}, RULES, ctx)['tables']
+    actual = _tables_interpret({'tables': actual_tables}, RULES, ctx)['dataset']
+    expected = _tables_interpret({'tables': tables}, RULES, ctx)['dataset']
+    assert actual.rows == expected.rows
+    assert actual.assessment == expected.assessment
+    assert actual.source_uses == expected.source_uses
+    assert actual.semantics['workbook_read_attestation'][0] == 'workbook.physical.v2'
+    assert 'selected_sheet_scope' in scoped.read_attestation.properties
+
+
 def test_kep2_missing_marker_retains_partial_scope_without_stealing_next_section(physical):
     workbook = physical[2]
     sheet = next(s for s in workbook.sheets if s.name == "1.12 ")

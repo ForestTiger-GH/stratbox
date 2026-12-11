@@ -1,5 +1,5 @@
 """command.artifact.commit: authored command contract."""
-from stratbox.actions.model import AccessRequirement, SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, AccessRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.materials.carriers import Material
@@ -24,6 +24,8 @@ DEFINITION = C(
     resource='storage_write',
     effects=('storage.write',),
     providers=('filestore',),
+    evidence_requirements=(EvidenceRequirement('retention_read', ('material',)),
+        EvidenceRequirement('retention_write', ('material',)),),
     access_requirements=(
         AccessRequirement('filestore', 'read'),
         AccessRequirement('filestore', 'scope'),

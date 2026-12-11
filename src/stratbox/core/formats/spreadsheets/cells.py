@@ -11,6 +11,7 @@ from decimal import Decimal, InvalidOperation
 from io import BytesIO
 from posixpath import normpath
 import re
+from typing import Callable
 from zipfile import ZipFile
 
 from stratbox.core.formats.xml import parse_xml
@@ -23,7 +24,7 @@ _NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 _REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 
 
-from stratbox.shared.data.workbook_cells import WorkbookCell, SheetCells, WorkbookCells
+from stratbox.shared.data.workbook_cells import WorkbookCell, SheetCells, WorkbookCells, SelectedWorkbookCells
 from stratbox.shared.data.workbook_cells import validate_sheet_cells as _validate_sheet_cells
 
 
@@ -48,14 +49,26 @@ def read_workbook_cells(data: bytes, *, budget=None, checkpoint=None, _profile=N
                                      checkpoint=checkpoint, _profile=_profile)
 
 
+@dataclass(frozen=True, slots=True)
+class WorkbookSheetSelector:
+    """An authored rule for materializing sheet evidence from a complete inventory."""
+
+    rule: str
+    first_sheet: Callable[[tuple[str, ...]], str]
+    related_sheets: Callable[[SheetCells, tuple[str, ...]], tuple[str, ...]]
+
+
 def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
-                               checkpoint=None, _profile=None, progress=None) -> WorkbookCells:
+                               checkpoint=None, _profile=None, progress=None,
+                               selector: WorkbookSheetSelector | None = None) -> WorkbookCells | SelectedWorkbookCells:
     """Preserve exact numeric lexemes and cached formulas from a seekable package.
 
     Cell materialization remains bounded independently of the original carrier.
-    Formula expressions are retained as evidence and are never executed.
+    Formula expressions are retained as evidence and are never executed. The
+    selector runs only after package-wide admission and sees the full inventory.
     """
-    profile = _profile if _profile is not None else workbook_profile_stream(stream, identity.size, budget=budget)
+    profile = _profile if _profile is not None else workbook_profile_stream(
+        stream, identity.size, budget=budget, checkpoint=checkpoint)
     if profile.kind not in {"xlsx", "xlsm"}:
         raise WorkbookError("workbook.cells.ooxml_required")
     require_extra("openpyxl", "excel")
@@ -88,10 +101,8 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
             styles = styles or [("General", 0)]
         properties = workbook.find(_NS + "workbookPr")
         epoch = CALENDAR_MAC_1904 if properties is not None and properties.get("date1904") in {"1", "true"} else CALENDAR_WINDOWS_1900
-        sheets = []
+        paths = {}
         declared_sheets = workbook.findall(_NS + "sheets/" + _NS + "sheet")
-        if progress is not None:
-            progress(0, len(declared_sheets))
         for index, sheet in enumerate(declared_sheets):
             relation = rels.get(sheet.get(_REL + "id"))
             if relation is None or relation.get("TargetMode") == "External":
@@ -100,6 +111,18 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
             path = normpath(target.lstrip("/") if target.startswith("/") else "xl/" + target)
             if not path.startswith("xl/") or path not in package.namelist():
                 raise WorkbookError("workbook.cells.sheet_relation_invalid")
+            if relation.get("Type", "").rsplit("/", 1)[-1] != "worksheet" or path not in profile.worksheet_parts:
+                raise WorkbookError("workbook.cells.sheet_kind_unsupported")
+            name = sheet.get("name", "")
+            if not name or len(name) > 255 or name in paths:
+                raise WorkbookError("workbook.cells.sheets_invalid")
+            paths[name] = index, path
+        inventory = tuple(paths)
+        if not inventory:
+            raise WorkbookError("workbook.cells.sheets_invalid")
+
+        def read_sheet(name):
+            index, path = paths[name]
             root = xml(path)
             if root.tag != _NS + "worksheet":
                 raise WorkbookError("workbook.cells.sheet_kind_unsupported")
@@ -179,11 +202,38 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
                     except (ValueError, TypeError, KeyError):
                         raise WorkbookError("workbook.cells.extent_invalid") from None
                     rows, columns = max(rows, r), max(columns, c)
-            value = SheetCells(sheet.get("name", ""), index, rows, columns, tuple(cells), merges)
-            validate_sheet_cells(value)
-            sheets.append(value)
+            value = SheetCells(name, index, rows, columns, tuple(cells), merges)
+            validate_sheet_cells(value, checkpoint=checkpoint)
+            return value
+        if selector is None:
             if progress is not None:
-                progress(index + 1, len(declared_sheets))
-    if not sheets or len({sheet.name for sheet in sheets}) != len(sheets):
-        raise WorkbookError("workbook.cells.sheets_invalid")
-    return WorkbookCells(tuple(sheets), identity)
+                progress(0, len(inventory))
+            sheets = []
+            for name in inventory:
+                sheets.append(read_sheet(name))
+                if progress is not None:
+                    progress(len(sheets), len(inventory))
+            return WorkbookCells(tuple(sheets), identity)
+
+        first_name = selector.first_sheet(inventory)
+        if first_name not in paths:
+            raise WorkbookError("workbook.cells.sheets_invalid")
+        if progress is not None:
+            progress(0, None)
+        first = read_sheet(first_name)
+        selected = set(selector.related_sheets(first, inventory)) | {first_name}
+        if not selected <= paths.keys():
+            raise WorkbookError("workbook.cells.sheets_invalid")
+        if progress is not None:
+            progress(1, len(selected))
+        sheets = []
+        completed = 1
+        for name in inventory:
+            if name == first_name:
+                sheets.append(first)
+            elif name in selected:
+                sheets.append(read_sheet(name))
+                completed += 1
+                if progress is not None:
+                    progress(completed, len(selected))
+        return SelectedWorkbookCells(tuple(sheets), identity, inventory, selector.rule)

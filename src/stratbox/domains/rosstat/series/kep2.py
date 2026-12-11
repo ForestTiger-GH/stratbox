@@ -8,6 +8,8 @@ from stratbox.domains.rosstat.errors.contracts.validation import METHODS_TABLES_
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, SeriesSpec
 from stratbox.actions.model.methods import MethodRef
+from stratbox.actions.model.reuse import WorkDependency
+from stratbox.shared.errors import ErrorRef
 from stratbox.domains.rosstat.common.publications import KEP2_PUBLICATION
 from stratbox.domains.rosstat.common.tables import TableRules
 
@@ -25,6 +27,13 @@ PROFILE = SourceProfile("source_month_quarter_year_intervals_and_native_index_ba
 KEP2 = author_source(SeriesSpec(id='rosstat.short_term_indicators', publication=KEP2_PUBLICATION,
     semantics=ObservationSemantics(("metric", "subject_namespace", "subject", "period", "frequency", "perimeter"), 'source intervals; annual, quarterly and monthly; native percent index bases'),
     commands={
+        "command.workbook.decode": CommandSpec(MethodRef(
+            "stratbox.domains.rosstat.methods.tables.extraction:decode_kep2",
+            work_dependencies=(WorkDependency('workbook_parser', 'revision', 'workbook.physical.v2'),)),
+            RULES, Applicability(source_ids={'rosstat.short_term_indicators', 'rosstat.short_term_indicators.publications'}),
+            parameters=parameter_contracts(('required_indicators',)), direct_errors=tuple(ErrorRef(code) for code in (
+                'rosstat.kep2.contents_ambiguous', 'rosstat.kep2.contents_empty', 'rosstat.kep2.contents_required',
+                'rosstat.kep2.indicators_invalid', 'rosstat.kep2.sheet_ambiguous', 'rosstat.kep2.sheet_unresolved'))),
         "command.material.identify": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.identification.materials:identify"),
             RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators', 'rosstat.short_term_indicators.publications'})), parameters=parameter_contracts(('format', 'issue_id')), direct_errors=METHODS_MATERIALS_IDENTIFY),
         "command.table.extract": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.tables.extraction:extract"),

@@ -127,6 +127,23 @@ def test_format_progress_avoids_rounding_unsettled_work_to_completion():
     assert '100.0%' not in text
 
 
+def test_analytical_display_shows_active_child_and_its_confirmed_obligation():
+    from stratbox.sdk.analytical._progress import AnalyticalProgressSnapshot
+    from stratbox.sdk.formatting import format_analytical_progress
+
+    snapshot = AnalyticalProgressSnapshot('task', 'kep2', 4, 'running', False, 2.0,
+        {}, {'known': 1, 'settled': 1, 'total_status': 'open'}, {},
+        {'rendering': {'active': True, 'elapsed_seconds': 1.0,
+            'active_actions': [{'run_id': 'child', 'action_id': 'scenario.kep2.render'}]}},
+        related_obligations=({'run_id': 'child', 'scope_id': 'root', 'rule_id': 'representations',
+            'phase': 'retained', 'status': 'recorded', 'coverage_status': 'complete',
+            'expected': 2, 'counts': {'satisfied': 2}},))
+    text = format_analytical_progress(snapshot)
+    assert 'scenario.kep2.render [child]' in text
+    assert 'representations: 2 confirmed, 2 expected' in text
+    assert '1 settled, 1 known commands (open)' in text
+
+
 class _SequenceHandle:
     def __init__(self, *snapshots):
         self._snapshots = iter(snapshots)

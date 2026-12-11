@@ -16,7 +16,7 @@ from stratbox.shared.errors import Diagnostic, StratboxError, diagnostic_view
 
 from ._measurements import PhaseTimings
 from ._file_originals import RETAIN_BYTES
-from ._obligations import Obligations, unit_key
+from ._obligations import Obligations, record_key, unit_key
 from ._parallel import completed
 from ._run_state import output_path, proof_matches, request_digest
 
@@ -74,13 +74,21 @@ class TaskContext:
         return completed(self.box, jobs, submit=self.submit,
                          settle=self._progress.settle if self._progress is not None else None, **options)
 
-    def expect(self, group, keys, *, source, closed=True, required=True, phase=None):
+    def expect(self, group, keys, *, source, closed=True, required=True, phase=None, basis_identity=None):
         self.obligations.expect(group, keys, source=source, closed=closed,
                                 required=required, phase=phase)
         self._checkpoint_coverage()
 
-    def confirm_coverage(self, run_id, projection):
-        self.fulfillment = {'run_id': run_id, **projection}
+    def confirm_coverage(self, run_id, projection, *, bindings):
+        records = {record_key(record) for record in projection['records']}
+        groups = self.obligations.groups()
+        links = {}
+        for group, record in bindings.items():
+            candidates = tuple(key for key in records if key[:4] == (run_id, *record))
+            if group not in groups or len(candidates) != 1:
+                raise ValueError(f'Unresolved fulfillment link for analytical inventory {group!r}.')
+            links[group] = candidates[0]
+        self.fulfillment = {'run_id': run_id, **projection, 'inventory_links': links}
         if self._run_state is not None:
             self._run_state.update(fulfillment=self.fulfillment)
 

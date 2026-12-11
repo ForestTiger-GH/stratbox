@@ -1,6 +1,6 @@
 """Order execution decisions, external I/O, settlement and failure drain."""
 from __future__ import annotations
-from collections import deque
+from collections import Counter, deque
 from concurrent.futures import Future
 from dataclasses import replace
 from functools import partial
@@ -20,8 +20,13 @@ from stratbox.core.limits import BudgetMeter
 from stratbox.shared.data.materials.carriers import staged_references
 
 from stratbox.core.execution.state.run import RunState
+from stratbox.core.execution.estimation import EstimateJob, RunEstimate, schedule_duration
+from stratbox.core.observability.timing_history import TimingHistory
 from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnapshot
-from stratbox.core.execution.progress import ProgressSnapshot, project_progress, validate_progress_query
+from stratbox.core.execution.progress import (
+    ObligationProgressSnapshot, ProgressSnapshot, ScopeProgressRow, ScopeProgressSnapshot, project_progress,
+    validate_progress_page, validate_progress_query,
+)
 from stratbox.core.execution.activity import ActivitySnapshot, validate_activity_query
 from stratbox.core.execution.work_accounting import validate_work_accounting_query
 from stratbox.core.execution.state.transitions import StateProtocolError, is_active, is_terminal, is_usable_completion
@@ -39,14 +44,16 @@ from stratbox.core.execution.coordinator.synchronization import synchronized, ou
 class Coordinator:
     def __init__(self, *, settings, journal, evidence, values, staging, scheduler,
                  input_reliance_admission, build_identity, error_catalog, catalog_identity, cleanup,
-                 clock_ns=monotonic_ns):
+                 clock_ns=monotonic_ns, timing_history=None):
         self.settings = settings
         self.journal, self.evidence = journal, evidence
         self.error_catalog, self.catalog_identity = error_catalog, catalog_identity
         self.build_identity = build_identity
         self.input_reliance_admission = input_reliance_admission
         self.clock_ns = clock_ns
+        self.timing_history = timing_history if timing_history is not None else TimingHistory()
         self._condition = Condition(RLock())
+        self.execution_domain_id = uuid4().hex
         self._state, self._failure = 'running', None
         self._closed_event, self._worker_local = Event(), local()
         self._admitting = self._admission_pauses = 0
@@ -151,6 +158,9 @@ class Coordinator:
             self._fact_failure(run, kind, task, error, reservation_id=reservation_id,
                 raise_on_failure=raise_on_failure)
             return None
+        if (kind in {'effect.settled', 'effect.rejected', 'effect.unknown'}
+                and data.get('effect_kind') in {'storage.write', 'product.delivery'}):
+            run.observe_delivery(self.effects.cached(data['effect_id']))
         confirmed = protected_terminal or kind == 'work.started'
         return fact if confirmed or not run.journal_failed else None
 
@@ -487,7 +497,8 @@ class Coordinator:
                     deadline=monotonic()+min(durations) if durations else None,
                     binding=binding, provider_references={item.role: item for item in binding.providers},
                     catalog_snapshot=catalog_snapshot, error_catalog=selected_errors,
-                    submitted_ns=submitted_ns, clock_ns=self.clock_ns)
+                    submitted_ns=submitted_ns, clock_ns=self.clock_ns,
+                    timing_observer=self.timing_history.observe)
                 preparation_started = self.clock_ns()
                 admission_ns += preparation_started - admission_started
                 run.register_initial(owned.tasks)
@@ -577,6 +588,12 @@ class Coordinator:
         with self._condition:
             captured = self._runs[run_id].capture_progress(group_by, key, offset, limit)
         return project_progress(captured)
+
+    def scope_progress(self, run_id, parent_id, *, offset, limit):
+        return self._run_scope_progress(run_id, parent_id, offset=offset, limit=limit)
+
+    def obligation_progress(self, run_id, scope_id, *, offset, limit):
+        return self._run_obligation_progress(run_id, scope_id, offset=offset, limit=limit)
 
     def work_accounting(self, run_id, *, group_by=None, key=None, offset=0, limit=100):
         validate_work_accounting_query(group_by, key, offset, limit)
@@ -1647,6 +1664,11 @@ class Coordinator:
             snapshot=lambda: self._run_snapshot(run),
             workload_snapshot=lambda: self._run_workload_snapshot(run),
             progress=partial(self._run_progress, run),
+            action_id=run.action_id, execution_domain_id=self.execution_domain_id,
+            scope_progress=partial(self._run_scope_progress, run),
+            obligation_progress=partial(self._run_obligation_progress, run),
+            delivery_progress=partial(self._run_delivery_progress, run),
+            estimate=partial(self._run_estimate, run),
             fulfillment=partial(self._run_fulfillment, run),
             work_accounting=partial(self._run_work_accounting, run),
             activity=partial(self._run_activity, run),
@@ -1681,6 +1703,117 @@ class Coordinator:
             captured = run.capture_progress(group_by, key, offset, limit)
         return project_progress(captured)
 
+    @synchronized
+    def _run_delivery_progress(self, run):
+        return run.delivery_progress()
+
+    def _run_scope_progress(self, run, parent_id, *, offset, limit):
+        validate_progress_page(parent_id, offset, limit)
+        with self._condition:
+            if isinstance(run, str):
+                run = self._runs[run]
+            run_id, revision, parent_id, rows, offset, next_offset = run.capture_scope_progress(parent_id, offset, limit)
+        return ScopeProgressSnapshot(run_id, revision, parent_id,
+            tuple(ScopeProgressRow.from_capture(row) for row in rows), offset, next_offset)
+
+    def _run_obligation_progress(self, run, scope_id, *, offset, limit):
+        validate_progress_page(scope_id, offset, limit)
+        with self._condition:
+            if isinstance(run, str):
+                run = self._runs[run]
+            captured = run.capture_obligation_progress(scope_id, offset, limit)
+        return ObligationProgressSnapshot(*captured)
+
+    def _capture_estimate(self, run, now, activity_rows):
+        tail = self.timing_history.interval(run.finalization_timing_key())
+        if tail is None:
+            return None
+        rows = {generation: report.row(generation, command, consumers, now, producer) for
+                report, generation, command, consumers, producer in activity_rows}
+        pending = {key: task for key, task in run.tasks.items() if not is_terminal(task.state)}
+        jobs, intervals, capacities = [], [tail], {}
+        active_claims = Counter()
+        for key, task in pending.items():
+            spec, runtime = task.spec, task.runtime
+            if (task.descriptor.kind != 'command' or task.cancelled or spec.condition
+                    or spec.guards or spec.input_guards or task.state == 'waiting_shared'):
+                return None
+            active = task.state != 'pending'
+            full = self.timing_history.interval(run.command_timing_key(task, 'command'))
+            if full is None:
+                return None
+            intervals.append(full)
+            lower, upper = full.p50, full.p90
+            if task.state == 'running':
+                stage = rows.get(task.physical_id)
+                acceptance = self.timing_history.interval(run.command_timing_key(task, 'acceptance_tail'))
+                if stage is None or stage.estimate is None or acceptance is None or stage.consumers != 1:
+                    return None
+                intervals.append(acceptance)
+                elapsed = now - runtime.first_active_ns
+                lower = max(lower - elapsed, stage.estimate.remaining_ns + acceptance.p50)
+                upper = max(upper - elapsed, stage.estimate.remaining_ns + acceptance.p90)
+            elif active:
+                ended = runtime.invocation_ended_ns
+                if ended is not None:
+                    acceptance = self.timing_history.interval(run.command_timing_key(task, 'acceptance_tail'))
+                    if acceptance is None:
+                        return None
+                    intervals.append(acceptance)
+                    lower, upper, elapsed = acceptance.p50, acceptance.p90, now - ended
+                else:
+                    elapsed = now - runtime.first_active_ns
+                if elapsed >= upper:
+                    return None
+                lower, upper = max(0, lower - elapsed), upper - elapsed
+            claims = task.claims if active else self.scheduler.claims(spec)
+            if active:
+                active_claims.update(claims)
+            capacities.update((resource, self.scheduler.capacity(resource)) for resource in claims)
+            jobs.append(EstimateJob(key, frozenset(dep for dep in spec.deps if dep in pending),
+                                    tuple(claims.items()), lower, upper, active))
+        if any(used > active_claims[resource] for resource, used in self.scheduler.used.items()):
+            # Other runs hold a permit and there is no trustworthy release forecast.
+            return None
+        estimate_age = max(interval.age_ns for interval in intervals)
+        sample_count = min(interval.sample_count for interval in intervals)
+        if run.finishing:
+            elapsed = now - run._finalization_started_ns
+            if elapsed >= tail.p90:
+                return None
+            tail = replace(tail, p50=max(0, tail.p50 - elapsed), p90=tail.p90 - elapsed)
+        return tuple(jobs), capacities, tail, sample_count, estimate_age
+
+    def estimate(self, run_id):
+        return self._run_estimate(self._lookup(run_id))
+
+    def _run_estimate(self, run):
+        """Estimate a small closed graph using separately measured stage intervals."""
+        with self._condition:
+            now, revision = self.clock_ns(), run.revision
+            if (run.cancel_requested or run.journal_failed or run.phase not in {'active', 'finishing'}
+                    or len(run.tasks) > 64 or run.workload_snapshot().workload.total_status != 'exact'):
+                return None
+            activity_revision, _, activity_rows, _ = self.work.capture_activity(run.run_id, 0, 64)
+            cached = run.estimate_cache
+            if cached is not None and cached[:2] == (revision, activity_revision) and now - cached[2] < 2_000_000_000:
+                previous = cached[3]
+                return replace(previous, age_ns=now - cached[2]) if previous is not None else None
+            captured = self._capture_estimate(run, now, activity_rows)
+        estimate = None
+        if captured is not None:
+            jobs, capacities, finalization, samples, age = captured
+            lower = schedule_duration(jobs, capacities, percentile='p50')
+            upper = schedule_duration(jobs, capacities, percentile='p90')
+            if lower is not None and upper is not None:
+                estimate = RunEstimate(lower + finalization.p50, max(lower, upper) + finalization.p90,
+                    'provisional', 'comparable_history_and_resource_schedule', revision, samples, 0, age,
+                    finalization.p50, finalization.p90)
+        with self._condition:
+            if run.revision == revision:
+                run.estimate_cache = revision, activity_revision, now, estimate
+        return estimate
+
     def _run_work_accounting(self, run, *, group_by=None, key=None, offset=0, limit=100):
         validate_work_accounting_query(group_by, key, offset, limit)
         with self._condition:
@@ -1695,7 +1828,8 @@ class Coordinator:
             state_revision, phase, done = run.revision, run.phase, run.future.done()
             revision, now, rows, next_offset = self.work.capture_activity(run.run_id, offset, limit)
         return ActivitySnapshot(run.run_id, revision, state_revision, phase, done,
-            tuple(report.row(generation, command, consumers, now) for report, generation, command, consumers in rows),
+            tuple(report.row(generation, command, consumers, now, producer)
+                  for report, generation, command, consumers, producer in rows),
             offset, next_offset)
 
     def _result_effects(self, run):
@@ -1715,6 +1849,7 @@ class Coordinator:
                 unresolved.append(key)
             else:
                 effects[key] = receipt
+                run.observe_delivery(receipt)
         return effects, unresolved
 
     def _make_result(self, run, outcome, outputs, amount, effects, unresolved):

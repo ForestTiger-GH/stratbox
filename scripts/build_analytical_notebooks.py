@@ -319,7 +319,7 @@ if SHOW_PROGRESS:
     task_handle = workspace.submit(TASK, **OPTIONS)
     try:
         try:
-            display_analytical_progress(task_handle)
+            display_analytical_progress(task_handle, detail="standard")
         except Exception as error:
             print(f"Progress display stopped ({type(error).__name__}). Waiting for the task result.")
         result = task_handle.result()
@@ -328,7 +328,7 @@ if SHOW_PROGRESS:
         print("Cancellation requested. Wait for active calls to close. "
               "Resume waiting with result = task_handle.result().")
         try:
-            display_analytical_progress(task_handle)
+            display_analytical_progress(task_handle, detail="standard")
         except Exception:
             pass
         result = task_handle.result()

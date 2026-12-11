@@ -61,6 +61,13 @@ monthly. Earlier issues provide cumulative values with an unspecified starting
 date. The ten-sheet workbook carries that change in its period labels and
 preserves the published average and weighted interest-rate distinctions.
 
+KEP2 prepares the monthly view once in `scenario.kep2.render`. Bind an exact
+accepted dataset and declare an `ExpectationSet` for the requested
+representations. The scenario runs each format in its own branch and records
+retained representation coverage. The analytical task's source indicator
+coverage and named delivery receipts answer separate questions. Direct
+callers can also request named destinations in the scenario.
+
 A bank form and a consolidated group form keep different subject namespaces.
 Select bank and group registration numbers independently in a mixed run. Equal
 numeric registration tokens remain distinct in interpretation and output.
@@ -144,8 +151,9 @@ artifact semantics; they do not establish every publisher's historical layout
 or a complete production workload. The standalone 20-example runner preserves
 its earlier limited profile evidence. The SORS CLI uses `--as-of` to select
 the native corporate observations required from each eligible workbook before
-building the model. `corporate_period` retains the available-period inventory,
-the selected period and the original source coordinates and formula evidence.
+building the model. `corporate_model_period` returns the qualified native model
+input with the available-period inventory, exact source coordinates and formula
+evidence. The standard extraction route builds the generic observation history.
 The standalone 01_05_A interpreter owns its independent legacy grid. The SORS CLI check is distinct from the
 successful strict numerical and crosswalk/product checks in the installed gate.
 

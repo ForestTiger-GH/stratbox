@@ -1,12 +1,15 @@
 """Finite task snapshots over active execution handles and settled counters."""
 from __future__ import annotations
 
-from collections import Counter, defaultdict
+from collections import Counter, OrderedDict, defaultdict
 from concurrent.futures import Future, wait
 from copy import deepcopy
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from threading import RLock
 from time import monotonic
+
+from stratbox.core.execution.progress import validate_progress_page
+from stratbox.core.execution.work_accounting import WorkAccountingCounts
 
 
 class TaskCancelled(Exception):
@@ -26,6 +29,13 @@ class AnalyticalProgressSnapshot:
     physical: dict
     phases: dict
     outcome: dict | None = None
+    active_runs: tuple[dict, ...] = ()
+    active_runs_offset: int = 0
+    active_runs_remaining: int = 0
+    activity: tuple[dict, ...] = ()
+    activity_truncated: bool = False
+    confirmed: dict | None = None
+    related_obligations: tuple[dict, ...] = ()
 
     def as_dict(self):
         return deepcopy({name: getattr(self, name) for name in self.__slots__})
@@ -45,8 +55,12 @@ class AnalyticalTaskHandle:
     def result(self, timeout=None):
         return self._future.result(timeout)
 
-    def progress(self):
-        return self._progress.snapshot()
+    def progress(self, *, offset=0, limit=20):
+        return self._progress.snapshot(offset=offset, limit=limit)
+
+    def run_progress(self, run_id, parent_id=None, *, offset=0, limit=50):
+        """Read a branch of a child run or a recently settled compact child summary."""
+        return self._progress.run_progress(run_id, parent_id, offset=offset, limit=limit)
 
     def cancel(self):
         return self._progress.cancel()
@@ -59,17 +73,26 @@ def _logical(snapshot):
     counts = snapshot.total
     work = counts.workload
     return Counter(known=work.known_commands, registered=work.registered_commands,
-                   settled=work.settled, succeeded=work.outcomes.succeeded,
+                   settled=work.settled, pending=work.pending, active=work.active, succeeded=work.outcomes.succeeded,
                    failed=work.outcomes.failed, cancelled=work.outcomes.cancelled,
                    partial=work.outcomes.partial, unknown=work.outcomes.unknown,
                    blocked=work.outcomes.blocked, skipped=work.outcomes.skipped,
                    remaining=counts.remaining_known_commands)
 
 
-def _reuse(work):
-    counts = work.total.counts
-    return Counter(cache_hits=counts.cache_hits,
-                   joined_with_invocation=counts.joined_with_invocation)
+def _physical(work):
+    return Counter(asdict(work.total.counts))
+
+
+def _physical_view(counters):
+    return {'scope': 'selected_group_producers', **WorkAccountingCounts(**counters).as_dict()}
+
+
+def _meaning(snapshot):
+    phases = {name: (row.get('active'), row.get('products')) for name, row in snapshot.phases.items()}
+    return (snapshot.status, snapshot.cancel_requested, snapshot.coverage, snapshot.logical,
+        snapshot.physical, phases, snapshot.confirmed)
+
 
 
 class TaskProgress:
@@ -77,12 +100,15 @@ class TaskProgress:
         self.task, self.run_id, self.started = task, run_id, monotonic()
         self._lock = RLock()
         self._active = {}
-        self._logical, self._reuse = Counter(), Counter()
+        self._recent = OrderedDict()
+        self._related_obligations = OrderedDict()
+        self._logical, self._physical = Counter(), Counter()
         self._accounting = defaultdict(Counter)
         self._version = self._revision = 0
         self._logical_incomplete = False
         self._cancel = self._closed = False
-        self._context = self._service = self._final = self._last = None
+        self._context = self._final = self._last = None
+        self._last_meaning = None
 
     @property
     def cancelled(self):
@@ -91,7 +117,7 @@ class TaskProgress:
 
     def attach(self, context):
         with self._lock:
-            self._context, self._service = context, context.box.session
+            self._context = context
             self._version += 1
 
     def check(self):
@@ -100,6 +126,7 @@ class TaskProgress:
 
     def register(self, handle, action, phase):
         with self._lock:
+            handle._analytical_parent_id = self.run_id
             self._active[handle] = (str(getattr(action, 'id', action)), phase)
             self._version += 1
             cancel = self._cancel
@@ -111,6 +138,10 @@ class TaskProgress:
         try:
             progress = handle.progress(group_by=None)
             accounting = result.work_accounting if result is not None else handle.work_accounting(group_by=None)
+            obligations = handle.obligation_progress(limit=20)
+            scope = handle.scope_progress(limit=4)
+            root_scope = handle.scope_progress('root', limit=8)
+            delivery = handle.delivery_progress()
         except Exception:
             with self._lock:
                 self._active.pop(handle, None)
@@ -124,7 +155,16 @@ class TaskProgress:
             self._version += 1
             self._logical.update(_logical(progress))
             self._logical_incomplete |= progress.total.workload.total_status != 'exact'
-            self._reuse.update(_reuse(accounting))
+            self._physical.update(_physical(accounting))
+            for row in obligations.rows:
+                key = handle.run_id, row.scope_id, row.rule_id, row.phase
+                self._related_obligations[key] = {'run_id': handle.run_id, **asdict(row)}
+                if len(self._related_obligations) > 128:
+                    self._related_obligations.popitem(last=False)
+            self._recent[handle.run_id] = (progress, accounting.total.counts, action, accounting.elapsed_ns,
+                                           scope, root_scope, obligations, delivery)
+            if len(self._recent) > 128:
+                self._recent.popitem(last=False)
             action_id, phase = action
             summary = self._accounting[action_id]
             summary['plans'] += 1
@@ -159,7 +199,22 @@ class TaskProgress:
         with self._lock:
             return {key: dict(value) for key, value in self._accounting.items()}
 
-    def finish(self, outcome, *, groups=None, phases=None, physical=None):
+    def _logical_summary(self, active=0, *, incomplete=False, closed=True, counters=None):
+        logical = self._logical if counters is None else counters
+        status = ('incomplete' if incomplete else 'exact') if closed and not active else 'open'
+        return {**logical, 'active_plans': active, 'admission_closed': closed, 'total_status': status}
+
+    def related_obligations(self):
+        with self._lock:
+            return deepcopy(tuple(self._related_obligations.values()))
+
+    def terminal_work(self):
+        """Capture compact work metadata for a manifest before publication."""
+        with self._lock:
+            return {'logical': self._logical_summary(incomplete=self._logical_incomplete),
+                    'physical': _physical_view(self._physical), 'cancel_requested': self._cancel}
+
+    def finish(self, outcome, *, groups=None, phases=None, confirmed=None):
         with self._lock:
             if self._final is not None:
                 return
@@ -168,60 +223,133 @@ class TaskProgress:
             self._final = AnalyticalProgressSnapshot(
                 self.run_id, self.task, self._revision, outcome['execution'], self._cancel,
                 round(monotonic() - self.started, 6), groups or {},
-                {**self._logical, 'active_plans': 0, 'admission_closed': True,
-                    'total_status': 'incomplete' if self._logical_incomplete else 'exact'},
-                {**(physical or {}), **self._reuse}, phases or {}, dict(outcome))
-            self._context = self._service = None
+                self._logical_summary(incomplete=self._logical_incomplete),
+                _physical_view(self._physical), phases or {}, dict(outcome), confirmed=confirmed,
+                related_obligations=self.related_obligations())
+            self._context = None
             self._version += 1
 
-    def snapshot(self):
+    def run_progress(self, run_id, parent_id, *, offset, limit):
+        from stratbox.sdk.machine import (
+            _progress_document, _logical_progress, _progress_page, _scope_progress_row, progress_view,
+        )
+        validate_progress_page(parent_id, offset, limit)
+        with self._lock:
+            handle = next((handle for handle in self._active if handle.run_id == run_id), None)
+            recent = self._recent.get(run_id)
+        if handle is not None:
+            return progress_view(handle, parent_id=parent_id, offset=offset, limit=limit)
+        if recent is None:
+            return None
+        progress, counts, action, elapsed, scope, root_scope, obligations, delivery = recent
+        revision = progress.revision
+        logical = _logical(progress)
+        hierarchy = scope if parent_id is None else root_scope if parent_id == 'root' else None
+        scope_rows = hierarchy.rows[offset:offset + limit] if hierarchy is not None else ()
+        next_scope_offset = offset + len(scope_rows)
+        obligation_rows = obligations.rows[offset:offset + limit]
+        next_obligation_offset = offset + len(obligation_rows)
+        return _progress_document(
+            run_kind='action', run_id=run_id, action_id=action[0], revision=revision,
+            phase=progress.phase, state=progress.run_outcome, cancel_requested=progress.cancel_requested,
+            logical=_logical_progress(logical['known'], logical['settled'], progress.total.workload.total_status,
+                {name: logical[name] for name in ('pending', 'active', 'succeeded', 'failed', 'partial',
+                    'cancelled', 'blocked', 'skipped', 'unknown')}, revision=revision),
+            hierarchy=_progress_page(revision, [_scope_progress_row(row) for row in scope_rows],
+                offset=offset, parent_id=parent_id, availability='settled_summary',
+                next_offset=next_scope_offset if hierarchy is not None and next_scope_offset < len(hierarchy.rows) else None,
+                truncated=hierarchy is None or hierarchy.next_offset is not None),
+            obligations=_progress_page(revision, [asdict(row) for row in obligation_rows], offset=offset,
+                next_offset=next_obligation_offset if next_obligation_offset < len(obligations.rows) else None,
+                truncated=obligations.next_offset is not None),
+            physical={'scope': 'run_producer', **counts.as_dict()},
+            timing={'elapsed_ns': elapsed, 'estimate': None},
+            activity=_progress_page(revision, []), delivery=delivery,
+        )
+
+    @staticmethod
+    def _settled_run(snapshot, counts, action):
+        action_id, phase = action
+        return {'run_id': snapshot.run_id, 'scope_id': snapshot.run_id, 'kind': 'action', 'action_id': action_id, 'phase': phase,
+            'execution_phase': snapshot.phase, 'outcome': snapshot.run_outcome,
+            'revision': snapshot.revision, 'logical': {**_logical(snapshot),
+                'total_status': snapshot.total.workload.total_status,
+                'planned': snapshot.total.workload.total_commands},
+            'physical': {'scope': 'run_producer', **counts.as_dict()}}
+
+    def snapshot(self, *, offset=0, limit=20):
+        validate_progress_page(None, offset, limit)
         for _ in range(3):
             with self._lock:
                 if self._final is not None:
                     return deepcopy(self._final)
-                version, active, context, service = (self._version, tuple(self._active.items()),
-                                                       self._context, self._service)
-                logical, reuse = self._logical.copy(), self._reuse.copy()
+                version, active, context = self._version, tuple(self._active.items()), self._context
+                logical, physical = self._logical.copy(), self._physical.copy()
                 incomplete, closed = self._logical_incomplete, self._closed
-            for handle, _ in active:
-                logical.update(_logical(handle.progress(group_by=None)))
-                reuse.update(_reuse(handle.work_accounting(group_by=None)))
+                related = list(self._related_obligations.values())
+            rows, activities, activity_truncated, members = [], {}, False, []
+            for index, (handle, (action, phase)) in enumerate(active):
+                summary = handle.progress(group_by=None)
+                accounting = handle.work_accounting(group_by=None)
+                members.append((handle.run_id, summary.revision, accounting.revision))
+                logical.update(_logical(summary))
+                physical.update(_physical(accounting))
+                incomplete |= summary.total.workload.total_status == 'incomplete'
+                if not offset <= index < offset + limit:
+                    continue
+                detail = handle.progress(group_by='stage', limit=8)
+                report = handle.activity(limit=min(limit, 5))
+                related.extend({'run_id': handle.run_id, **asdict(row)}
+                               for row in handle.obligation_progress(limit=3).rows)
+                for item in report.rows:
+                    key = handle.execution_domain_id, item.activity_id
+                    if key not in activities and len(activities) < limit:
+                        activities[key] = {**asdict(item), 'execution_domain_id': key[0]}
+                    elif key not in activities:
+                        activity_truncated = True
+                activity_truncated |= report.next_offset is not None
+                rows.append({**self._settled_run(summary, accounting.total.counts, (action, phase)),
+                    'stage_revision': detail.revision, 'activity_revision': report.activity_revision,
+                    'stages': [{'stage': row.key, 'known': row.counts.workload.known_commands,
+                                'settled': row.counts.workload.settled} for row in detail.rows]})
             groups = context.obligations.groups() if context is not None else {}
             phases = context.timings.progress() if context is not None else {}
-            if active:
-                handle, (action, phase) = active[0]
-                snapshot = handle.progress(group_by='stage', limit=8)
-                if phase in phases:
-                    phases[phase]['active_action'] = {
-                        'action': action, 'stages': [{'stage': row.key,
-                            'known': row.counts.workload.known_commands, 'settled': row.counts.workload.settled}
-                            for row in snapshot.rows],
-                        'activity': handle.activity(limit=2).as_dict()['rows']}
+            confirmed = context.fulfillment if context is not None else None
+            for row in rows:
+                if row['phase'] in phases:
+                    phases[row['phase']].setdefault('active_actions', []).append(row)
+                    phases[row['phase']].setdefault('active_action', {
+                        'action': row['action_id'], 'stages': row['stages'], 'activity': []})
             if context is not None:
                 phases['delivery']['products'] = context.product_counts()
-            physical = service.physical_work_accounting().as_dict() if service is not None else {}
-            if service is not None:
-                physical['active_workers'] = service.statistics()['parallelism'].get('active_workers')
+            remaining = max(0, len(active) - offset - len(rows))
             with self._lock:
                 if version == self._version:
-                    self._revision += 1
-                    self._last = AnalyticalProgressSnapshot(
+                    snapshot = AnalyticalProgressSnapshot(
                         self.run_id, self.task, self._revision,
                         'finishing' if closed else 'running' if context else 'starting',
                         self._cancel, round(monotonic() - self.started, 6), groups,
-                        {**logical, 'active_plans': len(active), 'admission_closed': closed,
-                            'total_status': ('incomplete' if incomplete else 'exact') if closed and not active else 'open'},
-                        {**physical, **reuse}, phases)
-                    return deepcopy(self._last)
+                        self._logical_summary(len(active), incomplete=incomplete, closed=closed, counters=logical),
+                        _physical_view(physical), phases, active_runs=tuple(rows),
+                        active_runs_offset=offset, active_runs_remaining=remaining,
+                        activity=tuple(activities.values()), activity_truncated=activity_truncated or bool(remaining),
+                        confirmed=confirmed, related_obligations=tuple(related))
+                    semantic = version, tuple(members), _meaning(snapshot)
+                    if semantic != self._last_meaning:
+                        self._revision += 1
+                        self._last_meaning = semantic
+                    snapshot = replace(snapshot, revision=self._revision)
+                    self._last = snapshot if offset == 0 else self._last
+                    return deepcopy(snapshot)
         with self._lock:
             if self._final is not None:
                 return deepcopy(self._final)
-            if self._last is not None:
+            if self._last is not None and offset == self._last.active_runs_offset:
                 if self._last.cancel_requested != self._cancel:
                     self._revision += 1
                     self._last = replace(self._last, revision=self._revision, cancel_requested=self._cancel)
                 return deepcopy(self._last)
-            self._revision += 1
             return AnalyticalProgressSnapshot(
                 self.run_id, self.task, self._revision, 'running', self._cancel,
-                round(monotonic() - self.started, 6), {}, {'total_status': 'open'}, {}, {})
+                round(monotonic() - self.started, 6), {}, {'total_status': 'open'}, {}, {},
+                active_runs_offset=offset)

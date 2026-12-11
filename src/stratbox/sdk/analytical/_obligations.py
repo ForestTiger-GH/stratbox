@@ -7,6 +7,11 @@ from threading import RLock
 
 
 _STATES = ('pending', 'processed', 'missing', 'failed', 'not_attempted')
+_RECORD_KEY = ('run_id', 'scope_id', 'rule_id', 'phase', 'basis_identity', 'expectation_identity')
+
+
+def record_key(record):
+    return tuple(record[field] for field in _RECORD_KEY)
 
 
 def unit_key(value):
@@ -16,15 +21,16 @@ def unit_key(value):
 
 
 class _Group:
-    def __init__(self, source, closed, required, phase):
+    def __init__(self, source, closed, required, phase, basis_identity=None):
         self.source, self.closed, self.required, self.phase = source, closed, required, phase
+        self.basis_identity = basis_identity
         self.units = {}
         self.counts = Counter()
 
     def summary(self):
         known = len(self.units)
         return {'source': self.source, 'closed': self.closed, 'required': self.required,
-                'phase': self.phase, 'known': known, 'expected': known if self.closed else None,
+                'phase': self.phase, 'basis_identity': self.basis_identity, 'known': known, 'expected': known if self.closed else None,
                 **{status: self.counts[status] for status in _STATES},
                 'remaining': self.counts['pending'] + self.counts['not_attempted'] if self.closed else None}
 
@@ -44,13 +50,14 @@ class Obligations:
         self._lock = RLock()
         self._groups = {}
 
-    def expect(self, group, keys, *, source, closed=True, required=True, phase=None):
+    def expect(self, group, keys, *, source, closed=True, required=True, phase=None, basis_identity=None):
         keys = tuple(map(unit_key, keys))
         with self._lock:
             inventory = self._groups.get(group)
             if inventory is None:
-                inventory = self._groups[group] = _Group(source, closed, required, phase)
-            elif (inventory.source, inventory.required, inventory.phase) != (source, required, phase):
+                inventory = self._groups[group] = _Group(source, closed, required, phase, basis_identity)
+            elif (inventory.source, inventory.required, inventory.phase, inventory.basis_identity) != (
+                    source, required, phase, basis_identity):
                 raise ValueError(f'Inconsistent analytical inventory: {group}')
             inventory.closed = closed
             for key in keys:
@@ -87,13 +94,18 @@ class Obligations:
 
 def finalize(groups, products, *, failure=None, cancelled=False, allow_partial=False, fulfillment=None):
     """Derive coverage independently of export and execution status."""
-    confirmed = {item['rule_id']: item['status'] for item in (fulfillment or {}).get('records', ())}
+    fulfillment = fulfillment or {}
+    confirmed = {record_key(item): item['status'] for item in fulfillment.get('records', ())}
+    bindings = fulfillment.get('inventory_links', {})
+
     statuses = []
     for group_id, group in groups.items():
         if not group['required']:
             continue
-        if group_id in confirmed:
-            statuses.append(confirmed[group_id])
+        if group_id in bindings:
+            status = confirmed.get(tuple(bindings[group_id]), 'unknown')
+            if status != 'not_applicable':
+                statuses.append('unknown' if status == 'pending' else status)
         elif not group['closed']:
             statuses.append('unknown')
         elif group['processed'] == group['expected']:

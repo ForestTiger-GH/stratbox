@@ -6,6 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Mapping
 
+from stratbox.core.execution.context import lookup_expected_effect
 from stratbox.shared.errors.failures import error_code
 from stratbox.core.execution.contracts import CommandCompletion
 from stratbox.shared.errors.failures import ExecutionFailure
@@ -207,7 +208,8 @@ def material_maintenance_apply(inputs, settings, parameters, context):
                     expected_source_revision=action.get("expected_source_revision"),
                     expected_destination_revision=action["expected_destination_revision"], prerequisites=prerequisites)
                 effect_id = fingerprint(("maintenance", action["plan_identity"] or plan_identity, action["action_id"], intent))
-                previous = context.lookup_effect(effect_id)
+                resource = destination if operation == 'copy' else source
+                previous = lookup_expected_effect(context, effect_id, resource=resource, intent=intent)
                 if previous is None or previous.status not in {"confirmed", "unknown"}:
                     _require_mutation(store, operation, action["policy"])
                 if operation == "copy" and getattr(context, "budget", None):
@@ -215,7 +217,7 @@ def material_maintenance_apply(inputs, settings, parameters, context):
                 receipt = context.effect("storage.write", effect_id,
                     lambda intent=intent, effect_id=effect_id: _perform(intent, effect_id, context),
                     reconcile=lambda previous: named_observation(previous.effect_id, previous.intent, context),
-                    resource=destination if operation == "copy" else source, intent=intent)
+                    resource=resource, intent=intent)
                 receipts.append(receipt)
                 if receipt.status != "confirmed":
                     report = _outcome(action, ordinal, "unknown" if receipt.status == "unknown" else "failed",

@@ -24,6 +24,8 @@ DEFINITION = OperationDefinition(
     ),
     possible_calls=frozenset(
         (
+            'command.archive.inspect',
+            'command.archive.select',
             'command.archive.unpack',
             'command.dbf.decode',
             'command.material.select',

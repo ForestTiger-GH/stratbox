@@ -60,7 +60,7 @@ CORP_NEW_LOANS_C = author_source(SeriesSpec(
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.interpretation.statistics:interpret"),
             CORP_NEW_LOANS_C_TABLE, Applicability(source_ids=frozenset({CORP_NEW_LOANS_C_PUBLICATION.series_id})),
-         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings', 'corporate_period')), direct_errors=METHODS_INTERPRETATION_STATISTICS_INTERPRET),
+         parameters=parameter_contracts(('issue_id', 'period_bindings', 'row_bindings', 'corporate_period', 'corporate_model_period')), direct_errors=METHODS_INTERPRETATION_STATISTICS_INTERPRET),
     }),
 ), SourceProfile(
     measurement='credit_issuance_flow',

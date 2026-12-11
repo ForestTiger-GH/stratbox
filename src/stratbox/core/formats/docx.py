@@ -91,6 +91,7 @@ def admit_docx(stream, size, *, budget, checkpoint):
         with package.open(manifest) as part:
             inspect_xml(part, budget=budget, checkpoint=checkpoint, start=content_type)
         for info in package.infolist():
+            checkpoint()
             if info.is_dir() or info.filename == manifest:
                 continue
             if info.filename in xml_parts or info.filename.rsplit(".", 1)[-1].lower() in xml_extensions:
@@ -106,24 +107,34 @@ def physical_blocks(stream, size, *, budget, checkpoint, max_cells, max_text_byt
     Table = require_extra('docx.table', 'documents').Table
     Paragraph = require_extra('docx.text.paragraph', 'documents').Paragraph
     admit_docx(stream, size, budget=budget, checkpoint=checkpoint)
+    checkpoint()
     document = Document(stream)
+    checkpoint()
     cells = text_bytes = ordinal = 0
 
     def account_text(value):
         nonlocal text_bytes
-        text_bytes += len(value.encode("utf-8"))
+        checkpoint()
+        size = len(value.encode("utf-8"))
+        text_bytes += size
         if text_bytes > max_text_bytes:
             raise ExecutionFailure("document.text_limit")
+        if budget is not None:
+            budget.charge('decoded_bytes', size)
         return value
 
     for index, node in enumerate(document.element.body):
         checkpoint()
         tag = node.tag.rsplit("}", 1)[-1]
         if tag == "p":
+            if budget is not None:
+                budget.charge('objects', 1)
             yield DocumentBlock(ordinal, "paragraph", account_text(Paragraph(node, document).text),
                 locator=f"body:{index}")
         elif tag == "tbl":
             rows = []
+            if budget is not None:
+                budget.charge('objects', 1)
             for row in Table(node, document).rows:
                 checkpoint()
                 width = sum(cell.grid_span for cell in row._tr.tc_lst)
@@ -132,6 +143,7 @@ def physical_blocks(stream, size, *, budget, checkpoint, max_cells, max_text_byt
                     raise ExecutionFailure("document.structure_limit")
                 if budget is not None:
                     budget.charge("cells", width)
+                    budget.charge('objects', 1)
                 rows.append(tuple(account_text(cell.text) for cell in row.cells))
             yield DocumentBlock(ordinal, "table", rows=tuple(rows), locator=f"body:{index}")
         else:

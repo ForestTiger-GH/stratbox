@@ -3,11 +3,11 @@ from stratbox.actions.model import EvidenceRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.physical import TableEvidenceSet
-from stratbox.actions.commands._contracts import ASSESSMENT, C, P, PHYSICAL
+from stratbox.actions.commands._contracts import ASSESSMENT, ArchiveInventory, C, P, PHYSICAL
 
 DEFINITION = C(
     'command.table.extract',
-    {'physical': PHYSICAL},
+    {'physical': PHYSICAL, 'inventory': P('archive_inventory', ArchiveInventory, required=False)},
     {'tables': P('tables', TableEvidenceSet), 'coverage': ASSESSMENT},
     resource='parse',
     specialize=True,

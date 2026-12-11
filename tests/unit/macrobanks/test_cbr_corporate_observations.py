@@ -192,6 +192,13 @@ def test_workbook_operation_preserves_exact_native_witnesses_for_selected_period
         assert selected.coverage.status == 'partial'
         pd.testing.assert_frame_equal(selected.observations,
             full.observations[full.observations['period'].eq('2026-06-01')].reset_index(drop=True))
+        with invoke({'corporate_model_period': '2026-06-01'}) as result:
+            assert result.outcome == 'succeeded', result.diagnostic_codes
+            model_input = result.output('dataset')
+        assert model_input.rows == ()
+        assert model_input.native.evidence == selected.evidence
+        assert model_input.native.selected_periods == selected.selected_periods
+        pd.testing.assert_frame_equal(model_input.native.observations, selected.observations)
         with invoke({'corporate_period': '2025-01-01'}) as result:
             assert result.outcome in {'failed', 'blocked'}
             assert 'cbr.corporate.period_missing' in result.diagnostic_codes

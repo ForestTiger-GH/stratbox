@@ -14,6 +14,12 @@ def command_progress(context):
     return getattr(context, 'progress', _NO_PROGRESS)
 
 
+def lookup_expected_effect(context, effect_id, *, resource, intent):
+    if isinstance(context, CommandContext):
+        return context.lookup_effect(effect_id, expected=('storage.write', resource, intent))
+    return context.lookup_effect(effect_id)
+
+
 class _LockedMeter:
     """A cumulative run meter synchronized through its supplied resource lock."""
     __slots__ = ('_meter', '_lock')
@@ -77,29 +83,33 @@ class CommandPorts:
     scientific_inputs_qualified: Callable | None = None
     read_retention_basis: Callable | None = None
     close: Callable | None = None
+    open_material: Callable | None = None
+    budget_view: object | None = None
     progress: ProgressReporter = _NO_PROGRESS
 
 
 class CommandContext:
     """Only declared provider/effect capabilities and bounded read-only evidence."""
     __slots__ = ('run_id', 'task_id', 'action_id', 'parameters', 'target', 'inputs',
-                 'evidence', 'qualifications', 'effect_receipts', 'budget', '_ports', 'method_identity', 'build_identity')
+                 'evidence', 'qualifications', 'effect_receipts', '_budget', '_ports', 'method_identity', 'build_identity')
     def __init__(self, *, run_id, task_id, action_id, parameters, target, inputs,
                  budget, ports, method_identity, build_identity):
         self.run_id, self.task_id, self.action_id = run_id, task_id, action_id
         self.parameters, self.target, self.inputs = parameters, target, inputs
-        self.budget, self._ports = budget, ports
+        self._budget, self._ports = budget, ports
         self.method_identity, self.build_identity = method_identity, build_identity
         self.evidence, self.qualifications, self.effect_receipts = [], [], {}
     @property
     def binding(self): return self._ports.binding()
     @property
+    def budget(self): return self._ports.budget_view or self._budget
+    @property
     def progress(self): return self._ports.progress
     def spend(self, resource, amount): self.budget.charge(resource, amount)
     def checkpoint(self): self._ports.checkpoint()
-    def _close(self):
+    def _close(self, error=None):
         if self._ports.close is not None:
-            self._ports.close()
+            self._ports.close(error)
     def check_cancelled(self): self.checkpoint()
     def remaining_seconds(self):
         self.checkpoint()
@@ -134,7 +144,9 @@ class CommandContext:
     def verify_journal_source(self, source):
         return self._ports.verify_journal_source(source)
     def diagnostic(self, error, *, stage='command'): return self._ports.diagnostic(error, stage=stage)
-    def use(self, evidence): self.evidence.append(evidence)
+    def use(self, evidence):
+        self.checkpoint()
+        self.evidence.append(evidence)
     def qualify(self, output_name, evaluation, *, kind='scientific_derivation', proof=None):
         """Submit a method evaluation for the selected rule and exact output.
 
@@ -143,6 +155,7 @@ class CommandContext:
         create a canonical claim. Domain-native proof stays bounded and opaque
         to the generic executor.
         """
+        self.checkpoint()
         from stratbox.core.execution.contracts import OutputQualification
         if len(self.qualifications) >= 128:
             from stratbox.shared.errors import StratboxValueError
@@ -151,9 +164,12 @@ class CommandContext:
     def stage(self, **properties): return self._ports.stage(**properties)
     def open_staged(self, value): return self._ports.open_staged(value)
     def open_material(self, value):
+        if self._ports.open_material is not None:
+            return self._ports.open_material(value, self)
         from stratbox.core.materials.access import open_verified_material
         return open_verified_material(value, self)
-    def lookup_effect(self, effect_id): return self._ports.lookup_effect(effect_id)
+    def lookup_effect(self, effect_id, *, expected=None):
+        return self._ports.lookup_effect(effect_id, expected=expected)
     def reconcile_effect(self, effect_id, lookup): return self._ports.reconcile_effect(effect_id, lookup)
     def read_retention_basis(self, effect_id, *, max_bytes):
         if self._ports.read_retention_basis is None:

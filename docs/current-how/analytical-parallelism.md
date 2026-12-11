@@ -1,7 +1,7 @@
 # Analytical execution with a shared parallelism profile
 
-Stratbox 0.35.1 uses `DEFAULT_PARALLELISM = 100` for the standard execution
-profile. The installed analytical SDK and the generated Colab clients use that
+The standard execution profile uses `DEFAULT_PARALLELISM = 100`.
+The installed analytical SDK and the generated Colab clients use that
 profile throughout a finite task. The scheduler fills available slots as work
 completes, subject to resource capacity and the task's dependencies.
 
@@ -13,6 +13,7 @@ completes, subject to resource capacity and the task's dependencies.
 4. Manifest measurements — distinguish configured capacity from observed work.
 5. Byte budgets — account for staging, owned values and effect receipts.
 6. Colab clients — build seven notebooks and verify their scope.
+7. Local benchmarks — compare clean profiles and independently verified results.
 
 ## 1. Configure one execution profile
 
@@ -22,7 +23,7 @@ from stratbox.sdk.notebook import display_analytical_progress
 
 workspace = AnalyticalWorkspace(".stratbox", output_root="exports")
 handle = workspace.submit("escrow_history", date_from="2025-01-01")
-display_analytical_progress(handle)
+display_analytical_progress(handle, detail="standard")
 result = handle.result()
 print(result.manifest["parallelism"])
 ```
@@ -32,6 +33,13 @@ invocations separately. Active commands can additionally report units such as
 decoded bytes, workbook sheets and solver targets. During finalization the
 snapshot can retain an `incomplete` logical total if a child graph closed with
 unresolved expansion. `admission_closed` reports the composition boundary.
+
+Open an active child Action with
+`display_analytical_progress(handle, detail="detailed", run_id=child_run_id)`.
+Read child run IDs and their independent revisions from `handle.progress()`.
+The machine projection uses `stratbox.progress/2` for both direct and
+analytical run handles. Confirmed fulfillment and delivery can outlive
+the analytical task handle in its saved run manifest.
 
 `parallelism` must be a positive integer. Omitting it preserves an explicitly
 supplied `ExecutionSettings` or selects the standard profile. A supplied value
@@ -227,6 +235,7 @@ continuous refill, ownership, failure cleanup, preserved coverage and the
 58-issue payload boundary. Publisher-wide elapsed-time improvements depend on
 the selected history, actual source availability and the execution host.
 
+## 7. Compare local benchmark results
 
 Run a controlled route comparison from a declared corpus:
 
@@ -235,7 +244,42 @@ python scripts/benchmark_analytical_routes.py case.json --output route-benchmark
 ```
 
 The benchmark runs cold and repeated samples in fresh interpreters and records
-the input digests, task manifests and semantic product comparisons. A case can
-also declare a changed publication, a changed option and a retained offline
-variant. A single sample records the measured scale. Multiple independent
-samples support the displayed median and range.
+input digests, the source checkout digest, task manifests and semantic product
+comparisons. A changed publication or option is compared with the same changed
+request in an independent empty profile. The report lists the changed products
+relative to the seed and the comparison components relative to the clean
+reference. For XLSX it checks sheet order, formulas, cached values and formats.
+For ZIP it checks member order and content, retaining the physical digest as
+separate evidence. An offline variant can declare a deliberately absent file
+with `{"path": "original.xlsx", "missing": true}` to test retained-source reuse.
+The report counts partial or unsuccessful coverage separately from complete
+samples. Use `--instrument` in a separate series to inspect admission, readiness,
+payload and storage calls. Inclusive call times can overlap.
+
+Use the execution harness to measure cold standard catalog assembly, warm
+lookup and repeated plan preparation. The cold SDK constructor runs in an
+independent interpreter. Use `--no-counters` for a control series on the same
+prepared execution workload.
+
+```sh
+python scripts/benchmark_execution.py --case catalog --samples 5 --output catalog.json
+python scripts/benchmark_execution.py --case fanout --commands 100 --workers 4 \
+  --profile disk --no-counters --samples 5 --output execution.json
+python scripts/benchmark_product_lifecycle.py --matrix scale --no-allocations \
+  --case xlsx-observations-15000 --samples 3 --warmups 0 --output products.json
+```
+
+Both route and execution harnesses accept `--repository` to apply the same
+harness to a clean comparison checkout. The product harness reads back the
+scientific cells from retained CSV and XLSX, including the 60,000 cells in its
+15,000-observation XLSX case.
+
+On Linux with Python 3.12.16 and numerical library threads set to one, five
+alternating fresh-process pairs compared `03fdc2d` with the standard domain
+collection change in isolation. Cold catalog assembly fell from a median of
+5.41 s (4.49–7.73 s) to 3.49 s (3.25–3.66 s) with identical catalog identity.
+Separate profiler runs counted 1,675,038 and 1,034,860 visits to `freeze()`.
+The loader reuses records already frozen by the standard domains. Explicitly
+constructed catalogs still normalize their supplied definitions. These samples
+measure local catalog assembly. Route throughput depends on the scientific
+workload, source availability, profile state and resources.

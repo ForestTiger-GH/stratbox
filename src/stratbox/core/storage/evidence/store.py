@@ -111,6 +111,9 @@ class EvidenceReader(_View):
     def knowledge_cut(self):
         return self._backend.knowledge_cut()
 
+    def validate_knowledge_cut(self, cut):
+        return self._backend.validate_knowledge_cut(cut)
+
     def basis_uses(self, query):
         return self._backend.basis_uses(query)
 

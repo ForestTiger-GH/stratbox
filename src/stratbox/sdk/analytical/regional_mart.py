@@ -7,6 +7,7 @@ from stratbox.actions.products.regional_mart.profile import BOOK_NAMES, INDEX_NA
 from stratbox.actions.scenarios.regional_mart.recipe import scope_axes
 from stratbox.shared.data.product_lifecycle import ProductScope
 from stratbox.shared.data.qualifications import ScopeRef
+from stratbox.sdk.machine_evidence import fulfillment_page_view
 
 
 def _date(value):
@@ -42,10 +43,15 @@ def run(context, *, data_root, date_from, date_to, snapshot_id=None,
             executed = set(assessment.observed)
             context.expect('regional_observations', assessment.expected,
                            source=assessment.coverage.expectation_identity,
-                           closed=assessment.status != 'unknown', phase='accepted')
+                           closed=assessment.status != 'unknown', phase='accepted',
+                           basis_identity=assessment.coverage.basis_identity)
             for key in assessment.expected:
                 context.record(key, group='regional_observations',
                                status='processed' if key in executed else 'missing')
+            page = result.fulfillment()
+            if page.records:
+                context.confirm_coverage(result.run_id, fulfillment_page_view(page), bindings={
+                    'regional_observations': ('root', 'regional-observations', 'accepted')})
         result.require()
         matrix = result.output('dataset')
         edition = result.output('edition')

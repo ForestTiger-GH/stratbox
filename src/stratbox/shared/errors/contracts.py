@@ -206,6 +206,23 @@ def _shared_error_ref(code):
     return reference
 
 
+PORTABLE_VALUE_ERROR_CODES = (
+    'codec.cyclic_value',
+    'codec.invalid_limits',
+    'codec.invalid_semantic_type',
+    'codec.invalid_type_schema',
+    'codec.ndarray_dtype_not_admitted',
+    'codec.structure_limit',
+    'dataframe.dtype_unsupported',
+    'dataframe.scalar_unsupported',
+    'dataframe.timezone_unsupported',
+    'identity.cyclic_value',
+    'identity.decimal_nan',
+    'identity.opaque_value',
+    'identity.structure_limit',
+)
+
+
 def error_refs(values):
     references = []
     for value in values:

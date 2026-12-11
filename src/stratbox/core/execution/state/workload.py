@@ -16,6 +16,17 @@ from .transitions import Outcome, TaskStage, require
 ExpansionKind = Literal['map', 'dispatch', 'repeat']
 EXPANSION_KINDS = frozenset({'map', 'dispatch', 'repeat'})
 _Classification = tuple[str | None, str]
+_ScopeKey = str | tuple[str, str]
+
+
+def _hierarchy_scope_key(task_id: str) -> _ScopeKey:
+    return 'expansion', task_id
+
+
+def _counter_scopes(descriptor: TaskDescriptor) -> tuple[_ScopeKey, ...]:
+    return (*descriptor.workload_scope_ids, *map(_hierarchy_scope_key, descriptor.expansion_ancestors))
+
+
 _TotalStatus = Literal['open', 'incomplete', 'exact']
 
 _OUTCOME_BUCKETS = tuple(outcome.value for outcome in Outcome)
@@ -58,7 +69,7 @@ class ExpansionStep:
 @dataclass(frozen=True, slots=True)
 class _Structure:
     kind: ExpansionKind
-    scope_ids: tuple[str, ...]
+    scope_ids: tuple[_ScopeKey, ...]
     # Map stores its size, dispatch its chosen key, and repeat its latest pass.
     declared: int | str | None = None
     remaining_units: int = 0
@@ -77,8 +88,8 @@ class _Structure:
 @dataclass(slots=True)
 class _Registration:
     command_counts: Counter[_Classification] = field(default_factory=Counter)
-    scope_commands: Counter[str] = field(default_factory=Counter)
-    scope_structures: Counter[str] = field(default_factory=Counter)
+    scope_commands: Counter[_ScopeKey] = field(default_factory=Counter)
+    scope_structures: Counter[_ScopeKey] = field(default_factory=Counter)
     scope_ids: dict[str, None] = field(default_factory=dict)
     structures: dict[str, _Structure] = field(default_factory=dict)
 
@@ -98,6 +109,7 @@ class _Counter:
     closed_unregistered: int = 0
     unresolved: int = 0
     closed_unresolved: int = 0
+    open_structures: int = 0
     listed: bool = False
 
     @property
@@ -140,10 +152,10 @@ _EMPTY_COUNTER = _Counter()
 
 @dataclass(slots=True)
 class _GroupIndex:
-    values: dict[str | None, _Counter] = field(default_factory=dict)
+    values: dict[_ScopeKey | None, _Counter] = field(default_factory=dict)
     keys: list[str | None] = field(default_factory=list)
 
-    def add(self, key: str | None, *, listed: bool = True) -> _Counter:
+    def add(self, key: _ScopeKey | None, *, listed: bool = True) -> _Counter:
         counts = self.values.get(key)
         if counts is None:
             counts = self.values[key] = _Counter()
@@ -189,11 +201,11 @@ class _WorkloadIndex:
                 require(isinstance(command_id, str) and (stage is None or isinstance(stage, str)),
                         'Invalid command workload classification')
                 registration.command_counts[stage, command_id] += 1
-                registration.scope_commands.update(descriptor.workload_scope_ids)
+                registration.scope_commands.update(_counter_scopes(descriptor))
             elif descriptor.kind in EXPANSION_KINDS:
-                registration.structures[descriptor.task_id] = _Structure(
-                    descriptor.kind, descriptor.workload_scope_ids)
-                registration.scope_structures.update(descriptor.workload_scope_ids)
+                scope_ids = (*_counter_scopes(descriptor), _hierarchy_scope_key(descriptor.task_id))
+                registration.structures[descriptor.task_id] = _Structure(descriptor.kind, scope_ids)
+                registration.scope_structures.update(scope_ids)
         registration.scope_ids.update(dict.fromkeys(prepared_scope_ids))
         return registration
 
@@ -219,7 +231,9 @@ class _WorkloadIndex:
         for key, count in registration.scope_commands.items():
             scopes.add(key, listed=False).pending += count
         for key, count in registration.scope_structures.items():
-            scopes.add(key, listed=False).unresolved += count
+            counters = scopes.add(key, listed=False)
+            counters.unresolved += count
+            counters.open_structures += count
 
         for (stage, command_id), count in registration.command_counts.items():
             self._total.pending += count
@@ -239,7 +253,7 @@ class _WorkloadIndex:
         for counts in self._classified_counters(descriptor.action_stage, descriptor.command_id):
             counts.change_bucket(before, after)
         scopes = self._groups['scope'].values
-        for key in descriptor.workload_scope_ids:
+        for key in _counter_scopes(descriptor):
             scopes[key].change_bucket(before, after)
 
     @staticmethod
@@ -256,12 +270,14 @@ class _WorkloadIndex:
         units_delta = (current.remaining_units if current else 0) - previous.remaining_units
         commands_delta = units_delta * shape.commands
         unresolved_delta = bool(current and current.unresolved) - previous.unresolved
-        self._open_structures += bool(current and current.open) - previous.open
+        open_delta = bool(current and current.open) - previous.open
+        self._open_structures += open_delta
 
         scopes = self._groups['scope'].values
         for counts in (self._total, *(scopes[key] for key in previous.scope_ids)):
             counts.known_unregistered += commands_delta
             counts.unresolved += unresolved_delta
+            counts.open_structures += open_delta
             counts.closed_unresolved += closed_unresolved
             if current is None:
                 counts.closed_unregistered -= commands_delta
@@ -357,6 +373,11 @@ class _WorkloadIndex:
         status = None if group_by == 'scope' else total_status
         return tuple(WorkloadGroupSnapshot(group_key, counts.snapshot(status))
                      for group_key, counts in rows), count, next_offset
+
+    def scope_summary(self, scope_id: str, *, expansion=False) -> tuple[CommandWorkload, bool]:
+        key = _hierarchy_scope_key(scope_id) if expansion else scope_id
+        counts = self._groups['scope'].values.get(key, _EMPTY_COUNTER)
+        return counts.snapshot(), bool(counts.open_structures)
 
     def accounting_command_count(self) -> int:
         return self._total.registered_commands()

@@ -533,7 +533,7 @@ class ProofReadCache:
         return value
 
 
-def expand_record(compact: Mapping, objects, *, max_bytes):
+def expand_record(compact: Mapping, objects, *, max_bytes, report_bytes=False):
     """Restore named proof fields within a total encoded-proof byte allowance.
 
 The compact record has already been read by its owner; ``max_bytes`` applies to
@@ -553,4 +553,4 @@ map is omitted from the returned rich metadata.
         if not isinstance(ref, ObjectRef) or ref.kind not in {_VALUE, _SEQUENCE}:
             raise StratboxValueError('evidence.manifest_invalid')
         result[name] = reader.sequence(ref) if ref.kind == _SEQUENCE else reader.read(ref, _VALUE)
-    return result
+    return (result, max_bytes - reader.remaining) if report_bytes else result

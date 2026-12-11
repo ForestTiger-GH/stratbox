@@ -96,6 +96,21 @@ def test_same_bytes_another_issue_is_not_semantic_reuse():
     assert not result.no_work and result.decisions[0].action == 'acquire'
 
 
+def test_material_of_another_asset_does_not_authorize_reuse_of_selected_asset():
+    dataset = output('observations')
+    indexed = state(dataset)
+    other_asset = replace(KEY, asset_id='supplement')
+    other_bytes = ByteIdentity.of(b'supplement')
+    other_link = replace(indexed.matching_links[0], key=other_asset, link_id='supplement',
+        material_identity=other_bytes)
+    indexed = replace(indexed, matching_links=(*indexed.matching_links, other_link))
+    goal = ProcessingGoal(KEY, (ProcessingRequirement('observations', dataset.basis_identity),))
+    assessed = assess_processing(goal, OBS, indexed, ProcessingBasis(input_identity=other_bytes.sha256),
+        available(dataset), evaluation_time=NOW)
+    assert not assessed.no_work
+    assert assessed.decisions[0].accepted_use is None
+
+
 def test_unknown_effect_and_lagging_projection_precede_more_processing():
     product = output('representation')
     goal = ProcessingGoal(KEY, (ProcessingRequirement('representation', product.basis_identity, required_effect_ids=('write',)),))

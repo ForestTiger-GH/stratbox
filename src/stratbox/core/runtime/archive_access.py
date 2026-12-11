@@ -21,7 +21,9 @@ class _MemberManager(_Opaque):
         stack = ExitStack()
         try:
             raw = stack.enter_context(_get(self, '_manager'))
-            stream = _ScopedStream(raw)
+            resources = _get(_get(self, '_parent'), '_resources')
+            stream = (_ScopedStream(raw, guard=resources.check)
+                      if resources is not None else _ScopedStream(raw))
             _set(self, '_stack', stack)
             _set(self, '_stream', stream)
             _get(_get(self, '_parent'), '_stack').push(self)
@@ -44,9 +46,9 @@ class _MemberManager(_Opaque):
 
 
 class _Contents(_Opaque):
-    __slots__ = ('_contents', '_stack', '_members', '_names', '_closed')
+    __slots__ = ('_contents', '_stack', '_members', '_names', '_closed', '_resources')
 
-    def __init__(self, contents, stack, limits):
+    def __init__(self, contents, stack, limits, resources):
         members, metadata = [], 0
         for member in contents.members():
             if (type(member) is not ArchiveMember or type(member.name) is not str
@@ -70,10 +72,13 @@ class _Contents(_Opaque):
                 member.regular, member.encrypted, member.compressed_size, member.compression))
         for key, value in (('_contents', contents), ('_stack', stack),
                 ('_members', tuple(members)), ('_names', frozenset(item.name for item in members)),
-                ('_closed', False)):
+                ('_closed', False), ('_resources', resources)):
             _set(self, key, value)
 
     def _check(self):
+        resources = _get(self, '_resources')
+        if resources is not None:
+            resources.check()
         if _get(self, '_closed'):
             raise ValueError('Archive context is closed')
 
@@ -89,22 +94,31 @@ class _Contents(_Opaque):
 
 
 class ScopedArchiveManager(_Opaque):
-    __slots__ = ('_manager', '_limits', '_stack', '_contents', '_closed')
+    __slots__ = ('_manager', '_limits', '_stack', '_contents', '_closed', '_resources', '_release')
 
-    def __init__(self, manager, limits):
+    def __init__(self, manager, limits, *, resources=None):
         for key, value in (('_manager', manager), ('_limits', limits),
-                ('_stack', None), ('_contents', None), ('_closed', False)):
+                ('_stack', None), ('_contents', None), ('_closed', False),
+                ('_resources', resources), ('_release', None)):
             _set(self, key, value)
 
     def __enter__(self):
+        resources = _get(self, '_resources')
+        if resources is not None:
+            resources.check()
         if _get(self, '_closed') or _get(self, '_stack') is not None:
             raise ValueError('Archive context has already been used')
         stack = ExitStack()
         try:
             raw = stack.enter_context(_get(self, '_manager'))
-            contents = _Contents(raw, stack, _get(self, '_limits'))
+            contents = _Contents(raw, stack, _get(self, '_limits'), resources)
             _set(self, '_stack', stack)
             _set(self, '_contents', contents)
+            if resources is not None:
+                def finish(error):
+                    self.__exit__(type(error) if error is not None else None, error,
+                                  error.__traceback__ if error is not None else None)
+                _set(self, '_release', resources.add(finish))
             return contents
         except BaseException:
             _set(self, '_closed', True)
@@ -118,4 +132,9 @@ class ScopedArchiveManager(_Opaque):
         contents, stack = _get(self, '_contents'), _get(self, '_stack')
         if contents is not None:
             _set(contents, '_closed', True)
-        return stack.__exit__(*exc) if stack is not None else None
+        try:
+            return stack.__exit__(*exc) if stack is not None else None
+        finally:
+            release = _get(self, '_release')
+            if release is not None:
+                release()

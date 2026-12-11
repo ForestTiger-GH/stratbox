@@ -8,6 +8,7 @@ from pathlib import PurePath
 from threading import Event, RLock
 from types import MappingProxyType
 
+from stratbox.actions.model.access import CANONICAL_ACCESS_ROLES
 from stratbox.core.runtime.file_access import (FILE_MUTATIONS, FILE_READ_OPERATIONS, FileOffer,
     check_file_layout, checked_file_result, file_access_failure)
 from stratbox.core.runtime.grants import argument, permits, permits_commit, read_request
@@ -62,10 +63,8 @@ _CONTRACTS = MappingProxyType({
         'prepare acknowledge register', effect='notification.state', replay=('prepare', 'acknowledge')),
     'source_state': _access('read query result links checkpoint retained_references observation_proof_referenced storage_usage recovery_metadata'),
     'effect_state': _access('get page usage recovery_metadata'),
-    'lifecycle': _access('storage_scope resolve_change knowledge_cut qualifications currentness accepted_record dependencies available proof source_state confirmed_effects', 'observe_change', effect='lifecycle.change'),
-    'products': _access('storage_scope knowledge_cut product_token product_edition product_edition_record product_editions product_history '
-        'resolve_product_transition product_transition_detail resolve_product_delivery product_delivery product_deliveries accepted_record accepted_summary '
-        'value value_size proof qualifications dependencies basis_uses currentness impact available confirmed_effects', {
+    'lifecycle': _access('', 'observe_change', effect='lifecycle.change'),
+    'products': _access('', {
             'commit_product_transition': frozenset(('product.publication',)),
             'register_product_delivery': frozenset(('product.delivery',)),
             'record_product_delivery': frozenset(('product.delivery',)),
@@ -174,12 +173,12 @@ class _Lease:
 
 
 class _ScopedStream(_Opaque):
-    __slots__ = ('_stream', '_lease', '_closed', '_digest', '_size', '_position', '_lock')
+    __slots__ = ('_stream', '_lease', '_closed', '_digest', '_size', '_position', '_lock', '_guard', '_release')
     _READS = frozenset(('read', 'read1', 'readall', 'readinto', 'readinto1', 'readline', 'readlines',
                        'seek', 'tell', 'seekable', 'readable', 'writable', 'isatty'))
     _WRITES = frozenset(('write', 'writelines', 'truncate', 'flush'))
 
-    def __init__(self, stream, lease=None, lock=None):
+    def __init__(self, stream, lease=None, lock=None, *, guard=lambda: None, register=None):
         _set(self, '_stream', stream)
         _set(self, '_lease', lease)
         _set(self, '_closed', False)
@@ -187,6 +186,8 @@ class _ScopedStream(_Opaque):
         _set(self, '_size', 0)
         _set(self, '_position', 0)
         _set(self, '_lock', lock or RLock())
+        _set(self, '_guard', guard)
+        _set(self, '_release', None if register is None else register(lambda _: _get(self, '_finish')()))
 
     def __getattr__(self, name):
         if name.startswith('_'):
@@ -197,6 +198,7 @@ class _ScopedStream(_Opaque):
                 with _get(self, '_lock'):
                     if _get(self, '_closed'):
                         raise ValueError('I/O operation on closed file')
+                    _get(self, '_guard')()
                     if name == 'writable' and _get(self, '_lease') is None:
                         return False
                     result = getattr(stream, name)(*args, **kwargs)
@@ -217,6 +219,7 @@ class _ScopedStream(_Opaque):
         if name in _ScopedStream._WRITES:
             def mutation(*args, **kwargs):
                 with _get(self, '_lock'):
+                    _get(self, '_guard')()
                     lease = _get(self, '_lease')
                     if lease is None:
                         if name == 'flush':
@@ -257,6 +260,7 @@ class _ScopedStream(_Opaque):
         if name == 'closed':
             return bool(_get(self, '_closed') or getattr(stream, 'closed', False))
         if name in {'name', 'mode', 'encoding', 'errors', 'newlines'}:
+            _get(self, '_guard')()
             return _metadata(getattr(stream, name))
         raise AttributeError(name)
 
@@ -265,8 +269,13 @@ class _ScopedStream(_Opaque):
             if not _get(self, '_closed'):
                 _set(self, '_closed', True)
                 close = getattr(_get(self, '_stream'), 'close', None)
-                if callable(close):
-                    return close()
+                try:
+                    if callable(close):
+                        return close()
+                finally:
+                    release = _get(self, '_release')
+                    if release is not None:
+                        release()
 
     def _identity(self):
         return ByteIdentity(_get(self, '_digest').hexdigest(), _get(self, '_size'))
@@ -282,6 +291,7 @@ class _ScopedStream(_Opaque):
 
     def __enter__(self):
         with _get(self, '_lock'):
+            _get(self, '_guard')()
             lease = _get(self, '_lease')
             if lease is not None:
                 lease.check()
@@ -305,6 +315,12 @@ class _ScopedStream(_Opaque):
 
     def __next__(self):
         with _get(self, '_lock'):
+            if _get(self, '_closed'):
+                raise ValueError('I/O operation on closed file')
+            _get(self, '_guard')()
+            lease = _get(self, '_lease')
+            if lease is not None:
+                lease.check()
             result = next(_get(self, '_stream'))
             position = _get(self, '_position')
             _set(self, '_position', position + len(result) if position is not None else None)
@@ -331,9 +347,14 @@ class _ScopedStage(_Opaque):
     def __getattr__(self, name):
         stage = _get(self, '_stage')
         if name == 'location':
+            lease = _get(self, '_lease')
+            lease.check()
             location = stage.location
             if callable(location):
-                return lambda *args, **kwargs: _metadata(location(*args, **kwargs))
+                def locate(*args, **kwargs):
+                    lease.check()
+                    return _metadata(location(*args, **kwargs))
+                return locate
             return _metadata(location)
         if name == 'commit':
             def commit(*args, **kwargs):
@@ -426,10 +447,10 @@ class _ScopedManager(_Opaque):
 class ScopedProvider(_Opaque):
     __slots__ = ('_role', '_provider', '_contract', '_active', '_reconciling', '_register', '_declared_effects',
                  '_selection', '_guards', '_guard_lock', '_file_offer', '_declared_reads', '_read_checks',
-                 '_listed_paths')
+                 '_listed_paths', '_checkpoint', '_resources', '_canonical_reads')
 
     def __init__(self, role, provider, *, active_claims, reconciling_claims, register_finalizer, declared_effects,
-                 selection, declared_reads, file_offer, read_checks):
+                 selection, declared_reads, file_offer, read_checks, checkpoint, resources, canonical_reads):
         supplied = getattr(provider, 'command_access', None) if role not in _CONTRACTS else None
         if supplied is not None and not isinstance(supplied, ProviderAccess):
             raise StratboxValueError('provider.capability_missing')
@@ -437,11 +458,12 @@ class ScopedProvider(_Opaque):
                 ('_contract', _CONTRACTS.get(role, supplied or ProviderAccess())),
                 ('_active', active_claims), ('_reconciling', reconciling_claims),
                 ('_register', register_finalizer), ('_declared_effects', declared_effects), ('_selection', selection),
-                ('_file_offer', file_offer), ('_declared_reads', declared_reads), ('_read_checks', read_checks)):
+                ('_file_offer', file_offer), ('_declared_reads', declared_reads), ('_read_checks', read_checks),
+                ('_checkpoint', checkpoint), ('_resources', resources), ('_canonical_reads', canonical_reads)):
             _set(self, name, value)
         _set(self, '_guards', {})
         _set(self, '_guard_lock', RLock())
-        _set(self, '_listed_paths', set() if role == 'filestore' and 'stat' in read_checks else None)
+        _set(self, '_listed_paths', set() if role == 'filestore' and {'stat', 'enumerate'} <= read_checks.keys() else None)
 
     def _guarded(self, grant, path):
         with _get(self, '_guard_lock'):
@@ -481,6 +503,7 @@ class ScopedProvider(_Opaque):
             return operation()
 
     def _supports_file_read(self, operation):
+        _get(self, '_checkpoint')()
         if not isinstance(operation, str) or operation not in _get(self, '_declared_reads'):
             raise file_access_failure(operation, undeclared=True)
         return operation in _get(self, '_file_offer').operations
@@ -500,6 +523,7 @@ class ScopedProvider(_Opaque):
         if operation == 'scope':
             from stratbox.core.materials.references import provider_scope_coordinate
             def storage_scope(location):
+                _get(self, '_checkpoint')()
                 if check is not None:
                     check(location)
                 return fingerprint(provider_scope_coordinate(provider, location,
@@ -508,17 +532,21 @@ class ScopedProvider(_Opaque):
         if operation == 'read':
             method = 'open_read' if 'open_read' in offer.methods else 'open'
             def open_read(location):
+                _get(self, '_checkpoint')()
                 if check is not None:
                     check(location)
                 opener = getattr(provider, method, None)
                 if not callable(opener):
                     raise file_access_failure(operation)
-                return _ScopedStream(opener(location) if method == 'open_read' else opener(location, 'rb'))
+                stream = opener(location) if method == 'open_read' else opener(location, 'rb')
+                resources = _get(self, '_resources')
+                return resources.stream(stream) if resources is not None else _ScopedStream(stream)
             return open_read
         if name not in offer.methods:
             raise AttributeError(name)
         if operation == 'validate_layout':
             def validate_layout(namespace, locations, *, policy):
+                _get(self, '_checkpoint')()
                 check_file_layout(offer, policy)
                 validate = getattr(provider, name, None)
                 if not callable(validate):
@@ -526,9 +554,12 @@ class ScopedProvider(_Opaque):
                 return checked_file_result(name, operation, validate(namespace, locations, policy=policy))
             return validate_layout
         def read(*args, **kwargs):
+            _get(self, '_checkpoint')()
             path = argument(args, kwargs, 0, 'path')
             if check is not None:
-                check(path)
+                subject = (argument(args, kwargs, 0, 'effect_id'), argument(args, kwargs, 1, 'intent')
+                           ) if operation == 'observe_transition' else path
+                check(subject)
             listed = _get(self, '_listed_paths')
             if listed is not None and operation == 'stat' and str(path).replace('\\', '/') not in listed:
                 raise file_access_failure(operation, undeclared=True)
@@ -543,6 +574,7 @@ class ScopedProvider(_Opaque):
 
             def observed():
                 for item in result:
+                    _get(self, '_checkpoint')()
                     try:
                         child = child_path(str(path), item if name == 'listdir' else item['filename'])
                     except ValueError as error:
@@ -586,6 +618,7 @@ class ScopedProvider(_Opaque):
     def _mutation(self, name, value):
         role, provider, contract = _get(self, '_role'), _get(self, '_provider'), _get(self, '_contract')
         def mutate(*args, **kwargs):
+            _get(self, '_checkpoint')()
             lease = _Lease(_get(self, '_active'), _get(self, '_reconciling'),
                 contract.mutations[name], _get(self, '_register'),
                 authorize=lambda grant: permits(grant, role, name, args, kwargs, provider,
@@ -604,21 +637,26 @@ class ScopedProvider(_Opaque):
     def __getattr__(self, name):
         if name.startswith('_') or name in {'provider', 'store', 'root', 'directory', 'path', 'command_access'}:
             raise AttributeError(name)
+        _get(self, '_checkpoint')()
         role, provider, contract = _get(self, '_role'), _get(self, '_provider'), _get(self, '_contract')
         if role == 'filestore':
             return _get(self, '_file_attribute')(name)
         if role in {'dataset_reader', 'dataset_writer'} and name not in contract.mutations:
             return _get(self, '_dataset_attribute')(name)
+        if role in CANONICAL_ACCESS_ROLES and name not in contract.mutations:
+            return _get(self, '_canonical_attribute')(name)
         value = getattr(provider, name)
         if not callable(value):
             return _metadata(value)
         if role == 'archive_reader' and name == 'open':
             from stratbox.core.runtime.archive_access import ScopedArchiveManager
             def open_archive(stream, *, limits):
-                return ScopedArchiveManager(value(stream, limits=limits), limits)
+                _get(self, '_checkpoint')()
+                return ScopedArchiveManager(value(stream, limits=limits), limits, resources=_get(self, '_resources'))
             return open_archive
         if name in contract.read_methods:
             def read(*args, **kwargs):
+                _get(self, '_checkpoint')()
                 if role == 'http':
                     read_request(args, kwargs)
                 result = value(*args, **kwargs)
@@ -632,6 +670,28 @@ class ScopedProvider(_Opaque):
         def undeclared(*args, **kwargs):
             raise ExecutionFailure('provider.undeclared', context={'subject': role + '.' + name})
         return undeclared
+
+    def _canonical_attribute(self, name):
+        checks = _get(self, '_canonical_reads')
+        if name not in checks:
+            raise AttributeError(name)
+        value = getattr(_get(self, '_provider'), name)
+        if not callable(value):
+            raise AttributeError(name)
+        verify, observe = checks[name]
+
+        def read(*args, **kwargs):
+            checkpoint = _get(self, '_checkpoint')
+            checkpoint()
+            if verify is not None:
+                verify(args, kwargs)
+            if name == 'processing_evidence':
+                kwargs['checkpoint'] = checkpoint
+            result = value(*args, **kwargs)
+            if observe is not None:
+                observe(result, args, kwargs)
+            return result
+        return read
 
     def _dataset_attribute(self, name):
         provider, role = _get(self, '_provider'), _get(self, '_role')
@@ -647,6 +707,7 @@ class ScopedProvider(_Opaque):
             raise AttributeError(name)
         check = _get(self, '_read_checks').get(name)
         def read(*args, **kwargs):
+            _get(self, '_checkpoint')()
             if check is not None:
                 check(argument(args, kwargs, 0, 'reference' if name == 'query' else 'destination'))
             return method(*args, **kwargs)
@@ -657,6 +718,7 @@ class _CallableHTTP(ScopedProvider):
     __slots__ = ()
 
     def __call__(self, *args, **kwargs):
+        _get(self, '_checkpoint')()
         read_request(args, kwargs)
         return _get(self, '_provider')(*args, **kwargs)
 
@@ -690,7 +752,8 @@ class _ScopedFileStore(ScopedProvider, QualifiedFileScope):
 
 def scoped_provider(role, provider, *, active_claims, reconciling_claims=lambda: frozenset(),
                     register_finalizer=None, declared_effects=None, selection=None,
-                    declared_reads=frozenset(), file_offer=None, read_checks=None):
+                    declared_reads=frozenset(), file_offer=None, read_checks=None,
+                    checkpoint=lambda: None, resources=None, canonical_reads=None):
     """Expose declared, argument-bound operations and owner-finalized stages."""
     selected = ScopedProvider
     if role == 'filestore':
@@ -702,4 +765,5 @@ def scoped_provider(role, provider, *, active_claims, reconciling_claims=lambda:
     return selected(role, provider, active_claims=active_claims, reconciling_claims=reconciling_claims,
         register_finalizer=register_finalizer,
         declared_effects=None if declared_effects is None else frozenset(declared_effects), selection=selection,
-        declared_reads=frozenset(declared_reads), file_offer=file_offer, read_checks=read_checks or {})
+        declared_reads=frozenset(declared_reads), file_offer=file_offer, read_checks=read_checks or {},
+        checkpoint=checkpoint, resources=resources, canonical_reads=canonical_reads or {})

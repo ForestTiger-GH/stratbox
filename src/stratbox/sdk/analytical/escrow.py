@@ -65,7 +65,10 @@ def _accepted_coverage(context, selection, references, geographic_issue, revisio
         if len(page.records) != 3:
             raise RuntimeError('Escrow coverage is unavailable.')
         coverage = fulfillment_page_view(page)
-        context.confirm_coverage(result.run_id, coverage)
+        inventory = context.obligations.groups()
+        context.confirm_coverage(result.run_id, coverage, bindings={
+            record.rule_id: (record.scope_id, record.rule_id, record.phase)
+            for record in page.records if record.rule_id in inventory})
         return coverage, all(record.status == 'complete' for record in page.records)
 
 def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_regions=(),

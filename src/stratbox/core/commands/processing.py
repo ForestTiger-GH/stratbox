@@ -22,10 +22,9 @@ def source_state_read(inputs, settings, context):
 def processing_assess(inputs, settings, context):
     if 'evaluation_time' not in inputs:
         raise StratboxValueError('processing.evaluation_time_required')
-    from stratbox.core.processing.evidence import resolve_processing_evidence
-    state, policy = resolve_processing_evidence(context.provider('lifecycle'), inputs['goal'], inputs['state'],
+    state, policy = context.provider('lifecycle').processing_evidence(inputs['goal'], inputs['state'],
         inputs.get('policy', ProcessingPolicy()), evaluation_time=inputs['evaluation_time'],
-        max_bytes=inputs.get('max_bytes', 4 * 1024**2))
+        max_bytes=inputs.get('max_bytes', 4 * 1024**2), basis=inputs.get('basis'))
     result = assess_processing(inputs['goal'], inputs.get('candidate'), state,
         inputs.get('basis', ProcessingBasis()), policy,
         evaluation_time=inputs['evaluation_time'], observation_cutoff=inputs.get('observation_cutoff'), routes=inputs.get('routes', ()))

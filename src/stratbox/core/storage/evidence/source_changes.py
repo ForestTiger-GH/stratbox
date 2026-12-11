@@ -16,6 +16,7 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.acquisition import FetchEvidence, ReadEvidence
 from stratbox.shared.data.processing.basis import source_asset_basis, source_asset_representation
 from stratbox.shared.data.source_context import SourceUse
+from stratbox.shared.data.state_evidence import AcceptedUseRef, ObjectRef
 from stratbox.shared.errors import StratboxValueError
 
 
@@ -50,6 +51,48 @@ def _authority(journal, reference, compact, kind, subject, meter, *, retired=Fal
         max_bytes=meter.remaining).get(AUTHORITY_FIELD, ())
     return any(item[0] == kind and item[1] == subject and item[3] == reference.value_identity
         for item in witnesses)
+
+
+def historical_acquisition_witness(journal, record, *, sequence, evaluated_at, meter):
+    """Verify the observed bytes through an exact acquisition sibling."""
+    observation = record.get('observation')
+    proof_ref = record.get('observation_proof_ref')
+    if (record.get('data_stage') != 'raw' or not isinstance(observation, Mapping)
+            or not isinstance(proof_ref, ObjectRef) or proof_ref.kind != 'source.observation'):
+        return False
+    acquired = observation.get('acquisition_evidence')
+    if (not isinstance(acquired, (FetchEvidence, ReadEvidence)) or acquired.material_identity is None
+            or observation.get('material_identity') != acquired.material_identity
+            or not isinstance(acquired.observed_at, datetime) or acquired.observed_at.utcoffset() is None
+            or observation.get('observed_at') != acquired.observed_at or acquired.observed_at > evaluated_at):
+        return False
+    evidence_identity = fingerprint(acquired)
+    if observation.get('evidence_identity') != evidence_identity:
+        return False
+    proof = meter.get(proof_ref)
+    if not isinstance(proof, Mapping):
+        raise StratboxValueError('evidence.ledger_corrupt')
+    witness = proof.get('accepted_use_ref')
+    if (not isinstance(witness, AcceptedUseRef) or witness.value_identity != evidence_identity
+            or proof.get('producer_use_ref') != witness
+            or proof.get('observation') != {
+                name: value for name, value in observation.items() if name != 'retained_reference'
+            }):
+        return False
+    meter.scan(1)
+    try:
+        row = journal._accepted_row(witness)
+    except StratboxValueError as error:
+        if error.code == 'evidence.accepted_use_missing':
+            return False
+        raise
+    if row[3] != sequence or row[2] not in {'acquisition', 'delivered_acquisition'}:
+        return False
+    compact = meter.get(decode(row[4]))
+    if compact.get('accepted_use_ref') != witness:
+        raise StratboxValueError('evidence.ledger_corrupt')
+    return (compact.get('producer_action_id') == record.get('producer_action_id')
+        and _authority(journal, witness, compact, 'acquisition', evidence_identity, meter))
 
 
 def asset_witness(journal, reference, expected, meter, *, historical=False, rule_identity=None):
@@ -169,7 +212,6 @@ def observed_asset_frontier(journal, use, cut, meter, maximum):
     Acceptance order alone never selects a publisher revision. Only exact
     attributed source witnesses participate in the competing-edition closure.
     """
-    from stratbox.shared.data.state_evidence import AcceptedUseRef
     rows = journal._db.execute('SELECT b.* FROM basis_uses b WHERE subject_kind=? AND subject_key=? '
         'AND sequence<=? ORDER BY sequence,accepted_id,ordinal LIMIT ?',
         (use.subject_key.kind, use.subject_key.key, cut.sequence, maximum + 1))

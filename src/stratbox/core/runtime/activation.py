@@ -10,6 +10,7 @@ from threading import Condition, RLock, get_ident
 from types import MappingProxyType
 from uuid import uuid4
 
+from stratbox.actions.model.access import LIFECYCLE_ACCESS_OPERATIONS, PRODUCT_ACCESS_OPERATIONS
 from stratbox.actions.model.immutable import fingerprint
 from stratbox.core.runtime.bundle import Providers
 from stratbox.core.runtime.capabilities import (
@@ -155,6 +156,9 @@ class RuntimeActivation:
             if isinstance(getattr_static(adapter, 'scope_id', None), str):
                 operations.add('storage_scope')
             offers['read_offer'] = frozenset(operations)
+        elif role in {'lifecycle', 'products'}:
+            operations = LIFECYCLE_ACCESS_OPERATIONS if role == 'lifecycle' else PRODUCT_ACCESS_OPERATIONS
+            offers['read_offer'] = frozenset(name for name in operations if implemented_method(adapter, name))
         if isinstance(value, ProviderBinding):
             value = select_provider(CapabilityRequirement(role), (value,))
             scope = fingerprint(value.scope_id) if value.scope_id is not None else None

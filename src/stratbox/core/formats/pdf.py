@@ -53,9 +53,11 @@ def physical_blocks(stream, *, budget, checkpoint, max_pages, max_text_bytes):
 
     The library allocates a page's extracted text inside its opaque call.
     """
+    checkpoint()
     reader = require_extra('pypdf', 'pdf').PdfReader(stream, strict=True)
     if reader.is_encrypted or len(reader.pages) > max_pages:
         raise ExecutionFailure("document.pdf_limits")
+    checkpoint()
     text_bytes = 0
     for index in range(len(reader.pages)):
         checkpoint()
@@ -67,13 +69,18 @@ def physical_blocks(stream, *, budget, checkpoint, max_pages, max_text_bytes):
         except BudgetError:
             raise
         except Exception as error:
+            checkpoint()
+            if budget is not None:
+                budget.charge('objects', 1)
             yield DocumentBlock(index, "error", "page_text_extraction_failed:" + type(error).__name__,
                 index + 1, locator=f"page:{index+1}")
             continue
+        checkpoint()
         size = len(text.encode("utf-8"))
         text_bytes += size
         if text_bytes > max_text_bytes:
             raise ExecutionFailure("document.text_limit")
         if budget is not None:
             budget.charge("decoded_bytes", size)
+            budget.charge('objects', 1)
         yield DocumentBlock(index, "page", text, index + 1, locator=f"page:{index+1}")

@@ -1,5 +1,5 @@
 """Canonical product withdraw action with explicit conditional intent."""
-from stratbox.actions.commands._contracts import C, P
+from stratbox.actions.commands._contracts import C, P, product_access
 from stratbox.actions.commands.release._contracts import PUBLICATION_ERRORS
 from stratbox.shared.data.product_lifecycle import ProductPublicationIntent, ProductPublicationReceipt
 
@@ -10,6 +10,7 @@ DEFINITION = C(
     {'publication': P('product_publication_receipt', ProductPublicationReceipt),
      'receipt': P('effect_receipt')},
     resource='storage_write', effects=('product.publication',), providers=('products',),
+    access_requirements=product_access(('intent',), 'resolve_product_transition') + product_access((), 'storage_scope'),
     source_binding=SourceBindingPolicy(bind_target=False),
     handler='stratbox.core.commands.releases:release_withdraw',
     summary='Withdraw an exact edition, preserving history and the canonical tombstone.',

@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Literal
 
+from stratbox.core.execution.state.hierarchy import ScopeProgressInput
+from stratbox.core.execution.state.obligations import ObligationProgress
 from stratbox.core.execution.state.snapshots import (
     CommandWorkload,
     FinalizationStatus,
@@ -101,3 +103,51 @@ def project_progress(captured: ProgressInput) -> ProgressSnapshot:
         group_count=captured.group_count,
         next_offset=captured.next_offset,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class ScopeProgressRow:
+    scope_id: str
+    parent_id: str | None
+    kind: str
+    action_id: str | None
+    required: bool
+    task_id: str | None
+    task_state: str | None
+    children_known: int
+    open_horizon: bool
+    phase: str
+    confirmed_outcome: str | None
+    counts: ProgressCounts
+
+    @classmethod
+    def from_capture(cls, row: ScopeProgressInput):
+        return cls(row.scope_id, row.parent_id, row.kind, row.action_id, row.required,
+                   row.task_id, row.task_state, row.children_known, row.open_horizon, row.phase,
+                   row.confirmed_outcome, _progress_counts(row.workload))
+
+
+@dataclass(frozen=True, slots=True)
+class ScopeProgressSnapshot:
+    run_id: str
+    state_revision: int
+    parent_id: str | None
+    rows: tuple[ScopeProgressRow, ...]
+    offset: int
+    next_offset: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class ObligationProgressSnapshot:
+    run_id: str
+    state_revision: int
+    scope_id: str | None
+    rows: tuple[ObligationProgress, ...]
+    offset: int
+    next_offset: int | None
+
+
+def validate_progress_page(selector, offset, limit):
+    if (selector is not None and not isinstance(selector, str)
+            or type(offset) is not int or offset < 0 or type(limit) is not int or not 1 <= limit <= 200):
+        raise StratboxValueError('sdk.page_invalid')

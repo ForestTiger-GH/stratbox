@@ -125,7 +125,7 @@ def standard_type_registry():
     from stratbox.shared.data.selection import SourceQuery, SourceSelection, IssueQuery, SelectionReport, SubjectChoice, ObservationQuery, MemberOutcome
     from stratbox.shared.data.source_context import SourceCoordinate, SourceUse, ValueContext
     from stratbox.shared.data.timeseries import TimeSeries, AdjustmentDiagnostics, TimeSeriesAdjustment
-    from stratbox.shared.data.workbook_cells import WorkbookCell, SheetCells, WorkbookCells
+    from stratbox.shared.data.workbook_cells import WorkbookCell, SheetCells, WorkbookCells, SelectedWorkbookCells
     from stratbox.shared.identity import ByteIdentity
     from stratbox.shared.evidence import SourcePayload, AcquisitionReceipt, AcquiredSource, UsedInputReceipt, StoredBytesReceipt, MaterialReference, PublicationReceipt
     from stratbox.shared.errors.contracts import ErrorRef, ContextField, ErrorDefinition, DiagnosticContract
@@ -180,7 +180,7 @@ def standard_type_registry():
         SourceQuery, SourceSelection, IssueQuery, SelectionReport, SubjectChoice, ObservationQuery, MemberOutcome,
         SourceCoordinate, SourceUse, ValueContext,
         TimeSeries, AdjustmentDiagnostics, TimeSeriesAdjustment,
-        WorkbookCell, SheetCells, WorkbookCells,
+        WorkbookCell, SheetCells, WorkbookCells, SelectedWorkbookCells,
         ByteIdentity,
         SourcePayload, AcquisitionReceipt, AcquiredSource, UsedInputReceipt, StoredBytesReceipt, MaterialReference, PublicationReceipt,
     ))

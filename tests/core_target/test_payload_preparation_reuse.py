@@ -79,6 +79,31 @@ def stage(values, value, journal, lease_id):
         retain=journal.acceptance.retain_prepared, lease_id=lease_id)
 
 
+def test_new_wrapper_reuses_owned_child_geometry_and_preserves_reference_conflicts():
+    from dataclasses import replace
+    from stratbox.shared.data.datasets.models import SourceDataset
+    from stratbox.shared.data.materials.carriers import StagedMaterialRef
+    from stratbox.shared.identity import ByteIdentity
+
+    values = OwnedValues(max_bytes=4 * 1024**2)
+    reference = StagedMaterialRef('stage', 'provider', 'session', ByteIdentity.of(b'original'))
+    dataset = values.seal(SourceDataset('fixture.rows', ({'value': 2, 'row': 1},), lineage=(reference,)),
+        'dataset')
+    wrapper = values.seal({'rows': (dataset, dataset)}, 'wrapper', as_bundle=True)
+    values.release('dataset')
+    assert values.descriptor(wrapper).cells == 4
+    assert values.references(wrapper) == (reference,)
+    assert values.descriptor(wrapper).input_references == (reference,)
+    assert values.descriptor(dataset) is not None
+    altered = values.seal(replace(dataset, lineage=(replace(reference, identity=ByteIdentity.of(b'altered')),)),
+        'other')
+    with pytest.raises(ValueError, match='stage.conflicting_descriptor'):
+        values.seal({'rows': (dataset, altered)}, 'conflict', as_bundle=True)
+    values.release('wrapper')
+    values.release('other')
+    assert values.resident_bytes == 0
+
+
 @pytest.mark.parametrize('ports', (3, 10))
 def test_multiport_acceptance_encodes_one_shared_payload_with_distinct_accepted_uses(encodings, ports):
     with StateEvidenceStore(RecordingJournal()) as journal, ExecutionService(store=journal) as service:

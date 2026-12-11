@@ -61,7 +61,7 @@ def main():
                     declaration['source_id'], metadata={'name': path.name, 'issue_id': args.as_of})
                 parameters = {'source_name': path.name}
                 if declaration['source_id'] != 'cbr.corporate_lending.debt_0105a':
-                    parameters['corporate_period'] = args.as_of
+                    parameters['corporate_model_period'] = args.as_of
                 datasets[role] = value(box.invoke('operation.series.extract_workbook',
                     inputs={'material': material}, parameters=parameters,
                     target=SeriesTarget(declaration['source_id'])), 'dataset')

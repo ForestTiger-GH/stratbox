@@ -8,6 +8,7 @@ from stratbox.domains.fns.errors.contracts.validation import METHODS_VALIDATION_
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, PublicationSpec, SeriesSpec
 from stratbox.actions.model.methods import MethodRef
+from stratbox.shared.errors import ErrorRef
 from stratbox.domains.fns.common.publications import LEGAL_PUBLICATION
 from stratbox.domains.fns.common.semantics import LEGAL_RULES
 
@@ -35,6 +36,10 @@ LEGAL_ENTITIES = author_source(SeriesSpec(
             LEGAL_PUBLICATION, Applicability(), direct_errors=METHODS_PUBLICATIONS_SELECT_ISSUE),
         "command.source.assess": CommandSpec(MethodRef("stratbox.domains.fns.methods.publications.assessment:assess"),
             LEGAL_PUBLICATION, Applicability(), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
+        "command.archive.select": CommandSpec(MethodRef("stratbox.domains.fns.methods.tables.legal_entities:select_archive_members"),
+            LEGAL_RULES, Applicability(source_ids={'fns.1yur'}), direct_errors=tuple(ErrorRef(code) for code in (
+                'archive.selection_invalid', 'fns.source.multiple_part_i_workbooks',
+                'fns.source.part_i_workbook_unresolved', 'fns.source.source_only_part_ii_present'))),
         "command.table.extract": CommandSpec(MethodRef("stratbox.domains.fns.methods.tables.legal_entities:select_tables"),
             LEGAL_RULES, Applicability(source_ids={"fns.1yur"}), parameters=parameter_contracts(('as_of',)), direct_errors=METHODS_LEGAL_ENTITIES_SELECT_TABLES),
         "command.table.interpret": CommandSpec(MethodRef("stratbox.domains.fns.methods.interpretation.legal_entities:interpret"),

@@ -46,6 +46,22 @@ def interpret(inputs, settings, context):
     issue_id = str(parameters.get("issue_id", ""))
     native = SourceWorkbook(settings.series_id, issue_id, tables.material.identity,
         tables.tables, str(tables.metadata.get("asset_id", "main")), (receipt,))
+    model_period = parameters.get('corporate_model_period')
+    if model_period is not None:
+        from stratbox.domains.cbr.methods.tables.corporate_lending.observations import extract_observations
+        if parameters.get('corporate_period') not in {None, model_period}:
+            raise StratboxValueError('cbr.corporate.period_selection_invalid')
+        model_input = extract_observations(native, settings.corporate, periods=(model_period,),
+            checkpoint=context.checkpoint, budget=getattr(context, 'budget', None))
+        assessment = Assessment('partial', tuple(sorted({code for _, code in model_input.diagnostics})),
+            expected=(model_period,), observed=model_input.selected_periods,
+            qualifications=frozenset({'source_local_semantics', 'corporate_model_input'}))
+        dataset = SourceDataset(settings.series_id, (), {'interpretation': 'corporate_model_input',
+            'source_identity': native.source_identity.sha256, 'selected_periods': model_input.selected_periods,
+            'native_evidence': model_input.evidence.output.sha256},
+            issue_id, (native.source_identity,), assessment, native=model_input,
+            source_uses=(source_use(settings.series_id, issue_id, native.source_identity, asset_id=native.asset_id),))
+        return {'dataset': dataset, 'assessment': assessment}
     observations, diagnostics = _interpret((native,), settings,
         row_bindings=tuple(parameters.get("row_bindings", ())),
         period_bindings=tuple(parameters.get("period_bindings", ())), strict=settings.strict,

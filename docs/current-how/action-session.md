@@ -220,10 +220,13 @@ total. The estimate applies to that stage after repeated positive progress
 measurements. It expires during a pause and has no value for unknown totals.
 The handle returns an empty activity page after settlement.
 
-`stratbox.sdk.machine.progress_view(handle)` returns the `stratbox.progress/1`
-projection with logical, physical activity and fulfillment summaries. Check
-each part's revision when displaying a live read. A physical stage can finish
-while the logical result still awaits acceptance or finalization.
+`stratbox.sdk.machine.progress_view(handle)` returns `stratbox.progress/2`.
+Logical command counts, hierarchy, obligations, physical calls, activity,
+timing, delivery and outcome are independent sections. `parent_id` selects
+the direct children of one scope. Read `next_offset` to page within a
+revision. Separately captured sections carry their own revisions, and
+`same_state_revision` identifies when the state sections align. A physical
+stage can finish while its logical result awaits acceptance or finalization.
 
 ### 4.1. Live display in Colab or Jupyter
 
@@ -252,18 +255,19 @@ request = InvocationRequest(
 with StrategyBox() as box:
     plan = box.prepare("cascade.sources.refresh", inputs={"members": (request,)})
     handle = box.submit(plan)
-    final = display_progress(handle, poll_interval=0.5, show_activity=True)
+    final = display_progress(handle, poll_interval=0.5, detail="standard")
     with handle.result() as result:
         print(format_result(result))
         assert final.run_outcome == result.outcome
 ```
 
 The adapter updates one notebook output and prints changes in a plain Python
-session. It takes the same grouping and paging arguments as `progress()`.
-Its optional `timeout` limits the caller's wait and returns the last displayed
-snapshot, which can still be live. The caller retains the handle and may
-continue to wait for the result or request cancellation through `handle.cancel()`.
-Use `stratbox.sdk.format_progress(snapshot)` to render an individual snapshot.
+session. Select `compact` for the overall phase and volume, `standard` for
+the immediate scopes and their progress, or `detailed` to page through a
+branch with `parent_id`, `offset` and `limit`. The detail view also accepts
+the same grouping arguments as `progress()`. The optional `timeout` returns the
+latest logical snapshot within the display's wait limit. Use the same handle
+to wait for a result or request cancellation through `handle.cancel()`.
 
 The same regular refresh route is available from the command line.
 
@@ -272,6 +276,27 @@ python examples/action_session.py fns_sme_2026-11-10.json --issue 2026-11-10 --p
 ```
 
 Use `--progress-json` for the final machine-readable view.
+
+When a notebook owns several independent submissions, declare a group
+explicitly and attach each run to its own intended slot.
+
+```python
+from stratbox.sdk.notebook import display_group_progress
+from stratbox.sdk.progress_group import ProgressGroup
+
+group = ProgressGroup()
+group.declare("june", "June publication")
+group.declare("july", "July publication")
+group.attach("june", june_handle)
+group.attach("july", july_handle)
+group.seal()
+display_group_progress(group, timeout=30)
+```
+
+Declared slots represent expected work before a handle is attached. Each
+handle continues to own cancellation and result retrieval. Declare an
+ordered relationship with `depends_on` and submit later stages once the
+application has accepted the inputs they need.
 
 ### 4.2. Physical work accounting
 
@@ -381,8 +406,18 @@ through `open_read` and an inventory command can receive directory entries.
 An operation that may be absent can be queried through `supports_read`.
 Mutations require the matching live effect intent and resource. A staged
 writer's byte identity and conditional commit policy are checked before
-publication. Captured methods and streams carry the same revocable occurrence
-authority for trusted command code.
+publication. Captured methods, readers, archive members and temporary writers
+expire when their command returns, raises or is cancelled. Open resources are
+closed at that boundary. A sealed staged output is retained by its value owner
+and a later command receives a separate reader for the admitted reference.
+
+Lifecycle assessment receives a bounded evidence operation for the declared
+processing goal, state and evaluation parameters. Product reads select their
+exact accepted occurrence, edition, slot or delivery intent through named
+inputs. Canonical records can authorize the immediate evidence edges needed
+by the declared operation. Retention-basis reads require a declared evidence
+operation and an exact confirmed receipt or a retention effect owned by the
+invocation.
 
 The library owns the common meaning and controls. A platform host owns actual
 schedules, protocol-server transport and its durable application lifecycle.
@@ -390,7 +425,7 @@ schedules, protocol-server transport and its durable application lifecycle.
 ## 6. Inspecting contracts
 
 `box.describe(action_id)` returns bounded explicit metadata for ports, parameter
-contracts, effects, providers, command file access, owned/transitive/system
+contracts, effects, providers, command access, owned/transitive/system
 errors and finite recipe bounds. `box.describe_error(code)` and
 `box.discover_errors(...)` expose error definitions from the same snapshot.
 `box.describe_plan(plan, offset=0, limit=100)` pages prepared work and reports

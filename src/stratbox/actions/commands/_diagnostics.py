@@ -1,22 +1,8 @@
 """Direct errors of the observation validation and revision-history contracts."""
-from stratbox.shared.errors.contracts import error_refs
+from stratbox.shared.errors.contracts import PORTABLE_VALUE_ERROR_CODES, error_refs
 
 
-PORTABLE_OBSERVATION_VALUE_ERRORS = error_refs((
-    'codec.cyclic_value',
-    'codec.invalid_limits',
-    'codec.invalid_semantic_type',
-    'codec.invalid_type_schema',
-    'codec.ndarray_dtype_not_admitted',
-    'codec.structure_limit',
-    'dataframe.dtype_unsupported',
-    'dataframe.scalar_unsupported',
-    'dataframe.timezone_unsupported',
-    'identity.cyclic_value',
-    'identity.decimal_nan',
-    'identity.opaque_value',
-    'identity.structure_limit',
-))
+PORTABLE_OBSERVATION_VALUE_ERRORS = error_refs(PORTABLE_VALUE_ERROR_CODES)
 
 
 OBSERVATION_REVISION_HISTORY_ERRORS = error_refs((

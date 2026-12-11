@@ -139,7 +139,13 @@ class LifecycleJournal:
 
     def knowledge_cut(self):
         with self._lock:
+            self._require_confirmed_cut()
             return KnowledgeCut(self.stream_id, self._tail, self._generation, self._floor)
+
+    def validate_knowledge_cut(self, cut):
+        with self._lock:
+            self._require_confirmed_cut()
+            return self._lifecycle_cut(cut)
 
     def _lifecycle_cut(self, cut):
         cut = cut or self.knowledge_cut()
@@ -282,8 +288,10 @@ class LifecycleJournal:
                 or limit>10000 or scan_limit>100000 or max_bytes>1024**3):
             raise StratboxValueError('evidence.query_invalid')
         with self._lock:
-            row=self._accepted_row(ref)
             cut=self._lifecycle_query_cut(cut,cursor)
+            row=self._accepted_row(ref)
+            if row[3]>cut.sequence:
+                raise StratboxValueError('evidence.accepted_use_missing')
             query=fingerprint(('qualifications',ref,limit,scan_limit,max_bytes))
             after=self._lifecycle_position(cursor,query,cut,0)
             if type(after) is not int or after<0:raise StratboxValueError('evidence.cursor_invalid')
@@ -651,10 +659,16 @@ class LifecycleJournal:
                     negative=[claim for claim in claims if claim.outcome in {'fail','conflicted'}
                         and claim.scope.overlap_status(scope)!='disjoint' and claim not in relevant]
                     if not relevant:
-                        from stratbox.core.storage.evidence.source_changes import _authority
-                        physical=(depth>0 and record.get('producer_authority') in {'acquisition','delivered_acquisition'}
-                            and record.get('acquisition_evidence_id') and _authority(self,ref,compact,
-                                'acquisition',record['acquisition_evidence_id'],meter,retired=bool(row[5])))
+                        from stratbox.core.storage.evidence.source_changes import _authority, historical_acquisition_witness
+                        physical=False
+                        if depth>0 and record.get('producer_authority') in {'acquisition','delivered_acquisition'}:
+                            acquisition_identity=record.get('acquisition_evidence_id')
+                            if acquisition_identity:
+                                physical=_authority(self,ref,compact,'acquisition',acquisition_identity,meter,
+                                    retired=bool(row[5]))
+                            elif request.policy in {'pinned','as_of'} and not request.qualification_only:
+                                physical=historical_acquisition_witness(self,record,sequence=row[3],
+                                    evaluated_at=request.evaluated_at,meter=meter)
                         # Freshness of an intermediate is distinct from the
                         # scientific competence established at the relying root.
                         # A neutral transformation must have its actual method

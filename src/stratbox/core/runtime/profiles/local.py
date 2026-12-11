@@ -152,8 +152,12 @@ class OperatingProfile:
 
     def _create_service(self):
         from stratbox.core.execution.service import ExecutionService
+        from stratbox.core.observability.timing_history import TimingHistory
+
+        history = self._own(TimingHistory(self.directory / 'execution-timing.json'))
         return ExecutionService._attach(self._activation, **self._service_options,
-            build_identity=self.build_identity, admission_guard=self.admit, cleanup=self._attachment.finish)
+            build_identity=self.build_identity, admission_guard=self.admit, cleanup=self._attachment.finish,
+            timing_history=history)
 
     def admit(self, context):
         from stratbox.core.runtime.maintenance import admit_profile

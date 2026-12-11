@@ -1,6 +1,6 @@
 """Canonical basis, scoped change, cold restart and bounded impact obligations."""
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -98,6 +98,40 @@ def test_changed_method_is_stale_for_latest_and_historical_for_pinned():
     with pytest.raises(ValueError,match='commit_conflict'):
         journal.lifecycle.observe_change(replace(changed.change,candidate_identity='v3'))
     assert journal.evidence.knowledge_cut().sequence==3
+
+
+def test_pinned_local_basis_uses_only_its_exact_acquisition_witness(tmp_path):
+    from stratbox.core.storage.filestore import LocalFileStore
+    from stratbox.sdk import StrategyBox
+    from stratbox.shared.data.publications import PublicationAsset
+
+    (tmp_path / 'original.csv').write_bytes(b'period,value\n2026-01,11\n')
+    with StateEvidenceStore.memory() as journal, StrategyBox(store=journal,
+            providers={'filestore': LocalFileStore(tmp_path)}) as box:
+        asset = PublicationAsset('fixture.series', '2026-01', 'main', 'original.csv', 'csv')
+        with box.invoke('command.material.read', inputs={'location': asset}) as original:
+            assert original.outcome == 'succeeded', original.diagnostics
+            material = original.accepted_use('material')
+            witness = original.accepted_use('evidence')
+            observed_at = original.output('evidence').observed_at
+        used = BasisUse('data', BasisKey('data', material.accepted_value_id), material.value_identity,
+            'original', SCOPE, accepted_use=material)
+        accepted = accept(journal, 'derived', manifest=BasisManifest((*basis().uses, used)), deps=(material,))
+        with box.invoke('command.material.read', inputs={'location': asset}) as reread:
+            assert reread.outcome == 'succeeded', reread.diagnostics
+            assert reread.accepted_use('evidence') != witness
+
+        def historical(instant, policy):
+            return journal.evidence.currentness(CurrentnessRequest(accepted, SCOPE,
+                journal.evidence.knowledge_cut(), instant, policy=policy))
+
+        assert historical(observed_at, 'pinned').status == 'historical'
+        assert historical(observed_at, 'as_of').status == 'historical'
+        assert historical(observed_at - timedelta(microseconds=1), 'as_of').status == 'unknown'
+        assert historical(datetime.now(timezone.utc), 'latest').status == 'unknown'
+        box.state.advance()
+        journal.retire_accepted((witness,))
+        assert historical(datetime.now(timezone.utc), 'pinned').status == 'unknown'
 
 
 def test_forged_change_without_competent_receipt_is_refused():

@@ -254,7 +254,7 @@ class StageBuilder:
         self.store._resize(self.stage_id, size)
         return result
 
-    def seal(self, *, metadata=None, lineage=None, source_uses=None):
+    def seal(self, *, metadata=None, lineage=None, source_uses=None, media_type=None):
         if self._sealed is not None:
             return self._sealed
         self._writable()
@@ -267,7 +267,8 @@ class StageBuilder:
             size += len(chunk)
         identity = ByteIdentity(digest.hexdigest(), size)
         properties = dict(self.properties)
-        for key, value in (("metadata", metadata), ("lineage", lineage), ("source_uses", source_uses)):
+        for key, value in (("metadata", metadata), ("lineage", lineage), ("source_uses", source_uses),
+                           ("media_type", media_type)):
             if value is not None:
                 properties[key] = value
         reference = StagedMaterialRef(self.stage_id, self.store.provider_scope,

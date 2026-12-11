@@ -1,5 +1,5 @@
 """Resolve one already requested delivery effect without an unsafe retry."""
-from stratbox.actions.commands._contracts import C, P
+from stratbox.actions.commands._contracts import C, P, product_access
 from stratbox.actions.commands.delivery._contracts import DELIVERY_ERRORS
 from stratbox.shared.data.product_lifecycle import DeliveryIntent, DeliveryMember, DeliveryMemberOutcome
 
@@ -10,7 +10,7 @@ DEFINITION = C(
     {'intent': P('delivery_intent', DeliveryIntent), 'member': P('delivery_member', DeliveryMember)},
     {'outcome': P('delivery_member_outcome', DeliveryMemberOutcome)},
     providers=('products', 'filestore'), resource='storage_read', effects=('storage.write',),
-    access_requirements=(
+    access_requirements=product_access(('intent',), 'resolve_product_delivery') + (
         AccessRequirement('filestore', 'read', required=False),
         AccessRequirement('filestore', 'scope', required=False),
         AccessRequirement('filestore', 'observe_transition', required=False),

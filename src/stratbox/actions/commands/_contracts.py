@@ -37,6 +37,12 @@ ASSESSMENT = P('assessment', Assessment, required=False)
 RETAINED_FILE_ACCESS = (AccessRequirement('filestore', 'read'), AccessRequirement('filestore', 'scope'))
 
 
+def product_access(inputs, *operations):
+    return tuple(AccessRequirement('products', operation, required=operation != 'value_size',
+        input_name=inputs[0] if inputs else None, related_inputs=inputs[1:]) for operation in operations)
+
+
+
 def C(identifier, inputs, outputs, *, handler, resource='cpu', resources=None, effects=(), providers=(),
       optional_providers=(), specialize=False, parameters=None, observes_mutable_state=False, acceptance=None,
       reuse=None, work_dependencies=None, access_requirements=(), **metadata):

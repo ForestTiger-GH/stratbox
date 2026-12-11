@@ -9,6 +9,7 @@ from stratbox.core.execution.activity import ProgressReporter, _ActivityCounter
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.execution.runner.backends.local import LocalPythonBackend
 from stratbox.core.execution.service import ExecutionService
+from stratbox.sdk import ProgressGroup
 from stratbox.sdk.machine import progress_view
 from stratbox.shared.errors import StratboxValueError
 
@@ -64,6 +65,19 @@ def test_shared_activity_survives_partial_cancellation_and_closes_at_last_consum
             views = [handle.activity(limit=1) for handle in handles]
             assert len({view.rows[0].activity_id for view in views}) == 1
             assert all(view.rows[0].consumers == 3 for view in views)
+            group = ProgressGroup()
+            group.declare('b', 'Consumer B')
+            group.declare('c', 'Consumer C')
+            group.attach('b', handles[1])
+            group.attach('c', handles[2])
+            group.seal()
+            report = group.progress()
+            shared, = report['activity']['items']
+            assert shared['external_producer']
+            assert shared['producer_run_id'] == handles[0].run_id
+            assert report['logical']['known'] == 2
+            assert report['physical']['invocations_started'] == 0
+            assert report['physical']['joined_consumers'] == 2
             assert service.activity(handles[0].run_id, offset=10**100).rows == ()
             with pytest.raises(StratboxValueError, match='sdk.page_invalid'):
                 handles[0].activity(limit=201)

@@ -2,7 +2,9 @@
 from collections.abc import Mapping
 from dataclasses import replace
 from stratbox.actions.model import Call, CollectCall, GraphBody, OutputRef
-from stratbox.shared.data.processing import ProcessingAssessment
+from stratbox.actions.plan.models import CanonicalValueRef
+from stratbox.shared.data.processing import ProcessingAssessment, SourceStateKey
+from stratbox.shared.data.state_evidence import AcceptedUseRef
 from stratbox.shared.errors import StratboxValueError
 
 
@@ -51,12 +53,11 @@ def apply(definition, values, parameters, record, catalog=None):
                    for field in ('step_inputs', 'decision_inputs')):
                 raise StratboxValueError('processing.requirement_invalid')
             if 'entrance_input' in binding:
-                from stratbox.shared.data.state_evidence import AcceptedUseRef
                 name = binding['entrance_input']
                 if (index != 0 or name not in selected.inputs or name in inputs
-                        or not isinstance(decision.entrance, AcceptedUseRef)):
+                        or not isinstance(decision.entrance, AcceptedUseRef)
+                        or decision.entrance != decision.accepted_use):
                     raise StratboxValueError('processing.requirement_invalid')
-                from stratbox.actions.plan.models import CanonicalValueRef
                 inputs[name] = CanonicalValueRef(decision.entrance)
             if 'previous_input' in binding:
                 name = binding['previous_input']
@@ -72,14 +73,17 @@ def apply(definition, values, parameters, record, catalog=None):
                 if type(earlier) is int:
                     if input_name not in selected.inputs or input_name in inputs or not 0 <= earlier < len(outputs):
                         raise StratboxValueError('processing.requirement_invalid')
-                    inputs[input_name] = outputs[earlier]
+                    inputs[input_name] = _decision_input(assessment.decisions[earlier], outputs[earlier],
+                        selected.inputs[input_name].value_type)
                     continue
                 if (input_name not in selected.inputs or input_name in inputs
                         or not isinstance(earlier, tuple) or len(earlier) > 100
                         or any(type(item) is not int or not 0 <= item < len(outputs) for item in earlier)):
                     raise StratboxValueError('processing.requirement_invalid')
                 collection = 'dependency' + str(ordinal) + '_' + str(index) + '_' + input_name
-                steps.append(CollectCall(collection, tuple(outputs[item] for item in earlier),
+                types = selected.inputs[input_name].element_types
+                steps.append(CollectCall(collection, tuple(
+                    _decision_input(assessment.decisions[item], outputs[item], types) for item in earlier),
                     min_items=len(earlier)))
                 required.append(collection)
                 inputs[input_name] = OutputRef(collection, 'items')
@@ -95,3 +99,12 @@ def apply(definition, values, parameters, record, catalog=None):
     else:
         result = {'results': (), 'outcomes': ()}
     return replace(definition, body=GraphBody(tuple(steps), result, required_completions=tuple(required)))
+
+
+def _decision_input(decision, value, value_type):
+    """Use the selected source occurrence when a step consumes its body."""
+    types = value_type if isinstance(value_type, tuple) else (value_type,)
+    if (decision.status == 'fulfilled' and isinstance(decision.key, SourceStateKey)
+            and isinstance(value, AcceptedUseRef) and AcceptedUseRef not in types):
+        return CanonicalValueRef(value)
+    return value

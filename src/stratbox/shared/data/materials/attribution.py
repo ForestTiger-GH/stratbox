@@ -102,7 +102,7 @@ def resolve_material_semantics(value, *, max_depth=32, max_links=10000, required
         DocumentStructure, ConvertedMaterial,
     )
     from stratbox.shared.data.dbf import DbfEvidence, DBFHeaderEvidence
-    from stratbox.shared.data.workbook_cells import WorkbookCells
+    from stratbox.shared.data.workbook_cells import SelectedWorkbookCells, WorkbookCells
     from stratbox.shared.data.products import EncodedProduct
     from stratbox.shared.evidence import AcquisitionReceipt
     from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef, StagedMaterialRef
@@ -145,7 +145,7 @@ def resolve_material_semantics(value, *, max_depth=32, max_links=10000, required
         if isinstance(current, (WorkbookEvidence, JsonEvidence, DocumentEvidence, TableEvidenceSet, DbfEvidence)):
             if depth == 0 and not required and isinstance(current, TableEvidenceSet) and current.material is None:
                 return None
-            if isinstance(current, WorkbookEvidence) and isinstance(current.workbook, WorkbookCells):
+            if isinstance(current, WorkbookEvidence) and isinstance(current.workbook, (WorkbookCells, SelectedWorkbookCells)):
                 expected.append(current.workbook.identity)
             if isinstance(current, DocumentEvidence) and isinstance(current.document, DocumentStructure):
                 expected.append(current.document.source_identity)

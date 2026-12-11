@@ -1,25 +1,68 @@
 """Bounded JSON physical values with exact numbers and source lexemes."""
 from __future__ import annotations
 
+from codecs import lookup
 from decimal import Context, Decimal, InvalidOperation
+from hashlib import sha256
 from json import JSONDecodeError
 from json.decoder import scanstring
 from json.scanner import NUMBER_RE
 import re
 import sys
 
-from stratbox.core.materials.access import bounded_material_bytes
+from stratbox.core.materials.access import open_material
 from stratbox.core.materials.attribution import evidence_original
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.configuration import parameter
 from stratbox.shared.data.physical import JsonEvidence
+from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.errors.failures import ExecutionFailure
+from stratbox.shared.identity import ByteIdentity
 
 
 _WHITESPACE = re.compile(r"[ \t\n\r]*")
 _MAX_DEPTH = 128
 _MAX_NODES = 1_000_000
 _MAX_NUMBER_CHARS = 4096
+_MAX_TOKEN_PATH_MEMBERS = 8_000_000
+
+
+def _decoded_source(stream, identity, charset, *, limit, context):
+    budget = getattr(context, 'budget', None)
+    pieces, size, read = [], 0, 0
+    digest = sha256()
+    try:
+        codec = lookup(charset)
+        if not getattr(codec, '_is_text_encoding', True) or codec.incrementaldecoder is None:
+            raise TypeError('Expected an incremental text codec')
+        decoder = codec.incrementaldecoder()
+    except (LookupError, TypeError):
+        raise ExecutionFailure('json.encoding_invalid') from None
+    while True:
+        context.checkpoint()
+        chunk = stream.read(min(65_536, identity.size - read + 1))
+        read += len(chunk)
+        if read > identity.size:
+            raise StratboxValueError('material.identity_mismatch')
+        digest.update(chunk)
+        try:
+            text = decoder.decode(chunk, final=not chunk)
+        except UnicodeError:
+            raise ExecutionFailure('json.encoding_invalid') from None
+        if not isinstance(text, str):
+            raise ExecutionFailure('json.encoding_invalid')
+        length = len(text.encode('utf-8', errors='surrogatepass'))
+        size += length
+        if size > limit:
+            raise ExecutionFailure('json.structure_limit')
+        if budget is not None:
+            budget.charge('decoded_bytes', length)
+        pieces.append(text)
+        if not chunk:
+            break
+    if ByteIdentity(digest.hexdigest(), read) != identity:
+        raise StratboxValueError('material.identity_mismatch')
+    return ''.join(pieces)
 
 
 class _Reader:
@@ -31,6 +74,7 @@ class _Reader:
         self.node_limit = node_limit
         self.number_limit = number_limit
         self.position = self.nodes = 0
+        self.token_path_members = 0
         self.tokens = {}
         self.decimal_context = Context(flags=[], traps=[InvalidOperation])
 
@@ -108,6 +152,9 @@ class _Reader:
                 value = int(lexical)
         except (InvalidOperation, ValueError):
             raise ExecutionFailure("json.number_limit") from None
+        self.token_path_members += len(path) + 1
+        if self.token_path_members > _MAX_TOKEN_PATH_MEMBERS:
+            raise ExecutionFailure('json.structure_limit')
         self.tokens[path] = lexical
         return value
 
@@ -135,13 +182,14 @@ class _Reader:
 def json_decode(inputs, settings, parameters, context):
     original = inputs["material"]
     material = evidence_original(original)
-    data = bounded_material_bytes(original, context, max_bytes=min(
+    limit = min(
         parameter(parameters, settings, "max_bytes", 128 * 1024**2),
-        parameter(parameters, settings, "max_materialized_bytes", 32 * 1024**2)))
-    try:
-        source = data.decode(material.charset or "utf-8-sig")
-    except (UnicodeDecodeError, LookupError):
-        raise ExecutionFailure("json.encoding_invalid") from None
+        parameter(parameters, settings, "max_materialized_bytes", 32 * 1024**2))
+    if type(limit) is not int or limit < 1 or material.identity.size > limit:
+        raise StratboxValueError('material.materialization_limit')
+    with open_material(original, context) as stream:
+        source = _decoded_source(stream, material.identity, material.charset or 'utf-8-sig',
+            limit=parameter(parameters, settings, 'max_text_bytes', 32 * 1024**2), context=context)
     reader = _Reader(source, context,
         depth_limit=min(parameter(parameters, settings, "max_nesting", _MAX_DEPTH), _MAX_DEPTH),
         node_limit=min(parameter(parameters, settings, "max_nodes", _MAX_NODES), _MAX_NODES),

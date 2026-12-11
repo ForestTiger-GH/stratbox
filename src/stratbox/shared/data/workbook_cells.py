@@ -59,6 +59,25 @@ class WorkbookCells:
     identity: ByteIdentity
 
 
+@dataclass(frozen=True, slots=True)
+class SelectedWorkbookCells:
+    """Materialized sheets and the full, ordered inventory of their carrier."""
+
+    __semantic_type_id__ = 'data.selected_workbook_cells'
+    sheets: tuple[SheetCells, ...]
+    identity: ByteIdentity
+    sheet_inventory: tuple[str, ...]
+    selection_rule: str
+
+    def __post_init__(self):
+        if (not self.selection_rule or not self.sheets or not self.sheet_inventory
+                or len(set(self.sheet_inventory)) != len(self.sheet_inventory)
+                or tuple(sheet.index for sheet in self.sheets) != tuple(sorted({sheet.index for sheet in self.sheets}))
+                or any(not 0 <= sheet.index < len(self.sheet_inventory)
+                    or sheet.name != self.sheet_inventory[sheet.index] for sheet in self.sheets)):
+            raise WorkbookCellsError('workbook.cells.sheets_invalid')
+
+
 def validate_sheet_cells(sheet: SheetCells, *, checkpoint=None) -> None:
     """Validate retained cell evidence independently of an Excel decoder."""
     if (not isinstance(sheet, SheetCells) or not sheet.name or len(sheet.name) > 255

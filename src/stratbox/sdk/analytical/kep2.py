@@ -1,24 +1,25 @@
 """Prepare the monthly Rosstat KEP2 product from an exact local workbook."""
 
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 import re
 
+from stratbox.actions.scenarios.kep2.render import PRODUCT, representation_key
 from stratbox.domains.rosstat.common.kep2 import KEP2_INDICATORS, KEP2_MEASURES
+from stratbox.shared.data.expectations import ExpectationSet
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
-from stratbox.shared.data.processing import SourceStateKey
+from stratbox.shared.data.processing import ProcessingBasis, ProcessingGoal, ProcessingRequirement, SourceStateKey
+from stratbox.shared.data.qualifications import QualificationRequirement, ScopeRef
 from stratbox.shared.data.publications import PublicationAsset
 from stratbox.shared.data.selection import ObservationQuery
-from stratbox.shared.errors import StratboxError, StratboxValueError
+from stratbox.shared.errors import StratboxError, StratboxValueError, diagnostic_view
 
 from ._measurements import phase
-from ._parallel import parallelism
 from ._retained import _available, _read_pages, _unavailable_reason
 
 
 SOURCE = "rosstat.short_term_indicators"
-PRODUCT = "rosstat.kep2.monthly"
 MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 INDICATORS = tuple(item.id for item in KEP2_INDICATORS)
 MEASURES = tuple(item[0] for item in KEP2_MEASURES)
@@ -39,7 +40,10 @@ def _source_state(box, issue):
     box.state.advance(page_limit=256, max_pages=1000)
     key = SourceStateKey(SOURCE, issue, "main_workbook")
     results, links, observations = {}, defaultdict(set), []
+    first = None
     for page in _read_pages(box, (key,), horizon):
+        if first is None:
+            first = page
         results.update((result.accepted_value_id, result) for result in page.results)
         for link in page.matching_links:
             if link.key == key:
@@ -48,7 +52,7 @@ def _source_state(box, issue):
                             if observation.key == key and observation.material_identity is not None)
     latest = max(observations, key=lambda observation: (observation.observed_at, observation.sequence), default=None)
     return (tuple(sorted(results.values(), key=lambda result: result.sequence, reverse=True)),
-            links, None if latest is None else latest.material_identity)
+            links, None if latest is None else latest.material_identity, first)
 
 
 def _original_references(context, results, material_identity):
@@ -66,39 +70,61 @@ def _original_references(context, results, material_identity):
             yield reference
 
 
-def _matching_dataset(context, issue, results, links, material_identity):
+def _matching_dataset(context, issue, results, links, material_identity, state):
     box = context.box
-    miss = "no_qualified_observations"
-    for result in results:
-        if (result.action_id != "command.observations.validate" or result.output_name != "dataset"
-                or not result.persistent or result.payload_durability != "durable"
-                or (material_identity, "domain_validated") not in links[result.accepted_value_id]):
+    candidates = {result.accepted_value_id: result for result in results
+        if result.action_id == 'command.observations.validate' and result.output_name == 'dataset'
+        and result.persistent and result.payload_durability == 'durable'
+        and (material_identity, 'domain_validated') in links[result.accepted_value_id]}
+    miss = 'no_qualified_observations'
+    key = SourceStateKey(SOURCE, issue, 'main_workbook')
+    scope = ScopeRef('source', SOURCE)
+    for basis_identity in dict.fromkeys(result.basis_identity for result in candidates.values()):
+        # A caller-selected local workbook is pinned by bytes. A separate
+        # publisher revision order need not exist to verify suitability.
+        requirement = ProcessingRequirement('observations', basis_identity, persistent=False,
+            output_name='dataset', currentness='not_required', scope=scope,
+            qualifications=(QualificationRequirement('valid_observations', scope),), source_key=key)
+        with context.invoke('command.processing.assess', inputs={
+                'goal': ProcessingGoal(key, (requirement,)), 'state': state,
+                'basis': ProcessingBasis(input_identity=material_identity.sha256),
+                'evaluation_time': datetime.now(timezone.utc), 'max_bytes': 16 * 1024**2}) as assessed:
+            decision, = assessed.require().output('decisions')
+        reference = decision.accepted_use
+        if decision.status != 'fulfilled' or reference.accepted_value_id not in candidates:
+            miss = decision.reasons[0]
             continue
-        if box.evidence.read(result.manifest_ref).get("basis_build_identity") != box.build_identity:
-            miss = "build_changed"
+        result = candidates[reference.accepted_value_id]
+        if box.evidence.read(result.manifest_ref).get('basis_build_identity') != box.build_identity:
+            miss = 'build_changed'
             continue
         retained = result.retained_reference
         if not isinstance(retained, ImmutableMaterialRef):
-            miss = "observation_representation_unavailable"
+            miss = 'observation_representation_unavailable'
             continue
-        unusable = _unavailable_reason(box, context.store, retained)
-        if unusable is not None:
+        if (unusable := _unavailable_reason(box, context.store, retained)) is not None:
             miss = unusable
             continue
-        reference = result.accepted_use_ref
         try:
             dataset = box.evidence.value(reference, max_bytes=256 * 1024**2)
         except StratboxValueError as exc:
-            if exc.code not in {"evidence.payload_unavailable", "evidence.object_missing", "evidence.object_limit"}:
+            if exc.code not in {'evidence.payload_unavailable', 'evidence.object_missing', 'evidence.object_limit'}:
                 raise
             miss = exc.code
             continue
         if (dataset.source_id != SOURCE or dataset.issue_id != issue or not any(
-                use.coordinate.material_identity == material_identity and use.coordinate.asset_id == "main_workbook"
+                use.coordinate.material_identity == material_identity and use.coordinate.asset_id == 'main_workbook'
                 for use in dataset.source_uses)):
-            miss = "observation_source_basis_mismatch"
+            miss = 'observation_source_basis_mismatch'
             continue
-        return reference, dataset, retained, "validated_observation_hit"
+        attestation = dataset.semantics.get('workbook_read_attestation')
+        if (not isinstance(attestation, tuple) or len(attestation) != 3
+                or attestation[0] != 'workbook.physical.v2' or attestation[1] not in {'xlsx', 'xlsm'}
+                or not isinstance(attestation[2], tuple)
+                or not {'numeric_lexemes', 'formula_expressions', 'selected_sheet_scope'}.issubset(attestation[2])):
+            miss = 'workbook_read_attestation_insufficient'
+            continue
+        return reference, dataset, retained, 'validated_observation_hit'
     return None, None, None, miss
 
 
@@ -127,7 +153,7 @@ def _extract(context, original, issue):
     destination = context.relative(context.workspace / "retained" / "observations" / issue)
     with context.invoke("scenario.series.refresh", inputs={"material": original, "destination": destination},
                     target=SOURCE, parameters={"format": "xlsx", "issue_id": issue, "required_indicators": INDICATORS,
-                        "workbook_read_profile": "exact_source"}) as result:
+                        "workbook_read_profile": "exact_source", "workbook_sheet_scope": "method"}) as result:
         result.require()
         return result.accepted_use("dataset"), result.output("dataset"), result.output("reference")
 
@@ -135,8 +161,9 @@ def _extract(context, original, issue):
 def _delivery_failure(context, product_key, error):
     if getattr(error, "outcome", None) == "cancelled":
         raise error
-    diagnostic = getattr(error, "diagnostic", None) or {
-        "code": getattr(error, "code", "rosstat.kep2.delivery_failed"), "message": str(error)}
+    occurrence = getattr(error, 'diagnostic', None)
+    diagnostic = diagnostic_view(occurrence) if occurrence is not None else {
+        'code': getattr(error, 'code', 'rosstat.kep2.delivery_failed'), 'message': str(error)}
     if getattr(error, "outcome", None) == "unknown":
         context.fail_product(product_key, status="unknown", diagnostic=diagnostic)
     else:
@@ -151,20 +178,24 @@ def _deliver(context, reference, outputs, include_evidence, include_metadata):
                    "title": "КРАТКОСРОЧНАЯ СТАТИСТИКА РОССТАТА", "subtitle": "Ежемесячные показатели",
                    "include_evidence": include_evidence, "include_metadata": include_metadata,
                    "include_empty_periods": True}}
-    with phase(context, 'rendering'), context.invoke("command.view.prepare", inputs={"dataset": box.evidence.bind(reference)},
-                    target=PRODUCT, parameters=options) as prepared:
-        view = box.evidence.bind(prepared.require().accepted_use("view"))
     destination = context.relative(context.workspace / 'retained' / 'products' / 'kep2')
-    jobs = tuple((extension, 'operation.product.retain', {
-                  'inputs': {'view': view, 'destination': destination}, 'target': PRODUCT,
-                  'parameters': {'format': extension}}) for extension in outputs)
+    expectation = ExpectationSet(PRODUCT, reference.value_identity,
+        required=tuple(representation_key(extension) for extension in outputs), closed=True)
     retained = {}
-    with phase(context, 'rendering'), context.completed(jobs, window=parallelism(context)) as results:
-        for extension, product in results:
-            try:
-                retained[extension] = product.require().output('reference')
-            except StratboxError as error:
-                _delivery_failure(context, extension, error)
+    with phase(context, 'rendering'), context.invoke('scenario.kep2.render', inputs={
+            'dataset': box.evidence.bind(reference), 'destination': destination,
+            'expectation': expectation}, target=PRODUCT, parameters=options) as result:
+        if result.outcome == 'cancelled':
+            result.require()
+        for extension in outputs:
+            if extension in result.outputs:
+                retained[extension] = result.output(extension)
+            else:
+                try:
+                    result.require()
+                    raise StratboxValueError('product.requirements_invalid')
+                except StratboxError as error:
+                    _delivery_failure(context, extension, error)
     for extension, name in outputs.items():
         if extension not in retained:
             continue
@@ -199,7 +230,7 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
         context.require_product(extension, name)
 
     with phase(context, 'discovery'):
-        state_results, links, latest = _source_state(context.box, issue)
+        state_results, links, latest, state = _source_state(context.box, issue)
     local = None
     if context.mode == "refresh" or path.is_file():
         with phase(context, 'acquisition'):
@@ -214,7 +245,7 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
 
     reference, dataset, representation, cache = (None, None, None, "requested_recompute")
     if context.mode in {"update", "offline"}:
-        reference, dataset, representation, cache = _matching_dataset(context, issue, state_results, links, saved.identity)
+        reference, dataset, representation, cache = _matching_dataset(context, issue, state_results, links, saved.identity, state)
     reused = reference is not None
     if not reused:
         with phase(context, 'extraction'):

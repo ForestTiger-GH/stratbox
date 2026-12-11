@@ -9,6 +9,12 @@ class LifecycleProvider:
         self.__provider = providers if callable(providers) else dict(providers or {}).get
         self.__effect_lookup = effect_lookup
 
+    def processing_evidence(self, goal, state, policy, *, evaluation_time, max_bytes, basis=None, checkpoint=None):
+        from stratbox.core.processing.evidence import resolve_processing_evidence
+
+        return resolve_processing_evidence(self, goal, state, policy,
+            evaluation_time=evaluation_time, max_bytes=max_bytes, basis=basis, checkpoint=checkpoint)
+
     def storage_scope(self):
         return self.__evidence.stream_id
 
@@ -36,6 +42,9 @@ class LifecycleProvider:
 
     def knowledge_cut(self):
         return self.__evidence.knowledge_cut()
+
+    def validate_knowledge_cut(self, cut):
+        return self.__evidence.validate_knowledge_cut(cut)
 
     def qualifications(self, reference, **budget):
         return self.__evidence.qualifications(reference, **budget)
@@ -140,17 +149,25 @@ class LifecycleProvider:
                 'bytes_used': actual.size, 'observed_identity': actual}
 
 
-    def source_state(self, keys, *, stream_id, minimum_applied_through=0,
+    def source_state(self, keys, *, cut, check_cancelled=None,
                      limit=1000, max_bytes=1024**2, scan_limit=10000, view='history'):
-        """Refresh and read the derived projection under finite replay bounds."""
+        """Read a projection at the canonical sequence, within finite replay bounds."""
         from stratbox.core.runtime.capabilities import available_provider
+        from stratbox.shared.data.processing import SourceStateQuery, SourceStateReadBudget, StateProjectionCheckpoint
         from stratbox.shared.errors import StratboxValueError
         store = available_provider(self.__provider('source_state'))
-        if store is None or stream_id != self.__evidence.stream_id:
+        if store is None:
             raise StratboxValueError('processing.canonical_state_mismatch')
-        self.__advance_source_state(store, page_limit=1000, max_pages=8)
-        return store.read(keys, stream_id=stream_id, minimum_applied_through=minimum_applied_through,
-            limit=min(limit, 10000), max_bytes=max_bytes, scan_limit=scan_limit, view=view)
+        self.__evidence.validate_knowledge_cut(cut)
+        self.__advance_source_state(store, page_limit=1000, max_pages=8, through=cut.sequence,
+            check_cancelled=check_cancelled)
+        checkpoint = store.checkpoint(cut.stream_id) or StateProjectionCheckpoint(cut.stream_id, 0,
+            coverage_complete=False)
+        if checkpoint.applied_through > cut.sequence:
+            raise StratboxValueError('source_state.cursor_expired')
+        query = SourceStateQuery(keys, cut.stream_id, minimum_applied_through=cut.sequence, view=view)
+        budget = SourceStateReadBudget(min(limit, 10000), max_bytes, scan_limit)
+        return store.query(query, horizon=checkpoint, budget=budget)
 
     def confirmed_effects(self, identities, *, scan_limit=1000):
         """Confirm only receipts returned by the execution effect owner."""

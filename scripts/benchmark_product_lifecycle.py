@@ -604,6 +604,8 @@ class Fixture:
         self.verify_artifact_claims(view.references['view'], representation, retained.references['reference'])
         if self.case.format == 'csv':
             self.verify_csv(retained.outputs['reference'], number=number)
+        elif self.case.format == 'xlsx':
+            self.verify_xlsx(retained.outputs['reference'], number=number)
         self.report['representation_identity'] = asdict(represented.outputs['product'].identity)
         inputs = {'content': self.box.evidence.bind(content),
             'representation': self.box.evidence.bind(representation),
@@ -662,6 +664,29 @@ class Fixture:
                 raise AssertionError('The retained CSV has a different observation count.')
             self.report['csv_numeric_readback'] = {'rows': count, 'cells': count * 4,
                 'all_selected_cells_equal': True}
+
+    def verify_xlsx(self, reference, *, number=0):
+        from openpyxl import load_workbook
+
+        with self.phase('xlsx_numeric_readback'), self.store.open_read(reference.location) as source:
+            workbook = load_workbook(source, read_only=True, data_only=False)
+            try:
+                if workbook.sheetnames != ['observations']:
+                    raise AssertionError('The retained workbook has different worksheets.')
+                rows = workbook['observations'].iter_rows(values_only=True)
+                if next(rows, ()) != ('period', 'metric', 'subject', 'value'):
+                    raise AssertionError('The retained workbook has different scientific columns.')
+                count = 0
+                for index, row in enumerate(rows):
+                    if row != ('2026-11', 'fixture.value', str(index), index + number):
+                        raise AssertionError('A retained workbook scientific cell differs from the original observations.')
+                    count += 1
+                if count != self.case.rows:
+                    raise AssertionError('The retained workbook has a different observation count.')
+                self.report['xlsx_numeric_readback'] = {'rows': count, 'cells': count * 4,
+                    'all_selected_cells_equal': True}
+            finally:
+                workbook.close()
 
     def seal(self, requirements, members):
         candidate = self.action('assembly', 'command.release.assemble',
@@ -916,6 +941,8 @@ def execute(fixture):
         report['representation_identity'] = asdict(retained.outputs['reference'].identity)
         if case.format == 'csv':
             f.verify_csv(retained.outputs['reference'])
+        elif case.format == 'xlsx':
+            f.verify_xlsx(retained.outputs['reference'])
         with f.phase('physical_readback'):
             if f.store.inspect_file(retained.outputs['reference'].location).identity != retained.outputs['reference'].identity:
                 raise AssertionError('The retained one-shot bytes differ from the actual receipt.')
@@ -1405,6 +1432,10 @@ def capture(args):
     if args.quick:
         selected = tuple(replace(case, samples=1, warmups=0,
             sampling_reason='Explicit --quick development capture: one sample, no statistical claim.') for case in selected)
+    elif args.samples is not None or args.warmups is not None:
+        selected = tuple(replace(case, samples=args.samples if args.samples is not None else case.samples,
+            warmups=args.warmups if args.warmups is not None else case.warmups,
+            sampling_reason='Explicit independent process sample count.') for case in selected)
     if args.output.exists():
         raise FileExistsError('Native evidence already exists; choose a fresh --output path.')
     sample_root = args.output.parent/(args.output.stem+'.samples')
@@ -1533,7 +1564,8 @@ def capture(args):
     report = {'schema': 'stratbox.product-benchmark/1', 'status': 'measured' if unchanged and valid else 'incomplete',
         'source_sha256': source_before, 'source_unchanged': unchanged, 'harness_sources': harness,
         'variant_source_sha256': variant_sources,
-        'sample_policy': 'Development only' if args.quick else 'One warmup + five measured key samples; explicit heavy-case single samples.',
+        'sample_policy': ('Development only' if args.quick else
+                          'Per-case independent warmup and measured sample counts.'),
         'samples': reports, 'cases': summaries, 'comparisons': comparisons, 'open_cost_flags': costs,
         'positive_attempts_without_completion': [
             {'case': row['case']['name'], 'variant': row['variant'], 'outcomes': row['outcomes']}
@@ -1553,12 +1585,18 @@ def main(argv=None):
     parser.add_argument('--matrix', choices=('core', 'scale', 'all'), default='core')
     parser.add_argument('--case', action='append')
     parser.add_argument('--quick', action='store_true')
+    parser.add_argument('--samples', type=int, help='Override the measured fresh-process samples per case.')
+    parser.add_argument('--warmups', type=int, help='Override the fresh-process warmup samples per case.')
     parser.add_argument('--no-allocations', action='store_true')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--worker', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--fixture', help=argparse.SUPPRESS)
     parser.add_argument('--variant', default='current', help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    overrides = args.samples is not None or args.warmups is not None
+    if ((args.quick and overrides) or (args.samples is not None and not 1 <= args.samples <= 25)
+            or (args.warmups is not None and not 0 <= args.warmups <= 10)):
+        parser.error('Choose 1–25 samples and 0–10 warmups, or use --quick on its own.')
     args.output = args.output.resolve()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     if args.worker:

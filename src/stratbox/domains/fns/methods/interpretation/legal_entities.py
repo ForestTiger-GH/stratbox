@@ -5,6 +5,7 @@ from decimal import Decimal
 from io import StringIO
 import csv
 from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.archives import ArchiveInventory
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.physical import TableEvidenceSet
 from stratbox.domains.fns.common.mappings import mapping
@@ -80,10 +81,16 @@ def interpret(inputs, settings, context):
     findings.append("fns.1yur.reviewed_part_i_fields_only")
     assessment = Assessment("partial", tuple(findings),
         expected=tuple(header[2:]), observed=tuple(header[2:]))
+    inventory = tables.metadata.get('inventory')
+    archive = ({'archive_identity': inventory.parent_identity.sha256, 'archive_coverage': inventory.coverage}
+        if isinstance(inventory, ArchiveInventory) else {})
+    lineage = (tables.material.identity,) if tables.material else ()
+    if archive:
+        lineage = (*lineage, inventory.parent_identity)
     dataset = SourceDataset(settings.source_id, tuple(observations),
         {"grain": ("subject", "metric", "period", "perimeter"),
-         "coverage": facts, "source_fields": tuple(header[2:]), "scope": "reviewed_part_i"},
-        day.isoformat(), (tables.material.identity,) if tables.material else (), assessment,
+         "coverage": facts, "source_fields": tuple(header[2:]), "scope": "reviewed_part_i", **archive},
+        day.isoformat(), lineage, assessment,
         source_uses=interpreted_use(tables, settings.source_id, day.isoformat(),
             tuple((sheet.name, sheet.rows, sheet.columns) for sheet in tables.tables[0].sheets),
             (settings, tuple((field, mapping(day, field)) for field in header[2:]))))

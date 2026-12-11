@@ -1,5 +1,5 @@
 """command.artifact.reconcile: authored command contract."""
-from stratbox.actions.model import AccessRequirement, SourceBindingPolicy
+from stratbox.actions.model import EvidenceRequirement, AccessRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.actions.commands._contracts import C, P
@@ -12,11 +12,12 @@ DEFINITION = C(
     effects=('storage.write',),
     settlement_only=True,
     providers=('filestore',),
+    evidence_requirements=(EvidenceRequirement('retention_read', ('effect',)),),
     access_requirements=(
-        AccessRequirement('filestore', 'scope'),
-        AccessRequirement('filestore', 'read', required=False),
-        AccessRequirement('filestore', 'stat', required=False),
-        AccessRequirement('filestore', 'observe_transition', required=False),
+        AccessRequirement('filestore', 'scope', input_name='effect'),
+        AccessRequirement('filestore', 'read', required=False, input_name='effect'),
+        AccessRequirement('filestore', 'stat', required=False, input_name='effect'),
+        AccessRequirement('filestore', 'observe_transition', required=False, input_name='effect'),
     ),
     observes_mutable_state=True,
     handler='stratbox.core.commands.artifacts:artifact_reconcile',

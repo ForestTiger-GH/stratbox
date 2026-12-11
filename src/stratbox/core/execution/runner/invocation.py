@@ -1,6 +1,7 @@
 """One bound command invocation with isolated inputs and restricted ports."""
 from __future__ import annotations
 from contextlib import contextmanager
+from sys import exc_info
 from time import monotonic_ns
 from typing import Mapping
 from stratbox.actions.model.immutable import freeze
@@ -101,7 +102,7 @@ class Runner:
                 answer = self.backend.execute(binding.handler, inputs, isolated_settings, context)
         finally:
             if context is not None:
-                context._close()
+                context._close(exc_info()[1])
         with self._measure_phase(run, task, 'acceptance', 'runner_output'):
             return self._normalize_answer(run, task, answer, context, cells_before)
 
@@ -149,13 +150,13 @@ class Runner:
         if any(item.output_name not in outputs for item in context.qualifications):
             raise ExecutionFailure('qualification.subject_mismatch')
         # Even a rejected/unknown result consumes its real boundary byte budget.
-        account_outputs(context.budget, outputs, cells_before=cells_before,
+        account_outputs(context._budget, outputs, cells_before=cells_before,
                         output_owner=(run.run_id, task.spec.task_id))
         evidence = _isolate((consumed_basis, tuple(context.qualifications)),
             max_bytes=self.settings.max_retained_bytes)
         if evidence[0] or evidence[1]:
-            account_outputs(context.budget, {'evaluations': evidence},
-                cells_before=context.budget.used('cells'),
+            account_outputs(context._budget, {'evaluations': evidence},
+                cells_before=context._budget.used('cells'),
                 output_owner=(run.run_id, task.spec.task_id, 'evaluations'))
             sealed, evidence = self.values.seal((outputs, evidence),
                 'producer:' + task.physical_id, detach=True, as_bundle=True)

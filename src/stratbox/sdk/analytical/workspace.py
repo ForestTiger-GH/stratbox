@@ -365,6 +365,9 @@ class AnalyticalWorkspace:
             phases = context.timings.progress() if context is not None else {}
             if context is not None:
                 phases['delivery']['products'] = context.product_counts()
+            related = progress.related_obligations()
+            if related:
+                coverage['related_obligations'] = related
             manifest = _json_value({
                 'schema_version': 3, 'task': run, 'request': request, 'request_sha256': request_hash,
                 'normalized_request': state.entry['normalized_request'],
@@ -373,6 +376,7 @@ class AnalyticalWorkspace:
                 'timing': {**timings, 'total_seconds': elapsed, 'phase_intervals_may_overlap': True,
                            'worker_time': worker_time},
                 'physical_work': {'service': physical, 'actions': progress.measurements()},
+                'progress_work': progress.terminal_work(),
                 'resources': {'values': values, 'process_memory_before': initial_memory,
                               'process_memory_after': process_memory(),
                               'storage_before': storage_before, 'storage_after': storage_after},
@@ -381,9 +385,9 @@ class AnalyticalWorkspace:
             write_json(output / 'manifest.json', manifest)
         except BaseException:
             outcome = {'execution': 'failed', 'coverage': 'unknown'}
-            progress.finish(outcome, groups=coverage['groups'], phases=phases, physical=physical)
+            progress.finish(outcome, groups=coverage['groups'], phases=phases, confirmed=coverage.get('fulfillment'))
             raise
-        progress.finish(outcome, groups=coverage['groups'], phases=phases, physical=physical)
+        progress.finish(outcome, groups=coverage['groups'], phases=phases, confirmed=coverage.get('fulfillment'))
         return AnalyticalResult(output, manifest)
 
     def open_result(self, task, run_id):

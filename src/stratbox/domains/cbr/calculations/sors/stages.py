@@ -362,15 +362,24 @@ def constraints_build(inputs, settings, context):
     if not isinstance(bundle, SorsModelInputs):
         raise StratboxTypeError("sors.model_inputs_required")
     _check_build(bundle)
-    command_progress(context).report(phase='constraints', unit='constraints', completed=0)
+    progress = command_progress(context)
+    progress.report(phase='quantity_graph', unit='quantities', completed=0)
     quantities = build_quantity_graph(bundle.bundle)
+    quantity_count = len(quantities.quantities_grid)
+    progress.report(phase='quantity_graph', unit='quantities', completed=quantity_count, total=quantity_count)
     admitted = replace(bundle, bundle=attach_observation_bindings(bundle.bundle, quantities))
+    progress.report(phase='publication_graph', unit='partitions', completed=0)
     publication = build_publication_graph(quantities)
+    partition_count = len(publication.partitions_grid)
+    progress.report(phase='publication_graph', unit='partitions', completed=partition_count, total=partition_count)
+    progress.report(phase='constraints', unit='constraints', completed=0)
     model = SorsConstraintModel(admitted, quantities, publication)
     config = admitted.config
     closure = SorsIntervalClosureState(quantities, tolerance=config.point_tolerance / 10,
                                       max_passes=config.deterministic.interval_closure_max_passes)
-    closure.add_relations(publication_hierarchy_relations(publication))
+    relations = publication_hierarchy_relations(publication)
+    closure.add_relations(relations)
+    progress.report(phase='constraints', unit='constraints', completed=len(relations), total=len(relations))
     ledger = SorsPublicationLedger()
     ledger.seed_source_facts(closure.quantities_grid)
     state = SorsInferenceState(model, closure, ledger,
@@ -501,7 +510,8 @@ def model_compile(inputs, settings, context):
     model = state.model
     compilation = compile_strict_problem(model.inputs.bundle, model.quantity_graph,
                                          state._closure.quantities_grid,
-                                         point_tolerance=model.inputs.config.point_tolerance)
+                                         point_tolerance=model.inputs.config.point_tolerance,
+                                         progress=command_progress(context).report)
     return {"problem": SorsCompiledProblem(state, compilation)}
 
 
@@ -512,7 +522,10 @@ def model_feasibility(inputs, settings, context):
     if not isinstance(problem, SorsCompiledProblem):
         raise StratboxTypeError("sors.compiled_problem_required")
     _check_build(problem.state.model.inputs)
+    progress = command_progress(context)
+    progress.report(phase='solver_feasibility', unit='calls', completed=0, total=1)
     execution = run_strict_feasibility(problem.compilation.problem, problem.state.model.inputs.config.optimization)
+    progress.report(phase='solver_feasibility', unit='calls', completed=1, total=1)
     return {"feasibility": SorsFeasibilityAssessment(problem.fingerprint, problem.state.fingerprint, execution, problem)}
 
 

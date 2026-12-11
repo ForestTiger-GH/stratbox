@@ -64,6 +64,30 @@ and commits only exact verified content. A later explicit `material.read` opens
 that reference for decoding; receiving a large original does not load its body
 into the result owner.
 
+`command.archive.inspect` records the full member inventory before materializing
+individual members. Form 1-YUR uses that inventory to identify the reviewed
+Part I workbook, extracts only that member and keeps the original archive
+identity. The resulting evidence distinguishes selected member verification
+from verification of all member bodies.
+
+For XLSX and XLSM, workbook attestation v1 records decoded values, coordinates,
+worksheet extents, merged ranges, formula expressions and source number
+lexemes. XLS preserves decoded values, coordinates and merge ranges. XLSB
+preserves decoded values and coordinates. `workbook_read_profile=exact_source`
+requires the OOXML properties, and historical evidence without a marker keeps
+its original identity and assurance. For KEP2, `workbook_sheet_scope=method`
+adds v2 attestation for the selected sheets. The reader admits the whole OOXML
+package before materializing the contents sheet and the sheets required by the
+reviewed indicators. The resulting evidence retains the original SHA-256, full
+inventory, original sheet indices and the selection rule.
+
+JSON admits bounded carrier bytes, incrementally decodes and accounts the text,
+and then builds a bounded tree with exact numeric lexemes. DOCX checks package
+parts before creating the document tree and accounts retained blocks, rows and
+text. PDF bounds the pages and retained text and checks cancellation before and
+after each extraction. The PDF library allocates during the individual page
+call.
+
 ## 2. Source meaning and integration
 
 `command.table.extract` selects physical tables. `command.table.interpret`

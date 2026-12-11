@@ -62,13 +62,17 @@ def inputs_for(role, box):
             'policy': DBFPreservationPolicy(encoding='cp866', encoding_basis='caller', include_deleted=True),
             'destination': 'dbf'}, {}, None
     if role == 'kep2':
+        from stratbox.actions.scenarios.kep2.render import PRODUCT, representation_key
         original = Material(synthetic_kep2_bytes(), source_id='rosstat.short_term_indicators',
             metadata={'issue_id': '2025-01'})
         with box.invoke('scenario.series.refresh', target='rosstat.short_term_indicators',
                 inputs={'material': original, 'issue': '2025-01'}) as result:
             assert result.outcome == 'succeeded', result.diagnostics
-            dataset = result.output('dataset')
-        return {'dataset': dataset, 'destination': 'kep2'}, {'format': 'csv'}, None
+            dataset = result.accepted_use('dataset')
+        expected = ExpectationSet(PRODUCT, dataset.value_identity,
+            required=(representation_key('csv'),), closed=True)
+        return {'dataset': box.evidence.bind(dataset), 'destination': 'kep2',
+                'expectation': expected, 'csv_destination': 'kep2.csv'}, {}, None
     if role == 'industry_apk':
         from stratbox.domains.cbr.calculations.industry.actions import REQUIRED
         source = 'cbr.corporate_lending.debt_0105a'
@@ -130,6 +134,9 @@ def test_notebook_equivalent_executes_an_ordinary_prepared_goal(tmp_path, role):
                         for item in refused.diagnostics)
             if role == 'dbf_csv':
                 assert all(receipt.status == 'confirmed' for receipt in result.output('receipts'))
+            if role == 'kep2':
+                assert result.output('csv_receipt').status == 'confirmed'
+                assert result.fulfillment().records[0].coverage.counts.satisfied == 1
             assert ROLES[role].original_status == 'reviewed_goal_primitive_entrance'
 
 

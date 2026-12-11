@@ -449,7 +449,7 @@ def run(context, *, form_codes=FORMS, date_from='2024-01-01', date_to=None,
             declared = {issue.issue_key for issue in basis.issues}
             expected[code] = tuple(sorted(declared | observed_days))
             context.expect(f'form_{code}_issues', expected[code], source='form_calendar_and_observed_index',
-                           closed=basis.closed)
+                           closed=basis.closed, phase='interpreted', basis_identity=basis.identity)
             reports[code] = {'calendar': {'basis_identity': basis.identity, 'closed': basis.closed,
                 'limits': basis.limitations, 'date_to': end.isoformat(), 'observed_outside_calendar':
                 tuple(sorted(observed_days - declared))}, 'expected': expected[code],

@@ -34,6 +34,37 @@ def test_two_selective_decisions_compile_and_execute_one_finite_graph():
             assert decoded.output('value') == {'amount': amount}
 
 
+def test_fulfilled_source_decision_binds_its_exact_body_to_a_consumer():
+    from stratbox.actions.plan.models import CanonicalValueRef
+
+    with StrategyBox() as box:
+        body = {'amount': Decimal('1.01')}
+        with box.invoke('command.value.encode', inputs={'value': body}) as encoded:
+            assert encoded.outcome == 'succeeded', encoded.diagnostics
+            reference = encoded.accepted_use('representation')
+            cut = box.evidence.knowledge_cut()
+            assessment = ProcessingAssessment('goal', NOW, (
+                ProcessingDecision(KEY, 'representation', 'reuse', ('exact source',),
+                    entrance=reference, accepted_use=reference, status='fulfilled'),
+                ProcessingDecision(KEY, 'original', 'decode', ('explicit interpretation',),
+                    action_id='command.value.decode'),
+            ), cut)
+            plan = box.prepare_processing(assessment, {1: {
+                'decision_inputs': {'representation': 0}, 'result_port': 'value',
+            }})
+            assert plan.tasks[0].inputs['representation'] == CanonicalValueRef(reference)
+            with box.run(plan) as result:
+                assert result.outcome == 'succeeded', result.diagnostics
+                assert result.output('results') == (reference, body)
+                accepted = tuple(record for fact in box.session.journal.read(run_id=result.run_id)
+                    if fact.kind == 'acceptance.committed' for record in box.session.evidence.acceptance_records(fact))
+                decoded, = (record for record in accepted
+                    if record.get('producer_action_id') == 'command.value.decode'
+                    and not record.get('forwarded'))
+                use, = tuple(item for item in decoded['basis_uses'] if item.kind == 'data')
+                assert use.accepted_use == reference and use.role == 'representation'
+
+
 def test_unresolved_processing_does_not_compile_a_mutation():
     decision = ProcessingDecision(KEY, 'delivery', 'reconcile', ('uncertain_effect',), status='blocked')
     assessment = ProcessingAssessment('goal', NOW, (decision,), CHECKPOINT)

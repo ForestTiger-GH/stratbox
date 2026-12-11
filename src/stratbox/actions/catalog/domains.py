@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from collections.abc import Mapping
 from importlib import import_module
 from functools import lru_cache
+from types import MappingProxyType
 from stratbox.actions.model import DomainSpec, PublicationSpec, freeze
 from stratbox.actions.model.domains import ProductSpec
 from stratbox.actions.products.regional_mart.definition import REGIONAL_MART
@@ -24,6 +25,18 @@ class DomainCatalog:
     def __post_init__(self):
         object.__setattr__(self, 'domains', freeze(self.domains))
         object.__setattr__(self, 'neutral_products', freeze(self.neutral_products))
+        self._validate()
+
+    @classmethod
+    def _from_standard_definitions(cls, domains, neutral_products):
+        """Collect definitions already frozen by the standard domain owners."""
+        catalog = object.__new__(cls)
+        object.__setattr__(catalog, 'domains', MappingProxyType(dict(domains)))
+        object.__setattr__(catalog, 'neutral_products', MappingProxyType(dict(neutral_products)))
+        catalog._validate()
+        return catalog
+
+    def _validate(self):
         if any(not isinstance(v, DomainSpec) or key != v.id for key, v in self.domains.items()):
             raise StratboxValueError('catalog.domain_identity')
         if any(not isinstance(v, ProductSpec) or key != v.id for key, v in self.neutral_products.items()):
@@ -75,4 +88,4 @@ def _load_domains(selected):
         if name not in DOMAINS: raise StratboxValueError('catalog.unknown_domain', context={"subject": name})
         module, attr = DOMAINS[name].split(':')
         values[name] = getattr(import_module(module), attr)
-    return DomainCatalog(values, {REGIONAL_MART.id: REGIONAL_MART})
+    return DomainCatalog._from_standard_definitions(values, {REGIONAL_MART.id: REGIONAL_MART})

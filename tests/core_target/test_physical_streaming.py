@@ -424,6 +424,22 @@ def test_json_fallback_accepts_utf8_bom_and_preserves_exact_number_lexemes(conte
     assert value.tokens == {("decimal",): "1.2300e+2", ("array", 0): "-0", ("array", 1): "17"}
 
 
+def test_json_accounts_decoded_text_before_materializing_the_value(context):
+    from stratbox.core.commands.decoding import json_decode
+    from stratbox.shared.errors.failures import ExecutionFailure
+
+    text = '{"значение":1.2300}'
+    source = Material(text.encode('utf-16'), charset='utf-16')
+    decoded_bytes = len(text.encode('utf-8'))
+    context.budget = BudgetMeter(ExecutionBudget(decoded_bytes=decoded_bytes))
+    result = json_decode({'material': source}, None, context)['physical']
+    assert result.tokens == {('значение',): '1.2300'}
+    assert context.budget.used('decoded_bytes') == decoded_bytes
+    context.parameters = {'max_text_bytes': decoded_bytes - 1}
+    with pytest.raises(ExecutionFailure, match='json.structure_limit'):
+        json_decode({'material': source}, None, context)
+
+
 @pytest.mark.parametrize(("body", "expected"), [
     (b'{"duplicate":1,"duplicate":2}', "json.duplicate_key"),
     (b'[NaN,Infinity,-Infinity]', "json.nonfinite"),

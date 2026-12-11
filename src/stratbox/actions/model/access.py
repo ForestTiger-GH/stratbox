@@ -13,15 +13,25 @@ FILESTORE_ACCESS_OPERATIONS = frozenset({
 })
 HTTP_ACCESS_OPERATIONS = frozenset({'fetch_buffered', 'fetch_streamed'})
 DATASET_ACCESS_OPERATIONS = frozenset({'query', 'storage_scope'})
+LIFECYCLE_ACCESS_OPERATIONS = frozenset({'storage_scope', 'resolve_change', 'processing_evidence'})
+PRODUCT_ACCESS_OPERATIONS = frozenset({
+    'storage_scope', 'knowledge_cut', 'accepted_record', 'available', 'currentness',
+    'product_token', 'product_edition', 'product_edition_record', 'product_history',
+    'product_delivery', 'qualifications', 'resolve_product_delivery',
+    'resolve_product_transition', 'value', 'value_size',
+})
+CANONICAL_ACCESS_ROLES = frozenset({'lifecycle', 'products'})
 _OPERATIONS = {
     'filestore': FILESTORE_ACCESS_OPERATIONS,
     'http': HTTP_ACCESS_OPERATIONS,
     'dataset_reader': DATASET_ACCESS_OPERATIONS,
     'dataset_writer': DATASET_ACCESS_OPERATIONS,
+    'lifecycle': LIFECYCLE_ACCESS_OPERATIONS,
+    'products': PRODUCT_ACCESS_OPERATIONS,
 }
 _IDENTIFIER = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}', re.ASCII)
 _EVIDENCE_OPERATIONS = frozenset({'source_use', 'acquisition', 'inspection',
-    'validation_certificate', 'journal_source', 'journal_member'})
+    'validation_certificate', 'journal_source', 'journal_member', 'retention_read', 'retention_write'})
 
 
 def _invalid(subject):
@@ -48,18 +58,28 @@ class AccessRequirement:
     required: bool = field(default=True, kw_only=True)
     input_name: str | None = field(default=None, kw_only=True)
     when: tuple[str, str, str] | None = field(default=None, kw_only=True)
+    related_inputs: tuple[str, ...] = field(default=(), kw_only=True)
 
     def __post_init__(self):
         _validate_requirement(self.role, self.operation, self.required)
         if self.input_name is not None and (type(self.input_name) is not str
                 or not _IDENTIFIER.fullmatch(self.input_name)):
             raise _invalid('input_name')
+        if (type(self.related_inputs) is not tuple
+                or any(type(name) is not str or not _IDENTIFIER.fullmatch(name) for name in self.related_inputs)
+                or len(set(self.input_names)) != len(self.input_names)
+                or self.related_inputs and self.role not in CANONICAL_ACCESS_ROLES):
+            raise _invalid(self.operation)
         if self.role == 'http' and self.input_name is None:
             raise _invalid(self.operation)
         if self.when is not None and (self.required or type(self.when) is not tuple
                 or len(self.when) != 3 or any(type(item) is not str or not _IDENTIFIER.fullmatch(item)
                                             for item in self.when)):
             raise _invalid('when')
+
+    @property
+    def input_names(self):
+        return (() if self.input_name is None else (self.input_name,)) + self.related_inputs
 
     def selected(self, settings, parameters) -> bool | None:
         """True for a required operation, None while its selector is unresolved."""
@@ -85,8 +105,11 @@ def normalize_access_requirements(requirements, roles, inputs, parameters) -> tu
         requirement.__post_init__()
         if role not in roles:
             raise _invalid(role)
-        if requirement.input_name is not None and requirement.input_name not in inputs:
-            raise _invalid(requirement.input_name)
+        for name in requirement.input_names:
+            if name not in inputs:
+                raise _invalid(name)
+        if role in CANONICAL_ACCESS_ROLES:
+            _validate_canonical_ports(requirement, inputs)
         if role == 'http':
             from stratbox.shared.data.materials.acquisition import RequestSpec
             port = inputs[requirement.input_name]
@@ -102,6 +125,56 @@ def normalize_access_requirements(requirements, roles, inputs, parameters) -> tu
             raise _invalid(operation)
         pairs[pair] = requirement
     return tuple(pairs[pair] for pair in sorted(pairs))
+
+
+def _validate_canonical_ports(requirement, inputs):
+    operation = requirement.operation
+    if operation in {'storage_scope', 'knowledge_cut'}:
+        if requirement.input_names:
+            raise _invalid(operation)
+        return
+    if not requirement.input_names:
+        raise _invalid(operation)
+    ports = tuple(inputs[name] for name in requirement.input_names)
+    if not ports[0].required:
+        raise _invalid(requirement.input_names[0])
+    if requirement.role == 'lifecycle':
+        from datetime import datetime
+        from stratbox.shared.data.lifecycle import ChangeObservation
+        from stratbox.shared.data.processing import ProcessingBasis, ProcessingGoal, ProcessingPolicy, SourceStatePage
+
+        types = tuple(port.value_type for port in ports)
+        expected = ((ChangeObservation,) if operation == 'resolve_change' else
+                    ((ProcessingGoal, Mapping), SourceStatePage, datetime, (ProcessingPolicy, Mapping), int, (ProcessingBasis, Mapping)))
+        if types != expected or operation == 'processing_evidence' and not all(port.required for port in ports[:3]):
+            raise _invalid(operation)
+    else:
+        _validate_product_ports(operation, ports)
+
+
+def _validate_product_ports(operation, ports):
+    from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
+    from stratbox.shared.data.product_lifecycle import (
+        DeliveryIntent, ProductCandidate, ProductEdition, ProductPublicationIntent, ProductSlotKey, PublicationToken,
+    )
+    from stratbox.shared.data.state_evidence import AcceptedUseRef
+
+    expected = {
+        'resolve_product_delivery': (DeliveryIntent,),
+        'resolve_product_transition': (ProductPublicationIntent,),
+        'product_edition': (AcceptedUseRef, ProductEdition, ProductPublicationIntent, DeliveryIntent),
+        'product_edition_record': (AcceptedUseRef, ProductEdition, ProductPublicationIntent, DeliveryIntent),
+        'product_token': (ProductSlotKey, PublicationToken, DeliveryIntent, ProductPublicationIntent),
+        'product_history': (ProductSlotKey, PublicationToken, DeliveryIntent, ProductPublicationIntent),
+        'product_delivery': (DeliveryIntent,),
+        'available': (ImmutableMaterialRef, ProductCandidate, ProductEdition, ProductPublicationIntent, DeliveryIntent),
+    }.get(operation)
+    def appropriate(port):
+        types = port.value_type if isinstance(port.value_type, tuple) else (port.value_type,)
+        return port.required and all(value in expected for value in types)
+
+    if expected is not None and not any(appropriate(port) for port in ports):
+        raise _invalid(operation)
 
 
 @dataclass(frozen=True, slots=True)

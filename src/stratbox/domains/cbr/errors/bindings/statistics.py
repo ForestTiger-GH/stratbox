@@ -117,6 +117,7 @@ METHODS_ALIGNMENT_OBSERVATIONS_ALIGN = (
 )
 
 METHODS_VALIDATION_OBSERVATIONS_VALIDATE = (
+    ErrorRef('cbr.corporate.observation_identity_mismatch'),
     ErrorRef('cbr.dataset_source_mismatch'),
     ErrorRef('cbr.observation_duplicate'),
     ErrorRef('cbr.observation_semantics_incomplete'),

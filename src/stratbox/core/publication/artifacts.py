@@ -7,6 +7,7 @@ from pathlib import Path
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.errors.failures import error_code
 from stratbox.core.storage.filestore import MutationRejected
+from stratbox.core.execution.context import lookup_expected_effect
 from stratbox.shared.data.materials.effects import NamedEffectIntent
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
@@ -78,7 +79,9 @@ def artifact_commit(inputs, settings, parameters, context):
     if repair_id is not None:
         if not isinstance(repair_id, str) or not repair_id or len(repair_id) > 1024:
             raise ExecutionFailure('storage.repair_identity_invalid')
-        previous = context.lookup_effect(effect_id)
+        expected = ImmutableMaterialRef(path, identity, str(getattr(store, 'provider_id', 'filestore')),
+            effect_id=effect_id, provider_scope=scope)
+        previous = lookup_expected_effect(context, effect_id, resource=path, intent=expected)
         if (previous is None or previous.status != 'confirmed' or previous.kind != 'storage.write'
                 or not isinstance(previous.intent, ImmutableMaterialRef)
                 or previous.intent.identity != identity or previous.intent.location != path
@@ -170,7 +173,7 @@ def artifact_materialize(inputs, settings, parameters, context):
     intent = named_copy_intent(store, destination, material.identity, ancestor=ancestor, expected=expected, policy=policy)
     delivery_id = parameter(parameters, settings, "delivery_id", context.run_id)
     effect_id = fingerprint(("named.copy", intent, delivery_id))
-    previous = context.lookup_effect(effect_id)
+    previous = lookup_expected_effect(context, effect_id, resource=destination, intent=intent)
     if previous is None or previous.status not in {'confirmed', 'unknown'}:
         require_named_copy(store, policy)
         if store.supports_read('validate_destination'):

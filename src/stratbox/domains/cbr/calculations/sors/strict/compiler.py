@@ -55,6 +55,7 @@ def compile_strict_problem(
     quantities_grid: pd.DataFrame,
     *,
     point_tolerance: float,
+    progress=None,
 ) -> StrictCompilation:
     """Compile one latent LP for corporate, SME and SME-IE together.
 
@@ -64,6 +65,11 @@ def compile_strict_problem(
     corporate scope; the segment cubes remain pure auxiliary constraints.
     """
 
+    def report(phase, unit, completed, total):
+        if progress is not None and (completed == total or completed % 256 == 0):
+            progress(phase=phase, unit=unit, completed=completed, total=total)
+
+    report('strict_variables', 'quantities', 0, len(quantities_grid))
     quantities = quantities_grid.set_index('quantity_id', drop=False)
     components = quantities[
         quantities['quantity_kind'].eq('ATOMIC_COMPONENT')
@@ -96,6 +102,7 @@ def compile_strict_problem(
         for row in active_rows.itertuples(index=False)
     ], dtype=float)
 
+    report('strict_variables', 'quantities', len(quantities_grid), len(quantities_grid))
     rows: list[list[tuple[int,float]]] = []
     row_lower: list[float] = []
     row_upper: list[float] = []
@@ -127,7 +134,9 @@ def compile_strict_problem(
         if not graph.observation_bindings_grid.empty else {}
     )
 
-    for pub in publication.itertuples(index=False):
+    publications = len(publication)
+    report('strict_publications', 'publication_rows', 0, publications)
+    for position, pub in enumerate(publication.itertuples(index=False), 1):
         relation = exact_relations.loc[str(pub.quantity_id)]
         if isinstance(relation, pd.DataFrame):
             relation = relation.iloc[0]
@@ -190,6 +199,8 @@ def compile_strict_problem(
             'active_columns':len(items),'expression_indices':columns,'expression_coefficients':coefficients,
         })
 
+        report('strict_publications', 'publication_rows', position, publications)
+
     # Stable dynamic metric rows for all scopes preserve correlations introduced by
     # publication facts discovered after compilation.
     regional_metrics = quantities[quantities['quantity_kind'].eq('REGIONAL_CLASS_METRIC')].copy()
@@ -197,7 +208,9 @@ def compile_strict_problem(
         regional_metrics = regional_metrics.sort_values(
             ['portfolio_scope', 'region_code', 'class_code', 'metric']
         )
-    for metric_row in regional_metrics.itertuples(index=False):
+    metrics = len(regional_metrics)
+    report('strict_region_metrics', 'metric_rows', 0, metrics)
+    for position, metric_row in enumerate(regional_metrics.itertuples(index=False), 1):
         scope=str(metric_row.portfolio_scope); region_code=str(metric_row.region_code); class_code=str(metric_row.class_code); metric=str(metric_row.metric)
         items,columns,coefficients,fixed_offset=component_expression(scope,region_code,class_code,metric)
         semantic_lower=float(metric_row.lower_bound)-fixed_offset
@@ -224,6 +237,8 @@ def compile_strict_problem(
             'expression_coefficients':coefficients,
         })
 
+        report('strict_region_metrics', 'metric_rows', position, metrics)
+
     # Exact nested-scope inequalities on atomic components.  Other dominance rows
     # are mathematically implied by these and by metric-component sums, so they stay
     # in deterministic closure only and do not bloat the LP further.
@@ -231,7 +246,9 @@ def compile_strict_problem(
         graph.relations_grid['relation_kind'].astype(str).eq('DOMINANCE')
         & graph.relations_grid.get('dominance_kind', pd.Series(index=graph.relations_grid.index,dtype=object)).astype(str).eq('PORTFOLIO_SCOPE_COMPONENT')
     ]
-    for rel in dominance.itertuples(index=False):
+    relations = len(dominance)
+    report('strict_dominance', 'relations', 0, relations)
+    for position, rel in enumerate(dominance.itertuples(index=False), 1):
         parent_id=str(rel.parent_quantity_id); child_id=str(tuple(rel.child_quantity_ids)[0])
         coefficient_by_column: dict[int,float] = {}
         constant=0.0
@@ -261,6 +278,9 @@ def compile_strict_problem(
             'expression_coefficients':coefficients,'relation_id':str(rel.relation_id),
         })
 
+        report('strict_dominance', 'relations', position, relations)
+
+    report('strict_matrix', 'matrices', 0, 1)
     variables_grid=components.reset_index(drop=True)
     variables_grid=assign_connected_components(variables_grid,row_columns)
     active=variables_grid[~variables_grid['is_fixed'].astype(bool)].sort_values('solver_column')
@@ -272,10 +292,13 @@ def compile_strict_problem(
         metadata={'quantity_to_column':column_by_quantity,'fixed_values':fixed_values,'point_tolerance':point_tolerance,'primary_portfolio_scope':PRIMARY_PORTFOLIO_SCOPE},
     )
 
+    report('strict_matrix', 'matrices', 1, 1)
     region_meta=bundle.atomic_regions_grid.set_index('region_code').to_dict('index')
     class_meta=bundle.okved2_classes_grid.set_index('class_code').to_dict('index')
     connected_by_quantity=variables_grid.set_index('quantity_id')['connected_component_id'].to_dict()
     target_rows:list[dict[str,object]]=[]
+    target_count = len(region_meta) * len(class_meta) * (len(METRIC_COMPONENTS) + 4)
+    report('strict_targets', 'targets', 0, target_count)
     for region in bundle.atomic_regions_grid.sort_values('region_order').itertuples(index=False):
         region_code=str(region.region_code)
         for activity in bundle.okved2_classes_grid.sort_values('class_order').itertuples(index=False):
@@ -317,6 +340,7 @@ def compile_strict_problem(
                     'coefficients':np.asarray([],dtype=float) if column is None else np.asarray([1.0],dtype=float),
                     'constant':constant,'connected_component_ids':connected,
                 })
+                report('strict_targets', 'targets', len(target_rows), target_count)
     for name in ("expression_indices", "expression_coefficients"):
         if name in problem.constraints_grid:
             problem.constraints_grid[name] = problem.constraints_grid[name].map(tuple)

@@ -95,21 +95,23 @@ def measure_size(value, seen=None):
 
 
 
-def cell_count(value):
+def cell_count(value, *, _owned=None):
     """Count actual supplied semantic cells, without inferring Cartesian coverage."""
     from stratbox.shared.data.datasets.models import SourceDataset
     from stratbox.shared.data.physical import TableEvidenceSet, WorkbookEvidence
-    from stratbox.shared.data.workbook_cells import WorkbookCells, WorkbookCell
+    from stratbox.shared.data.workbook_cells import SelectedWorkbookCells, WorkbookCells, WorkbookCell
+    if _owned is not None and (cells := _owned(value)) is not None:
+        return cells
     if isinstance(value, WorkbookCell): return 1
     if isinstance(value, SourceDataset): return sum(len(row) for row in value.rows)
-    if isinstance(value, WorkbookEvidence): return cell_count(value.workbook)
-    if isinstance(value, WorkbookCells): return sum(len(sheet.cells) for sheet in value.sheets)
-    if isinstance(value, TableEvidenceSet): return sum(cell_count(item) for item in value.tables)
-    if isinstance(value, Mapping): return sum(cell_count(item) for item in value.values())
+    if isinstance(value, WorkbookEvidence): return cell_count(value.workbook, _owned=_owned)
+    if isinstance(value, (WorkbookCells, SelectedWorkbookCells)): return sum(len(sheet.cells) for sheet in value.sheets)
+    if isinstance(value, TableEvidenceSet): return sum(cell_count(item, _owned=_owned) for item in value.tables)
+    if isinstance(value, Mapping): return sum(cell_count(item, _owned=_owned) for item in value.values())
     if isinstance(value, (tuple, list)):
-        return sum(cell_count(item) if isinstance(item, (Mapping, tuple, list)) or is_dataclass(item) or hasattr(item,"shape") else 1 for item in value)
+        return sum(cell_count(item, _owned=_owned) if isinstance(item, (Mapping, tuple, list)) or is_dataclass(item) or hasattr(item,"shape") else 1 for item in value)
     if hasattr(value, "shape") and len(value.shape) == 2: return int(value.shape[0] * value.shape[1])
-    if is_dataclass(value) and not isinstance(value,type): return sum(cell_count(getattr(value, field.name)) for field in fields(value))
+    if is_dataclass(value) and not isinstance(value,type): return sum(cell_count(getattr(value, field.name), _owned=_owned) for field in fields(value))
     return 0
 
 

@@ -221,10 +221,13 @@ class SourceStateIndex:
     def __init__(self, store, *, consumer_id='source-state'):
         self.store, self.consumer_id = store, consumer_id
 
-    def advance(self, journal, *, evidence, reconcile_capacity, max_pages=10, page_limit=1000):
+    def advance(self, journal, *, evidence, reconcile_capacity, max_pages=10, page_limit=1000,
+                through=None, check_cancelled=None):
         if type(max_pages) is not int or not 1 <= max_pages <= 1000 or type(page_limit) is not int or not 1 <= page_limit <= 10000:
             raise StratboxValueError('source_state.advance_limit_invalid')
         head = journal.checkpoint()
+        if through is not None and (type(through) is not int or not 0 <= through <= head.tail):
+            raise StratboxValueError('source_state.horizon_invalid')
         checkpoint = self.store.checkpoint(head.stream_id)
         applied = checkpoint.applied_through if checkpoint else 0
         if head.retained_after > applied:
@@ -233,7 +236,12 @@ class SourceStateIndex:
         if cursor > applied:
             raise StratboxValueError('source_state.acknowledgement_ahead')
         for _ in range(max_pages):
-            page = journal.read_page(after=cursor, limit=page_limit, scan_limit=page_limit)
+            if check_cancelled is not None:
+                check_cancelled()
+            if through is not None and cursor >= through:
+                break
+            limit = page_limit if through is None else min(page_limit, through - cursor)
+            page = journal.read_page(after=cursor, limit=limit, scan_limit=limit)
             batch = project_page(page, evidence)
             checkpoint = self.store.apply_page(page, batch)
             cursor = journal.acknowledge(self.consumer_id, page)

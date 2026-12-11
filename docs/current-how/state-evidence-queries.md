@@ -149,6 +149,20 @@ inspection output continues to validate branch selection under the existing
 contract; branch selection alone creates no new scientific dependency or
 accepted occurrence.
 
+## Trace an accepted input through delivery
+
+| Question | Evidence to inspect |
+|---|---|
+| Which branch ran? | Find the run's `graph.control_decided` fact and read its selected outcome and exact source occurrence. Resolve the fact details when they were stored separately. |
+| Which data did the command consume? | Query `box.evidence.basis(BasisQuery(accepted_use=output_ref))` for the data input role, scope and `AcceptedUseRef`. Follow direct edges with `box.evidence.dependencies(output_ref)`. |
+| Could that input be relied on? | Page its qualifications and evaluate currentness at the requested policy and cut. Check the command's accepted input bindings to find the relied-on occurrence. |
+| What was fulfilled and delivered? | Read `box.evidence.fulfillment(run_id)` for the accepted witnesses and scope. Use the accepted delivery record's effect ID to find the exact confirmed receipt and verify the content at its physical destination. |
+
+A coordinated recovery package carries the retained cut and its verified
+physical dependencies. Restore replays a surviving authoritative tail. The
+restored accepted references, graph decisions, fulfillment records and effect
+receipts can be checked against the original cut and tail independently.
+
 ## Distinct storage ceilings
 
 The standard local owner keeps these limits separate:

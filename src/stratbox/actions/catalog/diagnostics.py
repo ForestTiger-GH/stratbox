@@ -6,7 +6,8 @@ Resolved ports and providers refine the same profiles during preparation.
 """
 from dataclasses import replace
 
-from stratbox.shared.errors import DiagnosticContract, ErrorRef
+from stratbox.shared.errors import DiagnosticContract, error_refs
+from stratbox.shared.errors.contracts import PORTABLE_VALUE_ERROR_CODES
 
 
 LIFECYCLE = frozenset({
@@ -85,6 +86,7 @@ STAGED_READER = frozenset({
     'stage.reference_required', 'stage.foreign_session',
     'stage.expired_reference', 'stage.descriptor_mismatch', 'stage.reader_limit',
 })
+MATERIAL_BINDING_CODEC = frozenset({'codec.cyclic_value', 'codec.invalid_limits', 'codec.structure_limit'})
 PARAMETERS = frozenset({'parameter.type_mismatch', 'parameter.nonfinite',
     'parameter.choice', 'parameter.minimum', 'parameter.maximum',
     'parameter.required', 'parameter.unknown'})
@@ -135,6 +137,12 @@ def system_error_codes(definition, *, inputs=None, outputs=None,
         codes.add('http.read_only_request_required')
     if getattr(definition, 'effects', ()):
         codes.update(EFFECTS)
+    if any(item.role == 'lifecycle' and item.operation == 'processing_evidence'
+           for item in getattr(definition, 'access_requirements', ())):
+        codes.update(PORTABLE_VALUE_ERROR_CODES)
+    if any(item.operation in {'retention_read', 'retention_write'}
+           for item in getattr(definition, 'evidence_requirements', ())):
+        codes.update(('effect.retention_basis_invalid', 'effect.retention_basis_size_limit'))
     if getattr(definition, 'scientific_limitations', ()):
         codes.add('scientific.binding_unavailable')
     applicability = getattr(definition, 'applicability', None)
@@ -181,6 +189,7 @@ def system_error_codes(definition, *, inputs=None, outputs=None,
         elif logical.kind == 'material_binding':
             if logical.input_name in inputs:
                 codes.update(material_reader_codes(inputs[logical.input_name]))
+                codes.update(MATERIAL_BINDING_CODEC)
             codes.update(('material.decoded_identity_mismatch', 'material.readable_carrier_required',
                           'material.byte_identity_required', 'material.acquisition_evidence_required',
                           'material.wrapper_cycle',
@@ -211,13 +220,12 @@ def diagnostic_contract(definition, errors, *, direct_errors=None, children=(),
     # failure, rather than authorization for an unrelated shared mechanism.
     ports = (*(definition.inputs if inputs is None else inputs).values(),
              *(definition.outputs if outputs is None else outputs).values())
-    direct += tuple(ErrorRef(predicate.code) for predicate in (
+    direct += error_refs(predicate.code for predicate in (
         *definition.acceptance.predicates, *(p for port in ports for p in port.predicates)))
     direct_codes = {ref.code for ref in direct}
     applicable = system_error_codes(definition, inputs=inputs, outputs=outputs,
         structural_kinds=structural_kinds, obligations=obligations)
-    system = tuple(ErrorRef(code) for code in sorted(applicable - direct_codes)
-                   if code in errors.definitions)
+    system = error_refs(code for code in applicable - direct_codes if code in errors.definitions)
     transitive = tuple(ref for child in children
         for ref in (*child.direct_errors, *child.transitive_errors, *child.system_errors))
     return DiagnosticContract(direct, transitive, system, tuple(dynamic_actions))
@@ -227,7 +235,7 @@ def control_diagnostics(contract, errors):
     """Add the mechanism used by a directly applied or inherited condition."""
     direct = {ref.code for ref in contract.direct_errors}
     controls = GRAPH_CONTROL.intersection(errors.definitions)
-    system = (*contract.system_errors, *(ErrorRef(code) for code in controls - direct))
+    system = (*contract.system_errors, *error_refs(controls - direct))
     transitive = tuple(ref for ref in contract.transitive_errors if ref.code not in controls)
     return replace(contract, system_errors=system, transitive_errors=transitive)
 

@@ -16,6 +16,15 @@ _UNITS = {
     'workbook_inspect': 'sheets',
     'workbook_read': 'sheets',
     'constraints': 'constraints',
+    'quantity_graph': 'quantities',
+    'publication_graph': 'partitions',
+    'strict_variables': 'quantities',
+    'strict_publications': 'publication_rows',
+    'strict_region_metrics': 'metric_rows',
+    'strict_dominance': 'relations',
+    'strict_matrix': 'matrices',
+    'strict_targets': 'targets',
+    'solver_feasibility': 'calls',
     'propagation': 'passes',
     'optimization': 'targets',
     'render_rows': 'rows',
@@ -48,6 +57,7 @@ class ActivityRow:
     elapsed_ns: int
     consumers: int
     estimate: EtaEstimate | None
+    producer_run_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,7 +113,7 @@ class _Activity:
     reported_ns: int
     samples: tuple[tuple[int, int], ...]
 
-    def row(self, generation_id, command_id, consumers, now):
+    def row(self, generation_id, command_id, consumers, now, producer_run_id=None):
         estimate = None
         if (self.total is not None and self.completed < self.total and len(self.samples) >= 4
                 and self.samples[-1][0] - self.samples[0][0] >= 2 * _NANOSECOND
@@ -115,7 +125,7 @@ class _Activity:
                 estimate = EtaEstimate(remaining, len(rates))
         return ActivityRow(generation_id, command_id, self.phase, self.unit,
             self.completed, self.total, self.attempt, 'running', max(0, now - self.started_ns),
-            consumers, estimate)
+            consumers, estimate, producer_run_id)
 
 
 class _ActivityCounter:

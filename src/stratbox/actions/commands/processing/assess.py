@@ -1,5 +1,5 @@
 """command.processing.assess: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import AccessRequirement, SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.actions.commands._contracts import C, Mapping, P, ProcessingAssessment, ProcessingBasis, ProcessingGoal, ProcessingPolicy, SourceObservation, SourceStatePage, datetime
@@ -23,6 +23,8 @@ DEFINITION = C(
     },
     handler='stratbox.core.commands.processing:processing_assess',
     providers=('lifecycle',), observes_mutable_state=True,
+    access_requirements=(AccessRequirement('lifecycle', 'processing_evidence', input_name='goal',
+        related_inputs=('state', 'evaluation_time', 'policy', 'max_bytes', 'basis')),),
     summary='Assess required processing from a stated goal and observed source state.',
     description='Assess required processing from a stated goal and observed source state.',
     parameters=parameter_contracts(('format', 'issue_id', 'source_id')),
@@ -30,27 +32,7 @@ DEFINITION = C(
     data_stages={},
     action_stage='inspect',
     direct_errors=(
-        ErrorRef('evidence.realm_mismatch'),
-        ErrorRef('evidence.query_invalid'),
-        ErrorRef('evidence.payload_unavailable'),
-        ErrorRef('evidence.page_limit'),
-        ErrorRef('evidence.cursor_invalid'),
-        ErrorRef('evidence.authority_query_invalid'),
-        ErrorRef('evidence.accepted_use_invalid'),
         ErrorRef('processing.canonical_state_mismatch'),
-        ErrorRef('codec.cyclic_value'),
-        ErrorRef('codec.invalid_limits'),
-        ErrorRef('codec.invalid_semantic_type'),
-        ErrorRef('codec.invalid_type_schema'),
-        ErrorRef('codec.ndarray_dtype_not_admitted'),
-        ErrorRef('codec.structure_limit'),
-        ErrorRef('dataframe.dtype_unsupported'),
-        ErrorRef('dataframe.scalar_unsupported'),
-        ErrorRef('dataframe.timezone_unsupported'),
-        ErrorRef('identity.cyclic_value'),
-        ErrorRef('identity.decimal_nan'),
-        ErrorRef('identity.opaque_value'),
-        ErrorRef('identity.structure_limit'),
         ErrorRef('processing.action_invalid'),
         ErrorRef('processing.availability_required'),
         ErrorRef('processing.aware_time_required'),

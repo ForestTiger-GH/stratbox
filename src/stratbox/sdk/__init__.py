@@ -2,7 +2,11 @@
 from stratbox.sdk.client import StrategyBox, CatalogPage
 from stratbox.sdk.evidence_models import AcceptancePage, EvidenceSummary
 from stratbox.sdk.forecasting import ForecastWorkspace
-from stratbox.core.execution.progress import ProgressCounts, ProgressRow, ProgressSnapshot
+from stratbox.core.execution.progress import (
+    ObligationProgressSnapshot, ProgressCounts, ProgressRow, ProgressSnapshot, ScopeProgressRow, ScopeProgressSnapshot,
+)
+from stratbox.core.execution.estimation import RunEstimate
+from stratbox.sdk.progress_group import ProgressGroup
 from stratbox.core.execution.activity import ActivityRow, ActivitySnapshot, EtaEstimate
 from stratbox.core.execution.work_accounting import (
     SessionWorkAccountingSnapshot, WorkAccountingCounts, WorkAccountingRow, WorkAccountingSnapshot,
@@ -23,7 +27,8 @@ from stratbox.actions.model import (
 
 __all__ = (
     'AcceptancePage', 'EvidenceSummary', 'ForecastWorkspace',
-    'ProgressCounts', 'ProgressRow', 'ProgressSnapshot', 'format_progress',
+    'ProgressCounts', 'ProgressRow', 'ProgressSnapshot', 'ScopeProgressRow', 'ScopeProgressSnapshot',
+    'ObligationProgressSnapshot', 'ProgressGroup', 'RunEstimate', 'format_progress',
     'ActivityRow', 'ActivitySnapshot', 'EtaEstimate',
     'SessionWorkAccountingSnapshot', 'WorkAccountingCounts', 'WorkAccountingRow', 'WorkAccountingSnapshot',
     'WorkPhase', 'WorkPhases', 'WorkPhaseTotals', 'WorkTimingDetail',

@@ -39,14 +39,23 @@ def test_sdk_retention_journal_lookup_and_pure_work_assessment(tmp_path):
             # that an external object is still present at the decision time.
             policy = ProcessingPolicy(availability=(ReferenceAvailability(
                 retained_reference_identity(accepted.retained_reference), instant, 'available'),))
+            goal = ProcessingGoal(next(link.key for link in snapshot.matching_links
+                if link.accepted_value_id == accepted.accepted_value_id),
+                (ProcessingRequirement('observations', fingerprint(desired_basis),
+                    currentness='not_required', allow_partial=True),))
             decision = box.invoke('command.processing.assess', inputs={
-                'goal': ProcessingGoal(next(link.key for link in snapshot.matching_links if link.accepted_value_id == accepted.accepted_value_id), (ProcessingRequirement('observations', fingerprint(desired_basis), currentness='not_required', allow_partial=True),)),
-                'state': snapshot, 'policy': policy, 'evaluation_time': instant})
+                'goal': goal, 'state': snapshot, 'policy': policy, 'evaluation_time': instant})
             assert decision.outcome == 'succeeded', decision.diagnostics
             assert decision.output('assessment').no_work
             restored = box.invoke('command.material.read', inputs={'location': accepted.retained_reference})
             decoded = box.invoke('command.value.decode', inputs={'representation': restored.output('material')})
             assert decoded.output('value').rows == dataset.rows
+            (tmp_path / 'objects' / accepted.retained_reference.location).unlink()
+            with box.assess_processing(goal, state=snapshot, policy=policy,
+                    evaluation_time=datetime.now(timezone.utc)) as missing:
+                assert missing.outcome == 'succeeded', missing.diagnostics
+                assert not missing.output('assessment').no_work
+            assert box.evidence.accepted(accepted.accepted_use_ref)['accepted_use_ref'] == accepted.accepted_use_ref
 
 
 def test_generic_validator_cannot_launder_a_constructed_domain_certificate():

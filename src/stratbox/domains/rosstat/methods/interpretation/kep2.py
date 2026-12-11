@@ -112,7 +112,7 @@ def _matches(text: str, titles: tuple[str, ...]) -> bool:
 def _sheet_name(value: str, sheets) -> str:
     def key(name):
         return str(name).strip().rstrip(".").casefold()
-    candidates = [sheet.name for sheet in sheets if key(sheet.name) == key(value)]
+    candidates = [name for name in sheets if key(name) == key(value)]
     if len(candidates) != 1:
         raise Kep2Error("rosstat.kep2.sheet_unresolved" if not candidates else "rosstat.kep2.sheet_ambiguous")
     return candidates[0]
@@ -135,30 +135,25 @@ def _row_evidence(cells, row):
     } for col in range(1,19)]}).decode("utf-8")
 
 
-def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None) -> SourceTable:
-    if checkpoint is not None:
-        checkpoint()
-    workbook = request.workbook
-    if workbook.series_id != "rosstat.short_term_indicators":
-        raise Kep2Error("rosstat.kep2.series_mismatch")
-    if request.duplicate_year_policy not in {"last_source_row", "reject"}:
-        raise Kep2Error("rosstat.kep2.duplicate_year_policy_invalid")
+def indicator_selection(required_indicators, title_aliases=()):
     known = {item.id: item for item in KEP2_INDICATORS}
-    required = request.required_indicators or tuple(known)
+    required = required_indicators or tuple(known)
     if len(set(required)) != len(required) or not set(required) <= set(known):
         raise Kep2Error("rosstat.kep2.indicators_invalid")
-    if any(key not in known or not alias.strip() for key, alias in request.title_aliases):
+    if any(key not in known or not alias.strip() for key, alias in title_aliases):
         raise Kep2Error("rosstat.kep2.alias_invalid")
-    aliases = {key: known[key].titles + tuple(v for k, v in request.title_aliases if k == key) for key in known}
-    override = {}
-    for key, literal, unit, scale in request.unit_overrides:
-        if key not in known or key in override or not literal or not unit or not isinstance(scale, Decimal) or not scale.is_finite() or scale <= 0:
-            raise Kep2Error("rosstat.kep2.unit_override_invalid")
-        override[key] = (literal, unit, scale)
-    contents = [sheet for sheet in workbook.sheets if normalized(sheet.name) == "содержание"]
+    aliases = {key: known[key].titles + tuple(v for k, v in title_aliases if k == key) for key in known}
+    return required, aliases
+
+
+def contents_sheet(sheets):
+    contents = [name for name in sheets if normalized(name) == "содержание"]
     if len(contents) != 1:
         raise Kep2Error("rosstat.kep2.contents_required")
-    table = contents[0]
+    return contents[0]
+
+
+def contents_assignments(table, sheet_inventory, aliases):
     lookup = {(cell.row, cell.column): cell for cell in table.cells if cell.column in {1, 2, 5, 6}}
     entries = []
     for row in sorted({row for row, _ in lookup}):
@@ -175,10 +170,32 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None) -> Sour
             raise Kep2Error("rosstat.kep2.contents_ambiguous")
         if matched:
             sheet, _ = next(iter(matched))
-            assignments[indicator.id] = _sheet_name(sheet, workbook.sheets)
+            assignments[indicator.id] = _sheet_name(sheet, sheet_inventory)
         elif indicator.parent in assignments:
             assignments[indicator.id] = assignments[indicator.parent]
+    return entries, assignments
+
+
+def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_inventory=None) -> SourceTable:
+    if checkpoint is not None:
+        checkpoint()
+    workbook = request.workbook
+    if workbook.series_id != "rosstat.short_term_indicators":
+        raise Kep2Error("rosstat.kep2.series_mismatch")
+    if request.duplicate_year_policy not in {"last_source_row", "reject"}:
+        raise Kep2Error("rosstat.kep2.duplicate_year_policy_invalid")
+    required, aliases = indicator_selection(request.required_indicators, request.title_aliases)
+    override = {}
+    for key, literal, unit, scale in request.unit_overrides:
+        if key not in aliases or key in override or not literal or not unit or not isinstance(scale, Decimal) or not scale.is_finite() or scale <= 0:
+            raise Kep2Error("rosstat.kep2.unit_override_invalid")
+        override[key] = (literal, unit, scale)
     by_sheet = {sheet.name: sheet for sheet in workbook.sheets}
+    inventory = tuple(by_sheet) if sheet_inventory is None else sheet_inventory
+    contents = by_sheet.get(contents_sheet(inventory))
+    if contents is None:
+        raise Kep2Error("rosstat.kep2.contents_required")
+    entries, assignments = contents_assignments(contents, inventory, aliases)
     sheet_indexes = {}
     values, sections, decisions, diagnostics = [], [], [], []
     all_titles = tuple(title for _, title in entries) + tuple(title for group in aliases.values() for title in group)
@@ -190,7 +207,9 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None) -> Sour
         if indicator.id not in assignments:
             diagnostics.append("rosstat.kep2.indicator_missing:" + indicator.id)
             continue
-        sheet = by_sheet[assignments[indicator.id]]
+        sheet = by_sheet.get(assignments[indicator.id])
+        if sheet is None:
+            raise Kep2Error("rosstat.kep2.sheet_unresolved")
         if sheet.name not in sheet_indexes:
             cells = {(cell.row, cell.column): cell for cell in sheet.cells if cell.column <= 18}
             populated_rows = sorted({row for row, _ in cells})

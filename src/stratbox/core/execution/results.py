@@ -10,7 +10,8 @@ from stratbox.shared.errors import DiagnosticLocation
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.data.codecs.isolation import isolate
 from stratbox.core.observability.diagnostics import diagnostic_for
-from stratbox.core.execution.progress import ProgressSnapshot
+from stratbox.core.execution.estimation import RunEstimate
+from stratbox.core.execution.progress import ObligationProgressSnapshot, ProgressSnapshot, ScopeProgressSnapshot
 from stratbox.core.execution.activity import ActivitySnapshot
 from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnapshot
 from stratbox.core.execution.work_accounting import WorkAccountingSnapshot
@@ -128,8 +129,13 @@ class RunResult:
 
 class RunHandle:
     """One run's wait, cancellation and snapshot capabilities."""
-    def __init__(self, run_id, future, *, cancel, snapshot, workload_snapshot, progress, work_accounting, activity, fulfillment=None):
+    def __init__(self, run_id, future, *, cancel, snapshot, workload_snapshot, progress, work_accounting, activity,
+                 action_id, execution_domain_id, scope_progress, obligation_progress, delivery_progress, estimate,
+                 fulfillment=None):
         self.run_id, self._future = run_id, future
+        self.action_id, self.execution_domain_id = action_id, execution_domain_id
+        self._scope_progress, self._obligation_progress = scope_progress, obligation_progress
+        self._delivery_progress, self._estimate = delivery_progress, estimate
         self._cancel, self._snapshot = cancel, snapshot
         self._workload_snapshot = workload_snapshot
         self._progress = progress
@@ -171,6 +177,22 @@ class RunHandle:
     ) -> ProgressSnapshot:
         """Read the run summary and an optional bounded page of command groups."""
         return self._progress(group_by=group_by, key=key, offset=offset, limit=limit)
+
+    def scope_progress(self, parent_id=None, *, offset=0, limit=50) -> ScopeProgressSnapshot:
+        """Read only the registered direct children of one display scope."""
+        return self._scope_progress(parent_id, offset=offset, limit=limit)
+
+    def obligation_progress(self, scope_id=None, *, offset=0, limit=50) -> ObligationProgressSnapshot:
+        """Read the operational inventory without retrieving evidence payloads."""
+        return self._obligation_progress(scope_id, offset=offset, limit=limit)
+
+    def estimate(self) -> RunEstimate | None:
+        """Read a provisional completion interval when comparable timing supports one."""
+        return self._estimate()
+
+    def delivery_progress(self) -> dict:
+        """Read recorded delivery counts independently of logical completion."""
+        return self._delivery_progress()
 
     def work_accounting(
         self, *, group_by: ProgressGroup | None = 'stage', key: str | None = None,

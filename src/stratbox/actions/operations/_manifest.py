@@ -42,5 +42,10 @@ from stratbox.actions.operations.regional_mart.admit_inputs import DEFINITION as
 from stratbox.actions.operations.regional_mart.assemble import DEFINITION as ASSEMBLE_MATRIX
 from stratbox.actions.operations.regional_mart.retain_bundle import DEFINITION as RETAIN_BUNDLE
 
+from stratbox.actions.operations.product.prepare import DEFINITION as PREPARE_PRODUCT
+from stratbox.actions.operations.product.representation_coverage import DEFINITION as REPRESENTATION_COVERAGE
+
+from stratbox.actions.operations.artifact.materialize import DEFINITION as MATERIALIZE_ARTIFACT
+
 DEFINITIONS = (_0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, _31, _32, _33, _34, _35,
-    ADMIT_INPUTS, ASSEMBLE_MATRIX, RETAIN_BUNDLE)
+    ADMIT_INPUTS, ASSEMBLE_MATRIX, RETAIN_BUNDLE, PREPARE_PRODUCT, REPRESENTATION_COVERAGE, MATERIALIZE_ARTIFACT)

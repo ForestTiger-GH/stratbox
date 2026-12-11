@@ -28,7 +28,7 @@ def _material_matches(output, identity, links):
         return True
     candidates = set(links.get(output.accepted_value_id, ()))
     material = getattr(output.retained_reference, 'identity', None)
-    if hasattr(material, 'sha256'):
+    if not candidates and output.stage in {'raw', 'original', 'retained'} and hasattr(material, 'sha256'):
         candidates.add(material.sha256)
     return getattr(identity, 'sha256', identity) in candidates
 
@@ -101,9 +101,10 @@ def _currentness(output, requirement, policy, instant, state):
     if any(value.status in {'invalidated', 'disputed'} for value in matches):
         return 'conflict'
     acceptable = {'current'} if requirement.currentness == 'latest' else {'current', 'historical'}
+    latest_sequence = policy.knowledge_cut.sequence if policy.knowledge_cut is not None else state.checkpoint.observed_tail
     if any(value.status in acceptable and value.complete
         and (requirement.currentness != 'latest'
-             or value.knowledge_cut.sequence >= state.checkpoint.observed_tail) for value in matches):
+             or value.knowledge_cut.sequence >= latest_sequence) for value in matches):
         return 'pass'
     return 'stale' if any(value.status in {'stale', 'superseded'} for value in matches) else 'unknown'
 
@@ -160,20 +161,18 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
         if previous is None or previous.checked_at < value.checked_at:
             available[value.reference_identity] = value
 
-    def availability(output):
-        key = (output.destination_identity if output.stage == 'delivery' else
-               retained_reference_identity(output.retained_reference) if output.retained_reference is not None
-               else fingerprint(output.accepted_use_ref))
+    def availability(output, *, canonical=False):
+        if canonical or output.retained_reference is None:
+            key = fingerprint(output.accepted_use_ref)
+        else:
+            key = (output.destination_identity if output.stage == 'delivery'
+                else retained_reference_identity(output.retained_reference))
         evidence = available.get(key)
         if evidence is None or policy.max_availability_age_seconds is not None and (
             instant - evidence.checked_at).total_seconds() > policy.max_availability_age_seconds:
             return 'unknown'
         return evidence.status
 
-    material_keys = {}
-    for link in state.matching_links:
-        if link.material_identity is not None:
-            material_keys.setdefault(link.accepted_value_id, set()).add(link.material_identity.sha256)
     accepted_ids = {link.accepted_value_id for link in state.matching_links if link.key is not None and _matches(goal.key, link.key)}
     outputs = sorted((value for value in state.results if value.accepted_value_id in accepted_ids and _exact(value, state)),
                      key=lambda value: value.accepted_value_id)
@@ -185,14 +184,20 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
             observed = [item for item in state.observations if _matches(selected_key, item.key) and item.observed_at <= cutoff]
             observation = max(observed, key=lambda item: (item.observed_at, item.observation_id)) if observed else None
         original_identity = basis.input_identity or (observation.material_identity if observation else None)
-        selected_ids = {link.accepted_value_id for link in state.matching_links
-            if link.key is not None and _matches(selected_key, link.key)}
-        candidates = [value for value in outputs if value.accepted_value_id in selected_ids]
+        selected_materials = {}
+        for link in state.matching_links:
+            if link.key is not None and _matches(selected_key, link.key):
+                choices = selected_materials.setdefault(link.accepted_value_id, set())
+                if link.material_identity is not None:
+                    choices.add(link.material_identity.sha256)
+        candidates = [value for value in outputs if value.accepted_value_id in selected_materials
+            and (requirement.currentness != 'as_known' or value.accepted_at <= instant)]
         wanted_basis = requirement.basis_identity or basis.stages.get(requirement.stage)
 
         def decision(action, reason, output=None, *, status='needs_work', route=None, path=(), effects=()):
             canonical = bool(output is not None and output.value_payload_ref is not None
-                and output.payload_status == 'retained' and output.payload_durability == 'durable')
+                and output.payload_status == 'retained' and output.payload_durability == 'durable'
+                and availability(output, canonical=True) == 'available')
             entrance = (output.accepted_use_ref if canonical and route is not None
                 else output.retained_reference or output.accepted_use_ref) if output else None
             return ProcessingDecision(selected_key, requirement.stage, action, (reason,), wanted_basis,
@@ -210,7 +215,7 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
             continue
         if (not state.complete or not any(_matches(key, selected_key) for key in state.keys)
             or policy.knowledge_cut is not None and (policy.knowledge_cut.stream_id != state.checkpoint.stream_id
-                or policy.knowledge_cut.sequence > state.checkpoint.applied_through)):
+                or policy.knowledge_cut.sequence != state.checkpoint.applied_through)):
             reason = state.coverage_reason if not state.complete else 'projection_coverage_insufficient'
             action = 'blocked' if reason in {'history_missing', 'history_retired'} else 'index_catch_up'
             decisions.append(decision(action, reason, status='incomplete'))
@@ -227,7 +232,7 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
             and wanted_basis is not None and value.basis_identity == wanted_basis
             and (goal.selection_identity is None or value.selection_identity == goal.selection_identity)
             and (requirement.destination_identity is None or value.destination_identity == requirement.destination_identity)
-            and _material_matches(value, original_identity, material_keys)]
+            and _material_matches(value, original_identity, selected_materials)]
         proved, uncertain, deficient, conflicted = [], [], [], []
         if requirement.stage not in policy.force_stages:
             for value in eligible:
@@ -241,7 +246,7 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
                     uncertain.append((value, 'effect'))
                 elif (not requirement.persistent and value.value_payload_ref is not None
                       and value.payload_status == 'retained' and value.payload_durability == 'durable'):
-                    if availability(value) == 'available':
+                    if availability(value, canonical=True) == 'available':
                         proved.append(value)
                     else:
                         uncertain.append((value, 'availability'))
@@ -273,7 +278,8 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
                     and needed and needed <= set(route.qualification_kinds)
                     and (not requirement.allowed_actions or route.action_id in requirement.allowed_actions)]
                 if qualification == 'unknown' and producers:
-                    if availability(value) != 'available':
+                    if (availability(value) != 'available'
+                            and availability(value, canonical=True) != 'available'):
                         decisions.append(decision('verify', 'qualification_input_availability_unproved', value))
                     else:
                         route = min(producers, key=lambda item: (item.cost, item.action_id, item.output_port))
@@ -286,7 +292,7 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
         for value in candidates:
             if (value.stage == requirement.stage or value.stage in policy.force_stages
                 or value.basis_identity != basis.stages.get(value.stage)
-                or not _material_matches(value, original_identity, material_keys)
+                or not _material_matches(value, original_identity, selected_materials)
                 or not value.effects_complete
                 or not (value.persistent and value.retained_reference is not None
                     or value.value_payload_ref is not None and value.payload_status == 'retained'
@@ -294,7 +300,7 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
                 continue
             if _currentness(value, entrance_requirement, policy, instant, state) != 'pass':
                 continue
-            if availability(value) == 'available':
+            if availability(value) == 'available' or availability(value, canonical=True) == 'available':
                 existing = ancestors.get(value.stage)
                 if existing is None or existing.value_identity == value.value_identity:
                     ancestors[value.stage] = value
@@ -313,4 +319,4 @@ def assess_processing(goal, candidate, state, basis, policy, *, evaluation_time,
         decisions.append(decision(route.work_kind or route.action_id.rsplit('.', 1)[-1],
             'explicit_reprocessing_policy' if requirement.stage in policy.force_stages else 'processing_basis_or_result_missing',
             entrance, route=route, path=path[1:]))
-    return ProcessingAssessment(goal.identity, instant, tuple(decisions), state.checkpoint)
+    return ProcessingAssessment(goal.identity, instant, tuple(decisions), policy.knowledge_cut or state.checkpoint)

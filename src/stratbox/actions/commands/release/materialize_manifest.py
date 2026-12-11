@@ -1,5 +1,5 @@
 """Materialize an exact immutable edition manifest without changing publication."""
-from stratbox.actions.commands._contracts import C, P
+from stratbox.actions.commands._contracts import C, P, product_access
 from stratbox.actions.commands.artifact.materialize import DEFINITION as MATERIALIZE
 from stratbox.actions.commands.release._contracts import PUBLICATION_ERRORS
 from stratbox.actions.model.parameter_profiles import parameter_contracts
@@ -14,7 +14,7 @@ DEFINITION = C(
      'expected_destination': P('byte_identity', ByteIdentity, required=False)},
     {'receipt': P('effect_receipt'), 'identity': P('byte_identity', ByteIdentity)},
     providers=('products', 'filestore'), resource='storage_write', effects=('storage.write',),
-    access_requirements=(
+    access_requirements=product_access(('edition',), 'product_edition') + (
         AccessRequirement('filestore', 'read'),
         AccessRequirement('filestore', 'scope'),
         AccessRequirement('filestore', 'validate_destination', required=False),
