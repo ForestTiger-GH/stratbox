@@ -187,7 +187,7 @@ def _notebook(tmp_path, task, options, providers):
     namespace = {}
     exec(settings, namespace)
     namespace.update(WORK_DIR=tmp_path / 'state', OUTPUT_DIR=tmp_path / 'results',
-        MAX_PARALLEL=4 if task == 'industry_apk' else 2,
+        MAX_PARALLEL=1 if task == 'industry_apk' else 2,
         RUN_MODE='update' if providers else 'offline', IN_COLAB=False, AUTO_DOWNLOAD=False,
         INSTALL_VERIFIED=True, INSTALLATION={}, installed_dist=distribution('stratbox'), release_record=None,
         current_provenance=lambda: {})
