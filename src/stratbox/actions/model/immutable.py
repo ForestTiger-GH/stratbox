@@ -112,7 +112,9 @@ def canonical(value, *, _runtime=False, _resolver=None):
         runtime_fields = {
             'CommandTask': {'inputs'}, 'InputGuard': {'value'},
             'MapTask': {'items'}, 'RepeatTask': {'initial'},
-            'CollectTask': {'items'}, 'DispatchTask': {'selector'},
+            'CollectTask': {'items'}, 'DispatchTask': {'selector', 'forwarded'},
+            'ControlSource': {'reference'}, 'ControlInput': {'value'},
+            'PreparedCondition': {'expected'}, 'Condition': {'value', 'equals'},
             'PreparedScope': {'outputs'}, 'PreparedPlan': {'outputs'},
             'InvocationRequest': {'inputs'}, 'Call': {'inputs'},
             'MapCall': {'items', 'inputs'}, 'CollectCall': {'items'},

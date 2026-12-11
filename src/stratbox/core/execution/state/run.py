@@ -54,6 +54,36 @@ class _CancelSignal:
 
 
 @dataclass(frozen=True, slots=True)
+class _ControlAttempt:
+    task_id: str | None
+    scope_id: str | None
+
+
+@dataclass(slots=True)
+class _ControlUsage:
+    """Bound the per-consumer audit metadata in ordinary lifecycle facts."""
+
+    identities: dict[str, None] = field(default_factory=dict)
+    truncated: bool = False
+
+    def note(self, identity):
+        if identity in self.identities:
+            return
+        if len(self.identities) >= 32:
+            self.truncated = True
+        else:
+            self.identities[identity] = None
+
+    def fact(self):
+        if not self.identities:
+            return {}
+        result = {'control_decision_ids': tuple(self.identities)}
+        if self.truncated:
+            result['control_decision_ids_truncated'] = True
+        return result
+
+
+@dataclass(frozen=True, slots=True)
 class _TaskFinish:
     outcome: str
     reason: str
@@ -78,6 +108,8 @@ class RunState:
         '_cancel_event', '_cancel_signal', '_binding', '_provider_references',
         '_provider_references_view', '_started_work', '_journal_failed', '_acceptance_unknown',
         '_workload', '_work_accounting', 'clock_ns', '_slot_wait', '_finalization',
+        '_control_attempts', '_control_results', '_task_control_uses', '_scope_control_uses',
+        '_cancelled_control_scopes',
     )
 
     def __init__(self, run_id, plan, *, deadline=None, binding=None, provider_references=None,
@@ -113,6 +145,11 @@ class RunState:
         self.clock_ns = clock_ns
         self._work_accounting = _WorkAccountingIndex(clock_ns() if submitted_ns is None else submitted_ns)
         self._slot_wait = self._finalization = None
+        self._control_attempts = {}
+        self._control_results = {}
+        self._task_control_uses = {}
+        self._scope_control_uses = {}
+        self._cancelled_control_scopes = set()
 
     def record_count(self, counter, *, descriptor=None):
         self._work_accounting.record_count(counter, descriptor=descriptor)
@@ -415,9 +452,92 @@ class RunState:
         return self.phase == RunPhase.ACTIVE.value and is_active(task.state) and not (
             self.cancel_requested or task.cancelled)
 
-    def request_cancel(self, scope_id=None):
-        if self.phase in {'finishing', 'finished'}:
+    def control_allowed(self, *, task_id=None, scope_id=None):
+        if self.cancel_requested or self._journal_failed:
             return False
+        if scope_id is not None:
+            if (scope_id not in self._diagnostic_contracts or scope_id in self._scopes
+                    or any(scope_id == key or scope_id.startswith(key + '/')
+                           for key in self._cancelled_control_scopes)):
+                return False
+        if task_id is not None:
+            task = self._task(task_id)
+            return task.state in {'pending', 'expanding'} and self.requests_execution(task_id)
+        return scope_id is not None and self.phase in {'active', 'finishing'}
+
+    def begin_control(self, key, *, task_id=None, scope_id=None):
+        """Claim an eligible control site until its append is acknowledged."""
+        token = _ControlAttempt(task_id, scope_id)
+        if (key in self._control_attempts or key in self._control_results
+                or not self.control_allowed(task_id=task_id, scope_id=scope_id)):
+            return None
+        self._control_attempts[key] = token
+        return token
+
+    def control_current(self, key, token):
+        return (token is not None and self._control_attempts.get(key) is token
+            and self.control_allowed(task_id=token.task_id, scope_id=token.scope_id))
+
+    def confirm_control(self, key, token, result):
+        if not self.control_current(key, token):
+            return False
+        del self._control_attempts[key]
+        self._control_results[key] = result
+        return True
+
+    def reject_control(self, key, token, rejection):
+        """Share a terminal refusal between consumers without a success receipt."""
+        return self.confirm_control(key, token, rejection)
+
+    def abandon_control(self, key, token):
+        if self._control_attempts.get(key) is token:
+            self._control_attempts.pop(key, None)
+
+    def control_result(self, key):
+        return self._control_results.get(key)
+
+    def retain_control_bodies(self, task_id, bodies):
+        """Keep exact, already owned bodies available to this expansion."""
+        runtime = self._expanding_task(task_id).runtime
+        if runtime.control_bodies is None:
+            runtime.control_bodies = dict(bodies)
+        else:
+            runtime.control_bodies.update(bodies)
+
+    def ancestor_control_bodies(self, task_id, references):
+        """Use only the expansion ancestry's confirmed historical bindings."""
+        remaining, bodies = set(references), {}
+        parent_id = self._task(task_id).descriptor.parent_task_id
+        while remaining and parent_id is not None:
+            parent = self._task(parent_id)
+            owned = parent.runtime.control_bodies or {}
+            for reference in remaining.intersection(owned):
+                bodies[reference] = owned[reference]
+                remaining.remove(reference)
+            parent_id = parent.descriptor.parent_task_id
+        return bodies
+
+    def note_control(self, decision_id, *, task_id=None, scope_id=None):
+        if task_id is not None:
+            self._task_control_uses.setdefault(task_id, _ControlUsage()).note(decision_id)
+        if scope_id is not None:
+            self._scope_control_uses.setdefault(scope_id, _ControlUsage()).note(decision_id)
+
+    def control_usage(self, *, task_id=None, scope_id=None):
+        usage = self._task_control_uses.get(task_id) if task_id is not None else self._scope_control_uses.get(scope_id)
+        return usage.fact() if usage is not None else {}
+
+    def request_cancel(self, scope_id=None):
+        if self.phase == 'finished':
+            return False
+        if self.finishing:
+            # Finalization can evaluate a scope-only condition. While that
+            # evaluation is outside the coordinator, it remains cancellable.
+            scope_control_active = any(attempt.task_id is None and attempt.scope_id is not None and (
+                scope_id is None or attempt.scope_id == scope_id or attempt.scope_id.startswith(scope_id + '/'))
+                for attempt in self._control_attempts.values())
+            if not scope_control_active:
+                return False
         if scope_id is None:
             if not self.cancel_requested:
                 self._cancel_event.set()
@@ -425,9 +545,15 @@ class RunState:
             return True
         matches = {task.descriptor.task_id for task in self._tasks.values()
                    if task.descriptor.scope_id == scope_id or task.descriptor.scope_id.startswith(scope_id + '/')}
-        if not matches:
+        if not matches and scope_id not in self._diagnostic_contracts:
             raise ExecutionFailure('execution.unknown_scope')
-        return self.request_tasks_cancel(matches)
+        revision = self.revision
+        new_scope = scope_id not in self._cancelled_control_scopes
+        self._cancelled_control_scopes.add(scope_id)
+        accepted = True if self.finishing else self.request_tasks_cancel(matches)
+        if new_scope and self.revision == revision:
+            self._changed()
+        return accepted
 
     def request_task_cancel(self, task_id):
         return self.request_tasks_cancel((task_id,))
@@ -752,8 +878,9 @@ class RunState:
         task._output_uses = MappingProxyType(finish.output_uses)
         task._output_records = MappingProxyType(finish.output_records)
         task._accepted_keys = finish.accepted_keys
-        if finish.output_bindings is not None:
-            task.runtime.expansion = {'output_bindings': finish.output_bindings}
+        task.runtime.control_bodies = None
+        task.runtime.expansion = ({'output_bindings': finish.output_bindings}
+            if finish.output_bindings is not None else None)
         if finish.reason == 'confirmed':
             self._accepted_scopes.update((task.descriptor.scope_id, name) for name in finish.outputs)
         if finish.reason == 'commit_unknown' or task.state == 'committing' and finish.reason == 'drain':
@@ -779,6 +906,7 @@ class RunState:
         task._outputs = MappingProxyType({})
         task._accepted_keys = frozenset()
         self._expansion_steps.pop(task_id, None)
+        self._task_control_uses.pop(task_id, None)
         if final:
             task._output_records = task._output_uses = MappingProxyType({})
             task.runtime.expansion = None
@@ -789,6 +917,10 @@ class RunState:
         self._runtime.plan = None
         self._runtime.scope_failures.clear()
         self._extra_scopes.clear()
+        self._control_attempts.clear()
+        self._control_results.clear()
+        self._scope_control_uses.clear()
+        self._cancelled_control_scopes.clear()
 
     def release_result_metadata(self):
         require(self.phase == RunPhase.FINISHED.value, 'Only finished runs can release their result metadata')

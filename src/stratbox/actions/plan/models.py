@@ -2,7 +2,9 @@
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
-from stratbox.actions.model import PortContract, AcceptanceContract, SourceRequirement, MethodRef, ReuseContract
+from stratbox.actions.model import Condition, ControlInput, PortContract, AcceptanceContract, SourceRequirement, MethodRef, ReuseContract
+from stratbox.actions.model.graph import control_path, control_qualifications, control_scalar, repeat_predicate
+from stratbox.shared.data.qualifications import QualificationRequirement
 from stratbox.actions.model.immutable import freeze, freeze_bindings, WeaklyReferencable
 from stratbox.actions.model.invocation import ExecutionConstraints
 from stratbox.shared.errors import DiagnosticContract
@@ -12,14 +14,14 @@ from stratbox.actions.model.reuse import validate_command_reuse
 from stratbox.shared.execution import DEFAULT_PARALLELISM
 
 
-PLAN_SCHEMA_EPOCH = 3
+PLAN_SCHEMA_EPOCH = 4
 
 
 def _freeze_controls(task):
     """Detach authored collections without traversing a shared plan template."""
     for name in ('deps', 'guards', 'input_guards'):
         object.__setattr__(task, name, tuple(getattr(task, name)))
-    object.__setattr__(task, 'condition', freeze(task.condition, _typed=True))
+    object.__setattr__(task, 'condition', prepared_conditions(task.condition, task.task_id))
 
 @dataclass(frozen=True, slots=True)
 class OutputGuard:
@@ -42,8 +44,10 @@ class CanonicalValueRef:
     """An explicit body binding, distinct from a portable reference value."""
     __portable__ = False
     reference: object
+    path: str = ''
 
     def __post_init__(self):
+        control_path(self.path)
         from stratbox.shared.data.state_evidence import AcceptedUseRef
         if not isinstance(self.reference, AcceptedUseRef):
             raise StratboxTypeError('evidence.accepted_use_invalid')
@@ -52,6 +56,67 @@ class CanonicalValueRef:
 @dataclass(frozen=True, slots=True)
 class TemplateInput:
     name: str
+
+@dataclass(frozen=True, slots=True)
+class ControlSource:
+    reference: object
+    projection: str = ''
+    guards: tuple[OutputGuard, ...] = ()
+    qualifications: tuple[QualificationRequirement, ...] = ()
+    origin: str = ''
+    basis_projection: str = field(default='', kw_only=True)
+    scope_use: OutputGuard | None = field(default=None, kw_only=True)
+
+    def __post_init__(self):
+        control_path(self.projection)
+        control_path(self.basis_projection)
+        if isinstance(self.reference, ValueRef):
+            control_path(self.reference.path)
+        guards = tuple(self.guards)
+        if (not isinstance(self.origin, str) or any(type(guard) is not OutputGuard for guard in guards)
+                or self.scope_use is not None and self.scope_use not in guards):
+            raise StratboxValueError('graph.control_invalid')
+        object.__setattr__(self, 'reference', freeze(self.reference, _typed=True))
+        object.__setattr__(self, 'guards', guards)
+        object.__setattr__(self, 'qualifications', control_qualifications(self.qualifications))
+
+
+@dataclass(frozen=True, slots=True)
+class PreparedCondition:
+    site_id: str
+    source: ControlSource
+    expected: object = True
+
+    def __post_init__(self):
+        if (not isinstance(self.site_id, str) or not self.site_id or not isinstance(self.source, ControlSource)
+                or not control_scalar(self.expected)):
+            raise StratboxValueError('graph.control_invalid')
+        object.__setattr__(self, 'expected', freeze(self.expected, _typed=True))
+
+
+def control_source(value, path=''):
+    """Normalize direct plan declarations before they can be sealed."""
+    if isinstance(value, ControlSource):
+        return value
+    if isinstance(value, ControlInput):
+        return ControlSource(value.value, '.'.join(filter(None, (value.path, path))),
+                             qualifications=value.qualifications)
+    return ControlSource(value, path)
+
+
+def prepared_conditions(value, site_id):
+    conditions = () if value is None else value if isinstance(value, tuple) else (value,)
+    result = []
+    for index, condition in enumerate(conditions):
+        if isinstance(condition, PreparedCondition):
+            result.append(condition)
+        elif isinstance(condition, Condition):
+            name = site_id if len(conditions) == 1 else f'{site_id}:condition:{index}'
+            result.append(PreparedCondition(name, control_source(condition.value, condition.path), condition.equals))
+        else:
+            raise StratboxValueError('graph.control_invalid')
+    return tuple(result)
+
 
 @dataclass(frozen=True, slots=True)
 class BoundCommand:
@@ -155,7 +220,7 @@ class MapTask:
                 or type(self.max_items) is not int or self.max_items < 0
                 or self.completion not in {'all_selected', 'eligible_subset'}):
             raise StratboxValueError('plan.invalid_map_limits')
-        object.__setattr__(self, 'items', freeze(self.items, _typed=True))
+        object.__setattr__(self, 'items', control_source(self.items))
         _freeze_controls(self)
     @property
     def dependencies(self): return self.deps
@@ -175,12 +240,15 @@ class RepeatTask:
     condition: object = None
     guards: tuple[OutputGuard, ...] = ()
     input_guards: tuple[InputGuard, ...] = ()
+    state_qualifications: tuple[QualificationRequirement, ...] = field(default=(), kw_only=True)
     kind = 'repeat'
 
     def __post_init__(self):
         if type(self.max_passes) is not int or self.max_passes < 1:
             raise StratboxValueError('plan.invalid_repeat_limit')
-        object.__setattr__(self, 'initial', freeze(self.initial, _typed=True))
+        object.__setattr__(self, 'initial', control_source(self.initial))
+        object.__setattr__(self, 'stop', repeat_predicate(self.stop))
+        object.__setattr__(self, 'state_qualifications', control_qualifications(self.state_qualifications))
         _freeze_controls(self)
     @property
     def dependencies(self): return self.deps
@@ -242,7 +310,7 @@ class PreparedScope:
         object.__setattr__(self, 'data_stages', freeze(self.data_stages))
         for name in ('required_tasks', 'required_scopes', 'required_checks', 'required_effects'):
             object.__setattr__(self, name, tuple(getattr(self, name)))
-        object.__setattr__(self, 'condition', freeze(self.condition, _typed=True))
+        object.__setattr__(self, 'condition', prepared_conditions(self.condition, self.scope_id))
 
 @dataclass(frozen=True, slots=True)
 class PreparedPlan(WeaklyReferencable):
@@ -290,8 +358,10 @@ class DispatchTask:
         from types import MappingProxyType
         # Prepared alternatives are immutable plans and remain shared templates.
         object.__setattr__(self, 'alternatives', MappingProxyType(dict(self.alternatives)))
-        object.__setattr__(self, 'selector', freeze(self.selector, _typed=True))
-        object.__setattr__(self, 'forwarded', freeze(self.forwarded, _typed=True))
+        object.__setattr__(self, 'selector', control_source(self.selector))
+        forwarded = (control_source(self.forwarded) if self.selector_kind == 'material_format'
+                     else freeze(self.forwarded, _typed=True))
+        object.__setattr__(self, 'forwarded', forwarded)
         _freeze_controls(self)
     @property
     def dependencies(self): return self.deps

@@ -3,6 +3,7 @@
 Synthetic inputs qualify these primitive paths; complete application duties
 have independent tests under integration/notebook_tasks.
 """
+from collections import Counter
 from dataclasses import replace
 from decimal import Decimal
 from io import BytesIO
@@ -19,9 +20,11 @@ from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.expectations import ExpectationSet, MemberKey
 from stratbox.shared.data.history import RevisionPolicy
 from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
 from stratbox.shared.identity import ByteIdentity
 from tests.domains_target.rosstat.fixtures import synthetic_kep2_bytes
+from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.integration.standard_routes.test_selective_form_exports_example import dbf_bytes
 from tests.unit.macrobanks.cbr_forms.support import character_dbf
 
@@ -128,3 +131,42 @@ def test_notebook_equivalent_executes_an_ordinary_prepared_goal(tmp_path, role):
             if role == 'dbf_csv':
                 assert all(receipt.status == 'confirmed' for receipt in result.output('receipts'))
             assert ROLES[role].original_status == 'reviewed_goal_primitive_entrance'
+
+
+def test_escrow_selection_controls_acquisition_and_preserves_source_claims():
+    from tests.unit.cbr_escrow.test_replay import publication
+
+    source = 'cbr.project_finance.escrow'
+    issues = ('2026-07-01', '2026-06-01')
+    original = tuple(publication(period=period, extra=False) for period in ('01072026', '01062026'))
+    urls = tuple('https://www.cbr.ru/vfs/analytics/finansirovanie-dolevogo-stroitelstva/'
+        + item.source_name for item in original)
+    media_type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    publisher = ResourceHTTP({url: (item.payload.data, media_type) for url, item in zip(urls, original)})
+    html = ''.join(f'<a href="{url}">Observed escrow issue</a>' for url in reversed(urls))
+    with StrategyBox(providers={'http': publisher}) as box:
+        check = box.prepare('operation.source.check', target=source,
+            inputs={'index': Material(html.encode(), 'text/html'),
+                'query': IssueQuery(mode='exact', issues=issues)})
+        with box.run(check, timeout=30) as observed:
+            assert observed.outcome == 'succeeded', observed.diagnostics
+            selection = observed.output('selection')
+            assert selection.assessment.complete
+            assert tuple(entry.issue_id for entry in selection.entries) == issues
+            acquire = box.prepare('operation.series.acquire', target=source,
+                inputs={'selection': selection}, parameters={'window': 1})
+            with box.run(acquire, timeout=30) as received:
+                assert received.outcome == 'succeeded', received.diagnostics
+                materials = received.output('materials')
+                assert [(item.claim.issue_id, item.claim.source_id, item.claim.attribution)
+                    for item in materials] == [(issue, source, 'verified') for issue in issues]
+                assert [item.identity for item in materials] == [ByteIdentity.of(item.payload.data)
+                    for item in original]
+                facts = box.session.journal.read(run_id=received.run_id)
+                membership, = (fact for fact in facts if fact.kind == 'graph.control_decided'
+                    and fact.data['kind'] == 'map')
+                assert membership.data['selection']['count'] == 2
+                members = [fact for fact in facts if fact.kind == 'instance.admitted'
+                    and fact.data['decision_id'] == membership.data['decision_id']]
+                assert [member.data['member_index'] for member in members] == [0, 1]
+        assert Counter(publisher.requests) == Counter(urls)

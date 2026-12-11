@@ -11,6 +11,7 @@ from decimal import Decimal
 from enum import Enum
 from threading import Lock
 
+from stratbox.actions.plan.models import CanonicalValueRef, ControlSource, PreparedCondition, TemplateInput, ValueRef
 from stratbox.shared.data.codecs.identity import fingerprint, fingerprint_and_enum_presence
 
 from stratbox.shared.data.codecs.isolation import (
@@ -30,6 +31,14 @@ from stratbox.shared.data.products import EncodedProduct
 
 
 MAX_INPUT_VALUE_NODES = 100000
+
+
+def _control_parts(value):
+    if isinstance(value, ControlSource):
+        return (value.reference,)
+    if isinstance(value, PreparedCondition):
+        return (value.source, value.expected)
+    return ()
 
 
 def input_values(values, *, max_nodes=MAX_INPUT_VALUE_NODES, scanned=0):
@@ -304,7 +313,12 @@ class OwnedValues:
             if len(candidates) >= self.max_objects:
                 raise StratboxValueError('value.owner_objects_exhausted')
             active.add(key)
-            children = tuple(part for pair in item.items() for part in pair) if isinstance(item, Mapping) else tuple(item) if isinstance(item, (tuple, list)) else ()
+            if isinstance(item, Mapping):
+                children = tuple(part for pair in item.items() for part in pair)
+            elif isinstance(item, (tuple, list)):
+                children = tuple(item)
+            else:
+                children = _control_parts(item)
             child_descriptors = tuple(visit(child) for child in children)
             # Graph containers have additive ownership; a scientific carrier is
             # one sealed payload and is inspected once at its own boundary.
@@ -358,7 +372,7 @@ class OwnedValues:
             descriptor = OwnedValueDescriptor(uuid4().hex, exact, processing, size,
                 _cells(item), tuple(staged_references(item)),
                 sum(reference.identity.size for reference in input_materials(item)),
-                type(item).__module__ == 'stratbox.actions.plan.models' and type(item).__name__ in {'ValueRef', 'TemplateInput'}
+                isinstance(item, (ValueRef, TemplateInput, CanonicalValueRef))
                     or any(descriptor.expressions for descriptor in child_descriptors), physical_identity, canonical_leaf,
                 transport_identities, contains_enum)
             own = max(0, size - sum(child_sizes.values()))
@@ -407,10 +421,11 @@ class OwnedValues:
         with self._lock:
             if self.descriptor(value) is not None:
                 self._pin(value, owner)
-            elif isinstance(value, Mapping):
-                for item in value.values(): self.pin_graph(item, owner)
-            elif isinstance(value, (tuple, list)):
-                for item in value: self.pin_graph(item, owner)
+                return
+            parts = value.values() if isinstance(value, Mapping) else value if isinstance(value, (tuple, list)) else _control_parts(value)
+            for item in parts:
+                self.pin_graph(item, owner)
+
     def release(self, owner):
         with self._lock:
             for key in self._owners.pop(owner, ()):
@@ -444,7 +459,7 @@ class OwnedValues:
         if isinstance(value, MemberOutcome):
             from stratbox.shared.data.materials.carriers import staged_references
             return tuple(staged_references(value.references))
-        values = value.values() if isinstance(value, Mapping) else value if isinstance(value, (tuple, list)) else ()
+        values = value.values() if isinstance(value, Mapping) else value if isinstance(value, (tuple, list)) else _control_parts(value)
         return tuple(reference for item in values for reference in self.references(item))
 
 
@@ -458,11 +473,13 @@ def seal_plan_inputs(registry, plan, owner):
         seen.add(id(current))
         registry.seal(current.outputs, owner, as_bundle=True)
         registry.seal(current.target, owner)
+        for scope in current.scopes:
+            registry.seal(scope.condition, owner, as_bundle=True)
         for task in current.tasks:
-            for name in ('inputs', 'items', 'initial', 'selector', 'forwarded'):
+            for name in ('inputs', 'items', 'initial', 'selector', 'forwarded', 'condition'):
                 if hasattr(task, name):
                     value = getattr(task, name)
-                    registry.seal(value, owner, as_bundle=name == 'inputs')
+                    registry.seal(value, owner, as_bundle=name in {'inputs', 'condition'})
             if hasattr(task, 'command'):
                 registry.seal(task.command.parameters, owner)
                 registry.seal(task.command.settings, owner)

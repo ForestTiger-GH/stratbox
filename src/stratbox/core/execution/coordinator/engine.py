@@ -10,7 +10,7 @@ from typing import Mapping
 from uuid import uuid4
 from contextlib import contextmanager
 from stratbox.shared.errors import DiagnosticBuffer, DiagnosticLocation, StratboxError, StratboxValueError
-from stratbox.shared.errors.failures import ExecutionFailure, DiagnosticReference as _DiagnosticReference
+from stratbox.shared.errors.failures import ExecutionFailure, DiagnosticReference as _DiagnosticReference, error_code
 from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.core.execution.admission.binding import AdmissionContext
 from stratbox.core.execution.admission.plans import inspect_plan, snapshot_plan, replace_record, AdmissionRejected
@@ -96,7 +96,8 @@ class Coordinator:
         cache_key = (scope.scope_id, key)
         if cache_key not in run.scope_failures:
             if isinstance(value, BaseException):
-                occurrence = self._record_failure(run, value, scope=scope, stage='acceptance')
+                occurrence = self._record_failure(run, value, scope=scope,
+                    stage=getattr(value, 'control_stage', 'acceptance'))
             else:
                 occurrence = self._diagnostic(run, value, scope=scope, stage='acceptance',
                     context=context, cause_refs=cause_refs)
@@ -107,15 +108,24 @@ class Coordinator:
 
 
     @synchronized
-    def _fact(self, run, kind, task=None, output_name=None, scope_id=None,
+    def _fact(self, run, kind, /, task=None, output_name=None, scope_id=None,
               reservation_id=None, physical_id=None, raise_on_failure=False, **data):
         terminal = kind in {'run.finished', 'work.finished', 'work.reused', 'work.consumer_finished'}
-        service_fact = terminal or kind in {'run.admitted', 'run.started', 'work.started', 'work.joined'}
+        service_fact = terminal or kind in {'run.admitted', 'run.started', 'work.started', 'work.joined',
+            'graph.control_decided', 'map.completed', 'collection.completed', 'iteration.assessed'}
         protected_terminal = terminal and (task.runtime.capacity_reserved if task is not None else run.runtime.capacity_reserved)
         if run.journal_failed and not protected_terminal:
             return None
         if task is not None and output_name in task.output_uses:
             data.update(task.output_uses[output_name].fact())
+        if task is not None and kind in {'work.started', 'work.joined', 'work.reused'}:
+            usage = run.control_usage(task_id=task.descriptor.task_id)
+            if usage:
+                data.update(usage, task_id=task.descriptor.task_id)
+        if kind == 'scope.completed':
+            data.update(run.control_usage(scope_id=scope_id))
+        if task is not None and kind in {'map.completed', 'collection.completed', 'iteration.assessed'}:
+            data.setdefault('task_id', task.descriptor.task_id)
         context, reservation_id = self._fact_context(run, task, data, scope_id=scope_id,
             output_name=output_name, physical_id=physical_id, service_fact=service_fact,
             reservation_id=reservation_id)
@@ -127,11 +137,48 @@ class Coordinator:
                 fact = self.facts.append(context, kind, output_name=output_name,
                     reservation_id=reservation_id, **data)
         except Exception as error:
+            if kind == 'graph.control_decided' and error_code(error) == 'journal.record_limit':
+                size = error.context
+                context = {'dimension': 'decision_bytes'}
+                limit = size.get('limit_bytes')
+                current = size.get('actual_bytes', size.get('observed_minimum_bytes'))
+                if limit is not None:
+                    context['limit'] = limit
+                if current is not None:
+                    context['current'] = current
+                raise ExecutionFailure('graph.control_limit', context=context) from error
             self._fact_failure(run, kind, task, error, reservation_id=reservation_id,
                 raise_on_failure=raise_on_failure)
             return None
         confirmed = protected_terminal or kind == 'work.started'
         return fact if confirmed or not run.journal_failed else None
+
+    @synchronized
+    def _control_current(self, run, key, token):
+        self._refresh_deadline(run)
+        return self._state != 'failed' and run.control_current(key, token)
+
+
+    @synchronized
+    def _publish_control(self, run, key, token, *, decision_id, task=None, scope_id=None, **data):
+        if not self._control_current(run, key, token):
+            return None
+        try:
+            reservation_id = self.admission.reserve_control(run, decision_id)
+        except Exception:
+            if self._control_current(run, key, token):
+                raise
+            return None
+        try:
+            if not self._control_current(run, key, token):
+                return None
+            if task is not None:
+                data.setdefault('task_id', task.descriptor.task_id)
+            fact = self._fact(run, 'graph.control_decided', task, scope_id=scope_id,
+                reservation_id=reservation_id, raise_on_failure=True, decision_id=decision_id, **data)
+        finally:
+            self.admission.release_control(reservation_id)
+        return fact if self._control_current(run, key, token) else None
 
     @synchronized
     def _commit_acceptance(self, run, kind, task=None, *, commit_id, records,
@@ -209,7 +256,8 @@ class Coordinator:
     def _fact_failure(self, run, kind, task, error, *, reservation_id,
                       acceptance_unknown=False, raise_on_failure=False):
         active = any(item.state in {'running', 'waiting_shared'} for item in run.tasks.values())
-        structural = kind in {'instance.admitted', 'map.completed', 'collection.completed', 'iteration.assessed'}
+        structural = kind in {'graph.control_decided', 'instance.admitted', 'map.completed',
+            'collection.completed', 'iteration.assessed'}
         structural |= kind == 'binding.resolved' and (reservation_id or '').startswith('instance:')
         if not structural and not active and not run.effect_ids and not run.started_work:
             raise error
@@ -824,7 +872,14 @@ class Coordinator:
             values, errors, pending = self.scopes.assess(run, scope)
             waiting, findings = self.scopes.assess_obligations(run, scope, scope.required_effects)
             accepted = {name: value for name, value in values.items() if name not in errors and name not in pending}
-            published = self.scopes.publish(run, scope, tuple(accepted))
+            if scope.condition and not run.control_allowed(scope_id=scope.scope_id):
+                # Finalization can still return a scope port whose acceptance
+                # was confirmed while this scope had demand.
+                accepted = {name: resolve(run, reference) for name, reference in scope.outputs.items()
+                    if run.scope_output_accepted(scope.scope_id, name)}
+                published = True
+            else:
+                published = self.scopes.publish(run, scope, tuple(accepted))
             available[scope.scope_id] = {} if published is False else accepted
             partial = any(t.state == "partial" for t in required) or "partial" in child_states
             good_tasks = all(is_usable_completion(t.state) for t in required)
@@ -849,6 +904,8 @@ class Coordinator:
             visiting.remove(scope.scope_id)
             return state
         for scope in scopes.values(): settle_scope(scope)
+        if run.cancel_requested and outcome != 'unknown':
+            outcome = 'cancelled'
         root_scopes = [scope for scope in scopes.values() if scope.parent_id is None and scope.required]
         if any(not is_usable_completion(run.scopes[scope.scope_id]) for scope in root_scopes) and outcome not in {"unknown", "cancelled"}:
             outcome = "failed"
@@ -997,7 +1054,7 @@ class Coordinator:
             if result.fact is not None:
                 kind, data = result.fact
                 token = run.reserve_structural_completion(task_id)
-                if self._fact(run, kind, raise_on_failure=True, **data) is None:
+                if self._fact(run, kind, task, raise_on_failure=True, **data) is None:
                     raise ExecutionFailure('journal.publication_failed')
             run.finish_task(task_id, result.outcome, reason='graph', token=token,
                 findings=result.findings, outputs=result.outputs, output_uses=uses,
@@ -1008,7 +1065,7 @@ class Coordinator:
             self._release(owner)
             if is_terminal(task.state):
                 return
-            finding = self._record_failure(run, error, task)
+            finding = self._record_failure(run, error, task, stage=getattr(error, 'control_stage', 'execution'))
             if task.state in {'pending', 'expanding'}:
                 outcome = getattr(error, 'outcome', 'failed')
                 if result is None and run.journal_failed and outcome != 'unknown':

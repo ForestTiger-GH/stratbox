@@ -5,8 +5,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
-from stratbox.actions.plan.models import PreparedPlan, ValueRef
+from stratbox.actions.plan.models import (
+    CanonicalValueRef, ControlSource, OutputGuard, PreparedCondition, PreparedPlan, ValueRef,
+)
 from stratbox.actions.plan.validation import output_names, validate_plan
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.errors import DiagnosticLocation
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.core.observability.diagnostics import normalize_exception
@@ -15,10 +18,13 @@ from stratbox.core.execution.admission.plans import inspect_plan, replace_record
 from stratbox.core.execution.acceptance.uses import output_use, referenced_uses, member_assessment, unsuccessful
 
 from stratbox.core.execution.coordinator.synchronization import outside
-from stratbox.core.execution.graph.expressions import resolve, condition_matches
+from stratbox.core.execution.graph.control import ControlPending, control_failure_stage
+from stratbox.core.execution.graph.expressions import append_control_path, predicate_matches, project, resolve
 from stratbox.core.execution.graph.members import dependency_members, outcome as member_outcome, referenced_tasks
 from stratbox.core.execution.state.task import TaskDescriptor, command_classification
-from stratbox.core.execution.state.transitions import is_active, is_terminal, is_usable_completion
+from stratbox.core.execution.state.transitions import (
+    StateProtocolError, is_active, is_terminal, is_usable_completion,
+)
 from stratbox.core.execution.state.workload import EXPANSION_KINDS, ExpansionStep, TemplateShape
 
 
@@ -59,12 +65,14 @@ def _template_shape(template: PreparedPlan) -> TemplateShape:
 
 class GraphEngine:
     def __init__(self, *, settings, condition, values, staging, admission, scheduler, scopes, effects,
-                 record, diagnostic, findings, failure, scope_diagnostic, failed, refresh_deadline):
+                 record, diagnostic, findings, failure, scope_diagnostic, failed, refresh_deadline,
+                 control):
         self.settings, self.condition, self.values, self.staging = settings, condition, values, staging
         self.admission, self.scheduler, self.scopes, self.effects = admission, scheduler, scopes, effects
         self.record, self.diagnostic, self.findings = record, diagnostic, findings
         self.failure, self.scope_diagnostic, self.failed = failure, scope_diagnostic, failed
         self.refresh_deadline = refresh_deadline
+        self.control = control
 
     def _pin_value(self, run, task, value):
         """Capture a resolved payload once before releasing its child owner.
@@ -79,7 +87,11 @@ class GraphEngine:
 
     def compact_unused_outputs(self, runs):
         def refs(value):
-            if hasattr(value, 'task_id') and hasattr(value, 'port'):
+            if isinstance(value, ControlSource):
+                return refs(value.reference)
+            if isinstance(value, PreparedCondition):
+                return refs(value.source) | refs(value.expected)
+            if isinstance(value, ValueRef):
                 return {value.task_id}
             descriptor = self.values.descriptor(value)
             if descriptor is not None and not descriptor.expressions:
@@ -87,12 +99,23 @@ class GraphEngine:
             parts = value.values() if isinstance(value, Mapping) else value if isinstance(value, (tuple, list)) else ()
             return set().union(*(refs(part) for part in parts)) if parts else set()
 
+        def condition_refs(run, clauses):
+            needed = set()
+            for clause in clauses:
+                decision = run.control_result(('condition', clause.site_id))
+                if decision is None:
+                    needed.update(refs(clause))
+                elif decision.outcome in {'false', 'rejected'}:
+                    break
+            return needed
+
         for run in runs.values():
             if run.phase == 'finished':
                 continue
             needed = refs(run.plan.outputs)
             for scope in (*run.plan.scopes, *run.extra_scopes):
                 needed.update(refs(scope.outputs))
+                needed.update(condition_refs(run, scope.condition))
             for task in run.tasks.values():
                 if task.state not in {'pending', 'expanding', 'preparing_inputs'}:
                     continue
@@ -110,6 +133,7 @@ class GraphEngine:
                     needed.update(spec.deps)
                 for name in ('inputs', 'items', 'initial', 'selector', 'forwarded'):
                     needed.update(refs(getattr(spec, name, ())))
+                needed.update(condition_refs(run, spec.condition))
                 if hasattr(spec, 'command'):
                     needed.update(refs(spec.command.parameters))
             for key, task in run.tasks.items():
@@ -136,21 +160,31 @@ class GraphEngine:
         deps = [run.tasks[key] for key in getattr(task.spec, "deps", ())]
         collection = getattr(task.spec, "kind", "command") == "collect"
         cancelled_structure = self._cancelled(run, task) and task.spec.kind in {'collect', 'map'}
-        if not collection and not cancelled_structure and any(dep.state in {"failed", "cancelled", "blocked", "unknown"} for dep in deps):
-            causes = tuple(value.diagnostic_id for dep in deps for value in dep.findings)[-32:]
-            finding = self.failure(run, ExecutionFailure('execution.dependency_failed', cause_refs=causes),
-                task, stage='dependency')
-            return self._blocked(run, task, (finding,), deps)
         if any(is_active(dep.state) for dep in deps):
             return Readiness('waiting', wait_reason='dependencies')
         if cancelled_structure:
             return Readiness('ready')
         try:
-            if not condition_matches(run, getattr(task.spec, "condition", None)):
+            if not self.control.conditions(run, task.spec.condition, task=task):
                 return Readiness('skipped')
-        except KeyError:
-            finding = self.failure(run, ExecutionFailure('input.condition_unavailable'), task, stage='condition')
+        except ControlPending:
+            return Readiness('waiting', wait_reason='scope_obligations')
+        except ExecutionFailure as error:
+            finding = self.failure(run, error, task, stage=control_failure_stage('condition', error))
             return self._blocked(run, task, (finding,))
+        failed_deps = tuple(dep for dep in deps if dep.state in {'failed', 'cancelled', 'blocked', 'unknown'})
+        if not collection and failed_deps:
+            spec = task.spec
+            controls = {'map': ('items',), 'repeat': ('initial',), 'dispatch': ('selector', 'forwarded')}
+            sources = (getattr(spec, name) for name in controls.get(spec.kind, ()))
+            control_producers = set().union(*(referenced_tasks(source.reference)
+                for source in sources if isinstance(source, ControlSource)))
+            failed_deps = tuple(dep for dep in failed_deps if dep.descriptor.task_id not in control_producers)
+        if not collection and failed_deps:
+            causes = tuple(value.diagnostic_id for dep in failed_deps for value in dep.findings)[-32:]
+            finding = self.failure(run, ExecutionFailure('execution.dependency_failed', cause_refs=causes),
+                task, stage='dependency')
+            return self._blocked(run, task, (finding,), deps)
         for guard in getattr(task.spec, "input_guards", ()):
             try:
                 from stratbox.actions.model.contracts import canonical_input_refs
@@ -188,14 +222,24 @@ class GraphEngine:
         return Readiness('ready')
 
 
-    def template_values(self, run, outputs, prefix):
+    def _assess_template_scopes(self, run, prefix, *, publish=False):
         for scope in run.extra_scopes:
-            if scope.scope_id.startswith(prefix) and scope.required:
-                _, errors, pending = self.scopes.assess(run, scope)
-                if errors or pending:
-                    references = tuple(dict.fromkeys(item.diagnostic_id
-                        for values in errors.values() for item in values))[-32:]
-                    raise ExecutionFailure('acceptance.dynamic_scope_rejected', cause_refs=references)
+            if not scope.scope_id.startswith(prefix) or not scope.required:
+                continue
+            if publish and not scope.outputs:
+                # The final scope check owns outputless obligations. They
+                # cannot establish or invalidate a forwarded state occurrence.
+                continue
+            values, errors, pending = self.scopes.assess(run, scope)
+            if errors or pending:
+                references = tuple(dict.fromkeys(item.diagnostic_id
+                    for findings in errors.values() for item in findings))[-32:]
+                raise ExecutionFailure('acceptance.dynamic_scope_rejected', cause_refs=references)
+            if publish and not self.scopes.publish(run, scope, tuple(values)):
+                raise ExecutionFailure('journal.publication_failed')
+
+    def template_values(self, run, outputs, prefix):
+        self._assess_template_scopes(run, prefix)
         return resolve(run, outputs)
 
 
@@ -210,21 +254,36 @@ class GraphEngine:
         from stratbox.actions.plan.seal import verify_seal, seal_plan
         verify_seal(template, runtime_descriptor=self.values.descriptor)
         local = {item.task_id for item in template.tasks}
+        local_scopes = {scope.scope_id for scope in template.scopes}
+
+        def remap_source(source, expression, scope_key):
+            def remap_guard(guard):
+                return replace(guard, scope_id=scope_key(guard.scope_id))
+
+            return replace_record(source, reference=expression(source.reference),
+                guards=tuple(remap_guard(guard) for guard in source.guards),
+                scope_use=remap_guard(source.scope_use) if source.scope_use is not None else None)
+
+        def substitute_scope(key):
+            return prefix + key if key in local_scopes else key
+
         def substitute(value):
             if isinstance(value, TemplateInput): return bindings[value.name]
             if isinstance(value, ValueRef):
                 return replace(value, task_id=prefix + value.task_id) if value.task_id in local else value
+            if isinstance(value, ControlSource):
+                return remap_source(value, substitute, substitute_scope)
+            if isinstance(value, PreparedCondition):
+                return replace_record(value, site_id=prefix + value.site_id,
+                    source=substitute(value.source), expected=substitute(value.expected))
             descriptor = self.values.descriptor(value)
             if descriptor is not None and not descriptor.expressions:
                 return value
             if isinstance(value, Mapping): return {k: substitute(v) for k, v in value.items()}
             if isinstance(value, tuple): return tuple(substitute(v) for v in value)
             if isinstance(value, list): return [substitute(v) for v in value]
-            if type(value).__name__ == "Condition":
-                return replace(value, value=substitute(value.value))
             return value
-        children,scopes = [],[]
-        local_scopes = {scope.scope_id for scope in template.scopes}
+        children, scopes = [], []
         def captured(plan, input_names, shadow_tasks=(), shadow_scopes=()):
             """Rebind parent captures while preserving each nested namespace."""
             task_names = set(shadow_tasks) | {child.task_id for child in plan.tasks}
@@ -238,13 +297,17 @@ class GraphEngine:
                     return bindings[value.name] if value.name in bindings and value.name not in input_names else value
                 if isinstance(value, ValueRef):
                     return replace(value, task_id=task_key(value.task_id))
+                if isinstance(value, ControlSource):
+                    return remap_source(value, expression, scope_key)
+                if isinstance(value, PreparedCondition):
+                    return replace_record(value, source=expression(value.source),
+                        expected=expression(value.expected))
                 descriptor = self.values.descriptor(value)
                 if descriptor is not None and not descriptor.expressions:
                     return value
                 if isinstance(value, Mapping): return {key: expression(part) for key, part in value.items()}
                 if isinstance(value, tuple): return tuple(expression(part) for part in value)
                 if isinstance(value, list): return [expression(part) for part in value]
-                if type(value).__name__ == 'Condition': return replace(value, value=expression(value.value))
                 return value
             nested_tasks = []
             for child in plan.tasks:
@@ -322,7 +385,7 @@ class GraphEngine:
                 external_scopes=external_scopes,
                 capacities={**dict(self.settings.capacities), 'worker': self.settings.max_workers})
         except ValueError as error:
-            raise ExecutionFailure(self.failure(run,error,run.tasks.get(parent_task),stage='instance_admission')) from error
+            raise ExecutionFailure(self.failure(run,error,run.tasks.get(parent_task),stage='admission.instance')) from error
         return PreparedExpansion(owned, footprint, registry_size)
 
     @staticmethod
@@ -356,20 +419,29 @@ class GraphEngine:
             raise ExecutionFailure('binding.provider_changed')
         return references
 
-    def instantiate(self, run, template, bindings, prefix, parent, step: ExpansionStep, update):
+    def instantiate(self, run, template, bindings, prefix, parent, step: ExpansionStep, update, *,
+                    decision_id):
         """Admit and apply the slice and parent cursor under one graph write."""
         parent_id, stage, expansion = parent.spec.task_id, parent.state, parent.expansion
         self._check_expansion(run, parent, stage, expansion)
         try:
             with run.measure('preparation', 'expansion', descriptor=parent.descriptor):
                 prepared = self._prepare_expansion(run, template, bindings, prefix, parent_id)
+        except (ExecutionFailure, AdmissionRejected) as error:
+            self._check_expansion(run, parent, stage, expansion)
+            error.control_stage = 'admission.instance'
+            raise
         except Exception:
             self._check_expansion(run, parent, stage, expansion)
             raise
-        with run.measure('admission', 'expansion', descriptor=parent.descriptor):
-            self._admit_expansion(run, prepared, parent, parent_id, stage, expansion, step, update)
+        try:
+            with run.measure('admission', 'expansion', descriptor=parent.descriptor):
+                self._admit_expansion(run, prepared, parent, parent_id, stage, expansion, step, update, decision_id)
+        except (ExecutionFailure, AdmissionRejected) as error:
+            error.control_stage = 'admission.instance'
+            raise
 
-    def _admit_expansion(self, run, prepared, parent, parent_id, stage, expansion, step, update):
+    def _admit_expansion(self, run, prepared, parent, parent_id, stage, expansion, step, update, decision_id):
         owned, footprint = prepared.plan, prepared.footprint
         parent_binding = parent.binding or run.binding
         try:
@@ -417,7 +489,7 @@ class GraphEngine:
                     owner = 'plan-input:' + run.run_id + ':' + child.task_id
                     owners.append(owner)
                     literals = tuple(getattr(child, name, None)
-                        for name in ('inputs', 'items', 'initial', 'selector', 'forwarded'))
+                        for name in ('inputs', 'items', 'initial', 'selector', 'forwarded', 'condition'))
                     command = getattr(child, 'command', None)
                     if command is not None:
                         literals = (*literals, command.parameters)
@@ -442,10 +514,19 @@ class GraphEngine:
                     if not run.journal_failed:
                         raise ExecutionFailure('execution.service_failed')
                     return
-            fact = self.record(run, 'instance.admitted', scope_id=parent_id,
-                reservation_id=instance_reservation,
-                instance_identity=owned.fingerprint, binding_id=binding.binding_id,
-                parent_binding_id=binding.parent_binding_id)
+            selection = {'decision_id': decision_id}
+            if step.kind == 'map':
+                selection.update(member_index=step.key,
+                    member_binding_identity=fingerprint(('map/member-binding', decision_id,
+                        next_expansion['sequence_identity'], step.key)))
+            elif step.kind == 'dispatch':
+                selection['branch'] = step.key
+            else:
+                selection['pass_number'] = step.key
+            fact = self.record(run, 'instance.admitted', task=parent, scope_id=parent_id,
+                reservation_id=instance_reservation, instance_identity=owned.fingerprint,
+                binding_id=binding.binding_id, parent_binding_id=binding.parent_binding_id,
+                **selection)
             if fact is None and not run.journal_failed:
                 raise ExecutionFailure('execution.service_failed')
         finally:
@@ -503,14 +584,19 @@ class GraphEngine:
     def advance(self, run, task):
         """Advance structural work or return an unpublished result candidate."""
         kind = task.spec.kind
-        if kind == 'collect':
-            return self._collect(run, task)
-        if kind == 'map':
-            return self._map(run, task)
-        if kind == 'repeat':
-            return self._repeat(run, task)
-        if kind == 'dispatch':
-            return self._dispatch(run, task)
+        try:
+            if kind == 'collect':
+                return self._collect(run, task)
+            if kind == 'map':
+                return self._map(run, task)
+            if kind == 'repeat':
+                return self._repeat(run, task)
+            if kind == 'dispatch':
+                return self._dispatch(run, task)
+        except ControlPending:
+            if kind == 'map' and task.expansion is None and self._cancelled(run, task):
+                return self._cancelled_map(run, task)
+            return None
         raise ExecutionFailure('plan.unknown_structural_kind')
 
     def _collect(self, run, task):
@@ -582,26 +668,64 @@ class GraphEngine:
             return 'cancelled'
         return 'failed'
 
+    @staticmethod
+    def _check_map_size(value, maximum):
+        if type(value) not in {tuple, list}:
+            raise ExecutionFailure('graph.control_invalid', context={'kind': 'map', 'subject': 'items'})
+        if len(value) > maximum:
+            error = ExecutionFailure('map.item_limit')
+            error.control_stage = 'graph.control.map'
+            raise error
+
+    def _cancelled_map(self, run, task):
+        """Describe only available bounded members without declaring graph work."""
+        spec = task.spec
+        source = spec.items
+        try:
+            if (source.guards or source.qualifications or isinstance(source.reference, CanonicalValueRef)):
+                raise KeyError
+            if not source.basis_projection and not source.projection and type(source.reference) in {tuple, list}:
+                self._check_map_size(source.reference, spec.max_items)
+            value = resolve(run, source.reference)
+            value = project(project(value, source.basis_projection), source.projection)
+            self._check_map_size(value, spec.max_items)
+            items = tuple(value)
+        except (KeyError, ValueError, TypeError, ExecutionFailure):
+            finding = self.diagnostic(run, 'map.membership_unavailable', task, stage='map')
+            return StructureResult('cancelled', {'items': (), 'outcomes': ()},
+                self.findings(run, (finding,), task))
+        outcomes = tuple(member_outcome(item, index, 'cancelled', identity=self.values.identity(item))
+            for index, item in enumerate(items))
+        statuses = dict.fromkeys(range(len(items)), 'cancelled')
+        return StructureResult('cancelled', {'items': (), 'outcomes': outcomes},
+            fact=('map.completed', {'units': len(items), 'statuses': statuses}))
+
     def _map(self, run, task):
         spec = task.spec
         state = task.expansion
         if state is None:
-            try:
-                resolved_items = resolve(run, spec.items)
-                items = tuple(resolved_items)
-            except KeyError:
-                if not self._cancelled(run, task):
-                    raise
-                finding = self.diagnostic(run, 'map.membership_unavailable', task, stage='map')
-                return StructureResult('cancelled', {'items': (), 'outcomes': ()},
-                    self.findings(run, (finding,), task))
-            if len(items) > spec.max_items:
-                raise ExecutionFailure('map.item_limit')
+            if self._cancelled(run, task):
+                return self._cancelled_map(run, task)
+            source = spec.items
+            if not source.basis_projection and not source.projection and type(source.reference) in {tuple, list}:
+                self._check_map_size(source.reference, spec.max_items)
+
+            def membership(value):
+                self._check_map_size(value, spec.max_items)
+                items = tuple(value)
+                identity = self.control.identity(items)
+                return 'membership', {'count': len(items), 'sequence_identity': identity,
+                    'template_identity': spec.template.fingerprint}, items
+
+            decision = self.control.decide(run, task, kind='map', site_id=spec.task_id,
+                sources=(('items', source),), evaluate=membership)
+            items = decision.value
             run.declare_map_membership(
                 spec.task_id, count=len(items), template_shape=_template_shape(spec.template))
             self._pin_value(run, task, items)
-            state = {'items': items, 'indexed_items': isinstance(resolved_items, (tuple, list)),
-                'next': 0, 'active': {}, 'results': {}, 'bindings': {}, 'statuses': {}, 'outcomes': {}, 'origins': {}}
+            state = {'items': items, 'reference': decision.bindings[0], 'decision_id': decision.decision_id,
+                'sequence_identity': decision.selection['sequence_identity'], 'next': 0, 'active': {},
+                'results': {}, 'bindings': {}, 'statuses': {}, 'outcomes': {}, 'origins': {}}
 
         if self._cancelled(run, task):
             self._cancel_map_members(run, state)
@@ -630,25 +754,28 @@ class GraphEngine:
             state['outcomes'][index] = outcome
             del state['active'][index]
 
-        while (not run.journal_failed and not self._cancelled(run, task)
+        while (not run.journal_failed and not self._cancelled(run, task) and 'admission_failure' not in state
                 and len(state['active']) < spec.window and state['next'] < len(state['items'])):
             index = state['next']
-            if isinstance(spec.items, ValueRef) and state['indexed_items']:
-                reference = replace(spec.items, path='.'.join(filter(None, (spec.items.path, str(index)))))
-            elif isinstance(spec.items, (tuple, list)):
-                reference = spec.items[index]
-            else:
-                reference = state['items'][index]
+            reference = append_control_path(state['reference'], str(index))
             def update(member):
                 return {**state, 'active': {**state['active'], index: member}, 'next': index + 1}
 
             try:
                 self.instantiate(run, spec.template, {spec.item_input: reference},
-                    f'{spec.task_id}/item{index}/', task, ExpansionStep('map', index), update)
-            except ExecutionFailure as error:
-                if error.outcome != 'cancelled':
+                    f'{spec.task_id}/item{index}/', task, ExpansionStep('map', index), update,
+                    decision_id=state['decision_id'])
+            except StateProtocolError:
+                raise
+            except Exception as error:
+                if getattr(error, 'outcome', None) == 'cancelled':
+                    run.request_task_cancel(spec.task_id)
+                elif task.expansion is None:
                     raise
-                run.request_task_cancel(spec.task_id)
+                else:
+                    # Finish already registered members and preserve their known
+                    # outcomes even though this expansion cannot proceed.
+                    state['admission_failure'] = self.failure(run, error, task, stage='admission.instance')
                 break
             state = task.expansion
         if run.journal_failed:
@@ -656,7 +783,8 @@ class GraphEngine:
         cancelled = self._cancelled(run, task)
         if cancelled:
             self._cancel_map_members(run, state)
-        if state['active'] or (not cancelled and state['next'] < len(state['items'])):
+        failure = state.get('admission_failure')
+        if state['active'] or (not cancelled and failure is None and state['next'] < len(state['items'])):
             return None
         if cancelled:
             for index in range(state['next'], len(state['items'])):
@@ -672,16 +800,17 @@ class GraphEngine:
             status = 'unknown'
         elif cancelled:
             status = 'cancelled'
-        elif not accepted:
+        elif failure is not None or not accepted:
             status = 'failed'
         else:
             status = 'partial' if 'partial' in statuses.values() else 'succeeded'
         outputs = {'items': tuple(state['results'][index] for index in results),
             'outcomes': tuple(state['outcomes'][index] for index in sorted(state['outcomes']))}
-        return StructureResult(status, outputs, output_bindings={
+        return StructureResult(status, outputs, findings=(failure,) if failure is not None else (), output_bindings={
             'items': tuple(state['bindings'][index] for index in results)},
             origins=tuple(origin for group in state['origins'].values() for origin in group),
-            fact=('map.completed', {'units': len(state['items']), 'statuses': dict(statuses)}))
+            fact=('map.completed', {'units': len(state['items']), 'statuses': dict(statuses),
+                'decision_id': state['decision_id']}))
 
     @staticmethod
     def _cancel_map_members(run, state):
@@ -695,19 +824,26 @@ class GraphEngine:
             if self._cancelled(run, task):
                 return StructureResult('cancelled')
             from stratbox.core.materials.selection import select_dispatch
-            selector = resolve(run, spec.selector)
-            forwarded = resolve(run, spec.forwarded) if spec.forwarded is not None else None
-            selection = select_dispatch(spec.selector_kind, selector, forwarded)
-            key = selection.key
-            template = spec.alternatives.get(key)
-            if template is None:
-                raise ExecutionFailure(selection.missing_code, context={'subject': key})
+
+            def choose(selector, forwarded=None):
+                selection = select_dispatch(spec.selector_kind, selector, forwarded)
+                template = spec.alternatives.get(selection.key)
+                if template is None:
+                    raise ExecutionFailure(selection.missing_code, context={'subject': selection.key})
+                return 'branch', {'key': selection.key, 'template_identity': template.fingerprint}, selection.key
+
+            sources = (('selector', spec.selector),)
+            if spec.selector_kind == 'material_format':
+                sources += (('forwarded', spec.forwarded),)
+            decision = self.control.decide(run, task, kind='dispatch', site_id=spec.task_id,
+                sources=sources, evaluate=choose)
+            key = decision.value
+            template = spec.alternatives[key]
             run.declare_dispatch_branch(spec.task_id, key=key, template_shape=_template_shape(template))
             prefix = f'{spec.task_id}/{key}/'
-            # The branch uses the exact input occurrence after selection.
-            reference = spec.selector if spec.selector_kind == 'acquisition_kind' else spec.forwarded
+            reference = decision.bindings[-1]
             self.instantiate(run, template, {spec.input_name: reference}, prefix, task, ExpansionStep('dispatch', key),
-                lambda member: {'active': member, 'prefix': prefix})
+                lambda member: {'active': member, 'prefix': prefix}, decision_id=decision.decision_id)
         if run.journal_failed or is_terminal(task.state):
             return None
         state = task.expansion
@@ -734,11 +870,13 @@ class GraphEngine:
         if state is None:
             if self._cancelled(run, task):
                 return StructureResult('cancelled')
-            initial = resolve(run, spec.initial)
-            self._pin_value(run, task, initial)
-            state = {'reference': spec.initial, 'pass': 0, 'active': None}
-        reference = state['reference']
-        if state['active'] is not None:
+            decision = self.control.decide(run, task, kind='repeat', site_id=f'{spec.task_id}/start',
+                sources=(('initial', spec.initial),),
+                evaluate=lambda value: ('start', {'pass_number': 1,
+                    'template_identity': spec.template.fingerprint}, value))
+            self._pin_value(run, task, decision.value)
+            next_pass = 1
+        else:
             keys, outputs = state['active']
             children = self._terminal_children(run, keys)
             if children is None:
@@ -751,40 +889,57 @@ class GraphEngine:
             if not is_usable_completion(status):
                 return StructureResult(status)
             current_pass = state['pass']
-            value = self.template_values(run, outputs, f'{spec.task_id}/pass{current_pass}/')[spec.state_output]
-            self._pin_value(run, task, value)
-            # Equal payloads from other passes confer no authority here.
+            prefix = f'{spec.task_id}/pass{current_pass}/'
+            self._assess_template_scopes(run, prefix, publish=True)
+            next_pass = current_pass + 1
             reference = outputs[spec.state_output]
-            stop = spec.stop
-            if hasattr(stop, 'accepts'):
-                converged = stop.accepts(value)
-            elif callable(stop):
-                converged = bool(stop(value))
-            else:
-                converged = bool(getattr(value, 'converged', False))
-            assessed = {'pass_number': current_pass, 'converged': converged}
-            if self._cancelled(run, task):
-                return StructureResult('cancelled', fact=('iteration.assessed', assessed))
+            scope_use = next((OutputGuard(scope.scope_id, spec.state_output) for scope in run.extra_scopes
+                if scope.scope_id.startswith(prefix) and scope.parent_id == spec.task_id
+                and isinstance(reference, ValueRef) and isinstance(scope.outputs.get(spec.state_output), ValueRef)
+                and scope.outputs[spec.state_output] == reference), None)
+            source = ControlSource(reference, guards=(scope_use,) if scope_use else (),
+                qualifications=spec.state_qualifications, origin=f'state:{spec.state_output}', scope_use=scope_use)
+
+            def assess(value):
+                if predicate_matches(value, spec.stop):
+                    outcome = 'converged'
+                elif current_pass == spec.max_passes:
+                    outcome = 'limit'
+                else:
+                    outcome = 'continue'
+                selection = {'pass_number': current_pass, 'predicate_identity': fingerprint(spec.stop)}
+                if outcome == 'continue':
+                    selection['next_pass'] = next_pass
+                return outcome, selection, value
+
+            decision = self.control.decide(run, task, kind='repeat', site_id=f'{spec.task_id}/assess/{current_pass}',
+                sources=(('state', source),), evaluate=assess)
+            converged = decision.outcome == 'converged'
             if converged:
                 run.exhaust_repeat(spec.task_id)
-                return StructureResult('succeeded', {'state': value}, output_bindings={'state': reference},
-                    origins=self._origins(uses), fact=('iteration.assessed', assessed))
-            if self.record(run, 'iteration.assessed', **assessed) is None:
+            assessed = {'pass_number': current_pass, 'converged': converged,
+                'decision_id': decision.decision_id, 'outcome': decision.outcome}
+            if self.record(run, 'iteration.assessed', task=task, **assessed) is None:
                 return None
             if run.journal_failed or is_terminal(task.state):
                 return None
             if self._cancelled(run, task):
                 return StructureResult('cancelled')
-            if current_pass >= spec.max_passes:
+            self._pin_value(run, task, decision.value)
+            if converged:
+                return StructureResult('succeeded', {'state': decision.value},
+                    output_bindings={'state': decision.bindings[0]}, origins=self._origins(uses))
+            if decision.outcome == 'limit':
                 finding = self.diagnostic(run, 'iteration.limit_without_convergence', task, stage='repeat')
                 findings = self.findings(run, (finding,), task)
                 return StructureResult('cancelled' if self._cancelled(run, task) else 'failed', findings=findings)
-        next_pass = state['pass'] + 1
+
+        reference = decision.bindings[0]
         shape = _template_shape(spec.template) if next_pass == 1 else None
         run.declare_repeat_pass(spec.task_id, pass_number=next_pass, template_shape=shape)
         self.instantiate(run, spec.template, {spec.state_input: reference},
             f'{spec.task_id}/pass{next_pass}/', task, ExpansionStep('repeat', next_pass),
-            lambda member: {'reference': reference, 'pass': next_pass, 'active': member})
+            lambda member: {'pass': next_pass, 'active': member}, decision_id=decision.decision_id)
         return None
 
     def output_uses(self, run, task, result):

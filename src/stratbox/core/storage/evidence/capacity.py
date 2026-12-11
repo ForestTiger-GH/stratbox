@@ -52,14 +52,15 @@ class StorageCapacity:
                     and self._settlement_allocated):
                 raise StratboxRuntimeError('evidence.capacity_exhausted')
             result_slots = 0 if settlement or service_only else output_slots
+            service_records = 1 if service_only and self._control_reservation(lease_id) else 4
             page_size = self._db.execute('PRAGMA page_size').fetchone()[0]
             source_row_bytes = (self._source_state.projection_capacity(self.stream_id)['max_record_bytes']
                 if self._source_state is not None else 0)
-            envelope = CapacityEnvelope(records=4, bytes=4 * self.max_record_bytes,
+            envelope = CapacityEnvelope(records=service_records, bytes=service_records * self.max_record_bytes,
                 accepted_uses=result_slots, acceptance_groups=int(not settlement and not service_only),
                 objects=result_slots + (3 if result_slots else 0), object_bytes=result_slots * 1024 + (2048 if result_slots else 0),
                 edges=0 if settlement or service_only else dependency_slots,
-                ledger_bytes=4 * self._service_record_bytes + result_slots * page_size,
+                ledger_bytes=service_records * self._service_record_bytes + result_slots * page_size,
                 projection_records=result_slots if self._source_state is not None else 0,
                 projection_bytes=result_slots * source_row_bytes)
             request = (output_slots, dependency_slots, settlement, service_only, envelope)
@@ -112,19 +113,27 @@ class StorageCapacity:
     def _is_reserved_terminal(self, kind):
         entry = self._work_reservations.entries.get(self._active_reservation)
         return bool(entry and len(entry[0]) == 5 and self._active_reservation not in self._settled_terminal
+            and not self._control_reservation(self._active_reservation)
             and kind in ({'run.finished'} if entry[0][3] else {'work.finished', 'work.reused', 'work.consumer_finished'}))
 
     def _is_reserved_service(self, kind):
         entry = self._work_reservations.entries.get(self._active_reservation)
+        if self._control_reservation(self._active_reservation):
+            return bool(entry and len(entry[0]) == 5 and entry[0][3] and kind == 'graph.control_decided')
         return bool(entry and len(entry[0]) == 5 and kind in (
             {'run.admitted', 'run.started', 'run.finished'} if entry[0][3] else
             {'work.started', 'work.joined', 'work.finished', 'work.reused', 'work.consumer_finished'}))
 
     def _terminal_floor(self, *, terminal=False):
         entry = self._work_reservations.entries.get(self._active_reservation)
-        if terminal or not entry or len(entry[0]) != 5 or self._active_reservation in self._settled_terminal:
+        if (terminal or not entry or len(entry[0]) != 5 or self._active_reservation in self._settled_terminal
+                or self._control_reservation(self._active_reservation)):
             return CapacityEnvelope()
         return CapacityEnvelope(records=1, bytes=self.max_record_bytes, ledger_bytes=self._service_record_bytes)
+
+    @staticmethod
+    def _control_reservation(lease_id):
+        return isinstance(lease_id, str) and lease_id.startswith('control:')
 
     def _consume_commit(self, identity, envelope, physical_before, *, terminal=False):
         # Logical rows/bytes are known before staging. SQLite's allocated-page

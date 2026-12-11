@@ -153,7 +153,7 @@ def _provenance_projection(record, identity):
 
 
 def _select_records(index, values, run, reference, value, *, projection_root=_UNSET, restored=None,
-                    qualification_bindings=None, path=()):
+                    qualification_bindings=None, path=(), exact_only=False):
     """Return committed uses and rejected ambiguous candidates separately."""
     from stratbox.shared.data.state_evidence import AcceptedUseRef
     from stratbox.actions.plan.models import CanonicalValueRef
@@ -164,6 +164,7 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
         return records, rejected
 
     forced = isinstance(reference, CanonicalValueRef)
+    canonical_path = reference.path if forced else ''
     if forced:
         reference = reference.reference
     if isinstance(reference, AcceptedUseRef):
@@ -174,9 +175,14 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
         record = (restored or {}).get(reference)
         if (record is None or record.get('accepted_use_ref') != reference
                 or record['id'] != reference.accepted_value_id
-                or values.identity(value) != reference.value_identity):
+                or not canonical_path and values.identity(value) != reference.value_identity):
             raise ExecutionFailure('evidence.accepted_use_invalid')
-        return selected(_project_records((record,), values, value), exact=True)
+        projected = _project_records((record,), values, value)
+        if canonical_path:
+            if not projected and (identity := values.identity(value)) is not None:
+                projected = (_provenance_projection(record, identity),)
+            projected = tuple(MappingProxyType({**item, 'input_path': canonical_path}) for item in projected)
+        return selected(projected, exact=True)
     if isinstance(reference, ValueRef):
         seen = set()
         while isinstance(reference, ValueRef):
@@ -198,7 +204,9 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
                 committed = index.get(record['id'])
                 if committed is None:
                     return selected()
-                projected = _project_records((committed,), values, value)
+                if exact_only and values.identity(value) == committed['value_identity']:
+                    return selected((committed,), exact=True)
+                projected = () if exact_only else _project_records((committed,), values, value)
                 root = projection_root if projection_root is not _UNSET else getattr(
                     producer, 'outputs', {}).get(reference.port, _UNSET)
                 if (not projected and _graph_projection(root, reference.path)
@@ -220,9 +228,15 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
             origins = _unique(record for origin in (use.origins or (use.origin,))
                 if is_usable_completion(origin[4]) and origin[5] == 'accepted'
                 for record in index.for_origin(origin[:4]))
+            if exact_only:
+                return selected(tuple(record for record in origins
+                    if record['value_identity'] == values.identity(value)), exact=True)
             return selected(_project_records(origins, values, value), exact=True)
         return _select_records(index, values, run, reference, value, projection_root=projection_root,
-            restored=restored, qualification_bindings=qualification_bindings, path=path)
+            restored=restored, qualification_bindings=qualification_bindings, path=path,
+            exact_only=exact_only)
+    if exact_only:
+        return selected()
     if isinstance(reference, Mapping) and isinstance(value, Mapping):
         children = tuple(_select_records(index, values, run, part, value[name], restored=restored,
             qualification_bindings=qualification_bindings, path=(*path, name))
@@ -240,6 +254,12 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
         # A detached literal does not bind an occurrence for claim reliance.
         return selected(matches) if len(matches) == 1 else selected(rejected=matches)
     return tuple(_unique(record for pair in children for record in pair[side]) for side in (0, 1))
+
+
+
+def exact_control_records(index, values, run, reference, value):
+    """Select provenance by concrete occurrence, never by equal literal content."""
+    return _select_records(index, values, run, reference, value, exact_only=True)[0]
 
 
 def reference_records(index, values, run, reference, value):

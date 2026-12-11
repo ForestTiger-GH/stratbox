@@ -69,7 +69,7 @@ class Runner:
                 owner = 'input:' + run.run_id + ':' + task.spec.task_id
                 expanded, records, restored, pins = restore_canonical_inputs(self.evidence, task,
                     inputs, run, pin=self.pin, max_bytes=self.settings.max_retained_bytes,
-                    meter=_LockedMeter(run.meter, self.condition))
+                    meter=_LockedMeter(run.meter, self.condition), condition=self.condition)
                 try:
                     return (self.values.seal(expanded, owner, as_bundle=True),
                         self.values.seal(parameters, owner, as_bundle=True), records, restored, pins)

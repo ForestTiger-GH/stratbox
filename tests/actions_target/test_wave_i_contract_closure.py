@@ -8,7 +8,7 @@ from stratbox.actions.model import (
     AcceptanceContract, Call, CascadeDefinition, CommandDefinition, DispatchCall,
     GraphBody, InputRef, MapCall, MethodRef, OperationDefinition, OutputRef,
     ParameterContract, ParameterRef, PortContract, ScenarioDefinition,
-    RepeatUntil, CollectCall,
+    RepeatUntil, CollectCall, SemanticPredicate,
 )
 from stratbox.actions.model.domains import CommandSpec, DomainSpec, PublicationSpec, SeriesSpec, ObservationSemantics
 from stratbox.actions.plan import CommandTask
@@ -201,8 +201,9 @@ def test_resealed_parent_cannot_remove_a_required_child_scope():
 def test_unselected_dispatch_parameter_typo_is_rejected_at_assembly():
     command = leaf()
     operation = OperationDefinition('operation.fixture.invalid', outputs={'value': NUMBER},
-        body=GraphBody((DispatchCall('choose', 'a', {'a': command.id, 'b': command.id},
-            input_name='value', output_port='value', alternative_parameters={'b': {'timout': 1}}),),
+        body=GraphBody((DispatchCall('choose', 'a.csv', {'file': command.id, 'http': command.id},
+            input_name='value', output_port='value', selector_kind='acquisition_kind',
+            alternative_parameters={'http': {'timout': 1}}),),
             {'value': OutputRef('choose')}))
     with pytest.raises(ValueError, match='parameter.unknown'):
         snapshot(command, operation)
@@ -297,7 +298,9 @@ def test_resealed_map_template_preserves_its_placeholder_and_explicit_parameter(
         validate_catalog_binding(forged, selected)
 
 
-@pytest.mark.parametrize('changes', [{'max_passes': 200}, {'stop': True}, {'initial': 7}])
+@pytest.mark.parametrize('changes', [
+    {'max_passes': 200}, {'stop': SemanticPredicate('converged', 'equals', False)}, {'initial': 7},
+])
 def test_resealed_repeat_preserves_its_limit_stop_and_initial_state(changes):
     command = leaf()
     operation = OperationDefinition('operation.fixture.repeat_bounds', outputs={'value': NUMBER},
@@ -330,30 +333,30 @@ def test_resealed_dispatch_preserves_its_branch_and_parameter_contract(part):
     command = leaf(outputs={'value': NUMBER, 'other': NUMBER},
         parameters={'factor': ParameterContract(int)})
     operation = OperationDefinition('operation.fixture.dispatch_bindings', outputs={'value': NUMBER},
-        body=GraphBody((DispatchCall('choose', 'a', {'a': command.id},
-            input_name='value', output_port='value', selector_kind='value',
-            alternative_parameters={'a': {'factor': 2}}),), {'value': OutputRef('choose')}))
+        body=GraphBody((DispatchCall('choose', 'a.csv', {'file': command.id},
+            input_name='value', output_port='value', selector_kind='acquisition_kind',
+            alternative_parameters={'file': {'factor': 2}}),), {'value': OutputRef('choose')}))
     selected = snapshot(command, operation)
     plan = prepare(operation.id, snapshot=selected, build_identity='test')
     validate_catalog_binding(plan, selected)
     task = plan.tasks[0]
     if part == 'parameter':
-        template = task.alternatives['a']
+        template = task.alternatives['file']
         child = template.tasks[0]
         template = replace(template, tasks=(replace(child,
             command=replace(child.command, parameters={'factor': 3})),))
-        task = replace(task, alternatives={'a': template})
+        task = replace(task, alternatives={'file': template})
     elif part == 'port':
         # Preserve the published port and alter how selection is interpreted;
         # both choices pass the generic structural schema.
         task = replace(task, input_name='other')
-        template = task.alternatives['a']
+        template = task.alternatives['file']
         child = template.tasks[0]
         from stratbox.actions.plan import TemplateInput
         template = replace(template, tasks=(replace(child, inputs={'value': TemplateInput('other')}),))
-        task = replace(task, alternatives={'a': template})
+        task = replace(task, alternatives={'file': template})
     else:
-        task = replace(task, selector='b')
+        task = replace(task, selector='b.csv')
     forged = seal_plan(replace(plan, tasks=(task,)))
     with pytest.raises(ValueError, match='plan.catalog_mismatch'):
         validate_catalog_binding(forged, selected)

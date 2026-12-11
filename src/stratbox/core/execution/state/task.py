@@ -77,6 +77,7 @@ class TaskRuntime:
     restored_input_records: dict = field(default_factory=dict)
     restored_input_values: dict = field(default_factory=dict)
     restored_input_pins: object = None
+    control_bodies: dict | None = None
     authority_queries: dict = field(default_factory=dict)
     persistent_authority_read: bool = False
     basis_cut: object = None

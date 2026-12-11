@@ -56,7 +56,8 @@ def restore_binding(value, contract, restored, *, max_nodes=10000):
         if isinstance(item, CanonicalValueRef):
             if item.reference not in restored:
                 raise StratboxValueError('evidence.accepted_use_missing')
-            return restored[item.reference]
+            from stratbox.core.execution.graph.expressions import project
+            return project(restored[item.reference], item.path)
         if isinstance(item, AcceptedUseRef) and item in refs:
             if item not in restored:
                 raise StratboxValueError('evidence.accepted_use_missing')
@@ -121,12 +122,31 @@ def _runtime_record(evidence, reference, record, *, claims):
         'components': MappingProxyType(components), 'qualification_claims': tuple(claims)})
 
 
-def restore_canonical_inputs(evidence, task, inputs, run, *, pin, max_bytes, meter):
+def restore_canonical_inputs(evidence, task, inputs, run, *, pin, max_bytes, meter, condition=None):
     """Read exact bodies and proof under a task-local canonical root lease."""
-    from stratbox.core.storage.evidence.objects import encode
     refs = canonical_references(task, inputs, run)
     if not refs:
         return inputs, {}, {}, None
+    inherited = {}
+    if condition is not None:
+        with condition:
+            inherited = run.ancestor_control_bodies(task.descriptor.task_id, refs)
+    records, restored, pins = restore_exact_inputs(evidence, refs, pin=pin,
+        max_bytes=max_bytes, meter=meter, inherited=inherited)
+    try:
+        expanded = {name: restore_binding(value, task.spec.command.inputs[name], restored)
+            if name in task.spec.command.inputs else value for name, value in inputs.items()}
+        return expanded, records, restored, pins
+    except BaseException:
+        pins.close()
+        raise
+
+
+def restore_exact_inputs(evidence, refs, *, pin, max_bytes, meter, command_evidence=True,
+                         inherited=None):
+    """Read accepted bodies under one canonical root lease."""
+    from stratbox.core.storage.evidence.objects import encode
+
     remaining = max_bytes
     records, restored, raw_records = {}, {}, {}
     pins = ExitStack()
@@ -149,19 +169,28 @@ def restore_canonical_inputs(evidence, task, inputs, run, *, pin, max_bytes, met
             size = evidence.value_size(reference, max_bytes=remaining)
             allowance = min([remaining, *(value for value in (
                 meter.remaining('decoded_bytes'), meter.remaining('input_bytes')) if value is not None)])
-            if size > allowance:
+            if size > remaining:
                 raise StratboxValueError('evidence.object_limit')
-            meter.charge('decoded_bytes', size)
-            value = evidence.value(reference, max_bytes=allowance)
+            if inherited and reference in inherited:
+                # The graph already decoded and owns these exact immutable bytes.
+                # This command still reads its occurrence and proof under a lease.
+                value = inherited[reference]
+            else:
+                if size > allowance:
+                    raise StratboxValueError('evidence.object_limit')
+                meter.charge('decoded_bytes', size)
+                value = evidence.value(reference, max_bytes=allowance)
             remaining -= size
-            page = evidence.qualifications(reference, limit=_QUALIFICATION_WINDOW,
-                scan_limit=_QUALIFICATION_WINDOW, max_bytes=max(1, min(remaining, _QUALIFICATION_MAX_BYTES)))
-            remaining -= page.bytes_used
             restored[reference] = value
-            records[reference] = _runtime_record(evidence, reference, record, claims=page.claims if page.complete else ())
-        expanded = {name: restore_binding(value, task.spec.command.inputs[name], restored)
-            if name in task.spec.command.inputs else value for name, value in inputs.items()}
-        return expanded, records, restored, pins
+            if command_evidence:
+                page = evidence.qualifications(reference, limit=_QUALIFICATION_WINDOW,
+                    scan_limit=_QUALIFICATION_WINDOW, max_bytes=max(1, min(remaining, _QUALIFICATION_MAX_BYTES)))
+                remaining -= page.bytes_used
+                records[reference] = _runtime_record(evidence, reference, record,
+                    claims=page.claims if page.complete else ())
+            else:
+                records[reference] = record
+        return records, restored, pins
     except BaseException:
         pins.close()
         raise

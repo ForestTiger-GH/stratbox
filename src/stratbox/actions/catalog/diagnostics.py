@@ -4,6 +4,8 @@ These profiles name failures of shared mechanisms. Functional handlers declare
 their own failures in ``direct_errors``; a namespace never grants applicability.
 Resolved ports and providers refine the same profiles during preparation.
 """
+from dataclasses import replace
+
 from stratbox.shared.errors import DiagnosticContract, ErrorRef
 
 
@@ -55,6 +57,18 @@ CANONICAL_INPUT = frozenset({
     'evidence.page_limit', 'evidence.cursor_invalid', 'evidence.query_invalid',
     'evidence.realm_mismatch', 'evidence.reference_invalid',
 })
+GRAPH_CONTROL = CANONICAL_INPUT | frozenset({
+    'graph.control_unavailable', 'graph.control_invalid', 'graph.control_read_failed',
+    'graph.control_limit', 'evidence.provider_unsupported', 'evidence.payload_codec_unavailable',
+    'evidence.payload_codec_conflict', 'qualification.authority_required', 'qualification.required',
+    'value.owner_objects_exhausted', 'budget.deadline', 'budget.clock_unavailable',
+    'budget.decoded_bytes',
+})
+DYNAMIC_CONTROLS = frozenset({'map', 'dispatch', 'repeat'})
+INSTANCE_ADMISSION = frozenset({
+    'admission.plan_nodes', 'admission.plan_bytes', 'admission.plan_depth', 'admission.plan_objects',
+    'admission.total_nodes', 'admission.total_plan_bytes', 'resource.impossible_claim',
+})
 SOURCE = frozenset({
     'source.context_conflict', 'source.issue_conflict',
     'source.attribution_required', 'source.typed_uses_required',
@@ -77,7 +91,10 @@ PARAMETERS = frozenset({'parameter.type_mismatch', 'parameter.nonfinite',
 STRUCTURAL = {
     'map': frozenset({'map.item_limit', 'map.membership_unavailable',
         'acceptance.dynamic_scope_rejected'}),
-    'dispatch': frozenset({'format.unsupported', 'acceptance.dynamic_scope_rejected'}),
+    'dispatch': frozenset({'format.unsupported', 'format.inspection_required',
+        'format.inspection_identity_mismatch', 'acquisition.unsupported_locator',
+        'acquisition.unsupported_delivery', 'material.readable_carrier_required',
+        'acceptance.dynamic_scope_rejected'}),
     'repeat': frozenset({'iteration.limit_without_convergence',
         'acceptance.dynamic_scope_rejected'}),
     'collect': frozenset({'collection.minimum_members_not_met'}),
@@ -175,6 +192,10 @@ def system_error_codes(definition, *, inputs=None, outputs=None,
     if obligations or acceptance.required_checks or acceptance.required_effects:
         codes.update(('acceptance.unknown_obligation', 'acceptance.required_obligation_failed'))
     for kind in structural_kinds:
+        if kind == 'condition' or kind in DYNAMIC_CONTROLS:
+            codes.update(GRAPH_CONTROL)
+        if kind in DYNAMIC_CONTROLS:
+            codes.update(INSTANCE_ADMISSION)
         codes.update(STRUCTURAL.get(kind, ()))
     return frozenset(codes)
 
@@ -200,11 +221,22 @@ def diagnostic_contract(definition, errors, *, direct_errors=None, children=(),
     return DiagnosticContract(direct, transitive, system, tuple(dynamic_actions))
 
 
+def control_diagnostics(contract, errors):
+    """Add the mechanism used by a directly applied or inherited condition."""
+    direct = {ref.code for ref in contract.direct_errors}
+    controls = GRAPH_CONTROL.intersection(errors.definitions)
+    system = (*contract.system_errors, *(ErrorRef(code) for code in controls - direct))
+    transitive = tuple(ref for ref in contract.transitive_errors if ref.code not in controls)
+    return replace(contract, system_errors=system, transitive_errors=transitive)
+
+
 def graph_kinds(body):
     from stratbox.actions.model import MapCall, DispatchCall, RepeatUntil, CollectCall
     names = {MapCall: 'map', DispatchCall: 'dispatch', RepeatUntil: 'repeat', CollectCall: 'collect'}
     result = {names[type(step)] for step in getattr(body, 'steps', ()) if type(step) in names}
     for step in getattr(body, 'steps', ()):
+        if getattr(step, 'condition', None) is not None:
+            result.add('condition')
         if isinstance(step, RepeatUntil):
             result.update(graph_kinds(step.body))
     return frozenset(result)

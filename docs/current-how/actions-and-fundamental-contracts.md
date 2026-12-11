@@ -173,6 +173,35 @@ adaptation in the graph. All expression-bearing fields contribute dependencies.
 A map or repeat uses finite bounds; caller values can tighten authored limits.
 Unrolled cascade members are checked against their bound before graph creation.
 
+#### Values that control graph expansion
+
+| Authoring site | Graph decision |
+| --- | --- |
+| `Condition` | Whether the guarded call or scope can proceed. Inherited conditions run from outermost to innermost and stop at the first false or refused decision. |
+| `MapCall.items` | Membership and order from a finite `tuple` or `list`. Each position binds the one prepared template, including positions holding equal values. |
+| `DispatchCall.selector` | One prepared alternative. Format dispatch checks both the inspection and the exact forwarded material. |
+| `RepeatUntil.initial` and the preceding pass's `state_output` | Start the first pass, continue, converge or reach the pass limit. `stop` uses a `SemanticPredicate` and defaults to `converged equals True`. |
+
+A plain reference is sufficient when the owner needs shape, logical output use
+and provenance. Use `ControlInput(value, path=..., qualifications=...)` to
+declare an extra projection or a positive qualification on the source value.
+For example, `Condition(ControlInput(OutputRef('check', 'policy'),
+path='eligible', qualifications=(requirement,)), equals=True)` checks the
+qualification of the accepted `policy` and compares its `eligible` field.
+`RepeatUntil.state_qualifications` applies to the preceding pass's state.
+Requirements on the initial input belong on its own `ControlInput`.
+
+Control paths read mapping keys, sequence indexes and declared dataclass fields.
+Conditions compare typed scalars. An accepted `False`, an accepted `0` and a
+missing value have separate meanings.
+
+The prepared plan retains each control expression's source, projection, guards,
+qualification requirements and authored site. Qualified sites in dynamic recipes
+also declare their minimum requirements in `recipe_control_requirements`. The
+catalog binding checks the resulting contracts when a sealed plan is submitted.
+Prepare plans again after a plan schema change. Decision receipts and logical
+work admission are described in [Admission and resource scheduling](core-execution-and-admission.md#graph-control-and-instance-admission).
+
 ### 2.3. File access requirements
 
 Each `AccessRequirement("filestore", operation, required=True)` asks for one

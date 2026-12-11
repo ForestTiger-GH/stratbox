@@ -107,7 +107,7 @@ def test_control_records_detach_mutable_collections():
     alternatives['csv'] = 'operation.other'
     dependencies.append('b')
     tasks.clear()
-    for value in (authored.items, mapped.items, repeated.initial, collected.items):
+    for value in (authored.items, mapped.items.reference, repeated.initial.reference, collected.items):
         assert value[0]['value'] == (1,)
     assert set(dispatch.alternatives) == set(physical.alternatives) == {'xlsx'}
     assert mapped.deps == ('a',) and plan.tasks == (mapped,)

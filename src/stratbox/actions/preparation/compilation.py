@@ -4,59 +4,97 @@ from dataclasses import replace, dataclass
 from collections.abc import Mapping
 from stratbox.actions.model import *
 from stratbox.actions.model.contracts import field
+from stratbox.actions.model.graph import control_parts
 from stratbox.actions.catalog import standard_action_catalog, DomainCatalog, load_domains
 from stratbox.actions.plan import *
 from stratbox.actions.preparation.requests import InvocationRequest
 from stratbox.actions.preparation.resolution import target_id as _target_id, target_record as _record, resolve_specialization
 from stratbox.actions.preparation.binding import bind_command, bind_ports
-from stratbox.actions.model.parameters import normalize_parameters
+from stratbox.actions.model.parameters import ABSENT, normalize_parameters
 
 _MISSING = object()
+_SIMPLE_VALUES = (type(None), str, bool, int, float, bytes)
 
 @dataclass(frozen=True)
 class GuardedValue:
     value: object
     guards: tuple[OutputGuard, ...]
+    scope_use: OutputGuard | None = None
 
 
 def _unwrap(value):
+    if type(value) in _SIMPLE_VALUES: return value
     if isinstance(value,GuardedValue): return _unwrap(value.value)
-    if isinstance(value,Condition): return replace(value,value=_unwrap(value.value))
+    if isinstance(value,(ControlSource, PreparedCondition)): return value
     if isinstance(value,Mapping): return {k:_unwrap(v) for k,v in value.items()}
     if isinstance(value,tuple): return tuple(_unwrap(v) for v in value)
     return value
 
 
 def _guards(value):
-    if isinstance(value,GuardedValue): return set(value.guards)|_guards(value.value)
-    if isinstance(value,Condition): return _guards(value.value)
-    if isinstance(value,Mapping): return set().union(*(_guards(v) for v in value.values())) if value else set()
-    if isinstance(value,tuple): return set().union(*(_guards(v) for v in value)) if value else set()
-    return set()
+    result = set()
+
+    def collect(item):
+        if type(item) in _SIMPLE_VALUES:
+            return
+        if isinstance(item, GuardedValue):
+            result.update(item.guards)
+            collect(item.value)
+        elif isinstance(item, ControlSource):
+            result.update(item.guards)
+        elif isinstance(item, PreparedCondition):
+            collect(item.source)
+        elif isinstance(item, Mapping):
+            for child in item.values():
+                collect(child)
+        elif isinstance(item, tuple):
+            for child in item:
+                collect(child)
+
+    collect(value)
+    return result
 
 
 def _path(value,path):
-    if isinstance(value,GuardedValue): return GuardedValue(_path(value.value,path),value.guards)
-    if isinstance(value,ValueRef): return replace(value,path='.'.join(filter(None,(value.path,path))))
+    if isinstance(value,GuardedValue): return GuardedValue(_path(value.value,path),value.guards,value.scope_use)
+    if isinstance(value,(ValueRef,CanonicalValueRef)): return replace(value,path='.'.join(filter(None,(value.path,path))))
     return field(value,path)
 
 
 
+def _reference_names(value, *, authored):
+    result = set()
+
+    def collect(item):
+        if type(item) in _SIMPLE_VALUES:
+            return
+        if authored and isinstance(item, OutputRef):
+            result.add(item.step)
+        elif not authored and isinstance(item, ValueRef):
+            result.add(item.task_id)
+        elif isinstance(item, Mapping):
+            for child in item.values():
+                collect(child)
+        elif isinstance(item, (tuple, list)):
+            for child in item:
+                collect(child)
+        elif isinstance(item, (GuardedValue, ControlInput, Condition)):
+            collect(item.value)
+        elif isinstance(item, ControlSource):
+            collect(item.reference)
+        elif isinstance(item, PreparedCondition):
+            collect(item.source)
+
+    collect(value)
+    return result
+
+
 def _refs(value):
-    if isinstance(value,GuardedValue): return _refs(value.value)
-    if isinstance(value, ValueRef): return {value.task_id}
-    if isinstance(value, Mapping): return set().union(*(_refs(v) for v in value.values())) if value else set()
-    if isinstance(value, (tuple,list)): return set().union(*(_refs(v) for v in value)) if value else set()
-    if isinstance(value, Condition): return _refs(value.value)
-    return set()
+    return _reference_names(value, authored=False)
 
 
 def _author_refs(value):
-    if isinstance(value, OutputRef): return {value.step}
-    if isinstance(value, Mapping): return set().union(*(_author_refs(v) for v in value.values())) if value else set()
-    if isinstance(value, (tuple,list)): return set().union(*(_author_refs(v) for v in value)) if value else set()
-    if isinstance(value, Condition): return _author_refs(value.value)
-    return set()
+    return _reference_names(value, authored=True)
 
 
 def _step_values(step):
@@ -106,6 +144,8 @@ class Compiler:
         return self.snapshot.parameters_for(identifier, selected_target)
 
     def resolve(self, value, inputs, parameters, results, target):
+        if type(value) in _SIMPLE_VALUES:
+            return value
         if isinstance(value, InputRef):
             result = inputs.get(value.name, _MISSING)
             if result is not _MISSING and value.path:
@@ -122,13 +162,30 @@ class Compiler:
             if value.path:
                 return _path(result,value.path)
             return result
-        if isinstance(value, Condition):
-            return replace(value,value=self.resolve(value.value,inputs,parameters,results,target))
         if isinstance(value, Mapping):
             values={k:self.resolve(v,inputs,parameters,results,target) for k,v in value.items()}
             return {k:v for k,v in values.items() if v is not _MISSING}
         if isinstance(value, tuple): return tuple(self.resolve(v,inputs,parameters,results,target) for v in value)
         return value
+
+    def control_source(self, value, resolve, *, path=''):
+        operand, basis_projection, projection, qualifications, origin = control_parts(value, path)
+        resolved = resolve(operand)
+        if resolved is _MISSING:
+            resolved = ABSENT
+        reference = _unwrap(resolved)
+        if basis_projection and isinstance(reference, (ValueRef, CanonicalValueRef)):
+            reference = _path(reference, basis_projection)
+            basis_projection = ''
+        guards = tuple(sorted(_guards(resolved), key=lambda guard: (guard.scope_id, guard.port)))
+        return ControlSource(reference, projection, guards, qualifications,
+            origin, basis_projection=basis_projection, scope_use=getattr(resolved, 'scope_use', None))
+
+    def condition(self, condition, site, resolve):
+        if condition is None:
+            return ()
+        source = self.control_source(condition.value, resolve, path=condition.path)
+        return (PreparedCondition(site, source, condition.equals),)
 
     def bind(self, definition, target, parameters, values=None):
         from stratbox.actions.catalog.diagnostics import diagnostic_contract
@@ -162,7 +219,7 @@ class Compiler:
                         from stratbox.actions.catalog.product_contracts import resolve_product_requirements
                         resolve_product_requirements(self.snapshot, value)
 
-    def compile(self, identifier, values, parameters, target, selected, prefix, parent=None, required=True):
+    def compile(self, identifier, values, parameters, target, selected, prefix, parent=None, required=True, *, condition=()):
         definition=self.catalog.get(identifier)
         ancestry = (*self.expansion_ancestry, *self.stack)
         if identifier in ancestry:
@@ -192,13 +249,18 @@ class Compiler:
         selected=tuple(dict.fromkeys((*selected,*sorted(acceptance_outputs))))
         if isinstance(definition,CommandDefinition):
             bound=self.bind(definition,target,_unwrap(parameters),_unwrap(values))
+            if condition:
+                from stratbox.actions.catalog.diagnostics import control_diagnostics
+                bound = replace(bound, diagnostic_contract=control_diagnostics(bound.diagnostic_contract, self.snapshot.errors))
             self.validate_inputs(bound.inputs,_unwrap(values))
             guards=tuple(sorted(_guards(values)|_guards(parameters),key=lambda g:(g.scope_id,g.port)))
-            task=CommandTask(prefix,bound,_unwrap(values),tuple(sorted(_refs(values)|_refs(parameters))),prefix,required=required,guards=guards)
+            deps = tuple(sorted(_refs(values) | _refs(parameters) | _refs(condition)))
+            task = CommandTask(prefix, bound, _unwrap(values), deps, prefix, condition=condition,
+                               required=required, guards=guards)
             self.tasks.append(task)
             for name,port in bound.outputs.items(): self.ports[(prefix,name)]=port
             outputs={name:ValueRef(prefix,name) for name in selected}
-            self.scopes.append(PreparedScope(prefix,identifier,'command',parent,outputs,{name:bound.outputs[name] for name in selected},bound.acceptance,(prefix,),required=required,
+            self.scopes.append(PreparedScope(prefix,identifier,'command',parent,outputs,{name:bound.outputs[name] for name in selected},bound.acceptance,(prefix,),required=required, condition=condition,
                 diagnostic_contract=bound.diagnostic_contract, action_stage=bound.action_stage,
                 data_stages={name: stage for name, stage in bound.data_stages.items() if name in selected}, target=target))
             return {name:outputs[name] for name in requested}
@@ -231,16 +293,22 @@ class Compiler:
         first_task=len(self.tasks)
         self.stack.append(identifier)
         try:
-            outputs=self.graph(definition,values,parameters,target,selected,prefix,parent,required)
+            outputs=self.graph(definition,values,parameters,target,selected,prefix,parent,required,
+                               inherited_condition=condition)
             for index in range(first_task,len(self.tasks)):
                 task=self.tasks[index]
                 self.tasks[index]=replace(task,
                     deps=tuple(sorted(set(task.deps)|_refs(supplied))),
                     input_guards=(*task.input_guards,*input_guards))
-            return {name:GuardedValue(_unwrap(outputs[name]),tuple(sorted(_guards(outputs[name])|{OutputGuard(prefix,name)},key=lambda g:(g.scope_id,g.port)))) for name in requested}
+            guarded = {}
+            for name in requested:
+                use = OutputGuard(prefix, name)
+                guards = tuple(sorted(_guards(outputs[name]) | {use}, key=lambda guard: (guard.scope_id, guard.port)))
+                guarded[name] = GuardedValue(_unwrap(outputs[name]), guards, use)
+            return guarded
         finally: self.stack.pop()
 
-    def graph(self, definition, values, parameters, target, selected, prefix, parent, required):
+    def graph(self, definition, values, parameters, target, selected, prefix, parent, required, *, inherited_condition=()):
         body=definition.body
         steps={step.step_id:step for step in body.steps}
         results={}
@@ -286,6 +354,7 @@ class Compiler:
         for name in ordered:
             step=steps[name]; path=prefix+'/'+name
             resolve=lambda v:self.resolve(v,values,parameters,results,target)
+            condition = (*inherited_condition, *self.condition(step.condition, path, resolve))
             if isinstance(step,Call):
                 child=self.catalog.get(step.action_id)
                 allowed={'operation':{'command','operation'},'scenario':{'operation','scenario'},'cascade':{'scenario'}}[definition.kind]
@@ -302,34 +371,30 @@ class Compiler:
                     if candidate.step_id not in needed: continue
                     def scan(v):
                         if isinstance(v,OutputRef) and v.step==name: used.add(v.port)
-                        elif isinstance(v,Condition): scan(v.value)
+                        elif isinstance(v, (Condition, ControlInput)): scan(v.value)
                         elif isinstance(v,Mapping):
                             for x in v.values(): scan(x)
                         elif isinstance(v,(tuple,list)):
                             for x in v: scan(x)
                     for expression in _step_values(candidate): scan(expression)
                 if not used: used=set(child.outputs)
-                results[name]=self.compile(step.action_id,args,params,child_target,tuple(used),path,prefix,required and step.required)
-                extra=_refs(resolve(step.condition)) if step.condition else set()
+                results[name]=self.compile(step.action_id,args,params,child_target,tuple(used),path,prefix,
+                                           required and step.required, condition=condition)
+                extra=set()
                 for dependency in step.depends_on:
                     extra |= set().union(*(_refs(v) for v in results.get(dependency,{}).values())) if results.get(dependency) else set()
-                condition=resolve(step.condition) if step.condition else None
-                for index in range(first_scope,len(self.scopes)):
-                    scope=self.scopes[index]
-                    inherited=tuple(c for group in (condition,scope.condition)
-                        for c in (group if isinstance(group,tuple) else (group,)) if c is not None)
-                    self.scopes[index]=replace(scope,required_checks=tuple(sorted(set(scope.required_checks)|extra)),
-                        condition=_unwrap(inherited) or None)
-                for i in range(before,len(self.tasks)):
-                    t=self.tasks[i]
-                    inherited=tuple(c for group in (condition,getattr(t,'condition',None)) for c in (group if isinstance(group,tuple) else (group,)) if c is not None)
-                    self.tasks[i]=replace(t,deps=tuple(sorted(set(t.deps)|extra)),condition=_unwrap(inherited) or None,
-                        guards=tuple(sorted(set(t.guards)|_guards(condition),key=lambda g:(g.scope_id,g.port))))
+                if extra:
+                    for index in range(first_scope, len(self.scopes)):
+                        scope = self.scopes[index]
+                        self.scopes[index] = replace(scope, required_checks=tuple(sorted(set(scope.required_checks) | extra)))
+                    for index in range(before, len(self.tasks)):
+                        task = self.tasks[index]
+                        self.tasks[index] = replace(task, deps=tuple(sorted(set(task.deps) | extra)))
             elif isinstance(step,CollectCall):
                 items=resolve(step.items)
                 item_guards={index:tuple(sorted(_guards(item),key=lambda g:(g.scope_id,g.port))) for index,item in enumerate(items)}
-                self.tasks.append(CollectTask(path,_unwrap(items),tuple(sorted(_refs(items)|_refs(resolve(step.condition)))),prefix,required and step.required,
-                    _unwrap(resolve(step.condition)),tuple(sorted(_guards(resolve(step.condition)),key=lambda g:(g.scope_id,g.port))),
+                self.tasks.append(CollectTask(path, _unwrap(items), tuple(sorted(_refs(items) | _refs(condition))),
+                    prefix, required and step.required, condition,
                     optional_items=step.optional_items,min_items=step.min_items,item_guards=item_guards,
                     completion=step.completion))
                 results[name]={'items':ValueRef(path,'items'),'outcomes':ValueRef(path,'outcomes')}
@@ -339,7 +404,8 @@ class Compiler:
             elif isinstance(step,MapCall):
                 allowed={'operation':{'command','operation'},'scenario':{'operation','scenario'},'cascade':{'scenario'}}[definition.kind]
                 if self.catalog.get(step.action_id).kind not in allowed: raise StratboxValueError('graph.invalid_map_kind')
-                items=resolve(step.items);args=resolve(step.inputs)
+                items = self.control_source(step.items, resolve)
+                args = resolve(step.inputs)
                 args[step.item_input]=TemplateInput(step.item_input)
                 nested=self.nested_compiler()
                 out=nested.compile(step.action_id,args,self.call_parameters(step.action_id,parameters,resolve(step.parameters),resolve(step.target)),resolve(step.target),None,'template')
@@ -347,15 +413,18 @@ class Compiler:
                 if step.output_port not in template.outputs: raise StratboxValueError('graph.map_output_required', context={"subject": step.output_port})
                 window=_bounded_integer(parameters,'window',step.window,1,'graph.invalid_map_limits')
                 max_items=_bounded_integer(parameters,'max_items',step.max_items,0,'graph.invalid_map_limits')
-                completion=parameters.get('completion',step.completion)
+                completion = parameters.get('completion', step.completion) if 'completion' in definition.parameters else step.completion
                 if window<1 or max_items<0 or completion not in {'all_selected','eligible_subset'}:
                     raise StratboxValueError('graph.invalid_map_limits')
-                self.tasks.append(MapTask(path,template,_unwrap(items),step.item_input,step.output_port,window,max_items,completion,tuple(sorted(_refs(items)|_refs(resolve(step.inputs))|_refs(resolve(step.condition)))),prefix,required and step.required,_unwrap(resolve(step.condition)),tuple(sorted(_guards(items),key=lambda g:(g.scope_id,g.port)))))
+                deps = _refs(items) | _refs(args) | _refs(condition)
+                self.tasks.append(MapTask(path, template, items, step.item_input, step.output_port, window,
+                    max_items, completion, tuple(sorted(deps)), prefix, required and step.required, condition))
                 results[name]={'items':ValueRef(path,'items'),'outcomes':ValueRef(path,'outcomes')};self.ports[(path,'items')]=PortContract('result_collection',tuple);self.ports[(path,'outcomes')]=PortContract('unit_outcomes',tuple,role='diagnostic')
             elif isinstance(step,DispatchCall):
-                selector=resolve(step.selector)
-                forwarded=resolve(step.forwarded)
-                alternatives={}
+                selector = self.control_source(step.selector, resolve)
+                forwarded = (self.control_source(step.forwarded, resolve) if step.selector_kind == 'material_format'
+                             else resolve(step.forwarded))
+                alternatives = {}
                 for fmt,action in step.alternatives.items():
                     nested=self.nested_compiler()
                     args={**resolve(step.inputs),step.input_name:TemplateInput(step.input_name)}
@@ -371,20 +440,27 @@ class Compiler:
                         raise
                     alternatives[fmt]=nested.finish(action,out,resolve(step.target))
                 if not alternatives: raise StratboxValueError('recipe.no_supported_representation')
-                self.tasks.append(DispatchTask(path,_unwrap(selector),freeze(alternatives),step.input_name,step.output_port,step.selector_kind,tuple(sorted(_refs(selector)|_refs(forwarded)|_refs(resolve(step.inputs)))),prefix,required and step.required,_unwrap(resolve(step.condition)),tuple(sorted(_guards(selector)|_guards(forwarded),key=lambda g:(g.scope_id,g.port))),forwarded=_unwrap(forwarded)))
-                results[name]={step.output_port:ValueRef(path,step.output_port)}
-                self.ports[(path,step.output_port)]=self.catalog.get(next(iter(step.alternatives.values()))).outputs[step.output_port]
+                deps = _refs(selector) | _refs(forwarded) | _refs(condition)
+                self.tasks.append(DispatchTask(path, selector, alternatives, step.input_name, step.output_port,
+                    step.selector_kind, tuple(sorted(deps)), prefix, required and step.required, condition,
+                    forwarded=_unwrap(forwarded)))
+                results[name] = {step.output_port: ValueRef(path, step.output_port)}
+                first = next(iter(alternatives.values())).action_id
+                self.ports[(path, step.output_port)] = self.catalog.get(first).outputs[step.output_port]
             elif isinstance(step,RepeatUntil):
-                initial=resolve(step.initial)
-                environment={**values,**resolve(step.inputs),step.state_input:TemplateInput(step.state_input)}
+                initial = self.control_source(step.initial, resolve)
+                captures = resolve(step.inputs)
+                environment = {**values, **captures, step.state_input: TemplateInput(step.state_input)}
                 nested=self.nested_compiler()
                 temporary=OperationDefinition('operation.internal.iteration',body=step.body,outputs={step.state_output:PortContract('inference_state')})
                 out=nested.graph(temporary,environment,parameters,target,(step.state_output,),'template',None,True)
                 template=nested.finish(temporary.id,out,target)
-                deps=_refs(initial)|_refs(resolve(step.inputs))
+                deps = _refs(initial) | _refs(captures) | _refs(condition)
                 limit=_bounded_integer(parameters,'max_passes',step.max_passes,1,'graph.invalid_repeat_limit')
                 if limit<1: raise StratboxValueError('graph.invalid_repeat_limit')
-                self.tasks.append(RepeatTask(path,template,_unwrap(initial),step.state_input,step.state_output,step.stop,limit,tuple(sorted(deps|_refs(resolve(step.condition)))),prefix,required and step.required,_unwrap(resolve(step.condition)),tuple(sorted(_guards(initial),key=lambda g:(g.scope_id,g.port)))))
+                self.tasks.append(RepeatTask(path, template, initial, step.state_input, step.state_output,
+                    step.stop, limit, tuple(sorted(deps)), prefix, required and step.required, condition,
+                    state_qualifications=step.state_qualifications))
                 results[name]={step.state_output:ValueRef(path,'state')};self.ports[(path,'state')]=PortContract('inference_state')
             else: raise StratboxTypeError('graph.unsupported_node')
             # Optionality belongs to this member's relationship with its
@@ -402,10 +478,10 @@ class Compiler:
         from stratbox.actions.plan.contracts import scope_contract
         output_contracts = {name:definition.outputs[name] for name in selected}
         diagnostic = scope_contract(definition, prefix, self.tasks[initial_tasks:],
-            self.scopes[initial_scopes:], output_contracts, self.snapshot.errors)
+            self.scopes[initial_scopes:], output_contracts, self.snapshot.errors, condition=inherited_condition)
         self.scopes.append(PreparedScope(prefix,definition.id,definition.kind,parent,_unwrap(outputs),
             output_contracts,definition.acceptance,tasks,children,required,
-            roots_tasks(checks),roots_tasks(effects), diagnostic_contract=diagnostic,
+            roots_tasks(checks),roots_tasks(effects), condition=inherited_condition, diagnostic_contract=diagnostic,
             action_stage=definition.action_stage,
             data_stages={name: stage for name, stage in definition.data_stages.items() if name in selected}, target=target))
         return outputs

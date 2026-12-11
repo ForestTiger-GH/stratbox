@@ -40,8 +40,9 @@ def test_command_access_projection_preserves_requirements_and_pages():
         AccessRequirement('filestore', 'scope'), AccessRequirement('filestore', 'read'),
         AccessRequirement('filestore', 'inspect', required=False)))
     operation = OperationDefinition('operation.test.dispatch_access', outputs=definition.outputs,
-        body=GraphBody((DispatchCall('choose', 'example', {'example': definition.id},
-            input_name='value', output_port='value', forwarded=7),), {'value': OutputRef('choose')}))
+        body=GraphBody((DispatchCall('choose', 'example.csv', {'file': definition.id},
+            input_name='value', output_port='value', selector_kind='acquisition_kind'),),
+            {'value': OutputRef('choose')}))
     with client(definition, operation) as box:
         authored = box.describe(definition.id, limit=1)
         assert authored['access_requirements'] == {'entries': [

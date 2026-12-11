@@ -87,8 +87,10 @@ qualified facts, and notification subscriptions consume those facts independentl
 The service composes admission, scheduling, graph, value, runner, acceptance,
 effect and observability owners. The coordinator orders their decisions under
 one execution condition. Execution State validates and records the resulting
-run and task transitions. Graph determines the members and dependencies of a
-dynamic slice. Its admitted tasks and scopes enter the run registry with the
+run and task transitions. Graph computes a decision from the prepared control
+sources and confirms its journal fact before applying it. The canonical owner
+checks any explicitly required qualifications. Admission evaluates the selected
+slice on its own merits. Its tasks and scopes enter the run registry with the
 parent's expansion step, so status reads see one coherent graph.
 
 A prepared command carries a `MethodRef`. The execution path is

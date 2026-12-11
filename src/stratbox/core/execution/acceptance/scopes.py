@@ -7,7 +7,9 @@ from stratbox.shared.errors.failures import ExecutionFailure, DiagnosticReferenc
 from stratbox.core.execution.acceptance.uses import referenced_uses, unsuccessful
 
 from stratbox.core.execution.acceptance.validation import validate as _validate
-from stratbox.core.execution.graph.expressions import resolve, condition_matches, scope_origin
+from stratbox.core.execution.graph.control import ControlPending
+from stratbox.core.execution.graph.expressions import resolve, scope_origin
+from stratbox.core.execution.graph.members import referenced_tasks
 from stratbox.core.execution.acceptance.index import record_for_reference, reference_records
 from stratbox.core.execution.state.transitions import is_active, is_terminal
 from stratbox.shared.data.codecs.identity import fingerprint
@@ -17,6 +19,7 @@ class ScopeAcceptance:
     def __init__(self, *, values, records, commit_group, diagnostic):
         self.values, self.records = values, records
         self.commit_group, self.diagnostic = commit_group, diagnostic
+        self.control = None
 
     def assess_obligations(self, run, scope, names):
         """Measure the standalone final scope obligations check."""
@@ -57,12 +60,15 @@ class ScopeAcceptance:
     def _assess(self, run, scope):
         values, settled, invalid = {}, set(), {}
         try:
-            if not condition_matches(run, getattr(scope, "condition", None)):
+            if not self.control.conditions(run, scope.condition, scope=scope):
                 occurrence = self.diagnostic(run, scope, ('condition',),
                     'acceptance.condition_not_satisfied', context={'outcome': 'skipped'})
-                return {}, {name:(occurrence,) for name in scope.outputs}, frozenset()
-        except KeyError:
-            return {}, {}, frozenset(scope.outputs)
+                return {}, {name: (occurrence,) for name in (tuple(scope.outputs) or ('condition',))}, frozenset()
+        except ControlPending:
+            return {}, {}, frozenset(scope.outputs or ('condition',))
+        except ExecutionFailure as error:
+            occurrence = self.diagnostic(run, scope, ('condition',), error)
+            return {}, {name: (occurrence,) for name in (tuple(scope.outputs) or ('condition',))}, frozenset()
         for name, reference in scope.outputs.items():
             try:
                 reported = self.reported_outcome(run, reference)
@@ -74,9 +80,9 @@ class ScopeAcceptance:
                 values[name] = value
                 settled.add(name)
             except KeyError:
-                producer = getattr(reference, "task_id", None)
-                if not scope.output_contracts[name].required: settled.add(name)
-                if producer in run.tasks and is_terminal(run.tasks[producer].state):
+                producers = referenced_tasks(reference)
+                if (not scope.output_contracts[name].required
+                        or all(key not in run.tasks or is_terminal(run.tasks[key].state) for key in producers)):
                     settled.add(name)
             except (ValueError, TypeError, ExecutionFailure) as error:
                 invalid[name] = (self.diagnostic(run, scope, ('port', name), error),)

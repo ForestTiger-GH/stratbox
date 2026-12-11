@@ -94,6 +94,7 @@ class ExecutionService:
         from stratbox.core.execution.admission.reliance import InputRelianceAdmission
         from stratbox.core.execution.acceptance.engine import Acceptance
         from stratbox.core.execution.acceptance.scopes import ScopeAcceptance
+        from stratbox.core.execution.graph.control import GraphControl
         from stratbox.core.execution.graph.engine import GraphEngine
         from stratbox.core.execution.runner.backends.local import LocalPythonBackend
         from stratbox.core.execution.runner.invocation import Runner
@@ -210,13 +211,18 @@ class ExecutionService:
                 stream_id=journal.stream_id)
             coordinator.scopes = ScopeAcceptance(values=values, records=coordinator.acceptance.records,
                 commit_group=coordinator._commit_acceptance, diagnostic=coordinator._scope_diagnostic)
+            control = GraphControl(values=values, records=coordinator.acceptance.records,
+                scopes=coordinator.scopes, evidence=evidence, reliance=input_reliance_admission,
+                pin=acceptance.pin, condition=condition, max_bytes=settings.max_retained_bytes,
+                current=coordinator._control_current, publish=coordinator._publish_control)
+            coordinator.scopes.control = control
             coordinator.graph = GraphEngine(settings=settings, condition=condition, values=values,
                 staging=staging, admission=coordinator.admission, scheduler=scheduler,
                 scopes=coordinator.scopes, effects=coordinator.effects, record=coordinator._fact,
                 diagnostic=coordinator._diagnostic, findings=coordinator._findings,
                 failure=coordinator._record_failure, scope_diagnostic=coordinator._scope_diagnostic,
                 failed=lambda: coordinator._state == 'failed',
-                refresh_deadline=coordinator._refresh_deadline)
+                refresh_deadline=coordinator._refresh_deadline, control=control)
             coordinator.runner = Runner(backend=LocalPythonBackend(), values=values, settings=settings,
                 worker_local=coordinator._worker_local, context=coordinator._context,
                 diagnostic=coordinator._diagnostic, evidence=evidence, pin=acceptance.pin, condition=condition,

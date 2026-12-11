@@ -28,8 +28,8 @@ def box_for(parameters=None, domains=None, *, access=(), control='call'):
         step = MapCall('echo', command.id, (1,), item_input='value', output_port='value')
         output = OutputRef('echo', 'items')
     elif control == 'dispatch':
-        step = DispatchCall('echo', 'selected', {'selected': command.id},
-            input_name='value', output_port='value', forwarded=InputRef('value'))
+        step = DispatchCall('echo', 'selected.csv', {'file': command.id},
+            input_name='value', output_port='value', selector_kind='acquisition_kind')
         output = OutputRef('echo', 'value')
     else:
         step = Call('echo', command.id, {'value': InputRef('value')})
@@ -166,7 +166,7 @@ def test_operation_order_is_canonical_but_operation_and_requiredness_change_iden
     with box_for(access=(read, scope)) as first, box_for(access=(scope, read)) as second:
         initial = first.prepare('command.test.intent', inputs={'value': 2})
         same = second.prepare('command.test.intent', inputs={'value': 2})
-        assert initial.schema_epoch == 3 and initial.fingerprint == same.fingerprint
+        assert initial.schema_epoch == 4 and initial.fingerprint == same.fingerprint
         task, = initial.tasks
         assert task.command.access_requirements == (read, scope)
         changed = (
@@ -180,7 +180,7 @@ def test_operation_order_is_canonical_but_operation_and_requiredness_change_iden
                 verify_plan(altered)
             assert seal_plan(altered).fingerprint != initial.fingerprint
         with pytest.raises(ValueError, match='plan.schema_mismatch'):
-            seal_plan(replace(initial, schema_epoch=2))
+            seal_plan(replace(initial, schema_epoch=3))
 
 
 @pytest.mark.parametrize('control', ('call', 'map', 'dispatch'))
@@ -198,7 +198,7 @@ def test_changed_command_access_cannot_be_readmitted_with_a_new_seal(control):
         else:
             task, = plan.tasks
             update = ({'template': altered_leaf(task.template)} if control == 'map' else
-                      {'alternatives': {'selected': altered_leaf(task.alternatives['selected'])}})
+                      {'alternatives': {'file': altered_leaf(task.alternatives['file'])}})
             altered = replace(plan, tasks=(replace(task, **update),))
         sealed = seal_plan(altered)
         assert verify_plan(sealed) == sealed

@@ -314,7 +314,7 @@ def _plan_effects(plan):
         for task in current.tasks:
             command = getattr(task, 'command', None)
             if command is not None:
-                (possible if deferred or task.condition is not None else selected).update(command.effects)
+                (possible if deferred or bool(task.condition) else selected).update(command.effects)
             if getattr(task, 'template', None) is not None:
                 pending.append((task.template, True))
             pending.extend((branch, True) for branch in getattr(task, 'alternatives', {}).values())
@@ -337,7 +337,7 @@ def plan_view(plan, *, offset=0, limit=100, detail_offset=0, detail_limit=25,
         command = getattr(task, 'command', None)
         entry = {'task_id': task.task_id, 'scope_id': task.scope_id, 'kind': task.kind,
             'required': task.required, 'dependencies': detail(task.deps),
-            'conditional': task.condition is not None,
+            'conditional': bool(task.condition),
             'output_guards': detail(task.guards, lambda guard: {'scope_id': guard.scope_id, 'port': guard.port}),
             'input_guards': detail(task.input_guards, lambda guard: _port_view(guard.contract))}
         if command is not None:

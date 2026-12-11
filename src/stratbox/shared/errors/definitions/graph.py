@@ -2,6 +2,22 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
+    ErrorDefinition('graph.control_unavailable', ErrorCategory.INPUT, 'Graph control source unavailable',
+        'The selected logical occurrence has no usable accepted value.',
+        'stratbox.core.execution.graph.control', context_schema={
+            'kind': ContextField('reference'), 'subject': ContextField('reference')}),
+    ErrorDefinition('graph.control_invalid', ErrorCategory.VALIDATION, 'Invalid graph control input',
+        'The declaration or resolved value cannot be evaluated by the graph control contract.',
+        'stratbox.core.execution.graph.control', context_schema={
+            'kind': ContextField('reference'), 'subject': ContextField('reference')}),
+    ErrorDefinition('graph.control_read_failed', ErrorCategory.STORAGE, 'Graph control evidence read failed',
+        'The canonical reader could not establish the evidence for a graph control decision.',
+        'stratbox.core.execution.graph.control'),
+    ErrorDefinition('graph.control_limit', ErrorCategory.RESOURCE, 'Graph control limit exceeded',
+        'The control source or mandatory decision record exceeds its admitted bound.',
+        'stratbox.core.execution.graph.control', context_schema={
+            'dimension': ContextField('reference'), 'current': ContextField('int'),
+            'limit': ContextField('int')}),
     ErrorDefinition('graph.cycle', ErrorCategory.CATALOG, 'Cycle', 'The cycle condition is established by _validate_body when not ready.', 'stratbox.actions.catalog.validation', context_schema={'subject': ContextField('reference')}),
     ErrorDefinition('graph.definition_cycle', ErrorCategory.CATALOG, 'Definition cycle', 'The definition cycle condition is established by Compiler.compile when limit is None.', 'stratbox.actions.preparation.compilation', context_schema={'subject': ContextField('reference')}),
     ErrorDefinition('graph.duplicate_step', ErrorCategory.CATALOG, 'Duplicate step', 'The duplicate step condition is established by GraphBody.__post_init__ when len(names) != len(set(names)).', 'stratbox.actions.model.graph'),

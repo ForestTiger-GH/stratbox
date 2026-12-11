@@ -4,8 +4,10 @@ from collections.abc import Mapping
 from dataclasses import fields, is_dataclass, replace
 
 from stratbox.shared.errors import ErrorRef
-from stratbox.actions.model import Call, MapCall, DispatchCall, RepeatUntil, CollectCall, InputRef, OutputRef, ParameterRef, CommandDefinition, PortContract, GraphBody
+from stratbox.actions.model import Call, MapCall, DispatchCall, RepeatUntil, CollectCall, InputRef, OutputRef, ParameterRef, CommandDefinition, PortContract, GraphBody, ControlInput, Condition, TargetRef
 from stratbox.actions.catalog.closure import graph_calls, graph_bounds
+from stratbox.actions.model.graph import control_parts
+from stratbox.actions.plan.models import CanonicalValueRef, TemplateInput, ValueRef
 
 
 def _expressions(value):
@@ -20,6 +22,26 @@ def _expressions(value):
     elif is_dataclass(value) and type(value).__module__.endswith('.graph'):
         for item in fields(value):
             yield from _expressions(getattr(value, item.name))
+
+
+def _ordinary(value):
+    if isinstance(value, ControlInput):
+        raise StratboxValueError('graph.control_invalid')
+    if isinstance(value, Mapping):
+        for item in value.values():
+            _ordinary(item)
+    elif isinstance(value, (tuple, list)):
+        for item in value:
+            _ordinary(item)
+
+
+def _control_literal(value):
+    operand, basis_projection, projection, _, _ = control_parts(value)
+    _ordinary(operand)
+    if basis_projection or projection or isinstance(operand,
+            (InputRef, OutputRef, ParameterRef, TargetRef, ValueRef, TemplateInput, CanonicalValueRef)):
+        return False, None
+    return True, operand
 
 
 def validate_catalog(actions, errors, domains=None):
@@ -238,7 +260,19 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
                 connection(value, child.inputs[name], owner + '.' + name)
 
     for name, step in steps.items():
+        for key in ('inputs', 'parameters', 'alternative_parameters', 'target'):
+            _ordinary(getattr(step, key, None))
+        if step.condition is not None:
+            if not isinstance(step.condition, Condition):
+                raise StratboxValueError('graph.control_invalid')
+            control_parts(step.condition.value, step.condition.path)
+            _control_literal(step.condition.value)
+        if isinstance(step, CollectCall):
+            _ordinary(step.items)
         if isinstance(step, RepeatUntil):
+            _control_literal(step.initial)
+            if step.state_input in step.inputs or step.state_output not in step.body.outputs:
+                raise StratboxValueError('graph.control_invalid')
             nested_definition = replace(definition, outputs={step.state_output: PortContract('inference_state')},
                 acceptance=type(definition.acceptance)(), data_stages={})
             deferred.extend(_validate_body(step.body, actions, nested_definition, errors,
@@ -249,9 +283,28 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
             child = actions.get(step.action_id)
             call(child, step.inputs, name, item_input=step.item_input if isinstance(step, MapCall) else None)
             parameters(child, step.parameters, name, step.target)
-            if isinstance(step, MapCall) and step.output_port not in child.outputs:
-                raise StratboxValueError('graph.unknown_output')
+            if isinstance(step, MapCall):
+                if step.output_port not in child.outputs:
+                    raise StratboxValueError('graph.unknown_output')
+                if step.item_input in step.inputs:
+                    raise StratboxValueError('graph.control_invalid')
+                literal, value = _control_literal(step.items)
+                if literal and (not isinstance(value, (tuple, list)) or len(value) > step.max_items):
+                    raise StratboxValueError('graph.invalid_map')
         if isinstance(step, DispatchCall):
+            if (step.selector_kind not in {'material_format', 'acquisition_kind'} or not step.alternatives
+                    or any(not isinstance(key, str) or not key for key in step.alternatives)
+                    or step.input_name in step.inputs):
+                raise StratboxValueError('graph.control_invalid')
+            literal, value = _control_literal(step.selector)
+            if step.selector_kind == 'material_format':
+                from stratbox.shared.data.materials.inspection import MaterialInspection
+                if literal and not isinstance(value, MaterialInspection) or step.forwarded is None:
+                    raise StratboxValueError('graph.control_invalid')
+                _control_literal(step.forwarded)
+            elif step.forwarded is not None or step.alternatives.keys() - {'file', 'http'}:
+                raise StratboxValueError('graph.control_invalid')
+            ports = []
             for key, identifier in step.alternatives.items():
                 child = actions.get(identifier)
                 supplied = (set(step.inputs) | {step.input_name}) - set(step.omitted_inputs.get(key, ()))
@@ -259,10 +312,16 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
                     raise StratboxValueError('graph.unknown_input')
                 if step.output_port not in child.outputs:
                     raise StratboxValueError('graph.unknown_output')
+                ports.append(child.outputs[step.output_port])
                 actual = {name: value for name, value in step.inputs.items() if name in supplied}
                 call(child, actual, name + '.' + key,
                     item_input=step.input_name if step.input_name in supplied else None)
                 parameters(child, {**step.parameters, **step.alternative_parameters.get(key, {})}, name + '.' + key, step.target)
+            first = ports[0]
+            if any(not _possible_types(first, port) or first.role != port.role
+                   or not ({first.type_id, *first.alternatives} & {port.type_id, *port.alternatives})
+                   for port in ports[1:]):
+                raise StratboxTypeError('graph.port_mismatch', context={'subject': name})
         values = tuple(getattr(step, key, None) for key in ('inputs', 'parameters', 'alternative_parameters', 'condition', 'items', 'initial', 'selector', 'forwarded', 'target'))
         for reference in _expressions(values):
             validate_reference(reference)
@@ -276,6 +335,7 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
         if not ready:
             raise StratboxValueError('graph.cycle')
         ordered.update(ready)
+    _ordinary(body.outputs)
     for reference in _expressions(body.outputs):
         validate_reference(reference)
     for name, value in body.outputs.items():

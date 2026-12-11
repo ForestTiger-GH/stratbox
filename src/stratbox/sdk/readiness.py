@@ -63,7 +63,7 @@ class PreflightReport:
 def _commands(plan, *, conditional=False, prefix=''):
     from stratbox.actions.plan.models import CommandTask, MapTask, RepeatTask, DispatchTask
     for task in plan.tasks:
-        condition = conditional or task.condition is not None
+        condition = conditional or bool(task.condition)
         path = prefix + task.task_id
         if isinstance(task, CommandTask):
             yield path, task, condition

@@ -49,6 +49,12 @@ class InputRelianceAdmission:
             return self._verify(obligations)
         return self._validate_cut(self._evidence.knowledge_cut())
 
+    def admit_explicit(self, obligations: tuple[RelianceObligation, ...]) -> KnowledgeCut | None:
+        """Check the graph's explicit positive requirements at one canonical cut."""
+        if obligations:
+            return self._verify(tuple(dict.fromkeys(obligations)))
+        return None
+
     def recheck(self, obligations: tuple[RelianceObligation, ...]) -> None:
         """Confirm positive reliance afresh without replacing the admission cut."""
         if obligations:
@@ -79,8 +85,22 @@ def qualified_input_obligations(port, record, identity):
     for requirement in port.qualification_requirements:
         matches = tuple(claim for claim in claims if requirement.matches(claim) and authority(claim))
         if not any(claim.outcome not in {'pass', 'conditional'} for claim in matches):
-            obligations.append((reference, requirement, requirement.permitted_assumptions))
+            if set(requirement.allowed_outcomes) <= {'pass', 'conditional'}:
+                obligations.extend(exact_positive_obligations(reference, identity, (requirement,)))
+            else:
+                obligations.append((reference, requirement, requirement.permitted_assumptions))
     return tuple(obligations)
+
+
+def exact_positive_obligations(reference, identity, requirements):
+    """Bind positive requirements only to the exact accepted subject."""
+    if not requirements:
+        return ()
+    if (not isinstance(reference, AcceptedUseRef) or reference.value_identity != identity
+            or any(not set(item.allowed_outcomes) <= {'pass', 'conditional'} for item in requirements)):
+        raise StratboxValueError('qualification.authority_required')
+    return tuple((reference, requirement, requirement.permitted_assumptions)
+        for requirement in requirements)
 
 
 def scientific_input_obligations(inputs, accepted_inputs, values, *, permitted_assumptions=()):

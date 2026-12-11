@@ -3,7 +3,8 @@ from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
 from stratbox.actions.model.contracts import PortContract, AcceptanceContract, SemanticPredicate, SourceRequirement
-from stratbox.actions.model.graph import GraphBody
+from stratbox.actions.model.graph import GraphBody, control_qualifications
+from stratbox.shared.data.qualifications import QualificationRequirement
 from stratbox.actions.model.methods import MethodRef
 from stratbox.actions.model.immutable import freeze, fingerprint
 from stratbox.actions.model.reuse import ReuseContract, validate_command_reuse
@@ -32,6 +33,7 @@ class ActionDefinition:
     data_stages: Mapping[str, str] = field(default_factory=dict, kw_only=True)
     recipe_bounds: Mapping[str, int] = field(default_factory=dict, kw_only=True)
     qualification_producers: frozenset[str] = field(default=frozenset(), kw_only=True)
+    recipe_control_requirements: Mapping[str, tuple[QualificationRequirement, ...]] = field(default_factory=dict, kw_only=True)
 
     def __post_init__(self):
         producers = frozenset(self.qualification_producers)
@@ -68,6 +70,17 @@ class ActionDefinition:
             raise StratboxValueError('recipe.invalid_bound')
         if self.recipe is not None and not isinstance(self.recipe, MethodRef):
             raise StratboxTypeError('definition.invalid_recipe')
+        rules = {}
+        for place, requirements in self.recipe_control_requirements.items():
+            site, _, role = place.rpartition(':') if isinstance(place, str) else ('', '', '')
+            if (self.recipe is None or not all(site.split('/')) or ':' in site
+                    or role not in {'condition', 'items', 'selector', 'forwarded', 'initial', 'state'}):
+                raise StratboxValueError('recipe.contract_conflict')
+            requirements = control_qualifications(requirements)
+            if not requirements:
+                raise StratboxValueError('recipe.contract_conflict')
+            rules[place] = requirements
+        object.__setattr__(self, 'recipe_control_requirements', freeze(rules))
         for name in ('inputs', 'outputs', 'parameters', 'entrances'): object.__setattr__(self, name, freeze(getattr(self, name)))
         if any(not isinstance(p, PortContract) for p in (*self.inputs.values(), *self.outputs.values())):
             raise StratboxTypeError('definition.invalid_ports')

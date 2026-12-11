@@ -10,7 +10,12 @@ from dataclasses import fields
 from graphlib import CycleError, TopologicalSorter
 
 from stratbox.actions.model.access import normalize_access_requirements
-from stratbox.actions.plan.models import PLAN_SCHEMA_EPOCH, PreparedPlan, TemplateInput, ValueRef
+from stratbox.actions.model.graph import ControlInput, control_path, control_qualifications, control_scalar, repeat_predicate
+from stratbox.actions.model.immutable import fingerprint
+from stratbox.actions.plan.models import (
+    PLAN_SCHEMA_EPOCH, CanonicalValueRef, ControlSource, OutputGuard, PreparedCondition,
+    PreparedPlan, TemplateInput, ValueRef,
+)
 
 
 def _record(value, **changes):
@@ -20,17 +25,42 @@ def _record(value, **changes):
     return result
 
 
-def references(value):
+def references(value, *, controls=False):
+    if type(value) in (type(None), str, bool, int, float, bytes):
+        return
     if isinstance(value, (ValueRef, TemplateInput)):
         yield value
     elif isinstance(value, Mapping):
         for item in value.values():
-            yield from references(item)
+            yield from references(item, controls=controls)
     elif isinstance(value, (tuple, list)):
         for item in value:
-            yield from references(item)
-    elif type(value).__name__ == 'Condition':
-        yield from references(value.value)
+            yield from references(item, controls=controls)
+    elif controls and isinstance(value, ControlSource):
+        yield from references(value.reference)
+    elif controls and isinstance(value, PreparedCondition):
+        yield from references(value.source, controls=True)
+    elif isinstance(value, (ControlInput, ControlSource, PreparedCondition)):
+        raise StratboxValueError('graph.control_invalid')
+
+
+def _controls(value):
+    return (value,) if isinstance(value, ControlSource) else tuple(item.source for item in value)
+
+
+def _check_control(source):
+    if not isinstance(source, ControlSource):
+        raise StratboxValueError('graph.control_invalid')
+    control_path(source.projection)
+    control_path(source.basis_projection)
+    if isinstance(source.reference, (ValueRef, CanonicalValueRef)):
+        control_path(source.reference.path)
+    if (not isinstance(source.origin, str) or type(source.guards) is not tuple
+            or any(type(guard) is not OutputGuard for guard in source.guards)
+            or type(source.qualifications) is not tuple
+            or source.qualifications != control_qualifications(source.qualifications)
+            or source.scope_use is not None and source.scope_use not in source.guards):
+        raise StratboxValueError('graph.control_invalid')
 
 
 def output_names(task):
@@ -79,9 +109,9 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
     all_scopes = {**dict(external_scopes or {}), **scopes}
     allowed_inputs = frozenset(template_inputs)
 
-    def dependencies(value):
+    def dependencies(value, *, controls=False):
         result = set()
-        for reference in references(value):
+        for reference in references(value, controls=controls):
             if isinstance(reference, TemplateInput):
                 if reference.name not in allowed_inputs:
                     raise StratboxValueError('plan.unknown_template_input', context={"subject": reference.name})
@@ -104,7 +134,14 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
             return reference.task_id
         raise StratboxValueError('plan.unknown_obligation', context={"subject": name})
 
+    guard_dependencies = {}
+    active_guards = set()
+
     def guarded(guard):
+        if guard in active_guards:
+            raise StratboxValueError('plan.scope_cycle')
+        if guard in guard_dependencies:
+            return guard_dependencies[guard]
         if guard.scope_id not in all_scopes:
             raise StratboxValueError('plan.unknown_guard_scope')
         scope = all_scopes[guard.scope_id]
@@ -118,10 +155,16 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
             first = predicate.path.split('.', 1)[0] if predicate.path else None
             if first not in scope.outputs:
                 names.update(scope.outputs)
+        active_guards.add(guard)
         result = set().union(*(dependencies(scope.outputs[name]) for name in names))
-        result.update(dependencies(scope.condition))
+        result.update(dependencies(scope.condition, controls=True))
+        for source in _controls(scope.condition):
+            for prerequisite in source.guards:
+                result.update(guarded(prerequisite))
         result.update(obligation(scope, name) for name in (*scope.required_checks,
             *scope.acceptance.required_checks, *scope.acceptance.required_effects))
+        active_guards.remove(guard)
+        guard_dependencies[guard] = result
         return result
 
     def member_obligations(scope_id, visited=None):
@@ -137,6 +180,22 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
             result.update(member_obligations(child, visited))
         return result
 
+    sites = {}
+
+    def conditions(sequence):
+        if not isinstance(sequence, tuple) or any(not isinstance(item, PreparedCondition) for item in sequence):
+            raise StratboxValueError('graph.control_invalid')
+        seen = set()
+        for item in sequence:
+            if (not isinstance(item.site_id, str) or not item.site_id or item.site_id in seen
+                    or not control_scalar(item.expected)):
+                raise StratboxValueError('graph.control_invalid')
+            seen.add(item.site_id)
+            prior = sites.setdefault(item.site_id, item)
+            if prior is not item and fingerprint(prior) != fingerprint(item):
+                raise StratboxValueError('graph.control_invalid')
+            _check_control(item.source)
+
     scope_edges = {}
     for scope in scopes.values():
         if not isinstance(scope.diagnostic_contract, DiagnosticContract):
@@ -146,7 +205,11 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
         if set(scope.outputs) != set(scope.output_contracts):
             raise StratboxValueError('plan.scope_output_contracts')
         dependencies(scope.outputs)
-        dependencies(scope.condition)
+        conditions(scope.condition)
+        dependencies(scope.condition, controls=True)
+        scope_guards = tuple(guard for source in _controls(scope.condition) for guard in source.guards)
+        for guard in scope_guards:
+            guarded(guard)
         if scope.parent_id is not None and scope.parent_id not in all_scopes and scope.parent_id not in ports:
             raise StratboxValueError('plan.unknown_parent_scope')
         if set(scope.required_tasks) - ports.keys():
@@ -156,7 +219,7 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
         for name in (*scope.required_checks, *scope.required_effects,
                      *scope.acceptance.required_checks, *scope.acceptance.required_effects):
             obligation(scope, name)
-        scope_edges[scope.scope_id] = set(scope.required_scopes) & scopes.keys()
+        scope_edges[scope.scope_id] = (set(scope.required_scopes) | {guard.scope_id for guard in scope_guards}) & scopes.keys()
     _acyclic(scope_edges, 'plan.scope_cycle')
     _acyclic({name: {scope.parent_id} & scopes.keys() for name, scope in scopes.items()}, 'plan.scope_parent_cycle')
     dependencies(plan.outputs)
@@ -170,9 +233,49 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
         deps = set(task.deps)
         if deps - ports.keys():
             raise StratboxValueError('plan.unknown_dependency')
-        for name in ('inputs', 'items', 'initial', 'selector', 'forwarded', 'condition'):
-            deps.update(dependencies(getattr(task, name, None)))
+        conditions(task.condition)
+        controls = [*task.condition]
+        if task.kind == 'map':
+            _check_control(task.items)
+            controls.append(task.items)
+            if not isinstance(task.template, PreparedPlan):
+                raise StratboxValueError('plan.prepared_plan_required')
+            if task.item_output not in task.template.outputs:
+                raise StratboxValueError('plan.unknown_output', context={'subject': task.item_output})
+            if (task.items.origin in {'', 'literal'} and not task.items.projection and not task.items.basis_projection
+                    and isinstance(task.items.reference, (tuple, list)) and len(task.items.reference) > task.max_items):
+                raise StratboxValueError('plan.invalid_map_limits')
+        elif task.kind == 'repeat':
+            _check_control(task.initial)
+            controls.append(task.initial)
+            if not isinstance(task.template, PreparedPlan):
+                raise StratboxValueError('plan.prepared_plan_required')
+            repeat_predicate(task.stop)
+            control_qualifications(task.state_qualifications)
+            if task.state_output not in task.template.outputs:
+                raise StratboxValueError('plan.unknown_output', context={'subject': task.state_output})
+        elif task.kind == 'dispatch':
+            _check_control(task.selector)
+            controls.append(task.selector)
+            if task.selector_kind == 'material_format':
+                _check_control(task.forwarded)
+                controls.append(task.forwarded)
+            elif task.forwarded is not None or task.alternatives.keys() - {'file', 'http'}:
+                raise StratboxValueError('graph.control_invalid')
+            if (task.selector_kind not in {'material_format', 'acquisition_kind'} or not task.alternatives
+                    or any(not isinstance(key, str) or not key or not isinstance(branch, PreparedPlan)
+                           or task.output_port not in branch.outputs
+                           for key, branch in task.alternatives.items())):
+                raise StratboxValueError('graph.control_invalid')
+        deps.update(dependencies(controls, controls=True))
+        for item in controls:
+            source = item.source if isinstance(item, PreparedCondition) else item
+            for guard in source.guards:
+                deps.update(guarded(guard))
+        if task.kind == 'collect':
+            deps.update(dependencies(task.items))
         if hasattr(task, 'command'):
+            deps.update(dependencies(task.inputs))
             from stratbox.actions.model.binding import LogicalOutputPolicy
             requirements = getattr(task.command, 'access_requirements', None)
             if type(requirements) is not tuple or requirements != normalize_access_requirements(
@@ -218,7 +321,21 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
             local = {child.task_id for child in validated.tasks}
             for child in validated.tasks:
                 deps.update(set(child.deps) - local)
-            deps.update(dependencies(template.outputs) - local if not local else ())
+            captured = [validated.outputs]
+            local_scopes = {scope.scope_id for scope in validated.scopes}
+            for child_scope in validated.scopes:
+                captured.extend((child_scope.outputs, child_scope.condition))
+                for source in _controls(child_scope.condition):
+                    for guard in source.guards:
+                        if guard.scope_id not in local_scopes:
+                            deps.update(guarded(guard))
+                for obligation_name in (*child_scope.required_tasks, *child_scope.required_checks,
+                        *child_scope.required_effects, *child_scope.acceptance.required_checks,
+                        *child_scope.acceptance.required_effects):
+                    if obligation_name not in local and obligation_name in ports:
+                        deps.add(obligation_name)
+            deps.update(reference.task_id for reference in references(captured, controls=True)
+                        if isinstance(reference, ValueRef) and reference.task_id not in local)
             if name == 'template':
                 changes['template'] = validated
             else:

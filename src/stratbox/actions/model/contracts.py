@@ -6,9 +6,24 @@ from stratbox.actions.model.immutable import freeze
 from stratbox.shared.errors.context import reference_context, safe_reference
 
 
+def projection_path(path):
+    """Validate named fields and canonical nonnegative sequence indices."""
+    if not isinstance(path, str) or path and any(
+            not ((part.isidentifier() and not part.startswith('_'))
+                 or (part.isascii() and part.isdecimal() and (part == '0' or part[0] != '0')))
+            for part in path.split('.')):
+        raise StratboxValueError('predicate.invalid_path')
+    return path
+
+
 def field(value, path):
     for part in path.split('.') if path else ():
-        value = value[part] if isinstance(value, Mapping) else getattr(value, part)
+        if isinstance(value, Mapping):
+            value = value[part]
+        elif isinstance(value, (tuple, list)) and part.isascii() and part.isdecimal():
+            value = value[int(part)]
+        else:
+            value = getattr(value, part)
     return value
 
 @dataclass(frozen=True, slots=True)
@@ -21,8 +36,7 @@ class SemanticPredicate:
     def __post_init__(self):
         if self.operator not in {'nonempty', 'equals', 'one_of', 'minimum', 'maximum', 'contains'}:
             raise StratboxValueError('predicate.invalid_operator')
-        if any(not p.isidentifier() or p.startswith('_') for p in self.path.split('.') if p):
-            raise StratboxValueError('predicate.invalid_path')
+        projection_path(self.path)
         object.__setattr__(self, 'expected', freeze(self.expected))
 
     def accepts(self, value):
@@ -34,7 +48,7 @@ class SemanticPredicate:
             if self.operator == 'minimum': return actual >= self.expected
             if self.operator == 'maximum': return actual <= self.expected
             return self.expected in actual
-        except (KeyError, AttributeError, TypeError, ValueError):
+        except (KeyError, AttributeError, IndexError, TypeError, ValueError):
             return False
 
 @dataclass(frozen=True, slots=True)

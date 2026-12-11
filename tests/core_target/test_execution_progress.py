@@ -9,7 +9,7 @@ import pytest
 from stratbox.actions.model import (
     Call, Condition, DispatchCall, GraphBody, InputRef, OutputRef, RepeatUntil, SemanticPredicate,
 )
-from stratbox.actions.plan.models import CommandTask, MapTask, PreparedPlan, PreparedScope, RepeatTask
+from stratbox.actions.plan.models import CommandTask, MapTask, PreparedPlan, PreparedScope, RepeatTask, ValueRef
 from stratbox.actions.plan.validation import validate_plan
 from stratbox.core.execution.admission.binding import assess_constraints
 from stratbox.core.execution.coordinator import engine as coordinator_engine
@@ -274,7 +274,8 @@ def test_scopes_include_real_and_inherited_ancestors_with_local_volume_status():
     read = _bound_task('outside-the-scope-namespace', 'command.source.state.read', 'decode', 'refresh/read')
     outside = replace(read, task_id='outside', scope_id='refresh/reader')
     empty_scope = replace(read, task_id='unscoped', scope_id='')
-    template = PreparedPlan('fixture.member', (read, replace(read, task_id='inheriting')), (), {}, 'template', 'build')
+    template = PreparedPlan('fixture.member', (read, replace(read, task_id='inheriting')), (),
+        {'dataset': ValueRef('inheriting'), 'state': ValueRef('inheriting')}, 'template', 'build')
     owner = MapTask('members', template, (0,), scope_id='global')
     repeat = RepeatTask('unresolved', template, 0, scope_id='unrelated/loop')
     unused = PreparedScope('unused', 'operation.fixture.unused', 'operation', None, {}, {})

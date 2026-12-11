@@ -1,8 +1,12 @@
 """Authoring graphs; control structures carry no publisher implementation."""
 from stratbox.shared.errors import StratboxValueError
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from decimal import Decimal
+from math import isfinite
 from collections.abc import Mapping
+from stratbox.actions.model.contracts import SemanticPredicate, projection_path as control_path
 from stratbox.actions.model.immutable import freeze, freeze_bindings
+from stratbox.shared.data.qualifications import QualificationRequirement
 from stratbox.shared.execution import DEFAULT_PARALLELISM
 
 @dataclass(frozen=True, slots=True)
@@ -25,11 +29,94 @@ class OutputRef:
     port: str = 'value'
     path: str = ''
 
+def control_scalar(value):
+    kind = type(value)
+    return (kind in {bool, int, str, type(None)} or kind is float and isfinite(value)
+            or kind is Decimal and value.is_finite())
+
+
+def control_qualifications(requirements):
+    requirements = tuple(requirements)
+    if any(not isinstance(requirement, QualificationRequirement)
+           or set(requirement.allowed_outcomes) - {'pass', 'conditional'}
+           for requirement in requirements):
+        raise StratboxValueError('qualification.requirement_invalid')
+    return requirements
+
+
+def control_parts(value, path=''):
+    """Split the authored binding from its qualification subject and projection."""
+    explicit = isinstance(value, ControlInput)
+    operand = value.value if explicit else value
+    projection = value.path if explicit else ''
+    qualifications = value.qualifications if explicit else ()
+    basis_projection = ''
+    if isinstance(operand, (InputRef, ParameterRef, OutputRef)):
+        control_path(operand.path)
+        if isinstance(operand, OutputRef):
+            origin = f'output:{operand.step}:{operand.port}'
+        elif isinstance(operand, InputRef):
+            origin = f'input:{operand.name}'
+        else:
+            origin = f'parameter:{operand.name}'
+        if explicit:
+            basis_projection = operand.path
+        else:
+            projection = operand.path
+        operand = replace(operand, path='')
+    elif isinstance(operand, TargetRef):
+        origin = f'target:{operand.name}'
+    else:
+        origin = 'literal'
+    control_path(path)
+    return operand, basis_projection, '.'.join(filter(None, (projection, path))), qualifications, origin
+
+
+def repeat_predicate(predicate):
+    if predicate is None:
+        return SemanticPredicate('converged', 'equals', True)
+    if type(predicate) is not SemanticPredicate:
+        raise StratboxValueError('predicate.invalid_operator')
+    control_path(predicate.path)
+    expected = predicate.expected
+    if predicate.operator in {'equals', 'contains'}:
+        valid = control_scalar(expected)
+    elif predicate.operator == 'one_of':
+        valid = (type(expected) in {tuple, frozenset} and len(expected) <= 10000
+                 and all(control_scalar(item) for item in expected))
+    elif predicate.operator in {'minimum', 'maximum'}:
+        valid = type(expected) in {int, float, Decimal} and control_scalar(expected)
+    else:
+        valid = predicate.operator == 'nonempty'
+    if not valid:
+        raise StratboxValueError('graph.control_invalid')
+    return predicate
+
+
+@dataclass(frozen=True, slots=True)
+class ControlInput:
+    """A graph operand and its optional positive canonical requirements."""
+    value: object
+    path: str = ''
+    qualifications: tuple[QualificationRequirement, ...] = ()
+
+    def __post_init__(self):
+        control_path(self.path)
+        object.__setattr__(self, 'value', freeze(self.value, _typed=True))
+        object.__setattr__(self, 'qualifications', control_qualifications(self.qualifications))
+
+
 @dataclass(frozen=True, slots=True)
 class Condition:
     value: object
     equals: object = True
     path: str = ''
+
+    def __post_init__(self):
+        control_path(self.path)
+        object.__setattr__(self, 'value', freeze(self.value, _typed=True))
+        if not control_scalar(self.equals):
+            raise StratboxValueError('graph.control_invalid')
 
 @dataclass(frozen=True, slots=True)
 class Call:
@@ -84,11 +171,14 @@ class RepeatUntil:
     required: bool = True
     inputs: Mapping[str, object] = field(default_factory=dict)
     condition: Condition | None = None
+    state_qualifications: tuple[QualificationRequirement, ...] = field(default=(), kw_only=True)
 
     def __post_init__(self):
         if type(self.max_passes) is not int or self.max_passes < 1:
             raise StratboxValueError('graph.invalid_repeat_limit')
         object.__setattr__(self, 'initial', freeze(self.initial, _typed=True))
+        object.__setattr__(self, 'stop', repeat_predicate(self.stop))
+        object.__setattr__(self, 'state_qualifications', control_qualifications(self.state_qualifications))
         object.__setattr__(self, 'inputs', freeze_bindings(self.inputs))
 
 @dataclass(frozen=True, slots=True)

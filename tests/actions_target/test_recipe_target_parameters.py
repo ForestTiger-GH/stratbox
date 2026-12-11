@@ -29,10 +29,10 @@ def select_graph(definition, values, parameters, record, catalog):
             target=target, parameters=supplied, max_items=1, window=1)
         output = OutputRef('child', 'items')
     elif parameters['control'] == 'dispatch':
-        step = DispatchCall('child', 'selected', {'selected': CHILD, 'other': CHILD},
-            input_name='value', output_port='value', target=target, forwarded=1,
-            alternative_parameters={'selected': supplied,
-                                    'other': values.get('other_parameters', supplied)})
+        step = DispatchCall('child', 'selected.csv', {'file': CHILD, 'http': CHILD},
+            input_name='value', output_port='value', target=target, selector_kind='acquisition_kind',
+            alternative_parameters={'file': supplied,
+                                    'http': values.get('other_parameters', supplied)})
         output = OutputRef('child')
     else:
         step = Call('child', CHILD, {'value': 1}, supplied, target=target)

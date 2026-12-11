@@ -158,19 +158,29 @@ class Admission:
 
     def reserve_instance(self, run, identity):
         """Reserve publication of a dynamic graph slice before exposing it."""
-        lease_id = 'instance:' + run.run_id + ':' + identity
+        return self._reserve_service('instance:' + run.run_id + ':' + identity)
+
+
+    def reserve_control(self, run, decision_id):
+        """Protect one compact control decision without using the run's terminal reserve."""
+        return self._reserve_service('control:' + run.run_id + ':' + decision_id)
+
+
+    def _reserve_service(self, lease_id):
         try:
             with outside(self.condition):
                 self.capacity.reserve_work(lease_id, output_slots=0, service_only=True)
         except BaseException:
-            self.release_instance(lease_id)
+            self.release_service(lease_id)
             raise
         return lease_id
 
 
-    def release_instance(self, lease_id):
+    def release_service(self, lease_id):
         with outside(self.condition):
             self.capacity.release_work(lease_id)
+
+    release_instance = release_control = release_service
 
 
     def bind(self, plan, *, parent=None):
@@ -184,7 +194,7 @@ class Admission:
                 if command is not None:
                     roles = command.required_providers | command.optional_providers
                     for role in sorted(roles):
-                        if conditional or spec.condition is not None or role not in command.required_providers:
+                        if conditional or spec.condition or role not in command.required_providers:
                             deferred.add(role)
                         else:
                             if role not in selected:

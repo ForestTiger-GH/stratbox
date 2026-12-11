@@ -1,7 +1,8 @@
 """Resolve the pure graph strategy declared by a action definition."""
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import replace
-from stratbox.actions.model import GraphBody, Call, MapCall, OutputRef
+from stratbox.actions.model import GraphBody, Call, MapCall, OutputRef, DispatchCall, RepeatUntil
+from stratbox.actions.model.graph import control_parts
 from stratbox.actions.catalog.closure import graph_calls, graph_bounds, validate_graph_size
 
 
@@ -29,6 +30,37 @@ def _preserve_obligations(definition, resolved, values, catalog):
                     raise StratboxValueError('recipe.contract_conflict')
                 if type(value).__name__ not in {'ValueRef', 'TemplateInput', 'GuardedValue'}:
                     child.outputs[reference.port].validate(value)
+
+
+def verify_control_requirements(requirements, site, actual, *, code):
+    """Check every active role against the immutable recipe declaration."""
+    prefix = site + ':'
+    declared = {name.removeprefix(prefix): minimum for name, minimum in requirements.items()
+                if name.startswith(prefix)}
+    for role in declared.keys() | actual.keys():
+        minimum = declared.get(role, ())
+        selected = actual.get(role, ())
+        if selected and not minimum or not set(minimum).issubset(selected):
+            raise StratboxValueError(code)
+
+
+def _verify_recipe_controls(body, requirements, prefix=''):
+    for step in body.steps:
+        site = prefix + step.step_id
+        sources = {}
+        if step.condition is not None:
+            sources['condition'] = control_parts(step.condition.value, step.condition.path)[3]
+        if isinstance(step, MapCall):
+            sources['items'] = control_parts(step.items)[3]
+        elif isinstance(step, DispatchCall):
+            sources['selector'] = control_parts(step.selector)[3]
+            if step.selector_kind == 'material_format':
+                sources['forwarded'] = control_parts(step.forwarded)[3]
+        elif isinstance(step, RepeatUntil):
+            sources['initial'] = control_parts(step.initial)[3]
+            sources['state'] = step.state_qualifications
+            _verify_recipe_controls(step.body, requirements, site + '/')
+        verify_control_requirements(requirements, site, sources, code='recipe.contract_conflict')
 
 
 def resolve_recipe(definition, values, parameters, record, catalog=None, *,
@@ -72,7 +104,9 @@ def resolve_recipe(definition, values, parameters, record, catalog=None, *,
         carrier_output=definition.carrier_output, logical_output=definition.logical_output, acceptance=definition.acceptance,
         action_stage=definition.action_stage,
         data_stages={name: stage for name, stage in definition.data_stages.items() if name in resolved.body.outputs},
-        recipe_bounds=definition.recipe_bounds, summary=definition.summary, description=definition.description)
+        recipe_bounds=definition.recipe_bounds, recipe_control_requirements=definition.recipe_control_requirements,
+        summary=definition.summary, description=definition.description)
     _validate_body(checked.body, catalog, checked, None, resolved=True,
         parameter_names=parameter_names, parameter_contracts_for=parameter_contracts_for)
+    _verify_recipe_controls(checked.body, definition.recipe_control_requirements)
     return checked

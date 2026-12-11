@@ -140,6 +140,34 @@ carried by a successful session-only member. These checks use fresh cuts and
 preserve the consumer's original `basis_cut`. Exact replay of a confirmed
 publication returns the original confirmation. [Acceptance](../../src/stratbox/core/execution/acceptance/engine.py)
 
+### Graph control and instance admission
+
+The graph resolves a control source at its exact prepared binding. A pending
+producer can delay evaluation. A terminal producer without a usable output, an
+invalid path or shape, and a valid false comparison have distinct outcomes.
+An inherited condition has one evaluation per authored site and instantiated
+namespace, shared by the tasks and scopes that depend on it.
+
+An explicit qualification uses the canonical reliance reader with the exact
+accepted occurrences and one cut for the decision's requirements. A shape-only
+decision uses the prepared binding and the actual logical output. The admitted
+source fixes the membership of a map across all registration windows. A child
+using a historical control binding reuses the already owned body and keeps
+its exact canonical root and field path. Each expanded instance and each
+command still passes its own admission boundary.
+
+Before graph state changes, the journal must confirm a `graph.control_decided`
+fact. It records source coordinates and identities, the selection and any
+canonical cut. The graph rechecks demand when the append returns, so a recorded
+choice can remain in history even if cancellation prevents registration.
+`instance.admitted` connects a registered child slice to the decision. For a
+map the decision announces the full membership while the existing workload
+counters track the registered window and settled members.
+
+The fact is available under the journal's retention policy, including after
+reopening a persistent profile. A new run evaluates its own decisions. The
+journal preserves the evidence for prior decisions without resuming their runs.
+
 ## Output use and member completion
 
 A readable value has a producing outcome, a logical disposition and a purpose.

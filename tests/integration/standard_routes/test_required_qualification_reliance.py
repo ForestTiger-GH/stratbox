@@ -1,10 +1,14 @@
 """Direct strict consumers honor scoped revocation independently of planning."""
 from datetime import datetime, timezone
+from threading import Event, Thread
 
 import pytest
 
 from tests.integration.standard_routes.test_lifecycle_science import TARGET, SCOPE, scientific_domain, source
-from stratbox.actions.model import CommandDefinition, MethodRef, PortContract, ReuseContract
+from stratbox.actions.model import (
+    Call, CommandDefinition, Condition, ControlInput, GraphBody, InputRef, MapCall, MethodRef,
+    OperationDefinition, OutputRef, PortContract, ReuseContract,
+)
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.lifecycle import ChangeObservation
@@ -46,6 +50,228 @@ def strict_action(*, cached=False):
         outputs={'value': PortContract('value', int)},
         method=MethodRef(__name__ + ':consume_scientific', work_dependencies=() if cached else None),
         reuse=ReuseContract.deterministic_work(completed=True) if cached else ReuseContract())
+
+
+def return_value(inputs, settings, context):
+    return {'value': inputs['value']}
+
+
+def row_amount(inputs, settings, context):
+    return {'amount': int(inputs['row']['value'])}
+
+
+def graph_actions(requirement, target):
+    scalar = PortContract('value', int)
+    leaf = CommandDefinition('command.fixture.graph-reliance', inputs={'value': scalar},
+        outputs={'value': scalar}, method=MethodRef(__name__ + ':return_value'))
+    gate = Condition(ControlInput(InputRef('dataset'), path='source_id', qualifications=(requirement,)),
+        equals=target)
+    route = OperationDefinition('operation.fixture.graph-reliance',
+        inputs={'dataset': PortContract('dataset', SourceDataset)}, outputs={'value': scalar},
+        body=GraphBody((Call('selected', leaf.id, {'value': 19}, condition=gate),),
+            {'value': OutputRef('selected')}))
+    return leaf, route
+
+
+def test_graph_reliance_verifies_the_exact_root_before_projecting_and_opening_work(monkeypatch):
+    requirement = QualificationRequirement('valid_observations', SCOPE)
+    leaf, route = graph_actions(requirement, TARGET)
+    with StrategyBox() as box:
+        snapshot = box.overlay(leaf, route, domains=(scientific_domain(positive_validator=True),))
+        with box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()},
+                        snapshot=snapshot) as original:
+            assert original.outcome == 'succeeded', original.diagnostic_codes
+            reference = original.accepted_use('dataset')
+            dataset = original.output('dataset')
+        store = box.session.store
+        verify = store.evidence.verify_qualification_reliance
+        checks = []
+
+        def verify_graph_reliance(obligations, **bounds):
+            try:
+                cut = verify(obligations, **bounds)
+            except Exception:
+                checks.append((tuple(obligations), None))
+                raise
+            checks.append((tuple(obligations), cut))
+            return cut
+
+        monkeypatch.setattr(store.evidence, 'verify_qualification_reliance', verify_graph_reliance)
+
+        with box.invoke(route.id, inputs={'dataset': box.evidence.bind(reference)}, snapshot=snapshot,
+                        timeout=10) as result:
+            assert result.outcome == 'succeeded', result.diagnostic_codes
+            assert result.output('value') == 19
+            ((obligation,), cut), = checks
+            assert obligation[:2] == (reference, requirement)
+            fact, = (fact for fact in store.journal.read(run_id=result.run_id)
+                if fact.kind == 'graph.control_decided')
+            assert fact.data['basis_cut'] is not None and cut.stream_id == store.journal.stream_id
+
+        with box.invoke(route.id, inputs={'dataset': dataset}, snapshot=snapshot, timeout=10) as result:
+            assert result.outcome == 'failed', result.diagnostic_codes
+            assert 'qualification.authority_required' in result.diagnostic_codes
+            assert result.work_accounting.total.counts.producer_handoffs == 0
+            assert len(checks) == 1
+
+        claim = next(item for item in box.evidence.qualifications(reference).claims if item.kind == requirement.kind)
+        negative_qualification(store, claim, 'fail')
+        with box.invoke(route.id, inputs={'dataset': box.evidence.bind(reference)}, snapshot=snapshot,
+                        timeout=10) as result:
+            assert result.outcome == 'failed', result.diagnostic_codes
+            diagnostics = tuple((item.code, item.location.stage) for item in result.diagnostics)
+            assert ('qualification.authority_required', 'admission.graph_control') in diagnostics
+            assert result.work_accounting.total.counts.producer_handoffs == 0
+            assert len(checks) == 2 and checks[-1][1] is None
+            assert not any(fact.kind == 'graph.control_decided' for fact in store.journal.read(run_id=result.run_id))
+
+
+@pytest.mark.parametrize('authorize_assumption', (True, False))
+def test_graph_reliance_enforces_declared_assumptions_for_conditional_qualification(authorize_assumption):
+    from tests.integration.standard_routes.test_product_conditional import (
+        ASSUMPTION, TARGET as CONDITIONAL_TARGET, SCOPE as CONDITIONAL_SCOPE, conditional_domain,
+    )
+
+    requirements = QualificationRequirement('scientific_derivation', CONDITIONAL_SCOPE,
+        allowed_outcomes=('conditional',), permitted_assumptions=(ASSUMPTION,) if authorize_assumption else ())
+    leaf, route = graph_actions(requirements, CONDITIONAL_TARGET)
+    with StrategyBox() as box:
+        snapshot = box.overlay(leaf, route, domains=(conditional_domain('conditional', ASSUMPTION),))
+        with box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()},
+                        snapshot=snapshot, timeout=10) as validated:
+            assert validated.outcome == 'succeeded', validated.diagnostics
+            original = validated.accepted_use('dataset')
+        with box.invoke('command.calculate.formula', target=CONDITIONAL_TARGET,
+                        inputs={'dataset': box.evidence.bind(original)}, snapshot=snapshot, timeout=10) as derived:
+            assert derived.outcome == 'succeeded', derived.diagnostics
+            reference = derived.accepted_use('dataset')
+        with box.invoke(route.id, inputs={'dataset': box.evidence.bind(reference)}, snapshot=snapshot,
+                        timeout=10) as result:
+            if authorize_assumption:
+                assert result.outcome == 'succeeded', result.diagnostics
+                assert result.output('value') == 19
+            else:
+                assert result.outcome == 'failed' and 'qualification.authority_required' in result.diagnostic_codes
+                assert result.work_accounting.total.counts.producer_handoffs == 0
+
+
+def test_historical_map_passes_the_projected_rows_and_preserves_the_exact_root(monkeypatch):
+    scalar = PortContract('amount', int)
+    leaf = CommandDefinition('command.fixture.graph-map-row', inputs={'row': PortContract('row')},
+        outputs={'amount': scalar}, method=MethodRef(__name__ + ':row_amount'))
+    requirement = QualificationRequirement('valid_observations', SCOPE)
+    items = ControlInput(InputRef('dataset'), path='rows', qualifications=(requirement,))
+    route = OperationDefinition('operation.fixture.graph-map-row',
+        inputs={'dataset': PortContract('dataset', SourceDataset)}, outputs={'items': PortContract('items', tuple)},
+        body=GraphBody((MapCall('rows', leaf.id, items, item_input='row', output_port='amount', window=1),),
+            {'items': OutputRef('rows', 'items')}))
+    with StrategyBox() as box:
+        snapshot = box.overlay(leaf, route, domains=(scientific_domain(positive_validator=True),))
+        with box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()},
+                        snapshot=snapshot, timeout=10) as validated:
+            assert validated.outcome == 'succeeded', validated.diagnostics
+            reference = validated.accepted_use('dataset')
+        store = box.session.store
+        read = store.evidence.value
+        root_reads = []
+
+        def count_body_reads(accepted_use, **bounds):
+            if accepted_use == reference:
+                root_reads.append(accepted_use)
+            return read(accepted_use, **bounds)
+
+        monkeypatch.setattr(store.evidence, 'value', count_body_reads)
+        with box.invoke(route.id, inputs={'dataset': box.evidence.bind(reference)}, snapshot=snapshot,
+                        timeout=10) as result:
+            assert result.outcome == 'succeeded', result.diagnostics
+            assert result.output('items') == (100, 110)
+            assert root_reads == [reference]
+            facts = store.journal.read(run_id=result.run_id)
+            receipt, = (fact for fact in facts if fact.kind == 'graph.control_decided')
+            assert receipt.data['sources'][0]['accepted_use_ref'] == reference
+            assert receipt.data['sources'][0]['path'] == 'rows'
+            records = tuple(record for fact in facts if fact.kind == 'acceptance.committed'
+                for record in store.evidence.acceptance_records(fact)
+                if record.get('producer_action_id') == leaf.id and not record.get('forwarded'))
+            assert len(records) == 2
+            assert all(record['dependency_uses'] == (reference,) for record in records)
+            assert [record['input_bindings'][0]['field_path'] for record in records] == ['rows.0', 'rows.1']
+
+
+def test_qualified_map_component_binds_the_selected_occurrence_among_equal_results():
+    scalar = PortContract('value', int)
+    leaf = CommandDefinition('command.fixture.graph-qualified-member', inputs={'value': scalar},
+        outputs={'value': scalar}, method=MethodRef(__name__ + ':return_value'))
+    requirement = QualificationRequirement('valid_observations', SCOPE)
+    selected = ControlInput(OutputRef('members', 'items', '1'), path='source_id', qualifications=(requirement,))
+    route = OperationDefinition('operation.fixture.graph-qualified-member', outputs={'value': scalar},
+        body=GraphBody((MapCall('members', 'command.observations.validate', (source(), source()),
+            item_input='dataset', output_port='dataset', target=TARGET, window=1),
+            Call('selected', leaf.id, {'value': 23}, condition=Condition(selected, equals=TARGET))),
+            {'value': OutputRef('selected')}))
+    with StrategyBox() as box:
+        snapshot = box.overlay(leaf, route, domains=(scientific_domain(positive_validator=True),))
+        with box.invoke(route.id, snapshot=snapshot, timeout=10) as result:
+            assert result.outcome == 'succeeded', result.diagnostics
+            assert result.output('value') == 23
+            store = box.session.store
+            facts = store.journal.read(run_id=result.run_id)
+            receipt, = (fact for fact in facts if fact.kind == 'graph.control_decided'
+                and fact.data['kind'] == 'condition')
+            members = tuple(record['accepted_use_ref'] for fact in facts if fact.kind == 'acceptance.committed'
+                for record in store.evidence.acceptance_records(fact)
+                if record.get('producer_action_id') == 'command.observations.validate'
+                and record.get('output_name') == 'dataset' and not record.get('forwarded'))
+            first, second = members
+            assert first != second and first.value_identity == second.value_identity
+            assert receipt.data['sources'][0]['accepted_use_ref'] == second
+
+
+def test_graph_reader_releases_an_exact_historical_pin_when_cancellation_wins(monkeypatch):
+    leaf, route = graph_actions(QualificationRequirement('valid_observations', SCOPE), TARGET)
+    entered, release, cancelled = Event(), Event(), Event()
+    with StrategyBox() as box:
+        snapshot = box.overlay(leaf, route, domains=(scientific_domain(positive_validator=True),))
+        with box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()},
+                        snapshot=snapshot, timeout=10) as validated:
+            assert validated.outcome == 'succeeded', validated.diagnostics
+            reference = validated.accepted_use('dataset')
+        store = box.session.store
+        initial_pins = dict(store._backend._pins)
+        root = box.evidence.accepted(reference)['record_ref']
+        verify = store.evidence.verify_qualification_reliance
+
+        def delayed_verify(obligations, **bounds):
+            assert any(root in refs for refs in store._backend._pins.values())
+            entered.set()
+            assert release.wait(10), 'The blocked reader was never released'
+            return verify(obligations, **bounds)
+
+        monkeypatch.setattr(store.evidence, 'verify_qualification_reliance', delayed_verify)
+        handle = box.submit(route.id, inputs={'dataset': box.evidence.bind(reference)}, snapshot=snapshot,
+            timeout=10)
+
+        def cancel():
+            assert handle.workload_snapshot().workload.pending == 1
+            assert handle.cancel()
+            cancelled.set()
+
+        thread = Thread(target=cancel, daemon=True)
+        try:
+            assert entered.wait(5)
+            thread.start()
+            assert cancelled.wait(3), 'The canonical reader blocked progress or cancellation'
+        finally:
+            release.set()
+            if thread.ident is not None:
+                thread.join(5)
+        with handle.result(5) as result:
+            assert result.outcome == 'cancelled', result.diagnostic_codes
+            assert result.work_accounting.total.counts.producer_handoffs == 0
+            kinds = {fact.kind for fact in store.journal.read(run_id=result.run_id)}
+            assert not {'graph.control_decided', 'instance.admitted', 'work.started'} & kinds
+        assert store._backend._pins == initial_pins
+        assert store.usage()['work_reservations'] == 0
 
 
 @pytest.mark.parametrize('outcome', ('fail', 'conflicted'))
