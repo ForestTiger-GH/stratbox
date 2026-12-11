@@ -474,12 +474,14 @@ def seal_plan_inputs(registry, plan, owner):
         registry.seal(current.outputs, owner, as_bundle=True)
         registry.seal(current.target, owner)
         for scope in current.scopes:
-            registry.seal(scope.condition, owner, as_bundle=True)
+            if scope.condition:
+                registry.seal(scope.condition, owner, as_bundle=True)
         for task in current.tasks:
-            for name in ('inputs', 'items', 'initial', 'selector', 'forwarded', 'condition'):
+            if task.condition:
+                registry.seal(task.condition, owner, as_bundle=True)
+            for name in ('inputs', 'items', 'initial', 'selector', 'forwarded'):
                 if hasattr(task, name):
-                    value = getattr(task, name)
-                    registry.seal(value, owner, as_bundle=name in {'inputs', 'condition'})
+                    registry.seal(getattr(task, name), owner, as_bundle=name == 'inputs')
             if hasattr(task, 'command'):
                 registry.seal(task.command.parameters, owner)
                 registry.seal(task.command.settings, owner)

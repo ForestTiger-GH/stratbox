@@ -21,7 +21,7 @@ def scope_origin(run, scope):
 
 
 def graph_member(value, part):
-    """Read an explicit field or canonical nonnegative sequence ordinal."""
+    """Select a member of the containers that carry structural provenance."""
     if isinstance(value, Mapping):
         return value[part]
     if isinstance(value, (tuple, list)):
@@ -29,20 +29,24 @@ def graph_member(value, part):
             index = int(part)
             if str(index) == part and index < len(value):
                 return value[index]
-    elif is_dataclass(value) and not isinstance(value, type):
-        if part in {field.name for field in fields(value)}:
-            member = getattr_static(value, part)
-            if type(member) is MemberDescriptorType:
-                member = member.__get__(value)
-            elif hasattr(type(member), '__get__'):
-                raise ExecutionFailure('value.field_projection_required')
-            return member
     raise ExecutionFailure('value.field_projection_required')
 
 
+def _project_member(value, part):
+    if isinstance(value, (Mapping, tuple, list)):
+        return graph_member(value, part)
+    if is_dataclass(value) and not isinstance(value, type):
+        if part in {field.name for field in fields(value)}:
+            member = getattr_static(value, part)
+            if type(member) is MemberDescriptorType:
+                return member.__get__(value)
+            if not hasattr(type(member), '__get__'):
+                return member
+    raise ExecutionFailure('value.field_projection_required')
+
 def project(value, path):
     for part in path.split('.') if path else ():
-        value = graph_member(value, part)
+        value = _project_member(value, part)
     return value
 
 
@@ -52,7 +56,7 @@ def append_control_path(binding, path):
         if isinstance(binding, (ValueRef, CanonicalValueRef)):
             suffix = '.'.join(parts[offset:])
             return replace(binding, path='.'.join(filter(None, (binding.path, suffix))))
-        binding = graph_member(binding, part)
+        binding = _project_member(binding, part)
     return binding
 
 
