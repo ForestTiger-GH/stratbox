@@ -12,7 +12,9 @@ from stratbox.shared.time.calendars import enumerate_expectations
 def test_all_domain_records_and_every_binding_have_explicit_lifecycle_dispositions():
     catalog = load_domains()
     counts = [0, 0, 0, 0]
+    bindings = {}
     for domain in catalog.domains.values():
+        direct = 0
         for index, records in enumerate((domain.series, domain.calculations, domain.products)):
             counts[index] += len(records)
             for record in records.values():
@@ -20,7 +22,7 @@ def test_all_domain_records_and_every_binding_have_explicit_lifecycle_dispositio
                 assert record.lifecycle.measurement and record.lifecycle.scientific_scope
                 assert record.lifecycle.limitations
                 for spec in record.commands.values():
-                    counts[3] += 1
+                    direct += 1
                     for ref in spec.semantic_rules:
                         assert domain.rules[ref.rule_id].ref == ref
                         assert spec.method.locator in domain.rules[ref.rule_id].producer_ids
@@ -29,20 +31,33 @@ def test_all_domain_records_and_every_binding_have_explicit_lifecycle_dispositio
         rows = lifecycle_rows(domain)
         assert len(rows) == len(domain.series) + len(domain.calculations) + len(domain.products) + len(domain.common.get('publications', {}))
         for record in domain.common.get('publications', {}).values():
-            counts[3] += len(record.commands)
+            direct += len(record.commands)
             for spec in record.commands.values():
                 for ref in spec.semantic_rules:
                     assert domain.rules[ref.rule_id].ref == ref
+        counts[3] += direct
+        nested = sum(len(source.publication.commands) for source in domain.series.values()
+                     if hasattr(source.publication, 'commands'))
+        bindings[domain.id] = (direct, nested)
+
+    # Count direct declarations separately from uses of a nested publication.
+    assert bindings == {
+        'cbr': (681, 0),
+        'fns': (19, 0),
+        'frank_rg': (115, 42),
+        'minfin': (109, 0),
+        'rosstat': (39, 15),
+    }
+    assert 'command.archive.select' in catalog.domains['fns'].series['fns.1yur'].commands
+    assert 'command.workbook.decode' in catalog.domains['rosstat'].series['rosstat.short_term_indicators'].commands
+
     # KEP2 CSV and XLSX now share one monthly product and its two profiles.
     # The former format-specific ProductSpec and its one binding are removed.
     monthly = catalog.get('rosstat.kep2.monthly', kind='product')
     assert {profile.format for profile in monthly.product_contract.profiles} == {'csv', 'xlsx'}
     assert 'rosstat.kep2.monthly.xlsx' not in catalog.domains['rosstat'].products
-    assert counts == [89, 20, 11, 961]
-    nested = sum(len(source.publication.commands)
-        for domain in catalog.domains.values() for source in domain.series.values()
-        if hasattr(source.publication, 'commands'))
-    assert counts[3] + nested == 1018
+    assert counts == [89, 20, 11, 963]
+    assert sum(direct + nested for direct, nested in bindings.values()) == 1020
     for domain in catalog.domains.values():
         for source in domain.series.values():
             if hasattr(source.publication, 'commands'):
