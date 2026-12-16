@@ -5,6 +5,38 @@ numerical data. The same command contracts serve notebooks, applications and
 machine clients. Domain records supply the methods and exact rules for each
 continuing table series.
 
+## One data root
+
+Use [DataSpace](docs/current-how/data-space.md) for managed source operations,
+analytical jobs and products. Open an empty directory once to create the catalog.
+By default only registered Bank of Russia requests can use the network.
+
+```python
+from stratbox.sdk import DataSpace
+
+with DataSpace.open("stratbox-data") as space:
+    print(space.incoming("fns.sme"))
+```
+
+Place the delivered SME JSON directly in the printed directory. Run the
+following block with the same root. The JSON determines its issue date.
+
+```python
+with DataSpace.open("stratbox-data", mode="offline") as space:
+    result = space.run("scenario.series.refresh", target="fns.sme", product=True)
+    print(result.original_ref.relative_path)
+    print(result.table("counters").relative_path)
+    print(result.files())
+```
+
+Source addresses mirror each other in `originals/`, `readables/` and
+`records/`. Reference editions live in `_registry/`, integrated economic
+snapshots in `universe/` and derived releases in `wiki/`. The
+[notebook guide](docs/current-how/notebook-task-routes.md) covers local
+delivery, Colab, network policy and reopening a run.
+
+## Action contracts and package ownership
+
 The package has six owners:
 
 - `actions`: standard commands, operations, scenarios, cascades, preparation
@@ -39,18 +71,6 @@ python examples/product_lifecycle.py --workspace ./product-workspace
 For a one-shot export, `operation.product.retain` and
 `operation.archive.retain` preserve the representation's existing assessment.
 Managed publication is an explicit additional request.
-
-Run the supported analytical workflows from the installed package with
-`stratbox.sdk.analytical.AnalyticalWorkspace`. The workspace owns the local
-profile, and each invocation returns a run manifest and verified output paths.
-
-```python
-from stratbox.sdk.analytical import AnalyticalWorkspace
-
-workspace = AnalyticalWorkspace(".stratbox", output_root="exports")
-result = workspace.run("frank_rg", input_dir="reports", cleanup_mode="archive_only")
-print(result.manifest_path)
-```
 
 - [Actions, catalogs, typed parameters and sealed plans](docs/current-how/actions-and-fundamental-contracts.md)
 - [Data lifecycle and qualified selective work](docs/current-how/data-lifecycle.md)
