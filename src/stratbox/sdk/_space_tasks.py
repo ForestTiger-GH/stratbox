@@ -20,6 +20,13 @@ _PRODUCTS = {
 }
 
 
+def _deliveries(space, prefix):
+    """Reuse the newest observed carrier even after a return to older bytes."""
+    refs = space.store.list('originals', prefix)
+    order = space.store.delivery_order(refs)
+    return sorted(refs, key=lambda ref: order.get(ref.relative_path, 0))
+
+
 def _frank(space, directory, options):
     selected = options.get('expected_families')
     targets = set(selected) if selected else {r.target for r in space.routes.entries if r.target.startswith('frg.')}
@@ -51,7 +58,7 @@ def _frank(space, directory, options):
         if space.mode != 'rebuild':
             for item in scan(space.store.incoming(prefix), max_files=options.get('max_files', 1000)):
                 stage(item.path.name, item.bytes(limit=member_limit))
-        for ref in reversed(space.store.list('originals', prefix)):
+        for ref in reversed(_deliveries(space, prefix)):
             name = ref.metadata.get('filename')
             if name and name.casefold() not in names and ref.metadata['target'] in targets:
                 if ref.size > member_limit:
@@ -71,7 +78,7 @@ def _forms(space, options):
     def requested(code, issue):
         return (not codes or code in codes) and (issue in days if days else first <= issue <= last)
     files = {}
-    for ref in space.store.list('originals', prefix):
+    for ref in _deliveries(space, prefix):
         if ref.member.startswith('source.') and requested(ref.metadata['slot'][-3:], ref.metadata['issue']):
             files[(ref.metadata['slot'][-3:], ref.metadata['issue'])] = space.store.path(ref)
     if space.mode != 'rebuild':
@@ -105,7 +112,9 @@ def _history(space, tmp, task, options):
         if space.mode != 'rebuild':
             space.admit(target)
         chosen = {}
-        for ref in space.inventory(target):
+        for ref in _deliveries(space, space.routes.resolve(target).prefix):
+            if ref.metadata['target'] != target:
+                continue
             if ref.member.endswith('.xlsx'):
                 chosen[ref.metadata['issue']] = ref
         wanted = options.get('issues') or ()

@@ -17,6 +17,7 @@ from stratbox.shared.data.space.layout import (
 from stratbox.shared.data.space.refs import FileRef
 from stratbox.shared.identity import canonical_manifest_bytes
 
+from .deliveries import delivery_order, ensure_delivery_index, record_delivery
 from .files import LocalTree, _open_source
 
 
@@ -85,6 +86,7 @@ class SpaceStore(LocalTree):
         try:
             self._stack.enter_context(held_anchor(self.checked(".stratbox/space.lock")))
             self._open(marker)
+            ensure_delivery_index(self._db)
             for role in ROOTS:
                 self.directory(role)
             self.recover()
@@ -262,10 +264,15 @@ class SpaceStore(LocalTree):
                     required = source
                 identity = self._retain(files[name], required)
                 members[name] = [identity.sha256, identity.size]
-            if source is None and parent is None:
+            carrier = None
+            if role == "originals":
                 anchors = [key for key in members if key.startswith("source.") and "/" not in key]
-                if role == "originals" and len(anchors) == 1:
-                    source = members[anchors[0]][0]
+                if len(anchors) > 1:
+                    raise ValueError("An original revision has exactly one carrier name")
+                carrier = anchors[0] if anchors else None
+            if source is None and parent is None:
+                if carrier is not None:
+                    source = members[carrier][0]
                 elif role == "originals" and len(members) == 1:
                     source = next(iter(members.values()))[0]
                 else:
@@ -286,7 +293,7 @@ class SpaceStore(LocalTree):
                 existing, previous = self._accepted_originals(prefix, source, members)
                 if len(existing) == len(members):
                     with self._db:
-                        self._observe(previous, prefix, metadata)
+                        self._observe(previous, prefix, metadata, carrier)
                     return tuple(existing[name] for name in sorted(existing))
             added = {name: data for name, data in members.items() if name not in existing}
             key = {"role": role, "prefix": prefix, "members": added, "source": source,
@@ -294,12 +301,17 @@ class SpaceStore(LocalTree):
                    "parent": parent.relative_path if parent else None}
             intent = _digest(key)
             edition = self._db.execute("SELECT id FROM editions WHERE intent=?", (intent,)).fetchone()
+            direct = role in ("readables", "records") and parent is None
             if edition is not None:
-                return self._finish(edition["id"])
+                refs = self._finish(edition["id"])
+                if direct:
+                    with self._db:
+                        self._observe(edition["id"], prefix, metadata, None)
+                return refs
             with self._db:
                 number = self._reserve(key, intent, basis, encoded.decode())
-                if role == "originals":
-                    self._observe(number, prefix, metadata)
+                if role == "originals" or direct:
+                    self._observe(number, prefix, metadata, carrier)
             refs = self._finish(number)
             if not existing:
                 return refs
@@ -339,26 +351,52 @@ class SpaceStore(LocalTree):
                 last = max(last, row["id"])
         return existing, last
 
-    def _observe(self, number, prefix, metadata):
-        # A renamed delivery or a return A -> B -> A supplies new evidence,
-        # without requiring a second set of byte-identical physical members.
-        key = _digest({"edition": number, "observation": {
+    def _observe(self, number, prefix, metadata, carrier):
+        # A grouped delivery can include a carrier from an older receipt and
+        # new extracted files. An extraction alone is not a carrier delivery.
+        if carrier is not None:
+            revision, = self._db.execute("SELECT revision FROM editions WHERE id=?", (number,)).fetchone()
+            folder = SpaceLayout.edition("originals", prefix, *_version("originals", revision, 0))
+            carrier = f"{folder}/{carrier}"
+        observation = {"edition": number, "observation": {
             name: value for name, value in metadata.items()
             if name not in {"received_at", "run_id"}
-        }})
+        }}
+        if carrier is None:
+            observation["carrier"] = None
+        key = _digest(observation)
         latest = self._db.execute("SELECT equivalence FROM sightings WHERE prefix=? ORDER BY id DESC LIMIT 1",
                                   (prefix,)).fetchone()
         if latest is None or latest["equivalence"] != key:
-            self._db.execute("INSERT INTO sightings(edition, prefix, equivalence, metadata) VALUES (?,?,?,?)",
-                             (number, prefix, key, canonical_manifest_bytes(metadata).decode()))
+            sighting = self._db.execute(
+                "INSERT INTO sightings(edition,prefix,equivalence,metadata) VALUES (?,?,?,?)",
+                (number, prefix, key, canonical_manifest_bytes(metadata).decode())).lastrowid
+            record_delivery(self._db, number, sighting, carrier)
+
+    def delivery_order(self, refs) -> dict[str, int]:
+        """Last confirmed delivery sequence by path, across source roles.
+
+        A carrier ranks by actual carrier deliveries. Readables and records
+        inherit the latest delivery of their source bytes, including direct
+        inputs. Subset extraction and rebuilds do not advance precedence.
+        """
+        with self._mutex:
+            self.ensure_open()
+            return delivery_order(self._db, self.space_id, refs)
 
     def occurrences(self, ref: FileRef) -> tuple[dict, ...]:
-        """Chronological original delivery evidence, independent of revision selection."""
+        """Chronological delivery evidence, including reappearances."""
         with self._mutex:
             self._require(ref)
-            rows = self._db.execute(
-                "SELECT s.id, s.metadata FROM sightings s JOIN members m ON m.edition=s.edition "
-                "WHERE m.path=? ORDER BY s.id", (ref.relative_path,))
+            if ref.role == "originals" and ref.member.startswith("source.") and "/" not in ref.member:
+                rows = self._db.execute(
+                    "SELECT s.id, s.metadata FROM deliveries d JOIN sightings s ON s.id=d.sighting "
+                    "JOIN editions e ON e.id=d.edition WHERE d.carrier=? AND e.state!='pending' "
+                    "ORDER BY s.id", (ref.relative_path,))
+            else:
+                rows = self._db.execute(
+                    "SELECT s.id, s.metadata FROM sightings s JOIN members m ON m.edition=s.edition "
+                    "WHERE m.path=? ORDER BY s.id", (ref.relative_path,))
             return tuple({"sequence": row["id"], "metadata": json.loads(row["metadata"])} for row in rows)
 
     def _reserve(self, key, intent, basis, metadata):

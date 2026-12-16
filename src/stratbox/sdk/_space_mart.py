@@ -22,6 +22,7 @@ def _inputs(space, snapshot_id):
         candidates = space.store.load_snapshot(snapshot_id)
     else:
         candidates = (*space.store.list('originals'), *space.store.list('records'))
+    order = {} if snapshot_id else space.store.delivery_order(candidates)
     for ref in candidates:
         target = ref.metadata.get('target')
         spec = next((s for s in SHEETS if s.series_id == target), None)
@@ -31,8 +32,7 @@ def _inputs(space, snapshot_id):
         schema = ref.metadata.get('schema_id', ref.metadata.get('schema'))
         if ref.role == 'originals':
             schema = _NATIVE.get((target, fmt))
-        elif ref.role != 'records' or fmt != 'csv' or schema not in {
-                PREPARED_SCHEMA}:
+        elif ref.role != 'records' or fmt != 'csv' or schema != PREPARED_SCHEMA:
             continue
         if not schema:
             continue
@@ -43,7 +43,8 @@ def _inputs(space, snapshot_id):
             prev = previous[0]
             if snapshot_id and prev.role == ref.role:
                 raise ValueError(f'Conflicting pinned mart inputs: {key}')
-            if (ref.revision, ref.build) < (prev.revision, prev.build):
+            rank = (order.get(ref.relative_path, 0), ref.revision, ref.build)
+            if rank < (order.get(prev.relative_path, 0), prev.revision, prev.build):
                 continue
         selected[key] = (ref, spec, day, fmt, schema)
     if not selected:

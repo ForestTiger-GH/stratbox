@@ -10,7 +10,7 @@ import re
 import stat
 
 from stratbox.shared.data.space.layout import relative_path
-from ._space_intake import Incoming, _stamp, identify, issue_key
+from ._space_intake import Incoming, _stamp, attachment_rule, identify, issue_key
 from ._space_results import receipt
 
 
@@ -65,7 +65,7 @@ def _tree(folder):
                     raise ValueError('import.unsafe_member')
 
 
-def _classify(route, item, name, declared):
+def _classify(catalog, route, item, name, declared):
     path = item.path
     suffix = path.suffix[1:].lower()
     skipped = (path.name.startswith(('.', '~$')) or suffix in ('part', 'tmp', 'crdownload')
@@ -78,7 +78,8 @@ def _classify(route, item, name, declared):
             r'[0-9]{4}(?:-[0-9]{2}(?:-[0-9]{2})?|-q[1-4])?', path.parent.name):
         declared = path.parent.name
     try:
-        issue = identify(route, replace(item, declared=declared), data)
+        issue = identify(route, replace(item, declared=declared), data,
+                         attachment=attachment_rule(catalog, route, path.name))
     except (ValueError, KeyError, TypeError, OverflowError):
         return ImportItem(name, item.size, digest, declared, 'invalid_or_undated')
     return ImportItem(name, item.size, digest, issue, 'candidate' if issue is not None else 'unmatched')
@@ -99,7 +100,7 @@ def _preview(space, target, folder, asset_id, issues):
     for ref in space.inventory(target, asset_id=asset_id):
         if ref.member.startswith('source.'):
             available[ref.metadata['issue']].add(ref.sha256)
-    items = [_classify(route, item, name, supplied.get(name)) for name, item in sorted(sources.items())]
+    items = [_classify(space._catalog, route, item, name, supplied.get(name)) for name, item in sorted(sources.items())]
     versions = defaultdict(set)
     for item in items:
         if item.status == 'candidate':

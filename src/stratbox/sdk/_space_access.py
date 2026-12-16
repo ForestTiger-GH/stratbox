@@ -9,7 +9,7 @@ import re
 
 from stratbox.shared.data.space.layout import SOURCE_ROLES, coordinate, relative_path
 from stratbox.shared.data.space.refs import FileRef
-from ._space_intake import identify, issue_key, native_issue, partition, scan
+from ._space_intake import attachment_rule, identify, issue_key, native_issue, partition, scan
 from .analytical._run_state import request_digest
 
 
@@ -41,7 +41,10 @@ class SpaceAccess:
             suffix = item.path.suffix[1:].lower()
             if route.formats and suffix not in route.formats:
                 continue
-            if len(slots) > 1 and not route.slot.startswith('form-0409'):
+            attachment = attachment_rule(self._catalog, route, item.path.name)
+            if attachment and attachment.source_id != target:
+                continue
+            if len(slots) > 1 and not attachment and not route.slot.startswith('form-0409'):
                 # A collection with multiple eligible workbooks needs positive evidence.
                 allowed = {route.slot, route.asset_id, *route.aliases} - {'main'}
                 if item.path.stem.lower().replace('_','-') not in allowed and not native_issue(route, item.path.name) and not (
@@ -51,7 +54,7 @@ class SpaceAccess:
             if inspected_bytes > 16 * 1024**3:
                 raise ValueError('intake.limit: narrow the issue selection')
             data = item.bytes()
-            found = identify(route, item, data, requested=day)
+            found = identify(route, item, data, requested=day, attachment=attachment)
             if found is not None:
                 candidates[found][sha256(data).hexdigest()] = item
         for key in sorted(candidates):
@@ -145,10 +148,15 @@ class SpaceAccess:
         candidates = [r for r in refs if (revision is None or r.revision == revision)
                       and (build is None or r.build == build)]
         if candidates:
+            route = self.routes.resolve(target, asset_id)
+            # Revision numbers identify bytes. A repeated delivery can put
+            # earlier bytes back in force without changing a pinned selection.
+            order = (self.store.delivery_order(candidates)
+                     if snapshot_id is None and revision is None else {})
+
             def precedence(r):
-                route = self.routes.resolve(target, asset_id)
                 return (r.metadata['issue'] if route.partition in {'day','month','year','quarter','capture'}
-                        else '', r.revision, r.build)
+                        else '', order.get(r.relative_path, 0), r.revision, r.build)
             head = max(reversed(candidates), key=precedence)
             matches = [r for r in candidates if (r.prefix, r.revision, r.build) ==
                        (head.prefix, head.revision, head.build)

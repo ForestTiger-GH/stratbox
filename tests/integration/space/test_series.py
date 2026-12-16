@@ -214,3 +214,127 @@ def test_sme_network_policy_and_content_date_validation(tmp_path):
         assert http.requests == [SME_INDEX, SME_DATA]
         assert space.read(result.original_ref) == data
         assert result.table("counters").metadata["issue"] == day
+
+
+def test_minfin_indexed_rolling_asset_and_registered_replay(tmp_path):
+    from stratbox.domains.minfin.common.access import FEDERAL_INDEX
+    from stratbox.domains.minfin.common.semantics import BUDGET_ROWS
+    from tests.domains_target.minfin.test_static_domain import workbook
+    source = "minfin.fedbud.annex3.monthly"
+    attachment = "https://minfin.gov.ru/common/upload/library/Prilozhenie_3_dannye_109-111_demo_mes.xlsx"
+    index = f'<a href="{attachment}">Monthly</a>'.encode()
+    data = workbook(tuple((r.code, r.label, *values) for r, values in
+                          zip(BUDGET_ROWS, (("100.0000", "110"), ("120", "135"), ("-20", "-25"))))).data
+    http = ResourceHTTP({FEDERAL_INDEX: (index, "text/html"), attachment: (data, "application/octet-stream")})
+    with DataSpace.open(tmp_path, network="registered", providers={"http": http}) as space:
+        result = space.run(REFRESH, target=source)
+        assert http.requests == [FEDERAL_INDEX, attachment]
+        assert space.read(result.original_ref) == data
+        assert result.original_ref.prefix == "russia/authorities/minfin/fedbud/rolling/annex3-monthly"
+        assert result.original_ref.metadata["issue"] == "id_57:80042"
+        assert result.table("observations").prefix == result.original_ref.prefix
+        assert result.dataset.issue_id == "id_57:80042"
+        assert len(result.dataset.rows) == 6
+        assert result.dataset.rows[0]["period"] == ("2025-01-01", "2025-10-31")
+        assert result.dataset.validation_certificates
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        assert space.acquire(source).original_ref == result.original_ref
+        reopened = space.run(REFRESH, target=source, issue="id_57:80042")
+        assert reopened.selection == result.selection
+        assert reopened.dataset == result.dataset
+
+
+def test_minfin_dated_history_shares_slot_and_keeps_distinct_issues(tmp_path):
+    from stratbox.domains.minfin.common.access import FEDERAL_INDEX
+    from tests.integration.notebook_tasks.test_originals import workbook_bytes
+    source = "minfin.fedbud.annex3.monthly"
+    base = "https://minfin.gov.ru/common/upload/library/"
+    urls = (base + "older.xlsx", base + "current.xlsx")
+    index = "".join(f'<div class="document_card" data-href="/ru/?id_57=80042">'
+                    f'<span class="date">Изменено: {day}</span>'
+                    f'<a class="file_item" href="{url}">Monthly</a></div>'
+                    for day, url in zip(("01.10.2026", "12.11.2026"), urls)).encode()
+    data = workbook_bytes("Identical bytes in distinct releases.")
+    http = ResourceHTTP({FEDERAL_INDEX: (index, "text/html"),
+                         **{url: (data, "application/octet-stream") for url in urls}})
+    with DataSpace.open(tmp_path, network="registered", providers={"http": http}) as space:
+        latest = space.acquire(source).original_ref
+        assert latest.metadata["issue"] == latest.metadata["modified_on"] == "2026-11-12"
+        assert latest.metadata["document_id"] == "id_57:80042"
+        assert latest.metadata["index_identity"] == sha256(index).hexdigest()
+        assert http.requests == [FEDERAL_INDEX, urls[1]]
+        older = space.acquire(source, issue="2026-10-01").original_ref
+        assert http.requests == [FEDERAL_INDEX, urls[1], FEDERAL_INDEX, urls[0]]
+        assert older.sha256 == latest.sha256 and older.revision != latest.revision
+        assert older.prefix == latest.prefix
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        assert space.acquire(source, issue="2026-11-12").original_ref == latest
+        assert space.acquire(source, issue="2026-10-01").original_ref == older
+
+
+def test_cbr_undated_rolling_capture_and_offline_refresh(tmp_path):
+    from datetime import date
+    from io import BytesIO
+    from openpyxl import Workbook
+    from stratbox.domains.cbr.series.funding.funds_all import FUNDS_ALL_PUBLICATION
+    source = FUNDS_ALL_PUBLICATION.series_id
+    target_url = FUNDS_ALL_PUBLICATION.locator
+    data = BytesIO()
+    book = Workbook()
+    book.active.title = "итого"
+    book.active.append(["Amount, млн руб.", date(2026, 1, 1)])
+    book.active.append(["Total", 10])
+    book.save(data)
+    book.close()
+    http = ResourceHTTP({target_url: (data.getvalue(), "application/octet-stream")})
+    with DataSpace.open(tmp_path, providers={"http": http}) as space:
+        result = space.run(REFRESH, target=source)
+        assert http.requests == [target_url]
+        assert result.original_ref.metadata["issue"] == ""
+        assert "/rolling/" in result.original_ref.prefix
+        assert result.table("observations").prefix == result.original_ref.prefix
+        row, = result.dataset.rows
+        assert row["value"] == 10 and row["period"] == "2026-01-01"
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        assert space.run(REFRESH, target=source).selection == result.selection
+
+
+def test_returning_original_supersedes_a_direct_readable_without_new_revision(tmp_path):
+    from tests.unit.macrobanks.cbr_forms.support import character_dbf
+    def report(token):
+        return character_dbf(("REGN", "NUM_SC", "IITG"), (("0007", "30102", token),))
+
+    first, second = report("11.00"), report("22.00")
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        saved = space.acquire(FORM, DAY, material=first).original_ref
+        direct = space.run(REFRESH, target=FORM, issue=DAY, material=second)
+        assert not direct.original_refs
+        current = space.run(REFRESH, target=FORM, issue=DAY)
+        assert current.selection == direct.selection
+        assert current.dataset.rows[0]["raw_token"] == "22.00"
+        assert space.acquire(FORM, DAY, material=first).original_ref == saved
+    with DataSpace.open(tmp_path, mode="rebuild") as space:
+        restored = space.run(REFRESH, target=FORM, issue=DAY)
+        assert restored.original_ref == saved
+        assert restored.dataset.rows[0]["raw_token"] == "11.00"
+        assert restored.table("form-observations").revision == saved.revision
+        assert space.run(REFRESH, target=FORM, issue=DAY).selection == restored.selection
+        assert space.inventory(FORM) == (saved,)
+        assert space.read(direct.table("form-observations")) != space.read(restored.table("form-observations"))
+
+
+def test_latest_office_delivery_beats_an_older_capture_build(tmp_path):
+    html = HTML.read_bytes()
+    original_rows = HTML.with_suffix(".csv").read_bytes()
+    corrected_rows = original_rows.replace(b"0007", b"0017")
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        first = space.acquire(BANK, OFFICE_TIME, representation="originals", material=html)
+        direct = space.acquire(BANK, OFFICE_TIME, material=corrected_rows)
+        assert space.read(space.acquire(BANK, OFFICE_TIME).table("offices")) == corrected_rows
+        restored = space.acquire(BANK, OFFICE_TIME, representation="originals", material=html)
+        assert restored.original_ref == first.original_ref
+    with DataSpace.open(tmp_path, mode="rebuild") as space:
+        replay = space.run(REFRESH, target=BANK, issue=OFFICE_TIME)
+        assert space.read(replay.table("offices")) == original_rows
+        assert space.read(direct.table("offices")) == corrected_rows
+        assert space.acquire(BANK, OFFICE_TIME).table("offices") == replay.table("offices")

@@ -1,6 +1,6 @@
 """Resolve a single physical publication through the admitted source actions."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
@@ -66,10 +66,21 @@ def _download(box, target, issue, route, fmt):
             raise FileNotFoundError("A live endpoint cannot supply a missing historical capture.")
         query = IssueQuery(mode="rolling")
     else:
-        query = IssueQuery(mode="exact" if issue else "latest", issues=(issue,) if issue else (),
-                           asset_ids=(route.asset_id,) if is_feed else (), formats=(fmt,) if fmt else ())
+        # A rolling publisher may identify its one current attachment by a
+        # document key instead of a date. Never coerce that key to a calendar.
+        mode = "exact" if issue else "observed" if route.partition == "rolling" else "latest"
+        assets = (route.asset_id,) if is_feed or route.partition == "rolling" else ()
+        query = IssueQuery(mode=mode, issues=(issue,) if issue else (), asset_ids=assets,
+                           formats=(fmt,) if fmt else ())
     checked = invoke(box, "operation.source.check", {"query": query}, key)
     selection = checked["selection"]
+    if query.mode == "observed" and len(selection.entries) > 1:
+        # A dated history on the same page can be ranked without a second HTTP call.
+        if all(entry.issue_id and entry.issue_id in {
+                entry.metadata.get("modified_on"), entry.metadata.get("published_on")}
+               for entry in selection.entries):
+            selection = invoke(box, "command.issue.select", {
+                "listing": checked["listing"], "query": replace(query, mode="latest")}, key)["selection"]
     if not selection.entries:
         raise FileNotFoundError(f"No matching publication for {target} {issue}.")
     if len(selection.entries) != 1:
@@ -84,14 +95,16 @@ def _download(box, target, issue, route, fmt):
         raise ValueError("The acquired issue differs from the requested issue.")
     if material.identity.size == 0:
         raise ValueError("Empty acquisition.")
-    return material, selected_issue, PurePosixPath(urlsplit(entry.locator).path).name
+    discovery = {field: entry.metadata[field] for field in
+                 ("document_id", "modified_on", "published_on", "index_identity") if entry.metadata.get(field)}
+    return material, selected_issue, PurePosixPath(urlsplit(entry.locator).path).name, discovery
 
 
 def source(box, target, route, issue, supplied, filename, fmt, observed_at):
     """Separate exact publisher identity from storage coordinates and transport metadata."""
     remote = supplied is None
     if remote:
-        supplied, issue, filename = _download(box, target, issue, route, fmt)
+        supplied, issue, filename, discovery = _download(box, target, issue, route, fmt)
     semantic = resolve_material_semantics(supplied)
     carrier = semantic.carrier
     if not isinstance(carrier, Material):
@@ -133,7 +146,7 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at):
     if remote:
         if evidence is None or evidence.material_identity != carrier.identity:
             raise ValueError("The acquisition receipt does not identify this body.")
-        receipt.update(request_identity=evidence.request_identity,
+        receipt.update(discovery, request_identity=evidence.request_identity,
                        observed_at=utc_instant(evidence.observed_at).isoformat())
     elif observed_at is not None:
         receipt.update(observed_at=utc_instant(observed_at).isoformat())

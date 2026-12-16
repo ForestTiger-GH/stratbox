@@ -182,7 +182,25 @@ def native_issue(route, name):
     return None
 
 
-def identify(route, item, data, requested=None):
+def attachment_rule(catalog, route, name):
+    """Match an indexed rolling attachment using the publisher's reviewed naming rules."""
+    if route.partition != 'rolling':
+        return None
+    record = catalog.domains.get(route.target, kind='series')
+    settings = getattr(record.publication, 'settings', None)
+    if getattr(settings, 'asset', None) is None:
+        return None
+    matches = [rule for rule in settings.siblings
+               if name.casefold().startswith(rule.prefix.casefold()) and
+               name.casefold().endswith(rule.suffix.casefold())]
+    if len(matches) > 1:
+        raise ValueError(f'intake.ambiguous_attachment: {name}')
+    if matches:
+        return matches[0]
+    return None
+
+
+def identify(route, item, data, requested=None, *, attachment=None):
     name = item.path.name
     suffix = item.path.suffix[1:].lower()
     target = route.target
@@ -205,7 +223,9 @@ def identify(route, item, data, requested=None):
     if item.declared and inferred and inferred != item.declared:
         raise ValueError(f'intake.issue_conflict: {name}: {item.declared} != {inferred}')
     # A query is not evidence that an unlabelled file covers the requested issue.
-    day = inferred or item.declared or ''
+    if attachment is not None and attachment.source_id != target:
+        return None
+    day = inferred or item.declared or (attachment.document_id if attachment is not None else '')
     if requested is not None and day != requested and (day or route.partition != 'rolling'):
         if not day:
             raise ValueError(f'intake.issue_required: put {name} under its declared issue folder')

@@ -18,15 +18,26 @@ def _find(space, target, role, issue, route, table=None):
         return None
 
 
-def _prior_source(original, derived, retain_original):
-    """Match only the same issue and revision. An older archive cannot shadow newer rows."""
+def _source_order(ref, deliveries):
+    # Revisions identify bytes. The publisher can restore a previous revision.
+    return ref.metadata["issue"], deliveries.get(ref.relative_path, 0), ref.revision, ref.build
+
+
+def _latest_readable(space, route, issue):
+    refs = space.inventory(route.target, role="readables", issue=issue, asset_id=route.asset_id)
+    deliveries = space.store.delivery_order(refs)
+    return max(refs, key=lambda ref: _source_order(ref, deliveries), default=None)
+
+
+def _prior_source(space, original, derived, retain_original):
+    """Match only the same issue and revision. A direct capture can supersede an archive."""
     if not original or not derived:
         return original, derived
-    left = original.metadata["issue"], original.revision
-    right = derived.metadata["issue"], derived.revision
-    if left == right and original.sha256 == derived.metadata.get("source_sha256"):
+    if ((original.prefix, original.revision) == (derived.prefix, derived.revision)
+            and original.sha256 == derived.metadata.get("source_sha256")):
         return original, derived
-    if left < right and not retain_original:
+    deliveries = space.store.delivery_order((original, derived))
+    if not retain_original and _source_order(original, deliveries) < _source_order(derived, deliveries):
         return None, derived
     return original, None
 
@@ -60,7 +71,7 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
         cached = _find(space, target, "originals", issue, route)
         if role == "records" and target == OFFICES and (not retain_original or cached):
             ref = _find(space, target, role, issue, route, table="offices")
-            cached, ref = _prior_source(cached, ref, retain_original)
+            cached, ref = _prior_source(space, cached, ref, retain_original)
             if ref is not None:
                 space.store.verify(ref)
                 for key, value in (("captured_on", captured_on), ("official_as_of", official_as_of)):
@@ -68,9 +79,8 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
                         raise ValueError("Requested dates contradict the accepted capture.")
                 return {"original_refs": (cached,) if cached else (), "records_refs": (ref,)}, None
         if role == "readables" and (not retain_original or cached):
-            refs = space.inventory(target, role=role, issue=issue, asset_id=route.asset_id)
-            ref = max(refs, key=lambda r: (r.metadata["issue"], r.revision, r.build), default=None)
-            cached, ref = _prior_source(cached, ref, retain_original)
+            ref = _latest_readable(space, route, issue)
+            cached, ref = _prior_source(space, cached, ref, retain_original)
             refs = _readable_build(space, ref, policy)
             if refs:
                 return {"original_refs": (cached,) if cached else (), "readable_refs": refs}, None
@@ -85,15 +95,17 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
     if material is not None and not force and not retain_original:
         if role == "readables":
             # A manual drop may stay in place across runs. Reuse its exact conversion.
-            candidates = space.inventory(target, role=role, issue=item.issue, asset_id=route.asset_id)
-            ref = max(candidates, key=lambda r: (r.revision, r.build), default=None)
+            prior = _find(space, target, "originals", item.issue, route)
+            _, ref = _prior_source(space, prior, _latest_readable(space, route, item.issue), False)
             if (ref and ref.metadata.get("source_sha256") == item.material.identity.sha256
                     and (not policy or not policy.overrides or ref.metadata.get("filename") == item.filename)):
                 refs = _readable_build(space, ref, policy)
                 if refs:
                     return {"original_refs": (), "readable_refs": refs}, None
         elif role == "records" and target == OFFICES and captured_on is None and official_as_of is None:
+            prior = _find(space, target, "originals", item.issue, route)
             ref = _find(space, target, role, item.issue, route, table="offices")
+            _, ref = _prior_source(space, prior, ref, False)
             if ref and ref.metadata.get("source_sha256") == item.material.identity.sha256:
                 space.store.verify(ref)
                 return {"original_refs": (), "records_refs": (ref,)}, None

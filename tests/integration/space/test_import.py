@@ -57,3 +57,19 @@ def test_reconcile_detects_conflicts_and_changes_before_publishing(tmp_path):
             space.plan_import('fns.sme', tmp_path)
         with pytest.raises(ValueError, match='separate_directory'):
             space.plan_import('fns.sme', space.incoming('fns.sme'))
+
+
+def test_minfin_sibling_workbooks_keep_their_own_publisher_identities(tmp_path):
+    from tests.integration.notebook_tasks.test_frank_directory import book
+    monthly = 'minfin.fedbud.annex3.monthly'
+    annual = 'minfin.fedbud.annex3.annual'
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        folder = space.incoming(monthly)
+        assert folder == space.incoming(annual)
+        for tag in ('mes', 'god'):
+            (folder / f'Prilozhenie_3_dannye_109-111_demo_{tag}.xlsx').write_bytes(book(tag))
+        one, = space.admit(monthly)
+        two, = space.admit(annual)
+        assert one.metadata['issue'] == 'id_57:80042'
+        assert two.metadata['issue'] == 'id_57:80041'
+        assert one.prefix != two.prefix

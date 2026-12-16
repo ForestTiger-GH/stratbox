@@ -71,13 +71,17 @@ and rejects conflicting candidates for the same issue.
 | Bank offices | The online capture goes directly to records. An offline HTML or CSV needs a UTC capture such as `c20261012t231112z.html` or an explicit `observed_at`. |
 | Territorial offices | Place `territorial-offices.xlsx` under the issue returned for `cbr.service_network.territorial_offices`. The workbook date must agree. |
 | Escrow | Preserve the publisher name, for example `01112026.xlsx`, under `cbr/project-finance/`. |
+| Ministry of Finance | Preserve publisher names such as `Prilozhenie_3_dannye_109-111_demo_mes.xlsx` in `minfin/fedbud/`. The domain distinguishes monthly, quarterly and annual attachments. A document identifier can stand in for a missing publication date. |
 | Frank RG | Use the original report names in the folder for the selected family, for example `space.incoming("frg.express.issuance")`. |
 
 For a shared collection, the declared physical slot or the publisher's name
 disambiguates the file. A publication with multiple assets can require an
 `asset_id`. Use `space.inspect(target)` for the bounded list of candidates
 and `space.inventory(target, role="records")` for confirmed files.
-Repeated deliveries of identical bytes reuse stored content. Move conflicting
+Repeated deliveries of identical bytes reuse stored content. Within the
+same issue, the last confirmed delivery wins. If a publisher restores its
+first file after a correction, the next read returns that first revision
+again. Existing snapshots still select the exact revision they pinned. Move conflicting
 manual copies out of the scan scope after choosing the correct delivery.
 Keep accepted files and receipts under store control.
 

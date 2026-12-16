@@ -345,3 +345,132 @@ def test_additive_delivery_failure_preserves_accepted_group(tmp_path, monkeypatc
         assert {ref.member for ref in db.list()} == {'source.zip', 'members/a.dbf', 'members/b.dbf'}
         assert db.list()[0] == container
         assert {ref.revision for ref in db.list()} == {container.revision}
+
+
+def test_deliveries_cross_roles_without_advancing_on_rebuilds(store):
+    carrier = original(store, b'a')
+    prior, = store.publish('readables', SOURCE, {'p.csv': b'a'}, metadata={}, basis='first', parent=carrier)
+
+    def direct():
+        return store.publish('readables', SOURCE, {'p.csv': b'b'}, basis='direct',
+                             metadata={'source_sha256': sha256(b'b').hexdigest()})[0]
+
+    later = direct()
+    rebuilt, = store.publish('records', SOURCE, {'t/a.csv': b'a'}, metadata={}, basis='table', parent=prior)
+    refs = carrier, prior, rebuilt, later
+
+    def ranks():
+        order = store.delivery_order(refs)
+        return tuple(order[ref.relative_path] for ref in refs)
+
+    assert ranks() == (1, 1, 1, 2)
+    assert original(store, b'a') == carrier
+    assert ranks() == (3, 3, 3, 2)
+    assert direct() == later
+    assert direct() == later
+    assert ranks() == (3, 3, 3, 4)
+    assert store.delivery_order([]) == {}
+    with pytest.raises(ValueError):
+        store.delivery_order([replace(carrier, space_id='another')])
+
+
+def test_current_source_revision_follows_redelivery_without_moving_pins(tmp_path):
+    from stratbox.sdk import DataSpace
+    day, target = '2026-11-10', 'fns.sme'
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        def deliver(data):
+            return space.capture(target, day, data, filename='stats.json')[0]
+
+        def build(parent, basis):
+            return space.capture(target, day, role='records', members={'t/a.csv': basis.encode()},
+                                 parent=parent, basis=basis)[0]
+
+        first = deliver(b'a')
+        build(first, 'a1')
+        first_build = build(first, 'a2')
+        second = deliver(b'b')
+        second_build = build(second, 'b1')
+        pinned = space.store.snapshot([second, second_build], metadata={})
+        assert space.resolve(target) == second
+        assert space.resolve(target, 'records') == second_build
+        assert deliver(b'a') == first
+        assert space.resolve(target, issue=day) == first
+        assert space.resolve(target, 'records') == first_build
+        assert space.resolve(target, revision=second.revision) == second
+        assert space.resolve(target, snapshot_id=pinned) == second
+        assert space.resolve(target, 'records', snapshot_id=pinned) == second_build
+        newer, = space.capture(target, '2026-12-10', b'new', filename='stats.json')
+        deliver(b'b')
+        deliver(b'a')
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        assert space.resolve(target) == newer
+        assert space.resolve(target, issue=day) == first
+        assert space.resolve(target, 'records', issue=day) == first_build
+
+
+def test_subset_extraction_does_not_redeliver_a_carrier(tmp_path):
+    from stratbox.sdk import DataSpace
+    target, day = 'cbr.reporting_forms.f101', '2026-04-01'
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        def capture(files):
+            return space.capture(target, day, members=files, metadata={'source_sha256': sha256(b'a').hexdigest()})
+
+        files = {'source.zip': b'a', 'members/first.dbf': b'data'}
+        _, first = capture(files)
+        second, = space.capture(target, day, b'b', filename='test.zip')
+        capture({'members/first.dbf': b'data'})
+        capture({'members/extra.dbf': b'extra'})
+        assert space.resolve(target) == second
+        with pytest.raises(FileNotFoundError):
+            space.resolve(target, member='members/first.dbf')
+        assert len(space.store.occurrences(first)) == 1
+        capture({**files, 'members/extra.dbf': b'extra'})
+        assert space.resolve(target) == first
+        assert space.read(target, member='members/extra.dbf') == b'extra'
+        assert len(space.store.occurrences(first)) == 2
+
+
+def test_pending_delivery_is_invisible_until_confirmed(tmp_path, monkeypatch):
+    metadata = {'source_sha256': sha256(b'a').hexdigest()}
+    with SpaceStore(tmp_path, create=True) as db:
+        first = original(db, b'a')
+        second = original(db, b'b')
+        before = db.delivery_order([first, second])
+
+        def interrupted(ref):
+            raise OSError('simulated interruption')
+
+        monkeypatch.setattr(db, '_materialize', interrupted)
+        with pytest.raises(OSError):
+            db.publish('originals', SOURCE, {'source.json': b'a', 'members/new.dbf': b'data'},
+                       metadata=metadata, basis='group')
+        assert db.delivery_order([first, second]) == before
+        assert len(db.occurrences(first)) == 1
+    with SpaceStore(tmp_path) as db:
+        order = db.delivery_order([first, second])
+        assert order[first.relative_path] > order[second.relative_path]
+        assert len(db.occurrences(first)) == 2
+
+
+def test_version_one_catalog_reconstructs_delivery_index_without_rewriting_receipts(tmp_path):
+    import sqlite3
+    with SpaceStore(tmp_path, create=True) as db:
+        first = original(db, b'a')
+        second = original(db, b'b')
+        assert original(db, b'a') == first
+        direct, = db.publish('records', SOURCE, {'a.csv': b'c'}, metadata={}, basis='direct')
+        pinned = db.snapshot([first, second, direct], metadata={})
+        evidence = db.occurrences(first)
+    # Model a v1 owner that journaled only originals.
+    catalog = sqlite3.connect(tmp_path / '.stratbox/catalog.sqlite3')
+    with catalog:
+        catalog.execute('DROP TABLE deliveries')
+        catalog.execute("DELETE FROM sightings WHERE edition IN (SELECT id FROM editions WHERE role!='originals')")
+    catalog.close()
+    with SpaceStore(tmp_path) as db:
+        refs = db.load_snapshot(pinned)
+        order = db.delivery_order(refs)
+        assert order[direct.relative_path] > order[first.relative_path] > order[second.relative_path]
+        assert db.occurrences(first) == evidence
+    with SpaceStore(tmp_path) as db:
+        assert db.delivery_order(db.list()) == order
