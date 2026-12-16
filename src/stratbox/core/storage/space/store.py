@@ -255,15 +255,18 @@ class SpaceStore(LocalTree):
                 required = expected.get(name)
                 if name in expected and not isinstance(required, str):
                     raise ValueError("Invalid expected member identity")
-                if (role == "originals" and len(files) == 1 and source is not None
-                        and not name.startswith("members/")):
+                if (role == "originals" and source is not None and not name.startswith("members/")
+                        and (len(files) == 1 or name.startswith("source."))):
                     if required is not None and required != source:
                         raise ValueError("Original and member identities differ")
                     required = source
                 identity = self._retain(files[name], required)
                 members[name] = [identity.sha256, identity.size]
             if source is None and parent is None:
-                if role == "originals" and len(members) == 1:
+                anchors = [key for key in members if key.startswith("source.") and "/" not in key]
+                if role == "originals" and len(anchors) == 1:
+                    source = members[anchors[0]][0]
+                elif role == "originals" and len(members) == 1:
                     source = next(iter(members.values()))[0]
                 else:
                     source = _digest(members)
@@ -278,22 +281,63 @@ class SpaceStore(LocalTree):
                 if source is not None and row["source"] != source:
                     raise ValueError("Source identity contradicts parent")
                 source = row["source"]
-            key = {"role": role, "prefix": prefix, "members": members, "source": source,
+            existing = {}
+            if role == "originals":
+                existing, previous = self._accepted_originals(prefix, source, members)
+                if len(existing) == len(members):
+                    with self._db:
+                        self._observe(previous, prefix, metadata)
+                    return tuple(existing[name] for name in sorted(existing))
+            added = {name: data for name, data in members.items() if name not in existing}
+            key = {"role": role, "prefix": prefix, "members": added, "source": source,
                    "basis": None if role == "originals" else basis,
                    "parent": parent.relative_path if parent else None}
             intent = _digest(key)
             edition = self._db.execute("SELECT id FROM editions WHERE intent=?", (intent,)).fetchone()
             if edition is not None:
-                refs = self._finish(edition["id"])
-                if role == "originals":
-                    with self._db:
-                        self._observe(edition["id"], prefix, metadata)
-                return refs
+                return self._finish(edition["id"])
             with self._db:
                 number = self._reserve(key, intent, basis, encoded.decode())
                 if role == "originals":
                     self._observe(number, prefix, metadata)
-            return self._finish(number)
+            refs = self._finish(number)
+            if not existing:
+                return refs
+            # A request returning members from multiple immutable receipts pins
+            # the full selection without modifying any earlier receipt.
+            existing.update((ref.member, ref) for ref in refs)
+            return tuple(existing[name] for name in sorted(existing))
+
+    def _accepted_originals(self, prefix, source, requested):
+        """Reuse only matching names and identities under this physical publication.
+
+        A carrier and its exact extracted members may be requested separately,
+        in either order. The public source revision is fixed by the source
+        identity. Each group of newly requested names gets its own receipt.
+        """
+        query = _SELECT + " WHERE e.role='originals' AND e.prefix=? AND e.source=?"
+        rows = self._db.execute(query, (prefix, source)).fetchall()
+        if not rows:
+            return {}, None
+        names = {row["member"] for row in rows} | requested.keys()
+        check_members(names)
+        if sum(name.startswith("source.") and "/" not in name for name in names) > 1:
+            raise ValueError("An original revision has exactly one carrier name")
+        pending = {row["id"] for row in rows if row["state"] != "projected"}
+        for number in sorted(pending):
+            self._finish(number)
+        existing = {}
+        last = 0
+        for row in rows:
+            name = row["member"]
+            if name in requested:
+                if [row["sha256"], row["size"]] != requested[name]:
+                    raise ValueError("Conflicting original member identity")
+                ref = self._ref(row)
+                self._verify_member(ref)
+                existing[name] = ref
+                last = max(last, row["id"])
+        return existing, last
 
     def _observe(self, number, prefix, metadata):
         # A renamed delivery or a return A -> B -> A supplies new evidence,
@@ -329,13 +373,17 @@ class SpaceStore(LocalTree):
                                             (prefix,)).fetchone()[0]
             else:
                 revision = revision[0]
-        build = 0
-        if role != "originals":
-            build = self._db.execute(
-                "SELECT COALESCE(MAX(build),0)+1 FROM editions WHERE role=? AND prefix=? AND revision=?",
-                (role, prefix, revision)).fetchone()[0]
+        # For originals the internal counter starts at zero and sequences
+        # disjoint receipts only. Source files never acquire a build segment.
+        build = self._db.execute(
+            "SELECT COALESCE(MAX(build)+1,?) FROM editions WHERE role=? AND prefix=? AND revision=?",
+            (0 if role == "originals" else 1, role, prefix, revision)).fetchone()[0]
         directory = SpaceLayout.edition(role, prefix, *_version(role, revision, build))
-        if self.checked(directory).exists():
+        if role == "originals" and build > 0:
+            for member in key["members"]:
+                if self.checked(f"{directory}/{member}").exists():
+                    raise FileExistsError(f"Refusing an occupied original member: {member}")
+        elif self.checked(directory).exists():
             raise FileExistsError(f"Refusing an occupied publication directory: {directory}")
         number = self._db.execute(
             "INSERT INTO editions (intent, role, prefix, source, revision, build, basis, metadata, "

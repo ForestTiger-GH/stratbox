@@ -282,3 +282,66 @@ def test_direct_original_placement(store, issue, expected):
 def test_manual_issue_rejects_reserved_unsafe_and_invalid_partitions(store, issue):
     with pytest.raises(ValueError):
         store.incoming(COLLECTION, issue=issue)
+
+
+@pytest.mark.parametrize('first,second', [
+    (('source.zip',), ('source.zip', 'members/a.dbf', 'members/b.dbf')),
+    (('source.zip',), ('members/a.dbf', 'members/b.dbf')),
+    (('members/a.dbf', 'members/b.dbf'), ('source.zip',)),
+    (('members/a.dbf',), ('members/b.dbf', 'source.zip')),
+])
+def test_additive_carrier_and_extracted_members_preserve_receipts(store, first, second):
+    files = {'source.zip': b'container', 'members/a.dbf': b'a', 'members/b.dbf': b'b'}
+    identity = {'source_sha256': sha256(files['source.zip']).hexdigest()}
+
+    def publish(names):
+        return store.publish('originals', SOURCE, {name: files[name] for name in names},
+                             basis='receipt', metadata=identity)
+
+    earlier = publish(first)
+    pinned = store.snapshot(earlier, metadata={'scope': 'before'})
+    receipt, = (store.root / '_registry/catalog/receipts').rglob('*.json')
+    before = receipt.read_bytes()
+    readable, = store.publish('readables', SOURCE, {'table.csv': b'table'}, metadata=identity, basis='format')
+    added = publish(second)
+    assert {ref.member for ref in added} == set(second)
+    assert publish(first) == earlier
+    assert publish(second) == added
+    all_refs = publish(files)
+    assert {ref.member: store.read(ref) for ref in all_refs} == files
+    assert {ref.revision for ref in all_refs} == {readable.revision}
+    assert {ref.build for ref in all_refs} == {''}
+    assert set(store.list('originals')) == set(all_refs)
+    assert store.load_snapshot(pinned) == earlier
+    assert receipt.read_bytes() == before
+    assert len(list((store.root / '_registry/catalog/receipts').rglob('*.json'))) == 3
+    with pytest.raises(ValueError, match='Conflicting original member'):
+        store.publish('originals', SOURCE, {'members/a.dbf': b'altered'}, metadata=identity, basis='changed')
+    with pytest.raises(ValueError, match='Unexpected member content'):
+        store.publish('originals', SOURCE, {'source.zip': b'wrong', 'members/c.dbf': b'c'},
+                      metadata=identity, basis='different')
+    assert set(store.list('originals')) == set(all_refs)
+
+
+def test_additive_delivery_failure_preserves_accepted_group(tmp_path, monkeypatch):
+    metadata = {'source_sha256': sha256(b'container').hexdigest()}
+    with SpaceStore(tmp_path, create=True) as db:
+        container, = db.publish('originals', SOURCE, {'source.zip': b'container'},
+                                metadata=metadata, basis='first')
+        write = db._materialize
+
+        def interrupted(ref):
+            if ref.member == 'members/b.dbf':
+                raise OSError('simulated interruption')
+            return write(ref)
+
+        monkeypatch.setattr(db, '_materialize', interrupted)
+        with pytest.raises(OSError):
+            db.publish('originals', SOURCE, {'members/a.dbf': b'a', 'members/b.dbf': b'b'},
+                       metadata=metadata, basis='add')
+        assert db.list() == (container,)
+        assert db.read(container) == b'container'
+    with SpaceStore(tmp_path) as db:
+        assert {ref.member for ref in db.list()} == {'source.zip', 'members/a.dbf', 'members/b.dbf'}
+        assert db.list()[0] == container
+        assert {ref.revision for ref in db.list()} == {container.revision}
