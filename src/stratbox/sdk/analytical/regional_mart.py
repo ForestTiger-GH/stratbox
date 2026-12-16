@@ -69,7 +69,7 @@ def _publish(context, edition, edition_ref):
     previous = context.box.products.current(edition.slot)
     operation = 'publish' if previous.current is None else 'replace'
     arguments = {'edition': context.box.evidence.bind(edition_ref), 'expected_token': previous,
-        'transition_id': context.output_dir.name, 'operation': operation,
+        'transition_id': context.run_id, 'operation': operation,
         'reason': 'Publish the verified regional workbook edition.', 'evaluated_at': datetime.now(timezone.utc)}
     if previous.current is not None:
         arguments['predecessor'] = previous.current

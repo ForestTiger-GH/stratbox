@@ -1,0 +1,131 @@
+"""Read-only selection and lifetime-bounded ZIP delivery of published space members."""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from dataclasses import dataclass
+from itertools import islice
+from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
+
+from stratbox.core.formats.archives.members import ArchiveError, safe_member_name
+from stratbox.core.formats.archives.store import ArchiveEntry, ArchiveWriteLimits, encode_zip
+from stratbox.shared.data.space.layout import DATA_ROLES, relative_path
+from stratbox.shared.data.space.refs import FileRef
+from stratbox.shared.identity import ByteIdentity
+
+
+def _published(path: str) -> PurePosixPath:
+    if not safe_member_name(relative_path(path)):
+        raise ValueError('A canonical space-relative path is required.')
+    parts = PurePosixPath(path).parts
+    if parts[0] not in DATA_ROLES or any(part.startswith('.') for part in parts):
+        raise ValueError('Only published source and product files may be selected.')
+    return PurePosixPath(path)
+
+
+@dataclass(frozen=True, slots=True)
+class Folder:
+    """Frozen visible membership. Use the complete relative paths as selection IDs."""
+
+    space_id: str
+    path: str
+    members: tuple[FileRef, ...]
+
+    @property
+    def size(self) -> int:
+        return sum(ref.size for ref in self.members)
+
+    def select(self, member_ids) -> Folder:
+        if isinstance(member_ids, (str, bytes)):
+            raise ValueError('Supply a collection of relative member paths.')
+        allowed = {ref.relative_path: ref for ref in self.members}
+        chosen = []
+        for key in member_ids:
+            if not isinstance(key, str) or key not in allowed:
+                raise ValueError('Duplicate or unavailable member in this selection.')
+            chosen.append(allowed.pop(key))
+        if not chosen:
+            raise ValueError('Select at least one member.')
+        return Folder(self.space_id, self.path, tuple(chosen))
+
+
+@dataclass(frozen=True, slots=True)
+class Download:
+    """The host must finish reading path before the export context exits."""
+
+    path: Path
+    sha256: str
+    size: int
+    members: tuple[str, ...]
+    sources: tuple[FileRef, ...]
+
+
+def folder(space, path: str) -> Folder:
+    """List confirmed editions under a single folder, without scanning the filesystem."""
+    base = _published(path)
+    role = base.parts[0]
+    # Restrict the catalog query to a source collection or product before
+    # applying the complete revision, build and optional member directory.
+    prefix = '/'.join(base.parts[1:(2 if role == 'wiki' else 5)]) or None
+    members = tuple(ref for ref in space.store.list(role=role, prefix=prefix)
+                    if base in _published(ref.relative_path).parents)
+    return Folder(space.store.space_id, path, members)
+
+
+def _selection(space, selection, recursive, limit):
+    if isinstance(selection, str):
+        selection = folder(space, selection)
+    if isinstance(selection, Folder):
+        if selection.space_id != space.store.space_id:
+            raise ValueError('Selection belongs to a different space.')
+        base = _published(selection.path)
+        refs = (ref for ref in selection.members
+                if recursive or _published(ref.relative_path).parent == base)
+    else:
+        if not recursive:
+            raise ValueError('A shallow export requires a folder.')
+        base = None
+        refs = iter(selection)
+    selected = tuple(islice(refs, limit + 1))
+    if not selected or len(selected) > limit:
+        raise ArchiveError('archive.selection_invalid')
+    checked = []
+    for requested in selected:
+        if not isinstance(requested, FileRef) or requested.space_id != space.store.space_id:
+            raise ValueError('Expected a published file from the active space.')
+        path = _published(requested.relative_path)
+        if base is not None and base not in path.parents:
+            raise ValueError('The requested member lies outside the folder.')
+        actual = space.store.member(path.as_posix())
+        if actual != requested:
+            raise ValueError('The saved selection differs from the published member.')
+        checked.append((path, actual))
+    if base is None:
+        # Keep identical filenames in different revisions distinct.
+        base = checked[0][0].parent
+        for path, _ in checked:
+            while base not in path.parents:
+                base = base.parent
+    return tuple(ArchiveEntry(ref, path.relative_to(base).as_posix(), ByteIdentity(ref.sha256, ref.size))
+                 for path, ref in sorted(checked, key=lambda pair: pair[0]))
+
+
+@contextmanager
+def export_zip(space, selection, *, recursive=True, compression='deflated',
+               max_members=10_000, max_bytes=16 * 1024**3, max_output_bytes=16 * 1024**3,
+               checkpoint=lambda: None, progress=None):
+    """Offer a verified download until context exit. No file is added to the catalog."""
+    if type(recursive) is not bool:
+        raise ValueError('recursive must be a boolean.')
+    limits = ArchiveWriteLimits(members=max_members, input_bytes=max_bytes)
+    checkpoint()
+    entries = _selection(space, selection, recursive, limits.members)
+    with TemporaryDirectory(prefix='stratbox-download-') as scratch:
+        path = Path(scratch) / 'selection.zip'
+        with path.open('x+b') as sink:
+            evidence = encode_zip(entries, sink,
+                open_member=space.store.open_stream, compression=compression,
+                limits=limits, max_output_bytes=max_output_bytes, checkpoint=checkpoint, progress=progress)
+        yield Download(path, evidence.identity.sha256, evidence.identity.size,
+                       tuple(entry.name for entry in entries), tuple(entry.source for entry in entries))

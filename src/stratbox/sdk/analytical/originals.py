@@ -1,4 +1,4 @@
-"""Collect the selected rolling CBR Excel originals into one flat archive."""
+"""Collect selected rolling CBR workbooks and preserve their admission evidence."""
 from __future__ import annotations
 
 from pathlib import Path, PurePosixPath
@@ -7,6 +7,7 @@ from urllib.parse import unquote, urlsplit
 
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.materials.references import same_physical_reference
+from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.processing import SourceStateKey
 from stratbox.shared.data.selection import IssueQuery, SourceQuery
 
@@ -93,7 +94,7 @@ def _capture(result, reference, acquisition):
     if inspection.material_identity != reference.identity:
         row.update(reason='retained_identity_mismatch', stage='inspection')
         return None, row
-    row.update(status='processed', effect_id=reference.effect_id)
+    row.update(status='processed', effect_id=getattr(reference, 'effect_id', None))
     return reference, row
 
 
@@ -122,6 +123,30 @@ def _retained_results(context, planned, candidates, failures, window):
             continue
         materials[source_id] = candidate.reference, {'entrance': 'retained'}
     yield from _inspect_results(context, materials, window)
+
+
+def _managed_results(context, planned):
+    """Check the registered source, never an old HTTP cache in place of it."""
+    space = context.capture.space
+    for source_id in planned:
+        try:
+            if context.mode != 'rebuild':
+                space.admit(source_id)
+            ref = space.resolve(source_id)
+        except FileNotFoundError:
+            yield source_id, None, {'status': 'missing', 'stage': 'retention',
+                                    'reason': 'original_not_registered'}, ()
+            continue
+        except ValueError as error:
+            yield source_id, None, {'status': 'failed', 'stage': 'selection',
+                                    'reason': str(error)}, ()
+            continue
+        material = Material(space.read(ref), source_id=source_id)
+        with context.invoke('command.material.inspect', inputs={'material': material}) as result:
+            verified, row = _capture(result, material, {'entrance': 'managed_original'})
+            if verified is not None:
+                context.capture.select(ref)
+            yield source_id, ref if verified is not None else None, row, result.diagnostics
 
 
 def _remote_results(context, planned, candidates, window):
@@ -199,15 +224,20 @@ def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR C
             raise ValueError('Select at least one rolling fixed-URL CBR workbook.')
         planned = _planned_sources(context.box, selection)
         context.expect(_GROUP, planned, source=selection.identity)
-        context.require_product('archive', archive_filename, members=(*planned, _REPORT))
+        if context.capture is None:
+            context.require_product('archive', archive_filename, members=(*planned, _REPORT))
         context.require_product('report', _REPORT, role='report')
         keys = tuple(SourceStateKey(source_id, '', 'main') for source_id in planned)
         failures = {}
-        candidates = {} if context.mode == 'refresh' else retained_materials(context.box, keys, failures=failures)
-    local = context.mode in {'offline', 'rebuild'}
+        local = context.mode in {'offline', 'rebuild'}
+        managed_local = context.capture is not None and (
+            local or not context.capture.space.network_allowed(selection.source_ids[0]))
+        candidates = {} if managed_local or context.mode == 'refresh' else retained_materials(
+            context.box, keys, failures=failures)
     observed = {}
     with phase(context, 'acquisition'):
-        received = (_retained_results(context, planned, candidates, failures, window) if local else
+        received = (_managed_results(context, planned) if managed_local else
+                    _retained_results(context, planned, candidates, failures, window) if local else
                     _remote_results(context, planned, candidates, window))
         for source_id, reference, row, diagnostics in received:
             url, name = planned[source_id]
@@ -215,6 +245,10 @@ def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR C
             if diagnostics:
                 row['diagnostics'] = [{'code': value.code, 'diagnostic_id': value.diagnostic_id}
                                       for value in diagnostics]
+            if reference is not None and context.capture is not None and not managed_local:
+                filename = Path(name).with_suffix('.' + row['format']).name
+                context.capture.original(source_id, '', reference, filename,
+                    metadata={'publication_url': url, 'format': row['format']})
             context.record(source_id, group=_GROUP, status=row['status'], diagnostic=diagnostics, detail=row)
             observed[source_id] = reference, row
     members, outcomes, expected_names = _assign_members(planned, observed)
@@ -226,8 +260,12 @@ def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR C
     report_material = json_material(report, _REPORT)
     context.materialize(report_material, _REPORT, role='report', product_key='report')
     if not members or not allow_partial and not report['complete']:
-        context.unavailable_product('archive', diagnostic='source_inventory_incomplete')
+        if context.capture is None:
+            context.unavailable_product('archive', diagnostic='source_inventory_incomplete')
         raise RuntimeError('The selected CBR originals are incomplete. See the collection report.')
+    if context.capture is not None:
+        return {'selected': len(planned), 'collected': len(members),
+                'coverage': 'complete' if report['complete'] else 'partial'}
     members[_REPORT] = report_material
     reference, _, assessment = archive(context, members, scope='cbr.rolling_workbooks',
                                        expected_names=(*expected_names.values(), _REPORT))

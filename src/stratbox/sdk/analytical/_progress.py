@@ -100,6 +100,7 @@ class TaskProgress:
         self.task, self.run_id, self.started = task, run_id, monotonic()
         self._lock = RLock()
         self._active = {}
+        self._run_ids = set()
         self._recent = OrderedDict()
         self._related_obligations = OrderedDict()
         self._logical, self._physical = Counter(), Counter()
@@ -124,9 +125,14 @@ class TaskProgress:
         if self.cancelled:
             raise TaskCancelled('Analytical task cancellation requested.')
 
+    def child_run_ids(self):
+        with self._lock:
+            return frozenset(self._run_ids)
+
     def register(self, handle, action, phase):
         with self._lock:
             handle._analytical_parent_id = self.run_id
+            self._run_ids.add(handle.run_id)
             self._active[handle] = (str(getattr(action, 'id', action)), phase)
             self._version += 1
             cancel = self._cancel

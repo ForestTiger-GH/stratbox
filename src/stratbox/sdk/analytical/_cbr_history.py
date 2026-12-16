@@ -1,7 +1,7 @@
 """Finite CBR histories assembled from registered source and product actions."""
 
 from collections import Counter, defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import date
 from importlib.metadata import PackageNotFoundError, version
 import json
@@ -230,8 +230,16 @@ def _select_issues(context, target, date_from, date_to, issues, supplied, source
     if not all(map(in_window, explicit)):
         raise ValueError('Explicit issues must lie inside the selected dates.')
     outstanding = tuple(issue for issue in explicit if issue not in selected_supplied)
-    if explicit and not outstanding or not explicit and selected_supplied and context.mode == 'offline' and not source_inputs:
+    # A managed offline inventory is already the complete search domain. A
+    # declared issue with no admitted bytes is missing, not a discovery error.
+    managed_local = (context.capture is not None and not source_inputs and
+                     (context.mode in {'offline', 'rebuild'} or not context.capture.space.network_allowed(target)))
+    supplied_window = (selected_supplied and not source_inputs and
+                       (context.mode in {'offline', 'rebuild'} or context.capture is not None))
+    if (explicit and (not outstanding or managed_local)) or (not explicit and supplied_window):
         return tuple(sorted(explicit or selected_supplied)), {}, set(), 'explicit_requested_issues', None
+    if managed_local:
+        return (), {}, set(), 'observed_space_window', None
     query = IssueQuery(
         mode='exact' if explicit else ('range' if first or last else 'observed'),
         issues=outstanding, date_from=first, date_to=last, formats=('xlsx',),
@@ -288,6 +296,7 @@ class _IssueEntrance:
     filename: str | None
     original: object | None
     entrance: str
+    parent: object | None = None
 
 
 def select_issues(context, target, *, date_from, date_to, issues, original_inputs, accepted_issues,
@@ -384,7 +393,19 @@ def acquire_issues(context, selections):
                     acquired[key] = _IssueEntrance({'material': material}, filename, original, entrance)
                 except FAILURES as error:
                     record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)
+    if context.capture is not None:
+        for (target, issue), entrance in acquired.items():
+            if entrance.original is not None:
+                parent = context.capture.original(target, issue, entrance.original, entrance.filename or 'source.xlsx')
+                acquired[target, issue] = replace(entrance, parent=parent)
     return acquired
+
+
+def _capture_rows(context, target, result, acquired):
+    entrance = acquired.get((target, result.issue))
+    if context.capture is not None and entrance is not None and entrance.original is not None:
+        context.capture.records(target, result.issue, result.dataset, result.accepted,
+            source_sha256=entrance.original.identity.sha256, parent=entrance.parent)
 
 
 def _refresh_request(context, selected, issue, prepared):
@@ -433,6 +454,7 @@ def iter_acquired_selections(context, selections, acquired):
             except FAILURES as error:
                 record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)
         if value is not None:
+            _capture_rows(context, selected.target, value, acquired)
             yield selected.target, value
     with context.completed(jobs, window=parallelism(context)) as results:
         while True:
@@ -455,6 +477,7 @@ def iter_acquired_selections(context, selections, acquired):
                 except FAILURES as error:
                     record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)
             if value is not None:
+                _capture_rows(context, selected.target, value, acquired)
                 yield selected.target, value
 
 

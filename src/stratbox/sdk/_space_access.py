@@ -1,0 +1,208 @@
+"""Physical publication binding, exact role reads and manual intake."""
+from __future__ import annotations
+
+from collections import defaultdict
+from datetime import datetime, timezone
+from hashlib import sha256
+from pathlib import Path
+import re
+
+from stratbox.shared.data.space.layout import SOURCE_ROLES, coordinate, relative_path
+from stratbox.shared.data.space.refs import FileRef
+from ._space_intake import identify, issue_key, native_issue, partition, scan
+from .analytical._run_state import request_digest
+
+
+class SpaceAccess:
+    def incoming(self, target, issue=None, *, asset_id=None):
+        """Show the admitted drop location, even before the first publication."""
+        self._check()
+        if asset_id is None:
+            prefixes = {r.prefix for r in self.routes.entries if r.target == target}
+            if len(prefixes) == 1:
+                return self.store.incoming(prefixes.pop(), issue=issue_key(issue))
+        route = self.routes.resolve(target, asset_id)
+        return self.store.incoming(route.prefix, issue=issue_key(issue))
+
+    def inspect(self, target, *, issue=None, asset_id=None, max_files=10000):
+        """Candidates only. Inspection cannot change a publication decision."""
+        self._check()
+        route = self.routes.resolve(target, asset_id)
+        return scan(self.store.incoming(route.prefix), issue=issue_key(issue), max_files=max_files)
+
+    def candidates(self, target, *, issue=None, asset_id=None):
+        """Identify exact, stable copies. Conflicting revisions require explicit selection."""
+        route = self.routes.resolve(target, asset_id)
+        day = issue_key(issue)
+        candidates = defaultdict(dict)
+        slots = {r.slot for r in self.routes.by_prefix[route.prefix]}
+        inspected_bytes = 0
+        for item in self.inspect(target, issue=day, asset_id=asset_id):
+            suffix = item.path.suffix[1:].lower()
+            if route.formats and suffix not in route.formats:
+                continue
+            if len(slots) > 1 and not route.slot.startswith('form-0409'):
+                # A collection with multiple eligible workbooks needs positive evidence.
+                allowed = {route.slot, route.asset_id, *route.aliases} - {'main'}
+                if item.path.stem.lower().replace('_','-') not in allowed and not native_issue(route, item.path.name) and not (
+                        route.slot == 'main-workbook' and re.fullmatch(r'[0-9]{4}-[0-9]{2}', item.path.stem)):
+                    continue
+            inspected_bytes += item.size
+            if inspected_bytes > 16 * 1024**3:
+                raise ValueError('intake.limit: narrow the issue selection')
+            data = item.bytes()
+            found = identify(route, item, data, requested=day)
+            if found is not None:
+                candidates[found][sha256(data).hexdigest()] = item
+        for key in sorted(candidates):
+            options = candidates[key]
+            if len(options) != 1:
+                names = ', '.join(item.path.name for item in options.values())
+                raise ValueError(f'selection.ambiguous_revision: {target} {key}: {names}')
+        # Reopen only the selected inputs, one at a time. Reject replacement
+        # between identification and publication, even at the same path.
+        for key in sorted(candidates):
+            digest, item = next(iter(candidates[key].items()))
+            data = item.bytes()
+            if sha256(data).hexdigest() != digest:
+                raise ValueError('intake.pending')
+            yield key, item.path.name, data
+
+    def admit(self, target, *, issue=None, asset_id=None):
+        """Accept manual originals. The source issue is not inferred from a search query."""
+        refs = []
+        for day, filename, data in self.candidates(target, issue=issue, asset_id=asset_id):
+            refs.extend(self.capture(target, day, data, asset_id=asset_id, filename=filename,
+                                     metadata={'channel': 'incoming'}))
+        return tuple(refs)
+
+    def capture(self, target, issue, payload=None, *, asset_id=None, filename=None,
+                metadata=None, role='originals', members=None, parent=None, basis=None):
+        """Publish one verified representation. The receipt is returned before downstream work."""
+        self._check()
+        route = self.routes.resolve(target, asset_id)
+        if role not in SOURCE_ROLES or (members is None) == (payload is None):
+            raise ValueError('Specify one source representation or one complete member mapping.')
+        day = issue_key(issue) or ''
+        key = '/'.join((route.prefix, partition(route, day), route.slot))
+        info = dict(metadata or {})
+        if parent is not None:
+            if parent.prefix != key or parent.metadata.get('issue') != day:
+                raise ValueError('Parent refers to a different source revision.')
+            self.store.path(parent)
+            info.setdefault('source_sha256', parent.metadata.get('source_sha256', parent.sha256))
+        if filename is not None:
+            relative_path(filename)
+            if '/' in filename:
+                raise ValueError('Only a filename may be supplied as publication metadata.')
+        if payload is not None:
+            filename = filename or (payload.name if isinstance(payload, Path) else None)
+            ext = Path(filename or '').suffix[1:].lower() or info.get('format', '')
+            if not ext and len(route.formats) == 1:
+                ext = route.formats[0]
+            if not re.fullmatch('[a-z0-9]{1,12}', ext):
+                raise ValueError('A carrier extension is required.')
+            if role == 'originals':
+                if route.formats and ext not in route.formats:
+                    raise ValueError(f'Unsupported carrier for {target}: {ext}')
+                member = 'source.' + ext
+            elif role == 'records':
+                member = coordinate(info.get('table', 'observations')) + '/part-0001.' + ext
+            else:
+                member = 'publication.' + ext
+            members = {member: payload}
+            if isinstance(payload, bytes) and role == 'originals':
+                info.setdefault('source_sha256', sha256(payload).hexdigest())
+        if filename:
+            info['filename'] = filename
+        info.update(target=target, publication_id=route.publication_id, asset_id=route.asset_id,
+                    issue=day, issue_id=day, slot=route.slot)
+        info.setdefault('received_at', datetime.now(timezone.utc).isoformat())
+        stable = {k: v for k, v in info.items() if k not in {
+            'received_at', 'filename', 'channel', 'run_id', 'source_path', 'member_sha256'}}
+        identity = request_digest([key, role, day, basis, parent.relative_path if parent else None, stable])
+        return self.store.publish(role, key, members, metadata=info, basis=identity, parent=parent)
+
+    def inventory(self, target, *, role='originals', issue=None, asset_id=None):
+        """Chronological members of a registered physical source, including prior builds."""
+        self._check()
+        route = self.routes.resolve(target, asset_id)
+        if role not in SOURCE_ROLES:
+            raise ValueError('Expected a source role.')
+        day = issue_key(issue)
+        return tuple(r for r in self.store.list(role, route.prefix)
+                     if r.prefix.endswith('/' + route.slot)
+                     and (day is None or r.metadata['issue'] == day))
+
+    def resolve(self, target, role='originals', issue=None, *, asset_id=None, table=None,
+                member=None, revision=None, build=None, snapshot_id=None):
+        """Pick one member within one edition. A missing table never falls back to an older build."""
+        self._check()
+        refs = self.inventory(target, role=role, issue=issue, asset_id=asset_id)
+        if snapshot_id is not None:
+            allowed = {ref.relative_path for ref in self.store.load_snapshot(snapshot_id)}
+            refs = tuple(r for r in refs if r.relative_path in allowed)
+        candidates = [r for r in refs if (revision is None or r.revision == revision)
+                      and (build is None or r.build == build)]
+        if candidates:
+            def precedence(r):
+                route = self.routes.resolve(target, asset_id)
+                return (r.metadata['issue'] if route.partition in {'day','month','year','quarter','capture'}
+                        else '', r.revision, r.build)
+            head = max(reversed(candidates), key=precedence)
+            matches = [r for r in candidates if (r.prefix, r.revision, r.build) ==
+                       (head.prefix, head.revision, head.build)
+                       and (table is None or r.member.split('/')[0] == table)
+                       and (member is None or r.member == member)]
+            if role == 'originals' and member is None and table is None:
+                # A source container and independently retained extracted
+                # members can share the same source revision.
+                matches = [r for r in matches if r.member.startswith('source.')]
+            if len(matches) > 1:
+                raise ValueError(f'selection.member_required: {target} {role}')
+            if matches:
+                return matches[0]
+        raise FileNotFoundError(f'{role}: {target} {issue or ""} {member or table or ""} '
+                                f'({self.incoming(target, asset_id=asset_id)})')
+
+    def read(self, ref_or_target, **selection):
+        self._check()
+        if isinstance(ref_or_target, FileRef):
+            if selection:
+                raise ValueError('A pinned reference cannot be reselected.')
+            return self.store.read(ref_or_target)
+        return self.store.read(self.resolve(ref_or_target, **selection))
+
+    def publish_product(self, target, scope, members, *, parents=(), metadata=None):
+        self._check()
+        slug = self.routes.products[target]
+        if '/' in coordinate(scope):
+            raise ValueError('Expected one product scope token.')
+        info = dict(metadata or {})
+        info.update(target=target, scope=scope)
+        if parents:
+            info['inputs'] = self.store.snapshot(tuple(parents), metadata={'target': target, 'scope': scope})
+        return self.store.publish('wiki', slug + '/' + scope, members, metadata=info,
+                                  basis=request_digest(info))
+
+    def open_edition(self, target, scope, edition=None):
+        self._check()
+        prefix = self.routes.products[target] + '/' + coordinate(scope)
+        found = [r for r in self.store.list('wiki', prefix) if r.prefix == prefix
+                 and (edition is None or r.build == edition)]
+        if not found:
+            raise FileNotFoundError(prefix)
+        refs = tuple(r for r in found if r.build == found[-1].build)
+        for ref in refs:
+            self.store.path(ref)
+        return refs
+
+    def folder(self, path):
+        from ._space_export import folder
+        self._check()
+        return folder(self, path)
+
+    def export_zip(self, selection, **options):
+        from ._space_export import export_zip
+        self._check()
+        return export_zip(self, selection, **options)

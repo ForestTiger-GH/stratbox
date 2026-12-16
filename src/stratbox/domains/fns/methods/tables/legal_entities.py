@@ -63,5 +63,6 @@ def select_tables(inputs, settings, context):
     assessment = Assessment("partial" if len(names) > 1 else "complete",
         tuple("fns.1yur.member_outside_selected_part_i:" + name for name in names if name != member))
     tables = TableEvidenceSet((selected.workbook,), selected.material, settings.source_id,
-        issue_id, assessment, {"member": member, "inventory": inventory if inventory is not None else names})
+        issue_id, assessment, {"asset_id": "main", "member": member,
+            "inventory": inventory if inventory is not None else names})
     return {"tables": tables, "coverage": assessment}

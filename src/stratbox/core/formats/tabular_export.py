@@ -87,10 +87,14 @@ def dbf_export_csv(inputs, settings, parameters, context):
                     progress.report(phase='dbf_scan', unit='records', completed=record.ordinal, total=total)
             csv_material = csv_output.seal()
             header = reader.header
+            # A local mount is an access capability, not a source coordinate.
+            # Keep the publisher filename and typed source evidence portable.
+            source_metadata = {key: item for key, item in properties["metadata"].items()
+                               if key != "location"}
             evidence = {
                 "source": {"sha256": material.identity.sha256, "size": material.identity.size},
                 "source_context": {"source_id": properties["source_id"],
-                    "metadata": canonical_tree(properties["metadata"]),
+                    "metadata": canonical_tree(source_metadata),
                     "source_uses": canonical_tree(properties["source_uses"])},
                 "header": {"version": header.version, "raw_date_hex": header.header_date.hex(),
                     "header_length": header.header_length, "record_length": header.record_length,

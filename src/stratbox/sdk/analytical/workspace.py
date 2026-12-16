@@ -42,6 +42,7 @@ _TASKS = {
     'regional_mart': 'regional_mart',
 }
 _LOCAL_INPUTS = ('input_dir', 'source', 'originals_dir', 'index', 'data_root')
+_SOURCE_TASKS = frozenset({'frank_rg', 'cbr_originals', 'dbf_csv'})
 _MODES = frozenset({'update', 'rebuild', 'refresh', 'offline'})
 
 
@@ -110,7 +111,7 @@ def _exception(error, *, catalog):
     return failure
 
 
-def _journal_report(box, checkpoint):
+def _journal_report(box, checkpoint, *, run_ids):
     journal = box.session.journal
     end = journal.checkpoint().tail
     cursor = checkpoint.tail
@@ -119,6 +120,8 @@ def _journal_report(box, checkpoint):
     while cursor < end:
         page = journal.read_page(after=cursor, limit=min(1000, end - cursor))
         for fact in page.facts:
+            if fact.run_id not in run_ids:
+                continue
             if fact.kind == 'run.finished':
                 outcomes[fact.data['outcome']] += 1
             elif fact.kind == 'diagnostic.emitted':
@@ -147,14 +150,15 @@ def _freeze(value):
     return value
 
 
-def _logical_request(key, value):
+def _logical_request(key, value, *, local_tree=False):
+    local_tree = local_tree or key in {'original_inputs', 'space_form_files'}
     if isinstance(value, Mapping):
-        return {str(name): _logical_request(name, item) for name, item in value.items()
+        return {str(name): _logical_request(name, item, local_tree=local_tree) for name, item in value.items()
                 if name not in {'parallelism'}}
     if isinstance(value, (tuple, list, set, frozenset)):
-        values = [_logical_request(key, item) for item in value]
+        values = [_logical_request(key, item, local_tree=local_tree) for item in value]
         return sorted(values, key=request_digest) if isinstance(value, (set, frozenset)) else values
-    if isinstance(value, Path) or (key in (*_LOCAL_INPUTS, 'original_inputs') and isinstance(value, str)):
+    if isinstance(value, Path) or ((local_tree or key in _LOCAL_INPUTS) and isinstance(value, str)):
         return {'local': Path(value).name if key in {'source', 'index'} else True}
     return _json_value(value)
 
@@ -182,6 +186,7 @@ def _storage_measurements(profile):
 class AnalyticalResult:
     output_dir: Path
     manifest: Mapping[str, object]
+    selection: tuple = ()
 
     @property
     def manifest_path(self):
@@ -222,12 +227,13 @@ class AnalyticalWorkspace:
     """Open a local profile per task and deliver each run into a new directory."""
 
     def __init__(self, directory, *, output_root, mode='update', limits=None, settings=None,
-                 providers=None, parallelism=None):
+                 providers=None, parallelism=None, space=None):
         if mode not in _MODES:
             raise ValueError(f'Choose a run mode from {", ".join(sorted(_MODES))}.')
         self.directory = Path(directory).expanduser().resolve()
         self.output_root = Path(output_root).expanduser().resolve()
         self.mode = mode
+        self.space = space
         self.settings = settings if settings is not None else ExecutionSettings(max_retained_bytes=2 * 1024**3)
         if parallelism is not None:
             self.settings = self.settings.with_parallelism(parallelism)
@@ -277,6 +283,14 @@ class AnalyticalWorkspace:
     def _execute(self, progress, observe, file_locations, options):
         try:
             task, run_id = progress.task, progress.run_id
+            if self.space is not None:
+                # The space exports confirmed selections separately on demand.
+                if task in {'banking_forms', 'industry_apk'}:
+                    options['zip_output'] = False
+                if task == 'escrow_history':
+                    options['output_format'] = 'xlsx'
+                if task == 'frank_rg' and options.get('cleanup_mode', 'archive_only') != 'archive_only':
+                    raise ValueError('A managed selection cannot modify source deliveries.')
             workspace, output = self.directory / task, self.output_root / task / run_id
             request = {'mode': self.mode, 'parallelism': self.parallelism, 'parameters': options}
             run = {'name': task, 'stratbox_version': __version__, 'build_identity': None, 'run_id': run_id}
@@ -288,6 +302,17 @@ class AnalyticalWorkspace:
             state.directory.mkdir(parents=True, exist_ok=False)
             with held_anchor(state.directory / 'run.lock'):
                 state.update()
+                if self.space is not None and task in {'dbf_csv', 'banking_forms'}:
+                    files = options.get('space_form_files')
+                    if files is None and 'originals_dir' not in options:
+                        if self.mode in {'offline', 'rebuild'} or not self.space.network_allowed(
+                                'cbr.reporting_forms.publications'):
+                            files = {}
+                    if files is not None:
+                        from ._reporting_forms_originals import stage_form_files
+                        with stage_form_files(files, state.directory) as staged:
+                            return self._run(progress, state, workspace, output, observe, file_locations,
+                                             {**options, 'space_form_files': staged})
                 return self._run(progress, state, workspace, output, observe, file_locations, options)
         except BaseException:
             progress.finish({'execution': 'failed', 'coverage': 'unknown'})
@@ -310,6 +335,7 @@ class AnalyticalWorkspace:
             locations = (output, *file_locations, *(options[key] for key in _LOCAL_INPUTS
                 if isinstance(options.get(key), (str, Path))),
                 *_original_locations(options.get('original_inputs')),
+                *_original_locations(options.get('space_form_files')),
                 *_index_locations(options.get('source_inputs')))
             try:
                 with self._profile(workspace, locations, observe) as profile:
@@ -320,7 +346,7 @@ class AnalyticalWorkspace:
                     state.update(status='running', task=run, journal_after=initial.tail,
                                  journal_stream_id=initial.stream_id)
                     context = TaskContext(profile, workspace, output, self.mode, run_state=state,
-                                          progress=progress)
+                                          progress=progress, space=self.space)
                     progress.attach(context)
                     try:
                         progress.check()
@@ -334,10 +360,12 @@ class AnalyticalWorkspace:
                     coverage = context.obligations.finish()
                     if context.fulfillment is not None:
                         coverage['fulfillment'] = context.fulfillment
+                    if context.capture is not None:
+                        state.update(space_members=[ref.relative_path for ref in context.capture.selection])
                     state.update(status='finalizing', groups=coverage['groups'],
                                  allow_partial=context.allow_partial, route_failure=failed)
                     with context.phase('reporting'):
-                        journal, diagnostics = _journal_report(box, initial)
+                        journal, diagnostics = _journal_report(box, initial, run_ids=progress.child_run_ids())
                     try:
                         with context.phase('state_update'):
                             applied = box.state.advance(max_pages=1000, page_limit=1000)
@@ -357,8 +385,10 @@ class AnalyticalWorkspace:
             cancelled = progress.close_admission() or failed == 'cancelled'
             if cancelled:
                 state.update(cancelled=True)
+            selection = context.capture.selection if context is not None and context.capture else ()
             outcome = finalize(coverage['groups'], products, failure=failed,
                                cancelled=cancelled, fulfillment=coverage.get('fulfillment'),
+                               selected=bool(selection) and task in _SOURCE_TASKS,
                                allow_partial=context.allow_partial if context is not None else False)
             elapsed = round(monotonic() - progress.started, 6)
             timings = context.timings.snapshot() if context is not None else {}
@@ -382,13 +412,15 @@ class AnalyticalWorkspace:
                               'storage_before': storage_before, 'storage_after': storage_after},
                 'journal': journal, 'diagnostics': diagnostics, 'failure': failure,
             })
+            if self.space is not None:
+                manifest['space_members'] = [ref.relative_path for ref in selection]
             write_json(output / 'manifest.json', manifest)
         except BaseException:
             outcome = {'execution': 'failed', 'coverage': 'unknown'}
             progress.finish(outcome, groups=coverage['groups'], phases=phases, confirmed=coverage.get('fulfillment'))
             raise
         progress.finish(outcome, groups=coverage['groups'], phases=phases, confirmed=coverage.get('fulfillment'))
-        return AnalyticalResult(output, manifest)
+        return AnalyticalResult(output, manifest, selection)
 
     def open_result(self, task, run_id):
         """Reopen a run after verifying each effect and its current postcondition."""
@@ -422,6 +454,15 @@ class AnalyticalWorkspace:
                 or manifest['request_sha256'] != entry['request_sha256']):
             raise ValueError('Manifest does not identify this analytical run.')
 
+        selection = ()
+        if 'space_members' in entry:
+            if self.space is None:
+                raise ValueError('This analytical run belongs to a managed data space.')
+            if manifest is not None and manifest.get('space_members') != entry['space_members']:
+                raise ValueError('Managed selection does not match the run checkpoint.')
+            selection = tuple(self.space.store.member(name) for name in entry['space_members'])
+            for ref in selection:
+                self.space.store.path(ref)
         products = state.products()
         if manifest is not None:
             def bindings(rows):
@@ -449,7 +490,7 @@ class AnalyticalWorkspace:
             outcome = finalize(groups, products,
                 failure=entry.get('route_failure') if entry['status'] == 'finalizing' else 'failed',
                 cancelled=entry.get('cancelled', False), allow_partial=entry.get('allow_partial', False),
-                fulfillment=entry.get('fulfillment'))
+                fulfillment=entry.get('fulfillment'), selected=bool(selection) and task in _SOURCE_TASKS)
             manifest = {'schema_version': 3, 'task': entry['task'], 'request': entry['request'],
                         'request_sha256': entry['request_sha256'],
                         'normalized_request': entry['normalized_request'], 'outcome': outcome,
@@ -462,14 +503,17 @@ class AnalyticalWorkspace:
         elif manifest['outcome']['execution'] == 'unknown' and unresolved:
             manifest['outcome'] = finalize(manifest['coverage']['groups'], products,
                                            allow_partial=entry.get('allow_partial', False),
-                                           fulfillment=manifest['coverage'].get('fulfillment'))
+                                           fulfillment=manifest['coverage'].get('fulfillment'),
+                                           selected=bool(selection) and task in _SOURCE_TASKS)
         if (manifest['outcome']['execution'] not in {'cancelled', 'unknown'} and
                 any(p['required'] and p['delivery'] == 'invalid' for p in products)):
             manifest['outcome']['execution'] = 'failed'
         manifest.update(products=products, artifacts=artifacts)
         if recovered:
+            if 'space_members' in entry:
+                manifest['space_members'] = entry['space_members']
             write_json(path, manifest)
-        return AnalyticalResult(output, manifest)
+        return AnalyticalResult(output, manifest, selection)
 
     @staticmethod
     def _reopen_product(profile, output, item, *, reconcile):

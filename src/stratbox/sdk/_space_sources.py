@@ -1,0 +1,159 @@
+"""Resolve a single physical publication through the admitted source actions."""
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import PurePosixPath
+from urllib.parse import urlsplit
+
+from stratbox.actions.model.targets import FeedTarget
+from stratbox.shared.data.materials.acquisition import FetchEvidence
+from stratbox.shared.data.materials.attribution import resolve_material_semantics
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.selection import IssueQuery
+from stratbox.shared.data.space.layout import relative_path
+
+
+@dataclass(frozen=True)
+class Source:
+    material: Material
+    issue: str
+    filename: str
+    format: str
+    evidence: dict
+    parent: object = None
+
+
+def invoke(box, action, inputs, target=None, **parameters):
+    """Use buffered, portable action outputs within the caller's operating profile."""
+    with box.invoke(action, target=target, inputs=inputs, parameters=parameters) as result:
+        result.require()
+        return {key: result.output(key) for key in result.outputs}
+
+
+def as_text(value):
+    return value.isoformat() if hasattr(value, "isoformat") else str(value or "")
+
+
+def utc_instant(value):
+    stamp = datetime.fromisoformat(as_text(value).replace('Z', '+00:00'))
+    if stamp.tzinfo is None:
+        raise ValueError("An observation requires a timezone-aware instant.")
+    return stamp.astimezone(timezone.utc)
+
+
+def ref_issue(ref):
+    return ref.metadata.get("issue", ref.metadata.get("issue_id", ""))
+
+
+def original(space, target, ref, asset_id):
+    info = ref.metadata
+    issue = ref_issue(ref)
+    name = info.get("filename") or ref.member
+    fmt = info.get("format") or ref.member.rsplit(".", 1)[-1].lower()
+    metadata = {"issue_id": issue, "asset_id": asset_id, "filename": name}
+    material = Material(space.read(ref), info.get("media_type", "application/octet-stream"),
+                        target, charset=info.get("charset"), metadata=metadata)
+    return Source(material, issue, name, fmt, dict(info), ref)
+
+
+def _download(box, target, issue, route, fmt):
+    """Collect exactly one selected asset. A fixed endpoint already returned its body."""
+    spec = box.sources.descriptor(target)
+    is_feed = spec.target_kind == "feed"
+    key = FeedTarget(target) if is_feed else target
+    if spec.delivery_mode == "fixed_url":
+        if issue:
+            raise FileNotFoundError("A live endpoint cannot supply a missing historical capture.")
+        query = IssueQuery(mode="rolling")
+    else:
+        query = IssueQuery(mode="exact" if issue else "latest", issues=(issue,) if issue else (),
+                           asset_ids=(route.asset_id,) if is_feed else (), formats=(fmt,) if fmt else ())
+    checked = invoke(box, "operation.source.check", {"query": query}, key)
+    selection = checked["selection"]
+    if not selection.entries:
+        raise FileNotFoundError(f"No matching publication for {target} {issue}.")
+    if len(selection.entries) != 1:
+        raise ValueError("Ambiguous selection. Specify a single issue, asset and format.")
+    entry, = selection.entries
+    material = checked.get("material")
+    if material is None:
+        acquired = invoke(box, "operation.series.acquire", {"selection": selection}, key)
+        material, = acquired["materials"]
+    selected_issue = entry.issue_id
+    if issue and issue != selected_issue:
+        raise ValueError("The acquired issue differs from the requested issue.")
+    if material.identity.size == 0:
+        raise ValueError("Empty acquisition.")
+    return material, selected_issue, PurePosixPath(urlsplit(entry.locator).path).name
+
+
+def source(box, target, route, issue, supplied, filename, fmt, observed_at):
+    """Separate exact publisher identity from storage coordinates and transport metadata."""
+    remote = supplied is None
+    if remote:
+        supplied, issue, filename = _download(box, target, issue, route, fmt)
+    semantic = resolve_material_semantics(supplied)
+    carrier = semantic.carrier
+    if not isinstance(carrier, Material):
+        raise TypeError("Only bounded source bytes or a buffered material are admitted.")
+    if semantic.source_id not in {None, target, route.publication_id}:
+        raise ValueError("Supplied material belongs to another source.")
+    if semantic.source_id not in {None, target} and semantic.metadata.get("asset_id") != route.asset_id:
+        raise ValueError("Supplied feed material belongs to another asset.")
+    claimed = as_text(semantic.metadata.get("issue_id"))
+    if issue and claimed and claimed != issue:
+        raise ValueError("Supplied issue contradicts the material.")
+    issue = issue or claimed
+    inspected = invoke(box, "command.material.inspect", {"material": carrier})["inspection"]
+    if inspected.status != "recognized" or fmt and fmt.lower() != inspected.format:
+        raise ValueError(f"Unverified source carrier for {target}: {inspected.status}/{inspected.format}.")
+    fmt = inspected.format
+    if fmt not in route.formats and not (target == OFFICES and fmt == "csv"):
+        raise ValueError(f"Inadmissible source format for {target}: {fmt}.")
+    name = relative_path(str(filename or semantic.metadata.get("filename") or "source." + fmt))
+    if "/" in name:
+        raise ValueError("Expected a single filename.")
+    suffix = PurePosixPath(name).suffix[1:].lower()
+    if suffix != fmt:
+        if not remote and suffix and not (fmt == "html" and suffix == "htm"):
+            raise ValueError("The filename conflicts with the inspected carrier.")
+        name = "source." + fmt
+    if route.slot.startswith("form-0409"):
+        from ._space_intake import FORM_FILE
+        match = FORM_FILE.fullmatch(name)
+        if match:
+            dated = "-".join(match.groups()[1:4])
+            if "form-0409" + match[1] != route.slot or issue and dated != issue:
+                raise ValueError("The form filename contradicts its source coordinate.")
+            issue = dated
+    receipt = {"source_sha256": carrier.identity.sha256, "source_size": carrier.identity.size,
+               "format": fmt, "media_type": carrier.media_type, "charset": carrier.charset,
+               "origin": "network" if remote else "supplied"}
+    evidence = next((fact for fact in carrier.lineage if isinstance(fact, FetchEvidence)), None)
+    if remote:
+        if evidence is None or evidence.material_identity != carrier.identity:
+            raise ValueError("The acquisition receipt does not identify this body.")
+        receipt.update(request_identity=evidence.request_identity,
+                       observed_at=utc_instant(evidence.observed_at).isoformat())
+    elif observed_at is not None:
+        receipt.update(observed_at=utc_instant(observed_at).isoformat())
+    if target == "fns.sme":
+        from ._space_intake import sme_date
+        day = sme_date(carrier.data)
+        if issue and issue != day:
+            raise ValueError("intake.issue_conflict")
+        issue = day
+    if route.partition == "capture":
+        if not remote and issue and observed_at and utc_instant(issue) != utc_instant(observed_at):
+            raise ValueError("The office issue and observation time disagree.")
+        instant = receipt.get("observed_at") or issue or datetime.now(timezone.utc)
+        issue = utc_instant(instant).isoformat()
+        receipt.update(observed_at=issue)
+    if not issue and route.partition != "rolling":
+        raise ValueError(f"A qualified publication issue is required for {target}.")
+    metadata = {"issue_id": issue, "asset_id": route.asset_id, "filename": str(name)}
+    value = Material(carrier.data, carrier.media_type, target, charset=carrier.charset, metadata=metadata)
+    return Source(value, issue, str(name), fmt, receipt)
+
+
+OFFICES = "cbr.service_network.bank_offices"

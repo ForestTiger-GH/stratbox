@@ -354,6 +354,49 @@ def _export_jobs(context, forms, located, policy):
                 'policy': member_policy, 'destination': context.relative(destination)}, 'parameters': {'placement': 'staged'}})
 
 
+def _save_inputs(context, forms, located, *, save_originals, save_dbf):
+    for form in forms:
+        if form.reference is None or form.material is None:
+            continue
+        source = form.reference
+        asset = form.asset
+        retain = save_originals or save_dbf and asset.format == 'dbf'
+        members = {f'source.{asset.format}': source} if retain else {}
+        if save_dbf and asset.format != 'dbf' and not form.manifest['failures']:
+            for material in located.get((asset.issue_id, asset.asset_id), ()):
+                name = _member_name(form, material)
+                path = 'members/' + PurePosixPath(_csv_name(name)).with_suffix('.dbf').as_posix()
+                if path in members:
+                    raise ValueError(f'Conflicting DBF original members: {name}')
+                members[path] = material
+        if members:
+            context.capture.group(_FEED.id, asset.issue_id, members, role='originals',
+                asset_id=asset.asset_id, source=source,
+                metadata={'filename': _source_filename(asset), 'format': asset.format})
+
+
+def _save_readables(context, form, policy):
+    # Both files are mandatory. Never commit a partial conversion as a complete issue.
+    members = {}
+    for entry in form.manifest['files']:
+        name = entry['csv_file']
+        path = 'tables/' + name.removeprefix('tables/')
+        if path in members:
+            raise ValueError(f'Conflicting CSV member names: {name}')
+        members[path] = form.exported[name]
+        members[path + '.preservation.json'] = form.exported[entry['preservation_evidence']]
+    asset = form.asset
+    effective = DBFPreservationPolicy(encoding=policy.encoding, encoding_basis=policy.encoding_basis,
+        include_deleted=policy.include_deleted, overrides=tuple(item for item in policy.overrides
+        if (item.asset_id, item.issue_id) == (asset.asset_id, asset.issue_id)))
+    context.capture.group(_FEED.id, asset.issue_id, members, role='readables',
+        basis=fingerprint(('dbf-csv.v1', form.reference.identity.sha256, effective)),
+        asset_id=asset.asset_id, source=form.reference,
+        metadata={'filename': _source_filename(asset), 'format': asset.format,
+                  'encoding': policy.encoding, 'include_deleted': policy.include_deleted,
+                  'schema': 'dbf-csv.v1', 'policy': fingerprint(effective)})
+
+
 def _retain_original(form):
     form.exported['_original/' + _source_filename(form.asset)] = form.reference
 
@@ -421,6 +464,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         series_dir_name='regulatory-reporting', include_year_dir=True, default_text_encoding='cp866',
         encoding_overrides=None, strict=True, keep_source_archives=False, zip_compression='deflated',
         originals_dir=None, index=None, max_parallel=None, max_publications=5000, max_dbf_members=20000,
+        space_form_files=None, save_originals=False, save_dbf=False,
         max_archive_bytes=16 * 1024**3):
     """Export selected forms by issue date and preserve physical DBF order and values.
 
@@ -428,6 +472,13 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     entire archive. Strict runs permit source gaps but block a ZIP after a
     physical conversion failure. Both policies deliver the collection report.
     """
+    managed = context.capture is not None
+    if space_form_files is not None:
+        if originals_dir is not None or not managed:
+            raise ValueError('Managed form files require one data space input.')
+        originals_dir = space_form_files
+    if not managed and (save_originals or save_dbf):
+        raise ValueError('Publication roles require a data space.')
     if not re.fullmatch(r'[A-Za-z0-9_-]+', series_dir_name):
         raise ValueError('The series directory must be a single safe path segment.')
     max_parallel = parallelism(context, max_parallel)
@@ -439,11 +490,13 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     if zip_compression not in {'deflated', 'stored'}:
         raise ValueError('ZIP compression must be deflated or stored.')
     if any(type(value) is not bool for value in (probe_missing_selected_forms, include_year_dir,
-                                                strict, keep_source_archives)):
+                                                strict, keep_source_archives, save_originals, save_dbf)):
         raise ValueError('Archive policies require boolean values.')
     formats = tuple(dict.fromkeys(format_preference))
     if not formats or any(value not in _FORMATS for value in formats):
         raise ValueError('Select ordered RAR, ZIP or DBF format preferences.')
+    if managed and keep_source_archives:
+        save_originals = True
     forms = tuple(dict.fromkeys(_asset_id(value) for value in form_codes)) if form_codes is not None else ()
     if form_codes is not None and not forms:
         raise ValueError('Specify at least one form, or use None to discover every digital form.')
@@ -462,7 +515,8 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     context.allow_partial = True
     requested_period = first.isoformat() if last is None or first == last else f'{first.isoformat()}_to_{last.isoformat()}'
     report_name = 'dbf_collection_report.json'
-    context.require_product('dbf_zip', f'{series_dir_name}_{requested_period}.zip')
+    if not managed:
+        context.require_product('dbf_zip', f'{series_dir_name}_{requested_period}.zip')
     context.require_product('dbf_report', report_name, role='report')
     with phase(context, 'discovery'):
         plan = _plan(context, query, forms, exact, first, last, formats, originals_dir=originals_dir, index=index,
@@ -500,6 +554,8 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     with phase(context, 'extraction'):
         located, dbf_members = _unpack_all(context, selected_exports, max_parallel,
                                          max_archive_bytes, max_dbf_members)
+    if managed and (save_originals or save_dbf):
+        _save_inputs(context, selected_exports, located, save_originals=save_originals, save_dbf=save_dbf)
     with phase(context, 'rendering'):
         jobs = _export_jobs(context, selected_exports, located, policy)
         with context.completed(jobs, window=max_parallel, max_jobs=max_dbf_members) as results:
@@ -516,7 +572,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         day, asset_id = form.asset.issue_id, form.asset.asset_id
         date_root = root / day[:4] / day if include_year_dir else root / day
         form_root = date_root / asset_id
-        if keep_source_archives and form.material is not None:
+        if not managed and keep_source_archives and form.material is not None:
             try:
                 _retain_original(form)
             except Exception as error:
@@ -525,19 +581,20 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         if form.manifest['files']:
             exported_dates.add(day)
         if not form.manifest['failures'] and form.manifest['files']:
+            if managed:
+                _save_readables(context, form, policy)
             form.status = 'processed'
         status = form.status
         form.manifest['status'] = 'partial' if status == 'failed' and form.manifest['files'] else status
         date_manifests[date_root].append(form.manifest)
-        members.update({(form_root / path).as_posix(): ref for path, ref in form.exported.items()})
-        members[(form_root / '_manifest.json').as_posix()] = _manifest(form.manifest)
+        if not managed:
+            members.update({(form_root / path).as_posix(): ref for path, ref in form.exported.items()})
+            members[(form_root / '_manifest.json').as_posix()] = _manifest(form.manifest)
         context.record(f'{day}/{asset_id}', group=_PUBLICATIONS, status=status, detail=form.manifest)
         successful += status == 'processed'
         failed += status == 'failed'
         missing += status == 'missing'
         reused_dbfs += form.reused_members
-    for directory, entries in sorted(date_manifests.items()):
-        members[(directory / '_manifest.json').as_posix()] = _manifest({'report_date': directory.name, 'forms': entries})
     incomplete = bool(failed or missing or plan.missing_dates or plan.unobserved_forms or plan.ambiguous or not exported_dates)
     summary = {'query_identity': query.identity, 'discovery_basis': plan.discovery_identity,
         'selection_scope': plan.scope, 'inventory_closed': plan.closed, 'index_error': plan.discovery_error,
@@ -552,14 +609,22 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
             'no_exports' if not exported_dates else 'blocked' if strict and (failed or plan.ambiguous) else 'eligible'),
         'encoding': policy.encoding, 'include_deleted': policy.include_deleted,
         'keep_source_archives': keep_source_archives}
+    if managed:
+        summary.update(save_originals=save_originals, save_dbf=save_dbf)
+    context.materialize(_manifest({**summary, 'forms': {day.name: entries
+        for day, entries in sorted(date_manifests.items())}}), report_name, role='report', product_key='dbf_report')
+    if managed:
+        if not successful or summary['publication_status'] != 'eligible':
+            raise RuntimeError('No eligible DBF selection. See the collection report.')
+        return summary
+    for directory, entries in sorted(date_manifests.items()):
+        members[(directory / '_manifest.json').as_posix()] = _manifest({'report_date': directory.name, 'forms': entries})
     members[(root / '_manifest.json').as_posix()] = _manifest(summary)
     first_exported = min(exported_dates, default=first.isoformat())
     last_exported = max(exported_dates, default=(last or first).isoformat())
     period = first_exported if first_exported == last_exported else f'{first_exported}_to_{last_exported}'
     filename = f'{series_dir_name}_{period}{"_partial" if incomplete else ""}.zip'
     context.require_product('dbf_zip', filename, members=tuple(members))
-    context.materialize(_manifest({**summary, 'forms': {day.name: entries
-        for day, entries in sorted(date_manifests.items())}}), report_name, role='report', product_key='dbf_report')
     if summary['publication_status'] == 'eligible':
         context.bundle(filename, members, compression=zip_compression, max_bytes=max_archive_bytes,
             product_key='dbf_zip')

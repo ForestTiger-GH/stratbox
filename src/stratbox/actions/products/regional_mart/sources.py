@@ -47,6 +47,19 @@ def _sme(asset, data, context):
             yield row['value'], row['raw_token'], row['value_status'], row['evidence_ref']
 
 
+def _offices_workbook(asset, data, context):
+    """Use the territorial series' workbook parser, including its date and geometry checks."""
+    from stratbox.domains.cbr.methods.tables.service_network.extraction import extract
+    settings = CBR.series[asset.series_id].commands['command.table.extract'].settings
+    scoped = SimpleNamespace(parameters={'issue_id': asset.source_date.isoformat()},
+                             checkpoint=context.checkpoint)
+    material = Material(data, XLSX, asset.series_id)
+    physical = WorkbookEvidence(material, read_workbook_cells(data, budget=context.budget,
+                                                              checkpoint=context.checkpoint))
+    tables = extract({'physical': physical}, settings, scoped)['tables']
+    yield from _offices(asset, tables.metadata['csv'], context)
+
+
 def _offices(asset, data, context):
     validate_csv(data)
     observations, _ = _observations(data, asset.source_date)
@@ -60,6 +73,7 @@ def _offices(asset, data, context):
 _ROUTES = {
     (SHEETS[0].series_id, 'xlsx', 'cbr-escrow-xlsx-v1'): _escrow,
     (SHEETS[1].series_id, 'json', 'fns-sme-json-v1'): _sme,
+    (SHEETS[2].series_id, 'xlsx', 'cbr-territorial-offices-xlsx-v1'): _offices_workbook,
     (SHEETS[2].series_id, 'csv', 'cbr-territorial-offices-csv-v1'): _offices,
 }
 

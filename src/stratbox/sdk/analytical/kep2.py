@@ -243,6 +243,8 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
                 "destination": context.relative(context.workspace / "retained" / "originals" / issue)}) as original:
             saved = original.require().output("reference")
 
+    if context.capture is not None:
+        parent = context.capture.original(SOURCE, issue, saved, path.name, asset_id='main_workbook')
     reference, dataset, representation, cache = (None, None, None, "requested_recompute")
     if context.mode in {"update", "offline"}:
         reference, dataset, representation, cache = _matching_dataset(context, issue, state_results, links, saved.identity, state)
@@ -251,6 +253,9 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
         with phase(context, 'extraction'):
             reference, dataset, representation = _extract(context, local or saved, issue)
 
+    if context.capture is not None:
+        context.capture.records(SOURCE, issue, dataset, reference, source_sha256=saved.identity.sha256,
+                                parent=parent, asset_id='main_workbook')
     counts = _record_coverage(context, dataset)
     _deliver(context, reference, outputs, include_evidence, include_metadata)
 

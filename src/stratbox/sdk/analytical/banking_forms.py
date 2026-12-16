@@ -220,7 +220,13 @@ def _issue_failure(context, code, issue, report, error):
     context.record(issue, group=f'form_{code}_issues', status=status, diagnostic=codes, detail=str(error))
 
 
-def _process_forms(context, expected, choices_by_form, originals, reports):
+def _record_form(context, code, issue, dataset, accepted, choices, identity, parent):
+    context.capture.records(f'cbr.reporting_forms.f{code}', issue, dataset, accepted,
+        source_sha256=identity.sha256, parent=parent, asset_id=f'form-0409{code}',
+        metadata={'subjects': [[subject.namespace, subject.subject_id] for subject in choices]})
+
+
+def _process_forms(context, expected, choices_by_form, originals, reports, *, save_originals):
     """Extract every selected issue before jointly calculating the accepted models."""
     models, bases, jobs, calculations = {}, {}, [], []
 
@@ -241,11 +247,21 @@ def _process_forms(context, expected, choices_by_form, originals, reports):
             material, fmt = original
             basis = 'forms.financial_model', code, issue, material.identity, fmt, choices
             try:
+                parent = None
+                if context.capture is not None and save_originals:
+                    parent = context.capture.original(f'cbr.reporting_forms.f{code}', issue,
+                        material, f'{code}-{issue.replace("-", "")}.{fmt}', asset_id=f'form-0409{code}')
                 cached = cached_dataset(context, basis)
+                if cached is not None and context.capture is not None:
+                    source = cached_dataset(context, ('forms.source_rows', *basis[1:]))
+                    if source is None:
+                        cached = None
+                    else:
+                        _record_form(context, code, issue, *source, choices, material.identity, parent)
                 if cached is not None:
                     accepted(code, issue, material.identity, *cached, cache_hit=True)
                     continue
-                bases[code, issue] = basis, material.identity
+                bases[code, issue] = basis, material.identity, parent
                 jobs.append(((code, issue), 'scenario.series.refresh', {
                     'target': f'cbr.reporting_forms.f{code}',
                     'inputs': {'material': material, 'issue': issue},
@@ -260,6 +276,10 @@ def _process_forms(context, expected, choices_by_form, originals, reports):
                 dataset, source_ref = result.output('dataset'), result.accepted_use('dataset')
                 if dataset.source_id != f'cbr.reporting_forms.f{code}' or dataset.issue_id != issue:
                     raise ValueError(f'The accepted dataset does not identify form {code} at {issue}')
+                if context.capture is not None:
+                    basis, identity, parent = bases[code, issue]
+                    _record_form(context, code, issue, dataset, source_ref, choices, identity, parent)
+                    remember_dataset(context, ('forms.source_rows', *basis[1:]), source_ref)
                 present = {(row['subject_namespace'], row['subject']) for row in dataset.rows}
                 missing = tuple((item.namespace, item.subject_id) for item in choices
                     if (item.namespace, item.subject_id) not in present)
@@ -279,7 +299,7 @@ def _process_forms(context, expected, choices_by_form, originals, reports):
             try:
                 _require(result, 'command.calculate.formula')
                 model, model_ref = result.output('dataset'), result.accepted_use('dataset')
-                basis, identity = bases[code, issue]
+                basis, identity, _ = bases[code, issue]
                 remember_dataset(context, basis, model_ref)
                 accepted(code, issue, identity, model, model_ref, cache_hit=False)
             except _ERRORS as error:
@@ -383,7 +403,7 @@ def _workbooks(context, expected, subjects, models, reports, *, allow_partial,
 def run(context, *, form_codes=FORMS, date_from='2024-01-01', date_to=None,
         banks=None, banking_groups=None, subjects_by_form=None, allow_partial=True,
         format_preference=FORMATS, probe_missing_selected_forms=True, originals_dir=None,
-        max_history_rows=3_000_000, index=None, zip_output=True):
+        max_history_rows=3_000_000, index=None, zip_output=True, space_form_files=None, save_originals=False):
     """Build one workbook per selected form from the public feed or named local originals.
 
     Local mode takes explicitly supplied files named CODE-YYYYMMDD.<format>.
@@ -391,6 +411,12 @@ def run(context, *, form_codes=FORMS, date_from='2024-01-01', date_to=None,
     Publication coverage, selected-subject absence and numerical qualification
     are recorded independently. Forms 134 and 803 have no reviewed calculation.
     """
+    if space_form_files is not None:
+        if originals_dir is not None or context.capture is None:
+            raise ValueError('Managed form files require one data space input.')
+        originals_dir = space_form_files
+    if type(save_originals) is not bool or save_originals and context.capture is None:
+        raise ValueError('Saving originals requires a data space and a boolean switch.')
     codes = tuple(str(code) for code in form_codes)
     formats = tuple(format_preference)
     if not codes or len(set(codes)) != len(codes) or set(codes) - set(FORMS):
@@ -465,7 +491,7 @@ def run(context, *, form_codes=FORMS, date_from='2024-01-01', date_to=None,
     with phase(context, 'acquisition'):
         originals = _receive_originals(context, expected, listed, ambiguous, retained, unavailable,
             formats, probe_missing_selected_forms and originals_dir is None, reports, listing_error)
-    models = _process_forms(context, expected, subjects, originals, reports)
+    models = _process_forms(context, expected, subjects, originals, reports, save_originals=save_originals)
     workbooks = _workbooks(context, expected, subjects, models, reports, allow_partial=allow_partial,
         max_history_rows=max_history_rows, names=names, role=role)
     summary = {'forms': reports, 'index_error': listing_error, 'index_source': index_source,

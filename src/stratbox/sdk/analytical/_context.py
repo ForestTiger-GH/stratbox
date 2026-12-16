@@ -18,11 +18,12 @@ from ._measurements import PhaseTimings
 from ._file_originals import RETAIN_BYTES
 from ._obligations import Obligations, record_key, unit_key
 from ._parallel import completed
+from ._space import AnalyticalCapture
 from ._run_state import output_path, proof_matches, request_digest
 
 
 class TaskContext:
-    def __init__(self, profile, workspace, output_dir, mode, *, run_state=None, progress=None):
+    def __init__(self, profile, workspace, output_dir, mode, *, run_state=None, progress=None, space=None):
         self.box = profile.box
         self.store = profile.providers['filestore']
         self.workspace = workspace
@@ -40,6 +41,8 @@ class TaskContext:
         self.allow_partial = False
         self._progress = progress
         self._run_state = run_state
+        self.run_id = run_state.entry['task']['run_id'] if run_state is not None else str(output_dir)
+        self.capture = AnalyticalCapture(self, space) if space is not None else None
 
     @contextmanager
     def phase(self, name):
@@ -76,7 +79,7 @@ class TaskContext:
 
     def expect(self, group, keys, *, source, closed=True, required=True, phase=None, basis_identity=None):
         self.obligations.expect(group, keys, source=source, closed=closed,
-                                required=required, phase=phase)
+                                required=required, phase=phase, basis_identity=basis_identity)
         self._checkpoint_coverage()
 
     def confirm_coverage(self, run_id, projection, *, bindings):
@@ -204,8 +207,7 @@ class TaskContext:
         physical = physical_material(material)
         ancestor = physical if isinstance(physical, ImmutableMaterialRef) else None
         intent = named_copy_intent(self.store, str(destination), physical.identity, ancestor=ancestor)
-        run_id = self.output_dir.name if self._run_state is not None else str(self.output_dir)
-        delivery_id = request_digest([run_id, product_key])
+        delivery_id = request_digest([self.run_id, product_key])
         effect_id = fingerprint(('named.copy', intent, delivery_id))
         started = {**product, 'delivery': 'initiated', 'effect_id': effect_id, 'delivery_id': delivery_id,
                    'size': physical.identity.size, 'sha256': physical.identity.sha256}
@@ -288,7 +290,7 @@ class TaskContext:
             members.append(member)
         marker_path = str(self._output_path(marker))
         directory = str(self.output_dir)
-        intent = DeliveryIntent(request_digest([self.output_dir.name, edition_ref.accepted_value_id]),
+        intent = DeliveryIntent(request_digest([self.run_id, edition_ref.accepted_value_id]),
             edition_ref, edition.manifest.requirements.expectation, tuple(members),
             provider_scope(self.store, directory), directory, marker_destination=marker_path,
             marker_provider_scope=provider_scope(self.store, marker_path),

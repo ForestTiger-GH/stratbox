@@ -129,7 +129,9 @@ def interpret(inputs, settings, context):
     assessment = Assessment("partial" if findings else "complete", tuple(sorted(findings)),
         qualifications=frozenset({"published_fields_only"}) if settings.code in {"134", "803"} else frozenset())
     uses = (*tuple(tables.metadata.get("source_uses", ())),
-        *(source_use(settings.series_id, issue, identity, role="source_dbf") for identity in lineage))
+        *(source_use(settings.series_id, issue, item.material.identity,
+            role="source_dbf_csv" if item.material.metadata.get("representation") == "dbf_csv" else "source_dbf")
+          for item in tables.tables))
     dataset = SourceDataset(settings.series_id, tuple(rows), semantics, issue,
         tuple(lineage), assessment, source_uses=tuple(dict.fromkeys(uses)))
     return {"dataset": dataset, "assessment": assessment}

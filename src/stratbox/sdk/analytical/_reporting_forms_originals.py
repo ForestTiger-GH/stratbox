@@ -1,7 +1,11 @@
 """Bank of Russia reporting publications at exact form and issue coordinates."""
+from collections.abc import Mapping
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 import re
+import shutil
+from tempfile import TemporaryDirectory
 
 from stratbox.actions.model.targets import FeedTarget
 from stratbox.shared.data.codecs.identity import fingerprint
@@ -18,7 +22,35 @@ FORMATS = ('rar', 'zip', 'dbf')
 _ORIGINAL = re.compile(r'([0-9]{3})-([0-9]{4})([0-9]{2})([0-9]{2})\.(rar|zip|dbf)', re.I)
 
 
+@contextmanager
+def stage_form_files(files, directory):
+    """Expose the feed's checked locator grammar without renaming stored objects."""
+    if not isinstance(files, Mapping) or len(files) > 10_000:
+        raise ValueError('Expected at most 10,000 managed form candidates.')
+    staged = {}
+    with TemporaryDirectory(prefix='form-locators-', dir=directory) as staging:
+        for (code, issue), value in files.items():
+            path = Path(value)
+            fmt = path.suffix.lower().removeprefix('.')
+            if (not re.fullmatch('[0-9]{3}', code) or fmt not in FORMATS
+                    or date.fromisoformat(issue).isoformat() != issue or path.is_symlink() or not path.is_file()):
+                raise ValueError('Invalid managed reporting form coordinate.')
+            canonical = f"{code}-{issue.replace('-', '')}.{fmt}"
+            if _ORIGINAL.fullmatch(path.name):
+                if path.name.lower() != canonical:
+                    raise ValueError('The delivered filename contradicts the registered form coordinate.')
+            else:
+                path = shutil.copyfile(path, Path(staging) / canonical)
+            staged[code, issue] = path
+        yield staged
+
+
 def local_publications(context, directory):
+    if isinstance(directory, Mapping):
+        entries = [PublicationAsset(FEED.id, issue, 'form-0409' + code,
+            context.relative(path), path.suffix[1:].lower(), {'discovery': 'caller_local'})
+            for (code, issue), path in directory.items()]
+        return PublicationListing('cbr', tuple(entries))
     root = Path(directory).expanduser().resolve(strict=True)
     if not root.is_dir():
         raise ValueError(f'Originals directory is required: {root}')

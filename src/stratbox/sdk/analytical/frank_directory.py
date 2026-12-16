@@ -227,11 +227,32 @@ def _maintain(context, *, location, max_files, inventory, families, scoped, acti
     return outcome, outcomes, diagnostics, backups
 
 
+def _accept_deliveries(context, scoped, selected, observe, max_member_bytes):
+    """Retain all unambiguous issues and expose just the selected latest editions."""
+    groups = defaultdict(list)
+    for asset in scoped:
+        groups[asset.source_id, asset.issue_id].append(asset)
+    unambiguous = []
+    for (source_id, _), group in groups.items():
+        # A conflicting delivery never becomes an implicit latest revision.
+        if len({observe(asset).identity for asset in group}) == 1:
+            winner = selected.get(source_id)
+            unambiguous.append(winner if winner in group else group[0])
+    references = _retain_files(context, unambiguous, observe, max_member_bytes)
+    for asset in unambiguous:
+        context.capture.original(asset.source_id, asset.issue_id, references[observe(asset).identity],
+            asset.metadata['filename'], metadata={'format': asset.format, 'attribution': 'delivery_name',
+            'canonical_filename': asset.metadata['canonical_filename']},
+            selected=asset == selected.get(asset.source_id))
+
+
 def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmation=None,
         zip_compression='stored', include_report_in_zip=True, show_catalog=True,
         max_files=1000, max_archive_gib=16, expected_families=None, allow_partial=True,
         max_member_bytes=None, max_unpacked_bytes=None):
     """Qualify the requested report families and archive their exact latest bytes."""
+    if context.capture is not None and cleanup_mode != 'archive_only':
+        raise ValueError('A managed selection cannot modify source deliveries.')
     if cleanup_mode not in _MODES or zip_compression not in {'stored', 'deflated'}:
         raise ValueError('Select a supported cleanup mode and ZIP compression.')
     if type(max_files) is not int or not 1 <= max_files <= 10000:
@@ -248,7 +269,8 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
         raise ValueError('Choose positive byte limits for a Frank RG member and the unpacked archive.')
     context.expect(_GROUP, families, source='frank_rg.delivered_reports', phase='discovery')
     context.require_product('selection_report', _REPORT, role='report')
-    context.require_product('archive', _ARCHIVE)
+    if context.capture is None:
+        context.require_product('archive', _ARCHIVE)
     context.allow_partial = allow_partial
     folder = Path(input_dir).expanduser().resolve(strict=True)
     if not folder.is_dir():
@@ -316,7 +338,12 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
               'coverage': 'complete' if complete else 'partial' if selection else 'none',
               'inventory_count': len(inventory), 'recognized_count': len(recognized),
               'planned_actions': planned}
-    context.require_product('archive', _ARCHIVE, members=member_names if selection else ())
+    if context.capture is None:
+        context.require_product('archive', _ARCHIVE, members=member_names if selection else ())
+    else:
+        report.pop('archive_members')
+        report.pop('zip_compression')
+        _accept_deliveries(context, scoped, selected, observe, max_member_bytes)
     report_material = json_material(report, _REPORT)
     context.materialize(report_material, _REPORT, role='report', product_key='selection_report')
     if show_catalog:
@@ -325,6 +352,9 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
     metrics = {'phase': cleanup_status if cleanup_status in {'blocked', 'awaiting_confirmation'} else 'archived',
                'maintenance_status': cleanup_status, 'confirmation': digest,
                'families': len(selected), 'expected_families': len(families), 'planned_actions': len(actions)}
+    if context.capture is not None:
+        metrics['phase'] = 'selected' if selected and (complete or allow_partial) else 'blocked'
+        return metrics
     if not selected or (not complete and not allow_partial):
         metrics['phase'] = 'blocked'
         context.fail_product('archive', diagnostic={'code': 'frank_rg.archive_members_unavailable'})

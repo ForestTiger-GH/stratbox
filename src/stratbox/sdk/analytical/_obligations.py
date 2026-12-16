@@ -92,7 +92,7 @@ class Obligations:
             return {'groups': self.groups(), 'units': units, 'units_by_group': units_by_group}
 
 
-def finalize(groups, products, *, failure=None, cancelled=False, allow_partial=False, fulfillment=None):
+def finalize(groups, products, *, failure=None, cancelled=False, allow_partial=False, fulfillment=None, selected=False):
     """Derive coverage independently of export and execution status."""
     fulfillment = fulfillment or {}
     confirmed = {record_key(item): item['status'] for item in fulfillment.get('records', ())}
@@ -134,7 +134,7 @@ def finalize(groups, products, *, failure=None, cancelled=False, allow_partial=F
         execution = 'failed'
     elif (coverage in {'unknown', 'partial', 'none', 'conflicted'} or
           any(product['delivery'] == 'unavailable' for product in required)):
-        ready = any(p['delivery'] == 'confirmed' and p['role'] in {'result', 'workbook'} for p in products)
+        ready = selected or any(p['delivery'] == 'confirmed' and p['role'] in {'result', 'workbook'} for p in products)
         execution = 'partial' if allow_partial and ready else 'failed'
     else:
         execution = 'succeeded'
