@@ -196,8 +196,30 @@ Use one writer per profile. Close the space before copying the entire root,
 including hidden state, to a different absolute path. Reopen with
 `create=False` and verify the saved run there. An uninitialized nonempty
 directory is rejected. For old unregistered folders, initialize a separate
-empty profile, copy publisher files to their declared destinations and
-compare the admitted references before retiring any prior copies.
+empty profile and inventory one publisher target at a time.
+
+```python
+with DataSpace.open(root, mode="offline") as space:
+    migration = space.plan_import("fns.sme", "former-sme-deliveries")
+    for item in migration.items:
+        print(item.name, item.issue, item.status, item.sha256)
+    if not migration.unresolved:
+        report = space.import_originals(migration)
+        print(report.manifest["reconciliation"])
+```
+
+The preview reads an independent tree of at most 10,000 entries and
+16 GiB. Each supported original is limited to 256 MiB. Supply
+`issues={"relative/old-name.xlsx": "2026-11-01"}` when an old file lacks
+a date. Dates in the content still take precedence over a contradictory
+claim. The import checks the inventory a second time, verifies each
+admitted copy against its digest and preserves the former files. Exact
+duplicates and known originals reuse content. Ambiguous or changed
+revisions require review. With `allow_partial=True`, import only the
+unambiguous set and retain the discrepancies in the partial run.
+Recreate old conversions and products from qualified inputs. A file
+extension alone cannot establish their provenance.
+
 Do not hand-edit a route manifest. A changed route catalog requires an
 explicit migration. This local profile relies on filesystem locks, stable
 paths and SQLite transactions. Verify those properties on the actual volume

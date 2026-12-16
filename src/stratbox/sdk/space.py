@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from stratbox.shared.identity import canonical_manifest_bytes
 from ._space_access import SpaceAccess
+from ._space_import import SpaceImports
 from ._space_intake import issue_key
 from ._space_results import SpacePlan, SpaceResult, logical, receipt, reopen
 from .analytical._run_state import request_digest
@@ -20,7 +21,7 @@ _PATHS = {'source', 'location', 'locator', 'index', 'input_dir', 'original_input
           'destination', 'named_destination', 'product_destination', 'space_form_files'}
 
 
-class DataSpace(SpaceAccess):
+class DataSpace(SpaceAccess, SpaceImports):
     """Own a single writer lease. All children share its routing and network policy."""
 
     @classmethod
