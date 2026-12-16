@@ -161,16 +161,17 @@ def _insert(db, key, review, observations):
     db.executemany("INSERT INTO measure_definition VALUES (?,?,?,?,?,?,?)",
                    ((key, source, metric, *definition)
                     for (source, metric), definition in review.measures.items()))
+    # The path column is the immutable catalog address used in both row keys.
     for ref, ordinal, row in observations:
         target = ref.metadata["target"]
         fact, restriction = review.project(target, row)
         db.execute("INSERT INTO source_observation VALUES (?,?,?,?,?,?,?)",
-                   (key, ref.relative_path, ordinal, target, ref.sha256, encode(row).decode(), restriction))
+                   (key, ref.key, ordinal, target, ref.sha256, encode(row).decode(), restriction))
         if fact:
             db.execute("INSERT INTO fact_version VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) "
                        "ON CONFLICT(snapshot_id,fact_id,value) DO NOTHING", (key, *fact))
             db.execute("INSERT INTO fact_evidence VALUES (?,?,?,?,?)",
-                       (key, fact[0], fact[-1], ref.relative_path, ordinal))
+                       (key, fact[0], fact[-1], ref.key, ordinal))
 
 
 def integrate(store, basis, review, observations, *, strict):
@@ -202,20 +203,25 @@ def _published(db, store, key):
     path = store.checked(snapshot.manifest_path)
     if path.stat().st_size != len(expected) or path.read_bytes() != expected:
         raise ValueError("universe.manifest_changed")
-    return snapshot
+    return snapshot, basis
 
 
 def snapshot(store, key):
     with _connect(store) as db:
-        return _published(db, store, key)
+        result, _ = _published(db, store, key)
+        return result
 
 
 def records(store, key, projection, *parameters):
     """Verify once in the same read transaction, then stream a fixed projection."""
     with _connect(store) as db:
-        _published(db, store, key)
+        _, basis = _published(db, store, key)
+        paths = basis.get("record_paths", {})
         for record in db.execute(_READS[projection], (key, *parameters)):
             result = dict(record)
+            if "path" in result:
+                result["key"] = result["path"]
+                result["path"] = paths.get(result["key"], result["key"])
             for column in ("observation", "dimensions"):
                 if column in result:
                     result[column] = json.loads(result[column])

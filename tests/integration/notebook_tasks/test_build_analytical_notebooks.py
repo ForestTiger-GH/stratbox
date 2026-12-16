@@ -72,10 +72,10 @@ def test_build_produces_exactly_seven_portable_clients(tmp_path):
             assert 'DATA_ROOT' in settings and not {'WORK_DIR', 'OUTPUT_DIR'} & settings.keys()
             assert not {'input_dir', 'source', 'index', 'original_inputs', 'originals_dir'} & settings['OPTIONS'].keys()
             assert settings['DOWNLOAD_ZIP'] is False
-            if task == 'kep2':
-                assert settings['RENAME_KEP'] is False
-            else:
-                assert 'RENAME_KEP' not in settings
+            assert settings['ORIGINAL_NAMING'] == 'original'
+            assert settings['ORIGINAL_PREFIX'] is None
+            assert 'original_naming=ORIGINAL_NAMING' in cells[2].source
+            assert 'original_prefix=ORIGINAL_PREFIX' in cells[2].source
             assert 'DataSpace.open(DATA_ROOT' in cells[2].source
             assert 'workspace.export_zip' in cells[4].source
             assert 'display_analytical_progress' in cells[2].source
@@ -262,13 +262,13 @@ def test_workspace_prepares_only_the_selected_frank_collection(tmp_path, checkou
         _assert_only_branch(space.root / 'originals', folder)
 
 
-@pytest.mark.parametrize('rename,expected', [(False, 'KEP2.xlsx'), (True, '2025-01.xlsx')])
-def test_kep_workspace_renaming_is_opt_in(tmp_path, checkout_dist, rename, expected):
+@pytest.mark.parametrize('naming,expected', [('original', 'KEP2.xlsx'), ('month', '2025-01.xlsx')])
+def test_kep_workspace_renaming_is_opt_in(tmp_path, checkout_dist, naming, expected):
     from tests.domains_target.rosstat.fixtures import synthetic_kep2_bytes
 
     namespace, workspace, *_ = _open_notebook(tmp_path, 'kep2', {'issue': '2025-01'}, {}, checkout_dist)
-    if rename:
-        namespace['RENAME_KEP'] = True
+    if naming != 'original':
+        namespace['ORIGINAL_NAMING'] = naming
         exec(workspace, namespace)
     with closing(namespace['workspace']) as space:
         target = 'rosstat.short_term_indicators'
@@ -279,6 +279,66 @@ def test_kep_workspace_renaming_is_opt_in(tmp_path, checkout_dist, rename, expec
         ref, = space.admit(target, issue=namespace['OPTIONS']['issue'])
         assert space.store.path(ref) == folder / expected
         assert (folder / expected).read_bytes() == body
+
+
+def test_escrow_publishes_one_dated_record_per_issue_and_exports_the_year(tmp_path, checkout_dist):
+    from tests.integration.notebook_tasks.test_escrow import _ten_measure_publication
+
+    issue = '2022-07-01'
+    namespace, workspace, execute, results = _open_notebook(
+        tmp_path, 'escrow_history', {'issues': (issue,)}, {}, checkout_dist)
+    root = namespace['DATA_ROOT']
+    relative = 'russia/authorities/cbr/project-finance'
+    year = root / 'records' / relative / '2022'
+    target = year / f'{issue}.csv'
+    original = root / 'originals' / relative
+    upload = original / '01072022.xlsx'
+    published = original / 'loans-2022-07.xlsx'
+    body = _ten_measure_publication()
+    try:
+        namespace.update(SHOW_PROGRESS=False, ORIGINAL_NAMING='prefix-month', ORIGINAL_PREFIX='loans')
+        exec(workspace, namespace)
+        assert not (root / 'records').exists()
+        original.mkdir(parents=True)
+        upload.write_bytes(body)
+        exec(execute, namespace)
+        exec(results, namespace)
+        result = namespace['result']
+        assert result.outcome == 'succeeded', result.manifest.get('failure')
+        assert result.files(role='records') == (target,)
+        assert target in namespace['files'] and target in namespace['verified_files'].values()
+        record = result.table('observations')
+        assert target.read_bytes() == namespace['workspace'].read(record)
+        assert record.metadata['source_name'] == upload.name
+        assert result.original_ref.metadata['filename'] == upload.name
+        assert result.files(role='originals') == (published,)
+        assert set(original.iterdir()) == {upload, published}
+        assert published.read_bytes() == upload.read_bytes() == body
+        _assert_only_branch(root / 'records', target)
+
+        # A second offline calculation must recognize both the upload and its dated copy.
+        exec(execute, namespace)
+        repeated = namespace['result']
+        assert repeated.outcome == 'succeeded', repeated.manifest.get('failure')
+        assert repeated.original_refs == result.original_refs
+        assert repeated.records_refs == result.records_refs
+        assert namespace['workspace'].inventory('cbr.project_finance.escrow', role='records') == (record,)
+
+        # Use the visible year directory as a ZIP selection after reopening the exact run.
+        namespace.update(OPEN_RUN_ID=result.run_id, DOWNLOAD_ZIP=True,
+                         ZIP_FOLDER=year.relative_to(root).as_posix())
+        exec(workspace, namespace)
+        exec(execute, namespace)
+        exec(results, namespace)
+        assert namespace['result'].files(role='records') == (target,)
+        with ZipFile(namespace['download'].path) as bundle:
+            assert bundle.namelist() == [target.name]
+            assert bundle.read(target.name) == target.read_bytes()
+        _assert_only_branch(root / 'records', target)
+    finally:
+        if 'download_session' in namespace:
+            namespace['download_session'].close()
+        namespace['workspace'].close()
 
 
 def test_archiver_saves_and_exports_one_publisher_file_directly(tmp_path, checkout_dist):
@@ -470,6 +530,11 @@ def smoke_generated_notebook(tmp_path, task):
         if task == 'escrow_history':
             source, = namespace['workspace'].inventory('cbr.project_finance.escrow', issue='2026-06-01')
             assert namespace['workspace'].read(source) == originals['01062026.xlsx']
+            base = 'russia/authorities/cbr/project-finance'
+            assert source.relative_path == f'originals/{base}/01062026.xlsx'
+            record, = result.records_refs
+            assert record.relative_path == f'records/{base}/2026/2026-06-01.csv'
+            _assert_only_branch(namespace['DATA_ROOT'] / 'records', namespace['DATA_ROOT'] / record.relative_path)
         if task == 'frank_rg':
             inbox = namespace['workspace'].incoming(options['expected_families'][0])
             assert {file.name: file.read_bytes() for file in inbox.iterdir() if file.is_file()} == originals

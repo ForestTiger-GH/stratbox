@@ -10,6 +10,7 @@ import re
 from stratbox.shared.data.space.layout import SOURCE_ROLES, coordinate, relative_path
 from stratbox.shared.data.space.refs import FileRef
 from ._space_intake import attachment_rule, identify, issue_key, kep_workbook, native_issue, partition, scan
+from ._space_naming import record_names
 from .analytical._run_state import request_digest
 
 
@@ -68,15 +69,20 @@ class SpaceAccess:
                 raise ValueError('intake.limit: narrow the issue selection')
             data = item.bytes()
             digest = sha256(data).hexdigest()
-            if kep_workbook(route, item.path.stem) and not item.declared:
-                # A renamed copy does not give a new publication date to the user's
-                # unchanged upload when next month's notebook is opened.
-                if kept_inputs is None:
-                    kept_inputs = {(ref.metadata.get('filename'), ref.sha256)
-                                   for ref in self.inventory(target, asset_id=asset_id)
-                                   if Path(ref.relative_path).name != ref.metadata.get('filename')}
-                if (item.path.name, digest) in kept_inputs:
-                    continue
+            # A renamed manual upload stays on disk. A later query cannot turn
+            # those unchanged bytes into a different release.
+            if kept_inputs is None:
+                kept_inputs = {}
+                refs = self.inventory(target, asset_id=asset_id)
+                order = self.store.delivery_order(refs)
+                for ref in sorted(refs, key=lambda x: order.get(x.key, 0)):
+                    filename = ref.metadata.get('filename')
+                    if (filename and ref.member.startswith('source.')
+                            and ref.metadata.get('naming_method', 'original') != 'original'):
+                        kept_inputs[filename, ref.metadata['issue']] = ref.sha256
+                        kept_inputs[filename, None] = ref.sha256
+            if kept_inputs.get((item.path.name, item.declared)) == digest:
+                continue
             found = identify(route, item, data, requested=day, attachment=attachment)
             if found is not None:
                 candidates[found][digest] = item
@@ -112,10 +118,13 @@ class SpaceAccess:
         day = issue_key(issue) or ''
         key = '/'.join((route.prefix, partition(route, day), route.slot))
         info = dict(metadata or {})
+        for field in ('original_names', 'record_names', 'naming_method'):
+            info.pop(field, None)
         if role != 'originals':
-            # Downstream releases have their own members and filenames.
-            info.pop('original_names', None)
             info.pop('member_filenames', None)
+        if role == 'records':
+            from ._space_sources_tables import record_table
+            primary_table = record_table(target)
         if parent is not None:
             if parent.prefix != key or parent.metadata.get('issue') != day:
                 raise ValueError('Parent refers to a different source revision.')
@@ -139,7 +148,7 @@ class SpaceAccess:
                     raise ValueError(f'Unsupported carrier for {target}: {ext}')
                 member = 'source.' + ext
             elif role == 'records':
-                member = coordinate(info.get('table', 'observations')) + '/part-0001.' + ext
+                member = coordinate(info.get('table', primary_table)) + '/part-0001.' + ext
             else:
                 member = 'publication.' + ext
             members = {member: payload}
@@ -149,20 +158,23 @@ class SpaceAccess:
             info['filename'] = filename
         if role == 'originals':
             # Store a leaf name separately from the immutable revision key.
-            # Only the KEP2 primary workbook has an optional publishing convention.
             names = {}
             for member in members:
                 if member.startswith('source.') and '/' not in member:
                     leaf = info.get('filename') or (route.slot + Path(member).suffix)
-                    if (self.rename_kep and target == 'rosstat.short_term_indicators'
-                            and route.slot == 'main-workbook'):
-                        leaf = day + Path(leaf).suffix
+                    if '/' in relative_path(leaf) or leaf.startswith('.'):
+                        raise ValueError('Expected a portable publisher filename.')
+                    leaf, method = self._naming.carrier(route, day, leaf)
+                    if method != 'original':
+                        info['naming_method'] = method
                 else:
                     leaf = info.get('member_filenames', {}).get(member, Path(member).name)
                 if '/' in relative_path(leaf) or leaf.startswith('.'):
                     raise ValueError('Expected a portable publisher filename.')
                 names[member] = leaf
             info['original_names'] = names
+        elif role == 'records':
+            info['record_names'] = record_names(self.routes, route, day, members, primary_table)
         info.update(target=target, publication_id=route.publication_id, asset_id=route.asset_id,
                     issue=day, issue_id=day, slot=route.slot)
         info.setdefault('received_at', datetime.now(timezone.utc).isoformat())

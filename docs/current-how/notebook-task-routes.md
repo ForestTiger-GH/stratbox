@@ -60,15 +60,23 @@ For a fresh network acquisition the task uses the registered source policy.
 | `frank_rg` | Put publisher files in their displayed report-family folders. Select all 14 families by default or set `expected_families=("frg.express.issuance",)`. | Selected reports in `originals/`. Manually supplied files remain in place. |
 | `cbr_originals` | `source_ids=None` selects fixed workbook URLs. Use `source_ids=("cbr.household_lending.mortgage_debt",)` to download one workbook. | Exact publisher workbooks directly in their collections, for example `originals/russia/authorities/cbr/household-lending/02_14_Debt_mortgage.xlsx`. |
 | `dbf_csv` | A nonempty `dates_override` supersedes both bounds. Pair `form_codes=("101",)` with `dates_override=("2026-04-01",)`. For local files use names such as `101-20260401.dbf`, `.zip` or `.rar`. For an index, enable `probe_missing_selected_forms` to check the full form/date grid. | Technical CSV and preservation evidence in `readables/`. Enable `save_originals` to retain the publisher delivery or `save_dbf` to retain DBF members. |
-| `kep2` | Put a KEP2 workbook such as `2026-09.xlsx` in the displayed Rosstat folder. Set `issue="2026-09"` to replay a retained issue. Use `RENAME_KEP = True` to publish the original under its issue name. | Monthly workbook with eleven indicators and an optional long CSV (`include_csv=True`) in `wiki/`. |
+| `kep2` | Put a KEP2 workbook such as `2026-09.xlsx` in the displayed Rosstat folder. Set `issue="2026-09"` to replay a retained issue. Use `ORIGINAL_NAMING = "month"` for an issue-based name. | Monthly workbook with eleven indicators and an optional long CSV (`include_csv=True`) in `wiki/`. |
 | `industry_apk` | Set a date tuple per family in `issues`. A missing or empty tuple uses discovery for that family. Preserve the publisher names `01_05_A_Debt_corp_YYYYMMDD.xlsx` and `01_04_A_New_loans_corp_YYYYMMDD.xlsx`. | Four regional workbooks in `wiki/` for the default debt and issuance selections. Each series has a published total and calculated APK. |
 | `banking_forms` | Map each selected form to `(namespace, registration_id, display_label)` triples in `subjects_by_form`. Use matching date bounds for one issue. Local form files follow the DBF naming rule above. | Source tables under `records/` and one workbook per supported form in `wiki/`. |
-| `escrow_history` | Select `issues=("2026-06-01",)` and use the publisher name `01062026.xlsx` for local input. `issues=()` requests discovery. | Ten measures across territories in a `wiki/` workbook. |
+| `escrow_history` | Select `issues=("2026-06-01",)` and use the publisher name `01062026.xlsx` for local input. `issues=()` requests discovery. | One CSV per issue in `records/russia/authorities/cbr/project-finance/YYYY/` and ten measures across territories in a `wiki/` workbook. |
 
-Publisher names are preserved by default. In Python, the option
-`DataSpace.open(root, rename_kep=True)` applies only to Rosstat's primary
-KEP2 workbook. If an unrelated file occupies the destination, publication
-stops to protect that file. Resolve the conflict before retrying.
+All seven notebooks have the same two settings. `ORIGINAL_NAMING = "original"`
+keeps publisher names. Choose `year`, `month`, `day` or a prefixed variant
+such as `prefix-month`. With a prefixed method, `ORIGINAL_PREFIX = None` uses
+the slot. A custom prefix such as `"escrow"` yields `escrow-2022-07.xlsx`.
+The [operator guide](data-space.md) lists per-source settings and date rules.
+Leave undated fixed URLs on `original`. An ambiguous date or unrelated file
+at the destination blocks publication.
+
+For example, the escrow input `01072022.xlsx` produces
+`records/russia/authorities/cbr/project-finance/2022/2022-07-01.csv`.
+Use `ZIP_FOLDER = "records/russia/authorities/cbr/project-finance/2022"` with
+`DOWNLOAD_ZIP = True` to export the year's registered files.
 
 For escrow, discovery within inclusive bounds gives an observed index window.
 With `regions_mode="latest"`, the latest requested issue supplies geography

@@ -36,8 +36,14 @@ The same publisher and collection identify a source in `originals/`,
 `readables/` and `records/`. Original files keep their publisher names directly
 in the collection, for example
 `originals/russia/authorities/cbr/household-lending/02_14_Debt_mortgage.xlsx`.
-Only the Rosstat KEP2 workbook supports optional issue naming through
-`DataSpace.open(root, rename_kep=True)`. The visible `ref.relative_path` may
+Choose `original_naming="month"` or `"prefix-day"` for dated sources. The
+[operator guide](docs/current-how/data-space.md) lists the available methods
+and per-source options.
+
+Dated records use a year directory with the date in the filename, for example
+`records/russia/authorities/cbr/project-finance/2022/2022-07-01.csv`.
+Series sharing a collection have distinct filename prefixes.
+The visible `ref.relative_path` may
 serve several revisions. The immutable `ref.key` identifies one. Keep
 `.stratbox/` when copying a space to preserve its history.
 

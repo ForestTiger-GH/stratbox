@@ -26,9 +26,11 @@ class DataSpace(SpaceAccess, SpaceImports):
 
     @classmethod
     def open(cls, root, *, create=True, mode='update', network='cbr', providers=None,
-             parallelism=None, settings=None, limits=None, snapshot=None, rename_kep=False):
+             parallelism=None, settings=None, limits=None, snapshot=None,
+             original_naming='original', original_prefix=None):
         return cls(root, create=create, mode=mode, network=network, providers=providers,
-                   parallelism=parallelism, settings=settings, limits=limits, snapshot=snapshot, rename_kep=rename_kep)
+                   parallelism=parallelism, settings=settings, limits=limits, snapshot=snapshot,
+                   original_naming=original_naming, original_prefix=original_prefix)
 
     @classmethod
     def initialize(cls, root, *, template='restricted-statistics', **options):
@@ -38,16 +40,16 @@ class DataSpace(SpaceAccess, SpaceImports):
             return space.root
 
     def __init__(self, root, *, create=True, mode='update', network='cbr', providers=None,
-                 parallelism=None, settings=None, limits=None, snapshot=None, rename_kep=False):
+                 parallelism=None, settings=None, limits=None, snapshot=None,
+                 original_naming='original', original_prefix=None):
         from stratbox.actions.catalog import catalog_snapshot
         from stratbox.core.storage.space import SpaceStore
         if mode not in {'offline', 'update', 'rebuild', 'refresh'} or network not in {'offline', 'cbr', 'registered'}:
             raise ValueError('Unsupported space mode or source policy.')
-        if type(rename_kep) is not bool:
-            raise ValueError('rename_kep must be a boolean.')
-        self.rename_kep = rename_kep
+        from ._space_naming import OriginalNaming
         self._catalog = snapshot if snapshot is not None else catalog_snapshot()
         self.routes = self._catalog.routes
+        self._naming = OriginalNaming.configure(self.routes, original_naming, original_prefix)
         self.mode, self.network = mode, network
         self.providers = dict(providers or {})
         self._settings, self._limits, self.parallelism = settings, limits, parallelism
@@ -135,7 +137,7 @@ class DataSpace(SpaceAccess, SpaceImports):
     @property
     def _binding(self):
         return request_digest([self.space_id, self._generation, self.routes.digest, self._catalog.identity,
-                               self.mode, self.network, self.rename_kep])
+                               self.mode, self.network, self._naming.descriptor()])
 
     def prepare(self, task, /, **options):
         """Freeze logical intent without listing files, contacting publishers or reserving editions."""

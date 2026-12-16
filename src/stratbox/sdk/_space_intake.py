@@ -179,6 +179,18 @@ def native_issue(route, name):
     }.get(route.target)
     if rule and (match := re.fullmatch(rule[0], name, re.I)):
         return datetime.strptime(match[1], rule[1]).date().isoformat()
+    # The issue is useful only when the publisher's name also identifies
+    # a specific asset. A dated annex must not become the main report.
+    rosstat = {
+        ('rosstat.socioeconomic_russia', 'report'):
+            (r'osn-([0-9]{1,2}-[0-9]{4})[.]pdf', '%m-%Y', '%Y-%m'),
+        ('rosstat.socioeconomic_regions', 'regional_archive'):
+            (r'info-stat-([0-9]{1,2}-[0-9]{4})[.](?:zip|rar)', '%m-%Y', '%Y-%m'),
+        ('rosstat.population_municipalities.publications', 'population_workbook'):
+            (r'BUL_MO_([0-9]{4})[.]xlsx', '%Y', '%Y'),
+    }.get((route.publication_id, route.asset_id))
+    if rosstat and (match := re.fullmatch(rosstat[0], name, re.I)):
+        return datetime.strptime(match[1], rosstat[1]).strftime(rosstat[2])
     return None
 
 
@@ -201,7 +213,8 @@ def attachment_rule(catalog, route, name):
 
 
 def kep_workbook(route, stem):
-    return (route.target == 'rosstat.short_term_indicators' and route.slot == 'main-workbook'
+    return (route.publication_id == 'rosstat.short_term_indicators.publications'
+            and route.asset_id == 'main_workbook'
             and re.fullmatch(r'(?:kep|кэп)[ _-]?2?', stem, re.I) is not None)
 
 

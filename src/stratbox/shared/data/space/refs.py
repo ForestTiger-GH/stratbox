@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import json
+import re
 from types import MappingProxyType
 from typing import Mapping
 
@@ -50,12 +51,19 @@ class FileRef:
 
     @property
     def relative_path(self) -> str:
-        """User-facing path. The most recent delivery owns a shared original name."""
+        """User-facing path. History and references are pinned by key, independently of this path."""
         if self.role == "originals" and "original_names" in self.metadata:
             name = self.metadata["original_names"][self.member]
             if "/" in relative_path(name) or name.startswith("."):
                 raise ValueError("An original must have a single portable filename")
             return "/".join(("originals", *self.prefix.split("/")[:4], name))
+        if self.role == "records" and "record_names" in self.metadata:
+            name = relative_path(self.metadata["record_names"][self.member])
+            parts = name.split("/")
+            if (len(parts) > 2 or (len(parts) == 2 and not re.fullmatch(r"[0-9]{4}", parts[0]))
+                    or parts[-1].startswith(".")):
+                raise ValueError("A record needs a filename and at most one year directory")
+            return "/".join(("records", *self.prefix.split("/")[:4], name))
         return self.key
 
     def to_dict(self) -> dict:

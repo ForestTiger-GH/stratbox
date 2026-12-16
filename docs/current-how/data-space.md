@@ -36,7 +36,7 @@ the host's installation, process and environment directories separate.
 | `_registry/` | Compiled routes, dictionaries, mappings and model editions | Manifest identity or edition token |
 | `originals/` | Direct manual deliveries and confirmed publisher bytes | Collection, issue, physical slot, revision |
 | `readables/` | Technical conversions preserving source semantics | Same source address, then build |
-| `records/` | Source-specific observations and evidence | Same source address, build and table |
+| `records/` | Source-specific observations and evidence | Collection, year and issue filename for dated series |
 | `universe/` | Shared database and economic integration snapshots | Pinned records, model, mappings and dictionaries |
 | `wiki/` | Derived workbooks, views, marts and rendered reports | Product, scope and edition |
 | `.stratbox/` | Retained originals, local ownership, journal, job state, staging and run manifests | Managed by the runtime |
@@ -55,13 +55,36 @@ For example, consider an SME delivery for 10 November 2026.
 | --- | --- |
 | Place the publisher file and find its visible copy after acceptance | `originals/russia/authorities/fns/sme/supplier.json` |
 | Read that exact revision after another delivery | `space.read(result.original_ref)` |
-| Reopen the extracted table | `records/russia/authorities/fns/sme/2026/2026-11-10/statistics/r000001/b000001/counters/part-0001.csv` |
+| Reopen the extracted table | `records/russia/authorities/fns/sme/2026/2026-11-10.csv` |
 
-The common collection prefix also anchors technical conversions and records.
-For these roles, date partitions carry the publisher's date semantics. Rolling workbooks
-use a rolling slot, timestamped captures use UTC, and opaque issue identifiers
-have a portable encoded partition. The original issue identifier remains in
-the receipt. Ask the SDK for a path instead of building these strings in a client.
+### Record filenames
+
+For a dated issue, `records/` adds one year directory below the collection.
+The filename retains the issue's calendar precision. Read the observation period
+from the rows. One publication
+can include a long history of economic periods.
+
+| Case | Example relative to `records/russia/authorities/` |
+| --- | --- |
+| Escrow issue of 1 July 2022 | `cbr/project-finance/2022/2022-07-01.csv` |
+| Monthly KEP2 workbook | `rosstat/short-term-indicators/2026/main-workbook-2026-09.csv` |
+| Annual municipal population | `rosstat/population-municipalities/2026/population-workbook-2026.csv` |
+| Several forms in one collection | `cbr/reporting-forms/2026/form-0409101-2026-04-01.csv` |
+| Bank office capture in UTC | `cbr/service-network/2026/bank-offices-2026-10-12T231112Z.csv` |
+| Undated rolling source | `cbr/funding/dep-corp.csv` |
+
+If several slots share a collection, the slot prefixes each filename.
+Additional tables and parts carry their own suffix. The primary table's
+first part has no technical suffix. For a non-calendar release identifier,
+the file uses its slot and a portable token. Captures preserve subsecond
+precision where supplied. The full issue, table and exact build remain in the
+catalog. Technical conversions in `readables/` keep their versioned layout.
+
+The same current record is returned by `space.resolve`, folder selection and a
+year ZIP for a corrected release. Reopening a frozen run returns the recorded
+bytes. In the integrated database, evidence includes the public `path` and
+the exact version `key`. Existing spaces retain previously written files and
+pins. A new calculation publishes its dated CSV without moving old files.
 
 ## Accept a delivery
 
@@ -81,6 +104,7 @@ and rejects conflicting candidates for the same issue.
 | FNS SME | Place the publisher JSON in `fns/sme/`. All rows must agree on `stat_date`. |
 | FNS 1-YUR | Place the workbook or publication archive in the dated `fns/1yur/2026/2026-11-01/` directory. The issue is the first day of the month. |
 | Rosstat KEP2 | Place `KEP2.xlsx` in `rosstat/short-term-indicators/` and set `issue="2026-09"`, or supply `2026-09.xlsx`. |
+| Rosstat socioeconomic reports | Put `osn-08-2026.pdf` in `rosstat/socioeconomic-russia/` or `info-stat-06-2026.zip` in `rosstat/socioeconomic-regions/`. Use the corresponding `report` or `regional_archive` asset. |
 | Reporting form 101 | Place `101-20260401.zip`, `.rar` or `.dbf` in `cbr/reporting-forms/`, or request the date online. |
 | Bank offices | The online capture goes directly to records. An offline HTML or CSV needs a UTC capture such as `c20261012t231112z.html` or an explicit `observed_at`. |
 | Territorial offices | Place `territorial-offices.xlsx` under the issue returned for `cbr.service_network.territorial_offices`. The workbook date must agree. |
@@ -88,13 +112,55 @@ and rejects conflicting candidates for the same issue.
 | Ministry of Finance | Preserve publisher names such as `Prilozhenie_3_dannye_109-111_demo_mes.xlsx` in `minfin/fedbud/`. The domain distinguishes monthly, quarterly and annual attachments. A document identifier can stand in for a missing publication date. |
 | Frank RG | Use the original report names in the folder for the selected family, for example `space.incoming("frg.express.issuance")`. |
 
-To name the primary Rosstat KEP2 workbook by issue, choose
-`DataSpace.open(root, rename_kep=True)` before accepting the workbook.
-For example, the September 2026 workbook can be published as `2026-09.xlsx`.
-The default preserves the supplied name. The switch leaves Bank of Russia
-workbooks and all other sources alone. With the switch enabled, a manual
-upload remains intact next to its dated copy. An unchanged upload cannot
-implicitly become next month's release.
+### Optional naming of originals
+
+By default, the published original keeps its filename and extension. Choose
+one method for the space or pass a mapping of exact target or publication IDs.
+An unlisted source retains its name. For a prefix method the default prefix
+is the registered slot. A custom prefix may also be a per-source mapping.
+
+| `original_naming` | Output for `01072022.xlsx` with prefix `escrow` |
+| --- | --- |
+| `original` | `01072022.xlsx` |
+| `year` | `2022.xlsx` |
+| `month` | `2022-07.xlsx` |
+| `day` | `2022-07-01.xlsx` |
+| `prefix-year` | `escrow-2022.xlsx` |
+| `prefix-month` | `escrow-2022-07.xlsx` |
+| `prefix-day` | `escrow-2022-07-01.xlsx` |
+
+```python
+methods = {
+    "rosstat.short_term_indicators": "month",
+    "rosstat.socioeconomic_russia": "prefix-month",
+    "rosstat.socioeconomic_regions": "prefix-month",
+    "minfin.fedbud.annex3.monthly": "prefix-day",
+}
+prefixes = {
+    "rosstat.socioeconomic_russia": "SEP",
+    "rosstat.socioeconomic_regions": "SEP",
+    "minfin.fedbud.annex3.monthly": "budget",
+}
+with DataSpace.open(root, mode="offline", original_naming=methods, original_prefix=prefixes) as space:
+    space.admit("rosstat.short_term_indicators", issue="2026-09")
+    space.admit("rosstat.socioeconomic_russia", asset_id="report")
+    space.admit("rosstat.socioeconomic_regions", asset_id="regional_archive")
+```
+
+With a fixed KEP2 name, supply the month for each new workbook. For manual
+budget files without a date, use a declared issue folder or call
+`space.capture(target, "2026-11-12", path.resolve())` with the known release
+date. For registered Ministry of Finance downloads, the attachment's dated
+issue may be its modification date. A document ID alone does not establish
+a calendar date. A method requiring more precision than the issue provides
+raises an error. For undated endpoints choose `original`.
+
+Choose a precision that separates issues. Two distinct dates mapped to
+one month's name will cause a conflict. Corrections of the same issue
+remain versioned. Changing the setting affects new publications. Existing
+files stay in place. A renamed manual upload remains alongside its published
+copy. The original source name is retained in `ref.metadata["filename"]`.
+Extracted archive members keep their own names.
 
 For a shared collection, the declared physical slot or the publisher's name
 disambiguates the file. A publication with multiple assets can require an

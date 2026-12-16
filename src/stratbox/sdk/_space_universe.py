@@ -54,9 +54,9 @@ def _members(refs, max_file_bytes):
             raise ValueError("universe.records_required")
         if item.size > max_file_bytes:
             raise ValueError("universe.input_size_limit")
-    if len({item.relative_path for item in group}) != len(group):
+    if len({item.key for item in group}) != len(group):
         raise ValueError("universe.duplicate_input")
-    return tuple(sorted(group, key=lambda item: item.relative_path))
+    return tuple(sorted(group, key=lambda item: item.key))
 
 
 class Universe:
@@ -153,7 +153,7 @@ class Universe:
             raise ValueError("universe.invalid_policy")
         members = _members(refs, max_file_bytes)
         mapping_ids, dictionary_ids = sorted(mappings), sorted(dictionaries)
-        incomplete = [ref.relative_path for ref in members
+        incomplete = [ref.key for ref in members
                       if ref.metadata.get("coverage", "complete") != "complete"]
         if strict and incomplete:
             raise ValueError("universe.partial_inputs")
@@ -169,8 +169,14 @@ class Universe:
         basis = {"engine": "universe/economy/1", "model": model, "incomplete_inputs": incomplete,
                  "mappings": mapping_ids, "dictionaries": dictionary_ids}
         inputs = self._store.snapshot(members, metadata=basis)
-        return storage.integrate(self._store, {**basis, "input_snapshot_id": inputs}, review,
-                                 self._observations(members, max_rows), strict=strict)
+        # Multiple revisions can share one public filename. Keep their labels in
+        # the frozen integration so evidence never consults today's visible CSV.
+        paths = {ref.key: ref.relative_path for ref in members if ref.key != ref.relative_path}
+        integration = {**basis, "input_snapshot_id": inputs}
+        if paths:
+            integration["record_paths"] = paths
+        return storage.integrate(self._store, integration, review, self._observations(members, max_rows),
+                                 strict=strict)
 
     def snapshot(self, snapshot_id: str) -> storage.IntegrationSnapshot:
         return storage.snapshot(self._store, snapshot_id)
@@ -188,5 +194,5 @@ class Universe:
         return storage.records(self._store, snapshot_id, "conflicts")
 
     def evidence(self, snapshot_id: str, fact_id: str):
-        """Trace every contributor to its row, path, source and file digest."""
+        """Trace each contributor to its row, public path, immutable key, source and file digest."""
         return storage.records(self._store, snapshot_id, "evidence", fact_id)

@@ -67,7 +67,20 @@ def _frank(space, directory, options):
     options['input_dir'] = directory
 
 
-def _forms(space, options):
+def _native_file(space, ref, tmp):
+    """Feed parsers the publisher name even when a user chose a dated public copy."""
+    path = space.store.path(ref)
+    name = ref.metadata.get('filename')
+    if not name or name == path.name:
+        return path
+    if Path(name).name != name or '\\' in name or name.startswith('.'):
+        raise ValueError('Invalid publisher filename.')
+    folder = tmp / sha256(ref.key.encode()).hexdigest()
+    folder.mkdir()
+    return shutil.copyfile(path, folder / name)
+
+
+def _forms(space, options, tmp):
     prefix = space.routes.resolve('cbr.reporting_forms.f101').prefix
     first = str(options.get('date_from') or '')
     last = str(options.get('date_to') or '9999-12-31')
@@ -101,7 +114,7 @@ def _forms(space, options):
     # Open only the chosen revision, and let a new manual delivery supersede it.
     for key, ref in retained.items():
         if key not in files:
-            files[key] = space.store.path(ref)
+            files[key] = _native_file(space, ref, tmp)
     if files and (space.mode != 'refresh' or not space.network_allowed('cbr.reporting_forms.publications')):
         options['space_form_files'] = files
 
@@ -158,12 +171,12 @@ def _inputs(space, task, tmp, options):
         if space.mode != 'rebuild':
             space.admit(target, issue=options.get('issue'))
         ref = space.resolve(target, issue=options.get('issue'))
-        options.update(source=space.store.path(ref), issue=ref.metadata['issue'])
+        options.update(source=_native_file(space, ref, tmp), issue=ref.metadata['issue'])
         return (ref,)
     if task == 'frank_rg':
         _frank(space, tmp / 'reports', options)
     if task in {'dbf_csv', 'banking_forms'}:
-        _forms(space, options)
+        _forms(space, options, tmp)
     if task in {'industry_apk', 'escrow_history'}:
         return _history(space, tmp, task, options)
     return ()

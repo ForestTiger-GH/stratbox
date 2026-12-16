@@ -109,7 +109,7 @@ def test_failed_plan_before_projection_recovers_on_reopen(tmp_path, monkeypatch)
 
 
 def test_opt_in_kep_naming_does_not_redate_unchanged_uploads_or_rename_cbr(tmp_path):
-    with DataSpace.open(tmp_path, rename_kep=True) as space:
+    with DataSpace.open(tmp_path, original_naming={KEP: 'month'}) as space:
         source = space.incoming(KEP) / "КЭП2.xlsx"
         source.write_bytes(synthetic_kep2_bytes())
         ref, = space.admit(KEP, issue="2025-01")

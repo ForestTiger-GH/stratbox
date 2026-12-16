@@ -1,4 +1,4 @@
-"""Flat source filenames with durable, revision-specific catalog ownership."""
+"""Current publisher and record files backed by durable, version-specific catalog keys."""
 from __future__ import annotations
 
 from hashlib import sha256
@@ -11,24 +11,27 @@ from stratbox.shared.identity import ByteIdentity
 from .files import LocalTree, _copy, _version
 
 
-class OriginalTree(LocalTree):
-    """Maintain a single current file per publisher name and keep old bytes private."""
+class PublicationTree(LocalTree):
+    """Maintain a single current file per public address and keep old bytes private."""
 
     def _open_views(self):
+        # Extend the same index to records without rewriting earlier original receipts.
+        if self._db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='original_views'").fetchone():
+            self._db.execute("ALTER TABLE original_views RENAME TO publication_views")
         self._db.executescript("""
-            CREATE TABLE IF NOT EXISTS original_views (
+            CREATE TABLE IF NOT EXISTS publication_views (
                 alias TEXT PRIMARY KEY, location TEXT UNIQUE NOT NULL, slot TEXT NOT NULL,
                 active TEXT REFERENCES members(path), pending TEXT REFERENCES members(path),
                 stamp TEXT
             );
-            CREATE INDEX IF NOT EXISTS pending_views ON original_views(pending) WHERE pending IS NOT NULL;
+            CREATE INDEX IF NOT EXISTS pending_views ON publication_views(pending) WHERE pending IS NOT NULL;
         """)
 
     def is_current(self, ref: FileRef) -> bool:
         with self._mutex:
             self.ensure_open()
             return ref.key == ref.relative_path or self._db.execute(
-                "SELECT 1 FROM original_views WHERE location=? AND active=?",
+                "SELECT 1 FROM publication_views WHERE location=? AND active=?",
                 (ref.relative_path, ref.key)).fetchone() is not None
 
     def is_projection(self, path: Path, stamp) -> bool:
@@ -37,7 +40,7 @@ class OriginalTree(LocalTree):
         with self._mutex:
             self.ensure_open()
             row = self._db.execute(
-                "SELECT v.stamp, m.sha256, m.size FROM original_views v "
+                "SELECT v.stamp, m.sha256, m.size FROM publication_views v "
                 "JOIN members m ON m.path=v.active WHERE v.location=?", (location,)).fetchone()
             if row is None:
                 return False
@@ -52,8 +55,16 @@ class OriginalTree(LocalTree):
             return None
         actual = self._files.inspect_file(str(path))
         if actual.identity not in (expected, previous):
-            raise FileExistsError(f"Unregistered or changed original: {location}")
+            raise FileExistsError(f"Unregistered or changed file: {location}")
         return actual
+
+    def _record_rank(self, key):
+        # Include the delivery being reserved in this transaction. Rebuilding
+        # an older source cannot displace a more recently delivered source.
+        return tuple(self._db.execute(
+            "SELECT COALESCE((SELECT MAX(d.id) FROM deliveries d "
+            "WHERE d.prefix=e.prefix AND d.source=e.source),0), e.revision, e.build "
+            "FROM members m JOIN editions e ON e.id=m.edition WHERE m.path=?", (key,)).fetchone())
 
     def _plan_views(self, refs):
         """Reserve the whole group inside the edition transaction, before visible writes."""
@@ -65,17 +76,34 @@ class OriginalTree(LocalTree):
             alias = location.casefold()
             slot = ref.prefix.rsplit("/", 1)[-1]
             row = self._db.execute(
-                "SELECT v.*, m.sha256, m.size FROM original_views v "
-                "LEFT JOIN members m ON m.path=v.active WHERE v.alias=?", (alias,)).fetchone()
+                "SELECT v.*, m.sha256, m.size, m.member, e.metadata, e.prefix FROM publication_views v "
+                "LEFT JOIN members m ON m.path=v.active LEFT JOIN editions e ON e.id=m.edition "
+                "WHERE v.alias=?", (alias,)).fetchone()
             if alias in seen or (row and (row["location"] != location or row["slot"] != slot)):
-                raise FileExistsError(f"Conflicting original filename: {location}")
+                raise FileExistsError(f"Conflicting publication filename: {location}")
             if row and row["pending"] and row["pending"] != ref.key:
-                raise ValueError(f"Recover pending original first: {location}")
+                raise ValueError(f"Recover pending file first: {location}")
             seen.add(alias)
+            if row and row["active"]:
+                old = json.loads(row["metadata"])
+                if ref.role == "records":
+                    if (ref.prefix != row["prefix"] or ref.member != row["member"]
+                            or old.get("issue") != ref.metadata.get("issue")):
+                        raise FileExistsError(f"Different records share a filename: {location}")
+                    if self._record_rank(ref.key) < self._record_rank(row["active"]):
+                        continue
+                elif ((old.get("naming_method") or ref.metadata.get("naming_method"))
+                      and old.get("issue") != ref.metadata.get("issue")):
+                    raise FileExistsError(f"Naming would combine different issues: {location}. "
+                                          "Use a more precise method or the original filename.")
+                if not row["pending"] and row["active"] == ref.key:
+                    path = self.checked(location)
+                    if path.exists() and row["stamp"] == json.dumps(_version(path.lstat())):
+                        continue
             previous = ByteIdentity(row["sha256"], row["size"]) if row and row["active"] else None
             self._inspect_view(location, ByteIdentity(ref.sha256, ref.size), previous)
             self._db.execute(
-                "INSERT INTO original_views(alias,location,slot,pending) VALUES(?,?,?,?) "
+                "INSERT INTO publication_views(alias,location,slot,pending) VALUES(?,?,?,?) "
                 "ON CONFLICT(alias) DO UPDATE SET pending=excluded.pending",
                 (alias, location, slot, ref.key))
 
@@ -83,7 +111,7 @@ class OriginalTree(LocalTree):
         """Replay a durable plan. A crash after replacement leaves an adoptable exact copy."""
         rows = self._db.execute(
             "SELECT v.location, p.sha256, p.size, a.sha256 AS old_sha, a.size AS old_size "
-            "FROM original_views v JOIN members p ON p.path=v.pending "
+            "FROM publication_views v JOIN members p ON p.path=v.pending "
             "LEFT JOIN members a ON a.path=v.active WHERE v.pending IS NOT NULL").fetchall()
         stamps = []
         for row in rows:
@@ -101,15 +129,15 @@ class OriginalTree(LocalTree):
                     else:
                         committed = stage.commit("replace_expected_revision", actual.revision)
                 if not committed:
-                    raise FileExistsError(f"Original changed during publication: {location}")
+                    raise FileExistsError(f"File changed during publication: {location}")
                 actual = self._files.inspect_file(str(path))
             stamp = _version(self.checked(location).lstat())
             if actual.identity != identity or actual.revision != self._files.current_revision(str(path)):
-                raise ValueError(f"Original changed during publication: {location}")
+                raise ValueError(f"File changed during publication: {location}")
             stamps.append((json.dumps(stamp), location))
         if stamps:
             with self._db:
-                self._db.executemany("UPDATE original_views SET active=pending, pending=NULL, stamp=? "
+                self._db.executemany("UPDATE publication_views SET active=pending, pending=NULL, stamp=? "
                                      "WHERE location=?", stamps)
 
     def _historical_path(self, ref):

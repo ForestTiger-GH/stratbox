@@ -115,7 +115,8 @@ def _selection(space, selection, recursive, limit):
         name = path.relative_to(base)
         if counts[path.as_posix().casefold()] > 1:
             scope = (part for part in PurePosixPath(ref.prefix).parts[4:] if part != 'rolling')
-            name = name.parent.joinpath(*scope, ref.revision, name.name)
+            version = (ref.revision, ref.build) if ref.build else (ref.revision,)
+            name = name.parent.joinpath(*scope, *version, name.name)
         entries.append(ArchiveEntry(ref, name.as_posix(), ByteIdentity(ref.sha256, ref.size)))
     return tuple(sorted(entries, key=lambda entry: entry.name))
 

@@ -108,8 +108,12 @@ def _download(box, target, issue, route, fmt):
         # A rolling publisher may identify its one current attachment by a
         # document key instead of a date. Never coerce that key to a calendar.
         mode = "exact" if issue else "observed" if route.partition == "rolling" else "latest"
-        assets = (route.asset_id,) if is_feed or route.partition == "rolling" else ()
+        # Annual and monthly listings publish an explicit order, not a calendar
+        # day. Select the bound asset even for a series sharing a multi-file feed.
+        period_issue = route.partition in {"year", "month"}
+        assets = (route.asset_id,) if is_feed or period_issue or route.partition == "rolling" else ()
         query = IssueQuery(mode=mode, issues=(issue,) if issue else (), asset_ids=assets,
+                           date_axis="issue_order" if mode == "latest" and period_issue else "issue_id",
                            formats=(fmt,) if fmt else ())
     checked = invoke(box, "operation.source.check", {"query": query}, key)
     selection = checked["selection"]

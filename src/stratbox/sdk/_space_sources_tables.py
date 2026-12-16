@@ -136,7 +136,7 @@ def _field(value):
 def record_table(target):
     if target.startswith("cbr.reporting_forms."):
         return "form-observations"
-    return {"fns.sme": "counters", "fns.1yur": "legal-entities",
+    return {OFFICES: "offices", "fns.sme": "counters", "fns.1yur": "legal-entities",
             "rosstat.short_term_indicators": "indicators"}.get(target, "observations")
 
 

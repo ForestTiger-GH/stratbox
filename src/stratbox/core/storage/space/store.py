@@ -19,7 +19,7 @@ from stratbox.shared.identity import canonical_manifest_bytes
 
 from .deliveries import delivery_order, ensure_delivery_index, record_delivery
 from .files import _open_source
-from .originals import OriginalTree
+from .projections import PublicationTree
 
 
 _SCHEMA = """
@@ -63,7 +63,7 @@ def _version(role, revision, build):
     return f"r{revision:06d}", ("" if role == "originals" else f"b{build:06d}")
 
 
-class SpaceStore(OriginalTree):
+class SpaceStore(PublicationTree):
     """SQLite owns acceptance, receipts and snapshots are portable projections.
 
     A writer holds one local lock for its lifetime. Each publication reserves an
@@ -189,7 +189,7 @@ class SpaceStore(OriginalTree):
             self.ensure_open()
             row = self._db.execute(_SELECT + " WHERE m.path=? AND e.state!='pending'", (relative_path,)).fetchone()
             if row is None:
-                row = self._db.execute(_SELECT + " JOIN original_views v ON v.active=m.path "
+                row = self._db.execute(_SELECT + " JOIN publication_views v ON v.active=m.path "
                                        "WHERE v.location=? AND e.state!='pending'", (relative_path,)).fetchone()
             if row is None:
                 raise KeyError(relative_path)
@@ -309,6 +309,8 @@ class SpaceStore(OriginalTree):
                     with self._db:
                         self._plan_views(existing.values())
                         self._observe(previous, prefix, metadata, carrier)
+                        if carrier is not None:
+                            self._plan_records(prefix, source)
                     self._sync_views()
                     return tuple(existing[name] for name in sorted(existing))
             added = {name: data for name, data in members.items() if name not in existing}
@@ -320,9 +322,12 @@ class SpaceStore(OriginalTree):
             direct = role in ("readables", "records") and parent is None
             if edition is not None:
                 refs = self._finish(edition["id"])
-                if direct:
+                if direct or role == "records":
                     with self._db:
-                        self._observe(edition["id"], prefix, metadata, None)
+                        if direct:
+                            self._observe(edition["id"], prefix, metadata, None)
+                        self._plan_records(prefix, source)
+                    self._sync_views()
                 return refs
             with self._db:
                 number = self._reserve(key, intent, basis, encoded.decode())
@@ -331,6 +336,8 @@ class SpaceStore(OriginalTree):
                     self._plan_views([*existing.values(), *map(self._ref, rows)])
                 if role == "originals" or direct:
                     self._observe(number, prefix, metadata, carrier)
+                if role == "records" or carrier is not None or direct:
+                    self._plan_records(prefix, source)
             refs = self._finish(number)
             if not existing:
                 return refs
@@ -338,6 +345,14 @@ class SpaceStore(OriginalTree):
             # the full selection without modifying any earlier receipt.
             existing.update((ref.member, ref) for ref in refs)
             return tuple(existing[name] for name in sorted(existing))
+
+    def _plan_records(self, prefix, source):
+        """Project the newest build of this exact source, including on redelivery."""
+        rows = self._db.execute(_SELECT + " WHERE e.id=("
+                                "SELECT id FROM editions WHERE prefix=? AND source=? AND role='records' "
+                                "ORDER BY build DESC LIMIT 1)", (prefix, source)).fetchall()
+        if rows:
+            self._plan_views(map(self._ref, rows))
 
     def _named_source(self, prefix, source, names):
         """Do not lose a different publisher filename when its bytes are already retained."""
@@ -449,14 +464,14 @@ class SpaceStore(OriginalTree):
             "SELECT COALESCE(MAX(build)+1,?) FROM editions WHERE role=? AND prefix=? AND revision=?",
             (0 if role == "originals" else 1, role, prefix, revision)).fetchone()[0]
         directory = SpaceLayout.edition(role, prefix, *_version(role, revision, build))
-        if role == "originals" and "original_names" in json.loads(metadata):
-            # The versioned address lives in SQLite only. Check the visible names as a group.
-            pass
-        elif role == "originals" and build > 0:
+        # A projected address lives in SQLite only. Validate its visible group in _plan_views.
+        field = {"originals": "original_names", "records": "record_names"}.get(role)
+        projected = field and field in json.loads(metadata)
+        if not projected and role == "originals" and build > 0:
             for member in key["members"]:
                 if self.checked(f"{directory}/{member}").exists():
                     raise FileExistsError(f"Refusing an occupied original member: {member}")
-        elif self.checked(directory).exists():
+        elif not projected and self.checked(directory).exists():
             raise FileExistsError(f"Refusing an occupied publication directory: {directory}")
         number = self._db.execute(
             "INSERT INTO editions (intent, role, prefix, source, revision, build, basis, metadata, "
@@ -472,8 +487,7 @@ class SpaceStore(OriginalTree):
         refs = tuple(map(self._ref, rows))
         state = rows[0]["state"]
         if state == "pending":
-            if rows[0]["role"] == "originals":
-                self._sync_views()
+            self._sync_views()
             for ref in refs:
                 if ref.relative_path == ref.key:
                     self._materialize(ref)

@@ -23,13 +23,13 @@ def records(store, *, value="1.50", subject="007", period="2026-11-10", source="
     return ref
 
 
-def approved(universe):
+def approved(universe, sources=("census", "monitor")):
     subjects = universe.register("dictionaries", "geography", {"entities": {"central": "Central Region"}})
     regions = universe.register("mappings", "regions", {"entities": [
         {"namespace": "region", "subject": "007", "entity": "central", "from": "2026-01-01"}]})
     model = universe.register("models", "economy", {"measures": [
         {"target": key, "metric": "total", "measure": "enterprise-count", "unit": "count",
-         "scale": "1", "measure_kind": "stock"} for key in ("census", "monitor")]})
+         "scale": "1", "measure_kind": "stock"} for key in sources]})
     return {"model": model, "dictionaries": (subjects,), "mappings": (regions,)}
 
 
@@ -235,3 +235,77 @@ def test_strict_inputs_require_complete_declared_coverage_and_valid_crosswalks(t
         bad = u.register("mappings", "misspelled", {"entries": []})
         with pytest.raises(ValueError, match="invalid_review"):
             u.integrate(original, mappings=[bad])
+
+
+def test_universe_distinguishes_revisions_sharing_a_public_record_path(tmp_path):
+    from stratbox.sdk import DataSpace
+
+    target = "fns.sme"
+    issue = "2026-11-10"
+
+    def capture(value):
+        line = f"region,007,as_of,{issue},all,total,count,stock,1,reported,{value},{value},A1\n"
+        ref, = space.capture(target, issue, role="records",
+                             members={"counters/part-0001.csv": (HEADERS + line).encode()})
+        return ref
+
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        model = approved(space.universe, (target,))
+        first = capture("7")
+        frozen = space.universe.integrate(first, **model)
+        latest = capture("8")
+        assert first.key != latest.key and first.relative_path == latest.relative_path
+        assert space.universe.integrate(first, **model) == frozen
+        current = space.universe.integrate(latest, **model)
+        assert current.snapshot_id != frozen.snapshot_id
+        both = space.universe.integrate((first, latest), **model)
+        assert (both.rows, both.conflicts, both.facts) == (2, 1, 0)
+        assert space.universe.integrate((latest, first), **model) == both
+        with pytest.raises(ValueError, match="duplicate_input"):
+            space.universe.integrate((latest, latest), **model)
+
+    with DataSpace.open(tmp_path, create=False, mode="offline") as space:
+        for snap, ref, expected in ((frozen, first, "7"), (current, latest, "8")):
+            assert space.store.load_snapshot(snap.input_snapshot_id) == (ref,)
+            fact, = space.universe.facts(snap.snapshot_id)
+            assert fact["value"] == expected
+            entry, = space.universe.evidence(snap.snapshot_id, fact["fact_id"])
+            assert (entry["key"], entry["path"], entry["sha256"]) == (ref.key, ref.relative_path, ref.sha256)
+            assert space.store.member(entry["key"]) == ref
+        rows = list(space.universe.observations(both.snapshot_id))
+        assert {row["path"] for row in rows} == {latest.relative_path}
+        assert {row["key"]: row["observation"]["value"] for row in rows} == {first.key: "7", latest.key: "8"}
+        assert (tmp_path / first.relative_path).read_bytes() == space.read(latest)
+
+
+def test_mart_uses_pinned_escrow_csv_when_a_later_revision_has_the_same_name(tmp_path):
+    from stratbox.actions.products.regional_mart.profile import PREPARED_SCHEMA
+    from stratbox.sdk import DataSpace
+    from stratbox.sdk._space_mart import prepare_mart
+
+    def capture(value):
+        text = ("geo_id,metric_id,unit,perimeter_id,value,status,source_coordinate\n"
+                f"iso3166-1-alpha2:RU,escrow_balance,rub_million,source-declared,{value},observed,A1\n")
+        ref, = space.capture("cbr.project_finance.escrow", "2022-07-01", role="records",
+                             members={"regional/part-0001.csv": text.encode()},
+                             metadata={"schema_id": PREPARED_SCHEMA})
+        return ref
+
+    root = tmp_path / "space"
+    with DataSpace.open(root, mode="offline") as space:
+        first = capture("1")
+        pin = space.store.snapshot([first], metadata={})
+        latest = capture("2")
+        assert first.relative_path == latest.relative_path and first.key != latest.key
+
+    with DataSpace.open(root, create=False, mode="offline") as space:
+        for selected, ref in ((pin, first), (None, latest)):
+            options = {"snapshot_id": selected}
+            assert prepare_mart(space, tmp_path / ref.revision, options) == (ref,)
+            pinned = options["data_root"] / "catalog/snapshots" / (options["snapshot_id"] + ".json")
+            asset, = json.loads(pinned.read_bytes())["assets"]
+            assert asset["source"] == ref.relative_path
+            assert asset["sha256"] == ref.sha256
+            assert (options["data_root"] / asset["relative_path"]).read_bytes() == space.read(ref)
+            assert space.store.load_snapshot(options["snapshot_id"]) == (ref,)
+        assert (root / latest.relative_path).read_bytes() == space.read(latest)

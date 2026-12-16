@@ -26,7 +26,7 @@ TASKS = {
         '''),
     'cbr_originals': (
         'Stratbox_CBR_File_Archiver_Colab.ipynb', 'Bank of Russia original workbooks', 'http', False,
-        'Save each workbook directly in its source folder under its publisher filename. '
+        'Save each workbook directly in its source folder. Keep `ORIGINAL_NAMING="original"` for undated sources. '
         'Folders are created on delivery. `source_ids=None` selects the catalog’s '
         'fixed workbook URLs. Coverage is measured against the selected set.', '''
         "source_ids": None,  # For one catalog entry, use ("cbr.funding.dep_corp",)
@@ -38,7 +38,10 @@ TASKS = {
         'Export ten escrow measures across territories. Explicit `issues` define the requested dates '
         'within the inclusive bounds. With automatic index selection, the total inventory can remain '
         'open even with both bounds set. Offline runs can use supplied or retained issues without an index. '
-        'The latest territory set requires the newest requested issue.', '''
+        'The latest territory set requires the newest requested issue. '
+        'Escrow records use one CSV per issue, for example '
+        '`records/russia/authorities/cbr/project-finance/2022/2022-07-01.csv`. '
+        'To publish the source as `2022-07.xlsx`, choose `ORIGINAL_NAMING="month"`.', '''
         "date_from": None,  # For example "2025-01-01"
         "date_to": None,
         "issues": (),  # Explicit publication dates, YYYY-MM-DD. For example ("2026-06-01",)
@@ -68,7 +71,8 @@ TASKS = {
     'kep2': (
         'Stratbox_Rosstat_KEP_Indices_Colab.ipynb', 'Rosstat KEP2 monthly indices', 'excel', False,
         'Upload a KEP2 workbook into the folder shown in Workspace. A filename such as `2026-09.xlsx` supplies the issue month. '
-        'Set `issue` explicitly for `KEP2.xlsx` or when replaying a retained original.', '''
+        'Set `issue` explicitly for `KEP2.xlsx` or when replaying a retained original. '
+        'Choose `ORIGINAL_NAMING="month"` to publish a dated copy.', '''
         "issue": None,  # YYYY-MM, e.g. "2026-09". Specify the month for replay.
         "include_evidence": True,
         "include_metadata": True,
@@ -132,7 +136,7 @@ TASK_GUIDE = {
                      'Offline and rebuild use local or retained inputs'),
     'kep2': ('Local KEP2 XLSX. Use YYYY-MM.xlsx or set `issue` for KEP2.xlsx',
              'Monthly XLSX and optional CSV',
-             'Specify the issue for replay. Set `RENAME_KEP=True` to publish the workbook as YYYY-MM.xlsx'),
+             'Specify the issue for replay. Set `ORIGINAL_NAMING="month"` to publish the workbook as YYYY-MM.xlsx'),
     'dbf_csv': ('Publisher index, retained copies or local RAR, ZIP or DBF files. '
                 'Use the displayed source folder',
                 'Readable CSV files with preservation sidecars and a collection report',
@@ -162,6 +166,9 @@ WORKSPACE_READY = False
 # One space contains all source roles, registered data and published products.
 DATA_ROOT = Path("/content/stratbox") if IN_COLAB else Path.cwd() / "stratbox-data"
 RUN_MODE = "update"  # update, refresh, offline or rebuild
+# Dated names require a publication date. Keep "original" for undated sources.
+ORIGINAL_NAMING = "original"  # original, year, month, day, prefix-year, prefix-month or prefix-day
+ORIGINAL_PREFIX = None  # With a prefix preset, use the source slot or enter a label, e.g. "escrow".
 MAX_PARALLEL = {parallelism}  # Lower this on a constrained host.
 AUTO_DOWNLOAD = False  # True to send verified individual files to your Colab browser.
 DOWNLOAD_ZIP = False  # True to package this run's selection for a temporary download.
@@ -320,7 +327,7 @@ if globals().get("task_handle") is not None and not task_handle.done():
 if globals().get("workspace") is not None:
     workspace.close()
 workspace = DataSpace.open(DATA_ROOT, create=OPEN_RUN_ID is None, mode=RUN_MODE, parallelism=MAX_PARALLEL,
-                           rename_kep=RENAME_KEP if TASK == "kep2" else False)
+                           original_naming=ORIGINAL_NAMING, original_prefix=ORIGINAL_PREFIX)
 print("Data root:", DATA_ROOT)
 if OPEN_RUN_ID is None and RUN_MODE != "rebuild":
     manual_targets = {
@@ -340,9 +347,9 @@ if OPEN_RUN_ID is None and RUN_MODE != "rebuild":
     for directory in sorted({workspace.incoming(target, create=prepare_upload) for target in manual_targets}):
         print("Source folder:", directory)
     if TASK == "escrow_history":
-        print("Keep the publisher filename DDMMYYYY.xlsx, e.g. 01062026.xlsx.")
+        print("For manual input use the publisher filename DDMMYYYY.xlsx, e.g. 01062026.xlsx.")
     elif TASK == "industry_apk":
-        print("Keep the publisher filenames 01_05_A_Debt_corp_YYYYMMDD.xlsx and "
+        print("For manual input use the publisher filenames 01_05_A_Debt_corp_YYYYMMDD.xlsx and "
               "01_04_A_New_loans_corp_YYYYMMDD.xlsx.")
     elif TASK in ("dbf_csv", "banking_forms"):
         print("Use FORM-YYYYMMDD files, e.g. 101-20260401.dbf, .zip or .rar.")
@@ -656,8 +663,6 @@ def build(output, *, revision, archive=None):
         task_settings = ''
         if rar:
             task_settings = 'INSTALL_SYSTEM_RAR = None  # Auto in Colab, opt in explicitly elsewhere.'
-        elif task == 'kep2':
-            task_settings = 'RENAME_KEP = False  # True to publish KEP2 as YYYY-MM.xlsx.'
         sources = (
             ('markdown', f'# {title}\n\n{description}'),
             ('markdown', '## 1. Settings'),
@@ -718,9 +723,21 @@ def build(output, *, revision, archive=None):
         'Colab uses `/content/stratbox`. Local Jupyter uses `stratbox-data` under the working directory. '
         'Workspace previews source folders under `originals/`. For a manual delivery, create the required '
         'folder if absent and put the files directly inside it before Run. Online deliveries create their '
-        'own folders and keep the original filenames. Only KEP2 offers optional renaming. '
+        'own folders and keep publisher filenames by default.\n\n'
+        '`ORIGINAL_NAMING="original"` keeps the supplied name. For dated publications, choose '
+        '`year`, `month` or `day` for `YYYY`, `YYYY-MM` or `YYYY-MM-DD`. '
+        'The `prefix-year`, `prefix-month` and `prefix-day` presets use a source-specific prefix. '
+        'For example, `ORIGINAL_NAMING="prefix-month"` and `ORIGINAL_PREFIX="escrow"` '
+        'publish `escrow-2022-07.xlsx`. Choose a precision that separates issues and use '
+        'the default source-specific prefix when several series share one folder. '
+        'Date presets require a publication date of the requested precision. '
+        'For a per-source choice, set `ORIGINAL_NAMING = {"cbr.project_finance.escrow": "month"}`. '
+        'Other sources keep their names. '
+        'Manual uploads stay in place.\n\n'
         'The task routes publisher bytes to `originals/`, technical conversions to `readables/`, '
-        'source-specific tables to `records/` and finished products to `wiki/`. The `_registry/` folder '
+        'source-specific tables to `records/` and finished products to `wiki/`. '
+        'Escrow records use `records/russia/authorities/cbr/project-finance/YYYY/YYYY-MM-DD.csv` '
+        'regardless of the workbook naming preset. The `_registry/` folder '
         'holds registries. The `universe/` folder is for the integrated database. Colab storage is temporary.\n\n'
         'Set `DOWNLOAD_ZIP` to package the saved selection. For a folder, set `ZIP_FOLDER` to its relative '
         'path. Use `ZIP_MEMBER_IDS` for a subset of the full relative paths in that folder. '
