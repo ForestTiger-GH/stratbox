@@ -1,0 +1,424 @@
+"""Single-writer data-space catalog with crash-recoverable publication intents."""
+from __future__ import annotations
+
+from contextlib import ExitStack, contextmanager
+from hashlib import sha256
+import json
+from pathlib import Path
+import sqlite3
+from threading import RLock
+from typing import Mapping
+from uuid import uuid4
+
+from stratbox.core.storage.ownership_lock import held_anchor
+from stratbox.shared.data.space.layout import (
+    DATA_ROLES, ROOTS, LAYOUT_VERSION, SpaceLayout, check_members, coordinate, relative_path,
+)
+from stratbox.shared.data.space.refs import FileRef
+from stratbox.shared.identity import canonical_manifest_bytes
+
+from .files import LocalTree, _open_source
+
+
+_SCHEMA = """
+CREATE TABLE owner (space_id TEXT PRIMARY KEY, version INTEGER NOT NULL);
+CREATE TABLE editions (
+  id INTEGER PRIMARY KEY,
+  intent TEXT UNIQUE NOT NULL, role TEXT NOT NULL, prefix TEXT NOT NULL,
+  source TEXT NOT NULL, revision INTEGER NOT NULL, build INTEGER NOT NULL,
+  basis TEXT NOT NULL, metadata TEXT NOT NULL, parent_path TEXT,
+  state TEXT NOT NULL CHECK(state IN ('pending', 'confirmed', 'projected')),
+  UNIQUE(role, prefix, revision, build)
+);
+CREATE INDEX source_revisions ON editions(prefix, source, revision);
+CREATE INDEX prefix_revisions ON editions(prefix, revision);
+CREATE INDEX pending ON editions(state, id) WHERE state != 'projected';
+CREATE TABLE members (
+  path TEXT PRIMARY KEY, edition INTEGER NOT NULL REFERENCES editions(id),
+  member TEXT NOT NULL, sha256 TEXT NOT NULL, size INTEGER NOT NULL
+);
+CREATE INDEX edition_members ON members(edition);
+CREATE TABLE sightings (
+  id INTEGER PRIMARY KEY, edition INTEGER NOT NULL REFERENCES editions(id),
+  prefix TEXT NOT NULL, equivalence TEXT NOT NULL, metadata TEXT NOT NULL
+);
+CREATE INDEX latest_sighting ON sightings(prefix, id);
+CREATE INDEX source_sightings ON sightings(edition, id);
+CREATE TABLE snapshots (id TEXT PRIMARY KEY, manifest BLOB NOT NULL);
+"""
+
+_SELECT = """SELECT e.*, m.member, m.sha256, m.size, m.path
+             FROM editions e JOIN members m ON m.edition = e.id"""
+
+
+def _digest(item) -> str:
+    return sha256(canonical_manifest_bytes(item)).hexdigest()
+
+
+def _version(role, revision, build):
+    if role == "wiki":
+        return "", f"e{build:06d}"
+    return f"r{revision:06d}", ("" if role == "originals" else f"b{build:06d}")
+
+
+class SpaceStore(LocalTree):
+    """SQLite owns acceptance, receipts and snapshots are portable projections.
+
+    A writer holds one local lock for its lifetime. Each publication reserves an
+    immutable set of paths before placing any visible members. Readers consult
+    confirmed memberships only. A reopened owner finishes pending reservations
+    from private content-addressed bytes, including incomplete projections.
+    """
+
+    def __init__(self, root, *, create=False):
+        super().__init__(root, create=create)
+        self._mutex = RLock()
+        self._stack = ExitStack()
+        self._closed = False
+        marker = self.checked(".stratbox/space.json")
+        if not marker.exists():
+            if not create:
+                raise FileNotFoundError(marker)
+            if any(self.root.iterdir()):
+                raise ValueError("Initialize an empty root or import its files explicitly")
+        self.directory(".stratbox")
+        try:
+            self._stack.enter_context(held_anchor(self.checked(".stratbox/space.lock")))
+            self._open(marker)
+            for role in ROOTS:
+                self.directory(role)
+            self.recover()
+        except BaseException:
+            self.close()
+            raise
+
+    def _open(self, marker):
+        path = self.checked(".stratbox/catalog.sqlite3")
+        for suffix in ("-journal", "-wal", "-shm"):
+            self.checked(f".stratbox/catalog.sqlite3{suffix}")
+        existing = marker.exists()
+        if existing and not path.is_file():
+            raise ValueError("Missing space catalog")
+        self._db = sqlite3.connect(path, check_same_thread=False)
+        self._stack.callback(self._db.close)
+        self._db.row_factory = sqlite3.Row
+        self._db.execute("PRAGMA foreign_keys=ON")
+        self._db.execute("PRAGMA synchronous=FULL")
+        if not existing:
+            self.space_id = uuid4().hex
+            self._db.executescript(_SCHEMA)
+            with self._db:
+                self._db.execute("INSERT INTO owner VALUES (?,?)", (self.space_id, LAYOUT_VERSION))
+            self._document(".stratbox/space.json", canonical_manifest_bytes({
+                "space_id": self.space_id, "version": LAYOUT_VERSION,
+            }))
+        else:
+            doc = json.loads(self._read_document(".stratbox/space.json", 4096))
+            row = self._db.execute("SELECT space_id, version FROM owner").fetchone()
+            if (not row or row["version"] != LAYOUT_VERSION or doc.get("version") != LAYOUT_VERSION
+                    or doc.get("space_id") != row["space_id"]):
+                raise ValueError("Space catalog identity mismatch")
+            self.space_id = row["space_id"]
+
+    def close(self):
+        with self._mutex:
+            self._closed = True
+            self._stack.close()
+
+    def ensure_open(self):
+        with self._mutex:
+            if self._closed:
+                raise ValueError("The data space is closed")
+
+    def directory(self, relative_path: str) -> Path:
+        with self._mutex:
+            self.ensure_open()
+            return super().directory(relative_path)
+
+    def create_document(self, location: str, data: bytes):
+        """Publish one immutable registry or model descriptor within this lease."""
+        with self._mutex:
+            self.ensure_open()
+            if (not location.startswith(("_registry/", "universe/"))
+                    or location.startswith("_registry/catalog/")):
+                raise ValueError("Not a registry or model descriptor")
+            self._document(location, data)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+    def incoming(self, prefix: str, *, issue: str | None = None) -> Path:
+        return self.directory(SpaceLayout.incoming(prefix, issue=issue))
+
+    def _ref(self, row) -> FileRef:
+        revision, build = _version(row["role"], row["revision"], row["build"])
+        ref = FileRef(self.space_id, row["role"], row["prefix"], revision, build, row["member"],
+                      row["sha256"], row["size"], row["basis"], json.loads(row["metadata"]), row["parent_path"])
+        if ref.relative_path != row["path"]:
+            raise ValueError("Member and catalog paths differ")
+        return ref
+
+    def list(self, role=None, prefix=None) -> tuple[FileRef, ...]:
+        """List confirmed members in publication order, optionally under a coordinate."""
+        where = ["e.state != 'pending'"]
+        params = []
+        if role is not None:
+            if role not in DATA_ROLES:
+                raise ValueError("Unknown publication role")
+            where.append("e.role=?")
+            params.append(role)
+        if prefix is not None:
+            coordinate(prefix)
+            where.append("(e.prefix=? OR e.prefix GLOB ?)")
+            params.extend((prefix, prefix + "/*"))
+        query = _SELECT + " WHERE " + " AND ".join(where) + " ORDER BY e.id,m.path"
+        with self._mutex:
+            self.ensure_open()
+            return tuple(self._ref(row) for row in self._db.execute(query, params))
+
+    def member(self, relative_path: str) -> FileRef:
+        with self._mutex:
+            self.ensure_open()
+            row = self._db.execute(_SELECT + " WHERE m.path=? AND e.state!='pending'", (relative_path,)).fetchone()
+            if row is None:
+                raise KeyError(relative_path)
+            return self._ref(row)
+
+    def _require(self, ref: FileRef):
+        if not isinstance(ref, FileRef) or ref.space_id != self.space_id or self.member(ref.relative_path) != ref:
+            raise ValueError("Unconfirmed data-space reference")
+
+    def path(self, ref: FileRef) -> Path:
+        self._require(ref)
+        return self._verify_member(ref)
+
+    def verify(self, ref: FileRef) -> bool:
+        self.path(ref)
+        return True
+
+    @contextmanager
+    def open_stream(self, ref: FileRef):
+        """Stream a registered stable file. Consumers must hash the data they use."""
+        self._require(ref)
+        with _open_source(self.checked(ref.relative_path)) as (stream, size):
+            if size != ref.size:
+                raise ValueError(f"Data-space member changed: {ref.relative_path}")
+            yield stream
+
+    def read(self, ref: FileRef) -> bytes:
+        with self.open_stream(ref) as stream:
+            data = stream.read(ref.size + 1)
+        if len(data) != ref.size or sha256(data).hexdigest() != ref.sha256:
+            raise ValueError(f"Data-space member changed: {ref.relative_path}")
+        return data
+
+    def restore(self, ref: FileRef) -> Path:
+        """Repair a missing named copy without replacing any conflicting bytes."""
+        with self._mutex:
+            self._require(ref)
+            return self._materialize(ref)
+
+    def publish(self, role: str, prefix: str, files: Mapping[str, bytes | Path], *,
+                metadata: Mapping, basis: str, parent: FileRef | None = None) -> tuple[FileRef, ...]:
+        """Place one complete group. No caller-supplied path can address an older version."""
+        if role not in DATA_ROLES or not isinstance(basis, str) or not basis:
+            raise ValueError("A publication requires a role and an immutable basis")
+        coordinate(prefix)
+        files = dict(files)
+        check_members(files)
+        if not isinstance(metadata, Mapping):
+            raise ValueError("Expected publication metadata")
+        encoded = canonical_manifest_bytes(metadata)
+        metadata = json.loads(encoded)
+        source = metadata.get("source_sha256")
+        if source is not None and (not isinstance(source, str) or
+                len(source) != 64 or any(c not in "0123456789abcdef" for c in source)):
+            raise ValueError("Invalid source identity")
+        # Member hashes already live in the membership table. Repeating the
+        # whole input map on each FileRef would be quadratic for large archives.
+        expected = metadata.pop("member_sha256", {})
+        encoded = canonical_manifest_bytes(metadata)
+        if not isinstance(expected, dict) or set(expected) - files.keys():
+            raise ValueError("Unexpected member identity")
+        with self._mutex:
+            self.ensure_open()
+            if parent is not None:
+                self._require(parent)
+                if parent.prefix != prefix or role == "wiki" or parent.role == "wiki":
+                    raise ValueError("A representation can only inherit its own source revision")
+            members = {}
+            for name in sorted(files):
+                required = expected.get(name)
+                if name in expected and not isinstance(required, str):
+                    raise ValueError("Invalid expected member identity")
+                if (role == "originals" and len(files) == 1 and source is not None
+                        and not name.startswith("members/")):
+                    if required is not None and required != source:
+                        raise ValueError("Original and member identities differ")
+                    required = source
+                identity = self._retain(files[name], required)
+                members[name] = [identity.sha256, identity.size]
+            if source is None and parent is None:
+                if role == "originals" and len(members) == 1:
+                    source = next(iter(members.values()))[0]
+                else:
+                    source = _digest(members)
+            # Rolling endpoints share a directory even across distinct issues.
+            # A byte-identical release still needs a distinct exact issue key.
+            issue = metadata.get("issue", metadata.get("issue_id"))
+            if source is not None and "/rolling/" in prefix and issue:
+                source = _digest({"source": source, "issue": issue})
+            if parent is not None:
+                row = self._db.execute("SELECT source FROM editions e JOIN members m ON m.edition=e.id "
+                                       "WHERE m.path=?", (parent.relative_path,)).fetchone()
+                if source is not None and row["source"] != source:
+                    raise ValueError("Source identity contradicts parent")
+                source = row["source"]
+            key = {"role": role, "prefix": prefix, "members": members, "source": source,
+                   "basis": None if role == "originals" else basis,
+                   "parent": parent.relative_path if parent else None}
+            intent = _digest(key)
+            edition = self._db.execute("SELECT id FROM editions WHERE intent=?", (intent,)).fetchone()
+            if edition is not None:
+                refs = self._finish(edition["id"])
+                if role == "originals":
+                    with self._db:
+                        self._observe(edition["id"], prefix, metadata)
+                return refs
+            with self._db:
+                number = self._reserve(key, intent, basis, encoded.decode())
+                if role == "originals":
+                    self._observe(number, prefix, metadata)
+            return self._finish(number)
+
+    def _observe(self, number, prefix, metadata):
+        # A renamed delivery or a return A -> B -> A supplies new evidence,
+        # without requiring a second set of byte-identical physical members.
+        key = _digest({"edition": number, "observation": {
+            name: value for name, value in metadata.items()
+            if name not in {"received_at", "run_id"}
+        }})
+        latest = self._db.execute("SELECT equivalence FROM sightings WHERE prefix=? ORDER BY id DESC LIMIT 1",
+                                  (prefix,)).fetchone()
+        if latest is None or latest["equivalence"] != key:
+            self._db.execute("INSERT INTO sightings(edition, prefix, equivalence, metadata) VALUES (?,?,?,?)",
+                             (number, prefix, key, canonical_manifest_bytes(metadata).decode()))
+
+    def occurrences(self, ref: FileRef) -> tuple[dict, ...]:
+        """Chronological original delivery evidence, independent of revision selection."""
+        with self._mutex:
+            self._require(ref)
+            rows = self._db.execute(
+                "SELECT s.id, s.metadata FROM sightings s JOIN members m ON m.edition=s.edition "
+                "WHERE m.path=? ORDER BY s.id", (ref.relative_path,))
+            return tuple({"sequence": row["id"], "metadata": json.loads(row["metadata"])} for row in rows)
+
+    def _reserve(self, key, intent, basis, metadata):
+        role, prefix, source = key["role"], key["prefix"], key["source"]
+        revision = 0
+        if role != "wiki":
+            revision = self._db.execute(
+                "SELECT revision FROM editions WHERE prefix=? AND source=? AND role!='wiki' LIMIT 1",
+                (prefix, source)).fetchone()
+            if revision is None:
+                revision = self._db.execute("SELECT COALESCE(MAX(revision),0)+1 FROM editions WHERE prefix=?",
+                                            (prefix,)).fetchone()[0]
+            else:
+                revision = revision[0]
+        build = 0
+        if role != "originals":
+            build = self._db.execute(
+                "SELECT COALESCE(MAX(build),0)+1 FROM editions WHERE role=? AND prefix=? AND revision=?",
+                (role, prefix, revision)).fetchone()[0]
+        directory = SpaceLayout.edition(role, prefix, *_version(role, revision, build))
+        if self.checked(directory).exists():
+            raise FileExistsError(f"Refusing an occupied publication directory: {directory}")
+        number = self._db.execute(
+            "INSERT INTO editions (intent, role, prefix, source, revision, build, basis, metadata, "
+            "parent_path, state) VALUES (?,?,?,?,?,?,?,?,?,'pending')",
+            (intent, role, prefix, source, revision, build, basis, metadata, key["parent"])).lastrowid
+        for member, (digest, size) in key["members"].items():
+            path = relative_path(f"{directory}/{member}")
+            self._db.execute("INSERT INTO members VALUES (?,?,?,?,?)", (path, number, member, digest, size))
+        return number
+
+    def _finish(self, number) -> tuple[FileRef, ...]:
+        rows = self._db.execute(_SELECT + " WHERE e.id=? ORDER BY m.path", (number,)).fetchall()
+        refs = tuple(map(self._ref, rows))
+        state = rows[0]["state"]
+        if state == "pending":
+            for ref in refs:
+                self._materialize(ref)
+            with self._db:
+                self._db.execute("UPDATE editions SET state='confirmed' WHERE id=?", (number,))
+        else:
+            for ref in refs:
+                self._verify_member(ref)
+        if state != "projected":
+            # SQLite is authoritative. A failed projection is retried at reopen.
+            receipt = {"version": LAYOUT_VERSION, "space_id": self.space_id,
+                       "sequence": number, "intent": rows[0]["intent"],
+                       "members": [ref.to_dict() for ref in refs]}
+            self._document(f"_registry/catalog/receipts/{number // 1000:06d}/{number:09d}.json",
+                           canonical_manifest_bytes(receipt))
+            with self._db:
+                self._db.execute("UPDATE editions SET state='projected' WHERE id=?", (number,))
+        return refs
+
+    def recover(self):
+        """Finish interrupted groups. No scan or adoption of unregistered named files."""
+        with self._mutex:
+            self.ensure_open()
+            rows = self._db.execute("SELECT id FROM editions WHERE state!='projected' ORDER BY id").fetchall()
+            for row in rows:
+                self._finish(row["id"])
+
+    def snapshot(self, refs, *, metadata: Mapping) -> str:
+        """Freeze an ordered set of confirmed inputs together with its selection evidence."""
+        with self._mutex:
+            self.ensure_open()
+            members = {}
+            for ref in refs:
+                self.verify(ref)
+                members[ref.relative_path] = ref.to_dict()
+            if not isinstance(metadata, Mapping):
+                raise ValueError("Expected snapshot metadata")
+            data = canonical_manifest_bytes({"version": LAYOUT_VERSION, "space_id": self.space_id,
+                                             "metadata": metadata, "members": list(members.values())})
+            snapshot_id = sha256(data).hexdigest()
+            self._document(self._snapshot_path(snapshot_id), data)
+            with self._db:
+                self._db.execute("INSERT OR IGNORE INTO snapshots VALUES (?,?)", (snapshot_id, data))
+            return snapshot_id
+
+    @staticmethod
+    def _snapshot_path(snapshot_id):
+        return f"_registry/catalog/snapshots/{snapshot_id[:2]}/{snapshot_id}.json"
+
+    def snapshot_info(self, snapshot_id: str) -> dict:
+        with self._mutex:
+            self.ensure_open()
+            row = self._db.execute("SELECT manifest FROM snapshots WHERE id=?", (snapshot_id,)).fetchone()
+            if row is None:
+                raise KeyError(snapshot_id)
+            data = self._read_document(self._snapshot_path(snapshot_id), len(row["manifest"]))
+            if sha256(data).hexdigest() != snapshot_id or data != row["manifest"]:
+                raise ValueError("Snapshot identity mismatch")
+            result = json.loads(data)
+            if result["space_id"] != self.space_id or result["version"] != LAYOUT_VERSION:
+                raise ValueError("Foreign or incompatible snapshot")
+            return result
+
+    def load_snapshot(self, snapshot_id: str) -> tuple[FileRef, ...]:
+        with self._mutex:
+            refs = []
+            for item in self.snapshot_info(snapshot_id)["members"]:
+                ref = self.member(item["relative_path"])
+                if ref.to_dict() != item:
+                    raise ValueError("Snapshot member mismatch")
+                self.verify(ref)
+                refs.append(ref)
+            return tuple(refs)
