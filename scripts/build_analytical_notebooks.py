@@ -16,27 +16,20 @@ DEFAULT_PARALLELISM = run_path(str(
 
 TASKS = {
     'frank_rg': (
-        'Stratbox_Frank_RG_Colab.ipynb', 'Frank RG report archive', '', False,
-        'In Colab, create `/content/frank-inputs` and upload the reports there, or set `input_dir` '
-        'to an existing directory. The default archives the latest reports and preserves the input files.', '''
-        "input_dir": str(BASE_DIR / "frank-inputs"),
+        'Stratbox_Frank_RG_Colab.ipynb', 'Frank RG report selection', '', False,
+        'Open Workspace, copy reports to the displayed collection folders and run the selection. '
+        'The source files remain in place. ZIP delivery is optional.', '''
         "expected_families": None,  # All 14 families, or a tuple of exact family IDs
         "allow_partial": True,
-        "cleanup_mode": "archive_only",  # archive_only, copy_latest, rename_remove_old
-        "confirmation": None,  # Exact preview code required for rename_remove_old
-        "zip_compression": "stored",  # stored or deflated
-        "include_report_in_zip": True,
         "show_catalog": True,
         "max_files": 1000,
-        "max_archive_gib": 16,
         '''),
     'cbr_originals': (
         'Stratbox_CBR_File_Archiver_Colab.ipynb', 'Bank of Russia original workbooks', 'http', False,
-        'Collect selected original workbooks into one ZIP. `source_ids=None` selects the catalog’s '
+        'Receive selected original workbooks into their source folders. `source_ids=None` selects the catalog’s '
         'fixed workbook URLs. Coverage is measured against the selected set.', '''
         "source_ids": None,  # For one catalog entry, use ("cbr.funding.dep_corp",)
         "allow_partial": True,
-        "archive_filename": "CBR Collected Files.zip",
         '''),
     'escrow_history': (
         'Stratbox_CBR_Escrow_Colab.ipynb', 'Bank of Russia escrow history',
@@ -51,11 +44,8 @@ TASKS = {
         "regions_mode": "latest",  # latest or custom
         "custom_regions": (),  # Exact, unique territory labels from the publications
         "revision_policy": "reject",
-        "output_format": "zip",  # zip or xlsx
-        "include_originals_in_zip": True,
-        "output_basename": "Escrow Accounts",
+        "output_format": "xlsx",
         "allow_partial": True,
-        "original_inputs": None,  # For example {"2026-06-01": str(BASE_DIR / "01062026.xlsx")}
         '''),
     'industry_apk': (
         'Stratbox_CBR_Industries_APK_Regions_Colab.ipynb', 'Bank of Russia industry and APK histories',
@@ -73,17 +63,12 @@ TASKS = {
         "geography_date": None,  # Required for as_of, YYYY-MM-DD
         "revision_policy": "reject",
         "allow_missing_values": True,
-        "zip_output": True,
-        "archive_filename": "CBR_Industries_APK_Total.zip",
-        "original_inputs": None,  # Optional debt/issuance -> issue date -> local workbook path mapping
         '''),
     'kep2': (
         'Stratbox_Rosstat_KEP_Indices_Colab.ipynb', 'Rosstat KEP2 monthly indices', 'excel', False,
-        'Upload a KEP2 workbook and set `source`. A filename such as `2026-09.xlsx` supplies the issue month. '
-        'Set `issue` explicitly for other filenames or when using a retained original without the source file.', '''
-        "source": str(BASE_DIR / "2026-09.xlsx"),
-        "issue": None,  # YYYY-MM
-        "output_filename": "rosstat_output.xlsx",
+        'Upload a KEP2 workbook into the folder shown in Workspace. A filename such as `2026-09.xlsx` supplies the issue month. '
+        'Set `issue` explicitly when replaying a retained original.', '''
+        "issue": None,  # YYYY-MM, e.g. "2026-09". Specify the month for replay.
         "include_evidence": True,
         "include_metadata": True,
         "include_csv": False,
@@ -91,7 +76,7 @@ TASKS = {
     'dbf_csv': (
         'Stratbox_CBR_DBF_to_CSV_Colab.ipynb', 'Bank of Russia DBF to CSV', 'http,rar', True,
         'Export technical CSV and field descriptions. `form_codes=None` selects discovered numeric forms. '
-        'Set either `originals_dir` for local files or `index` for a saved publisher index. '
+        'Use the displayed source folder for local files. '
         'A nonempty `dates_override` replaces both date bounds.', '''
         "date_from": "2023-01-01",
         "date_to": "2028-01-01",
@@ -99,15 +84,11 @@ TASKS = {
         "form_codes": None,  # For example ("101",)
         "probe_missing_selected_forms": False,  # Probe each explicit form and date when using the index.
         "format_preference": ("rar", "zip", "dbf"),
-        "series_dir_name": "regulatory-reporting",
-        "include_year_dir": True,
         "default_text_encoding": "cp866",
         "encoding_overrides": {},  # Keys: (form, YYYY-MM-DD, DBF member name)
-        "strict": True,  # Block ZIP on a conversion failure; the report still lists source gaps.
-        "keep_source_archives": False,
-        "zip_compression": "deflated",
-        "originals_dir": None,
-        "index": None,  # Optional local HTML snapshot of the publisher index
+        "strict": True,  # Require complete conversion of the selected tables.
+        "save_originals": False,  # Also keep the incoming publisher files.
+        "save_dbf": False,  # Also keep the original DBF members.
         '''),
     'banking_forms': (
         'Stratbox_CBR_Forms_Semantics_Colab.ipynb', 'Bank of Russia banking form histories',
@@ -126,43 +107,40 @@ TASKS = {
         "allow_partial": True,
         "format_preference": ("rar", "zip", "dbf"),
         "probe_missing_selected_forms": True,
-        "originals_dir": None,  # Original filenames such as 135-20261101.dbf
-        "index": None,  # Optional saved publisher index HTML
-        "zip_output": True,
+        "save_originals": False,  # Also keep the publisher files under originals/.
         '''),
 }
 
 TASK_GUIDE = {
-    'frank_rg': ('Local report directory, by default `/content/frank-inputs` in Colab',
-                 'Latest reports ZIP, selection report and optional CSV',
+    'frank_rg': ('Registered source folders by report family',
+                 'Selected original reports, selection report and optional CSV',
                  'All modes use local files. `expected_families=None` selects all 14 families. '
                  'Supply a tuple of exact family IDs for a subset'),
     'cbr_originals': ('Fixed catalog workbook URLs or retained copies. '
                       'For one source, set `source_ids=("cbr.funding.dep_corp",)`',
-                      'Original workbooks ZIP and collection report',
+                      'Original workbooks and collection report',
                       'Update and refresh check the publisher. Offline and rebuild use retained originals'),
     'escrow_history': ('Publisher, retained copies or local workbooks by issue. '
-                       'For example, select `issues=("2026-06-01",)` and supply '
-                       '`original_inputs={"2026-06-01": str(BASE_DIR / "01062026.xlsx")}`',
-                       'Ten-sheet XLSX or ZIP with XLSX and optional originals',
+                       'For example, select `issues=("2026-06-01",)`',
+                       'Ten-sheet XLSX',
                        'Index discovery gives an observed inventory. Explicit issues give a fixed selection. '
                        'Offline and rebuild use local or retained inputs'),
-    'industry_apk': ('Publisher, retained copies or local workbooks in `original_inputs[family][date]`. '
+    'industry_apk': ('Publisher, retained copies or local workbooks by series. '
                      'Set dates per series in `issues` for a fixed comparison',
-                     'APK and total debt and issuance books, separately or in ZIP',
+                     'APK and total debt and issuance books',
                      'Offline and rebuild use local or retained inputs'),
     'kep2': ('Local KEP2 XLSX. Use an ISO issue month in its name or set issue explicitly',
              'Monthly XLSX and optional CSV',
              'Specify the issue explicitly for retained replay after removing the local file'),
     'dbf_csv': ('Publisher index, retained copies or local RAR, ZIP or DBF files. '
-                'Use either `originals_dir` or `index`',
-                'CSV ZIP with preservation sidecars and manifests, plus the collection report',
+                'Use the displayed source folder',
+                'Readable CSV files with preservation sidecars and a collection report',
                 '`dates_override=("2026-04-01",)` replaces the bounds and `form_codes=("101",)` '
                 'selects one form. With index discovery, set `probe_missing_selected_forms=True` to check '
                 'every selected form and date'),
-    'banking_forms': ('Publisher, retained copies or local form files and optional saved index. '
+    'banking_forms': ('Publisher, retained copies or local form files. '
                       'For `135-20261101.dbf`, set form `135` and both date bounds to `2026-11-01`',
-                      'Form-specific XLSX books, separately or in ZIP, and forms report',
+                      'Form-specific XLSX books and forms report',
                       'Offline and rebuild use local or retained inputs. '
                       'Use `subjects_by_form` for exact namespaced registrations. Export forms 134 and 803 through DBF to CSV'),
 }
@@ -180,19 +158,19 @@ TASK = {task!r}
 REVISION = {revision!r}
 INSTALL_VERIFIED = False
 WORKSPACE_READY = False
-BASE_DIR = Path("/content") if IN_COLAB else Path.cwd()
-# Keep these roots local in Colab. Save both directories after the run has closed.
-# For an older receipt-format profile, choose a new WORK_DIR and point OPTIONS to your existing originals.
-WORK_DIR = BASE_DIR / ".stratbox"
-OUTPUT_DIR = BASE_DIR / "Stratbox Results"
+# One space contains all source roles, registered data and published products.
+DATA_ROOT = Path("/content/stratbox") if IN_COLAB else Path.cwd() / "stratbox-data"
 RUN_MODE = "update"  # update, refresh, offline or rebuild
 MAX_PARALLEL = {parallelism}  # Lower this on a constrained host.
-AUTO_DOWNLOAD = True
+AUTO_DOWNLOAD = False  # True to send verified individual files to your Colab browser.
+DOWNLOAD_ZIP = False  # True to package this run's selection for a temporary download.
+ZIP_FOLDER = None  # Or choose a published folder, e.g. "originals/russia/authorities/cbr/funding".
+ZIP_MEMBER_IDS = None  # Optional list of full relative paths within ZIP_FOLDER.
 SHOW_PROGRESS = True
 PROGRESS_DETAIL = "standard"  # compact, standard, detailed
 PROGRESS_POLL_SECONDS = 1.0
 OPEN_RUN_ID = None  # Set a saved run ID to reopen it instead of starting a new run.
-LOCAL_WHEEL = None  # Optional .whl path for local verification.
+LOCAL_WHEEL = None  # Offline install from a .whl and companion wheels in its folder.
 LOCAL_WHEEL_RELEASE_RECORD = None  # Optional release_wheel record or local_release_check report.
 {rar_settings}
 OPTIONS = {{
@@ -265,6 +243,8 @@ if loaded and (not requested_installation(loaded_provenance)
                or not requested_installation(current_provenance())):
     raise RuntimeError("Restart the Python session before replacing an already imported Stratbox package.")
 pip_install = [sys.executable, "-m", "pip", "install", "-q", "--disable-pip-version-check"]
+if LOCAL_WHEEL is not None:
+    pip_install.extend(["--no-index", "--only-binary=:all:", "--find-links", str(wheel.parent)])
 subprocess.run([*pip_install, requirement], check=True)
 invalidate_caches()
 if not requested_installation(current_provenance()):
@@ -300,7 +280,7 @@ def check_compressed_rar():
 
 
 rar_ready = check_compressed_rar()
-install_extractor = IN_COLAB if INSTALL_SYSTEM_RAR is None else INSTALL_SYSTEM_RAR
+install_extractor = (IN_COLAB and LOCAL_WHEEL is None) if INSTALL_SYSTEM_RAR is None else INSTALL_SYSTEM_RAR
 if not rar_ready and install_extractor:
     try:
         subprocess.run(["apt-get", "-qq", "update"], check=True, timeout=180)
@@ -322,7 +302,7 @@ if not globals().get("INSTALL_VERIFIED"):
 
 import stratbox
 from stratbox.shared.build import implementation_identity
-from stratbox.sdk.analytical import AnalyticalWorkspace
+from stratbox.sdk import DataSpace
 from stratbox.sdk.notebook import display_analytical_progress
 
 expected_package = Path(installed_dist.locate_file("stratbox/__init__.py")).resolve()
@@ -334,8 +314,34 @@ if release_record and INSTALLATION["build_identity"] != release_record["build_id
 LOADED_STRATBOX_PROVENANCE = current_provenance()
 print("Stratbox installation:", INSTALLATION)
 
-workspace = AnalyticalWorkspace(
-    WORK_DIR, output_root=OUTPUT_DIR, mode=RUN_MODE, parallelism=MAX_PARALLEL)
+if globals().get("task_handle") is not None and not task_handle.done():
+    raise RuntimeError("The previous run is still closing. Retrieve it with result = task_handle.result().")
+if globals().get("workspace") is not None:
+    workspace.close()
+workspace = DataSpace.open(DATA_ROOT, create=OPEN_RUN_ID is None, mode=RUN_MODE, parallelism=MAX_PARALLEL)
+print("Data root:", DATA_ROOT)
+if OPEN_RUN_ID is None:
+    manual_targets = {
+        "kep2": ("rosstat.short_term_indicators",),
+        "escrow_history": ("cbr.project_finance.escrow",),
+        "industry_apk": ("cbr.corporate_lending.debt_0105a", "cbr.corporate_lending.issuance_0104a"),
+        "dbf_csv": ("cbr.reporting_forms.f101",),
+        "banking_forms": ("cbr.reporting_forms.f101",),
+    }.get(TASK, ())
+    if TASK == "frank_rg":
+        manual_targets = OPTIONS.get("expected_families") or tuple(
+            route.target for route in workspace.routes.entries if route.target.startswith("frg."))
+    for directory in sorted({workspace.incoming(target) for target in manual_targets}):
+        print("Manual files:", directory)
+    if TASK == "escrow_history":
+        print("Keep the publisher filename DDMMYYYY.xlsx, e.g. 01062026.xlsx.")
+    elif TASK == "industry_apk":
+        print("Keep the publisher filenames 01_05_A_Debt_corp_YYYYMMDD.xlsx and "
+              "01_04_A_New_loans_corp_YYYYMMDD.xlsx.")
+    elif TASK in ("dbf_csv", "banking_forms"):
+        print("Use FORM-YYYYMMDD files, e.g. 101-20260401.dbf, .zip or .rar.")
+    elif TASK == "kep2":
+        print("Use YYYY-MM.xlsx, e.g. 2026-09.xlsx.")
 WORKSPACE_READY = True
 '''
 
@@ -498,15 +504,32 @@ outcome = manifest["outcome"]
 print("Run ID:", run_id, "| Execution:", outcome["execution"], "| Coverage:", outcome["coverage"], flush=True)
 
 files, downloads = result.presentation()
-verified_files = {path.relative_to(result.output_dir).as_posix(): path for path in files}
 main_products, reports = [], []
-for product in manifest.get("products") or ():
-    path = verified_files.pop(product.get("name"), None)
-    delivery = product["delivery"]
-    if delivery == "confirmed" and path is None:
-        delivery = "unavailable"
-    group = reports if product["role"] == "report" else main_products
-    group.append({**product, "delivery": delivery, "path": path})
+if "space_members" in manifest:
+    # The published relative path uniquely identifies a file even if several
+    # source revisions have the same leaf name.
+    verified_files = {path.relative_to(result.store.root).as_posix(): path for path in files}
+    downloadable = set(downloads)
+    for ref in result.selection:
+        if verified_files.get(ref.relative_path) not in downloadable:
+            continue
+        path = verified_files.pop(ref.relative_path, None)
+        role = manifest["space_roles"].get(ref.relative_path, ref.role)
+        group = reports if role == "report" else main_products
+        group.append({"name": ref.relative_path, "role": role, "required": True,
+                      "path": path, "delivery": "confirmed" if path else "unavailable"})
+    for product in manifest.get("products") or ():
+        if product["delivery"] != "confirmed":
+            (reports if product["role"] == "report" else main_products).append(product)
+else:
+    verified_files = {path.relative_to(result.output_dir).as_posix(): path for path in files}
+    for product in manifest.get("products") or ():
+        path = verified_files.pop(product.get("name"), None)
+        delivery = product["delivery"]
+        if delivery == "confirmed" and path is None:
+            delivery = "unavailable"
+        group = reports if product["role"] == "report" else main_products
+        group.append({**product, "delivery": delivery, "path": path})
 
 delivery_counts = Counter(product["delivery"] for product in main_products)
 delivery_summary = ", ".join(f"{count} {status}" for status, count in sorted(delivery_counts.items()))
@@ -565,7 +588,32 @@ if verified_files:
 print("Run manifest:")
 show_file(result.manifest_path)
 
-if AUTO_DOWNLOAD and IN_COLAB and downloads:
+if globals().get("DOWNLOAD_ZIP", False):
+    from contextlib import ExitStack
+
+    if ZIP_MEMBER_IDS is not None and ZIP_FOLDER is None:
+        raise ValueError("Select ZIP_FOLDER before choosing individual ZIP_MEMBER_IDS.")
+    if ZIP_FOLDER is not None:
+        selection = workspace.folder(ZIP_FOLDER)
+    elif not downloads:
+        raise ValueError("This run has no downloadable results. Choose a published folder.")
+    else:
+        selection = result.product_refs or result.readable_refs or result.records_refs or result.original_refs
+    if ZIP_MEMBER_IDS is not None:
+        selection = selection.select(member_ids=ZIP_MEMBER_IDS)
+    selected_members = selection.members if ZIP_FOLDER is not None else selection
+    print("Selected for ZIP:", len(selected_members), "files |", sum(ref.size for ref in selected_members), "bytes")
+    if globals().get("download_session") is not None:
+        download_session.close()
+    # Colab reads asynchronously. Retain the temporary file until the host is done.
+    with ExitStack() as pending:
+        download = pending.enter_context(workspace.export_zip(selection))
+        print("Temporary ZIP:", len(download.members), "members |", download.size, "bytes |", download.sha256)
+        show_file(download.path)
+        download_session = pending.pop_all()
+    print("After downloading, call download_session.close() to remove the temporary ZIP.")
+    downloads = (download.path,)
+if (AUTO_DOWNLOAD or globals().get("DOWNLOAD_ZIP", False)) and IN_COLAB and downloads:
     try:
         from google.colab import files as colab_files
     except Exception as error:
@@ -646,30 +694,37 @@ def build(output, *, revision, archive=None):
         '| --- | --- | --- | --- | --- |\n' +
         ''.join(f'| `{task}` | [{values[0]}]({values[0]}) | ' + ' | '.join(TASK_GUIDE[task]) + ' |\n'
                 for task, values in TASKS.items()) +
-        '\n`update` checks publishers with retained state; `refresh` requests originals again. '
+        '\n`update` checks publishers with retained state. `refresh` requests originals again. '
         '`offline` and `rebuild` use explicit or retained originals without network access. '
+        'For offline installation, point `LOCAL_WHEEL` to the trusted Stratbox wheel and put '
+        'wheels for any missing dependencies beside it. This disables the public package index and '
+        'automatic system installs. The data source policy is separate from package installation. '
         'A compressed RAR requires an external extractor. The banking notebooks test that capability '
         'and allow ZIP and direct DBF inputs when it is unavailable. '
         'Use ISO dates for date filters. Discovery can leave the coverage denominator unknown.\n\n'
         'Set `OPEN_RUN_ID = None` for a new run, or enter a saved Run ID in Settings to reopen it. '
-        'Opening uses the original task and workspace roots. Results shows execution, coverage and delivery '
+        'Opening uses the original task and data root. Results shows execution, coverage and delivery '
         'independently, with measured work and currently verified files. Use the displayed paths for '
         'manual download if a browser transfer fails.\n\n'
+        '## One data root and optional downloads\n\n'
+        'Colab uses `/content/stratbox`. Local Jupyter uses `stratbox-data` under the working directory. '
+        'Open Workspace to see the source folders under `originals/`. Put manual files there before Run. '
+        'The task routes publisher bytes to `originals/`, technical conversions to `readables/`, '
+        'source-specific tables to `records/` and finished products to `wiki/`. The `_registry/` folder '
+        'holds registries. The `universe/` folder is for the integrated database. Colab storage is temporary.\n\n'
+        'Set `DOWNLOAD_ZIP` to package the saved selection. For a folder, set `ZIP_FOLDER` to its relative '
+        'path. Use `ZIP_MEMBER_IDS` for a subset of the full relative paths in that folder. '
+        'Inspect `workspace.folder(ZIP_FOLDER).members` for eligible files and use each file’s '
+        '`relative_path` as its selection ID. '
+        'After the transfer finishes, call `download_session.close()`. A download creates no new edition.\n\n'
         '## Save and reopen a run in another session\n\n'
-        'Colab keeps active state under `/content/.stratbox` and output under `/content/Stratbox Results` '
-        'by default. Local Jupyter uses the same folder names under the working directory.\n\n'
-        '1. Wait for execution and profile writes to finish, including other processes using either tree. '
-        '   Record the task, Run ID, core version and revision, and the original absolute values of '
-        '   `WORK_DIR` and `OUTPUT_DIR`.\n'
-        '2. Archive both complete task directories under these roots together or as a matched pair. '
-        '   Write the snapshots outside those trees, copy them to durable storage and verify their '
-        '   SHA-256 checksums. Save separate manual originals if needed for a new calculation.\n'
-        '3. In a fresh session restore both directories to their original absolute paths before creating '
-        '   Workspace. Use empty destinations so files from different snapshots stay separate.\n'
-        '4. Install the matching core, set `OPEN_RUN_ID` and run the cells. Compare the ID, available paths '
-        '   and file SHA-256 checksums with the original session.\n\n'
-        'The profile recovery export preserves the profile. Reopening also requires the run checkpoints '
-        'and delivered files.\n', encoding='utf-8')
+        '1. Wait for tasks and downloads to finish. Close the space with `workspace.close()`. '
+        'Record the task, run ID, core revision and absolute `DATA_ROOT`.\n'
+        '2. Save the complete closed data root including hidden state and registries to durable storage '
+        'outside the space. Verify file checksums. A product download alone cannot restore the run.\n'
+        '3. Restore the complete root in a fresh session and set `DATA_ROOT` to its location. '
+        'Install the matching core, set `OPEN_RUN_ID` and run the cells in order. '
+        'Compare the ID and the checksums of the verified products.\n', encoding='utf-8')
     paths.append(readme)
     if archive is not None:
         archive = Path(archive)

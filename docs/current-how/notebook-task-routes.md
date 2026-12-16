@@ -14,47 +14,61 @@ selected scope.
 
 1. Task selection — choose one complete application goal or primitive entrance.
 2. Exact inputs — preserve acceptance across separate calls.
-3. Original archives — compare retained bytes against independent inventory.
+3. ZIP delivery — export a published selection or verify a separate technical package.
 4. Verification limits — distinguish controlled routes from publisher coverage.
 5. Run results — inspect coverage, delivered products and interrupted runs.
 
 ## 1. Seven task selections
 
-The installed public entry is
-`stratbox.sdk.analytical.AnalyticalWorkspace`. Its `run()` accepts the seven
-task keys below and returns confirmed output paths and a run manifest.
-[Analytical parallelism](analytical-parallelism.md) documents the shared
-100-worker profile, phase boundaries, measurements and Colab builder.
+Use `stratbox.sdk.DataSpace` with a single data root. A generated notebook
+sets `DATA_ROOT` to `/content/stratbox` in Colab and to `stratbox-data` under
+the current directory in local Jupyter. Its Workspace cell opens the space and
+prints the directories for manual input. Drop files there before running the
+next cell. The SDK resolves both reads and writes from the selected domain,
+source, issue and representation.
 
-`examples/notebook_tasks.py` supplies a primitive `task_request()` factory and
-the finite `FULL_TASK_ROUTES` map to complete application functions under
-`examples/tasks/`. An application chooses inputs and policy; the executor owns
-pooling, resource limits, accepted evidence, effects and cancellation. The
-application functions supply finite task selection and inspect exact outcomes;
-they do not implement another scheduler, retry engine or acceptance authority.
+Run this example once to see the manual destination. Supply the form
+at that location and repeat the example to convert it offline.
 
-| Role | Complete task entry | Explicit obligation |
+```python
+from stratbox.sdk import DataSpace
+
+with DataSpace.open("stratbox-data", create=True, mode="offline") as space:
+    source = space.incoming("cbr.reporting_forms.f101") / "101-20260401.dbf"
+    print(source)
+    if source.is_file():
+        result = space.run("dbf_csv", form_codes=("101",), dates_override=("2026-04-01",))
+        print(result.run_id, result.manifest["outcome"])
+        print(result.files(role="readables"))
+```
+
+The same `run()` accepts all seven notebook task keys. `submit()` returns a
+handle for progress, cancellation and result retrieval. See
+[Analytical parallelism](analytical-parallelism.md) for the shared execution
+profile and notebook builder.
+
+In Settings, choose `RUN_MODE` and edit the domain arguments in `OPTIONS`.
+The source folders below come from the registry. A manual file becomes
+eligible for data-space reads and downloads after validation and publication.
+For a fresh network acquisition the task uses the registered source policy.
+
+| Task | Selection and input | Published output |
 | --- | --- | --- |
-| `frank_rg` | `preview_frank_directory` / `apply_frank_directory` | Classify delivered report versions, review exact rename/copy/delete actions, preserve originals, then apply confirmed conditional transitions |
-| `cbr_originals` | `archive_original_sources` | Independently requested sources/assets, exact originals, initial obligations, partial failures and confirmed ZIP/delivery |
-| `dbf_csv` | `export_dbf_batch` | Discover actual form/date archives once, export every DBF with exact lexical/deletion/encoding evidence and per-coordinate manifests into one ZIP |
-| `kep2` | `run_kep2_task` | Retain all-frequency numerical data and the monthly XLSX with 11 indicators in three ordered blocks; optional long CSV |
-| `industry_apk` | `export_industry_histories` | Both debt and issuance across independent expected dates, published TOTAL kept separate from calculated APK, four regional workbooks |
-| `banking_forms` | `export_banking_forms` | Explicit bank/group subjects, dates, source originals and reviewed financial models, one XLSX per supported form, unsupported models reported separately |
-| `escrow_history` | `export_escrow_history` | Discover issues from a start date or reuse accepted inputs, resolve revisions, export ten measures across geographies and report source files/failures |
+| `frank_rg` | Put publisher files in their displayed report-family folders. Select all 14 families by default or set `expected_families=("frg.express.issuance",)`. | Selected reports in `originals/`. Manually supplied files remain in place. |
+| `cbr_originals` | `source_ids=None` selects fixed workbook URLs. Use `source_ids=("cbr.funding.dep_corp",)` to narrow the inventory. | Exact publisher workbooks in `originals/`. |
+| `dbf_csv` | A nonempty `dates_override` supersedes both bounds. Pair `form_codes=("101",)` with `dates_override=("2026-04-01",)`. For local files use names such as `101-20260401.dbf`, `.zip` or `.rar`. For an index, enable `probe_missing_selected_forms` to check the full form/date grid. | Technical CSV and preservation evidence in `readables/`. Enable `save_originals` to retain the publisher delivery or `save_dbf` to retain DBF members. |
+| `kep2` | Put a KEP2 workbook such as `2026-09.xlsx` in the displayed Rosstat folder. Set `issue="2026-09"` to replay a retained issue. | Monthly workbook with eleven indicators and an optional long CSV (`include_csv=True`) in `wiki/`. |
+| `industry_apk` | Set a date tuple per family in `issues`. A missing or empty tuple uses discovery for that family. Preserve the publisher names `01_05_A_Debt_corp_YYYYMMDD.xlsx` and `01_04_A_New_loans_corp_YYYYMMDD.xlsx`. | Four regional workbooks in `wiki/` for the default debt and issuance selections. Each series has a published total and calculated APK. |
+| `banking_forms` | Map each selected form to `(namespace, registration_id, display_label)` triples in `subjects_by_form`. Use matching date bounds for one issue. Local form files follow the DBF naming rule above. | Source tables under `records/` and one workbook per supported form in `wiki/`. |
+| `escrow_history` | Select `issues=("2026-06-01",)` and use the publisher name `01062026.xlsx` for local input. `issues=()` requests discovery. | Ten measures across territories in a `wiki/` workbook. |
 
-In the generated notebooks, change domain arguments in `OPTIONS`. Exact
-selectors declare scope independently of successful discovery or processing.
+For escrow, discovery within inclusive bounds gives an observed index window.
+With `regions_mode="latest"`, the latest requested issue supplies geography
+even for a partial workbook. `custom_regions` accepts unique publication names.
+For industry books `geography_policy="as_of"` requires `geography_date`.
 
-| Task | Exact selection and local input |
-| --- | --- |
-| `cbr_originals` | `source_ids=None` selects the SDK catalog of fixed-link original workbooks. Use a tuple such as `("cbr.funding.dep_corp",)` to narrow the inventory. |
-| `escrow_history` | Use `issues=("2026-06-01",)` with `original_inputs={"2026-06-01": path}` for a selected publication. `issues=()` selects automatically. Discovery within inclusive bounds is an observed index window. With `regions_mode="latest"`, geography comes from the latest requested issue, so that issue is needed even for a partial workbook. `custom_regions` accepts unique exact publication names. |
-| `industry_apk` | `issues` maps each selected family (`debt`, `issuance`) to its own publication dates. Supply a nonempty tuple per family to fix both inventories. A missing or empty tuple falls back to discovery for that family. `original_inputs` maps family and date to a local book. `geography_policy="as_of"` requires `geography_date`. |
-| `dbf_csv` | A nonempty `dates_override` such as `("2026-04-01",)` supersedes both bounds. Pair it with `form_codes=("101",)` and `probe_missing_selected_forms=True` to check the full form/date grid against an index. Ordinary index discovery is observed; local `originals_dir` qualifies the supplied materials. Choose either `originals_dir` or `index`. |
-| `banking_forms` | `subjects_by_form` maps a selected form to `(namespace, registration_id, display_label)` triples. Forms 101, 102, 123 and 135 use `cbr.bank.registration`, 802 uses `cbr.banking_group.registration`, and 805 accepts both. Set equal date bounds to select one date. |
-| `kep2` | Set `source` to the local original. Set `issue` to `YYYY-MM` when the filename provides no inferable month or when reopening the original from retained state for a new run. `include_csv=True` requests the long CSV alongside the XLSX. |
-| `frank_rg` | Place local reports in `/content/frank-inputs` in Colab or set `input_dir` explicitly. The default selection covers 14 report families. Supply a subset when the archive should cover only those families. `archive_only` preserves the input files. |
+Forms 101, 102, 123 and 135 use `cbr.bank.registration`. Form 802 uses
+`cbr.banking_group.registration` and form 805 accepts both namespaces.
 
 Physical fields for forms
 134 and 803 remain available independently of their unsupported financial
@@ -78,6 +92,12 @@ Select bank and group registration numbers independently in a mixed run. Equal
 numeric registration tokens remain distinct in interpretation and output.
 
 ## 2. Carry exact accepted inputs between calls
+
+The standalone examples in `examples/notebook_tasks.py` expose
+`task_request()` and `FULL_TASK_ROUTES` for callers composing primitive
+Actions or testing individual application functions. These examples allow
+explicit inputs and destinations. The data-space API supplies the paths
+internally for the generated notebooks.
 
 Select the exact accepted occurrence when reusing scientific evidence across
 calls. Equal content alone does not establish authority. A caller can keep the
@@ -105,7 +125,41 @@ constructs the history; the route validates that result directly and does not
 merge its own singleton output again. Conflicting revisions require a policy
 with an explicit competent ordering basis.
 
-## 3. Preserve originals against independent inventory
+## 3. Download a published selection
+
+A ZIP is a temporary delivery. The notebook keeps `DOWNLOAD_ZIP = False`
+by default. Set it to `True` for the run's primary selection. To download a
+folder, set `ZIP_FOLDER` to its path relative to the data root. Use
+`ZIP_MEMBER_IDS` for an explicit subset of full relative paths. The Results
+cell holds the temporary file open for the browser. Run
+`download_session.close()` after the transfer finishes.
+
+```python
+from zipfile import ZipFile
+from stratbox.sdk import DataSpace
+
+with DataSpace.open("stratbox-data", mode="offline") as space:
+    folder = space.folder("readables/russia/authorities/cbr/reporting-forms")
+    print(len(folder.members), folder.size)
+    ids = [ref.relative_path for ref in folder.members if ref.member.endswith(".csv")]
+    if ids:
+        with space.export_zip(folder.select(member_ids=ids)) as download:
+            with ZipFile(download.path) as archive:
+                print(archive.namelist(), download.sha256)
+```
+
+A folder captures all published versions visible at selection time. Passing
+the whole folder preserves its relative paths. Passing a run's
+`result.selection` includes the precise members pinned by that run, including
+its published inputs. An export verifies ownership and file identities, then
+removes its temporary file on context exit. Source revisions and wiki editions
+remain unchanged.
+
+### 3.1. Independent inventory for an explicit technical package
+
+The following standalone Action checks an authored package obligation.
+Its `destination` is a storage provider key supplied to the underlying Action.
+Generated notebooks use the optional delivery described above.
 
 `scenario.archive.originals` accepts either explicit `members`, a qualified
 publication `selection`, or the supported source-check entrances. A direct URL
@@ -187,56 +241,39 @@ technical processing failures remain attached to their own units.
 | `products` and `artifacts` | Which products were required, and which paths and byte identities were confirmed by the effect owner? |
 | `physical_work` and `journal` | What did the execution service perform, and where are the underlying facts and diagnostics? |
 
-`AnalyticalResult.downloads()` returns the available primary deliveries, with
-confirmed standalone workbooks available when a primary package is missing.
-`files(role="report")` selects confirmed auxiliary reports. In a notebook set
-`OPEN_RUN_ID` to the saved value in Settings and execute the cells in order. In
-an already prepared kernel, assigning `OPEN_RUN_ID` directly lets you rerun
-Run or reopen and Results immediately. In Python call
-`workspace.open_result(task, run_id)`. The Run ID has
-the format `YYYYMMDDThhmmssZ-12hex`. Opening uses the stored request and verifies
-the current delivery against its recorded effect, destination and byte identity.
-Results reads current availability from the reopened result and lists verified
-products separately from reports. A confirmed artifact can be available even
-when coverage is unknown or partial. An interrupted run can settle an already
-recorded uncertain effect and reconstruct the result. Unstarted preparation or
-calculation begins in a new run with `OPEN_RUN_ID = None`.
+`space_members` lists the exact published paths relative to the root.
+`space_snapshot` identifies the saved selection. Use `result.downloads()`
+for verified main deliveries and `result.files(role=None)` for the complete
+published selection. Source and product roles such as `readables` and `wiki`
+can also be requested individually. Check execution and coverage before
+using a partial result.
+
+Save `result.run_id` as returned. To reopen a completed run, set
+`OPEN_RUN_ID` in Settings and run the cells in order. In Python, use
+`space.open_result(task, run_id)`. Opening checks the space, the request's
+saved selection and the pinned files. It does not submit a new computation.
+Set `OPEN_RUN_ID = None` for a fresh run.
 
 | Mode | Input and computation policy |
 | --- | --- |
 | `update` | Use qualified retained inputs and check the publisher where the selected source supports it. |
-| `refresh` | Request the chosen originals again and rebuild dependent work. |
-| `offline` | Use explicitly supplied or previously confirmed originals and qualified durable results. |
-| `rebuild` | Work offline and recompute derived results from the selected originals. |
+| `refresh` | Request the chosen originals again under the active network policy. |
+| `offline` | Use supplied or previously confirmed local inputs with network access disabled. |
+| `rebuild` | Recompute offline from retained inputs. |
 
 ### 5.1. Move completed state between sessions
 
-By default Colab uses `/content/.stratbox/<task>/` for the profile, retained
-data and run checkpoints, and `/content/Stratbox Results/<task>/` for the
-delivered files and published manifests. Each new submission receives a fresh
-Run ID and output directory.
+Colab's runtime storage is temporary. Preserve the full space before closing
+the runtime.
 
-1. Wait for the run and profile writes to finish and ensure no other process
-   writes to those directories. Record the task, Run ID, core version and SHA,
-   and both absolute roots.
-2. Archive both complete task directories together or as a matched pair, with
-   snapshots outside the active trees. Copy the closed snapshots to durable
-   storage and verify their SHA-256 checksums. Save separate manual originals
-   when they are needed for a new computation.
-3. Before creating Workspace in the new session, restore both task directories
-   to their recorded absolute roots with the same nesting. Restore into empty
-   destinations to preserve the association between manifests and receipts.
-4. Install the matching core, set `OPEN_RUN_ID`, run the cells and compare the
-   Run ID, verified paths and file checksums with the original session.
-
-The recorded destination is absolute, and the delivery receipt binds that
-address. Restoring to another absolute output path can leave the old delivery
-unavailable. The `stratbox.recovery.v4` export preserves the profile. Reopening
-also requires the analytical run checkpoints and delivered files.
-
-Core 0.35.1 and 0.37.1 use storage epoch 4 and `stratbox.recovery.v4`. When
-changing between these builds, restore a copy at the same paths in an isolated
-session, check the historical delivery and perform a separate offline run.
-Build identity and reader versions can affect admission of derived work.
-Record historical delivery, accepted-original reuse and recomputation as
-separate observations.
+1. Wait for writes and browser transfers to finish. Close an active
+   `download_session` and call `workspace.close()`. Record the task, run ID
+   and installed revision.
+2. Copy the closed `DATA_ROOT` to durable storage outside the active tree.
+   Include hidden `.stratbox/` state, `_registry/`, source files, `universe/`
+   and `wiki/`. Verify the copy's checksums. A ZIP of selected products
+   contains only those files.
+3. Restore the complete space in an empty location, set `DATA_ROOT` to the
+   restored directory and install the matching core.
+4. Set `OPEN_RUN_ID`, run the cells in order and compare the run ID,
+   published relative paths and file checksums with the original session.

@@ -328,3 +328,71 @@ def test_results_match_fulfillment_by_complete_identity(cells, tmp_path, capsys)
     assert 'selected_proof' in output and 'unrelated_proof' not in output
     assert 'linked record unavailable in this page' in output
     assert 'issue-rule' in output and 'admitted' in output
+
+
+def test_temporary_download_can_select_a_managed_folder_subset(cells, tmp_path):
+    from zipfile import ZipFile
+
+    from stratbox.sdk import DataSpace
+    from stratbox.sdk._space_results import receipt
+
+    namespace = {}
+    exec(cells['settings'], namespace)
+    with DataSpace.open(tmp_path / 'data', create=True, mode='offline') as workspace:
+        refs = workspace.publish_product('cbr.escrow.history', 'test', {'a.csv': b'a', 'b.csv': b'b'})
+        result = receipt(workspace, 'escrow_history', refs,
+                         manifest={'outcome': {'execution': 'succeeded', 'coverage': 'complete'}})
+        namespace.update(workspace=workspace, result=result, IN_COLAB=False)
+        exec(cells['results'], namespace)
+        assert 'download' not in namespace
+        namespace['DOWNLOAD_ZIP'] = True
+        exec(cells['results'], namespace)
+        full = namespace['download'].path
+        with ZipFile(full) as bundle:
+            assert bundle.namelist() == ['a.csv', 'b.csv']
+        namespace.update(ZIP_FOLDER='wiki', ZIP_MEMBER_IDS=[refs[0].relative_path])
+        exec(cells['results'], namespace)
+        assert not full.exists()
+        selected = namespace['download'].path
+        try:
+            with ZipFile(selected) as bundle:
+                name, = bundle.namelist()
+                assert name == refs[0].relative_path.removeprefix('wiki/')
+                assert bundle.read(name) == workspace.read(refs[0])
+        finally:
+            namespace['download_session'].close()
+        assert not selected.exists()
+        assert workspace.store.list() == refs
+
+
+def test_local_wheel_uses_offline_dependencies_and_skips_system_install(tmp_path, monkeypatch):
+    from importlib import metadata
+    import subprocess
+
+    client = next(path for path in build(tmp_path / 'clients', revision='a' * 40)
+                  if 'DBF_to_CSV' in path.name)
+    settings, install, *_ = (''.join(cell['source']) for cell in json.loads(client.read_text('utf-8'))['cells']
+                             if cell['cell_type'] == 'code')
+    namespace = {}
+    exec(settings, namespace)
+    wheel = tmp_path / 'stratbox-1.0-py3-none-any.whl'
+    wheel.write_bytes(b'local wheel fixture')
+    digest = sha256(wheel.read_bytes()).hexdigest()
+    namespace.update(LOCAL_WHEEL=wheel, IN_COLAB=True)
+    metadata_json = json.dumps({'archive_info': {'hashes': {'sha256': digest}}})
+    dist = SimpleNamespace(version='1.0', read_text=lambda name: metadata_json)
+    monkeypatch.setattr(metadata, 'distribution', lambda package: dist)
+    commands = []
+
+    def capture(command, **options):
+        commands.append(command)
+        return SimpleNamespace(returncode=1 if '-c' in command else 0)
+
+    monkeypatch.setattr(subprocess, 'run', capture)
+    exec(install, namespace)
+    pip, probe = commands
+    assert '--no-index' in pip and '--only-binary=:all:' in pip
+    assert pip[pip.index('--find-links') + 1] == str(wheel.parent)
+    assert pip[-1].endswith(wheel.as_uri() + '#sha256=' + digest)
+    assert '-c' in probe and not namespace['INSTALLATION']['compressed_rar_verified']
+    assert namespace['INSTALL_VERIFIED']

@@ -4,8 +4,8 @@ from contextlib import closing
 import csv
 from hashlib import sha256
 from importlib.metadata import distribution
-from io import BytesIO
 import json
+from pathlib import Path
 from shutil import copytree
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -67,6 +67,12 @@ def test_build_produces_exactly_seven_portable_clients(tmp_path):
                 task, REVISION, DEFAULT_PARALLELISM)
             assert ('verify_compressed_support' in cells[1].source) == rar
             assert REVISION in cells[1].source
+            assert not {'zip_output', 'max_archive_gib'} & settings['OPTIONS'].keys()
+            assert 'DATA_ROOT' in settings and not {'WORK_DIR', 'OUTPUT_DIR'} & settings.keys()
+            assert not {'input_dir', 'source', 'index', 'original_inputs', 'originals_dir'} & settings['OPTIONS'].keys()
+            assert settings['DOWNLOAD_ZIP'] is False
+            assert 'DataSpace.open(DATA_ROOT' in cells[2].source
+            assert 'workspace.export_zip' in cells[4].source
             assert 'display_analytical_progress' in cells[2].source
             assert all(f'workspace.{method}' in cells[3].source for method in ('submit', 'run', 'open_result'))
 
@@ -149,25 +155,14 @@ def _scenario(task, inputs):
             ('REGN', 'C1_3', 'C2_3'), (('1000', 'H1.0', '90'), ('2000', 'H1.0', '10'))))
         options = {'originals_dir': inputs, 'form_codes': ('135',),
                    'subjects_by_form': {'135': (('cbr.bank.registration', '2000', 'Selected bank'),)},
-                   'date_from': '2026-11-01', 'date_to': '2026-11-01', 'zip_output': False}
+                   'date_from': '2026-11-01', 'date_to': '2026-11-01'}
     else:
         raise AssertionError(f'No qualification scenario for {task}.')
     return options, providers
 
 
 def _inspect_product(path):
-    if path.suffix == '.zip':
-        with ZipFile(path) as archive:
-            assert archive.infolist() and archive.testzip() is None
-            for name in archive.namelist():
-                if name.endswith('.xlsx'):
-                    with BytesIO(archive.read(name)) as data:
-                        workbook = load_workbook(data, read_only=True, data_only=True)
-                        try:
-                            assert workbook.sheetnames
-                        finally:
-                            workbook.close()
-    elif path.suffix == '.xlsx':
+    if path.suffix == '.xlsx':
         workbook = load_workbook(path, read_only=True, data_only=True)
         try:
             assert workbook.sheetnames
@@ -186,14 +181,43 @@ def _notebook(tmp_path, task, options, providers):
         for cell in notebook['cells'] if cell['cell_type'] == 'code')
     namespace = {}
     exec(settings, namespace)
-    namespace.update(WORK_DIR=tmp_path / 'state', OUTPUT_DIR=tmp_path / 'results',
+    namespace.update(DATA_ROOT=tmp_path / 'data',
         MAX_PARALLEL=1 if task == 'industry_apk' else 2,
         RUN_MODE='update' if providers else 'offline', IN_COLAB=False, AUTO_DOWNLOAD=False,
         INSTALL_VERIFIED=True, INSTALLATION={}, installed_dist=distribution('stratbox'), release_record=None,
         current_provenance=lambda: {})
-    namespace['OPTIONS'].update(options)
+    # Local fixture locations are only used by this test to simulate manual
+    # delivery. Neither runtime entrance receives a path option.
+    namespace['OPTIONS'].update({key: value for key, value in options.items()
+        if key not in ('input_dir', 'source', 'original_inputs', 'originals_dir', 'index')})
     exec(workspace, namespace)
-    namespace['workspace'].providers.update(providers)
+    space = namespace['workspace']
+    space.providers.update(providers)
+    if task == 'frank_rg':
+        inbox = space.incoming(options['expected_families'][0])
+        for item in options['input_dir'].iterdir():
+            (inbox / item.name).write_bytes(item.read_bytes())
+    elif task in ('dbf_csv', 'banking_forms'):
+        inbox = space.incoming('cbr.reporting_forms.f101')
+        for item in options['originals_dir'].iterdir():
+            (inbox / item.name).write_bytes(item.read_bytes())
+    elif task == 'kep2':
+        original = options['source']
+        (space.incoming('rosstat.short_term_indicators') / original.name).write_bytes(original.read_bytes())
+        namespace['OPTIONS']['issue'] = original.stem
+    elif task in ('escrow_history', 'industry_apk'):
+        from stratbox.sdk.analytical.industry import SOURCES
+        from stratbox.sdk.analytical.escrow import SOURCE
+        families = ({SOURCE: options['original_inputs']} if task == 'escrow_history' else
+                    {SOURCES[family]: items for family, items in options['original_inputs'].items()})
+        for target, issues in families.items():
+            for issue, item in issues.items():
+                if isinstance(item, Path):
+                    name, data = item.name, item.read_bytes()
+                else:
+                    name = ''.join(reversed(issue.split('-'))) + '.xlsx'
+                    data = item.data
+                (space.incoming(target) / name).write_bytes(data)
     return namespace, workspace, execute, results
 
 
@@ -205,48 +229,42 @@ def _group_evidence(result, group):
     return record
 
 
-def _inspect_industry(result, path, issues):
+def _inspect_industry(result, paths, issues):
     reports = result.manifest['metrics']['series']
     assert {family: report['requested_issues'] for family, report in reports.items()} == {
         family: list(dates) for family, dates in issues.items()}
     assert all(result.manifest['coverage']['groups'][f'{family}_publications']['processed'] == 1
                for family in issues)
-    with ZipFile(path) as archive:
-        workbooks = set()
-        values = {}
-        for family, report in reports.items():
-            assert set(report['products']) == {'apk', 'total'}
-            assert {metric: product['origin'] for metric, product in report['products'].items()} == {
-                'apk': 'derived', 'total': 'published'}
-            for metric, product in report['products'].items():
-                workbooks.add(product['name'])
-                with closing(load_workbook(BytesIO(archive.read(product['name'])), data_only=True)) as book:
-                    assert book['Metadata']['B1'].value == 'latest'
-                    value = book['итого']['B4'].value
-                    assert isinstance(value, (int, float))
-                    values[family, metric] = value
-        assert set(archive.namelist()) == {*workbooks, 'industry-report.json'}
-        assert len(workbooks) == 4
-        assert values['issuance', 'apk'] == 174 and values['issuance', 'total'] == 3000
-        assert values['debt', 'apk'] != values['debt', 'total']
+    books = {path.name: path for path in paths if path.suffix == '.xlsx'}
+    values = {}
+    for family, report in reports.items():
+        assert set(report['products']) == {'apk', 'total'}
+        assert {metric: product['origin'] for metric, product in report['products'].items()} == {
+            'apk': 'derived', 'total': 'published'}
+        for metric, product in report['products'].items():
+            with closing(load_workbook(books[product['name']], data_only=True)) as book:
+                assert book['Metadata']['B1'].value == 'latest'
+                value = book['итого']['B4'].value
+                assert isinstance(value, (int, float))
+                values[family, metric] = value
+    assert len(books) == 4
+    assert values['issuance', 'apk'] == 174 and values['issuance', 'total'] == 3000
+    assert values['debt', 'apk'] != values['debt', 'total']
 
 
-def _inspect_dbf(path, originals):
-    date_root = 'regulatory-reporting/2026/2026-04-01/'
-    form_root = date_root + 'form-0409101/'
-    name = '101-20260401.dbf'
-    with ZipFile(path) as archive:
-        unit = json.loads(archive.read(form_root + '_manifest.json'))
-        assert unit['form_code'] == '0409101' and unit['status'] == 'processed'
-        assert json.loads(archive.read(date_root + '_manifest.json'))['forms'] == [unit]
-        assert json.loads(archive.read('regulatory-reporting/_manifest.json'))['selection_scope'] == 'caller_local'
-        entry, = unit['files']
-        assert entry['source_dbf'] == name
-        rows = list(csv.reader(archive.read(form_root + entry['csv_file']).decode('utf-8-sig').splitlines()))
-        assert rows == [['CODE', 'VALUE'], ['001', '0001.20'], ['002', '0002.30']]
-        preservation = json.loads(archive.read(form_root + entry['preservation_evidence']))
-        assert [field['name'] for field in preservation['fields']] == ['CODE', 'VALUE']
-        assert preservation['source']['sha256'] == sha256(originals[name]).hexdigest()
+def _inspect_dbf(result, paths, originals):
+    assert result.manifest['metrics']['selection_scope'] == 'caller_local'
+    assert result.manifest['metrics']['processed_publications'] == 1
+    assert result.manifest['metrics']['selected_dbf_members'] == 1
+    assert all('readables' in path.parts for path in paths)
+    csv_path, = (path for path in paths if path.suffix == '.csv')
+    evidence, = (path for path in paths if path.suffix == '.json')
+    assert evidence.name == csv_path.name + '.preservation.json'
+    rows = list(csv.reader(csv_path.read_text('utf-8-sig').splitlines()))
+    assert rows == [['CODE', 'VALUE'], ['001', '0001.20'], ['002', '0002.30']]
+    preservation = json.loads(evidence.read_text('utf-8'))
+    assert [field['name'] for field in preservation['fields']] == ['CODE', 'VALUE']
+    assert preservation['source']['sha256'] == sha256(originals['101-20260401.dbf']).hexdigest()
 
 
 def _inspect_kep2(result, paths):
@@ -273,12 +291,14 @@ def _inspect_route(task, result, paths, originals, options, providers):
     if task == 'kep2':
         _inspect_kep2(result, paths)
         return
-    path, = paths
     if task == 'industry_apk':
-        _inspect_industry(result, path, options['issues'])
-    elif task == 'dbf_csv':
-        _inspect_dbf(path, originals)
-    elif task == 'banking_forms':
+        _inspect_industry(result, paths, options['issues'])
+        return
+    if task == 'dbf_csv':
+        _inspect_dbf(result, result.files(role='readables'), originals)
+        return
+    path, = (item for item in paths if item.suffix == '.xlsx')
+    if task == 'banking_forms':
         report = result.manifest['metrics']['forms']
         assert set(report) == {'135'}
         assert set(report['135']['issues']) == {'2026-11-01'}
@@ -287,26 +307,15 @@ def _inspect_route(task, result, paths, originals, options, providers):
             assert {'Selected bank', 10} <= cells
             assert 90 not in cells
     elif task == 'escrow_history':
-        with ZipFile(path) as archive:
-            assert archive.read('sources/2026-06-01/01062026.xlsx') == originals['01062026.xlsx']
-            with closing(load_workbook(BytesIO(archive.read('Escrow Accounts.xlsx')), data_only=True)) as book:
-                assert len(book.sheetnames) == 10 and book['КДКД']['B5'].value == 12.25
+        with closing(load_workbook(path, data_only=True)) as book:
+            assert len(book.sheetnames) == 10 and book['КДКД']['B5'].value == 12.25
         assert _group_evidence(result, 'publications')['coverage']['counts']['satisfied'] == 1
     elif task == 'cbr_originals':
-        with ZipFile(path) as archive:
-            original, = (name for name in archive.namelist() if name.endswith('.xlsx'))
-            (body, _), = providers['http'].resources.values()
-            assert archive.read(original) == body
+        (body, _), = providers['http'].resources.values()
+        assert 'originals' in path.parts and path.read_bytes() == body
     elif task == 'frank_rg':
-        from stratbox.domains.frank_rg.common.naming import canonical_filename
-        from stratbox.domains.frank_rg.methods.publications.recognition import recognize
-
-        rule, period, extension, _ = recognize(_FRANK_SELECTED)
-        canonical = canonical_filename(period, rule, extension)
-        with ZipFile(path) as archive:
-            assert set(archive.namelist()) == {canonical, 'selection_report.json'}
-            assert archive.read(canonical) == originals[_FRANK_SELECTED]
-            assert json.loads(archive.read('selection_report.json'))['planned_actions'] == []
+        assert 'originals' in path.parts and path.read_bytes() == originals[_FRANK_SELECTED]
+        assert result.manifest['metrics']['planned_actions'] == 0
         supplied = options['input_dir']
         assert {file.name: file.read_bytes() for file in supplied.iterdir()} == originals
 
@@ -334,12 +343,19 @@ def smoke_generated_notebook(tmp_path, task):
         exec(execute, namespace)
         exec(results, namespace)
         result = namespace['result']
-        outputs.append(result.output_dir)
+        outputs.append(result.manifest_path.parent)
         assert result.outcome == 'succeeded', result.manifest
         assert result.manifest['outcome']['coverage'] == 'complete', result.manifest
         assert json.loads(result.manifest_path.read_text('utf-8')) == result.manifest
         paths = result.downloads()
-        assert paths
+        assert paths and all(path.is_relative_to(namespace['DATA_ROOT']) for path in paths)
+        assert not any(path.suffix == '.zip' for path in paths)
+        if task == 'escrow_history':
+            source, = namespace['workspace'].inventory('cbr.project_finance.escrow', issue='2026-06-01')
+            assert namespace['workspace'].read(source) == originals['01062026.xlsx']
+        if task == 'frank_rg':
+            inbox = namespace['workspace'].incoming(options['expected_families'][0])
+            assert {file.name: file.read_bytes() for file in inbox.iterdir() if file.is_file()} == originals
         for path in paths:
             _inspect_product(path)
         _inspect_route(task, result, paths, originals, options, providers)
@@ -349,14 +365,14 @@ def smoke_generated_notebook(tmp_path, task):
     assert outputs[0] != outputs[1]
 
     run_id = result.manifest['task']['run_id']
-    state, output = namespace['WORK_DIR'], namespace['OUTPUT_DIR']
-    runs = state / task / 'runs'
+    runs = result.manifest_path.parent.parent
     run_directories = set(runs.iterdir())
-    output_directories = set((output / task).iterdir())
+    published = namespace['workspace'].store.list()
     available_before, downloads_before = result.presentation()
     digests = {path: sha256(path.read_bytes()).digest() for path in available_before}
     if task == 'kep2':
-        _restore_snapshot(tmp_path, (state, output))
+        namespace['workspace'].close()
+        _restore_snapshot(tmp_path, (namespace['DATA_ROOT'],))
         inputs.rename(tmp_path / 'inputs-away')
     initial_workspace = namespace['workspace']
     namespace.update(OPEN_RUN_ID=run_id, OPTIONS={'not_a_task_parameter': object()})
@@ -382,7 +398,8 @@ def smoke_generated_notebook(tmp_path, task):
                     exec(execute, namespace)
                 assert namespace['result'] is None
     assert set(runs.iterdir()) == run_directories
-    assert set((output / task).iterdir()) == output_directories
+    assert new_workspace.store.list() == published
+    new_workspace.close()
     if task == 'escrow_history':
         _check_escrow_gap(tmp_path / 'gap')
 
@@ -398,7 +415,6 @@ def _check_escrow_gap(tmp_path):
         'issues': issues,
         'original_inputs': {issue: Material(raw, source_id=SOURCE, metadata={'issue_id': issue})
                             for issue in (issues[0], issues[-1])},
-        'source_inputs': {'index': Material(b'<html><body></body></html>', 'text/html', SOURCE + '.index')},
         'output_format': 'xlsx',
     }
     namespace, workspace, execute, results = _notebook(tmp_path, 'escrow_history', options, {})
@@ -412,7 +428,8 @@ def _check_escrow_gap(tmp_path):
     exec(execute, namespace)
     partial = namespace['result']
     assert partial.manifest['outcome'] == {'execution': 'partial', 'coverage': 'partial'}
-    assert len(partial.presentation()[1]) == 1
+    partial_presentation = partial.presentation()
+    assert len(partial_presentation[1]) == 1
     evidence = _group_evidence(partial, 'publications')['coverage']
     assert evidence == _group_evidence(strict, 'publications')['coverage']
     assert evidence['counts']['satisfied'] == 2 and evidence['counts']['missing'] == 1
@@ -423,5 +440,6 @@ def _check_escrow_gap(tmp_path):
     exec(results, namespace)
     reopened = namespace['result']
     assert reopened.manifest['outcome'] == partial.manifest['outcome']
-    assert reopened.presentation() == partial.presentation()
+    assert reopened.presentation() == partial_presentation
     assert _group_evidence(reopened, 'publications')['coverage'] == evidence
+    namespace['workspace'].close()

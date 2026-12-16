@@ -18,14 +18,15 @@ completes, subject to resource capacity and the task's dependencies.
 ## 1. Configure one execution profile
 
 ```python
-from stratbox.sdk.analytical import AnalyticalWorkspace
+from stratbox.sdk import DataSpace
 from stratbox.sdk.notebook import display_analytical_progress
 
-workspace = AnalyticalWorkspace(".stratbox", output_root="exports")
-handle = workspace.submit("escrow_history", date_from="2025-01-01")
-display_analytical_progress(handle, detail="standard")
-result = handle.result()
-print(result.manifest["parallelism"])
+with DataSpace.open("stratbox-data", create=True) as workspace:
+    handle = workspace.submit("escrow_history", issues=("2026-06-01",))
+    display_analytical_progress(handle, detail="standard")
+    result = handle.result()
+    print(result.manifest["parallelism"])
+    print(result.manifest_path, result.downloads())
 ```
 
 The live display reports subject coverage, known logical commands and physical
@@ -83,36 +84,35 @@ references carry originals and scientific evidence between phases.
 
 | Task | Acquisition boundary and subsequent work |
 | --- | --- |
-| `cbr_originals` | Receive all selected originals before composing the final archive; names and coverage retain the original requested order |
+| `cbr_originals` | Publish selected workbooks under `originals/` and retain coverage against the requested inventory |
 | `escrow_history` | Receive all selected issues, extract independent issues, then resolve one history and render the ten-measure workbook |
 | `industry_apk` | Receive debt and issuance in one shared acquisition phase, preserving separate issue inventories and scientific targets |
-| `dbf_csv` | Receive selected form/date originals before unpacking and CSV conversion; retain exact members before releasing staged archive results |
+| `dbf_csv` | Receive selected forms and dates, unpack the publisher files and publish CSV with preservation evidence under `readables/` |
 | `banking_forms` | Receive originals for all requested forms in one phase, then extract issues and calculate models with bounded independent work |
-| `frank_rg` | Retain selected report versions concurrently before archive construction and any explicitly confirmed maintenance transition |
+| `frank_rg` | Select and retain report versions concurrently while preserving manually supplied files |
 | `kep2` | Retain the single original, reuse or extract accepted observations, then independently encode requested representations |
 
-Local history paths in `original_inputs`, including nested industry-family
-maps, are mounted as explicit file inputs. They are read through staged
-acquisition and retained before the acquisition result closes. Keeping the
-complete original inventory therefore keeps durable references, rather than a
-Python byte string for every workbook.
+The data space resolves local history inputs from the selected source and
+issue. The analytical executor receives an internal mapping of staged inputs,
+including one date map per industry family. Acquisition retains the selected
+materials before the acquisition result closes. The history inventory then
+consists of durable references.
 
 Escrow and industry issues enter `operation.series.extract_workbook` after that
 acquisition. The operation decodes, interprets and validates the exact selected
 workbook. Durable references for source issues, histories and workbooks key reuse
 to the input identity, application build, relevant library versions and parameters.
 
-Dependency barriers remain where they express the task: all original requests
-finish before heavy processing; history resolution requires its selected
-accepted issues; the final ZIP requires its members. A single scientific
-workbook is still produced by its ordinary rendering Action.
+All original requests finish before heavy processing. History resolution
+requires its selected accepted issues. A single scientific workbook is
+produced by its ordinary rendering Action. A user can request a temporary
+ZIP of a published selection after the run.
 
 Banking archive-format alternatives form finite conditional recovery rounds.
 A subsequent format is tried after the preceding format returns HTTP 404;
 work within each round refills continuously. The next recovery round starts
-after the previous round settles. Archive packing and retention share one
-ordinary plan, so final delivery can proceed after that plan releases its
-result, including configurations allowing only one open result.
+after the previous round settles. These publisher formats are independent
+of a user's choice of download format.
 
 ## 3. Preserve bounded scientific payloads
 
@@ -224,12 +224,19 @@ python scripts/build_analytical_notebooks.py \
   --archive /tmp/Stratbox_Colab.zip
 ```
 
-Each notebook has `MAX_PARALLEL = 100`, passes it to `AnalyticalWorkspace`,
-and installs the exact public core commit supplied to `--revision`. The same
+Each notebook passes `MAX_PARALLEL = 100` to `DataSpace.open` and installs
+the exact public core commit supplied to `--revision`. The same
 SHA appears in notebook metadata, Settings, Install and the generated README.
 The builder and the installed core may come from different revisions. Generated
 notebooks have five code cells with empty outputs. The archive is deterministic
 for an identical core pin and builder.
+
+`DATA_ROOT` defaults to `/content/stratbox` in Colab or `stratbox-data`
+under the local working directory. Workspace shows the manual source folders.
+Put local files there before running the task. The SDK routes network inputs
+and all published outputs inside the same space. For source names, selectors,
+temporary ZIP downloads and recovery, see
+[Notebook task routes](notebook-task-routes.md).
 
 `SHOW_PROGRESS` enables live reporting. `PROGRESS_DETAIL` accepts `compact`,
 `standard` and `detailed`, and `PROGRESS_POLL_SECONDS` is a finite positive
@@ -248,7 +255,10 @@ clients against an installed wheel and an installed source distribution. It
 supplies verified installation state and controlled inputs. For the Install
 cell itself, use a fresh kernel. It verifies the Git repository and full commit
 through the installed distribution's provenance. With `LOCAL_WHEEL`, the cell
-verifies the wheel hash. A `LOCAL_WHEEL_RELEASE_RECORD` from qualification on the
+verifies the wheel hash and installs from the local wheel directory with
+package indexes disabled. Put trusted dependency wheels in that directory
+and provide any required system RAR extractor in advance. Installation and
+`RUN_MODE` are independent. A `LOCAL_WHEEL_RELEASE_RECORD` from qualification on the
 exact pinned core checkout also binds the core SHA and build identity. Use a
 fresh kernel after changing the build. Colab browser transfer and system RAR
 extraction have separate environment checks.
