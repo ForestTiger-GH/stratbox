@@ -11,6 +11,8 @@ from stratbox.actions.preparation.resolution import target_record, resolve_speci
 from stratbox.actions.catalog.definitions import ActionCatalog, standard_action_catalog
 from stratbox.actions.catalog.domains import DomainCatalog, load_domains
 from stratbox.actions.catalog.closure import derive_contracts
+from stratbox.actions.catalog.routes import compile_routes
+from stratbox.shared.data.space.routes import RouteIndex
 from stratbox.actions.catalog.validation import validate_catalog, validate_domains
 
 
@@ -42,10 +44,12 @@ class CatalogSnapshot(WeaklyReferencable):
     contracts: Mapping = field(init=False, repr=False, compare=False)
     deferred_constraints: Mapping = field(init=False, repr=False, compare=False)
     rules: Mapping = field(init=False, repr=False, compare=False)
+    routes: RouteIndex = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):
         object.__setattr__(self, 'deferred_constraints', freeze(validate_catalog(self.actions, self.errors, self.domains)))
         validate_domains(self.actions, self.domains, self.errors)
+        object.__setattr__(self, 'routes', compile_routes(self.domains))
         rules = {}
         for domain in self.domains.domains.values():
             for key, rule in domain.rules.items():
@@ -56,7 +60,7 @@ class CatalogSnapshot(WeaklyReferencable):
         object.__setattr__(self, 'contracts', derive_contracts(self.actions, self.errors))
         identity = fingerprint({'actions': self.actions.definitions, 'domains': self.domains.domains,
             'neutral_products': self.domains.neutral_products,
-            'errors': self.errors.definitions})
+            'errors': self.errors.definitions, 'routes': self.routes.digest})
         object.__setattr__(self, 'identity', identity)
 
     @property

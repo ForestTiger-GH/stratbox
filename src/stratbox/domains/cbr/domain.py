@@ -1,6 +1,7 @@
 """Explicit Bank of Russia catalog assembled from authored subject records."""
 from stratbox.actions.model.domains import DomainSpec
 from stratbox.domains.lifecycle import assemble_domain
+from stratbox.domains.cbr.routes import COLLECTIONS
 from stratbox.domains.cbr.errors import DEFINITIONS
 from stratbox.domains.cbr.common.access import CBR_ACCESS
 from stratbox.domains.cbr.payloads import PAYLOAD_CODECS
@@ -36,7 +37,7 @@ _SERIES = (
 )
 
 DOMAIN = assemble_domain(DomainSpec(
-    id="cbr",
+    id="cbr", collections=COLLECTIONS,
     common={"access": CBR_ACCESS, "publications": {PUBLICATIONS.id: PUBLICATIONS}},
     series={record.id: record for record in _SERIES},
     calculations={record.id: record for record in CALCULATIONS},

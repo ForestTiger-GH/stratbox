@@ -1,6 +1,7 @@
 """Explicit fiscal source declarations with independent calculation owners."""
 from stratbox.actions.model.domains import DomainSpec
 from stratbox.domains.lifecycle import assemble_domain
+from stratbox.domains.minfin.routes import COLLECTIONS
 from stratbox.domains.minfin.errors._manifest import DEFINITIONS as _ERRORS
 from stratbox.domains.minfin.common.access import ACCESS
 from stratbox.domains.minfin.series._manifest import SERIES
@@ -8,7 +9,7 @@ from stratbox.domains.minfin.calculations._manifest import CALCULATIONS
 from stratbox.domains.minfin.products._manifest import PRODUCTS
 
 DOMAIN = assemble_domain(DomainSpec(
-    id="minfin", common={ACCESS.id: ACCESS},
+    id="minfin", collections=COLLECTIONS, common={ACCESS.id: ACCESS},
     series={record.id: record for record in SERIES},
     calculations={record.id: record for record in CALCULATIONS},
     products={record.id: record for record in PRODUCTS}, errors=_ERRORS))

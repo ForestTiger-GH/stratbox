@@ -1,5 +1,6 @@
 """Static domain records with direct immutable command settings."""
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
+from stratbox.shared.data.space.routes import SourceCollection, validate_token
 from dataclasses import dataclass, field, replace
 from datetime import date
 from collections.abc import Mapping
@@ -273,9 +274,12 @@ class ProductSpec:
     semantics: object = None
     lifecycle: DataLifecycleSpec | None = field(default=None, kw_only=True)
     product_contract: 'ProductContract' = field(kw_only=True)
+    placement: str | None = field(default=None, kw_only=True)
 
     def __post_init__(self):
         from stratbox.shared.data.product_lifecycle import ProductContract
+        if self.placement is not None:
+            validate_token(self.placement)
         if (not isinstance(self.product_contract, ProductContract)
                 or self.product_contract.product_id != self.id):
             raise StratboxValueError('product.definition_contract_required')
@@ -326,6 +330,7 @@ class DomainSpec:
     errors: tuple = field(default=(), kw_only=True)
     rules: Mapping[str, object] = field(default_factory=dict, kw_only=True)
     payload_codecs: tuple[PayloadCodecSpec, ...] = field(default=(), kw_only=True)
+    collections: tuple[SourceCollection, ...] = field(default=(), kw_only=True)
 
     def __post_init__(self):
         if not self.id:
@@ -341,6 +346,10 @@ class DomainSpec:
         if any(not isinstance(value, RuleDefinition) or key != value.ref.rule_id for key, value in self.rules.items()):
             raise StratboxValueError('domain.lifecycle_rule_scope')
         object.__setattr__(self, 'rules', freeze(self.rules))
+        collections = tuple(self.collections)
+        if not all(isinstance(item, SourceCollection) for item in collections):
+            raise StratboxTypeError('catalog.domain_identity')
+        object.__setattr__(self, 'collections', tuple(sorted(collections, key=lambda item: item.prefix)))
         codecs = tuple(self.payload_codecs)
         if any(not isinstance(codec, PayloadCodecSpec) for codec in codecs):
             raise StratboxTypeError('domain.invalid_payload_codec')

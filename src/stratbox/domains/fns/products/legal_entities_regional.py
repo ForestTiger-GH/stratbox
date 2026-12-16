@@ -20,4 +20,4 @@ _PART_I = dataset_product_contract('fns.1yur.regional', targets=('fns.1yur',),
 
 LEGAL_ENTITIES_REGIONAL = author_product(ProductSpec("fns.1yur.regional", commands={},
     settings={"format": "csv"}, semantics={"scope": "reviewed_part_i"},
-    product_contract=replace(_PART_I, policy=replace(_PART_I.policy, allow_known_partial=True))), scientific_scope='Known-partial reviewed Form 1-YUR Part I regional representation.', limitations=('The exact product contract controls required members and selected scope.', 'Rendering and publication do not establish independent source truth or historical coverage.'))
+    placement='fns-1yur-regional', product_contract=replace(_PART_I, policy=replace(_PART_I.policy, allow_known_partial=True))), scientific_scope='Known-partial reviewed Form 1-YUR Part I regional representation.', limitations=('The exact product contract controls required members and selected scope.', 'Rendering and publication do not establish independent source truth or historical coverage.'))

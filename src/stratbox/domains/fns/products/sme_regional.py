@@ -6,7 +6,7 @@ from stratbox.domains.product_contracts import dataset_product_contract
 
 SME_REGIONAL = author_product(ProductSpec("fns.sme.regional", commands={},
     settings={"format": "csv", "filters": {"geographic_level": (0, 1, 2)}},
-    product_contract=dataset_product_contract('fns.sme.regional', targets=('fns.sme',),
+    placement='fns-sme-regional', product_contract=dataset_product_contract('fns.sme.regional', targets=('fns.sme',),
         slot_policy='fixed_scope', format='csv', media_type='text/csv',
         renderer_id='stratbox.core.commands.products:product_render', intended_use='machine',
         allowed_axes=('selection', 'geography', 'perimeter', 'metrics'), required_axes=('selection',),

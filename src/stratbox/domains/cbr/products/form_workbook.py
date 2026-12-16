@@ -15,7 +15,7 @@ FORM_WORKBOOK = author_product(ProductSpec("cbr.forms.workbook", MappingProxyTyp
         MethodRef("stratbox.domains.cbr.methods.rendering.products:render"), ProductSettings("forms"),
         Applicability(optional_providers=frozenset({'excel_styles'})),
         parameters=parameter_contracts(('format',)), direct_errors=METHODS_RENDERING_PRODUCTS_RENDER),
-}), product_contract=dataset_product_contract('cbr.forms.workbook',
+}), placement='banking-forms', product_contract=dataset_product_contract('cbr.forms.workbook',
     targets=tuple('cbr.forms.f' + code + '.model' for code in ('101', '102', '123', '134', '135', '802', '803', '805')),
     slot_policy='fixed_scope', format='xlsx', media_type=_XLSX, renderer_id=_RENDERER,
     intended_use='human', qualification_kinds=('scientific_derivation',),

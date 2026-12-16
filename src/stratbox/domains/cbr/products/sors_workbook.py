@@ -8,7 +8,7 @@ from stratbox.domains.lifecycle import author_product
 
 SORS_WORKBOOK = author_product(ProductSpec(
     id="cbr.sors.workbook",
-    product_contract=dataset_product_contract('cbr.sors.workbook', targets=('cbr.sors',),
+    placement='sors', product_contract=dataset_product_contract('cbr.sors.workbook', targets=('cbr.sors',),
         slot_policy='fixed_scope', format='xlsx',
         media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         renderer_id='stratbox.domains.cbr.calculations.sors.products:product_render',

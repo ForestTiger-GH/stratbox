@@ -11,7 +11,7 @@ from stratbox.domains.lifecycle import author_product
 STATISTICAL_TABLE = author_product(ProductSpec("cbr.statistics.table", MappingProxyType({
     "command.view.prepare": CommandSpec(MethodRef("stratbox.domains.cbr.methods.views.products:prepare"), ProductSettings("statistics"), parameters=parameter_contracts(('metrics', 'missing_display', 'observation_query', 'regions', 'require_complete_history')), direct_errors=METHODS_VIEWS_PRODUCTS_PREPARE),
     "command.product.render": CommandSpec(MethodRef("stratbox.domains.cbr.methods.rendering.products:render"), ProductSettings("statistics"), parameters=parameter_contracts(('format',)), direct_errors=METHODS_RENDERING_PRODUCTS_RENDER),
-}), product_contract=dataset_product_contract('cbr.statistics.table',
+}), placement='cbr-statistics', product_contract=dataset_product_contract('cbr.statistics.table',
     targets=_STATISTICAL_TARGETS, slot_policy='fixed_scope', format='xlsx', media_type=_XLSX,
     renderer_id=_RENDERER, intended_use='human', allowed_axes=_SCOPE_AXES,
     required_axes=('selection',), limitations=(

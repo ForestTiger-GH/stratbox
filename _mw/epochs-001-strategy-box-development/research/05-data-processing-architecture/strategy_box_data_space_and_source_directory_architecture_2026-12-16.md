@@ -1,10 +1,10 @@
 # Strategy Box data space and source directory architecture
 
-**2026-12-16 · Architecture research · Proposed layout `stratbox.space/1` · Source preservation, offline intake, typed records, integration and analytical products**
+**2026-12-16 · Updated 2026-12-17 · Architecture research · Proposed layout `stratbox.space/1` · Source preservation, offline intake, typed records, integration and analytical products**
 
-An analyst should be able to put a downloaded publication in a known directory, open one data root and run the same analysis in a notebook or a desktop application. The proposal gives original bytes, readable publications and structured records the **same source address**. The common database lives in **`relations/`**, where economic organization starts. **`wiki/`** holds all derived presentations, marts, reports and exports. **`_registry/`** holds the source register, dictionaries and mapping tables. The priority case has network access to Bank of Russia publications and receives other sources as files.
+An analyst should be able to put a downloaded publication in a known directory, open one data root and run the same analysis in a notebook or a desktop application. The proposal gives original bytes, readable publications and structured records the **same source address**. The common database lives in **`universe/`**, where economic organization starts. **`wiki/`** holds all derived presentations, marts, reports and exports. **`_registry/`** holds the source register, dictionaries and mapping tables. The priority case has network access to Bank of Russia publications and receives other sources as files.
 
-The shared source hierarchy, one-root workflow, separate database role, `_registry/` for reference data and `wiki/` for all derived presentations are design requirements. The token `relations`, detailed path grammar, publication protocol and API are recommendations for implementation. Sections 3 and 16 distinguish existing behavior and bounded experiments from the proposed design. This study changes no runtime behavior, moves no user data and assumes no pre-existing database service.
+The shared source hierarchy, one-root workflow, separate database role, `_registry/` for reference data and `wiki/` for all derived presentations are design requirements. The database directory is named `universe`. The detailed path grammar, publication protocol and API are design proposals. Sections 3 and 16 distinguish existing behavior and bounded experiments from the proposed design. This study changes no runtime behavior, moves no user data and assumes no pre-existing database service.
 
 ## Contents
 
@@ -18,7 +18,7 @@ The shared source hierarchy, one-root workflow, separate database role, `_regist
 8. **Version selection** separates documents, observations, revisions, builds and reproducible snapshots.
 9. **The shared execution model** locates each responsibility and sketches a one-root SDK.
 10. **Deployment profiles** apply one layout to a restricted network, Colab and a hosted desktop.
-11. **The integrated database and its dictionaries** explains how `relations` consumes `_registry` and evaluates storage options.
+11. **The integrated database and its dictionaries** explains how `universe` consumes `_registry` and evaluates storage options.
 12. **Products and deliveries** keep working results, issued editions and copies distinguishable.
 13. **Worked routes** trace multi-file publications, repeated use and a regional mart.
 14. **Operating the space** covers concurrent writers, partial failures, recovery, retention and cost.
@@ -38,10 +38,12 @@ Give a script the resolved root `S` of one Strategy Box data space. The same rel
 | R01 | `originals/` | What exactly was received? | Publication origin and release |
 | R02 | `readables/` | What does the publication say, including its context? | The same origin and release |
 | R03 | `records/` | What structured data did this source publish? | The same origin and release |
-| R04 | `relations/` | Where is the unified database and which facts can be queried together? | Integrated model, database and snapshot |
+| R04 | `universe/` | Where is the unified database and which facts can be queried together? | Integrated model, database and snapshot |
 | R05 | `wiki/` | Which marts, Excel files, reports, visualizations and other derived outputs can people use? | Product, scope and edition |
 
-The five data roles from `originals` to `wiki` sort in the natural order of a full data route. The peer `_registry` supports the whole route across editions. For a local database the proposed default file is `relations/economy/database/economy.duckdb`. The placement is independent of the choice of engine. One reserved child, `.stratbox/`, contains space metadata and machine-managed state with a separate lifecycle. A leading dot is only a naming convention. The application can hide technical entries in its normal data view.
+The five data roles from `originals` to `wiki` sort in the natural order of a full data route. The peer `_registry` supports the whole route across editions. For a local database the proposed default file is `universe/economy/database/economy.sqlite3`. The placement is independent of the choice of engine. One reserved child, `.stratbox/`, contains space metadata and machine-managed state with a separate lifecycle. A leading dot is only a naming convention. The application can hide technical entries in its normal data view.
+
+**Default placement applies inside every nested action.** The session binds one root. The declaration of a physical material and the purpose of the current operation determine its first persistent role. Acquiring original files, converting a DBF into readable CSV and capturing office observations directly into records are all valid entry points. A later transformation receives precise input references. The operation publishes every declared file under its own role even when the caller supplied no destination. No implicit working directory or per-step retention switch is needed.
 
 **The invariant is precise.** Once an asset revision is registered, replacing only the first segment of its canonical path with `originals`, `readables` or `records` reaches the corresponding directory for that very revision. The remaining filenames can differ. The directory can be absent when the corresponding representation has never been produced. Changing a model of the economy, an industry classification or a dashboard must leave all three addresses intact.
 
@@ -69,7 +71,7 @@ The month in U03 comes from the analysis. It is not a storage setting. A saved t
 | F04 | Exact member identity, source basis and selection semantics | File encodings and method versions admitted for a new build |
 | F05 | Integrated snapshots and product editions | Database engine, deployment scale and delivery channel |
 
-Start with a working file space. A source-only space can leave `relations` and `wiki` empty. A user who only needs a faithful archive or a spreadsheet should be able to finish the job before the integration layer exists.
+Start with a working file space. A source-only space can leave `universe` and `wiki` empty. A user who only needs a faithful archive or a spreadsheet should be able to finish the job before the integration layer exists.
 
 ## 2. Six storage roles keep publication evidence separate from economic interpretation
 
@@ -81,12 +83,12 @@ Start with a working file space. A source-only space can leave `relations` and `
 | N01 | `originals` | `raw` also describes temporary decoder output. The chosen name points to the received object. |
 | N02 | `readables` | `readable` is a natural adjective. The plural treats the directory as a collection and pairs it with `originals`. `documents` also describes the originals. |
 | N03 | `records` | `extracts` is precise about extraction but can sound like an arbitrary sample and sorts ahead of the originals. `tables` fits many statistics files but undersells hierarchies, assertions, flags and related dictionaries. `series` is easily confused with analytical time series. |
-| N04 | `relations` | The common analytical database holds related facts and dimensions. This name sorts between `records` and `wiki` and works for a file collection or server-backed relations. Display it as “Unified database” in the application. |
+| N04 | `universe` | The unified analytical database combines source records across domains. The name sorts between `records` and `wiki` and allows either local or server-backed storage. Display it as “Unified database” in the application. |
 | N05 | `wiki` | One place to find every derived presentation, from a one-time Excel export to a published mart. No web interface is required. Source-faithful documents stay in `readables` and controlled dictionaries stay in `_registry`. |
 
 In Strategy Box terms, a **readable** is a faithful reading form of a publication. **Records** are typed data governed by the contract of a particular source. These roles correspond to the ideas called scrolls and flakes in Tabularium. The useful principle from Mercatorium is that a readable reconstruction retains the document's own assertions and structure. An analyst's corrections, reconciliation and conclusions need separately attributable outputs.
 
-Source-oriented navigation and economic navigation answer different questions. Consider a statistical table that contains bank funding, household accounts and sector totals. Filing it by subject either chooses one imperfect home or creates several apparent copies. Filing it once under its publication family allows `relations` to associate each measure with several subjects using explicit definitions in `_registry`. The proposal intentionally applies this rule to **all three** source roles, including structured records.
+Source-oriented navigation and economic navigation answer different questions. Consider a statistical table that contains bank funding, household accounts and sector totals. Filing it by subject either chooses one imperfect home or creates several apparent copies. Filing it once under its publication family allows `universe` to associate each measure with several subjects using explicit definitions in `_registry`. The proposal intentionally applies this rule to **all three** source roles, including structured records.
 
 ### 2.2. What each representation must preserve
 
@@ -94,26 +96,27 @@ Source-oriented navigation and economic navigation answer different questions. C
 | --- | --- | --- | --- |
 | R00 | Registry identity, owner, edition, effective dates, source basis, acceptance and digest | Stable source routes, typed code lists, relationship tables and declared schemas | Treating a changed lookup table as an invisible correction to every historical report |
 | R01 | Original bytes, size, full digest, receipt context, original name if known, attribution status | ZIP, RAR, XLS, XLSX, JSON, HTML, PDF, DOCX | Re-saving a workbook and calling it the downloaded file |
-| R02 | Exact parent, reading order, labels, units, notes, tables, locators, omissions and conversion basis | Markdown, faithful HTML, structured text plus figures | A summary that silently discards a footnote or a table |
+| R02 | Source receipt, reading order, labels, units, notes, tables, locators, omissions and conversion basis | Markdown, faithful HTML, DBF-to-CSV with preservation evidence, structured text plus figures | A summary that silently discards a footnote or a table |
 | R03 | Series, schema edition, row grain, source keys, types, periods, units, source value status, evidence locator and coverage | Typed value, CSV plus schema, Parquet, related tables | A rectangular dump whose header or scale is still guesswork |
-| R04 | Source occurrence, common dimensions, mapping edition, perimeter, time basis, unresolved links and snapshot membership | Queryable relations, frozen analytical files or database | Equating two quantities because both are labelled “SME” |
+| R04 | Source occurrence, common dimensions, mapping edition, perimeter, time basis, unresolved links and snapshot membership | Queryable tables, frozen analytical files or database | Equating two quantities because both are labelled “SME” |
 | R05 | Product definition, inputs, scope, status, edition, members and delivery evidence where requested | XLSX, CSV, chart, report, data mart, package | Treating one successfully written file as proof of the complete request |
 
-A CSV supplied directly by a publisher may already satisfy a records contract. A native HTML page may be perfectly readable. Register the additional verified use against the original bytes and, when browsing requires it, materialize a small descriptor under the matching role. Never create a second edited copy merely to occupy a directory. A missing optional layer is distinguishable from a failed required conversion.
+A CSV supplied directly by a publisher may already satisfy a records contract. A native HTML page may be perfectly readable. A receipt can identify a direct observation even when the transport body is transient. Preserve the exact source file separately when that role is requested. Reprocessing from a retained table then has a different scope from re-extraction of the historical source bytes. Never create a second edited copy merely to occupy a directory. A missing optional layer is distinguishable from a failed required conversion.
 
 ### 2.3. The graph permits short routes
 
 ```mermaid
 flowchart TD
-    A["Manual delivery or approved retrieval"] --> B["Retain original"]
-    B --> C["Readable publication"]
-    B --> D["Source records"]
+    A["Manual delivery or approved retrieval"] -->|Original requested| B["Retain original"]
+    A -->|Direct conversion| C["Readable publication"]
+    A -->|Direct observation| D["Source records"]
+    B --> C
+    B --> D
     C --> D
-    D --> E["Integrate in relations"]
+    D --> E["Integrate in universe"]
     J["Definitions and mappings in _registry"] --> E
     D --> F["Source-specific output in wiki"]
     E --> G["Cross-source output in wiki"]
-    B --> H["Archive delivery in wiki"]
     C --> I["Reading and search"]
 ```
 
@@ -167,7 +170,7 @@ The prefix answers a practical question. If next month's publication arrives fro
 
 Freeze `russia` for Russian publication mandates and Russian reporting entities. Use `world` for other national authorities, foreign reporting entities, supranational organizations and joint international publications. Store jurisdiction, reporting residence, covered territories and the basis of attribution separately. A foreign authority can report on Russia, and a Russian authority can publish a table for several countries.
 
-For other national authorities, a qualified code such as `de-central-bank` can disambiguate a short publisher identifier. It is a single registered token. Introducing a country subdirectory only in `world` would make all relative lookups conditional. Shared dimensions in `relations` and a subject index in `wiki` can provide a country tree if demand grows. A change of publisher name preserves the token. A transfer of legal responsibility receives an explicit continuity decision and effective date. Historical releases remain where they were accepted.
+For other national authorities, a qualified code such as `de-central-bank` can disambiguate a short publisher identifier. It is a single registered token. Introducing a country subdirectory only in `world` would make all relative lookups conditional. Shared dimensions in `universe` and a subject index in `wiki` can provide a country tree if demand grows. A change of publisher name preserves the token. A transfer of legal responsibility receives an explicit continuity decision and effective date. Historical releases remain where they were accepted.
 
 ### 4.3. Source classes must resolve difficult cases
 
@@ -200,10 +203,12 @@ originals/<P>/incoming/<declared-issue>/<downloaded-name>
 
 originals/<P>/<I>/<A>/<R>/source.<ext>
 readables/<P>/<I>/<A>/<R>/<B>/publication.md
+readables/<P>/<I>/<A>/<R>/<B>/<member>.csv
+readables/<P>/<I>/<A>/<R>/<B>/<member>.csv.preservation.json
 records/<P>/<I>/<A>/<R>/<B>/<table>/part-0001.csv
 
-relations/<model>/database/<database-file>
-relations/<model>/snapshots/<snapshot-id>/manifest.json
+universe/<model>/database/<database-file>
+universe/<model>/snapshots/<snapshot-id>/manifest.json
 wiki/<product>/<scope-key>/<edition-id>/<member>
 _registry/dictionaries/<dictionary>/<edition>/
 ```
@@ -253,9 +258,9 @@ Numbers have a minimum width, grow without wraparound, allow gaps and are never 
 
 ### 5.4. Shared archives and derived collections
 
-Preserve a publisher-issued archive at its own coordinate once. Identify members by parent identity, archive entry identity and selected member digest. When an archive contains multiple tables or years, route records to separate tables or partitions under the archive's publication address. A lookup by reporting date can resolve these partitions without moving the archive. Where an analyst merely bundles separate publications for transfer, register the transfer as a receipt and resolve the individual publications at their own addresses. The transport envelope has no power to redefine their issuer.
+When preserving the original is requested, retain a publisher-issued archive at its own coordinate once. Identify members by parent identity, archive entry identity and selected member digest. When an archive contains multiple tables or years, route records to separate tables or partitions under the archive's publication address. A lookup by reporting date can resolve these partitions without moving the archive. Where an analyst merely bundles separate publications for transfer, register the transfer as a receipt and resolve the individual publications at their own addresses. The transport envelope has no power to redefine their issuer.
 
-A retained table formed by joining several independent releases belongs to an integrated snapshot in `relations` or a product. Placing it under the last original would give that file undue responsibility for the whole table. A source publication that itself includes historical data remains a single valid parent.
+A retained table formed by joining several independent releases belongs to an integrated snapshot in `universe` or a product. Placing it under the last original would give that file undue responsibility for the whole table. A source publication that itself includes historical data remains a single valid parent.
 
 ### 5.5. Portable spelling and path limits
 
@@ -288,7 +293,7 @@ These 25 collection keys seed the tested routes. Publication-only families are i
 | B03 | `cbr.reporting_forms.f101` | `reporting-forms` → `form-0409101` | Parent feed `cbr.reporting_forms.publications`. Keep both feed and series uses on the same material. |
 | B04 | `cbr.funding.dep_corp` | `funding` → `dep-corp` | Rolling. The source asset can be `main`, with the physical slot identifying which continuing workbook is meant. |
 | B05 | `cbr.project_finance.escrow` | `project-finance` → `escrow` | Dated publication. The period used in a monthly product may differ from its issue day. |
-| B06 | `cbr.service_network.bank_offices` | `service-network` → `bank-offices` | Capture-based HTML. Preserve the observed time and any separately established official date. |
+| B06 | `cbr.service_network.bank_offices` | `service-network` → `bank-offices` | Direct records capture from the recognized office table. Preserve observation time and any independently qualified official date. HTML retention is optional. |
 | B07 | `cbr.service_network.territorial_offices` | `service-network` → `territorial-offices` | Dated publisher workbook. A separately prepared CSV needs an admitted representation contract. |
 | B08 | `rosstat.short_term_indicators` | `short-term-indicators` → `main-workbook` | Bind `rosstat.short_term_indicators.publications` and `main_workbook`. Keep historical workbooks and related tables in distinct slots. |
 | B09 | `rosstat.socioeconomic_regions.industrial_production` | `socioeconomic-regions` → `regional-archive` | The numerical table is selected from a wider regional release. |
@@ -370,7 +375,7 @@ A file intentionally supplied with the wrong extension, a web page saved as an E
 | M11 | Establish completion | Use explicit submission after copying, a verified batch inventory or a controlled final rename. Exclude temporary Office files, partial downloads and unfinished batches. A quiet size interval alone is weak evidence. |
 | M12 | Seal bytes | Stream into controlled staging, measure size and full SHA-256, check the held source version and expected identity when available. Stop if the source changed. Reuse these exact bytes for parsing. |
 | M13 | Attribute | Combine registered collection, envelope, carrier signature, permitted name patterns, internal evidence and optional declaration. Resolve publication, issue and asset or return a bounded ambiguity. |
-| M14 | Preserve | Register the immutable original and receipt. Preserve parent archive and member inventory where applicable. A readable but unfamiliar layout can finish this step and fail the next. |
+| M14 | Preserve | Register the designated first representation and receipt. When the original is required, preserve its immutable bytes and applicable archive inventory. A readable but unfamiliar layout can finish this step and fail the next. |
 | M15 | Interpret | Invoke the domain's existing extraction, interpretation and validation methods. Report actual coverage, including missing members and unsupported scientific scope. |
 | M16 | Select | Compare admitted revisions under the requested policy, seal the selection and run only the required later stages. |
 | M17 | Report | Return accepted, reused, conflicting, rejected, pending and unobserved counts, with exact affected addresses and actions available. |
@@ -608,11 +613,11 @@ The platform owns its node, process, application and host configuration lifecycl
 
 The desktop's current use of path-derived workspace identity is unsuitable for a portable historical reference. Adopt a persistent `space_id`, with a binding generation checked independently. The application's local forecast documents may include manually authored decisions. Keep them under their own persistence and backup policy. Rebuilding the integrated database cannot recover those decisions.
 
-## 11. The common database in `relations` and the definitions in `_registry`
+## 11. The common database in `universe` and the definitions in `_registry`
 
 ### 11.1. A common database can preserve several kinds of fact
 
-A unified database should allow one query contract to address all admitted data. A single universal scalar table would lose the structure of balance sheets, geographic hierarchies, source annotations and relationships. Use a common catalog with typed relations. A long observation table is appropriate for many measures. Specialized relations can retain double-entry fields, institutional group membership and more complex structures.
+A unified database should allow one query contract to address all admitted data. A single universal scalar table would lose the structure of balance sheets, geographic hierarchies, source annotations and relationships. Use a common catalog with typed tables. A long observation table is appropriate for many measures. Specialized tables can retain double-entry fields, institutional group membership and more complex structures.
 
 | Code | Relation or relation group | Grain and essential links |
 | --- | --- | --- |
@@ -647,27 +652,27 @@ Organize subject browsing, such as banking, service networks or business demogra
 | DB2 | Immutable analytical files and manifests | Portable single-publisher snapshots on a shared location, with local queries | Publish complete member sets. Use typed schemas, column projection and sized partitions. |
 | DB3 | Local DuckDB database or query over files | One analytical owner building local snapshots and evaluating multi-series products | Use a qualified local process model. Ordinary embedded read-write operation has one process owner [E05]. |
 | DB4 | Server database such as PostgreSQL | Multiple active clients, centrally managed publication, transactional relational updates | Configure database ownership, isolation, recovery and access. A repeatable-read transaction can supply one consistent database view [E06]. |
-| DB5 | Local SQLite operational stores | Existing execution evidence and local indexes | Keep the local operating boundary. Treat the analytical database as an independent responsibility. |
+| DB5 | Local SQLite analytical database | An embedded, transactional first deployment with a single writer | Keep execution evidence and operational indexes in their own stores. Back up the published data and its pinned inputs together. |
 
-**Recommended progression.** Start by publishing verified records and file-backed integration snapshots where worthwhile. Evaluate Parquet plus local DuckDB on representative larger data. Use a server database when concurrent publication, access management or measured workload makes it worthwhile. The role `relations` remains present in every profile. For a database service, keep a non-secret logical binding, schema edition, published snapshot inventory and selected exports there. The server owns its physical database files. No live database directory has to be synchronized through a notebook.
+**Recommended progression.** Start by publishing verified records and file-backed integration snapshots where worthwhile. Evaluate Parquet plus local DuckDB on representative larger data. Use a server database when concurrent publication, access management or measured workload makes it worthwhile. The role `universe` remains present in every profile. For a database service, keep a non-secret logical binding, schema edition, published snapshot inventory and selected exports there. The server owns its physical database files. No live database directory has to be synchronized through a notebook.
 
 ### 11.4. A concrete layout for the common model
 
-Reserve `relations/economy` for the default common database and `_registry/models/economy` for its semantic definitions. The shared model key links them. Keep files serving the same logical snapshot addressable regardless of storage engine. The following placements are alternatives or complements according to the chosen profile. They do not require multiple mutable copies of the database.
+Reserve `universe/economy` for the default common database and `_registry/models/economy` for its semantic definitions. The shared model key links them. Keep files serving the same logical snapshot addressable regardless of storage engine. The following placements are alternatives or complements according to the chosen profile. They do not require multiple mutable copies of the database.
 
 | Code | Proposed path | Contents and authority |
 | --- | --- | --- |
 | WK1 | `_registry/models/economy/m000003/` | Definitions of measures, dimensions, joins and source mappings for a fixed model edition |
 | WK2 | `_registry/dictionaries/geography/g000004/` | Shared reviewed reference edition, its validity and relationship to original source evidence |
-| WK3 | `relations/economy/snapshots/s000021/manifest.json` | Exact model version, selected inputs, included relations, checks and unresolved mappings |
-| WK4 | `relations/economy/snapshots/s000021/data/` | Immutable relation files or references to immutable shared partitions in the file-backed profile |
-| WK5 | `relations/economy/database/economy.duckdb` | The local database for a qualified single-owner deployment. A pinned release also needs its generation or closed export. |
-| WK6 | `relations/economy/database/binding.json` | Non-secret logical database and schema identifier for the service profile. The host resolves connection details. |
+| WK3 | `universe/economy/snapshots/s000021/manifest.json` | Exact model version, selected inputs, included tables, checks and unresolved mappings |
+| WK4 | `universe/economy/snapshots/s000021/data/` | Immutable relation files or references to immutable shared partitions in the file-backed profile |
+| WK5 | `universe/economy/database/economy.sqlite3` | The local database for a qualified single-owner deployment. A pinned release also needs its generation or closed export. |
+| WK6 | `universe/economy/database/binding.json` | Non-secret logical database and schema identifier for the service profile. The host resolves connection details. |
 | WK7 | `wiki/topics/banking/e000007/index.md` | Optional generated navigation over measures, definitions and related sources. No second editable copy of the facts. |
 
-**One authority for each kind of information.** A release in `_registry` defines the meaning of a measure, the source-to-common mapping and any applicability conditions. Store the executable method in the domain or integration implementation. The integrated snapshot in `relations` pins the exact method, mapping and dictionary versions it used. It may materialize these as searchable dimension tables. Those tables are derived copies with an identified basis. Editing a workbook or page in `wiki` cannot mutate a released snapshot. An approved mapping change produces a new version and a new affected integration, while spelling corrections to generated pages leave the facts untouched.
+**One authority for each kind of information.** A release in `_registry` defines the meaning of a measure, the source-to-common mapping and any applicability conditions. Store the executable method in the domain or integration implementation. The integrated snapshot in `universe` pins the exact method, mapping and dictionary versions it used. It may materialize these as searchable dimension tables. Those tables are derived copies with an identified basis. Editing a workbook or page in `wiki` cannot mutate a released snapshot. An approved mapping change produces a new version and a new affected integration, while spelling corrections to generated pages leave the facts untouched.
 
-For example, the definition of “territorial office” and the correspondence table for a boundary change live in `_registry`. The dated counts by territory and the resolved geography keys live in `relations`. A workbook comparing selected territories lives in `wiki`. The corresponding publisher rows remain in `records` at their original source address. This is the boundary between economic organization and the physical mirror.
+For example, the definition of “territorial office” and the correspondence table for a boundary change live in `_registry`. The dated counts by territory and the resolved geography keys live in `universe`. A workbook comparing selected territories lives in `wiki`. The corresponding publisher rows remain in `records` at their original source address. This is the boundary between economic organization and the physical mirror.
 
 A reference publication can itself have `originals`, `readables` and `records`. Its use as a harmonized dictionary belongs in WK2 with links to the admitted source version. Package-supplied reference editions can also be pinned by immutable identity and included in a replay package where needed. A subject description explains the database. Queries consume the versioned model and data, independently of whether that description has been rendered as a page.
 
@@ -693,11 +698,12 @@ Use one visible destination for every derived representation. An analyst opening
 | R51 | `wiki/regional-mart/ru-monthly/e000007/march.xlsx` | One member of a managed edition, with a declared coverage policy |
 | R52 | `wiki/banking-forms/group-a/e000012/form-101.xlsx` | A financial presentation for a given group and methodology |
 | R53 | `wiki/industry-apk/regional/e000005/issuance.xlsx` | A product containing separately identified published and calculated measures |
-| R54 | `wiki/source-archive/forms/e000003/selected.zip` | A packaged delivery of originals. The original form archives retain their separate source coordinates. |
 
 The proposed path grammar for managed products is `wiki/<product>/<scope-key>/<edition-id>/<member>`. Reserve `wiki/exports/<purpose>/<run-id>/` for one-time outputs. A scope key can be a short registered token for a long selection. Include the exact subjects, period, filters, method and completeness rule in the edition manifest. Do not expose confidential subject lists in a filename merely to create uniqueness.
 
-A product folder can contain a table for reuse, an Excel representation, a chart and a short methodological note. Required and optional members are explicit. A data mart materialized for a particular customer or calculation belongs to `wiki`. Reusable relations supporting many marts belong to `relations`. A machine-readable file faithfully expressing one original's source schema belongs to records even when it is also offered for download.
+A product folder can contain a table for reuse, an Excel representation, a chart and a short methodological note. Required and optional members are explicit. A data mart materialized for a particular customer or calculation belongs to `wiki`. Reusable tables supporting many marts belong to `universe`. A lexical conversion of a DBF into CSV belongs to `readables`. A governed source observation table belongs to `records`. The file extension alone cannot select a role.
+
+**Optional ZIP delivery.** A user may download an entire published folder, marked members or a previously selected set of CBR or Frank RG files. Freeze the selection, check each member and preserve relative names to distinguish identical basenames. Give the host a bounded temporary ZIP for the duration of delivery. Cancelled or repeated downloads leave accepted revisions, data folders and product editions unchanged. ZIP creation has no permanent directory, no edition of its own and no authority to delete or rename user files. Maintenance of an incoming directory is a separate operation with independent evidence, approval and recovery conditions.
 
 ### 12.2. Preserve four distinct outcomes
 
@@ -724,17 +730,22 @@ The same two files arriving in a second environment should resolve to the same *
 
 **When only one file arrives.** For an explicit two-file request, report which obligation was satisfied, the missing directory and permitted carrier. Allow the available series to finish its own requested work. A separately requested partial product can be published with a gap. Leave the strict publication slot unchanged.
 
-### 13.2. One CBR reporting archive, three uses
+### 13.2. Reporting forms and bank offices use different entry roles
 
-Consider `101-20260401.zip`. The proposed physical home is the following.
+For form 101 and the other reporting forms, a request to obtain the original DBF or the untouched publisher archive uses `originals`. A conversion request publishes the readable CSV and preservation evidence in `readables`. The pair records the actual encoding, header, source identity, order and treatment of deleted rows. The conversion can run without a permanent DBF copy and without a numerical interpretation. A source-specific extraction establishes the observation grain, field meaning, period, subject and value status required in `records`. A financial report separately binds the subject selection and reviewed method in `wiki`.
+
+The paths below illustrate independent outputs for a shared revision. Only the requested roles and their actual dependencies need to exist.
 
 ```text
 originals/russia/authorities/cbr/reporting-forms/2026/2026-04-01/form-0409101/r000001/source.zip
+readables/russia/authorities/cbr/reporting-forms/2026/2026-04-01/form-0409101/r000001/b000001/tables/b1.csv
+readables/russia/authorities/cbr/reporting-forms/2026/2026-04-01/form-0409101/r000001/b000001/tables/b1.csv.preservation.json
+records/russia/authorities/cbr/reporting-forms/2026/2026-04-01/form-0409101/r000001/b000001/observations/part-0001.csv
 ```
 
-The archive is one asset of the published forms feed. A raw archive request can succeed at this point. A DBF export enumerates the selected members and preserves their source field types, encoding and deleted-row handling. A financial report binds the reviewed `cbr.reporting_forms.f101` interpretation, selected subjects and financial method. The results can have independent statuses.
+A feed and a scientific series may use one acquisition. Compare the exact asset and content before attaching a later original to an existing readable build. A newly retrieved revision must never become the parent of an earlier conversion merely because its filename matches.
 
-If a complete DBF extract preserves the source's typed contract, retain its tables under the same prefix in `records`. A ZIP prepared for the user goes to `wiki`. If a form has published files but lacks a reviewed analytical model, it can still be archived. This lets one index fetch and one acquisition serve several tasks without overstating scientific coverage. When direct retrieval and a manual supply both appear, compare exact asset identity and content before selecting a revision.
+For `cbr.service_network.bank_offices`, a direct observation can first persist in `records`. A source page parsed at intake and an admitted external table both require a checked schema, row coverage, the observation instant, any independently supported official reference date and source evidence. Preserve blank cells, dashes and zeroes as distinct states. A later analysis can use the retained rows and evidence without downloading the page again. A new HTML parser requires the historical HTML bytes to reproduce that stage, so a task requiring this capability must explicitly retain the original too.
 
 ### 13.3. Rosstat, Minfin and the difference between issue and coverage
 
@@ -772,13 +783,13 @@ A future resolver assembles one input snapshot spanning RM1–RM3. If an integra
 
 | Code | Task | Replace task-specific path selection with | Keep explicit as analytical intent |
 | --- | --- | --- | --- |
-| T01 | `cbr_originals` | Registered rolling publication slots, accepted originals and permitted checks | Requested sources and archive scope |
-| T02 | `dbf_csv` | Pinned form packages and exact member inventories | Forms, dates and raw export options |
+| T01 | `cbr_originals` | Registered rolling publication slots, accepted originals and permitted checks | Requested sources and selection scope. Folder or subset ZIP delivery is optional |
+| T02 | `dbf_csv` | Pinned form packages and exact member inventories | Forms, dates, conversion policy and optional retention of original files |
 | T03 | `banking_forms` | The same packages with reviewed series targets and method bindings | Entity or group identities, reporting dates and requested models |
 | T04 | `escrow_history` | Dated escrow revisions and their prior accepted records | Time range, geography policy and report scope |
 | T05 | `industry_apk` | Independent debt and issuance inventories, plus the required reference editions | Families, dates, classification and geographic policy |
 | T06 | `kep2` | The selected workbook and a compatible all-frequency build | Issue, indicator set, frequency and additional representations |
-| T07 | `frank_rg` | Eligible completed deliveries in the selected report collections | Families and explicit actions on user-owned files, with archive-only preservation by default |
+| T07 | `frank_rg` | Eligible completed deliveries in the selected report collections | Families and version selection. ZIP download and file maintenance are separate requests |
 | T08 | `regional_mart` | A prepared selection bound to the resolved space | Period interval, geography, coverage policy and publication scope |
 
 A form and period entered by the analyst remain business inputs. A file list assembled only to tell another script where the first script saved something should disappear.
@@ -851,7 +862,7 @@ Derive progress and notifications from committed events. A slow display or deliv
 | I11 | FNS SME and 1-YUR intake, supplied-date rules, immutable original retention and source records | An analyst can drop both files and run with one storage argument on a disconnected host. Repeated, revised and ambiguous deliveries give distinct outcomes. |
 | I12 | Per-source access policy, CBR manual and approved acquisition through one binding | One CBR source and one FNS source can be processed together. The measured forbidden-source request count is zero. |
 | I13 | Common snapshot preparation and direct product delivery to `wiki` | A regional mart can resolve the selected roots and pin its inputs. Changing a head halfway through leaves its output unchanged. |
-| I14 | Reference editions in `_registry` and first integrated model in `relations` | The same mart built over a qualified database snapshot matches the directly aligned version on values, statuses, scope, units, dates and lineage. |
+| I14 | Reference editions in `_registry` and first integrated model in `universe` | The same mart built over a qualified database snapshot matches the directly aligned version on values, statuses, scope, units, dates and lineage. |
 | I15 | Other domains, notebook builder and desktop adoption | A source copied from a notebook selection imports with the same logical coordinates. A desktop run reuses it without task-specific path edits. |
 | I16 | Shared publication, recovery and scale qualification | The target storage passes interrupted transfer, exclusive ownership, conditional publication, bounded recovery and restore exercises with representative workloads. |
 
@@ -908,14 +919,17 @@ A second local exercise used small synthetic JSON arrays with a date and counter
 | AT12 | Move or export a selected space | Relative paths resolve, hashes verify, absent dependencies are reported and an independent writable clone receives separate identity. |
 | AT13 | Lost local index and restored evidence | Derived selections agree at the verified cut. An unavailable evidence prefix remains an explicit gap. |
 | AT14 | Change only the requested destination or one optional output | No repeated acquisition or unrelated parsing. Required and optional delivery outcomes stay visible. |
-| AT15 | Cross-layer placement audit | The six visible names are exact. Dictionaries live in `_registry`, source paths mirror through revision, database snapshots live in `relations` and all derived presentations resolve inside `wiki`. |
+| AT15 | Cross-layer placement audit | The six visible names are exact. Dictionaries live in `_registry`, source paths mirror through revision, database snapshots live in `universe` and all derived presentations resolve inside `wiki`. |
 | AT16 | New economic classification | The affected dictionary, database membership and reports can advance without renaming any source publication. |
+| AT17 | Convert 101 to CSV with and without original retention | Both runs produce the complete readable pair. Only a separate original obligation publishes the DBF or publisher archive. |
+| AT18 | Capture bank offices directly as records | Replay from admitted rows preserves the observation and official dates, without relying on HTML retention. |
+| AT19 | Repeat or cancel a folder or selection ZIP download | The published inventory and member digests remain unchanged. The temporary transport object expires independently. |
 
 Measure the first import, a no-change run, one corrected publication, a mapping-only change, a presentation-only rerun and a recovery run on the intended machines. Record source lists and opens, remote requests by policy, bytes read and written, full decodes, peak memory and disk, elapsed time by stage, reuse counts and unresolved obligations. A warm run can legitimately verify inputs. It should explain every expensive reprocessing decision. Set quantitative thresholds after collecting representative measurements.
 
 ### 16.3. What can be settled before product changes
 
-The design can fix the role order, one source address through revision, single-root resolution, separate reference ownership, exact snapshots and manual intake behavior now. The recommended database folder name is `relations`. The physical database engine, final deployment provider, local retention periods, concrete publication authority and exact first set of historical carrier variants still require evidence from the intended installation.
+The design can fix the role order, one source address through revision, single-root resolution, separate reference ownership, exact snapshots and manual intake behavior now. The database role is `universe` independently of the selected engine. The physical database engine, final deployment provider, local retention periods, concrete publication authority and exact first set of historical carrier variants still require evidence from the intended installation.
 
 The most informative first trial is a fresh restricted installation with two supplied FNS releases, one permitted CBR source, a repeated filename, one correction, a relocated selection and one reproducible workbook. Success means that the analyst changes the root once, supplies the files and asks the same business question. Every input and every value in the resulting presentation can then be traced back through the same stable source address.
 

@@ -6,7 +6,7 @@ from stratbox.domains.product_contracts import dataset_product_contract
 
 BUDGET_OVERVIEW = author_product(ProductSpec("minfin.budget.overview", commands={},
     settings={"format": "csv", "filters": {"metric": ("budget.revenue", "budget.expenditure", "budget.balance")}},
-    product_contract=dataset_product_contract('minfin.budget.overview',
+    placement='budget-overview', product_contract=dataset_product_contract('minfin.budget.overview',
         targets=tuple('minfin.' + family + '.' + frequency
             for family in ('fedbud.annex3', 'conbud', 'subbud')
             for frequency in ('monthly', 'quarterly', 'annual')),

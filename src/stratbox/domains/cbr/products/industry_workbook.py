@@ -23,7 +23,7 @@ INDUSTRY_WORKBOOK = author_product(ProductSpec("cbr.industries.workbook", Mappin
         direct_errors=METHODS_VIEWS_PRODUCTS_PREPARE,
     ),
     "command.product.render": CommandSpec(MethodRef("stratbox.domains.cbr.methods.rendering.products:render"), ProductSettings("industries"), parameters=parameter_contracts(('format',)), direct_errors=METHODS_RENDERING_PRODUCTS_RENDER),
-}), product_contract=dataset_product_contract('cbr.industries.workbook',
+}), placement='industry-apk', product_contract=dataset_product_contract('cbr.industries.workbook',
     targets=_INDUSTRY_TARGETS,
     derived_targets=('cbr.corporate_lending.debt_apk', 'cbr.corporate_lending.issuance_apk'),
     slot_policy='fixed_scope', format='xlsx', media_type=_XLSX, renderer_id=_RENDERER,

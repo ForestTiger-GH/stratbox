@@ -28,7 +28,7 @@ _LIQUID = replace(_SOURCE, role='liquid_assets',
 
 FUND_OVERVIEW = author_product(ProductSpec("minfin.nwf.overview", commands={},
     settings={"format": "csv", "filters": {"metric": ("nwf.total", "nwf.other_assets", "nwf.liquid")}},
-    product_contract=replace(_FUND, member_rules=(_SOURCE, _LIQUID),
+    placement='nwf-overview', product_contract=replace(_FUND, member_rules=(_SOURCE, _LIQUID),
         profiles=(replace(_FUND.profiles[0], required_metrics=()),),
         required_roles=('source_balances', 'liquid_assets'),
         cross_member_rules=tuple(ProductCrossMemberRule(kind, ('source_balances', 'liquid_assets'))
